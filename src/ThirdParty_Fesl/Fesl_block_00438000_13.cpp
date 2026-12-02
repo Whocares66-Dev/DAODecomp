@@ -1,14 +1,9 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include <EASTL/allocator.h>
 #include <string.h>
-namespace Physics
-{
-struct MemoryReadStream
-{
-    void vfunction8(const MemoryReadStream &);
-};
-} // namespace Physics
 extern int DAT_00AE56C0;
 extern int DAT_00AE5674;
-struct Block
+struct FeslStringBlock
 {
     int data[8];
 };
@@ -19,43 +14,43 @@ struct CopyTag
     {
     }
 };
-struct Node;
+struct FeslHistoryHead;
 struct Iterator
 {
-    Node *node;
+    FeslHistoryHead *node;
 };
-struct Node
+struct FeslHistoryHead
 {
     Iterator next, prev;
-    Physics::MemoryReadStream stream;
+    eastl::allocator stream;
     __forceinline Iterator begin() const
     {
         return next;
     }
-    void FUN_00438560(Node *, Iterator, Node *, CopyTag);
+    void FUN_00438560(FeslHistoryHead *, Iterator, FeslHistoryHead *, CopyTag);
 };
 struct FeslObject
 {
     int *volatile vtable;
-    Block a, b, c;
+    FeslStringBlock a, b, c;
     int unk64, unk68, unk6c, unk70, unk74, unk78;
     int *volatile vtable2;
-    Node node;
+    FeslHistoryHead node;
 };
 
-struct Entry
+struct FeslRecord88
 {
     char data[0x88];
 };
-struct Result
+struct FeslRecordRange
 {
     char pad[0x40];
-    Entry *first;
-    Entry *last;
+    FeslRecord88 *first;
+    FeslRecord88 *last;
 };
 struct Lookup
 {
-    Result *FUN_00439C00(void *);
+    FeslRecordRange *FUN_00439C00(void *);
 };
 struct Service
 {
@@ -93,10 +88,10 @@ FeslObject *__fastcall FUN_00439480(FeslObject *self, void *, const FeslObject *
     self->unk74 = src->unk74;
     self->unk78 = src->unk78;
     self->vtable2 = &DAT_00AE5674;
-    Node *dst = &self->node;
-    Node *other = (Node *)&src->node;
+    FeslHistoryHead *dst = &self->node;
+    FeslHistoryHead *other = (FeslHistoryHead *)&src->node;
     memset(dst, 0, 8);
-    dst->stream.vfunction8(other->stream);
+    dst->stream.eastl::allocator::allocator(other->stream);
     dst->next.node = dst;
     dst->prev.node = dst;
     dst->FUN_00438560(dst, other->begin(), other, CopyTag());
@@ -109,7 +104,7 @@ FeslObject *__fastcall FUN_00439480(FeslObject *self, void *, const FeslObject *
 int __fastcall FUN_0043A1C0(char *object)
 {
     Lookup *lookup = DAT_00C1D9E4->f3c();
-    Result *result = lookup->FUN_00439C00(object + 4);
+    FeslRecordRange *result = lookup->FUN_00439C00(object + 4);
     if (result)
         return result->last - result->first;
     return 0;

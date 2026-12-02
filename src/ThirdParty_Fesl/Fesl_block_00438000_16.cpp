@@ -1,11 +1,11 @@
 #include "Fesl/FeslDateTime.h"
-struct State
+struct FeslRequestState
 {
     virtual void f0();
     virtual void f1();
     virtual int f2();
 };
-struct Entry
+struct FeslGroupEntry
 {
     char pad[0x40];
     char *begin;
@@ -13,7 +13,7 @@ struct Entry
 };
 struct Manager
 {
-    Entry *FUN_00439C00(void *);
+    FeslGroupEntry *FUN_00439C00(void *);
 };
 struct Service
 {
@@ -35,7 +35,7 @@ struct Service
     virtual Manager *f15();
 };
 extern Service *DAT_00C1D9E4;
-State *FUN_0041E260();
+FeslRequestState *FUN_0041E260();
 __forceinline bool ready()
 {
     return FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4);
@@ -46,14 +46,14 @@ struct Payload
     void FUN_00438FB0();
     void FUN_0041CEC0(void *p, int unused);
 };
-struct Node
+struct FeslGroupNode
 {
-    Node *next;
+    FeslGroupNode *next;
     int unk4;
     Payload payload;
     int pad[29];
 };
-struct List : Node
+struct List : FeslGroupNode
 {
     void FUN_0043A8C0();
 };
@@ -65,7 +65,7 @@ struct Elem
 {
     int data[8];
 };
-struct Block
+struct FeslStringVector
 {
     Elem *first, *last, *end;
     int alloc;
@@ -77,7 +77,7 @@ struct FeslRecord
     char *first, *last, *end;
     int alloc;
     int vtable;
-    Block block;
+    FeslStringVector block;
     int pad[(0x78 - 0x24) / 4];
     Fesl::FeslDateTime date;
     char unk84;
@@ -92,7 +92,7 @@ int __fastcall FUN_0043A260(char *self)
     if (!ready())
         return -1;
     Manager *manager = DAT_00C1D9E4->f15();
-    Entry *entry = manager->FUN_00439C00(self + 4);
+    FeslGroupEntry *entry = manager->FUN_00439C00(self + 4);
     if (entry)
         return (entry->end - entry->begin) / 0x88;
     return 0;
@@ -103,8 +103,8 @@ int __fastcall FUN_0043A260(char *self)
 // FUNCTION: 0x0043A8C0
 void List::FUN_0043A8C0()
 {
-    Node *node = next;
-    Node *current;
+    FeslGroupNode *node = next;
+    FeslGroupNode *current;
     while (node != this)
     {
         current = node;
@@ -121,7 +121,7 @@ void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
 {
     if (first < last)
     {
-        Block *b = &first->block;
+        FeslStringVector *b = &first->block;
         do
         {
             ((Fesl::FeslDateTime *)((char *)b + 0x64))->Fesl::FeslDateTime::~FeslDateTime();
@@ -136,7 +136,7 @@ void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
                 ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)((int *)((char *)b - 8), first->first,
                                                                        *(char **)((char *)b - 12) - first->first);
             ++first;
-            b = (Block *)((char *)b + sizeof(FeslRecord));
+            b = (FeslStringVector *)((char *)b + sizeof(FeslRecord));
         } while (first < last);
     }
 }

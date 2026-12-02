@@ -22,16 +22,28 @@ struct FeslVector
 };
 extern int DAT_00AE8840, DAT_00AE56F8;
 char *FUN_0043CBE0(char *, char *, char *);
-namespace Fesl
+// A 0x88-byte achievement record: its key string, then the mapped value whose
+// table pointer is at +0x10, string vector at +0x14 and date at +0x78.
+struct Fesl4404Record
 {
-struct FeslDate
+    char *text;
+    char *textEnd;
+    char *textCapacity;
+    FeslAlloc textAlloc;
+    int *vtable;
+    FeslVector values;
+    char pad24[0x54];
+    int *dateVtable;
+    char pad7C[8];
+    char active;
+};
+struct Fesl4404RecordVector
 {
     char pad[0x40];
-    char *first;
-    char *last;
+    Fesl4404Record *first;
+    Fesl4404Record *last;
     void FUN_004407C0();
 };
-} // namespace Fesl
 // Removes inactive 0x88-byte records from the range.
 
 namespace Physics
@@ -53,7 +65,9 @@ struct FeslBuffer
 };
 struct FeslObject
 {
-    char data[64];
+    void *vtable;
+    char data[56];
+    int unk3C;
     FeslObject(const FeslObject *);
 };
 struct Vec
@@ -62,13 +76,16 @@ struct Vec
     Physics::Fesl4404MemoryReadStream alloc;
     void FUN_0043FD80(const Vec *);
 };
+struct Fesl4404Values
+{
+    Vec vec;
+    char flag;
+};
 struct Fesl4404Entry
 {
     FeslBuffer buffer;
     FeslObject object;
-    Vec vec;
-    char flag;
-    char pad[3];
+    Fesl4404Values values;
 };
 // Copies a range of Fesl records into uninitialized storage.
 
@@ -317,32 +334,32 @@ struct Fesl4404Owner
 
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // FUNCTION: 0x004407C0
-void Fesl::FeslDate::FUN_004407C0()
+void Fesl4404RecordVector::FUN_004407C0()
 {
-    char *p = first;
+    Fesl4404Record *p = first;
     while (p != last)
     {
-        if (!p[0x84])
+        if (!p->active)
         {
-            char *next = p + 0x88;
+            Fesl4404Record *next = p + 1;
             if (next < last)
-                FUN_0043CBE0(next, last, p);
-            last -= 0x88;
-            char *q = last;
-            *(int **)(q + 0x78) = &DAT_00AE8840;
+                FUN_0043CBE0((char *)next, (char *)last, (char *)p);
+            --last;
+            Fesl4404Record *q = last;
+            q->dateVtable = &DAT_00AE8840;
             _ReadWriteBarrier();
-            *(int **)(q + 0x10) = &DAT_00AE56F8;
-            FeslVector *v = (FeslVector *)(q + 0x14);
+            q->vtable = &DAT_00AE56F8;
+            FeslVector *v = &q->values;
             v->FUN_00438ED0(v->first, v->last);
             if (v->first)
                 v->alloc.FUN_0041CEC0(v->first, (v->cap - v->first) * 32);
-            char *s = *(char **)q;
-            int n = *(char **)(q + 8) - s;
+            char *s = q->text;
+            int n = q->textCapacity - s;
             if (n > 1 && s)
-                ((FeslAlloc *)(q + 12))->FUN_0041CEC0(s, n);
+                q->textAlloc.FUN_0041CEC0(s, n);
         }
         else
-            p += 0x88;
+            ++p;
     }
 }
 
@@ -366,18 +383,18 @@ void FUN_004409A0(Fesl4404Entry **out, Fesl4404Entry *first, Fesl4404Entry *last
                 p->buffer.FUN_00433270(first->buffer.begin, *(char **)(cursor - 0x48));
                 p->object.FeslObject::FeslObject((FeslObject *)(cursor - 0x3c));
                 FeslObject *obj = &p->object;
-                Vec *v = (Vec *)((char *)obj + 64);
-                *(void **)obj = &DAT_00AE5758;
-                v->a = 0;
-                v->b = 0;
-                v->c = 0;
-                v->alloc.vfunction8("EASTL vector");
-                ((Stub *)&v->alloc)->NoOp_4("EASTL vector_map");
-                *(int *)((char *)obj + 60) = *(int *)((char *)(FeslObject *)(cursor - 0x3c) + 60);
-                v->FUN_0043FD80((Vec *)(cursor + 4));
+                Fesl4404Values *v = (Fesl4404Values *)((char *)obj + 64);
+                obj->vtable = &DAT_00AE5758;
+                v->vec.a = 0;
+                v->vec.b = 0;
+                v->vec.c = 0;
+                v->vec.alloc.vfunction8("EASTL vector");
+                ((Stub *)&v->vec.alloc)->NoOp_4("EASTL vector_map");
+                obj->unk3C = ((FeslObject *)(cursor - 0x3c))->unk3C;
+                v->vec.FUN_0043FD80((Vec *)(cursor + 4));
                 char c = *(cursor + 0x14);
                 first = (Fesl4404Entry *volatile &)first;
-                *(char *)((char *)v + 16) = c;
+                v->flag = c;
             }
             ++*out;
             ++first;

@@ -60,13 +60,6 @@ namespace DirtySDK
 {
 void TelemApiUpdate(int value);
 }
-class FUN_0041E520
-{
-  public:
-    void Run(int unused);
-    int pad0[2];
-    int value;
-};
 
 namespace DirtySDK
 {
@@ -87,13 +80,6 @@ namespace DirtySDK
 int TelemApiStatus(int id, unsigned tag, int a, int b);
 void TelemApiEvent(int id, int a, int b, int c);
 } // namespace DirtySDK
-
-struct FUN_0041E560
-{
-    int pad0[3];
-    int id;
-    int Invoke(int a, int b, int c);
-};
 
 namespace DirtySDK
 {

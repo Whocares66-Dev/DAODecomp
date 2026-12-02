@@ -1,14 +1,16 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <string.h>
 #include "Fesl/Allocator.h"
-struct FeslFields
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+
+// The sort comparison reads the date at +0x10 of each history entry.
+struct FeslHistoryEntry
 {
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
+    int pad[4];
+    Fesl::FeslDateTime date;
 };
-struct FUN_004244C0_Class
-{
-    void Init();
-};
+typedef Fesl::FeslUnknown_0041F960 FeslFields;
 struct RecordData
 {
     char text[64];
@@ -105,17 +107,6 @@ struct FUN_00435730_Class
     void FUN_00435730(RecordData *);
 };
 
-struct FeslObject
-{
-    bool FUN_0041dc70(void *other);
-    bool FUN_0041dce0(void *other);
-};
-
-struct FUN_00424420_Type
-{
-    int data[16];
-    FUN_00424420_Type();
-};
 struct FeslState
 {
     virtual void f0();
@@ -127,7 +118,7 @@ struct FeslQueue
     virtual void f0();
     virtual void f4();
     virtual void f8();
-    virtual void fC(FUN_00424420_Type *);
+    virtual void fC(FeslFields *);
 };
 struct FeslService
 {
@@ -145,7 +136,7 @@ struct FeslService
     virtual void f2C();
     virtual void f30();
     virtual void f34();
-    virtual void f38(FUN_00424420_Type *, int, int, int);
+    virtual void f38(FeslFields *, int, int, int);
 };
 struct FeslManager
 {
@@ -184,8 +175,7 @@ FeslState *FUN_0041E260();
 void FUN_00435730_Class::FUN_00435730(RecordData *input)
 {
     int buffer[32];
-    FeslFields request;
-    request.FUN_00424460((unsigned char *)buffer, 128);
+    FeslFields request((unsigned char *)buffer, 128);
     RecordData *allocated = (RecordData *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x4c, 0);
     record = allocated;
     if (allocated)
@@ -206,8 +196,7 @@ void FUN_00435730_Class::FUN_00435730(RecordData *input)
     Method m = &FUN_00435730_Class::FUN_00434880;
     Service *service = context->manager->v04()->v00();
     service->v08(&request, Callback(this, m), 0, 10000);
-    unk18 = request.data[9];
-    ((FUN_004244C0_Class *)&request)->Init();
+    unk18 = request.GetUnk24();
 }
 
 // From src/ThirdParty_Fesl/0x00437500_FUN_00437500.cpp
@@ -215,11 +204,11 @@ void FUN_00435730_Class::FUN_00435730(RecordData *input)
 // FUNCTION: 0x00437500
 int FUN_00437500(void *second, void *first)
 {
-    FeslObject *a = (FeslObject *)((char *)first + 0x10);
-    FeslObject *b = (FeslObject *)((char *)second + 0x10);
-    if (b->FUN_0041dc70(a))
+    const Fesl::FeslDateTime &a = ((const FeslHistoryEntry *)first)->date;
+    const Fesl::FeslDateTime &b = ((const FeslHistoryEntry *)second)->date;
+    if (b < a)
         return -1;
-    return !b->FUN_0041dce0(a);
+    return !(b == a);
 }
 
 // From src/ThirdParty_Fesl/0x00437870_FUN_00437870.cpp
@@ -230,12 +219,9 @@ void __stdcall FUN_00437870(int a, int b, int c)
 {
     if (FUN_0041E260() && (FUN_0041E260()->f8() == 5 || FUN_0041E260()->f8() == 4))
     {
-        int storage[16];
-        FUN_00424420_Type *p = (FUN_00424420_Type *)storage;
-        p->FUN_00424420_Type::FUN_00424420_Type();
+        FeslFields request;
         FeslService *s = DAT_00C1D9E4->f60();
-        s->f38(p, a, b, c);
-        DAT_00C1D9E4->f60()->f0()->fC(p);
-        ((FUN_004244C0_Class *)p)->Init();
+        s->f38(&request, a, b, c);
+        DAT_00C1D9E4->f60()->f0()->fC(&request);
     }
 }

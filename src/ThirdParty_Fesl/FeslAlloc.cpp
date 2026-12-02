@@ -68,6 +68,55 @@ void __stdcall FUN_0041CEC0(void *p, int size)
     Fesl::FeslUnknown_0041CE70::deallocate(p, size);
 }
 
+Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *)
+{
+}
+
+Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &)
+{
+}
+
+Fesl::FeslUnknown_0041CE70 &Fesl::FeslUnknown_0041CE70::operator=(const FeslUnknown_0041CE70 &)
+{
+    return *this;
+}
+
+void Fesl::FeslUnknown_0041CE70::Free(void *memory, unsigned bytes)
+{
+    deallocate(memory, bytes);
+}
+
+// EASTL's allocator under EASTL_USER_DEFINED_ALLOCATOR: the named constructor,
+// the copy and the assignment are 0x0041CE70 (folded, nothing stored),
+// allocate is 0x0041CE80 and deallocate 0x0041CEC0, all called out of line.
+eastl::allocator::allocator(const char *)
+{
+}
+
+eastl::allocator::allocator(const allocator &)
+{
+}
+
+eastl::allocator &eastl::allocator::operator=(const allocator &)
+{
+    return *this;
+}
+
+// Folded with the other one-argument no-ops at 0x00455850.
+void eastl::allocator::set_name(const char *)
+{
+}
+
+void *eastl::allocator::allocate(size_t size, int flags)
+{
+    return FUN_0041CE80(size, flags);
+}
+
+void eastl::allocator::deallocate(void *p, size_t size)
+{
+    FUN_0041CEC0(p, size);
+}
+
 // FESL's allocation callback only takes a size. Honor an alignment request
 // when the callback's result meets it and release the block otherwise.
 void *eastl::allocator::allocate(size_t size, size_t alignment, size_t offset, int flags)

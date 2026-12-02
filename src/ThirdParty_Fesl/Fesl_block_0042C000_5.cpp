@@ -21,7 +21,7 @@ class FeslObject : public FeslBuf
     void FUN_00424580(const char *, unsigned);
     void FUN_00424690(const char *, const char *);
 };
-struct Owner
+struct FeslOwnerId
 {
     unsigned lo, hi, type;
 };
@@ -73,10 +73,10 @@ struct Buffers
 // Formats a FESL message for logging.
 
 #pragma intrinsic(_ReadWriteBarrier)
-struct Item
+struct FeslTransactionSlot
 {
     int unk0[23];
-    __forceinline Item()
+    __forceinline FeslTransactionSlot()
     {
         memset(unk0 + 4, 0, 16);
         memset(unk0 + 10, 0, 16);
@@ -103,7 +103,7 @@ struct Item
 };
 void __fastcall FUN_00426F60(int *);
 void FUN_0042EE30();
-typedef void(__thiscall *Insert)(void *, Item *, Item *);
+typedef void(__thiscall *Insert)(void *, FeslTransactionSlot *, FeslTransactionSlot *);
 // Appends unk0 default-initialized element to the container.
 
 extern "C" int __cdecl printf(const char *, ...);
@@ -203,7 +203,7 @@ class FeslUnknown_00429940
 
 // From src/ThirdParty_Fesl/0x0042C9B0_FUN_0042C9B0.cpp
 // FUNCTION: 0x0042C9B0
-void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, Owner *owner, const char **achievements,
+void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *owner, const char **achievements,
                             unsigned count)
 {
     int storage[16];
@@ -332,9 +332,9 @@ void FUN_0042F070(int *msg, const char *prefix)
 
 // From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
 // FUNCTION: 0x0042F740
-void __fastcall FUN_0042F740(Item **p)
+void __fastcall FUN_0042F740(FeslTransactionSlot **p)
 {
-    Item *end = p[1];
+    FeslTransactionSlot *end = p[1];
     if (end < p[2])
     {
         p[1] = end + 1;
@@ -342,7 +342,7 @@ void __fastcall FUN_0042F740(Item **p)
             end->Clear();
         return;
     }
-    Item value;
+    FeslTransactionSlot value;
     ((Insert)&FUN_0042EE30)(p, end, &value);
     FUN_00426F60((int *)&value);
 }

@@ -60,22 +60,19 @@ struct FeslList
     FeslList *prev;
     void Clear();
 };
-struct FeslDate
+struct FeslDateTimeList
 {
-    FeslDate *next;
-    FeslDate *prev;
-    ~FeslDate();
+    FeslDateTimeList *next;
+    FeslDateTimeList *prev;
+    ~FeslDateTimeList();
 };
-namespace Fesl
+struct FeslGroupList
 {
-struct FeslDate
-{
-    FeslDate *next;
-    FeslDate *prev;
-    ~FeslDate();
-    void FeslDate_Constructor_or_Destructor();
+    FeslGroupList *next;
+    FeslGroupList *prev;
+    ~FeslGroupList();
+    void FUN_0043F110();
 };
-} // namespace Fesl
 struct FeslContext
 {
     void FUN_0042E390(int);
@@ -239,28 +236,28 @@ void __fastcall FUN_004411A0(char *p)
     a->FUN_0043A8C0();
     a->next = a;
     a->prev = a;
-    Fesl::FeslDate *b = (Fesl::FeslDate *)(p + 0x8c);
-    b->~FeslDate();
+    FeslGroupList *b = (FeslGroupList *)(p + 0x8c);
+    b->~FeslGroupList();
     b->next = b;
     b->prev = b;
-    Fesl::FeslDate *c = (Fesl::FeslDate *)(p + 0x5c);
-    c->FeslDate_Constructor_or_Destructor();
+    FeslGroupList *c = (FeslGroupList *)(p + 0x5c);
+    c->FUN_0043F110();
     c->next = c;
     c->prev = c;
     a = (List *)(p + 0x4c);
     a->FUN_0043A8C0();
     a->next = a;
     a->prev = a;
-    b = (Fesl::FeslDate *)(p + 0x6c);
-    b->~FeslDate();
+    b = (FeslGroupList *)(p + 0x6c);
+    b->~FeslGroupList();
     b->next = b;
     b->prev = b;
     FeslList *d = (FeslList *)(p + 0xf8);
     d->Clear();
     d->next = d;
     d->prev = d;
-    FeslDate *e = (FeslDate *)(p + 0xec);
-    e->~FeslDate();
+    FeslDateTimeList *e = (FeslDateTimeList *)(p + 0xec);
+    e->~FeslDateTimeList();
     e->next = e;
     e->prev = e;
     FeslContext *ctx = DAT_00C1D9E4->get()->get();

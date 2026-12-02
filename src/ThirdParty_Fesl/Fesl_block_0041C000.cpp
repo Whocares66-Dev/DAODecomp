@@ -20,15 +20,6 @@ namespace Physics
 {
 }
 
-struct FUN_0041CCF0
-{
-    int unk0;
-    int unk4;
-    FUN_0041CCF0(int value);
-};
-
-// Initializes the two fields from an argument and zero.
-
 struct FeslInterface
 {
     virtual void unk00();
@@ -58,10 +49,6 @@ struct FeslHolder
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-struct FESL
-{
-    static void *Alloc(unsigned);
-};
 
 namespace ECMemory
 {

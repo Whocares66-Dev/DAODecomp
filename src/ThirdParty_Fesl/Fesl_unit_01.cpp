@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 struct FeslU01Callback
 {
     virtual void f0();
@@ -47,6 +48,7 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
 }
 
 #include <string.h>
+#include "Fesl/FeslUnknown_0043C3A0.h"
 struct TagFieldOwner
 {
     char pad[0x20];
@@ -307,120 +309,39 @@ void force_emit(void *p)
 
 #include <string.h>
 
-namespace Physics
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
+static __forceinline void AssignText(char (&text)[32], const char *source)
 {
-struct FeslU01MemoryReadStream
-{
-    void vfunction8(const char *) throw();
-};
-} // namespace Physics
-
-struct FeslAllocator
-{
-    Physics::FeslU01MemoryReadStream storage;
-    int unk4;
-
-    void set_name(const char *) throw();
-    void FUN_0041CEC0(void *, int);
-};
-
-namespace eastl
-{
-template <class T> struct vector
-{
-    T *first;
-    T *last;
-    T *end;
-    FeslAllocator alloc;
-
-    void FUN_00438ED0(T *, T *);
-
-    __forceinline vector() throw() : first(0), last(0), end(0)
-    {
-        alloc.storage.vfunction8("EASTL vector");
-        alloc.set_name("EASTL vector_map");
-    }
-
-    __forceinline ~vector() throw()
-    {
-        FUN_00438ED0(first, last);
-        if (first)
-            alloc.FUN_0041CEC0(first, (end - first) * sizeof(T));
-    }
-};
-} // namespace eastl
+    if (!source)
+        text[0] = 0;
+    else
+        strncpy(text, source, sizeof(text));
+}
 
 namespace Fesl
 {
-struct FeslDate
+__forceinline FeslUnknown_00439950::FeslUnknown_00439950()
 {
-    virtual ~FeslDate() throw()
-    {
-    }
-    int pad4[2];
-};
-
-struct FeslDateTime : FeslDate
+    name[0] = 0;
+    displayName = 0;
+}
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    FeslDateTime() throw();
-};
+}
+__forceinline FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
+{
+    key[0] = 0;
+    unk5C = -1;
+    unk60 = -1;
+    unk64 = 0;
+    unk74 = false;
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+{
+}
 } // namespace Fesl
-
-struct Elem
-{
-    char data[32];
-};
-
-struct Text32
-{
-    char first;
-    unsigned storage[7];
-
-    __forceinline void assign(const char *src)
-    {
-        if (!src)
-            first = 0;
-        else
-            strncpy(reinterpret_cast<char *>(this), src, sizeof(*this));
-    }
-};
-
-// The two vftables identify the base and derived record types.
-struct FeslU01TypeA
-{
-    eastl::vector<Elem> fields;
-    Text32 text;
-    int unk38;
-
-    __forceinline FeslU01TypeA() throw()
-    {
-        text.first = 0;
-        unk38 = 0;
-    }
-    __forceinline virtual ~FeslU01TypeA() throw()
-    {
-    }
-};
-
-struct FeslU01TypeB : FeslU01TypeA
-{
-    Text32 name;
-    int unk5C, unk60, unk64;
-    Fesl::FeslDateTime date;
-    bool valid;
-
-    __forceinline FeslU01TypeB() throw()
-    {
-        name.first = 0;
-        unk5C = -1;
-        unk60 = -1;
-        unk64 = 0;
-        valid = false;
-    }
-    __forceinline ~FeslU01TypeB() throw()
-    {
-    }
-};
 
 struct FeslU01Input
 {
@@ -436,7 +357,7 @@ struct FeslU01Obj
     unsigned positiveCount, totalCount;
     int unk48, unk4C;
 
-    void FUN_00441330(const FeslU01TypeB &) throw();
+    void FUN_00441330(const Fesl::FeslUnknown_0043C3A0 &) throw();
     int FUN_00437650(int) throw();
     int FUN_004419B0(const FeslU01Input *, unsigned);
 };
@@ -451,7 +372,7 @@ int FeslU01Obj::FUN_004419B0(const FeslU01Input *input, unsigned count)
     totalCount = count;
     for (unsigned i = 0; i < count; ++i)
     {
-        FeslU01TypeB record;
+        Fesl::FeslUnknown_0043C3A0 record;
         const char *name = input[i].name;
         const char *text = input[i].text;
         if (!input[i].name[0])
@@ -461,15 +382,15 @@ int FeslU01Obj::FUN_004419B0(const FeslU01Input *input, unsigned count)
             unk48 = 5;
             return -720;
         }
-        record.name.assign(name);
-        record.valid = true;
+        AssignText(record.key, name);
+        record.unk74 = true;
         if (!input[i].text[0])
         {
             unk4C = FUN_00437650(-720);
             unk48 = 5;
             return -720;
         }
-        record.text.assign(text);
+        AssignText(record.name, text);
         record.unk5C = input[i].value;
         if (record.unk5C > 0)
             ++positiveCount;

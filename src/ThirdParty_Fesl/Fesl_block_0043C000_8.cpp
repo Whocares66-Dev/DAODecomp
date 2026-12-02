@@ -188,10 +188,6 @@ struct FeslRange
 extern int DAT_00AE56F8, DAT_00AE8840;
 namespace Fesl
 {
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-};
 struct Fesl43C8FeslDateTime
 {
     int *v;
@@ -201,18 +197,20 @@ struct Fesl43C8FeslDateTime
     FeslAlloc alloc;
     int pad[0x12];
     int value;
-    int pad60[5];
+    int pad60[2];
+    int *dateVtable;
+    int pad6C[2];
     char valid;
     __forceinline void cleanup()
     {
-        *(int **)((char *)this + 0x68) = &DAT_00AE8840;
+        dateVtable = &DAT_00AE8840;
         v = &DAT_00AE56F8;
         ((FeslRange *)&first)->FUN_00438ED0(first, last);
         if (first)
             alloc.FUN_0041CEC0(first, (cap - first) * 32);
     }
     Fesl43C8FeslDateTime *FUN_0043C3A0(const Fesl43C8FeslDateTime &);
-    void FeslDate_Constructor_or_Destructor();
+    void FUN_00439BC0();
 };
 } // namespace Fesl
 struct __single_inheritance FUN_0043E110_Class
@@ -279,7 +277,7 @@ void FUN_0043E110_Class::FUN_0043F2E0()
                 Fesl43C8Class *s = DAT_00C1D9E4->f60()->f0();
                 FeslLookup *l = DAT_00C1D9E4->f3c();
                 s->FUN_00438420(l->FUN_00437650(err), this, &FUN_0043E110_Class::FUN_0043E110, 0);
-                ((Fesl::FeslDate *)&data)->FeslDate_Constructor_or_Destructor();
+                data.FUN_00439BC0();
                 return;
             }
         }
@@ -308,7 +306,7 @@ void FUN_0043E110_Class::FUN_0043F2E0()
             int status = l->FUN_00437650(err);
             FeslLookup *l2 = DAT_00C1D9E4->f3c();
             l2->container.FUN_00437E20(FUN_00437B70, this, status);
-            ((Fesl::FeslDate *)&data)->FeslDate_Constructor_or_Destructor();
+            data.FUN_00439BC0();
             return;
         }
     }

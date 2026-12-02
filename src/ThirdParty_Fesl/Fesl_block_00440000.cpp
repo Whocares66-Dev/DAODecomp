@@ -183,19 +183,17 @@ __forceinline void backward(int *first, int *last, int *dest)
 }
 // Inserts an element into a growable array.
 
-namespace Fesl
+// A list sentinel; 0x0043A8C0 frees its nodes.
+struct FeslRecordList
 {
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-    FeslDate *next;
-    FeslDate *prev;
+    void FUN_0043A8C0();
+    FeslRecordList *next;
+    FeslRecordList *prev;
 };
-} // namespace Fesl
 struct FeslContainer
 {
     int pad[33];
-    Fesl::FeslDate date;
+    FeslRecordList list;
     void Init();
 };
 
@@ -447,8 +445,8 @@ void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value)
 // FUNCTION: 0x00440410
 void FeslContainer::Init()
 {
-    Fesl::FeslDate *p = &date;
-    p->FeslDate_Constructor_or_Destructor();
+    FeslRecordList *p = &list;
+    p->FUN_0043A8C0();
     p->next = p;
     p->prev = p;
 }

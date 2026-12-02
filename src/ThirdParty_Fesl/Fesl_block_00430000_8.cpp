@@ -38,7 +38,7 @@ struct FeslHolder
 
 typedef void(__thiscall *Callback)(void *);
 struct List;
-struct Item
+struct FeslRegisteredService
 {
     virtual void v0();
     virtual void v1();
@@ -56,10 +56,10 @@ struct Item
 struct Registry
 {
     int unk00;
-    Item **items;
+    FeslRegisteredService **items;
     void FUN_00433210(Callback callback);
 };
-struct Owner
+struct FeslCompletionSink
 {
     virtual void v0();
     virtual void Done(int a, int b);
@@ -99,7 +99,7 @@ struct Sub
     void FUN_00433800();
     void FUN_00433890();
 };
-struct Holder
+struct FeslSessionData
 {
     Sub *a;
     Sub *b;
@@ -109,15 +109,15 @@ struct Holder
     void *buf;
     void FUN_00433A90();
 };
-struct HolderOwner
+struct FeslSessionOwner
 {
     char pad[0x7c];
-    Holder *holder;
+    FeslSessionData *holder;
 };
-struct HolderClient
+struct FeslSessionClient
 {
     void *unk0;
-    HolderOwner *owner;
+    FeslSessionOwner *owner;
     void FUN_00436800(int);
     void FUN_004362D0();
 };
@@ -278,14 +278,14 @@ void FeslHolder::FUN_00432510(int arg)
 
 // From src/ThirdParty_Fesl/0x00433370_FUN_00433370.cpp
 // FUNCTION: 0x00433370
-int __fastcall FUN_00433370(Owner *self)
+int __fastcall FUN_00433370(FeslCompletionSink *self)
 {
     FUN_0041F5C0(DAT_00C1DA08->GetList());
     Registry *reg = &DAT_00C1DA20->reg;
     reg->FUN_00433210((Callback)FUN_00442700);
     for (unsigned i = 0; i < FUN_00433250(reg); ++i)
     {
-        Item *it = reg->items[i];
+        FeslRegisteredService *it = reg->items[i];
         if (it->GetKind() == 5)
             return it->Run();
     }
@@ -295,7 +295,7 @@ int __fastcall FUN_00433370(Owner *self)
 
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp
 // FUNCTION: 0x00433A90
-void Holder::FUN_00433A90()
+void FeslSessionData::FUN_00433A90()
 {
     *d = Fesl::FeslUnknown_00431350();
     ((Obj1 *)((char *)a + 4))->FUN_00433800();
@@ -311,9 +311,9 @@ void Holder::FUN_00433A90()
 }
 
 // FUNCTION: 0x00436800
-void HolderClient::FUN_00436800(int)
+void FeslSessionClient::FUN_00436800(int)
 {
-    Holder *target = owner->holder;
+    FeslSessionData *target = owner->holder;
     *target->d = Fesl::FeslUnknown_00431350();
     FUN_004362D0();
 }

@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 struct Owner;
 struct FeslBuf
 {
@@ -69,21 +70,10 @@ struct Manager
 };
 extern Manager *DAT_00C1D9E4;
 void __stdcall FUN_0041CEC0(void *, int);
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate() throw()
-    {
-    }
-    int data[2];
-};
-} // namespace Fesl
 struct Leaf
 {
     int data[4];
-    Fesl::FeslDate a, b;
+    Fesl::FeslDateTime a, b;
     char pad[0x58];
 };
 struct FeslU05Link
@@ -106,9 +96,9 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5664>
         {
             LeafNode *n = (LeafNode *)p;
             p = p->next;
-            n->value.b.Fesl::FeslDate::~FeslDate();
+            n->value.b.Fesl::FeslDateTime::~FeslDateTime();
             _ReadWriteBarrier();
-            n->value.a.Fesl::FeslDate::~FeslDate();
+            n->value.a.Fesl::FeslDateTime::~FeslDateTime();
             typedef void(__thiscall * D)(void *, void *, int);
             ((D)FUN_0041CEC0)(&allocator, n, 0x78);
         }

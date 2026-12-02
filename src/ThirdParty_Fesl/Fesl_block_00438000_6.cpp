@@ -1,5 +1,8 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00436F30.h"
 #include <string.h>
+
+template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
 
 struct Fesl4386Node;
 struct FeslAllocator
@@ -22,22 +25,6 @@ struct Fesl4386Node
     Fesl::Fesl4386FeslDateTime value;
 };
 // Copies a range of linked records before the given position.
-
-namespace Fesl
-{
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-    FeslDate *next;
-    FeslDate *prev;
-};
-} // namespace Fesl
-struct FeslContainer
-{
-    int pad[26];
-    Fesl::FeslDate date;
-    void Init();
-};
 
 struct ListNode
 {
@@ -247,12 +234,9 @@ Fesl4386FeslB::Fesl4386FeslB()
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp
 // FUNCTION: 0x00439030
-void FeslContainer::Init()
+void Fesl::FeslUnknown_00436F30::vf2C()
 {
-    Fesl::FeslDate *p = &date;
-    p->FeslDate_Constructor_or_Destructor();
-    p->next = p;
-    p->prev = p;
+    history.history.clear();
 }
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp

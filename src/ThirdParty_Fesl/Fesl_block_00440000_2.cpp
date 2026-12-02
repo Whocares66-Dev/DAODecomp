@@ -1,39 +1,22 @@
 #include <windows.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 #include "Physics/SphereShapePrototype.h"
 
-namespace Fesl
+// A list sentinel; 0x0043A900 frees its nodes.
+struct FeslRecordList
 {
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-    FeslDate *next;
-    FeslDate *prev;
+    void FUN_0043A900();
+    FeslRecordList *next;
+    FeslRecordList *prev;
 };
-} // namespace Fesl
 struct FeslContainer
 {
     int pad[37];
-    Fesl::FeslDate date;
+    FeslRecordList list;
     void Init();
 };
 
-namespace Fesl
-{
-class Allocator
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void *Allocate(int, int);
-    static Allocator *GetInstance();
-};
-} // namespace Fesl
 class FeslObject
 {
   public:
@@ -274,8 +257,8 @@ struct FeslList
 // FUNCTION: 0x00440430
 void FeslContainer::Init()
 {
-    Fesl::FeslDate *p = &date;
-    p->FeslDate_Constructor_or_Destructor();
+    FeslRecordList *p = &list;
+    p->FUN_0043A900();
     p->next = p;
     p->prev = p;
 }
@@ -287,7 +270,7 @@ void FeslContext::FUN_00440600(int **out, int *count)
     FUN_0043FB30();
     FUN_0043B6F0();
     *count = (end - begin) / 100;
-    int *result = (int *)Fesl::Allocator::GetInstance()->Allocate(*count * 4, 2);
+    int *result = (int *)Fesl::Allocator::GetInstance()->vf07_Allocate(*count * 4, 2);
     int i = 0;
     for (; i < a.Count(); ++i)
         result[i] = a.At(i)->Get();

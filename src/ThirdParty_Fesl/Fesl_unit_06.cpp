@@ -1,3 +1,4 @@
+#include "Fesl/FeslDate.h"
 class FeslBuf
 {
   public:
@@ -93,16 +94,6 @@ class Manager
 };
 extern Manager *DAT_00C1D9E4;
 extern int DAT_00AE56C0, DAT_00AE5674, DAT_00AE1A0C, DAT_00AE55A0;
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-};
-} // namespace Fesl
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslU06Node
 {
@@ -114,6 +105,21 @@ struct FeslU06Node
     int *innerVtable;
     FeslU06Node *innerNext;
     int unk8c;
+};
+// The record each node holds, from its table pointer at node + 8.
+struct FeslU06Object
+{
+    int *vtable;
+    char pad[0x78];
+    int *innerVtable;
+    FeslU06Node *innerNext;
+};
+struct FeslU06DateNode
+{
+    FeslU06DateNode *next;
+    FeslU06DateNode *prev;
+    int pad8[4];
+    Fesl::FeslDate date;
 };
 // Destroys the nodes in a Fesl list and their nested date nodes.
 // From src/ThirdParty_Fesl/0x0043A900_FUN_0043A900.cpp
@@ -128,7 +134,7 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
     {
         FeslU06Node *node = cursor;
         cursor = node->next;
-        int **obj = &node->vtable;
+        FeslU06Object *obj = (FeslU06Object *)&node->vtable;
         node->vtable = &DAT_00AE56C0;
         ContextProvider *first = DAT_00C1D9E4->Get();
         if (first && first->Get())
@@ -137,8 +143,8 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
             FeslContext *context = p ? p->Get() : 0;
             context->FUN_0042E390((int)obj);
         }
-        *(int **)((char *)obj + 0x7c) = &DAT_00AE5674;
-        FeslU06Node *innerHead = (FeslU06Node *)((char *)obj + 0x80);
+        obj->innerVtable = &DAT_00AE5674;
+        FeslU06Node *innerHead = (FeslU06Node *)&obj->innerNext;
         FeslU06Node *inner = innerHead->next;
         if (inner != innerHead)
         {
@@ -147,13 +153,13 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
             {
                 FeslU06Node *dying = inner;
                 inner = inner->next;
-                ((Fesl::FeslDate *)((char *)dying + 0x18))->Fesl::FeslDate::~FeslDate();
+                ((FeslU06DateNode *)dying)->date.Fesl::FeslDate::~FeslDate();
                 allocator->FUN_0041CEC0(dying, 0x68);
             } while (inner != innerHead);
         }
         end = *(FeslU06Node *volatile *)&head;
-        *(int *volatile *)((char *)obj + 0x7c) = &DAT_00AE1A0C;
-        *(int *volatile *)obj = &DAT_00AE55A0;
+        *(int *volatile *)&obj->innerVtable = &DAT_00AE1A0C;
+        *(int *volatile *)&obj->vtable = &DAT_00AE55A0;
         ((FeslU06Node *)((char *)end + 8))->FUN_0041CEC0(node, 0x98);
     } while (cursor != end);
 }

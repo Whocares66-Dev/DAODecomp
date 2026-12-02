@@ -3,6 +3,7 @@
 #include "Stub.h"
 #include <new>
 #include "Physics/JointPrototype.h"
+#include "Fesl/FeslDateTime.h"
 
 struct Rec
 {
@@ -24,14 +25,6 @@ struct FeslIter
     {
     }
 };
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    void FUN_00438560(Fesl43CNode *, Fesl43CNode *, Fesl43CNode *, int);
-};
-} // namespace Fesl
 struct FeslList
 {
     Fesl43CNode *head;
@@ -110,17 +103,12 @@ struct Fesl43COwner
 
 // Copies the sequence, text, and trailing field from another object.
 
-struct FeslDateTime
-{
-    int a, b, c;
-    FeslDateTime &operator=(const FeslDateTime &);
-};
 struct FeslCopyObject
 {
     int pad0[15];
     char text[0x20];
     int unk5C, unk60, unk64;
-    FeslDateTime dateTime;
+    Fesl::FeslDateTime dateTime;
     unsigned char unk74;
     void FUN_0043C190(const FeslCopyObject &);
     FeslCopyObject &FUN_0043C430(const FeslCopyObject &);
@@ -324,16 +312,15 @@ struct Fesl43CRef
     {
     }
 };
-namespace Fesl
-{
-struct FeslDate
+// A record list whose sentinel starts at +4, sorted by 0x0043EE20 with the
+// comparison installed in DAT_00BF1E04.
+struct Fesl43CSortedList
 {
     int unk0;
     void *unk4;
-    static void __cdecl FeslDate_Constructor_or_Destructor(Fesl43CRef, Fesl43CRef, void (*)());
+    static void __cdecl FUN_0043EE20(Fesl43CRef, Fesl43CRef, void (*)());
     void FUN_0043FAD0(void *);
 };
-} // namespace Fesl
 extern void (*DAT_00BF1E04)();
 void FUN_004373a0();
 void FUN_0043cd40();
@@ -572,11 +559,11 @@ FeslElem88 *FeslVec88::FUN_0043F290(unsigned count, FeslElem88 *srcFirst, FeslEl
 
 // From src/ThirdParty_Fesl/0x0043FAD0_FUN_0043FAD0.cpp
 // FUNCTION: 0x0043FAD0
-void Fesl::FeslDate::FUN_0043FAD0(void *p)
+void Fesl43CSortedList::FUN_0043FAD0(void *p)
 {
     if (p)
         DAT_00BF1E04 = (void (*)())p;
-    FeslDate_Constructor_or_Destructor(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
+    FUN_0043EE20(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
     DAT_00BF1E04 = FUN_004373a0;
 }
 

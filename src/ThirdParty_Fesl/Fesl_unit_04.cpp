@@ -1,3 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/Allocator.h"
+#include "Fesl/FeslDateTime.h"
+#include <EASTL/allocator.h>
 #include <stdio.h>
 struct FeslBuf
 {
@@ -55,18 +59,6 @@ class FeslChunkFlag
     int data[3];
     FeslChunkFlag(FeslTagOwner *);
 };
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    virtual void f0();
-    int a, b;
-    FeslDateTime() throw();
-    FeslDateTime(const FeslDateTime &);
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct FeslU04Achievement
 {
     char name[32];
@@ -80,19 +72,17 @@ class FeslIterator
   public:
     bool FUN_004261B0(FeslU04Achievement *);
 };
-namespace Physics
-{
-class MemoryReadStream
-{
-  public:
-    int a;
-    void vfunction8(const char *);
-};
-} // namespace Physics
 struct List
 {
     List *next;
     List *prev;
+};
+struct ListHead : List
+{
+    __forceinline ListHead()
+    {
+        memset(this, 0, sizeof(List));
+    }
 };
 struct Allocator
 {
@@ -101,12 +91,10 @@ struct Allocator
 struct EntryList
 {
     virtual void f0();
-    List list;
-    Physics::MemoryReadStream allocator;
-    EntryList()
+    ListHead list;
+    eastl::allocator allocator;
+    EntryList() : allocator("EASTL list")
     {
-        memset(&list, 0, sizeof(list));
-        allocator.vfunction8("EASTL list");
         list.next = &list;
         list.prev = &list;
     }
@@ -233,22 +221,6 @@ void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
     }
 }
 
-namespace Fesl
-{
-struct Allocator
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual unsigned char *Alloc(unsigned, int);
-    virtual void Free(void *, int);
-    static Allocator *GetInstance();
-};
-} // namespace Fesl
 struct Src
 {
     int pad[9];
@@ -305,18 +277,18 @@ void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int
     if (!keys)
     {
         unsigned size = (count + 8) * 32;
-        unsigned char *buffer = Fesl::Allocator::GetInstance()->Alloc(size, 2);
+        unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         fields.FUN_00424460(buffer, size);
         FUN_0041E250()->v1()->v10(&fields, pairs, count, 0, 0, 0, 0);
         FUN_00443B80((Src *)&fields, values);
-        Fesl::Allocator::GetInstance()->Free(buffer, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
     else
     {
         unsigned size = (count + 9) * 32;
-        unsigned char *buffer = Fesl::Allocator::GetInstance()->Alloc(size, 2);
+        unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         fields.FUN_00424460(buffer, size);
-        FeslU04Entry *entries = (FeslU04Entry *)Fesl::Allocator::GetInstance()->Alloc(count * 16, 2);
+        FeslU04Entry *entries = (FeslU04Entry *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2);
         unsigned i = 0;
         if (i < count)
         {
@@ -331,8 +303,8 @@ void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int
         }
         FUN_0041E250()->v1()->v9(&fields, entries, count, 0, 0);
         FUN_00443B80((Src *)&fields, values);
-        Fesl::Allocator::GetInstance()->Free(entries, 2);
-        Fesl::Allocator::GetInstance()->Free(buffer, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
     ((FeslU04Class *)&fields)->Init();
 }

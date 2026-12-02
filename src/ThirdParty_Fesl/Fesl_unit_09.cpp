@@ -24,15 +24,12 @@ struct FeslFields;
 struct FeslU09OnlineFeatures;
 typedef void(__thiscall *Callback)(void *, int);
 typedef void (__thiscall FeslU09OnlineFeatures::*MemberCallback)(void *, int);
-namespace Fesl
+struct FeslGroupList
 {
-struct FeslDate
-{
-    FeslDate *next;
-    FeslDate *prev;
-    ~FeslDate();
+    FeslGroupList *next;
+    FeslGroupList *prev;
+    ~FeslGroupList();
 };
-} // namespace Fesl
 struct FeslU09Type
 {
     int data[16];
@@ -97,7 +94,7 @@ void FUN_00432020(void *, int);
 struct FeslU09OnlineFeatures
 {
     char pad[0x94];
-    Fesl::FeslDate date;
+    FeslGroupList groups;
     int unk9c;
     int unka0[16];
     void FUN_0043BE50(int, int, int, int);
@@ -108,8 +105,8 @@ struct FeslU09OnlineFeatures
 // FUNCTION: 0x0043BE50
 void FeslU09OnlineFeatures::FUN_0043BE50(int a, int b, int c, int d)
 {
-    Fesl::FeslDate *p = &date;
-    p->~FeslDate();
+    FeslGroupList *p = &groups;
+    p->~FeslGroupList();
     p->next = p;
     p->prev = p;
     do
