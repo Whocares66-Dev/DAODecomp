@@ -224,11 +224,3 @@ bool ObjectView::FUN_00991C50(unsigned value)
     }
     return changed;
 }
-
-// From src/ThirdParty_Scaleform/0x00993AD0_FUN_00993AD0.cpp
-// FUNCTION: 0x00993AD0
-void __fastcall FUN_00993AD0(Table **owner)
-{
-    if (*owner)
-        clear(owner, (*owner)->count);
-}

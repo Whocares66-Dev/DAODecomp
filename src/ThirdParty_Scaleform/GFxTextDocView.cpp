@@ -25,7 +25,6 @@ void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::
 #include "gfx/Text/GFxTextEditorKit.h"
 
 #include "gfx/GFxFontManager.h"
-template <> void GFxTextDocView::FontCache::container::clear();
 template <>
 void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
@@ -36,7 +35,6 @@ template <>
 void GFxTextDocView::FontCache::container::add<
     GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > >(
     const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > &);
-extern GFxFontHandle *__fastcall FUN_0099E950(GFxFontManager *);
 
 #define GFX_BULLET_CHAR_CODE 0x25CF
 #define GFX_BULLET_CHAR_ADVANCE 15
@@ -2150,7 +2148,7 @@ GFxFontHandle *GFxTextDocView::FindFont(FindFontInfo *pfontInfo)
                                        searchInfo.Info.ToCStr());
                         RTFlags |= RTFlags_FontErrorDetected;
                     }
-                    pfontInfo->pCurrentFont = *FUN_0099E950(pfontMgr);
+                    pfontInfo->pCurrentFont = *pfontMgr->GetEmptyFont();
                 }
             }
 
@@ -2912,3 +2910,6 @@ GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *f
 // FUNCTION: 0x009966F0 GFxTextDocView::GetCharIndexAtPoint
 
 // FUNCTION: 0x00990ED0 GFxTextDocView::ParseHtml
+
+// FUNCTION: 0x00993AD0 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> > >::clear
+template void GFxTextDocView::FontCache::container::clear();
