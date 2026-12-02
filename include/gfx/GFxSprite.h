@@ -543,23 +543,20 @@ class GASMovieClipObject : public GASObject
         GUNUSED(scArg);
         commonInit();
     }
+    // Inlined into GASPrototype<GASMovieClipObject>'s constructor 0x0096D020 (Set__proto__, then commonInit).
     GASMovieClipObject(GASStringContext *psc, GASObject *pprototype) : GASObject()
     {
-        commonInit();
         Set__proto__(psc, pprototype);
+        commonInit();
     }
 
   public:
-    GASMovieClipObject(GASEnvironment *penv); // 0x00939DF0
-    GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
-    {
-        commonInit();
-        GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
-        Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
-    }
+    GASMovieClipObject(GASEnvironment *penv);                             // 0x00939DF0
+    GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg); // 0x0096C8E0
 
-    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
-                           const GASPropFlags &flags = GASPropFlags());
+    // vftable 0x00B4AF2C keeps GASObject::SetMember; the override is SetMemberRaw (slot 12).
+    virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                              const GASPropFlags &flags = GASPropFlags()); // 0x0096A240
 
     virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
 

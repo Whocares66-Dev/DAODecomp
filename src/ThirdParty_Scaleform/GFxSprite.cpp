@@ -2707,17 +2707,6 @@ static void GFx_SpriteMoveTo(const GASFnCall &fnArg)
     }
 }
 
-bool GASMovieClipObject::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
-                                   const GASPropFlags &flagsArg)
-{
-
-    GPtr<GFxSprite> sprVar = GetSprite();
-    if (!sprVar || sprVar->GetASRootMovie() != sprVar)
-        TrackMemberButtonHandler(envArg->GetSC(), nameArg);
-
-    return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
-}
-
 // FUNCTION: 0x0096A660
 GRectF GFxSprite::GetBounds(const Matrix &transformArg) const
 {
