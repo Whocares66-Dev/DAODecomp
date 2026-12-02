@@ -1258,7 +1258,7 @@ int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
         SetTag(tag);
     ECBase::ECString name;
     static_cast<ResRef *>(resref)->ToString(&name);
-    if (!ECFileAccess::Aliases::Get()->HasExtensionOfThree(name))
+    if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
     {
         name.append(L".");
         int type = 0x7e9;

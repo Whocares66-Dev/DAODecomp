@@ -31,6 +31,7 @@ Succinct reference for how `DAODecomp`'s whole-program measuring link works and 
 ## 3. Header & Specialization Perturbation Hazards
 
 - **Declaration-count sensitivity:** VC8 SP1 breaks register-allocator ties using internal symbol declaration order. Adding a new method or specialization to high-reach headers (`include/Map.h`, `include/ECBase/ECList.h`, `include/MessageFactoryRegistry.h`) can flip a register in unrelated functions such as `Store::Store` (`0x007ED830`) or `BuildPrimitiveBlueprint` (`0x00557590`).
+  - A needed new declaration can be paid for by removing a duplicate one: `~Aliases()` (0x004CA610) in `include/ECFileAccess/Aliases.h` flipped `Store::Store` and `TextureManager::Load` (0x00845D80, which then also emitted SynchSafePointer calls out of line); dropping the second declarations of `Find` (0x004CA8D0) and `HasExtensionOfThree` (0x004CA910) restored both.
   - **Fix:** Place rare explicit specializations in a narrow opt-in header included only where needed (e.g., `include/ECBase/ECListDirectoryEntry.h`), and always verify wide header edits with `build_objs.py` + `measure_link.py`.
 - **`full_generality` member pointers:** Headers like `Messages/Private/MemberFunctionMessageHandler.h` enable `/vmg`-style general member pointers (16 bytes). Any single-inheritance 4-byte member-function pointer `typedef` must be declared *above* that `#include`.
 - **`__declspec(noalias)` on widely used readers:** Valid only when verified across all transitive includers via a full `build_objs.py` + `measure_link.py` rebuild (`0` failed, `0` new diffs).

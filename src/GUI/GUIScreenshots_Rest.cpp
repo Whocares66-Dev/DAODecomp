@@ -85,7 +85,7 @@ inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
-    return *static_cast<const ECBase::ECString *>(ECFileAccess::Aliases::Get()->Find(&name));
+    return ECFileAccess::Aliases::Get()->Find(name);
 }
 
 #ifdef DeleteFile

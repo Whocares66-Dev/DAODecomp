@@ -26,15 +26,14 @@ class Aliases
     static Aliases *Get();                                      // 0x004C0010
     bool Add(void *name, void *path);                           // 0x004CA620
     void Clear();                                               // 0x004CA590
-    const void *Find(const void *name);                         // 0x004CA8D0
     const ECBase::ECString &Find(const ECBase::ECString &name); // 0x004CA8D0
     ECBase::ECString Path(const ECBase::ECString &name);        // 0x004CA780
     ECBase::ECString GetExtensionForType(int *type);            // 0x004C9E30
     bool Remove(void *name);                                    // 0x004CA710
     // 0x004CA910: whether the name has a three-letter extension (a '.' four
     // characters from the end); __thiscall on Aliases::Get()'s result, the body
-    // never reads ecx (CCItem::LoadTemplate 0x00755820, CResGFF::CResGFF 0x00A37AB0)
-    bool HasExtensionOfThree(const ECBase::ECString &name);
+    // never reads ecx (CCItem::LoadTemplate 0x00755820, CResGFF::CResGFF 0x00A37AB0);
+    // it sets all of eax, both callers test only al
     int HasExtensionOfThree(const ECBase::ECString *name);
 
     AliasNode *head; // +0x0

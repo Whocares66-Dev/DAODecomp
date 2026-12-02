@@ -90,7 +90,7 @@ inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
-    return *static_cast<const ECBase::ECString *>(ECFileAccess::Aliases::Get()->Find(&name));
+    return ECFileAccess::Aliases::Get()->Find(name);
 }
 
 #ifdef DeleteFile
@@ -225,7 +225,7 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
             req.description = *(*b)[i].GetValueAddress();
             {
                 ECBase::ECString name(L"SCREENSHOTS");
-                req.directory = *static_cast<const ECBase::ECString *>(ECFileAccess::Aliases::Get()->Find(&name));
+                req.directory = ECFileAccess::Aliases::Get()->Find(name);
             }
             if (EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req) < 0)
             {
