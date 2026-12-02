@@ -3,6 +3,11 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxCharacter.h"
 
+// GAS_Invoke destroys its call frame inline.
+inline GASFnCall::~GASFnCall()
+{
+}
+
 // FUNCTION: 0x00933F40
 GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffixStrArg)
 {
@@ -32,4 +37,24 @@ GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffi
             }
         }
     }
+}
+
+// FUNCTION: 0x00934120
+bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisPtr, GASEnvironment *penv, int nargs,
+                int firstArgBottomIndex, const char *pmethodName)
+{
+    GASFunctionRef func = method.ToFunction(penv);
+    if (presult)
+        presult->SetUndefined();
+    if (func != NULL)
+    {
+        func.Invoke(GASFnCall(presult, thisPtr, penv, nargs, firstArgBottomIndex), pmethodName);
+        return true;
+    }
+    else
+    {
+        if (penv && penv->IsVerboseActionErrors())
+            penv->LogScriptError("Error: Invoked method is not a function\n");
+    }
+    return false;
 }
