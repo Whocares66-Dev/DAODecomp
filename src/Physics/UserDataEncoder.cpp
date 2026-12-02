@@ -54,6 +54,8 @@ Physics::UserDataEncoder::~UserDataEncoder()
 
 // Emitted by VC8 with the vftable.
 // FUNCTION: 0x00827030 Physics::UserDataEncoder::`scalar deleting destructor'
+// The base's inline virtual, emitted with its vftable.
+// FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
 
 // FUNCTION: 0x0082A2B0
 Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene) : actorRecords(0), shapeRecords(0), unk2C(0)

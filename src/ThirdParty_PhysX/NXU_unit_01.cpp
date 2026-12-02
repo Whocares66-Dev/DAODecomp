@@ -3,26 +3,6 @@
 #endif
 #include <../../../Tools/NxuStream2/NXU_helper.h>
 
-// Default virtual callback on NXU_userNotify: returns true to execute the scene
-// instance.
-namespace
-{
-struct NXU_userNotifyInstantiator : public NXU_userNotify
-{
-    NXU_userNotifyInstantiator()
-    {
-    }
-};
-} // namespace
-
-// From src/ThirdParty_PhysX/0x00821570_FUN_00821570.cpp
-// FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
-void Instantiate_NXU_userNotify()
-{
-    NXU_userNotifyInstantiator dummy;
-    (void)dummy;
-}
-
 #include <NxPhysics.h>
 #include <../../../Tools/NxuStream2/NXU_schema.h>
 

@@ -24,6 +24,11 @@ void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
     return ECMemory::ReallocateOrAllocate(memory, size);
 }
 
+// The base's inline virtuals, emitted with its vftable (PhysicsAllocator's
+// constructor stores it first).
+// FUNCTION: 0x00818770 NxUserAllocator::mallocDEBUG
+// FUNCTION: 0x00818790 NxUserAllocator::malloc
+
 // Taking the address emits the out-of-line copy of the inline singleton getter.
 // FUNCTION: 0x008192E0 Physics::PhysicsAllocator::Get
 Physics::PhysicsAllocator *(*GetPhysicsAllocator)() = &Physics::PhysicsAllocator::Get;

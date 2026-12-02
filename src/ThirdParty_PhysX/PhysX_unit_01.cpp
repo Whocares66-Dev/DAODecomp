@@ -11,27 +11,6 @@ NxTriangleMeshShapeDesc instance;
 // FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
 NxPointInPlaneJointDesc jointDescriptor;
 
-// Base virtual destructor of PhysX NxEffectorDesc: restores vftable pointer and
-// returns.
-namespace
-{
-struct NxEffectorDescInstantiator : public NxEffectorDesc
-{
-    NxEffectorDescInstantiator() : NxEffectorDesc(NX_EFFECTOR_SPRING_AND_DAMPER)
-    {
-    }
-};
-} // namespace
-
-// From src/ThirdParty_PhysX/0x00837760_FUN_00837760.cpp
-// FUNCTION: 0x00837760 NxEffectorDesc::~NxEffectorDesc
-void Instantiate_NxEffectorDesc(NxEffectorDesc *p)
-{
-    NxEffectorDescInstantiator dummy;
-    (void)dummy;
-    p->~NxEffectorDesc();
-}
-
 #include <../../../Tools/NxuStream2/NXU_schema.h>
 
 // From src/ThirdParty_PhysX/0x0089E430_NXU_EnumToString.cpp
