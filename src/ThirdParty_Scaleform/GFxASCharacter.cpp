@@ -648,3 +648,11 @@ GFxASCharacter::~GFxASCharacter()
     if (pGeomData)
         delete pGeomData;
 }
+
+// FUNCTION: 0x0097FA10
+void GFxASCharacter::CloneInternalData(const GFxASCharacter *src)
+{
+    if (src->pGeomData)
+        SetGeomData(*src->pGeomData);
+    EventHandlers = src->EventHandlers;
+}

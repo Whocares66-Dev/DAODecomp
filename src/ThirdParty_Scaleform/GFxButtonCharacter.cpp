@@ -289,3 +289,35 @@ bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
     }
     return handled;
 }
+
+// FUNCTION: 0x00970C60
+bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) const
+{
+    if (IsHitTestDisableFlagSet())
+        return false;
+    if ((hitTestMask & HitTest_IgnoreInvisible) && !GetVisible())
+        return false;
+    if (!DoesScale9GridExist())
+    {
+        if (!GetBounds(Matrix()).Contains(pt))
+            return false;
+        if (!(hitTestMask & HitTest_TestShape))
+            return true;
+    }
+    for (UPInt i = 0; i < pDef->ButtonRecords.size(); i++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if (rec.CharacterId == GFxResourceId::InvalidId || !(rec.Flags & GFxButtonRecord::Flag_HitTest))
+            continue;
+        GFxCharacter *ch = RecordCharacter[i];
+        if (ch && (!(hitTestMask & HitTest_IgnoreInvisible) || ch->GetVisible()))
+        {
+            Matrix m = ch->GetMatrix();
+            GPointF a;
+            m.TransformByInverse(&a, pt);
+            if (ch->PointTestLocal(a, hitTestMask))
+                return true;
+        }
+    }
+    return false;
+}

@@ -52,6 +52,10 @@ GASCFunctionObject::GASCFunctionObject(GASStringContext *psc) : GASFunctionObjec
 {
 }
 
+GASCFunctionObject::GASCFunctionObject(GASEnvironment *penv) : GASFunctionObject(0), pFunction(0)
+{
+}
+
 // FUNCTION: 0x00981890
 GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw()
     : GASFunctionObject(0), pFunction(func)
