@@ -1,6 +1,7 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
@@ -18,16 +19,6 @@ namespace XMLParser2
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
-
-namespace Graphics
-{
-class MaterialObjectInstance
-{
-  public:
-    int pad0[0x38];
-    MaterialObjectInstance(Handle *p);
-};
-} // namespace Graphics
 
 // From
 // src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
