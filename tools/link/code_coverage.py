@@ -735,8 +735,8 @@ def comdat_copies(cov, results, jobs):
 
 def identical_names(link_dir=None, out=None, jobs=8):
     """{name: exe address} for every function of ours (not annotated) the pairing above finds identical to the exe's
-    code, whatever proved the pair (learned binding, address library, propagation, adjacency, references), when the
-    name's identical pairs agree on one address. Read from out/code_pairs.jsonl; the pairing runs first when that is
+    code (or another object's copy of it is), whatever proved the pair (learned binding, address library, propagation,
+    adjacency, references), when the name's identical pairs agree on one address. Read from out/code_pairs.jsonl; the pairing runs first when that is
     missing or older than the measuring link's map. Used by tools/link/layout.py for the final link's /ORDER."""
     link_dir = Path(link_dir or L.LINK / 'plain')
     out = Path(out or L.ROOT / 'build' / 'exe')
@@ -750,10 +750,12 @@ def identical_names(link_dir=None, out=None, jobs=8):
     got = defaultdict(set)
     with open(pairs, encoding='utf-8') as f:
         for line in f:
-            if '"identical"' not in line:
+            if '"identical"' not in line and '"exe_copy_in": ["' not in line:
                 continue
             r = json.loads(line)
-            if r['status'] == 'identical':
+            # a differing pair where another object's copy has the exe's bytes (comdat_copies) counts too: the
+            # final link can keep that copy (tools/link/layout.py kept_copies)
+            if r['status'] == 'identical' or r.get('exe_copy_in'):
                 for n in r['names']:
                     got[n].add(int(r['exe'], 16))
     return {n: next(iter(a)) for n, a in got.items() if len(a) == 1}
