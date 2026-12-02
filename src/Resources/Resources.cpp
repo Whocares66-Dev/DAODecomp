@@ -93,13 +93,6 @@ ECBase::ECString __stdcall Resources::BuildPackageFolder(const ECBase::ECString 
     return path;
 }
 
-// From src/Resources/0x00A3D200_Resources_Resources.cpp
-// FUNCTION: 0x00A3D200
-Resources::Resources()
-{
-    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
-}
-
 const wchar_t *Resources::s_coreRimNames[4] = {L"global.rim", L"designerscripts.rim", L"guiglobal.rim",
                                                L"globalvfx.rim"};
 int Resources::s_coreRimTags[4] = {5, 5, 2, 12};

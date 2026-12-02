@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A3C9E0..0x00A3D220 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // GeodesicSphere: the shared unit-sphere mesh (Physics::GetGeodesicSphere's
 // s_sphere). Its vertex array at +0x0 has a 16-byte stride (16-aligned
 // 3-vectors); +0x4 is the vertex count.
@@ -9,6 +12,40 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
+#include "Resources.h"
+#include "EclipseGame.h"
+#include "CClientExoApp.h"
+#include "ECResMan/ResourceSource.h"
+#include <stddef.h>
+
+namespace
+{
+typedef Resources StdLayoutClass0;
+
+typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 : -1];
+
+} // namespace
+
+// Literal temporaries use integer storage to preserve VC8's original /GS
+// classification.
+class ResourceStringTemporary
+{
+    int storage[7];
+
+  public:
+    __forceinline ResourceStringTemporary(const wchar_t *const &text)
+    {
+        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~ResourceStringTemporary()
+    {
+        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
+    }
+    __forceinline ECBase::ECString *operator&()
+    {
+        return reinterpret_cast<ECBase::ECString *>(storage);
+    }
+};
 
 // FUNCTION: 0x00A3C9E0
 void *GeodesicSphere::GetRandomVertex()
@@ -149,4 +186,11 @@ GeodesicSphere::GeodesicSphere(int levels)
             dst->FUN_005198D0(false);
         }
     }
+}
+
+// From src/Resources/0x00A3D200_Resources_Resources.cpp
+// FUNCTION: 0x00A3D200
+Resources::Resources()
+{
+    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
 }
