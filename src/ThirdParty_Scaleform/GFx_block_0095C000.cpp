@@ -252,30 +252,6 @@ char GFxMorphCharacterDef::FUN_0095C3E0(float *point, bool shape, GFxCharacter *
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0095D190_FUN_0095D190.cpp
-// FUNCTION: 0x0095D190
-void Object::FUN_0095D190(float a, float b, int c, int d, int e)
-{
-    unkC = a;
-    unk10 = b;
-    unk0 = c;
-    unk4 = d;
-    unk8 = e;
-    embedded.FUN_0095CEE0(0);
-}
-
-// From src/ThirdParty_Scaleform/0x0095D1F0_FUN_0095D1F0.cpp
-// FUNCTION: 0x0095D1F0
-Obj *__fastcall FUN_0095D1F0(Obj *self)
-{
-    int *p = &self->unk14;
-    for (int i = 0; i < 3; ++i)
-        p[i] = 0;
-    self->unk20 = 0;
-    self->FUN_0095D190(0.0f, 0.0f, 0, 0, 0);
-    return self;
-}
-
 // From src/ThirdParty_Scaleform/0x0095E300_FUN_0095E300.cpp
 // FUNCTION: 0x0095E300
 ResourceHandle &ResourceHandle::operator=(const ResourceHandle &other)

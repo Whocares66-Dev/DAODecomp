@@ -478,3 +478,45 @@ GFxMorphCharacterDef::Edge::Edge() : Cx(0), Cy(0), Ax(0), Ay(0)
 // FUNCTION: 0x0095D130 std::garray_base<GFxMorphCharacterDef::Edge,std::garray<GFxMorphCharacterDef::Edge> >::operator=
 // FUNCTION: 0x0095D1C0 std::garray_base<GFxFillStyle,std::garray<GFxFillStyle> >::push_back
 // FUNCTION: 0x0095D220 std::garray<GFxMorphCharacterDef::Path>::resize_impl
+
+// FUNCTION: 0x0095BA50
+void GFxMorphCharacterDef::Edge::AddForTessellation(GCompoundShape *pcompoundShape) const
+{
+    pcompoundShape->AddCurve(Cx, Cy, Ax, Ay);
+}
+
+// FUNCTION: 0x0095BB00
+void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundShape) const
+{
+    // the shape's style indices are zero-based
+    pcompoundShape->BeginPath(Fill0 - 1, Fill1 - 1, Line - 1, Ax, Ay);
+    UInt count = (UInt)Edges.size();
+    for (UInt i = 0; i < count; i++)
+        Edges[i].AddForTessellation(pcompoundShape);
+}
+
+// FUNCTION: 0x0095D190
+void GFxMorphCharacterDef::Path::Reset(Float ax, Float ay, UInt fill0, UInt fill1, UInt line)
+{
+    Ax = ax;
+    Ay = ay;
+    Fill0 = fill0;
+    Fill1 = fill1;
+    Line = line;
+    Edges.resize(0);
+}
+
+// FUNCTION: 0x0095D1F0
+GFxMorphCharacterDef::Path::Path() : NewShape(false)
+{
+    Reset(0, 0, 0, 0, 0);
+}
+
+// FUNCTION: 0x0095DB60
+GFxMorphCharacterDef::GFxMorphCharacterDef() : LastRatio(-1.0f), pMesh(0)
+{
+    pShape1 = new GFxConstShapeNoStyles();
+    pShape2 = new GFxConstShapeNoStyles();
+}
+
+// FUNCTION: 0x0095DD50 GFxMorphCharacterDef::`scalar deleting destructor'
