@@ -37,6 +37,10 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialState.h"
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/Morph.h"
 #include "Multithreading/TaskQueue.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
@@ -1003,6 +1007,43 @@ template void *ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At(u
 
 // FUNCTION: 0x007AF0A0 ECBase::ECDynArray<Attribute<int> >::Resize
 template void ECBase::ECDynArray<Attribute<int> >::Resize(unsigned int);
+
+// These four share one executable body (0x0057AB20): an index check, then the element's erase.
+// FUNCTION: 0x0057AB20
+template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template <>
+void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template <>
+void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template <>
+void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
 
 // FUNCTION: 0x00807AE0
 template <> void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::FUN_00807AE0(unsigned int index)

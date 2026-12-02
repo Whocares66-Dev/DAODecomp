@@ -18,10 +18,13 @@ template <> void AttributePointers::_Tidy() throw();
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
 template <> TokenPaths::vector(unsigned);
-template <> TokenPaths::~vector();
+template <> __declspec(nothrow) void TokenPaths::_Tidy();
 
 template <> ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray();
+// FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray
+template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray()
+{
+}
 
 static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
 {
