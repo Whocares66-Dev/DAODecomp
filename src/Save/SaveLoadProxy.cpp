@@ -64,7 +64,6 @@
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
-
 namespace
 {
 enum SaveKind
