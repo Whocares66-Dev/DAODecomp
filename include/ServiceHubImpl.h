@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <EASTL/fixed_map.h>
 #include <EASTL/fixed_vector.h>
+#include "Fesl/FeslUnknown_0041CB50.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
 #include "Fesl/FeslUnknown_0041CE70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
@@ -18,15 +19,25 @@ class FeslUnknown_00426A80;
 class FeslUnknown_00427EC0;
 } // namespace Fesl
 
-class ServiceHubImpl
+class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
 {
   public:
     ServiceHubImpl(); // 0x0042FE80
 
     void RemoveListener(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E300
     void FUN_0041E330();                                       // 0x0041E330
-    void Idle();                                               // 0x0042D310
-    void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener);   // 0x0041E2D0, out-of-line AddListener
+    static __forceinline void operator delete(void *p)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
+
+    void Idle();                                             // 0x0042D310
+    void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E2D0, out-of-line AddListener
 
     // Registers listener in the first free slot (inlined by its callers, e.g. 0x004281D0).
     __forceinline void AddListener(Fesl::FeslUnknown_0041D440 *listener)
@@ -43,8 +54,7 @@ class ServiceHubImpl
         }
     }
 
-    virtual ~ServiceHubImpl();                           // slot 0, 0x0042FFB0 (scalar deleting; body
-                                                         // 0x0042F830)
+    virtual ~ServiceHubImpl() throw();                   // slot 0: body 0x0042F830, scalar deleting 0x0042FFB0
     virtual void *GetService0();                         // slot 1, 0x0042F930
     virtual void *GetService8();                         // slot 2, 0x00866CA0
     virtual void *GetService5();                         // slot 3 (folded getter of +0x80)
