@@ -44,6 +44,7 @@ void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
         PropagateScale9GridExists();
 }
 
+// NONMATCHING: 4 bytes differ; the [esp+0x30] load is scheduled before the [esp+0x28] load (exe: after)
 // FUNCTION: 0x009700C0
 GFxButtonCharacter::GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl,
                                        GFxASCharacter *parent, GFxResourceId id)
