@@ -902,7 +902,7 @@ struct DateHolder
     char pad[0x148];
     Fesl::FeslDate date;
 };
-struct Holder
+struct FeslSessionData
 {
     Obj5 *a;
     Obj2 *b;
@@ -940,7 +940,7 @@ struct FeslObject
         }
     } allocator;
     char pad48[0x34];
-    Holder *holder;
+    FeslSessionData *holder;
     void FUN_0042C420();
     void FUN_00435250();
 };
@@ -1310,7 +1310,7 @@ void FeslObject::FUN_00435250()
                 n = *slot;
             }
         } while (n != buckets[count]);
-    Holder *h = holder;
+    FeslSessionData *h = holder;
     if (h)
     {
         h->FUN_00433A90();
