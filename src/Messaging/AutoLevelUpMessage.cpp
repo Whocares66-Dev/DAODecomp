@@ -64,10 +64,3 @@ void *AutoLevelUpMessage::GetName()
     static ECBase::ECString s_name(L"AutoLevelUpMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x007FC7B0_AutoLevelUpMessage_Create.cpp
-// FUNCTION: 0x007FC7B0
-void *AutoLevelUpMessage::Create()
-{
-    return new AutoLevelUpMessage();
-}
