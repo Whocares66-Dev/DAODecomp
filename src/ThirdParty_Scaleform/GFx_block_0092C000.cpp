@@ -238,37 +238,6 @@ void GFxEditTextCharacter::OnEventLoad()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0092D880_FUN_0092D880.cpp
-// FUNCTION: 0x0092D880
-void Buffer::FUN_0092D880(const Pair &value)
-{
-    int next = count + 1;
-    FUN_0096F340(next);
-    Pair *slot = data + next - 1;
-    float y = value.y;
-    slot->x = value.x;
-    slot->y = y;
-}
-
-// From src/ThirdParty_Scaleform/0x0092E1E0_FUN_0092E1E0.cpp
-// FUNCTION: 0x0092E1E0
-void *Holder::Set(void *p)
-{
-    if (value != p)
-    {
-        if (value && active)
-        {
-            active = 0;
-            FUN_00928AD0(value);
-        }
-        value = p;
-    }
-    int nonnull = p != 0;
-    __assume(nonnull < 2);
-    active = reinterpret_cast<bool &>(nonnull);
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x0092F9F0_FUN_0092F9F0.cpp
 // FUNCTION: 0x0092F9F0
 char __fastcall FUN_0092F9F0(const char *self, void *, const char *other)

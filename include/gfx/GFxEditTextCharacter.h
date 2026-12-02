@@ -112,19 +112,26 @@ class GFxEditTextCharacter : public GASTextField
             Owner = false;
         }
         static void Delete(CSSHolder *p); // 0x00928AD0
-        CSSHolderPtr &operator=(CSSHolder *p)
+        // Out of line at 0x0092E1E0 (SetMember 0x0092E340): the owner flag is
+        // computed as owner && p (xor/test/setne), the shape of a Reset with
+        // an owner argument.
+        CSSHolderPtr &Reset(CSSHolder *p = NULL, bool owner = true)
         {
             if (pObject != p)
             {
                 if (pObject && Owner)
                 {
                     Owner = false;
-                    delete pObject;
+                    Delete(pObject);
                 }
                 pObject = p;
             }
-            Owner = (p != NULL);
+            Owner = owner && p;
             return *this;
+        }
+        CSSHolderPtr &operator=(CSSHolder *p)
+        {
+            return Reset(p);
         }
         CSSHolder *operator->() const
         {
@@ -285,6 +292,7 @@ class GFxEditTextCharacter : public GASTextField
             pDocument->SetAutoSizeY();
         else
             pDocument->ClearAutoSizeY();
+        SetVerticalAutoSizeFlag(); // 0x0092AC80 sets 0x2000 on both paths
     }
     void SetDirtyFlag() // emitted out of line at 0x0091FE10 where the caller is
                         // too big to inline it

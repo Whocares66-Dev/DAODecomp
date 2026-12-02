@@ -265,3 +265,5 @@ void GASMouseCtorFunction::NotifyListeners(GASEnvironment *penv, UInt mouseIndex
         }
     }
 }
+
+// FUNCTION: 0x00920130 TwipsToPixels<double>

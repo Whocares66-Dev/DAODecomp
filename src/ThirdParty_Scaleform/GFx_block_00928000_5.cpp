@@ -555,24 +555,6 @@ void __fastcall FUN_0092AC10(unsigned char *p)
         ((ReleaseObject)(*(void ***)((char *)object + 8))[1])(object, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x0092AC80_FUN_0092AC80.cpp
-// FUNCTION: 0x0092AC80
-void __fastcall FUN_0092AC80(S *p)
-{
-    unsigned char b = p->flags & 1;
-    bool active = b && (!(p->obj->flags & 8) || !(p->obj->flags & 4));
-    _ReadWriteBarrier();
-    if (active)
-        FUN_00990B30((unsigned char *)p->obj);
-    else
-        p->obj->flags &= 0xfe;
-    if (b)
-        p->obj->FUN_00990B50();
-    else
-        p->obj->flags &= 0xfd;
-    p->flags |= 0x2000;
-}
-
 // From src/ThirdParty_Scaleform/0x0092B280_FUN_0092B280.cpp
 // FUNCTION: 0x0092B280
 void FUN_0092B280(State *state)

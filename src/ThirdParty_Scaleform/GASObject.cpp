@@ -398,3 +398,5 @@ bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue 
 void GASObject::SetValue(GASEnvironment *, const GASValue &)
 {
 }
+
+// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear

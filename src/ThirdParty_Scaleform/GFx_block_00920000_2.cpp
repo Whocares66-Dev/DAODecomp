@@ -164,22 +164,6 @@ class SlotOwner
 };
 // Constructs a resource reference from a tagged source.
 
-// From src/ThirdParty_Scaleform/0x00920270_FUN_00920270.cpp
-// FUNCTION: 0x00920270
-bool Object::FUN_00920270(Arg *arg, const char *text, int value)
-{
-    bool flag = false;
-    SubContext *sub = &arg->context->sub;
-    Node *node = sub->pool.FUN_00980310(text, strlen(text), 0);
-    ++node->refs;
-    bool result = v12(arg, &node, value, &flag);
-    Node *saved = node;
-    --saved->refs;
-    if (*(&saved->refs) == 0)
-        saved->FUN_009802B0();
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x00920600_FUN_00920600.cpp
 // FUNCTION: 0x00920600
 Unk920600 *__fastcall FUN_00920600(Unk920600 *p)
@@ -206,16 +190,6 @@ void Owner::FUN_00920660(unsigned start, unsigned end)
     else
         n = 0;
     stream->FUN_0098D690(start, n);
-}
-
-// From src/ThirdParty_Scaleform/0x00920730_FUN_00920730.cpp
-// FUNCTION: 0x00920730
-unsigned char ScaleformObject::FUN_00920730()
-{
-    ScaleformData *data = middle->data;
-    if (data != 0)
-        return data->flags;
-    return fallback->flags;
 }
 
 // From src/ThirdParty_Scaleform/0x009223C0_FUN_009223C0.cpp

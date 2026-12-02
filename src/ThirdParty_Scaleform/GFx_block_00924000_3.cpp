@@ -259,34 +259,6 @@ int __cdecl FUN_0091F8A0(const wchar_t *);
 extern const wchar_t DAT_00ADEF14[];
 // Inserts text into the edit text character and updates its selection.
 
-// From src/ThirdParty_Scaleform/0x009244B0_FUN_009244B0.cpp
-// FUNCTION: 0x009244B0
-void ArrayData::FUN_009244B0(unsigned count)
-{
-    unsigned old = size;
-    size = count;
-    for (unsigned i = count; i < old; ++i)
-    {
-        data[i].~Element();
-    }
-
-    unsigned packed = capacity;
-    unsigned cap = packed & 0x3fffffff;
-    if (!count)
-    {
-        ReserveZero(count);
-    }
-    else if (size > cap || size <= (cap >> 1))
-    {
-        FUN_00922B30((size >> 2) + size);
-    }
-
-    for (unsigned i = old; i < count; ++i)
-    {
-        new (data + i) Element;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009248F0_FUN_009248F0.cpp
 // FUNCTION: 0x009248F0
 Value &Value::FUN_009248F0(const Value &other)

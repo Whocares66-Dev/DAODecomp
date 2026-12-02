@@ -268,31 +268,6 @@ struct Array
 };
 // Forwards a valid stored index to the array object's element operation.
 
-// From src/ThirdParty_Scaleform/0x00924320_FUN_00924320.cpp
-// FUNCTION: 0x00924320
-void GFxArrayData::FUN_00924320(unsigned n)
-{
-    unsigned old = size;
-    size = n;
-    for (unsigned i = n; i < old; ++i)
-    {
-        data[i].~Value();
-    }
-    unsigned cap = capacity & 0x3fffffff;
-    if (!n)
-    {
-        ReserveZero(n);
-    }
-    else if (size > cap || size <= (cap >> 1))
-    {
-        FUN_009229C0(size + (size >> 2));
-    }
-    for (unsigned i = old; i < n; ++i)
-    {
-        new (data + i) Value;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00924890_FUN_00924890.cpp
 // FUNCTION: 0x00924890
 void __fastcall FUN_00924890(Holder *h)
@@ -490,15 +465,6 @@ void Array16::FUN_009261F0(unsigned index, const Elem16 *value)
     {
         memcpy(dst, value, 16);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00926EA0_FUN_00926EA0.cpp
-// FUNCTION: 0x00926EA0
-void X::FUN_00926EA0()
-{
-    FUN_00924320(0);
-    if (value)
-        GMemory_Free(value);
 }
 
 // From src/ThirdParty_Scaleform/0x00926F20_FUN_00926F20.cpp

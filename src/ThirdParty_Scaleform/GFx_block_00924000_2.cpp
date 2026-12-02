@@ -302,25 +302,6 @@ struct Owner
     void FUN_00927410();
 };
 
-// From src/ThirdParty_Scaleform/0x009243E0_FUN_009243E0.cpp
-// FUNCTION: 0x009243E0
-void GFxArrayData::FUN_009243E0(unsigned n)
-{
-    unsigned old = size;
-    unsigned count = capacity & 0x3fffffff;
-    size = n;
-    if (!n)
-        ClearCapacity();
-    else if (n > count || n <= count / 2)
-        FUN_009229C0(n + (n >> 2));
-    for (unsigned i = old; i < n; ++i)
-    {
-        Element *p = data + i;
-        if (p)
-            p->unk4 = -1;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00924650_FUN_00924650.cpp
 // FUNCTION: 0x00924650
 Value::Value(const Value &other)
@@ -349,48 +330,6 @@ IndexResult ScaleformThing::FUN_00924770(int value)
     else
         result.index = index;
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00924DD0_FUN_00924DD0.cpp
-// FUNCTION: 0x00924DD0
-void Unnamed00924DD0::FUN_00924DD0(const Unnamed0091FE90 &src)
-{
-    if (!field38)
-    {
-        field38 = new Unnamed0091FE90(src);
-        return;
-    }
-    field38->FUN_0091FE90(src);
-}
-
-// From src/ThirdParty_Scaleform/0x00925040_FUN_00925040.cpp
-// FUNCTION: 0x00925040
-void Array::FUN_00925040(unsigned n)
-{
-    unsigned old = size;
-    size = n;
-    for (unsigned i = n; i < old; ++i)
-        data[i].~Item();
-    unsigned cap = capacity & 0x3fffffff;
-    if (!n)
-        ReserveZero(n);
-    else if (size > cap || size <= (cap >> 1))
-        FUN_00922A50(size + (size >> 2));
-    for (unsigned i = old; i < n; ++i)
-    {
-        Item *p = data + i;
-        if (p)
-            p->Init();
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00926260_FUN_00926260.cpp
-// FUNCTION: 0x00926260
-void ScaleformArray::Append(const void *value)
-{
-    unsigned count = size + 1;
-    FUN_00924320(count);
-    data[count - 1].FUN_00983480(value);
 }
 
 // From src/ThirdParty_Scaleform/0x00926580_FUN_00926580.cpp

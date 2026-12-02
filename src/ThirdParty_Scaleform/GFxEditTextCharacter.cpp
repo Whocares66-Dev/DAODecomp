@@ -1889,3 +1889,22 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
 }
 
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
+
+// FUNCTION: 0x00920110 PixelsToTwips<float>
+// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
+// FUNCTION: 0x00920240 GASString::operator=
+// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
+// FUNCTION: 0x00920650 GFxTextDocView::DocumentListener::Editor_OnCharacter
+// FUNCTION: 0x00920730 GFxEditTextCharacter::IsReadOnly
+// FUNCTION: 0x00920A40 GFxEditTextCharacter::HasStyleSheet
+// FUNCTION: 0x009229C0 std::garray_base<GASValue,std::garray<GASValue> >::reserve
+// FUNCTION: 0x00922A50 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::reserve
+// FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
+// FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
+// FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
+// FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
+// FUNCTION: 0x00926260 std::garray_base<GASValue,std::garray<GASValue> >::push_back
+// FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
+// FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
+// FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
+// FUNCTION: 0x0092E1E0 GFxEditTextCharacter::CSSHolderPtr::operator=
