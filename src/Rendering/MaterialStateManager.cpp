@@ -155,7 +155,8 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
 
     EightByteElement *renderBegin;
     EightByteElement *renderEnd;
-    ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)statePtr->Get())->Console::ConsoleString::GetColor())
+    ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)statePtr->Get())
+         ->Console::ConsoleString::GetColor())
         ->GetRange(&renderBegin, &renderEnd);
 
     GraphicsDriver *driver = GetCurrentDriver();
