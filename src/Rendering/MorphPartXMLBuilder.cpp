@@ -15,11 +15,3 @@ GraphicsStructures::MorphPartXMLBuilder::MorphPartXMLBuilder()
 GraphicsStructures::MorphPartXMLBuilder::~MorphPartXMLBuilder()
 {
 }
-
-// From
-// src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
-// FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttributeMap *attributeMap)
-{
-    morphName = (*attributeMap)[g_morphNameAttribute];
-}

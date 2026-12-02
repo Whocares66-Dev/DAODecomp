@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00589B20..0x00589C90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
@@ -10,7 +13,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-
 // The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
 // in ECX. Keep the two spellings linked until that translation unit is moved.
 #pragma comment(linker,                                                                                                \
@@ -20,93 +22,20 @@
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
+
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
 template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
+
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
-ECBase::ECString g_morphNameAttribute(L"Name");
-ECBase::ECString g_morphBuilderMorExtension(L".mor");
+extern ECBase::ECString g_morphNameAttribute;
 
-// From
-// src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
-// FUNCTION: 0x00587BD0
-GraphicsStructures::MorphBuilderXML::MorphBuilderXML(void *owner) : morph(0), owner(owner), unk18(0)
-{
-}
+extern ECBase::ECString g_morphBuilderMorExtension;
 
-// From
-// src/Rendering/0x00587C00_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
-// FUNCTION: 0x00587C00
-GraphicsStructures::MorphBuilderXML::~MorphBuilderXML()
-{
-    morph = 0;
-    unk18 = 0;
-}
-
-// From
-// src/Rendering/0x00587C20_GraphicsStructures_MorphBuilderXML_TakeMorph.cpp
-// FUNCTION: 0x00587C20
-void *GraphicsStructures::MorphBuilderXML::TakeMorph()
-{
-    void *p = morph;
-    morph = 0;
-    unk18 = 0;
-    return p;
-}
-
-// From
-// src/Rendering/0x005890F0_GraphicsStructures_MorphBuilderXML_StartChildElement.cpp
-// FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
-{
-    if (_wcsicmp(name, L"Morph") == 0)
-    {
-        if (unk18 == 0)
-        {
-            unk18 = 1;
-            ReadAttributes(attributeMap);
-            return this;
-        }
-    }
-    else if (_wcsicmp(name, L"Part") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"TintFile") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && unk18 == 1)
-    {
-        MorphNodeXMLBuilder *p = new MorphNodeXMLBuilder(owner);
-        if (p == 0)
-        {
-            unk18 = 3;
-            delete morph;
-            morph = 0;
-        }
-        else
-        {
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    return 0;
-}
+extern ECBase::ECString g_morphNameAttribute;
 
 // From src/Rendering/0x00589B20_GraphicsStructures_MorphBuilderXML_Load.cpp
 // FUNCTION: 0x00589B20
@@ -210,3 +139,11 @@ static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const EC
 }
 
 } // namespace GraphicsStructures
+
+// From
+// src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
+// FUNCTION: 0x00589C70
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttributeMap *attributeMap)
+{
+    morphName = (*attributeMap)[g_morphNameAttribute];
+}
