@@ -12,6 +12,7 @@
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObjectProto.h"
 #include "gfx/GFxArray.h"
+#include "gfx/Text/GFxTextCore.h"
 
 struct Val8
 {

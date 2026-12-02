@@ -35,6 +35,7 @@ class GFxDoublePrecisionGuard;
 class GFxPlaceObject2;
 class GFxRemoveObject2;
 class GFxSetBackgroundColor;
+class GFxTextAllocator;
 
 class GFxLoader;
 
@@ -379,10 +380,12 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     // +0xD8: the constructor stores a new GFxFontManagerStates (0x28 bytes,
     // vftable 0x00B4C644) made on pSharedState.
     GPtr<GFxFontManagerStates> pFontManagerStates;
-    // +0xDC, +0xE0: zeroed by the constructor; +0xDC is released like the
-    // pointers above by the destructor.
-    GPtr<GRefCountBaseImpl> unkDC;
+    // +0xDC: created on first use by GetTextAllocator (0x00956180); +0xE0 zeroed
+    // by the constructor.
+    GPtr<GFxTextAllocator> pTextAllocator;
     UInt unkE0;
+
+    GFxTextAllocator *GetTextAllocator(); // 0x00956180
 
     GFxLog *GetCachedLog() const
     {
