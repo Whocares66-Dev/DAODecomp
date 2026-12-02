@@ -152,6 +152,8 @@ class GASNumberProto : public GASPrototype<GASNumberObject>
 {
   public:
     GASNumberProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor);
+
+    static void NumberToString(const GASFnCall &fn); // 0x009B3010
 };
 
 class GASNumberCtorFunction : public GASCFunctionObject

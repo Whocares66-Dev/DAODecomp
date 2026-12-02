@@ -2,6 +2,8 @@
 #include "gfx/GFxStage.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxAsBroadcaster.h"
+#include "gfx/GFxRectangle.h"
+#include "gfx/GFxPlayerImpl.h"
 
 // Stage resolves the weak reference inline before reading the viewport.
 template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
@@ -134,6 +136,46 @@ static GINLINE GFxMovieView::AlignType ParseAlign(const GASString &align)
             return GFxMovieView::Align_CenterRight;
     }
     return GFxMovieView::Align_Center;
+}
+
+// A Rectangle object holding a rectangle (Stage.visibleRect and the onResize argument).
+// FUNCTION: 0x009BD810
+GASValue GFxStage_CreateRectangle(GASEnvironment *penv, const GRectF &rect)
+{
+    GASValue result;
+    GPtr<GASRectangleObject> prect = *static_cast<GASRectangleObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle)));
+    prect->SetProperties(penv, GASRect(rect.Left, rect.Top, rect.Right, rect.Bottom));
+    result.SetAsObject(prect);
+    return result;
+}
+
+// FUNCTION: 0x009BDA30
+void GASStageCtorFunction::NotifyOnResize(GASEnvironment *penv)
+{
+    if (penv->CheckExtensions())
+    {
+        GRectF rect = penv->GetMovieRoot()->GetVisibleFrameRect();
+        GASValue visibleRect = GFxStage_CreateRectangle(penv, rect);
+        penv->Push(visibleRect);
+        GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onResize"), 1, penv->GetTopIndex());
+        penv->Drop1();
+    }
+    else
+        GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onResize"), 0, 0);
+}
+
+// FUNCTION: 0x009BDBA0
+void GASStageCtorFunction::NotifyOnResize(const GASFnCall &fn)
+{
+    GASValue stageCtorVal;
+    if (fn.Env->GetGC()->pGlobal->GetMemberRaw(fn.Env->GetSC(), fn.Env->GetBuiltin(GASBuiltin_Stage), &stageCtorVal) &&
+        !stageCtorVal.IsFunctionName())
+    {
+        GASObjectInterface *pstageObj = stageCtorVal.ToObject(fn.Env);
+        if (pstageObj)
+            static_cast<GASStageCtorFunction *>(pstageObj)->NotifyOnResize(fn.Env);
+    }
 }
 
 // FUNCTION: 0x009BDC20

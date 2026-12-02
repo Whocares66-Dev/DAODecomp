@@ -131,6 +131,69 @@ GASString GFxCapabilities_ServerString(GASEnvironment *penv)
     return penv->CreateString(query);
 }
 
+// FUNCTION: 0x009CA6F0
+bool GASCapabilitiesCtorFunction::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    if (penv->IsCaseSensitive())
+    {
+        if (name == "screenResolutionX")
+        {
+            GViewport vp;
+            penv->GetMovieRoot()->GetViewport(&vp);
+            *val = GASValue(vp.BufferWidth);
+            return true;
+        }
+        else if (name == "screenResolutionY")
+        {
+            GViewport vp;
+            penv->GetMovieRoot()->GetViewport(&vp);
+            *val = GASValue(vp.BufferHeight);
+            return true;
+        }
+        else if (name == "hasIME")
+        {
+            GFxIMEManager *pimeManager = penv->GetMovieRoot()->GetIMEManager();
+            *val = GASValue(pimeManager != 0);
+            return true;
+        }
+        else if (name == "serverString")
+        {
+            *val = GASValue(GFxCapabilities_ServerString(penv));
+            return true;
+        }
+    }
+    else
+    {
+        GASStringContext *psc = penv->GetSC();
+        if (psc->CompareConstString_CaseInsensitive(name, "screenResolutionX"))
+        {
+            GViewport vp;
+            penv->GetMovieRoot()->GetViewport(&vp);
+            *val = GASValue(vp.BufferWidth);
+            return true;
+        }
+        else if (psc->CompareConstString_CaseInsensitive(name, "screenResolutionY"))
+        {
+            GViewport vp;
+            penv->GetMovieRoot()->GetViewport(&vp);
+            *val = GASValue(vp.BufferHeight);
+            return true;
+        }
+        else if (psc->CompareConstString_CaseInsensitive(name, "hasIME"))
+        {
+            GFxIMEManager *pimeManager = penv->GetMovieRoot()->GetIMEManager();
+            *val = GASValue(pimeManager != 0);
+            return true;
+        }
+        else if (psc->CompareConstString_CaseInsensitive(name, "serverString"))
+        {
+            *val = GASValue(GFxCapabilities_ServerString(penv));
+            return true;
+        }
+    }
+    return GASFunctionObject::GetMember(penv, name, val);
+}
+
 // FUNCTION: 0x009CA9B0
 GASFunctionRef GASCapabilitiesCtorFunction::Register(GASGlobalContext *pgc)
 {

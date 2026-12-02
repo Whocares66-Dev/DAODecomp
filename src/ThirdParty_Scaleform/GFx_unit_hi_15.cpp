@@ -218,25 +218,3 @@ struct Argument
     char pad[0x18];
     Container *container;
 };
-// Resolves a value and applies the associated object to its container.
-// From src/ThirdParty_Scaleform/0x009BDBA0_FUN_009BDBA0.cpp
-// FUNCTION: 0x009BDBA0
-void FUN_009BDBA0(Argument *arg)
-{
-    Value value;
-    value.type = 0;
-    Data **p = &arg->container->data;
-    Data *data = *p;
-    if (data->context->iface.f13(p, data->field, &value) && value.type != 11)
-    {
-        Object *obj = (Object *)value.FUN_00983120(arg->container);
-        if (obj)
-        {
-            char *p = (char *)obj + 16;
-            if (p)
-                ((Object *)(p - 16))->FUN_009BDA30(arg->container);
-        }
-    }
-    if (value.type >= 5)
-        value.FUN_00983360();
-}

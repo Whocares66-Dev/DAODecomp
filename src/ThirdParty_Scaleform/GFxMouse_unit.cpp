@@ -124,6 +124,21 @@ void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
 }
 
 // Sends the cursor shape for one mouse to the movie's user event handler.
+// FUNCTION: 0x009BF500
+void GASMouseCtorFunction::GetButtonsState(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    UInt mouseIndex = 0;
+    if (fn.NArgs > 0)
+        mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+    if (mouseIndex < proot->GetMouseCursorCount())
+    {
+        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
+        fn.Result->SetNumber((GASNumber)pms->GetButtonsState());
+    }
+}
+
 // FUNCTION: 0x009BF6E0
 bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, UInt cursorType)
 {
