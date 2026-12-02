@@ -36,13 +36,13 @@ void CharacterDataCallback();
 
 } // namespace XMLParser2
 
-void __cdecl XML_SetUserData(void *parser, void *userData);
+extern "C" void __cdecl XML_SetUserData(void *parser, void *userData);
 
-void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
+extern "C" void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
 
-void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
+extern "C" void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
 
-bool __cdecl XML_ParserReset(void *parser, void *encodingName);
+extern "C" bool __cdecl XML_ParserReset(void *parser, void *encodingName);
 
 struct ParserFactory
 {

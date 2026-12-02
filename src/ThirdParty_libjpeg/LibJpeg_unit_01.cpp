@@ -1,4 +1,4 @@
-void jpeg_destroy(void *cinfo);
+extern "C" void jpeg_destroy(void *cinfo);
 // Tail-calls jpeg_destroy.
 // From src/ThirdParty_libjpeg/0x009F4900_FUN_009F4900.cpp
 // FUNCTION: 0x009F4900
@@ -56,8 +56,8 @@ void jinit_marker_reader(jpeg_decompress_struct *cinfo)
 }
 
 struct jpeg_compress_struct;
-int jpeg_quality_scaling(int quality);
-void jpeg_set_linear_quality(jpeg_compress_struct *cinfo, int scale_factor, int force_baseline);
+extern "C" int jpeg_quality_scaling(int quality);
+extern "C" void jpeg_set_linear_quality(jpeg_compress_struct *cinfo, int scale_factor, int force_baseline);
 
 // Sets JPEG quality after converting the quality value to a scale factor.
 // From src/ThirdParty_libjpeg/0x009F7100_FUN_009F7100.cpp
@@ -80,7 +80,7 @@ struct jpeg_compress_struct
     int pad[9];
     int in_color_space;
 };
-void __cdecl jpeg_set_colorspace(jpeg_compress_struct *, int);
+extern "C" void __cdecl jpeg_set_colorspace(jpeg_compress_struct *, int);
 // Selects the output color space from the input color space, or reports an
 // error.
 // From src/ThirdParty_libjpeg/0x009F7530_FUN_009F7530.cpp
@@ -164,7 +164,7 @@ struct Context
     Entropy *unk198;
     OutputFn *unk19C;
 };
-void jzero_far(void *, int);
+extern "C" void jzero_far(void *, int);
 void __fastcall start_iMCU_row(Context *);
 // Processes decoded MCU rows into component output buffers.
 // From src/ThirdParty_libjpeg/0x009F9990_FUN_009F9990.cpp
@@ -326,7 +326,7 @@ struct Jpeg
     Prep *prep;
     Coef *coef;
 };
-void __cdecl jcopy_sample_rows(unsigned char **, int, unsigned char **, int, int, unsigned);
+extern "C" void __cdecl jcopy_sample_rows(unsigned char **, int, unsigned char **, int, int, unsigned);
 static __declspec(noinline) void expand_bottom_edge(unsigned char **rows, unsigned width, int first, int end)
 {
     for (int row = first; row < end; ++row)

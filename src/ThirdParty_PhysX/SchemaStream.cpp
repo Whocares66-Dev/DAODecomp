@@ -11,7 +11,7 @@ unsigned int nxu_fwrite(void *, unsigned int, unsigned int, NXU_FILE *);
 
 namespace NXU
 {
-unsigned int nxu_fread(void *, unsigned int, unsigned int, NXU_FILE *);
+int nxu_fread(void *, int, int, NXU_FILE *);
 }
 
 namespace NXU

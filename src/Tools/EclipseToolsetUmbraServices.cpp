@@ -1,8 +1,8 @@
 #include "Renderer/EclipseToolsetUmbraServices.h"
 
-void *__cdecl malloc(unsigned int size);
+extern "C" void *__cdecl malloc(unsigned int size);
 
-void __cdecl free(void *memblock);
+extern "C" void __cdecl free(void *memblock);
 
 // From
 // src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp

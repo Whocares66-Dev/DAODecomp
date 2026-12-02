@@ -5,11 +5,11 @@
 // Keep the support class's original bases and isolate the file header's bases.
 #include "GZLibFile.h"
 
-int __cdecl inflateInit_(void *, const char *, int);
+extern "C" int __cdecl inflateInit_(void *, const char *, int);
 
-int __cdecl inflate(void *, int);
+extern "C" int __cdecl inflate(void *, int);
 
-int __cdecl inflateEnd(void *);
+extern "C" int __cdecl inflateEnd(void *);
 
 // From src/ThirdParty_Scaleform/0x0090CD80_FUN_0090CD80.cpp
 // FUNCTION: 0x0090CD80

@@ -16,7 +16,7 @@
 
 namespace NXU
 {
-struct NXU_FILE;
+class NXU_FILE;
 class SchemaStream;
 class SchemaClass;
 class NxTri

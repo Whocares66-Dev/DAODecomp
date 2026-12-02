@@ -32,7 +32,7 @@ const char *NXU::EnumToString(NxWheelShapeFlags value)
 // TinyXML 2.4.3 TiXmlBase::StringEqual (NXU copy): does p start with tag?
 #include "NXU/TiXmlBase.h"
 
-int __cdecl tolower(int c);
+extern "C" int __cdecl tolower(int c);
 
 static inline int ToLower(int v, int encoding)
 {

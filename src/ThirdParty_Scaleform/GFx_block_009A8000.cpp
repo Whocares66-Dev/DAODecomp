@@ -8,7 +8,6 @@ __forceinline unsigned int ReadCharacter(const unsigned short *p)
 {
     return *p;
 }
-extern "C" int __cdecl _iswspace(unsigned int);
 struct Token
 {
     int type;
@@ -83,7 +82,7 @@ Token Lexer::FUN_009A8DB0()
     {
         current = Token(10);
     }
-    else if (_iswspace(ReadCharacter(p)))
+    else if (iswspace(ReadCharacter(p)))
     {
         do
         {
@@ -94,7 +93,7 @@ Token Lexer::FUN_009A8DB0()
             }
             ++unk20;
             ++p;
-            if (p == end || !_iswspace(ReadCharacter(p)))
+            if (p == end || !iswspace(ReadCharacter(p)))
                 break;
             ++current.length;
         } while (true);

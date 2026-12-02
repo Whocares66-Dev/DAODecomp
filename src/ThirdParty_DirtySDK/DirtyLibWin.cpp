@@ -34,7 +34,7 @@ unsigned int(__cdecl *g_netTickClock)();
 
 void NetIdleReset();
 
-DWORD __stdcall GetTickCount();
+extern "C" DWORD __stdcall GetTickCount(); // the exe calls the import thunk directly (no dllimport)
 
 // FUNCTION: 0x00444980
 void NetLibIdleThread()
