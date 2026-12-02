@@ -32,6 +32,7 @@
 #include "LockerDownloadRequest.h"
 #include "MapLocationConnection.h"
 #include "MapTrailPoint.h"
+#include "Math/CollisionOutputParameter.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
@@ -787,6 +788,9 @@ template int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 
 // FUNCTION: 0x00641220 ECBase::ECDynArray<GameModeRequest >::InsertAt
 template void ECBase::ECDynArray<GameModeRequest>::InsertAt(GameModeRequest const &, unsigned int);
+
+// FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
+template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve(unsigned int);
 
 // FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command* >::At
 template void *ECBase::ECDynArray<Command *>::At(unsigned int);
