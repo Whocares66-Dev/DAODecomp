@@ -13,6 +13,12 @@ class MaterialObject;
 class Texture;
 } // namespace Graphics
 
+
+// The destructors below release their default value through the body the exe
+// folds per family (Texture's Release, 0x00538F30).
+#pragma comment(linker, "/alternatename:?Release@?$SynchSafePointer@VModelAnimation@Animation@@@Multithreading@@QAEXXZ=?Release@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXXZ")
+#pragma comment(linker, "/alternatename:?Release@?$SynchSafePointer@VMaterialObject@Graphics@@@Multithreading@@QAEXXZ=?Release@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXXZ")
+
 // The name-keyed caches of safe pointers (AnimationManager, MaterialObjectManager,
 // TextureManager): the constructor and destructor stay out of line, one body for
 // every instantiation of 8-byte values.
@@ -28,10 +34,6 @@ template <class T> WStringMap<T>::~WStringMap()
 // FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap
 template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap(
     Multithreading::SynchSafePointer<Animation::AnimationTree>);
-template WStringMap<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::WStringMap(
-    Multithreading::SynchSafePointer<Graphics::MaterialObject>);
-template WStringMap<Multithreading::SynchSafePointer<Animation::ModelAnimation> >::WStringMap(
-    Multithreading::SynchSafePointer<Animation::ModelAnimation>);
 
 // FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap
 template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap();
