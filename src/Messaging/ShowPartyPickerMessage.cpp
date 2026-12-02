@@ -64,3 +64,6 @@ void *ShowPartyPickerMessage::Create()
 {
     return new ShowPartyPickerMessage();
 }
+
+// The implicit destructor (a jump to Message's); the linker folds every message class's copy into this one.
+// FUNCTION: 0x0064DF40 ShowPartyPickerMessage::~ShowPartyPickerMessage

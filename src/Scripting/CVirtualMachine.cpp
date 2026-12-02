@@ -2029,3 +2029,6 @@ int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
     ::operator delete(savedScript);
     return 0;
 }
+
+// The stack's destructor (a jump to Clear), emitted out of line.
+// FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack

@@ -152,6 +152,9 @@ def map_annotations(src, procs):
                           or daodb.strip_templates(squash(p[1]).split('(')[0]).endswith('::' + base))
                      and words <= set(re.findall(r'[A-Za-z_]\w*', squash(p[1])))
                      and (params is None or squash(p[1]).endswith(params) or params in squash(p[1]))]
+            if not cands and re.fullmatch(r'[A-Za-z_]\w*', want):
+                # an `extern "C"` function: the listing has no comment for it and its symbol is the undecorated `_name`
+                cands = [p for p in procs if p[0] == '_' + want and p[1] in ('', 'COMDAT')]
             if len(cands) == 1:
                 out.append((addr, cands[0]))
             elif not cands:

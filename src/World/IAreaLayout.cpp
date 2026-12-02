@@ -383,3 +383,6 @@ bool IAreaLayout::Load(void *name, int arg2)
     }
     return true;
 }
+
+// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into this one.
+// FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray

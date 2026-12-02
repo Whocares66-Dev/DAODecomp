@@ -879,3 +879,6 @@ std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
 }
 
 wchar_t ECBase::ECString::s_emptyChars[2];
+
+// The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
+// FUNCTION: 0x00413800 wmemcmp

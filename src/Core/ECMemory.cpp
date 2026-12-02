@@ -561,3 +561,6 @@ void *__cdecl ECMemory::Reallocate(void *ptr, unsigned int size)
     }
     return result;
 }
+
+// BlockPool's implicit destructor (a jump into ~Pool), emitted out of line for the memory manager's unwind.
+// FUNCTION: 0x004B8AE0 ECPrivate::BlockPool::~BlockPool

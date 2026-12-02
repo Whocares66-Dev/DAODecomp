@@ -3,6 +3,11 @@
 #include "ECBase/ECString.h"
 #include "Resources.h"
 
+// The debugger's handle on the script source: a Resources with no behaviour of its own.
+struct ScriptSourceHandle : Resources
+{
+};
+
 class CVirtualMachine;
 
 // The script debugger (0xC4 bytes, built by CVirtualMachine::RunDebugSession
@@ -88,7 +93,7 @@ class ScriptDebugger
     ECBase::ECString *names;                   // +0x98
     ECBase::ECString *lastVariableValues;      // +0x9C
     ECBase::ECString text;                     // +0xA0
-    Resources res;                             // +0xBC
+    ScriptSourceHandle res;                    // +0xBC
     int curFrame;                              // +0xC0
 };
 

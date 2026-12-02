@@ -445,3 +445,6 @@ IRoomLayout::IRoomLayout()
     poolIds[1] = -1;
     poolIds[3] = -1;
 }
+
+// The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
+// FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray

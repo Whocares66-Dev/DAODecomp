@@ -147,3 +147,6 @@ static __forceinline void ClearCreature(const ECBase::ECString &name)
     SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
     tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
+
+// The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
+// FUNCTION: 0x00733930 GUI::GUICharGenBase::~GUICharGenBase
