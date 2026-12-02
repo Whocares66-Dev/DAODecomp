@@ -689,6 +689,14 @@ GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &clas
     return 0;
 }
 
+// OperatorNew on the global object (the header names this overload OperatorNewRaw: an inline
+// GPtr-returning OperatorNew with the same parameters takes the plain name).
+// FUNCTION: 0x0093BD20
+GASObject *GASEnvironment::OperatorNewRaw(const GASString &className, int nargs, int argsTopOff)
+{
+    return OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
+}
+
 // FUNCTION: 0x0093CC30
 void GASEnvironment::SetLocal(const GASString &name, const GASValue &value)
 {
