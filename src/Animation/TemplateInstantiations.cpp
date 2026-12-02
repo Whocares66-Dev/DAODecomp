@@ -83,8 +83,7 @@ int ModelAnimationTree::FindEntryIndex(const void *nameKey)
 
 // FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
 
-// NONMATCHING: 88 bytes differ; instruction scheduling: the seed load, the seed store and the x87 order of the last two
-// values
+// NONMATCHING: 88 bytes differ; instruction scheduling: the seed load, the seed store and the x87 order of the last two values
 // FUNCTION: 0x008155F0
 template <class T>
 Animation::RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T period, T periodDelta)
