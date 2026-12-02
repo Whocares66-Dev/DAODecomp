@@ -97,6 +97,14 @@ template void GASStringHash<GASValue>::container::add<
     GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref &, size_t);
 
+// GFxMovieRoot's invoke aliases (GASStringHash<InvokeAliasInfo>): inserts a
+// key and value with their hash; a new entry is built from the pair.
+// FUNCTION: 0x00958600 std::ghash_set::add
+// FUNCTION: 0x00953840 std::ghashset_entry::ghashset_entry
+template void GASStringHash<GFxMovieRoot::InvokeAliasInfo>::container::add<
+    GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref &, size_t);
+
 // From src/ThirdParty_Scaleform/0x00961140_FUN_00961140.cpp
 // FUNCTION: 0x00961140 std::ghash_set::begin
 template HashSet8::const_iterator HashSet8::base_class::begin() const;

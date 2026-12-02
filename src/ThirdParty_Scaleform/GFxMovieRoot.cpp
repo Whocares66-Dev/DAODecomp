@@ -11,6 +11,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxIMEManager.h"
+#include "gfx/GFxLoadVars.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -1069,6 +1070,38 @@ GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
     psprite->SetLevel(level);
     SetLevelMovie(level, psprite);
     return psprite;
+}
+
+// FUNCTION: 0x00955E30
+void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen)
+{
+    if (pentry->LoadVarsHolder.ToObject(NULL))
+    {
+        GASLoadVarsObject *ploadVars = static_cast<GASLoadVarsObject *>(pentry->LoadVarsHolder.ToObject(NULL));
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASString str = penv->CreateString(data);
+        ploadVars->SetLoadedBytes(GASNumber(fileLen));
+        ploadVars->NotifyOnData(penv, str);
+    }
+    else
+    {
+        GPtr<GFxASCharacter> ptarget;
+        if (pentry->Level == -1)
+            ptarget = pentry->pCharacter->ResolveCharacter(this);
+        else
+        {
+            ptarget = GetLevelMovie(pentry->Level);
+            if (!ptarget)
+            {
+                ptarget = *CreateEmptySprite(pls, pentry->Level);
+                if (!ptarget)
+                    return;
+            }
+        }
+        if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
+            ((GASLoadVarsObject *)ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
+        GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
+    }
 }
 
 // FUNCTION: 0x009559F0
