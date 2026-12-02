@@ -126,3 +126,19 @@ GASString GASString::ToLower() const
 }
 
 // FUNCTION: 0x00980CF0 GASString::operator!=
+
+// FUNCTION: 0x00980750
+GASString GASString::ToUpper() const
+{
+    GFxString upper = GFxString(pNode->pData).ToUpper();
+    GASStringManager *manager = pNode->pManager;
+    return GASString(manager->CreateStringNode(upper.ToCStr(), upper.GetSize()));
+}
+
+// FUNCTION: 0x00980870
+GASString GASString::operator+(const GASString &str) const
+{
+    GASStringNode *node = pNode;
+    GASStringManager *manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, str.pNode->pData, str.pNode->Size));
+}

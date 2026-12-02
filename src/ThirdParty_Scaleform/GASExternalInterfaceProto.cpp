@@ -14,6 +14,12 @@ GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
 // FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
 
 // FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype
+// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
+GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASExternalInterface(env);
+}
+
 // FUNCTION: 0x009CBBB0
 GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASObject *prototype,
                                                      const GASFunctionRef &constructor)
@@ -77,3 +83,5 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
     pgc->FlashExternalPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_ExternalInterface), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning

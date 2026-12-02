@@ -199,3 +199,59 @@ bool GASArrayObject::SetMember(GASEnvironment *penv, const GASString &name, cons
     }
     return GASObject::SetMember(penv, name, val, flags);
 }
+
+// FUNCTION: 0x009B5ED0
+void GASArrayObject::MakeDeepCopy()
+{
+    for (UPInt i = 0; i < Elements.size(); ++i)
+    {
+        if (Elements[i])
+            Elements[i] = new GASValue(*Elements[i]);
+    }
+}
+
+// FUNCTION: 0x009B6870
+void GASArrayObject::ShallowCopyFrom(const GASArrayObject &ao)
+{
+    Elements.resize(ao.Elements.size());
+    for (UPInt i = 0, n = Elements.size(); i < n; ++i)
+        Elements[i] = ao.Elements[i];
+}
+
+// FUNCTION: 0x009B69D0
+void GASArrayObject::InsertEmpty(int start, int count)
+{
+    int oldSize = (int)Elements.size();
+    Elements.resize(oldSize + count);
+    if (oldSize)
+    {
+        for (int i = (int)Elements.size() - 1; i >= start + count; --i)
+            Elements[i] = Elements[i - count];
+    }
+    for (int i = 0; i < count; ++i)
+        Elements[start + i] = 0;
+}
+
+// FUNCTION: 0x009B6A50
+void GASArrayObject::PopFront()
+{
+    if (Elements.size() == 0)
+        return;
+    delete Elements[0];
+    for (UPInt i = 1; i < Elements.size(); ++i)
+        Elements[i - 1] = Elements[i];
+    Elements[Elements.size() - 1] = 0;
+    Elements.resize(Elements.size() - 1);
+}
+
+// FUNCTION: 0x009B6F70
+void GASArrayObject::PushBack(const GASValue &val)
+{
+    Elements.push_back(new GASValue(val));
+}
+
+// FUNCTION: 0x009B6FB0
+void GASArrayObject::PushBack()
+{
+    Elements.push_back(0);
+}

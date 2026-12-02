@@ -290,50 +290,6 @@ template <> void TextStyleParserHandler<char>::FUN_009AC070(Input *input, GArray
         GMemory::Free(q);
 }
 
-// From src/ThirdParty_Scaleform/0x009AC2F0_FUN_009AC2F0.cpp
-// FUNCTION: 0x009AC2F0
-int __fastcall FUN_009AC2F0(void *p, void *)
-{
-    return ((*(unsigned char *)((char *)p + 0x2A) & 1) != 0) && (*(int *)((char *)p + 0x20) == 0);
-}
-
-// From src/ThirdParty_Scaleform/0x009AC540_FUN_009AC540.cpp
-// FUNCTION: 0x009AC540
-bool __fastcall FUN_009AC540(char *self, void *, int *context, GASValue *value)
-{
-    GASValue local;
-    ((GASValue *)(self + 0x34))->FUN_00980E50(value->FUN_00983020(&local, 0));
-    FUN_00980BF0((State *)&local);
-    *(unsigned char *)&value = 3;
-    local.type = 10;
-    ((GASObject *)(self + 0x10))->SetMemberRaw(context, (char *)*context + 0x124, &local, &value);
-    if (local.type >= 5)
-        local.FUN_00983360();
-    return true;
-}
-
-// From src/ThirdParty_Scaleform/0x009ADD30_FUN_009ADD30.cpp
-// FUNCTION: 0x009ADD30
-int *FUN_009ADD30::Function(int *out)
-{
-    int *p = items;
-    FUN_009ADD30 *owner;
-    unsigned n;
-    if (!p)
-    {
-        owner = 0;
-        n = 0;
-    }
-    else
-    {
-        n = Scan(p);
-        owner = this;
-    }
-    out[1] = n;
-    out[0] = (int)owner;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x009AE730_FUN_009AE730.cpp
 // FUNCTION: 0x009AE730
 bool __fastcall FUN_009AE730(Object *self)
@@ -388,41 +344,4 @@ bool Obj::FUN_009AE820(unsigned *out)
 void __stdcall FUN_009AF200(int unused)
 {
     FUN_009AF0B0();
-}
-
-// From src/ThirdParty_Scaleform/0x009AF480_FUN_009AF480.cpp
-// FUNCTION: 0x009AF480
-int FUN_009AF480(SearchArray *array, float *key, Comparator *comparator)
-{
-    int low = 0;
-    int count = array->count;
-    if (count > 0)
-    {
-        int **items = array->items;
-        do
-        {
-            int half = count >> 1;
-            int result = comparator->FUN_009AF220(items[half + low], *key);
-            if (result < 0)
-            {
-                low = half + low + 1;
-                count += -1 - half;
-            }
-            else
-            {
-                count = half;
-            }
-        } while (count > 0);
-    }
-    return low;
-}
-
-// From src/ThirdParty_Scaleform/0x009AF820_FUN_009AF820.cpp
-// FUNCTION: 0x009AF820
-int FUN_009AF820(UnknownAt0 *param1, int param2, int param3)
-{
-    int result = FUN_009AF3F0(param1, param2, param3);
-    if (result == param1->unk4)
-        return result + -1;
-    return result;
 }

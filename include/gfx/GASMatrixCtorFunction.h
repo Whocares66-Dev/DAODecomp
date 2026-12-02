@@ -19,7 +19,7 @@ class GASMatrixCtorFunction : public GASCFunctionObject
     GASMatrixCtorFunction(GASStringContext *) : GASCFunctionObject(GASMatrixProto::GlobalCtor)
     {
     }
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009C6500
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009C6500
 };
 
 typedef char GASMatrixCtorFunction_size_check[sizeof(GASMatrixCtorFunction) == 0x34 ? 1 : -1];

@@ -13,3 +13,5 @@ GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, cons
 {
     InitFunctionMembers(psc, DAT_00B50E84, prototype);
 }
+
+// FUNCTION: 0x009B35B0 GASPrototype<GASNumberObject,GASEnvironment>::DoesImplement

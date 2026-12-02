@@ -142,28 +142,6 @@ typedef struct
 } Args;
 // Invokes the object's callback when the flag and object are present.
 
-// From src/ThirdParty_Scaleform/0x00930060_FUN_00930060.cpp
-// FUNCTION: 0x00930060
-void FUN_00930060(State *self)
-{
-    ((Entry *)self->FUN_00983430(0))->FUN_00983A20(self->unk18);
-    double result = _CIasin();
-    unsigned char *state = (unsigned char *)self->unk4;
-    if (*state >= 5)
-        ((Entry *)state)->FUN_00983360();
-    *state = 3;
-    *(double *)(state + 4) = result;
-}
-
-// From src/ThirdParty_Scaleform/0x00931880_FUN_00931880.cpp
-// FUNCTION: 0x00931880
-void __fastcall FUN_00931880(char *object)
-{
-    void *target = *(void **)(object + 0x98);
-    typedef void(__thiscall * Method)(void *);
-    (*(Method **)target)[9](target);
-}
-
 // From src/ThirdParty_Scaleform/0x00933150_FUN_00933150.cpp
 // FUNCTION: 0x00933150
 void FUN_00933150(Data2 *data)
@@ -176,46 +154,4 @@ void FUN_00933150(Data2 *data)
         FUN_009AF210(result);
         result->vtable->method(result, 0);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00933330_FUN_00933330.cpp
-// FUNCTION: 0x00933330
-void *__fastcall FUN_00933330(void **self, void *, void *p, int value)
-{
-    self[0] = 0;
-    if (p)
-    {
-        ((Callback0 **)p)[2][0](p);
-        if (self[0])
-            ((Callback1 **)self[0])[2][1](self[0], 0);
-    }
-    self[0] = p;
-    *(char *)&self[1] = 1;
-    self[2] = (void *)value;
-    return self;
-}
-
-// From src/ThirdParty_Scaleform/0x00933370_FUN_00933370.cpp
-// FUNCTION: 0x00933370
-FUN_00933370_State *__fastcall FUN_00933370(FUN_00933370_State *self, int, FUN_00933370_Argument *p, int value)
-{
-    self->unk0 = 0;
-    if (p)
-    {
-        p->unk8->unk0(p);
-        if (self->unk0)
-            self->unk0->unk8->unk4(self->unk0, 0);
-    }
-    self->unk0 = p;
-    self->unk4 = false;
-    self->unk8 = value;
-    return self;
-}
-
-// From src/ThirdParty_Scaleform/0x00933C10_FUN_00933C10.cpp
-// FUNCTION: 0x00933C10
-void FUN_00933C10(Args *arg, int value, ...)
-{
-    if (arg->unk8 && arg->unk4)
-        arg->unk4->vtable[1](arg->unk4, 0x40, value, &value + 1);
 }

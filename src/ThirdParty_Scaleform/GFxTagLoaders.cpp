@@ -313,9 +313,9 @@ void GSTDCALL GFx_Scale9GridLoader(GFxLoadProcess *load, const GFxTagInfo &)
         if (!resource)
             return;
         if ((resource->GetResourceTypeCode() & 0xff00) == 0x8400)
-            static_cast<GFxButtonCharacterDef *>(resource)->SetScale9Grid(rect);
-        else if ((resource->GetResourceTypeCode() & 0xff00) == 0x8100)
             static_cast<GFxSpriteDef *>(resource)->SetScale9Grid(rect);
+        else if ((resource->GetResourceTypeCode() & 0xff00) == 0x8100)
+            static_cast<GFxButtonCharacterDef *>(resource)->SetScale9Grid(rect);
     }
 }
 
@@ -854,3 +854,8 @@ GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
     GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
     FUN_00910A50,                          // 1005 DefineCompactedFont
 };
+
+// FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
+
+// FUNCTION: 0x009100F0 GFxButtonCharacterDef::SetScale9Grid
+// FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid

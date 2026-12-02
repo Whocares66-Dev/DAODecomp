@@ -38,7 +38,8 @@ class GFxDisasm
     {
         va_list argListVar;
         va_start(argListVar, fmtArg);
-        pLog->LogMessageVarg(MsgType, fmtArg, argListVar);
+        if (pLog) // 0x0092FCD0 tests it
+            pLog->LogMessageVarg(MsgType, fmtArg, argListVar);
         va_end(argListVar);
     }
 
@@ -705,36 +706,19 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
 
   protected:
     void InitStandardMembers();
-    void FUN_0093AD80(GASStringContext *sc, GASObject *package); // 0x0093AD80
-    void FUN_0093AE20(GASStringContext *sc, GASObject *package); // 0x0093AE20
-    void FUN_0093AEC0(GASStringContext *sc, GASObject *package); // 0x0093AEC0
-    void FUN_0093AF60(GASStringContext *sc, GASObject *package); // 0x0093AF60
-    void FUN_0093B000(GASStringContext *sc, GASObject *package); // 0x0093B000
-    void FUN_0093B0A0(GASStringContext *sc, GASObject *package); // 0x0093B0A0
-    void FUN_0093B140(GASStringContext *sc, GASObject *package); // 0x0093B140
-    void FUN_0093B1E0(GASStringContext *sc, GASObject *package); // 0x0093B1E0
-    void FUN_0093B280(GASStringContext *sc, GASObject *package); // 0x0093B280
-    void FUN_0093B320(GASStringContext *sc, GASObject *package); // 0x0093B320
-    void FUN_0093B3C0(GASStringContext *sc, GASObject *package); // 0x0093B3C0
-    void FUN_0093B460(GASStringContext *sc, GASObject *package); // 0x0093B460
-    void FUN_0093B500(GASStringContext *sc, GASObject *package); // 0x0093B500
-    void FUN_0093B5A0(GASStringContext *sc, GASObject *package); // 0x0093B5A0
-    void FUN_0093B640(GASStringContext *sc, GASObject *package); // 0x0093B640
-    void FUN_0093B6E0(GASStringContext *sc, GASObject *package); // 0x0093B6E0
-    void FUN_0093B780(GASStringContext *sc, GASObject *package); // 0x0093B780
-    void FUN_0093B820(GASStringContext *sc, GASObject *package); // 0x0093B820
-    void FUN_0093B8C0(GASStringContext *sc, GASObject *package); // 0x0093B8C0
-    void FUN_0093B960(GASStringContext *sc, GASObject *package); // 0x0093B960
-    void FUN_0093BA00(GASStringContext *sc, GASObject *package); // 0x0093BA00
-    void FUN_0093BAA0(GASStringContext *sc, GASObject *package); // 0x0093BAA0
-    void FUN_0093BB40(GASStringContext *sc, GASObject *package); // 0x0093BB40
-    void FUN_0093BBE0(GASStringContext *sc, GASObject *package); // 0x0093BBE0
-    void FUN_0093BC80(GASStringContext *sc, GASObject *package); // 0x0093BC80
+
   public:
-    // Registers StyleSheet as a class created on first use (LazyClasses) and
-    // names it in package.
-    void FUN_00928B10(GASStringContext *sc, GASObject *package); // 0x00928B10
+    // Registers a built-in class that is created on first use (LazyClasses) and names it in pdest.
+    template <GASBuiltinType ClassId, class CtorFunction>
+    void AddBuiltinClassRegistry(GASStringContext *psc, GASObject *pdest);
 };
+
+template <GASBuiltinType ClassId, class CtorFunction>
+void GASGlobalContext::AddBuiltinClassRegistry(GASStringContext *psc, GASObject *pdest)
+{
+    LazyClasses.add(GetBuiltin(ClassId), GASLazyClassFactory(CtorFunction::Register));
+    pdest->SetMemberRaw(psc, GetBuiltin(ClassId), GASValue(GetBuiltin(ClassId), GASValue::FUNCTION_11));
+}
 
 inline const GASString &GASEnvironment::GetBuiltin(GASBuiltinType btypeArg) const
 {

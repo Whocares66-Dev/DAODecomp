@@ -183,60 +183,6 @@ class GFxDrawingContext : public GRefCountBaseImpl
 };
 // Destroys the embedded drawing context and releases its containing buffer.
 
-// From src/ThirdParty_Scaleform/0x00991A30_FUN_00991A30.cpp
-// FUNCTION: 0x00991A30
-void GFxArrayData::FUN_00991A30(unsigned n)
-{
-    unsigned cap = capacity;
-    unsigned old = size;
-    unsigned count = cap & 0x3fffffff;
-    size = n;
-
-    if (n == 0)
-    {
-        ReserveZero(cap);
-    }
-    else if (n > count || n <= (count >> 1))
-    {
-        FUN_00979560(n + (n >> 2));
-    }
-
-    _ReadWriteBarrier();
-    if (old < n)
-    {
-        unsigned offset = old * sizeof(Entry);
-        unsigned remaining = n - old;
-        do
-        {
-            Entry *p = (Entry *)((char *)data + offset);
-            if (p)
-            {
-                p->unk0 = -1;
-                p->unk4 = 0;
-                p->unk8 = -1;
-                p->unkC = 0;
-                p->unk10 = 0;
-                p->unk14 = 0;
-                p->unk24 = 0;
-            }
-            offset += sizeof(Entry);
-        } while (--remaining);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00991DA0_FUN_00991DA0.cpp
-// FUNCTION: 0x00991DA0
-void Wrapper::Assign(const WrapperSource &source)
-{
-    value = source.inner->value;
-    RefThing **p = source.ref;
-    if (*p)
-        ++(*p)->refCount;
-    if (ref)
-        ref->FUN_00924950();
-    ref = *p;
-}
-
 // From src/ThirdParty_Scaleform/0x00992460_FUN_00992460.cpp
 // FUNCTION: 0x00992460
 void Array::FUN_00992460(unsigned index, const Item &item)
@@ -254,14 +200,4 @@ void Array::FUN_00992460(unsigned index, const Item &item)
         dst->ptr = item.ptr;
         dst->flag = item.flag;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00993B80_FUN_00993B80.cpp
-// FUNCTION: 0x00993B80
-void __fastcall FUN_00993B80(char *p)
-{
-    ((GFxDrawingContext *)(p + 0x1c))->GFxDrawingContext::~GFxDrawingContext();
-    ((void(__thiscall *)(void *, int))FUN_00991A30)(p, 0);
-    if (*(void **)p)
-        GMemory::Free(*(void **)p);
 }

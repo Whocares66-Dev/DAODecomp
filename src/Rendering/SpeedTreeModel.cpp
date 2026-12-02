@@ -1005,8 +1005,6 @@ void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeomet
 }
 } // namespace GraphicsStructures
 
-template <> unsigned short *ECBase::ECDynArray<unsigned short *>::s_default = 0;
-
 // FUNCTION: 0x005355B0
 GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary *lib)
     : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0),

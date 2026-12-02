@@ -621,3 +621,15 @@ GFxFontManagerStates::~GFxFontManagerStates() throw()
     ReleaseState(unk18);
     ReleaseState(unk14);
 }
+
+// FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
+// FUNCTION: 0x00924950 GFxFontHandle::Release
+// FUNCTION: 0x0099DE80 GFxFontHandle::GFxFontHandle
+
+// FUNCTION: 0x0099DF80 GFxFontManager::NodePtr::operator==
+// FUNCTION: 0x0099E000 GFxFontManager::NodePtrHashOp::operator()
+// FUNCTION: 0x0099EB30 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::find_index_alt<GFxFontManager::FontKey>
+// FUNCTION: 0x0099EE00 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::begin
+// FUNCTION: 0x0099EE40 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontManager::NodePtr>
+// FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
+// FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>

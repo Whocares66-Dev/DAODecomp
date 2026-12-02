@@ -4,7 +4,6 @@
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxStandardMemberTable.h"
 #include <math.h>
-void FUN_0097B4E0(float *matrix, float scaleX, float scaleY, float radians);
 extern const char *DAT_00C19D48[15];
 
 bool FUN_0097BA20(const GASString &name, GASStringNodeHolder *lowered);
@@ -46,6 +45,21 @@ bool EmitGetScriptMemberRaw(GFxASCharacter &character, GASStringContext *context
 }
 #pragma inline_depth()
 #include "gfx/GFxPlayerImpl.h"
+
+// Scales and rotates the 2x2 part of a matrix in place (used by the _xscale,
+// _yscale and _rotation setters below).
+// FUNCTION: 0x0097B4E0
+void GFxASCharacter_MatrixScaleAndRotate2x2(GMatrix2D &m, Float sx, Float sy, Float radians)
+{
+    Float cosA = (Float)cos(radians);
+    Float sinA = (Float)sin(radians);
+    Float m00 = m.M_[0][0], m01 = m.M_[0][1];
+    Float m10 = m.M_[1][0], m11 = m.M_[1][1];
+    m.M_[0][0] = sx * (cosA * m00 - sinA * m10);
+    m.M_[0][1] = sy * (cosA * m01 - sinA * m11);
+    m.M_[1][0] = sx * (sinA * m00 + cosA * m10);
+    m.M_[1][1] = sy * (sinA * m01 + cosA * m11);
+}
 
 // FUNCTION: 0x0091FC90 GFxASCharacter::SetBlendMode
 #pragma inline_depth(0)
@@ -352,9 +366,9 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
             number = 0;
             original = 1;
         }
-        FUN_0097B4E0(matrix.M_[0], float(number / (100.0 * original)),
-                     float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
-                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        GFxASCharacter_MatrixScaleAndRotate2x2(matrix, float(number / (100.0 * original)),
+                                               float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
+                                               float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
         SetMatrix(matrix);
         return true;
     }
@@ -374,9 +388,9 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
             number = 0;
             original = 1;
         }
-        FUN_0097B4E0(matrix.M_[0], float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
-                     float(number / (100.0 * original)),
-                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        GFxASCharacter_MatrixScaleAndRotate2x2(matrix, float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
+                                               float(number / (100.0 * original)),
+                                               float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
         SetMatrix(matrix);
         return true;
     }
@@ -395,9 +409,9 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
         matrix.M_[0][2] = Matrix_1.M_[0][2];
         matrix.M_[1][2] = Matrix_1.M_[1][2];
         const double originalRotation = matrix.GetRotation();
-        FUN_0097B4E0(matrix.M_[0], float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
-                     float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
-                     float(rotation * GFC_MATH_PI / 180.0 - originalRotation));
+        GFxASCharacter_MatrixScaleAndRotate2x2(matrix, float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
+                                               float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
+                                               float(rotation * GFC_MATH_PI / 180.0 - originalRotation));
         SetMatrix(matrix);
         return true;
     }
@@ -423,9 +437,9 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
             newScale = 0;
             original = 1;
         }
-        FUN_0097B4E0(matrix.M_[0], float(fabs(newScale / (100.0 * original))),
-                     float(fabs(pGeomData->YScale / (100.0 * matrix.GetYScale()))),
-                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        GFxASCharacter_MatrixScaleAndRotate2x2(matrix, float(fabs(newScale / (100.0 * original))),
+                                               float(fabs(pGeomData->YScale / (100.0 * matrix.GetYScale()))),
+                                               float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
         pGeomData->XScale = fabs(pGeomData->XScale);
         pGeomData->YScale = fabs(pGeomData->YScale);
         SetMatrix(matrix);
@@ -453,9 +467,9 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
             newScale = 0;
             original = 1;
         }
-        FUN_0097B4E0(matrix.M_[0], float(fabs(pGeomData->XScale / (100.0 * matrix.GetXScale()))),
-                     float(fabs(newScale / (100.0 * original))),
-                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        GFxASCharacter_MatrixScaleAndRotate2x2(matrix, float(fabs(pGeomData->XScale / (100.0 * matrix.GetXScale()))),
+                                               float(fabs(newScale / (100.0 * original))),
+                                               float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
         pGeomData->XScale = fabs(pGeomData->XScale);
         pGeomData->YScale = fabs(pGeomData->YScale);
         SetMatrix(matrix);
@@ -677,4 +691,45 @@ void GFxASCharacter::CloneInternalData(const GFxASCharacter *src)
     if (src->pGeomData)
         SetGeomData(*src->pGeomData);
     EventHandlers = src->EventHandlers;
+}
+
+// FUNCTION: 0x0091FC80 GFxASCharacter::IsUsedAsMask
+// FUNCTION: 0x0097AFA0 GFxASCharacter::SetEnabledFlag
+// FUNCTION: 0x0097AFC0 GFxASCharacter::SetTabEnabledFlag
+// FUNCTION: 0x0097AFF0 GFxASCharacter::SetUseHandCursorFlag
+// FUNCTION: 0x0097DF10 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::begin
+// FUNCTION: 0x0097EC80 std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf>
+// FUNCTION: 0x0097F560 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::check_expand
+// FUNCTION: 0x0097F8D0 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::operator=
+
+// FUNCTION: 0x0097C210
+void GFxASCharacter::SetGeomData(const GeomDataType &gd)
+{
+    if (pGeomData)
+        *pGeomData = gd;
+    else
+        pGeomData = new GeomDataType(gd);
+}
+
+// Key events are registered by type only: the handler table's key for an event.
+static inline GFxEventId HandlerKey(const GFxEventId &id)
+{
+    if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+        return GFxEventId(id.Id);
+    return id;
+}
+
+// FUNCTION: 0x0097DF70
+bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const
+{
+    return EventHandlers.get(HandlerKey(id)) != 0;
+}
+
+// FUNCTION: 0x0097B5D0
+void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
+{
+    GASValue prototype;
+    GASStringContext *psc = GetASEnvironment()->GetSC();
+    if (psrcObj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), &prototype))
+        Set__proto__(psc, prototype.ToObject(NULL));
 }

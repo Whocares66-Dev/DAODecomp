@@ -114,17 +114,6 @@ struct FUN_009A6860_Class
 };
 // Reads position and size values and converts them to rectangle coordinates.
 
-// From src/ThirdParty_Scaleform/0x009A4120_FUN_009A4120.cpp
-// FUNCTION: 0x009A4120
-void FUN_009A4120_Class::FUN_009A4120(Source *source)
-{
-    Ref *ref;
-    source->value->FUN_00939640(&ref, 0x13);
-    target.f3c(&source->value, ref);
-    if (ref)
-        ref->vt->release(ref, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009A5FE0_FUN_009A5FE0.cpp
 // FUNCTION: 0x009A5FE0
 void ScaleformWrapper::SetProperties(int object, int *values)

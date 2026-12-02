@@ -333,24 +333,3 @@ void FUN_00954910_Object::FUN_00954910(GASEnvironment *env, const GASValue *valu
     }
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00956140_FUN_00956140.cpp
-// FUNCTION: 0x00956140
-void Owner::FUN_00956140(int value)
-{
-    unsigned i = 0;
-    unsigned n = arr.count;
-    if (!(i < n))
-        return;
-    int *p = arr.data;
-    do
-    {
-        if (*p == value)
-        {
-            arr.FUN_0096B5A0(i);
-            return;
-        }
-        ++i;
-        ++p;
-    } while (i < n);
-}

@@ -900,3 +900,78 @@ GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
         return result;
     }
 }
+
+// FUNCTION: 0x00984C40
+void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)
+{
+    if (IsProperty())
+    {
+        if (env)
+        {
+            if (!V.pProperty->SetterMethod.IsNull())
+            {
+                GASValue result;
+                env->Push(value);
+                V.pProperty->SetterMethod.Invoke(GASFnCall(&result, object, env, 1, env->GetTopIndex()));
+                env->Drop1();
+            }
+            else if (env->IsVerboseActionErrors())
+                env->LogScriptError("Error: setter method is null.");
+        }
+    }
+}
+
+// FUNCTION: 0x00982CD0
+GASFunctionRef GASValue::ToResolveHandler() const
+{
+    if (T.Type == RESOLVEHANDLER)
+        return V.FunctionValue;
+    return GASFunctionRef();
+}
+
+// FUNCTION: 0x00983020
+GASFunctionRef GASValue::ToFunction(const GASEnvironment *penv) const
+{
+    if (T.Type != FUNCTION && T.Type != FUNCTION_11)
+        return GASFunctionRef();
+    if (T.Type == FUNCTION_11)
+        return ResolveFunctionName(penv);
+    return V.FunctionValue;
+}
+
+// FUNCTION: 0x00983120
+GASObject *GASValue::ToObject(const GASEnvironment *penv) const
+{
+    switch (T.Type)
+    {
+    case OBJECT:
+        return V.pObjectValue;
+    case FUNCTION:
+        if (V.FunctionValue.GetObjectPtr())
+            return V.FunctionValue.GetObjectPtr();
+        break;
+    case FUNCTION_11: {
+        GASObject *pobj;
+        {
+            GASFunctionRef func = ResolveFunctionName(penv);
+            pobj = func.GetObjectPtr();
+        }
+        if (pobj)
+            return pobj;
+        break;
+    }
+    case PROPERTY:
+        if (IsProperty())
+        {
+            GPtr<GFxASCharacter> ptarget = penv->GetTarget();
+            if (ptarget)
+            {
+                GASValue val;
+                if (GetPropertyValue(const_cast<GASEnvironment *>(penv), ptarget.GetPtr(), &val))
+                    return val.ToObject(penv);
+            }
+        }
+        break;
+    }
+    return NULL;
+}

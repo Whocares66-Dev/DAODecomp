@@ -107,7 +107,6 @@ void *__cdecl CreateGraphics();
 } // namespace Eclipse
 
 template <> void std::list<void *>::push_back(void *const &value);
-template <> GraphicsStructures::Object *ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 
 static __forceinline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
 {

@@ -164,52 +164,6 @@ struct GFxLoadQueueEntryMT_LoadMovie
 
 bool __fastcall FUN_0094F6E0(int self);
 
-// From src/ThirdParty_Scaleform/0x0094E5F0_FUN_0094E5F0.cpp
-// FUNCTION: 0x0094E5F0
-void ScaleformCommand::FUN_0094E5F0(ScaleformTarget *p)
-{
-    if (unk8)
-    {
-        ScaleformTarget *t = unk8->Method(p);
-        if (t)
-        {
-            ((Begin)t->unk8[0])(t);
-            switch (unk4)
-            {
-            case 1:
-                ((Call1)t->unk0[68])(t, unkC);
-                break;
-            case 2:
-                ((Call2)t->unk0[69])(t, unk10);
-                break;
-            case 3:
-                ((Call3)t->unk0[70])(t, unk20, unk30);
-                break;
-            case 4:
-                ((Call4)t->unk0[71])(t, unk2C, unk30);
-                break;
-            }
-            ((End)t->unk8[1])(t, 0);
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0094EAB0_FUN_0094EAB0.cpp
-// FUNCTION: 0x0094EAB0
-void Holder::FUN_0094EAB0(bool b)
-{
-    if (!b)
-        obj->FUN_009B3C00();
-    Child *c = &child;
-    flag = b;
-    Node *n = (Node *)c->Find(0x1a);
-    if (n)
-    {
-        n->Attach(this);
-        n->table->fn(n, 0);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0094EFC0_FUN_0094EFC0.cpp
 // FUNCTION: 0x0094EFC0
 bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
@@ -255,17 +209,6 @@ bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
     if (InterlockedExchangeAdd((LONG *)(release + 2), -1) - 1 == 0)
         GMemory::Free(release);
     return true;
-}
-
-// From src/ThirdParty_Scaleform/0x0094F160_FUN_0094F160.cpp
-// FUNCTION: 0x0094F160
-CopyRecord &CopyRecord::operator=(const CopyRecord &other)
-{
-    first = other.first;
-    second = other.second;
-    ++second->refs;
-    third = other.third;
-    return *this;
 }
 
 // From src/ThirdParty_Scaleform/0x0094F180_FUN_0094F180.cpp

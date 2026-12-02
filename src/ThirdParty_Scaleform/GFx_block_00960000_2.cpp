@@ -96,30 +96,6 @@ typedef struct
 } ScaleformObject;
 // Adds an item, converting a single item into an array when necessary.
 
-// From src/ThirdParty_Scaleform/0x00960650_FUN_00960650.cpp
-// FUNCTION: 0x00960650
-void __fastcall FUN_00960650(unsigned *self, void *, unsigned count)
-{
-    unsigned flags = ((volatile unsigned *)self)[2];
-    unsigned capacity = flags & 0x3fffffff;
-    self[1] = count;
-    if (!count)
-    {
-        unsigned mode = flags >> 30;
-        if (!mode || ((((unsigned char)(mode >> 1) & 1) == 0) || capacity <= count) && !(mode & 1))
-        {
-            self[2] = flags & 0xc0000000;
-            if (self[0])
-                GMemory::Free((void *)self[0]);
-            self[0] = 0;
-        }
-    }
-    else if (count > capacity || count <= (capacity >>= 1))
-    {
-        FUN_00985F50(self, (void *)capacity, count + (count >> 2));
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00960770_FUN_00960770.cpp
 // FUNCTION: 0x00960770
 float UnknownContext::FUN_00960770(int index)
@@ -135,105 +111,6 @@ float UnknownContext::FUN_00960770(int index)
     local.unkA = local.unkE = 0;
 done:
     return (float)(local.unkE - local.unkA);
-}
-
-// From src/ThirdParty_Scaleform/0x00961D70_FUN_00961D70.cpp
-// FUNCTION: 0x00961D70
-int DAOHashOwner::Lookup(const unsigned char *key)
-{
-    DAOHashTable *t = table;
-    if (t == 0)
-    {
-        return -1;
-    }
-    unsigned i = 4;
-    unsigned h = 0x1505;
-    do
-    {
-        --i;
-        h = h * 0x1003f + key[i];
-    } while (i > 0);
-    return FUN_009617F0(key, t->mask & h);
-}
-
-// From src/ThirdParty_Scaleform/0x00961F30_FUN_00961F30.cpp
-// FUNCTION: 0x00961F30
-void Holder::FUN_00961F30(const Pair &pair, unsigned hash)
-{
-    if (!table)
-    {
-        FUN_009616A0(8);
-    }
-    else if (table->count * 5 > table->mask * 4 + 4)
-    {
-        FUN_009616A0(table->mask * 2 + 2);
-    }
-
-    Table *current = (Table *volatile &)table;
-    unsigned index = (volatile unsigned &)hash;
-    index &= current->mask;
-    ++current->count;
-
-    Table *t = table;
-    HashObject *entry = &t->entries[index];
-    unsigned next = (volatile unsigned &)entry->next;
-    if (next == 0xfffffffe)
-    {
-        entry->next = -1;
-        entry->pair.key = pair.key;
-        entry->pair.value = pair.value;
-        return;
-    }
-
-    unsigned freeIndex = index;
-    do
-    {
-        freeIndex = (freeIndex + 1) & t->mask;
-    } while (t->entries[freeIndex].next != 0xfffffffe);
-    HashObject *freeEntry = &t->entries[freeIndex];
-
-    unsigned mask = t->mask;
-    unsigned i = sizeof(entry->pair.key);
-    unsigned h = 0x1505;
-    do
-    {
-        unsigned byte = reinterpret_cast<const unsigned char *>(&entry->pair.key)[i - 1];
-        --i;
-        h = h * 0x1003f + byte;
-    } while (i > 0);
-
-    if ((h & mask) == index)
-    {
-        if (freeEntry)
-        {
-            unsigned previous = entry->next;
-            _ReadWriteBarrier();
-            freeEntry->next = previous;
-            unsigned key = entry->pair.key;
-            _ReadWriteBarrier();
-            freeEntry->pair.key = key;
-            freeEntry->pair.value = entry->pair.value;
-        }
-        entry->pair = pair;
-        entry->next = freeIndex;
-    }
-    else
-    {
-        unsigned other = entry->FUN_00961670(mask);
-        HashObject *prev = &t->entries[other];
-        while (prev->next != index)
-        {
-            prev = &t->entries[prev->next];
-        }
-        if (freeEntry)
-        {
-            memcpy(freeEntry, entry, 8);
-            freeEntry->pair.value = entry->pair.value;
-        }
-        prev->next = freeIndex;
-        entry->pair = pair;
-        entry->next = -1;
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00963930_FUN_00963930.cpp

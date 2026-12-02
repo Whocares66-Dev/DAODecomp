@@ -53,7 +53,8 @@ class GASSelectionCtorFunction : public GASCFunctionObject
     static void GetBeginIndex(const GASFnCall &fn);
     static void GetEndIndex(const GASFnCall &fn);
 
-    static void CaptureFocus(const GASFnCall &fn);
+    static void CaptureFocus(const GASFnCall &fn); // 0x009BE990
+    static void MoveFocus(const GASFnCall &fn);    // 0x009BEA70
 
   public:
     GASSelectionCtorFunction(GASStringContext *psc); // 0x009BE450

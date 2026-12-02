@@ -270,60 +270,6 @@ bool GFxSprite::FUN_009680C0()
     return unk1C9 == 1;
 }
 
-// From src/ThirdParty_Scaleform/0x0096A1D0_FUN_0096A1D0.cpp
-// FUNCTION: 0x0096A1D0
-void GASMovieClipObject::FUN_0096A1D0(GASStringContext *context, GASObject *object)
-{
-    ((GASObject *)this)->GASObject::vfunction16(context, object);
-    if (object && object->iface.f8() != 11)
-    {
-        MemberVisitor visitor(context, (GASObject *)((char *)this - 16));
-        unk4->iface.f28(context, &visitor, 5);
-        if (visitor.object)
-            ((RefObject *)visitor.object)->vtable->release(visitor.object, 0);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0096B200_FUN_0096B200.cpp
-// FUNCTION: 0x0096B200
-void MovementPath::ClearWaypoints()
-{
-    // This function's original receiver stores its path at byte offset 0x1b0.
-    Pathfinding::Path *path = *reinterpret_cast<Pathfinding::Path **>(reinterpret_cast<char *>(this) + 0x1b0);
-    if (path != 0)
-    {
-        path->ClearWaypoints();
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0096B3E0_FUN_0096B3E0.cpp
-// FUNCTION: 0x0096B3E0
-bool FUN_0096B3E0_Object::FUN_0096B3E0(int *key, unsigned *out)
-{
-    if (table)
-    {
-        unsigned length = *(unsigned *)*key & 0x7fffffff;
-        int *words = (int *)*key;
-        const unsigned char *text = (const unsigned char *)(words + 3);
-        unsigned hash = FUN_0090F100(text, length, 0x1505);
-        int *slots = table;
-        int bucket = slots[1];
-        bucket &= hash;
-        int index = FUN_009247B0(key, bucket);
-        if (index >= 0)
-        {
-            int *entry = table + (index * 3 + 3);
-            if (entry)
-            {
-                if (out)
-                    *out = entry[1];
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x0096B5A0_FUN_0096B5A0.cpp
 // FUNCTION: 0x0096B5A0
 void Data::FUN_0096B5A0(unsigned index)

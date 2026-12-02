@@ -274,47 +274,6 @@ struct Context
     void FUN_009534E0(Object *);
     void FUN_009535A0(Object *);
 };
-// Updates the selected object using a context lookup.
-// From src/ThirdParty_Scaleform/0x009535A0_FUN_009535A0.cpp
-// FUNCTION: 0x009535A0
-void Context::FUN_009535A0(Object *value)
-{
-    Object *found = ((Object * (__thiscall *)(Provider *, int)) provider.vtable[3])(&provider, 0x1a);
-    if (found)
-    {
-        if (unkAC8 && !unkAC4->unk4)
-        {
-            Release(unkAC4);
-            unkAC4 = 0;
-            unkAC8 = 0;
-        }
-        Object *old = unkAC8;
-        if (old)
-        {
-            old->unk8->first(old);
-            old->unk8->first(old);
-            old->unk8->second(old, 0);
-        }
-        value = found->FUN_009AE890(this, old, value, 0);
-        if (old)
-            old->unk8->second(old, 0);
-    }
-    if (value && ((int(__thiscall *)(Object *))value->vtable[37])(value) == 4)
-        unkAB4 = false;
-    else
-        unkAB4 = true;
-    unkAD0 = 0;
-    FUN_009534E0(value);
-    if (unkAB4)
-    {
-        Object *p = value;
-        while (p && ((bool(__thiscall *)(Object *))p->vtable[3])(p))
-            p = p->unk24;
-        unkAB4 = p == 0;
-    }
-    if (found)
-        found->unk8->second(found, 0);
-}
 
 namespace GMemory
 {
@@ -331,32 +290,6 @@ typedef struct
     unsigned count;
     unsigned flags;
 } Data;
-// Destroys the entries and releases their storage when permitted.
-// From src/ThirdParty_Scaleform/0x00956DF0_FUN_00956DF0.cpp
-// FUNCTION: 0x00956DF0
-void __fastcall FUN_00956DF0(Data *self)
-{
-    unsigned count = self->count;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        Item *p = self->items[i];
-        if (p)
-        {
-            p->FUN_00956050();
-            GMemory::Free(p);
-        }
-    }
-    unsigned flags = self->flags;
-    self->count = 0;
-    unsigned mode = flags >> 30;
-    if (mode == 0 || ((((unsigned char)(mode >> 1) & 1) == 0 || (flags & 0x3fffffff) <= 0) && ((mode & 1) == 0)))
-    {
-        self->flags = flags & 0xc0000000;
-        if (self->items)
-            GMemory::Free(self->items);
-        self->items = 0;
-    }
-}
 
 namespace GMemory
 {
@@ -386,28 +319,3 @@ struct Entry
     Handler *unkC;
     Buffer unk10;
 };
-
-// Removes an indexed entry and shifts the remaining entries down.
-// From src/ThirdParty_Scaleform/0x0098C350_FUN_0098C350.cpp
-// FUNCTION: 0x0098C350
-void __fastcall FUN_0098C350(Array *self, void *, int index)
-{
-    if (self->unk4 == 1)
-    {
-        self->FUN_0098C1B0(0);
-        return;
-    }
-    Entry *entry = self->unk0[index];
-    if (entry)
-    {
-        entry->unk10.FUN_00986B80(0);
-        if (entry->unk10.unk0)
-            GMemory::Free(entry->unk10.unk0);
-        Handler *handler = entry->unkC;
-        if (handler)
-            ((void(__fastcall *)(Handler *, int))handler->unk8[1])(handler, 0);
-        GMemory::Free(entry);
-    }
-    memmove(&self->unk0[index], &self->unk0[index + 1], (self->unk4 - index - 1) * 4);
-    --self->unk4;
-}

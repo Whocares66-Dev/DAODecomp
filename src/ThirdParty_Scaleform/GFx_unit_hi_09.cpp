@@ -430,22 +430,3 @@ struct Owner
     GArrayDataBase<int> items;
     void FUN_009B6F70(const void *source);
 };
-// From src/ThirdParty_Scaleform/0x009B6F70_FUN_009B6F70.cpp
-// FUNCTION: 0x009B6F70
-void Owner::FUN_009B6F70(const void *source)
-{
-    Item *item = (Item *)GMemory::Alloc(0x10);
-    unsigned result;
-    if (item)
-    {
-        result = (unsigned)item->FUN_00982A50(source);
-    }
-    else
-    {
-        result = 0;
-    }
-    GArrayDataBase<int> *array = &items;
-    unsigned newSize = array->Size + 1;
-    array->Resize(newSize);
-    array->Data[newSize - 1] = result;
-}

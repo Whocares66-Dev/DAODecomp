@@ -304,65 +304,6 @@ void FUN_009D78C0::Set(unsigned index, unsigned short value)
         chunks[index >> 6][index & 0x3f].value = value;
 }
 
-// From src/ThirdParty_Scaleform/0x009D78F0_FUN_009D78F0.cpp
-// FUNCTION: 0x009D78F0
-void __fastcall FUN_009D78F0(Holder *h)
-{
-    if (h->data)
-    {
-        unsigned c = h->data->count;
-        for (unsigned i = 0; i <= c; i++)
-        {
-            if (h->data->elems[i].flag != -2)
-                h->data->elems[i].flag = -2;
-        }
-        GMemory::Free(h->data);
-        h->data = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D7930_FUN_009D7930.cpp
-// FUNCTION: 0x009D7930
-void PageTable::FUN_009D7930(unsigned int index)
-{
-    if (index >= capacity)
-    {
-        unsigned int newCap = growBy + capacity;
-        void **newPages = (void **)GMemory::Alloc(newCap * sizeof(void *));
-        if (pages)
-        {
-            memcpy(newPages, pages, count * 4);
-            if (pages)
-                GMemory::Free(pages);
-        }
-        capacity += growBy;
-        pages = newPages;
-    }
-    pages[index] = GMemory::Alloc(0x200);
-    count++;
-}
-
-// From src/ThirdParty_Scaleform/0x009D79A0_FUN_009D79A0.cpp
-// FUNCTION: 0x009D79A0
-void ChunkedByteBuffer::FUN_009D79A0(unsigned int index)
-{
-    if (index >= unk8)
-    {
-        unsigned int newCap = unk10 + unk8;
-        void **newPages = (void **)GMemory::Alloc(newCap * sizeof(void *));
-        if (unkC)
-        {
-            memcpy(newPages, unkC, unk4 * 4);
-            if (unkC)
-                GMemory::Free(unkC);
-        }
-        unk8 += unk10;
-        unkC = newPages;
-    }
-    unkC[index] = GMemory::Alloc(0x1000);
-    unk4++;
-}
-
 // From src/ThirdParty_Scaleform/0x009D7AA0_FUN_009D7AA0.cpp
 // FUNCTION: 0x009D7AA0
 void FUN_009D7AA0(Array *a, bool(__cdecl *less)(Item *, Item *), int end)

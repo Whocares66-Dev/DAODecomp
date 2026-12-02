@@ -182,54 +182,6 @@ struct Unknown
     void Update(float *p);
 };
 
-// From src/ThirdParty_Scaleform/0x009796E0_FUN_009796E0.cpp
-// FUNCTION: 0x009796E0
-void __fastcall GFxArrayData::FUN_009796E0(void *, unsigned count)
-{
-    unsigned flags = ((volatile GFxArrayData *)this)->capacity;
-    unsigned cap = flags & 0x3fffffff;
-    size = count;
-    if (!count)
-    {
-        unsigned mode = flags >> 30;
-        if (!mode || ((((unsigned char)(mode >> 1) & 1) == 0) || cap <= count) && !(mode & 1))
-        {
-            capacity = flags & 0xc0000000;
-            if (data)
-                GMemory::Free(data);
-            data = 0;
-        }
-    }
-    else if (count > cap || count <= (cap >>= 1))
-    {
-        FUN_00979560((void *)cap, count + (count >> 2));
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009798A0_FUN_009798A0.cpp
-// FUNCTION: 0x009798A0
-int Holder::FUN_009798A0(const Key *k, unsigned idx) const
-{
-    const Entry *e = &t->entries[idx];
-    unsigned i = idx;
-    if (e->next != 0xFFFFFFFE && ((((e->key >> 6) ^ e->extra) ^ e->key) & t->mask) == idx)
-    {
-        for (;;)
-        {
-            if (((((e->key >> 6) ^ e->extra) ^ e->key) & t->mask) == idx && e->key == k->key)
-            {
-                if (e->obj->Match(k->arg))
-                    return i;
-            }
-            i = e->next;
-            if (i == 0xFFFFFFFF)
-                break;
-            e = &t->entries[i];
-        }
-    }
-    return -1;
-}
-
 // From src/ThirdParty_Scaleform/0x0097A0B0_FUN_0097A0B0.cpp
 // FUNCTION: 0x0097A0B0
 void FUN_0097A0B0_Class::FUN_0097A0B0(unsigned a, unsigned b, void *c)
@@ -274,72 +226,5 @@ int Buffer356::FUN_0097A630(GlyphArray *volatile input)
     {
         GlyphArray *glyphs = input;
         return ProcessRange(this, glyphs, 0, glyphs->size, 0);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0097A6B0_FUN_0097A6B0.cpp
-// FUNCTION: 0x0097A6B0
-void Owner::FUN_0097A6B0(const VecLike &value)
-{
-    int index = count + 1;
-    FUN_009796E0(index);
-    data[index - 1].FUN_00979600(value);
-}
-
-// From src/ThirdParty_Scaleform/0x0097A850_FUN_0097A850.cpp
-// FUNCTION: 0x0097A850
-int *LookupOwner::FUN_0097A850(unsigned int *key)
-{
-    if (table != 0)
-    {
-        unsigned int hash = ((*key >> 6) ^ key[2] ^ *key) & table[1];
-        int index = FUN_009798A0(key, hash);
-        if (index >= 0)
-        {
-            int *result = (int *)table + index * 5 + 3;
-            if (result != 0)
-                return result + 3;
-        }
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0097AFA0_FUN_0097AFA0.cpp
-// FUNCTION: 0x0097AFA0
-void FUN_0097AFA0This::FUN_0097AFA0(bool enabled)
-{
-    if (enabled)
-    {
-        unk8C |= 0x10;
-        return;
-    }
-
-    unk8C &= 0xffef;
-}
-
-// From src/ThirdParty_Scaleform/0x0097AFC0_FUN_0097AFC0.cpp
-// FUNCTION: 0x0097AFC0
-void ScaleformObject::SetFlag(char enabled)
-{
-    if (enabled != 0)
-    {
-        flags |= 0x60;
-        return;
-    }
-    flags = (flags & 0xffdf) | 0x40;
-}
-
-// From src/ThirdParty_Scaleform/0x0097B100_FUN_0097B100.cpp
-// FUNCTION: 0x0097B100
-void Unknown::FUN_0097B100(Unknown *out)
-{
-    if (child)
-    {
-        child->FUN_0097B100(out);
-        out->Update(matrix);
-    }
-    else
-    {
-        memcpy(out, matrix, 0x20);
     }
 }

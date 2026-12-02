@@ -1190,3 +1190,5 @@ static SInt (GFxTextLineBuffer::GlyphEntry::*volatile s_forceEmitGetAdvance)() c
     &GFxTextLineBuffer::GlyphEntry::GetAdvance;
 
 // FUNCTION: 0x009759F0 GFxFontCacheManagerImpl::RemoveAll
+
+// FUNCTION: 0x00972E30 GFxGlyphRasterCache::VerifyGlyphAndSendBack

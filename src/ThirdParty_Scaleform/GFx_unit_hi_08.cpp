@@ -50,46 +50,6 @@ struct ArrayData
     }
 };
 
-// Resizes an array of paired references, releasing removed entries.
-// From src/ThirdParty_Scaleform/0x009A4940_FUN_009A4940.cpp
-// FUNCTION: 0x009A4940
-void ArrayData::FUN_009A4940(unsigned count)
-{
-    unsigned oldSize = size;
-    size = count;
-
-    for (unsigned i = count; i < oldSize; ++i)
-    {
-        Entry *e = data + i;
-        Item *second = e->second;
-        if (second)
-            second->ref->Release(second, 0);
-        if (e->first)
-            e->first->ref->Release(e->first, 0);
-    }
-
-    unsigned packed = packedCapacity;
-    unsigned capacity = packed & 0x3fffffff;
-    if (!count)
-    {
-        ReserveZero(count);
-    }
-    else if (size > capacity || size <= (capacity >> 1))
-    {
-        FUN_00933B10((size >> 2) + size);
-    }
-
-    for (unsigned j = oldSize; j < count; ++j)
-    {
-        Entry *e = data + j;
-        if (e)
-        {
-            e->first = 0;
-            e->second = 0;
-        }
-    }
-}
-
 #include "gfx/GRefCount.h"
 #include <windows.h>
 #include <string.h>
@@ -460,15 +420,3 @@ struct Owner
     char pad0[0xc];
     void *object; // +0x0C
 };
-
-// From src/ThirdParty_Scaleform/0x009CEF90_FUN_009CEF90.cpp
-// FUNCTION: 0x009CEF90
-void *__fastcall FUN_009CEF90(Owner *self)
-{
-    if (self->object == 0)
-    {
-        void *mem = GMemory::Alloc(0x28);
-        self->object = mem ? FUN_009CED80(mem) : 0;
-    }
-    return self->object;
-}

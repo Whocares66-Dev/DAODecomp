@@ -632,62 +632,6 @@ int __stdcall FUN_00950B90(TransformNode *a, TransformNode *b)
     return c1.x < c2.x;
 }
 
-// From src/ThirdParty_Scaleform/0x00951460_FUN_00951460.cpp
-// FUNCTION: 0x00951460
-void LookupData::FUN_00951460(RefThing *value, int arg)
-{
-
-    if (unkAC8 && !unkAC4->alive)
-    {
-        {
-            RefCount *q = unkAC4;
-            if (q && --q->count == 0)
-                GMemory::Free(q);
-        }
-        unkAC4 = 0;
-        unkAC8 = 0;
-    }
-    RefThing *old = unkAC8;
-    if (old)
-    {
-        old->unk8->add(old);
-        old->unk8->add(old);
-        old->unk8->release(old, 0);
-    }
-    if (old != value)
-    {
-        if (old && old->unk24)
-            old->fc0(0, value, arg);
-        unkAC8 = value;
-        {
-            RefCount *p = value ? (RefCount *)value->FUN_00419080() : 0;
-            if (!value)
-            {
-                {
-                    RefCount *q = unkAC4;
-                    if (q && --q->count == 0)
-                        GMemory::Free(q);
-                }
-                unkAC4 = 0;
-            }
-            else
-            {
-                {
-                    RefCount *q = unkAC4;
-                    if (q && --q->count == 0)
-                        GMemory::Free(q);
-                }
-                unkAC4 = p;
-                value->fc0(1, old, arg);
-            }
-        }
-
-        FUN_009BEE80(FUN_0094E080(0)->f5c(), old, value);
-    }
-    if (old)
-        old->unk8->release(old, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x00951580_FUN_00951580.cpp
 // FUNCTION: 0x00951580
 Data *__fastcall FUN_00951580(Data *self, void *, const Data *src)

@@ -322,3 +322,6 @@ GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprotot
 {
     InitFunctionMembers(psc, FunctionTable, pprototype);
 }
+// FUNCTION: 0x009A1440 GASStringContext::CreateString
+
+// FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement

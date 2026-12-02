@@ -353,3 +353,14 @@ void GFxTextFormat::InitByDefaultValues()
     ClearLetterSpacing();
     ClearUrl();
 }
+
+// FUNCTION: 0x00AD9120 `GFxTextFormat::GetFontList'::`2'::`dynamic atexit destructor for 'empty''
+
+// FUNCTION: 0x009A04B0
+bool GFxTextFormat::IsFontSame(const GFxTextFormat &fmt) const
+{
+    bool sameFont = IsFontListSet() && fmt.IsFontListSet() && FontList.CompareNoCase(fmt.FontList.ToCStr()) == 0;
+    if (!sameFont)
+        sameFont = IsFontHandleSet() && fmt.IsFontHandleSet() && pFontHandle == fmt.pFontHandle;
+    return sameFont && IsBold() == fmt.IsBold() && IsItalic() == fmt.IsItalic();
+}

@@ -193,25 +193,6 @@ __forceinline unsigned GetHash(const Key &key)
 
 // Resizes the hash table and reinserts each occupied key-value pair.
 
-// From src/ThirdParty_Scaleform/0x00972E30_FUN_00972E30.cpp
-// FUNCTION: 0x00972E30
-bool Owner::Move(Guard *guard, Node *node)
-{
-    if (guard->Check(node))
-    {
-        Node *p = node->link;
-        Node *head = &sentinel;
-        p->next->prev = p->prev;
-        p->prev->next = p->next;
-        p->next = head->next;
-        p->prev = head;
-        head->next->prev = p;
-        head->next = p;
-        return true;
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009733C0_FUN_009733C0.cpp
 // FUNCTION: 0x009733C0
 void HashTable::FUN_009733C0(unsigned size)

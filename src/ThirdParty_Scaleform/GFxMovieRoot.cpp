@@ -12,6 +12,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxIMEManager.h"
 #include "gfx/GFxLoadVars.h"
+#include "gfx/GFxSelection.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -1197,6 +1198,21 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &);
 
+// FUNCTION: 0x00956780
+void GFxMovieRoot::ActionQueueType::AddToFreeList(ActionEntry *pentry)
+{
+    pentry->ClearAction();
+    // keep a bounded pool of spare entries
+    if (FreeEntriesCount < 50)
+    {
+        pentry->pNextEntry = pFreeEntry;
+        ++FreeEntriesCount;
+        pFreeEntry = pentry;
+    }
+    else
+        delete pentry;
+}
+
 // FUNCTION: 0x00956810
 GFxMovieRoot::ActionQueueIterator::~ActionQueueIterator()
 {
@@ -1244,6 +1260,55 @@ const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueIterator::getNext()
 GFxMovieRoot::ActionQueueSessionIterator::ActionQueueSessionIterator(ActionQueueType *queue, UInt sessionId)
     : ActionQueueIterator(queue), SessionId(sessionId)
 {
+}
+
+// Takes the next entry queued in this iterator's session, unlinking it.
+// FUNCTION: 0x00956910
+const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueSessionIterator::getNext()
+{
+    ActionQueueType *queue = pActionQueue;
+    if (queue->ModId != ModId)
+    {
+        CurrentPrio = 0;
+        ModId = queue->ModId;
+    }
+    ActionEntry *pentry = 0;
+    while (CurrentPrio < AP_Count)
+    {
+        int &prio = CurrentPrio;
+        pentry = queue->Entries[prio].pActionRoot;
+        ActionEntry *pprev = 0;
+        while (pentry)
+        {
+            if (pentry->SessionId == SessionId)
+            {
+                if (!pprev)
+                    queue->Entries[prio].pActionRoot = pentry->pNextEntry;
+                else
+                    pprev->pNextEntry = pentry->pNextEntry;
+                if (!pentry->pNextEntry)
+                    pActionQueue->Entries[CurrentPrio].pLastEntry = pprev;
+                ActionEntry *&pinsert = pActionQueue->Entries[CurrentPrio].pInsertEntry;
+                if (pentry == pinsert)
+                {
+                    if (!pentry->pNextEntry)
+                        pinsert = pprev;
+                    else
+                        pinsert = pentry->pNextEntry;
+                }
+                pentry->pNextEntry = 0;
+                goto found;
+            }
+            pprev = pentry;
+            pentry = pentry->pNextEntry;
+        }
+        CurrentPrio = prio + 1;
+    }
+found:
+    if (pLastEntry)
+        pActionQueue->AddToFreeList(pLastEntry);
+    pLastEntry = pentry;
+    return pentry;
 }
 
 // FUNCTION: 0x009569D0
@@ -2260,3 +2325,237 @@ bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *
     return root.IsKeyboardFocused(character);
 }
 #pragma inline_depth()
+
+// FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
+// FUNCTION: 0x00956050 GASIntervalTimer::~GASIntervalTimer
+// FUNCTION: 0x0097C0A0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString>
+
+// FUNCTION: 0x00957FD0
+void GFxMovieRoot::ActionQueueType::Clear()
+{
+    ActionQueueIterator drain(this);
+    while (drain.getNext() != 0)
+    {
+    }
+}
+
+// FUNCTION: 0x00958000
+void GFxMovieRoot::DoActionsForSession(UInt sessionId)
+{
+    ActionQueueSessionIterator iterator(&ActionQueue, sessionId);
+    const ActionEntry *entry = iterator.getNext();
+    while (entry)
+    {
+        entry->Execute(this);
+        entry = iterator.getNext();
+    }
+}
+
+// FUNCTION: 0x0094E510
+GFxMovieRoot::ActionQueueType::ActionQueueType()
+{
+    LastSessionId = 0;
+    ModId = 1;
+    pFreeEntry = 0;
+    CurrentSessionId = ++LastSessionId;
+    FreeEntriesCount = 0;
+}
+
+// FUNCTION: 0x00959520
+GFxMovieRoot::ActionQueueType::~ActionQueueType()
+{
+    Clear();
+    ActionEntry *pentry = pFreeEntry;
+    while (pentry)
+    {
+        ActionEntry *pnext = pentry->pNextEntry;
+        delete pentry;
+        pentry = pnext;
+    }
+}
+
+// FUNCTION: 0x0094EAB0
+void GFxMovieRoot::OnMovieFocus(bool set)
+{
+    if (!set)
+        pKeyboardState->ResetState();
+    MovieIsFocused = set;
+    GPtr<GFxIMEManager> ime = GetIMEManager();
+    if (ime)
+        ime->SetActiveMovie(this);
+}
+
+// FUNCTION: 0x00950D30
+void GFxMovieRoot::SetModalClip(GFxSprite *pmovie)
+{
+    if (!pmovie)
+        ModalClip = 0;
+    else
+        ModalClip = pmovie->GetCharacterHandle();
+}
+
+// FUNCTION: 0x00951270
+void GFxMovieRoot::HideFocusRect()
+{
+    if (IsShowingRect)
+    {
+        GPtr<GFxASCharacter> focused = LastFocused;
+        // the focused character may refuse to lose the focus
+        if (focused && focused->GetParent() && !focused->OnLosingKeyboardFocus(0, GFx_FocusMovedByKeyboard))
+            return;
+    }
+    IsShowingRect = false;
+}
+
+// FUNCTION: 0x009534E0
+void GFxMovieRoot::SetFocusTo(GFxASCharacter *ch)
+{
+    GPtr<GFxASCharacter> focused = LastFocused;
+    if (focused == ch)
+        return;
+    if (focused && focused->GetParent() && !focused->OnLosingKeyboardFocus(ch, GFx_FocusMovedByKeyboard))
+        return;
+    TransferFocus(ch);
+    if (ch)
+        ch->OnGettingKeyboardFocus();
+}
+
+// FUNCTION: 0x00955B00
+void GFxMovieRoot::AddTopmostLevelCharacter(GFxCharacter *pch)
+{
+    UPInt count = TopmostLevelCharacters.size();
+    for (UPInt i = 0; i < count; i++)
+    {
+        if (TopmostLevelCharacters[i] == pch)
+            return;
+    }
+    TopmostLevelCharacters.push_back(pch);
+}
+
+// FUNCTION: 0x00956140
+void GFxMovieRoot::RemoveTopmostLevelCharacter(GFxCharacter *pch)
+{
+    UPInt count = TopmostLevelCharacters.size();
+    for (UPInt i = 0; i < count; i++)
+    {
+        if (TopmostLevelCharacters[i] == pch)
+        {
+            TopmostLevelCharacters.remove(i);
+            return;
+        }
+    }
+}
+
+// FUNCTION: 0x00956DF0
+void GFxMovieRoot::ShutdownTimers()
+{
+    UPInt count = IntervalTimers.size();
+    for (UPInt i = 0; i < count; i++)
+        delete IntervalTimers[i];
+    IntervalTimers.clear();
+}
+
+// FUNCTION: 0x0094E5F0
+void GFxMovieRoot::ActionEntry::Execute(GFxMovieRoot *proot) const
+{
+    if (!pCharacter)
+        return;
+    GPtr<GFxASCharacter> target = pCharacter->ResolveCharacter(proot);
+    if (!target)
+        return;
+    switch (Type)
+    {
+    case Entry_Buffer:
+        target->ExecuteBuffer(pActionBuffer);
+        break;
+    case Entry_Event:
+        target->ExecuteEvent(EventId);
+        break;
+    case Entry_Function:
+        target->ExecuteFunction(Function, FunctionParams);
+        break;
+    case Entry_CFunction:
+        target->ExecuteCFunction(CFunction, FunctionParams);
+        break;
+    }
+}
+
+// FUNCTION: 0x00951460
+void GFxMovieRoot::TransferFocus(GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
+{
+    GPtr<GFxASCharacter> previous = LastFocused;
+    if (previous != pNewFocus)
+    {
+        if (previous && previous->GetParent())
+            previous->OnFocus(GFxASCharacter::KillFocus, pNewFocus, fmt);
+        LastFocused = pNewFocus;
+        if (pNewFocus)
+            pNewFocus->OnFocus(GFxASCharacter::SetFocus, previous, fmt);
+        GASSelection::BroadcastOnSetFocus(GetLevelMovie(0)->GetASEnvironment(), previous, pNewFocus);
+    }
+}
+
+// FUNCTION: 0x00951320
+void GFxMovieRoot::QueueSetFocusTo(GFxASCharacter *ch, GFxASCharacter *ptopMostCh, GFxFocusMovedType fmt)
+{
+    GPtr<GFxASCharacter> previous = LastFocused;
+    if (previous == ch)
+        return;
+    GPtr<GFxIMEManager> ime = GetIMEManager();
+    if (ime)
+    {
+        // the IME may keep the focus where it is
+        ch = ime->HandleFocus(this, previous, ch, ptopMostCh);
+        if (previous == ch)
+            return;
+    }
+    if (previous && previous->GetParent() && !previous->OnLosingKeyboardFocus(ch, fmt))
+        return;
+    if (ch)
+        ch->OnGettingKeyboardFocus();
+    GASSelection::QueueSetFocus(GetLevelMovie(0)->GetASEnvironment(), ch, fmt);
+}
+
+// FUNCTION: 0x009535A0
+void GFxMovieRoot::SetKeyboardFocusTo(GFxASCharacter *ch)
+{
+    GPtr<GFxIMEManager> ime = GetIMEManager();
+    if (ime)
+    {
+        GPtr<GFxASCharacter> previous = LastFocused;
+        ch = ime->HandleFocus(this, previous, ch, 0);
+    }
+    if (ch && ch->GetObjectType() == GASObjectInterface::Object_TextField)
+        IsShowingRect = false;
+    else
+        IsShowingRect = true;
+    unkAD0 = 0;
+    SetFocusTo(ch);
+    if (IsShowingRect)
+    {
+        // no rectangle while the character or a parent is hidden
+        GFxASCharacter *walk = ch;
+        while (walk && walk->GetVisible())
+            walk = walk->GetParent();
+        IsShowingRect = (walk == 0);
+    }
+}
+
+// FUNCTION: 0x0094E9A0
+bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult,
+                               const char *pargFmt, va_list args)
+{
+    if (pLevel0Movie)
+    {
+        GPtr<GASObject> pthisObj = alias.ThisObject;
+        GPtr<GFxASCharacter> pthisChar;
+        if (alias.ThisChar)
+            pthisChar = alias.ThisChar->ResolveCharacter(this);
+        GASObjectInterface *pthis = pthisObj ? static_cast<GASObjectInterface *>(pthisObj.GetPtr())
+                                             : static_cast<GASObjectInterface *>(pthisChar.GetPtr());
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASValue method(alias.Function);
+        return GAS_InvokeParsed(method, presult, pthis, penv, pargFmt, args, pmethodName);
+    }
+    return false;
+}

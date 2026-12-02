@@ -29,3 +29,5 @@ bool GFxIMEManager::FUN_009AF210()
 {
     return FUN_009AED90();
 }
+
+// FUNCTION: 0x009AE9F0 GFxMovieRoot::GetFocusedCharacter

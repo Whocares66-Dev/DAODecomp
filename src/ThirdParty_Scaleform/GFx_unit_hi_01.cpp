@@ -105,27 +105,6 @@ struct Args
     Target *unk4;
     Item *unk8;
 };
-// Checks the item and passes its associated object to the target.
-// From src/ThirdParty_Scaleform/0x009A46A0_FUN_009A46A0.cpp
-// FUNCTION: 0x009A46A0
-void FUN_009A46A0(Args *arg)
-{
-    if (arg->unk8 && arg->unk8->vtable->type(arg->unk8) == 0x23 && !arg->unk8->vtable->test(arg->unk8))
-    {
-        Obj *p = arg->unk8 ? (Obj *)((char *)arg->unk8 - 0x10) : 0;
-        if (p)
-            p->unk8->add(p);
-        arg->unk4->FUN_00984200(p);
-        if (p)
-            p->unk8->release(p, 0);
-    }
-    else
-    {
-        Target *p = arg->unk4;
-        p->FUN_00983360();
-        p->unk0 = 1;
-    }
-}
 
 struct RefThingCtor
 {
@@ -146,21 +125,6 @@ struct Output
 };
 
 void FUN_009A4920(int, int);
-// Forwards the current state entry to an output buffer, then parses from offset
-// 0x78.
-// From src/ThirdParty_Scaleform/0x009A4A20_FUN_009A4A20.cpp
-// FUNCTION: 0x009A4A20
-void FUN_009A4A20(State *self)
-{
-    if (self->limit >= 1)
-    {
-        int value = ((RefThingCtor *)self->FUN_00983430(0))->FUN_00983240(self->position);
-        Output *out = (Output *)self->output;
-        out->FUN_00983360();
-        *(char *)out = 0;
-        FUN_009A4920(self->position + 0x78, value);
-    }
-}
 
 class FUN_009A02A0_Class
 {
@@ -556,44 +520,6 @@ class GASNumberCtorFunction
   public:
     GASNumberObject *vfunction13(int arg);
 };
-// Allocates and initializes a GASNumberObject for the constructor function.
-// From src/ThirdParty_Scaleform/0x009B3810_FUN_009B3810.cpp
-// FUNCTION: 0x009B3810
-GASNumberObject *GASNumberCtorFunction::vfunction13(int arg)
-{
-    GASNumberObject *p = (GASNumberObject *)GMemory::Alloc(0x40);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASNumberObject(arg);
-    }
-    return 0;
-}
-
-// Initializes eight words by repeatedly applying a xorshift transform.
-static struct
-{
-    unsigned state[8];
-    // From src/ThirdParty_Scaleform/0x009B39E0_FUN_009B39E0.cpp
-    // FUNCTION: 0x009B39E0
-    __declspec(noinline) void FUN_009B39E0(unsigned input)
-    {
-        unsigned seed = input;
-        for (int i = 0; i < 8; ++i)
-        {
-            seed ^= seed << 13;
-            seed ^= seed >> 17;
-            seed ^= seed << 5;
-            state[i] = seed;
-        }
-    }
-} instance;
-
-void use(unsigned s)
-{
-    instance.FUN_009B39E0(s);
-}
 
 class GASEnvironment;
 class RefObj
@@ -687,12 +613,6 @@ class GASMouseCtorFunction
   public:
     void vfunction2(int, int);
 };
-// From src/ThirdParty_Scaleform/0x009C06A0_FUN_009C06A0.cpp
-// FUNCTION: 0x009C06A0
-void GASMouseCtorFunction::vfunction2(int a, int b)
-{
-    ((Outer *)((char *)this - 0x34))->FUN_009C0300(a, b, 0x5f, 0, 0, 0);
-}
 
 struct Point
 {

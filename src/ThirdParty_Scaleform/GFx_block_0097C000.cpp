@@ -287,34 +287,6 @@ struct FUN_0097F560Owner
 };
 // Checks whether the buffer should be allocated or resized.
 
-// From src/ThirdParty_Scaleform/0x0097C0A0_FUN_0097C0A0.cpp
-// FUNCTION: 0x0097C0A0
-unsigned __fastcall FUN_0097C0A0(unsigned **self, void *, unsigned **key, unsigned index)
-{
-    unsigned *table = *self;
-    unsigned result = index;
-    unsigned *entry = table + 2 + result * 3;
-    if (entry[0] != (unsigned)-2 && ((*(unsigned *)(entry[1] + 0x10) & table[1]) == index))
-    {
-        while (((*(unsigned *)(entry[1] + 0x10) & table[1]) != index) || ((unsigned *)entry[1] != *key))
-        {
-            result = entry[0];
-            if (result == (unsigned)-1)
-                return (unsigned)-1;
-            entry = table + 2 + result * 3;
-        }
-        return result;
-    }
-    return (unsigned)-1;
-}
-
-// From src/ThirdParty_Scaleform/0x0097C1B0_FUN_0097C1B0.cpp
-// FUNCTION: 0x0097C1B0
-GFxLog *GFxCharacter::GetLog() const
-{
-    return ((GFxCharacter *)this)->vf40()->FUN_00933EA0();
-}
-
 // From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
 // FUNCTION: 0x0097D960
 unsigned Table::Find(Key **key, unsigned index)
@@ -426,44 +398,6 @@ void Object0097DD20::FUN_0097DD20()
 
 #pragma float_control(pop)
 
-// From src/ThirdParty_Scaleform/0x0097DF10_FUN_0097DF10.cpp
-// FUNCTION: 0x0097DF10
-int *FUN_0097DF10::Function(int *out)
-{
-    int *p = items;
-    FUN_0097DF10 *owner;
-    unsigned n;
-    if (!p)
-    {
-        owner = 0;
-        n = 0;
-    }
-    else
-    {
-        n = Scan(p);
-        owner = this;
-    }
-    out[1] = n;
-    out[0] = (int)owner;
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x0097E300_FUN_0097E300.cpp
-// FUNCTION: 0x0097E300
-void Buffer::FUN_0097E300()
-{
-    unsigned *p = data;
-    if (p == 0)
-    {
-        FUN_0097E1A0(8);
-        return;
-    }
-    if (p[0] * 5U > p[1] * 4U + 4U)
-    {
-        FUN_0097E1A0(((volatile unsigned *)p)[1] * 2 + 2);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0097EAA0_FUN_0097EAA0.cpp
 // FUNCTION: 0x0097EAA0
 bool __fastcall FUN_0097EAA0(unsigned **self, void *, unsigned **key, unsigned char *value, bool flag)
@@ -491,23 +425,6 @@ bool __fastcall FUN_0097EAA0(unsigned **self, void *, unsigned **key, unsigned c
     return FUN_0097E140(self, key, key, value);
 }
 
-// From src/ThirdParty_Scaleform/0x0097EC80_FUN_0097EC80.cpp
-// FUNCTION: 0x0097EC80
-CopyData *CopyData::FUN_0097EC80(const CopyData &other)
-{
-    a = other.a;
-    b = other.b;
-    c = other.c;
-    d = other.d;
-    e = other.e;
-    Tail *p = &tail;
-    p->a = 0;
-    p->b = 0;
-    p->c = 0;
-    p->FUN_00924FF0(other.tail);
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x0097F310_FUN_0097F310.cpp
 // FUNCTION: 0x0097F310
 void FUN_0097F310(char *arg)
@@ -530,21 +447,5 @@ void FUN_0097F310(char *arg)
             Release(entry);
             ++rec;
         } while (rec->text);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0097F560_FUN_0097F560.cpp
-// FUNCTION: 0x0097F560
-void FUN_0097F560Owner::FUN_0097F560()
-{
-    FUN_0097F560Storage *p = storage;
-    if (p == 0)
-    {
-        FUN_0097F3F0(8);
-        return;
-    }
-    if (p[0].size * 5U > p[0].capacity * 4U + 4U)
-    {
-        FUN_0097F3F0(((volatile unsigned *)&p[0])[1] * 2 + 2);
     }
 }

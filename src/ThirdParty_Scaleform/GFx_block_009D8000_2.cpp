@@ -251,48 +251,6 @@ struct Object
 // Flushes pending state, then forwards the bounds output to virtual slot 0x14
 // on the object at +0x10.
 
-// From src/ThirdParty_Scaleform/0x009D8420_FUN_009D8420.cpp
-// FUNCTION: 0x009D8420
-void Table::FUN_009D8420(unsigned requested)
-{
-    if (requested <= 0U)
-    {
-        FUN_009D78F0(this);
-        return;
-    }
-
-    unsigned capacity;
-    if (requested < 8)
-    {
-        capacity = 8;
-    }
-    else
-    {
-        float exponent = static_cast<float>(log(static_cast<float>(requested - 1)));
-        exponent = static_cast<float>(exponent / 0.6931471824645996);
-        exponent = static_cast<float>(exponent + 1.0);
-        capacity = 1U << static_cast<unsigned>(exponent);
-    }
-
-    Table replacement = {0};
-    Initialize(replacement, capacity);
-    if (data)
-    {
-        unsigned mask = data->mask;
-        for (unsigned i = 0; i <= mask; ++i)
-        {
-            Entry *entry = &data->entries[i];
-            if (entry->next != -2)
-            {
-                Transfer(replacement, entry->value);
-                entry->next = -2;
-            }
-        }
-        GMemory::Free(data);
-    }
-    data = replacement.data;
-}
-
 // From src/ThirdParty_Scaleform/0x009D8860_FUN_009D8860.cpp
 // FUNCTION: 0x009D8860
 void ByteWriter::Write16(unsigned int value)

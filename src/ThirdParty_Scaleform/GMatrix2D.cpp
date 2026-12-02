@@ -266,3 +266,5 @@ void GMatrix2D::EncloseTransform(GRectF *out, const GRectF &rect) const
     out->Right = Max(bottomLeft.x, out->Right);
     out->Bottom = Max(bottomLeft.y, out->Bottom);
 }
+
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap

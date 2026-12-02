@@ -44,3 +44,5 @@ void GASStyleSheetObject::NotifyOnLoad(GASEnvironment *penv, bool success)
     GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoad"), 1, penv->GetTopIndex());
     penv->Drop1();
 }
+
+// FUNCTION: 0x009AC540 GASPrototype<GASStyleSheetObject,GASEnvironment>::SetConstructor

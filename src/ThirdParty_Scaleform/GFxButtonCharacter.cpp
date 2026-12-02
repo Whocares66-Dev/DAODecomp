@@ -321,3 +321,7 @@ bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) co
     }
     return false;
 }
+
+// FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
+// FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
+// FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
