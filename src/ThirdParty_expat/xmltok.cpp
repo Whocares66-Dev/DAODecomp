@@ -8,12 +8,6 @@ struct XML_Parser
     int specifiedAttributeCount;
 };
 
-// From src/ThirdParty_expat/0x008528C0_XML_GetSpecifiedAttributeCount.cpp
-// FUNCTION: 0x008528C0
-int XML_GetSpecifiedAttributeCount(XML_Parser *parser)
-{
-    return parser->specifiedAttributeCount;
-}
 
 struct XML_ParserStruct
 {
@@ -21,21 +15,7 @@ struct XML_ParserStruct
     void *characterDataHandler;
 };
 
-// From src/ThirdParty_expat/0x008528F0_XML_SetCharacterDataHandler.cpp
-// FUNCTION: 0x008528F0
-void __cdecl XML_SetCharacterDataHandler(XML_ParserStruct *parser, void *handler)
-{
-    parser->characterDataHandler = handler;
-}
 
-// From src/ThirdParty_expat/0x00853420_hashTableIterInit.cpp
-// FUNCTION: 0x00853420
-void __fastcall hashTableIterInit(unsigned *table, unsigned *iter)
-{
-    unsigned first = table[0];
-    iter[0] = first;
-    iter[1] = first + table[2] * 4;
-}
 
 struct Parser
 {
@@ -45,18 +25,6 @@ struct Parser
 int __fastcall initializeEncoding(Parser *);
 int __cdecl prologProcessor(Parser *, const char *, const char *, const char **);
 
-// From src/ThirdParty_expat/0x00853E80_prologInitProcessor.cpp
-// FUNCTION: 0x00853E80
-int __cdecl prologInitProcessor(Parser *parser, const char *s, const char *end, const char **nextPtr)
-{
-    int result = initializeEncoding(parser);
-    if (result == 0)
-    {
-        parser->processor = prologProcessor;
-        result = prologProcessor(parser, s, end, nextPtr);
-    }
-    return result;
-}
 
 extern unsigned char namePages[];
 extern unsigned int DAT_00B2BE70[];
@@ -286,7 +254,6 @@ int __cdecl initScanProlog(void *enc, void *ptr, void *end, void *nextTokPtr)
 // helpers streqci (0x008627F0) and getEncodingIndex (0x008632C0) in the same
 // translation unit (their register conventions come from that).
 
-extern void *encodings[];
 
 // Case-insensitive compare of s1 against an upper-case ASCII keyword.
 static int streqci(const char *s1, const char *s2)
@@ -607,103 +574,167 @@ const ENCODING *XmlGetUtf16InternalEncodingNS(void)
 // file-local in the original unit (ptr/end/state arrive in registers), so its
 // body is here.
 
-extern int encodingsNS;
+extern void *encodingsNS[];
 
-typedef int(__cdecl *ScanFn)(const void *enc, const char *ptr, const char *end, const char **nextTokPtr);
 
-// initScan: body from the original expat auto-detection of the document's
-// encoding.
-static int initScan(const int *encodingTable, const void *enc, int state, const char *ptr, const char *end,
-                    const char **nextTokPtr)
-{
-    const char *e = (const char *)enc;
-    const void **encPtr;
-    if (ptr == end)
-        return -4;
-    encPtr = *(const void ***)(e + 0x4c);
-    if (ptr + 1 == end)
-    {
-        switch (e[0x49])
-        {
-        case 3:
-        case 4:
-        case 5:
-            return -1;
-        }
-        switch ((unsigned char)*ptr)
-        {
-        case 0xFE:
-        case 0xFF:
-        case 0xEF:
-            if (e[0x49] == 0 && state == 1)
-                break;
-        case 0x00:
-        case 0x3C:
-            return -1;
-        }
-    }
-    else
-    {
-        switch (((unsigned char)ptr[0] << 8) | (unsigned char)ptr[1])
-        {
-        case 0xFEFF:
-            if (e[0x49] == 0 && state == 1)
-                break;
-            *nextTokPtr = ptr + 2;
-            *encPtr = (const void *)encodingTable[4];
-            return 14;
-        case 0x3C00:
-            if ((e[0x49] == 4 || e[0x49] == 3) && state == 1)
-                break;
-            *encPtr = (const void *)encodingTable[5];
-            return ((ScanFn *)*encPtr)[state](*encPtr, ptr, end, nextTokPtr);
-        case 0xFFFE:
-            if (e[0x49] == 0 && state == 1)
-                break;
-            *nextTokPtr = ptr + 2;
-            *encPtr = (const void *)encodingTable[5];
-            return 14;
-        case 0xEFBB:
-            if (state == 1)
-            {
-                int k = e[0x49];
-                if (k == 0 || k == 4 || k == 5 || k == 3)
-                    break;
-            }
-            if (ptr + 2 == end)
-                return -1;
-            if ((unsigned char)ptr[2] == 0xBF)
-            {
-                *nextTokPtr = ptr + 3;
-                *encPtr = (const void *)encodingTable[2];
-                return 14;
-            }
-            break;
-        default:
-            if (ptr[0] == '\0')
-            {
-                if (state == 1 && e[0x49] == 5)
-                    break;
-                *encPtr = (const void *)encodingTable[4];
-                return ((ScanFn *)*encPtr)[state](*encPtr, ptr, end, nextTokPtr);
-            }
-            else if (ptr[1] == '\0')
-            {
-                if (state == 1)
-                    break;
-                *encPtr = (const void *)encodingTable[5];
-                return ((ScanFn *)*encPtr)[state](*encPtr, ptr, end, nextTokPtr);
-            }
-            break;
-        }
-    }
-    *encPtr = (const void *)encodingTable[e[0x49]];
-    return ((ScanFn *)*encPtr)[state](*encPtr, ptr, end, nextTokPtr);
-}
 
 // From src/ThirdParty_expat/0x00863720_initScanContentNS.cpp
 // FUNCTION: 0x00863720
 int __cdecl initScanContentNS(void *enc, void *ptr, void *end, void *nextTokPtr)
 {
-    return initScan(&encodingsNS, enc, 1, (const char *)ptr, (const char *)end, (const char **)nextTokPtr);
+    return initScan(encodingsNS, enc, 1, (const char *)ptr, (const char *)end, (const char **)nextTokPtr);
+}
+
+
+struct UnknownEncoding
+{
+    char pad[0x170];
+    int (*convert)(void *userData, const char *p);
+    void *userData;
+};
+
+extern unsigned char nmstrtPages[];
+extern const unsigned int namingBitmap[];
+
+// expat: isNmstrt for an unknown (user-converted) encoding.
+// From src/ThirdParty_expat/0x00862EE0_unknown_isNmstrt.cpp
+// FUNCTION: 0x00862EE0
+int unknown_isNmstrt(const UnknownEncoding *enc, const char *p)
+{
+    int c = enc->convert(enc->userData, p);
+    return (c & 0xffff0000) ? 0 : (namingBitmap[(nmstrtPages[c >> 8] << 3) + ((c & 0xff) >> 5)] & (1u << (c & 0x1f)));
+}
+
+// initScanContent: the namespace-aware tokenizer's first scanner for content;
+// detects the encoding (initScan) with state 1. initScan (0x00863300) is
+// file-local in the original unit (ptr/end/state arrive in registers), so its
+// body is here.
+
+
+
+
+// From src/ThirdParty_expat/0x00863550_initScanContent.cpp
+// FUNCTION: 0x00863550
+int __cdecl initScanContent(void *enc, void *ptr, void *end, void *nextTokPtr)
+{
+    return initScan(encodings, enc, 1, (const char *)ptr, (const char *)end, (const char **)nextTokPtr);
+}
+
+// Candidate for 0x008636F0 initScanPrologNS (expat's initScan with the NS
+// encoding table).
+
+
+
+#define IDX (*(char *)(enc + 0x49))
+
+
+// From src/ThirdParty_expat/0x008636F0_initScanPrologNS.cpp
+// FUNCTION: 0x008636F0
+int __cdecl initScanPrologNS(void *enc, void *ptr, void *end, void *nextTokPtr)
+{
+    return initScan(encodingsNS, enc, 0, (const char *)ptr, (const char *)end, (const char **)nextTokPtr);
+}
+
+// expat xmltok.c: findEncodingNS (the namespace instance, xmltok_ns.c) with its
+// static helpers streqci (0x008627F0) and getEncodingIndex (0x008632C0) in the
+// same translation unit (their register conventions come from that).
+
+
+
+
+// ENCODING fields used here: utf8Convert at +0x3c, minBytesPerChar at +0x44.
+// From src/ThirdParty_expat/0x00863790_findEncodingNS.cpp
+// FUNCTION: 0x00863790
+void *__cdecl findEncodingNS(void *enc, const char *ptr, const char *end)
+{
+    typedef int(__cdecl * Utf8Convert)(void *, const char **, const char *, char **, const char *);
+    char buf[128];
+    char *p = buf;
+    int i;
+    (*(Utf8Convert *)((char *)enc + 0x3c))(enc, &ptr, end, &p, p + 127);
+    if (ptr != end)
+        return 0;
+    *p = 0;
+    if (streqci(buf, "UTF-16") && *(int *)((char *)enc + 0x44) == 2)
+        return enc;
+    i = getEncodingIndex(buf);
+    if (i == -1)
+        return 0;
+    return encodingsNS[i];
+}
+
+// Candidate for 0x00863870 XmlParseXmlDeclNS (expat xmltok_ns.c:
+// XmlParseXmlDecl for the namespace-aware encodings). doParseXmlDecl
+// (0x00862A70) and its helpers toAscii (0x00862840), isSpace (0x00862890),
+// parsePseudoAttribute (0x008628D0) are static functions of the same
+// translation unit (xmltok.c): their register conventions come from having
+// their bodies here.
+
+// xmltok_ns.c: NS(findEncoding) (0x00863790), its address is handed to
+// doParseXmlDecl.
+void *__cdecl findEncodingNS(void *enc, const char *ptr, const char *end);
+
+typedef void *(__cdecl *EncodingFinder)(void *enc, const char *ptr, const char *end);
+
+
+
+
+
+
+
+
+// From src/ThirdParty_expat/0x00863870_XmlParseXmlDeclNS.cpp
+// FUNCTION: 0x00863870
+int __cdecl XmlParseXmlDeclNS(int isGeneralTextEntity, void *enc, const char *ptr, const char *end, const char **badPtr,
+                              const char **versionPtr, const char **versionEndPtr, const char **encodingName,
+                              void **namedEncodingPtr, int *standalonePtr)
+{
+    return doParseXmlDecl(findEncodingNS, isGeneralTextEntity, enc, ptr, end, badPtr, versionPtr, versionEndPtr,
+                          encodingName, namedEncodingPtr, standalonePtr);
+}
+
+// Candidate for 0x00863580 XmlInitEncoding. Check: python tools/job_daocheck.py
+// <this file>
+
+// Scanners and position updater of the same translation unit (their addresses
+// are stored into the struct).
+void __cdecl initUpdatePosition(void *enc, void *ptr, void *end, void *pos);
+
+
+// From src/ThirdParty_expat/0x00863580_XmlInitEncoding.cpp
+// FUNCTION: 0x00863580
+int __cdecl XmlInitEncoding(void *p, void *encPtr, void *name)
+{
+    int i = getEncodingIndex((const char *)name);
+    if (i == -1)
+        return 0;
+    *(unsigned char *)((char *)p + 0x49) = (unsigned char)i;
+    *(void **)((char *)p + 0x4c) = encPtr;
+    *(void **)((char *)p + 0x00) = (void *)initScanProlog;
+    *(void **)((char *)p + 0x04) = (void *)initScanContent;
+    *(void **)((char *)p + 0x34) = (void *)initUpdatePosition;
+    *(void **)encPtr = p;
+    return 1;
+}
+
+// Candidate for 0x00863750 XmlInitEncodingNS. Check: python
+// tools/job_daocheck.py <this file>
+
+// Scanners and position updater of the same translation unit (their addresses
+// are stored into the struct).
+
+// From src/ThirdParty_expat/0x00863750_XmlInitEncodingNS.cpp
+// FUNCTION: 0x00863750
+int __cdecl XmlInitEncodingNS(void *p, void *encPtr, void *name)
+{
+    int i = getEncodingIndex((const char *)name);
+    if (i == -1)
+        return 0;
+    *(unsigned char *)((char *)p + 0x49) = (unsigned char)i;
+    *(void **)((char *)p + 0x4c) = encPtr;
+    *(void **)((char *)p + 0x00) = (void *)initScanPrologNS;
+    *(void **)((char *)p + 0x04) = (void *)initScanContentNS;
+    *(void **)((char *)p + 0x34) = (void *)initUpdatePosition;
+    *(void **)encPtr = p;
+    return 1;
 }
