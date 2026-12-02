@@ -18,7 +18,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
                           ObjectNodeBlueprint *blueprint);   // 0x005B1900
     virtual ~ObjectNodeWeapontrail();                        // 0x005B0E20
     virtual void *GetName();                                 // 0x005B0F00
-    virtual int GetKind();                                   // 0x005B0EF0
+    virtual int GetKind() { return 21; }                                   // 0x005B0EF0
     virtual void CollectResourceFootprint(void *visitor);    // 0x005B0D50
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B0CD0
     virtual float *GetWorldMatrix();                         // 0x0055B430

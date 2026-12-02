@@ -27,7 +27,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     virtual ~ObjectNodeEmitterGroup();                       // 0x0053D9B0
     virtual void *GetName();                                 // 0x005B0F00
     virtual Graphics::IRenderableNode *vf2C();               // Stub::GetThisPlus_0x180_OrNull
-    virtual int GetKind();                                   // Stub::ReturnTwentyTwo
+    virtual int GetKind() { return 22; }                                   // Stub::ReturnTwentyTwo
     virtual void CollectResourceFootprint(void *);           // Stub::NoOp_4
     virtual bool vf84(void *);                               // 33, Stub::ReturnFalse_4
     virtual bool vf88(void *);                               // 34, Stub::ReturnFalse_4

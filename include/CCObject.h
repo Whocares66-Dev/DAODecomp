@@ -133,9 +133,9 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                  // (fld), its position and &anim->rootMotion;
                                                  // CCCreature's 0x006BBB70 compares the position
                                                  // with Vector3::NotEquals
-    virtual int GetHealth();
+    virtual int GetHealth() { return -1; }
     virtual void SetCurrentHealth(int value, int flag);
-    virtual int GetMaxHealth();
+    virtual int GetMaxHealth() { return -1; }
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(const LocString &locName);
     virtual void SetShownInRoom(unsigned char on);

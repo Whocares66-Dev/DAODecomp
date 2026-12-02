@@ -1,5 +1,19 @@
 #include "Animation/KeyedEntryList.h"
 #include "Graphics/IBaseObject.h"
+#include <algorithm>
+
+// FUNCTION: 0x007065D0
+void KeyedEntryList::GetFirstAndLast(void *outFirst, void *outLast)
+{
+    if (!entries.empty())
+    {
+        *(Entry **)outFirst = &entries.front();
+        *(Entry **)outLast = &entries.back() + 1;
+        return;
+    }
+    *(Entry **)outFirst = 0;
+    *(Entry **)outLast = 0;
+}
 
 // FUNCTION: 0x00706700
 bool KeyedEntryList::ReleaseIfListed(void *object)
@@ -23,6 +37,12 @@ bool KeyedEntryList::ReleaseIfListed(void *object)
         ++entry;
     } while (entry < end);
     return false;
+}
+
+// FUNCTION: 0x00706750
+void KeyedEntryList::RemoveValue(void *value)
+{
+    entries.erase(std::remove(entries.begin(), entries.end(), *(Entry *)value), entries.end());
 }
 
 // FUNCTION: 0x007067C0
