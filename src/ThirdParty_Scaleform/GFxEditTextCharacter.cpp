@@ -1352,7 +1352,6 @@ bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
     return true;
 }
 
-// FUNCTION: 0x0092E340
 // FUNCTION: 0x0092C7B0
 bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
 {
@@ -1748,6 +1747,7 @@ bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name
     return false;
 }
 
+// FUNCTION: 0x0092E340
 bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
                                      const GASPropFlags &flagsArg)
 {
