@@ -22,7 +22,7 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "ECBase/ECList.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include <d3d9.h>
@@ -52,7 +52,7 @@ template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
 
 template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const double DAT_00AE7D48;
 
@@ -162,7 +162,7 @@ void EclipseUmbraScene::BuildSceneDatabase()
         }
     } commander;
 
-    Eclipse::IGraphics *graphics = g_graphics;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
     camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
     camera->resolveVisibility(&commander, 1, 0.0f);
 }
@@ -275,7 +275,7 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     int flags = 0;
     if (g_rendererSceneEnabled)
         flags = 3;
-    Eclipse::IGraphics *graphics = g_graphics;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
     camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), flags, 1.0f, 1.0f);
 }
 

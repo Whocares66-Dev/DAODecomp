@@ -1,6 +1,6 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/EclipseUmbraCommander.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/SubmissionQueue.h"
@@ -16,7 +16,7 @@ namespace Renderer
 extern SubmissionQueue *g_umbraSubmissionQueue;
 }
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 extern Renderer::RenderContext g_viewState;
 
 // From src/World/0x0045C7C0_Renderer_EclipseUmbraCommander_FlushQueries.cpp

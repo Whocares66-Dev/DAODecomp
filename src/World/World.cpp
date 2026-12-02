@@ -4,7 +4,7 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "EC/ModelPlacement.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Gff4/StructReader.h"
 #include "Graphics/ISceneInstance.h"
 #include "IRoomLayout.h"
@@ -18,7 +18,7 @@
 #include <new>
 #include <xmmintrin.h>
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Use the template-view storage for the unaligned orientation between field
 // reads.

@@ -63,7 +63,7 @@ template <> void std::vector<unsigned int>::_Tidy() throw();
 #include "Graphics/MaterialStateManager.h"       // verified class header (tools/adopt.py)
 #include "Graphics/MaterialManager.h"            // verified class header (tools/adopt.py)
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "EngineServices.h"
@@ -196,7 +196,7 @@ enum SaveKind
 };
 } // namespace
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &other);
 
 class CProjectileManager;
@@ -1769,7 +1769,7 @@ void GameModeLoading::Update(float dt)
 #include "AddInsManager.h"
 #include "OnlineFeatures.h"
 #include "Renderer/ShaderParameter.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "GameModeController.h"
 #include "CGameEffect.h"
 #include "EngineServices.h"
@@ -1777,7 +1777,7 @@ void GameModeLoading::Update(float dt)
 #include "Stub.h"
 
 extern CRules *g_rules;
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECFileAccess
 {

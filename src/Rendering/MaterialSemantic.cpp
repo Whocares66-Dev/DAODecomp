@@ -76,7 +76,7 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 #include "GraphicsStructures/Object.h"
 
-extern bool g_depthPassColorWrite;
+extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {

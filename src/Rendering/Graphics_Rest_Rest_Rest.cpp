@@ -70,7 +70,7 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 #include "GraphicsStructures/Object.h"
 
-extern bool g_depthPassColorWrite;
+extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {
@@ -454,7 +454,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
             (static_cast<Renderer::RenderContext *>(renderContext)->currentNode)->GetOwnerObject();
         GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
         sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
-        sb->SetBoolean(5, flag, g_depthPassColorWrite);
+        sb->SetBoolean(5, flag, *reinterpret_cast<bool *>(&g_depthPassColorWrite));
         sb->GetData(outData, outSize);
         return true;
     }
