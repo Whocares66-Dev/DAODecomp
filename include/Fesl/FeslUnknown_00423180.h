@@ -4,7 +4,7 @@ namespace Fesl
 {
 
 class FeslUnknown_0041F960;
-class FeslUnknown_00420780;
+struct FeslUnknown_00420780;
 struct MemberCallback;
 struct LegacyCommand;
 

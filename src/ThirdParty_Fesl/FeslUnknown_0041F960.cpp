@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00428480.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
 #include "Fesl/FeslUnknown_00426A80.h"
@@ -861,7 +862,7 @@ void FUN_004277E0(Fesl::FeslUnknown_0041F960 *object, const char *name, unsigned
 
 // FUNCTION: 0x00428530
 // Writes indexed keys and their count to the Fesl object.
-void __stdcall FUN_00428530(Fesl::FeslUnknown_0041F960 *object, const char **values, unsigned count)
+void Fesl::FeslUnknown_00428480::FUN_00428530(FeslUnknown_0041F960 *object, const char **values, unsigned count)
 {
     int keyStorage[8];
     char *key = (char *)keyStorage;
@@ -879,8 +880,9 @@ void __stdcall FUN_00428530(Fesl::FeslUnknown_0041F960 *object, const char **val
 }
 
 // FUNCTION: 0x00428640
-void __stdcall FUN_00428640(Fesl::FeslUnknown_0041F960 *request, const char *key, int ownerType, int minRank,
-                            int maxRank, unsigned periodId, int periodPast, int rankOrder)
+void Fesl::FeslUnknown_00428480::FUN_00428640(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+                                              int minRank, int maxRank, unsigned periodId, int periodPast,
+                                              int rankOrder)
 {
     request->FUN_00424690("key", key);
     request->FUN_00424580("ownerType", ownerType);
