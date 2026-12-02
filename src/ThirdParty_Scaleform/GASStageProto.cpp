@@ -6,6 +6,12 @@ template <>
 void GASPrototype<GASStageObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B52914[];
 
+// Same code as GASSelectionProto::GlobalCtor; the exe keeps one copy (0x009BE430).
+void GASStageProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
+
 // FUNCTION: 0x009BE070
 GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASStageObject>(sc, prototype, constructor)

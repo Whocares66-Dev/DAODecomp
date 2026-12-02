@@ -106,6 +106,30 @@ GASMovieClipLoader::GASMovieClipLoader(GASEnvironment *penv)
     commonInit(penv);
 }
 
+// FUNCTION: 0x009BBD00
+void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharacter *ptarget, int loadedBytes,
+                                              int totalBytes)
+{
+    if (ptarget)
+    {
+        GFxString path;
+        ptarget->GetAbsolutePath(&path);
+        ProgressDesc *pprogress = ProgressInfo.get(path.ToCStr());
+        if (pprogress)
+        {
+            pprogress->LoadedBytes = loadedBytes;
+            pprogress->TotalBytes = totalBytes;
+        }
+        else
+            ProgressInfo.add(path, ProgressDesc(loadedBytes, totalBytes));
+    }
+    penv->Push(totalBytes);
+    penv->Push(loadedBytes);
+    penv->Push(ptarget);
+    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoadProgress"), 3, penv->GetTopIndex());
+    penv->Drop3();
+}
+
 // FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
 
 // FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype

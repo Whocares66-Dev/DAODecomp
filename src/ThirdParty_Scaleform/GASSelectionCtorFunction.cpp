@@ -4,10 +4,15 @@
 #include "gfx/GFxEditTextCharacter.h"
 #include "gfx/GFxSprite.h"
 
-void FUN_009BE430(const GASFnCall &fn);
+// FUNCTION: 0x009BE430
+void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
 
 // FUNCTION: 0x009BE450
-GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context) : GASCFunctionObject(FUN_009BE430)
+GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
+    : GASCFunctionObject(GASSelectionProto::GlobalCtor)
 {
     GASStringContext *__restrict saved = context;
     GASObjectInterface *__restrict object = this;
@@ -127,4 +132,19 @@ bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &
         }
     }
     return GASObject::SetMember(penv, name, val, flags);
+}
+
+#pragma inline_depth()
+
+// FUNCTION: 0x009BF040
+void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
+{
+    GASValueArray params;
+    if (pNewFocus)
+        params.push_back(GASValue(pNewFocus));
+    else
+        params.push_back(GASValue(GASValue::NULLTYPE));
+    params.push_back(GASValue((int)fmt));
+    GFxMovieRoot::ActionEntry *pe = penv->GetMovieRoot()->InsertEmptyAction();
+    pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }

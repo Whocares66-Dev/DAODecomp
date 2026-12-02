@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
 template <> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -127,6 +128,12 @@ void GASLoadVarsProto::DefaultOnData(const GASFnCall &fn)
     GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
     GFxString source = fn.Arg(0).ToString(fn.Env).ToCStr();
     object->NotifyOnLoad(fn.Env, LoadVariables(fn.Env, object, fn.Arg(0).ToString(fn.Env).ToCStr()));
+}
+
+// FUNCTION: 0x009BD0A0
+GASObject *GASLoadVarsLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASLoadVarsObject(penv);
 }
 
 // FUNCTION: 0x009BD0D0

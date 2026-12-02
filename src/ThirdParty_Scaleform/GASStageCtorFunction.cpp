@@ -3,8 +3,6 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxAsBroadcaster.h"
 
-void FUN_009BE430(const GASFnCall &fn);
-
 // Stage resolves the weak reference inline before reading the viewport.
 template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
 {
@@ -24,7 +22,7 @@ bool GASStageCtorFunction::SetMemberRaw(GASStringContext *psc, const GASString &
 
 // FUNCTION: 0x009BD3C0
 GASStageCtorFunction::GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot *movieRoot)
-    : GASCFunctionObject(FUN_009BE430), MovieRoot(movieRoot)
+    : GASCFunctionObject(GASStageProto::GlobalCtor), MovieRoot(movieRoot)
 {
     GASAsBroadcaster::Initialize(psc, this);
     GASObject::SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_width), GASValue(GASValue::UNSET));
