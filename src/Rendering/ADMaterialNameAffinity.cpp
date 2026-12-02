@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0046E320..0x0046E3D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "Renderer/ADMaterialNameAffinity.h"
 #include "MaterialObjectRef.h" // verified class header (tools/adopt.py)
@@ -14,6 +17,12 @@ class ADNodeBase
     virtual MaterialObjectRef *GetMaterial();
 };
 
+#include "Renderer/ADSemanticNameAffinity.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Renderer/ADIncludesSemanticAffinity.h"
+
 // From src/Rendering/0x0046E320_Renderer_ADMaterialNameAffinity_Matches.cpp
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(void *node)
@@ -24,17 +33,34 @@ bool Renderer::ADMaterialNameAffinity::Matches(void *node)
     return false;
 }
 
-// From
-// src/Rendering/0x0046E410_Renderer_ADMaterialNameAffinity_ADMaterialNameAffinity.cpp
-// FUNCTION: 0x0046E410
-Renderer::ADMaterialNameAffinity::ADMaterialNameAffinity(const wchar_t *n)
+// From src/Rendering/0x0046E350_Renderer_ADSemanticNameAffinity_Matches.cpp
+// FUNCTION: 0x0046E350
+bool Renderer::ADSemanticNameAffinity::Matches(void *node)
 {
-    name.Assign(n);
+    Graphics::MaterialObjectInstance *m =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    if (m->GetSemantic()->GetId() == unk4)
+        return true;
+    return false;
 }
 
-// From
-// src/Rendering/0x0046E480_Renderer_ADMaterialNameAffinity_ADMaterialNameAffinity.cpp
-// FUNCTION: 0x0046E480
-Renderer::ADMaterialNameAffinity::~ADMaterialNameAffinity()
+// From src/Rendering/0x0046E380_Renderer_ADIncludesSemanticAffinity_Matches.cpp
+// FUNCTION: 0x0046E380
+bool Renderer::ADIncludesSemanticAffinity::Matches(void *node)
 {
+    bool result = false;
+    MaterialObjectRef *ref = ((ADNodeBase *)node)->GetMaterial();
+    if (ref != 0)
+    {
+        typedef int (MaterialObjectRef::*SlotQuery)();
+        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
+        int v = (ref->*query)();
+        if (v != cachedSlot)
+        {
+            cachedSlot = v;
+            cachedResult = ((Graphics::MaterialObjectInstance *)ref)->HasSemanticAffinity(affinity);
+        }
+        result = cachedResult;
+    }
+    return result;
 }
