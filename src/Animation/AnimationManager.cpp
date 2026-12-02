@@ -1,4 +1,5 @@
 #include "Animation/AnimationManager.h"
+#include "AnimationEvent.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Animation/ModelAnimation.h"
@@ -340,7 +341,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<vo
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && *(int *)((char *)which + 0x14) == owner)
+        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
         {
             key.second = found.second;
             key.first = found.first;
