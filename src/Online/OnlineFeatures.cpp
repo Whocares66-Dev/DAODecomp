@@ -130,10 +130,12 @@ template <> inline ECBase::ECDynArray<DADM::OfferEntry *>::~ECDynArray()
 template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &);
 template <> ECBase::ECDynArray<int>::ECDynArray(const ECBase::ECDynArray<int> &);
 template <> ECBase::ECDynArray<ECResMan::ErfSource *>::ECDynArray(const ECBase::ECDynArray<ECResMan::ErfSource *> &);
-template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray<OnlineRec84> &);
-template <> ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDynArray<Online::DatedRecord> &);
-template <>
-ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
+// FUNCTION: 0x0048DE90 ECBase::ECDynArray<OnlineRec84>::ECDynArray
+template ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray<OnlineRec84> &);
+// FUNCTION: 0x0048EC20 ECBase::ECDynArray<Online::DatedRecord>::ECDynArray
+template ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDynArray<Online::DatedRecord> &);
+// FUNCTION: 0x0048DEF0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray
+template ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
 
 // The container members the original kept out of line (their callers call them).
 // FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize

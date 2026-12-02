@@ -14,7 +14,7 @@ class MaterialTextureParamRef : public MaterialTextureParam
         unk48 = 0;
     }
     virtual void GetMemoryFootprint(int *own, int *children);
-    virtual int GetType();
+    virtual int GetType() { return 8; }
     virtual void *GetValueReference();
     static void *Create(void *name, void *samplerName, unsigned short stage);
     unsigned int unk48;

@@ -1861,3 +1861,5 @@ void GameModePartyPicker::Enter()
     showing = true;
     leaving = false;
 }
+
+float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;

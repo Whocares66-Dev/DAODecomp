@@ -17,6 +17,7 @@
 #include "GraphicsStructures/SelectionBox.h"
 
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
+ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
 #pragma warning(disable : 4716)
 

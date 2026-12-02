@@ -18,8 +18,8 @@ class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void DestroyGameDefinedStructure(int type, void *obj);
     virtual int CompareGameDefinedStructure(int type, void *a, void *b);
     virtual void *CopyGameDefinedStructure(int structureType, void *source);
-    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct);
-    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId);
+    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct) { return 0; }
+    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) { return 0; }
     virtual int WaitFor(void *state, float seconds);
     virtual int WaitUntil(void *state, int delay);
     virtual int GetWaitUntilTimeout();

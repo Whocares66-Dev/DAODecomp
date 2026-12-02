@@ -28,7 +28,7 @@ template <> std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 template <> __declspec(noinline) void std::vector<void *>::_Tidy() throw();
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
-template <> void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
+template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 
 static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {

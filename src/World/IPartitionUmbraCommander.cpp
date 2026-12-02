@@ -62,7 +62,11 @@ void __cdecl GetFrameStamp(int *out);
 
 extern "C" void _ReadWriteBarrier();
 
-extern void *g_pUmbraRenderer;
+namespace Renderer
+{
+class IUmbraRenderer;
+}
+extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 
 extern "C" size_t mbstowcs(wchar_t *dst, const char *src, size_t n);
 
@@ -317,7 +321,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         v4.w = 0.0f;
         getLine3D(*reinterpret_cast<Umbra::Vector3 *>(pts), *reinterpret_cast<Umbra::Vector3 *>(pts + 1),
                   *reinterpret_cast<Umbra::Vector4 *>(&v4));
-        void *r = g_pUmbraRenderer;
+        void *r = (void *)g_pUmbraRenderer;
         void **vt = *(void ***)r;
         ((void(__thiscall *)(void *, Vector3f *, Vector3f *, Vector4 *))vt[10])(r, pts, pts + 1, &v4);
         return;

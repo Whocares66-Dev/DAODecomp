@@ -28,7 +28,7 @@ extern ECBase::ECString g_emptyWString;
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
-template <> void std::vector<ClipRecord>::push_back(const ClipRecord &);
+template __declspec(noinline) void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
 struct __declspec(align(16)) Quad
 {

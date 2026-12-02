@@ -44,8 +44,8 @@ template <> std::vector<unsigned int>::vector(unsigned int, const unsigned int &
 template <> void std::vector<int>::resize(unsigned);
 template <> void std::vector<EdgeRecord>::push_back(const EdgeRecord &);
 template <> std::vector<int>::vector(unsigned int);
-template <> void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
-template <> void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
+template __declspec(noinline) void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
+template __declspec(noinline) void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
 
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int *record)

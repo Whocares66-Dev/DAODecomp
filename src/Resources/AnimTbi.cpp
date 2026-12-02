@@ -8,9 +8,9 @@
 typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTbi::BlendMap::key_compare,
                                      AnimTbi::BlendMap::allocator_type, false> >
     BlendTree;
-template <> BlendTree::_Nodeptr BlendTree::_Buynode();
+template __declspec(noinline) BlendTree::_Nodeptr BlendTree::_Buynode();
 template <> std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
-template <> BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
+template __declspec(noinline) BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
 extern const unsigned int DAT_00AF046C;
 
 AnimTbi::BlendCurves::~BlendCurves()

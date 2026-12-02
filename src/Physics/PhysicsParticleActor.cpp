@@ -615,3 +615,13 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     s->mutex.Unlock();
     return true;
 }
+
+void *Physics::PhysicsParticleActor::GetOwner()
+{
+    return owner;
+}
+
+void Physics::PhysicsParticleActor::SetOwner(void *value)
+{
+    owner = value;
+}

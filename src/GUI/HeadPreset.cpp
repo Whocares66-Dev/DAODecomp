@@ -1,8 +1,8 @@
 #include "GUI/HeadPreset.h"
 
-template <> void std::vector<GUI::HeadPreset::Texture>::_Tidy();
-template <> void std::vector<GUI::HeadPreset::MaterialVector>::_Tidy();
-template <> void std::vector<GUI::HeadPreset::MaterialValue>::_Tidy();
+template __declspec(noinline) void std::vector<GUI::HeadPreset::Texture>::_Tidy();
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialVector>::_Tidy();
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialValue>::_Tidy();
 template <> void std::vector<GUI::HeadPreset::ModelWeight>::_Tidy();
 template <> std::vector<ECBase::ECString>::~vector();
 template <> inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray()

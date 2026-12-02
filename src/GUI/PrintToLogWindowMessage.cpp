@@ -1,11 +1,12 @@
 #include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
 #include "GUI/PrintToLogWindowMessage.h"
 #include "VC8StringOperations.h"
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
 unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
 
-extern std::wstring g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 // From
 // src/GUI/0x00518360_GUI_PrintToLogWindowMessage_PrintToLogWindowMessage.cpp
@@ -95,5 +96,5 @@ void GUI::PrintToLogWindowMessage::Read(void *archive)
 // FUNCTION: 0x00525600
 void *GUI::PrintToLogWindowMessage::Create()
 {
-    return new PrintToLogWindowMessage(g_emptyString, g_emptyString, true);
+    return new PrintToLogWindowMessage(reinterpret_cast<const std::wstring &>(g_emptyString), reinterpret_cast<const std::wstring &>(g_emptyString), true);
 }

@@ -1,6 +1,6 @@
 #include "GUI/MorphTextureParamList.h"
 
-template <>
+template __declspec(noinline)
 std::vector<GUI::HeadPreset::Texture> &std::vector<GUI::HeadPreset::Texture>::operator=(
     const std::vector<GUI::HeadPreset::Texture> &);
 

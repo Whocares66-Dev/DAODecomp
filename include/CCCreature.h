@@ -298,7 +298,7 @@ class CCCreature : public CCObject, public ItemPossessor
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
                                            TintBlock *tintBlock); // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;           // 0x00C3549C
-    static float s_partyRangeSquared;                             // 0x00B0FC58
+    static const float s_partyRangeSquared;                             // 0x00B0FC58
     void CreateBackpack();                                        // 0x006A29A0
     void CreateCoarseSelectionActor();                            // 0x006A1730
     void CreateMeleeRings();                                      // 0x006AC2A0
@@ -553,7 +553,7 @@ class CCCreature : public CCObject, public ItemPossessor
                               unsigned char p3); // 0x006AFCF0
     bool SetAppearance(CAppearance *requested, bool async, bool flag,
                        bool force);                             // 0x006C1400
-    static float s_wieldBodyOverlayWeight;                      // 0x00B0F26C
+    static const float s_wieldBodyOverlayWeight;                      // 0x00B0F26C
     void SetBodyOverlayWeightSlot0(float blend);                // 0x006A6D90
     void SetBodyOverlayWeightSlot1(float blend);                // 0x006A6F60
     void SetCombatState(int state);                             // 0x006AE0A0

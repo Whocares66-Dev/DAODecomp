@@ -33,7 +33,7 @@ InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
 template <> void std::list<unsigned int>::push_back(const unsigned int &);
-template <> void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
+template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<ECInput::Event>::ECDynArray(unsigned int);
 template <> Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);

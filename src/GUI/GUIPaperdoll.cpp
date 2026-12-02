@@ -113,12 +113,12 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> void std::vector<GUI::GUIPaperdoll::Command *>::push_back(GUI::GUIPaperdoll::Command *const &value);
-template <> void std::vector<GUI::HeadPreset::ModelWeight>::push_back(const GUI::HeadPreset::ModelWeight &value);
-template <> void std::vector<GUI::HeadPreset::MaterialValue>::push_back(const GUI::HeadPreset::MaterialValue &value);
-template <> void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &value);
-template <> void std::vector<GUI::HeadPreset::Texture>::push_back(const GUI::HeadPreset::Texture &value);
-template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(const GUI::GUIPaperdoll::TattooEntry &value);
-template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(const GUI::HeadPreset::ModelWeight &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialValue>::push_back(const GUI::HeadPreset::MaterialValue &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::Texture>::push_back(const GUI::HeadPreset::Texture &value);
+template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(const GUI::GUIPaperdoll::TattooEntry &value);
+template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
 template <> void std::vector<ECBase::ECString>::resize(unsigned int n);
 template <> std::vector<ECBase::ECString>::~vector();
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
@@ -5379,7 +5379,6 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
 #include "GUI/GUIPaperdoll.h"
 #include "Math/VectorUA4f.h"
 
-template <> void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &);
 
 static __forceinline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector> &materials,
                                                    const GUI::HeadPreset::MaterialVector &entry)
@@ -5925,4 +5924,9 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s
 // The exe shares this with other identical functions (0x005BDCF0).
 void GUI::GUIPaperdoll::Command::Finish()
 {
+}
+
+unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
+{
+    return 4;
 }

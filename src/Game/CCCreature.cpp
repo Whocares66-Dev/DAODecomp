@@ -4,7 +4,7 @@
 #include "EffectVectorStorage.h"
 template <> void std::vector<void *>::push_back(void *const &);
 #include <list>
-template <> std::list<unsigned int>::reference std::list<unsigned int>::front();
+template __declspec(noinline) std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "Graphics/IRenderableNode.h"
 #include "CCCreature.h"
 #include "CCreatureAttribute.h"
@@ -229,7 +229,7 @@ class CCCreature;
 class CreatureProperties;
 template <> std::pair<std::list<Command *>::iterator, bool>::pair();
 template <> std::pair<std::list<SubAction *>::iterator, bool>::pair();
-template <> std::list<Command *>::reference std::list<Command *>::front();
+template __declspec(noinline) std::list<Command *>::reference std::list<Command *>::front();
 template <> void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 class CCCreature;
@@ -414,7 +414,7 @@ __forceinline float TiltAbs(float v)
 #include "SoundEventInstance.h"
 
 template <> bool std::vector<CCItem *>::empty() const;
-template <> std::list<SubAction *>::reference std::list<SubAction *>::front();
+template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
 template <>
 std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::insert(
     const CCCreature::SoundSetMap::value_type &);
@@ -7249,7 +7249,7 @@ typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
 template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
 template <> SoundSetList::~list();
-template <>
+template __declspec(noinline)
 void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                         const SoundSetBucketVector::value_type &value);
 
@@ -12056,3 +12056,6 @@ void CCCreature::SetPlotGiver(bool flag)
         UpdatePlotMarker();
     }
 }
+
+int CCCreature::s_corpseFadeMs = 2000;
+int CCCreature::s_corpseDecayStepMs = 1500;

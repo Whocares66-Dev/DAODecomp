@@ -1,4 +1,5 @@
 #include "MeleeRing.h"
+#include "CClientExoApp.h"
 // World.h also carries legacy math helper declarations; keep those distinct
 // from MeleeRing.h math types.
 #include "Pathfinding/World.h"
@@ -23,12 +24,7 @@ namespace Angle
 float Wrap(float, float, float);
 }
 
-struct ClientExoApp
-{
-    char pad0[0x118];
-    Pathfinding::World *pathfindingWorld;
-};
-extern ClientExoApp *g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 namespace Geometry
 {
 bool __cdecl SegmentMeetsCircle(void *, void *, void *, float);
@@ -912,3 +908,6 @@ template <> void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned in
         Free();
     }
 }
+
+unsigned int MeleeRing::s_claimMarginPlaces = 1;
+float MeleeRing::s_standPointMinStep = 0.01f;

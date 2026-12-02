@@ -91,7 +91,8 @@ struct InventoryFlagGuard
 };
 } // namespace
 
-template <> EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
+// FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
+template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
 template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
 
@@ -491,7 +492,7 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 #include "DirtyFlaggableInline.h"
 #include "Stub.h"
 
-template <> void std::vector<EquipmentSet>::resize(size_type count);
+template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
 static __forceinline void *OwnerIdOf(CCCreature *o)
 {

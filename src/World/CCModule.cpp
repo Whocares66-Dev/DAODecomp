@@ -82,7 +82,7 @@ inline Resources::~Resources()
 }
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
-template <> std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
+template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
 template <>
 __forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
 {
@@ -94,7 +94,7 @@ extern const unsigned char DAT_00B593FA;
 extern const unsigned char DAT_00B59402;
 extern const bool DAT_00B59409;
 extern const unsigned int DAT_00AF0468;
-extern unsigned int g_timeBeforeDecay;
+extern int g_timeBeforeDecay;
 extern ECBase::ECString g_emptyString;
 
 template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)

@@ -390,7 +390,7 @@ void ReverbChannelGroup::UpdateFade(float dt)
 
 namespace EclipsePrivate
 {
-extern std::vector<ReverbChannelGroup *> g_reverbChannelGroups;
+extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
 }
 
 // FUNCTION: 0x005C4140

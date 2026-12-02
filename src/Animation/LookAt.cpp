@@ -1,6 +1,6 @@
 #include <list>
 
-template <> unsigned int &std::list<unsigned int>::front();
+template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
 
 #include "LookAt.h"
 #include <xmmintrin.h>
@@ -896,3 +896,6 @@ void LookAt::Update(float dt)
     SetTargetPosition(found, &target);
     Apply(dt, false);
 }
+
+unsigned char LookAt::s_configsLoaded;
+unsigned char LookAt::s_degreeTuningEnabled;

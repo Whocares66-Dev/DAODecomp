@@ -287,10 +287,10 @@ IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3
 } // namespace D3DDriver
 
 // Out of line in the exe: find 0x00875690, operator[] 0x00876050.
-template <>
+template __declspec(noinline)
 D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
-template <> IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](const D3DDriver::ScratchTextureKey &key);
+template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](const D3DDriver::ScratchTextureKey &key);
 
 // FUNCTION: 0x008761A0
 IDirect3DTexture9 *D3DDriver::GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device)

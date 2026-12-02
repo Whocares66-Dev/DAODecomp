@@ -48,3 +48,13 @@ void GameModeLoadingState::SetGameLoadStep(int step)
 {
     gameLoadStep = step;
 }
+
+void GameModeLoadingState::SetListSwapStep(int value)
+{
+    listSwapStep = value;
+}
+
+void GameModeLoadingState::SetSaveStep(int value)
+{
+    saveStep = value;
+}

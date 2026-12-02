@@ -136,7 +136,7 @@ __forceinline const wchar_t *WideText(const ECBase::ECString &text)
 }
 
 // SaveEntry vectors call the VC8 cleanup routine out of line.
-template <> void std::vector<SaveLoadProxy::SaveEntry>::_Tidy();
+template __declspec(noinline) void std::vector<SaveLoadProxy::SaveEntry>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
 {
 }

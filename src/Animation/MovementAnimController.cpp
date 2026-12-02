@@ -1470,3 +1470,4 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     return handled;
 }
 
+char MovementAnimController::s_startStopEnabled = 1;

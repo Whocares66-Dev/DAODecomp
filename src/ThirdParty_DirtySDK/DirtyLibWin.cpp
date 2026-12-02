@@ -56,6 +56,12 @@ unsigned int NetTickQpc()
     return (unsigned int)(counter.QuadPart / g_netTickQpcPerMs);
 }
 
+// FUNCTION: 0x004449F0
+unsigned int NetTick()
+{
+    return g_netTickClock();
+}
+
 // FUNCTION: 0x00444A00
 void NetCritInit(NetCrit *crit, const char *name)
 {

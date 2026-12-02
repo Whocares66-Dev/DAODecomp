@@ -1,4 +1,6 @@
 #include "NameEntryPool.h"
+#include <new>
+#include "ECBase/ECString.h"
 #include "Multithreading/ScopedLock.h"
 
 template <> std::vector<void *>::size_type std::vector<void *>::size() const;
@@ -41,4 +43,15 @@ NameEntryPool::~NameEntryPool()
     ReleaseAllEntries();
     for (unsigned int i = 0; i < blocks.size(); ++i)
         ::operator delete(blocks[i]);
+}
+
+// FUNCTION: 0x004E83E0
+ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
+{
+    ScriptVariableNames::Entry *entry = (ScriptVariableNames::Entry *)Allocate();
+    if (entry)
+    {
+        new (entry) ScriptVariableNames::Entry;
+    }
+    return entry;
 }

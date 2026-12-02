@@ -882,9 +882,9 @@ typedef Core::ListQueue<unsigned int> ActorDependencyList;
 typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;
 typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
 
-template <> ActorDependencyMap::Map(ActorDependencyList);
-template <> ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
-template <> ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
+template __declspec(noinline) ActorDependencyMap::Map(ActorDependencyList);
+template __declspec(noinline) ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
+template __declspec(noinline) ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
 template <> void ActorDependencyList::ListRemoveValue(const unsigned int *value);
 
 static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
@@ -961,7 +961,7 @@ static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest,
     dest.z = src.z;
 }
 
-template <> void std::vector<CutscenePlayer::BindRecord>::push_back(const CutscenePlayer::BindRecord &);
+template __declspec(noinline) void std::vector<CutscenePlayer::BindRecord>::push_back(const CutscenePlayer::BindRecord &);
 
 struct BindRecordStorage
 {

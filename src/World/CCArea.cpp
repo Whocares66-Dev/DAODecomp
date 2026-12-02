@@ -57,7 +57,7 @@ typedef PoolHash::_Mylist PoolHashList;
 typedef PoolHash::_Myvec PoolHashBuckets;
 template <> PoolHashList::_Nodeptr PoolHashList::_Buynode();
 template <> PoolHashList::~list();
-template <> void PoolHashBuckets::_Construct_n(size_type, const value_type &);
+template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 
 typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
     PoolHashTraits;
@@ -295,7 +295,7 @@ template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
 {
 }
 template <> __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
-template <> void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
+template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
 template <> ECBase::ECDynArray<IKDNode *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<IKDNode *>::~ECDynArray()
 {
@@ -318,15 +318,15 @@ template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
 template <> void std::vector<CCArea::StageEntry>::_Tidy();
-template <> void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
-template <> std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
+template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
+template __declspec(noinline) std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
 template <>
 __forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
     : std::vector<PooledVfx>(other)
 {
 }
 
-template <>
+template __declspec(noinline)
 std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(const std::vector<CCArea::StageEntry> &);
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
@@ -4830,7 +4830,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
 typedef WStringMap<float> PresetWeights;
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> float &PresetWeights::Map::operator[](const ECBase::ECString &);
+template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
 
 static __forceinline bool NeedsPreset(const PresetWeights &weights, const ECBase::ECDynArray<ECBase::ECString> &presets)
 {
@@ -4989,7 +4989,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
     return true;
 }
 
-template <> void std::map<int, TeamMap *>::clear();
+template __declspec(noinline) void std::map<int, TeamMap *>::_Mybase::clear();
 
 // The expansion list uses the pooled-list owner cleanup.
 inline Container12::~Container12()

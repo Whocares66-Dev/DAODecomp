@@ -26,7 +26,8 @@ template <> bool std::vector<Resource>::empty() const;
 template <> ECBase::ECDynArray<Resource>::ECDynArray(unsigned int);
 
 template <> void std::vector<Resource>::resize(unsigned int n);
-template <> Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
+// FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
+template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
 
 static __forceinline unsigned int GetLength(const Resource *r)
 {
@@ -475,8 +476,6 @@ bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 #include "Stub.h"
-
-template <> Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int);
 
 struct ErfRow20
 {

@@ -11,5 +11,8 @@ struct KeyedEntryList::Entry
     AnimModel *obj;
     unsigned value;
 
-    bool operator==(const Entry &other) const;
+    bool operator==(const Entry &other) const
+    {
+        return key == other.key && obj == other.obj && value == other.value;
+    }
 };

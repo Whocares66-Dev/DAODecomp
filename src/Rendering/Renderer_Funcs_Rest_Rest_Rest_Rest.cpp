@@ -121,7 +121,7 @@ void __cdecl LoadFBEffectFileByName(void *fileName);
 // From src/Rendering/0x00458E90_Renderer_SetMultisampleRequest.cpp
 // Candidate for 0x00458E90 Renderer::SetMultisampleRequest.
 
-extern int g_multisampleRequest;
+extern unsigned int g_multisampleRequest;
 
 // From src/Rendering/0x004590B0_Renderer_AutoDetectVideoSettings.cpp
 // Candidate for 0x004590B0 Renderer::AutoDetectVideoSettings.

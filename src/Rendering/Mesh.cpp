@@ -94,3 +94,8 @@ GraphicsStructures::Mesh::Mesh(int flag)
       deviceBuffer0(0), deviceBuffer1(0), chunks(0), field58(0)
 {
 }
+
+void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
+{
+    deviceBuffer0 = stream;
+}

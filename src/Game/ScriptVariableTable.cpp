@@ -4,7 +4,7 @@
 #include "CScriptLocation.h"
 #include "CGameEffect.h"
 
-template <> void std::vector<ScriptVariable>::push_back(const ScriptVariable &value);
+template __declspec(noinline) void std::vector<ScriptVariable>::push_back(const ScriptVariable &value);
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
 __forceinline ECBase::ECString::ECString()

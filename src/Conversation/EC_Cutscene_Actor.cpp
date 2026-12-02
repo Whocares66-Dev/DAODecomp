@@ -105,7 +105,7 @@ template <> void std::vector<unsigned int>::_Tidy() throw();
 template <> ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::ECDynArray(unsigned int);
 template <> void std::vector<EC::Cutscene::Actor::Action *>::_Tidy() throw();
 template <> ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
-template <> std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
+template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {
 }
@@ -2287,7 +2287,7 @@ template <> FollowerMap::~WStringMap()
 }
 
 static FollowerMap s_followerAniHackEntries((FollowerEntry()));
-template <> FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
+template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)

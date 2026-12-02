@@ -35,7 +35,8 @@ template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array,
 
 template <> bool ECBase::ECDynArray<MapLocation *>::VectorContains(MapLocation *const &);
 template <> void ECBase::ECDynArray<MapLocation *>::Clear(bool);
-template <> void ECBase::ECDynArray<MapTrail>::Clear(bool);
+// FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
+template void ECBase::ECDynArray<MapTrail>::Clear(bool);
 
 // out of line in the exe (folded at 0x00403C70, which returns this+0xC); PinAt
 // 0x007C5EE0 calls it once and tests the index twice, as a body the compiler

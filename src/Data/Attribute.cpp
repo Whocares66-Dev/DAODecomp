@@ -85,7 +85,7 @@ typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::I
 typedef SmartData::Attribute<ECBase::ECDynArray<FloatAttribute>, SmartData::IndexedMemberLookup> FloatAttributeArray;
 // These two attribute arrays copy through the VC8 vector copy constructor.
 template <> std::vector<UnsignedAttribute>::vector(const vector &);
-template <> std::vector<FloatAttribute>::vector(const vector &);
+template __declspec(noinline) std::vector<FloatAttribute>::vector(const vector &);
 template <> void std::vector<UnsignedAttribute>::_Tidy();
 template <> void std::vector<FloatAttribute>::_Tidy();
 
