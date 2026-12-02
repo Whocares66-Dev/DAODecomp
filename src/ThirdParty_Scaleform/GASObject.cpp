@@ -3,6 +3,7 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 
+// FUNCTION: 0x0099B5D0
 GASObjectInterface::GASObjectInterface()
 {
 }

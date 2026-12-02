@@ -296,11 +296,11 @@ class GASObjectInterface
     void Set__constructor__(GASStringContext *scArg,
                             const GASFunctionRef &ctorFuncArg); // 0x009317B0
 
-    virtual GASFunctionRef Get__constructor__(GASStringContext *scArg)
+    virtual GASFunctionRef Get__constructor__(GASStringContext *scArg) // 0x009203E0
     {
         GASValue valVar;
         if (GetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin___constructor__), &valVar))
-            return valVar.ToFunction();
+            return valVar.ToFunction(0);
         return 0;
     }
 
