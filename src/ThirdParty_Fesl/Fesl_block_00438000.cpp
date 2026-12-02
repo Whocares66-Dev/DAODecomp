@@ -1,29 +1,20 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <string.h>
 #include <intrin.h>
 #include "Fesl/FeslDateTime.h"
+#include <EASTL/allocator.h>
 
 extern char DAT_00AE5504[];
-namespace Physics
-{
-struct MemoryReadStream
-{
-    int unk0;
-    void vfunction8(const char *);
-};
-} // namespace Physics
 struct FixedPool
 {
     int mpHead;
-    Physics::MemoryReadStream stream;
+    eastl::allocator stream;
     char *mpBufferBegin;
     char *mpBufferEnd;
     int nodeSize;
     void FUN_00421070(char *, int, int, int, int);
-    __forceinline void Init(char *base)
+    __forceinline FixedPool(char *base) : mpHead(0), stream(DAT_00AE5504)
     {
-        mpHead = 0;
-        stream.vfunction8(DAT_00AE5504);
         FUN_00421070(base, 0x4b0, 0x18, 4, 0);
         mpBufferBegin = base;
         nodeSize = 0x18;
@@ -38,7 +29,7 @@ struct Lst
 {
     Lst *next, *prev;
     int a, b;
-    __forceinline void Init()
+    __forceinline Lst()
     {
         memset(this, 0, 16);
     }
@@ -46,15 +37,7 @@ struct Lst
 struct Obj
 {
     int unk0;
-    union {
-        Lst list;
-        struct
-        {
-            Lst *next;
-            Lst *prev;
-            int a, b;
-        };
-    };
+    Lst list;
     int c;
     FixedPool pool;
     Obj(Params *p);
@@ -405,16 +388,12 @@ struct FeslUnknown_0043A010 : FeslBase_00AE5558
 
 // From src/ThirdParty_Fesl/0x00438140_FUN_00438140.cpp
 // FUNCTION: 0x00438140
-Obj::Obj(Params *p)
+Obj::Obj(Params *p) : c(0), pool(p->buf)
 {
-    list.Init();
-    c = 0;
-    char *base = p->buf;
-    pool.Init(base);
-    prev = &list;
-    next = &list;
-    a = 0;
-    *(bool *)&b = false;
+    list.prev = &list;
+    list.next = &list;
+    list.a = 0;
+    *(bool *)&list.b = false;
     c = 0;
 }
 
