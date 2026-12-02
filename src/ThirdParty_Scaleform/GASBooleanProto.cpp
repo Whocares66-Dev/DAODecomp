@@ -34,3 +34,5 @@ void GAS_BooleanValueOf(const GASFnCall &fn)
     GASBooleanObject *pthis = (GASBooleanObject *)fn.ThisPtr;
     fn.Result->SetBool(pthis->GetValue().ToBool(fn.Env));
 }
+
+const GASNameFunction DAT_00B51B84[] = {{"toString", &GAS_BooleanToString}, {"valueOf", &GAS_BooleanValueOf}, {0, 0}};

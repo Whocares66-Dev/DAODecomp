@@ -136,3 +136,6 @@ GASFunctionRef GASColorTransformCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_ColorTransform), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction GASColorTransformProto::FunctionTable[] = {
+    {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GASImeProto.h"
 #include "gfx/GASImeCtorFunction.h"
+#include "gfx/GFxSoundObject.h"
 
 template <> GASPrototype<GASIme, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -28,3 +29,13 @@ GASFunctionRef GASImeCtorFunction::Register(GASGlobalContext *pgc)
     pgc->SystemPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_IME), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction DAT_00B54960[] = {{"addListener", &GASSoundProto::GetTransform},
+                                        {"doConversion", &GASSoundProto::GetTransform},
+                                        {"getConversionMode", &GASSoundProto::GetTransform},
+                                        {"getEnabled", &GASSoundProto::GetTransform},
+                                        {"setCompositionString", &GASSoundProto::GetTransform},
+                                        {"setConversionMode", &GASSoundProto::GetTransform},
+                                        {"setEnabled", &GASSoundProto::GetTransform},
+                                        {"removeListener", &GASSoundProto::GetTransform},
+                                        {0, 0}};

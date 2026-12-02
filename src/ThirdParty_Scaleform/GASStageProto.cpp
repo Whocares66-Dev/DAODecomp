@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxStage.h"
+#include "gfx/GFxSoundObject.h"
 
 template <> GASPrototype<GASStageObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -34,3 +35,8 @@ GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
 }
 
 // FUNCTION: 0x009A8280 GASPrototype<GASStageObject,GASEnvironment>::AddInterface
+
+const GASNameFunction DAT_00B52914[] = {{"addListener", &GASSoundProto::GetTransform},
+                                        {"removeListener", &GASSoundProto::GetTransform},
+                                        {"broadcastMessage", &GASSoundProto::GetTransform},
+                                        {0, 0}};

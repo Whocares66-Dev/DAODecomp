@@ -86,15 +86,17 @@ struct Args
     int count;
     Value *FUN_00983430(unsigned);
 };
+class GASFnCall;
 class GASTextFieldProto
 {
   public:
-    static void updateImageSubstitution(Args *);
+    static void updateImageSubstitution(const GASFnCall &);
 };
 // From src/ThirdParty_Scaleform/0x00928520_GASTextFieldProto_updateImageSubstitution.cpp
 // FUNCTION: 0x00928520
-void GASTextFieldProto::updateImageSubstitution(Args *args)
+void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 {
+    Args *args = (Args *)&fn;
     Value *result = args->result;
     result->FUN_00983360();
     result->type = 2;

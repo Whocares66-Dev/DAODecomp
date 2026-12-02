@@ -143,35 +143,6 @@ class FUN_009B6870_Class
 };
 // Copies the source array into this array after resizing it.
 
-// From src/ThirdParty_Scaleform/0x009B5450_FUN_009B5450.cpp
-// FUNCTION: 0x009B5450
-void FUN_009B5450(State *state)
-{
-    Array a;
-    FUN_0090F280((int **)&a);
-    for (int i = 0; i < state->count; ++i)
-    {
-        unsigned n = (unsigned)((Number *)state->FUN_00983430(i))->FUN_00983A20(state->context);
-        a.FUN_0090F450(n);
-    }
-    Inner *inner = state->context->inner;
-    Buffer *buffer = a.p;
-    unsigned count = buffer->size;
-    RefObj *obj = Build(inner, buffer, count);
-    ++obj->refs;
-    Value *v = state->value;
-    if (v->type >= 5)
-        v->FUN_00983360();
-    v->type = 5;
-    v->object = obj;
-    ++obj->refs;
-    if (--obj->refs == 0)
-        obj->FUN_009802B0();
-    Buffer *p = a.p;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-        GMemory::Free(p);
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C80_FUN_009B5C80.cpp
 // FUNCTION: 0x009B5C80
 void __fastcall FUN_009B5C80(Entry **entries)

@@ -56,3 +56,6 @@ void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn)
         GASAsBroadcaster::Initialize(fn.Env->GetSC(), pobj);
     }
 }
+
+const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {
+    {"initialize", &GASAsBroadcasterCtorFunction::Initialize}, {0, 0}};

@@ -32,6 +32,19 @@ void GASStringCtorFunction::GlobalCtor(const GASFnCall &fn)
         fn.Result->SetString(fn.Arg(0).ToString(fn.Env));
 }
 
+// String.fromCharCode
+// FUNCTION: 0x009B5450
+void GAS_StringFromCharCode(const GASFnCall &fn)
+{
+    GFxString result;
+    for (int i = 0; i < fn.NArgs; ++i)
+    {
+        UInt32 ch = (UInt32)fn.Arg(i).ToNumber(fn.Env);
+        result.AppendChar(ch);
+    }
+    fn.Result->SetString(fn.Env->CreateString(result));
+}
+
 // FUNCTION: 0x009B5700
 GASObject *GASStringCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
@@ -50,3 +63,6 @@ GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_String), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction GASStringCtorFunction::StaticFunctionTable[] = {{"fromCharCode", &GAS_StringFromCharCode},
+                                                                      {0, 0}};

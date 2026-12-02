@@ -202,3 +202,9 @@ GASFunctionRef GASPointCtorFunction::Register(GASGlobalContext *pgc)
     pgc->FlashGeomPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Point), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction GASPointProto::FunctionTable[] = {
+    {"add", &GASPointProto::add},           {"clone", &GASPointProto::clone},
+    {"equals", &GASPointProto::equals},     {"normalize", &GASPointProto::normalize},
+    {"offset", &GASPointProto::offset},     {"subtract", &GASPointProto::subtract},
+    {"toString", &GASPointProto::toString}, {0, 0}};

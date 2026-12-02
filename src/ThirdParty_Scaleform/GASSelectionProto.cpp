@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxSelection.h"
+#include "gfx/GFxSoundObject.h"
 
 template <> GASPrototype<GASSelection>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -26,3 +27,10 @@ GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Selection), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction DAT_00B52C20[] = {
+    {"addListener", &GASSoundProto::GetTransform},    {"broadcastMessage", &GASSoundProto::GetTransform},
+    {"getBeginIndex", &GASSoundProto::GetTransform},  {"getCaretIndex", &GASSoundProto::GetTransform},
+    {"getEndIndex", &GASSoundProto::GetTransform},    {"getFocus", &GASSoundProto::GetTransform},
+    {"setFocus", &GASSoundProto::GetTransform},       {"setSelection", &GASSoundProto::GetTransform},
+    {"removeListener", &GASSoundProto::GetTransform}, {0, 0}};

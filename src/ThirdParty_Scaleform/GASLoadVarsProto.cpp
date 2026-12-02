@@ -206,3 +206,13 @@ template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GA
 
 // FUNCTION: 0x009BC4E0 `GASLoadVarsProto::ToString'::`7'::MemberVisitor::MemberVisitor
 // FUNCTION: 0x009BC500 `GASLoadVarsProto::ToString'::`7'::MemberVisitor::Visit
+
+const GASNameFunction GASLoadVarsProto::FunctionTable[] = {{"addRequestHeader", &GASLoadVarsProto::addRequestHeader},
+                                                           {"decode", &GASLoadVarsProto::decode},
+                                                           {"getBytesLoaded", &GASLoadVarsProto::getBytesLoaded},
+                                                           {"getBytesTotal", &GASLoadVarsProto::getBytesTotal},
+                                                           {"load", &GASLoadVarsProto::load},
+                                                           {"send", &GASLoadVarsProto::send},
+                                                           {"sendAndLoad", &GASLoadVarsProto::sendAndLoad},
+                                                           {"toString", &GASLoadVarsProto::ToString},
+                                                           {0, 0}};

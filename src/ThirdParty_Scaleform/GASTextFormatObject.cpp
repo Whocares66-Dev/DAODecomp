@@ -325,3 +325,6 @@ GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprotot
 // FUNCTION: 0x009A1440 GASStringContext::CreateString
 
 // FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement
+
+const GASNameFunction GASTextFormatProto::FunctionTable[] = {{"getTextExtent", &GASTextFormatProto::GetTextExtent},
+                                                             {0, 0}};

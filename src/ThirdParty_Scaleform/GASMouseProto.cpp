@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxMouse.h"
+#include "gfx/GFxSoundObject.h"
 
 template <> GASPrototype<GASMouse>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <> void GASPrototype<GASMouse>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
@@ -31,3 +32,9 @@ GASFunctionRef GASMouseCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Mouse), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction DAT_00B52F74[] = {{"addListener", &GASSoundProto::GetTransform},
+                                        {"removeListener", &GASSoundProto::GetTransform},
+                                        {"show", &GASSoundProto::GetTransform},
+                                        {"hide", &GASSoundProto::GetTransform},
+                                        {0, 0}};

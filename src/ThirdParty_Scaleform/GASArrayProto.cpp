@@ -556,3 +556,11 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 // FUNCTION: 0x009B6780 std::garray_base<GASArraySortFunctor,std::garray<GASArraySortFunctor> >::operator=
 template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
     const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
+
+const GASNameFunction DAT_00B518D0[] = {{"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
+                                        {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
+                                        {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
+                                        {"slice", &GASArrayProto::slice},       {"sort", &GASArrayProto::sort},
+                                        {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
+                                        {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
+                                        {"valueOf", &GASArrayProto::valueOf},   {0, 0}};

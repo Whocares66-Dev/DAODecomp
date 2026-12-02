@@ -325,3 +325,10 @@ void GASMouseCtorFunction::OnMouseWheel(GASEnvironment *env, UInt mouse, int sde
     else
         NotifyListeners(env, mouse, GASBuiltin_onMouseWheel, 0, 0, sdelta);
 }
+
+const GASNameFunction GASMouseCtorFunction::StaticFunctionTable[] = {
+    {"addListener", &GASMouseCtorFunction::AddListener},
+    {"removeListener", &GASMouseCtorFunction::RemoveListener},
+    {"show", &GASMouseCtorFunction::Show},
+    {"hide", &GASMouseCtorFunction::Hide},
+    {0, 0}};

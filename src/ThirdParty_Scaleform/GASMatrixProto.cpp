@@ -326,3 +326,18 @@ GASFunctionRef GASMatrixCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Matrix), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction DAT_00B53CE8[] = {{"toString", &GASMatrixProto::ToString},
+                                        {"valueOf", &GASMatrixProto::ToString},
+                                        {"clone", &GASMatrixProto::Clone},
+                                        {"concat", &GASMatrixProto::Concat},
+                                        {"createBox", &GASMatrixProto::CreateBox},
+                                        {"createGradientBox", &GASMatrixProto::CreateGradientBox},
+                                        {"deltaTransformPoint", &GASMatrixProto::DeltaTransformPoint},
+                                        {"identity", &GASMatrixProto::Identity},
+                                        {"invert", &GASMatrixProto::Invert},
+                                        {"rotate", &GASMatrixProto::Rotate},
+                                        {"scale", &GASMatrixProto::Scale},
+                                        {"transformPoint", &GASMatrixProto::TransformPoint},
+                                        {"translate", &GASMatrixProto::Translate},
+                                        {0, 0}};

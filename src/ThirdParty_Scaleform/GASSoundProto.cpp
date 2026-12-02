@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxSoundObject.h"
 
+void EmptyNativeConstructor(const GASFnCall &fn);
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -34,3 +36,17 @@ void GASSoundProto::GetTransform(const GASFnCall &fn)
     result->DropRefs();
     result->T.Type = GASValue::UNDEFINED;
 }
+
+const GASNameFunction DAT_00B51E20[] = {{"attachSound", &EmptyNativeConstructor},
+                                        {"getBytesLoaded", &GASSoundProto::GetBytesLoaded},
+                                        {"getBytesTotal", &GASSoundProto::GetBytesLoaded},
+                                        {"getPan", &GASSoundProto::GetBytesLoaded},
+                                        {"getTransform", &GASSoundProto::GetTransform},
+                                        {"getVolume", &GASSoundProto::GetBytesLoaded},
+                                        {"loadSound", &EmptyNativeConstructor},
+                                        {"setPan", &EmptyNativeConstructor},
+                                        {"setTransform", &EmptyNativeConstructor},
+                                        {"setVolume", &EmptyNativeConstructor},
+                                        {"start", &EmptyNativeConstructor},
+                                        {"stop", &EmptyNativeConstructor},
+                                        {0, 0}};
