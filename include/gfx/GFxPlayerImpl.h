@@ -39,6 +39,7 @@ class GFxSetBackgroundColor;
 class GFxLoader;
 
 class GASIntervalTimer;
+class GFxASCSSFileLoader;
 
 class GFxIMECandidateListStyle;
 class GFxFontManagerStates;
@@ -83,8 +84,13 @@ class GFxLoadQueueEntry : public GNewOverrideBase
 
     GASValue MovieClipLoaderHolder;
     GASValue LoadVarsHolder;
-    GASValue XMLHolder;
-    GPtr<GRefCountBaseImpl> pXMLFileLoader;
+    // The XML object and its file loader travel together: GFxLoadXMLTask takes them by value (0x0094F800).
+    struct XMLHolderType
+    {
+        GASValue ASObj;
+        GPtr<GRefCountBaseImpl> Loader; // a GFxXMLFileLoader
+    };
+    XMLHolderType XMLHolder;
     GASValue CSSHolder;
     GPtr<GRefCountBaseImpl> pCSSFileLoader;
     bool Canceled;
@@ -161,7 +167,7 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     }
     void CancelByXML(GASObject *pxmlObj)
     {
-        if (!XMLHolder.IsUndefined() && pxmlObj == XMLHolder.ToObject())
+        if (!XMLHolder.ASObj.IsUndefined() && pxmlObj == XMLHolder.ASObj.ToObject())
             Canceled = true;
     }
     void CancelByCSS(GASObject *pcssObj)
@@ -797,6 +803,8 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
                               GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
     void AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char *purl,
                               GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
+    void AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *pcssfileloader, const char *purl,
+                              GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None); // 0x00954820
 
     void ProcessLoadQueue();
     void ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path);

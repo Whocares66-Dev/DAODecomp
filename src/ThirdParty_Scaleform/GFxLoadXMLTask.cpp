@@ -2,16 +2,15 @@
 #include "GFxLoadXMLTask.h"
 #include "gfx/GFxMovieDef.h"
 #include "GFxURLBuilder.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 
-// NONMATCHING: 30 bytes differ; the exe reloads the loader parameter after AddRef (ecx), this build keeps it in edi
 // FUNCTION: 0x0094F800
-GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url, GASValue xmlObj,
-                               GPtr<GFxXMLFileLoader> pxmlLoader)
-    : GFxTask(Id_MovieDataLoad), pLoadStates(pls), Level0Path(level0Path), Url(url), pXMLLoader(pxmlLoader), Done(0)
+GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
+                               GFxLoadQueueEntry::XMLHolderType xmlHolder)
+    : GFxTask(Id_MovieDataLoad), pLoadStates(pls), Level0Path(level0Path), Url(url), pXMLLoader(xmlHolder.Loader),
+      Done(0)
 {
-    GUNUSED(xmlObj);
-    // The task holds the only reference it needs; the parameter's goes now, before xmlObj's.
-    pxmlLoader = 0;
 }
 
 // FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
@@ -23,6 +22,14 @@ void GFxLoadXMLTask::Execute()
     GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, Url, Level0Path);
     GFxString fileName;
     pLoadStates->BuildURL(&fileName, loc);
-    pXMLLoader->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
+    static_cast<GFxXMLFileLoader *>(pXMLLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
     InterlockedExchange((volatile LONG *)&Done, 1);
+}
+
+// FUNCTION: 0x0094FA40
+bool GFxLoadXMLTask::IsDone() const
+{
+    UInt32 done = Done;
+    _ReadWriteBarrier();
+    return done == 1;
 }

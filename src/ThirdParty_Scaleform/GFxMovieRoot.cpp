@@ -789,9 +789,9 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
         if (pqueueEntry->URL.GetLength())
         {
             pentryMT = new GFxLoadQueueEntryMT_LoadXML(pqueueEntry, this);
-            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ToObject())
+            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject())
             {
-                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ToObject();
+                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject();
                 GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
                 while (pcur)
                 {
