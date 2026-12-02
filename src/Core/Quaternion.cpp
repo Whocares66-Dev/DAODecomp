@@ -12,7 +12,7 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) Vec4f
+struct __declspec(align(16)) QuatCrossVec
 {
     float x, y, z, w;
 };
@@ -336,7 +336,7 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
     if (dot + epsilon < -1.0 || !(dot - epsilon <= -1.0))
     {
         float twiceOnePlusDot = (dot + 1.0) * 2.0;
-        Vec4f cross;
+        QuatCrossVec cross;
         float &estimate = normalized.x;
         _mm_store_ss(&estimate, _mm_rsqrt_ss(_mm_load_ss(&twiceOnePlusDot)));
         float scale = (3.0 - estimate * estimate * twiceOnePlusDot) * 0.5 * estimate;
@@ -348,7 +348,7 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
 
         float &reciprocal = normalized.x;
         _mm_store_ss(&reciprocal, _mm_rcp_ss(_mm_load_ss(&scale)));
-        Vec4f &result = cross;
+        QuatCrossVec &result = cross;
         result.x = scale * s_cross.x;
         result.y = scale * s_cross.y;
         result.z = scale * s_cross.z;
