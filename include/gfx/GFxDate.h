@@ -117,6 +117,7 @@ class GASDateCtorFunction : public GASCFunctionObject
     static void DateUTC(const GASFnCall &fn);
 
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009C36A0
     GASDateCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

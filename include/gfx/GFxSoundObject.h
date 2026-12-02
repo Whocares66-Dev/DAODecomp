@@ -22,11 +22,7 @@ class GASSoundObject : public GASObject
     GFxString Sound;
     int SoundId;
 
-    GASSoundObject(GASEnvironment *envArg) : SoundId(0)
-    {
-        GASStringContext *scVar = envArg->GetSC();
-        Set__proto__(scVar, envArg->GetPrototype(GASBuiltin_Sound));
-    }
+    GASSoundObject(GASEnvironment *penv); // 0x009B9A00; destructor implicit, 0x009B9A70
 };
 
 class GASSoundProto : public GASPrototype<GASSoundObject>

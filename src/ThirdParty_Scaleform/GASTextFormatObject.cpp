@@ -304,3 +304,14 @@ GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv)
 // FUNCTION: 0x009A39E0 GASPrototype<GASTextFormatObject,GASEnvironment>::GASPrototype
 template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
+
+// FUNCTION: 0x009A3FA0
+GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASTextFormatCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTextFormatProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_TextFormat, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
+    return ctor;
+}

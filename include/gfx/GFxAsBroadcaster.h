@@ -68,6 +68,7 @@ class GASAsBroadcasterCtorFunction : public GASCFunctionObject
     static void Initialize(const GASFnCall &fn);
 
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009A4D40
     GASAsBroadcasterCtorFunction(GASStringContext *psc);
 };
 

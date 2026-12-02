@@ -20,6 +20,14 @@
 
 class GASIme : public GASObject
 {
+  public:
+    GASIme()
+    {
+    }
+    GASIme(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 };
 
 class GASImeProto : public GASPrototype<GASIme, GASEnvironment>

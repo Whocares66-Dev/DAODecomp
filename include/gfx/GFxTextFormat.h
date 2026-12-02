@@ -45,6 +45,7 @@ class GASTextFormatProto : public GASPrototype<GASTextFormatObject>
 class GASTextFormatCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009A3FA0
     GASTextFormatCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

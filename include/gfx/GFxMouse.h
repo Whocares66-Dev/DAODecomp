@@ -23,6 +23,10 @@ class GASMouse : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASMouse(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASMouse(GASEnvironment *penv);
 };
 

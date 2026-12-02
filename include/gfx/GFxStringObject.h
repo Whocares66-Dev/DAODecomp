@@ -84,6 +84,7 @@ class GASStringCtorFunction : public GASCFunctionObject
     static void StringFromCharCode(const GASFnCall &fn);
 
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B5AB0
     GASStringCtorFunction(GASStringContext *psc);
 
     virtual GASObject *CreateNewObject(GASStringContext *psc) const;

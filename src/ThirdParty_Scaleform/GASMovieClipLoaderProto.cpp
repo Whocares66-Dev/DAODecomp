@@ -3,7 +3,6 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxPlayerImpl.h"
 
-template <> GASPrototype<GASMovieClipLoader>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
 void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
@@ -79,3 +78,15 @@ GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASO
 {
     InitFunctionMembers(context, DAT_00B52328, prototype);
 }
+
+// FUNCTION: 0x009BBCD0
+GASMovieClipLoader::GASMovieClipLoader(GASEnvironment *penv)
+{
+    commonInit(penv);
+}
+
+// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
+
+// FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype
+template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                        const GASFunctionRef &);
