@@ -7,7 +7,11 @@ struct GASLazyClassFactory
     CreateFunc pCreateFunc;
     GPtr<GASObject> pOwner;
 
-    GASLazyClassFactory(CreateFunc pcreateFunc = 0) : pCreateFunc(pcreateFunc)
+    GASLazyClassFactory()
+    {
+    }
+    // 0x00928B10 builds {Register, 0}.
+    GASLazyClassFactory(CreateFunc pcreateFunc) : pCreateFunc(pcreateFunc)
     {
     }
 };
