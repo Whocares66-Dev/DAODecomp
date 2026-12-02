@@ -1,152 +1,21 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/RenderTarget.h"
+#include "D3DDriver/D3DViewport.h"
+#include "Renderer/FrameBufferEffects.h"
 
-namespace Renderer
-{
-class RenderTargetInner
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual float Slot7();
-    virtual float Slot8();
-};
-} // namespace Renderer
+float Renderer::FrameBufferEffects::s_viewportScaleX = 1.0f;
+float Renderer::FrameBufferEffects::s_viewportScaleY = 1.0f;
+int ::Renderer::FrameBufferEffects::s_mainWidth;
+int ::Renderer::FrameBufferEffects::s_mainHeight;
 
-namespace Renderer
-{
-class RenderTargetOuter
-{
-  public:
-    virtual void Slot0();
-    virtual unsigned int Slot1();
-    virtual unsigned int Slot2();
-    char pad[0x0c];
-    RenderTargetInner *inner;
-};
-} // namespace Renderer
-
-namespace Renderer
-{
-namespace FrameBufferEffects
-{
-float s_viewportScaleX = 1.0f;
-}
-} // namespace Renderer
-
-namespace Renderer
-{
-namespace FrameBufferEffects
-{
-float s_viewportScaleY = 1.0f;
-}
-} // namespace Renderer
-
-namespace Renderer
-{
-namespace FrameBufferEffects
-{
-int s_mainWidth;
-}
-} // namespace Renderer
-
-namespace Renderer
-{
-namespace FrameBufferEffects
-{
-int s_mainHeight;
-}
-} // namespace Renderer
-
-Renderer::RenderTargetOuter *g_mainRenderTarget;
+Graphics::RenderTarget *g_mainRenderTarget;
 
 namespace Renderer
 {
 void __cdecl BindMainRenderTarget(unsigned char flag);
 }
-
-namespace Renderer
-{
-class ViewDevice
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1(int a, int b, int c, int d, float e, float f);
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual float Slot7();
-    virtual float Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual void Slot16();
-    virtual void Slot17();
-    virtual void Slot18();
-    virtual void Slot19();
-    virtual void Slot20();
-    virtual void Slot21();
-    virtual void Slot22();
-    virtual void Slot23();
-    virtual void Slot24();
-    virtual void Slot25();
-    virtual void Slot26();
-    virtual void Slot27();
-    virtual void Slot28();
-    virtual void Slot29();
-    virtual void Slot30();
-    virtual void Slot31();
-    virtual void Slot32();
-    virtual void Slot33();
-    virtual void Slot34();
-    virtual void Slot35();
-    virtual void Slot36();
-    virtual void Slot37();
-    virtual void Slot38();
-    virtual void Slot39();
-    virtual void Slot40();
-    virtual void Slot41();
-    virtual void Slot42();
-    virtual void Slot43();
-    virtual void Slot44();
-    virtual void Slot45();
-    virtual void Slot46();
-    virtual void Slot47();
-    virtual void Slot48();
-    virtual void Slot49();
-    virtual void Slot50();
-    virtual void Slot51();
-    virtual void Slot52();
-    virtual void Slot53();
-    virtual void Slot54();
-    virtual void Slot55();
-    virtual void Slot56();
-    virtual void Slot57();
-    virtual void Slot58();
-    virtual void Slot59();
-    virtual void Slot60();
-    virtual void Slot61();
-    virtual void Slot62();
-    virtual void Slot63();
-    virtual void Slot64();
-    virtual void Slot65();
-    virtual void Slot66();
-    virtual void Slot67();
-    virtual void Slot68(void *p);
-};
-} // namespace Renderer
 
 // From
 // src/Rendering/0x0045E820_Renderer_FBIBindBackBuffer_FBIBindBackBuffer.cpp
@@ -158,14 +27,14 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
     if (viewportMode == 1 || viewportMode == 2)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        this->field_0x10 = (Renderer::ViewDevice *)drv->CreateViewport();
-        float fVar8 = g_mainRenderTarget->inner->Slot8();
-        float fVar9 = g_mainRenderTarget->inner->Slot7();
-        float fVar3 = Renderer::FrameBufferEffects::s_viewportScaleY;
-        unsigned int iVar6 = g_mainRenderTarget->Slot2();
-        float fVar2 = Renderer::FrameBufferEffects::s_viewportScaleX;
-        unsigned int iVar7 = g_mainRenderTarget->Slot1();
-        this->field_0x10->Slot1(Renderer::FrameBufferEffects::s_mainWidth, Renderer::FrameBufferEffects::s_mainHeight,
+        this->field_0x10 = drv->CreateViewport();
+        float fVar8 = static_cast<D3DDriver::D3DViewport *>(g_mainRenderTarget->viewport)->GetMax();
+        float fVar9 = static_cast<D3DDriver::D3DViewport *>(g_mainRenderTarget->viewport)->GetY();
+        float fVar3 = ::Renderer::FrameBufferEffects::s_viewportScaleY;
+        unsigned int iVar6 = g_mainRenderTarget->GetHeight();
+        float fVar2 = ::Renderer::FrameBufferEffects::s_viewportScaleX;
+        unsigned int iVar7 = g_mainRenderTarget->GetWidth();
+        this->field_0x10->Set(::Renderer::FrameBufferEffects::s_mainWidth, ::Renderer::FrameBufferEffects::s_mainHeight,
                                 (unsigned int)((float)iVar7 * fVar2), (unsigned int)((float)iVar6 * fVar3), fVar9,
                                 fVar8);
     }
@@ -180,16 +49,16 @@ void Renderer::FBIBindBackBuffer::Execute()
     {
         return;
     }
-    Renderer::BindMainRenderTarget(this->field_0x10 == 0);
+    ::Renderer::BindMainRenderTarget(this->field_0x10 == 0);
     if (this->field_0xD != 0)
     {
-        float fVar7 = g_mainRenderTarget->inner->Slot8();
-        float fVar8 = g_mainRenderTarget->inner->Slot7();
+        float fVar7 = static_cast<D3DDriver::D3DViewport *>(g_mainRenderTarget->viewport)->GetMax();
+        float fVar8 = static_cast<D3DDriver::D3DViewport *>(g_mainRenderTarget->viewport)->GetY();
         float fVar3 = FrameBufferEffects::s_viewportScaleY;
-        unsigned int iVar4 = g_mainRenderTarget->Slot2();
+        unsigned int iVar4 = g_mainRenderTarget->GetHeight();
         float fVar2 = FrameBufferEffects::s_viewportScaleX;
-        unsigned int iVar5 = g_mainRenderTarget->Slot1();
-        this->field_0x10->Slot1(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
+        unsigned int iVar5 = g_mainRenderTarget->GetWidth();
+        this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
                                 (unsigned int)((float)iVar5 * fVar2), (unsigned int)((float)iVar4 * fVar3), fVar8,
                                 fVar7);
     }
@@ -207,13 +76,13 @@ void Renderer::FBIBindBackBuffer::Refresh()
     if (field_0x10 != 0)
     {
         float sy = FrameBufferEffects::s_viewportScaleY;
-        unsigned int h = g_mainRenderTarget->Slot2();
+        unsigned int h = g_mainRenderTarget->GetHeight();
         float sx = FrameBufferEffects::s_viewportScaleX;
-        unsigned int w = g_mainRenderTarget->Slot1();
+        unsigned int w = g_mainRenderTarget->GetWidth();
         int mh = FrameBufferEffects::s_mainHeight;
         int mw = FrameBufferEffects::s_mainWidth;
-        field_0x10->Slot1(mw, mh, (unsigned int)((float)w * sx), (unsigned int)((float)h * sy), field_0x10->Slot7(),
-                          field_0x10->Slot8());
+        field_0x10->Set(mw, mh, (unsigned int)((float)w * sx), (unsigned int)((float)h * sy), static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetY(),
+                          static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetMax());
     }
 }
 

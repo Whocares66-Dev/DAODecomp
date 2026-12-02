@@ -12,7 +12,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 
 #include "AddInsManager.h"
@@ -28,7 +28,7 @@ extern ECBase::ECString g_emptyString;
 
 extern CRules *g_rules;
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
 {

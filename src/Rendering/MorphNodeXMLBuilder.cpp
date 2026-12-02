@@ -23,7 +23,7 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
-extern std::wstring g_morphNameAttribute;
+extern ECBase::ECString g_morphNameAttribute;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
@@ -298,5 +298,5 @@ void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *
 // FUNCTION: 0x00589C90
 void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
 {
-    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(attributeMap))[g_morphNameAttribute];
+    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(attributeMap))[*(const std::wstring *)&g_morphNameAttribute];
 }

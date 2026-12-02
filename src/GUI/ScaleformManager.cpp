@@ -20,7 +20,7 @@ class __single_inheritance ScaleformManager;
 #include "ECBase/ECList.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/NameList.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
@@ -67,7 +67,7 @@ class __single_inheritance ScaleformManager;
 #include "gfx/GFxFontLib.h"
 #include "NoWinClassMacros.h"
 
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 

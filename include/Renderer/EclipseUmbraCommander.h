@@ -39,4 +39,5 @@ void *__cdecl GetPreallocatedResource(int);
 unsigned __cdecl GetMinOfLimits();
 } // namespace Renderer
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
-extern bool g_depthPassColorWrite, g_rendererSceneEnabled, g_inUmbraDepthPass, g_umbraDrawDisabled;
+extern unsigned char g_depthPassColorWrite, g_rendererSceneEnabled;
+extern bool g_inUmbraDepthPass, g_umbraDrawDisabled;

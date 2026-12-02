@@ -29,9 +29,7 @@ void *__cdecl GetViewState();
 extern Eclipse::IGraphicsInternal *g_graphics;
 bool g_lowEndHardwareMode;
 int g_graphicsDetailLevel = 2;
-float g_emitterLodDistance0 = 2000.0f;
-float g_emitterLodDistance1 = 80.0f;
-float g_emitterLodDistance2 = 30.0f;
+float g_emitterLodDistance0[3] = {2000.0f, 80.0f, 30.0f};
 float g_treeLodFactor = 1.0f;
 float g_creatureShowDistance = 60.0f;
 
@@ -46,33 +44,33 @@ void SetGraphicsDetailLevel(int level)
     switch (level)
     {
     case 0:
-        g_emitterLodDistance0 = 100.0f;
-        g_emitterLodDistance1 = 25.0f;
-        g_emitterLodDistance2 = 5.0f;
+        g_emitterLodDistance0[0] = 100.0f;
+        g_emitterLodDistance0[1] = 25.0f;
+        g_emitterLodDistance0[2] = 5.0f;
         Renderer::ShadowMaps::SetEnabled(0);
         g_treeLodFactor = 0.5f;
         uVar1 = 30.0f;
         break;
     case 1:
-        g_emitterLodDistance0 = 1000.0f;
-        g_emitterLodDistance1 = 40.0f;
-        g_emitterLodDistance2 = 15.0f;
+        g_emitterLodDistance0[0] = 1000.0f;
+        g_emitterLodDistance0[1] = 40.0f;
+        g_emitterLodDistance0[2] = 15.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.0f;
         uVar1 = 35.0f;
         break;
     case 3:
-        g_emitterLodDistance0 = 1000.0f;
-        g_emitterLodDistance1 = 80.0f;
-        g_emitterLodDistance2 = 30.0f;
+        g_emitterLodDistance0[0] = 1000.0f;
+        g_emitterLodDistance0[1] = 80.0f;
+        g_emitterLodDistance0[2] = 30.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.5f;
         uVar1 = 60.0f;
         break;
     default:
-        g_emitterLodDistance0 = 1000.0f;
-        g_emitterLodDistance1 = 60.0f;
-        g_emitterLodDistance2 = 30.0f;
+        g_emitterLodDistance0[0] = 1000.0f;
+        g_emitterLodDistance0[1] = 60.0f;
+        g_emitterLodDistance0[2] = 30.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.2f;
         uVar1 = 50.0f;

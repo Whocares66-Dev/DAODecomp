@@ -2,9 +2,13 @@
 
 #include "Renderer/FrameBufferInstruction.h"
 
+namespace Graphics
+{
+class IViewport;
+}
 namespace Renderer
 {
-class ViewDevice;
+
 class FBIBindBackBuffer : public FrameBufferInstruction
 {
   public:
@@ -14,6 +18,6 @@ class FBIBindBackBuffer : public FrameBufferInstruction
     char pad_c;
     unsigned char field_0xD;
     char pad_e[2];
-    ViewDevice *field_0x10;
+    Graphics::IViewport *field_0x10;
 };
 } // namespace Renderer

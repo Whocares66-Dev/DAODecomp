@@ -131,7 +131,7 @@ __forceinline void SetColor(float *dst, const Color4 &src)
     dst[1] = src.y;
     dst[2] = src.z;
 }
-extern Color4 g_fogOverrideColor;
+extern __m128 g_fogOverrideColor;
 extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
 struct SkyMatrix
 {
@@ -543,7 +543,7 @@ void Graphics::ISceneInstance::UpdateSky()
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
         AtmosphereConstants *fogSky = atmosphere;
-        SetColor(&fogSky->m00, g_fogOverrideColor);
+        SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->unk84 = 1;
         ((AtmosphereSky *)atmosphere)
             ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,

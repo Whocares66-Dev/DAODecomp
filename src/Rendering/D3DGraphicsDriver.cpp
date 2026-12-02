@@ -28,7 +28,7 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECDynArray.h"
-#include "Eclipse/IGraphics.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/VertexStreamMask.h"
 #include "Renderer/VertexStreamList.h"
 #include "Multithreading/Mutex.h"
@@ -43,7 +43,7 @@
 #include <windows.h>
 
 extern CClientOptions *g_ClientOptions;
-extern Eclipse::IGraphics *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 extern const unsigned int DAT_00B2DC30[67];
 
 namespace D3DDriver
