@@ -54,11 +54,11 @@ bool TransactorImpl::FUN_00424B90(Fesl::FeslUnknown_0041F960 *fields)
 // FUNCTION: 0x00425020
 Fesl::FeslUnknown_00422640 *TransactorImpl::FUN_00425020(int id)
 {
-    unsigned count = transactionsEnd - transactionsBegin;
+    unsigned count = transactions.size();
     unsigned i = 0;
     if (count != 0)
     {
-        Fesl::FeslUnknown_00422640 *p = (Fesl::FeslUnknown_00422640 *volatile &)transactionsBegin;
+        Fesl::FeslUnknown_00422640 *p = transactions.begin();
         do
         {
             if (p->id == id)

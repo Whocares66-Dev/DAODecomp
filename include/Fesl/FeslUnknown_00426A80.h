@@ -28,6 +28,11 @@ struct FeslAriesAddress
 };
 struct FeslAriesPacket
 {
+    // The inline construction in 0x0042F420: the scalars, then the field list.
+    __forceinline FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), unk10(0)
+    {
+    }
+
     unsigned type;
     unsigned subtype;
     const char *payload;
@@ -64,6 +69,13 @@ class FeslUnknown_00426A80
 
 typedef char FeslUnknown_00426A80Size[sizeof(FeslUnknown_00426A80) == 0x1C ? 1 : -1];
 } // namespace Fesl
+
+namespace Fesl
+{
+class FeslUnknown_0041F960;
+}
+// 0x0042F420: logs the request with the direction tag and sends it through the transport; returns Send's result.
+int FUN_0042F420(Fesl::FeslUnknown_0041F960 *request, const char *direction, Fesl::FeslUnknown_00426A80 *transport);
 
 // 0x0042F070: logs a packet with a direction tag ("->N", "<-U", ...) when the debug log is on.
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction);

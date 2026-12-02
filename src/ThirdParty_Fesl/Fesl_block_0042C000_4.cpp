@@ -1,185 +1,41 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "DirtySDK/NetConn.h"
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_0041CBB0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00426A80.h"
+#include "Fesl/FeslUnknown_004278D0.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/TitleParameters.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    unsigned unk18;
-    void Reset();
-};
-class FeslObject : public FeslBuf
-{
-  public:
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, int, int);
-    void FUN_0042C7B0(FeslObject *, const char *, struct Event *, unsigned *, unsigned);
-};
-struct Event
-{
-    unsigned lo, hi;
-    char type[64];
-    unsigned time;
-    char pad[4];
-};
 extern const char *DAT_00BF1964;
-// Serializes events and their attributes into a Fesl object.
 
-// Sets a tag and named values on a Fesl object.
-struct FeslTxn
-{
-    int pad0[6];
-    int unk18;
-    void Init();
-    void SetTxn(const char *, int);
-};
-struct FeslWrapper
-{
-    void Build(FeslTxn *, int, int, int, int, int, int, int, int, int, int, int, int);
-    void Forward(FeslTxn *, int, int, int, int, int, int, int, int, int, int, int, int);
-};
-extern int DAT_00BF15D4;
-
-class ServiceHubImpl
-{
-  public:
-    void Idle();
-};
-namespace ResultType
-{
-typedef struct
-{
-    virtual void f0();
-    virtual int f1();
-} Type;
-} // namespace ResultType
-namespace InterfaceType
-{
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual ResultType::Type *f5();
-} Type;
-} // namespace InterfaceType
-extern ServiceHubImpl *DAT_00C1D9E4;
 extern bool DAT_00C1D9FE;
-extern InterfaceType::Type *DAT_00C1DA08;
-extern void *DAT_00C1DA20;
-void __fastcall FUN_004323C0(void *);
-namespace DirtySDK
-{
-void NetConnIdle();
-}
+extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
 // Runs the service hub and network idle processing.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-struct Holder
-{
-    void *begin;
-    void *end;
-    int unk8, unkC;
-    void *inlineBuf;
-    void __thiscall Destroy(void *a, void *b);
-    void FUN_0042ED10();
-};
-// Destroys the range and frees the buffer unless it is the inline one.
+typedef TransactorImpl::Transactions::base_type TransactionVector;
+typedef eastl::VectorBase<Fesl::FeslUnknown_00422640, TransactorImpl::Transactions::fixed_allocator_type>
+    TransactionVectorBase;
+typedef eastl::generic_iterator<Fesl::FeslUnknown_00422640 *, void> TransactionIterator;
 
-struct FeslRecord
-{
-    int data[23];
-};
-struct FeslArray
-{
-    FeslRecord *first;
-    FeslRecord *last;
-    FeslRecord *end;
-    void FUN_0042E7F0(FeslRecord *, FeslRecord *);
-    void FUN_004215A0(void *, int);
-};
-void *__stdcall FUN_0042A2D0(unsigned);
-FeslRecord **FUN_00425BC0(FeslRecord **, FeslRecord *, FeslRecord *, FeslRecord *, FeslRecord *);
-
-// Inserts a 92-byte record into the array, growing it when necessary.
-
-struct Pair8
-{
-    unsigned key;
-    void *value;
-};
-
-struct InsertResult
-{
-    void *node;
-    void **bucket;
-    bool inserted;
-};
-
-struct BoolTag
-{
-    bool value;
-};
-
-struct FeslHashEntry
-{
-    int pad[2];
-    unsigned key;
-};
-
-struct FeslHashTable
-{
-    InsertResult FUN_0042E620(const Pair8 *pair, BoolTag tag);
-};
-
-struct FeslHashOwner
-{
-    int unk00;
-    FeslHashTable table;
-    void FUN_0042EFB0(unsigned key, FeslHashEntry *entry);
-};
-
-// Inserts a key/entry pair into the hash table at +0x4 and records the key at
-// entry+0x8.
-
-extern "C" int __cdecl printf(const char *, ...);
-struct FeslData
-{
-    int unk0, unk4, unk8, unkC;
-    char unk10;
-    void *unk14;
-    int unk18;
-    short unk1C;
-};
-extern void *PTR_FUN_00ae19d0;
-extern unsigned char FUN_004208C0(FeslData *, int);
-extern void FUN_0042F070(FeslData *, int);
-struct FeslCallback
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual int f3(FeslData *);
-};
-struct FeslAllocator
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8(int, int);
-};
-extern FeslAllocator *DAT_00c1d9e0;
-// Builds a request, passes it to the callback, and releases its allocation.
+// The vector's helpers stay out of line: DoDestroyValues 0x0042E7F0, DoAllocate 0x0042A2D0, DoFree 0x004215A0
+// (folded with the int vector's) and the uninitialized copy 0x00425BC0.
+template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
+template <> Fesl::FeslUnknown_00422640 *TransactionVectorBase::DoAllocate(size_type n);
+template <> void TransactionVectorBase::DoFree(Fesl::FeslUnknown_00422640 *p, size_type n);
+template <>
+TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, TransactionIterator>(TransactionIterator,
+                                                                                             TransactionIterator,
+                                                                                             TransactionIterator,
+                                                                                             eastl::false_type);
 
 struct FUN_004258F0
 {
@@ -264,35 +120,36 @@ struct Fesl_0042FE80
 
 // From src/ThirdParty_Fesl/0x0042C7B0_FUN_0042C7B0.cpp
 // FUNCTION: 0x0042C7B0
-void FeslObject::FUN_0042C7B0(FeslObject *obj, const char *session, Event *events, unsigned *attributes, unsigned count)
+void Fesl::FeslUnknown_004278D0::FUN_0042C7B0(FeslUnknown_0041F960 *fields, const char *sessionId, const Event *events,
+                                              const Attributes *attributes, unsigned count)
 {
     int storage[16], valueStorage[8], attrStorage[8];
     char *buf = (char *)storage;
     char *value = (char *)valueStorage;
     char *attr = (char *)attrStorage;
     const char *txn = DAT_00BF1964;
-    obj->Reset();
-    obj->unk18 = 0x6773756d;
-    obj->FUN_00424690("TXN", txn);
-    obj->FUN_00424690("sessionId", session);
-    obj->FUN_00424580("events.[]", count);
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x6773756d);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("sessionId", sessionId);
+    fields->FUN_00424580("events.[]", count);
     unsigned i = 0;
     if (i < count)
     {
-        unsigned *t = &events->time;
+        const Event *event = events;
         do
         {
             sprintf(buf, "events.%d.userId", i);
-            sprintf(value, "%I64d", *(__int64 *)&t[-18]);
-            obj->FUN_00424690(buf, value);
+            sprintf(value, "%I64d", event->userId);
+            fields->FUN_00424690(buf, value);
             sprintf(buf, "events.%d.eventType", i);
-            obj->FUN_00424690(buf, (char *)(t - 16));
+            fields->FUN_00424690(buf, event->type);
             sprintf(buf, "events.%d.eventTime", i);
-            obj->FUN_00424580(buf, *t);
+            fields->FUN_00424580(buf, event->time);
             sprintf(attr, "events.%d.attributes", i);
-            FUN_00427C70(obj, attr, attributes[i * 2 + 1], attributes[i * 2], 0, 0);
+            FUN_00427C70(fields, attr, attributes[i].fields, attributes[i].count, 0, 0);
             ++i;
-            t += 20;
+            ++event;
         } while (i < count);
     }
 }
@@ -304,7 +161,7 @@ void FUN_0042EBD0()
     ServiceHubImpl *hub = DAT_00C1D9E4;
     DAT_00C1D9FE = true;
     if (DAT_00C1DA20)
-        FUN_004323C0(DAT_00C1DA20);
+        DAT_00C1DA20->FUN_004323C0();
     else
     {
         if (!hub)
@@ -312,7 +169,8 @@ void FUN_0042EBD0()
             DAT_00C1D9FE = false;
             return;
         }
-        if (!(DAT_00C1DA08->f5()->f1() & 2))
+        if (!(static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() &
+              2))
             DirtySDK::NetConnIdle();
     }
     if (hub)
@@ -320,91 +178,35 @@ void FUN_0042EBD0()
     DAT_00C1D9FE = false;
 }
 
+// Destroys the transactions and frees the storage unless it is the inline buffer.
 // From src/ThirdParty_Fesl/0x0042ED10_FUN_0042ED10.cpp
-// FUNCTION: 0x0042ED10
-void Holder::FUN_0042ED10()
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::~vector
+template TransactionVector::~vector();
+
+// Inserts a transaction record, growing the array when it is full.
+// From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
+template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
+
+// From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp
+// The packet's field list is destroyed inline here.
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
-    Destroy(begin, end);
-    void *p = begin;
-    if (p && p != inlineBuf)
+}
+
+// Logs and sends one request through the transport, then frees the packet's payload.
+// FUNCTION: 0x0042F420
+int FUN_0042F420(Fesl::FeslUnknown_0041F960 *request, const char *direction, Fesl::FeslUnknown_00426A80 *transport)
+{
+    Fesl::FeslAriesPacket packet;
+    unsigned char allocated = Fesl::FUN_004208C0(&packet, request);
+    FUN_0042F070(&packet, direction);
+    int result = transport->Send(&packet);
+    if (allocated)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
-        else
-            free(p);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
-// FUNCTION: 0x0042EE30
-void __fastcall FUN_0042EE30(FeslArray *self, void *, FeslRecord *pos, FeslRecord *value)
-{
-    FeslRecord *last = self->last;
-
-    if (last != self->end)
-    {
-        FeslRecord *source = value;
-        FeslRecord *insertion = pos;
-        if (source >= insertion && source < last)
-            ++source;
-        if (last)
-            *last = *(last - 1);
-        FeslRecord *q = self->last;
-        FeslRecord *p = q - 1;
-        while (p != insertion)
-        {
-            --p;
-            --q;
-            *q = *p;
-        }
-        *insertion = *source;
-        ++self->last;
-    }
-    else
-    {
-        int count = last - self->first;
-        int capacity = count ? count * 2 : 1;
-        FeslRecord *allocation = (FeslRecord *)FUN_0042A2D0(capacity);
-        FeslRecord *inserted;
-        FeslRecord *first = self->first;
-        FUN_00425BC0(&inserted, first, (FeslRecord *volatile &)pos, allocation, pos);
-        FeslRecord *output = inserted;
-        if (output)
-            *output = *value;
-        FeslRecord *next = output + 1;
-        FeslRecord *suffixEnd = self->last;
-        FUN_00425BC0(&pos, pos, suffixEnd, next, (FeslRecord *volatile &)pos);
-        self->FUN_0042E7F0(self->first, self->last);
-        self->FUN_004215A0(self->first, self->end - self->first);
-        self->first = allocation;
-        self->end = allocation + capacity;
-        self->last = pos;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp
-// FUNCTION: 0x0042F420
-int FUN_0042F420(int a, int b, FeslCallback *callback)
-{
-    FeslData data;
-    data.unk0 = 0;
-    data.unk4 = 0;
-    data.unk8 = 0;
-    data.unkC = 0;
-    data.unk10 = 0;
-    data.unk14 = &PTR_FUN_00ae19d0;
-    data.unk18 = 0;
-    data.unk1C = 0;
-    unsigned char allocated = FUN_004208C0(&data, a);
-    FUN_0042F070(&data, b);
-    int result = callback->f3(&data);
-    if (allocated)
-    {
-        if (!DAT_00c1d9e0)
-            printf("no FESL allocator defined\n");
-        DAT_00c1d9e0->f8(data.unk8, 2);
+        DAT_00C1D9E0->vf08_Free(const_cast<char *>(packet.payload), 2);
     }
     return result;
 }

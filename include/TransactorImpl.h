@@ -1,6 +1,8 @@
 #pragma once
 #include <stddef.h>
+#include <EASTL/fixed_vector.h>
 #include "ErrorQueue.h"
+#include "Fesl/FeslUnknown_0041CE70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/FeslUnknown_0041E290.h"
 #include "Fesl/FeslUnknown_00420960.h"
@@ -66,6 +68,16 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     // A registered handler: 32 slots at +0x2E40 (0x2C bytes each); 0x00424FC0 fills one.
     struct Slot
     {
+        // The inline construction in 0x0042FA30.
+        __forceinline Slot() : used(false)
+        {
+            key.name = "";
+            key.qualifier = 0;
+            key.id = 0;
+            context = 0;
+            callback.Clear();
+        }
+
         bool used;                      // +0x00
         Fesl::FeslUnknown_00420780 key; // +0x04
         Fesl::MemberCallback callback;  // +0x10
@@ -90,6 +102,17 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     // 0x004303C0: an unsolicited reply for id (or the active transaction, or a new one).
     bool FUN_004303C0(Fesl::FeslUnknown_0041F960 *packet, int id);
 
+    // The scalar deleting destructor 0x0042FB40 frees through the FESL allocator.
+    static __forceinline void operator delete(void *p)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
+
     unsigned lastIdentifier;                          // +0x0C
     int activeTransaction;                            // +0x10 (cleared by 0x00425060)
     int slotCount;                                    // +0x14 (slots in use, 0x00420960)
@@ -98,17 +121,19 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     unsigned submittedTransactionCount;               // +0x20
     Fesl::FeslUnknown_00426A80 *transport;            // +0x24
     Fesl::FeslUnknown_0041E290 *transactionTransport; // +0x28
-    Fesl::FeslUnknown_00422640 *transactionsBegin;    // +0x2C (pending-transaction array)
-    Fesl::FeslUnknown_00422640 *transactionsEnd;      // +0x30
-    char pad34[0x2E40 - 0x34];                        // +0x34
-    Slot slots[32];                                   // +0x2E40
-    Fesl::FeslUnknown_004235B0 *unk33C0;              // +0x33C0, created by 0x00423620
-    Fesl::IntrusiveList list;                         // +0x33C4
-    ServiceHubImpl *owner;                            // +0x33D0
-    ErrorQueue errors;                                // +0x33D4
+    // The pending transactions: 128 records inline, overflowing to the FESL allocator. Its destructor (0x0042ED10),
+    // DoDestroyValues (0x0042E7F0) and DoInsertValue (0x0042EE30) are out of line.
+    typedef eastl::fixed_vector<Fesl::FeslUnknown_00422640, 128, true, Fesl::FeslUnknown_0041CE70> Transactions;
+    Transactions transactions;           // +0x2C
+    Slot slots[32];                      // +0x2E40
+    Fesl::FeslUnknown_004235B0 *unk33C0; // +0x33C0, created by 0x00423620
+    Fesl::IntrusiveList list;            // +0x33C4
+    ServiceHubImpl *owner;               // +0x33D0
+    ErrorQueue errors;                   // +0x33D4
 };
 
 typedef char TransactorImpl_off_deadline[offsetof(TransactorImpl, deadline) == 0x1C ? 1 : -1];
+typedef char TransactorImpl_off_transactions[offsetof(TransactorImpl, transactions) == 0x2C ? 1 : -1];
 typedef char TransactorImpl_off_transport[offsetof(TransactorImpl, transport) == 0x24 ? 1 : -1];
 typedef char TransactorImpl_Slot_size[sizeof(TransactorImpl::Slot) == 0x2C ? 1 : -1];
 typedef char TransactorImpl_off_slots[offsetof(TransactorImpl, slots) == 0x2E40 ? 1 : -1];

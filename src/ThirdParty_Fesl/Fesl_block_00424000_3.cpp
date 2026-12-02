@@ -35,12 +35,12 @@ void TransactorImpl::FUN_00424F80(const Fesl::LegacyCommand *command, void(__cde
 // FUNCTION: 0x004250D0
 void TransactorImpl::FUN_004250D0()
 {
-    unsigned n = transactionsEnd - transactionsBegin;
+    unsigned n = transactions.size();
     for (unsigned i = 0; i < n; ++i)
     {
         if (submittedTransactionCount <= 0)
             break;
-        Fesl::FeslUnknown_00422640 *p = &transactionsBegin[i];
+        Fesl::FeslUnknown_00422640 *p = &transactions[i];
         if (p->state && p->debugError && p->debugError != -102)
         {
             --submittedTransactionCount;

@@ -10,6 +10,7 @@ namespace Fesl
 
 class FeslUnknown_0041F960;
 struct LegacyCommand;
+struct StatUpdate;
 
 // The FESL stats ("rank") service: UpdateStats, GetStats, GetStatsForOwners, GetRankedStats and the leaderboard
 // requests (command table 0x004231C0, 0x00BF1358). The factory 0x00428870 allocates 0xC bytes: primary vftable
@@ -32,7 +33,7 @@ class FeslUnknown_00428480 : public FeslUnknown_00431180, public FeslUnknown_004
     virtual __forceinline ~FeslUnknown_00428480()
     {
     } // slot 2, 0x0042B840 (folded scalar deleting)
-    virtual void FUN_0042CD40(FeslUnknown_0041F960 *fields, unsigned *records, unsigned count); // slot 3, 0x0042CD40
+    virtual void FUN_0042CD40(FeslUnknown_0041F960 *fields, StatUpdate *updates, unsigned count); // slot 3, 0x0042CD40
     virtual void FUN_0042CFC0(FeslUnknown_0041F960 *fields, void *owner, int a, unsigned b, int c,
                               int d); // slot 4, 0x0042CFC0
     virtual void FUN_0042D020(FeslUnknown_0041F960 *fields, const void *owners, unsigned count, const char **keys,

@@ -47,4 +47,6 @@ class FeslUnknown_004235B0 : public FeslUnknown_00423600
 
 typedef char FeslUnknown_004235B0_size[sizeof(FeslUnknown_004235B0) == 0x48 ? 1 : -1];
 
+FeslUnknown_004235B0 *FUN_00423620(); // 0x00423620: allocates and constructs one (TransactorImpl's +0x33C0)
+
 } // namespace Fesl
