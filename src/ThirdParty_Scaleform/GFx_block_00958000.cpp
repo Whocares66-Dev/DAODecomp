@@ -126,20 +126,6 @@ struct RefHolder
     void *FUN_0095BAC0(GFxResource *value);
 };
 
-// From src/ThirdParty_Scaleform/0x00958000_FUN_00958000.cpp
-// FUNCTION: 0x00958000
-void FUN_00958000_Owner::FUN_00958000(int param)
-{
-    FUN_009568F0 it((int)&list, param);
-    GFxUnkNode *node = (GFxUnkNode *)FUN_00956910(&it);
-    while (node != 0)
-    {
-        node->FUN_0094E5F0(this);
-        node = (GFxUnkNode *)FUN_00956910(&it);
-    }
-    FUN_00956810(&it);
-}
-
 // From src/ThirdParty_Scaleform/0x00958050_FUN_00958050.cpp
 // FUNCTION: 0x00958050
 void __fastcall FUN_00958050(Owner *self, void *, int index, Object *object)

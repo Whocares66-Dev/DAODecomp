@@ -129,32 +129,6 @@ struct Owner
     char pad0[0x58];
     Node *nodes;
 };
-// Cleans up the linked nodes and their associated resources.
-// FUNCTION: 0x00959520
-void __fastcall FUN_00959520(Owner *owner)
-{
-    FUN_00957FD0(owner);
-    Node *node = owner->nodes;
-    while (node)
-    {
-        Node *next = node->next;
-        node->array.FUN_00924320(0);
-        if (node->array.data)
-            GMemory::Free(node->array.data);
-        FUN_00980BF0(&node->state);
-        Callback_959520 *callback = node->callback;
-        if (callback)
-            callback->vtable->release(callback, 0);
-        GFxCharacterHandle *pair = node->pair;
-        if (pair && --pair->refs <= 0)
-        {
-            pair->~GFxCharacterHandle();
-            GMemory::Free(pair);
-        }
-        GMemory::Free(node);
-        node = next;
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x0096A590_FUN_0096A590.cpp
 struct ActionCallback

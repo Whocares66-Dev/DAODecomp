@@ -399,32 +399,6 @@ struct Object
     GFxCharacterHandle *ptr;
     void FUN_00950D30(Input *);
 };
-// Replaces the retained object obtained from the input.
-// FUNCTION: 0x00950D30
-void Object::FUN_00950D30(Input *input)
-{
-    if (!input)
-    {
-        GFxCharacterHandle *old = ptr;
-        if (old && --old->refs <= 0)
-        {
-            old->~GFxCharacterHandle();
-            GMemory::Free(old);
-        }
-        ptr = 0;
-        return;
-    }
-    GFxCharacterHandle *value = input->FUN_0097DC20();
-    if (value)
-        ++value->refs;
-    GFxCharacterHandle *old = ptr;
-    if (old && --old->refs <= 0)
-    {
-        old->~GFxCharacterHandle();
-        GMemory::Free(old);
-    }
-    ptr = value;
-}
 
 // From src/ThirdParty_Scaleform/0x00951910_FUN_00951910.cpp
 void __fastcall FUN_00980BF0(ObjState *state);
@@ -556,34 +530,3 @@ struct FUN_00956780_t
     unsigned count;
     void FUN_00956780(FUN_00927540_t *);
 };
-// Releases an entry's resources and returns it to the cache or frees it.
-// FUNCTION: 0x00956780
-void FUN_00956780_t::FUN_00956780(FUN_00927540_t *p)
-{
-    p->unk4 = 0;
-    _ReadWriteBarrier();
-    if (p->unkC)
-        p->unkC->ops->release(p->unkC, 0);
-    p->unkC = 0;
-    _ReadWriteBarrier();
-    GFxCharacterHandle *ref = p->unk8;
-    if (ref && --ref->refs <= 0)
-    {
-        ref->~GFxCharacterHandle();
-        GMemory::Free(ref);
-    }
-    p->unk8 = 0;
-    FUN_00980BF0(&p->state);
-    p->data.FUN_00924320(0);
-    if (count < 50)
-    {
-        p->next = head;
-        ++count;
-        head = p;
-    }
-    else
-    {
-        FUN_00927540(p);
-        GMemory::Free(p);
-    }
-}

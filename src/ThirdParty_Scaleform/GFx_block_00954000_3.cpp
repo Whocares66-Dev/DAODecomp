@@ -333,25 +333,6 @@ void ThisClass::FUN_00954610(Param1 *param_1, const char *param_2, int param_3)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00955B00_FUN_00955B00.cpp
-// FUNCTION: 0x00955B00
-void UnnamedObject::FUN_00955B00(Ref *p)
-{
-    for (unsigned i = 0; i < array.size; ++i)
-        if (array.data[i] == p)
-            return;
-    if (p)
-        p->ops->add(p);
-    Ref **slot = append(&array);
-    if (p)
-        p->ops->add(p);
-    if (*slot)
-        (*slot)->ops->release(*slot, 0);
-    *slot = p;
-    if (p)
-        p->ops->release(p, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009560D0_FUN_009560D0.cpp
 // FUNCTION: 0x009560D0
 void *FUN_009560D0Receiver::FUN_009560D0(const char *text)
