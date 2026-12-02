@@ -294,20 +294,6 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     }
 }
 
-// FUNCTION: 0x005B0590
-void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a, int *b)
-{
-    int &main = *a;
-    int &other = *b;
-    int baseMain, baseOther;
-    main = 0;
-    other = 0;
-    main += sizeof(ObjectNodeUsePointBlueprint);
-    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
-    main += baseMain;
-    other += baseOther;
-}
-
 // FUNCTION: 0x005B0AA0
 void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int *a, int *b)
 {
