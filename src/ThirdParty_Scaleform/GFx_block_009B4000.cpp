@@ -168,24 +168,3 @@ void *FUN_009B5C70(int index)
 {
     return PTR_DAT_00C1A930[index];
 }
-
-// From src/ThirdParty_Scaleform/0x009B6310_FUN_009B6310.cpp
-// FUNCTION: 0x009B6310
-bool GASArrayObject::FUN_009B6310(Value *value, char ***key)
-{
-    if (((unsigned *)*key)[5] > 0 && isdigit(***key))
-    {
-        int index = FUN_009B5DE0(key);
-        if (index >= 0)
-        {
-            GASValue result;
-            *(unsigned char *)&result.tag = 0;
-            ((FUN_009B6000_Obj *)((char *)this - 16))->FUN_009B6000(index, (unsigned char *)&result.tag);
-            if (*(unsigned char *)&result.tag >= 5)
-                result.FUN_00983360();
-            return true;
-        }
-        return false;
-    }
-    return GASObject::FUN_0099CD30(value, (unsigned *)key);
-}

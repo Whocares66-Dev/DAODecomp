@@ -9,6 +9,7 @@ template <>
 void GASPrototype<GASArrayObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
 extern const GASNameFunction DAT_00B518D0[];
+extern const GASNameNumber DAT_00B518A0[];
 
 template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf);
 template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf);
@@ -27,6 +28,37 @@ GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface *pThis, const GT
     {
         FunctorArray[i] = GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
     }
+}
+
+// FUNCTION: 0x009B7880
+int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const
+{
+    GASValue dummy;
+    if (a == 0)
+        a = &dummy;
+    if (b == 0)
+        b = &dummy;
+    int cmpVal = 0;
+
+    GASStringContext *psc = Env->GetSC();
+    for (unsigned i = 0; i < FunctorArray.size(); i++)
+    {
+        GASObjectInterface *objA = a->ToObjectInterface(Env);
+        GASObjectInterface *objB = b->ToObjectInterface(Env);
+        if (objA && objB)
+        {
+            GASValue valA;
+            GASValue valB;
+            const GASString &fieldName = (*FieldArray)[i];
+            if (objA->GetMemberRaw(psc, fieldName, &valA) && objB->GetMemberRaw(psc, fieldName, &valB))
+            {
+                cmpVal = FunctorArray[i].Compare(&valA, &valB);
+                if (cmpVal)
+                    return cmpVal;
+            }
+        }
+    }
+    return 0;
 }
 
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
@@ -287,6 +319,20 @@ void GASArrayProto::splice(const GASFnCall &fn)
 template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortFunctor>(GArrayAdaptor<GASValue *> &,
                                                                               GASArraySortFunctor, int);
 
+// FUNCTION: 0x009B7C30 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortOnFunctor>
+template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortOnFunctor>(GArrayAdaptor<GASValue *> &,
+                                                                                GASArraySortOnFunctor, int);
+
+// FUNCTION: 0x009B7EF0
+template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf)
+{
+    if (Elements.size() > 0)
+    {
+        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
+        GAlg::QuickSort(a, sf);
+    }
+}
+
 // FUNCTION: 0x009B7F60
 void GASArrayProto::sort(const GASFnCall &fn)
 {
@@ -476,6 +522,14 @@ GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
 
+// FUNCTION: 0x009B8E70
+GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *psc) : GASCFunctionObject(GlobalCtor)
+{
+    for (int i = 0; DAT_00B518A0[i].Name; i++)
+        SetConstMemberRaw(psc, DAT_00B518A0[i].Name, GASValue(DAT_00B518A0[i].Number),
+                          GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
+}
+
 // FUNCTION: 0x009B8F80
 GASObject *GASArrayCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
@@ -497,3 +551,8 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 // FUNCTION: 0x009B6DE0 std::garray_base<GASString,std::garray_cc<GASString> >::push_back
 
 // FUNCTION: 0x009B8C20 GASPrototype<GASArrayObject,GASEnvironment>::DoesImplement
+
+// Copying a GASArraySortOnFunctor (sortOn) copies its per-field comparators.
+// FUNCTION: 0x009B6780 std::garray_base<GASArraySortFunctor,std::garray<GASArraySortFunctor> >::operator=
+template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
+    const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
