@@ -662,3 +662,5 @@ Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsig
         ::operator delete(this);
     return this;
 }
+
+const char DAT_00AE54D0[] = "ConnMgr: Error enumerating Personas (%d)\n";

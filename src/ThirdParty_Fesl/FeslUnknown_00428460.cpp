@@ -11,11 +11,11 @@
 
 extern Fesl::LegacyCommand *DAT_00BF1008[];
 extern unsigned char DAT_00ADFF52[];
-extern const char *DAT_00BF14A8;
+extern const char *DAT_00bf14a8;
 extern char *DAT_00BF14C0;
 
 extern const char *DAT_00BF15C8;
-extern const char *DAT_00BF15D4;
+extern const char *DAT_00bf15d4;
 
 extern char *DAT_00BF14CC;
 extern char *DAT_00BF14D8;
@@ -40,13 +40,13 @@ extern const char DAT_00AE4328[];
 extern const char DAT_00AE433C[];
 extern const char DAT_00AE4350[];
 extern const char DAT_00AE438C[];
-extern const char *DAT_00BF14B4;
-extern const char *DAT_00BF1508;
-extern const char *DAT_00BF1550;
-extern const char *DAT_00BF158C;
-extern const char *DAT_00BF15A4;
-extern const char *DAT_00BF15B0;
-extern const char *DAT_00BF15E0;
+extern const char *DAT_00bf14b4;
+extern const char *DAT_00bf1508;
+extern const char *DAT_00bf1550;
+extern const char *DAT_00bf158c;
+extern const char *DAT_00bf15a4;
+extern const char *DAT_00bf15b0;
+extern const char *DAT_00bf15e0;
 extern const char *DAT_00bf1574;
 
 static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffer)
@@ -120,7 +120,7 @@ Fesl::LegacyCommand *Fesl::FeslUnknown_00428460::vf04(FeslUnknown_0041F960 *fiel
 void Fesl::FeslUnknown_00428460::vf48(FeslUnknown_0041F960 *fields, const char *nuid, const char *password,
                                       char encrypted, const char *info, const char *tos)
 {
-    const char *txn = DAT_00BF14A8;
+    const char *txn = DAT_00bf14a8;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -147,7 +147,7 @@ void Fesl::FeslUnknown_00428460::vf50(FeslUnknown_0041F960 *fields, const char *
                                       const char *zipCode, const char *country, const char *language,
                                       const char *tosVersion)
 {
-    const char *txn = DAT_00BF14B4;
+    const char *txn = DAT_00bf14b4;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -309,7 +309,7 @@ void Fesl::FeslUnknown_00428460::vf7C(FeslUnknown_0041F960 *fields, const char *
 // FUNCTION: 0x0042A9F0
 void Fesl::FeslUnknown_00428460::vf4C(FeslUnknown_0041F960 *fields, const char *name)
 {
-    const char *value = DAT_00BF1508;
+    const char *value = DAT_00bf1508;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", value);
@@ -352,7 +352,7 @@ void Fesl::FeslUnknown_00428460::vf88(FeslUnknown_0041F960 *fields, const char *
                                       int gender, const char *street, const char *street2, const char *city,
                                       const char *state, const char *zip, const char *country, const char *language)
 {
-    const char *txn = DAT_00BF1550;
+    const char *txn = DAT_00bf1550;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -511,7 +511,7 @@ void Fesl::FeslUnknown_00428460::vf74(FeslUnknown_0041F960 *fields, unsigned cha
                                       const char *city, const char *state, const char *zipCode, const char *country,
                                       const char *language, const char *tosVersion)
 {
-    const char *txn = DAT_00BF158C;
+    const char *txn = DAT_00bf158c;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -565,7 +565,7 @@ void Fesl::FeslUnknown_00428460::vf78(FeslUnknown_0041F960 *fields, const unsign
 void Fesl::FeslUnknown_00428460::vf30(FeslUnknown_0041F960 *fields, const char *name, int searchType, char retrieve,
                                       int chunkSize)
 {
-    const char *txn = DAT_00BF15B0;
+    const char *txn = DAT_00bf15b0;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -580,7 +580,7 @@ void Fesl::FeslUnknown_00428460::vf30(FeslUnknown_0041F960 *fields, const char *
 void Fesl::FeslUnknown_00428460::vf90(FeslUnknown_0041F960 *fields, const char *nuid, const char *password,
                                       const char *encrypted, const char *key, const char *product)
 {
-    const char *txn = DAT_00BF15E0;
+    const char *txn = DAT_00bf15e0;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -640,7 +640,7 @@ void Fesl::FeslUnknown_00428460::vf8C(FeslUnknown_0041F960 *fields, __int64 *ids
     {
         int data[64];
     } key;
-    const char *txn = DAT_00BF15A4;
+    const char *txn = DAT_00bf15a4;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -692,7 +692,7 @@ void Fesl::FeslUnknown_00428460::vf24(FeslUnknown_0041F960 *fields, unsigned *id
     int keyBuffer[64];
     char *value = (char *)valueBuffer;
     char *key = (char *)keyBuffer;
-    const char *txn = DAT_00BF15A4;
+    const char *txn = DAT_00bf15a4;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", txn);
@@ -813,9 +813,16 @@ void Fesl::FeslUnknown_00428460::vf40(FeslUnknown_0041F960 *fields, __int64 user
                                       const char *tag, bool global, const char *status, const char *group,
                                       const char *catalog, const char *product, FeslDate *start, FeslDate *end)
 {
-    const char *transaction = DAT_00BF15D4;
+    const char *transaction = DAT_00bf15d4;
     fields->FUN_0041FE20();
     fields->SetMessageType(0x61636374);
     fields->FUN_00424690("TXN", transaction);
     FUN_0042B6D0(fields, userId, master, id, tag, global, status, group, catalog, product, start, end);
 }
+
+const char DAT_00AE39B8[] = "name";
+const char DAT_00AE39F8[] = "attributes.[]";
+const char DAT_00AE4328[] = "attributes.%u.value";
+const char DAT_00AE433C[] = "attributes.%u.name";
+const char DAT_00AE4350[] = "expires";
+const char DAT_00AE438C[] = "namespace";

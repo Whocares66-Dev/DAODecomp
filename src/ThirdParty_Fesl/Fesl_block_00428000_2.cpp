@@ -62,3 +62,6 @@ void Fesl::FeslUnknown_00428480::FUN_00428810(FeslUnknown_0041F960 *request, con
     request->FUN_00424690("key", key);
     request->FUN_00424580("periodId", FUN_0041E160(periodId));
 }
+
+const char *DAT_00BF1AE4;
+const char *DAT_00BF1B08;

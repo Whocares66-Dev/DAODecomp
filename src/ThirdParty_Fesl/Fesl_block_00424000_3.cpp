@@ -95,3 +95,7 @@ void __stdcall FUN_004254E0(Fesl::FeslUnknown_0041F960 *packet, int value)
 {
     packet->FUN_00424580(DAT_00BF1494, value);
 }
+
+const char *DAT_00BF148C = "decodedSize";
+const char *DAT_00BF1490 = "TID";
+const char *DAT_00BF1494 = "TID";

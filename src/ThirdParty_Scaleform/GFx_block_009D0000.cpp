@@ -467,3 +467,4 @@ void GFxOutput::FUN_009D1B50(GFxMesh *mesh, unsigned index, float scale)
     arr->Resize(size);
     arr->Data[size - 1] = n;
 }
+

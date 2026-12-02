@@ -109,3 +109,6 @@ int __fastcall FUN_0043A1C0(char *object)
         return result->last - result->first;
     return 0;
 }
+
+int DAT_00AE56C0 = 4430128;
+int DAT_00AE5674 = 4428416;

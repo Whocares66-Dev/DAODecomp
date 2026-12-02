@@ -137,3 +137,6 @@ void FUN_00AD5B90()
 }
 
 // FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
+
+GDebugTracker *DAT_00C1D998;
+GSysAlloc *DAT_00C1D99C;

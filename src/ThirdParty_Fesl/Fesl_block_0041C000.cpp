@@ -63,3 +63,5 @@ int FeslObject::FUN_0041CD10(FeslHolder *holder)
     ((FeslObject *)holder)->FUN_00436AA0(unk08);
     return holder->stream->unk414;
 }
+
+const char *DAT_00BF1084 = "NULL";

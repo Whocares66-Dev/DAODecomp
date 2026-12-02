@@ -846,3 +846,5 @@ GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
 {
     return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
 }
+
+double DAT_00AF0E48 = -1.0;

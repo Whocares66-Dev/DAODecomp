@@ -150,3 +150,5 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
 // From src/ThirdParty_Scaleform/0x00938700_FUN_00938700.cpp
 // FUNCTION: 0x00938700 GASStringHash<GASMember>::find_CaseInsensitive
 template GASStringHash<GASMember>::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &);
+
+const char DAT_00B4AE78[] = "---enumerate - Push: %s\n";

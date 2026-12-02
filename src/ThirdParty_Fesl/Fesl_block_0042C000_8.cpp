@@ -108,3 +108,5 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DDC0(FeslUnknown_0041F960 *fields, __in
         break;
     }
 }
+
+const char *DAT_00BF1AD8;

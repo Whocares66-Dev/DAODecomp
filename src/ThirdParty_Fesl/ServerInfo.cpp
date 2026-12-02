@@ -137,3 +137,5 @@ void ServerInfo::SetUnk30(const char *s)
 }
 
 } // namespace Fesl
+
+const char DAT_00AE1CE8[] = "\n\n********  NOTE:  FESL environment override specified to a non-production environment.\n   For retail builds please remove any references to SetFeslEnvironmentOverride in your code. ********* \n\n";

@@ -81,3 +81,11 @@ void FeslUnknown_00426DE0::FUN_00426F30(FeslUnknown_0041F960 *fields)
 }
 
 } // namespace Fesl
+
+const char *DAT_00BF111C = "chunk";
+const char *DAT_00BF1760 = "GetNextChunk";
+unsigned DAT_00BF1764;
+const char *DAT_00BF1768;
+const char *DAT_00BF176C = "ExpireAllChunks";
+unsigned DAT_00BF1770;
+unsigned char DAT_00C1D9F0;

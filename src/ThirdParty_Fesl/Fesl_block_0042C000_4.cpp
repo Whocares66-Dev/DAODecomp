@@ -161,3 +161,6 @@ ServiceHubImpl::ServiceHubImpl()
     unk68 = 0;
     unk760 = 0;
 }
+
+const char *DAT_00BF1964;
+bool DAT_00C1D9FE;

@@ -303,3 +303,5 @@ void FUN_009D78C0::Set(unsigned index, unsigned short value)
     if (index < size)
         chunks[index >> 6][index & 0x3f].value = value;
 }
+
+int DAT_00B550C4 = 1;

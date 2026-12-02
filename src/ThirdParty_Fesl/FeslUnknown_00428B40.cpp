@@ -468,3 +468,11 @@ void Fesl::FeslUnknown_00428B40::FUN_0042E070(FeslUnknown_0041F960 *object, int 
         object->FUN_00424690("INT-IP", reinterpret_cast<char *>(buf));
     }
 }
+
+const char DAT_00AE32BC[] = "LID";
+const char DAT_00AE32B8[] = "GID";
+const char DAT_00AE3FC4[] = "START";
+const char *PTR_DAT_00bf13ac = "2";
+const char DAT_00AE39A0[] = "TYPE";
+const char DAT_00AE4044[] = "G";
+const char DAT_00AE4048[] = "P";

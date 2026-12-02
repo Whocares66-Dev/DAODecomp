@@ -661,3 +661,5 @@ int HHolder::FindIndex(HKey *const *k, int idx) const
     }
     return -1;
 }
+
+const char DAT_00B4C714[] = "  SetBackgroundColor: (%d %d %d)\n";

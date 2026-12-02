@@ -423,3 +423,5 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
         }
     }
 }
+
+const char DAT_00B50920[] = "StyleSheet";

@@ -687,3 +687,5 @@ template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringCon
 
 // FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
 template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
+
+const char DAT_00B51770[] = "Date";

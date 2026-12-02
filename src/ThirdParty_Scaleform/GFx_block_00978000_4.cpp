@@ -158,3 +158,5 @@ void GFxSprite::FUN_0097B3D0(RCPtr *out)
         FUN_0090FC30((RefData **)out);
     }
 }
+
+char DAT_00C19848 = 4;

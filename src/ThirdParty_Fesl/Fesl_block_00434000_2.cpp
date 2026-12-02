@@ -1400,3 +1400,5 @@ int FeslOwner::FUN_00437DC0()
         return size + 0x80;
     return 0;
 }
+
+unsigned DAT_00C1DA1C;

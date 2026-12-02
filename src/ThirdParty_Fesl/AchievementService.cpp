@@ -363,3 +363,47 @@ void AchievementService::FUN_0042BFB0(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 } // namespace Fesl
+
+const char DAT_00AE31D8[] = "TXN";
+const char DAT_00AE3810[] = "names";
+const char DAT_00AE3600[] = "chunkSize";
+char DAT_00C1D9ED;
+void *DAT_00BF1080 = (void *)"achi";
+void *DAT_00BF1600 = (void *)"";
+const char *DAT_00BF1604;
+int DAT_00BF1608;
+void *DAT_00BF160C = (void *)"";
+const char *DAT_00BF1610;
+int DAT_00BF1614;
+void *DAT_00BF1618 = (void *)"";
+const char *DAT_00BF161C;
+int DAT_00BF1620;
+void *DAT_00BF1624 = (void *)"";
+const char *DAT_00BF1628;
+int DAT_00BF162C;
+void *DAT_00BF1630 = (void *)"";
+const char *DAT_00BF1634;
+int DAT_00BF1638;
+void *DAT_00BF163C = (void *)"";
+const char *DAT_00BF1640;
+int DAT_00BF1644;
+void *DAT_00BF1648 = (void *)"";
+const char *DAT_00BF164C;
+int DAT_00BF1650;
+void *DAT_00BF1654 = (void *)"";
+const char *DAT_00BF1658;
+int DAT_00BF165C;
+void *DAT_00BF1660 = (void *)"";
+const char *DAT_00BF1664;
+int DAT_00BF1668;
+void *DAT_00BF166C = (void *)"";
+const char *DAT_00BF1670;
+int DAT_00BF1674;
+void *DAT_00BF1678 = (void *)"";
+const char *DAT_00BF167C;
+int DAT_00BF1680;
+void *DAT_00BF1684 = (void *)"";
+const char *DAT_00BF1688;
+int DAT_00BF168C;
+const char *DAT_00BF1694;
+int DAT_00BF1698;

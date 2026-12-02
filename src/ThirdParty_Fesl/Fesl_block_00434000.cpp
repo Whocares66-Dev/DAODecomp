@@ -446,3 +446,7 @@ typedef bool(__cdecl *HistoryOrder)(Fesl::FeslUnknown_00437920, Fesl::FeslUnknow
 // The award history sort (FeslUnknown_004384C0::Sort, 0x004383A0) with the by-value adaptor 0x00437BB0.
 // FUNCTION: 0x00437E70 eastl::insertion_sort
 template void eastl::insertion_sort(HistoryIterator, HistoryIterator, HistoryOrder);
+
+int DAT_00AE54AC = 4414512;
+int DAT_00AE54A4 = 4411968;
+int DAT_00AE52EC = 4405536;

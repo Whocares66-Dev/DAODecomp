@@ -208,3 +208,6 @@ void FUN_0042C2D0()
 {
     Fesl::Debug::Init();
 }
+
+const char DAT_00AE1B1C[] = "%s";
+unsigned char DAT_00BF1DE8 = 1;

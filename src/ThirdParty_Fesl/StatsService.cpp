@@ -69,3 +69,27 @@ void FUN_004231C0()
         DAT_00C1DA02 = 1;
     }
 }
+
+char DAT_00C1DA02;
+void *DAT_00BF1354 = (void *)"rank";
+void *DAT_00BF1AA4 = (void *)"";
+int DAT_00BF1AAC;
+void *DAT_00BF1AB0 = (void *)"";
+int DAT_00BF1AB8;
+void *DAT_00BF1AC8 = (void *)"";
+int DAT_00BF1AD0;
+void *DAT_00BF1ABC = (void *)"";
+int DAT_00BF1AC4;
+void *DAT_00BF1AD4 = (void *)"";
+int DAT_00BF1ADC;
+void *DAT_00BF1AE0 = (void *)"";
+int DAT_00BF1AE8;
+void *DAT_00BF1AEC = (void *)"";
+int DAT_00BF1AF4;
+void *DAT_00BF1AF8 = (void *)"";
+int DAT_00BF1B00;
+void *DAT_00BF1B04 = (void *)"";
+int DAT_00BF1B0C;
+void *DAT_00BF1B10 = (void *)"";
+const char *DAT_00BF1B14;
+int DAT_00BF1B18;

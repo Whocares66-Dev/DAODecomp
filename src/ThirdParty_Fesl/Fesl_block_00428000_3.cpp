@@ -274,3 +274,5 @@ void FeslObject::FUN_00428940()
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));
 }
+
+const char *DAT_00BF1AF0;
