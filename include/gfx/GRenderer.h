@@ -242,6 +242,25 @@ class GRenderer : public GRefCountBase<GRenderer>
     typedef GMatrix2D Matrix;
     typedef void *Handle;
 
+    // Data a movie clip hands the renderer around its display (rendererString,
+    // rendererFloat): 12 bytes, at +0x08 of GFxSprite::UserDataHolder.
+    struct UserData
+    {
+        enum
+        {
+            Data_None = 0,
+            Data_String = 1,
+            Data_Float = 2
+        };
+        const char *pString; // +0x00
+        Float *pFloat;       // +0x04
+        UByte Flags;         // +0x08
+
+        UserData() : pString(0), pFloat(0), Flags(Data_None)
+        {
+        }
+    };
+
     enum BlendType
     {
         Blend_None = 0,

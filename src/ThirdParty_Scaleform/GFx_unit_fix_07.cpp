@@ -1074,33 +1074,3 @@ __forceinline Entry_99D700 *Intern_99D700(unsigned **manager, const char *name)
     return ((Entry_99D700 * (__thiscall *)(unsigned **, const char *, int, unsigned))
                 FUN_00980310)(manager + 0x8b, name, strlen(name), 0);
 }
-// Registers each named value until the terminating entry.
-// FUNCTION: 0x0099D700
-void __fastcall FUN_0099D700(char *self, void *, Context_99D700 **context, Pair_99D700 *entries)
-{
-    volatile long i = 0;
-    Pair_99D700 *pair = entries;
-    if (pair->name)
-    {
-        Context_99D700 **savedContext = context;
-        char flag = 1;
-        GASObject *object = (GASObject *)(self + 0x10);
-        do
-        {
-            int storage[4];
-            GASValue *value = (GASValue *)storage;
-            value->GASValue::GASValue(pair->value);
-            const char *name = pair->name;
-            Entry_99D700 *&entry = *(Entry_99D700 **)&context;
-            entry = Intern_99D700((*savedContext)->unk10, name);
-            ++entry->unkC;
-            object->SetMemberRaw(savedContext, &entry, value, &flag);
-            entry->Release();
-            if (value->type >= 5)
-                value->FUN_00983360();
-            long next = i + 1;
-            pair = &entries[next];
-            i = next;
-        } while (pair->name);
-    }
-}

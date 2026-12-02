@@ -409,24 +409,3 @@ class GFxButtonCharacter
     virtual Rect StateBounds(const GMatrix2D &, int);
     Rect FUN_00970F40();
 };
-// Returns the first nonempty state bounds, or the default bounds.
-// From src/ThirdParty_Scaleform/0x00970F40_FUN_00970F40.cpp
-// FUNCTION: 0x00970F40
-Rect GFxButtonCharacter::FUN_00970F40()
-{
-    GMatrix2D m;
-    Rect r;
-    r = StateBounds(m, 3);
-    if (!r.IsEmpty())
-        return r;
-    r = StateBounds(m, 2);
-    if (!r.IsEmpty())
-        return r;
-    r = StateBounds(m, 1);
-    if (!r.IsEmpty())
-        return r;
-    r = StateBounds(m, 0);
-    if (!r.IsEmpty())
-        return r;
-    return Bounds(m);
-}

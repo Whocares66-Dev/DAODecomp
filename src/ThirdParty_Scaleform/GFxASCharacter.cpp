@@ -45,6 +45,7 @@ bool EmitGetScriptMemberRaw(GFxASCharacter &character, GASStringContext *context
 }
 #pragma inline_depth()
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxSprite.h"
 
 // Scales and rotates the 2x2 part of a matrix in place (used by the _xscale,
 // _yscale and _rotation setters below).
@@ -162,6 +163,26 @@ GASGlobalContext *GFxASCharacter::GetGC() const
     return GetMovieRoot()->pGlobalContext;
 }
 
+// A built-in property name, as written or (for names starting with '_') in
+// lower case; the lower-case form is handed back when that is what matched.
+// FUNCTION: 0x0097BA20
+bool GFxASCharacter::IsStandardMember(const GASString &memberName, GASString *pcaseInsensitiveName)
+{
+    if (memberName.IsStandardMember())
+        return true;
+    if (memberName.GetLength() > 0 && memberName.GetCharAt(0) == '_')
+    {
+        GASString lower = memberName.ToLower();
+        if (lower.IsCaseInsensitive())
+        {
+            if (pcaseInsensitiveName)
+                *pcaseInsensitiveName = lower;
+            return true;
+        }
+    }
+    return false;
+}
+
 // From src/ThirdParty_Scaleform/0x0097BAB0_FUN_0097BAB0.cpp
 // FUNCTION: 0x0097BAB0
 GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData) const
@@ -217,6 +238,56 @@ bool GFxASCharacter::FindMember(GASStringContext *psc, const GASString &name, GA
         GPtr<GASObject> keepAlive(object);
         return static_cast<GASObjectInterface *>(object)->FindMember(psc, name, member);
     }
+    return false;
+}
+
+// Built-in properties go to the character; topmostLevel and noAdvance are
+// also kept as members, and __proto__ is set on the character itself before
+// the member is stored on its script object.
+// FUNCTION: 0x0097EF20
+bool GFxASCharacter::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (SetStandardMember(member, val, 0))
+            return true;
+
+        switch (member)
+        {
+        case M_topmostLevel:
+            if (GetASEnvironment()->CheckExtensions())
+            {
+                SetTopmostLevelFlag(val.ToBool(GetASEnvironment()));
+                if (IsTopmostLevelFlagSet())
+                    GetMovieRoot()->AddTopmostLevelCharacter(this);
+                else
+                    GetMovieRoot()->RemoveTopmostLevelCharacter(this);
+            }
+            break;
+        case M_noAdvance:
+            if (GetASEnvironment()->CheckExtensions())
+                SetNoAdvanceLocalFlag(val.ToBool(GetASEnvironment()));
+            break;
+        }
+    }
+
+    if (penv->IsCaseSensitive())
+    {
+        if (name == penv->GetBuiltin(GASBuiltin___proto__) && val.IsSet())
+            Set__proto__(penv->GetSC(), val.ToObject(0));
+    }
+    else
+    {
+        name.ResolveLowercase();
+        if (penv->GetBuiltin(GASBuiltin___proto__).GetNode()->pLower == name.GetNode()->pLower && val.IsSet())
+            Set__proto__(penv->GetSC(), val.ToObject(0));
+    }
+
+    GASObject *object = GetASObject();
+    if (object)
+        return object->SetMember(penv, name, val, flags);
     return false;
 }
 
@@ -547,7 +618,7 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
         return true;
     case M_focusrect:
         SetFocusRectFlag(value.ToBool(GetASEnvironment()));
-        FUN_0097B020();
+        SetDirtyFlag();
         return true;
     case M_highquality:
     case M_soundbuftime:
@@ -575,6 +646,26 @@ void GFxASCharacter::SetName(const GASString &name)
         return;
     }
     pNameHandle = *new GFxCharacterHandle(name, pParent, this);
+}
+
+// The handle by which scripts refer to this character, made on first use
+// with the instance name the movie root generates. An unloaded sprite gets an
+// empty, unbound handle.
+// FUNCTION: 0x0097DC20
+GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
+{
+    if (!pNameHandle)
+    {
+        GFxASCharacter *self = const_cast<GFxASCharacter *>(this);
+        if (IsSprite() && static_cast<const GFxSprite *>(this)->IsUnloaded())
+        {
+            pNameHandle = *new GFxCharacterHandle(GetASEnvironment()->GetBuiltin(GASBuiltin_empty_), 0);
+            return pNameHandle;
+        }
+        GASString name = GetMovieRoot()->CreateNewInstanceName();
+        pNameHandle = *new GFxCharacterHandle(name, pParent, self);
+    }
+    return pNameHandle;
 }
 
 // FUNCTION: 0x0097DF50
@@ -668,6 +759,23 @@ template void GASStringHash<SByte>::container::add<GTL::ghash_node<GASString, SB
 
 // FUNCTION: 0x0097F2A0 std::ghash_set<GFxEventId>::clear
 
+// Registers the built-in property names (flagged standard members, and case
+// insensitive where the table says so) with their member constants.
+// FUNCTION: 0x0097F310
+void GFxASCharacter::InitStandardMembers(GASGlobalContext *pcontext)
+{
+    GASStringManager *strings = pcontext->GetStringManager();
+    pcontext->StandardMemberMap.resize(M_StandardMemberCount);
+    for (const Record *member = DAT_00C19850; member->text; ++member)
+    {
+        GASString name = strings->CreateConstString(
+            member->text, gfc_strlen(member->text),
+            GASString::Flag_StandardMember | (member->flag ? GASString::Flag_CaseInsensitive : 0));
+        SByte id = member->value;
+        pcontext->StandardMemberMap.add(name, id);
+    }
+}
+
 // FUNCTION: 0x0097F3F0 std::ghash_set<GFxEventId>::set_raw_capacity
 
 // FUNCTION: 0x0097F5A0 std::ghash_set::add
@@ -729,6 +837,44 @@ static inline GFxEventId HandlerKey(const GFxEventId &id)
 bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const
 {
     return EventHandlers.get(HandlerKey(id)) != 0;
+}
+
+// Appends a handler to the event's list, starting the list when there is none.
+// FUNCTION: 0x0097F960 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor> >::set
+// FUNCTION: 0x0097FB10
+void GFxASCharacter::SetSingleEventHandler(const GFxEventId &id, const GASValue &method)
+{
+    EventsArray *handlers = EventHandlers.get(HandlerKey(id));
+    if (!handlers)
+    {
+        EventsArray list;
+        list.push_back(method);
+        EventHandlers.set(id, list);
+    }
+    else
+        handlers->push_back(method);
+}
+
+// One handler for several events: registered for each event bit separately.
+// FUNCTION: 0x0097FC40
+void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &method)
+{
+    UInt count = id.GetEventsCount();
+    if (count == 1)
+    {
+        SetSingleEventHandler(id, method);
+        return;
+    }
+    for (UInt i = 0, mask = 1; i < count; mask <<= 1)
+    {
+        if (id.Id & mask)
+        {
+            ++i;
+            GFxEventId single(id);
+            single.Id = mask;
+            SetSingleEventHandler(single, method);
+        }
+    }
 }
 
 // FUNCTION: 0x0097B5D0

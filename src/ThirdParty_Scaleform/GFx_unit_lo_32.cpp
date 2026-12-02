@@ -331,34 +331,3 @@ struct Table
         return r;
     }
 };
-// Looks up a key, optionally using its existing hash directly.
-// From src/ThirdParty_Scaleform/0x0099CFC0_FUN_0099CFC0.cpp
-// FUNCTION: 0x0099CFC0
-FindResult Table::FUN_0099CFC0(Key **key, bool fast)
-{
-    FindResult r;
-    FindResult *p;
-    if (fast)
-    {
-        if (buckets)
-        {
-            int i = FUN_0099B9D0(key, (*key)->hash & buckets->mask);
-            if (i >= 0)
-            {
-                r.index = i;
-                r.table = this;
-                p = &r;
-                goto done;
-            }
-        }
-        r.table = 0;
-        r.index = 0;
-        p = &r;
-    }
-    else
-    {
-        p = &Find(key);
-    }
-done:
-    return *p;
-}

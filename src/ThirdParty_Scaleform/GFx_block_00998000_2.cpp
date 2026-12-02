@@ -234,29 +234,3 @@ void Owner::FUN_00998DD0(const wchar_t *source, int count)
     ((Buffer *)p)->FUN_0098BD20(unk18, unk10);
     FUN_00998DA0();
 }
-
-// From src/ThirdParty_Scaleform/0x009997B0_FUN_009997B0.cpp
-// FUNCTION: 0x009997B0
-void FUN_009997B0_This::FUN_009997B0(int a, unsigned b, int index)
-{
-    unk48 = 1;
-    if (count < 10)
-    {
-        FUN_009DBEF0_t *table = (FUN_009DBEF0_t *)FUN_009940B0(unk14->unk10);
-        Record *r = (Record *)table->Find(keys[count++]);
-        r->a = unk38;
-        r->c = a;
-        r->b = b;
-        Item *item = &items[index];
-        r->x = item->x;
-        r->y = item->y;
-        r->z = item->z;
-        r->w = item->w;
-        ((FUN_00990BB0_This *)unk14->unk10)->FUN_00990BB0((int)r);
-        if (b > 0)
-        {
-            unk14->FUN_009995F0(unk38 + a + b, 0, unk14->unk65 & 0xffffff01);
-            unk14->FUN_009995F0(unk38 + a, 0, unk14->unk65 & 0xffffff01);
-        }
-    }
-}

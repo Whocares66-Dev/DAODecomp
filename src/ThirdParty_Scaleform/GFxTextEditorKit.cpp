@@ -339,25 +339,42 @@ void GFxTextCompositionString::SetText(const char *strArg, UPInt ncharsArg)
     GASSERT(0);
 }
 
-void GFxTextCompositionString::HighlightText(UPInt osArg, UPInt lenArg, GFxTextIMEStyle::Category styleCategoryArg)
+// Takes the next free highlighter for a clause of the composition string.
+// FUNCTION: 0x009997B0
+void GFxTextCompositionString::HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory)
 {
-
-    GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
-    GASSERT(highlighterVar);
-    GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_CLAUSE_HIGHLIGHTING_INDEX);
-    GASSERT(descVar);
-    descVar->StartPos = GetPosition();
-    descVar->Offset = osArg;
-    descVar->Length = lenArg;
-    descVar->Info = Styles.GetElement(styleCategoryArg);
-    pEditorKit->GetDocument()->UpdateHighlight(*descVar);
-
-    if (lenArg > 0)
+    HasHighlightingFlag = true;
+    if (HighlightIdsUsed < sizeof(HighlightIds) / sizeof(HighlightIds[0]))
     {
-        pEditorKit->ScrollToPosition(GetPosition() + osArg + lenArg, false, pEditorKit->IsWideCursor());
-        pEditorKit->ScrollToPosition(GetPosition() + osArg, false, pEditorKit->IsWideCursor());
+        GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[HighlightIdsUsed++]);
+        desc->StartPos = GetPosition();
+        desc->Offset = pos;
+        desc->Length = len;
+        desc->Info = Styles.GetElement(styleCategory);
+        pEditorKit->GetDocument()->UpdateHighlight(*desc);
+        if (len > 0)
+        {
+            pEditorKit->ScrollToPosition(GetPosition() + pos + len, false, pEditorKit->IsWideCursor());
+            pEditorKit->ScrollToPosition(GetPosition() + pos, false, pEditorKit->IsWideCursor());
+        }
     }
-    String.CheckIntegrity();
+}
+
+// Empties every highlighter the composition string has used.
+// FUNCTION: 0x00998C80
+void GFxTextCompositionString::ClearHighlighting()
+{
+    HasHighlightingFlag = false;
+    GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    for (UInt i = 0; i < HighlightIdsUsed; ++i)
+    {
+        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[i]);
+        desc->StartPos = 0;
+        desc->Length = 0;
+        pEditorKit->GetDocument()->UpdateHighlight(*desc);
+    }
+    HighlightIdsUsed = 0;
 }
 
 void GFxTextCompositionString::SetStyle(GFxTextIMEStyle::Category styleCategoryArg)

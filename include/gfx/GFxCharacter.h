@@ -67,7 +67,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     Cxform ColorTransform;
     Matrix Matrix_1;
-    UInt8 pad_0060[8];
+    // The last point hit-tested and its result (Flags bits 0x4 valid, 0x8 hit).
+    Float PointTestX; // +0x60
+    Float PointTestY; // +0x64
     UInt16 ClipDepth;
 
     enum FlagMasks
@@ -85,8 +87,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     {
         SetTopmostLevelFlag(false);
     }
-    void SetDirtyFlag();
-    void FUN_0097B020(); // 0x0097B020
+    void SetDirtyFlag();              // 0x0097B020
+    void InvalidatePointTestCache(); // 0x0097B310
+    void SetPointTestCache(Float x, Float y, bool hit); // 0x0097B2E0
     virtual void UpdateAlphaFlag()
     {
     }
@@ -1019,6 +1022,10 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         M_shadowQuality,
         M_shadowStrength,
         M_shadowOutline,
+
+        // "$version" (0x68): the player version string of a level movie
+        // (GFxSprite::GetMember 0x00966320).
+        M_version,
 
         M_StandardMemberCount,
 

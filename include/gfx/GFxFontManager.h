@@ -225,6 +225,7 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     void CleanCache(); // 0x0099ED50
 
     GFxFontHandle *CreateFontHandle(const char *pfontName, UInt matchFontFlags);
+    GFxFontHandle *GetEmptyFont(); // 0x0099E950
     GFxFontHandle *CreateFontHandle(const char *pfontName, UInt matchFontFlags,
                                     FontSearchPathInfo *psearchInfo); // 0x0099FE80
     GFxFontHandle *CreateFontHandle(const char *pfontName, UInt matchFontFlags, bool allowListOfFonts,

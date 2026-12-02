@@ -238,15 +238,3 @@ void Holder::FUN_00979750(unsigned n)
     }
     data = h.data;
 }
-
-// From src/ThirdParty_Scaleform/0x00979F00_FUN_00979F00.cpp
-// FUNCTION: 0x00979F00
-void FUN_00979F00_Class::FUN_00979F00(const Value12 &value)
-{
-    unsigned slot = index >> 8;
-    if (slot >= capacity)
-        FUN_00979670(slot);
-    Value12 *dest = blocks[slot] + (index & 0xff);
-    *dest = value;
-    ++index;
-}

@@ -369,30 +369,6 @@ struct FUN_0097F960_Type
     void FUN_0097F5A0(Input *, unsigned);
     void FUN_0097F960(Input *);
 };
-// Copies an input into an existing table entry, or inserts it when no entry is
-// found.
-// From src/ThirdParty_Scaleform/0x0097F960_FUN_0097F960.cpp
-// FUNCTION: 0x0097F960
-void FUN_0097F960_Type::FUN_0097F960(Input *input)
-{
-    Key *key = input->key;
-    unsigned hash = key->hash;
-    if (key->flags & 0x20000)
-        hash ^= key->value;
-    Table *t = table;
-    if (t)
-    {
-        int i = FUN_0097D960(input, t->mask & hash);
-        if (i >= 0)
-        {
-            Entry *e = &t->entries[i];
-            e->key = *key;
-            e->tail.FUN_00924FF0(*input->tail);
-            return;
-        }
-    }
-    FUN_0097F5A0(input, hash);
-}
 
 #include <GFxStyledText.h>
 

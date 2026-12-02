@@ -112,30 +112,3 @@ float UnknownContext::FUN_00960770(int index)
 done:
     return (float)(local.unkE - local.unkA);
 }
-
-// From src/ThirdParty_Scaleform/0x00963930_FUN_00963930.cpp
-// FUNCTION: 0x00963930
-void ScaleformObject::FUN_00963930(void *item)
-{
-    void *old = unk24;
-    if (old)
-    {
-        if (!unk20)
-        {
-            GArrayDataBase<void *> *a = new GArrayDataBase<void *>;
-            unk24 = a;
-            if (!a)
-                return;
-            unsigned n = a->Size + 1;
-            a->Resize(n);
-            a->Data[n - 1] = old;
-            unk20 = true;
-        }
-        GArrayDataBase<void *> *a = (GArrayDataBase<void *> *)unk24;
-        unsigned n = a->Size + 1;
-        a->Resize(n);
-        a->Data[n - 1] = item;
-    }
-    else
-        unk24 = item;
-}

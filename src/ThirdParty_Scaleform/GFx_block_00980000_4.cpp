@@ -143,29 +143,3 @@ void __stdcall FUN_009835B0(void *, void *, int, int);
 
 // From src/ThirdParty_Scaleform/0x00980930_FUN_00980930.cpp
 // FUNCTION: 0x00980930 Object::Object
-
-// From src/ThirdParty_Scaleform/0x00982D40_FUN_00982D40.cpp
-// FUNCTION: 0x00982D40
-GASValue *__fastcall FUN_00982D40(Input *self, void *, GASValue *out, Context *context)
-{
-    if (context && self->type == 11)
-    {
-        Key key;
-        key.p = context->data->object;
-        ++key.p->refs;
-        RefObj *p = self->object;
-        ++p->refs;
-        key.p->Release();
-        key.p = p;
-        ContextData *data = context->data;
-        Obj *obj = data->FUN_00939590(key);
-        GASValue local;
-        local.FUN_00980BA0(obj, 0);
-        out->FUN_00980E00(&local, 0);
-        local.FUN_00980BF0();
-        key.p->Release();
-    }
-    else
-        out->FUN_00980BA0(0, 0);
-    return out;
-}

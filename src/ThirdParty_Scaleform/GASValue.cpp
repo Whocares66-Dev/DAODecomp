@@ -196,6 +196,20 @@ GASValue::GASValue(GASCFunctionPtr funcArg)
 
 // A property value: type PROPERTY holding a new GASValueProperty of the getter
 // and setter.
+// A function stored by name: looked up by the global context.
+// FUNCTION: 0x00982D40
+GASFunctionRef GASValue::ResolveFunctionName(const GASEnvironment *penv) const
+{
+    if (penv && IsFunctionName())
+    {
+        GASString name(penv->GetBuiltin(GASBuiltin_empty_));
+        name.AssignNode(V.pStringNode);
+        GASFunctionRef function(static_cast<GASFunctionObject *>(penv->GetGC()->FUN_00939590(name)));
+        return function;
+    }
+    return GASFunctionRef();
+}
+
 // FUNCTION: 0x00982ED0
 GASValue::GASValue(const GASFunctionRef &getter, const GASFunctionRef &setter)
 {

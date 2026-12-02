@@ -441,22 +441,3 @@ __forceinline bool present(Table *t)
     _ReadWriteBarrier();
     return true;
 }
-// Updates an existing entry or inserts a key and value.
-// From src/ThirdParty_Scaleform/0x0099DAC0_FUN_0099DAC0.cpp
-// FUNCTION: 0x0099DAC0
-void Table::FUN_0099DAC0(Key **key, const Value &value, bool fast)
-{
-    {
-        FindResult r = FUN_0099CFC0(key, fast);
-        Table *table = r.table;
-        if (present(table) && r.index <= table->buckets->mask)
-        {
-            Value &dst = table->buckets->entries[r.index].value;
-            dst.first.FUN_00980E50(value.first);
-            dst.second.FUN_00983480(value.second);
-            return;
-        }
-    }
-    unsigned hash = (*key)->hash;
-    FUN_0099CA40(Pair(key, value), hash);
-}

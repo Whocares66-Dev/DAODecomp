@@ -185,9 +185,20 @@ class GFxSprite : public GFxASCharacter
     // the Bool3W bytes sit at +0x1C9, +0x1CA and the mouse state at +0x1CC).
     // GetTopMostMouseEntity 0x0096B610 reads a sprite pointer at +0x1C0;
     // 0x00967580 reads +0x1C4. Every allocation pushes 0x1D0.
+    // The renderer data set through rendererString / rendererFloat (0x14
+    // bytes, allocated on first use).
+    struct UserDataHolder : public GNewOverrideBase
+    {
+        GASString UserDataString;        // +0x00
+        Float UserDataFloat;             // +0x04
+        GRenderer::UserData RenUserData; // +0x08
+
+        UserDataHolder(GASStringContext *psc); // 0x00964DC0
+    };
+
     GFxCharacterHandle *pHitArea;
     GFxSprite *unk1C0;
-    void *unk1C4;
+    UserDataHolder *pUserDataHolder;
     UByte Flags;
 
     Bool3W FocusEnabled;
@@ -240,7 +251,14 @@ class GFxSprite : public GFxASCharacter
     bool GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval);
 
     GFxSprite *FUN_00966BF0(); // 0x00966BF0
+    SPInt GetHitAreaIndex() const; // 0x00966C20
     void SetDirtyFlag();
+
+  public:
+    void SetRendererString(GASString str); // 0x00965C90
+    void SetRendererFloat(Float value);    // 0x00964E30
+
+  private:
 
   public:
     enum MouseState

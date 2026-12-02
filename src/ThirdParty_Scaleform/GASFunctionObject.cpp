@@ -13,6 +13,17 @@ GASObjectInterface::ObjectType ForceEmit_GASFunctionObject_GetObjectType(const G
 
 // FUNCTION: 0x009206A0 GASFunctionObject::GetObjectType
 
+// Gives the function the prototype's __proto__ and, when the prototype has
+// one, its constructor.
+// FUNCTION: 0x00980D80
+void GASFunctionObject::SetProtoAndCtor(GASStringContext *psc, GASObject *pprototype)
+{
+    Set__proto__(psc, pprototype);
+    GASFunctionRef ctor = pprototype->Get_constructor(psc);
+    if (!ctor.IsNull())
+        Set_constructor(psc, ctor);
+}
+
 // From src/ThirdParty_Scaleform/0x00980DE0_FUN_00980DE0.cpp
 // FUNCTION: 0x00980DE0
 GASFunctionRef GASFunctionObject::ToFunction()

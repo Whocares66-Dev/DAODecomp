@@ -3297,6 +3297,7 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 // FUNCTION: 0x0098B960 GFxTextParagraph::SetTextFormat
 // FUNCTION: 0x0098BC90 GFxTextParagraph::SetFormat
 // FUNCTION: 0x0098BD90 GFxTextParagraph::Copy
+// FUNCTION: 0x0098C1B0 std::garray<GFxStyledText::ParagraphPtrWrapper>::resize_impl
 // FUNCTION: 0x0098C160 std::garray_base<GFxSGMLStackElemDesc<wchar_t>,std::garray<GFxSGMLStackElemDesc<wchar_t> > >::push_back
 // FUNCTION: 0x0098C350 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::remove
 // FUNCTION: 0x0098C3D0 GFxStyledText::AppendNewParagraph

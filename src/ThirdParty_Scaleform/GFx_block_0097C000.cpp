@@ -424,28 +424,3 @@ bool __fastcall FUN_0097EAA0(unsigned **self, void *, unsigned **key, unsigned c
     }
     return FUN_0097E140(self, key, key, value);
 }
-
-// From src/ThirdParty_Scaleform/0x0097F310_FUN_0097F310.cpp
-// FUNCTION: 0x0097F310
-void FUN_0097F310(char *arg)
-{
-    unsigned **strings = (unsigned **)(arg + 0x23c);
-    unsigned **table = (unsigned **)(arg + 0x298);
-    if (!*table || **table <= 0x83)
-        ((void(__thiscall *)(unsigned **, unsigned))FUN_0097E1A0)(table, 0x83);
-    Record *rec = DAT_00C19850;
-    if (rec->text)
-    {
-        RefObj *entry;
-        Pair pair = {&entry, (char *)&arg};
-        do
-        {
-            entry = MakeEntry(strings, rec->text, strlen(rec->text), (rec->flag ? 0x10000000 : 0) | 0x20000000);
-            ++entry->unkC;
-            *(char *)&arg = rec->value;
-            ((void(__thiscall *)(unsigned **, Pair *, unsigned))FUN_0097EB00)(table, &pair, entry->unk10);
-            Release(entry);
-            ++rec;
-        } while (rec->text);
-    }
-}

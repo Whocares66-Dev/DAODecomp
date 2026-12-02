@@ -52,13 +52,16 @@ class GFxButtonCharacter : public GFxASCharacter
     virtual bool OnButtonEvent(const GFxEventId &id);
     virtual unsigned long GetStandardMemberBitMask() const; // 0x00970410
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
+    virtual GRectF GetFocusRect() const;  // slot 51 0x00970F40
+    virtual UInt GetCursorType() const;   // slot 72 0x00970420
 
-    // Slots 72..74 of vftable 0x00B4DDF4 (GFxASCharacter.h declares 72 slots; the
-    // exe's GFxASCharacter vftable has 73, so slot 72 overrides an undeclared
-    // base slot); the library leaves their targets unnamed.
-    virtual void vf72(); // slot 72 0x00970420
-    virtual void vf73(); // slot 73 0x00970DE0
-    virtual void vf74(); // slot 74 0x00971870
+    // Slots 73 and 74 of vftable 0x00B4DDF4, the button's own: the bounds of one
+    // button record (0x00970DE0) and the union of the records shown in a mouse
+    // state (0x00971870, 0 up .. 3 hit test); the library leaves them unnamed.
+    virtual GRectF vf73(const Matrix &transform, UInt recordIndex) const; // slot 73 0x00970DE0
+    virtual GRectF vf74(const Matrix &transform, UInt state) const;       // slot 74 0x00971870
+
+    GRectF GetRectBoundsOfRecord(const Matrix &transform, UInt recordIndex) const; // 0x00970E90
 };
 
 typedef char GFxButtonCharacter_size[sizeof(GFxButtonCharacter) == 0xBC ? 1 : -1];

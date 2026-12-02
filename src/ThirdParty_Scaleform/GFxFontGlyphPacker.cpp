@@ -100,6 +100,33 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
 // FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
+// Packs all glyphs, or with separate textures per font each run of one font's
+// glyphs; returns the texture count.
+// FUNCTION: 0x0097A630
+UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *volatile glyphs) // HACK(0x0097A630)
+{
+    UInt texIdx = 0;
+    if (pFontPackParams->GetUseSeparateTextures())
+    {
+        GTL::garray<GlyphInfo> *list = glyphs;
+        UInt start = 0;
+        for (UInt i = 1; i < list->size(); ++i)
+        {
+            if ((*list)[i - 1].pFont != (*list)[i].pFont)
+            {
+                texIdx = packGlyphRects(list, start, i, texIdx);
+                start = i;
+            }
+        }
+        return packGlyphRects(list, start, UInt(list->size()), texIdx);
+    }
+    GTL::garray<GlyphInfo> *list = glyphs;
+    return packGlyphRects(list, 0, UInt(list->size()), 0);
+}
+
+// FUNCTION: 0x00979F00 GPodBVector<GRectPacker::RectType,8>::add
+template void GPodBVector<GRectPacker::RectType, 8>::add(const GRectPacker::RectType &);
+
 // FUNCTION: 0x0097A8E0
 void GFxFontGlyphPacker::generateGlyphInfo(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f)
 {

@@ -24,7 +24,7 @@ extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)() co
 
 // Marks the owning movie root dirty.
 // FUNCTION: 0x0097B020
-void GFxCharacter::FUN_0097B020()
+void GFxCharacter::SetDirtyFlag()
 {
     GetMovieRoot()->SetDirtyFlag();
 }
@@ -98,9 +98,6 @@ const GASEnvironment *GFxCharacter::GetASEnvironment() const
     return const_cast<GFxCharacter *>(this)->GetASEnvironment();
 }
 
-// Clears dirty/cached-bounds flags (bits 2 and 3) on GFxCharacter::Flags
-// (+0x6A).
-
 // FUNCTION: 0x0097B1E0
 bool GFxCharacter::IsVerboseAction() const
 {
@@ -127,8 +124,17 @@ void GFxCharacter::OnEventUnload()
     OnEvent(GFxEventId::Event_Unload);
 }
 
+// Remembers the last point hit-tested and its result.
+// FUNCTION: 0x0097B2E0
+void GFxCharacter::SetPointTestCache(Float x, Float y, bool hit)
+{
+    PointTestX = x;
+    Flags = UInt8((Flags & ~0x0C) | (hit ? 0x08 : 0x04));
+    PointTestY = y;
+}
+
 // FUNCTION: 0x0097B310
-void GFxCharacter::SetDirtyFlag()
+void GFxCharacter::InvalidatePointTestCache()
 {
     Flags &= ~0x0C;
 }

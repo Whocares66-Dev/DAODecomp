@@ -269,20 +269,3 @@ bool GFxSprite::FUN_009680C0()
         return FUN_00967F80();
     return unk1C9 == 1;
 }
-
-// From src/ThirdParty_Scaleform/0x0096B5A0_FUN_0096B5A0.cpp
-// FUNCTION: 0x0096B5A0
-void Data::FUN_0096B5A0(unsigned index)
-{
-    Data *self = this;
-    if (self->count == 1)
-    {
-        self->FUN_00951840(0);
-        return;
-    }
-    GFxEntry *&entry = self->entries[index];
-    if (entry)
-        entry->unk8->release(entry, 0);
-    memmove(self->entries + index, self->entries + index + 1, (self->count - index - 1) * 4);
-    --self->count;
-}

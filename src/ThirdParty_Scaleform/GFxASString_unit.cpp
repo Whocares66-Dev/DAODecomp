@@ -215,6 +215,48 @@ GASStringNode *GASStringManager::CreateStringNode(const char *str1Arg, size_t l1
     return &EmptyStringNode;
 }
 
+// Frees the node and text pages; nodes still holding text are leaks: the
+// first sixteen are listed in the log with the total.
+// FUNCTION: 0x009809A0
+GASStringManager::~GASStringManager()
+{
+    GFxString leaked;
+    UInt leakCount = 0;
+    while (pStringNodePages)
+    {
+        StringNodePage *page = pStringNodePages;
+        pStringNodePages = page->pNext;
+        for (UInt i = 0; i < StringNodePage::StringNodeCount; i++)
+        {
+            GASStringNode &node = page->Nodes[i];
+            if (!node.pData)
+                continue;
+            if (leakCount < 16)
+            {
+                leaked += leakCount > 0 ? ", '" : "'";
+                leaked += node.pData;
+                leaked += "'";
+            }
+            leakCount++;
+            if (!(node.HashFlags & GASString::Flag_ConstData))
+                FreeTextBuffer(const_cast<char *>(node.pData), node.Size);
+        }
+        GFREE(page);
+    }
+    while (pTextBufferPages)
+    {
+        void *mem = pTextBufferPages->pMem;
+        pTextBufferPages = pTextBufferPages->pNext;
+        GFREE(mem);
+    }
+    if (leakCount && pLog)
+    {
+        pLog->LogScriptError("ActionScript Memory leaks in movie '%s', including %d string nodes\n",
+                             FileName.ToCStr(), leakCount);
+        pLog->LogScriptError("Leaked string content: %s\n", leaked.ToCStr());
+    }
+}
+
 // FUNCTION: 0x009807E0
 void GASString::operator=(const char *strArg)
 {

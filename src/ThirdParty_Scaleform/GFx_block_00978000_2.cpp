@@ -196,35 +196,3 @@ void FUN_0097A0B0_Class::FUN_0097A0B0(unsigned a, unsigned b, void *c)
         table.append(c);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0097A630_FUN_0097A630.cpp
-// FUNCTION: 0x0097A630
-int Buffer356::FUN_0097A630(GlyphArray *volatile input)
-{
-    int count = 0;
-    if (config->separateFonts)
-    {
-        GlyphArray *glyphs = input;
-        unsigned begin = 0;
-        unsigned i = 1;
-        if (i < glyphs->size)
-        {
-            do
-            {
-                if ((*glyphs)[i - 1].font != (*glyphs)[i].font)
-                {
-                    count = FUN_0097A2C0(glyphs, begin, i, count);
-                    begin = i;
-                }
-                ++i;
-            } while (i < glyphs->size);
-        }
-        unsigned end = glyphs->size;
-        return ProcessRange(this, glyphs, begin, end, count);
-    }
-    else
-    {
-        GlyphArray *glyphs = input;
-        return ProcessRange(this, glyphs, 0, glyphs->size, 0);
-    }
-}
