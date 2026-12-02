@@ -1,4 +1,5 @@
 #include "GraphicsStructures/SplatObjectVertexPool.h"
+#include "Graphics/GraphicsDriver.h"
 #include <map>
 #include <xtree>
 #include "D3DDriver/D3DGraphicsDriverManager.h"

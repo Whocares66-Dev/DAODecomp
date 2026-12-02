@@ -1,11 +1,7 @@
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
+#include "Graphics/GraphicsDriver.h"
 
 #include "Stub.h"
-
-namespace Graphics
-{
-void *__cdecl GetSubmitDriver();
-}
 
 struct Driver
 {

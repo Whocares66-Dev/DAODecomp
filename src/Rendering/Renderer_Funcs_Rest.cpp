@@ -143,10 +143,6 @@ void Renderer::CacheFrameParameters()
 }
 
 // From src/Rendering/0x00455DA0_Renderer_SetRenderTarget.cpp
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-}
 extern Multithreading::Mutex g_renderTargetMutex;
 
 namespace Renderer

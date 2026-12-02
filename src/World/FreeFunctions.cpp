@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "EclipseGame.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Math/Vector4f.h"
 #include "Rect.h"
 
@@ -86,21 +87,6 @@ class WorldObject
     float posZ; // +0x128
 };
 
-class GfxDevice
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void *vf24();
-};
-
 class Projector
 {
   public:
@@ -134,8 +120,7 @@ class Projector
     }
 };
 
-extern GfxDevice *g_graphics;
-
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset, int marginX, int marginY)
@@ -155,7 +140,7 @@ unsigned char IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset
         int sx = 0;
         int sy = 0;
         bool ok = false;
-        Stub *s = (Stub *)g_graphics->vf24();
+        Stub *s = (Stub *)g_graphics->GetCurrentScene();
         ((Projector *)(s->GetDword_0xC0()))->Project(p, &sx, &sy, &ok);
         if (ok)
         {

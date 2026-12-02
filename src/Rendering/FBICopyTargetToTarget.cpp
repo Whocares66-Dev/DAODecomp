@@ -1,11 +1,6 @@
 #include "Renderer/FBICopyTargetToTarget.h"
 #include "Graphics/GraphicsDriver.h"
 
-namespace Graphics
-{
-GraphicsDriver *__cdecl GetCurrentDriver();
-}
-
 // From
 // src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp
 // FUNCTION: 0x0045D6F0

@@ -1,4 +1,5 @@
 #include "Graphics/MaterialPixelShader.h"
+#include "Graphics/GraphicsDriver.h"
 
 namespace Graphics
 {
@@ -67,16 +68,6 @@ class Driver
     virtual void SetStateValue(ShaderParameterSet *value);
 };
 } // namespace Graphics
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
-
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-}
 
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
 // FUNCTION: 0x004FCBE0

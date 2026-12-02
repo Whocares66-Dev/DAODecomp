@@ -1,4 +1,5 @@
 #include "VC8StringOperations.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"

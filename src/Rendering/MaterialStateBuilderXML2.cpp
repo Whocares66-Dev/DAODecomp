@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/MaterialShader.h"
+#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp

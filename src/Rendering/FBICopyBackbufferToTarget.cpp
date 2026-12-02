@@ -1,4 +1,5 @@
 #include "Renderer/FBICopyBackbufferToTarget.h"
+#include "Graphics/GraphicsDriver.h"
 
 namespace Graphics
 {
@@ -59,11 +60,6 @@ class Driver
     virtual void unk51(void *target, int flags);
 };
 } // namespace Graphics
-
-namespace Graphics
-{
-void *GetCurrentDriver();
-}
 
 struct FBITargetObj
 {

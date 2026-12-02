@@ -1,5 +1,6 @@
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/GraphicsDriver.h"
 #include "GUI/GUIPaperdoll.h"
 #pragma warning(disable : 4716)
 #include "AnimBase.h"
@@ -98,11 +99,6 @@ extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
 extern unsigned int DAT_00AF046C;
-
-namespace Graphics
-{
-GraphicsDriver *__cdecl GetDirectDriver();
-}
 
 namespace CharGen
 {

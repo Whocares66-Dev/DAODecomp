@@ -1,4 +1,5 @@
 #include "Renderer/ShadowMaps.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/FBIAssignFloat32.h"
 #include "Graphics/ISceneInstance.h"

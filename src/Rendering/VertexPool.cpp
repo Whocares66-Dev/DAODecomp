@@ -1,4 +1,5 @@
 #include "GraphicsStructures/VertexPool.h"
+#include "Graphics/GraphicsDriver.h"
 
 class SubmitDriver
 {
@@ -28,11 +29,6 @@ class SubmitDriver
     virtual void vf58();
     virtual void vf5C(int handle);
 };
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
 
 // From src/Rendering/0x00562250_GraphicsStructures_VertexPool_VertexPool.cpp
 // FUNCTION: 0x00562250

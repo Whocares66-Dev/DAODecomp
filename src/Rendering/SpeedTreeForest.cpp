@@ -83,10 +83,6 @@ unsigned char g_captureMovie;
 extern unsigned char g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
 extern unsigned char g_shadowPartitionActive;
-namespace Graphics
-{
-void *GetCurrentDriver();
-}
 
 __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {

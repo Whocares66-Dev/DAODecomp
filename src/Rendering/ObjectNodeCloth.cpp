@@ -3,6 +3,7 @@
 #endif
 
 #include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"

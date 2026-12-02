@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "VC8StringOperations.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBVector4fResource.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 

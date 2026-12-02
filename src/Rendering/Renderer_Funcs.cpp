@@ -56,12 +56,6 @@ void CacheFrameParameters();
 
 } // namespace Renderer
 
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-
-}
-
 Multithreading::Mutex g_renderTargetMutex(1, 0);
 
 namespace Renderer

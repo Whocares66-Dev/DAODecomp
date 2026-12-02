@@ -18,20 +18,11 @@ extern int DAT_00C31024;
 
 extern int DAT_00C31040;
 
-namespace Graphics
-{
-GraphicsDriver *__cdecl GetCurrentDriver();
-}
-
 struct EightByteElement
 {
     int state;
     int value;
 };
-
-namespace Graphics
-{
-}
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 

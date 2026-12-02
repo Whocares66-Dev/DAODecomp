@@ -1,10 +1,6 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-}
 
 namespace Renderer
 {
@@ -224,5 +220,4 @@ void Renderer::FBIBindBackBuffer::Refresh()
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void Renderer::FrameBufferInstruction::Refresh()
 {
-
 }

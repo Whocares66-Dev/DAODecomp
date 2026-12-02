@@ -1,4 +1,5 @@
 #include "Multithreading/Mutex.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/EclipseUmbraServices.h"
@@ -63,15 +64,10 @@ void *__cdecl GetViewState();
 
 namespace Graphics
 {
-void *GetDirectDriver();
 class MaterialPass;
 } // namespace Graphics
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 unsigned char g_rendererSceneEnabled = 1;
-
-namespace Graphics
-{
-}
 
 extern unsigned int g_multisampleRequest;
 extern unsigned int g_multisampleLimit;

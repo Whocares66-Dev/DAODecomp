@@ -14,12 +14,6 @@ extern unsigned int DAT_00AF046C;
 bool g_inUmbraDepthPass;
 extern float g_cutoffFade;
 
-namespace Graphics
-{
-
-GraphicsDriver *__cdecl GetCurrentDriver();
-} // namespace Graphics
-
 __declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
                                                                                    int slot)
 {
@@ -147,11 +141,6 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
 
 extern bool g_inUmbraDepthPass;
 
-namespace Graphics
-{
-class GraphicsDriver;
-GraphicsDriver *__cdecl GetCurrentDriver();
-} // namespace Graphics
 namespace GraphicsStructures
 {
 

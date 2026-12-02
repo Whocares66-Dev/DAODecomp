@@ -30,8 +30,6 @@ class MaterialObjectInstance;
 namespace Graphics
 {
 class Texture;
-void *__cdecl GetCurrentDriver();
-GraphicsDriver *__cdecl GetSubmitDriver();
 } // namespace Graphics
 #include "Eclipse/IGraphicsInternal.h"
 #include "Stub.h"

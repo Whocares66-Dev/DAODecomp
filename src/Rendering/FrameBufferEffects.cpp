@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -772,4 +773,3 @@ ECBase::ECDynArray<unsigned int> *Renderer::s_pendingFBEffectRequests;
 Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);
 Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
 ECBase::ECDynArray<void *> g_autoClearResources(0);
-

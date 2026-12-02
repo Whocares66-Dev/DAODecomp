@@ -52,7 +52,6 @@ void *__cdecl GetPreallocatedResource(int index);
 
 namespace Graphics
 {
-GraphicsDriver *__cdecl GetCurrentDriver();
 bool __cdecl ProvideShaderParameter(MaterialParam *param, void *context, void *block);
 } // namespace Graphics
 

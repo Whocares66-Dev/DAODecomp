@@ -3,6 +3,7 @@
 
 #include <new>
 #include "TexManager/TextureManager.h"
+#include "Graphics/GraphicsDriver.h"
 
 extern int g_terrainMaskTextureCounter;
 

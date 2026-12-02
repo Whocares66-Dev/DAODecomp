@@ -7,11 +7,6 @@
 
 template <> void std::vector<Graphics::DeviceStatePair>::push_back(const Graphics::DeviceStatePair &value);
 
-namespace Graphics
-{
-void *GetCurrentDriver();
-}
-
 // FUNCTION: 0x004F93A0
 bool Graphics::MaterialState::IsValid()
 {

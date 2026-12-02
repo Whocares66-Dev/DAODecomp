@@ -1,4 +1,5 @@
 #include "IRoomLayout.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
 #include <vector>
 #include <string>

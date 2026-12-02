@@ -14,14 +14,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include <windows.h>
 
-namespace Graphics
-{
-GraphicsDriver *GetDirectDriver();
-
-GraphicsDriver *GetCurrentDriver();
-
-} // namespace Graphics
-
 namespace BinkVideo
 {
 void ReleaseDrawResources(Graphics::GraphicsDriver *driver);

@@ -1265,14 +1265,14 @@ bool Graphics::GetMaterialGlobalFlag()
 
 // From src/Rendering/0x005278B0_Graphics_GetDirectDriver.cpp
 // FUNCTION: 0x005278B0
-void *Graphics::GetDirectDriver(void)
+Graphics::GraphicsDriver *Graphics::GetDirectDriver(void)
 {
     return g_graphics->directDriver;
 }
 
 // From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
 // FUNCTION: 0x005278C0
-void *__cdecl Graphics::GetCurrentDriver()
+Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
 {
     unsigned int tid = Multithreading::GetCurrentThreadId();
     if (tid == g_graphicsThreadId)

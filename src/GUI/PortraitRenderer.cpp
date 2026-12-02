@@ -26,11 +26,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 ECBase::ECString g_TagPaperdoll(L"paperdoll");
 ECBase::ECString g_TagPlayer(L"player");
 
-namespace Graphics
-{
-GraphicsDriver *GetDirectDriver();
-}
-
 bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
 static __forceinline const CAppearance &GetAppearance(const CCCreature *c)
