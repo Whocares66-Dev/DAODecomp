@@ -5,20 +5,6 @@ namespace XMLParser2
 void __cdecl DestroyXMLParser(IXMLParser *parser); // 0x00851640
 }
 
-// From src/Resources/0x00852060_XMLParser2_SimpleXMLBuilder_Parse.cpp
-// FUNCTION: 0x00852060
-bool XMLParser2::SimpleXMLBuilder::Parse()
-{
-    if (xmlParser != 0)
-    {
-        if (xmlParser->Parse())
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // From
 // src/Resources/0x008521D0_XMLParser2_SimpleXMLBuilder_SimpleXMLBuilder.cpp
 // FUNCTION: 0x008521D0
