@@ -1,12 +1,20 @@
+// The original translation unit of the object 0x00506E40..0x00507270 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <string>
 #include <vector>
+
 namespace std
 {
 template <> basic_string<wchar_t>::basic_string();
+
 template <> basic_string<wchar_t>::~basic_string();
+
 } // namespace std
+
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialEffectPass.h"
+
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
 {
@@ -15,6 +23,95 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
     else
         _Insert_n(end(), 1, value);
 }
+
+#include "Graphics/MaterialLogicBlock.h"
+#include "Stub.h"
+
+namespace std
+{
+template <> void vector<Graphics::MaterialLogicBlock *>::push_back(Graphics::MaterialLogicBlock *const &);
+
+}
+
+extern int g_graphicsDetailLevel;
+
+namespace Graphics
+{
+class Technique
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual unsigned char vf08(int mode);
+};
+
+class GraphicsDevice
+{
+  public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf0A();
+    virtual void vf0B();
+    virtual void vf0C();
+    virtual void vf0D();
+    virtual void vf0E();
+    virtual void vf0F();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf1A();
+    virtual void vf1B();
+    virtual void vf1C();
+    virtual void vf1D();
+    virtual void vf1E();
+    virtual void vf1F();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual Technique *vf2A();
+};
+
+} // namespace Graphics
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+#include <stddef.h>
+
+namespace
+{
+typedef Graphics::MaterialLogicBlock StdLayoutClass0;
+
+typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_technique14[offsetof(StdLayoutClass0, technique14) == 0x14 ? 1 : -1];
+
+typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -1];
+
+typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
+
+} // namespace
 
 // From src/Rendering/0x00506E40_Graphics_MaterialTechnique_ValidatePasses.cpp
 // FUNCTION: 0x00506E40
@@ -128,5 +225,15 @@ void Graphics::MaterialTechnique::AddPass(MaterialPass *pass)
         }
         reinterpret_cast<VertexStreamMask &>(pr).Merge(*pass->GetVertexStreamMask());
         passes.push_back(pass);
+    }
+}
+
+// From src/Rendering/0x00507260_Graphics_MaterialLogicBlock_SetTechnique.cpp
+// FUNCTION: 0x00507260
+void Graphics::MaterialLogicBlock::SetTechnique(void *technique)
+{
+    if (technique14 == 0)
+    {
+        technique14 = (MaterialTechnique *)technique;
     }
 }
