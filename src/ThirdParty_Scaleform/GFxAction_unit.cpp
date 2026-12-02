@@ -1502,12 +1502,10 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
     return GetBuiltin(GASBuiltin_unknown_);
 }
 
-void FUN_0097F310(char *context);
-
 // FUNCTION: 0x00930BF0
 void GASGlobalContext::InitStandardMembers()
 {
-    FUN_0097F310(reinterpret_cast<char *>(this));
+    GFxASCharacter::InitStandardMembers(this);
 }
 
 bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,

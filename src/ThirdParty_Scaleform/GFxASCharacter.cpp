@@ -753,6 +753,23 @@ template void GASStringHash<SByte>::container::add<GTL::ghash_node<GASString, SB
 
 // FUNCTION: 0x0097F2A0 std::ghash_set<GFxEventId>::clear
 
+// Registers the built-in property names (flagged standard members, and case
+// insensitive where the table says so) with their member constants.
+// FUNCTION: 0x0097F310
+void GFxASCharacter::InitStandardMembers(GASGlobalContext *pcontext)
+{
+    GASStringManager *strings = pcontext->GetStringManager();
+    pcontext->StandardMemberMap.resize(M_StandardMemberCount);
+    for (const Record *member = DAT_00C19850; member->text; ++member)
+    {
+        GASString name = strings->CreateConstString(
+            member->text, gfc_strlen(member->text),
+            GASString::Flag_StandardMember | (member->flag ? GASString::Flag_CaseInsensitive : 0));
+        SByte id = member->value;
+        pcontext->StandardMemberMap.add(name, id);
+    }
+}
+
 // FUNCTION: 0x0097F3F0 std::ghash_set<GFxEventId>::set_raw_capacity
 
 // FUNCTION: 0x0097F5A0 std::ghash_set::add
