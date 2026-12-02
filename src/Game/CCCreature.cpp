@@ -2617,7 +2617,7 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
 void CCCreature::ApplyRootMotion(float dt)
 {
     AnimBase *anim = GetAnimation();
-    if (anim == 0 || CCObject::GetModelObject() == 0)
+    if (anim == 0 || CCObject::GetCurrentModel() == 0)
     {
         return;
     }
@@ -2630,11 +2630,11 @@ void CCCreature::ApplyRootMotion(float dt)
     Math::Vector4f &modelA = model.position;
     Quaternion &modelB = model.rotation;
     Math::Vector4f &angles = model.scratch;
-    Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(CCObject::GetModelObject());
+    Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
     typedef void(__thiscall * GetPlaceOutFn)(Graphics::IBaseObject *, Math::Vector4f *);
     typedef void(__thiscall * GetOrientOutFn)(Graphics::IBaseObject *, Quaternion *);
     (*(GetPlaceOutFn **)mo)[13](mo, &modelA);
-    mo = static_cast<Graphics::IBaseObject *>(CCObject::GetModelObject());
+    mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
     (*(GetOrientOutFn **)mo)[14](mo, &modelB);
     RootMotion *rm = &anim->rootMotion;
     struct
@@ -2763,9 +2763,9 @@ void CCCreature::ApplyRootMotion(float dt)
     }
     if (bVar3)
     {
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetModelObject());
+        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
         mo->SetPlace(&rot);
-        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetModelObject());
+        mo = static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel());
         mo->SetOrientation(&qStack58);
         if (uVar6)
         {
@@ -3290,7 +3290,7 @@ int CCCreature::GetMinimapFlags()
 void CCCreature::UpdateModelOnScreen()
 {
     modelOnScreen = 0;
-    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetModelObject();
+    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
     if (model == 0)
     {
         return;
@@ -3310,7 +3310,7 @@ void CCCreature::UpdateModelOnScreen()
             {
                 return;
             }
-            Graphics::IBaseObject *m2 = (Graphics::IBaseObject *)obj->CCObject::GetModelObject();
+            Graphics::IBaseObject *m2 = (Graphics::IBaseObject *)obj->CCObject::GetCurrentModel();
             if (m2 == 0)
             {
                 return;
@@ -12017,3 +12017,49 @@ void SwitchWeaponSetMessage::vf28()
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
+
+#include "Journal.h"
+
+// FUNCTION: 0x0069F1D0
+void CCCreature::SetModelLodMask(unsigned int mask)
+{
+    CCObject::SetModelLodMask(mask);
+}
+
+// FUNCTION: 0x0069F170
+void CCCreature::UpdateModelLoads()
+{
+    CCObject::UpdateModelLoads();
+}
+
+// FUNCTION: 0x0069F1E0
+void CCCreature::SetPlotDestination(bool value)
+{
+    if (isPlotDestination != value)
+    {
+        isPlotDestination = value;
+        UpdatePlotMarker();
+    }
+}
+
+// Folded with CCPlaceable::SetPlotGiver (0x0074E6A0).
+void CCCreature::SetPlotGiver(bool flag)
+{
+    if (flag != isPlotGiver)
+    {
+        isPlotGiver = flag;
+        Journal *journal = g_clientExoApp->GetJournal();
+        if (journal != 0)
+        {
+            unsigned int id = CGameObject_data.Get();
+            if (flag)
+            {
+                journal->AddPlotGiver(id);
+                UpdatePlotMarker();
+                return;
+            }
+            journal->RemovePlotGiver(id);
+        }
+        UpdatePlotMarker();
+    }
+}

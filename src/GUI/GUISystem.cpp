@@ -137,7 +137,7 @@ void GUI::GUISystem::DisplayStatusMessage(void *text, unsigned int colour)
 
 // From src/GUI/0x005239F0_GUI_GUISystem_Shutdown.cpp
 // FUNCTION: 0x005239F0
-void GUI::GUISystem::Shutdown()
+bool GUI::GUISystem::Shutdown()
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = tm->tokens.GetMemberId(&s_name);
@@ -148,7 +148,7 @@ void GUI::GUISystem::Shutdown()
         delete m;
     }
     scaleformManager = 0;
-    GUIManager::Get()->DestroyInstance();
+    return GUIManager::Get()->DestroyInstance();
 }
 
 // From src/GUI/0x00523A40_GUI_GUISystem_PlaySound.cpp

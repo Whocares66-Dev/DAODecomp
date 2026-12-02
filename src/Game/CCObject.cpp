@@ -811,9 +811,16 @@ unsigned char CCObject::OnAnimEventDetonateEmitter(void *eventRecord)
     return 1;
 }
 
+// The virtual slot 67: a jmp to GetCurrentModel (CCObject's table and 15 subclasses' hold it).
+// FUNCTION: 0x0069A100
+void *CCObject::GetModelObject()
+{
+    return GetCurrentModel();
+}
+
 // From src/Game/0x006958D0_CCObject_GetModelObject.cpp
 // FUNCTION: 0x006958D0
-void *CCObject::GetModelObject()
+void *CCObject::GetCurrentModel()
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
@@ -1343,7 +1350,7 @@ void CCObject::ForScript_DestroyObject(int param_1)
 void CCObject::ClearModelStateMasks()
 {
     Graphics::IBaseObject *m =
-        static_cast<Graphics::IBaseObject *>(CCObject::GetModelObject()); // a direct call to 0x006958D0
+        static_cast<Graphics::IBaseObject *>(CCObject::GetCurrentModel()); // a direct call to 0x006958D0
     if (m != 0)
     {
         Graphics::IAnimatable *p = m->AsAnimatable();
@@ -2883,9 +2890,9 @@ void CCObject::ApplyShownInRoomFlag()
 // FUNCTION: 0x0069A920
 void CCObject::AppendModelObjects(std::vector<unsigned int> *outVector)
 {
-    if (CCObject::GetModelObject())
+    if (CCObject::GetCurrentModel())
     {
-        unsigned int id = (unsigned int)CCObject::GetModelObject();
+        unsigned int id = (unsigned int)CCObject::GetCurrentModel();
         outVector->push_back(id);
     }
 }
@@ -3211,15 +3218,9 @@ void CCObject::SetObjectInteractive(unsigned char value)
     RemoveInteractiveEffect();
 }
 
-// From src/Game/0x0069F1E0_CCObject_SetPlotDestination.cpp
-// FUNCTION: 0x0069F1E0
-void CCObject::SetPlotDestination(bool value)
+// The base slot is a no-op (Stub::NoOp_4's body); CCCreature and CCPlaceable override it.
+void CCObject::SetPlotDestination(bool)
 {
-    if (isPlotDestination != value)
-    {
-        isPlotDestination = value;
-        UpdatePlotMarker();
-    }
 }
 
 // From src/Game/0x0069F590_CCCreature_SetAnimationPaused.cpp
@@ -3779,27 +3780,8 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     }
 }
 
-// From src/Game/0x0074E6A0_CCObject_SetPlotGiver.cpp
-// FUNCTION: 0x0074E6A0
-void CCObject::SetPlotGiver(bool flag)
+void CCObject::SetPlotGiver(bool)
 {
-    if (flag != isPlotGiver)
-    {
-        isPlotGiver = flag;
-        Journal *journal = g_clientExoApp->GetJournal();
-        if (journal != 0)
-        {
-            unsigned int id = CGameObject_data.Get();
-            if (flag)
-            {
-                journal->AddPlotGiver(id);
-                UpdatePlotMarker();
-                return;
-            }
-            journal->RemovePlotGiver(id);
-        }
-        UpdatePlotMarker();
-    }
 }
 
 // From src/Game/0x0074F200_CCPlaceable_SetActive.cpp

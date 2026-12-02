@@ -32,7 +32,7 @@ typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
 
 __forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
 {
-    void *p = c->CCObject::GetModelObject();
+    void *p = c->CCObject::GetCurrentModel();
     return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
 }
 

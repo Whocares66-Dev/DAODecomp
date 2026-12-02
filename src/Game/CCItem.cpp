@@ -872,7 +872,7 @@ void *CCItem::GetModelObject()
     {
         return (void *)anim->GetWeapon(slot);
     }
-    return creature->CCObject::GetModelObject();
+    return creature->CCObject::GetCurrentModel();
 }
 
 // FUNCTION: 0x00753FA0

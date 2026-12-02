@@ -536,7 +536,7 @@ void LookAt::ResetToNeutral()
 void LookAt::GetObjectEyePlacement(CCObject *object, float *outPos, float *outRot, float *outUp, void *aimInfo)
 {
     __declspec(align(16)) Vector3 v;
-    if (GetModelEyePlacementThiscall(object->CCObject::GetModelObject(), outPos, outRot, outUp, aimInfo))
+    if (GetModelEyePlacementThiscall(object->CCObject::GetCurrentModel(), outPos, outRot, outUp, aimInfo))
         return;
     if (outPos != 0)
     {

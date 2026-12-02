@@ -16,6 +16,10 @@ class MapLocation : public CGameObject, public SmartData::SmartObject
   public:
     MapLocation(unsigned int owner);            // 0x007F7AE0
     virtual ~MapLocation();                     // 0x007F73E0
+    virtual MapLocation *AsMapLocation() // override slot 19: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual void SaveToStruct(void *saveBlock); // slot 21, 0x007F6B60
 
     void SetLocName(void *update);                     // 0x00652600

@@ -26,3 +26,5 @@ GFxResourceLib::ResourceSlot::~ResourceSlot()
     else if (pResource)
         pResource->Release();
 }
+
+// FUNCTION: 0x0090B410 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::remove_alt<GFxResourceKey>
