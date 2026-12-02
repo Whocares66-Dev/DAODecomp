@@ -28,7 +28,7 @@ class GASMatrixObject : public GASObject
   public:
     typedef GASValue GASMatrixArray[6];
 
-    GASMatrixObject(GASEnvironment *penv);
+    GASMatrixObject(GASEnvironment *penv); // 0x009C60B0
 
     virtual ObjectType GetObjectType() const
     {
