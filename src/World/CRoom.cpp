@@ -1,4 +1,5 @@
 #include "CRoom.h"
+#include "Math/Vector3f.h"
 #include "EC/ModelPlacementArray.h"
 #include "IAreaLayout.h"
 #include "ECResMan/ResMan.h"
@@ -819,7 +820,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     else
     {
         root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
-        const Vector3 *unit = Vector3::UnitZ();
+        const Vector3 *unit = (Vector3 *)&Vector3f::UnitZ();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
         Vector3 direction;
         root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);

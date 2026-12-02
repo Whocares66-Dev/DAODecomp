@@ -11931,12 +11931,12 @@ void CCCreature::UpdateTerrainTilt()
     offset.z = GetHeight(false);
     float angle = DegreesToRadians(Vector3::ToAngle(direction));
     Quaternion yaw;
-    yaw.FromAxisAngle(&Vector3::UnitZ()->x, angle);
+    yaw.FromAxisAngle(&Vector3f::UnitZ().x, angle);
     if (tilt.mode == 0)
     {
         RefreshGroundCache();
         Quaternion q;
-        Quaternion::Multiply(&q, Quaternion::FromTo(Vector3::UnitZ(), &groundVector), yaw);
+        Quaternion::Multiply(&q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &groundVector), yaw);
         pitch = Quaternion::Pitch(&q);
         roll = Quaternion::Roll(q);
     }
@@ -11947,20 +11947,20 @@ void CCCreature::UpdateTerrainTilt()
         Math::Vector4f back(
             AddVectors(position, Vector3::Scale3(Vector3f(-direction.x, -direction.y, -direction.z), PersonalSpace())));
         bool found = false;
-        Vector3f normal1(*Vector3::UnitZ());
+        Vector3f normal1(Vector3f::UnitZ());
         area->GroundHeight(AddVectors(offset, front), &found, &normal1);
         if (found)
         {
-            Vector3f normal2(*Vector3::UnitZ());
+            Vector3f normal2(Vector3f::UnitZ());
             area->GroundHeight(AddVectors(offset, back), &found, &normal2);
             if (found)
             {
                 Quaternion q;
-                Quaternion::Multiply(&q, Quaternion::FromTo(Vector3::UnitZ(), &normal1), yaw);
+                Quaternion::Multiply(&q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &normal1), yaw);
                 pitch = Quaternion::Pitch(&q);
                 roll = Quaternion::Roll(q);
                 Quaternion product;
-                q = *Quaternion::Multiply(&product, Quaternion::FromTo(Vector3::UnitZ(), &normal2), yaw);
+                q = *Quaternion::Multiply(&product, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &normal2), yaw);
                 pitch += Quaternion::Pitch(&q);
                 roll += Quaternion::Roll(q);
                 pitch *= 0.5;

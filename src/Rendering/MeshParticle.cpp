@@ -1,4 +1,5 @@
 #include "GraphicsStructures/MeshParticle.h"
+#include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "GraphicsStructures/EmitterParameters.h"
@@ -59,7 +60,7 @@ void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const floa
     else
     {
         pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
-            &Quaternion::FromTo))(&q, Vector3::UnitZ(), (const Vector3 *)dir);
+            &Quaternion::FromTo))(&q, (Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
     }
     outQuat[0] = pq->x;
     outQuat[1] = pq->y;

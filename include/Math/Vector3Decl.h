@@ -54,11 +54,6 @@ struct Vector3
         static Vector3 s_vector(0.0f, 1.0f, 0.0f);
         return &s_vector;
     } // 0x004EDE20
-    static inline Vector3 *UnitZ()
-    {
-        static Vector3 s_vector(0.0f, 0.0f, 1.0f);
-        return &s_vector;
-    } // 0x0057C4F0
 
     static Vector3 *Normalized(Vector3 *__restrict out,
                                const Vector3 *v);  // 0x00451A30 (also 0x0057BEC0)

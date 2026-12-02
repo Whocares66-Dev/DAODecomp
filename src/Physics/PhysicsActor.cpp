@@ -1118,7 +1118,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     if (!shape)
     {
         outPoint->simd = *(const __m128 *)&Vector3::Zero();
-        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+        outNormal->simd = Vector3f::UnitZ().simd;
     }
     if (shape->isBox())
     {
@@ -1218,6 +1218,6 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     else
     {
         outPoint->simd = *(const __m128 *)&Vector3::Zero();
-        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+        outNormal->simd = Vector3f::UnitZ().simd;
     }
 }

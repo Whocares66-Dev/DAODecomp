@@ -888,7 +888,7 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
             Math::Vector4f mouseHit(0.0f, 0.0f, 0.0f);
             Math::Vector4f anchorHit(0.0f, 0.0f, 0.0f);
             Math::Plane ground(reinterpret_cast<const Math::Vector3 *>(&focus),
-                               reinterpret_cast<const Math::Vector3 *>(Vector3::UnitZ()));
+                               reinterpret_cast<const Math::Vector3 *>((Vector3 *)&Vector3f::UnitZ()));
             ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&mouseNear),
                                     reinterpret_cast<const Math::Vector3 *>(&mouseFar),
                                     reinterpret_cast<Math::Vector3 *>(&mouseHit), false);
@@ -1129,7 +1129,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
                 flatForward.z = 0.0f;
                 Vector3 *n = Vector3::Normalized((Vector3 *)&local, (Vector3 *)&flatForward);
                 *(__m128 *)&flatForward = *(__m128 *)n;
-                Vector3 *uz = Vector3::UnitZ();
+                Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
                 Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, (Vector3 *)uz);
                 *(__m128 *)&flatRight = *(__m128 *)c;
                 local30 = 65505.0f;

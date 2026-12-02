@@ -1,4 +1,5 @@
 #include "Quaternion.h"
+#include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <math.h>
 
@@ -371,7 +372,7 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     pitch = pitch * 0.017453279346227646;
     const float *ay = (const float *)Vector3::UnitY();
     const float *ax = (const float *)Vector3::UnitX();
-    const float *az = (const float *)Vector3::UnitZ();
+    const float *az = (const float *)(Vector3 *)&Vector3f::UnitZ();
     Quaternion qY;
     Quaternion qX;
     Quaternion qZ;
@@ -426,7 +427,7 @@ float Quaternion::Roll(Quaternion q)
     {
         Quaternion product;
         q = *Multiply(&product,
-                      *Quaternion().FromAxisAngle((float *)Vector3::UnitZ(), (float)(-Yaw(&q) * 0.017453279346227646)),
+                      *Quaternion().FromAxisAngle((float *)(Vector3 *)&Vector3f::UnitZ(), (float)(-Yaw(&q) * 0.017453279346227646)),
                       q);
     }
     {
