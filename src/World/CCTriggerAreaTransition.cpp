@@ -52,23 +52,4 @@ void __cdecl CCTriggerAreaTransition::RegisterSaveStruct(void *registry)
     CCTriggerAreaTransition::s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
 }
 
-// From src/World/0x00799970_CCTriggerAreaTransition_ReadFields.cpp
-// FUNCTION: 0x00799970
-int CCTriggerAreaTransition::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
-{
-    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
-    unsigned short v = ((CResGFF *)a1)->ReadFieldWORD((unsigned int *)a2, "LoadScreenID", (int *)&a3, 0);
-    this->loadScreenId = v;
-    return 1;
-}
-
-// From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp
-// FUNCTION: 0x00799F70
-void CCTriggerAreaTransition::SaveToStruct(void *saveStruct)
-{
-    CCTrigger::SaveToStruct(saveStruct);
-    unsigned int v = this->loadScreenId;
-    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3eee, &v);
-}
-
 int CCTriggerAreaTransition::s_saveTemplate;

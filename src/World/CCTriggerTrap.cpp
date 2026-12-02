@@ -73,33 +73,3 @@ void CCTriggerTrap::RegisterSaveStruct(void *registry)
     DefineSaveStruct(&t, registry);
     s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&t);
 }
-
-// From src/World/0x007998C0_CCTriggerTrap_ReadFields.cpp
-// FUNCTION: 0x007998C0
-int CCTriggerTrap::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
-{
-    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
-    trapDisarmable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarmable", (int *)&a3, 0);
-    trapDetectable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDetectable", (int *)&a3, 0);
-    trapDisarm = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarm", (int *)&a3, 0);
-    trapDetection = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDetection", (int *)&a3, 0);
-    cursor = 0;
-    this->vf64();
-    return true;
-}
-
-// From src/World/0x00799EE0_CCTriggerTrap_SaveToStruct.cpp
-// FUNCTION: 0x00799EE0
-void CCTriggerTrap::SaveToStruct(void *saveStruct)
-{
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
-    CCTrigger::SaveToStruct(saveStruct);
-    *(unsigned char *)&saveStruct = (unsigned char)trapDisarmable;
-    blk->SetUInt8(0x3ee8, &saveStruct);
-    *(unsigned char *)&saveStruct = (unsigned char)trapDetectable;
-    blk->SetUInt8(0x3ee7, &saveStruct);
-    blk->SetInt32(0x3ee9, &trapDetection);
-    blk->SetInt32(0x3eea, &trapDisarm);
-    saveStruct = (void *)unk520;
-    blk->SetInt32(0x3eeb, &saveStruct);
-}
