@@ -313,6 +313,11 @@ void *SmartData::Attribute<
 }
 
 // FUNCTION: 0x00403260 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::GetText
+// FUNCTION: 0x00406000 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetMemberId
+// FUNCTION: 0x00407230 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::HasMember
+// FUNCTION: 0x005C6280 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetTypeTag
+// FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::SetFromAttribute
+// FUNCTION: 0x006EB1D0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::NotifyObservers
 
 // FUNCTION: 0x00408240
 void *SmartData::Attribute<
@@ -4274,5 +4279,34 @@ SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::Indexe
         void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
         (this->*notify)(this);
     }
+    return this;
+}
+
+// The member table's slots the exe shares with other identical functions (0x004137C0, 0x007268D0, 0x0083A430,
+// 0x0096BDF0, 0x006EF100).
+typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> AttributeTable;
+
+bool AttributeTable::vf20()
+{
+    return true;
+}
+
+void *AttributeTable::GetTextInto(void *out)
+{
+    return out;
+}
+
+double AttributeTable::GetNumber()
+{
+    return 0.0;
+}
+
+int AttributeTable::GetMemberCount()
+{
+    return (int)GetValueAddress()->size();
+}
+
+Messages::Observable *AttributeTable::GetObservable()
+{
     return this;
 }

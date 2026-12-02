@@ -58,6 +58,12 @@ static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
 // FUNCTION: 0x0099DEE0 GFxFontManager::NodePtr::operator==
 
 // Returns a cached state, or delegates to the underlying state provider.
+// The secondary vftable's slot 0 (0x0041F060, shared with the other functions that return the pointer at +0x14).
+GFxSharedState *GFxFontManagerStates::GetSharedImpl() const
+{
+    return unk24;
+}
+
 // FUNCTION: 0x0099E070 GFxFontManagerStates::GetStateAddRef
 GFxState *GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const
 {

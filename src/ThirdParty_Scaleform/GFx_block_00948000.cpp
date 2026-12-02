@@ -67,7 +67,6 @@ class GFxConstShapeNoStyles
     char pad4[0x2c];
     unsigned char *unk30;
     bool FUN_00947B00(GFxConstShapeNoStyles *);
-    unsigned char FUN_00948B90(GFxConstShapeNoStyles *);
 };
 unsigned FUN_00945A50(const unsigned char *);
 // Compares shape data, delegating styled shapes to the other comparison.
@@ -130,24 +129,6 @@ class GFxShapeBase
     GFxShapeBase();
 };
 // Initializes the shape base's reference count, bounds, and state.
-
-// From src/ThirdParty_Scaleform/0x00948B90_FUN_00948B90.cpp
-// FUNCTION: 0x00948B90
-unsigned char GFxConstShapeNoStyles::FUN_00948B90(GFxConstShapeNoStyles *other)
-{
-    if (!other->v17())
-    {
-        unsigned char *a = unk30;
-        unsigned len = FUN_00945A50(a);
-        unsigned char *b = other->unk30;
-        if (len != FUN_00945A50(b))
-            return false;
-        if (memcmp(a, b, len) != 0)
-            return 0;
-        return 1;
-    }
-    return FUN_00947B00(other);
-}
 
 // From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
 // FUNCTION: 0x0094A5E0

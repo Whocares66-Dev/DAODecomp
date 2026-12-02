@@ -1,6 +1,5 @@
 #include <windows.h>
 
-void __stdcall FUN_0094A5E0(int a, float b);
 extern "C" long __cdecl strtol(const char *, char **, int);
 typedef void(__thiscall *Callback)(void *, int);
 
@@ -132,9 +131,3 @@ void Emit(int a, int b, int c, int d, unsigned n)
     scaleformObject.FUN_0094C030(a, b, c, d, n);
 }
 
-// From src/ThirdParty_Scaleform/0x0094C330_FUN_0094C330.cpp
-// FUNCTION: 0x0094C330
-void __stdcall FUN_0094C330(int a, float b)
-{
-    FUN_0094A5E0(a, b);
-}

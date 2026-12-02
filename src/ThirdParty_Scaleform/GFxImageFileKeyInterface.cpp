@@ -1,4 +1,5 @@
 #include "GFxImageFileKeyInterface.h"
+#include "gfx/GRefCount.h"
 
 struct HashInput
 {
@@ -34,6 +35,17 @@ __forceinline int CompareKeys(int a, int *b)
             ->Compare(*(Key *)(*(int *)((char *)b + 0x18) + 0x18)))
         return 1;
     return 0;
+}
+
+// The exe shares these two with the other key interfaces' (0x009CED30, 0x0095EB50).
+void GFxImageFileKeyInterface::AddRef(GFxResourceKey::KeyHandle hdata)
+{
+    ((GRefCountBaseImpl *)hdata)->AddRef();
+}
+
+void GFxImageFileKeyInterface::Release(GFxResourceKey::KeyHandle hdata)
+{
+    ((GRefCountBaseImpl *)hdata)->Release();
 }
 
 // From src/ThirdParty_Scaleform/0x0097AE40_FUN_0097AE40.cpp

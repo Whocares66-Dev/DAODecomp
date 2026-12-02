@@ -35,6 +35,11 @@ class GFxConstShapeNoStyles : public GFxShapeBase
         return GFxSwfPathData::PathsIterator(this);
     }
     UInt32 ComputeGeometryHash() const; // 0x00948830
+    // Workers the slots 4, 8 and 6 forward to.
+    void FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
+                      Float margin) const;                                 // 0x0094A480
+    bool FUN_00947B00(const GFxShapeBase *other) const;                    // 0x00947B00
+    void FUN_0094A5E0(GCompoundShape *cs, Float tolerance) const;          // 0x0094A5E0
     // PointTestLocal's worker (its only caller): the even-odd fill test over the
     // native paths and, when the shape has line styles, the generated strokes
     // (ret 0x10).

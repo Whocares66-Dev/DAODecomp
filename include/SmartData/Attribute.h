@@ -190,12 +190,61 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     // 0x005C5C20 (the TokenManager constructor 0x005C7470 and SmartObject's
     // 0x005C5CA0 pass a temporary table)
     Attribute(const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &value);
-    // VC8 explicit overrides select the base implementations of pure slots.
-    virtual bool IAttribute::HasMember(unsigned int);
-    virtual unsigned int IAttribute::GetMemberId(void *);
-    virtual void IAttribute::NotifyObservers();
-    virtual int *IAttribute::GetTypeTag();
-    virtual bool IAttribute::SetFromAttribute(void *);
+    // The table's slots 2, 6, 9, 14 and 15, written as VC8 explicit overrides of IAttribute's slots in the class body
+    // (0x00407230, 0x00406000, 0x006EB1D0, 0x005C6280, 0x006CD820).
+    // The table has an entry at or after the key: 0 or 1.
+    static __forceinline int HasKey(
+        ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *h, unsigned int key)
+    {
+        if (!h->empty())
+        {
+            ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >::iterator endIt =
+                h->end();
+            ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >::iterator it =
+                h->lower_bound(key);
+            if (it != endIt)
+            {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    virtual bool IAttribute::HasMember(unsigned int id)
+    {
+        const int found = HasKey(GetValueAddress(), id);
+        bool result;
+        // HasKey produces 0 or 1. The low byte is the VC8 bool result.
+        *(char *)&result = (char)found;
+        return result;
+    }
+    virtual unsigned int IAttribute::GetMemberId(void *name)
+    {
+        const ECBase::ECString &s = *(const ECBase::ECString *)name;
+        return Crc32Wide((void *)s.c_str(), s.size());
+    }
+    virtual void IAttribute::NotifyObservers()
+    {
+        ((Stub::TailCallVirtual *)((char *)this + 4))->TailCallVirtual_0xC(this);
+    }
+    virtual int *IAttribute::GetTypeTag()
+    {
+        extern int DAT_00affd3c;
+        return &DAT_00affd3c;
+    }
+    virtual bool IAttribute::SetFromAttribute(void *other)
+    {
+        IAttribute *o = (IAttribute *)other;
+        void *a = o->GetTypeTag();
+        void *b = this->GetTypeTag();
+        if (b == a)
+        {
+            void **vt = *(void ***)this;
+            void *p = ((Stub *)other)->GetAddress_0xC();
+            ((void(__thiscall *)(void *, void *))vt[21])(this, p);
+            return true;
+        }
+        return false;
+    }
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
     virtual void AddMember(unsigned int, void *);

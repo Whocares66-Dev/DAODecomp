@@ -11,7 +11,7 @@ class GFxGradientImageResourceValue
 {
   public:
     bool FUN_009CECB0(int value);
-    void FUN_009CE260();
+    unsigned FUN_009CE260();
 };
 class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface
 {
