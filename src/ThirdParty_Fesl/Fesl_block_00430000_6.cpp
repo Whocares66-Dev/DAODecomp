@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include "DirtySDK/NetConn.h"
 #include "Fesl/ConnectionListener.h"
