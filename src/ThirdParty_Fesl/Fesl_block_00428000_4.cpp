@@ -12,7 +12,7 @@ typedef struct
     void FUN_00424580(const char *, unsigned);
 } FeslContext;
 
-struct Entry
+struct FeslRankEntry
 {
     char unk0[64];
     unsigned unk40;
@@ -324,7 +324,7 @@ void __fastcall FUN_0041F250(void *);
 
 // From src/ThirdParty_Fesl/0x004285A0_FUN_004285A0.cpp
 // FUNCTION: 0x004285A0
-void __stdcall FUN_004285A0(FeslContext *object, Entry *entries, unsigned count)
+void __stdcall FUN_004285A0(FeslContext *object, FeslRankEntry *entries, unsigned count)
 {
     int storage[8];
     char *buffer = (char *)storage;
