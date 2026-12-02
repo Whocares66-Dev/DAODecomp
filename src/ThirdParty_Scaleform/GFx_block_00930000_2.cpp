@@ -51,19 +51,6 @@ struct GFxHolder
     bool GetFlag();
 };
 
-struct MemberVisitor
-{
-    // Empty: the deleting destructor 0x00932020 only restores the base vftable.
-    virtual ~MemberVisitor()
-    {
-    }
-    int unk4;
-    int unk8;
-    unsigned char unkC;
-    unsigned char unkD;
-    MemberVisitor(int a, int b, unsigned char c, unsigned char d);
-};
-
 struct VTable1
 {
     void *pad[16];
@@ -175,12 +162,6 @@ void __fastcall FUN_00931880(char *object)
     void *target = *(void **)(object + 0x98);
     typedef void(__thiscall * Method)(void *);
     (*(Method **)target)[9](target);
-}
-
-// From src/ThirdParty_Scaleform/0x00931FF0_FUN_00931FF0.cpp
-// FUNCTION: 0x00931FF0
-MemberVisitor::MemberVisitor(int a, int b, unsigned char c, unsigned char d) : unk4(b), unk8(a), unkC(c), unkD(d)
-{
 }
 
 // From src/ThirdParty_Scaleform/0x00933150_FUN_00933150.cpp

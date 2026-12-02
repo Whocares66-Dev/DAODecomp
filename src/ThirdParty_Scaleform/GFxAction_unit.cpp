@@ -83,6 +83,7 @@
 // FUNCTION: 0x009357B0 std::ghash_set<GASFunctionRef>::clear
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
 // FUNCTION: 0x00939080 GASGlobalContext::UnregisterClassA
+// FUNCTION: 0x00939120 GASGlobalContext::FindRegisteredClass
 // FUNCTION: 0x009394B0 GASStringHash<GASFunctionRef>::set_CaseCheck
 // FUNCTION: 0x009396F0 GASGlobalContext::RegisterClass
 
@@ -475,230 +476,37 @@ GASObject *GFxAction_CreateMathGlobalObject(GASStringContext *scArg)
     return mathVar;
 }
 
-class GASKeyAsObject : public GASObject
+#include "gfx/GASKeyAsObject.h"
+
+// FUNCTION: 0x00937A90
+void GASKeyAsObject::CleanupListeners()
 {
-  protected:
-    GTL::garray<GWeakPtr<GRefCountBaseImpl> > ListenerWeakRefs;
-    GTL::garray<GASObjectInterface *> Listeners;
-
-    int LastKeyCode;
-    UByte LastAsciiCode;
-    UInt32 LastWcharCode;
-    GWeakPtr<GFxKeyboardState> Keyboard;
-
-    class KeyListener : public GFxKeyboardState::IListener
+    for (int iVar = (int)ListenerWeakRefs.size() - 1; iVar >= 0; iVar--)
     {
-        GASKeyAsObject *pOwner;
-
-      public:
-        KeyListener(GASKeyAsObject *ownerArg)
+        if (ListenerWeakRefs[iVar] == NULL)
         {
-            pOwner = ownerArg;
-        }
-
-        virtual void OnKeyDown(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
-        {
-            pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg, GFxEventId::Event_KeyDown);
-        }
-        virtual void OnKeyUp(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
-        {
-            pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg, GFxEventId::Event_KeyUp);
-        }
-        virtual void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
-        {
-            pOwner->Update(codeArg, asciiArg, wcharCodeArg);
-        }
-    };
-
-    GPtr<KeyListener> pDelegateKeyListener;
-
-  public:
-    GASKeyAsObject(GFxKeyboardState *keyArg) : LastKeyCode(0), LastAsciiCode(0), LastWcharCode(0), Keyboard(keyArg)
-    {
-        pDelegateKeyListener = *new KeyListener(this);
-    }
-
-    ObjectType GetObjectType() const
-    {
-        return Object_Key;
-    }
-
-    KeyListener *GetDelegateListener() const
-    {
-        return pDelegateKeyListener;
-    }
-
-    void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
-    {
-        LastKeyCode = codeArg;
-        LastAsciiCode = asciiArg;
-        LastWcharCode = wcharCodeArg;
-    }
-
-    void NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg, int eventIdArg)
-    {
-        LastKeyCode = codeArg;
-        LastAsciiCode = asciiArg;
-        LastWcharCode = wcharCodeArg;
-
-        if (Listeners.size() > 0)
-        {
-            GTL::garray<GWeakPtr<GRefCountBaseImpl> > listenerWeakRefsVar = ListenerWeakRefs;
-            GTL::garray<GASObjectInterface *> listenersVar = Listeners;
-
-            UPInt iVar;
-            UPInt nVar = listenersVar.size();
-            for (iVar = 0; iVar < nVar; iVar++)
-            {
-                GPtr<GRefCountBaseImpl> listernerRefVar = listenerWeakRefsVar[iVar];
-
-                if (listernerRefVar)
-                {
-                    GASValue methodVar;
-                    GASObjectInterface *listenerVar = listenersVar[iVar];
-                    GASStringContext *sctempVar = scArg;
-                    if (listenerVar->IsASCharacter())
-                        sctempVar = listenerVar->ToASCharacter()->GetASEnvironment()->GetSC();
-
-                    if (listenerVar &&
-                        listenerVar->GetMemberRaw(sctempVar, GFxEventId(UByte(eventIdArg)).GetFunctionName(sctempVar),
-                                                  &methodVar))
-                    {
-
-                        GAS_Invoke(methodVar, NULL, listenerVar, NULL, 0, 0);
-                    }
-                }
-            }
+            Listeners.remove(iVar);
+            ListenerWeakRefs.remove(iVar);
         }
     }
+}
 
-    bool IsKeyDown(int codeArg)
-    {
-        GPtr<GFxKeyboardState> keyboardVar = this->Keyboard;
-        if (keyboardVar)
-        {
-            return keyboardVar->IsKeyDown(codeArg);
-        }
-        return false;
-    }
+// FUNCTION: 0x00937C70
+void GASKeyAsObject::RemoveListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg)
+{
+    GUNUSED(refArg);
 
-    bool IsKeyToggled(int codeArg)
-    {
-        GPtr<GFxKeyboardState> keyboardVar = this->Keyboard;
-        if (keyboardVar)
-        {
-            return keyboardVar->IsKeyToggled(codeArg);
-        }
-        return false;
-    }
+    CleanupListeners();
 
-    // FUNCTION: 0x00937A90
-    void CleanupListeners()
+    for (int iVar = (int)Listeners.size() - 1; iVar >= 0; iVar--)
     {
-        for (int iVar = (int)ListenerWeakRefs.size() - 1; iVar >= 0; iVar--)
+        if (Listeners[iVar] == listenerArg)
         {
-            if (ListenerWeakRefs[iVar] == NULL)
-            {
-                Listeners.remove(iVar);
-                ListenerWeakRefs.remove(iVar);
-            }
+            Listeners.remove(iVar);
+            ListenerWeakRefs.remove(iVar);
         }
     }
-
-    void AddListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg)
-    {
-        CleanupListeners();
-
-        for (UPInt iVar = 0, nVar = Listeners.size(); iVar < nVar; iVar++)
-        {
-            if (Listeners[iVar] == listenerArg)
-            {
-
-                return;
-            }
-        }
-
-        Listeners.push_back(listenerArg);
-        ListenerWeakRefs.push_back(refArg);
-    }
-
-    // FUNCTION: 0x00937C70
-    void RemoveListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg)
-    {
-        GUNUSED(refArg);
-
-        CleanupListeners();
-
-        for (int iVar = (int)Listeners.size() - 1; iVar >= 0; iVar--)
-        {
-            if (Listeners[iVar] == listenerArg)
-            {
-                Listeners.remove(iVar);
-                ListenerWeakRefs.remove(iVar);
-            }
-        }
-    }
-
-    bool GetMember(GASEnvironment *envArg, const GASString &nameArg, GASValue *valArg)
-    {
-        if (envArg && (nameArg == envArg->GetBuiltin(GASBuiltin__listeners)))
-        {
-
-            GPtr<GASObject> objVar = envArg->OperatorNew(envArg->GetBuiltin(GASBuiltin_Array));
-            if (objVar)
-            {
-                GASArrayObject *arrObjVar = static_cast<GASArrayObject *>(objVar.GetPtr());
-
-                UPInt iVar;
-                UPInt nVar = Listeners.size();
-                for (iVar = 0; iVar < nVar; iVar++)
-                {
-                    GPtr<GRefCountBaseImpl> listernerRefVar = ListenerWeakRefs[iVar];
-
-                    if (listernerRefVar)
-                    {
-                        GASObjectInterface *listenerVar = Listeners[iVar];
-                        GASValue vVar;
-                        if (!listenerVar->IsASCharacter())
-                        {
-                            GASObject *objVar = static_cast<GASObject *>(listenerVar);
-                            vVar.SetAsObject(objVar);
-                        }
-                        else
-                        {
-                            vVar.SetAsCharacter(listenerVar->ToASCharacter());
-                        }
-                        arrObjVar->PushBack(vVar);
-                    }
-                }
-            }
-            valArg->SetAsObject(objVar);
-        }
-        return GASObject::GetMember(envArg, nameArg, valArg);
-    }
-
-    inline int GetLastKeyCode() const
-    {
-        return LastKeyCode;
-    }
-    inline int GetLastAsciiCode() const
-    {
-        return LastAsciiCode;
-    }
-    inline UInt32 GetLastWcharCode() const
-    {
-        return LastWcharCode;
-    }
-
-    static void KeyAddListener(const GASFnCall &fn);
-    static void KeyGetAscii(const GASFnCall &fn);
-    static void KeyGetCode(const GASFnCall &fn);
-    static void KeyIsDown(const GASFnCall &fn);
-    static void KeyIsToggled(const GASFnCall &fn);
-    static void KeyRemoveListener(const GASFnCall &fn);
-
-    static GASObject *CreateGlobalObject(GASStringContext *psc, GFxMovieRoot *root);
-};
+}
 
 // FUNCTION: 0x00937D70
 void GASKeyAsObject::KeyAddListener(const GASFnCall &fnArg)
@@ -753,38 +561,6 @@ void GASKeyAsObject::KeyGetCode(const GASFnCall &fnArg)
     GASSERT(koVar);
 
     fnArg.Result->SetInt(koVar->GetLastKeyCode());
-}
-
-void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg)
-{
-    if (fnArg.NArgs < 1)
-    {
-        fnArg.Env->LogScriptError("Error: KeyIsDown needs one Argument (the key code)\n");
-        return;
-    }
-
-    int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
-
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
-    GASSERT(koVar);
-
-    fnArg.Result->SetBool(koVar->IsKeyDown(codeVar));
-}
-
-void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
-{
-    if (fnArg.NArgs < 1)
-    {
-        fnArg.Env->LogScriptError("Error: KeyIsToggled needs one Argument (the key code)\n");
-        return;
-    }
-
-    int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
-
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
-    GASSERT(koVar);
-
-    fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
 // FUNCTION: 0x00937E20
@@ -1033,6 +809,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
             GASStringContext *pSC;
             UByte SetTrue, SetFalse;
 
+            // FUNCTION: 0x00931FF0
             MemberVisitor(GASStringContext *scArg, GASObjectInterface *_objArg, UByte setTrueArg, UByte setFalseArg)
                 : obj(_objArg), pSC(scArg), SetTrue(setTrueArg), SetFalse(setFalseArg)
             {
@@ -1606,6 +1383,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
         GPtr<GASObject> obj;
         GASStringContext *psc;
 
+        // FUNCTION: 0x00933270
         __declspec(noinline) MemberVisitor(GASStringContext *context, GASObject *object) : obj(object), psc(context)
         {
         }
@@ -1749,70 +1527,7 @@ void GASGlobalContext::UnregisterAllClasses()
     RegisteredClasses.resize(0);
 }
 
-class GASDoAction : public GASExecuteTag
-{
-  public:
-    GPtr<GASActionBufferData> pBuf;
-
-    void Read(GFxStream *inArg)
-    {
-        pBuf = *new GASActionBufferData();
-        pBuf->Read(inArg);
-    }
-
-    virtual void Execute(GFxSprite *mArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr());
-        }
-    }
-
-    virtual void ExecuteWithPriority(GFxSprite *mArg, GFxActionPriority::Priority rioArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr(), rioArg);
-        }
-    }
-
-    virtual bool IsActionTag() const
-    {
-        return true;
-    }
-};
-
-class GASDoInitAction : public GASDoAction
-{
-    GASDoInitAction(const GASDoInitAction &)
-    {
-    }
-    GASDoInitAction &operator=(const GASDoInitAction &)
-    {
-        return *this;
-    }
-
-  public:
-    GASDoInitAction()
-    {
-    }
-
-    virtual void Execute(GFxSprite *mArg)
-    {
-        if (pBuf && !pBuf->IsNull())
-        {
-            GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
-            mArg->AddActionBuffer(buffVar.GetPtr(), GFxMovieRoot::AP_InitClip);
-        }
-    }
-
-    virtual bool IsActionTag() const
-    {
-        return false;
-    }
-};
+#include "gfx/GASDoAction.h"
 
 // FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
 // FUNCTION: 0x00937F50 GASDoAction::Execute
@@ -2917,6 +2632,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     GASEnvironment *pEnv;
                     GFxActionLogger *pLog;
 
+                    // FUNCTION: 0x00930C30
                     EnumerateOpVisitor(GASEnvironment *penv, GFxActionLogger *plog)
                     {
                         pEnv = penv;
