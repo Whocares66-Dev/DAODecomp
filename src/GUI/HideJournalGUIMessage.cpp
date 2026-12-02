@@ -4,6 +4,13 @@
 Messages::ClassInfo GUI::HideJournalGUIMessage::s_classInfo = {-1, 0};
 unsigned int GUI::HideJournalGUIMessage::GetType::s_guard;
 
+// From src/GUI/0x006070E0_GUI_HideJournalGUIMessage_Create.cpp
+// FUNCTION: 0x006070E0
+Messages::Message *GUI::HideJournalGUIMessage::Create()
+{
+    return new HideJournalGUIMessage();
+}
+
 // From src/GUI/0x00608700_GUI_HideJournalGUIMessage_GetType.cpp
 // FUNCTION: 0x00608700
 void *GUI::HideJournalGUIMessage::GetType()

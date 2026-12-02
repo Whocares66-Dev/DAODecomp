@@ -14,6 +14,13 @@ struct ClassInfoStub
     void *parent;
 };
 
+// From src/GUI/0x00607080_GUI_ShowJournalGUIMessage_Create.cpp
+// FUNCTION: 0x00607080
+Messages::Message *GUI::ShowJournalGUIMessage::Create()
+{
+    return new GUI::ShowJournalGUIMessage();
+}
+
 // From src/GUI/0x006085D0_GUI_ShowJournalGUIMessage_GetType.cpp
 // FUNCTION: 0x006085D0
 void *GUI::ShowJournalGUIMessage::GetType()
