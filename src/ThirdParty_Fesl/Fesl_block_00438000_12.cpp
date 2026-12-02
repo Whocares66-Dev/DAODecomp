@@ -158,7 +158,7 @@ class FeslTimedMap : public FeslBaseObj
     int unk5C, unk60, unk64;
     Fesl::FeslDateTime dateTime;
     char unk74;
-    virtual ~FeslTimedMap();
+    virtual ~FeslTimedMap() {} // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
     FeslTimedMap();
 };
 
