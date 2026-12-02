@@ -274,6 +274,11 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
                 binds[n] = mine[n]
         skip = set(skip_exports.get(s, ())) | {e for e in obj.exports if only_exports is not None and e not in only_exports}
         jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), libsyms, vft, skip))
+    # every original name each address was bound from (a gap's own definitions, see own_gap_definitions)
+    bound_names = {}
+    for job in jobs:
+        for r, addr in job[2].items():
+            bound_names.setdefault(int(addr, 16), set()).add(r)
     stats, defined_dao, referenced_dao = Counter(), set(), set()
     with ProcessPoolExecutor(a.jobs) as ex:
         for d, r, st in ex.map(_rewrite_job, jobs, chunksize=32):
@@ -298,9 +303,22 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
     alt = ['/ALTERNATENAME:%s=%s' % (sym, L.dao(addr)) for sym, addr in sorted(data_addrs.items())]
     return dict(t0=t0, srcs=srcs, funcs=funcs, objs2=objs2, libs=libs, syslibs=syslibs, libsyms=libsyms, syms=syms,
                 all_def=all_def, aliases=aliases, own_addr=own_addr, annotated_by_src=annotated_by_src,
-                data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path,
+                data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path, bound_names=bound_names,
                 objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir,
                 learned=learned)
+
+
+def own_gap_definitions(ctx):
+    """The gaps (__dao_<address> referenced, no annotated definition) that an object of ours defines under the original
+    name a reference was bound from: {gap symbol: that name}. The final link resolves such a gap to our own definition
+    (/ALTERNATENAME) instead of an absolute symbol at the exe's address, so our image calls our own code. When several
+    names were bound to one address (an ICF fold in the exe), the first by name is taken."""
+    out = {}
+    for g, addr in ctx['gaps'].items():
+        names = sorted(n for n in ctx['bound_names'].get(addr, ()) if n in ctx['all_def'])
+        if names:
+            out[g] = names[0]
+    return out
 
 
 def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):

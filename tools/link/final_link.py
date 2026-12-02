@@ -140,6 +140,13 @@ def main():
     export_flags, added = added_exports(ctx, facts['exports'])
     # loadcfg.obj (pulled by /INCLUDE:__load_config_used) refers to two absolute symbols; the exe's load configuration
     # holds SEHandlerTable 0 and SEHandlerCount 4, so define them with those values (no SafeSEH table in the exe)
+    # a reference bound to an exe address that no annotated function defines, but an object of ours defines by the
+    # original name: resolve it to our definition (our image calls our code), not to an absolute exe address
+    own_gaps = M.own_gap_definitions(ctx)
+    for g in own_gaps:
+        ctx['gap_names'].pop(g, None)
+    ctx['alt'] = ctx['alt'] + ['/ALTERNATENAME:%s=%s' % item for item in sorted(own_gaps.items())]
+    print('[final] %d address-only references resolved to our own definitions' % len(own_gaps), flush=True)
     ctx['gap_names'].update({'___safe_se_handler_table': 0, '___safe_se_handler_count': 4})
     L.gap_object(ctx['gap_names'], ctx['kinds'], ctx['gap_path'])
     libs = L.final_library_order(ctx['libs'], ctx['syslibs'])
@@ -155,6 +162,18 @@ def main():
     flags = exe_flags(facts, a.force) + keep + ctx['alt'] + export_flags + layout['flags']
     rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
     summary, unres, dups = L.link_summary(log)
+    # an own definition the link did not keep (its object's copy given up, or the object left out): back to the
+    # exe's address for that one, and link again
+    lost = {g for g in own_gaps if g in unres}
+    if lost:
+        for g in lost:
+            ctx['gap_names'][g] = ctx['gaps'][g]
+        L.gap_object(ctx['gap_names'], ctx['kinds'], ctx['gap_path'])
+        drop = {'/ALTERNATENAME:%s=%s' % (g, own_gaps[g]) for g in lost}
+        flags = [f for f in flags if f not in drop]
+        print('[final] %d own definitions not kept by the link: their references stay at the exe address' % len(lost), flush=True)
+        rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
+        summary, unres, dups = L.link_summary(log)
     image = OUT / (NAME + '.exe')
     causes = Counter()
     for u in unres:
