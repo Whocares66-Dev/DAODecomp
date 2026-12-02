@@ -1004,6 +1004,35 @@ UPInt GFxEditTextCharacter::GetEndIndex()
     return 0;
 }
 
+// The queued key action: argument 0 is the kind (0 key down, 1 key up, 2 char),
+// argument 1 the key code with the special-key state in the high word, or the
+// character.
+// FUNCTION: 0x0092B280
+void GFxEditTextCharacter::KeyProcessing(const GASFnCall &fn)
+{
+    GFxEditTextCharacter *ptextField = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+    GFxTextEditorKit *peditor = ptextField->pDocument->GetEditorKit();
+    if (peditor && (!ptextField->IsReadOnly() || ptextField->IsSelectable()))
+    {
+        switch (fn.Arg(0).ToInt32(fn.Env))
+        {
+        case 0: {
+            int code = fn.Arg(1).ToInt32(fn.Env);
+            ptextField->pDocument->GetEditorKit()->OnKeyDown(code & 0xFFFF, GFxSpecialKeysState(UInt8(code >> 16)));
+            break;
+        }
+        case 1: {
+            int code = fn.Arg(1).ToInt32(fn.Env);
+            ptextField->pDocument->GetEditorKit()->OnKeyUp(code & 0xFFFF, GFxSpecialKeysState(UInt8(code >> 16)));
+            break;
+        }
+        case 2:
+            ptextField->pDocument->GetEditorKit()->OnChar(UInt16(fn.Arg(1).ToInt32(fn.Env)));
+            break;
+        }
+    }
+}
+
 // FUNCTION: 0x0092B3A0
 bool GFxEditTextCharacter::OnMouseWheelEvent(int mwDelta)
 {
