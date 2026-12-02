@@ -26,3 +26,7 @@ GFxResourceLib::ResourceSlot::~ResourceSlot()
     else if (pResource)
         pResource->Release();
 }
+
+// FUNCTION: 0x0090B0F0 GFxResourceKey::~GFxResourceKey
+// FUNCTION: 0x0090B110 GFxResourceWeakLib::ResourceNode::operator==
+// FUNCTION: 0x0090B310 GFxString::~GFxString

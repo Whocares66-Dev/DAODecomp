@@ -875,18 +875,6 @@ struct FUN_00980D20
     virtual void v12(int **, void *, void *, unsigned char *);
     void Run(int **param1, int *param2);
 };
-// Initializes a value and passes it along with the input object to a virtual
-// method.
-// FUNCTION: 0x00980D20
-void FUN_00980D20::Run(int **param1, int *param2)
-{
-    unsigned char type = 3;
-    GASValueStorage value;
-    void *field = (char *)*param1 + 0x124;
-    v12(param1, field, &((GASValue *)&value)->GASValue::GASValue(param2), &type);
-    if ((unsigned char)value.type >= 5)
-        ((GASValue *)&value)->DropRefs();
-}
 
 // From src/ThirdParty_Scaleform/0x00981AE0_FUN_00981AE0.cpp
 struct RefObj_981AE0

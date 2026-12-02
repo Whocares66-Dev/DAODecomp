@@ -893,3 +893,5 @@ template <> inline __declspec(noinline) void GTL::garray_base<GColor, GTL::garra
         GMemory::Free(Buffer);
     }
 }
+
+// FUNCTION: 0x00985E80 std::garray_base<GColor,std::garray<GColor> >::reserve

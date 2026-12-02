@@ -1263,3 +1263,7 @@ void GStrokerAA::Tessellate(const GCompoundShape &srcShapeArg, int srcStyleArg)
         tessellate();
     }
 }
+
+// FUNCTION: 0x009ECBB0 GStrokerAA::JoinParamType::JoinParamType
+// FUNCTION: 0x009EDA30 GPodBVector<GStrokerAA::TriangleType,6>::allocateBlock
+// FUNCTION: 0x009EDAA0 GStrokerAA::addVertex
