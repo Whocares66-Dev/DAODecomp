@@ -209,58 +209,6 @@ struct Obj9CBEE0 : Base980
 
 // Initialises the object from a reference-counted source and a counted pointer.
 
-// From src/ThirdParty_Scaleform/0x009C8D30_FUN_009C8D30.cpp
-// FUNCTION: 0x009C8D30
-template <> bool GASPrototype<GASColorTransformObject, GASEnvironment>::FUN_009C8D30(void *a, GASPrototype *b)
-{
-    if (this == b)
-        return true;
-    if (entries)
-    {
-        unsigned count = entries->size;
-        for (unsigned i = 0; i < count; ++i)
-        {
-            Entry *e = &entries->entries[i];
-            if (e->item && !e->ref->flag)
-            {
-                Ref *ref = e->ref;
-                if (ref && --ref->count == 0)
-                    GMemory::Free(ref);
-                e->ref = 0;
-                e->item = 0;
-            }
-            Item *p = e->item;
-            if (p)
-            {
-                p->ops->acquire(p);
-                p->ops->acquire(p);
-                p->ops->release(p, 0);
-                if (p->object.ops->check(&p->object, a, b, 1))
-                {
-                    p->ops->release(p, 0);
-                    return true;
-                }
-                p->ops->release(p, 0);
-            }
-        }
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009C8FC0_FUN_009C8FC0.cpp
-// FUNCTION: 0x009C8FC0
-GASColorTransformObject *GASColorTransformCtorFunction::vfunction13(int arg)
-{
-    GASColorTransformObject *p = (GASColorTransformObject *)GMemory::Alloc(0x50);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASColorTransformObject(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009CBEE0_FUN_009CBEE0.cpp
 // FUNCTION: 0x009CBEE0
 Obj9CBEE0::Obj9CBEE0(RefThing *src, Counted **h)

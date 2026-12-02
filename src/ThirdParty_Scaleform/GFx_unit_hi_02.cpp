@@ -306,23 +306,3 @@ class RefHolder
     RefThing *unk34;
     void FUN_009B9E50(RefThing *r);
 };
-
-// From src/ThirdParty_Scaleform/0x009B9E50_FUN_009B9E50.cpp
-// FUNCTION: 0x009B9E50
-void RefHolder::FUN_009B9E50(RefThing *r)
-{
-    unk34 = r;
-    if (r)
-    {
-        int *p = r->FUN_00419080();
-        int *old = unk30;
-        if (old && --*old == 0)
-            GMemory::Free(old);
-        unk30 = p;
-        return;
-    }
-    int *old = unk30;
-    if (old && --*old == 0)
-        GMemory::Free(old);
-    unk30 = 0;
-}

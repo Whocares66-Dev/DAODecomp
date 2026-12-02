@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxColorTransform.h"
+#include "gfx/GASColorTransformCtorFunction.h"
 
 // FUNCTION: 0x009C83F0
 void GASColorTransformProto::Concat(const GASFnCall &fn)
@@ -117,4 +118,21 @@ GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject 
     SetMemberRaw(psc, psc->CreateConstString("blueOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
     SetMemberRaw(psc, psc->CreateConstString("alphaOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
     SetMemberRaw(psc, psc->CreateConstString("rgb"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+}
+
+// FUNCTION: 0x009C8FC0 GASColorTransformCtorFunction::CreateNewObject
+GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASColorTransformObject(penv);
+}
+
+// FUNCTION: 0x009C95B0 GASColorTransformCtorFunction::Register
+GASFunctionRef GASColorTransformCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASColorTransformCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASColorTransformProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_ColorTransform, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_ColorTransform), GASValue(ctor));
+    return ctor;
 }

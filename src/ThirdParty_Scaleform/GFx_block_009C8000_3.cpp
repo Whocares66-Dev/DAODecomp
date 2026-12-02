@@ -118,20 +118,6 @@ GASColorTransformObject::GASColorTransformObject(Input *input)
         ref->unk8->unk4(ref, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x009CBB80_FUN_009CBB80.cpp
-// FUNCTION: 0x009CBB80
-GASExternalInterface *GASExternalInterfaceCtorFunction::vfunction13(int arg)
-{
-    GASExternalInterface *p = (GASExternalInterface *)GMemory::Alloc(0x30);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASExternalInterface(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009CBF60_FUN_009CBF60.cpp
 // FUNCTION: 0x009CBF60
 char *__fastcall FUN_009CBF60(char *self, void *unused, RefThing *p, int **ref)

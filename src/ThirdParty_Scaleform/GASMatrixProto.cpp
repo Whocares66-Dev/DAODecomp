@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxMatrix.h"
+#include "gfx/GASMatrixCtorFunction.h"
 #include "gfx/GFxPoint.h"
 
 // FUNCTION: 0x009C5070
@@ -308,3 +309,20 @@ void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009C6450 GASPrototype<GASMatrixObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASMatrixObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009C6500 GASMatrixCtorFunction::CreateNewObject
+GASObject *GASMatrixCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASMatrixObject(penv);
+}
+
+// FUNCTION: 0x009C6570 GASMatrixCtorFunction::Register
+GASFunctionRef GASMatrixCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASMatrixCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASMatrixProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Matrix, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Matrix), GASValue(ctor));
+    return ctor;
+}

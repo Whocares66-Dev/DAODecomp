@@ -74,3 +74,13 @@ template void GASPrototype<GASColorTransformObject, GASEnvironment>::AddInterfac
 // FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
 template void GASPrototype<GASMovieClipObject, GASEnvironment>::AddInterface(GASStringContext *, int,
                                                                              GASFunctionObject *);
+
+// FUNCTION: 0x009C32F0 GASPrototype<GASDate,GASEnvironment>::DoesImplement
+template bool GASPrototype<GASDate, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
+
+// FUNCTION: 0x009C7880 GASPrototype<GASObject,GASEnvironment>::DoesImplement
+template bool GASPrototype<GASObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
+
+// FUNCTION: 0x009C8D30 GASPrototype<GASColorTransformObject,GASEnvironment>::DoesImplement
+template bool GASPrototype<GASColorTransformObject, GASEnvironment>::DoesImplement(GASEnvironment *,
+                                                                                   const GASObject *) const;

@@ -109,3 +109,9 @@ GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunction
                           GASPropFlags::PropFlag_Mask);
     }
 }
+
+// FUNCTION: 0x009C7C60 GASPointCtorFunction::CreateNewObject
+GASObject *GASPointCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASPointObject(penv);
+}

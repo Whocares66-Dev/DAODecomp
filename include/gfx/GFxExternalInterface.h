@@ -50,6 +50,7 @@ class GASExternalInterfaceCtorFunction : public GASCFunctionObject
     static const GASNameFunction StaticFunctionTable[];
 
   public:
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009CBB80
     GASExternalInterfaceCtorFunction(GASStringContext *psc);
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CBBF0

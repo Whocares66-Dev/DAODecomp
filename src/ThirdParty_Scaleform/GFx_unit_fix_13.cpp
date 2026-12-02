@@ -434,19 +434,6 @@ class GASColorCtorFunction
   public:
     GASTransformObject *vfunction13(int value);
 };
-// Allocates and constructs a color object.
-// FUNCTION: 0x009C4780
-GASTransformObject *GASColorCtorFunction::vfunction13(int value)
-{
-    void *p = GMemory::Alloc(0x48);
-    if (p)
-    {
-        ((unsigned int *)p)[1] = 0x56471e89;
-        ((unsigned int *)p)[2] = 0x9fe1234a;
-        return new (p) GASTransformObject(value, 0);
-    }
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x009C6B20_FUN_009C6B20.cpp
 struct Obj78
@@ -519,15 +506,3 @@ class GASPointCtorFunction
   public:
     GASPointObject *vfunction13(int arg);
 };
-// FUNCTION: 0x009C7C60
-GASPointObject *GASPointCtorFunction::vfunction13(int arg)
-{
-    GASPointObject *p = (GASPointObject *)GMemory::Alloc(0x30);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return ::new (p) GASPointObject(arg);
-    }
-    return 0;
-}

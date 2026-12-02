@@ -73,3 +73,9 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 }
 
 // FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
+
+// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
+GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASExternalInterface(penv);
+}

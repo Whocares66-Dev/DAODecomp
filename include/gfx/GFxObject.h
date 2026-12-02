@@ -433,8 +433,11 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     virtual GASValue GetValue() const; // 0x0099AE00
 
     virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype,
-                            bool inclInterfaces = true) const;                        // 0x0099B640
-    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const; // 0x00920690
+                            bool inclInterfaces = true) const;                     // 0x0099B640
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *prototype) const // 0x00920690
+    {
+        return this == prototype;
+    }
 
     virtual bool Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
                        const GASValue &userData);                       // 0x0099DC90
@@ -499,8 +502,8 @@ class GASCFunctionObject : public GASFunctionObject
     GASCFunctionPtr pFunction;
 
   public:
-    GASCFunctionObject(GASStringContext *psc = 0);                                                  // 0x00981860
-    GASCFunctionObject(GASEnvironment *penv); // the same code as the GASStringContext one (0x00981860)
+    GASCFunctionObject(GASStringContext *psc = 0); // 0x00981860
+    GASCFunctionObject(GASEnvironment *penv);      // the same code as the GASStringContext one (0x00981860)
     GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw(); // 0x00981890
     GASCFunctionObject(GASCFunctionPtr func);                                                       // 0x00981920
     virtual ~GASCFunctionObject();
