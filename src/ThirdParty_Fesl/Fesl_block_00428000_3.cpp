@@ -1,85 +1,105 @@
 #include <string.h>
 #include <stdlib.h>
+#include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0041D1C0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00427EC0.h"
+#include "Fesl/FeslUnknown_00428480.h"
+#include "Fesl/FeslUnknown_00428B40.h"
+#include "DirtySDK/SocketLookup.h"
+#include "ServiceHubImpl.h"
 
-typedef void(__cdecl *Callback3)(struct Entry *, int, int);
-typedef void(__cdecl *Callback2)(int, int);
-struct FUN_0041E300
-{
-    void Remove(int);
-};
-struct EntryData
-{
-    void *unk0;
-    int unk4;
-    int(__cdecl *unk8)(EntryData *);
-    void(__cdecl *unkC)(EntryData *);
-    char unk10[1];
-};
-struct Entry
-{
-    void(__cdecl *unk0)(Entry *, int, int);
-    int unk4;
-    void(__cdecl *unk8)(int, int);
-    int unkC, unk10, unk14, unk18;
-    EntryData *unk1C;
-};
-struct Logger
-{
-    virtual void a();
-    virtual void b();
-    virtual void c();
-    virtual void d();
-    virtual void e();
-    virtual void __cdecl log(int, const char *, ...);
-};
-extern Logger *DAT_00C1D9E8;
-// These two interface vptrs and their offsets are established by 0x00428380.
-struct FeslBaseA
-{
-    virtual ~FeslBaseA() throw();
-};
-struct FeslBaseB
-{
-    virtual ~FeslBaseB() throw();
-    virtual void FUN_00428290(int);
-};
-struct FeslDerived : FeslBaseA, FeslBaseB
-{
-    Entry entries[4];
-    int count;
-    FUN_0041E300 *manager;
-    virtual void FUN_00428290(int);
-};
-// Processes completed entries and clears their callbacks.
-
-extern "C" int __cdecl printf(const char *, ...);
-typedef struct
-{
-    void *FUN_00427EC0(int);
-} Object;
-// Allocates and initializes a 0x17c-byte object.
-
-class FeslRequest
-{
-  public:
-    char pad0[0x18];
-    unsigned unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
-
+extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF1AF0;
 
-// Stand-in for the class of ecx (this); its name is not in the packet.
-class FeslOwner
+// Finishes completed hostname lookups: reports each result and frees the slot.
+// FUNCTION: 0x00428290
+void Fesl::FeslUnknown_00427EC0::vf04(int)
 {
-  public:
-    void FUN_00428640(FeslRequest *request, const char *key, int ownerType, int minRank, int maxRank, unsigned periodId,
-                      int periodPast, int rankOrder);
-    void FUN_00428730(FeslRequest *request, const char *key, int minRank, int maxRank, unsigned periodId,
-                      int periodPast, int rankOrder);
-};
+    for (int i = 0; i < 4; ++i)
+    {
+        Entry &entry = entries[i];
+        if ((entry.callbacks.callback || entry.callbacks.payload.fallback) && entry.lookup &&
+            entry.lookup->done(entry.lookup))
+        {
+            --count;
+            if (count < 1)
+                hub->RemoveListener(this);
+            unsigned address = entry.lookup->address;
+            int port = entry.port;
+            if (entry.callbacks.callback)
+                entry.callbacks.callback(&entry.callbacks, port, address);
+            else if (entry.callbacks.payload.fallback)
+                entry.callbacks.payload.fallback(port, address);
+            Fesl::Debug *logger = DAT_00C1D9E8;
+            logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
+                           entry.lookup->address);
+            entry.lookup->release(entry.lookup);
+            entry.callbacks.Clear();
+            entry.port = 0;
+            entry.lookup = 0;
+        }
+    }
+}
+
+// FUNCTION: 0x00428730
+void Fesl::FeslUnknown_00428480::FUN_00428730(FeslUnknown_0041F960 *request, const char *key, int minRank, int maxRank,
+                                              unsigned periodId, int periodPast, int rankOrder)
+{
+    const char *txn = DAT_00BF1AF0;
+    request->FUN_0041FE20();
+    request->SetMessageType(0x72616e6b);
+    request->FUN_00424690("TXN", txn);
+    FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
+    request->FUN_00424580("includeUser", 1);
+}
+
+// Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
+// FUNCTION: 0x00428F80
+void Fesl::FeslUnknown_00428B40::FUN_00428F80(FeslUnknown_0041F960 *fields, unsigned lid, unsigned gid,
+                                              const char *name, FeslUnknown_0041D1C0 *attrs, int status, const char *rt)
+{
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x5547414d);
+    fields->SetUnk28(3);
+    fields->FUN_00424580("LID", lid);
+    fields->FUN_00424580("GID", gid);
+    fields->FUN_00424690("NAME", name);
+    if (attrs)
+        attrs->vf58(fields, "B-U-", "");
+    FUN_00428E90(fields, status);
+    if (rt)
+        fields->FUN_00424690("RT", rt);
+}
+
+// FUNCTION: 0x00429020
+void Fesl::FeslUnknown_00428B40::FUN_00429020(FeslUnknown_0041F960 *fields, int lid, int gid,
+                                              FeslUnknown_0041D1C0 *attrs)
+{
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x55474445);
+    fields->SetUnk28(3);
+    fields->FUN_00424580("LID", lid);
+    fields->FUN_00424580("GID", gid);
+    attrs->vf58(fields, "D-", "");
+}
+
+// FUNCTION: 0x00429080
+void Fesl::FeslUnknown_00428B40::FUN_00429080(FeslUnknown_0041F960 *fields, int lid, int gid, int pid,
+                                              FeslUnknown_0041D1C0 *attrs, int hostMode)
+{
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x55504c41);
+    fields->SetUnk28(3);
+    fields->FUN_00424580("LID", lid);
+    fields->FUN_00424580("GID", gid);
+    fields->FUN_00424580("PID", pid);
+    fields->FUN_00424580("HMO", hostMode);
+    attrs->vf58(fields, "P-", "");
+}
+
+// 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
+// transactor); it stays on its local view until the hub's member-pointer representation is settled.
 
 namespace DirtySDK
 {
@@ -227,225 +247,6 @@ struct FeslObject
 // Records the MAC address and starts a connection using the configured host or
 // environment.
 
-struct FeslBuf
-{
-    int unk0, unk4, unk8;
-    char *cur;
-    int unk10, unk14;
-    int unk18, unk1C;
-    int unk20;
-    int unk24;
-    int unk28;
-    void Reset();
-    void FUN_00424690(const char *key, const char *value);
-};
-
-extern const char *PTR_DAT_00bf13ac;
-
-// Builds a FESL connect request ("PROT", "PROD", "VERS", "PLAT", "LOCALE",
-// "SDKVERSION").
-
-struct FeslThing
-{
-    char pad0[0x18];
-    int unk18;
-    char pad1[0x0c];
-    int unk28;
-    void Init();
-    void Set(const char *, const char *);
-};
-
-struct JoinTarget
-{
-    void FUN_00424690(const char *, const char *);
-};
-
-// Sends the JOIN token corresponding to a status value.
-
-struct FeslUnknown_0041FE20
-{
-    int pad0[6];
-    int unk18;
-    int pad1C[3];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
-
-struct FeslAttrSource
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22(FeslUnknown_0041FE20 *, const char *, const char *);
-};
-
-struct FeslUnknown_00428E90
-{
-    void FUN_00428E90(FeslUnknown_0041FE20 *, int);
-    void FUN_00428F80(FeslUnknown_0041FE20 *, unsigned, unsigned, const char *, FeslAttrSource *, int, const char *);
-};
-
-extern const char DAT_00ADFF52[];
-
-// Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN
-// status, and optional RT.
-
-typedef struct
-{
-    char unk0[0x18];
-    int unk18;
-    char unk1C[0xc];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-} Record;
-typedef struct
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58(Record *, const char *, const char *);
-} Interface;
-// Initializes a record and sends it to the supplied interface.
-
-struct FeslPacket
-{
-    int pad[6];
-    int unk18;
-    int pad1C[3];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-};
-struct FeslInterface
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0C();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1C();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2C();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3C();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4C();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58(FeslPacket *, const char *, const char *);
-};
-// Initializes a packet with identifiers and submits it through an interface.
-
-extern const char DAT_00AE32B8[];
-extern const char DAT_00AE32BC[];
-extern const char DAT_00AE3FC4[];
-struct FeslMessage
-{
-    int pad0[6];
-    int unk18;
-    int pad1C[3];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-};
-
-// From src/ThirdParty_Fesl/0x00428290_FUN_00428290.cpp
-// FUNCTION: 0x00428290
-void FeslDerived::FUN_00428290(int unused)
-{
-    EntryData **cursor = &entries[0].unk1C;
-    int i = 4;
-    do
-    {
-        Entry *p = (Entry *)(cursor - 7);
-        if (((*((Callback3 *)(cursor - 7))) || (*((Callback2 *)(cursor - 5)))) && (*cursor) &&
-            (*cursor)->unk8((*cursor)))
-        {
-            --count;
-            if (count < 1)
-                manager->Remove((int)static_cast<FeslBaseB *>(this));
-            int address = (*cursor)->unk4;
-            int port = (*((int *)(cursor - 1)));
-            if ((*((Callback3 *)(cursor - 7))))
-                (*((Callback3 *)(cursor - 7)))(p, port, address);
-            else if ((*((Callback2 *)(cursor - 5))))
-                (*((Callback2 *)(cursor - 5)))(port, address);
-            Logger *logger = DAT_00C1D9E8;
-            logger->log(0x100, "name: %s,port: %d,address: %d\n", (*cursor)->unk10, (*((int *)(cursor - 1))),
-                        (*cursor)->unk4);
-            (*cursor)->unkC((*cursor));
-            (*((Callback3 *)(cursor - 7))) = 0;
-            (*((int *)(cursor - 6))) = 0;
-            memset(&(*((Callback2 *)(cursor - 5))), 0, 16);
-            (*((int *)(cursor - 1))) = 0;
-            (*cursor) = 0;
-        }
-        cursor += 8;
-    } while (--i);
-}
-
-// From src/ThirdParty_Fesl/0x00428730_FUN_00428730.cpp
-// FUNCTION: 0x00428730
-void FeslOwner::FUN_00428730(FeslRequest *request, const char *key, int minRank, int maxRank, unsigned periodId,
-                             int periodPast, int rankOrder)
-{
-    const char *pcVar1 = DAT_00BF1AF0;
-    request->FUN_0041FE20();
-    request->unk18 = 0x72616e6b;
-    request->FUN_00424690("TXN", pcVar1);
-    this->FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
-    request->FUN_00424580("includeUser", 1);
-}
-
 // From src/ThirdParty_Fesl/0x00428940_FUN_00428940.cpp
 // FUNCTION: 0x00428940
 void FeslObject::FUN_00428940()
@@ -472,52 +273,4 @@ void FeslObject::FUN_00428940()
     method = &FeslObject::FUN_00423460;
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));
-}
-
-// From src/ThirdParty_Fesl/0x00428F80_FUN_00428F80.cpp
-// FUNCTION: 0x00428F80
-void FeslUnknown_00428E90::FUN_00428F80(FeslUnknown_0041FE20 *cfg, unsigned lid, unsigned gid, const char *name,
-                                        FeslAttrSource *attr, int status, const char *rt)
-{
-    cfg->FUN_0041FE20();
-    cfg->unk18 = 0x5547414d;
-    cfg->unk28 = 3;
-    cfg->FUN_00424580("LID", lid);
-    cfg->FUN_00424580("GID", gid);
-    cfg->FUN_00424690("NAME", name);
-    if (attr)
-    {
-        attr->v22(cfg, "B-U-", DAT_00ADFF52);
-    }
-    FUN_00428E90(cfg, status);
-    if (rt)
-    {
-        cfg->FUN_00424690("RT", rt);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00429020_FUN_00429020.cpp
-// FUNCTION: 0x00429020
-void __stdcall FUN_00429020(Record *record, int lid, int gid, Interface *target)
-{
-    record->FUN_0041FE20();
-    record->unk18 = 0x55474445;
-    record->unk28 = 3;
-    record->FUN_00424580("LID", lid);
-    record->FUN_00424580("GID", gid);
-    target->f58(record, "D-", "");
-}
-
-// From src/ThirdParty_Fesl/0x00429080_FUN_00429080.cpp
-// FUNCTION: 0x00429080
-void __stdcall FUN_00429080(FeslPacket *p, int a, int b, int c, FeslInterface *iface, int d)
-{
-    p->FUN_0041FE20();
-    p->unk18 = 0x55504c41;
-    p->unk28 = 3;
-    p->FUN_00424580("LID", a);
-    p->FUN_00424580("GID", b);
-    p->FUN_00424580("PID", c);
-    p->FUN_00424580("HMO", d);
-    iface->f58(p, "P-", "");
 }
