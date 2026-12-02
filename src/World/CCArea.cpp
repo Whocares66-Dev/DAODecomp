@@ -676,22 +676,27 @@ void *__cdecl MakeWPT1Template(void *a);
 unsigned int __cdecl MakeSTO1Template(void *a);
 } // namespace SaveSchema
 
+static __forceinline const Math::Vector4f &CreatureNodePosition(const KDCreatureNode *node)
+{
+    return static_cast<const CCCreature *>(node->creature)->position;
+}
 struct CompareByX
 {
-    char x;
+    bool operator()(const KDCreatureNode *a, const KDCreatureNode *b) const
+    {
+        return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
+    }
 };
 struct CompareByY
 {
-    char x;
+    bool operator()(const KDCreatureNode *a, const KDCreatureNode *b) const
+    {
+        return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
+    }
 };
-template <>
-void std::_Sort<CreatureTreeEntry **, int, CompareByX>(CreatureTreeEntry **, CreatureTreeEntry **, int, CompareByX);
-template <>
-void std::_Sort<CreatureTreeEntry **, int, CompareByY>(CreatureTreeEntry **, CreatureTreeEntry **, int, CompareByY);
 template <class P> static __forceinline void SortRange(KDCreatureNode **first, KDCreatureNode **last, P pred)
 {
-    std::_Sort(reinterpret_cast<CreatureTreeEntry **>(first), reinterpret_cast<CreatureTreeEntry **>(last),
-               last - first, pred);
+    std::_Sort(first, last, last - first, pred);
 }
 static __forceinline KDCreatureNode **InlineCheckedBegin(ECBase::ECDynArray<KDCreatureNode *> &v)
 {
