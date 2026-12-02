@@ -251,3 +251,17 @@ char GFxMorphCharacterDef::FUN_0095C3E0(float *point, bool shape, GFxCharacter *
         grid->Release();
     return false;
 }
+
+// From src/ThirdParty_Scaleform/0x0095E300_FUN_0095E300.cpp
+// FUNCTION: 0x0095E300
+ResourceHandle &ResourceHandle::operator=(const ResourceHandle &other)
+{
+    target = other.target;
+    if (*reinterpret_cast<const int *>(&other.weak) == 0 && reinterpret_cast<GFxResource *const *>(&other)[2] != 0)
+        ((GFxResource *)reinterpret_cast<GFxResource *const *>(&other)[2])->AddRef();
+    if (*reinterpret_cast<const int *>(&weak) == 0 && reinterpret_cast<GFxResource **>(this)[2] != 0)
+        reinterpret_cast<GFxResource **>(this)[2]->Release();
+    *reinterpret_cast<int *>(&weak) = *reinterpret_cast<const int *>(&other.weak);
+    reinterpret_cast<GFxResource **>(this)[2] = reinterpret_cast<GFxResource *const *>(&other)[2];
+    return *this;
+}
