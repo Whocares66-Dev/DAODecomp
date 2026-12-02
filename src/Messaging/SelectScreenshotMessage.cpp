@@ -63,8 +63,8 @@ void SelectScreenshotMessage::InitType()
 void SelectScreenshotMessage::Read(void *stream)
 {
     Archive *s = (Archive *)stream;
-    s->Slot9(&this->unk4);
-    s->Slot13(&this->unk8);
+    s->Slot9(&this->screenshotIndex);
+    s->Slot13(&this->isSelected);
 }
 
 // From src/Messaging/0x006214E0_SelectScreenshotMessage_GetName.cpp

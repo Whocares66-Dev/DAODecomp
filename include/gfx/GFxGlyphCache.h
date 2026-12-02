@@ -14,6 +14,7 @@
 
 class GFxFontResource;
 class GFxShapeCharacterDef;
+class GFxShapeBase;
 class GFxGlyphRaster;
 
 struct GFxGlyphRect
@@ -452,7 +453,7 @@ class GFxGlyphRasterCache : public GNewOverrideBase
     void knockOut(GImage &img, UInt sx, UInt sy, UInt w, UInt h);
 
     GFxGlyphNode *rasterizeAndPack(GRenderer *ren, const GFxGlyphParam &gp, bool canUseRaster,
-                                   const GFxShapeCharacterDef *shape, UInt subpixelSize, GFxLog *log);
+                                   const GFxShapeBase *shape, UInt subpixelSize, GFxLog *log);
 
     UInt TextureWidth;
     UInt TextureHeight;

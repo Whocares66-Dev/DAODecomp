@@ -6,13 +6,13 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
   public:
     CharGenStartAppearanceSceneMessage() : Messages::GameMessage()
     {
-        field4 = 0;
-        field8 = 0;
+        initializeDefaultAppearance = 0;
+        skipDefaultAppearance = 0;
     }
     CharGenStartAppearanceSceneMessage(const CharGenStartAppearanceSceneMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
-        field8 = other.field8;
+        initializeDefaultAppearance = other.initializeDefaultAppearance;
+        skipDefaultAppearance = other.skipDefaultAppearance;
     }
     static void *Create(void);
     virtual void *GetType();
@@ -29,6 +29,6 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
     virtual void vf24();
     virtual void vf28();
     static Messages::ClassInfo s_classInfo;
-    int field4;
-    int field8;
+    unsigned int initializeDefaultAppearance;
+    unsigned int skipDefaultAppearance;
 };

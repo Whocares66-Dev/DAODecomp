@@ -1,3 +1,4 @@
+#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 
 void __cdecl _invalid_parameter_noinfo();
@@ -24,13 +25,28 @@ D3DDriver::D3DStateCache::~D3DStateCache()
 {
 }
 
+// FUNCTION: 0x0086E580
+void D3DDriver::D3DStateStamps::Reset()
+{
+    vs = 0;
+    ps = 0;
+    memset(rs, 0, sizeof(rs));
+    memset(tex, 0, sizeof(tex));
+    memset(tss, 0, sizeof(tss));
+    memset(ss, 0, sizeof(ss));
+    decl = 0;
+    memset(stream, 0, sizeof(stream) / 2);
+    memset(stream + 16, 0, sizeof(stream) / 2);
+    serial = 0;
+}
+
 // From src/Rendering/0x0086E610_D3DDriver_D3DStateCache_SetDevice.cpp
 // FUNCTION: 0x0086E610
 void D3DDriver::D3DStateCache::SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *caps)
 {
     device = dev;
     textureStageCount = 8;
-    int s = (((const unsigned char *)caps)[0xcd] < 2) ? 4 : 16;
+    int s = (D3DSHADER_VERSION_MAJOR(caps->PixelShaderVersion) < 2) ? 4 : 16;
     if (s >= 0x10)
     {
         s = 0x10;
@@ -659,7 +675,7 @@ void D3DDriver::D3DStateCache::Reset(void *param)
         SetSamplerState(i, 7, 0, true);
         SetSamplerState(i, 8, 0, true);
         SetSamplerState(i, 9, 0, true);
-        SetSamplerState(i, 10, ((int(__thiscall *)(void *))(*(void ***)param)[95])(param), true);
+        SetSamplerState(i, 10, static_cast<Graphics::GraphicsDriver *>(param)->GetMaxAnisotropy(), true);
         SetSamplerState(i, 11, 0, true);
         SetSamplerState(i, 12, 0, true);
         SetSamplerState(i, 13, 0, true);
@@ -672,4 +688,24 @@ void D3DDriver::D3DStateCache::Reset(void *param)
     }
     SetIndices(0, true);
     Flush(1);
+}
+
+// FUNCTION: 0x0086E490
+void D3DDriver::D3DDeviceStateBlock::Reset()
+{
+    shader = 0;
+    memset(vertexBool, 0, sizeof(vertexBool));
+    memset(vertexFloat, 0, sizeof(vertexFloat));
+    memset(vertexInt, 0, sizeof(vertexInt));
+    pixel = 0;
+    memset(pixelBool, 0, sizeof(pixelBool));
+    memset(pixelFloat, 0, sizeof(pixelFloat));
+    memset(pixelInt, 0, sizeof(pixelInt));
+    memset(rs, 0, sizeof(rs));
+    memset(tex, 0, sizeof(tex));
+    memset(tss, 0, sizeof(tss));
+    memset(ss, 0, sizeof(ss));
+    decl = 0;
+    memset(freq, 0, sizeof(freq));
+    indices = 0;
 }

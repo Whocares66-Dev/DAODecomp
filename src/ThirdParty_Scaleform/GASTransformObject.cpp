@@ -135,3 +135,17 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
     }
     return GASObject::GetMember(penv, name, val);
 }
+
+// FUNCTION: 0x009C41A0 GASTransformObject::~GASTransformObject
+// FUNCTION: 0x009C4250
+GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter) : GASObject()
+{
+    FUN_009C3870(pcharacter);
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Transform));
+    Matrix = *static_cast<GASMatrixObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Matrix)));
+    ColorTransform = *static_cast<GASColorTransformObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_ColorTransform)));
+    PixelBounds = *static_cast<GASRectangleObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle)));
+}

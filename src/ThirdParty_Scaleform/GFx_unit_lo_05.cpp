@@ -225,12 +225,12 @@ struct State
     int unk48;
     GLock lock;
     bool FUN_0091B9A0(Key, void *, int);
-    bool FUN_0091BFE0(Entries *);
+    bool ResolveImportThroughFontLib(Entries *);
 };
 // Creates font resources for the entries and appends an empty resource slot.
 // From src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp
 // FUNCTION: 0x0091BFE0
-bool State::FUN_0091BFE0(Entries *entries)
+bool State::ResolveImportThroughFontLib(Entries *entries)
 {
     unsigned count = entries->count;
     unsigned i = 0;

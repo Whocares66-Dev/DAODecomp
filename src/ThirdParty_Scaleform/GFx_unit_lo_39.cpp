@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 struct Rect
 {
     float x1, y1, x2, y2;
@@ -95,12 +96,12 @@ class GFxButtonCharacter
     Data *data;
     char pad2[0x18];
     int state;
-    Rect *FUN_00971580(Rect *, void *);
+    Rect *GetBounds(Rect *, void *);
 };
 // Computes the union of bounds for the active button records.
 // From src/ThirdParty_Scaleform/0x00971580_FUN_00971580.cpp
 // FUNCTION: 0x00971580
-Rect *GFxButtonCharacter::FUN_00971580(Rect *__restrict out, void *matrix)
+Rect *GFxButtonCharacter::GetBounds(Rect *__restrict out, void *matrix)
 {
     out->x1 = 0.0f;
     out->y1 = 0.0f;
@@ -167,11 +168,6 @@ Rect *GFxButtonCharacter::FUN_00971580(Rect *__restrict out, void *matrix)
     }
     return out;
 }
-
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned size);
-};
 
 struct GRefCountedObject
 {
@@ -453,7 +449,7 @@ struct GFxFontCacheManagerImpl
     unsigned limit;
 
     void FUN_00975150(GFxShapeNoStyles *, GFxShapeBase *, Rect *, bool, bool);
-    GFxShapeNoStyles *FUN_00975610(GFxFontResource *, unsigned, unsigned, bool, bool, void *);
+    GFxShapeNoStyles *GetGlyphShape_NoLock(GFxFontResource *, unsigned, unsigned, bool, bool, void *);
 
     __forceinline void Prepend(Entry *node)
     {
@@ -469,8 +465,8 @@ struct GFxFontCacheManagerImpl
 // unlocked glyph if needed.
 // From src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp
 // FUNCTION: 0x00975610
-GFxShapeNoStyles *GFxFontCacheManagerImpl::FUN_00975610(GFxFontResource *font, unsigned index, unsigned size,
-                                                        bool styleA, bool styleB, void *context)
+GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource *font, unsigned index, unsigned size,
+                                                                bool styleA, bool styleB, void *context)
 {
     GFxFontResource *resource = font;
     if (!fonts.FindFont(&font))
@@ -585,38 +581,6 @@ static struct
 void use()
 {
     instance.FUN_0097A8A0(0, 0);
-}
-
-static struct
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0C();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1C();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2C();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3C();
-    virtual char *f40();
-    // Sets byte 0x9ca on the object returned by virtual slot 0x40.
-    // From src/ThirdParty_Scaleform/0x0097B020_FUN_0097B020.cpp
-    // FUNCTION: 0x0097B020
-    void FUN_0097B020()
-    {
-        f40()[0x9ca] = 1;
-    }
-} object;
-void force_emit()
-{
-    object.FUN_0097B020();
 }
 
 struct GFxASCharacter;

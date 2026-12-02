@@ -80,31 +80,13 @@ class MeleeRing
             unsigned index;
         };
         unsigned highCorner;
-        union {
-            bool disabled;
-        };
-        union {
-            bool nearOnly;
-            bool blocked;
-            bool unk9;
-        };
+        bool disabled;
+        bool nearOnly;
         char padA[2];
         Slot slot;
-        union {
-            unsigned bodyMarginId;
-            unsigned slot14;
-            int unk14;
-        };
-        union {
-            unsigned claimId;
-            unsigned slot18;
-            int unk18;
-        };
-        union {
-            unsigned claimMarginId;
-            unsigned slot1c;
-            int unk1C;
-        };
+        unsigned bodyMarginId;
+        unsigned claimId;
+        unsigned claimMarginId;
     };
     void ClearBody(unsigned int id);
     __forceinline Place *PlaceAt(unsigned int i)

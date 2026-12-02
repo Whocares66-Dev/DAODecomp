@@ -1,13 +1,9 @@
 #include "Math/AABB.h"
 
+#include "Math/Matrix4x4f.h"
+
 namespace Math
 {
-struct __declspec(align(16)) Matrix4x4f
-{
-    __m128 r0, r1, r2, r3;
-    float *InverseRigid(float *out);
-    static float *__cdecl MultiplyVector4(float *out, float *matrix, float *v);
-};
 struct __declspec(align(16)) Matrix4x4fOut
 {
     float f[16];
@@ -72,16 +68,16 @@ void CollisionObject::SetMatrixA(void *matrix)
     Matrix4x4f *src = (Matrix4x4f *)matrix;
     Matrix4x4f *d = (Matrix4x4f *)matrices;
     Matrix4x4f &inv = ((Matrix4x4f *)matrices)[1];
-    d->r0 = src->r0;
-    d->r1 = src->r1;
-    d->r2 = src->r2;
-    d->r3 = src->r3;
+    d->row[0] = src->row[0];
+    d->row[1] = src->row[1];
+    d->row[2] = src->row[2];
+    d->row[3] = src->row[3];
     int buf[16];
     Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
-    inv.r0 = p->r0;
-    inv.r1 = p->r1;
-    inv.r2 = p->r2;
-    inv.r3 = p->r3;
+    inv.row[0] = p->row[0];
+    inv.row[1] = p->row[1];
+    inv.row[2] = p->row[2];
+    inv.row[3] = p->row[3];
 }
 
 } // namespace Math
@@ -95,16 +91,16 @@ void CollisionObject::SetMatrixB(void *matrix)
     Matrix4x4f *src = (Matrix4x4f *)matrix;
     Matrix4x4f *d = ((Matrix4x4f *)matrices) + 2;
     Matrix4x4f &invB = ((Matrix4x4f *)matrices)[3];
-    d->r0 = src->r0;
-    d->r1 = src->r1;
-    d->r2 = src->r2;
-    d->r3 = src->r3;
+    d->row[0] = src->row[0];
+    d->row[1] = src->row[1];
+    d->row[2] = src->row[2];
+    d->row[3] = src->row[3];
     int buf[16];
     Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
-    invB.r0 = p->r0;
-    invB.r1 = p->r1;
-    invB.r2 = p->r2;
-    invB.r3 = p->r3;
+    invB.row[0] = p->row[0];
+    invB.row[1] = p->row[1];
+    invB.row[2] = p->row[2];
+    invB.row[3] = p->row[3];
 }
 
 } // namespace Math

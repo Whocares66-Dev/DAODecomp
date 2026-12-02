@@ -26,18 +26,12 @@ template <> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const
 // values at node+0x24, unaligned).
 typedef stdext::hash_map<ECBase::ECString, Math::VectorUA4f> PlacementColors;
 template <> Math::VectorUA4f &PlacementColors::operator[](const ECBase::ECString &);
-#define unkC4 unkB0.name.size()
-#define unk10 unk0.unk10
-#define unk14 unk0.unk14
-#define unk18 unk0.unk18
-#define unk1C unk0.unk1C
-#define unk20 unk0.unk20
-#define unkCC (*(ECBase::ECString *)((char *)&unkB0 + 0x1c))
-#define unkE8 (*(int *)((char *)&unkB0 + 0x38))
-#define unkF0 (*(int *)((char *)&unkB0 + 0x40))
-#define unkF4 (*(ECBase::ECString *)((char *)&unkB0 + 0x44))
-#define unk110 (*(ECBase::ECString *)((char *)&unkB0 + 0x60))
-#define atlases (*(std::vector<LightmapAtlas> *)((char *)&unkB0 + 0x7c))
+#define unkC4 objectParams.name.size()
+#define unkCC objectParams.name2
+#define unkE8 objectParams.unk38
+#define unkF4 objectParams.word
+#define unk110 objectParams.pool
+#define atlases reinterpret_cast<std::vector<LightmapAtlas> &>(objectParams.meshes)
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
 void *EC::ModelPlacement::CreateObject(void *placement)
@@ -47,7 +41,7 @@ void *EC::ModelPlacement::CreateObject(void *placement)
     if (self->unkC4 != 0)
     {
         GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = m->CreateObject(&self->unkB0);
+        result = m->CreateObject(&self->objectParams);
     }
     return result;
 }
@@ -63,7 +57,7 @@ EC::ModelPlacement::~ModelPlacement()
 EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
 {
     unk13c = 0;
-    unk13d = 0;
+    isProp = 0;
 }
 
 // From src/World/0x005CEDD0_EC_ModelPlacement_operator.cpp
@@ -72,17 +66,17 @@ void *EC::ModelPlacement::operator=(void *other)
 {
     ModelPlacement *o = (ModelPlacement *)other;
     *(__m128 *)this = *(__m128 *)other;
-    unk10 = o->unk10;
-    unk14 = o->unk14;
-    unk18 = o->unk18;
-    unk1C = o->unk1C;
-    unk20 = o->unk20;
+    transform.orientationX = o->transform.orientationX;
+    transform.orientationY = o->transform.orientationY;
+    transform.orientationZ = o->transform.orientationZ;
+    transform.orientationW = o->transform.orientationW;
+    transform.scale = o->transform.scale;
     unk24 = o->unk24;
     unk40 = o->unk40;
     overrides.parameters = o->overrides.parameters;
-    unkB0.operator=(o->unkB0);
+    objectParams.operator=(o->objectParams);
     unk13c = o->unk13c;
-    unk13d = o->unk13d;
+    isProp = o->isProp;
     return this;
 }
 
@@ -90,10 +84,11 @@ void *EC::ModelPlacement::operator=(void *other)
 // src/World/0x005CEE60_EC_ModelPlacement_ModelPlacement_constEC_ModelPlacement.cpp
 // FUNCTION: 0x005CEE60
 EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
-    : unk0(src.unk0), unk24(src.unk24), unk40(src.unk40), overrides(src.overrides), unkB0(src.unkB0)
+    : transform(src.transform), unk24(src.unk24), unk40(src.unk40), overrides(src.overrides),
+      objectParams(src.objectParams)
 {
     unk13c = src.unk13c;
-    unk13d = src.unk13d;
+    isProp = src.isProp;
 }
 
 // From src/World/0x00A29690_EC_ModelPlacement_ReadLightmapAtlases.cpp
@@ -111,12 +106,12 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     unkE8 = reader->ReadDword(f1, &count);
     count = 0;
     void *f2 = reader->GetTemplateView(tv)->FindFieldById(0xbf7);
-    ((ECBase::ECString *)&unkB0)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
+    ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
     count = 0;
     void *f3 = reader->GetTemplateView(tv)->FindFieldById(0xcf8);
     unk110.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
     unkF4.Assign(L"");
-    unkF0 = 0;
+    objectParams.groupsMask = 0;
     unkCC.Assign(L"");
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView(tv)->FindFieldById(0xcfe));
@@ -160,13 +155,13 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     }
 }
 
+#include "IRoomLayout.h"
+
 // From src/World/0x00A29A80_EC_ReadModelPlacement.cpp
-namespace EC
-{
 // FUNCTION: 0x00A29A80
-void __stdcall ReadModelPlacement(Gff4::StructReader *reader, ModelPlacement *record)
+void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record)
 {
-    ModelPlacement *rec = record;
+    EC::ModelPlacement *rec = record;
     Gff4::StructReader *rd = reader;
     struct __declspec(align(16))
     {
@@ -189,25 +184,27 @@ void __stdcall ReadModelPlacement(Gff4::StructReader *reader, ModelPlacement *re
     defaults.y = 0.0f;
     defaults.z = 0.0f;
     defaults.w = 1.0f;
-    *(__m128 *)&rec->unk0 = *(__m128 *)&v80;
+    *(__m128 *)&rec->transform = *(__m128 *)&v80;
 
     const Math::VectorUA4f *q = (const Math::VectorUA4f *)rd->ReadFloatVector4ById(&Math::VectorUA4f(), 5, &defaults.x);
-    float *d = &rec->unk10;
+    float *d = &rec->transform.orientationX;
     d[0] = q->x;
     d[1] = q->y;
     d[2] = q->z;
     d[3] = q->w;
 
-    rec->unk13d =
-        (rec->unkB0.name.size() > 4 && rec->unkB0.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_")) ? 1 : 0;
+    rec->isProp =
+        (rec->objectParams.name.size() > 4 && rec->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))
+            ? 1
+            : 0;
 
-    rec->unk20 = 1.0f;
+    rec->transform.scale = 1.0f;
     fld = rd->GetTemplateView().FindFieldById(0xbf3);
     if (fld != 0)
     {
         float d8 = 0.0f;
         fld = rd->GetTemplateView().FindFieldById(0xbf3);
-        rec->unk20 = rd->ReadFloat(fld, &d8);
+        rec->transform.scale = rd->ReadFloat(fld, &d8);
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xdb0);
@@ -268,4 +265,3 @@ void __stdcall ReadModelPlacement(Gff4::StructReader *reader, ModelPlacement *re
 
     rec->ReadLightmapAtlases(rd);
 }
-} // namespace EC

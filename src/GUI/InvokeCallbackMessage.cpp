@@ -62,9 +62,9 @@ void GUI::InvokeCallbackMessage::InitType()
 // FUNCTION: 0x00608160
 void GUI::InvokeCallbackMessage::Read(void *ar)
 {
-    ((Archive *)ar)->Slot5(&this->name4);
-    ((Archive *)ar)->Slot5(&this->name20);
-    ((Archive *)ar)->Slot5(&this->name3C);
+    ((Archive *)ar)->Slot5(&this->movieName);
+    ((Archive *)ar)->Slot5(&this->functionName);
+    ((Archive *)ar)->Slot5(&this->argument);
 }
 
 // From src/GUI/0x006081A0_GUI_InvokeCallbackMessage_GetName.cpp
@@ -78,7 +78,8 @@ void *GUI::InvokeCallbackMessage::GetName()
 // From src/GUI/0x00608210_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00608210
 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const InvokeCallbackMessage &other)
-    : Messages::GameMessage(other), name4(other.name4), name20(other.name20), name3C(other.name3C)
+    : Messages::GameMessage(other), movieName(other.movieName), functionName(other.functionName),
+      argument(other.argument)
 {
 }
 
@@ -101,7 +102,7 @@ void *GUI::InvokeCallbackMessage::Clone()
 // FUNCTION: 0x00652570
 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
                                                   const ECBase::ECString &argument)
-    : Messages::GameMessage(), name4(movie), name20(function), name3C(argument)
+    : Messages::GameMessage(), movieName(movie), functionName(function), argument(argument)
 {
 }
 

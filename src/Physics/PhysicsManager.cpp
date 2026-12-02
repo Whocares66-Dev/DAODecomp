@@ -320,16 +320,16 @@ bool Physics::PhysicsManager::CookTriangleMesh(void *src, void *owner)
 {
     MeshShapePrototype *proto = static_cast<MeshShapePrototype *>(src);
     NxTriangleMeshDesc d;
-    d.numVertices = proto->unkE0;
-    d.numTriangles = proto->unkE4;
-    d.pointStrideBytes = proto->unkE8;
-    d.triangleStrideBytes = proto->unkEC * 3;
-    d.points = proto->unkF4;
-    d.triangles = proto->unkF8;
-    d.flags = proto->unkF0;
-    int platform = proto->unk108;
+    d.numVertices = proto->vertexCount;
+    d.numTriangles = proto->triangleCount;
+    d.pointStrideBytes = proto->vertexStrideBytes;
+    d.triangleStrideBytes = proto->indexSizeBytes * 3;
+    d.points = proto->vertices;
+    d.triangles = proto->triangleIndices;
+    d.flags = proto->meshFlags;
+    int platform = proto->heightFieldVerticalAxis;
     d.heightFieldVerticalAxis = (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
-    d.heightFieldVerticalExtent = proto->unk104;
+    d.heightFieldVerticalExtent = proto->heightFieldVerticalExtent;
     NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
     if (NxCookTriangleMesh(d, *stream))
         return true;

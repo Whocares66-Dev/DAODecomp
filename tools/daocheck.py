@@ -9,7 +9,10 @@ Mark each function to check with a comment on the line (or lines) right above it
     Eclipse::DAThreadManager::~DAThreadManager() { ... }
 
 For each one it prints MATCH, or the first differences as an aligned instruction listing (original on the left,
-yours on the right). Exit code 0 only if every annotated function matches.
+yours on the right). Exit code 0 only if every annotated function matches, or is NONMATCHING: marked
+`// NONMATCHING: <n> bytes differ; <what differs>` on the line right above its annotation and registered in
+dev/nonmatching.tsv (tools/nonmatching.py; AGENTS.md). Such a function prints EQUIVALENT (its listing with --full) and
+in --json gets "match": false, "nonmatching": true. A marker without a registry row fails as before, saying so.
 
 How references are checked: every call, jump and data address inside your function is a relocation in the object.
 - To another annotated function of the same file: must be that function's address.
@@ -36,9 +39,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+import nonmatching  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
+# A file may name another build of the compiler (`// TOOLCHAIN: rtm`): some of the game's prebuilt libraries (DirtySDK,
+# AtiMultiGPU) were compiled with VC8 RTM 14.00.50727.42, before SP1's peepholes (docs/toolchain.md).
+TOOLCHAINS = {'rtm': Path(os.environ.get('DAO_MSVC8_RTM_ROOT', r'C:\toolchains\msvc8-rtm'))}
+TOOLCHAIN = re.compile(r'^[ \t]*//[ \t]*TOOLCHAIN:[ \t]*(\w+)[ \t]*$', re.M)
 # NVIDIA PhysX SDK 2.8.1, the version the game was built with (docs/toolchain.md): its headers, so a function can use
 # NxActor*, NxScene* ... by their real declarations (#include <NxPhysics.h>); used only where it is installed
 PHYSX = Path(os.environ.get('DAO_PHYSX_ROOT', r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1'))
@@ -58,8 +66,23 @@ ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*
 LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 
 
+HDRSTOP = re.compile(r'^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b[^\r\n]*', re.M)
+
+
+def unit_toolchain(text):
+    """The compiler root for a unit: the default, or the one its `// TOOLCHAIN: <name>` line names."""
+    m = TOOLCHAIN.search(text)
+    if not m:
+        return MSVC
+    if m.group(1).lower() not in TOOLCHAINS:
+        raise SystemExit('unknown // TOOLCHAIN: %s (known: %s)' % (m.group(1), ', '.join(sorted(TOOLCHAINS))))
+    return TOOLCHAINS[m.group(1).lower()]
+
+
 def compile_unit(src, flags, workdir):
     obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
+    text = Path(src).read_text(encoding='utf-8', errors='replace')
+    MSVC = unit_toolchain(text)
     env = os.environ.copy()
     env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
                                  + PHYSX_INCLUDE + FMOD_INCLUDE),
@@ -67,9 +90,24 @@ def compile_unit(src, flags, workdir):
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
                TMP=str(workdir), TEMP=str(workdir))
-    cmd = [str(MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
+    cl = str(MSVC / 'VC' / 'Bin' / 'cl.exe')
+    low = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
+    hm = HDRSTOP.search(text)
+    pch_args = []
+    if hm:
+        pch, pch_stub, pch_obj = workdir / 'unit.pch', workdir / '_pch_stub.cpp', workdir / '_pch.obj'
+        pch_stub.write_text(text[:hm.end()] + '\n', encoding='utf-8')
+        pch_cmd = [cl, '/nologo', '/c', '/Yl-', '/Yc', '/Fp' + str(pch), '/Fo' + str(pch_obj),
+                   '/I' + str(Path(src).resolve().parent)] + flags + [str(pch_stub)]
+        pr = subprocess.run(pch_cmd, env=env, capture_output=True, text=True, errors='replace',
+                            stdin=subprocess.DEVNULL, creationflags=low)
+        if pr.returncode != 0:
+            out = '\n'.join(l for l in (pr.stdout + pr.stderr).splitlines() if l.strip() and l.strip() != pch_stub.name)
+            return pr.returncode, out, obj, asm
+        pch_args = ['/Yl-', '/Yu', '/Fp' + str(pch)]
+    cmd = [cl, '/nologo', '/c'] + pch_args + ['/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL,
-                       creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))  # never crowd out other work
+                       creationflags=low)  # never crowd out other work
     out = '\n'.join(l for l in (p.stdout + p.stderr).splitlines() if l.strip() and l.strip() != Path(src).name)
     return p.returncode, out, obj, asm
 
@@ -606,6 +644,12 @@ def main(*, record_attempt=False):
     annotated, errors = map_annotations(src, procs)
     for e in errors:
         print('NOT FOUND ' + e)
+    # NONMATCHING functions (tools/nonmatching.py): the registry is read only for a file that has a marker
+    nm_marks, nm_problems = nonmatching.markers(src.read_text(encoding='utf-8', errors='replace'), ANNOT)
+    nm_rows = nonmatching.registry()[0] if nm_marks else {}
+    if nm_problems and not args.json:
+        for p in nm_problems:
+            print('  warning: NONMATCHING ' + p)
     coff = Coff(obj)
     extents = {addr: comparison_extent(pe, addr) for addr, _ in annotated}
     for k, (addr, p) in enumerate(annotated):
@@ -630,6 +674,7 @@ def main(*, record_attempt=False):
     ck = Checker(coff, pe, annotated, bound)
     names = {a: t['name'] for a, t in daodb.table().items() if t['name']}
     results, allok = [], not errors
+    passed = allok  # allok: every function matches; passed: every function matches or is NONMATCHING (the exit code)
     for addr, (sym, dem, line) in annotated:
         s = coff.defined(sym)
         sec = coff.sections[s['section']]
@@ -653,14 +698,44 @@ def main(*, record_attempt=False):
                 rep['errors'].append('size: yours is %d bytes, the original %d' % (len(compiled), size))
         rep['errors'] += [m for _, m in mine]
         ok = not rep['diffs'] and not rep['errors']
+        mark, equiv = nm_marks.get(addr), False
+        if mark and not ok:
+            if addr in nm_rows:
+                equiv = True
+            else:
+                rep['errors'].append('NONMATCHING marker (line %d) but 0x%08X has no row in %s: add its row (AGENTS.md) '
+                                     'or match the function' % (mark[0], addr, nonmatching.registry_path().name))
         allok &= ok
+        passed &= ok or equiv
         sc = score(rep)
         results.append(dict(address='0x%08x' % addr, symbol=sym, name=dem, match=ok, score=sc,
                             size=len(compiled), original_size=size, errors=rep['errors'], byte_diffs=len(rep['diffs'])))
+        if equiv:
+            results[-1]['nonmatching'] = True
         if args.json:
+            continue
+        if equiv:
+            print('EQUIVALENT 0x%08x (%d bytes differ, NONMATCHING) %s' % (addr, len(rep['diffs']), dem or sym))
+            if mark[1] != len(rep['diffs']):
+                print('  note: the marker says %d bytes differ, now %d: recheck the equivalence, then update the marker '
+                      'and its row' % (mark[1], len(rep['diffs'])))
+            refs = [e for e in rep['errors'] if not e.startswith('size:')]
+            if refs:
+                print('  note: %d reference problems%s' % (len(refs), '' if args.full else ' (--full shows them)'))
+            if args.full:
+                for e in rep['errors']:
+                    print('  ! ' + e)
+                n = max(size or 0, len(compiled))
+                nd, lines = show_diff(addr, pe.read(addr, n), rep['patched'], 100000, names, rep['relocs'])
+                print('  original (left) vs yours (right); XX marks rows that differ:')
+                for l in lines:
+                    print('  ' + l)
             continue
         print('%s 0x%08x %s  (%d bytes%s)' % ('MATCH  ' if ok else 'DIFFERS', addr, dem or sym, len(compiled),
               '' if size is None or size == len(compiled) else ', original %d' % size))
+        if ok and mark:
+            print('  note: marked NONMATCHING but it matches: remove the marker and its row in %s'
+                  % nonmatching.registry_path().name)
         if not ok:
             first = min(rep['diffs']) if rep['diffs'] else None
             print('  score %d (0 = match): %d bytes differ%s, %d reference problems' % (
@@ -702,7 +777,10 @@ def main(*, record_attempt=False):
             for r in results:
                 # bytes identical: every reference's address is proven by them, even where a name check failed
                 # (a stand-in's name at the right address); the link binds by address
-                if r['match'] or r.get('byte_diffs') == 0:
+                # a registered NONMATCHING function with no reference problems: its calls and globals were checked
+                # equal to the original's (dev/nonmatching.tsv equivalence), so its references bind the same way
+                equiv_refs = r.get('nonmatching') and not [e for e in r['errors'] if not e.startswith('size:')]
+                if r['match'] or r.get('byte_diffs') == 0 or equiv_refs:
                     r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items()
                                     if not k.startswith(skip) and k not in disputed
                                     and r['symbol'] in ck.learned_by.get(k, ())}
@@ -724,7 +802,7 @@ def main(*, record_attempt=False):
         for f in work.iterdir():
             f.unlink()
         work.rmdir()
-    return 0 if allok else 1
+    return 0 if passed else 1
 
 
 if __name__ == '__main__':

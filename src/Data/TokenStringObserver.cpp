@@ -12,45 +12,16 @@ template <> void std::vector<void *>::push_back(void *const &);
 // state in the destructor.
 template <> void __declspec(nothrow) ECBase::ECDynArray<void *>::RemoveValue(void *const &);
 
-namespace std
-{
-template <> vector<SmartData::IAttribute *>::vector(unsigned);
-}
+typedef std::vector<SmartData::IAttribute *> AttributePointers;
+template <> AttributePointers::vector(unsigned);
+template <> void AttributePointers::_Tidy() throw();
 
-namespace std
-{
-template <> void vector<SmartData::IAttribute *>::_Tidy() throw();
-}
+typedef std::vector<SmartData::TokenPath> TokenPaths;
+template <> TokenPaths::vector(unsigned);
+template <> TokenPaths::~vector();
 
-namespace std
-{
-template <> vector<SmartData::TokenPath>::vector(unsigned);
-}
-
-namespace std
-{
-template <> vector<SmartData::TokenPath>::~vector();
-}
-
-namespace ECBase
-{
-template <> ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
-}
-
-namespace ECBase
-{
-template <> ECDynArray<SmartData::TokenPath>::~ECDynArray();
-}
-
-namespace SmartData
-{
-__forceinline Messages::Observable *GetObservable(IAttribute *attribute)
-{
-    // The verified IAttribute header still declares slot 0x48 with a void return.
-    typedef Messages::Observable *(__thiscall * Accessor)(IAttribute *);
-    return (*reinterpret_cast<Accessor **>(attribute))[0x48 / sizeof(Accessor)](attribute);
-}
-} // namespace SmartData
+template <> ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray();
 
 static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
 {
@@ -145,7 +116,7 @@ void SmartData::TokenStringObserver::Resolve(Messages::Observable *skipOwner)
                 failed = true;
                 break;
             }
-            Messages::Observable *owner = GetObservable(trail[i]);
+            Messages::Observable *owner = trail[i]->GetObservable();
             if (owner && owner != skipOwner)
                 Observe(owner);
         }
@@ -185,4 +156,17 @@ void SmartData::TokenStringObserver::Update(float dt)
     }
     UpdateValue();
     dirty = false;
+}
+
+// FUNCTION: 0x0072A0C0
+SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &other)
+    : Messages::Observer(other), text(other.text)
+{
+    resolved = other.resolved;
+    dirty = other.dirty;
+    singlePath = other.singlePath;
+    finalAttribute = other.finalAttribute;
+    unk38 = other.unk38;
+    delay = other.delay;
+    elapsed = other.elapsed;
 }

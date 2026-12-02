@@ -39,6 +39,7 @@ class GFxSetBackgroundColor;
 class GFxLoader;
 
 class GASIntervalTimer;
+class GFxASCSSFileLoader;
 
 class GFxIMECandidateListStyle;
 class GFxFontManagerStates;
@@ -83,10 +84,15 @@ class GFxLoadQueueEntry : public GNewOverrideBase
 
     GASValue MovieClipLoaderHolder;
     GASValue LoadVarsHolder;
-    GASValue XMLHolder;
-    GPtr<GRefCountBaseImpl> pXMLFileLoader;
-    GASValue CSSHolder;
-    GPtr<GRefCountBaseImpl> pCSSFileLoader;
+    // A script object and its file loader travel together: the XML and CSS tasks take them by value
+    // (0x0094F800, 0x0094F900).
+    struct LoadHolder
+    {
+        GASValue ASObj;
+        GPtr<GRefCountBaseImpl> Loader; // a GFxXMLFileLoader or GFxASCSSFileLoader
+    };
+    LoadHolder XMLHolder;
+    LoadHolder CSSHolder;
     bool Canceled;
 
     ~GFxLoadQueueEntry(); // 0x0094F6F0
@@ -161,12 +167,12 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     }
     void CancelByXML(GASObject *pxmlObj)
     {
-        if (!XMLHolder.IsUndefined() && pxmlObj == XMLHolder.ToObject())
+        if (!XMLHolder.ASObj.IsUndefined() && pxmlObj == XMLHolder.ASObj.ToObject())
             Canceled = true;
     }
     void CancelByCSS(GASObject *pcssObj)
     {
-        if (!CSSHolder.IsUndefined() && pcssObj == CSSHolder.ToObject())
+        if (!CSSHolder.ASObj.IsUndefined() && pcssObj == CSSHolder.ASObj.ToObject())
             Canceled = true;
     }
 };
@@ -233,24 +239,26 @@ class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT
 class GFxLoadVarsTask : public GFxTask
 {
   public:
-    GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                    GFxLoadQueueEntry *pqueueEntry);
+    GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url); // 0x0094DF30
 
-    virtual void Execute();
+    virtual void Execute(); // 0x00952330
 
-    bool GetData(GFxString *data, SInt *fileLen) const;
+    // False until Execute has finished; then the data, its length and the read result.
+    bool GetData(GFxString *data, SInt *fileLen, bool *succeeded) const; // 0x0094F7C0
 
   private:
-    GPtr<GFxLoadStates> pLoadStates;
-    GFxString Level0Path;
-    GFxString Url;
-    GFxLoadQueueEntry *pQueueEntry;
-
-    GFxString Data;
-    SInt FileLen;
-    mutable GLock DataLock;
-    volatile bool Done;
+    // Layout from the constructor 0x0094DF30 and the destructor 0x0094DFB0 (0x34 bytes).
+    GPtr<GFxLoadStates> pLoadStates; // +0x18
+    GFxString Level0Path;            // +0x1C
+    GFxString Url;                   // +0x20
+    GFxString Data;                  // +0x24
+    SInt FileLen;                    // +0x28
+    volatile UInt32 Done;            // +0x2C, set with InterlockedExchange at the end of Execute
+    bool Succeeded;                  // +0x30: the read result, or true when the file did not open
 };
+
+// Reads a LoadVars file (UTF-8 or UTF-16 with a byte order mark) into pdata.
+bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen); // 0x0094EFC0
 
 class GFxLoadQueueEntryMT_LoadVars : public GFxLoadQueueEntryMT
 {
@@ -295,10 +303,10 @@ class GFxASMouseListener
     {
     }
 
-    virtual void OnMouseMove(GASEnvironment *penv) const = 0;
-    virtual void OnMouseDown(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const = 0;
-    virtual void OnMouseUp(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const = 0;
-    virtual void OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter *ptarget) const = 0;
+    virtual void OnMouseMove(GASEnvironment *penv, UInt mouseIndex) const = 0;
+    virtual void OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const = 0;
+    virtual void OnMouseUp(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const = 0;
+    virtual void OnMouseWheel(GASEnvironment *penv, UInt mouseIndex, int sdelta, GFxASCharacter *ptarget) const = 0;
 
     virtual bool IsEmpty() const = 0;
 };
@@ -321,63 +329,6 @@ struct GFxMovieDefRootNode : public GPodDListNode<GFxMovieDefRootNode>, public G
         : SpriteRefCount(1), pDefImpl(defImplArg), ImportFlag(importFlagArg)
     {
     }
-};
-
-// GFxMovieRoot+0xF8, 0x7FC bytes. The ring holds 100 20-byte records.
-// Mouse motion is coalesced by index until the next dequeue.
-class GFxInputEventsQueue
-{
-    struct Entry
-    {
-        UInt Type;
-        union {
-            struct
-            {
-                Float X, Y;
-                UInt16 Buttons;
-                UInt8 Wheel;
-                UInt8 Flags;
-                UInt8 Index;
-            } Mouse;
-            struct
-            {
-                UInt CharCode;
-                UInt16 KeyCode;
-                UInt8 AsciiCode;
-                UInt8 Flags;
-                UInt8 Down;
-            } Key;
-        };
-    };
-
-    Entry Entries[100];
-    UInt First;
-    UInt Count;
-    GPointF PendingMousePos[4];
-    UInt PendingMouseMask;
-
-    Entry *Append(); // 0x0094DB90
-
-  public:
-    GFxInputEventsQueue(); // 0x0094F0F0
-    bool IsEmpty() const
-    {
-        return Count == 0 && PendingMouseMask == 0;
-    }
-
-    void PushMouseMove(UInt index, const GPointF &pos); // 0x0094DBF0
-    void PushMouseButtons(UInt index, const GPointF &pos, UInt16 buttons,
-                          UInt8 flags); // 0x0094DC30
-    void PushMouseWheel(SInt index, const GPointF &pos,
-                        UInt8 wheel); // 0x0094DC90
-    void PushKey(UInt16 key, UInt8 ascii, UInt character, UInt8 down,
-                 GFxSpecialKeysState flags); // 0x0094DCF0
-    Entry *Pop();                            // 0x0094DD30
-    void PushKeyDown(UInt16 key, UInt8 ascii,
-                     GFxSpecialKeysState flags); // 0x0094DE70
-    void PushKeyUp(UInt16 key, UInt8 ascii,
-                   GFxSpecialKeysState flags); // 0x0094DE90
-    void PushCharacter(UInt character);        // 0x0094DEB0
 };
 
 class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
@@ -535,6 +486,15 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     ReturnValueHolder *pRetValHolder;
 
     GASValue ExternalIntfRetVal;
+
+    // An invoke alias (looked up by 0x009560D0): the 'this' object or character
+    // and the function the Invoke functions call instead of a method name.
+    struct InvokeAliasInfo
+    {
+        GPtr<GASObject> ThisObject;
+        GPtr<GFxCharacterHandle> ThisChar;
+        GASFunctionRef Function;
+    };
 
     // +0x9EC: an object the destructor deletes (0x00955BD0, then freed); the
     // Invoke functions test it first.
@@ -747,7 +707,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     // +0xAB5 zeroed, set by 0x00952740, cleared by Advance and Restart; +0xAB8 an
     // array the destructor clears (0x00951840).
     bool unkAB5;
-    GTL::garray<GPtr<GRefCountBaseImpl> > unkAB8;
+    GTL::garray<GPtr<GFxASCharacter> > unkAB8;
     mutable GWeakPtr<GFxASCharacter> LastFocused;
     // +0xACC: Selection.modalClip (the setter 0x009BE260 passes it to
     // 0x00950D30); released as a GFxCharacterHandle.
@@ -818,6 +778,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         return TimeElapsed;
     }
+    unsigned __int64 GetTimeElapsedMs() const; // 0x0094EB80
     Float GetFrameTime() const
     {
         return FrameTime;
@@ -842,11 +803,13 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
                               GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
     void AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char *purl,
                               GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None);
+    void AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *pcssfileloader, const char *purl,
+                              GFxLoadQueueEntry::LoadMethod method = GFxLoadQueueEntry::LM_None); // 0x00954820
 
     void ProcessLoadQueue();
     void ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path);
 
-    void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen);
+    void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen); // 0x00955E30
 
     GFxSprite *CreateEmptySprite(GFxLoadStates *pls, SInt level); // 0x009558B0
 
@@ -996,10 +959,11 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool InvokeArgs(const char *pmethodName, GFxValue *presult, const char *pargFmt,
                             va_list args); // 0x009571D0
 
-    void *FUN_009560D0(const char *name); // 0x009560D0
-    bool FUN_00950A90(const char *name, void *alias, GASValue *result,
-                      UInt count);                                                                        // 0x00950A90
-    bool FUN_0094E9A0(const char *name, void *alias, GASValue *result, const char *format, va_list args); // 0x0094E9A0
+    InvokeAliasInfo *FUN_009560D0(const char *name); // 0x009560D0
+    bool FUN_00950A90(const char *name, InvokeAliasInfo *alias, GASValue *result,
+                      UInt count); // 0x00950A90
+    bool InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, const char *pargFmt,
+                     va_list args); // 0x0094E9A0
 
     void GFxValue2ASValue(const GFxValue &gfxVal,
                           GASValue *pdestVal) const; // 0x0094E7A0
@@ -1068,16 +1032,17 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         GPtr<GFxASCharacter> CurFocused;
         int CurFocusIdx;
-        Float FocusRectLeft, FocusRectTop, FocusRectRight, FocusRectBottom;
-        UInt16 FocusRectAngle;
+        GRectF PreviousRect;
+        short PreviousKey;
         UInt8 unk1A;
         bool Initialized;
 
-        ProcessFocusKeyInfo() : FocusRectAngle(0), Initialized(false)
+        ProcessFocusKeyInfo() : PreviousKey(0), Initialized(false)
         {
         }
     };
 
+    void FUN_00952810(ProcessFocusKeyInfo *info); // 0x00952810
     void ProcessFocusKey(short keycode, GFxEvent::EventType event, const GFxSpecialKeysState &specialKeysState,
                          ProcessFocusKeyInfo *pfocusInfo);
     void FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo);
@@ -1104,6 +1069,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     }
 
     void SetFocusTo(GFxASCharacter *);
+    void SetModalClip(GFxSprite *pmovie); // 0x00950D30 (Selection.modalClip)
 
     void ResetFocus()
     {

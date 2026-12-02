@@ -39,6 +39,9 @@ class ICameraInternal;
 
 struct UmbraBinding
 {
+    UmbraBinding() : object(0), ref4(0), ref8(0), enabled(false)
+    {
+    }
     Umbra::Object *object;
     Umbra::ReferenceCount *ref4;
     Umbra::ReferenceCount *ref8;
@@ -52,6 +55,13 @@ class EclipseUmbraScene
     virtual ~EclipseUmbraScene();                          // slot 0, 0x004672D0 (deleting 0x004675B0)
     virtual void SetMeshObjectsUmbraProperty0(bool value); // slot 1, 0x004671F0
 
+    void ResolveVisibilityAndDraw(ICameraInternal *view); // 0x00467050
+    void ResolveVisibilityAndDraw(void *view)
+    {
+        ResolveVisibilityAndDraw(static_cast<ICameraInternal *>(view));
+    }
+    void AddObject(Graphics::IBaseObject *object);                        // 0x00467FF0
+    void AddNode(Graphics::IRenderableNode *node);                        // 0x004678F0
     bool ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode); // 0x00466930
     bool ApplyCutoffToNode(Graphics::IRenderableNode *node);              // 0x00466F40
     void BuildSceneDatabase();                                            // 0x00466880
@@ -62,28 +72,31 @@ class EclipseUmbraScene
     void RemoveNode(Graphics::IRenderableNode *node);                     // 0x004675D0
     void RemoveObject(Graphics::IBaseObject *objectInterface);            // 0x00467670
     void SetCutoff(float value, bool force);                              // 0x004670C0
-    void UpdateEmitters();                                                // 0x00467380
-    void UpdateUmbraCamera(ICameraInternal *cam);                         // 0x00466A20
+    __forceinline void RemoveObject(void *objectInterface)
+    {
+        RemoveObject(static_cast<Graphics::IBaseObject *>(objectInterface));
+    }
+    void UpdateEmitters();                        // 0x00467380
+    void UpdateUmbraCamera(ICameraInternal *cam); // 0x00466A20
 
     // VC8 pads 12 bytes after the vptr (+0x04..+0x0F) due to 16-byte alignment of
-    // Math::Vector4f unk30.
-    Graphics::ISceneInstance *scene;  // +0x10
-    EclipseUmbraCommander *unk14;     // +0x14
-    Umbra::Cell *unk18;               // +0x18
-    Umbra::Cell *unk1C;               // +0x1C
-    Umbra::Cell *unk20;               // +0x20
-    Umbra::Camera *camera;            // +0x24
-    Graphics::ICamera *unk28;         // +0x28 the view camera: EclipseUmbraCommander::command
-                                      // 0x0045C8E0 calls GetPosition, GetForward, GetUp
-    Umbra::SphereModel *unk2C;        // +0x2C
-    Math::Vector4f unk30;             // +0x30
-    unsigned int unk40;               // +0x40
-    unsigned int unk44;               // +0x44
-    float unk48;                      // +0x48
-    unsigned char unk4C;              // +0x4C
-    unsigned char unk4D;              // +0x4D
-    char pad4E[2];                    // +0x4E
-    ECBase::ECDynArray<void *> unk50; // +0x50
+    // Math::Vector4f viewPosition.
+    Graphics::ISceneInstance *scene;       // +0x10
+    EclipseUmbraCommander *umbraCommander; // +0x14
+    Umbra::Cell *cameraCell;               // +0x18
+    Umbra::Cell *shadowCell;               // +0x1C
+    Umbra::Cell *unk20;                    // +0x20
+    Umbra::Camera *camera;                 // +0x24
+    Graphics::ICamera *viewCamera;         // +0x28 the view camera: EclipseUmbraCommander::command
+                                           // 0x0045C8E0 calls GetPosition, GetForward, GetUp
+    Umbra::SphereModel *unitSphereModel;   // +0x2C
+    Math::Vector4f viewPosition;           // +0x30
+    unsigned __int64 gui3dMask;            // +0x40 "3dgui" material categories
+    float cutoff;                          // +0x48
+    unsigned char cutoffEnabled;           // +0x4C
+    unsigned char renderingSuspended;      // +0x4D
+    char pad4E[2];                         // +0x4E
+    ECBase::ECDynArray<void *> unk50;      // +0x50
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> emitters; // +0x60
     unsigned long unk70;                                                  // +0x70
 

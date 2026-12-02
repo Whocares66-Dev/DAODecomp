@@ -4,30 +4,11 @@
 #include "EffectList.h"
 #include "CGameEffect.h"
 #include "EffectMatcherVector.h"
+#include "EffectsManager.h"
+#include "CCArea.h"
 
 template <> std::vector<void *>::vector(size_type);
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-class CCArea
-{
-  public:
-    void RunAreaEventScript(void *);
-};
-class EffectsManager
-{
-  public:
-    __declspec(noinline) static EffectsManager *Get();
-    typedef int (EffectsManager::*Callback)(EffectsHolder *, CGameEffect *);
-    typedef int (EffectsManager::*HolderCallback)(SEffectsHolder *, CGameEffect *);
-    int StartHeldVisualCallback(SEffectsHolder *, CGameEffect *);
-    int RemoveVisualEffectKeep(EffectsHolder *, CGameEffect *);
-    void ForEachMatchingEffect(SEffectsHolder *, const EffectMatcherVector &, HolderCallback);
-    void ForEachMatchingEffect(EffectsHolder *, EffectMatcherVector *, Callback);
-    void RemoveAllEffectsAndDrop(void *);
-    void RemoveAllEffectsKeep(void *);
-    void ApplyAllEffects(void *);
-    void Update(void *);
-    int AddEffect(void *, void **);
-};
 struct VisualEffectMatchers
 {
     EffectMatcherVector matchers;
@@ -72,7 +53,8 @@ struct IdMatchers : public EffectMatcherVector
 
 #include "CClientExoApp.h"
 
-__declspec(noinline) EffectsManager *EffectsManager::Get()
+// Defined here as in the original unit: the compiler then knows Get keeps ecx.
+__declspec(noinline) void *EffectsManager::Get()
 {
     AIMaster *ai = g_clientExoApp->aiMaster;
     if (ai != 0)
@@ -162,7 +144,7 @@ bool SEffectsHolder::HasEffectOfType(int type)
 // FUNCTION: 0x0079FD00
 void SEffectsHolder::StartHeldVisualEffect(int effectId)
 {
-    EffectsManager *manager = EffectsManager::Get();
+    EffectsManager *manager = (EffectsManager *)EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -182,7 +164,7 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
 // FUNCTION: 0x007A0750
 void SEffectsHolder::StopAllEffectVisuals()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -202,7 +184,7 @@ void SEffectsHolder::StopAllEffectVisuals()
 // FUNCTION: 0x007A07F0
 void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     // VC8 merges the two compiler barriers while keeping this in ESI across
     // Get().
     if (this)
@@ -237,7 +219,7 @@ void SEffectsHolder::RemoveDeathEffects()
 // FUNCTION: 0x007A16F0
 void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     if (mgr != 0)
     {
         notify = 0;
@@ -250,7 +232,7 @@ void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 // FUNCTION: 0x007A1710
 void SEffectsHolder::RemoveAllEffects()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     if (mgr != 0)
     {
         immediate = 1;
@@ -297,10 +279,10 @@ void SEffectsHolder::UpdateEffects()
 // FUNCTION: 0x007A1A20
 int SEffectsHolder::AddEffect(void *effect)
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     if (mgr != 0)
     {
-        return mgr->AddEffect(this, &effect);
+        return mgr->AddEffect(this, (CGameEffect **)&effect);
     }
     return 0;
 }

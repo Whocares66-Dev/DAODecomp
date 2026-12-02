@@ -8,6 +8,13 @@
 class PooledList
 {
   public:
+    // A list node (PooledListNodePool's 0xC-byte element)
+    struct Node
+    {
+        Node *prev;  // +0x0
+        Node *next;  // +0x4
+        void *value; // +0x8
+    };
     void Clear();
     ~PooledList();
     void *GetNodeValue(void *node);

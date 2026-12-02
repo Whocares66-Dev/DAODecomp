@@ -21,6 +21,7 @@ class MaterialVertexShader : public MaterialShader, public Multithreading::Synch
     virtual bool IsValid();                                  // 0x004FCCA0 (one body with the pixel shader's)
     virtual bool Create(Resources resource);                 // 0x004FD030
     void ApplyParameters(void *visitor);                     // 0x004FD0F0
+    VertexParams *GetDeviceShader();                         // 0x00A53690 (out of line, folded getter of +0x34)
     VertexParams *deviceShader;                              // +0x34
     unsigned int byteSize;                                   // +0x38
 };

@@ -1,7 +1,6 @@
-// FxArray<T>::Reserve for the element types whose growth no matched function
-// defines: the units that construct these arrays with a reserved length call
-// it. Each moves the elements into a block of the new capacity: copy-construct
-// them there, destroy the old ones, free the old block with its size.
+#include <intrin.h>
+// FaceFX array reserve specializations. Growing an array copies the elements
+// into new storage, then destroys the old elements and releases their block.
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxBone.h"
@@ -64,20 +63,13 @@ template <> void FxArray<float>::Reserve(unsigned int length)
     ReserveWords(*this, length);
 }
 
-// FxAnim's copy constructor, 0x00A0D020 (matched there with its source taken
-// by address).
-struct FUN_00A0D020
-{
-    FUN_00A0D020(const FxAnim &source);
-};
-
 template <> void FxArray<FxAnim>::Reserve(unsigned int length)
 {
     if (length > capacity)
     {
         FxAnim *storage = AllocateElements<FxAnim>(length);
         for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FUN_00A0D020(data[i]);
+            new (storage + i) FxAnim(data[i]);
         FxAnim *oldData = data;
         unsigned int oldCapacity = capacity;
         data = storage;
@@ -94,39 +86,52 @@ template <> void FxArray<FxBone>::Reserve(unsigned int length)
     ReserveObjects(*this, length);
 }
 
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned int length)
+// FUNCTION: 0x00A187F0
+template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
 {
-    if (length > capacity)
+    if (n > capacity)
     {
-        FxMasterBonePose *storage = AllocateElements<FxMasterBonePose>(length);
-        for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FxMasterBonePose(data[i]);
+        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
+        unsigned i = temp.count;
+        while (i < count)
+        {
+            const FxMasterBonePose *source = data + i;
+            FxMasterBonePose *dest = temp.data + i;
+            new (dest) FxMasterBonePose(source);
+            temp.count = i + 1;
+            i = temp.count;
+        }
+
         FxMasterBonePose *oldData = data;
-        unsigned int oldCapacity = capacity;
-        data = storage;
-        capacity = length;
-        FxMasterBonePose *end = oldData + count;
-        for (FxMasterBonePose *pose = oldData; pose != end; ++pose)
-            pose->bone.~FxBone();
-        FxFree(oldData, oldCapacity * sizeof(FxMasterBonePose));
+        data = temp.data;
+        temp.data = oldData;
+        _ReadWriteBarrier();
+        unsigned oldCapacity = capacity;
+        static_cast<volatile unsigned &>(capacity) = n;
+        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
+        unsigned oldSize = count;
+        count = i;
+        temp.count = oldSize;
     }
 }
 
-// The links' parameter arrays are destroyed by the range helper the exe's
-// FxArray<FxCompiledFaceGraphLink>::Clear calls (0x00A1AB80).
+// FUNCTION: 0x00A1ABD0
 template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
 {
     if (length > capacity)
     {
-        FxCompiledFaceGraphLink *storage = AllocateElements<FxCompiledFaceGraphLink>(length);
-        for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FxCompiledFaceGraphLink(data[i]);
-        FxCompiledFaceGraphLink *oldData = data;
-        unsigned int oldCapacity = capacity;
-        data = storage;
-        capacity = length;
-        FUN_00A1AB80(oldData, oldData + count);
-        FxFree(oldData, oldCapacity * sizeof(FxCompiledFaceGraphLink));
+        typedef FxArrayStorage<FxCompiledFaceGraphLink> Storage;
+        Storage replacement(length, Storage::storeImmediately);
+        while (replacement.count < count)
+        {
+            const FxCompiledFaceGraphLink *source = data + replacement.count;
+            FxCompiledFaceGraphLink *destination = replacement.data + replacement.count;
+            new (destination) FxCompiledFaceGraphLink(*source);
+            ++replacement.count;
+        }
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
 }
 

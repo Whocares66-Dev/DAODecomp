@@ -38,16 +38,16 @@ namespace
 {
 typedef EclipsePrivate::CContent_FMOD StdLayoutClass0;
 typedef char StdOffset0_wsA[offsetof(StdLayoutClass0, reverbPresetName) == 0x70 ? 1 : -1];
-typedef char StdOffset0_unk8C[offsetof(StdLayoutClass0, unk8C) == 0x8C ? 1 : -1];
-typedef char StdOffset0_unkA8[offsetof(StdLayoutClass0, unkA8) == 0xA8 ? 1 : -1];
+typedef char StdOffset0_categoryName[offsetof(StdLayoutClass0, categoryName) == 0x8C ? 1 : -1];
+typedef char StdOffset0_event[offsetof(StdLayoutClass0, event) == 0xA8 ? 1 : -1];
 typedef char StdOffset0_soundDefName[offsetof(StdLayoutClass0, soundDefName) == 0xAC ? 1 : -1];
 typedef char StdOffset0_soundDefIndex[offsetof(StdLayoutClass0, soundDefIndex) == 0xC8 ? 1 : -1];
-typedef char StdOffset0_unkCC[offsetof(StdLayoutClass0, unkCC) == 0xCC ? 1 : -1];
-typedef char StdOffset0_unkCD[offsetof(StdLayoutClass0, unkCD) == 0xCD ? 1 : -1];
+typedef char StdOffset0_bypassReverb[offsetof(StdLayoutClass0, bypassReverb) == 0xCC ? 1 : -1];
+typedef char StdOffset0_useEventCallback[offsetof(StdLayoutClass0, useEventCallback) == 0xCD ? 1 : -1];
 typedef char StdOffset0_pad_00CE[offsetof(StdLayoutClass0, pad_00CE) == 0xCE ? 1 : -1];
-typedef char StdOffset0_unkD0[offsetof(StdLayoutClass0, unkD0) == 0xD0 ? 1 : -1];
-typedef char StdOffset0_unkD4[offsetof(StdLayoutClass0, unkD4) == 0xD4 ? 1 : -1];
-typedef char StdOffset0_unkD8[offsetof(StdLayoutClass0, unkD8) == 0xD8 ? 1 : -1];
+typedef char StdOffset0_basePitch[offsetof(StdLayoutClass0, basePitch) == 0xD0 ? 1 : -1];
+typedef char StdOffset0_volumeScale[offsetof(StdLayoutClass0, volumeScale) == 0xD4 ? 1 : -1];
+typedef char StdOffset0_pitchOffset[offsetof(StdLayoutClass0, pitchOffset) == 0xD8 ? 1 : -1];
 typedef char StdOffset0_unkDC[offsetof(StdLayoutClass0, unkDC) == 0xDC ? 1 : -1];
 } // namespace
 
@@ -99,9 +99,9 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
     int count = 0;
     int result;
     int lc;
-    if (unkA8 != 0)
+    if (event != 0)
     {
-        result = unkA8->getNumProperties(&count);
+        result = event->getNumProperties(&count);
         if (result == 0)
         {
             for (i = 0; i < count; ++i)
@@ -109,26 +109,26 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
                 switch (i)
                 {
                 case 0:
-                    unkA8->getPropertyByIndex(0, out, flag);
+                    event->getPropertyByIndex(0, out, flag);
                     break;
                 case 1:
-                    unkA8->getPropertyByIndex(1, out + 1, flag);
+                    event->getPropertyByIndex(1, out + 1, flag);
                     break;
                 default:
                     break;
                 case 3:
-                    unkA8->getPropertyByIndex(3, out + 2, flag);
+                    event->getPropertyByIndex(3, out + 2, flag);
                     break;
                 case 0xb:
-                    unkA8->getPropertyByIndex(0xb, out + 3, flag);
+                    event->getPropertyByIndex(0xb, out + 3, flag);
                     break;
                 case 0xc:
-                    unkA8->getPropertyByIndex(0xc, out + 4, false);
+                    event->getPropertyByIndex(0xc, out + 4, false);
                     break;
                 case 0xe: {
                     int la;
                     out[5] = 0;
-                    unkA8->getPropertyByIndex(0xe, &la, flag);
+                    event->getPropertyByIndex(0xe, &la, flag);
                     if (la & 0x10)
                     {
                         out[5] = 1;
@@ -139,7 +139,7 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
                     unsigned int lb;
                     *(float *)&out[7] = -1.0f;
                     *(float *)&out[8] = -1.0f;
-                    unkA8->getPropertyByIndex(0x10, &lb, flag);
+                    event->getPropertyByIndex(0x10, &lb, flag);
                     if ((lb & 0x100000) != 0)
                     {
                         out[6] = 1;
@@ -148,47 +148,47 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
                     {
                         out[6] = ~(lb >> 0x14) & 2;
                     }
-                    unkA8->getPropertyByIndex(0x11, out + 7, flag);
-                    unkA8->getPropertyByIndex(0x12, out + 8, flag);
+                    event->getPropertyByIndex(0x11, out + 7, flag);
+                    event->getPropertyByIndex(0x12, out + 8, flag);
                     break;
                 }
                 case 0x13:
                     out[9] = 0;
-                    unkA8->getPropertyByIndex(0x13, &lc, flag);
+                    event->getPropertyByIndex(0x13, &lc, flag);
                     if (lc == 0x40000)
                     {
                         out[9] = 1;
                     }
                     break;
                 case 0x14:
-                    unkA8->getPropertyByIndex(0x14, out + 10, flag);
+                    event->getPropertyByIndex(0x14, out + 10, flag);
                     break;
                 case 0x15:
-                    unkA8->getPropertyByIndex(0x15, out + 11, flag);
+                    event->getPropertyByIndex(0x15, out + 11, flag);
                     break;
                 case 0x16:
-                    unkA8->getPropertyByIndex(0x16, out + 12, flag);
+                    event->getPropertyByIndex(0x16, out + 12, flag);
                     break;
                 case 0x19:
-                    unkA8->getPropertyByIndex(0x19, out + 13, flag);
+                    event->getPropertyByIndex(0x19, out + 13, flag);
                     break;
                 case 0x24:
-                    unkA8->getPropertyByIndex(0x24, out + 17, flag);
+                    event->getPropertyByIndex(0x24, out + 17, flag);
                     break;
                 case 0x25:
-                    unkA8->getPropertyByIndex(0x25, out + 18, flag);
+                    event->getPropertyByIndex(0x25, out + 18, flag);
                     break;
                 case 0x22:
-                    unkA8->getPropertyByIndex(0x22, out + 15, flag);
+                    event->getPropertyByIndex(0x22, out + 15, flag);
                     break;
                 case 0x26:
-                    unkA8->getPropertyByIndex(0x26, out + 16, flag);
+                    event->getPropertyByIndex(0x26, out + 16, flag);
                     break;
                 case 0x2b:
-                    unkA8->getPropertyByIndex(0x2b, out + 19, flag);
+                    event->getPropertyByIndex(0x2b, out + 19, flag);
                     break;
                 case 0x1b:
-                    unkA8->getPropertyByIndex(0x1b, out + 14, flag);
+                    event->getPropertyByIndex(0x1b, out + 14, flag);
                     break;
                 }
             }
@@ -203,7 +203,7 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
 bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
 {
     int count = 0;
-    if (unkA8 != 0 && unkA8->getNumProperties(&count) == 0)
+    if (event != 0 && event->getNumProperties(&count) == 0)
     {
         for (int i = 0; i < count; ++i)
         {
@@ -211,74 +211,74 @@ bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
             {
             case 1: {
                 float tmp = -1.0f;
-                unkA8->getPropertyByIndex(i, &tmp, 1);
+                event->getPropertyByIndex(i, &tmp, 1);
                 if (tmp != a->f4)
-                    unkA8->setPropertyByIndex(i, (void *)&a->f4, 1);
+                    event->setPropertyByIndex(i, (void *)&a->f4, 1);
                 break;
             }
             case 0x12: {
                 int flags;
-                unkA8->getPropertyByIndex(0x10, &flags, 1);
+                event->getPropertyByIndex(0x10, &flags, 1);
                 float v = a->f20;
                 if (flags & 0x4000000)
                 {
                     float one = 1.0f;
-                    unkA8->getPropertyByIndex(i, &one, 0);
+                    event->getPropertyByIndex(i, &one, 0);
                     v = v / one;
                 }
-                unkA8->setPropertyByIndex(i, &v, 1);
+                event->setPropertyByIndex(i, &v, 1);
                 break;
             }
             case 0x11: {
                 float zero = 0.0f;
                 if (a->f1C >= zero)
-                    unkA8->setPropertyByIndex(i, (void *)&a->f1C, 1);
+                    event->setPropertyByIndex(i, (void *)&a->f1C, 1);
                 break;
             }
             case 3:
-                unkA8->setPropertyByIndex(i, (void *)&a->f8, 1);
-                unkD0 = a->f8;
+                event->setPropertyByIndex(i, (void *)&a->f8, 1);
+                basePitch = a->f8;
                 break;
             case 0x24: {
                 int v = 0;
-                unkA8->getPropertyByIndex(i, &v, 1);
+                event->getPropertyByIndex(i, &v, 1);
                 if (v != a->f44)
                 {
-                    unkA8->stop(1);
-                    unkA8->setPropertyByIndex(i, (void *)&a->f44, 1);
+                    event->stop(1);
+                    event->setPropertyByIndex(i, (void *)&a->f44, 1);
                 }
                 break;
             }
             case 0x25: {
                 int v = 0;
-                unkA8->getPropertyByIndex(i, &v, 1);
+                event->getPropertyByIndex(i, &v, 1);
                 if (v != a->f48)
                 {
-                    unkA8->stop(1);
-                    unkA8->setPropertyByIndex(i, (void *)&a->f48, 1);
+                    event->stop(1);
+                    event->setPropertyByIndex(i, (void *)&a->f48, 1);
                 }
                 break;
             }
             case 0x14:
-                unkA8->setPropertyByIndex(i, (void *)&a->f28, 1);
+                event->setPropertyByIndex(i, (void *)&a->f28, 1);
                 break;
             case 0x15:
-                unkA8->setPropertyByIndex(i, (void *)&a->f2C, 1);
+                event->setPropertyByIndex(i, (void *)&a->f2C, 1);
                 break;
             case 0x16:
-                unkA8->setPropertyByIndex(i, (void *)&a->f30, 1);
+                event->setPropertyByIndex(i, (void *)&a->f30, 1);
                 break;
             case 0xb:
-                unkA8->setPropertyByIndex(i, (void *)&a->fC, 1);
+                event->setPropertyByIndex(i, (void *)&a->fC, 1);
                 break;
             case 0x19:
-                unkA8->setPropertyByIndex(i, (void *)&a->f34, 1);
+                event->setPropertyByIndex(i, (void *)&a->f34, 1);
                 break;
             case 0x13: {
                 int mode = 0x80000;
                 if (a->f24 == 1)
                     mode = 0x40000;
-                unkA8->setPropertyByIndex(i, &mode, 1);
+                event->setPropertyByIndex(i, &mode, 1);
             }
             break;
             }
@@ -290,29 +290,29 @@ bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
 
 // From src/Audio/0x005BEED0_EclipsePrivate_CContent_FMOD_CContent_FMOD.cpp
 // FUNCTION: 0x005BEED0
-EclipsePrivate::CContent_FMOD::CContent_FMOD() : unkA8(0)
+EclipsePrivate::CContent_FMOD::CContent_FMOD() : event(0)
 {
-    unkD0 = 0.0f;
+    basePitch = 0.0f;
     unkDC = -1;
-    unkD4 = 1.0f;
-    unkC8 = -1;
-    unkCC = 0;
-    unkCD = 0;
-    unkD8 = 0.0f;
+    volumeScale = 1.0f;
+    soundDefIndex = -1;
+    bypassReverb = 0;
+    useEventCallback = 0;
+    pitchOffset = 0.0f;
 }
 
 // From src/Audio/0x005BEF80_EclipsePrivate_CContent_FMOD_GetVolume.cpp
 // FUNCTION: 0x005BEF80
 float EclipsePrivate::CContent_FMOD::GetVolume()
 {
-    return unkD4;
+    return volumeScale;
 }
 
 // From src/Audio/0x005BEF90_EclipsePrivate_CContent_FMOD_GetPitchOffset.cpp
 // FUNCTION: 0x005BEF90
 float EclipsePrivate::CContent_FMOD::GetPitchOffset()
 {
-    return unkD8;
+    return pitchOffset;
 }
 
 // From src/Audio/0x005BEFA0_EclipsePrivate_CContent_FMOD_SetSoundDefIndex.cpp
@@ -343,23 +343,23 @@ void EclipsePrivate::CContent_FMOD::SetReverbPresetName(const ECBase::ECString &
 // FUNCTION: 0x005BEFF0
 int EclipsePrivate::CContent_FMOD::GetEvent()
 {
-    return (int)unkA8;
+    return (int)event;
 }
 
 // From src/Audio/0x005BF0B0_EclipsePrivate_CContent_FMOD_SetCallback.cpp
 // FUNCTION: 0x005BF0B0
 bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         int result;
         if (enable)
         {
-            result = unkA8->setCallback(FMODEventCallback, this);
+            result = event->setCallback(FMODEventCallback, this);
         }
         else
         {
-            result = unkA8->setCallback(0, 0);
+            result = event->setCallback(0, 0);
         }
         if (result == 0)
         {
@@ -373,7 +373,7 @@ bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
 // FUNCTION: 0x005BF0F0
 void EclipsePrivate::CContent_FMOD::GetCategoryName(ECBase::ECString &outName) const
 {
-    outName = unk8C;
+    outName = categoryName;
 }
 
 // From
@@ -394,7 +394,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
     if (!g_fmodUp)
         return false;
     {
-        if (unkCD)
+        if (useEventCallback)
         {
             SetCallback(true);
         }
@@ -408,22 +408,22 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         Set3DVelocity((const float *)&velocity);
         if (startPaused)
         {
-            unkA8->setPaused(true);
+            event->setPaused(true);
         }
-        unkCC = 0;
+        bypassReverb = 0;
         FMOD::EventGroup *group;
         char *name;
-        if (unkA8->getParentGroup(&group) == 0 && group->getInfo(0, &name) == 0)
+        if (event->getParentGroup(&group) == 0 && group->getInfo(0, &name) == 0)
         {
             ECBase::ECString s(name);
             if (s == L"gui" || s == L"music" || s == L"master")
             {
-                unkCC = 1;
+                bypassReverb = 1;
             }
         }
-        if (unkA8->start())
+        if (event->start())
         {
-            unkA8 = 0;
+            event = 0;
             return false;
         }
         ApplyReverbInstance();
@@ -435,7 +435,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
 // FUNCTION: 0x005BF530
 bool EclipsePrivate::CContent_FMOD::Stop(bool immediate)
 {
-    if (unkA8 == 0)
+    if (event == 0)
     {
         return false;
     }
@@ -443,7 +443,7 @@ bool EclipsePrivate::CContent_FMOD::Stop(bool immediate)
     {
         IsPlaying(true);
     }
-    if (unkA8->stop(immediate) == 0)
+    if (event->stop(immediate) == 0)
     {
         return true;
     }
@@ -454,21 +454,21 @@ bool EclipsePrivate::CContent_FMOD::Stop(bool immediate)
 // FUNCTION: 0x005BF570
 void EclipsePrivate::CContent_FMOD::SetVolume(float volume)
 {
-    unkD4 = volume;
+    volumeScale = volume;
 }
 
 // From src/Audio/0x005BF580_EclipsePrivate_CContent_FMOD_SetPitchOffset.cpp
 // FUNCTION: 0x005BF580
 void EclipsePrivate::CContent_FMOD::SetPitchOffset(float offset)
 {
-    unkD8 = offset;
+    pitchOffset = offset;
 }
 
 // From src/Audio/0x005BF590_EclipsePrivate_CContent_FMOD_HasEvent.cpp
 // FUNCTION: 0x005BF590
 bool EclipsePrivate::CContent_FMOD::HasEvent(bool anyState)
 {
-    if (unkA8 == 0)
+    if (event == 0)
     {
         return false;
     }
@@ -477,7 +477,7 @@ bool EclipsePrivate::CContent_FMOD::HasEvent(bool anyState)
         return true;
     }
     FMOD_EVENT_STATE state;
-    if (unkA8->getState(&state) != FMOD_OK)
+    if (event->getState(&state) != FMOD_OK)
     {
         return false;
     }
@@ -489,10 +489,10 @@ bool EclipsePrivate::CContent_FMOD::HasEvent(bool anyState)
 // FUNCTION: 0x005BF5D0
 bool EclipsePrivate::CContent_FMOD::IsReady()
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         FMOD_EVENT_STATE state;
-        if (unkA8->getState(&state) == FMOD_OK)
+        if (event->getState(&state) == FMOD_OK)
         {
             unsigned char s = (unsigned char)state;
             if (!(s & 6))
@@ -509,15 +509,15 @@ bool EclipsePrivate::CContent_FMOD::IsReady()
 // FUNCTION: 0x005BF600
 bool EclipsePrivate::CContent_FMOD::FreeEvent()
 {
-    if (unkA8 == 0)
+    if (event == 0)
         return true;
     FMOD::EventGroup *group;
-    if (unkA8->getParentGroup(&group) == FMOD_OK)
+    if (event->getParentGroup(&group) == FMOD_OK)
     {
-        unkA8->stop();
-        if (group->freeEventData(unkA8, true) == FMOD_OK)
+        event->stop();
+        if (group->freeEventData(event, true) == FMOD_OK)
         {
-            unkA8 = 0;
+            event = 0;
             return true;
         }
     }
@@ -557,7 +557,7 @@ void EclipsePrivate::CContent_FMOD::Set3DOrientation(const float *forward)
         locals.pos.x = locals.orient.x;
         locals.pos.y = locals.orient.y;
         locals.pos.z = locals.orient.z;
-        unkA8->set3DAttributes(0, 0, &locals.pos);
+        event->set3DAttributes(0, 0, &locals.pos);
     }
 }
 
@@ -569,7 +569,7 @@ void EclipsePrivate::CContent_FMOD::Set3DVelocity(const float *v)
     if (HasEvent(true))
     {
         FMOD_VECTOR local = {v[0], v[1], v[2]};
-        unkA8->set3DAttributes(0, &local, 0);
+        event->set3DAttributes(0, &local, 0);
     }
 }
 
@@ -578,13 +578,13 @@ void EclipsePrivate::CContent_FMOD::Set3DVelocity(const float *v)
 // FUNCTION: 0x005BF7A0
 bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo *out)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         FMOD::EventParameter *param = 0;
-        int r = unkA8->getParameterByIndex(index, &param);
+        int r = event->getParameterByIndex(index, &param);
         if (r == 0)
         {
-            param->getInfo(0, (char **)out);
+            param->getInfo(0, &out->name);
             param->getRange(&out->rangeMin, &out->rangeMax);
             param->getSeekSpeed(&out->seekSpeed);
             param->getValue(&out->value);
@@ -600,10 +600,10 @@ bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo
 // FUNCTION: 0x005BF820
 bool EclipsePrivate::CContent_FMOD::SetParameterByIndex(int index, const void *param)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         FMOD::EventParameter *p = 0;
-        if (unkA8->getParameterByIndex(index, &p) == 0)
+        if (event->getParameterByIndex(index, &p) == 0)
         {
             const float *rec = (const float *)param;
             p->setSeekSpeed(rec[4]);
@@ -622,9 +622,9 @@ bool EclipsePrivate::CContent_FMOD::GetGroupName(void *outName)
     FMOD::EventGroup *group;
     char *name;
     int idx;
-    if (unkA8 != 0)
+    if (event != 0)
     {
-        if (unkA8->getParentGroup(&group) == FMOD_OK)
+        if (event->getParentGroup(&group) == FMOD_OK)
         {
             if (group->getInfo(&idx, &name) == FMOD_OK)
             {
@@ -650,7 +650,7 @@ bool EclipsePrivate::CContent_FMOD::IsPlaying(bool needChannels)
     if (HasEvent(false))
     {
         unsigned int state;
-        if (unkA8->getState(&state) == 0 && (state & 4) == 0 && (state & 8) != 0)
+        if (event->getState(&state) == 0 && (state & 4) == 0 && (state & 8) != 0)
         {
             if (!needChannels)
             {
@@ -681,7 +681,7 @@ bool EclipsePrivate::CContent_FMOD::GetPlaybackPositionMs(unsigned long long *ou
     unsigned int pos;
     if (HasEvent(false))
     {
-        if (unkA8->getChannelGroup(&group) == FMOD_OK)
+        if (event->getChannelGroup(&group) == FMOD_OK)
         {
             if (group != 0)
             {
@@ -705,7 +705,7 @@ bool EclipsePrivate::CContent_FMOD::SetPlaybackPositionMs(unsigned long long ms)
     if (HasEvent(false))
     {
         FMOD::ChannelGroup *group;
-        if (unkA8->getChannelGroup(&group) == 0 && group != 0)
+        if (event->getChannelGroup(&group) == 0 && group != 0)
         {
             return SetChannelGroupPositionMs(group, (unsigned int)ms);
         }
@@ -721,7 +721,7 @@ bool EclipsePrivate::CContent_FMOD::GetPositionMs(unsigned int *outMs)
     {
         FMOD_EVENT_INFO info;
         memset(&info, 0, sizeof(info));
-        if (unkA8->getInfo(0, 0, &info) == FMOD_OK)
+        if (event->getInfo(0, 0, &info) == FMOD_OK)
         {
             *outMs = info.positionms;
             return true;
@@ -738,7 +738,7 @@ bool EclipsePrivate::CContent_FMOD::GetInfo(float *audibility, int *numInstances
     {
         FMOD_EVENT_INFO info;
         memset(&info, 0, sizeof(info));
-        if (unkA8->getInfo(0, 0, &info) == 0)
+        if (event->getInfo(0, 0, &info) == 0)
         {
             *audibility = info.audibility;
             if (numInstances != 0)
@@ -759,13 +759,13 @@ bool EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance(float maxDistanc
     if (HasEvent(false))
     {
         unsigned int flags;
-        unkA8->getPropertyByIndex(0x10, &flags, 1);
+        event->getPropertyByIndex(0x10, &flags, 1);
         if ((flags & 0x4000000) != 0)
         {
             float scale = 1.0f;
-            unkA8->getPropertyByIndex(0x12, &scale, 0);
+            event->getPropertyByIndex(0x12, &scale, 0);
             maxDistance = maxDistance / scale;
-            int r = unkA8->setPropertyByIndex(0x12, &maxDistance, 1);
+            int r = event->setPropertyByIndex(0x12, &maxDistance, 1);
             return r == 0;
         }
     }
@@ -780,7 +780,7 @@ bool EclipsePrivate::CContent_FMOD::Pause()
     {
         return false;
     }
-    int result = unkA8->setPaused(1);
+    int result = event->setPaused(1);
     return result == 0;
 }
 
@@ -805,7 +805,7 @@ void EclipsePrivate::CContent_FMOD::Set3DPosition(const float *pos)
         v.x = pos[0];
         v.y = pos[1];
         v.z = pos[2];
-        unkA8->set3DAttributes(&v, 0, 0);
+        event->set3DAttributes(&v, 0, 0);
     }
 }
 
@@ -817,7 +817,7 @@ void EclipsePrivate::CContent_FMOD::SetOcclusion(float directOcclusion, float re
     this->reverbOcclusion = reverbOcclusion;
     if (HasEvent(true))
     {
-        unkA8->set3DOcclusion(directOcclusion, reverbOcclusion);
+        event->set3DOcclusion(directOcclusion, reverbOcclusion);
     }
 }
 
@@ -828,7 +828,7 @@ void EclipsePrivate::CContent_FMOD::Set3DPanLevel(float level)
     panLevel = level;
     if (HasEvent(true))
     {
-        unkA8->setPropertyByIndex(0x19, &level, true);
+        event->setPropertyByIndex(0x19, &level, true);
     }
 }
 
@@ -846,7 +846,7 @@ bool EclipsePrivate::CContent_FMOD::ApplyReverbInstance()
             instance = (int)index;
     }
     instance = instance - 1;
-    if (unkCC != 0)
+    if (bypassReverb != 0)
         instance = -1;
     if (eventPath.Find(L"audio_cat", 0) >= 0)
         return true;
@@ -868,19 +868,19 @@ bool EclipsePrivate::CContent_FMOD::GetEventFromSystem(int param_1)
     if (param_1 == 4)
     {
         bool r = ok == 0;
-        unkA8 = ev;
+        event = ev;
         return r;
     }
     if (ok != 0)
     {
-        unkA8 = 0;
+        event = 0;
         return false;
     }
-    FMOD::Event *old = unkA8;
+    FMOD::Event *old = event;
     unkDC = 0;
     if (old != 0)
         old->stop(0);
-    unkA8 = ev;
+    event = ev;
     return true;
 }
 
@@ -904,7 +904,7 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
         return false;
     FMOD::ChannelGroup *channelGroup;
     unsigned int lengthMs;
-    unkA8->getChannelGroup(&channelGroup);
+    event->getChannelGroup(&channelGroup);
     if (GetChannelGroupSoundLengthMs(channelGroup, &lengthMs))
     {
         *out = lengthMs;
@@ -912,13 +912,13 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
     }
     if (flag)
     {
-        unkA8->setPaused(1);
-        if (unkA8->start() == 0)
+        event->setPaused(1);
+        if (event->start() == 0)
         {
             g_fmodSystem->update();
             bool ok = GetChannelGroupSoundLengthMs(channelGroup, &lengthMs);
-            unkA8->stop(1);
-            unkA8->setPaused(0);
+            event->stop(1);
+            event->setPaused(0);
             GetEventFromSystem(false);
             if (ok)
             {
@@ -930,7 +930,7 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
     }
     FMOD_EVENT_INFO info;
     memset(&info, 0, sizeof(info));
-    if (unkA8->getInfo(0, 0, &info) == FMOD_OK)
+    if (event->getInfo(0, 0, &info) == FMOD_OK)
     {
         if (info.lengthms < 0)
         {
@@ -947,10 +947,10 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
 // FUNCTION: 0x005C1EB0
 bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *value)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         ECBase::PoolCharString tmp = name->ToNarrow();
-        int r = ((FMOD::Event *)((void *)unkA8))->getProperty(tmp.c_str(), value, 1);
+        int r = ((FMOD::Event *)((void *)event))->getProperty(tmp.c_str(), value, 1);
         if (r == 0)
             return true;
         return false;
@@ -962,11 +962,11 @@ bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *va
 // FUNCTION: 0x005C1F80
 void *EclipsePrivate::CContent_FMOD::GetParameter(void *param)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         void *out = 0;
         ECBase::PoolCharString name = static_cast<ECBase::ECString *>(param)->ToNarrow();
-        if (unkA8->getParameter(name.c_str(), (FMOD::EventParameter **)&out) == 0)
+        if (event->getParameter(name.c_str(), (FMOD::EventParameter **)&out) == 0)
         {
             return out;
         }
@@ -989,7 +989,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
         if (GetEventFromSystem(4))
         {
             FMOD::EventCategory *category;
-            if (unkA8->getCategory(&category) == 0)
+            if (event->getCategory(&category) == 0)
             {
                 if (category->getInfo(0, &name) == 0)
                 {
@@ -1008,7 +1008,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
 
 // From src/Audio/0x005C3390_EclipsePrivate_CContent_FMOD_LoadEvent.cpp
 // FUNCTION: 0x005C3390
-bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsigned int flag, unsigned char b)
+bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, bool flag, unsigned char b)
 {
     FMOD::EventCategory *cat;
     if (g_fmodEventSystem != 0 && g_fmodUp)
@@ -1016,7 +1016,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsi
         soundDefIndex = -1;
         eventPath = *name;
         int needCh = 0;
-        if ((unsigned char)flag)
+        if (flag)
             needCh = 1;
         if (!GetEventFromSystem(needCh))
         {
@@ -1024,23 +1024,23 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsi
             goto done;
         }
         {
-            unkCD = b;
+            useEventCallback = b;
             name = 0;
-            int r = unkA8->getPropertyByIndex(0x25, &name, 0);
+            int r = event->getPropertyByIndex(0x25, &name, 0);
             if (!r && (int)name < 0x22)
             {
                 name = (const ECBase::ECString *)0x22;
-                unkA8->setPropertyByIndex(0x25, &name, 0);
+                event->setPropertyByIndex(0x25, &name, 0);
             }
-            unkA8->getPropertyByIndex(3, &unkD0, 0);
-            r = unkA8->getCategory(&cat);
+            event->getPropertyByIndex(3, &basePitch, 0);
+            r = event->getCategory(&cat);
             if (!r)
             {
-
-                r = cat->getInfo((int *)r, (char **)&flag);
+                char *label;
+                r = cat->getInfo(0, &label);
                 if (!r)
                 {
-                    unk8C = (const char *)flag;
+                    categoryName = label;
                 }
             }
             return r == 0 ? 1 : 0;
@@ -1054,7 +1054,7 @@ done:
 // FUNCTION: 0x005C3530
 bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool seek)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         FMOD::EventParameter *p = (FMOD::EventParameter *)GetParameter(name);
         if (p != 0)
@@ -1080,7 +1080,7 @@ bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool s
 // FUNCTION: 0x005C35B0
 int EclipsePrivate::CContent_FMOD::GetParameterIndex(void *name)
 {
-    if (unkA8 != 0)
+    if (event != 0)
     {
         FMOD::EventParameter *p = (FMOD::EventParameter *)GetParameter(name);
         if (p != 0)
@@ -1107,11 +1107,11 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     float c;
     float pitch;
     volume = 1.0f;
-    unkA8->getVolume(&volume);
+    event->getVolume(&volume);
     a = 1.0f;
     c = 0.0f;
     d = 1.0f;
-    WStringMap<CategoryData *>::FindResult r = g_audioCategoryTable.Find(unk8C);
+    WStringMap<CategoryData *>::FindResult r = g_audioCategoryTable.Find(categoryName);
     if (r.found)
     {
         CategoryData *n = g_audioCategoryTable.GetFoundValue(r);
@@ -1119,17 +1119,17 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
         d = n->pitch;
         c = n->duckPitch;
     }
-    if (volume != d * a * unkD4)
+    if (volume != d * a * volumeScale)
     {
-        a = d * a * unkD4;
-        unkA8->setVolume(a);
+        a = d * a * volumeScale;
+        event->setVolume(a);
     }
     pitch = 0.0f;
-    int res = unkA8->getPitch(&pitch, FMOD_EVENT_PITCHUNITS_RAW);
-    if (pitch != unkD0 + c + unkD8)
+    int res = event->getPitch(&pitch, FMOD_EVENT_PITCHUNITS_RAW);
+    if (pitch != basePitch + c + pitchOffset)
     {
-        float newPitch = unkD0 + c + unkD8;
-        res = unkA8->setPitch(newPitch, FMOD_EVENT_PITCHUNITS_RAW);
+        float newPitch = basePitch + c + pitchOffset;
+        res = event->setPitch(newPitch, FMOD_EVENT_PITCHUNITS_RAW);
     }
     return res == 0;
 }

@@ -6,6 +6,7 @@ template <> basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
 } // namespace std
 #include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
 {
@@ -15,20 +16,11 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
         _Insert_n(end(), 1, value);
 }
 
-namespace Graphics
-{
-class MaterialEffectPass
-{
-  public:
-    bool Validate();
-};
-} // namespace Graphics
-
 // From src/Rendering/0x00506E40_Graphics_MaterialTechnique_ValidatePasses.cpp
 // FUNCTION: 0x00506E40
 bool Graphics::MaterialTechnique::ValidatePasses()
 {
-    if (unk21 == 1)
+    if (passesLoaded == 1)
     {
         return true;
     }
@@ -41,7 +33,7 @@ bool Graphics::MaterialTechnique::ValidatePasses()
             return false;
         }
     }
-    unk21 = 1;
+    passesLoaded = 1;
     return true;
 }
 
@@ -59,18 +51,18 @@ void *Graphics::MaterialTechnique::GetPass(unsigned int index)
 bool Graphics::MaterialTechnique::Validate()
 {
     if (passes.size() == 0)
-        unk20 = false;
+        isValid = false;
     int count = passes.size();
     for (unsigned i = 0; i < (unsigned)count; ++i)
     {
         MaterialEffectPass *pass = (MaterialEffectPass *)*passes.GetOrDefault(i);
-        if (!pass->Validate())
+        if (!pass->MaterialEffectPass::Validate())
         {
-            unk20 = false;
+            isValid = false;
             break;
         }
     }
-    return unk20;
+    return isValid;
 }
 
 // From
@@ -106,7 +98,7 @@ void Graphics::MaterialTechnique::VisitShaders(void *visitor)
 // From
 // src/Rendering/0x00507080_Graphics_MaterialTechnique_MaterialTechnique.cpp
 // FUNCTION: 0x00507080
-Graphics::MaterialTechnique::MaterialTechnique() : name(), unk20(1), unk21(0), unk22(1), pr(), passes(0)
+Graphics::MaterialTechnique::MaterialTechnique() : name(), isValid(1), passesLoaded(0), canBatch(1), pr(), passes(0)
 {
 }
 
@@ -132,7 +124,7 @@ void Graphics::MaterialTechnique::AddPass(MaterialPass *pass)
     {
         if (!pass->vf1C())
         {
-            unk22 = 0;
+            canBatch = 0;
         }
         reinterpret_cast<VertexStreamMask &>(pr).Merge(*pass->GetVertexStreamMask());
         passes.push_back(pass);

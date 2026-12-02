@@ -17,7 +17,7 @@ class FxArchiveStore : public FxUseAllocator
     virtual bool vf14(const void *, unsigned int);
     virtual void vf18();
     virtual void vf1C();
-    virtual void vf20();
+    virtual int vf20();
     virtual ~FxArchiveStore()
     {
     }

@@ -56,8 +56,18 @@ class AppearanceCache : public TwoDimArrayCache
         Int0 i9C;             // +0x9C own, 2 files [width from tsv]
         Int0 iA0;             // +0xA0 own, 2 files [width from tsv]
         Int100 iA4;           // +0xA4 own, 2 files [width from tsv]
-        Flt2 fA8;             // +0xA8 own, 2 files [width from tsv]
-        Int0 iB0;             // +0xB0 own, 2 files [width from tsv]
+        // +0xA8: the terrain tilt limits, copied whole (12 bytes) by
+        // CCCreature::UpdateTerrainTilt 0x006A7520
+        struct TerrainTilt
+        {
+            float pitchLimit;
+            float rollLimit;
+            int mode;
+            TerrainTilt() : pitchLimit(0.0f), rollLimit(0.0f), mode(0)
+            {
+            }
+        };
+        TerrainTilt terrainTilt; // +0xA8
     };
     virtual AppearanceEntry *CreateEntry();
 };

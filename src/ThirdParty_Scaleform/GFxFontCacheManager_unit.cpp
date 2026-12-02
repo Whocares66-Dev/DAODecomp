@@ -57,9 +57,10 @@ UInt GFxFontCacheManagerImpl::FontSizeRamp[] = {0,  0,  2,  4,  6,  8,  12,  16,
 
 #endif
 
+// FUNCTION: 0x00973FC0
 GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
-    : pRenderer(0), LockAllInFrame(false), RasterCacheWarning(true), VectorCacheWarning(true), MaxVectorCacheSize(512),
-      FauxItalicAngle(0.3f), FauxBoldRatio(0.055f)
+    : pRenderer(0), LockAllInFrame(false), RasterCacheWarning(true), VectorCacheWarning(true), unk18(1), unk1C(1),
+      MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f)
 {
     ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 

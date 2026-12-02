@@ -3,6 +3,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxText.h"
 
 // GASTextFieldCtorFunction: RTTI bases GASCFunctionObject -> GASFunctionObject
 // -> GASObject (+ the GASObjectInterface-side vftable at +0x10). Size 0x34: the
@@ -14,7 +15,13 @@
 class GASTextFieldCtorFunction : public GASCFunctionObject
 {
   public:
+    GASTextFieldCtorFunction(GASStringContext *) : GASCFunctionObject(GASTextFieldProto::GlobalCtor)
+    {
+    }
+
     virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x00929B40
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00929F30
 };
 
 typedef char GASTextFieldCtorFunction_size_check[sizeof(GASTextFieldCtorFunction) == 0x34 ? 1 : -1];

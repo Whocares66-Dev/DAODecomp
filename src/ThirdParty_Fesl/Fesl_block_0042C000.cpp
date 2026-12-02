@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <stdio.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 
 class TagFieldOwner
 {
@@ -7,24 +9,15 @@ class TagFieldOwner
     char pad[0x20];
     int error;
 };
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    virtual void f0();
-    int data[2];
-};
-} // namespace Fesl
-struct Context
+struct FeslConnectContext
 {
     TagFieldOwner *owner;
     int theaterIp[16], messengerIp[16], addressRemapping[256];
     int theaterPort, messengerPort, timeout;
     Fesl::FeslDateTime date;
-    Context(TagFieldOwner *);
+    FeslConnectContext(TagFieldOwner *);
 };
-Context *__fastcall FUN_004227E0(Context *, void *, TagFieldOwner *);
+FeslConnectContext *__fastcall FUN_004227E0(FeslConnectContext *, void *, TagFieldOwner *);
 void __fastcall FUN_00422E30(char *, void *, const char *);
 void FUN_00422CF0(char *, TagFieldOwner *);
 struct FeslWrapper
@@ -168,11 +161,7 @@ struct RemapBuffer
 #pragma pack(pop)
 // Applies connection settings from a successful hello transaction.
 
-// Forwards one argument to the Fesl date-time object.
-struct FeslDateTime
-{
-    void FUN_0042C050(void *arg);
-};
+// Forwards one argument to the hello-response handler.
 
 class CallbackTarget
 {
@@ -188,7 +177,7 @@ class FeslObject
 };
 class FeslContext;
 void FUN_004277E0(FeslContext *, const char *, unsigned);
-struct Entry
+struct FeslTelemetryEntry
 {
     unsigned ut, pt;
     const char *k;
@@ -210,7 +199,7 @@ extern char *DAT_00BF1940;
 void __fastcall FUN_00427C70(void *, void *, FeslBuf *, const char *, unsigned, unsigned, int, int);
 // Builds a game message and forwards its attributes.
 
-struct Data
+struct FeslOwnerId
 {
     unsigned lo, hi, type;
 };
@@ -277,11 +266,11 @@ struct ClockVtable
     void *unk10;
     void(__thiscall *end)(void *);
 };
-struct Clock
+struct FeslClock
 {
     ClockVtable *vtable;
 };
-extern Clock PTR_PTR_00bf1dd4;
+extern FeslClock PTR_PTR_00bf1dd4;
 struct LoggerVtable
 {
     void *unk0[5];
@@ -328,7 +317,7 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
     FeslState *state = (FeslState *)wrapper.f3();
     if (fields->error == 0)
     {
-        Context context(fields);
+        FeslConnectContext context(fields);
         DAT_00C1DA20->f35(&context.date);
         FeslConnection *connection = state->connection;
         connection->f5((char *)context.theaterIp, context.theaterPort);
@@ -372,9 +361,9 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
-void __cdecl FUN_0042C2B0(void *arg, FeslDateTime *object)
+void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
 {
-    object->FUN_0042C050(arg);
+    object->FUN_0042C050((TagFieldOwner *)arg);
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
@@ -386,7 +375,7 @@ void __cdecl FUN_0042C2C0(void *value, void *userData)
 
 // From src/ThirdParty_Fesl/0x0042C2E0_FUN_0042C2E0.cpp
 // FUNCTION: 0x0042C2E0
-void FUN_0042C2E0(FeslObject *object, const char *prefix, Entry *entries, unsigned count)
+void FUN_0042C2E0(FeslObject *object, const char *prefix, FeslTelemetryEntry *entries, unsigned count)
 {
     struct Buffer
     {
@@ -435,7 +424,7 @@ void __fastcall FUN_0042C4A0(void *self, void *, FeslBuf *buf, char *session, ch
 
 // From src/ThirdParty_Fesl/0x0042C910_FUN_0042C910.cpp
 // FUNCTION: 0x0042C910
-void __stdcall FUN_0042C910(Message *msg, char *session, Data *owner, int a, int b)
+void __stdcall FUN_0042C910(Message *msg, char *session, FeslOwnerId *owner, int a, int b)
 {
     struct
     {

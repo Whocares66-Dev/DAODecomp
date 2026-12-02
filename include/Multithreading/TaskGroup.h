@@ -19,17 +19,14 @@ class TaskGroup : public Task
     virtual int GetStageCount();                // slot 4, 0x0045F4E0: tasks.size() (folded)
     virtual const wchar_t *GetName();           // slot 5, 0x004D7E30: L"TaskGroup"
 
-    void RunNextTask(); // 0x004D7C40: claims the next task index from unk1C and
-                        // runs it
-    void Wait();        // 0x004D7CD0: runs tasks until none is left, then waits for
-                        // unk18 and the running count unk20
-    void Begin();       // 0x004D7D60: unk1C = count - 1, unk20 = count (both
-                        // AtomicInt::Exchange)
+    void RunNextTask(); // 0x004D7C40
+    void Wait();        // 0x004D7CD0
+    void Begin();       // 0x004D7D60
 
-    bool unk18;                       // +0x18, set by the constructor
-    bool unk19;                       // +0x19, set by the constructor
-    AtomicInt unk1C;                  // +0x1C, Exchange(-1) in the constructor
-    AtomicInt unk20;                  // +0x20, Exchange(count) in Begin; 0 in the constructor
+    bool queueRemovalAcknowledged;    // +0x18
+    bool removedFromQueue;            // +0x19
+    AtomicInt nextTaskIndex;          // +0x1C
+    AtomicInt outstandingTaskCount;   // +0x20
     ECBase::ECDynArray<Task *> tasks; // +0x24
 };
 } // namespace Multithreading

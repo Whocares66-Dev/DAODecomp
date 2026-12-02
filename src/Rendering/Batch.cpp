@@ -2,7 +2,7 @@
 
 // From src/Rendering/0x00870890_Graphics_Batch_Batch.cpp
 // FUNCTION: 0x00870890
-Graphics::Batch::Batch(int a, bool b) : unk8(a), indexed(b)
+Graphics::Batch::Batch(int flags, bool indexed) : flags(flags), indexed(indexed)
 {
 }
 

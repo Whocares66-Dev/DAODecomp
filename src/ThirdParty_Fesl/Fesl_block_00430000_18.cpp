@@ -1,4 +1,4 @@
-struct State
+struct FeslState
 {
     int pad[29];
     int unk74;
@@ -11,7 +11,7 @@ struct Param
 struct FeslObject
 {
     int pad00;
-    State *state;
+    FeslState *state;
     int pad08[2];
     int unk10;
     unsigned char active;
@@ -54,7 +54,7 @@ struct FeslWrapper
 // FUNCTION: 0x00432D10
 void *FeslObject::FUN_00432D10(Param *param)
 {
-    State *s = state;
+    FeslState *s = state;
     if (param != 0)
     {
         s->unk74 = 3;

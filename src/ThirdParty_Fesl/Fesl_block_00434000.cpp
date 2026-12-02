@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "Stub.h"
 #include <stddef.h>
+#include "Fesl/FeslDateTime.h"
 #include <new>
 #include <string.h>
 #include <intrin.h>
@@ -171,6 +172,8 @@ struct FeslObject
     FeslObject();
     FeslObject *FUN_00435190(int, int);
     FeslObject *FUN_00435070();
+    ~FeslObject();
+    FeslObject *vfunction3(unsigned char flags);
 };
 // Initializes the object and its buffer and allocates its associated state.
 
@@ -225,15 +228,6 @@ typedef struct
 void __fastcall FUN_00433800(void *);
 // Initializes the vector storage and reserves space when requested.
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    ~FeslDate();
-    FeslDate *vfunction3(unsigned char flags);
-};
-} // namespace Fesl
 namespace FESL
 {
 void Free(void *p, int size);
@@ -449,15 +443,10 @@ class FeslUnknown_00437910
 };
 } // namespace Fesl
 
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime &operator=(const FeslDateTime &);
-};
 struct FeslRecord
 {
     int a, b, c, d;
-    FeslDateTime date;
+    Fesl::FeslDateTime date;
     int e;
     unsigned char bytes20[0x20];
     unsigned char bytes40[0x20];
@@ -487,24 +476,17 @@ struct FeslData
     Group *unkE4;
 };
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[28];
-    FeslDateTime(const FeslDateTime &);
-};
-} // namespace Fesl
 struct FeslPacketCopy
 {
     int data[28];
+    FeslPacketCopy(const FeslPacketCopy &);
     FeslPacketCopy *copy(const FeslPacketCopy &);
 };
 struct Node
 {
     Node *next;
     Node *prev;
-    Fesl::FeslDateTime value;
+    FeslPacketCopy value;
 };
 
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
@@ -757,9 +739,9 @@ void __fastcall FUN_00435990(FeslVectorData **self, void *, int count)
 
 // From src/ThirdParty_Fesl/0x00435C30_FUN_00435C30.cpp
 // FUNCTION: 0x00435C30
-Fesl::FeslDate *Fesl::FeslDate::vfunction3(unsigned char flags)
+FeslObject *FeslObject::vfunction3(unsigned char flags)
 {
-    this->~FeslDate();
+    this->~FeslObject();
     if ((flags & 1) != 0)
         FESL::Free(this, 0x1b8);
     return this;
@@ -914,24 +896,24 @@ void __fastcall FUN_00437C20(FeslData *self, void *, int unused)
 // From src/ThirdParty_Fesl/0x00437E70_FUN_00437E70.cpp
 // Sorts records in a linked range using the supplied comparison.
 // FUNCTION: 0x00437E70
-void FUN_00437E70(Node *first, Node *last, bool(__cdecl *compare)(Fesl::FeslDateTime, Fesl::FeslDateTime))
+void FUN_00437E70(Node *first, Node *last, bool(__cdecl *compare)(FeslPacketCopy, FeslPacketCopy))
 {
     if (first != last)
     {
         for (Node *i = first->next; i != last; i = i->next)
         {
-            Fesl::FeslDateTime value(i->value);
+            FeslPacketCopy value(i->value);
             Node *previous = i->prev;
             Node *current = i;
             while (current != first)
             {
                 if (!compare(value, previous->value))
                     break;
-                ((FeslPacketCopy *)&current->value)->copy(*(FeslPacketCopy *)&previous->value);
+                current->value.copy(previous->value);
                 current = current->prev;
                 previous = previous->prev;
             }
-            ((FeslPacketCopy *)&current->value)->copy(*(FeslPacketCopy *)&value);
+            current->value.copy(value);
         }
     }
 }

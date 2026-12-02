@@ -11,6 +11,116 @@ static __forceinline int HasShapeEdge(UByte record, UByte endOfShape, UByte edge
     return 0;
 }
 
+static const UByte DAT_00B4C0C0[33] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+                                       3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
+
+// Reads an unsigned integer of the given bit width from a bitstream context.
+// FUNCTION: 0x00944A30
+static UInt FUN_00944A30(GFxStreamContext *ctx, UInt bitcount)
+{
+    UInt curBit = ctx->CurBitIndex;
+    UInt mask = (1 << (8 - curBit)) - 1;
+    UInt bits = curBit + bitcount;
+    UInt v;
+    UInt shift;
+
+    switch (DAT_00B4C0C0[bitcount])
+    {
+    case 0:
+        return 0;
+    case 1:
+        if (bits <= 8)
+        {
+            v = ctx->pData[ctx->CurByteIndex] & mask;
+            shift = 8 - bits;
+        }
+        else
+        {
+            v = ((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1];
+            ctx->CurByteIndex += 1;
+            shift = 16 - bits;
+        }
+        break;
+    case 2:
+        if (bits <= 16)
+        {
+            v = ((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1];
+            ctx->CurByteIndex += 1;
+            shift = 16 - bits;
+        }
+        else
+        {
+            v = ((((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1]) << 8) |
+                ctx->pData[ctx->CurByteIndex + 2];
+            ctx->CurByteIndex += 2;
+            shift = 24 - bits;
+        }
+        break;
+    case 3:
+        if (bits <= 24)
+        {
+            v = ((((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1]) << 8) |
+                ctx->pData[ctx->CurByteIndex + 2];
+            ctx->CurByteIndex += 2;
+            shift = 24 - bits;
+        }
+        else
+        {
+            v = ((((((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1]) << 8) |
+                  ctx->pData[ctx->CurByteIndex + 2])
+                 << 8) |
+                ctx->pData[ctx->CurByteIndex + 3];
+            ctx->CurByteIndex += 3;
+            shift = 32 - bits;
+        }
+        break;
+    case 4:
+        if (bits <= 32)
+        {
+            v = ((((((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1]) << 8) |
+                  ctx->pData[ctx->CurByteIndex + 2])
+                 << 8) |
+                ctx->pData[ctx->CurByteIndex + 3];
+            ctx->CurByteIndex += 4;
+            shift = 32 - bits;
+        }
+        else
+        {
+            v = ((((((ctx->pData[ctx->CurByteIndex] & mask) << 8) | ctx->pData[ctx->CurByteIndex + 1]) << 8) |
+                  ctx->pData[ctx->CurByteIndex + 2])
+                 << 8) |
+                ctx->pData[ctx->CurByteIndex + 3];
+            ctx->CurByteIndex += 4;
+            UInt rem = bits - 32;
+            v = (v << rem) | (ctx->pData[ctx->CurByteIndex] >> (8 - rem));
+            ctx->CurBitIndex = rem;
+            return v;
+        }
+        break;
+    default:
+        v = 0;
+        shift = 0;
+        break;
+    }
+
+    if (shift != 0)
+    {
+        v >>= shift;
+        ctx->CurBitIndex = 8 - shift;
+    }
+    else
+    {
+        ctx->CurByteIndex += 1;
+        ctx->CurBitIndex = 0;
+    }
+    return v;
+}
+
+UInt Keep_Caller(GFxStreamContext *ctx, UInt n)
+{
+    return FUN_00944A30(ctx, n);
+}
+
 // FUNCTION: 0x00944BD0
 GFxSwfPathData::PathsIterator::PathsIterator(const PathsIterator &other)
     : Stream(other.Stream), Fill0(other.Fill0), Fill1(other.Fill1), Line(other.Line), Record(other.Record),
@@ -20,6 +130,194 @@ GFxSwfPathData::PathsIterator::PathsIterator(const PathsIterator &other)
       CurEdgesCount(other.CurEdgesCount), CurPathsCount(other.CurPathsCount), Ax(other.Ax), Ay(other.Ay), Cx(other.Cx),
       Cy(other.Cy), Dx(other.Dx), Dy(other.Dy), Sfactor(other.Sfactor), PathFlags(other.PathFlags)
 {
+}
+
+// Signed bit-field read: sign-extends the unsigned value from its top bit.
+static GINLINE SInt ReadSInt(GFxStreamContext &ctx, UInt bitcount)
+{
+    SInt32 v = (SInt32)FUN_00944A30(&ctx, bitcount);
+    UInt mask = 1 << (bitcount - 1);
+    if (mask & v)
+        v |= (-1 << bitcount);
+    return v;
+}
+
+// Decodes the next SWF shape record and advances the path iterator.
+// Codegen notes (VC8 register colouring, see scratch notes): the function-scope stream pointer `in` is used by three
+// reads only (move-bit count, line-style count, line-bit width); the other reads go through the member. The `mask`
+// local in ReadSInt and the six edge-delta locals below are needed as named locals: the colouring tie-breaks follow
+// the function's local-symbol count.
+// FUNCTION: 0x00944C90
+void GFxSwfPathData::PathsIterator::ReadNext()
+{
+    GFxStreamContext *in = &Stream;
+    do
+    {
+        int typeFlagVar = Stream.ReadUInt1();
+        if (typeFlagVar == 0)
+        {
+            int flagsVar = Stream.ReadUInt5();
+            if (flagsVar == 0)
+            {
+                Record = Rec_EndOfShape;
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+                break;
+            }
+            if (flagsVar & 0x01)
+            {
+                Record = Rec_NonEdge;
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+
+                UInt numMoveBitsVar = in->ReadUInt5();
+                MoveX = ReadSInt(Stream, numMoveBitsVar);
+                MoveY = ReadSInt(Stream, numMoveBitsVar);
+            }
+            if ((flagsVar & 0x02) && NumFillBits > 0)
+            {
+                Record = Rec_NonEdge;
+
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+
+                UInt styleVar = FUN_00944A30(&Stream, NumFillBits);
+                if (styleVar > 0)
+                {
+                    styleVar += FillBase;
+                }
+                Fill0 = styleVar;
+            }
+            if ((flagsVar & 0x04) && NumFillBits > 0)
+            {
+                Record = Rec_NonEdge;
+
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+
+                int styleVar = FUN_00944A30(&Stream, NumFillBits);
+                if (styleVar > 0)
+                {
+                    styleVar += FillBase;
+                }
+                Fill1 = styleVar;
+            }
+            if ((flagsVar & 0x08) && NumLineBits > 0)
+            {
+                Record = Rec_NonEdge;
+
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+
+                int styleVar = FUN_00944A30(&Stream, NumLineBits);
+                if (styleVar > 0)
+                {
+                    styleVar += LineBase;
+                }
+                Line = styleVar;
+            }
+            if (flagsVar & 0x10)
+            {
+                Record = Rec_NewShape;
+
+                if (CurPathsCount > 0)
+                {
+                    ++ShapesCount;
+                    CurPathsCount = 0;
+                }
+                if (CurEdgesCount > 0)
+                {
+                    ++PathsCount;
+                    CurEdgesCount = 0;
+                    ++CurPathsCount;
+                }
+
+                Fill0 = Fill1 = Line = 0;
+
+                Stream.Align();
+                UInt fsnVar = Stream.ReadU8();
+                if (fsnVar == 0xFF && PathFlags & Flags_HasExtendedFillNum)
+                    fsnVar = Stream.ReadU16();
+                UInt lsnVar = in->ReadU8();
+                if (lsnVar == 0xFF)
+                    lsnVar = Stream.ReadU16();
+                FillBase = CurFillStylesNum;
+                LineBase = CurLineStylesNum;
+                CurFillStylesNum += fsnVar;
+                CurLineStylesNum += lsnVar;
+
+                NumFillBits = Stream.ReadUInt4();
+                NumLineBits = in->ReadUInt4();
+            }
+        }
+        else
+        {
+            int edgeFlagVar = Stream.ReadUInt1();
+            ++CurEdgesCount;
+            if (edgeFlagVar == 0)
+            {
+                UInt numbitsVar = 2 + Stream.ReadUInt4();
+                SInt cxVar = ReadSInt(Stream, numbitsVar);
+                Cx = cxVar;
+                SInt cyVar = ReadSInt(Stream, numbitsVar);
+                Cy = cyVar;
+                SInt axVar = ReadSInt(Stream, numbitsVar);
+                Ax = axVar;
+                SInt ayVar = ReadSInt(Stream, numbitsVar);
+                Ay = ayVar;
+
+                Record = Rec_CurveEdge;
+            }
+            else
+            {
+                UInt numbitsVar = 2 + Stream.ReadUInt4();
+                int lineFlagVar = Stream.ReadUInt1();
+
+                Dx = 0, Dy = 0;
+                if (lineFlagVar)
+                {
+                    SInt dxVar = ReadSInt(Stream, numbitsVar);
+                    Dx = dxVar;
+                    SInt dyVar = ReadSInt(Stream, numbitsVar);
+                    Dy = dyVar;
+                }
+                else
+                {
+                    int vertFlagVar = Stream.ReadUInt1();
+                    if (vertFlagVar == 0)
+                    {
+                        Dx = ReadSInt(Stream, numbitsVar);
+                    }
+                    else
+                    {
+                        Dy = ReadSInt(Stream, numbitsVar);
+                    }
+                }
+
+                Record = Rec_StraightEdge;
+            }
+        }
+    } while (0);
 }
 
 // FUNCTION: 0x00945810

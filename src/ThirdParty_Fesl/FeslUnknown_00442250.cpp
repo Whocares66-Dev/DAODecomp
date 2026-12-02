@@ -8,18 +8,18 @@ FeslUnknown_00442250::Iterator FeslUnknown_00442250::FUN_00442250(const FeslUnkn
 {
     const FeslUnknown_004424B0 *needle = &key;
     FeslTreeNode *end = &sentinel;
-    FeslTreeNode *node = sentinel.parent;
+    FeslTreeNode *node = sentinel.mpNodeParent;
     FeslTreeNode *found = &sentinel;
     while (node)
     {
         if (!(static_cast<Node *>(node)->value < *needle))
         {
             found = node;
-            node = node->right;
+            node = node->mpNodeLeft;
         }
         else
         {
-            node = node->left;
+            node = node->mpNodeRight;
         }
     }
     if (found != end && !(*needle < static_cast<Node *>(found)->value))
@@ -30,19 +30,19 @@ FeslUnknown_00442250::Iterator FeslUnknown_00442250::FUN_00442250(const FeslUnkn
 // FUNCTION: 0x00442400
 FeslUnknown_00442250::InsertResult FeslUnknown_00442250::FUN_00442400(const FeslUnknown_004424B0 &key, int unused)
 {
-    FeslTreeNode *node = sentinel.parent;
+    FeslTreeNode *node = sentinel.mpNodeParent;
     FeslTreeNode *parent = &sentinel;
     bool less = true;
     while (node)
     {
         less = key < static_cast<Node *>(node)->value;
         parent = node;
-        node = less ? node->right : node->left;
+        node = less ? node->mpNodeLeft : node->mpNodeRight;
     }
     node = parent;
     if (less)
     {
-        if (parent != sentinel.right)
+        if (parent != sentinel.mpNodeLeft)
         {
             parent = FUN_00421120(parent);
         }
@@ -65,24 +65,24 @@ FeslUnknown_00442250 &FeslUnknown_00442250::operator=(const FeslUnknown_00442250
 {
     if (this != &other)
     {
-        FUN_00442330(sentinel.parent);
-        sentinel.left = &sentinel;
-        sentinel.right = &sentinel;
-        sentinel.parent = 0;
-        sentinel.color = 0;
+        FUN_00442330(sentinel.mpNodeParent);
+        sentinel.mpNodeRight = &sentinel;
+        sentinel.mpNodeLeft = &sentinel;
+        sentinel.mpNodeParent = 0;
+        sentinel.mColor = 0;
         count = 0;
-        if (other.sentinel.parent)
+        if (other.sentinel.mpNodeParent)
         {
-            FeslTreeNode *root = FUN_00442EE0(other.sentinel.parent, &sentinel);
-            sentinel.parent = root;
-            FeslTreeNode *node = sentinel.parent;
-            while (node->left)
-                node = node->left;
-            sentinel.left = node;
-            node = sentinel.parent;
-            while (node->right)
-                node = node->right;
-            sentinel.right = node;
+            FeslTreeNode *root = FUN_00442EE0(other.sentinel.mpNodeParent, &sentinel);
+            sentinel.mpNodeParent = root;
+            FeslTreeNode *node = sentinel.mpNodeParent;
+            while (node->mpNodeRight)
+                node = node->mpNodeRight;
+            sentinel.mpNodeRight = node;
+            node = sentinel.mpNodeParent;
+            while (node->mpNodeLeft)
+                node = node->mpNodeLeft;
+            sentinel.mpNodeLeft = node;
             count = other.count;
         }
     }

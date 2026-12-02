@@ -1,19 +1,18 @@
 #pragma once
 #include "Messages/GameMessage.h"
-#include <xstring>
-#include "GUI/RunConsoleCommandMessage.h"
+#include "ECBase/ECString.h"
 class TakeScreenshotMessage : public Messages::GameMessage
 {
   public:
-    TakeScreenshotMessage();
-    TakeScreenshotMessage(const TakeScreenshotMessage &);
-    virtual void *GetType();
-    virtual void *Clone();
-    virtual void InitType();
+    TakeScreenshotMessage();                              // 0x00650CE0
+    TakeScreenshotMessage(const TakeScreenshotMessage &); // 0x00650E50
+    virtual void *GetType();                              // 0x00650D60
+    virtual void *Clone();                                // 0x00658C50
+    virtual void InitType();                              // 0x00650DA0
     virtual void vf0C();
-    virtual ~TakeScreenshotMessage();
-    virtual void Read(void *);
-    virtual void *GetName();
+    virtual ~TakeScreenshotMessage(); // 0x00650EF0
+    virtual void Read(void *);        // 0x00650E00
+    virtual void *GetName();          // 0x00658EB0
     virtual void vf1C();
     virtual void vf20();
     virtual void vf24();
@@ -23,7 +22,7 @@ class TakeScreenshotMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
-    bool flag4;
-    std::wstring name8, name24, name40, name5c;
+    static void *Create(); // 0x00779470
+    bool hideInterface;
+    ECBase::ECString title, description, screenshotType, storyEventIdText;
 };

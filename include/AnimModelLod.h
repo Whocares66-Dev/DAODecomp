@@ -7,6 +7,10 @@
 
 class AnimModel;
 class Resources;
+namespace GraphicsStructures
+{
+class Morph;
+}
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -32,8 +36,8 @@ class AnimModelLod : public std::vector<void *>
         ECBase::ECDynArray<Multithreading::SynchSafePointer<int> > ptrs;
         Multithreading::SynchSafePointer<int> ptrA;
         Multithreading::SynchSafePointer<int> ptrB;
-        unsigned int unk4C;
-        bool unk50;
+        unsigned int nextResourceIndex;
+        bool resourcesReady;
     };
     __forceinline void **At(unsigned i)
     {
@@ -47,13 +51,13 @@ class AnimModelLod : public std::vector<void *>
     }
     __forceinline bool TryPollResult(AnimModel *&result)
     {
-        if (unk1D == true)
+        if (taskFinished == true)
         {
-            if (!unk10)
+            if (!constructTask)
                 return false;
-            result = (AnimModel *)((GraphicsStructures::ConstructTask *)unk10)->unk18;
-            delete unk10;
-            unk10 = 0;
+            result = (AnimModel *)constructTask->unk18;
+            delete constructTask;
+            constructTask = 0;
         }
         else
         {
@@ -64,13 +68,16 @@ class AnimModelLod : public std::vector<void *>
     bool Poll(AnimModel **);
     void DestroyEntries(bool);
     ~AnimModelLod();
-    AnimModelLod(const std::wstring &, int, int, int, int);
-    AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<int>, int, int, int, int,
-                 int);
+    AnimModelLod(const ECBase::ECString &, int, int, int, int); // 0x00A6DA00
+    // 0x00A6DB20: the morph by value (AnimModelLods::RequestLodModel 0x00A68430
+    // copies GraphicsStructures::Object::GetMorphSafePointer's through
+    // SynchSafePointer<Morph>'s copy constructor 0x0054EB00)
+    AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<GraphicsStructures::Morph>,
+                 bool, int, int, int, int);
     static void *s_defaultEntry;
-    Multithreading::Task *unk10;
-    Multithreading::Event unk14;
+    GraphicsStructures::ConstructTask *constructTask;
+    Multithreading::Event taskFinishedEvent;
     unsigned int flags;
-    bool unk1C;
-    bool unk1D;
+    bool taskQueued;
+    bool taskFinished;
 };

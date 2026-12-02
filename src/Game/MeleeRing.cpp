@@ -96,15 +96,15 @@ bool __stdcall MeleeRing::PlaceFree(void *place, unsigned int id, bool nearOK)
     MeleeRing::Place *p = (MeleeRing::Place *)place;
     if (p->disabled)
         return false;
-    if (p->blocked && !nearOK)
+    if (p->nearOnly && !nearOK)
         return false;
     if (p->slot.id != 0xffffffff && p->slot.id != id)
         return false;
-    if (p->slot14 != 0xffffffff && p->slot14 != id)
+    if (p->bodyMarginId != 0xffffffff && p->bodyMarginId != id)
         return false;
-    if (p->slot1c != 0xffffffff && p->slot1c != id)
+    if (p->claimMarginId != 0xffffffff && p->claimMarginId != id)
         return false;
-    if (p->slot18 != 0xffffffff && p->slot18 != id)
+    if (p->claimId != 0xffffffff && p->claimId != id)
         return false;
     return true;
 }
@@ -642,14 +642,14 @@ void MeleeRing::Clear()
     for (unsigned int i = 0; i < places.Size();)
     {
         PlaceAt(i)->disabled = false;
-        PlaceAt(i)->unk9 = false;
+        PlaceAt(i)->nearOnly = false;
         Place *p = PlaceAt(i);
         Slot *s = &p->slot;
         s->val = 65505.0f;
         s->id = -1;
-        PlaceAt(i)->unk14 = -1;
-        PlaceAt(i)->unk18 = -1;
-        PlaceAt(i++)->unk1C = -1;
+        PlaceAt(i)->bodyMarginId = -1;
+        PlaceAt(i)->claimId = -1;
+        PlaceAt(i++)->claimMarginId = -1;
     }
 }
 

@@ -1,5 +1,7 @@
 #include "Animation/ModelAnimationTree.h"
+#include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
+#include <math.h>
 
 using namespace Animation;
 
@@ -37,13 +39,13 @@ void ModelAnimationTree::Entry::RetireIfFinished(void *model, unsigned int flags
     if (alive)
     {
         float zero = 0.0f;
-        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.unk4 > zero;
+        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.currentWeight > zero;
         unsigned char keepByte = (unsigned char)keep;
-        *(unsigned char *)&alive = keepByte;
+        alive = keepByte;
         if (!keepByte)
         {
             tween.SetImmediate(0.0f);
-            unk24 = -1.0f;
+            notifyTime = -1.0f;
             ((GraphicsStructures::Object *)model)->ReleaseTrackRow(clipId);
             clipId = 0xffff;
         }
@@ -73,6 +75,34 @@ ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchS
     previousTime = 0;
     playhead = 0;
     clipId = 0xffff;
-    unk28 = -1;
-    unk24 = -1.0f;
+    eventIndex = -1;
+    notifyTime = -1.0f;
+}
+
+// FUNCTION: 0x00811D10
+void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, void *nodeName, unsigned int flags, double dt)
+{
+    if (!IsValid())
+        return;
+
+    int position = playhead;
+    const unsigned int cycles = static_cast<unsigned int>(floor(dt / GetClipLength()));
+    const int cycleTicks = cycles * 65535;
+    if (rate >= 0.0f)
+    {
+        if (playhead < static_cast<unsigned short>(previousTime))
+            position += 65535;
+        position += cycleTicks;
+    }
+    else
+    {
+        if (playhead > static_cast<unsigned short>(previousTime))
+            position -= 65535;
+        position -= cycleTicks;
+    }
+
+    eventIndex = reinterpret_cast<ModelAnimation *>(Get())->SweepEvents(
+        reinterpret_cast<unsigned int>(sink), static_cast<const wchar_t *>(nodeName), dt,
+        (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
+        (flags & 1) == 0, tween.currentWeight > 0.0f);
 }

@@ -25,6 +25,9 @@ class GSemaphore;
 
 #ifndef GFC_NO_THREADSUPPORT
 
+// The exe's layout: vptr only; vftable 5 slots (destructor, CanAcquire,
+// TryAcquire, TryAcquireCommit, TryAcquireCancel; the four fold into
+// Stub::ReturnTrue 0x004137C0).
 class GAcquireInterface
 {
   public:
@@ -40,9 +43,10 @@ class GAcquireInterface
 
     GEXPORT virtual bool TryAcquireCancel();
 
-    GEXPORT static bool AcquireMultipleObjects(GWaitable **waitList, UInt waitCount, UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT static bool AcquireMultipleObjects(GWaitable **waitList, UInt waitCount,
+                                               UInt delay = GFC_WAIT_INFINITE); // 0x00417D20
 
-    GEXPORT static SInt AcquireOneOfMultipleObjects(GWaitable **waitList, UInt waitCount,
+    GEXPORT static SInt AcquireOneOfMultipleObjects(GWaitable **waitList, UInt waitCount, // 0x00417F10
                                                     UInt delay = GFC_WAIT_INFINITE);
 };
 
@@ -53,9 +57,11 @@ class GDefaultAcquireInterface : public GAcquireInterface
     {
     }
 
-    GEXPORT static GDefaultAcquireInterface *GetDefaultAcquireInterface();
+    GEXPORT static GDefaultAcquireInterface *GetDefaultAcquireInterface(); // 0x00417290
 };
 
+// The exe's layout: GRefCountBaseImpl (0x10) + pHandlers at +0x10 = 0x14;
+// vftable 3 slots (destructor, IsSignaled, GetAcquireInterface).
 class GWaitable : public GRefCountBase<GWaitable>
 {
   public:
@@ -114,21 +120,21 @@ class GWaitable : public GRefCountBase<GWaitable>
             RefCount++;
         }
 
-        GEXPORT void Release();
+        GEXPORT void Release(); // 0x004176B0
 
-        GEXPORT void CallWaitHandlers();
+        GEXPORT void CallWaitHandlers(); // 0x004175D0
     };
 
     HandlerArray *pHandlers;
 
   public:
-    GWaitable(bool enable) throw();
+    GWaitable(bool enable) throw(); // 0x00417550
 
     GWaitable(bool enable, GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl = 0) throw();
 
-    virtual ~GWaitable() throw();
+    virtual ~GWaitable() throw(); // 0x004176F0
 
-    GEXPORT void CallWaitHandlers();
+    GEXPORT void CallWaitHandlers(); // 0x00417690
 
     class CallableHandlers
     {
@@ -153,20 +159,22 @@ class GWaitable : public GRefCountBase<GWaitable>
             phArg->pArray = pHandlers;
     }
 
-    GEXPORT bool AddWaitHandler(WaitHandler handler, void *pdata);
-    GEXPORT bool RemoveWaitHandler(WaitHandler handler, void *pdata);
+    GEXPORT bool AddWaitHandler(WaitHandler handler, void *pdata);    // 0x004173C0
+    GEXPORT bool RemoveWaitHandler(WaitHandler handler, void *pdata); // 0x00417420
 
-    GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE); // 0x00417BC0
 
-    GEXPORT bool Acquire(UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT bool Acquire(UInt delay = GFC_WAIT_INFINITE); // 0x00418100
 
     GEXPORT virtual bool IsSignaled() const;
 
-    GEXPORT virtual GAcquireInterface *GetAcquireInterface();
+    GEXPORT virtual GAcquireInterface *GetAcquireInterface(); // 0x004172C0
 };
 
 class GMutexImpl;
 
+// The exe's layout: GWaitable (0x14), GAcquireInterface vptr at +0x14, pImpl
+// (GMutexImpl, gfx/GThreads_win32.h) at +0x18 = 0x1C.
 class GMutex : public GWaitable, public GAcquireInterface
 {
     friend class GWaitConditionImpl;
@@ -175,22 +183,22 @@ class GMutex : public GWaitable, public GAcquireInterface
     GMutexImpl *pImpl;
 
   public:
-    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0) throw();
-    GEXPORT ~GMutex() throw();
+    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0) throw(); // 0x00418220
+    GEXPORT ~GMutex() throw();                                      // 0x004186D0
 
-    GEXPORT void Lock();
-    GEXPORT bool TryLock();
-    GEXPORT void Unlock();
+    GEXPORT void Lock();    // 0x00418270
+    GEXPORT bool TryLock(); // 0x00418280
+    GEXPORT void Unlock();  // 0x00418A90
 
-    GEXPORT bool IsLockedByAnotherThread();
+    GEXPORT bool IsLockedByAnotherThread(); // 0x00418AA0
 
-    GEXPORT virtual bool IsSignaled() const;
-    GEXPORT virtual GAcquireInterface *GetAcquireInterface();
+    GEXPORT virtual bool IsSignaled() const;                  // 0x00418290
+    GEXPORT virtual GAcquireInterface *GetAcquireInterface(); // 0x00418AB0
 
-    GEXPORT virtual bool CanAcquire();
-    GEXPORT virtual bool TryAcquire();
-    GEXPORT virtual bool TryAcquireCommit();
-    GEXPORT virtual bool TryAcquireCancel();
+    GEXPORT virtual bool CanAcquire();       // 0x00418AC0
+    GEXPORT virtual bool TryAcquire();       // 0x004182A0
+    GEXPORT virtual bool TryAcquireCommit(); // folded into 0x004137C0
+    GEXPORT virtual bool TryAcquireCancel(); // 0x00418AD0
 
     class Locker
     {
@@ -210,6 +218,7 @@ class GMutex : public GWaitable, public GAcquireInterface
 
 class GWaitConditionImpl;
 
+// The exe's layout: pImpl (GWaitConditionImpl, gfx/GThreads_win32.h) = 4.
 class GWaitCondition
 {
     friend class GWaitConditionImpl;
@@ -217,16 +226,18 @@ class GWaitCondition
     GWaitConditionImpl *pImpl;
 
   public:
-    GEXPORT GWaitCondition() throw();
-    GEXPORT ~GWaitCondition() throw();
+    GEXPORT GWaitCondition() throw();  // 0x004185B0
+    GEXPORT ~GWaitCondition() throw(); // 0x00418710
 
-    GEXPORT bool Wait(GMutex *pmutex, UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT bool Wait(GMutex *pmutex, UInt delay = GFC_WAIT_INFINITE); // 0x004185E0
 
-    GEXPORT void Notify();
+    GEXPORT void Notify(); // 0x004185F0
 
-    GEXPORT void NotifyAll();
+    GEXPORT void NotifyAll(); // 0x00418600
 };
 
+// The exe's layout: GWaitable (0x14), GAcquireInterface vptr +0x14, State
+// +0x18, Temporary +0x19, StateMutex +0x1C, StateWaitCondition +0x38 = 0x3C.
 class GEvent : public GWaitable, public GAcquireInterface
 {
 
@@ -236,27 +247,29 @@ class GEvent : public GWaitable, public GAcquireInterface
     GWaitCondition StateWaitCondition;
 
   public:
-    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0) throw();
-    GEXPORT ~GEvent() throw();
+    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0) throw(); // 0x00417710
+    GEXPORT ~GEvent() throw();                                         // 0x00417760
 
-    GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE); // 0x00416F50
 
-    GEXPORT void SetEvent();
+    GEXPORT void SetEvent(); // 0x00418060
 
-    GEXPORT void ResetEvent();
+    GEXPORT void ResetEvent(); // 0x00416FD0
 
-    GEXPORT void PulseEvent();
+    GEXPORT void PulseEvent(); // 0x00417790
 
-    GEXPORT virtual bool IsSignaled() const;
+    GEXPORT virtual bool IsSignaled() const; // 0x00507270
 
-    GEXPORT virtual GAcquireInterface *GetAcquireInterface();
+    GEXPORT virtual GAcquireInterface *GetAcquireInterface(); // folded into 0x00417280
 
     GEXPORT virtual bool CanAcquire();
-    GEXPORT virtual bool TryAcquire();
-    GEXPORT virtual bool TryAcquireCommit();
+    GEXPORT virtual bool TryAcquire();       // 0x00416FF0
+    GEXPORT virtual bool TryAcquireCommit(); // 0x00417000
     GEXPORT virtual bool TryAcquireCancel();
 };
 
+// The exe's layout: GWaitable (0x14), GAcquireInterface vptr +0x14, MaxValue
+// +0x18, Value +0x1C, ValueMutex +0x20, ValueWaitCondition +0x3C = 0x40.
 class GSemaphore : public GWaitable, public GAcquireInterface
 {
   protected:
@@ -266,32 +279,32 @@ class GSemaphore : public GWaitable, public GAcquireInterface
     GWaitCondition ValueWaitCondition;
 
   public:
-    GEXPORT GSemaphore(SInt maxValue = 1, bool multiWait = 0);
-    GEXPORT ~GSemaphore();
+    GEXPORT GSemaphore(SInt maxValue = 1, bool multiWait = 0); // 0x004177F0
+    GEXPORT ~GSemaphore();                                     // 0x00417840
 
     SInt GetMaxValue() const;
     SInt GetValue() const;
-    SInt GetAvailable() const;
+    SInt GetAvailable() const; // 0x00417030
 
-    GEXPORT bool ObtainSemaphore(SInt count = 1, UInt delay = GFC_WAIT_INFINITE);
+    GEXPORT bool ObtainSemaphore(SInt count = 1, UInt delay = GFC_WAIT_INFINITE); // 0x00417040
 
-    GEXPORT bool ReleaseSemaphore(SInt count = 1);
+    GEXPORT bool ReleaseSemaphore(SInt count = 1); // 0x00417870
 
-    GEXPORT SInt operator++(SInt);
-    GEXPORT SInt operator--(SInt);
+    GEXPORT SInt operator++(SInt); // 0x00417130
+    GEXPORT SInt operator--(SInt); // 0x004178F0
 
-    GEXPORT SInt operator+=(SInt count);
-    GEXPORT SInt operator-=(SInt count);
+    GEXPORT SInt operator+=(SInt count); // 0x00417180
+    GEXPORT SInt operator-=(SInt count); // 0x00417950
 
-    GEXPORT GWaitable *CreateWaitableIncrement(SInt count);
+    GEXPORT GWaitable *CreateWaitableIncrement(SInt count); // 0x00417A70
 
-    GEXPORT virtual bool CanAcquire();
-    GEXPORT virtual bool TryAcquire();
+    GEXPORT virtual bool CanAcquire(); // 0x004171D0
+    GEXPORT virtual bool TryAcquire(); // 0x004171F0
     GEXPORT virtual bool TryAcquireCommit();
-    GEXPORT virtual bool TryAcquireCancel();
+    GEXPORT virtual bool TryAcquireCancel(); // 0x004179C0
 
-    GEXPORT virtual bool IsSignaled() const;
-    GEXPORT virtual GAcquireInterface *GetAcquireInterface();
+    GEXPORT virtual bool IsSignaled() const;                  // 0x00417200
+    GEXPORT virtual GAcquireInterface *GetAcquireInterface(); // 0x00417280
 
     class Locker
     {
@@ -319,6 +332,11 @@ class GSemaphore : public GWaitable, public GAcquireInterface
 
 #define GFC_THREAD_EXIT 0x10
 
+// The exe's layout: GWaitable (0x14), GAcquireInterface vptr +0x14,
+// ThreadFlags +0x18, SuspendCount +0x1C, StackSize +0x20, ThreadHandle +0x24,
+// ExitCode +0x28, Processor +0x2C, ThreadFunction +0x30, UserHandle +0x34 =
+// 0x38; primary vftable 9 slots (destructor, IsSignaled, GetAcquireInterface,
+// Run, OnExit, Start, Exit, Sleep, MSleep).
 class GThread : public GWaitable, public GAcquireInterface
 {
 #if defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360)
@@ -342,7 +360,7 @@ class GThread : public GWaitable, public GAcquireInterface
 #if defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360)
     void *ThreadHandle;
 
-    void CleanupSystemThread();
+    void CleanupSystemThread(); // 0x00418630
 
 #elif defined(GFC_OS_WII)
     OSThread ThreadHandle;
@@ -355,9 +373,9 @@ class GThread : public GWaitable, public GAcquireInterface
 
     SInt ExitCode;
 
-    SInt PRun();
+    SInt PRun(); // 0x00418BA0
 
-    void FinishAndRelease();
+    void FinishAndRelease(); // 0x00418B40
 
     GThread(const GThread &sourceArg) : GWaitable(1)
     {
@@ -380,37 +398,38 @@ class GThread : public GWaitable, public GAcquireInterface
         Suspended = 2
     };
 
-    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1) throw();
+    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1) throw(); // 0x00418AE0
 
-    GEXPORT GThread(ThreadFn threadFunction, void *userHandle = 0, UPInt stackSize = 128 * 1024, int processor = -1,
+    GEXPORT GThread(ThreadFn threadFunction, void *userHandle = 0, UPInt stackSize = 128 * 1024,
+                    int processor = -1, // 0x00418EE0
                     ThreadState initialState = NotRunning) throw();
 
-    GEXPORT virtual ~GThread() throw();
+    GEXPORT virtual ~GThread() throw(); // 0x00418730
 
-    GEXPORT static void FinishAllThreads();
+    GEXPORT static void FinishAllThreads(); // 0x00418D40
 
-    GEXPORT virtual SInt Run();
+    GEXPORT virtual SInt Run(); // 0x00418610
 
-    GEXPORT virtual void OnExit();
+    GEXPORT virtual void OnExit(); // folded into 0x005BDCF0
 
-    GEXPORT virtual bool Start(ThreadState initialState = Running);
+    GEXPORT virtual bool Start(ThreadState initialState = Running); // 0x00418DC0
 
-    GEXPORT virtual void Exit(SInt exitCode = 0);
+    GEXPORT virtual void Exit(SInt exitCode = 0); // 0x00418E80
 
-    GEXPORT bool Suspend();
+    GEXPORT bool Suspend(); // 0x00418980
 
-    GEXPORT bool Resume();
+    GEXPORT bool Resume(); // 0x004188B0
 
-    GEXPORT bool GetExitFlag() const;
-    GEXPORT void SetExitFlag(bool exitFlag);
+    GEXPORT bool GetExitFlag() const;        // 0x00418760
+    GEXPORT void SetExitFlag(bool exitFlag); // 0x00418950
 
-    GEXPORT bool IsFinished() const;
+    GEXPORT bool IsFinished() const; // 0x00418770
 
-    GEXPORT bool IsSuspended() const;
+    GEXPORT bool IsSuspended() const; // 0x00418780
 
-    GEXPORT ThreadState GetThreadState() const;
+    GEXPORT ThreadState GetThreadState() const; // 0x00418790
 
-    GEXPORT static int GetCPUCount();
+    GEXPORT static int GetCPUCount(); // 0x00418680
 
     GINLINE SInt GetExitCode() const
     {
@@ -436,9 +455,9 @@ class GThread : public GWaitable, public GAcquireInterface
     }
 #endif
 
-    GEXPORT virtual bool Sleep(UInt secs);
+    GEXPORT virtual bool Sleep(UInt secs); // 0x00418650
 
-    GEXPORT virtual bool MSleep(UInt msecs);
+    GEXPORT virtual bool MSleep(UInt msecs); // 0x00418670
 
     virtual bool IsSignaled() const
     {

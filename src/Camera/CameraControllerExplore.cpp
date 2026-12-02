@@ -1,4 +1,5 @@
-#include "CameraControllerExplore.h"
+#include <CameraControllerExplore.h>
+#include <Math/Vector3f.h>
 
 #include "CameraRig.h"
 #include "CCCombatData.h"
@@ -19,6 +20,10 @@
 #include "OnlineFeatures.h"
 #include "SmartData/Attribute.h"
 #include "World.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ICamera.h"
+#include "Graphics/ISceneInstance.h"
+#include <Math/Plane.h>
 
 #include <math.h>
 #include <windows.h>
@@ -36,13 +41,13 @@ template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::v
 
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
-// Each entry pairs an active party creature with its selection state.
-struct ActivePartyMember
+// Inline here: the ground plane below is destroyed with no call; only the unwind
+// funclet reaches the out-of-line copy 0x00451CA0.
+inline Math::Plane::~Plane()
 {
-    CCCreature *creature;
-    bool selected;
-};
+}
 
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
@@ -168,7 +173,7 @@ bool CameraControllerExplore::IsTacticalCamera()
 bool CameraControllerExplore::IsPanDragging()
 {
     int atNoPoint;
-    if (panDragAnchor[0] == s_noPanDragPoint.x && panDragAnchor[1] == s_noPanDragPoint.y)
+    if (panDragAnchor.x == s_noPanDragPoint.x && panDragAnchor.y == s_noPanDragPoint.y)
     {
         atNoPoint = 1;
     }
@@ -300,7 +305,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
     CameraRig *r = rig;
     if (r->IsSphereClear(&pos, wide))
     {
-        World *w = g_clientExoApp->field10C;
+        World *w = g_clientExoApp->world;
         if (!wide)
             return true;
         Math::Vector4f tmp;
@@ -465,6 +470,30 @@ void CameraControllerExplore::OnZoomChanged(float zoom)
     CameraControllerBase::OnZoomChanged(zoom);
 }
 
+// FUNCTION: 0x0076F890
+CameraControllerExplore::CameraControllerExplore(CameraRig *sceneCamera)
+    : CameraControllerBase(sceneCamera), focus(0, 0, 0), targetLastPosition(0, 0, 0), viewer(0), dragPanOffset(0, 0, 0),
+      panOffset(0, 0, 0), flatForward(0, 0, 0), flatRight(0, 0, 0)
+{
+    tacticalViewFlag = 0;
+    zoomSetting = 1.0f;
+    closePitchDegrees = s_closeViewPitchDegrees;
+    roofFadeOn = 0;
+    keptPitchDegrees = 65505.0f;
+    roomLevel = 0;
+    tacticalBlocked = 0;
+    roofCutoffHeight = 0.0f;
+    panDragAnchor.x = s_noPanDragPoint.x;
+    panDragAnchor.y = s_noPanDragPoint.y;
+    partyHeight = 0.0f;
+    pullSpeed = 0.0f;
+    usageTimer = 0.0f;
+    usageCloseSeconds = 0;
+    usageZoomSum = 0.0f;
+    usageTacticalSeconds = 0;
+    usageSeconds = 0;
+}
+
 // FUNCTION: 0x0076FB60
 void CameraControllerExplore::StepFocusEase(float dt, CCObject *target)
 {
@@ -582,7 +611,7 @@ void CameraControllerExplore::SyncZoomToScene()
     void *target = FindCreature(targetId);
     if (target != 0)
     {
-        *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
     }
     // 0x0076F720 does not read ecx; this caller passes this there
     typedef void *(__thiscall * ChunkManagerGetter)(CameraControllerExplore *);
@@ -694,7 +723,7 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
         {
             step = (float)(step * -1.0);
         }
-        partyHeight = partyHeight + step;
+        partyHeight = static_cast<volatile float &>(partyHeight) + step;
     }
 }
 
@@ -779,6 +808,117 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     return false;
 }
 
+static __forceinline void ClearXYZ(Math::Vector4f &value)
+{
+    value.x = 0.0f;
+    value.y = 0.0f;
+    value.z = 0.0f;
+}
+
+static __forceinline void ScaleXYZ(Math::Vector4f &to, const Math::Vector4f &from, float s)
+{
+    to.x = from.x * s;
+    to.y = from.y * s;
+    to.z = from.z * s;
+}
+
+static __forceinline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
+{
+    dst->v = _mm_add_ps(delta, dst->v);
+}
+
+// The candidate offset is a temporary bound to this reference. A named local
+// passed by address cannot share the mouse-hit slot (it follows the plane's EH
+// region); the temporary can, which gives the original frame.
+static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCObject *target,
+                                        CameraControllerExplore::PartyMembers *party, const Math::Vector4f &offset)
+{
+    return controller->PartyInView(target, party, const_cast<Math::Vector4f *>(&offset)) &&
+           controller->PanClearsLevel(&offset);
+}
+
+// FUNCTION: 0x007703F0
+void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *target, PartyMembers *party)
+{
+    static float s_arrowPanSpeed = 20.0f;
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    if (camera == 0)
+        return;
+
+    Math::Vector4f drag;
+    Math::Vector4f pan;
+    drag.x = dragPanOffset.x;
+    drag.y = dragPanOffset.y;
+    drag.z = dragPanOffset.z;
+    pan.x = panOffset.x;
+    pan.y = panOffset.y;
+    pan.z = panOffset.z;
+
+    if (input->x != 0 || input->y != 0)
+    {
+        if (input->directional)
+        {
+            double speed = s_arrowPanSpeed * dt;
+            Math::Vector4f right;
+            ScaleXYZ(right, flatRight, (float)(speed * input->x));
+            Math::Vector4f forward;
+            ScaleXYZ(forward, flatForward, (float)(speed * input->y));
+            pan.v = _mm_add_ps(_mm_add_ps(right.v, forward.v), pan.v);
+        }
+        else
+        {
+            int mouse[2];
+            Input::Get()->AxisPair(mouse, 0x2b);
+            Math::Vector4f mouseNear;
+            Math::Vector4f mouseFar;
+            Math::Vector4f anchorNear;
+            Math::Vector4f anchorFar;
+            ClearXYZ(mouseNear);
+            ClearXYZ(mouseFar);
+            camera->UnprojectScreenPoint(mouse[0], mouse[1], &mouseNear, &mouseFar);
+            int coordinate = panDragAnchor.x;
+            if (coordinate == s_noPanDragPoint.x && (coordinate = panDragAnchor.y) == s_noPanDragPoint.y)
+            {
+                panDragAnchor.x = mouse[0] - input->x;
+                panDragAnchor.y = mouse[1] - input->y;
+            }
+            ClearXYZ(anchorNear);
+            ClearXYZ(anchorFar);
+            camera->UnprojectScreenPoint(panDragAnchor.x, panDragAnchor.y, &anchorNear, &anchorFar);
+            Math::Vector4f mouseHit(0.0f, 0.0f, 0.0f);
+            Math::Vector4f anchorHit(0.0f, 0.0f, 0.0f);
+            Math::Plane ground(reinterpret_cast<const Math::Vector3 *>(&focus),
+                               reinterpret_cast<const Math::Vector3 *>(Vector3::UnitZ()));
+            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&mouseNear),
+                                    reinterpret_cast<const Math::Vector3 *>(&mouseFar),
+                                    reinterpret_cast<Math::Vector3 *>(&mouseHit), false);
+            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&anchorNear),
+                                    reinterpret_cast<const Math::Vector3 *>(&anchorFar),
+                                    reinterpret_cast<Math::Vector3 *>(&anchorHit), false);
+            drag.v = _mm_sub_ps(anchorHit.v, mouseHit.v);
+        }
+    }
+
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(targetLastPosition.v, target->position.v);
+    delta.z = 0.0f;
+    pan.v = _mm_add_ps(delta.v, pan.v);
+    if (PanOffsetFits(this, target, party, Math::Vector4f(_mm_add_ps(drag.v, pan.v))))
+    {
+        dragPanOffset.v = drag.v;
+        panOffset.v = pan.v;
+    }
+    else
+    {
+        int mouse[2];
+        Input::Get()->AxisPair(mouse, 0x2b);
+        panDragAnchor.x = mouse[0];
+        panDragAnchor.y = mouse[1];
+        AddToVector4f(&panOffset, dragPanOffset.v);
+        ClearXYZ(dragPanOffset);
+    }
+}
+
 // FUNCTION: 0x007709B0
 void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
 {
@@ -786,14 +926,14 @@ void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
     {
         if (tacticalViewFlag == 1)
         {
-            *(__m128 *)&panOffset = _mm_sub_ps(*(__m128 *)&focus, *(__m128 *)((char *)target + 0x120));
+            *(__m128 *)&panOffset = _mm_sub_ps(*(__m128 *)&focus, static_cast<CCObject *>(target)->position.v);
             panOffset.z = 0.0f;
         }
         else if (p2 != 0)
         {
             BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
         }
-        *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
     }
 }
 
@@ -843,14 +983,14 @@ static __forceinline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs
 void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyList)
 {
     static float s_keepInViewMarginFraction = 0.25f;
-    if (panDragAnchor[0] != s_noPanDragPoint.x || panDragAnchor[1] != s_noPanDragPoint.y)
+    if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
         *(__m128 *)&panOffset = _mm_add_ps(*(__m128 *)&dragPanOffset, *(__m128 *)&panOffset);
         ((volatile Math::Vector4f *)&dragPanOffset)->x = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->y = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->z = 0.0f;
-        panDragAnchor[0] = s_noPanDragPoint.x;
-        panDragAnchor[1] = s_noPanDragPoint.y;
+        panDragAnchor.x = s_noPanDragPoint.x;
+        panDragAnchor.y = s_noPanDragPoint.y;
     }
     struct Local
     {
@@ -910,13 +1050,12 @@ offscreen:
     }
 }
 
-// The active party members, each with its selection state (destructor
-// 0x00770FA0).
-class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
+template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
+// Folded with the owning pointer-array destructor at 0x00770FA0.
+template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
 {
-  public:
-    ActivePartyList();
-};
+    DeleteAll(false);
+}
 
 // From
 // src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
@@ -1019,6 +1158,99 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
     }
 }
 
+static __forceinline unsigned int GetTargetId(const CameraControllerBase &controller)
+{
+    return controller.targetId;
+}
+
+static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
+{
+    return ease.active;
+}
+
+static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
+{
+    camera.orientation.GetYAxis(&axis.x);
+}
+
+// The aligned overload shares the executable body at 0x00451A30.
+inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
+{
+    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+    if (lenSq <= 0.000001f)
+    {
+        Vector3 *u = Vector3::UnitX();
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
+        return out;
+    }
+    float len = (float)sqrt((double)lenSq);
+    float r = 1.0f / len;
+    out->x = v->x * r;
+    out->y = v->y * r;
+    out->z = v->z * r;
+    return out;
+}
+// FUNCTION: 0x00771250
+void CameraControllerExplore::UpdateFocus(float dt)
+{
+    CCObject *target = FindCreature(GetTargetId(*this));
+    if (!target)
+        return;
+
+    Math::Vector4f base;
+    Math::Vector4f offset;
+    ActivePartyList party;
+    TacticalStep(dt, target, &party);
+    StepFocusEase(dt, target);
+
+    if (IsActive(focusEase))
+    {
+        base.v = focusEase.current;
+    }
+    else
+    {
+        Math::Vector4f *focusOffset = GetFocusOffset(&offset);
+        base.v = _mm_add_ps(target->position.v, focusOffset->v);
+        float zoom = Zoom();
+        if (zoom < s_closeViewZoom)
+        {
+            float weight = GetViewBlend(1);
+            base.z = (1.0f - weight) * base.z + weight * partyHeight;
+        }
+    }
+
+    AxisVector3 cameraAxis;
+    GetCameraYAxis(*rig, cameraAxis);
+    {
+        Math::Vector4f crossInput;
+        const Vector3f &unitZ = Vector3f::UnitZ();
+        const AxisVector3 &axis = cameraAxis;
+        Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
+                      unitZ.x * axis.y - unitZ.y * axis.x);
+        crossInput.x = cross.x;
+        crossInput.y = cross.y;
+        crossInput.z = cross.z;
+        Vector3::Normalized(&offset, &crossInput);
+    }
+    Vector3f flat;
+    flat.x = offset.x;
+    flat.y = offset.y;
+    flat.z = 0.0f;
+    Vector3f sideways = flat * s_sidewaysFocusFactor;
+    Math::Vector4f extra;
+    float blend = GetViewBlend(0);
+    const float scaledX = sideways.x * blend;
+    const float scaledY = sideways.y * blend;
+    const float scaledZ = sideways.z * blend;
+    extra.x = scaledX;
+    extra.y = scaledY;
+    extra.z = scaledZ;
+    _mm_store_ps(&focus.x, _mm_add_ps(extra.v, base.v));
+    viewer.position.v = focus.v;
+    targetLastPosition.v = target->position.v;
+}
 // FUNCTION: 0x007714B0
 void CameraControllerExplore::Update(float dt)
 {
@@ -1033,4 +1265,68 @@ void CameraControllerExplore::Update(float dt)
     UpdateCollisionMode();
     ReleaseBlockedTactical();
     UpdateUsageStats(dt);
+}
+
+static __forceinline void Stop(Camera::VectorEase &ease)
+{
+    ease.active = 0;
+    ease.fraction = 0.0f;
+    ease.elapsed = 0.0f;
+    ease.length = 0.0f;
+}
+
+static __forceinline void Stop(FloatRamp &ramp)
+{
+    ramp.t = 0.0f;
+    ramp.active = 0;
+    ramp.elapsed = 0.0f;
+    ramp.duration = 0.0f;
+}
+
+// FUNCTION: 0x007707D0
+void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
+{
+    if (tacticalViewFlag != 0)
+        return;
+    CCObject *target = param1;
+    param1 = (CCObject *)target->CGameObject_data.Get();
+    // Reuse the dead argument slots for distance/duration and destination height.
+    union {
+        bool followed;
+        float start;
+    } temp;
+    temp.followed = followedObjects.Contains(&param1);
+    Math::Vector4f *endPosition;
+    Math::Vector4f *startPosition;
+    if (focusEase.active)
+    {
+        endPosition = &target->position;
+        startPosition = reinterpret_cast<Math::Vector4f *>(&focusEase.current);
+        *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+        if (*(float *)&param1 > s_focusEaseMaxDistance)
+        {
+            Stop(focusEase);
+            Stop(heightRamp);
+            return;
+        }
+
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
+        return;
+    }
+    endPosition = &target->position;
+    startPosition = &from->position;
+    *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+    if (*(float *)&param1 <= s_focusEaseMaxDistance)
+    {
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        temp.start = targetHeight;
+        heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
+    }
 }

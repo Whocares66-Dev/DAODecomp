@@ -5,11 +5,11 @@ class AddInDisableMessage : public Messages::Message
   public:
     AddInDisableMessage()
     {
-        unk4 = 0;
+        contentIndex = 0;
     }
     AddInDisableMessage(const AddInDisableMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        contentIndex = other.contentIndex;
     }
     static void *Create();
     virtual void *GetType();
@@ -22,5 +22,5 @@ class AddInDisableMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int contentIndex;
 };

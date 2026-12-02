@@ -128,7 +128,7 @@ void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(void *a, void *b,
             Math::Matrix4x4f inv;
             Math::Matrix4x4f tmp;
             children[i]->UpdateWorldTransform(
-                &worldMatrix, &unk20,
+                &worldMatrix, &objectWorldMatrix,
                 Math::Matrix4x4f::Multiply(
                     &tmp, &modelSpaceMatrix,
                     reinterpret_cast<Math::Matrix4x4f *>(worldMatrix.InverseScaled(inv.Floats(), &scale.x))));

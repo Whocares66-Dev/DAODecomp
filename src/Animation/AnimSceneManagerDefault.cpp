@@ -71,8 +71,8 @@ void Animation::AnimSceneManagerDefault::BeginUpdate(void *unused1, void *unused
     unsigned int count = g->GetStageCount();
     if (count > 0)
     {
-        g->unk19 = false;
-        g->unk18 = false;
+        g->removedFromQueue = false;
+        g->queueRemovalAcknowledged = false;
         Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
         tm->QueueTask(g, 0);
     }

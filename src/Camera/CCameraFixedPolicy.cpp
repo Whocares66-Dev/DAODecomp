@@ -1,29 +1,18 @@
 #include "CCameraFixedPolicy.h"
+#include "EC/ChunkViewer.h"
+#include "EC/IndoorStreamPolicy.h"
 
 #include <math.h>
 
-__declspec(align(16)) struct AlignedPoint
-{
-    float v[4];
-};
-
-template <class T> __forceinline const T *VecData(const std::vector<T> &v)
-{
-    if (!v.empty())
-        return &v.front();
-    return 0;
-}
-
 // From src/Camera/0x005C8480_CCameraFixedPolicy_DistanceXY.cpp
 // FUNCTION: 0x005C8480
-float __stdcall CCameraFixedPolicy::DistanceXY(const float *pos, CCameraFixedPolicy *self)
+float Layout::DistanceXY(const Math::Vector4f *pos, Chunk *chunk)
 {
-    AlignedPoint p;
-    p.v[0] = pos[0];
-    p.v[1] = pos[1];
-    p.v[2] = 0.0f;
-    float squared = reinterpret_cast<Math::AABB *>(reinterpret_cast<char *>(self) + 0x120)
-                        ->DistanceSquared((const Math::Vector4f *)p.v);
+    Math::Vector4f p;
+    p.x = pos->x;
+    p.y = pos->y;
+    p.z = 0.0f;
+    float squared = chunk->box120.DistanceSquared(&p);
     double d = sqrt(squared);
     float r = (float)d;
     return r;
@@ -31,25 +20,24 @@ float __stdcall CCameraFixedPolicy::DistanceXY(const float *pos, CCameraFixedPol
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
-void CCameraFixedPolicy::Decide(Layout *param1, int param2, Chunk *param3, int *out)
+void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *param3, int *out)
 {
     unsigned count = thresholds.size();
-    const unk_8byte *p = VecData(thresholds);
+    const Threshold *p = thresholds.GetData();
     if (count == 0)
     {
         *out = count;
         return;
     }
-    AlignedPoint q;
-    q.v[0] = 0.0f;
-    q.v[1] = 0.0f;
-    q.v[2] = 0.0f;
+    Math::Vector4f q;
+    q.x = 0.0f;
+    q.y = 0.0f;
+    q.z = 0.0f;
     if (param2 != 0)
     {
-        *(__m128 *)&q = *(const __m128 *)((const char *)param2 + 0x10);
+        q.v = param2->position.v;
     }
-    float dist = (reinterpret_cast<float(__thiscall *)(CCameraFixedPolicy *, const float *, CCameraFixedPolicy *)>(
-        &CCameraFixedPolicy::DistanceXY))((CCameraFixedPolicy *)param1, q.v, (CCameraFixedPolicy *)param3);
+    float dist = param1->DistanceXY(&q, param3);
     unsigned idx = 0;
     while (idx < count)
     {
@@ -82,8 +70,11 @@ CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0)
 // FUNCTION: 0x005CBA40
 void CCameraFixedPolicy::AddThreshold(int value, float distance)
 {
-    unk_8byte t;
+    Threshold t;
     t.distance = distance;
     t.value = value;
     thresholds.push_back(t);
 }
+
+// FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
+template ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray(unsigned int);

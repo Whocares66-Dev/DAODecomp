@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <string.h>
 #include <intrin.h>
@@ -231,7 +233,6 @@ void FUN_0096A590_t::FUN_0096A590()
 }
 
 // From src/ThirdParty_Scaleform/0x0096B8B0_FUN_0096B8B0.cpp
-// Candidate for 0x0096B8B0 FUN_0096B8B0.
 
 struct Sub
 {
@@ -250,7 +251,7 @@ class GFxSprite
 {
   public:
     int FUN_00966C20();
-    void FUN_0096B8B0();
+    void OnEventUnload();
     void *AddDisplayObject(PositionInfo *, int, GArrayDataBase<int> *, int, int, int, int, int, FUN_0097ED80_Object *);
     int pad0[0x9c / 4];
     Data9c *p9c;
@@ -260,7 +261,7 @@ class GFxSprite
 void __fastcall FUN_00964E90(GFxSprite *self);
 
 // FUNCTION: 0x0096B8B0
-void GFxSprite::FUN_0096B8B0()
+void GFxSprite::OnEventUnload()
 {
     int iVar1 = FUN_00966C20();
     if (-1 < iVar1)
@@ -514,11 +515,11 @@ struct GFxButtonCharacter : GFxASCharacter
     Handler *handler;
     char padC[0x60];
     Interface interface;
-    bool FUN_009712E0(Event_9712E0 *, unsigned *);
+    bool OnKeyEvent(Event_9712E0 *, unsigned *);
 };
 // Dispatches button key events and queues the associated action.
 // FUNCTION: 0x009712E0
-bool GFxButtonCharacter::FUN_009712E0(Event_9712E0 *event, unsigned *flags)
+bool GFxButtonCharacter::OnKeyEvent(Event_9712E0 *event, unsigned *flags)
 {
     Context_9712E0 *context = v23();
     ScaleformTable *table = &context->table;
@@ -699,12 +700,6 @@ __forceinline GFxSprite *GetSprite(Outer_97ED80 *p)
 {
     return p->inner.ToSprite();
 }
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, capacity;
-    void Clear();
-};
 struct FUN_0097ED80_Object;
 struct ReleaseVtbl
 {
@@ -776,13 +771,12 @@ void *FUN_0097ED80_Object::FUN_0097ED80(int a, unsigned b, int c)
     GFxSprite *sprite = GetSprite(unk24);
     if (sprite && b <= 0x7efffffd)
     {
-        GArrayDataBase<int> array = {0, 0, 0};
+        GArrayDataBase<int> array;
         PositionInfo pos;
         pos.FUN_009175B0(unk14, b, 1, GetCxform(), 1, GetMatrix(), GetRatio(), GetClipDepth(), 0);
         void *result = FUN_0097B210(sprite->AddDisplayObject(&pos, a, &array, c, 1, -1, 0, 0, this));
         if (pos.ref)
             pos.ref->vtable->release(pos.ref, 0);
-        array.Clear();
         return result;
     }
     return 0;

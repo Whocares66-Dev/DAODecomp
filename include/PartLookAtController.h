@@ -12,11 +12,10 @@ class PartLookAtController
     virtual ~PartLookAtController()
     {
     } // new slot 0, 0x0069FCA0
-    float NormalizedToClipTime(float u);        // 0x007F53C0
-    PartLookAtController(void *s, void *owner); // 0x007F5BC0
-    void StartClips();                          // 0x007F5A20
-    void Update(float dt, float qx, float qy, float qz, float qw,
-                bool forceApply); // 0x007F53E0
+    float NormalizedToClipTime(float u);                  // 0x007F53C0
+    PartLookAtController(void *s, void *owner);           // 0x007F5BC0
+    void StartClips();                                    // 0x007F5A20
+    void Update(float dt, Quaternion q, bool forceApply); // 0x007F53E0
 
     // +0x4: the part's LookAt::PartConfig (0x34 bytes, one of
     // LookAt::s_partConfigs; 0x007F5BD3 mov [esi+4],eax in the constructor).

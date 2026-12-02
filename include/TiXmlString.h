@@ -27,6 +27,7 @@ class TiXmlString
         }
         return (char *)p;
     }
+    void init(unsigned sz, unsigned cap); // 0x004B50F0
     void reserve(size_t cap);
     size_t size() const
     {

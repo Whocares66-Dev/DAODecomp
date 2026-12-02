@@ -104,15 +104,15 @@ Graphics::MaterialParam::MaterialParam(int kind)
     unsigned short ff = 0xffff;
     nameId = (short)ff;
     s10 = ff;
-    s12 = ff;
-    unk8 = 0;
-    unkC = 0;
-    s14 = 0;
-    s1A = 0;
+    vertexRegister = ff;
+    vertexShaderHandle = 0;
+    pixelShaderHandle = 0;
+    vertexRegisterCount = 0;
+    pixelRegisterCount = 0;
     flag1C = 0;
     flag = 0;
     s16 = ff;
-    s18 = ff;
+    pixelRegister = ff;
     usage = kind;
 }
 
@@ -353,9 +353,15 @@ void *Graphics::MaterialTextureParamRef::Create(void *name, void *samplerName, u
 
 // From src/Rendering/0x005107F0_Graphics_MaterialParam_GetSamplerName.cpp
 // FUNCTION: 0x005107F0
-std::string Graphics::MaterialParam::GetSamplerName() const
+ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
 {
-    return std::string("");
+    return ECBase::PoolCharString("");
 }
 
 } // namespace Graphics
+
+// FUNCTION: 0x005106E0
+ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
+{
+    return samplerName;
+}

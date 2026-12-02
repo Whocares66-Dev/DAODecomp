@@ -254,6 +254,7 @@ struct FeslObject
 
 #include <string.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDateTime.h"
 
 struct FeslBuffer
 {
@@ -261,33 +262,25 @@ struct FeslBuffer
     void FUN_00437540(const char *source);
 };
 
-namespace Fesl
+struct FeslRecordHeader
 {
-struct Block
+    int a, b, c, d;
+};
+
+struct FeslRecordBlock
 {
     int x[8];
 };
-class FeslDate
+
+// 0x00437A50: a record of a header, a date and time, an int and two blocks.
+struct FeslRecord
 {
-  public:
-    virtual ~FeslDate();
-    unsigned char a, b;
-    unsigned short c;
-    FeslDate(const FeslDate &o) : a(o.a), b(o.b), c(o.c)
-    {
-    }
+    FeslRecordHeader hdr;
+    Fesl::FeslDateTime date;
+    int value;
+    FeslRecordBlock first, second;
+    FeslRecord(const FeslRecord &src);
 };
-class FeslDateTime : public FeslDate
-{
-  public:
-    unsigned char d, e, f;
-    int g;
-    Block h, i;
-    __forceinline FeslDateTime(const FeslDateTime &o) : FeslDate(o), d(o.d), e(o.e), f(o.f), g(o.g), h(o.h), i(o.i)
-    {
-    }
-};
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
@@ -399,16 +392,9 @@ void FeslBuffer::FUN_00437540(const char *source)
 }
 
 // From src/ThirdParty_Fesl/0x00437A50_FUN_00437A50.cpp
-// Copies a prefix, date and time fields, and two trailing blocks.
+// Copies a header, date and time fields, and two trailing blocks.
 // FUNCTION: 0x00437A50
-void *__fastcall FUN_00437A50(void *dst, int, const void *src)
+FeslRecord::FeslRecord(const FeslRecord &src)
+    : hdr(src.hdr), date(src.date), value(src.value), first(src.first), second(src.second)
 {
-    int *a = (int *)dst;
-    const int *b = (const int *)src;
-    a[0] = b[0];
-    a[1] = b[1];
-    a[2] = b[2];
-    a[3] = b[3];
-    ((Fesl::FeslDateTime *)(a + 4))->FeslDateTime::FeslDateTime(*(const Fesl::FeslDateTime *)(b + 4));
-    return dst;
 }

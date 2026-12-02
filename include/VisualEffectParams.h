@@ -6,6 +6,7 @@
 class VisualEffectParams
 {
   public:
+    void ReleaseTint(); // Folded with Stub::FreeBuffer_0xC.
     void SetTint(void *rgba);
     int f0;                 // +0x0 used, 1 files [thin]; also: int row (used, 1 files), ? row
                             // (used, 2 files)

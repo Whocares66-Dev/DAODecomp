@@ -1,6 +1,14 @@
 #include "CRules.h"
 #include "AIEventList.h"
 #include "PlaceableStateTable.h"
+#include "PooledList.h"
+
+// The cache's list storage is torn down by the pooled list's destructor
+// (0x00A2CDA0), as in AIMaster's destructor.
+inline Container12::~Container12()
+{
+    reinterpret_cast<PooledList *>(this)->~PooledList();
+}
 
 static __forceinline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
 {
@@ -58,5 +66,21 @@ void PlaceableStateTableCache::PurgeUnused()
             list->RemoveNode(node);
             node = list->GetFrontNode();
         }
+    }
+}
+
+// FUNCTION: 0x00A3BF90
+PlaceableStateTableCache::~PlaceableStateTableCache()
+{
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    void *node = list->GetFrontNode();
+    while (node != 0)
+    {
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        if (t != 0)
+        {
+            delete t;
+        }
+        list->StepForward(&node);
     }
 }

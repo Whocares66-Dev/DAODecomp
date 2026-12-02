@@ -1,4 +1,5 @@
 #include "Pathfinding/World.h"
+#include "Location.h"
 
 template <class T> struct AllocationGuard
 {
@@ -61,7 +62,7 @@ namespace Geometry
 bool __cdecl PointInTriangle(void *p, void *a, void *b, void *c);
 }
 
-__declspec(align(16)) struct Vec4f
+__declspec(align(16)) struct AlignedVec4Rec
 {
     float x, y, z, w;
 };
@@ -143,7 +144,7 @@ Pathfinding::World::~World()
 bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, int flagB)
 {
     bool result = false;
-    void *grid = (void *)areaGrids->Find(*(int *)((char *)location + 0x20));
+    void *grid = (void *)areaGrids->Find(((::Location *)location)->areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
@@ -181,7 +182,7 @@ int Pathfinding::World::StepPath(void *start, void *goal, unsigned int params, P
     if (e != 0)
     {
         pathfinder.areaGrid = e;
-        Grid *g = (Grid *)e->unk0;
+        Grid *g = e->grid;
         if (g != 0 && 0 < g->columns && 0 < g->rows)
         {
             result = pf->Step(start, goal, pp);
@@ -218,7 +219,7 @@ float World::GetClearance(int *areaId)
 // FUNCTION: 0x00A46870
 bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *lightSubsetOut)
 {
-    int *entry = (int *)areaGrids->Find(*(int *)((char *)location + 0x20));
+    int *entry = (int *)areaGrids->Find(((::Location *)location)->areaId);
     if (entry != 0)
     {
         Grid *grid = (Grid *)*entry;
@@ -286,7 +287,7 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
     float radiusPadding = soft ? 0.5f : 1.0f;
     float *pos = (float *)position;
     unsigned char *bits = (unsigned char *)record;
-    int *slot = (int *)areaGrids->Find(*(int *)((char *)pos + 0x20));
+    int *slot = (int *)areaGrids->Find(((::Location *)pos)->areaId);
     if (slot == 0)
     {
         return;
@@ -410,8 +411,8 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position,
     __declspec(align(16)) float sum[4];
     StampVec4 dir(0.0f, 0.0f, 0.0f, 1.0f);
     typedef Quaternion *(__cdecl * FromToWithResult)(Quaternion *, const Vector3 *, const Vector3 *);
-    Quaternion *qp = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion *)sum, Vector3::UnitY(),
-                                                                             (const Vector3 *)facing);
+    Quaternion *qp = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+        &Quaternion::FromTo))((Quaternion *)sum, Vector3::UnitY(), (const Vector3 *)facing);
     dir.x = qp->x;
     dir.y = qp->y;
     int outer = 0;
@@ -484,8 +485,8 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void *position,
     q.w = 1;
     Math::Vector4f rot;
     typedef Quaternion *(__cdecl * FromToWithResult)(Quaternion *, const Vector3 *, const Vector3 *);
-    Quaternion *f = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion *)&rot, Vector3::UnitY(),
-                                                                            (const Vector3 *)orientation);
+    Quaternion *f = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+        &Quaternion::FromTo))((Quaternion *)&rot, Vector3::UnitY(), (const Vector3 *)orientation);
     q.x = f->x;
     q.y = f->y;
     q.z = f->z;
@@ -626,12 +627,12 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
     {
         return false;
     }
-    Vec4f mnv;
+    AlignedVec4Rec mnv;
     mnv.x = p0[0];
     mnv.y = p0[1];
     mnv.z = p0[2];
     _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, *(__m128 *)p1), *(__m128 *)p2));
-    Vec4f mxv;
+    AlignedVec4Rec mxv;
     mxv.x = p0[0];
     mxv.y = p0[1];
     mxv.z = p0[2];
@@ -639,7 +640,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
 
     if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear)
     {
-        Vec4f pt;
+        AlignedVec4Rec pt;
         pt.z = 0.0f;
         pt.x = mxv.x;
         pt.y = mnv.y;
@@ -654,7 +655,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
                 unsigned char kind = grid->CellKind(rowIndex, column);
                 if (kind >= 8 || kind == 7)
                 {
-                    Vec4f buf;
+                    AlignedVec4Rec buf;
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
                     _mm_store_ps(&pt.x, *(__m128 *)r);
                     if (Geometry::PointInTriangle(&pt, p0, p1, p2))

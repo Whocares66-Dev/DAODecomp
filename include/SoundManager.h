@@ -3,6 +3,7 @@
 #include "ECBase/ECDynArray.h"
 #include "SoundProjectMap.h"
 #include "SoundOcclusionCache.h"
+#include "Math/Vector4f.h"
 
 #include <utility>
 
@@ -52,6 +53,8 @@ class SoundManager
     SoundManager();  // 0x005B8DF0
     ~SoundManager(); // 0x005B8F70
     static SoundManager *s_instance;
+    static const float s_stealthDuckingDecibels;
+    static const float s_listenerBalance;
     static SoundManager *Get(); // 0x005B9020
     bool SetReverbPreset(const ECBase::ECString &name, float unused,
                          float time); // 0x005B7790
@@ -112,7 +115,7 @@ class SoundManager
     unsigned char UnloadProject(void *name, unsigned char force);  // 0x005B8630
     void StopAllEmitters();                                        // 0x005BA090
     unsigned char LoadProject(void *name, unsigned char precache); // 0x005BA220
-    void SyncProjects();                                           // 0x005BB040
+    bool SyncProjects();                                           // 0x005BB040
     bool EventExists(void *name);                                  // 0x005BBBD0
     void Shutdown();                                               // 0x005BBF60
     void UpdatePlaybackLimits();                                   // 0x005BBFF0
@@ -125,22 +128,68 @@ class SoundManager
     bool Initialize(unsigned int a, unsigned int b, unsigned int c); // 0x005BD660
     void Update(int mode, float dt);                                 // 0x005BD880
 
-    char listenerPosition[0x10];     // +0x00 (Math::Vector4f)
-    char unk10[0x18];                // +0x10
-    float stealthVolumeDb;           // +0x28
-    float conversationDistanceScale; // +0x2C
-    unsigned char unk30;             // +0x30
-    unsigned char unk31;             // +0x31
-    char pad32[2];
-    int maxAmbientVoices;  // +0x34
-    float listenerBalance; // +0x38
-    unsigned char unk3C;   // +0x3C
-    unsigned char unk3D;   // +0x3D
-    char pad3E[2];
-    int unk40, unk44, unk48, unk4C, unk50; // +0x40 through +0x50
-    bool initialised;                      // +0x54
-    unsigned char occlusionEnabled;        // +0x55
-    unsigned char unk56;                   // +0x56
+    Math::Vector4f listenerPosition; // +0x00
+    struct DuckingSettings
+    {
+        int unk10, unk14, unk18, unk1C, unk20, unk24;
+    } ducking; // +0x10
+    struct ListenerBalanceSettings
+    {
+        int maxAmbientVoices;
+        float listenerBalance;
+    };
+    struct OutputSettings
+    {
+        unsigned char limitSurroundTo51;
+        unsigned char forceStereo;
+        int softwareChannels;
+        int maxEventChannels;
+        int streamBufferBytes;
+        int maxAdpcmCodecs;
+        int maxMpegCodecs;
+    };
+    // Start snapshots this block at +0x28 before updating playback state.
+    struct SoundSettings
+    {
+        float stealthVolumeDb;                // +0x28
+        float conversationDistanceScale;      // +0x2C
+        unsigned char unk30;                  // +0x30
+        unsigned char usePcm16SoftwareOutput; // +0x31
+        char pad32[2];
+        ListenerBalanceSettings listener;     // +0x34
+        OutputSettings output;                // +0x3C
+
+        __forceinline SoundSettings(DuckingSettings &ducking, const float &decibels)
+        {
+            double volume = decibels;
+            static_cast<volatile int &>(ducking.unk10) = 0;
+            static_cast<volatile int &>(ducking.unk14) = 0;
+            static_cast<volatile int &>(ducking.unk18) = 1;
+            static_cast<volatile int &>(ducking.unk1C) = 0;
+            static_cast<volatile int &>(ducking.unk20) = 0;
+            static_cast<volatile int &>(ducking.unk24) = 1;
+            static_cast<volatile float &>(stealthVolumeDb) = static_cast<float>(volume);
+
+            double scale = 1.8f;
+            static_cast<volatile unsigned char &>(unk30) = 0;
+            static_cast<volatile float &>(conversationDistanceScale) = static_cast<float>(scale);
+            static_cast<volatile unsigned char &>(usePcm16SoftwareOutput) = 0;
+
+            double balance = s_listenerBalance;
+            static_cast<volatile int &>(listener.maxAmbientVoices) = 6;
+            static_cast<volatile float &>(listener.listenerBalance) = static_cast<float>(balance);
+            output.limitSurroundTo51 = 1;
+            output.forceStereo = 0;
+            output.softwareChannels = 0x40;
+            output.maxEventChannels = 0x180;
+            output.streamBufferBytes = -1;
+            output.maxAdpcmCodecs = 0x3c;
+            output.maxMpegCodecs = 0xc;
+        }
+    } settings; // +0x28
+    bool initialised;                    // +0x54
+    unsigned char occlusionEnabled;      // +0x55
+    unsigned char allowMusicProjectLoad; // +0x56
     char pad57[1];
     int ambientVoicesPlaying;                   // +0x58
     int gameMode;                               // +0x5C
@@ -170,3 +219,4 @@ class SoundManager
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
 typedef char SoundManager_size_check[sizeof(SoundManager) == 0x2D0 ? 1 : -1];
+typedef char SoundSettings_size_check[sizeof(SoundManager::SoundSettings) == 0x2C ? 1 : -1];

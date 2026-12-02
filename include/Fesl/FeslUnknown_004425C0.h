@@ -13,12 +13,20 @@ class FeslUnknown_00422490;
 class FeslUnknown_004425C0
 {
   public:
-    FeslUnknown_004425C0();
+    __forceinline FeslUnknown_004425C0()
+    {
+        growth = 0;
+        count = 0;
+        head = 0;
+        tail = 0;
+        freeHead = 0;
+        freeCount = 0;
+    }
     // Scalar deleting destructor 0x00442A50.
     virtual __forceinline ~FeslUnknown_004425C0() throw()
     {
         FUN_004428E0();
-        pool.Clear();
+        pool.FUN_00425620();
     }
 
     void FUN_004425C0(void *value, bool release);       // 0x004425C0

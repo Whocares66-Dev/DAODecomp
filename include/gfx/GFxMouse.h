@@ -23,6 +23,10 @@ class GASMouse : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASMouse(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASMouse(GASEnvironment *penv);
 };
 
@@ -53,10 +57,10 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
     GASFunctionRef SetCursorTypeFunc;
     bool MouseExtensions;
 
-    virtual void OnMouseMove(GASEnvironment *penv) const;
-    virtual void OnMouseDown(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
-    virtual void OnMouseUp(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
-    virtual void OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter *ptarget) const;
+    virtual void OnMouseMove(GASEnvironment *penv, UInt mouseIndex) const;
+    virtual void OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseUp(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseWheel(GASEnvironment *penv, UInt mouseIndex, int sdelta, GFxASCharacter *ptarget) const;
     virtual bool IsEmpty() const
     {
         return Listeners.size() == 0;
@@ -75,6 +79,11 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
 
   public:
     GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot);
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C0A90
+
+    // True when SetCursorTypeFunc is no longer the built-in Mouse.setCursorType.
+    bool HasOverriddenSetCursorType() const; // 0x009BFD20
 
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,

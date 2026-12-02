@@ -62,3 +62,59 @@ void GASColorTransformProto::ToString(const GASFnCall &fn)
     result += ")";
     fn.Result->SetString(fn.Env->CreateString(result));
 }
+
+// FUNCTION: 0x009C88C0
+void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_ColorTransform)
+    {
+        GPtr<GASColorTransformObject> object = static_cast<GASColorTransformObject *>(fn.ThisPtr);
+        fn.Result->SetAsObject(object);
+        if (fn.NArgs > 7)
+        {
+            GASColorTransform &transform = object->ColorTransform;
+            transform.M_[0][0] = fn.Arg(0).ToNumber(fn.Env);
+            transform.M_[1][0] = fn.Arg(1).ToNumber(fn.Env);
+            transform.M_[2][0] = fn.Arg(2).ToNumber(fn.Env);
+            transform.M_[3][0] = fn.Arg(3).ToNumber(fn.Env);
+            transform.M_[0][1] = fn.Arg(4).ToNumber(fn.Env);
+            transform.M_[1][1] = fn.Arg(5).ToNumber(fn.Env);
+            transform.M_[2][1] = fn.Arg(6).ToNumber(fn.Env);
+            transform.M_[3][1] = fn.Arg(7).ToNumber(fn.Env);
+        }
+    }
+}
+
+// FUNCTION: 0x009C82E0 GASPrototype<GASColorTransformObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASColorTransformObject, GASEnvironment>::SetConstructor(GASStringContext *,
+                                                                                    const GASValue &);
+
+// FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009C8A60 GASPrototype<GASColorTransformObject,GASEnvironment>::GASPrototype
+template GASPrototype<GASColorTransformObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                             const GASFunctionRef &);
+
+// FUNCTION: 0x009C8FF0
+GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject *prototype,
+                                               const GASFunctionRef &constructor)
+    : GASPrototype<GASColorTransformObject>(psc, prototype, constructor)
+{
+    for (int i = 0; FunctionTable[i].Name; ++i)
+    {
+        GASColorTransformObject::SetMemberRaw(
+            psc, psc->CreateConstString(FunctionTable[i].Name),
+            GASFunctionRef(*new GASCFunctionObject(psc, prototype, FunctionTable[i].Function)),
+            GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly);
+    }
+    SetMemberRaw(psc, psc->CreateConstString("redMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("greenMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("blueMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("alphaMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("redOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("greenOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("blueOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("alphaOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("rgb"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+}

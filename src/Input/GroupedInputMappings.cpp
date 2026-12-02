@@ -6,6 +6,7 @@
 #include "Input.h"
 #include "InputMapper.h"
 #include "InputWord.h"
+#include "RawInputMessage.h"
 #include "LocString.h"
 #include "MessageRegistry.h"
 #include "OnlineFeatures.h"
@@ -242,12 +243,12 @@ bool Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void
     InputMapper::Get()->remapping = 1;
     name =
         reinterpret_cast<const ECBase::ECString &>(m->name); // the message header spells its +0x4 string std::wstring
-    if (m->unk20 == 0)
+    if (m->bindingSlot == 0)
     {
         GetAction(name)->field58.Set(true);
         return true;
     }
-    if (m->unk20 == 1)
+    if (m->bindingSlot == 1)
     {
         GetAction(name)->field68.Set(true);
         return true;
@@ -324,7 +325,7 @@ bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
     if (name != L"")
     {
         InputWord word;
-        word.value = *(unsigned int *)(param + 4);
+        word.value = reinterpret_cast<const RawInputMessage *>(param)->inputWord;
         word.StripModifiers(&param);
         if (param != *InputWord().MakeMouse(0xd, 0))
         {

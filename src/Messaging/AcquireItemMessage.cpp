@@ -46,7 +46,7 @@ void AcquireItemMessage::InitType()
 // FUNCTION: 0x007749C0
 void AcquireItemMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field_0x4);
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
 }
 
 // From src/Messaging/0x00778870_AcquireItemMessage_Create.cpp

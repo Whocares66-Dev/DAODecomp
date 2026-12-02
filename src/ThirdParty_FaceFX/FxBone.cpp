@@ -2,15 +2,11 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
-#include <string.h>
 
 namespace OC3Ent
 {
 namespace Face
 {
-
-FxArchive &SerializeVector(FxArchive &arc, float *values);
-FxArchive &SerializeQuaternion(FxArchive &arc, float *values);
 
 extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
@@ -20,27 +16,14 @@ extern FxClass *DAT_00C4BDB4;
 FxClass *CreateFxBoneClass();
 
 // FUNCTION: 0x00A148D0
-inline FxBone::FxBone()
+inline FxBone::FxBone() : position(0.0f, 0.0f, 0.0f), scale(0.0f, 0.0f, 0.0f)
 {
-    static_cast<volatile float &>(field8[0]) = 0.0f;
-    field8[1] = 0.0f;
-    field8[2] = 0.0f;
-    field14[0] = 1.0f;
-    field14[1] = 0.0f;
-    field14[2] = 0.0f;
-    field14[3] = 0.0f;
-    field24[0] = 0.0f;
-    field24[1] = 0.0f;
-    field24[2] = 0.0f;
 }
 
 // FUNCTION: 0x00A14910
-FxBone::FxBone(const FxName &name, const float *translation, const float *rotation, const float *scale)
-    : FxNamedObject(name)
+FxBone::FxBone(const FxName &name, const FxVec3 &position, const FxQuat &rotation, const FxVec3 &scale)
+    : FxNamedObject(name), position(position), rotation(rotation), scale(scale)
 {
-    memcpy(field8, translation, sizeof(field8));
-    memcpy(field14, rotation, sizeof(field14));
-    memcpy(field24, scale, sizeof(field24));
 }
 
 // FUNCTION: 0x00A14970
@@ -53,7 +36,7 @@ void FxBone::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
     arc.FUN_00A0F520("FxBone", 0, 0);
-    SerializeVector(SerializeQuaternion(SerializeVector(arc, field8), field14), field24);
+    arc << position << rotation << scale;
 }
 
 // Allocates and initializes a bone.
@@ -89,23 +72,21 @@ void FxBone::vf04()
 }
 
 // FUNCTION: 0x00A14B50
-FxBone::FxBone(const FxBone &other) : FxNamedObject(other)
+FxBone::FxBone(const FxBone &other)
+    : FxNamedObject(other), position(other.position), rotation(other.rotation), scale(other.scale)
 {
-    memcpy(field8, other.field8, sizeof(field8));
-    memcpy(field14, other.field14, sizeof(field14));
-    memcpy(field24, other.field24, sizeof(field24));
 }
 
 // FUNCTION: 0x00A1C510
-FxArchive &SerializeQuaternion(FxArchive &arc, float *values)
+FxArchive &operator<<(FxArchive &arc, FxQuat &quat)
 {
-    return arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1]).FUN_00A0E3C0(values[2]).FUN_00A0E3C0(values[3]);
+    return arc.FUN_00A0E3C0(quat.w).FUN_00A0E3C0(quat.x).FUN_00A0E3C0(quat.y).FUN_00A0E3C0(quat.z);
 }
 
 // FUNCTION: 0x00A1C540
-FxArchive &SerializeVector(FxArchive &arc, float *values)
+FxArchive &operator<<(FxArchive &arc, FxVec3 &vector)
 {
-    return arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1]).FUN_00A0E3C0(values[2]);
+    return arc.FUN_00A0E3C0(vector.x).FUN_00A0E3C0(vector.y).FUN_00A0E3C0(vector.z);
 }
 
 } // namespace Face

@@ -9,6 +9,10 @@ namespace Online
 class TextTable
 {
   public:
+    // Inline: InputNames::NameByWord's constructor 0x00882160 zeroes +0xC and default-constructs the text.
+    __forceinline TextTable() : unk0C(0)
+    {
+    }
     TextTable(ECBase::ECString s);     // ctor (named TextTable_name in address library)
     TextTable(const TextTable &other); // 0x0048E7D0
     ~TextTable();                      // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address

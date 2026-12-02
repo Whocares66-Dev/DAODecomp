@@ -2,22 +2,44 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/FieldIds.h"
+#include <wchar.h>
 
 typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTbi::BlendMap::key_compare,
                                      AnimTbi::BlendMap::allocator_type, false> >
     BlendTree;
 template <> BlendTree::_Nodeptr BlendTree::_Buynode();
 template <> std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
+template <> BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
 extern unsigned int DAT_00AF046C;
-
-struct CurveListRef
-{
-    char *base;
-    int offset;
-};
 
 AnimTbi::BlendCurves::~BlendCurves()
 {
+}
+
+// Clip names come from different resources, so compare the text of each name.
+// FUNCTION: 0x00A68FF0
+int AnimTbi::BlendKey::operator<(const BlendKey &other) const
+{
+    int fromOrder = wcscmp(fromClip, other.fromClip);
+    return fromOrder < 0 || (fromOrder == 0 && wcscmp(toClip, other.toClip) < 0);
+}
+
+// FUNCTION: 0x00A692A0
+void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
+{
+    BlendMap::iterator entry;
+    entry = entries.find(key);
+    if (entry != entries.end())
+        return entry->second;
+    return defaultCurve;
+}
+
+// FUNCTION: 0x00A69300
+void *AnimTbi::FindBlendCurve(void *fromClip, void *toClip)
+{
+    const BlendKey key(static_cast<const wchar_t *>(fromClip), static_cast<const wchar_t *>(toClip));
+    return blendCurves.FindValueAddress(key);
 }
 
 // FUNCTION: 0x00A69460
@@ -36,7 +58,8 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
             Gff4::StructReader root;
             Gff4::TemplateView rootTemplate;
             Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root));
-            Gff4::Field *field = reader->GetTemplateView(&rootTemplate)->FindFieldById(0xfc2);
+            Gff4::Field *field =
+                reader->GetTemplateView(&rootTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveList);
             reader->ReadList(&list, field);
         }
         unsigned int count = list.first ? *list.first : 0;
@@ -49,16 +72,19 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
             {
                 Gff4::StructReader element = list.GetStructElement(i);
                 Gff4::TemplateView fromTemplate, toTemplate, curveTemplate;
-                Gff4::Field *fromField = element.GetTemplateView(&fromTemplate)->FindFieldById(0xfbf);
+                Gff4::Field *fromField =
+                    element.GetTemplateView(&fromTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
                 const wchar_t *from = static_cast<const wchar_t *>(element.ReadStringPtr(fromField, &defaultFrom));
-                Gff4::Field *toField = element.GetTemplateView(&toTemplate)->FindFieldById(0xfc0);
+                Gff4::Field *toField =
+                    element.GetTemplateView(&toTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
                 const wchar_t *to = static_cast<const wchar_t *>(element.ReadStringPtr(toField, &defaultTo));
-                Gff4::Field *curveField = element.GetTemplateView(&curveTemplate)->FindFieldById(0xfc1);
-                CurveListRef curve;
+                Gff4::Field *curveField =
+                    element.GetTemplateView(&curveTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
+                Gff4::StructReader::ListPointer curve;
                 element.MakeListReader(&curve, curveField);
-                if (curve.base != 0 && curve.offset != -1)
+                if (curve.data != 0 && curve.offset != -1)
                 {
-                    unsigned int *data = reinterpret_cast<unsigned int *>(curve.base + curve.offset);
+                    unsigned int *data = reinterpret_cast<unsigned int *>(curve.data + curve.offset);
                     if (*data == 8)
                     {
                         blendCurves.entries.insert(BlendMap::value_type(BlendMap::key_type(from, to), data + 1));
@@ -67,4 +93,25 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
             } while (++i < count);
         }
     }
+}
+
+// The body is visible here, as it is to every user of the template: the
+// pointer Acquire passes by reference does not escape Insert, so it stays in
+// a register (0x00A5FEE0, folded with AnimBase's tree cache map).
+template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
+{
+    return map.insert(typename Map::value_type(key, value)).second;
+}
+
+// FUNCTION: 0x00A69770
+AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
+{
+    AnimTbi *tbi = s_cache.GetOrDefault(name);
+    if (!tbi)
+    {
+        tbi = new AnimTbi(name);
+        s_cache.Insert(name, tbi);
+    }
+    ++tbi->refCount;
+    return tbi;
 }

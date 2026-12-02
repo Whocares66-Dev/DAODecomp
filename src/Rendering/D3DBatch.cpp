@@ -11,12 +11,6 @@ unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-__forceinline IDirect3DVertexBuffer9 *GetNativeVertexBuffer(D3DDriver::D3DVertexStreamDriver *stream)
-{
-    typedef IDirect3DVertexBuffer9 *(__thiscall * Getter)(D3DDriver::D3DVertexStreamDriver *);
-    return reinterpret_cast<Getter>((*reinterpret_cast<void ***>(stream))[7])(stream);
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // From src/Rendering/0x00870850_D3DDriver_D3DBatch_SetElementCount.cpp
@@ -37,7 +31,7 @@ void D3DDriver::D3DBatch::SetFirstVertex(unsigned v)
 // FUNCTION: 0x008709B0
 IDirect3DVertexBuffer9 *D3DDriver::D3DBatch::GetVertexStreamBuffer(unsigned index)
 {
-    return GetNativeVertexBuffer((*vertexStreams.GetOrDefault(index)));
+    return (*vertexStreams.GetOrDefault(index))->GetVertexBuffer();
 }
 
 // From src/Rendering/0x00870A00_D3DDriver_D3DBatch_GetVertexStreamStride.cpp

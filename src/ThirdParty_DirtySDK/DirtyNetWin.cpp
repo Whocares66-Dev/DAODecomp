@@ -1,3 +1,5 @@
+// TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #define WINSOCK_API_LINKAGE
 #include <winsock2.h>
 #include "Fesl/FeslAlloc.h"
@@ -41,8 +43,7 @@ struct SocketRec
     unsigned char pad17;
     SOCKET sock;
     char pad1C[0x20];
-    unsigned char portLo;
-    unsigned char portHi;
+    unsigned short virtualPort;
     char pad3E[2];
     unsigned int callMask;
     unsigned int callLast;
@@ -67,7 +68,8 @@ struct SocketState
     SocketRec *closed;
     SocketAddrMapEntry addrMap[32];
     SocketNameMapEntry nameMap[32];
-    char pad1008[0x44];
+    unsigned short virtualPorts[32];
+    int dnsRemap;
     int memGroup;
     int version;
     unsigned address;
@@ -565,6 +567,65 @@ void SocketClose(SocketRec *sock)
     SocketCloseInternal(sock, 1);
 }
 
+// FUNCTION: 0x00448C40
+int SocketBind(SocketRec *sock, const sockaddr *name, int nameLength)
+{
+    SocketState *state = g_socketState;
+    sockaddr local;
+    const sockaddr_in *inet = (const sockaddr_in *)name;
+    const unsigned char *bytes = (const unsigned char *)&inet->sin_addr;
+    unsigned int addr = (((((unsigned int)bytes[0] << 8) | bytes[1]) << 8) | bytes[2]) << 8 | bytes[3];
+    unsigned int bindAddr;
+    if (addr == 0 && (bindAddr = g_socketState->address) != 0)
+    {
+        local = *name;
+        unsigned char *out = (unsigned char *)&((sockaddr_in *)&local)->sin_addr;
+        out[3] = (unsigned char)bindAddr;
+        bindAddr >>= 8;
+        out[2] = (unsigned char)bindAddr;
+        bindAddr >>= 8;
+        out[1] = (unsigned char)bindAddr;
+        bindAddr >>= 8;
+        out[0] = (unsigned char)bindAddr;
+        name = &local;
+    }
+    if (sock->type == SOCK_DGRAM)
+    {
+        const unsigned char *portBytes = (const unsigned char *)name->sa_data;
+        unsigned short port = (unsigned short)(((unsigned int)portBytes[0] << 8) | portBytes[1]);
+        if (port != 0)
+        {
+            int i;
+            for (i = 0; i < 32; ++i)
+            {
+                if (g_socketState->virtualPorts[i] == port)
+                {
+                    break;
+                }
+            }
+            if (i < 32)
+            {
+                if (sock->sock != INVALID_SOCKET)
+                {
+                    shutdown(sock->sock, SD_BOTH);
+                    closesocket(sock->sock);
+                    sock->sock = INVALID_SOCKET;
+                }
+                sock->virtualPort = port;
+                sock->mode = 1;
+                return 0;
+            }
+        }
+    }
+    int err = bind(sock->sock, name, nameLength);
+    err = SocketTranslateError(err, WSAGetLastError());
+    if (err == 0 && (sock->type == SOCK_DGRAM || sock->type == SOCK_RAW))
+    {
+        WSASetEvent(state->event);
+    }
+    return err;
+}
+
 // FUNCTION: 0x00448D80
 int SocketConnect(SocketRec *sock, const sockaddr *name, int nameLength)
 {
@@ -792,8 +853,8 @@ static __forceinline int SocketInfoRec(int selector, SocketRec *sock, void *buff
             a->sin_addr.s_addr = 0;
             ((int *)buffer)[2] = 0;
             ((int *)buffer)[3] = 0;
-            ((unsigned char *)buffer)[2] = sock->portHi;
-            ((unsigned char *)buffer)[3] = sock->portLo;
+            ((unsigned char *)buffer)[2] = (unsigned char)(sock->virtualPort >> 8);
+            ((unsigned char *)buffer)[3] = (unsigned char)sock->virtualPort;
             return 0;
         }
         getsockname(sock->sock, (sockaddr *)buffer, &length);
@@ -868,8 +929,8 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
             a->sin_addr.s_addr = 0;
             ((int *)buffer)[2] = 0;
             ((int *)buffer)[3] = 0;
-            ((unsigned char *)buffer)[2] = sock->portHi;
-            ((unsigned char *)buffer)[3] = sock->portLo;
+            ((unsigned char *)buffer)[2] = (unsigned char)(sock->virtualPort >> 8);
+            ((unsigned char *)buffer)[3] = (unsigned char)sock->virtualPort;
             return 0;
         }
         getsockname(sock->sock, (sockaddr *)buffer, &length);
@@ -913,6 +974,241 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
                 sock->opened = -1;
         }
         return sock->opened;
+    }
+    return -1;
+}
+
+// FUNCTION: 0x004493B0
+int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pData2, void *pData3)
+{
+    SocketState *pState = g_socketState;
+    unsigned int iMapEntry;
+    union {
+        sockaddr address;
+        timeval timeout;
+    } work;
+
+    if (iOption == 'ladr')
+    {
+        g_socketState->address = iData1;
+        return 0;
+    }
+    else if (iOption == 'madr')
+    {
+        const sockaddr *pAddr = SocketTranslateAddress((const sockaddr *)pData2, &work.address);
+        memcpy(pData3, pAddr, sizeof(*pAddr));
+        return 0;
+    }
+    else if (iOption == 'ndly')
+    {
+        if (pSocket != 0 && pSocket->type == SOCK_STREAM)
+        {
+            int res = setsockopt(pSocket->sock, IPPROTO_TCP, TCP_NODELAY, (const char *)&iData1, sizeof(iData1));
+            return SocketTranslateError(res, WSAGetLastError());
+        }
+    }
+    else if (iOption == 'poll')
+    {
+        fd_set fdRead;
+        fd_set fdExcept;
+        int iCount;
+
+        work.timeout.tv_sec = iData1 / 1000;
+        FD_ZERO(&fdRead);
+        FD_ZERO(&fdExcept);
+        work.timeout.tv_usec = iData1 % 1000;
+
+        if (pData2 != 0)
+        {
+            SocketRec **ppList = (SocketRec **)pData2;
+            for (iCount = 0; (*ppList) != 0 && iCount < FD_SETSIZE; ++ppList, ++iCount)
+            {
+                FD_SET((*ppList)->sock, &fdRead);
+                FD_SET((*ppList)->sock, &fdExcept);
+            }
+        }
+        else
+        {
+            SocketRec *s;
+            NetCritEnter(0);
+            for (s = pState->sockets, iCount = 0; s != 0 && iCount < FD_SETSIZE; s = s->next, ++iCount)
+            {
+                FD_SET(s->sock, &fdRead);
+                FD_SET(s->sock, &fdExcept);
+            }
+            NetCritLeave(0);
+        }
+        return select(iCount, &fdRead, 0, &fdExcept, &work.timeout);
+    }
+    else if (iOption == 'push')
+    {
+        if (pSocket != 0)
+        {
+            NetCritEnter(&pSocket->crit);
+            if ((unsigned int)iData1 > sizeof(pSocket->recvBuf))
+            {
+                NetCritLeave(&pSocket->crit);
+                return -1;
+            }
+            else
+            {
+                pSocket->recvLen = iData1;
+                memcpy(pSocket->recvBuf, pData2, iData1);
+                memcpy(&pSocket->recvAddr, pData3, sizeof(pSocket->recvAddr));
+                unsigned int tick = NetTick();
+                unsigned char *p = (unsigned char *)((sockaddr_in *)&pSocket->recvAddr)->sin_zero;
+                p[3] = (unsigned char)tick;
+                tick >>= 8;
+                p[2] = (unsigned char)tick;
+                tick >>= 8;
+                p[1] = (unsigned char)tick;
+                tick >>= 8;
+                p[0] = (unsigned char)tick;
+                NetCritLeave(&pSocket->crit);
+                if (pSocket->callback != 0 && (pSocket->callMask & 2) != 0)
+                {
+                    pSocket->callback(pSocket, 0, pSocket->callRef);
+                }
+                return 0;
+            }
+        }
+    }
+    else if (iOption == 'radr')
+    {
+        int res = setsockopt(pSocket->sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&iData1, sizeof(iData1));
+        return SocketTranslateError(res, WSAGetLastError());
+    }
+    else if (iOption == 'sdcb')
+    {
+        SocketState *__restrict current = g_socketState;
+        current->sendHook = (int(__cdecl *)(SocketRec *, int, const char *, int, const sockaddr *, void *))pData2;
+        current->sendHookRef = pData3;
+        return 0;
+    }
+    else if (iOption == 'vadd')
+    {
+        int i;
+        for (i = 0; g_socketState->virtualPorts[i] != 0; ++i)
+        {
+        }
+        if (i < 32)
+        {
+            g_socketState->virtualPorts[i] = (unsigned short)iData1;
+            return 0;
+        }
+    }
+    else if (iOption == 'vdel')
+    {
+        int i;
+        for (i = 0; i < 32 && g_socketState->virtualPorts[i] != (unsigned short)iData1; ++i)
+        {
+        }
+        if (i < 32)
+        {
+            g_socketState->virtualPorts[i] = 0;
+            return 0;
+        }
+    }
+    else if (iOption == 'xdns')
+    {
+        g_socketState->dnsRemap = iData1;
+        return 0;
+    }
+    else if (iOption == 'xmap')
+    {
+        iData1 *= sizeof(g_socketState->addrMap[0]);
+        if ((unsigned int)iData1 > sizeof(g_socketState->addrMap))
+        {
+            iData1 = sizeof(g_socketState->addrMap);
+        }
+        memcpy(g_socketState->addrMap, pData2, iData1);
+        return 0;
+    }
+    else if (iOption == 'xnam')
+    {
+        iData1 *= sizeof(g_socketState->nameMap[0]);
+        if ((unsigned int)iData1 > sizeof(g_socketState->nameMap))
+        {
+            iData1 = sizeof(g_socketState->nameMap);
+        }
+        memcpy(g_socketState->nameMap, pData2, iData1);
+        return 0;
+    }
+    else if (iOption == '+xam')
+    {
+        for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0]));
+             ++iMapEntry)
+        {
+            if (g_socketState->addrMap[iMapEntry].remap == 0)
+            {
+                memcpy(&g_socketState->addrMap[iMapEntry], pData2, sizeof(g_socketState->addrMap[0]));
+                return iMapEntry;
+            }
+        }
+    }
+    else if (iOption == '+xnm')
+    {
+        for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0]));
+             ++iMapEntry)
+        {
+            if (g_socketState->nameMap[iMapEntry].dnsName[0] == '\0')
+            {
+                memcpy(&g_socketState->nameMap[iMapEntry], pData2, sizeof(g_socketState->nameMap[0]));
+                return iMapEntry;
+            }
+        }
+    }
+    else if (iOption == '-xam')
+    {
+        int iDelEntry = -1;
+        if (pData2 != 0)
+        {
+            for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0]));
+                 ++iMapEntry)
+            {
+                if (!memcmp(&g_socketState->addrMap[iMapEntry], pData2, sizeof(g_socketState->addrMap[0])))
+                {
+                    iDelEntry = iMapEntry;
+                    break;
+                }
+            }
+        }
+        else if (iData1 >= 0 &&
+                 (unsigned int)iData1 < (sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0])))
+        {
+            iDelEntry = iData1;
+        }
+        if (iDelEntry != -1)
+        {
+            memset(&g_socketState->addrMap[iDelEntry], 0, sizeof(g_socketState->addrMap[0]));
+            return iDelEntry;
+        }
+    }
+    else if (iOption == '-xnm')
+    {
+        int iDelEntry = -1;
+        if (pData2 != 0)
+        {
+            for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0]));
+                 ++iMapEntry)
+            {
+                if (!memcmp(&g_socketState->nameMap[iMapEntry], pData2, sizeof(g_socketState->nameMap[0])))
+                {
+                    iDelEntry = iMapEntry;
+                    break;
+                }
+            }
+        }
+        else if (iData1 >= 0 &&
+                 (unsigned int)iData1 < (sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0])))
+        {
+            iDelEntry = iData1;
+        }
+        if (iDelEntry != -1)
+        {
+            memset(&g_socketState->nameMap[iDelEntry], 0, sizeof(g_socketState->nameMap[0]));
+            return iDelEntry;
+        }
     }
     return -1;
 }
@@ -1019,14 +1315,14 @@ int SocketGetLocalAddress(sockaddr *out, int outlen, sockaddr *dest, int destlen
             if (WSAIoctl(s, 0xc8000014, dest, len, &local, 16, (DWORD *)&outlen, 0, 0) < 0)
                 WSAGetLastError();
             else
-                *(int *)((char *)out + 4) = *(int *)((char *)&local + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
             if (GetAddr(out) == 0x7f000001)
-                *(int *)((char *)out + 4) = *(int *)((char *)dest + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)dest)->sin_addr.S_un.S_addr;
         }
         if (!GetAddr(out))
         {
             if (connect(s, dest, len) == 0 && getsockname(s, &local, &outlen) == 0)
-                *(int *)((char *)out + 4) = *(int *)((char *)&local + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
         }
         if (!GetAddr(out))
         {
@@ -1100,7 +1396,7 @@ int SocketGetLocalAddress(sockaddr *out, int outlen, sockaddr *dest, int destlen
             gethostname((char *)&hostname, 256);
             hostent *host = gethostbyname((char *)&hostname);
             if (host)
-                *(int *)((char *)out + 4) = *(int *)*host->h_addr_list;
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = *(int *)*host->h_addr_list;
         }
         closesocket(s);
         return 0;

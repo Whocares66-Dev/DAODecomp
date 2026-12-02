@@ -3,8 +3,10 @@
 // 3-vectors); +0x4 is the vertex count.
 
 #include "GeodesicSphere.h"
+#include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
 #include <math.h>
+#include <string.h>
 #include <xmmintrin.h>
 #include <vector>
 
@@ -108,4 +110,43 @@ void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, void *outIndices)
     out->push_back((int &)temporary.indices.b);
     out->push_back((int &)temporary.indices.c);
     out->push_back(i2);
+}
+
+// FUNCTION: 0x00A3CD60
+GeodesicSphere::GeodesicSphere(int levels)
+{
+    static float s_goldenRatio = (float)(((float)sqrt(5.0) + 1.0) * 0.5);
+
+    static Vector3f s_icosahedronVertices[12] = {
+        Vector3::Normalized(Vector3f(0, 1, s_goldenRatio)),  Vector3::Normalized(Vector3f(0, 1, -s_goldenRatio)),
+        Vector3::Normalized(Vector3f(0, -1, s_goldenRatio)), Vector3::Normalized(Vector3f(0, -1, -s_goldenRatio)),
+        Vector3::Normalized(Vector3f(1, s_goldenRatio, 0)),  Vector3::Normalized(Vector3f(1, -s_goldenRatio, 0)),
+        Vector3::Normalized(Vector3f(-1, s_goldenRatio, 0)), Vector3::Normalized(Vector3f(-1, -s_goldenRatio, 0)),
+        Vector3::Normalized(Vector3f(s_goldenRatio, 0, 1)),  Vector3::Normalized(Vector3f(s_goldenRatio, 0, -1)),
+        Vector3::Normalized(Vector3f(-s_goldenRatio, 0, 1)), Vector3::Normalized(Vector3f(-s_goldenRatio, 0, -1))};
+    static unsigned int s_icosahedronIndices[60] = {1, 4, 6, 0, 6,  4,  0,  2, 10, 0,  8, 2, 1, 3, 9, 1, 11, 3,  2, 5,
+                                                    7, 3, 7, 5, 6,  10, 11, 7, 11, 10, 4, 9, 8, 5, 8, 9, 0,  10, 6, 0,
+                                                    4, 8, 1, 6, 11, 1,  9,  4, 3,  11, 7, 3, 5, 9, 2, 7, 10, 2,  8, 5};
+    float scale = (float)pow(4.0, (double)(float)(unsigned int)levels);
+    vertices = new Vector3f[(unsigned int)scale * 10 + 2];
+    memcpy(vertices, s_icosahedronVertices, sizeof(s_icosahedronVertices));
+    count = 12;
+
+    {
+        ECBase::ECDynArray<unsigned int> indices(s_icosahedronIndices, 60);
+        ECBase::ECDynArray<unsigned int> next(0);
+        next.ReserveIfAboveSize(indices.size() * 4);
+        ECBase::ECDynArray<unsigned int> *src = &indices;
+        ECBase::ECDynArray<unsigned int> *dst = &next;
+        for (unsigned level = 0; level < static_cast<unsigned>(levels); ++level)
+        {
+            unsigned int n = src->size();
+            for (unsigned i = 0; i < n; i += 3)
+            {
+                SubdivideTriangle((*src)[i], (*src)[i + 1], (*src)[i + 2], dst);
+            }
+            std::swap(src, dst);
+            dst->FUN_005198D0(false);
+        }
+    }
 }

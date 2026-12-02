@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObjectProto.h"
@@ -21,10 +22,6 @@ GASEnvironment *GASCFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFx
 bool GASCFunctionObject::operator==(const GASFunctionObject &f) const
 {
     return f.IsCFunction() && pFunction == static_cast<const GASCFunctionObject &>(f).pFunction;
-}
-
-__forceinline GASFnCall::~GASFnCall()
-{
 }
 
 // From src/ThirdParty_Scaleform/0x00981090_FUN_00981090.cpp
@@ -51,6 +48,10 @@ GASCFunctionObject::GASCFunctionObject(GASStringContext *psc) : GASFunctionObjec
 {
 }
 
+GASCFunctionObject::GASCFunctionObject(GASEnvironment *penv) : GASFunctionObject(0), pFunction(0)
+{
+}
+
 // FUNCTION: 0x00981890
 GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw()
     : GASFunctionObject(0), pFunction(func)
@@ -60,5 +61,11 @@ GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprotot
 
 // FUNCTION: 0x00981920
 GASCFunctionObject::GASCFunctionObject(GASCFunctionPtr func) : GASFunctionObject(0), pFunction(func)
+{
+}
+
+// At 0x00981950 (bytes identical; not annotated: the address library names its callee 0x00981810
+// GASObject::~GASObject, which is GASFunctionObject::~GASFunctionObject, see dev/proposed-names.tsv).
+GASCFunctionObject::~GASCFunctionObject()
 {
 }

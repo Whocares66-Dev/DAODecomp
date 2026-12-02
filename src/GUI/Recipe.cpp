@@ -6,19 +6,6 @@ template <> void std::vector<GUI::Ingredient *>::push_back(GUI::Ingredient *cons
 #include "CResRef.h"
 #include "ItemTemplate.h"
 
-namespace
-{
-struct RecipeResourceName
-{
-    unsigned char padding0, padding1, padding2;
-    CResRef value;
-
-    __forceinline explicit RecipeResourceName(const ECBase::ECString &name) : value(name)
-    {
-    }
-};
-} // namespace
-
 // FUNCTION: 0x00726BE0
 GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *product)
     : a58(id), a68(type), a78(skill), a88(*static_cast<const ECBase::ECString *>(name)),
@@ -37,8 +24,7 @@ GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *pro
     AddNamedMember(L"ProductAbilityID", &a16C);
     AddNamedMember(L"HaveAllIngredients", &a17C);
 
-    RecipeResourceName resourceName(*static_cast<const ECBase::ECString *>(product));
-    ItemTemplate::ReadDisplay(&resourceName.value, aF4.GetValueAddress(), a11C.GetValueAddress(),
+    ItemTemplate::ReadDisplay(*static_cast<const ECBase::ECString *>(product), aF4.GetValueAddress(), a11C.GetValueAddress(),
                               a144.GetValueAddress(), a16C.GetValueAddress());
 }
 
@@ -51,6 +37,6 @@ GUI::Recipe::~Recipe()
 // FUNCTION: 0x007273C0
 void GUI::Recipe::AddIngredient(void *name, void *count)
 {
-    count = new Ingredient(*static_cast<const std::wstring *>(name), reinterpret_cast<int>(count));
+    count = new Ingredient(*static_cast<const ECBase::ECString *>(name), reinterpret_cast<int>(count));
     list.GetValueAddress()->push_back(reinterpret_cast<Ingredient *const &>(count));
 }

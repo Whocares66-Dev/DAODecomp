@@ -25,7 +25,9 @@ class MaterialObject;
 class MaterialSemantic;
 class MaterialParameterBlock;
 class MaterialPass;
-class ParameterRequest;
+class MaterialParam;
+// ResolveParameters creates requests with the MaterialParam factories.
+typedef MaterialParam ParameterRequest;
 class MaterialObjectInstance : public IMemoryFootprint
 {
   public:
@@ -42,7 +44,7 @@ class MaterialObjectInstance : public IMemoryFootprint
         // The executable has a third pure virtual method at vftable offset 0x0C
         // (the by-value providers fill it with Stub::ReturnFalse 0x005C5E80, the
         // by-reference ones with Stub::ReturnTrue 0x004137C0).
-        virtual void unk0C() = 0;
+        virtual bool unk0C() = 0;
     };
     // How a provider holds its value: a pointer to the caller's (vftable
     // 0x00AF276C: Get Stub::GetDword_0x4, Set Stub::SetDword_0x4) or a copy
@@ -76,7 +78,7 @@ class MaterialObjectInstance : public IMemoryFootprint
         }
         virtual void *Get();
         virtual void Set(const T *value);
-        virtual void unk0C();
+        virtual bool unk0C();
         A access; // +0x04
     };
 
@@ -92,7 +94,8 @@ class MaterialObjectInstance : public IMemoryFootprint
     void SetSemanticOverride(void *material, int clearAfterRender); // 0x004F2810
     void SetInstanceOverride(void *instance, int clearAfterRender); // 0x004F2830
     bool IsValid() const;
-    MaterialSemantic *GetSemantic() const;
+    MaterialSemantic *GetSemantic() const; // 0x0053CC40 (folded getter of +0xC)
+    void *FindMaterialById(int id);        // 0x004F27D0 (its material's semantic by id: FindSemanticById)
     Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObjectHandle(); // 0x006EF100
     MaterialSemantic *FindSemantic(const ECBase::ECString &name);
     unsigned long long GetCategories();     // 0x004F2510

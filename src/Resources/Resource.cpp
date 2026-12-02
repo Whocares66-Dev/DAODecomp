@@ -28,8 +28,8 @@ Resource::Resource()
     : source(0), bytes(0), request(0), offset(0xffffffff), fileSize(0xffffffff), length(0xffffffff), state(0)
 {
     referenceCount = 0;
-    unk3A = 0;
-    unk3B = false;
+    markedForRemoval = 0;
+    hasReplacementBuffer = false;
     borrowed = false;
     read = false;
 }
@@ -124,14 +124,23 @@ Resource::~Resource()
     if (request != 0)
     {
         request->mutex.Lock(-1);
-        if (request->unk4 == 1 || request->unk4 == 2)
+        // A pending read (state 1 or 2) is told to cancel (4) and left to its
+        // reader; any other is freed here. The flag tested twice gives the
+        // exe's block order (FreeReadRequest out of line after the delete
+        // path) and the local the unlock's reload through eax.
+        bool pending = request->unk4 == 1 || request->unk4 == 2;
+        if (pending)
         {
             request->unk4 = 4;
-            request->mutex.Unlock();
+        }
+        if (!pending)
+        {
+            FreeReadRequest();
         }
         else
         {
-            FreeReadRequest();
+            ECResMan::ReadRequest *pendingRequest = request;
+            pendingRequest->mutex.Unlock();
         }
     }
     if (!borrowed)
@@ -292,7 +301,7 @@ bool Resource::FreeWhenUnused()
                     FreeReadRequest();
                     delete[] (unsigned char *)bytes;
                     bytes = 0;
-                    unk3B = false;
+                    hasReplacementBuffer = false;
                     state = 0;
                 }
             }
@@ -316,7 +325,7 @@ bool Resource::FreeWhenUnused()
                 }
                 state = 0;
                 read = false;
-                unk3B = false;
+                hasReplacementBuffer = false;
             }
             result = true;
         }
@@ -345,18 +354,18 @@ bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, void *n
             result = true;
             this->fileSize = fileSize;
             this->length = length;
-            unk3A = 0;
+            markedForRemoval = 0;
             ECMemory::Free(bytes);
             bytes = newBytes;
             if (newBytes != 0)
             {
-                unk3B = true;
+                hasReplacementBuffer = true;
                 read = false;
                 ReadOnFirstUse();
             }
             else
             {
-                unk3B = false;
+                hasReplacementBuffer = false;
                 state = 0;
             }
         }

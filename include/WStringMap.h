@@ -45,6 +45,10 @@ template <class T> class WStringMap
         return *this;
     }
     T &GetOrDefault(const ECBase::ECString &key);
+    // operator[] (0x0059D180 for <Gff4::FlatRef>, ret 4): std::map::operator[]
+    // with the default value; GraphicsStructures::XMLToGff4Converter::ReadXMLExport
+    // 0x005A2580 stores through the returned address.
+    T &operator[](const ECBase::ECString &key);
     bool Insert(const ECBase::ECString &key, const T &value);
     // Find (0x00A5E9F0, ret 8; the library's std::map<std::wstring,?>::find): the
     // result is cleared, the tree's find (std::map::find 0x00512A10) runs, and
@@ -53,7 +57,21 @@ template <class T> class WStringMap
     {
         typename Map::iterator it;
         bool found;
+
+        __forceinline FindResult()
+        {
+        }
+        __forceinline FindResult(const typename Map::iterator &position, bool succeeded)
+            : it(position), found(succeeded)
+        {
+        }
     };
+    void EraseSharedTreeClipCache(FindResult *result); // 0x00A61FC0 for the animation tree cache
+    // Erase (0x005B8160 for SoundManager's max-playback groups, ret 4): when the
+    // result was found, the tree's erase (0x005B7C50) and found cleared. Defined
+    // below, visible to its callers like Find: ~SoundEventInstance 0x005BA350 then
+    // keeps the found iterator's words in registers though it passes the result here.
+    void Erase(FindResult *result);
     FindResult Find(const ECBase::ECString &key);
     // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
     // through the checked iterator), else the default; a reference (its callers
@@ -105,6 +123,47 @@ template <class T> class WStringMap
     Map map;               // +0x00
     ECBase::ECString name; // +0x0C
     T defaultValue;        // +0x28
+
+  protected:
+    WStringMap();
+};
+
+// The image-text lookup copies the node before the checked iterator's owner.
+template <> struct WStringMap<ECBase::ECString>::FindResult
+{
+    typedef WStringMap<ECBase::ECString>::Map::iterator MapIterator;
+
+    class ImageTextLookupIterator : public MapIterator
+    {
+      public:
+        __forceinline ImageTextLookupIterator()
+        {
+        }
+
+        __forceinline ImageTextLookupIterator(const MapIterator &other) : MapIterator(other)
+        {
+        }
+
+        __forceinline ImageTextLookupIterator(const ImageTextLookupIterator &other)
+        {
+            this->_Ptr = other._Mynode();
+            std::_Iterator_base_secure::operator=(other);
+        }
+
+        using MapIterator::operator=;
+    };
+
+    ImageTextLookupIterator it;
+    bool found;
+
+    __forceinline FindResult()
+    {
+    }
+
+    __forceinline FindResult(const ImageTextLookupIterator &position, bool succeeded)
+        : it(position), found(succeeded)
+    {
+    }
 };
 
 // The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned
@@ -129,4 +188,13 @@ template <class T> typename WStringMap<T>::FindResult WStringMap<T>::Find(const 
         r.it = it;
     }
     return r;
+}
+
+template <class T> void WStringMap<T>::Erase(FindResult *result)
+{
+    if (result->found)
+    {
+        map.erase(result->it);
+        result->found = false;
+    }
 }

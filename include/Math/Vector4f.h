@@ -23,6 +23,7 @@
 
 namespace Math
 {
+struct Float4;
 
 class Vector4f
 {
@@ -40,6 +41,9 @@ class Vector4f
     // AABB's members. 0x00462180 ((0,0,0,1), reached through the vector
     // constructor iterator for 16-byte elements) is another type's constructor.
     __forceinline Vector4f()
+    {
+    }
+    __forceinline explicit Vector4f(__m128 value) : v(value)
     {
     }
     __forceinline Vector4f(float x_, float y_, float z_)
@@ -73,9 +77,8 @@ class Vector4f
                                   const Vector4f &b);                // 0x004519D0
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b); // 0x004D4950
     static float __cdecl DistanceSquared(const Vector4f *a,
-                                         const Vector4f *b); // 0x0045B080
-    static float __cdecl DistanceSquaredXY(const float *a,
-                                           const float *b); // 0x004EADF0
+                                         const Vector4f *b);                                    // 0x0045B080
+    static __declspec(noalias) float __cdecl DistanceSquaredXY(const float *a, const float *b); // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
     static const Vector4f *__cdecl GetOrigin();         // 0x00456320
@@ -108,7 +111,7 @@ class Vector4f
     Vector4f *DivideByW();                                         // 0x004D4E10
     Vector4f *SetFromVector3W(const float *xyz, float w);          // 0x004D4E90
     void Saturate();                                               // 0x0053DD70
-    void Scaled(Vector4f *out, float s) const;                     // 0x0053DEC0
+    Float4 Scaled(float s) const;                                  // 0x0053DEC0
     Vector4f *AddHomogeneous(const Vector4f *other);               // 0x00568D30
     Vector4f *DividedByScalar(Vector4f *out, float divisor) const; // 0x00810ED0
     Vector4f *Add(Vector4f *result, const Vector4f *other) const;  // 0x00A38A20

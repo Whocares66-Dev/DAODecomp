@@ -21,6 +21,7 @@ struct AliasNode
 class Aliases
 {
   public:
+    Aliases();                                                  // 0x00451780 (folded with Stub::ClearDword_0x0)
     static Aliases *Get();                                      // 0x004C0010
     bool Add(void *name, void *path);                           // 0x004CA620
     void Clear();                                               // 0x004CA590
@@ -29,6 +30,11 @@ class Aliases
     ECBase::ECString Path(const ECBase::ECString &name);        // 0x004CA780
     ECBase::ECString GetExtensionForType(int *type);            // 0x004C9E30
     bool Remove(void *name);                                    // 0x004CA710
+    // 0x004CA910: whether the name has a three-letter extension (a '.' four
+    // characters from the end); __thiscall on Aliases::Get()'s result, the body
+    // never reads ecx (CCItem::LoadTemplate 0x00755820, CResGFF::CResGFF 0x00A37AB0)
+    bool HasExtensionOfThree(const ECBase::ECString &name);
+    int HasExtensionOfThree(const ECBase::ECString *name);
 
     AliasNode *head; // +0x0
 };

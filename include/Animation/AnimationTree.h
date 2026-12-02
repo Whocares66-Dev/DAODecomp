@@ -14,7 +14,7 @@
 //   GetMemoryFootprint adds its Size()) +0x0C ownedBuffer buffer the tree frees
 //   (0x008133E0 stores it, ~AnimationTree deletes it) +0x10 nameBase    GFF
 //   string base: node names are nameBase + 4 + offset (GetNodeName 0x00811F70)
-//   +0x14 unk14       the tree's name string (a ReadStringPtr of field 0xFB6)
+//   +0x14 treeName     the tree's name string (a ReadStringPtr of field 0xFB6)
 //   +0x18 nodes       the node records (GFF list 0xFB5, 7 words each; the
 //   list's first word is the count) +0x1C nodeCount +0x20 clips       one
 //   SynchSafePointer<ModelAnimation> per node (new[] in Load, delete[] in the
@@ -24,6 +24,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "Resources.h"
+#include "ECBase/ECHashMap.h"
 #include <hash_map>
 
 namespace Animation
@@ -39,22 +40,26 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     // (> 0 marks an entry active in CreateInstance).
     struct Node
     {
-        int nameOffset;     // +0x00
-        int clipOffset;     // +0x04
-        int eventFlags;     // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
-                            // passes to Entry::FireEvents)
-        int pad0C[2];       // +0x0C
-        unsigned int count; // +0x14
-        int pad18;          // +0x18
+        int nameOffset;          // +0x00
+        int clipOffset;          // +0x04
+        int eventFlags;          // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
+                                 // passes to Entry::FireEvents)
+        int pad0C;               // +0x0C
+        unsigned int firstChild; // +0x10 (CollectActiveClips 0x00814DA0: first child node)
+        unsigned int count;      // +0x14
+        unsigned int parent;     // +0x18 (CollectActiveClips 0x00814C31: ~0u at the root)
     };
-    struct NodeIndex
+    // Node name -> node index: an ECHashMap keyed by the name string (its insert
+    // 0x00812940 and lower_bound 0x005AB940 hash with Crc32Wide, i.e.
+    // ECHashParams<const wchar_t*>); the defaults at +0x28/+0x2C are 0.
+    class NodeIndex : public ECBase::ECHashMap<const wchar_t *, unsigned int>
     {
-        stdext::hash_map<const wchar_t *, unsigned int> map;
-        int unk28;
-        int unk2C;
-        NodeIndex() : unk28(0), unk2C(0)
-        {
-        }
+      public:
+        // 0x005ABAF0 (one COMDAT with DependencyList::FindDependency): the
+        // position of key and whether it was found. FindEntryIndex 0x00812320
+        // sees only this declaration (it copies the result out through the
+        // returned pointer).
+        Cursor FindCursor(const wchar_t *const &key);
     };
 
     AnimationTree(void *gff, const Resources &resources); // 0x00813300
@@ -69,11 +74,14 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     unsigned char GetNodesWithClips(ECBase::ECDynArray<unsigned int> &out); // 0x00812880
     bool GetNodeNames(ECBase::ECDynArray<void *> *out);                     // 0x008128E0
     void Load(void *gff);                                                   // 0x00813140
+    // The node's index, or -1 when no node has this name (the address library
+    // files it under ModelAnimationTree; its callers pass the tree definition).
+    int FindEntryIndex(const wchar_t *name); // 0x00812320
 
-    Resources source;  // +0x08
-    void *ownedBuffer; // +0x0C
-    int nameBase;      // +0x10
-    int unk14;
+    Resources source;                                        // +0x08
+    void *ownedBuffer;                                       // +0x0C
+    int nameBase;                                            // +0x10
+    const wchar_t *treeName;                                 // +0x14
     Node *nodes;                                             // +0x18
     unsigned int nodeCount;                                  // +0x1C
     Multithreading::SynchSafePointer<ModelAnimation> *clips; // +0x20

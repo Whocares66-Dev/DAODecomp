@@ -2,7 +2,7 @@
 // DirtySDK network library core: tick counters, critical sections, the idle
 // list and the library thread. All __cdecl. Read from the exe; the signatures
 // were read from the instructions and the call sites (parameter names are
-// descriptive). Functions that take values in registers (LTCG register
+// descriptive). Functions that take values in registers (custom register
 // conventions) cannot be declared in C++; they are listed at the end.
 
 namespace DirtySDK

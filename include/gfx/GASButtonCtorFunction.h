@@ -3,6 +3,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxButton.h"
 
 // GASButtonCtorFunction: RTTI bases GASCFunctionObject -> GASFunctionObject ->
 // GASObject (+ the GASObjectInterface-side vftable at +0x10). Size 0x34: the
@@ -14,7 +15,13 @@
 class GASButtonCtorFunction : public GASCFunctionObject
 {
   public:
+    GASButtonCtorFunction(GASStringContext *) : GASCFunctionObject(GASButtonProto::GlobalCtor)
+    {
+    }
+
     virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x00970090
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00972340
 };
 
 typedef char GASButtonCtorFunction_size_check[sizeof(GASButtonCtorFunction) == 0x34 ? 1 : -1];

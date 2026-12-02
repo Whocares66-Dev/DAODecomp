@@ -13,6 +13,7 @@
 
 extern double DAT_00AF0E48;
 
+// FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
 {
     const UByte *dataVar = (const UByte *)bufArg;
@@ -258,6 +259,7 @@ static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProce
     return offVar;
 }
 
+// FUNCTION: 0x009449D0
 static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
 {
     UByte *dpVar = pArg;

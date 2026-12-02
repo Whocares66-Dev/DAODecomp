@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "GFxLoadStates.h"     // verified class header (tools/adopt.py)
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
-#include "GFile.h"             // verified class header (tools/adopt.py)
+#include "GZLibFile.h"         // verified class header (tools/adopt.py)
 #include "GFxResource.h"       // verified class header (tools/adopt.py)
 #include "dao_vc8_intrin.h"
 #include "GRenderer.h" // verified class header (tools/adopt.py)
@@ -59,73 +59,38 @@ struct Table
 
 typedef unsigned char Byte;
 
-struct z_stream_s
-{
-    Byte *next_in;
-    unsigned avail_in;
-    unsigned long total_in;
-    Byte *next_out;
-    unsigned avail_out;
-    unsigned long total_out;
-    char *msg;
-    struct internal_state *state;
-    void *(__cdecl *zalloc)(void *, unsigned, unsigned);
-    void(__cdecl *zfree)(void *, void *);
-    void *opaque;
-    int data_type;
-    unsigned long adler;
-    unsigned long reserved;
-};
-
-extern "C" int __cdecl inflate(z_stream_s *, int);
-
-struct StreamState
-{
-    GFile *file;
-    z_stream_s stream;
-    int compressedStart;
-    int position;
-    bool ended;
-    int error;
-    int unk4C, unk50, unk54;
-    Byte history[0x400];
-    Byte buffer[0x1000];
-
-    __forceinline int ReadChunks(int);
-    int FUN_00916CD0(Byte *, int);
-};
+extern "C" int __cdecl inflate(ZStream *, int);
 
 __forceinline int StreamState::ReadChunks(int size)
 {
     for (;;)
     {
-        if (!stream.avail_in)
+        if (!zStream.avail_in)
         {
-            int n = reinterpret_cast<int(__thiscall **)(GFile *, void *, int)>(*reinterpret_cast<void ***>(file))[10](
-                file, buffer, sizeof(buffer));
+            int n = file->Read(buffer, sizeof(buffer));
             if (!n)
                 break;
-            stream.next_in = buffer;
-            stream.avail_in = n;
+            zStream.nextIn = reinterpret_cast<unsigned char *>(buffer);
+            zStream.avail_in = n;
         }
-        int result = inflate(&stream, 2);
+        int result = inflate(&zStream, 2);
         if (result == 1)
         {
-            int count = size - stream.avail_out;
-            position += count;
+            int count = size - zStream.avail_out;
+            inflatedPosition += count;
             ended = true;
             return count;
         }
         if (result != 0)
         {
-            error = 1;
+            inflateError = 1;
             break;
         }
-        if (!stream.avail_out)
+        if (!zStream.avail_out)
             break;
     }
-    int count = size - stream.avail_out;
-    position += count;
+    int count = size - zStream.avail_out;
+    inflatedPosition += count;
     return count;
 }
 
@@ -237,37 +202,35 @@ struct Owner
 
 // From src/ThirdParty_Scaleform/0x00916C70_FUN_00916C70.cpp
 // FUNCTION: 0x00916C70
-void __fastcall FUN_00916C70(void *object)
+void __fastcall FUN_00916C70(StreamState *state)
 {
-    int *p = (int *)object;
-    p[18] = 0;
-    *((char *)object + 0x44) = 0;
-    if (inflateReset(p + 1))
+    state->inflateError = 0;
+    state->ended = false;
+    if (inflateReset(&state->zStream))
     {
-        p[18] = 1;
+        state->inflateError = 1;
         return;
     }
-    p[1] = 0;
-    p[2] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    void *file = (void *)p[0];
-    ((SeekFn)(*(void ***)file)[14])(file, p[15], 0);
-    p[16] = 0;
-    p[21] = 0;
-    p[20] = 0;
-    p[19] = 0;
+    state->zStream.nextIn = 0;
+    state->zStream.avail_in = 0;
+    state->zStream.next_out = 0;
+    state->zStream.avail_out = 0;
+    state->file->Seek(state->compressedStart, GFile::Seek_Set);
+    state->inflatedPosition = 0;
+    state->historySize = 0;
+    state->historyWriteOffset = 0;
+    state->readPosition = 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00916CD0_FUN_00916CD0.cpp
 // FUNCTION: 0x00916CD0
 int StreamState::FUN_00916CD0(Byte *out, int size)
 {
-    if (error)
+    if (inflateError)
         return 0;
 
-    stream.next_out = out;
-    stream.avail_out = size;
+    zStream.next_out = reinterpret_cast<int>(out);
+    zStream.avail_out = size;
     return ReadChunks(size);
 }
 

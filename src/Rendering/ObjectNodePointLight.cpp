@@ -1,12 +1,6 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 
-namespace GraphicsStructures
-{
-struct Quad
-{
-    unsigned int c[4];
-};
-} // namespace GraphicsStructures
+#include <string.h>
 
 // From
 // src/Rendering/0x0053C870_GraphicsStructures_ObjectNodePointLight_Reach.cpp
@@ -95,7 +89,7 @@ void GraphicsStructures::ObjectNodePointLight::SetColor(const float *colour)
 {
     if (owner->FindExportValueByTarget(color.v) == 0)
     {
-        *(Quad *)color.v = *(const Quad *)colour;
+        memcpy(color.v, colour, sizeof(color.v));
     }
     RefreshBrightness();
 }
@@ -127,6 +121,22 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
     this->radius = radius;
 }
 
+// This body matches Math_Funcs.cpp. Seeing it in this TU lets VC8 reload center
+// after GetPosition while keeping the square root call out of line.
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+inline __declspec(noinline) float __cdecl Math::FastSqrtNoRefine(float x)
+{
+    float zero = 0.0f;
+    float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
+    return result;
+}
+
 // From
 // src/Rendering/0x0053D280_GraphicsStructures_ObjectNodePointLight_Score.cpp
 // FUNCTION: 0x0053D280
@@ -140,7 +150,7 @@ void GraphicsStructures::ObjectNodePointLight::Score(const Math::Vector4f *cente
 
     float reach = radius + size;
     Math::Vector4f delta;
-    _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&position.x), _mm_load_ps(&center->x)));
+    delta.v = _mm_sub_ps(position.v, center->v);
     float distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
     float reachSquared = reach * reach;
     if (distance > reachSquared)

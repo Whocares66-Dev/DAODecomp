@@ -1,8 +1,18 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /I../../toolchains/dxsdk-nov2007/x/Include
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include <d3dx9shader.h>
+#include <functional>
+#include <new>
 #include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
+
+// This translation unit's VC8 destructor releases heap storage without
+// resetting the string's inline buffer or size fields.
+template <> __forceinline ECBase::PoolCharString::~basic_string()
+{
+    if (_Myres >= _BUF_SIZE)
+        _Alval.deallocate(_Bx._Ptr, _Myres + 1);
+}
 
 // FUNCTION: 0x0087A080
 unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4)
@@ -94,6 +104,39 @@ template <> void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
 template <> void std::vector<unsigned char>::resize(size_type, unsigned char);
 template <> unsigned char *ECBase::ECDynArray<unsigned char>::DataOrNull();
 
+// FUNCTION: 0x0087B280
+void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)
+{
+    static const unsigned int s_registerSetKind[3] = {2, 1, 0};
+    union {
+        UINT count;
+        std::less<ShaderConstant> predicate;
+    } work;
+    D3DXCONSTANTTABLE_DESC tableDesc;
+    D3DXCONSTANT_DESC desc;
+    table->GetDesc(&tableDesc);
+    for (unsigned int i = 0; i < tableDesc.Constants; ++i)
+    {
+        D3DXHANDLE handle = table->GetConstant(0, i);
+        work.count = 1;
+        table->GetConstantDesc(handle, &desc, &work.count);
+        if (desc.RegisterSet != D3DXRS_SAMPLER)
+        {
+            ShaderConstant constant;
+            constant.registerIndex = desc.RegisterIndex;
+            constant.registerCount = desc.RegisterCount;
+            constant.name.assign(desc.Name, strlen(desc.Name));
+            constant.colMajor = desc.Class == D3DXPC_MATRIX_COLUMNS;
+            constant.kind = s_registerSetKind[desc.RegisterSet];
+            out->push_back(constant);
+        }
+    }
+
+    // Reuse the descriptor count's stack slot for the empty VC8 sort predicate.
+    new (&work.predicate) std::less<ShaderConstant>();
+    std::sort(out->begin(), out->end(), work.predicate);
+}
+
 // From src/Rendering/0x0087B450_D3DDriver_ShaderConstantTable_ReadParameters.cpp
 // FUNCTION: 0x0087B450
 bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
@@ -143,11 +186,11 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 
         if (cd.Class == D3DXPC_MATRIX_COLUMNS)
         {
-            param->unk28 = 2;
+            param->parameterShape = 2;
         }
         else if (cd.Rows * cd.Columns == 1)
         {
-            param->unk28 = 3;
+            param->parameterShape = 3;
         }
 
         if (cd.DefaultValue != 0)

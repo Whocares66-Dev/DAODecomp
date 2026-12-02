@@ -8,9 +8,9 @@ static __forceinline void SetList(Gff4::ListReader &list, void *data, const Gff4
                                   unsigned int type)
 {
     list.base = data;
-    list.unk4 = reinterpret_cast<unsigned int>(image);
-    list.unk8 = size;
-    list.unkC = type;
+    list.imageAddress = reinterpret_cast<unsigned int>(image);
+    list.imageSize = size;
+    list.elementType = type;
 }
 
 static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
@@ -35,14 +35,14 @@ extern unsigned int DAT_00AF046C;
 void G2DA::FreeImage()
 {
     void *p = imageData;
-    unk4 = 0;
+    loaded = 0;
     if (p != 0)
     {
         ::operator delete(p);
     }
     imageData = 0;
-    unk30 = 0;
-    unk2C = 0;
+    rowCount = 0;
+    columnCount = 0;
 }
 
 // From src/Resources/0x004ECE00_G2DA_Release.cpp
@@ -56,9 +56,9 @@ void G2DA::Release()
         imageData = 0;
     }
     res24.Release();
-    unk4 = 0;
-    unk30 = 0;
-    unk2C = 0;
+    loaded = 0;
+    rowCount = 0;
+    columnCount = 0;
 }
 
 // From src/Resources/0x004ECE30_G2DA_FindRowAndColumn.cpp
@@ -100,14 +100,14 @@ G2DA::G2DA(const ECBase::ECString &name)
 // FUNCTION: 0x004ECF60
 bool G2DA::IsLoaded()
 {
-    return unk4;
+    return loaded;
 }
 
 // From src/Resources/0x004ECF70_G2DA_GetColumnCount.cpp
 // FUNCTION: 0x004ECF70
 unsigned int G2DA::GetColumnCount()
 {
-    return unk2C;
+    return columnCount;
 }
 
 // From src/Resources/0x004ECF80_G2DA_G2DA.cpp
@@ -191,9 +191,9 @@ int G2DA::FindColumn(unsigned int columnHash)
     else
     {
         lr.base = 0;
-        lr.unk4 = 0;
-        lr.unk8 = 0;
-        lr.unkC = 0xffffffff;
+        lr.imageAddress = 0;
+        lr.imageSize = 0;
+        lr.elementType = 0xffffffff;
     }
     unsigned int count = ListCount(lr);
     unsigned int i = 0;
@@ -233,9 +233,9 @@ int G2DA::FindRow(int rowId)
     else
     {
         lr.base = 0;
-        lr.unk4 = 0;
-        lr.unk8 = 0;
-        lr.unkC = 0xffffffff;
+        lr.imageAddress = 0;
+        lr.imageSize = 0;
+        lr.elementType = 0xffffffff;
     }
     unsigned int count = ListCount(lr);
     unsigned int i = 0;
@@ -262,7 +262,7 @@ bool G2DA::Load()
     Gff4::ImageView *view;
     int list2[4];
     int list1[4];
-    if (unk4 == 1)
+    if (loaded == 1)
         return true;
     {
         if (res24.resource == 0)
@@ -284,9 +284,9 @@ bool G2DA::Load()
         view->GetRootStructReader(&root);
         root.ReadListById(list1, 0x2713);
         root.ReadListById(list2, 0x2712);
-        unk30 = list1[0] ? *(int *)list1[0] : 0;
-        unk2C = list2[0] ? *(int *)list2[0] : 0;
-        unk4 = 1;
+        rowCount = list1[0] ? *(int *)list1[0] : 0;
+        columnCount = list2[0] ? *(int *)list2[0] : 0;
+        loaded = 1;
         return true;
     }
     return true;
@@ -306,9 +306,9 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
                        listOffset = *reinterpret_cast<const unsigned int *>(fieldOffset + data)) == 0xffffffffu)
     {
         list.base = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
@@ -317,9 +317,9 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
         char *base = (char *)root.image;
         unsigned int dataOffset = root.image->dataBase;
         list.base = base + dataOffset + listOffset;
-        list.unk4 = reinterpret_cast<unsigned int>(root.image);
-        list.unk8 = root.imageSize;
-        list.unkC = elemSize;
+        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
+        list.imageSize = root.imageSize;
+        list.elementType = elemSize;
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     *static_cast<ECBase::ECString *>(out) =
@@ -347,17 +347,17 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
     if (field == 0 || v == -1)
     {
         list.base = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
         unsigned int flag = static_cast<unsigned short>(field->typeWord);
         list.base = (char *)root.image + root.image->dataBase + v;
-        list.unk4 = reinterpret_cast<unsigned int>(root.image);
-        list.unk8 = root.imageSize;
-        list.unkC = flag;
+        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
+        list.imageSize = root.imageSize;
+        list.elementType = flag;
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     *(float *)&rowIndex = 0.0f;
@@ -379,18 +379,18 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
     if (f == 0 || (value = *(int *)(root.dataPtr + f->unk08)) == -1)
     {
         list.base = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
         unsigned int stride = static_cast<unsigned short>(f->typeWord);
         unsigned char *img = (unsigned char *)root.image;
         list.base = (char *)img + value + root.image->dataBase;
-        list.unk4 = reinterpret_cast<unsigned int>(img);
-        list.unk8 = root.imageSize;
-        list.unkC = stride;
+        list.imageAddress = reinterpret_cast<unsigned int>(img);
+        list.imageSize = root.imageSize;
+        list.elementType = stride;
     }
     Gff4::StructReader item = list.GetStructElement(rowIndex);
     unsigned int col = columnIndex + 0x2715;
@@ -415,9 +415,9 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
     if (fv == 0 || (iVar1 = *(int *)(root.dataPtr + fv->unk08)) == -1)
     {
         list.base = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
@@ -425,9 +425,9 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
         int img = (int)root.image;
         int ds = img + iVar1 + root.image->dataBase;
         list.base = (char *)ds;
-        list.unk4 = static_cast<unsigned int>(img);
-        list.unk8 = root.imageSize;
-        list.unkC = f;
+        list.imageAddress = static_cast<unsigned int>(img);
+        list.imageSize = root.imageSize;
+        list.elementType = f;
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     unsigned int col = columnIndex + 0x2715;
@@ -460,9 +460,9 @@ bool G2DA::GetRowStruct(int rowIndex, void *out)
     else
     {
         lr.base = 0;
-        lr.unk4 = 0;
-        lr.unk8 = 0;
-        lr.unkC = 0xffffffff;
+        lr.imageAddress = 0;
+        lr.imageSize = 0;
+        lr.elementType = 0xffffffff;
     }
     count = ListCount(lr);
     if (count > rowIndex)
@@ -490,17 +490,17 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
         if (field == 0 || (idx = *(int *)((char *)root.dataPtr + field->unk08)) == -1)
         {
             list.base = 0;
-            list.unk4 = 0;
-            list.unk8 = 0;
-            list.unkC = 0xffffffff;
+            list.imageAddress = 0;
+            list.imageSize = 0;
+            list.elementType = 0xffffffff;
         }
         else
         {
             unsigned int sz = static_cast<unsigned short>(field->typeWord);
             list.base = (char *)(root.image->dataBase + (int)root.image + idx);
-            list.unk4 = reinterpret_cast<unsigned int>(root.image);
-            list.unk8 = root.imageSize;
-            list.unkC = sz;
+            list.imageAddress = reinterpret_cast<unsigned int>(root.image);
+            list.imageSize = root.imageSize;
+            list.elementType = sz;
         }
         ReadStructElement(list, row, columnIndex);
         *(unsigned char *)&columnIndex = 0;
@@ -514,17 +514,17 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     if (field3 == 0 || (idx3 = *(int *)((char *)root.dataPtr + field3->unk08)) == -1)
     {
         list.base = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
         unsigned int sz3 = static_cast<unsigned short>(field3->typeWord);
         list.base = (char *)(root.image->dataBase + idx3 + (int)root.image);
-        list.unk4 = reinterpret_cast<unsigned int>(root.image);
-        list.unk8 = root.imageSize;
-        list.unkC = sz3;
+        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
+        list.imageSize = root.imageSize;
+        list.elementType = sz3;
     }
     ReadStructElement(list, row, rowIndex);
     Gff4::Field *f4;
@@ -582,9 +582,9 @@ bool G2DA::NumberRows(unsigned int first)
     else
     {
         lr.base = 0;
-        lr.unk4 = 0;
-        lr.unk8 = 0;
-        lr.unkC = 0xffffffff;
+        lr.imageAddress = 0;
+        lr.imageSize = 0;
+        lr.elementType = 0xffffffff;
     }
     unsigned int count = ListCount(lr);
     next = first;

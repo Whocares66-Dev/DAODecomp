@@ -553,22 +553,22 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
     {
         if (HasSemantic() == 1)
         {
-            if (vf20() == 3)
+            if (GetDataType() == 3)
             {
-                if (vf64() != 0 || s_fullPrecisionPositions == 0)
+                if (GetUsage() != 0 || s_fullPrecisionPositions == 0)
                 {
-                    vf1C(0x10);
+                    SetDataType(0x10);
                 }
                 return;
             }
-            if (vf20() == 1)
+            if (GetDataType() == 1)
             {
-                vf1C(0xf);
+                SetDataType(0xf);
             }
         }
         else
         {
-            if (vf48() == 1 && unk5C < 0x10000)
+            if (GetIndexType() == 1 && vertexCount < 0x10000)
             {
                 SetIndexType(0);
             }
@@ -581,16 +581,16 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 // FUNCTION: 0x00586F20
 void GraphicsStructures::StreamDataXMLBuilder::Finish()
 {
-    wchar_t *text = unk40;
+    wchar_t *text = this->text;
     if ((unsigned int)XMLNodeBuilder_data.unk4 > 0)
     {
         text = reinterpret_cast<wchar_t *>(XMLNodeBuilder_data.unk8);
     }
     int count;
     int stride;
-    if (vf30() == 0 && vf3C() == 0)
+    if (GetElementCount() == 0 && GetIndexCount() == 0)
     {
-        unk59 = 1;
+        isEmpty = 1;
         return;
     }
     ChooseCompactFormat();
@@ -598,28 +598,28 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     {
         if (HasSemantic())
         {
-            stride = (int)D3DDriver::GetVertexElementTypeSize(vf20());
-            vf34((int)stride);
-            count = vf30();
-            vf28(new unsigned char[count * stride]);
+            stride = (int)D3DDriver::GetVertexElementTypeSize(GetDataType());
+            SetStride((int)stride);
+            count = GetElementCount();
+            SetVertexData(new unsigned char[count * stride]);
         }
         else
         {
-            stride = vf48() ? 4 : 2;
-            count = vf3C();
-            vf28(new unsigned char[count * stride]);
+            stride = GetIndexType() ? 4 : 2;
+            count = GetIndexCount();
+            SetVertexData(new unsigned char[count * stride]);
         }
     }
     if (HasSemantic())
     {
-        int base = vf5C() + GetColumnCount();
-        int n = ParseVertexElement(text, vf20(), reinterpret_cast<unsigned char *>(base));
+        int base = GetDataSize() + GetColumnCount();
+        int n = ParseVertexElement(text, GetDataType(), reinterpret_cast<unsigned char *>(base));
         AddDataSize(n);
     }
     else
     {
-        int base = vf5C() + GetColumnCount();
-        int n = ParseIndexList(text, vf48(), (void *)base);
+        int base = GetDataSize() + GetColumnCount();
+        int n = ParseIndexList(text, GetIndexType(), (void *)base);
         AddDataSize(n);
     }
 }
@@ -717,7 +717,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ClearFullPrecisionPositions()
 // FUNCTION: 0x00587230
 void GraphicsStructures::StreamDataXMLBuilder::SetIsIndexData()
 {
-    unk18 = true;
+    isIndexData = true;
 }
 
 // From
@@ -725,7 +725,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetIsIndexData()
 // FUNCTION: 0x00587240
 void GraphicsStructures::StreamDataXMLBuilder::SetHasSemantic()
 {
-    unk19 = true;
+    hasSemantic = true;
 }
 
 // From
@@ -733,7 +733,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetHasSemantic()
 // FUNCTION: 0x00587250
 void GraphicsStructures::StreamDataXMLBuilder::SetIndexType(int indexType)
 {
-    unk34 = indexType;
+    this->indexType = indexType;
 }
 
 // From
@@ -749,7 +749,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetPrimitiveType(int primitiveTyp
 // FUNCTION: 0x00587270
 void GraphicsStructures::StreamDataXMLBuilder::SetLooping()
 {
-    unk50 = true;
+    isLooping = true;
 }
 
 // From
@@ -757,7 +757,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetLooping()
 // FUNCTION: 0x00587280
 void GraphicsStructures::StreamDataXMLBuilder::SetInstanced()
 {
-    unk58 = true;
+    isInstanced = true;
 }
 
 // From
@@ -765,23 +765,23 @@ void GraphicsStructures::StreamDataXMLBuilder::SetInstanced()
 // FUNCTION: 0x00587290
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
 {
-    unk1C = -1;
-    unk34 = -1;
-    unk18 = 0;
-    unk19 = 0;
-    unk24 = 0;
-    unk2C = 0;
-    unk30 = 0;
-    unk38 = 0;
-    unk3C = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    unk50 = 0;
-    unk54 = 1;
-    unk58 = 0;
-    unk59 = 0;
-    unk5C = 0;
+    usage = -1;
+    indexType = -1;
+    isIndexData = 0;
+    hasSemantic = 0;
+    elementCount = 0;
+    vertexData = 0;
+    indexCount = 0;
+    primitiveType = 0;
+    dataSize = 0;
+    text = 0;
+    textLength = 0;
+    textCapacity = 0;
+    isLooping = 0;
+    frequency = 1;
+    isInstanced = 0;
+    isEmpty = 0;
+    vertexCount = 0;
     unk60 = 0;
 }
 
@@ -790,7 +790,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
 // FUNCTION: 0x00587350
 bool GraphicsStructures::StreamDataXMLBuilder::HasSemantic()
 {
-    return unk19;
+    return hasSemantic;
 }
 
 // From
@@ -798,8 +798,8 @@ bool GraphicsStructures::StreamDataXMLBuilder::HasSemantic()
 // FUNCTION: 0x00587360
 void *GraphicsStructures::StreamDataXMLBuilder::TakeVertexData()
 {
-    void *v = unk2C;
-    unk2C = 0;
+    void *v = vertexData;
+    vertexData = 0;
     return v;
 }
 
@@ -816,7 +816,7 @@ void GraphicsStructures::StreamDataXMLBuilder::AddDataSize(int bytes)
 // FUNCTION: 0x00587380
 bool GraphicsStructures::StreamDataXMLBuilder::IsLooping()
 {
-    return unk50;
+    return isLooping;
 }
 
 // From
@@ -824,7 +824,7 @@ bool GraphicsStructures::StreamDataXMLBuilder::IsLooping()
 // FUNCTION: 0x00587390
 int GraphicsStructures::StreamDataXMLBuilder::GetFrequency()
 {
-    return unk54;
+    return frequency;
 }
 
 // From
@@ -832,7 +832,7 @@ int GraphicsStructures::StreamDataXMLBuilder::GetFrequency()
 // FUNCTION: 0x005873A0
 bool GraphicsStructures::StreamDataXMLBuilder::IsInstanced()
 {
-    return unk58;
+    return isInstanced;
 }
 
 // From
@@ -840,7 +840,7 @@ bool GraphicsStructures::StreamDataXMLBuilder::IsInstanced()
 // FUNCTION: 0x005873B0
 void GraphicsStructures::StreamDataXMLBuilder::SetDword_0x5C(int value)
 {
-    unk5C = value;
+    vertexCount = value;
 }
 
 // From
@@ -848,8 +848,8 @@ void GraphicsStructures::StreamDataXMLBuilder::SetDword_0x5C(int value)
 // FUNCTION: 0x005873C0
 GraphicsStructures::StreamDataXMLBuilder::~StreamDataXMLBuilder()
 {
-    ::operator delete(unk2C);
-    ::operator delete(unk40);
+    ::operator delete(vertexData);
+    ::operator delete(text);
 }
 
 // From
@@ -874,23 +874,23 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
             {
                 int usage = ParseUsage(cur[1]);
                 SetHasSemantic();
-                vf14(usage);
+                SetUsage(usage);
             }
         }
         else if (_wcsicmp(cur[0], L"Type") == 0)
         {
             int v = ParseDataType(cur[1]);
-            vf1C(v);
+            SetDataType(v);
         }
         else if (_wcsicmp(cur[0], L"ElementCount") == 0)
         {
             int v = _wtoi(cur[1]);
-            vf2C(v);
+            SetElementCount(v);
         }
         else if (_wcsicmp(cur[0], L"IndexCount") == 0)
         {
             int v = _wtoi(cur[1]);
-            vf40(v);
+            SetIndexCount(v);
         }
         else if (_wcsicmp(cur[0], L"IndexType") == 0)
         {
@@ -913,7 +913,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
         else if (_wcsicmp(cur[0], L"Frequency") == 0)
         {
             int v = _wtoi(cur[1]);
-            vf70(v);
+            SetFrequency(v);
         }
         i += 2;
     } while (attributes[i] != 0);
@@ -926,43 +926,43 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMa
     : XMLBuilder(InitializeXMLBuilder(this))
 {
     StreamAttrMap &attrs = *static_cast<StreamAttrMap *>(attributeMap);
-    unk18 = 0;
-    unk19 = 0;
-    unk1C = -1;
-    unk24 = 0;
-    unk2C = 0;
-    unk30 = 0;
-    unk34 = -1;
-    unk38 = 0;
-    unk3C = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    unk50 = 0;
-    unk54 = 1;
-    unk58 = 0;
-    unk59 = 0;
-    unk5C = 0;
+    isIndexData = 0;
+    hasSemantic = 0;
+    usage = -1;
+    elementCount = 0;
+    vertexData = 0;
+    indexCount = 0;
+    indexType = -1;
+    primitiveType = 0;
+    dataSize = 0;
+    text = 0;
+    textLength = 0;
+    textCapacity = 0;
+    isLooping = 0;
+    frequency = 1;
+    isInstanced = 0;
+    isEmpty = 0;
+    vertexCount = 0;
     unk60 = 0;
     ECBase::ECString frequency;
     if (StreamStringEqualWide(attrs[L"Semantic"], L"Indices"))
-        unk18 = 1;
+        isIndexData = 1;
     else if (StreamStringNotEqualWide(attrs[L"Semantic"], L""))
     {
-        unk19 = 1;
+        hasSemantic = 1;
         int usage = ParseUsage(attrs[L"Semantic"].c_str());
-        unk1C = usage;
+        this->usage = usage;
     }
     if (attrs[L"Type"] != "")
-        unk20 = ParseDataType(attrs[L"Type"].c_str());
+        dataType = ParseDataType(attrs[L"Type"].c_str());
     if (attrs[L"Looping"] != "")
-        unk50 = 1;
+        isLooping = 1;
     if (attrs[L"Instance"] != "")
-        unk58 = 1;
-    unk24 = attrs[L"ElementCount"].WideToLongSigned();
-    unk38 = ParsePrimitiveType(attrs[L"PrimitiveType"].c_str());
-    unk30 = attrs[L"IndexCount"].WideToLongSigned();
-    unk34 = ParseIndexFormat(attrs[L"IndexType"].c_str());
+        isInstanced = 1;
+    elementCount = attrs[L"ElementCount"].WideToLongSigned();
+    primitiveType = ParsePrimitiveType(attrs[L"PrimitiveType"].c_str());
+    indexCount = attrs[L"IndexCount"].WideToLongSigned();
+    indexType = ParseIndexFormat(attrs[L"IndexType"].c_str());
     if (StreamAttrContains(attrs, L"Frequency") && !(frequency = attrs[L"Frequency"]).empty())
-        unk54 = frequency.WideToLongSigned();
+        this->frequency = frequency.WideToLongSigned();
 }

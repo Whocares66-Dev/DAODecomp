@@ -107,12 +107,7 @@ namespace GraphicsStructures
 extern unsigned int s_frameStamp;
 }
 
-namespace GraphicsStructures
-{
-class Morph;
-Multithreading::SynchSafePointer<Morph> *__cdecl LoadMorph(Multithreading::SynchSafePointer<Morph> *result,
-                                                           ECBase::ECString *name, Graphics::GraphicsDriver *device);
-} // namespace GraphicsStructures
+#include "GraphicsStructures/LoadMorph.h"
 
 namespace Physics
 {
@@ -175,18 +170,15 @@ namespace GraphicsStructures
 {
 void __cdecl BuildCircleVertices(const float *, float, int, float *);
 // FUNCTION: 0x00555820
-Multithreading::SynchSafePointer<Morph> *__cdecl CreateWithRenderDevice(Multithreading::SynchSafePointer<Morph> *result,
-                                                                        ECBase::ECString *name)
+Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name)
 {
-    volatile int zero = 0;
     Graphics::GraphicsDriver *device = 0;
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     if (manager != 0)
     {
         device = manager->GetCurrentDriver();
     }
-    LoadMorph(result, name, device);
-    return result;
+    return LoadMorph(name, device);
 }
 
 // FUNCTION: 0x00555860
@@ -363,7 +355,7 @@ void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value)
 // FUNCTION: 0x00555F40
 void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::ECString &name)
 {
-    static_cast<ObjectNodeMeshBlueprint *>(node)->name158 = name;
+    static_cast<ObjectNodeMeshBlueprint *>(node)->materialName = name;
     for (unsigned i = 0; i < node->children.size(); ++i)
         SetNodeTreeMaterialName(node->children[i], name);
 }
@@ -446,9 +438,9 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     elems[1].stream = -1;
     elems[0].stream = 0;
     elems[0].usage = 0;
-    elems[0].unk8 = 2;
-    elems[0].unk14 = 0;
-    elems[0].unk4 = 0;
+    elems[0].type = 2;
+    elems[0].method = 0;
+    elems[0].offset = 0;
     elems[0].usageIndex = 0;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(vbData, vbCount * 12, 2, 1, 0, 0);
     g_primitiveSphereVertexBuffer = vb;
@@ -507,9 +499,9 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *volatile corner0, void *corne
     VertexElement *decl = new VertexElement[2];
     decl[0].stream = 0;
     decl[0].usage = 0;
-    decl[0].unk8 = 2;
-    decl[0].unk14 = 0;
-    decl[0].unk4 = 0;
+    decl[0].type = 2;
+    decl[0].method = 0;
+    decl[0].offset = 0;
     decl[0].usageIndex = 0;
     decl[1].stream = -1;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(s_corners, 0x60, 2, 1, 0, 0);
@@ -599,7 +591,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     }
 
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
-    mesh.Get()->unk34 = 1;
+    mesh.Get()->indexFormat = 1;
 
     for (int i = 0; i < triVertCount; ++i)
     {
@@ -616,60 +608,60 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     mesh.Get()->deviceBuffer1 =
         reinterpret_cast<Graphics::RenderStream *>(g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1));
     mesh.Get()->name = "Primitive";
-    mesh.Get()->unk24 = 1;
+    mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
 
     MeshChunk *fillChunk = new MeshChunk;
     fillChunk->name = mesh.Get()->name + L"Fill";
     fillChunk->vertexSize = 16;
-    fillChunk->unk28 = triCount;
+    fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
-    fillChunk->unk30 = 0;
+    fillChunk->primitiveType = 0;
     fillChunk->indexFormat = 1;
-    fillChunk->unk40 = 0;
-    fillChunk->unk44 = 0;
-    fillChunk->unk50 = 0;
+    fillChunk->baseVertex = 0;
+    fillChunk->vertexByteOffset = 0;
+    fillChunk->startIndex = 0;
     fillChunk->vertexCount = triVertCount;
     fillChunk->vertexElements = new VertexElement[3];
     fillChunk->vertexElements[0].stream = 0;
-    fillChunk->vertexElements[0].unk4 = 0;
-    fillChunk->vertexElements[0].unk8 = 2;
+    fillChunk->vertexElements[0].offset = 0;
+    fillChunk->vertexElements[0].type = 2;
     fillChunk->vertexElements[0].usage = 0;
     fillChunk->vertexElements[0].usageIndex = 0;
-    fillChunk->vertexElements[0].unk14 = 0;
+    fillChunk->vertexElements[0].method = 0;
     fillChunk->vertexElements[1].stream = 0;
-    fillChunk->vertexElements[1].unk4 = 12;
-    fillChunk->vertexElements[1].unk8 = 4;
+    fillChunk->vertexElements[1].offset = 12;
+    fillChunk->vertexElements[1].type = 4;
     fillChunk->vertexElements[1].usage = 10;
     fillChunk->vertexElements[1].usageIndex = 0;
-    fillChunk->vertexElements[1].unk14 = 0;
+    fillChunk->vertexElements[1].method = 0;
     fillChunk->vertexElements[2].stream = -1;
     mesh.Get()->chunks.push_back(fillChunk);
 
     MeshChunk *lineChunk = new MeshChunk;
     lineChunk->name = mesh.Get()->name + L"Line";
     lineChunk->vertexSize = 16;
-    lineChunk->unk28 = lineVertCount;
+    lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
-    lineChunk->unk30 = 4;
+    lineChunk->primitiveType = 4;
     lineChunk->indexFormat = 1;
-    lineChunk->unk40 = 0;
-    lineChunk->unk44 = 0;
-    lineChunk->unk50 = triCount * 3;
+    lineChunk->baseVertex = 0;
+    lineChunk->vertexByteOffset = 0;
+    lineChunk->startIndex = triCount * 3;
     lineChunk->vertexCount = triVertCount * 2;
     lineChunk->vertexElements = new VertexElement[3];
     lineChunk->vertexElements[0].stream = 0;
-    lineChunk->vertexElements[0].unk4 = 0;
-    lineChunk->vertexElements[0].unk8 = 2;
+    lineChunk->vertexElements[0].offset = 0;
+    lineChunk->vertexElements[0].type = 2;
     lineChunk->vertexElements[0].usage = 0;
     lineChunk->vertexElements[0].usageIndex = 0;
-    lineChunk->vertexElements[0].unk14 = 0;
+    lineChunk->vertexElements[0].method = 0;
     lineChunk->vertexElements[1].stream = 0;
-    lineChunk->vertexElements[1].unk4 = 12;
-    lineChunk->vertexElements[1].unk8 = 4;
+    lineChunk->vertexElements[1].offset = 12;
+    lineChunk->vertexElements[1].type = 4;
     lineChunk->vertexElements[1].usage = 10;
     lineChunk->vertexElements[1].usageIndex = 0;
-    lineChunk->vertexElements[1].unk14 = 0;
+    lineChunk->vertexElements[1].method = 0;
     lineChunk->vertexElements[2].stream = -1;
     mesh.Get()->chunks.push_back(lineChunk);
 
@@ -681,14 +673,14 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     fillNode->boundingShape = fillChunk;
     fillNode->vertexCount = triVertCount;
     const wchar_t *mat = GetPrimitiveMaterial(false, false, false);
-    fillNode->name158.Assign(mat);
+    fillNode->materialName.Assign(mat);
 
     ObjectNodeMeshBlueprint *lineNode = new ObjectNodeMeshBlueprint;
     lineNode->name = mesh.Get()->name + L"Line";
     lineNode->name2 = mesh.Get()->name + L"Line";
     lineNode->boundingShape = lineChunk;
     lineNode->vertexCount = triVertCount;
-    lineNode->name158.Assign(mat);
+    lineNode->materialName.Assign(mat);
     lineNode->children.push_back(fillNode);
 
     result.Get()->name = mesh.Get()->name;
@@ -795,41 +787,41 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         packed[n * 4 + 3] = colour.f;
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
-    mesh.Get()->unk34 = 0;
+    mesh.Get()->indexFormat = 0;
     mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * 16, 2, 1, 0, 0);
     mesh.Get()->deviceBuffer1 =
-        g_primitiveGraphicsDriver->CreateIndexStream(indices, triangleCount * 6, 2, mesh.Get()->unk34);
+        g_primitiveGraphicsDriver->CreateIndexStream(indices, triangleCount * 6, 2, mesh.Get()->indexFormat);
     delete[] vertices;
     delete[] indices;
     delete[] packed;
     mesh.Get()->name.Assign(L"Primitive");
-    mesh.Get()->unk24 = 1;
+    mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
 
     MeshChunk *bottomChunk = new MeshChunk;
     bottomChunk->name = mesh.Get()->name;
     bottomChunk->vertexSize = 16;
-    bottomChunk->unk28 = g_primitiveSegments * rings;
+    bottomChunk->storedVertexCount = g_primitiveSegments * rings;
     bottomChunk->indexCount = g_primitiveSegments * rings * 3;
-    bottomChunk->unk30 = 0;
+    bottomChunk->primitiveType = 0;
     bottomChunk->indexFormat = 0;
-    bottomChunk->unk40 = 0;
-    bottomChunk->unk44 = 0;
-    bottomChunk->unk50 = 0;
+    bottomChunk->baseVertex = 0;
+    bottomChunk->vertexByteOffset = 0;
+    bottomChunk->startIndex = 0;
     bottomChunk->vertexCount = vertexCount;
     bottomChunk->vertexElements = new VertexElement[3];
     bottomChunk->vertexElements[0].stream = 0;
-    bottomChunk->vertexElements[0].unk4 = 0;
-    bottomChunk->vertexElements[0].unk8 = 2;
+    bottomChunk->vertexElements[0].offset = 0;
+    bottomChunk->vertexElements[0].type = 2;
     bottomChunk->vertexElements[0].usage = 0;
     bottomChunk->vertexElements[0].usageIndex = 0;
-    bottomChunk->vertexElements[0].unk14 = 0;
+    bottomChunk->vertexElements[0].method = 0;
     bottomChunk->vertexElements[1].stream = 0;
-    bottomChunk->vertexElements[1].unk4 = 12;
-    bottomChunk->vertexElements[1].unk8 = 4;
+    bottomChunk->vertexElements[1].offset = 12;
+    bottomChunk->vertexElements[1].type = 4;
     bottomChunk->vertexElements[1].usage = 10;
     bottomChunk->vertexElements[1].usageIndex = 0;
-    bottomChunk->vertexElements[1].unk14 = 0;
+    bottomChunk->vertexElements[1].method = 0;
     bottomChunk->vertexElements[2].stream = -1;
 
     MeshChunk *topChunk;
@@ -838,27 +830,27 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 
         topChunk->name = mesh.Get()->name;
         topChunk->vertexSize = 16;
-        topChunk->unk28 = g_primitiveSegments * rings;
+        topChunk->storedVertexCount = g_primitiveSegments * rings;
         topChunk->indexCount = g_primitiveSegments * rings * 3;
-        topChunk->unk30 = 0;
+        topChunk->primitiveType = 0;
         topChunk->indexFormat = 0;
-        topChunk->unk40 = 0;
-        topChunk->unk44 = 0;
-        topChunk->unk50 = g_primitiveSegments * rings * 3;
+        topChunk->baseVertex = 0;
+        topChunk->vertexByteOffset = 0;
+        topChunk->startIndex = g_primitiveSegments * rings * 3;
         topChunk->vertexCount = vertexCount;
         topChunk->vertexElements = new VertexElement[3];
         topChunk->vertexElements[0].stream = 0;
-        topChunk->vertexElements[0].unk4 = 0;
-        topChunk->vertexElements[0].unk8 = 2;
+        topChunk->vertexElements[0].offset = 0;
+        topChunk->vertexElements[0].type = 2;
         topChunk->vertexElements[0].usage = 0;
         topChunk->vertexElements[0].usageIndex = 0;
-        topChunk->vertexElements[0].unk14 = 0;
+        topChunk->vertexElements[0].method = 0;
         topChunk->vertexElements[1].stream = 0;
-        topChunk->vertexElements[1].unk4 = 12;
-        topChunk->vertexElements[1].unk8 = 4;
+        topChunk->vertexElements[1].offset = 12;
+        topChunk->vertexElements[1].type = 4;
         topChunk->vertexElements[1].usage = 10;
         topChunk->vertexElements[1].usageIndex = 0;
-        topChunk->vertexElements[1].unk14 = 0;
+        topChunk->vertexElements[1].method = 0;
         topChunk->vertexElements[2].stream = -1;
         mesh.Get()->chunks.push_back(topChunk);
     }
@@ -869,27 +861,27 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 
         tubeChunk->name = mesh.Get()->name;
         tubeChunk->vertexSize = 16;
-        tubeChunk->unk28 = g_primitiveSegments * 2;
+        tubeChunk->storedVertexCount = g_primitiveSegments * 2;
         tubeChunk->indexCount = g_primitiveSegments * 6;
-        tubeChunk->unk30 = 0;
+        tubeChunk->primitiveType = 0;
         tubeChunk->indexFormat = 0;
-        tubeChunk->unk40 = 0;
-        tubeChunk->unk44 = 0;
-        tubeChunk->unk50 = g_primitiveSegments * rings * 6;
+        tubeChunk->baseVertex = 0;
+        tubeChunk->vertexByteOffset = 0;
+        tubeChunk->startIndex = g_primitiveSegments * rings * 6;
         tubeChunk->vertexCount = vertexCount;
         tubeChunk->vertexElements = new VertexElement[3];
         tubeChunk->vertexElements[0].stream = 0;
-        tubeChunk->vertexElements[0].unk4 = 0;
-        tubeChunk->vertexElements[0].unk8 = 2;
+        tubeChunk->vertexElements[0].offset = 0;
+        tubeChunk->vertexElements[0].type = 2;
         tubeChunk->vertexElements[0].usage = 0;
         tubeChunk->vertexElements[0].usageIndex = 0;
-        tubeChunk->vertexElements[0].unk14 = 0;
+        tubeChunk->vertexElements[0].method = 0;
         tubeChunk->vertexElements[1].stream = 0;
-        tubeChunk->vertexElements[1].unk4 = 12;
-        tubeChunk->vertexElements[1].unk8 = 4;
+        tubeChunk->vertexElements[1].offset = 12;
+        tubeChunk->vertexElements[1].type = 4;
         tubeChunk->vertexElements[1].usage = 10;
         tubeChunk->vertexElements[1].usageIndex = 0;
-        tubeChunk->vertexElements[1].unk14 = 0;
+        tubeChunk->vertexElements[1].method = 0;
         tubeChunk->vertexElements[2].stream = -1;
         mesh.Get()->chunks.push_back(tubeChunk);
     }
@@ -899,7 +891,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     bottom->name2.Assign(L"Bottom");
     bottom->boundingShape = bottomChunk;
     bottom->vertexCount = vertexCount;
-    bottom->name158 = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
+    bottom->materialName = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
     {
         Math::Vector4f translation;
         translation.x = 0.0f;
@@ -912,13 +904,13 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     top->name2.Assign(L"Top");
     top->boundingShape = topChunk;
     top->vertexCount = vertexCount;
-    top->name158 = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
+    top->materialName = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
     ObjectNodeMeshBlueprint *tube = new ObjectNodeMeshBlueprint;
     tube->name.Assign(L"Tube");
     tube->name2.Assign(L"Tube");
     tube->vertexCount = vertexCount;
     tube->boundingShape = tubeChunk;
-    tube->name158 = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
+    tube->materialName = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
     ObjectNodeMeshBlueprint *root = new ObjectNodeMeshBlueprint;
     root->name.Assign(L"Root");
     root->boundingShape = 0;
@@ -956,7 +948,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     for (int i = 0; i < vertexCount; ++i)
         colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
     Multithreading::SynchSafePointer<ObjectBlueprint> result =
-        BuildPrimitiveBlueprint(type, positions, colors, vertexCount, indices, indexCount);
+        BuildPrimitiveBlueprint(type, reinterpret_cast<Vector3 *>(positions), reinterpret_cast<float *>(colors),
+                                vertexCount, indices, indexCount);
     delete[] colors;
     return result;
 }
@@ -1124,9 +1117,9 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
         __m128 diff = _mm_sub_ps(_mm_load_ps(&ls->x), lc->v);
         Physics::RigidBodyPrototype *rb =
             Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Math::VectorUA4f(true));
-        rb->unk58 = lifetime;
-        rb->unk50 = (flagB == false);
-        rb->unk54 = flagA;
+        rb->density = lifetime;
+        rb->bodyType = (flagB == false);
+        rb->collisionResponseEnabled = flagA;
         rb->SetName(L"CubePrimitive");
         ECBase::ECDynArray<Physics::ShapePrototype *> shapes(rb->shapes);
         ShapeRange range = GetShapes(&shapes);
@@ -1194,17 +1187,18 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
     unsigned *colorData = PrimitiveData(values);
     float *pointData = PrimitiveData(points);
-    blueprint = BuildPrimitiveBlueprint(topology, pointData, colorData, count, indices, indexCount);
+    blueprint = BuildPrimitiveBlueprint(topology, reinterpret_cast<Vector3 *>(pointData),
+                                        reinterpret_cast<float *>(colorData), count, indices, indexCount);
     if (physics)
     {
         Physics::MeshShapePrototype *mesh = new Physics::MeshShapePrototype;
-        mesh->unkF0 |= 2;
-        mesh->unkEC = 2;
-        mesh->unkE0 = count;
-        mesh->unkE4 = indexCount / 3;
-        mesh->unkE8 = 12;
-        mesh->unkF4 = PrimitiveData(points);
-        mesh->unkF8 = indices;
+        mesh->meshFlags |= 2;
+        mesh->indexSizeBytes = 2;
+        mesh->vertexCount = count;
+        mesh->triangleCount = indexCount / 3;
+        mesh->vertexStrideBytes = 12;
+        mesh->vertices = PrimitiveData(points);
+        mesh->triangleIndices = indices;
         mesh->SetMesh(new Physics::MemoryStream);
         Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
         manager->CookTriangleMesh(mesh, mesh->GetMesh());
@@ -1215,17 +1209,17 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         {
             Physics::RigidBodyPrototype *body =
                 reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
-            body->unk50 = 2;
+            body->bodyType = 2;
         }
         {
             Physics::RigidBodyPrototype *body =
                 reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
-            body->unk54 = false;
+            body->collisionResponseEnabled = false;
         }
         {
             Physics::RigidBodyPrototype *body =
                 reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
-            body->unk54 = false;
+            body->collisionResponseEnabled = false;
         }
         reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
             ->SetName(L"TriangleMeshPrimitive");
@@ -1346,4 +1340,84 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
     FindIndexRange16(indices, count, minIndex, maxIndex);
 }
 
+} // namespace GraphicsStructures
+
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/LightmapRecord.h"
+template <> bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00573380
+void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant)
+{
+    Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
+    ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
+    if (records && !records->empty())
+    {
+        target->ApplyLightmapRecords(records);
+        return;
+    }
+    ECBase::ECString *name = static_cast<ECBase::ECString *>(variant);
+    if (!name->empty())
+        target->SetTextureVariant(name);
+}
+} // namespace GraphicsStructures
+
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "XMLParser3000/ExpatParser.h"
+#include "Resources.h"
+#include "ECResMan.h"
+
+extern ECBase::ECString DAT_00C31D8C, g_xmlExtension, g_emptyString;
+extern int DAT_00AF046C;
+
+__forceinline Resources::~Resources()
+{
+    Release();
+}
+
+static __forceinline bool MorphParseSucceeded(bool value)
+{
+    return value != __noop();
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0057A260
+Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
+{
+    Multithreading::SynchSafePointer<Morph> result(0);
+    ECBase::ECString lower = name->ToLowerAscii();
+    unsigned int extension = lower.find(DAT_00C31D8C, 0);
+    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : DAT_00C31D8C;
+    ECBase::ECString morphName = lower + suffix;
+    ECBase::ECString xmlName = morphName + g_xmlExtension;
+    if (ECResMan::IsValidResourceName(xmlName, false))
+    {
+        Resources res = Resources::Find(xmlName, DAT_00AF046C);
+        if (res.resource)
+        {
+            XMLParser3000::ExpatParser parser;
+            MorphBuilderXML builder(device);
+            if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
+            {
+                result = static_cast<Morph *>(builder.TakeMorph());
+            }
+        }
+    }
+    if (!result.target)
+    {
+        Resources res = Resources::Find(morphName, DAT_00AF046C);
+        if (res.resource)
+        {
+            MorphBuilderXML builder(device);
+            if (MorphParseSucceeded(builder.Load(&res)))
+            {
+                result = static_cast<Morph *>(builder.TakeMorph());
+            }
+        }
+    }
+    return result;
+}
 } // namespace GraphicsStructures

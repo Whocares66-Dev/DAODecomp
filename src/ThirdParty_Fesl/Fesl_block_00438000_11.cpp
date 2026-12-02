@@ -4,36 +4,30 @@ struct FeslRecord
     char data[0x60];
     FeslRecord &operator=(const FeslRecord &);
 };
-struct Node;
+struct FeslRecordNode;
 struct Iterator
 {
-    Node *node;
-    Iterator(Node *p) : node(p)
+    FeslRecordNode *node;
+    Iterator(FeslRecordNode *p) : node(p)
     {
     }
     Iterator(const Iterator &x) : node(x.node)
     {
     }
 };
-namespace Fesl
-{
-class FeslDate
+// A list of FeslRecord nodes; this is the list header (sentinel node).
+class FeslRecordList
 {
   public:
+    FeslRecordNode *next;
     Iterator *FUN_004387A0(Iterator *, Iterator, Iterator);
+    void FUN_00438560(FeslRecordNode *, FeslRecordNode *, FeslRecordNode *, int);
+    FeslRecordList &FUN_00438E60(const FeslRecordList *);
 };
-class FeslDateTime
+struct FeslRecordNode
 {
-  public:
-    Node *next;
-    void FUN_00438560(Node *, Node *, Node *, int);
-    FeslDateTime &FUN_00438E60(const FeslDateTime *);
-};
-} // namespace Fesl
-struct Node
-{
-    Node *next;
-    Node *prev;
+    FeslRecordNode *next;
+    FeslRecordNode *prev;
     FeslRecord value;
 };
 
@@ -154,26 +148,26 @@ struct FeslContainer
 // From src/ThirdParty_Fesl/0x00438E60_FUN_00438E60.cpp
 // Copies linked records from another list and adjusts the destination length.
 // FUNCTION: 0x00438E60
-Fesl::FeslDateTime &Fesl::FeslDateTime::FUN_00438E60(const FeslDateTime *other)
+FeslRecordList &FeslRecordList::FUN_00438E60(const FeslRecordList *other)
 {
-    const FeslDateTime *original = *(const FeslDateTime *volatile *)&other;
+    const FeslRecordList *original = *(const FeslRecordList *volatile *)&other;
     if (this != original)
     {
-        Node *first = next;
-        Node *source = original->next;
-        while (first != (Node *)this && source != (Node *)original)
+        FeslRecordNode *first = next;
+        FeslRecordNode *source = original->next;
+        while (first != (FeslRecordNode *)this && source != (FeslRecordNode *)original)
         {
             first->value = source->value;
             first = first->next;
             source = source->next;
         }
-        if (source == (Node *)original)
+        if (source == (FeslRecordNode *)original)
         {
-            ((FeslDate *)this)->FUN_004387A0((Iterator *)&other, Iterator(first), Iterator((Node *)this));
+            FUN_004387A0((Iterator *)&other, Iterator(first), Iterator((FeslRecordNode *)this));
         }
         else
         {
-            FUN_00438560((Node *)this, source, (Node *)original, (int)*(const FeslDateTime *volatile *)&other);
+            FUN_00438560((FeslRecordNode *)this, source, (FeslRecordNode *)original, (int)*(const FeslRecordList *volatile *)&other);
         }
     }
     return *this;

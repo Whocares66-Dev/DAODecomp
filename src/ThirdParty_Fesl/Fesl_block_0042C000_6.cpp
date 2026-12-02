@@ -192,9 +192,9 @@ struct TransactorImpl : Interface<PTR_FUN_00AE1B54>, Interface<PTR_FUN_00AE1C00>
     virtual void idle(unsigned);
 
     unsigned lastIdentifier;
-    int unk10, recordCount, unk18, unk1C, unk20;
+    int unk10, recordCount, unk18, unk1C, submittedTransactionCount;
     void *unk24;
-    void *unk28;
+    void *transactionTransport;
     FeslArray array;
     Record records[32];
     FeslObject *object;
@@ -272,9 +272,9 @@ __forceinline void TransactorImpl::initialize(ServiceHubImpl *hub) throw()
     unk10 = 0;
     recordCount = 0;
     unk1C = 0;
-    unk20 = 0;
+    submittedTransactionCount = 0;
     unk24 = 0;
-    unk28 = 0;
+    transactionTransport = 0;
 
     TitleParameters *parameters = DAT_00C1DA08->vf14();
     unsigned count = parameters->GetDefaultMaxSimultaneousTransactionCount();

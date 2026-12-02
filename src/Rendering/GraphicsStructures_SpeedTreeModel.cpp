@@ -93,7 +93,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     {
         return;
     }
-    static_cast<Renderer::RenderContext *>(drawArg_00)->unkEC = reinterpret_cast<int>(pvVar4);
+    static_cast<Renderer::RenderContext *>(drawArg_00)->speedTreeInstance = static_cast<SpeedTreeInstance *>(pvVar4);
     if (currentGeometry == 0)
     {
         return;

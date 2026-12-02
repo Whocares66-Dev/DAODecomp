@@ -14,8 +14,8 @@ class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDrive
     virtual void vf04();
     virtual bool IsShaderModel(unsigned int version);
     virtual bool SupportsShaderModel(unsigned int version);
-    virtual void vf10();
-    virtual void vf14();
+    virtual unsigned int GetMaxSimultaneousTextures();
+    virtual unsigned int GetMaxAnisotropy();
     virtual void OnDeviceReset(IDirect3DDevice9 *target);
     virtual void OnDeviceLost(int unused);
     union {
@@ -23,18 +23,12 @@ class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDrive
         struct
         {
             char padCaps[0xc5];
-            union {
-                unsigned char vsMajorVer;
-                unsigned char unkED;
-            };
+            unsigned char vertexShaderMajorVersion;
             char padCaps2[7];
-            union {
-                unsigned char psMajorVer;
-                unsigned char unkF5;
-            };
+            unsigned char pixelShaderMajorVersion;
         };
     };
-    unsigned char unk158;
+    unsigned char capsInitialized;
     void Initialize(const D3DCAPS9 *c);
 };
 } // namespace D3DDriver

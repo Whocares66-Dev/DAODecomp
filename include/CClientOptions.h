@@ -36,18 +36,17 @@ class CClientOptions : public SmartData::SmartObject
     virtual void OnNotify(void *observable);     // 0x005E3B80
     virtual ~CClientOptions();                   // 0x005E4CA0 (the slot 4 entry is 0x005E6040)
 
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()                      // StaticClassInfo 0x005DD750
-    static void __cdecl CreateGlobals();                      // 0x005EC7A0
-    static void __cdecl DestroyGlobals();                     // 0x005DD600
-    static bool __cdecl CompareResolutions(void *a, void *b); // 0x005DD660
-    static int GetCorpseLimit();                              // 0x007C4BD0
-    static void __stdcall SetLastPlayedGame(void *path);      // 0x006CB8D0
-    static const wchar_t *s_groupNames[6];                    // 0x00BFA340
-    void ApplyAudioOptions();                                 // 0x005DDA30
-    void ApplyChangedOptions();                               // 0x005E1370
-    bool ApplyIniVersionDefaults();                           // 0x005E6360
-    void ApplyVideoSelections();                              // 0x005DEE10
-    void BuildRefreshRateChoices();                           // 0x005E3980
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()  // StaticClassInfo 0x005DD750
+    static void __cdecl CreateGlobals();  // 0x005EC7A0
+    static void __cdecl DestroyGlobals(); // 0x005DD600
+    static bool __cdecl CompareResolutions(const std::pair<int, int> &a, const std::pair<int, int> &b); // 0x005DD660
+    static int GetCorpseLimit();                                                                        // 0x007C4BD0
+    static const wchar_t *s_groupNames[6];                                                              // 0x00BFA340
+    void ApplyAudioOptions();                                                                           // 0x005DDA30
+    void ApplyChangedOptions();                                                                         // 0x005E1370
+    bool ApplyIniVersionDefaults();                                                                     // 0x005E6360
+    void ApplyVideoSelections();                                                                        // 0x005DEE10
+    void BuildRefreshRateChoices();                                                                     // 0x005E3980
     void BuildResolutionChoices();                            // 0x005E40F0 (CopyToSaved 0x005E4880 calls it
                                                               // on this, no arguments)
     void CopyTabFrom(CClientOptions *source, unsigned group); // 0x005E49C0
@@ -148,7 +147,7 @@ class CClientOptions : public SmartData::SmartObject
                                                                     // (0x2F8 bytes)
     ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > v874; // +0x874: 0x005E84C6
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies; // +0x884
-    std::vector<std::pair<int, int> > resolutions;                             // +0x894
+    ECBase::ECDynArray<std::pair<int, int> > resolutions;                      // +0x894
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
                          SmartData::IndexedMemberLookup>
         screenResList;                          // +0x8A4: "ScreenResList"

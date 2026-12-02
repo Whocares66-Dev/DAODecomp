@@ -98,8 +98,8 @@ class CLCDStreamingText : public CLCDBase
     char pad[0x34 - 4];
     std::list<CLCDText *> text;
     char pad40[0x18];
-    int unk58;
-    CLCDText *unk5C;
+    int needsTextBoxRecalc;
+    CLCDText *firstTextBox;
     char pad60[0x38];
     HFONT unk98;
     int AddText(const wchar_t *);
@@ -141,9 +141,9 @@ int CLCDStreamingText::AddText(const wchar_t *s)
     LOGFONTW font;
     GetObjectW(unk98, sizeof(font), &font);
     p->SetFont(&font);
-    unk58 = 1;
+    needsTextBoxRecalc = 1;
     text.push_back(p);
-    if (!unk5C)
-        unk5C = p;
+    if (!firstTextBox)
+        firstTextBox = p;
     return text.count - 1;
 }

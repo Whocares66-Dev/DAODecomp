@@ -27,6 +27,7 @@
 // The constructor stores the header words after building every member
 // (0x00A2C47E), so the first 0x2C bytes are not built by File::File 0x004DEE40.
 #include <hash_map>
+#include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "Gff4/File.h"
@@ -54,7 +55,8 @@ class FlatFile : public File
 
     // the reference is built in the caller's buffer and its address returned
     // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)
-    FlatRef *GetRootRef(FlatRef *out); // 0x00A2A410
+    FlatRef *GetRootRef(FlatRef *out);                            // 0x00A2A410
+    std::pair<FlatFile *, unsigned> GetBlockRef(unsigned offset); // 0x00A2A5E0
     struct FieldAlignmentGreater
     {
         explicit FieldAlignmentGreater(FlatFile *file) : file(file)
@@ -67,8 +69,9 @@ class FlatFile : public File
         FlatFile *file;
     };
     typedef struct FieldAlignmentGreater FieldAlignmentOrder;
-    bool FieldAlignmentGreater(const Field &a, const Field &b); // 0x00A2A630
-    FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset); // 0x00A2AEB0
+    bool FieldAlignmentGreater(const Field &a, const Field &b);           // 0x00A2A630
+    FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset);           // 0x00A2AEB0
+    void *GetOffsetFirstRefAt(void *__restrict out, unsigned int offset); // 0x00A2AEE0
     FlatListRef *GetOffsetFirstRefAt(FlatListRef *out,
                                      unsigned int offset); // 0x00A2AEE0
     Template MakeAlignedStruct(Template def);              // 0x00A2BB00
@@ -91,11 +94,15 @@ class FlatFile : public File
     int AddSortedTemplate(const Template *def);                     // 0x0056F010
     int AddAlignedTemplate(const Template *def);                    // 0x0056F0D0
     unsigned int AppendByteArray(unsigned int count,
-                                 const void *src);               // 0x00580260
-    int AppendUIntArray(unsigned int count, unsigned int *data); // 0x0059D440
-    int AppendUShortArray(unsigned int count, const void *src);  // 0x0059D4A0
-    int AppendVector4Array(unsigned int count, const void *src); // 0x0059D500
-    unsigned int WriteUIntList(unsigned int count, void *data);  // 0x007BAE90
+                                 const void *src);                             // 0x00580260
+    int AppendUIntArray(unsigned int count, unsigned int *data);               // 0x0059D440
+    int AppendUShortArray(unsigned int count, const void *src);                // 0x0059D4A0
+    int AppendVector4Array(unsigned int count, const void *src);               // 0x0059D500
+    int CreateStringList(unsigned int count, const ECBase::ECString *strings); // 0x0059DCD0
+    // The library's GraphicsStructures::CreateStringList: __thiscall on the file
+    // (ReadXMLModelHierarchy 0x0059DE20 loads ecx = FlatRef::file).
+    unsigned int CreateStringList(unsigned int count, void *strings); // 0x0059DCD0
+    unsigned int WriteUIntList(unsigned int count, void *data);       // 0x007BAE90
 
     ECBase::ECDynArray<unsigned char> data;  // +0x2C
     unsigned int alignment;                  // +0x3C

@@ -1,4 +1,6 @@
 #include "Physics/PhysicsObject.h"
+#include "Physics/ISimulatable.h"
+#include "Physics/ISimulatableNode.h"
 #include "ECBase/ECString.h"
 #include "Quaternion.h"
 #include "Physics/ShapePrototype.h"
@@ -25,7 +27,7 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
     }
     else
     {
-        type = prototype->unk60;
+        type = prototype->collisionGroup;
         if (self->owner != 0)
         {
             if (g_clientExoApp != 0)
@@ -41,7 +43,7 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
 
     void *ppu;
     if (self->owner != 0)
-        ppu = self->owner->FindActorBySimulatableNodeName((void *)param2);
+        ppu = self->owner->FindSimulatableNodeByName(reinterpret_cast<const ECBase::ECString *>(param2));
     else
         ppu = 0;
 
@@ -76,7 +78,7 @@ template <class T> inline T *VecEnd(PhysicsObjectStorage::vector<T> &v)
 // From src/Physics/0x0082B8D0_Physics_PhysicsObject_PhysicsObject.cpp
 // FUNCTION: 0x0082B8D0
 Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
-    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner((PhysicsOwner *)owner)
+    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(static_cast<ISimulatable *>(owner))
 {
     unk2C = 0;
 }
@@ -86,8 +88,8 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 // FUNCTION: 0x0082B950
 void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 {
-    Physics::PhysicsFound *found = (Physics::PhysicsFound *)owner->FindActorBySimulatableNodeName(arg);
-    return found->vf2();
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
+    return reinterpret_cast<void *>(found->GetPhysicsActor());
 }
 
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
@@ -519,7 +521,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
     PhysicsObject *self = this;
     RigidBodyPrototype *prototype = desc;
     bool skip = false;
-    if (prototype->unk50 == 2 && self->scene->GetPromoteStaticToKinematic())
+    if (prototype->bodyType == 2 && self->scene->GetPromoteStaticToKinematic())
     {
         unsigned int n = prototype->shapes.size();
         unsigned int i = 0;
@@ -537,7 +539,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
             } while (i < n);
         }
         if (!skip)
-            prototype->unk50 = 1;
+            prototype->bodyType = 1;
     }
 
     PhysicsActor *const actor = new PhysicsActor((int)self, (int)self->scene);
@@ -549,7 +551,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 // FUNCTION: 0x00839F10
 Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(ClothDesc *desc, Physics::PhysicsCloth *arg2, void *meshData)
 {
-    void *node = owner->FindActorBySimulatableNodeName(arg2);
+    void *node = owner->FindSimulatableNodeByName(reinterpret_cast<const ECBase::ECString *>(arg2));
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
     meshData = c;
     return Finalize((PhysicsCloth *)meshData, desc, &cloths);

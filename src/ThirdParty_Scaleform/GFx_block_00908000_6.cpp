@@ -3,20 +3,6 @@
 #include "GFxState.h"        // verified class header (tools/adopt.py)
 #include "GFxResource.h"
 
-extern "C" void jpeg_destroy(void *);
-extern "C" void *jpeg_read_coefficients(void *);
-class GJPEGInputImpl_jpeglib
-{
-  public:
-    int pad0[2];
-    int unk08[191];
-    jmp_buf *unk304;
-    char unk308;
-    char unk309;
-    int FUN_0090AAE0(void **out);
-};
-// Reads JPEG coefficients, handling a decoder error through the jump buffer.
-
 struct GFxInterface
 {
     virtual void f0();

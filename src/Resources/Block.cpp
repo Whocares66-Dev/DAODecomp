@@ -2,9 +2,21 @@
 #include "CBWCBlowFish/Block.h"
 #include "Gff4/File.h"
 #include "LocString.h"
+#include "Quaternion.h"
 #include "Map.h"
+#include "ECMemory/Pools.h"
+#include <intrin.h>
 #include <string.h>
 #include <wchar.h>
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeString = 14
+};
+} // namespace
 
 namespace Data
 {
@@ -24,6 +36,8 @@ void __cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
+template <> Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
 
@@ -39,7 +53,7 @@ void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
     wchar_t *data = *str;
     File *f = this->file;
     int len = wcslen(data) + 1;
-    void *blk = f->NewBlockFwd(TypeWord(0xe), len, data);
+    void *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
     this->SetChild(offset, blk);
 }
 
@@ -62,7 +76,7 @@ void Gff4::Block::SetString(unsigned int field, std::wstring *text)
     const wchar_t *data = text->c_str();
     Gff4::File *file = this->file;
     unsigned int count = wcslen(data) + 1;
-    Block *block = file->NewBlockFwd(Gff4::TypeWord(0xe), count, (void *)data);
+    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
     this->SetChild(field, block);
 }
 
@@ -189,6 +203,57 @@ void Gff4::Block::Clear()
     ::operator delete(buffer);
     buffer = 0;
     data = 0;
+}
+
+// FUNCTION: 0x004DC530
+bool Gff4::Block::SetChild(unsigned int offset, void *value)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    Block *child = static_cast<Block *>(value);
+    if (child && !children)
+        children = new ChildMap(0);
+
+    ChildMap *map = static_cast<ChildMap *>(children);
+    if (map)
+    {
+        ChildMap::Iterator found = map->TryFind(offset);
+        if (found.valid)
+        {
+            Block *previous = found.it->second;
+            if (previous)
+            {
+                // VC8 merges these calls. Keeping replacement and removal separate here
+                // gives the original registers for the child and the map iterator.
+                if (child)
+                    previous->Clear();
+                else
+                    previous->Clear();
+                delete previous;
+            }
+
+            if (child)
+            {
+                static_cast<ChildMap *>(children)->ValueOrDefault(found) = child;
+                goto writeOffset;
+            }
+            static_cast<ChildMap *>(children)->entries.erase(found.it);
+            if (static_cast<ChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<ChildMap *>(children);
+                children = 0;
+            }
+        }
+        else
+        {
+            if (child)
+                static_cast<ChildMap *>(children)->entries.insert(ChildMap::Tree::value_type(offset, child));
+            goto writeOffset;
+        }
+    }
+    _ReadWriteBarrier();
+writeOffset:
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
 }
 
 // FUNCTION: 0x004DC680
@@ -326,7 +391,7 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, void *localisedString
         const wchar_t *text = value->GetText()->c_str();
         File *owner = file;
         unsigned int count = wcslen(text) + 1;
-        Block *child = owner->NewBlockFwd(TypeWord(0xe), count, const_cast<wchar_t *>(text));
+        Block *child = owner->NewBlockFwd(TypeWord(kFieldTypeString), count, const_cast<wchar_t *>(text));
         SetChild(fieldId + 4, child);
         return;
     }
@@ -392,19 +457,21 @@ void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
 }
 
 // FUNCTION: 0x00697AA0
-void *Gff4::Block::ReadQuaternionChecked(void *out, unsigned int offset, TypeWord typeWord)
+Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord typeWord)
 {
-    if (offset + 0x10 <= this->size)
+    Quaternion result;
+    if (offset + 0x10 <= size)
     {
-        ReadQuaternion(out, this, offset);
-        return out;
+        ReadQuaternion(&result, this, offset);
     }
-    float *f = (float *)out;
-    f[0] = 0.0f;
-    f[1] = 0.0f;
-    f[2] = 0.0f;
-    f[3] = 1.0f;
-    return out;
+    else
+    {
+        result.x = 0.0f;
+        result.y = 0.0f;
+        result.z = 0.0f;
+        result.w = 1.0f;
+    }
+    return result;
 }
 
 // FUNCTION: 0x006A4D50
@@ -428,4 +495,89 @@ unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord type
         return ReadUInt16(this, offset);
     }
     return 0;
+}
+
+struct BlockChildMap : Map<unsigned int, Gff4::Block *>
+{
+    __declspec(noinline) Iterator FUN_004DB5C0(Iterator &current)
+    {
+        Iterator next;
+        if (current.valid)
+        {
+            current.valid = false;
+            next.it = entries.erase(current.it);
+            if (next.it != entries.end())
+                next.valid = true;
+        }
+        return next;
+    }
+};
+
+template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+{
+    dst.it = src.it;
+    dst.valid = src.valid;
+}
+
+// FUNCTION: 0x004DC750
+bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned int alignment)
+{
+    char *oldData = static_cast<char *>(data);
+    unsigned int oldSize = size;
+    char *oldBuffer = static_cast<char *>(buffer);
+    if (oldSize != newSize || oldData - oldBuffer != prefix ||
+        reinterpret_cast<unsigned int>(oldBuffer) % alignment != 0)
+    {
+        int pool;
+        if (alignment)
+        {
+            int bits = 0;
+            int remaining = alignment;
+            while ((remaining >>= 1) > 0)
+                ++bits;
+            pool = bits;
+        }
+        else
+        {
+            pool = 0;
+        }
+
+        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
+        char *payload = allocation + prefix;
+        memset(allocation, 0xff, newSize + prefix);
+        memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
+        data = payload;
+        size = newSize;
+        buffer = allocation;
+        ::operator delete(oldBuffer);
+
+        if (oldSize > newSize && children)
+        {
+            BlockChildMap::Iterator i = static_cast<BlockChildMap *>(children)->Begin();
+            while (i.valid)
+            {
+                if (static_cast<BlockChildMap *>(children)->Key(i) >= newSize)
+                {
+                    Block *child = static_cast<BlockChildMap *>(children)->Value(i);
+                    if (child)
+                    {
+                        child->Clear();
+                        delete child;
+                    }
+                    BlockChildMap *map = static_cast<BlockChildMap *>(children);
+                    AssignBlockMapIterator(i, map->FUN_004DB5C0(i));
+                }
+                else
+                {
+                    static_cast<BlockChildMap *>(children)->Next(i);
+                }
+            }
+            if (static_cast<BlockChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<BlockChildMap *>(children);
+                children = 0;
+            }
+        }
+    }
+    return true;
 }

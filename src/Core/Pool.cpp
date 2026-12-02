@@ -20,7 +20,7 @@ ECPrivate::Pool::~Pool()
 
 // FUNCTION: 0x004B93F0
 bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c,
-                                 unsigned int d)
+                                 unsigned int fallbackPolicy)
 {
     if (name == 0 || a == 0 || size == 0 || id == -1)
     {
@@ -32,7 +32,7 @@ bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a, unsigned 
     wcsncpy(this->name, name, 0x3f);
     arena = a;
     alignShift = c;
-    unkF4 = d;
+    allocationFallbackPolicy = fallbackPolicy;
     this->name[0x3f] = L'\0';
     this->id = id;
     arenaSize = size;
@@ -55,7 +55,7 @@ void ECPrivate::Pool::Reset()
     unkF0 = 0;
     unkFC = 1;
     unkFD = 0;
-    unkF4 = 0;
+    allocationFallbackPolicy = 0;
 }
 
 // FUNCTION: 0x004B9550
@@ -720,7 +720,7 @@ void *ECPrivate::Pool::AlignBlock(void *block, unsigned int shift)
         void *prev = this->GetPreviousBlock(block);
         memmove(dst, block, 0x10);
         *dst = *dst - (unsigned int)delta;
-        ((Block *)this)->SetFooter(dst, *dst, *(unsigned int *)((char *)footer + 4));
+        ((Block *)this)->SetFooter(dst, *dst, ((Block::Footer *)footer)->tag);
         if (prev != 0)
         {
             this->GrowBlock(prev, (int)delta);
@@ -743,4 +743,62 @@ void *ECPrivate::Pool::SplitBlock(void *block, unsigned int newSize)
         return rem;
     }
     return 0;
+}
+
+// FUNCTION: 0x004B9C80
+bool ECPrivate::Pool::ExtractPrintableText(void *block, void *out, int maxChars)
+{
+    int remain = reinterpret_cast<Block *>(this)->GetFooterTag(block);
+    int room = maxChars - 1;
+    unsigned short *src = (unsigned short *)((char *)block + 0x10);
+    unsigned short *dst = (unsigned short *)out;
+    unsigned short *start = src;
+    bool first = true;
+    bool wrote = false;
+
+    int n = 0;
+    while (remain > 0)
+    {
+
+        if (room <= 0)
+            break;
+        if (*src >= 0x21)
+        {
+            do
+            {
+                if (*src > 0x7e || remain <= 0)
+                    break;
+                src++;
+                n++;
+                remain -= 2;
+            } while (*src >= 0x21);
+            if (n >= 3)
+            {
+                if (!first)
+                {
+                    *dst++ = 0x20;
+                    room--;
+                }
+                if (room > 0)
+                {
+                    if (n >= room)
+                        n = room;
+                    memcpy(dst, start, n * 2);
+                    room -= n;
+                    dst += n;
+                    first = false;
+                    wrote = true;
+                }
+            }
+        }
+        n = 0;
+        while ((*src < 0x21 || *src > 0x7e) && remain > 0 && room > 0)
+        {
+            src = (unsigned short *)((char *)src + 1);
+            remain--;
+        }
+        start = src;
+    }
+    *dst = 0;
+    return wrote;
 }

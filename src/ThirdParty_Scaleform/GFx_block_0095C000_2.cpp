@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GContainers.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 #include <string.h>
 
@@ -52,16 +54,17 @@ __forceinline void evaluate(float *out, float x, float y, float cx, float cy, fl
 namespace Math
 {
 }
-Math::VectorUA4f::VectorUA4f()
+struct GFxZeroQuad
+{
+    float x, y, z, w;
+    GFxZeroQuad();
+};
+GFxZeroQuad::GFxZeroQuad()
 {
     x = 0.0f;
     y = 0.0f;
     z = 0.0f;
     w = 0.0f;
-}
-namespace GMemory
-{
-void __stdcall Free(void *);
 }
 struct GFxArrayData
 {
@@ -124,18 +127,6 @@ class PagedByteCursor : public PagedByteReader
 
     unsigned FUN_0095DEE0(unsigned idx, unsigned *out);
     void FUN_0095E000();
-};
-
-template <class T> struct GPodVector
-{
-    unsigned size;
-    unsigned unk04;
-    T *data;
-
-    __forceinline const T &operator[](unsigned index) const
-    {
-        return data[index];
-    }
 };
 
 // The caller at 0x009613D0 also uses this decoder at +0x10 in its font.
@@ -206,12 +197,6 @@ unsigned short __fastcall FUN_0095E7D0(void *, void *, int);
 void __cdecl FUN_00917490(char *, const char *, ...);
 // Finds hinting characters for a font and reports when none are available.
 
-template <class T, int PageShift> struct GPodBVector
-{
-    int pad0[3];
-    T **pages;
-};
-
 typedef GPodBVector<unsigned char, 12> PageStore;
 
 template <class T> struct GFxCompactedFont
@@ -226,16 +211,11 @@ template <class T> struct GFxCompactedFont
     float FUN_0095ED40(unsigned first, unsigned second);
 };
 
-static __forceinline unsigned ReadPages(unsigned char **pages, unsigned offset)
-{
-    unsigned high = pages[(offset + 1) >> 12][(offset + 1) & 0xfff];
-    unsigned low = pages[offset >> 12][offset & 0xfff];
-    return (high << 8) | low;
-}
-
 static __forceinline unsigned ReadWord(PageStore *store, unsigned offset)
 {
-    return ReadPages(store->pages, offset);
+    unsigned high = store->at(offset + 1);
+    unsigned low = store->at(offset);
+    return (high << 8) | low;
 }
 
 // Searches six-byte records for a pair of character codes and returns the
@@ -310,7 +290,7 @@ void GFxArrayData::FUN_0095CEE0(unsigned n)
     {
         Math::VectorUA4f *p = data + i;
         if (p)
-            p->VectorUA4f::VectorUA4f();
+            reinterpret_cast<GFxZeroQuad *>(p)->GFxZeroQuad::GFxZeroQuad();
     }
 }
 

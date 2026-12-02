@@ -91,8 +91,8 @@ class MapAbstraction
     void OverrideEntrancePlace(int block, int entrance, int column, int row);
     void ToSub(int column, int row, int *outColumn, int *outRow)
     {
-        *outColumn = (int)(column * 16.0 / (float)(unk0 + unk0)),
-        *outRow = (int)((float)row * 16.0 / (float)(unk0 + unk0));
+        *outColumn = (int)(column * 16.0 / (float)(blockSize + blockSize)),
+        *outRow = (int)((float)row * 16.0 / (float)(blockSize + blockSize));
     }
     void ToSub2(int *v)
     {
@@ -107,20 +107,14 @@ class MapAbstraction
     void SuperNeighbours(int block, int entrance, std::vector<SuperPair> *out);
     int FloodFindRegion(int column, int row, int block);
     int RegionOfCell(int column, int row);
-    union {
-        int blockSize;
-        int unk0;
-    };
+    int blockSize;
     int blockColumns;
     int blockRows;
-    union {
-        int wrapIndex;
-        int unkC;
-    };
+    int wrapIndex;
     std::vector<Block> blocks;
     std::vector<unsigned char> memory;
     const Grid *grid;
-    FloodBits floodVisited;
+    std::vector<bool> floodVisited;
     std::vector<Pathfinding::SavedPlace> savedPlaces;
     std::vector<Pathfinding::SavedPlace> savedSuperPlaces;
 };

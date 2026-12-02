@@ -1,5 +1,8 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/Object.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialSemantic.h"
+#include "SmartData/Attribute.h"
 
 inline Math::Sphere::~Sphere()
 {
@@ -50,6 +53,30 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
     }
 }
 
+// FUNCTION: 0x0053D660
+void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void *a, void *pass, void *c)
+{
+    unsigned count = emitters.size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        void *material = emitters[i]->GetMaterialInstance();
+        if (material != 0)
+        {
+            Graphics::MaterialTechnique *t =
+                (Graphics::MaterialTechnique *)((SmartData::Attribute<Graphics::MaterialSemantic *> *)material)
+                    ->Get()
+                    ->GetTechnique();
+            void *r = t->GetPass((unsigned)c);
+            if (r != 0)
+            {
+                Graphics::IBaseObject *m = emitters[i]->GetOwnerObject();
+                if ((m->GetFlags() & 0x20) != 0)
+                    emitters[i]->RenderPasses(a, r, c);
+            }
+        }
+    }
+}
+
 template <>
 std::vector<GraphicsStructures::ObjectNodeEmitter *>::iterator std::vector<
     GraphicsStructures::ObjectNodeEmitter *>::end();
@@ -87,7 +114,7 @@ void GraphicsStructures::ObjectNodeEmitterGroup::SetEmitterCutoffOpacity(float o
 // src/Rendering/0x0053D7F0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
 // FUNCTION: 0x0053D7F0
 GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object *owner, ObjectNodeBlueprint *blueprint)
-    : ObjectNode(owner, blueprint), unk1AC(0), head(0.0f, 0.0f, 0.0f), unk200(0.0f, 0.0f, 0.0f),
+    : ObjectNode(owner, blueprint), groupBlueprint(0), head(0.0f, 0.0f, 0.0f), unk200(0.0f, 0.0f, 0.0f),
       unk210(0.0f, 0.0f, 0.0f, 1.0f), unk220(0.0f, 0.0f, 0.0f), unk230(0.0f, 0.0f, 0.0f), emitters(0)
 {
 }

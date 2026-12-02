@@ -35,15 +35,9 @@ class Input
         }
     };
     // The indices of the bindings of one input id: a Core::ListQueue<unsigned
-    // int> (0x10 bytes: the map's value, whose default is built by the hash_map
-    // constructor 0x00891B40).
-    class BindingList : public Core::ListQueue<unsigned int>
-    {
-      public:
-        BindingList() : Core::ListQueue<unsigned int>(0)
-        {
-        }
-    };
+    // int> (0x10 bytes: the default is passed by value to the map constructor
+    // at 0x00891B40).
+    typedef Core::ListQueue<unsigned int> BindingList;
     class DeviceStates;   // include/Input/DeviceStates.h
     class StateAnswer;    // include/Input/StateAnswer.h
     class InputNameTable; // include/Input/InputNameTable.h
@@ -59,6 +53,7 @@ class Input
     bool IsDown(int *key);                                   // 0x00892340
     bool IsDown(const int &key);                             // 0x00892340
     int IntValue(int *key);                                  // 0x008924F0
+    int IntValue(const int &key);                            // 0x008924F0
     float FloatValue(int *key);                              // 0x008925B0
     int *AxisPair(int *out, int *key);                       // 0x00892670
     int *AxisPair(int *out, const int &key);                 // 0x00892670

@@ -565,6 +565,27 @@ void Input::Bind(int *key, int input)
     *p = *(Binding *)&InputBinding(*value);
 }
 
+typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
+typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
+                             false>
+    InputBindingMapTraits;
+
+// FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
+template __declspec(noinline) stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
+                                                                          const InputBindingMap::allocator_type &);
+
+// FUNCTION: 0x00891B40
+template <>
+ECBase::ECHashMap<int, Input::BindingList>::ECHashMap(Input::BindingList value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(0), defaultValue(value)
+{
+}
+
+// FUNCTION: 0x00891BC0
+Input::Input() : bindings(0), map(BindingList(0))
+{
+}
+
 // FUNCTION: 0x00891C30
 Input *Input::Get()
 {

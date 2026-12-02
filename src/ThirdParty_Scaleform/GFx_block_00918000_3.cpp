@@ -1,10 +1,6 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
 
 class GFxMovieDataDef
 {
@@ -110,11 +106,6 @@ struct ThisThing
 unsigned __stdcall FUN_0090F100(const unsigned char *, unsigned, unsigned);
 // Finds a key and copies its associated handle when requested.
 
-struct GLock
-{
-    void Lock();
-    void Unlock();
-};
 struct ScaleformObject
 {
     int pad0[28];

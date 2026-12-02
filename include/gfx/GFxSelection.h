@@ -24,6 +24,10 @@ class GASSelection : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASSelection(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASSelection(GASEnvironment *penv);
 
     static void QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus, GFxFocusMovedType fmt);
@@ -53,6 +57,8 @@ class GASSelectionCtorFunction : public GASCFunctionObject
 
   public:
     GASSelectionCtorFunction(GASStringContext *psc); // 0x009BE450
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009BF360
 
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval);
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,

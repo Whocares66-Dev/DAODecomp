@@ -89,7 +89,7 @@ bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
 // FUNCTION: 0x006193D0
 bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
 {
-    i1f0.Set(*(int *)((char *)message + 4));
+    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->unk4);
     b288.Set(true);
     return true;
 }
@@ -97,7 +97,7 @@ bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
 // FUNCTION: 0x00619410
 bool GUI::GUILogin::HandleMessage_SetForwardingIdMessage(void *message)
 {
-    s2e0.Set(*(const ECBase::ECString *)((char *)message + 4));
+    s2e0.Set(static_cast< ::SetForwardingIdMessage *>(message)->name);
     return true;
 }
 
@@ -119,6 +119,36 @@ void GUI::GUILogin::ResetAccountCreationChoices()
     i1f0.Set(0);
 }
 
+// FUNCTION: 0x0061AC20
+void GUI::GUILogin::Close()
+{
+    GUIScene::Close();
+    if (!s2e0.GetValueAddress()->empty())
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            EclipseGame *game = EclipseGame::Get();
+            const OnlineFeatures *features = game->GetOnlineFeatures();
+            if (features->storeAvailable != 0)
+            {
+                game = EclipseGame::Get();
+                features = game->GetOnlineFeatures();
+                PRCGUIShared *target = features->contentManager2;
+                if (target != 0)
+                {
+                    BuyDownloadMessage message;
+                    message.name = *s2e0.GetValueAddress();
+                    Messages::Send(&message, target);
+                }
+            }
+        }
+        if (!flag308)
+        {
+            s2e0.Set(L"");
+        }
+    }
+}
+
 // FUNCTION: 0x0061AD40
 bool GUI::GUILogin::HandleMessage_DoLoginMessage(void *message)
 {
@@ -130,7 +160,7 @@ bool GUI::GUILogin::HandleMessage_DoLoginMessage(void *message)
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         ECBase::ECString tmp(*s110.GetValueAddress());
         features->strA = tmp;
-        features->attrA4.Set(features->strA);
+        features->accountName.Set(features->strA);
         tmp = *s138.GetValueAddress();
         features->str6BB0 = tmp;
         features->Login();
@@ -165,14 +195,14 @@ bool GUI::GUILogin::HandleMessage_HandleOptionChangesMessage(void *message)
 {
     if (g_ClientOptions->attr250.Get())
     {
-        if (EclipseGame::Get()->GetOnlineFeatures()->unkDC == 0)
+        if (EclipseGame::Get()->GetOnlineFeatures()->isConnected == 0)
         {
             EclipseGame::Get()->GetOnlineFeatures()->BeginConnect();
         }
     }
     if (!g_ClientOptions->attr250.Get())
     {
-        if (EclipseGame::Get()->GetOnlineFeatures()->unkDC != 0)
+        if (EclipseGame::Get()->GetOnlineFeatures()->isConnected != 0)
         {
             EclipseGame::Get()->GetOnlineFeatures()->Disconnect();
         }
@@ -219,7 +249,7 @@ void GUI::GUILogin::OnShow()
     ECBase::ECString name;
     if (EclipseGame::Get() != 0)
     {
-        if (sE8.GetValueAddress()->empty() || EclipseGame::Get()->GetOnlineFeatures()->unkDD == 0)
+        if (sE8.GetValueAddress()->empty() || EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn == 0)
         {
             sE8.Set(*LocString(0x5c60f).GetText());
         }
@@ -227,7 +257,7 @@ void GUI::GUILogin::OnShow()
         if (!features->strA.empty())
         {
             name = EclipseGame::Get()->GetOnlineFeatures()->strA;
-            if (EclipseGame::Get()->GetOnlineFeatures()->unkDD != 0)
+            if (EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn != 0)
             {
                 s138.Set(L"********");
             }
@@ -251,7 +281,7 @@ void GUI::GUILogin::OnShow()
 // FUNCTION: 0x0061B4E0
 bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
 {
-    int index = *(int *)((char *)message + 4);
+    int index = static_cast< ::UpdateCountrySelectionMessage *>(message)->unk4;
     if (i1e0.Get() != index)
     {
         i1e0.Set(index);
@@ -262,6 +292,25 @@ bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
         b268.Set(false);
     }
     return true;
+}
+
+// FUNCTION: 0x0061B590
+bool GUI::GUILogin::StoreAccountCreationDetails()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        int countryIndex = i1e0.Get();
+        GUIISOEntry *country = (*d2a8.GetValueAddress())[countryIndex];
+        int languageIndex = i1f0.Get();
+        GUIISOEntry *language = (*d2c4.GetValueAddress())[languageIndex];
+        bool flag = b210.Get();
+        EclipseGame::Get()->GetOnlineFeatures()->unk60 = flag;
+        EclipseGame::Get()->GetOnlineFeatures()->CreateAccount(
+            *s110.GetValueAddress(), *s138.GetValueAddress(), i198.Get(), i188.Get(), i1a8.Get(),
+            *country->name.GetValueAddress(), *language->name.GetValueAddress(), b220.Get(), 0);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0061B760
@@ -506,7 +555,7 @@ bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void *message)
     if (b258.Get() && b268.Get())
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (features->unkE6 != 0)
+        if (features->accountCreationAvailable != 0)
         {
             if (!flag309)
             {
@@ -662,7 +711,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
     switch (status)
     {
     case 1:
-        if (!EclipseGame::Get()->GetOnlineFeatures()->unkED)
+        if (!EclipseGame::Get()->GetOnlineFeatures()->prcRebootFlag)
         {
             gui->CloseScene(0x31);
         }
@@ -705,7 +754,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
                 (controller = g_clientExoApp->gameModeController) && controller->currentMode == 8)
             {
                 OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-                if (features->attrCC.Get())
+                if (features->hasLoggedIn.Get())
                 {
                     PopupData popup;
                     popup.first.AssignText(*LocString(0x5b68e).GetText());
@@ -910,7 +959,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
         return;
     }
     ECBase::ECString errorText;
-    if (!EclipseGame::Get()->GetOnlineFeatures()->unkED)
+    if (!EclipseGame::Get()->GetOnlineFeatures()->prcRebootFlag)
     {
         gui->CloseScene(0x31);
     }

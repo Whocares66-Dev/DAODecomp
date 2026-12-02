@@ -4,6 +4,10 @@
 
 class Layout;
 class Chunk;
+namespace Math
+{
+class Vector4f;
+}
 
 __declspec(align(16)) struct Vec4
 {
@@ -42,6 +46,8 @@ class IFoo
 class Layout
 {
   public:
+    // a thiscall that ignores this: the distance in x, y from pos to chunk's box120 (CCameraFixedPolicy::Decide)
+    float DistanceXY(const Math::Vector4f *pos, Chunk *chunk); // 0x005C8480
     class Holder
     {
       public:
@@ -73,11 +79,11 @@ class IndoorStreamPolicy : public ILayoutPolicy
     virtual ~IndoorStreamPolicy()
     {
     }
-    virtual void Decide(Layout *a, int b, Chunk *c,
+    virtual void Decide(Layout *a, ChunkViewer *b, Chunk *c,
                         int *out); // override slot 1, matched, 0x005D3FA0
     IndoorStreamPolicy(float nearDistance, float farDistance);
-    float nearSq; // +0x8 own, 2 files
-    float unkC;   // +0xC own, 2 files
-    float unk10;  // +0x10 own, 2 files
+    float nearSq;     // +0x8 own, 2 files
+    float farInnerSq; // +0xC own, 2 files
+    float farOuterSq; // +0x10 own, 2 files
 };
 } // namespace EC

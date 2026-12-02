@@ -47,9 +47,9 @@ void GUI::ShowInventoryGUIMessage::InitType()
 // FUNCTION: 0x006083F0
 void GUI::ShowInventoryGUIMessage::Read(void *ar)
 {
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->unk4);
-    static_cast<Messages::DataStream *>(ar)->ReadUInt32(&this->unk8);
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->unkC);
+    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->showContainer);
+    static_cast<Messages::DataStream *>(ar)->ReadUInt32(&this->containerId);
+    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->canAddItemsToContainer);
 }
 
 // From src/GUI/0x00608430_GUI_ShowInventoryGUIMessage_GetName.cpp

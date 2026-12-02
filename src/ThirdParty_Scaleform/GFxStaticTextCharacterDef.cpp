@@ -16,6 +16,19 @@ GFxCharacter *GFxStaticTextCharacterDef::CreateCharacterInstance(GFxASCharacter 
     return new GFxStaticTextCharacter(this, binding, parent, id);
 }
 
+// Deletes every record, then empties the array.
+// FUNCTION: 0x00944220
+void GFxStaticTextRecordList::Clear()
+{
+    UInt countVar = (UInt)Records.size();
+    for (UInt iVar = 0; iVar < countVar; ++iVar)
+    {
+        if (Records[iVar])
+            delete Records[iVar];
+    }
+    Records.clear();
+}
+
 // Constructs an empty static text definition with an identity matrix.
 // FUNCTION: 0x009442C0
 GFxStaticTextCharacterDef::GFxStaticTextCharacterDef() : Flags(0)

@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GFxStandardMemberTable.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -62,11 +64,6 @@ class GFxASCharacter : public GFxCharacterX
 {
   public:
     void FUN_0097C1C0();
-};
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
 };
 // Calls the base handler and clears a reference when the returned object
 // accepts this character.
@@ -256,14 +253,6 @@ struct RefObj
     unsigned unk10;
     void FUN_009802B0();
 };
-struct Record
-{
-    const char *text;
-    char value;
-    char pad[3];
-    bool flag;
-};
-extern Record DAT_00C19850[];
 void FUN_0097E1A0();
 void FUN_0097EB00();
 RefObj *__fastcall FUN_00980310(unsigned **, void *, const char *, int, unsigned);

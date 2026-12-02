@@ -19,11 +19,7 @@
 #include "CGameEffect.h"
 #include "Stub.h"
 
-// Clock::Microseconds 0x004BFFF0 (no header declares Clock yet)
-struct Clock
-{
-    static unsigned __int64 Microseconds();
-};
+#include "Clock.h"
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
@@ -436,7 +432,7 @@ void CClientVirtualMachineCommands::InitializeCommands()
     int i = 0;
     do
     {
-        *(int *)((char *)commandTable + i) = 0;
+        *(int *)(reinterpret_cast<char *>(commandTable) + i) = 0;
         i += 4;
     } while (i < 0x2b0);
 

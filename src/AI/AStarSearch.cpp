@@ -10,6 +10,28 @@ template <> std::vector<unsigned>::iterator std::vector<unsigned>::insert(iterat
 template <> void AStarHash::clear();
 template <> Pathfinding::AStarSearch::Node &AStarNodeMap::Base::operator[](const unsigned &);
 template <> Pathfinding::AStarSearch::Node *AStarNodeMap::Find(const unsigned &);
+typedef AStarNodeMap::Base AStarNodeTable;
+template __declspec(noinline) AStarNodeTable::hash_map(const key_compare &, const allocator_type &);
+
+template <>
+__forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
+{
+}
+
+static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
+{
+    Pathfinding::AStarSearch::Node copy;
+    memcpy(&copy, &value, sizeof(Pathfinding::Quad));
+    copy.heapIndex = value.heapIndex;
+    return copy;
+}
+
+// FUNCTION: 0x00A53020
+Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(Node()))
+{
+    heap.reserve(0x80);
+}
 
 // FUNCTION: 0x00A4AB30
 Pathfinding::AStarSearch::~AStarSearch() throw()
@@ -189,31 +211,20 @@ void Pathfinding::AStarSearch::HeapUpdate(void *input)
 // From src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp
 void __cdecl operator delete(void *) throw();
 #include "Pathfinding/MapAbstraction.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "Pathfinding/MapAbstractionBuilder.h"
 namespace ECMemory
 {
 }
 
 namespace Pathfinding
 {
-struct Entry;
 struct EdgeRef
 {
     unsigned short block;
     unsigned short entrance;
 };
-typedef std::vector<Entry> EntryVec;
-
-class MapAbstractionBuilder
-{
-  public:
-    int pad0[12];
-    int blocksX;
-    int ParentBlock(int);
-    int ParentEntrance(void *, void *, unsigned, int);
-    void SetParentEntrance(const EntryVec &, void *, unsigned, int, int, int);
-    void EncodeSuperLevel(void *, std::vector<int> *, EntryVec *, std::vector<unsigned char> *);
-    void BuildSuperLevel(MapAbstraction *, EntryVec *, std::vector<unsigned char> *, std::vector<EdgeRef> *);
-};
+typedef std::vector<Block> EntryVec;
 } // namespace Pathfinding
 
 namespace std
@@ -251,8 +262,9 @@ __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
 
 // FUNCTION: 0x00A50FC0
 void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVec *table,
-                                            std::vector<unsigned char> *bytes, std::vector<EdgeRef> *entrances)
+                                            std::vector<unsigned char> *bytes, std::vector<unsigned int> *entranceWords)
 {
+    std::vector<EdgeRef> *entrances = reinterpret_cast<std::vector<EdgeRef> *>(entranceWords);
     std::vector<int> counts;
     std::vector<EdgeRef> pending;
     std::vector<EdgeRef> component;
@@ -300,5 +312,5 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVe
             }
         }
     }
-    EncodeSuperLevel(abstraction, &counts, table, bytes);
+    EncodeSuperLevel(abstraction, &counts, (ECBase::ECDynArray<Block> *)table, bytes);
 }

@@ -47,35 +47,35 @@ template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() thr
 extern VisualEffectCache g_visualEffectCache;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const wchar_t DAT_00adee0c[];
-extern unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
+extern "C" unsigned long __stdcall GetTickCount();
 
 // The pool header's CCVisualEffect declaration keeps these observed fields in
 // padding.
 static __forceinline SmartData::Attribute<int> *EffectIdAttr(CCVisualEffect *effect)
 {
-    return (SmartData::Attribute<int> *)((char *)effect + 4);
+    return reinterpret_cast<SmartData::Attribute<int> *>(&effect->CGameObject_data);
 }
 static __forceinline unsigned int EffectOwner(CCVisualEffect *effect)
 {
-    return *(unsigned int *)((char *)effect + 0x450);
+    return effect->owner;
 }
 static __forceinline unsigned int EffectCrustTarget(CCVisualEffect *effect)
 {
-    return *(unsigned int *)((char *)effect + 0x454);
+    return effect->crustTarget;
 }
 static __forceinline unsigned char EffectCrustBound(CCVisualEffect *effect)
 {
-    return *((unsigned char *)effect + 0x440);
+    return effect->crustBound;
 }
 static __forceinline int EffectPhase(const CCVisualEffect *effect)
 {
     int phase;
-    memcpy(&phase, reinterpret_cast<const char *>(effect) + 0x444, sizeof(phase));
+    memcpy(&phase, &effect->phase, sizeof(phase));
     return phase;
 }
 
 // FUNCTION: 0x0079D410
-bool __stdcall VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
+bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
 {
     void *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
@@ -91,9 +91,9 @@ bool __stdcall VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
             CGameObject *owner = g_clientExoApp->GetGameObjectById(ownerId);
             if (owner != 0)
             {
-                if (owner->vf18() != 0)
+                if (owner->AsObject() != 0)
                 {
-                    CCObject *object = reinterpret_cast<CCObject *>(owner->vf18());
+                    CCObject *object = reinterpret_cast<CCObject *>(owner->AsObject());
                     // This slot returns the same object on both calls.
                     __assume(object != 0);
                     AnimBase *animation = static_cast<SEffectsHolder &>(*object).GetAnimation();
@@ -102,9 +102,9 @@ bool __stdcall VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
                         scene = animation->GetSceneInstance();
                     }
                 }
-                else if (owner->vf08() != 0)
+                else if (owner->AsArea() != 0)
                 {
-                    scene = reinterpret_cast<CCArea *>(owner->vf08())->scene;
+                    scene = reinterpret_cast<CCArea *>(owner->AsArea())->scene;
                 }
             }
         }
@@ -137,7 +137,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
     {
         return false;
     }
-    if (!owner->vf14())
+    if (!owner->AsItem())
     {
         Math::Vector4f pos;
         pos.x = owner->position.x;
@@ -176,7 +176,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
 }
 
 // FUNCTION: 0x0079D690
-bool __stdcall VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ownerModel)
+bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ownerModel)
 {
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
@@ -351,15 +351,15 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
     {
         reinterpret_cast<CCObject *>(destroyed)->ResetVisualState();
         unsigned int row = destroyed->row;
-        unsigned int tick = FUN_0041E870();
-        ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> > *cache = &kept;
+        unsigned int tick = GetTickCount();
+        ECBase::ECDynArray<KeptEffect> *cache = &kept;
         unsigned int oldestTick = 0xffffffff;
         unsigned int oldestIndex = 0;
         unsigned int index = 0;
-        std::pair<unsigned int, CCVisualEffect *> *begin;
-        std::pair<unsigned int, CCVisualEffect *> *end;
+        KeptEffect *begin;
+        KeptEffect *end;
         cache->GetRange(&begin, &end);
-        for (std::pair<unsigned int, CCVisualEffect *> *entry = begin; entry < end; ++entry)
+        for (KeptEffect *entry = begin; entry < end; ++entry)
         {
             if (entry->second->row == row)
             {
@@ -376,14 +376,13 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         }
         if (cache->InlineSize() >= self->keptCap)
         {
-            std::pair<unsigned int, CCVisualEffect *> *entry =
-                static_cast<std::pair<unsigned int, CCVisualEffect *> *>(cache->At(oldestIndex));
+            KeptEffect *entry = static_cast<KeptEffect *>(cache->At(oldestIndex));
             self->pool.Release(&entry->second);
             entry->first = tick;
             entry->second = destroyed;
             return;
         }
-        std::pair<unsigned int, CCVisualEffect *> entry;
+        KeptEffect entry;
         entry.second = destroyed;
         entry.first = tick;
         cache->push_back(entry);
@@ -452,12 +451,12 @@ bool VfxManager::StopEffect(CCVisualEffect *effect, bool immediate)
 // FUNCTION: 0x0079E460
 void VfxManager::ReleaseListedEffects()
 {
-    std::pair<unsigned int, CCVisualEffect *> *begin;
-    std::pair<unsigned int, CCVisualEffect *> *end;
-    ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> > *k = &kept;
+    KeptEffect *begin;
+    KeptEffect *end;
+    ECBase::ECDynArray<KeptEffect> *k = &kept;
     k->GetRange(&begin, &end);
-    std::pair<unsigned int, CCVisualEffect *> *p = begin;
-    std::pair<unsigned int, CCVisualEffect *> *e = end;
+    KeptEffect *p = begin;
+    KeptEffect *e = end;
     while (p < e)
     {
         pool.Release(&p->second);
@@ -675,8 +674,8 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
                 CGameObject *owner = g_clientExoApp->GetGameObjectById(EffectOwner(effect));
                 if (owner != 0)
                 {
-                    int isObject = owner->vf18();
-                    int isArea = owner->vf08();
+                    int isObject = owner->AsObject();
+                    int isArea = owner->AsArea();
                     if (isObject != 0 && isArea == 0)
                     {
                         SyncEffectToOwner(effect);
@@ -745,4 +744,48 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         }
         ++index;
     }
+}
+
+// FUNCTION: 0x0079D9F0
+void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, void *crustTarget)
+{
+    if (*effectHolder == 0)
+    {
+        return;
+    }
+    if (loaded)
+    {
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            if (!AddEffectToScene(*effectHolder, crustTarget))
+                goto remove;
+            CCArea *area = g_clientExoApp->GetAreaById(ownerId);
+            if (area == 0)
+            {
+                loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
+                SyncEffectToOwner(static_cast<CCVisualEffect *>(*effectHolder));
+            }
+            if (!loaded)
+                goto remove;
+            if (static_cast<CCVisualEffect *>(*effectHolder)->placement != 1)
+            {
+                static_cast<CCVisualEffect *>(*effectHolder)->AdvancePhase();
+            }
+            static_cast<CCVisualEffect *>(*effectHolder)->placement = 3;
+            if (area != 0)
+            {
+                CCVisualEffect *effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetPosition(&effect->position);
+                effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetOrientation(&effect->orientation.v);
+            }
+        }
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            return;
+        }
+    }
+remove:
+    list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
+    pool.Release(effectHolder);
 }

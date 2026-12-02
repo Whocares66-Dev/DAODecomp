@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include "ECBase/ECDynArray.h"
 
 namespace Messages
 {
@@ -9,22 +9,18 @@ class Observer
 {
   public:
     Observer();
-    Observer(const Observer &source);
+    __forceinline Observer(const Observer &source) : observed(source.observed)
+    {
+    }
     virtual void OnNotify(void *message) = 0;
     virtual void OnNotifierDestroyed(void *attribute);
     virtual ~Observer();
-    void StopObserving(void *observable);
-    void ObservableDestroyed(void *observable);
-    void Observe(void *observable);
+    void StopObserving(Observable *observable); // 0x004E96B0
+    void ObservableDestroyed(Observable *observable); // 0x004E96E0
+    void Observe(Observable *observable); // 0x004E9730
     void StopObservingAll();
 
   private:
-    class ObservedList : public std::vector<Observable *>
-    {
-      public:
-        explicit ObservedList(unsigned count);
-        unsigned count() const;
-        Observable *&atOrDefault(unsigned index);
-    } observed;
+    ECBase::ECDynArray<Observable *> observed;
 };
 } // namespace Messages

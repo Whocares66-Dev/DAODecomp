@@ -110,7 +110,7 @@ static __forceinline void MeasureGroup(InstanceVec *v, const float *listener, in
         do
         {
             SoundEventInstance *p = At(v, i);
-            __declspec(align(16)) Vector3 pos = p->GetPosition();
+            Math::Vector4f pos = p->GetPosition();
             *(__m128 *)d = _mm_sub_ps(*(__m128 *)&pos, *(const __m128 *)listener);
             len = Length(d);
             p->listenerDistance = len;
@@ -257,38 +257,38 @@ bool SoundManager::LoadSoundSettings()
             if (!t)
                 return false;
             {
-                t->GetFloatByRowId(0, 0x3fc13de1, &stealthVolumeDb);
+                t->GetFloatByRowId(0, 0x3fc13de1, &settings.stealthVolumeDb);
                 bool ok = t->GetFloatByRowId(1, 0x3fc13de1, &fv);
                 if (ok)
                 {
-                    maxAmbientVoices = (int)fv;
+                    settings.listener.maxAmbientVoices = (int)fv;
                 }
                 ok = t->GetFloatByRowId(9, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    unk30 = 1;
+                    settings.unk30 = 1;
                 }
-                t->GetFloatByRowId(0xe, 0x3fc13de1, &conversationDistanceScale);
+                t->GetFloatByRowId(0xe, 0x3fc13de1, &settings.conversationDistanceScale);
                 ok = t->GetFloatByRowId(0xf, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    unk31 = 1;
+                    settings.usePcm16SoftwareOutput = 1;
                 }
                 ok = t->GetFloatByRowId(0x14, 0x3fc13de1, &fv);
-                if (ok && (unk3C = 0, fv > 0.0f))
+                if (ok && (settings.output.limitSurroundTo51 = 0, fv > 0.0f))
                 {
-                    unk3C = 1;
+                    settings.output.limitSurroundTo51 = 1;
                 }
-                t->GetFloatByRowId(0x11, 0x3fc13de1, &listenerBalance);
+                t->GetFloatByRowId(0x11, 0x3fc13de1, &settings.listener.listenerBalance);
                 C2DASource *t2 = store->FindTable(0x112);
                 if (!t2)
                     return false;
                 {
-                    t2->GetIntByRowId(0, 0x3fc13de1, &unk40);
-                    t2->GetIntByRowId(1, 0x3fc13de1, &unk44);
-                    t2->GetIntByRowId(5, 0x3fc13de1, &unk4C);
-                    t2->GetIntByRowId(6, 0x3fc13de1, &unk50);
-                    return t2->GetIntByRowId(10, 0x3fc13de1, &unk48);
+                    t2->GetIntByRowId(0, 0x3fc13de1, &settings.output.softwareChannels);
+                    t2->GetIntByRowId(1, 0x3fc13de1, &settings.output.maxEventChannels);
+                    t2->GetIntByRowId(5, 0x3fc13de1, &settings.output.maxAdpcmCodecs);
+                    t2->GetIntByRowId(6, 0x3fc13de1, &settings.output.maxMpegCodecs);
+                    return t2->GetIntByRowId(10, 0x3fc13de1, &settings.output.streamBufferBytes);
                 }
             }
         }
@@ -364,7 +364,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
     bool result = false;
     if (player != 0)
     {
-        float b = listenerBalance;
+        float b = settings.listener.listenerBalance;
         __m128 pv = *(__m128 *)player;
         __m128 d = _mm_sub_ps(*(__m128 *)camera, pv);
         Math::Vector4f s;
@@ -377,7 +377,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
-        _mm_store_ps(reinterpret_cast<float *>(listenerPosition), _mm_load_ps(&pos.x));
+        listenerPosition.v = _mm_load_ps(&pos.x);
         result = true;
     }
     return result;
@@ -734,6 +734,67 @@ void SoundManager::AppendTableCellPath(unsigned int table, unsigned int row, uns
     {
         paths->FindOrAppend(s);
     }
+}
+
+// FUNCTION: 0x005B8C60
+bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECString> *paths, const unsigned int *key)
+{
+    ECBase::ECDynArray<ECBase::ECString> *output = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(paths);
+    ECBase::ECString path;
+    switch (key[0])
+    {
+    case 1: {
+        AppendTableCellPath(0x94, key[2], key[1], output);
+        unsigned int materialHash = GetMaterialLabelHash(0x99, key[3]);
+        AppendTableCellPath(0x93, key[2], materialHash, output);
+        break;
+    }
+    case 2:
+        AppendTableCellPath(0x97, key[2], key[1], output);
+        break;
+    case 3:
+        AppendTableCellPath(0x92, key[2], key[1], output);
+        break;
+    case 4: {
+        unsigned int materialHash = GetMaterialLabelHash(0x99, key[2]);
+        AppendTableCellPath(key[1], key[3], materialHash, output);
+        break;
+    }
+    case 5:
+        if (key[3] & 1)
+        {
+            if (GetStringByRowId(0x95, key[1], 0xB4498545, &path))
+                output->FindOrAppend(path);
+        }
+        else
+        {
+            if (GetStringByRowId(0x96, key[1], key[2], &path))
+                output->FindOrAppend(path);
+        }
+        break;
+    }
+    return true;
+}
+
+// FUNCTION: 0x005B8DF0
+SoundManager::SoundManager()
+    : listenerPosition(0.0f, 0.0f, 0.0f), settings(ducking, s_stealthDuckingDecibels), soundOff(false), voiceOff(false),
+      musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f), tableProjects(0), liveInstances(0),
+      maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
+{
+    Math::Vector4f position;
+    position.x = 0.0f;
+    renderer = 0;
+    position.y = 0.0f;
+    projects = 0;
+    position.z = 0.0f;
+    music = 0;
+    gameMode = -1;
+    initialised = false;
+    occlusionEnabled = true;
+    allowMusicProjectLoad = false;
+    ambientVoicesPlaying = 0;
+    listenerPosition.v = position.v;
 }
 
 // FUNCTION: 0x005B8F70
@@ -1219,7 +1280,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     {
         return true;
     }
-    unk3D = (unsigned char)b;
+    settings.output.forceStereo = (unsigned char)b;
     LoadSoundSettings();
     if (renderer == 0)
     {
@@ -1235,12 +1296,12 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     }
     // The renderer reads its settings from the contiguous option fields.
     typedef bool(__thiscall * InitFn)(EclipsePrivate::CContentRenderer *, float *, unsigned, unsigned);
-    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &stealthVolumeDb, a, c))
+    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &settings.stealthVolumeDb, a, c))
     {
         Shutdown();
         goto LAB_end;
     }
-    unk56 = (unsigned char)a;
+    allowMusicProjectLoad = (unsigned char)a;
     if (!((Stub *)projects)->ReturnTrue())
     {
         Shutdown();
@@ -1305,8 +1366,7 @@ void SoundManager::Update(int mode, float dt)
             if (!inst->IsPlaying(1))
             {
                 inst->occlusionSnap = true;
-                if (inst->timeSinceStart >= 0.0f &&
-                    (static_cast<unsigned>(inst->unk04) > 0 || static_cast<unsigned>(inst->unk00) > 0))
+                if (inst->timeSinceStart >= 0.0f && inst->lengthMs > 0)
                     inst->OnStop();
 
                 if (inst->ownedByManager && ((inst->timeAudible >= 0.0f && inst->timeSinceStart >= 0.0f) ||
@@ -1372,4 +1432,103 @@ void SoundManager::Update(int mode, float dt)
         music->Update(dt);
         renderer->Update(dt);
     }
+}
+
+#include "ECResMan/ResMan.h"
+
+static const unsigned int projectNameColumn = 0xb49ca166;
+static const unsigned int precacheColumn = 0x0c64ddba;
+
+typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
+typedef ECBase::ECDynArray<ProjectPair> ProjectList;
+template __forceinline ProjectPair::pair(const ECBase::ECString &, const ECBase::ECString &);
+template __forceinline ProjectPair::~pair();
+template <> void std::vector<ProjectPair>::push_back(const ProjectPair &);
+
+static __forceinline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
+{
+    return name;
+}
+
+static __forceinline bool HasProject(ProjectList &projects, const ECBase::ECString &name)
+{
+    for (unsigned i = 0; i < projects.InlineSize(); ++i)
+    {
+        _ReadWriteBarrier();
+        if (projects[i].first == name)
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x005BB040
+bool SoundManager::SyncProjects()
+{
+    if (!g_rules)
+        return false;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x9d);
+    if (!table)
+        return false;
+
+    int current = 0, next = 0;
+    GetMemoryStats(&current, 0);
+    ECBase::ECString name;
+    for (unsigned i = 0; i < tableProjects.InlineSize();)
+    {
+        ECBase::ECString project(tableProjects[i].first);
+        bool found = false;
+        int rows = table->vf14();
+        for (int row = 0; row < rows; ++row)
+        {
+            if (table->GetStringByRowIndex(row, projectNameColumn, &name) && name == project)
+            {
+                found = true;
+                break;
+            }
+        }
+
+        bool changed = false;
+        if (found)
+        {
+            ECBase::ECString oldPath(tableProjects[i].second);
+            ECBase::ECString path(PathCopySource(project + L".fev"));
+            ECResMan::Manager()->ResolveFilePath(&path);
+            if (oldPath != &path)
+                changed = true;
+        }
+        if (!found || changed)
+        {
+            if (UnloadProject(&project, 0))
+            {
+                GetMemoryStats(&next, 0);
+                current = next;
+            }
+            tableProjects.RemoveAt(i);
+        }
+        else
+        {
+            ++i;
+        }
+    }
+
+    int rows = table->vf14();
+    for (int row = 0; row < rows; ++row)
+    {
+        if (!table->GetStringByRowIndex(row, projectNameColumn, &name) || name.empty())
+            continue;
+        if (HasProject(tableProjects, name))
+            continue;
+
+        unsigned char precache = 0;
+        table->GetBoolByRowIndex(row, precacheColumn, &precache);
+        if (LoadProject(&name, precache))
+        {
+            ECBase::ECString path(PathCopySource(name + L".fev"));
+            ECResMan::Manager()->ResolveFilePath(&path);
+            tableProjects.push_back(ProjectPair(name, path));
+            GetMemoryStats(&next, 0);
+            current = next;
+        }
+    }
+    return true;
 }

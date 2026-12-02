@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include <string.h>
 
 struct GFxDisplayTransform
@@ -24,11 +25,6 @@ struct GFxCharacterX
 };
 // Updates the display transform using the transformed point when dirty.
 
-struct GMatrix2D
-{
-    float m[6];
-    void SetIdentity();
-};
 struct Params
 {
     int a, b;
@@ -75,7 +71,7 @@ class GFxEditTextCharacter
     char pad[0x80];
     int unk84;
     void FUN_0092C6C0(Bounds *, bool);
-    void FUN_0092D800();
+    void OnEventLoad();
 };
 // Initializes character state and default bounds when absent.
 
@@ -219,7 +215,7 @@ GFxDisplayTransform *GFxCharacterX::FUN_0092C6C0(GFxDisplayTransform *out, bool 
 
 // From src/ThirdParty_Scaleform/0x0092D800_FUN_0092D800.cpp
 // FUNCTION: 0x0092D800
-void GFxEditTextCharacter::FUN_0092D800()
+void GFxEditTextCharacter::OnEventLoad()
 {
     Params p;
     p.a = 1;
@@ -233,7 +229,6 @@ void GFxEditTextCharacter::FUN_0092D800()
     if (!unk84)
     {
         Bounds b;
-        b.matrix.SetIdentity();
         b.e = 0.0;
         b.d = 100.0;
         b.c = 100.0;

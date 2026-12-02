@@ -87,9 +87,11 @@ class CClientExoApp : public SmartData::SmartObject
     virtual ~CClientExoApp(); // 0x005D9340 (the vftable slot 4 entry is the
                               // deleting destructor 0x005DB4A0)
 
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()   // StaticClassInfo 0x005D4A50
-    static void *CreateInstance();         // 0x005DCC20
-    static void DestroyInstance();         // 0x005D42C0
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x005D4A50
+    static void *CreateInstance();       // 0x005DCC20
+    static void DestroyInstance();       // 0x005D42C0
+    // 0x00C327F4: the token root Initialize registers as "Objects" (0x10 bytes)
+    static SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup> s_objectsRoot;
     void SendLoadExternalSave(void *path); // 0x005D6060
 
     bool Initialize();                       // 0x005DB7F0
@@ -112,7 +114,8 @@ class CClientExoApp : public SmartData::SmartObject
 
     CCModule *GetModule();                                // 0x005D4FC0: looks up +0x2B8 (moduleId)
     void *GetCamera();                                    // 0x005D5000: [[+0x114]+0x74]+0x58
-    Vector3 GetCameraPosition();                          // 0x005D5020
+    Math::Vector4f GetCameraPosition();                   // 0x005D5020: its one caller, FrameUpdate, hands the
+                                                          // result to a movaps (PhysicsManager slot 18)
     CCParty *GetParty();                                  // 0x005D57C0: the player's (+0xD0) +0x58
     Journal *GetJournal();                                // 0x005D5810
     WorldMap *GetWorldMap();                              // 0x005D57E0
@@ -142,9 +145,11 @@ class CClientExoApp : public SmartData::SmartObject
     void SetGameMode(int mode, int force, void *data);    // 0x005D5E90
     void *GetLoadingData();                               // 0x005D5EA0
 
-    int LoadModuleResources(int a1); // 0x005D5080
-    int UnloadModuleResources();     // 0x005D5290
-    void UnloadModule();             // 0x005D6A50
+    ECBase::ECString BuildModulePath(const ECBase::ECString &name, unsigned char forWrite); // 0x005D4550
+    int LoadModuleResources(int a1);                                                        // 0x005D5080
+    int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
+    int UnloadModuleResources();                                 // 0x005D5290
+    void UnloadModule();                                         // 0x005D6A50
     ECBase::ECString BuildModuleFolder(const ECBase::ECString &alias,
                                        int module); // 0x005D5CF0
     ECBase::ECString BuildPackageFolder(const ECBase::ECString &package,
@@ -174,12 +179,13 @@ class CClientExoApp : public SmartData::SmartObject
     void ReturnToStartMenu(int showCredits);                // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();            // 0x005DD5A0
     bool HandleMessage_LoadModuleSkipUnauthorizedMessage(
-        const ::LoadModuleSkipUnauthorizedMessage &message);                            // 0x005DAD90
-    void SendResumeGame();                                                              // 0x005D5FD0
-    void RefreshModuleInfoList(void *moduleInfoList);                                   // 0x005DCD00
-    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage &message); // 0x005DAA30
-    void RegisterHandler_GUIDialogResultMessage();                                      // 0x005DB540
-    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();                           // 0x005DB5A0
+        const ::LoadModuleSkipUnauthorizedMessage &message);                                // 0x005DAD90
+    void SendResumeGame();                                                                  // 0x005D5FD0
+    ModuleInfo *LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name); // 0x005D7840
+    void RefreshModuleInfoList(void *moduleInfoList);                                       // 0x005DCD00
+    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage &message);     // 0x005DAA30
+    void RegisterHandler_GUIDialogResultMessage();                                          // 0x005DB540
+    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();                               // 0x005DB5A0
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that
     // reaches it
@@ -206,8 +212,8 @@ class CClientExoApp : public SmartData::SmartObject
     CProjectileManager *projectileManager;         // +0x104: 0x005D5125 mov [esi+0x104],eax in
                                                    // LoadModuleResources
     void *unk108;                                  // +0x108: zeroed 0x005DC638
-    World *field10C;                               // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
-    GraphicsDriver *unk110;                        // +0x110: zeroed 0x005DC644
+    World *world;                                  // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
+    GraphicsDriver *graphicsDriver;                // +0x110: zeroed 0x005DC644
     GameModeController *gameModeController;        // +0x114: 0x005D5E70 mov
                                                    // ecx,[ecx+0x114] in GetGameMode
     Pathfinding::World *pathfindingWorld;          // +0x118: 0x006B6079 mov ecx,[edx+0x118] in
@@ -249,26 +255,26 @@ class CClientExoApp : public SmartData::SmartObject
     int unk1D4;
     int unk1D8;
     CClientVirtualMachineCommands *clientVirtualMachineCommands; // +0x1DC: 0x005DBB91
-    NameRegistry *field1E0;                                      // +0x1E0: 0x005D741D in ShutdownGame
+    NameRegistry *nameRegistry;                                  // +0x1E0: 0x005D741D in ShutdownGame
     CVirtualMachineCommands *scriptCommands;                     // +0x1E4: 0x005DBE22 in Initialize
     int field1E8;                                                // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
     ECBase::ECDynArray<ECBase::ECString> v1ec;                   // +0x1EC: 0x005DC721
     int unk1FC;                                                  // +0x1FC
     int unk200;
-    int unk204; // set to 1 0x005DC732
+    int playStartupMovies; // set to 1 0x005DC732
     int unk208;
     int unk20C;                                      // 0x005DC752 from [0xb5940c]
     int conversationParameter;                       // +0x210: 0x007EEDF1 in Conversation::RunAction
     unsigned char conversationAmbient;               // +0x214: 0x007EEE00 in RunAction
     ECBase::ECString str218;                         // +0x218: 0x005DC764
     ECBase::ECString str234;                         // +0x234: 0x005DC774
-    unsigned int unk250;                             // +0x250
-    unsigned int unk254;                             // +0x254
+    unsigned int pendingLoadSlot;                    // +0x250
+    unsigned int pendingLoadSlotKind;                // +0x254
     ECBase::ECDynArray<ECBase::ECString> v258;       // +0x258: 0x005DC785
     ECBase::ECDynArray<ECBase::ECString> v268;       // +0x268: 0x005DC796
     ECBase::ECDynArray<ECBase::ECString> v278;       // +0x278: 0x005DC7A7
     ECBase::ECDynArray<ECBase::ECString> v288;       // +0x288: 0x005DC7B8
-    bool unk298;                                     // +0x298: cleared 0x005DC7C8
+    bool addInWarningAccepted;                       // +0x298: cleared 0x005DC7C8
     bool field_0x299;                                // +0x299: 0x005DAE19 in
                                                      // HandleMessage_LoadModuleSkipUnauthorizedMessage
     ECBase::ECString moduleName;                     // +0x29C: 0x005DC7D4

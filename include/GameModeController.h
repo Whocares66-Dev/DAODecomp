@@ -97,7 +97,8 @@ class GameModeController : public SmartData::SmartObject
     void RegisterHandler_UnpauseMessage();                 // 0x00640730
     void RegisterHandler_UserTogglePauseMessage();         // 0x006407B0
     static ECBase::ECString s_screenshotPrefix;
-    static void RequestCameraReset();                          // 0x006949C0
+    // All direct callers pass their game mode in ECX. The body uses the global controller.
+    static void __fastcall RequestCameraReset(GameMode *mode); // 0x006949C0
     void SetGameMode(int mode, int force, GameModeData *data); // 0x006414A0
     void SetRoofFade(bool on, float length, bool flag);        // 0x00640250
     void ShowRoofsForScene(bool restore);                      // 0x006403F0
@@ -123,7 +124,8 @@ class GameModeController : public SmartData::SmartObject
                                                     // destructor frees
     Math::SineFade roofFade;                        // +0xB0
     float roofFadeValueCopy;                        // +0xD0
-    unsigned char roofFadeFlag;                     // +0xD4 structs.csv
+    bool roofFadeFlag;                              // +0xD4 structs.csv; a bool: CCArea::Update 0x0068AF30
+                                                    // passes it to SetCutoff without conversion
     char pad_00D5[0x3];                             // +0xD5 to the end, nothing proves a field
 
     // Overloads the handler templates are named by

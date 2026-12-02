@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxImageResourceCreator.h"
 
-struct Data
+struct GFxImageResourceCreatorData
 {
     char pad0[0x10];
     void *p10;
@@ -30,7 +30,7 @@ struct Image
     void (**vtable)();
 };
 
-struct Loader
+struct GFxImageResourceCreatorLoader
 {
     virtual void f0();
     virtual Image *Load(Args *);
@@ -49,7 +49,7 @@ bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBi
 {
     GFxResource **out = static_cast<GFxResource **>(imageData);
     GFxResource **unused = reinterpret_cast<GFxResource **>(resourceData);
-    Data *data = (Data *)data0;
+    GFxImageResourceCreatorData *data = (GFxImageResourceCreatorData *)data0;
     Args args;
     args.out = out;
     args.e = data->p28;
@@ -61,7 +61,7 @@ bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBi
     args.g = data->p2c;
     args.h = data->p34;
     args.i = data->p44 || data->p20 != 0;
-    Loader *loader = *(Loader **)((char *)data->p10 + 0x18);
+    GFxImageResourceCreatorLoader *loader = *(GFxImageResourceCreatorLoader **)((char *)data->p10 + 0x18);
     if (!loader)
         return false;
     Image *image = loader->Load(&args);

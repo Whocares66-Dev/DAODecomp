@@ -18,6 +18,10 @@ class AABB : public CollisionObject
     Vector4f max;
     Vector4f center;
 
+    virtual ~AABB()
+    {
+    }
+
     AABB();
     AABB(void *points, unsigned int count) throw();
     void *operator=(void *source);

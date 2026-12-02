@@ -11,6 +11,44 @@
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Stub.h"
+#include "D3DDriver/ShaderConstantTable.h"
+#include "Graphics/MaterialArtEffectTexture.h"
+#include "D3DDriver/D3DVertexShader.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "Graphics/MaterialParamVector4ArrayRef.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/MaterialPassParameterLess.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
+#include "Renderer/FBBackbufferResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include <algorithm>
+#include <string.h>
+#pragma hdrstop
+
+template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
+}
+
+template <> void std::vector<Graphics::MaterialParam *>::_Tidy() throw();
+template <> inline ECBase::ECDynArray<Graphics::MaterialParam *>::~ECDynArray()
+{
+}
+
+namespace Renderer
+{
+FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
+void *__cdecl GetPreallocatedResource(int index);
+} // namespace Renderer
 
 namespace Graphics
 {
@@ -297,24 +335,24 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
             bool unused;
             if (vertex)
             {
-                unused = parameter->unk8 == 0;
+                unused = parameter->vertexShaderHandle == 0;
             }
             else
             {
-                unused = parameter->unkC == 0;
+                unused = parameter->pixelShaderHandle == 0;
             }
             if (!unused)
             {
                 unsigned int registerCount;
                 if (vertex)
                 {
-                    registerCount = parameter->s14;
+                    registerCount = parameter->vertexRegisterCount;
                 }
                 else
                 {
-                    registerCount = parameter->s1A;
+                    registerCount = parameter->pixelRegisterCount;
                 }
-                switch (parameter->vf18())
+                switch (parameter->GetType())
                 {
                 case 1:
                 case 2:
@@ -342,6 +380,32 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
             }
         } while (++i < count);
     }
+}
+
+namespace Graphics
+{
+// FUNCTION: 0x00504660 FindParameterRecord
+static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConstant> &records, const char *name,
+                                const D3DDriver::ShaderConstant **out)
+{
+    unsigned int count = static_cast<unsigned int>(records.size());
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const D3DDriver::ShaderConstant &rec = records[i];
+        if (_stricmp(name, rec.name.c_str()) == 0)
+        {
+            *out = &rec;
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace Graphics
+
+inline __declspec(noinline) ECBase::PoolCharString *Graphics::MaterialArtTexture::GetSamplerName()
+{
+    return &samplerName;
 }
 
 // FUNCTION: 0x005049B0
@@ -392,6 +456,419 @@ void Graphics::MaterialPass::AddBinding(MaterialParam *parameter)
 {
     ECBase::ECDynArray<MaterialParam *> *target = parameter->usage < 0x20 ? &field88 : &field78;
     target->push_back(parameter);
+}
+
+static inline bool IsTextureType(int type)
+{
+    return type == 0 || (type > 6 && type <= 8);
+}
+
+// FUNCTION: 0x00504F10
+void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters, bool vertex)
+{
+    // HACK(0x00504F10): 12-byte holder for index + 1; reproduces the 8 unreferenced frame bytes at [esp+0x2c..0x33].
+    struct
+    {
+        unsigned next;
+        unsigned reserved[2];
+    } cursor;
+    unsigned rangeStart;
+    unsigned rangeSlot;
+    unsigned rangeEndRegister;
+    bool rangeFloatFlag;
+    unsigned parameterCount;
+    bool &deadVertex = vertex; // HACK(0x00504F10): dead reference; keeps vertex out of a register piece in the fill
+                               // block (rangeEnd piece priority) so the range end gets esi.
+    rangeEndRegister = ~0u;
+    rangeStart = 0;
+    rangeSlot = 0;
+    rangeFloatFlag = false;
+    volatile unsigned &vSlot = rangeSlot; // HACK(0x00504F10): range slot read from its stack slot in the fill block.
+    parameterCount = parameters->InlineSize();
+    for (unsigned index = 0; parameterCount > index; index = cursor.next)
+    {
+        MaterialParam *parameter = (*parameters)[index];
+        bool floatFlag = false;
+        const volatile bool &savedFloat =
+            floatFlag; // HACK(0x00504F10): per-arm reload of the float flag (exe: mov dl,[esp+0x10] in the arms).
+        bool currentFloat;
+        bool skip = false;
+        switch (parameter->GetType())
+        {
+        case 0:
+        case 7:
+        case 8:
+            skip = true;
+        case 6: // HACK(0x00504F10): explicit case 6 shapes the jump table/arm blocks like the exe.
+            currentFloat = savedFloat;
+            break;
+        default:
+            currentFloat = savedFloat;
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            currentFloat = true;
+            floatFlag = currentFloat;
+            break;
+        }
+
+        cursor.next = index + 1;
+        bool lastParameter = cursor.next == parameterCount;
+        bool skip2;
+        if (!skip && !(vertex ? parameter->vertexShaderHandle == 0 : parameter->pixelShaderHandle == 0))
+            skip2 = false;
+        else if (skip) // HACK(0x00504F10): two identical skip2 = true blocks (merged after colouring) raise skip2's
+                       // priority so it gets ecx first.
+            skip2 = true;
+        else
+            skip2 = true;
+
+        unsigned start;
+        unsigned count;
+        unsigned offset;
+        if (vertex)
+        {
+            start = parameter->vertexRegister;
+            count = parameter->vertexRegisterCount;
+            offset = parameter->s10;
+        }
+        else
+        {
+            start = parameter->pixelRegister;
+            count = parameter->pixelRegisterCount;
+            offset = parameter->s16;
+        }
+
+        bool splitRange = false;
+        bool empty = rangeEndRegister == ~0u;
+        if (!skip2)
+        {
+            if (!empty && rangeEndRegister == start && currentFloat == rangeFloatFlag)
+            {
+                rangeEndRegister += count;
+            }
+            else if (empty)
+            {
+                rangeStart = start;
+                rangeSlot = offset;
+                rangeEndRegister = start + count;
+                rangeFloatFlag = currentFloat;
+            }
+            else
+            {
+                splitRange = true;
+            }
+        }
+        else if (empty)
+        {
+            continue;
+        }
+
+        if (lastParameter || splitRange)
+        {
+            ParamRange range;
+            range.startRegister = rangeStart;
+            range.slotOffset = vSlot;
+            range.count = rangeEndRegister - rangeStart;
+            range.floatFlag = rangeFloatFlag;
+            if (vertex)
+            {
+                fieldF4.push_back(range);
+            }
+            else
+            {
+                field104.push_back(range);
+            }
+
+            if (!lastParameter)
+            {
+                rangeStart = start;
+                rangeSlot = offset;
+                rangeEndRegister = count + start;
+                rangeFloatFlag = floatFlag;
+            }
+            else if (splitRange)
+            {
+                // The executable leaves slotOffset unwritten for a split on the final parameter.
+                ParamRange finalRange;
+                finalRange.startRegister = start;
+                finalRange.count = count;
+                finalRange.floatFlag = floatFlag;
+                if (vertex)
+                    fieldF4.push_back(finalRange);
+                else
+                    field104.push_back(finalRange);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00505150
+void Graphics::MaterialPass::ResolveParameters()
+{
+    GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    typedef ECBase::ECDynArray<D3DDriver::ShaderConstant> ShaderConstants;
+    VertexShader *vs = reinterpret_cast<VertexShader *>(vertexShader.Get()->GetDeviceShader());
+    const ShaderConstants *vsRecords = vs->GetConstants();
+    PixelShader *ps = reinterpret_cast<PixelShader *>(pixelShader.Get()->GetDeviceShader());
+    const ShaderConstants *psRecords = reinterpret_cast<const ShaderConstants *>(ps->GetConstants());
+
+    for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
+    {
+        ECBase::ECDynArray<MaterialParam *> *list = listIndex == 0 ? &field88 : &field78;
+        for (unsigned int j = 0; j < list->size(); ++j)
+        {
+            MaterialParam *param = (*list)[j];
+            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(param->GetName())->ToNarrow();
+            int paramType = param->GetType();
+            bool unused = false;
+            if (paramType == 0)
+            {
+                int samplerIndex = driver->vfunction69(GetPixelShaderHandle(), param->GetSamplerName());
+                if (static_cast<unsigned short>(samplerIndex) != 0xFFFF)
+                {
+                    const unsigned short currentIndex = param->GetSamplerIndex();
+                    if (currentIndex != static_cast<unsigned short>(samplerIndex))
+                    {
+                        param->SetSamplerIndex(samplerIndex);
+                    }
+                }
+                else
+                {
+                    unused = true;
+                }
+            }
+            else
+            {
+                unsigned int vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
+                unsigned int psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
+                param->vertexShaderHandle = vsHandle;
+                param->pixelShaderHandle = psHandle;
+                if (paramType == 1 || paramType == 2 || paramType == 3 || paramType == 4 || paramType == 5 ||
+                    paramType == 6 || paramType == 7)
+                {
+                    if (vsHandle != 0)
+                    {
+                        const D3DDriver::ShaderConstant *rec;
+                        if (FindParameterRecord(*vsRecords, narrowName.c_str(), &rec))
+                        {
+                            const unsigned int registerIndex = rec->registerIndex;
+                            param->vertexRegister = static_cast<unsigned short>(registerIndex);
+                            const unsigned int registerCount = rec->registerCount;
+                            param->vertexRegisterCount = static_cast<unsigned short>(registerCount);
+                            const bool cm = rec->colMajor;
+                            param->flag1C = static_cast<unsigned char>(cm);
+                            param->flag = paramType == 7 && rec->kind == 0;
+                        }
+                    }
+                    if (psHandle != 0)
+                    {
+                        const D3DDriver::ShaderConstant *rec;
+                        if (FindParameterRecord(*psRecords, narrowName.c_str(), &rec))
+                        {
+                            const unsigned int registerIndex = rec->registerIndex;
+                            param->pixelRegister = static_cast<unsigned short>(registerIndex);
+                            const unsigned int registerCount = rec->registerCount;
+                            param->pixelRegisterCount = static_cast<unsigned short>(registerCount);
+                            const bool cm = rec->colMajor;
+                            param->flag1C = static_cast<unsigned char>(cm);
+                            param->flag = paramType == 7 && rec->kind == 0;
+                        }
+                    }
+                }
+                if (vsHandle == 0 && psHandle == 0)
+                {
+                    unused = true;
+                }
+            }
+            if (unused)
+            {
+                list->RemoveValue(param);
+                --j;
+            }
+        }
+    }
+
+    fieldB8.Clear(false);
+    fieldC8.Clear(false);
+    for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
+    {
+        ECBase::ECDynArray<MaterialParam *> *list = (listIndex == 0) ? &field78 : &field88;
+        unsigned int count = list->InlineSize();
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            MaterialParam *param = (*list)[j];
+            int paramType = param->GetType();
+            if (paramType == 0 || (paramType > 6 && paramType <= 8))
+            {
+                fieldB8.push_back(param);
+            }
+            else
+            {
+                fieldC8.push_back(param);
+            }
+        }
+    }
+
+    parameterRequests.Clear(false);
+    fieldA8.Clear(false);
+
+    for (unsigned int i = 0; i < artParameters.InlineSize(); ++i)
+    {
+        MaterialArtParameter *artParam = artParameters[i];
+        int artType = artParam->GetType();
+        MaterialParam *created = 0;
+        unsigned int vsHandle = 0;
+        unsigned int psHandle = 0;
+
+        if (artType == 0)
+        {
+            MaterialArtTexture *texParam = static_cast<MaterialArtTexture *>(artParam);
+            unsigned int stage = texParam->GetStage();
+            ECBase::PoolCharString *samplerName = texParam->GetSamplerName();
+            if (static_cast<unsigned short>(stage) == 0xFFFF)
+            {
+                int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
+                stage = static_cast<unsigned short>(resolved);
+                if (static_cast<unsigned short>(resolved) == 0xFFFF)
+                {
+                    continue;
+                }
+            }
+            created = MaterialTextureParam::Create(static_cast<const ECBase::ECString *>(texParam->GetName()),
+                                                   samplerName, stage);
+        }
+        else if (artType == 8)
+        {
+            MaterialArtEffectTexture *effParam = static_cast<MaterialArtEffectTexture *>(artParam);
+            Renderer::FrameBufferEffect *effect = Renderer::FindFrameBufferEffect(&effParam->effectName);
+            if (effect == 0)
+            {
+                continue;
+            }
+            Renderer::FrameBufferResource *res = effect->FindResource(&effParam->resourceName);
+            if (res == 0)
+            {
+                continue;
+            }
+            ECBase::PoolCharString *samplerName = effParam->GetSamplerName();
+            unsigned int stage = effParam->GetStage();
+            if (static_cast<unsigned short>(stage) == 0xFFFF)
+            {
+                int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
+                stage = static_cast<unsigned short>(resolved);
+                if (static_cast<unsigned short>(resolved) == 0xFFFF)
+                {
+                    continue;
+                }
+            }
+            created =
+                static_cast<MaterialParam *>(MaterialTextureParamRef::Create(effParam->GetName(), samplerName, stage));
+            Renderer::FBRenderTargetResource *target = 0;
+            switch (res->kind)
+            {
+            case 0:
+                target = static_cast<Renderer::FBRenderTargetResource *>(res);
+                break;
+            case 1: {
+                int sizeClass = static_cast<Renderer::FBBackbufferResource *>(res)->sizeClass;
+                target = static_cast<Renderer::FBRenderTargetResource *>(Renderer::GetPreallocatedResource(sizeClass));
+                break;
+            }
+            }
+            static_cast<MaterialTextureParamRef *>(created)->unk48 =
+                reinterpret_cast<unsigned int>(&target->textureHandle);
+            created->SetValue(created->GetValueReference(), sizeof(target->textureHandle), 0);
+            created->usage = 0x14;
+        }
+        else
+        {
+            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(artParam->GetName())->ToNarrow();
+            vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
+            psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
+            if (vsHandle != 0 || psHandle != 0)
+            {
+                switch (artType)
+                {
+                case 1:
+                    created = TemplateShaderParam<float>::Create(artParam->GetName());
+                    break;
+                case 5:
+                    created = TemplateShaderParam<Math::Matrix4x4f>::Create(artParam->GetName());
+                    break;
+                case 2:
+                    created = TemplateShaderParam<Math::Vector4f>::Create(artParam->GetName());
+                    break;
+                case 4:
+                    TemplateShaderParam<Math::Color4f>::Create(artParam->GetName());
+                    // The color path falls through to the vector-array factory.
+                case 3:
+                    created = static_cast<MaterialParam *>(MaterialParamVector4ArrayRef::Create(artParam->GetName()));
+                    break;
+                }
+            }
+        }
+
+        if (created != 0)
+        {
+            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(created->GetName())->ToNarrow();
+            created->vertexShaderHandle = vsHandle;
+            if (vsHandle != 0)
+            {
+                const D3DDriver::ShaderConstant *rec;
+                if (FindParameterRecord(*vsRecords, narrowName.c_str(), &rec))
+                {
+                    const unsigned int index = rec->registerIndex;
+                    created->vertexRegister = static_cast<unsigned short>(index);
+                    const unsigned int count = rec->registerCount;
+                    created->vertexRegisterCount = static_cast<unsigned short>(count);
+                    const bool cm = rec->colMajor;
+                    created->flag1C = static_cast<unsigned char>(cm);
+                }
+            }
+            created->pixelShaderHandle = psHandle;
+            if (psHandle != 0)
+            {
+                const D3DDriver::ShaderConstant *rec;
+                if (FindParameterRecord(*psRecords, narrowName.c_str(), &rec))
+                {
+                    const unsigned int index = rec->registerIndex;
+                    created->pixelRegister = static_cast<unsigned short>(index);
+                    const unsigned int count = rec->registerCount;
+                    created->pixelRegisterCount = static_cast<unsigned short>(count);
+                    const bool cm = rec->colMajor;
+                    created->flag1C = static_cast<unsigned char>(cm);
+                }
+            }
+            parameterRequests.push_back(created);
+            if (IsTextureType(artType))
+            {
+                fieldA8.push_back(created);
+            }
+        }
+    }
+
+    {
+        ECBase::ECDynArray<MaterialParam *> allParams(0);
+        allParams.append(&parameterRequests);
+        allParams.append(&field88);
+        allParams.append(&field78);
+
+        registers = 0;
+        MaterialPassParameterLess pred;
+        pred.stage = true;
+        allParams.Sort(pred);
+        AssignParameterRegisters(&allParams, &registers, true);
+        BuildConstantRanges(&allParams, true);
+
+        pred.stage = false;
+        allParams.Sort(pred);
+        AssignParameterRegisters(&allParams, &registers, false);
+        BuildConstantRanges(&allParams, false);
+    }
 }
 
 // FUNCTION: 0x00505C10
@@ -467,8 +944,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
     if (vertexShader.target == 0 && !vertexShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader =
-            manager->GetVertexShader(reinterpret_cast<const std::wstring &>(vertexShaderName));
+        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetVertexShader(vertexShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
@@ -493,8 +969,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
     if (pixelShader.target == 0 && !pixelShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader =
-            manager->GetPixelShader(reinterpret_cast<const std::wstring &>(pixelShaderName));
+        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetPixelShader(pixelShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
@@ -550,6 +1025,16 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     }
 }
 
+// FUNCTION: 0x00506520
+bool Graphics::MaterialPass::Load()
+{
+    bool vertexLoaded = LoadVertexShader();
+    bool pixelLoaded = LoadPixelShader();
+    if (vertexLoaded && pixelLoaded)
+        ResolveParameters();
+    return vertexLoaded && pixelLoaded;
+}
+
 // FUNCTION: 0x00506550
 bool Graphics::MaterialPass::Apply(void *batch, void *context, void *drawArg, MaterialParameterBlock *block,
                                    unsigned int force)
@@ -600,4 +1085,25 @@ done:
     block->UploadConstantRanges(device);
     device->DrawBatch(static_cast<Graphics::Batch *>(batch), reinterpret_cast<int>(drawArg), 0xffffffff, 0, 0);
     return true;
+}
+
+// FUNCTION: 0x00505F20
+Graphics::MaterialPass::MaterialPass() : registers(0)
+{
+    vertexShader = 0;
+    pixelShader = 0;
+    state = 0;
+    unk4C = 0;
+    unk50 = 0;
+    unkEC = 0;
+    valid = true;
+}
+
+// FUNCTION: 0x00504C40
+Graphics::MaterialPass::~MaterialPass()
+{
+    artParameters.DeleteAll(false);
+    field78.DeleteAll(false);
+    field88.DeleteAll(false);
+    parameterRequests.DeleteAll(false);
 }

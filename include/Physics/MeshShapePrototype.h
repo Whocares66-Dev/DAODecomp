@@ -4,19 +4,7 @@
 
 namespace Physics
 {
-class MeshShapeData
-{
-  public:
-    virtual void ScalarDelete(unsigned char flags);
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual MeshShapeData *Clone();
-};
+class MemoryStream;
 class MeshShapePrototype : public ShapePrototype
 {
   public:
@@ -26,15 +14,15 @@ class MeshShapePrototype : public ShapePrototype
     virtual MeshShapePrototype *Clone();
     void SetMesh(void *mesh);
     void SetMesh(const void *mesh);
-    MeshShapeData *GetMesh();
+    MemoryStream *GetMesh();
     MeshShapePrototype *ScalarDelete(unsigned char flags);
-    int unkE0, unkE4, unkE8, unkEC, unkF0;
-    void *unkF4;
-    void *unkF8;
-    MeshShapeData *unkFC;
-    int unk100;
-    float unk104;
-    int unk108;
-    unsigned char unk10C;
+    int vertexCount, triangleCount, vertexStrideBytes, indexSizeBytes, meshFlags;
+    void *vertices;
+    void *triangleIndices;
+    MemoryStream *cookedMesh;
+    int smoothSphereCollisions;
+    float heightFieldVerticalExtent;
+    int heightFieldVerticalAxis;
+    bool hasHeightFieldAxis;
 };
 } // namespace Physics

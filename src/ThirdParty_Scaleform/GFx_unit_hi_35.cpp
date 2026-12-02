@@ -1,12 +1,10 @@
+#include "gfx/GFxSelection.h"
+
 extern "C" void _ReadBarrier();
 extern "C" void _WriteBarrier();
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 #include <windows.h>
-struct GMemory
-{
-    static void __stdcall Free(void *);
-};
 struct RCNode
 {
     unsigned unk0;
@@ -147,7 +145,6 @@ void Table::FUN_009BBA90(Input *input, unsigned hash)
 }
 
 struct Log;
-struct RefCount;
 struct Object;
 
 struct Value
@@ -162,7 +159,7 @@ struct RefThingCtor
 {
     unsigned char tag;
     int pad[3];
-    RefThingCtor *FUN_00982C00(RefCount *);
+    RefThingCtor *FUN_00982C00(GFxASCharacter *);
 };
 
 struct Entry
@@ -235,8 +232,9 @@ typedef Entry *(__thiscall *Intern)(unsigned **, const char *, int, unsigned);
 // Resolves the focus handler and invokes onSetFocus with the old and new focus.
 // From src/ThirdParty_Scaleform/0x009BEE80_FUN_009BEE80.cpp
 // FUNCTION: 0x009BEE80
-void FUN_009BEE80(Context *ctx, RefCount *oldFocus, RefCount *newFocus)
+void GASSelection::BroadcastOnSetFocus(GASEnvironment *env, GFxASCharacter *oldFocus, GFxASCharacter *newFocus)
 {
+    Context *ctx = reinterpret_cast<Context *>(env);
     Value value;
     value.tag = 0;
     if (ctx->object->holder->dispatch.f13(&ctx->object, ctx->object->member, &value))

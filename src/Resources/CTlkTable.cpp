@@ -1,4 +1,5 @@
 #include "CTlkTable.h"
+#include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -7,7 +8,6 @@
 #include <LocString.h>
 
 extern CClientOptions *g_ClientOptions;
-ECBase::ECString __cdecl FUN_004C35F0(const wchar_t *, void *);
 extern unsigned DAT_00AF046C;
 extern CTlkTable *g_tlkTable;
 // The exe inlines both: a Stub store of zero, and a call to Release.
@@ -18,19 +18,6 @@ inline Resources::Resources()
 inline Resources::~Resources()
 {
     Release();
-}
-
-// MessageObserver's GetClassInfo, inline as the exe expands it (guard word,
-// parent link).
-inline Messages::ClassInfo *Messages::MessageObserver::GetClassInfo()
-{
-    static int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard |= 1;
-        s_classInfo.parent = &Messages::MessageReceiver::s_classInfo;
-    }
-    return &s_classInfo;
 }
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -67,17 +54,15 @@ template <> inline RimUnloadedHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
 }
 
+inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::MessageObserverClassInfo())
+}
+
 // FUNCTION: 0x004E4D90
 inline Messages::ClassInfo *CTlkTable::GetClassInfo()
 {
-    static int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard |= 1;
-        Messages::MessageObserver::GetClassInfo();
-        s_classInfo.parent = &Messages::MessageObserver::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004E4990
@@ -119,6 +104,10 @@ bool CTlkTable::UnloadFile(const ECBase::ECString &name)
     return true;
 }
 
+// Entry through the secondary Observer base adjusts this by eight bytes.
+// FUNCTION: 0x004E4DD0 [thunk]:CTlkTable::`vector deleting destructor'
+// FUNCTION: 0x004E5210 CTlkTable::`scalar deleting destructor'
+
 // FUNCTION: 0x004E4CA0
 CTlkTable::~CTlkTable()
 {
@@ -153,7 +142,7 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
         RimUnloadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)
-        ->Register((unsigned int *)CTlkTable::GetClassInfo(), (unsigned int *)&RimUnloadedMessage::s_classInfo,
+        ->Register((unsigned int *)CTlkTable::StaticClassInfo(), (unsigned int *)&RimUnloadedMessage::s_classInfo,
                    (unsigned int)h);
 }
 
@@ -208,7 +197,8 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
 bool CTlkTable::LoadTables(const ECBase::ECString &name)
 {
     ECBase::ECString stem(name);
-    ECBase::ECString lang = FUN_004C35F0(L"_", ((Stub *)((char *)g_ClientOptions + 0x118))->GetAddress_0xC());
+    ECBase::ECString lang =
+        L"_" + *static_cast<const ECBase::ECString *>(((Stub *)((char *)g_ClientOptions + 0x118))->GetAddress_0xC());
 
     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk"))
     {
@@ -267,7 +257,7 @@ void CTlkTable::RegisterHandler_RimLoadedMessage()
         RimLoadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)
-        ->Register((unsigned int *)CTlkTable::GetClassInfo(), (unsigned int *)&RimLoadedMessage::s_classInfo,
+        ->Register((unsigned int *)CTlkTable::StaticClassInfo(), (unsigned int *)&RimLoadedMessage::s_classInfo,
                    (unsigned int)h);
 }
 
@@ -295,10 +285,10 @@ void CTlkTable::RegisterMessageHandlers()
 // FUNCTION: 0x004E6000
 int CTlkTable::RegisterClass()
 {
-    CTlkTable::GetClassInfo();
+    CTlkTable::StaticClassInfo();
     if (s_classInfo.id == -1)
     {
-        Messages::MessageObserver::GetClassInfo();
+        SmartData::MessageObserverClassInfo();
         // the exe tail-calls it and returns whatever it leaves in eax
         typedef int (CTlkTable::*Handlers)();
         return (this->*reinterpret_cast<Handlers>(&CTlkTable::RegisterMessageHandlers))();
@@ -315,7 +305,7 @@ CTlkTable::CTlkTable() : unk1C(0), unk20(0), entries(0)
 }
 
 // FUNCTION: 0x005D64E0
-void CTlkTable::CreateGlobal()
+void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
 {
     g_tlkTable = new CTlkTable();
     {
@@ -345,3 +335,41 @@ void CTlkTable::CreateGlobal()
         }
     }
 }
+
+typedef std::vector<CTlkTable::TlkEntry> TlkEntries;
+
+// FUNCTION: 0x004E4950 std::vector<CTlkTable::TlkEntry>::_Ufill
+template CTlkTable::TlkEntry *TlkEntries::_Ufill(pointer, size_type, const CTlkTable::TlkEntry &);
+
+// FUNCTION: 0x004E4A20 std::vector<CTlkTable::TlkEntry>::_Destroy
+template void TlkEntries::_Destroy(pointer, pointer);
+
+// FUNCTION: 0x004E4A50 std::vector<CTlkTable::TlkEntry>::_Tidy
+template void TlkEntries::_Tidy();
+
+// FUNCTION: 0x004E4AA0 std::vector<CTlkTable::TlkEntry>::erase
+template TlkEntries::iterator TlkEntries::erase(iterator);
+
+// FUNCTION: 0x004E4E10 std::vector<CTlkTable::TlkEntry>::clear
+template void TlkEntries::clear();
+
+// FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n
+template void TlkEntries::_Insert_n(iterator, size_type, const CTlkTable::TlkEntry &);
+
+// FUNCTION: 0x004E5230 std::vector<CTlkTable::TlkEntry>::insert
+template TlkEntries::iterator TlkEntries::insert(iterator, const CTlkTable::TlkEntry &);
+
+// FUNCTION: 0x004E52E0 std::vector<CTlkTable::TlkEntry>::resize
+template void TlkEntries::resize(size_type, CTlkTable::TlkEntry);
+
+// FUNCTION: 0x004E5400 std::vector<CTlkTable::TlkEntry>::operator=
+template TlkEntries &TlkEntries::operator=(const TlkEntries &);
+
+// FUNCTION: 0x004E5570 std::vector<CTlkTable::TlkEntry>::push_back
+template void TlkEntries::push_back(const CTlkTable::TlkEntry &);
+
+// FUNCTION: 0x004E5610 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
+template ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECBase::ECDynArray<CTlkTable::TlkEntry> &);
+
+// FUNCTION: 0x004E5670 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray
+template ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int);

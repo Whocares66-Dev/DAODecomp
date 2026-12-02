@@ -247,42 +247,6 @@ int GFxTextFormat::FUN_009A04B0(const GFxTextFormat &other) const
     return 1;
 }
 
-// From src/ThirdParty_Scaleform/0x009A0530_FUN_009A0530.cpp
-// FUNCTION: 0x009A0530
-unsigned __stdcall FUN_009A0530(Value *v)
-{
-    unsigned data[4];
-    data[1] = 0;
-    data[0] = 0;
-    data[2] = 0;
-    data[3] = 0;
-    if ((*(unsigned char *)&v->flags & 1) || ((unsigned char)(unsigned short)(v->flags >> 10) & 1))
-        data[0] = v->p20;
-    if (((unsigned char)(v->flags >> 1)) & 1)
-        data[1] = v->p24;
-    if (((unsigned char)(v->flags >> 3)) & 1)
-        data[1] |= (unsigned)v->p26 << 16;
-    data[0] |= (unsigned)v->p28 << 24;
-    data[1] |= (unsigned)v->flags << 24;
-
-    if (v->p1c)
-        data[2] = 1;
-    if (((unsigned char)(v->flags >> 9) & 1) && v->p18)
-        data[3] = FUN_009A0420(v->p18);
-    unsigned hash = Hash((unsigned char *)data, 16);
-    if (((unsigned char)(v->flags >> 2)) & 1)
-    {
-        StringView view = View(v->p10);
-        hash ^= FUN_0090F100(view.text, view.length, 0x1505);
-    }
-    if ((v->flags & 0x100) && v->p14.FUN_0090EEA0())
-    {
-        StringView view = View(v->p14.p);
-        hash ^= FUN_0090F100(view.text, view.length, 0x1505);
-    }
-    return hash;
-}
-
 // From src/ThirdParty_Scaleform/0x009A1440_FUN_009A1440.cpp
 // FUNCTION: 0x009A1440
 Ref *Receiver::FUN_009A1440(Ref *out, ItemRef *ref)
@@ -291,21 +255,6 @@ Ref *Receiver::FUN_009A1440(Ref *out, ItemRef *ref)
     ++n->count;
     out->p = n;
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x009A1480_FUN_009A1480.cpp
-// FUNCTION: 0x009A1480
-bool __fastcall FUN_009200A0(char *self, void *, int **context, Arg arg)
-{
-    GASValue temp;
-    ((GASValue *)(self + 0x88))->FUN_00980E50(arg.value->FUN_00983020(&temp, 0));
-    FUN_00980BF0((State *)&temp);
-    arg.type = 3;
-    temp.type = 10;
-    ((GASObject *)(self + 0x10))->SetMemberRaw(context, (char *)*context + 0x124, &temp, &arg);
-    if (temp.type >= 5)
-        temp.FUN_00983360();
-    return true;
 }
 
 // From src/ThirdParty_Scaleform/0x009A3F00_FUN_009A3F00.cpp

@@ -25,11 +25,11 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BC80
     static int s_dataClass;                                 // 0x00C389B0
 
-    int unk510;           // +0x510
-    int unk514;           // +0x514
-    float unk518;         // +0x518
-    float unk51C;         // +0x51C
-    unsigned char unk520; // +0x520
+    int enterState;                         // +0x510
+    int exitState;                          // +0x514
+    float enterStateDelaySeconds;           // +0x518
+    float exitStateDelaySeconds;            // +0x51C
+    unsigned char controlledCreatureInside; // +0x520
     unsigned char pad521[3];
     int pad524[3];
 };

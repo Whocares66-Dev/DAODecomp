@@ -446,7 +446,7 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
         ItemLocation *location = item->location;
         if (location == inventory->backpack.Get())
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(inventory->backpack.Get()));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory->backpack.Get()));
             while (IteratorValid(it))
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)
@@ -458,7 +458,7 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
         {
             if (location != inventory->plotItems.Get())
                 return true;
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(inventory->plotItems.Get()));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory->plotItems.Get()));
             while (IteratorValid(it))
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)

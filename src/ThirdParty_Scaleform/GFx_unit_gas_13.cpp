@@ -1,4 +1,5 @@
 // From src/ThirdParty_Scaleform/0x0096CE50_FUN_0096CE50.cpp
+#include "gfx/GArray.h"
 #include "GFxResource.h"
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include "GFxLogBase.h"        // verified class header (tools/adopt.py)
@@ -104,15 +105,6 @@ struct ArrayData
         FUN_0096A4B0(0);
         if (data)
             GMemory::Free(data);
-    }
-};
-template <class T> struct GArrayDataBase
-{
-    char pad[12];
-    void Clear();
-    ~GArrayDataBase() throw()
-    {
-        Clear();
     }
 };
 struct ResourcePtr

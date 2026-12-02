@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 #include <new>
 #include "Physics/JointPrototype.h"
 
@@ -51,14 +52,6 @@ extern void FUN_00437500();
 extern void FUN_00437E70(Arg, Arg, void (*)());
 // Updates the callback while processing the field at offset 4.
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    static int vftable;
-};
-} // namespace Fesl
 class Data
 {
   public:
@@ -254,16 +247,6 @@ struct FeslArray
 };
 // Grows the storage and copies its elements.
 
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    FeslDateTime &operator=(const FeslDateTime &rhs);
-    unsigned char d[0x10];
-};
-} // namespace Fesl
-
 struct Sub68
 {
     int a;
@@ -277,6 +260,7 @@ struct Rec
     char b[32];
     int f44, f48, f4C, f50, f54;
     Fesl::FeslDateTime dt;
+    int unk64; // the list's vftable pointer
     Sub68 s;
     Rec *operator=(const Rec &rhs);
 };
@@ -383,25 +367,6 @@ void Obj::FUN_004383A0(void *param)
         PTR_FUN_00BF1E0C = (void (*)())param;
     FUN_00437E70(Arg(unk4), Arg(&unk4), FUN_00437BB0);
     PTR_FUN_00BF1E0C = FUN_00437500;
-}
-
-// From src/ThirdParty_Fesl/0x004384C0_FUN_004384C0.cpp
-// FUNCTION: 0x004384C0
-List::~List()
-{
-    Node *node = next;
-    if (node != (Node *)this)
-    {
-        Node *old;
-        do
-        {
-            old = node;
-            node = node->next;
-            old->unk24 = (int)&Fesl::FeslDate::vftable;
-            old->unk18 = (int)&Fesl::FeslDate::vftable;
-            data.FUN_0041CEC0(old, 0x78);
-        } while (node != (Node *)this);
-    }
 }
 
 // From src/ThirdParty_Fesl/0x00438690_FUN_00438690.cpp

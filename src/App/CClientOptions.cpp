@@ -1,3 +1,4 @@
+#include <new>
 #include "CClientOptions.h"
 #include "Stub.h"
 #include "SetClientOptionMessage.h"
@@ -26,6 +27,13 @@
 #include "CClientExoApp.h"
 #include "CCModule.h"
 #include "CScriptEvent.h"
+#include "CCCreature.h"
+#include "Journal.h"
+#include "WorldDatabase.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "ECLog.h"
+#include "EngineServices.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -57,29 +65,6 @@ static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBas
 {
     return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
 }
-
-class __declspec(align(4)) OptionText
-{
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-
-  public:
-    __forceinline OptionText(SmartData::IAttribute *attr)
-    {
-        attr->GetText(storage);
-    }
-    __forceinline ~OptionText()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-    __forceinline ECBase::ECString *Ptr()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-    __forceinline const wchar_t *c_str() const
-    {
-        return reinterpret_cast<const ECBase::ECString *>(storage)->c_str();
-    }
-};
 
 static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
 {
@@ -115,19 +100,17 @@ void __cdecl CClientOptions::DestroyGlobals()
 }
 
 // FUNCTION: 0x005DD660
-bool __cdecl CClientOptions::CompareResolutions(void *a, void *b)
+bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, const std::pair<int, int> &b)
 {
-    int *ra = (int *)a;
-    int *rb = (int *)b;
-    int countA = ra[0];
+    int countA = a.first;
     bool result = false;
     if (countA != 0)
     {
-        int countB = rb[0];
+        int countB = b.first;
         if (countB != 0)
         {
-            int ratioA = (ra[1] << 4) / countA;
-            int ratioB = (rb[1] << 4) / countB;
+            int ratioA = (a.second << 4) / countA;
+            int ratioB = (b.second << 4) / countB;
             if (ratioB < ratioA)
             {
                 result = false;
@@ -228,6 +211,66 @@ bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptio
     return true;
 }
 
+static __forceinline void WriteOptionDefault(IniFile *ini, SmartData::IAttribute *attribute,
+                                             const ECBase::ECString &key, const ECBase::ECString &file,
+                                             const ECBase::ECString &section)
+{
+    ini->WriteIniString(attribute->GetText(), file, section, key);
+}
+
+// FUNCTION: 0x005DE2B0
+bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
+{
+    bool anyRead = false;
+    ECBase::ECString value;
+    for (unsigned int index = 0; index < v874[group].InlineSize(); ++index)
+    {
+        ECBase::ECString &key = v874[group][index];
+        SmartData::SmartObject *object = *tabs.GetOrDefault(group);
+        __assume(object != 0);
+        SmartData::IAttribute &tab = *object;
+        unsigned int id = tab.GetMemberId(&key);
+        SmartData::IAttribute *attribute = FindOptionMember(&tab, id);
+        bool read;
+        static_cast<volatile bool &>(read) =
+            ini->ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[group], key);
+        if (read)
+        {
+            attribute->SetFromText(&value);
+            anyRead = true;
+        }
+        else
+        {
+            WriteOptionDefault(ini, attribute, key, str550 + L"DragonAge.ini", s_groupNames[group]);
+        }
+    }
+    if (group == 2)
+        Input::LoadKeyBindings();
+    return anyRead;
+}
+
+// FUNCTION: 0x005DE5B0
+void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
+{
+    ECBase::ECString base;
+    for (unsigned int i = 0; i < v874[group].size(); ++i)
+    {
+        ECBase::ECString &name = v874[group][i];
+        SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
+        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name)))->GetText();
+        SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
+        ECBase::ECString saved = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name)))->GetText();
+        if (current != &saved)
+        {
+            ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
+        }
+    }
+    if (group == 2)
+        Input::SaveKeyBindings();
+}
+
 // FUNCTION: 0x005DE8A0
 void CClientOptions::RegisterHandler_SetClientOptionMessage()
 {
@@ -259,11 +302,11 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     {
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(tab));
         // This call uses the executable's shared slot-zero thunk out of line.
-        OptionText current(static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name))));
+        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name)))->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(tab));
-        OptionText saved(FindOptionMember(savedTab, savedTab->GetMemberId(name)));
-        if (current.Ptr()->operator!=(saved.Ptr()))
+        ECBase::ECString saved = FindOptionMember(savedTab, savedTab->GetMemberId(name))->GetText();
+        if (current != &saved)
         {
             ECBase::ECString message;
             ECBase::ECString::Format(&message, L"%u/%s", id, current.c_str());
@@ -331,6 +374,137 @@ void CClientOptions::ApplyVideoSelections()
     }
     g_useVSync = useVSync.Get();
 }
+
+void SetGraphicsDetailLevel(int level); // 0x00458EB0
+void SetTextureQuality(int level);      // 0x00459060
+
+// A tab's option by name: the tab from the array's inline bounds check or
+// from its out-of-line At.
+static __forceinline SmartData::IAttribute *FindTabOption(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
+                                                          unsigned int tab, const ECBase::ECString &name)
+{
+    return (*tabs->GetOrDefault(tab))->FindMemberByName(name);
+}
+static __forceinline SmartData::IAttribute *FindTabOptionAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
+                                                            unsigned int tab, const ECBase::ECString &name)
+{
+    return (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
+}
+static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
+                                         const ECBase::ECString &name, const ECBase::ECString &savedName,
+                                         SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+{
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
+    current = FindTabOption(tabs, tab, name);
+}
+static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
+                                             const ECBase::ECString &name, const ECBase::ECString &savedName,
+                                             SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
+                                             ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
+{
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
+    tabs = own;
+    current = FindTabOption(tabs, tab, name);
+}
+static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
+                                           const ECBase::ECString &name, const ECBase::ECString &savedName,
+                                           SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+{
+    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))
+                ->FindMemberByName(savedName);
+    current = FindTabOptionAt(tabs, tab, name);
+}
+// Keep both option texts alive until the end of the condition.
+#define OPTION_CHANGED(find, tab, key)                                                                                 \
+    (find(tab, key, key, saved, current),                                            \
+     IsDifferent(current->GetText(), saved->GetText()))
+#define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
+#define FIND_INIT(tab, name, savedName, saved, current)                                                                \
+    FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
+#define FIND(tab, name, savedName, saved, current) FindOptionPair(groups, tab, name, savedName, saved, current)
+#define FIND_AT(tab, name, savedName, saved, current) FindOptionPairAt(groups, tab, name, savedName, saved, current)
+
+// FUNCTION: 0x005E1370
+void CClientOptions::ApplyChangedOptions()
+{
+    SmartData::IAttribute *saved;
+    SmartData::IAttribute *current;
+
+    if (WorldDatabase::Get())
+    {
+        ECBase::ECDynArray<unsigned int> ids(0);
+        WorldDatabase::Get()->GetObjectIds(ids);
+        if (OPTION_CHANGED(FIND_OWN, 0, "ShowGore"))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
+                if (creature)
+                    creature->ApplyGoreLevel(creature->appearance);
+            }
+        }
+        if (OPTION_CHANGED(FIND_OWN, 0, "PlotAssist"))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
+                if (object)
+                    object->UpdatePlotMarker();
+            }
+            if (g_clientExoApp->GetJournal())
+            {
+                g_clientExoApp->GetJournal()->RebuildPlotGivers();
+                g_clientExoApp->GetJournal()->RebuildPlotDestinations();
+            }
+        }
+    }
+    ECBase::ECDynArray<SmartData::SmartObject *> *groups;
+    if (OPTION_CHANGED(FIND_INIT, 4, "EnableShadows"))
+        Renderer::ShadowMaps::SetEnabled(enableShadows.Get());
+    if (OPTION_CHANGED(FIND, 4, "EnableFrameBufferEffects"))
+        g_frameEffectsEnabled = enableFrameBufferEffects.Get();
+    if (OPTION_CHANGED(FIND, 4, "GraphicsDetailLevel"))
+        SetGraphicsDetailLevel(graphicsDetailLevel.Get());
+    if (OPTION_CHANGED(FIND, 4, "TexturePack"))
+        SetTextureQuality(texturePack.Get());
+    ApplyAudioOptions();
+    if (OPTION_CHANGED(FIND, 4, "ResolutionWidth") || OPTION_CHANGED(FIND, 4, "ResolutionHeight") ||
+        OPTION_CHANGED(FIND, 4, "FullScreen"))
+    {
+        EclipseGame::Get()->SetDisplayMode(resolutionWidth.Get(), resolutionHeight.Get(), !fullScreen.Get());
+    }
+    else if (OPTION_CHANGED(FIND, 4, "AntialiasingLevel") || OPTION_CHANGED(FIND, 4, "UseVSync"))
+    {
+        g_graphics->ResetDevice();
+    }
+    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures") || OPTION_CHANGED(FIND, 1, "EnableOnlineAutoLogin") ||
+        OPTION_CHANGED(FIND, 1, "EnableOnlineTelemetry") || OPTION_CHANGED(FIND, 1, "EnableOnlineStats") ||
+        OPTION_CHANGED(FIND, 1, "AutoDownloadOffers") || OPTION_CHANGED(FIND, 1, "InstallPromptInGame") ||
+        OPTION_CHANGED(FIND_AT, 1, "AutoDownloadOldEntitlements"))
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->ApplyOnlineOptions();
+    }
+    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures"))
+    {
+        if (attr250.Get())
+        {
+            if (!Stub::ReturnFalse() && EngineServices::Get())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x470, 0x2e,
+                           L"EnableOnlineFeatures enabled.");
+        }
+        else
+        {
+            if (!Stub::ReturnFalse() && EngineServices::Get())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x474, 0x2e,
+                           L"EnableOnlineFeatures disabled.");
+        }
+    }
+}
+#undef OPTION_CHANGED
+#undef FIND_OWN
+#undef FIND_INIT
+#undef FIND
+#undef FIND_AT
 
 // FUNCTION: 0x005E3B80
 void CClientOptions::OnNotify(void *observable)
@@ -463,7 +637,7 @@ void CClientOptions::RevertAll()
 // FUNCTION: 0x005E61A0
 bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage &msg)
 {
-    RestoreTabDefaults(msg.unk4);
+    RestoreTabDefaults(msg.tabIndex);
     return true;
 }
 
@@ -659,8 +833,10 @@ bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessa
     return true;
 }
 
-// The resolutions vector's copy constructor is out of line in the executable.
-template <> std::vector<std::pair<int, int> >::vector(const std::vector<std::pair<int, int> > &);
+// The resolution array copy constructs an empty vector, then calls its assignment operator.
+template <>
+std::vector<std::pair<int, int> > &std::vector<std::pair<int, int> >::operator=(
+    const std::vector<std::pair<int, int> > &);
 
 // FUNCTION: 0x005E7440
 CClientOptions::CClientOptions(const CClientOptions &other)
@@ -770,18 +946,6 @@ void __cdecl CClientOptions::CreateGlobals(void)
     g_ClientOptions->CopyToSaved(false);
 }
 
-// FUNCTION: 0x006CB8D0
-void CClientOptions::SetLastPlayedGame(void *path)
-{
-    CClientOptions *self = g_ClientOptions;
-    if (self != 0)
-    {
-        self->attr1A0.Set(*(const ECBase::ECString *)path);
-        self->SaveToDragonAgeIni();
-        self->CopyToSaved(true);
-    }
-}
-
 // FUNCTION: 0x006DBFE0
 ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
 {
@@ -812,17 +976,8 @@ int CClientOptions::GetCorpseLimit()
 }
 
 // From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
-#include "IExternalDeviceCaps.h"
+#include "Graphics/ExternalDeviceCaps.h"
 #include <algorithm>
-
-// One display mode of the device caps' list (12 bytes: the stride of
-// BuildRefreshRateChoices's walk).
-struct DisplayModeEntry
-{
-    unsigned int width;
-    unsigned int height;
-    unsigned int refreshRate;
-};
 
 // FUNCTION: 0x005E3980
 void CClientOptions::BuildRefreshRateChoices()
@@ -830,8 +985,7 @@ void CClientOptions::BuildRefreshRateChoices()
     refreshRateIndex.Set(0);
     const std::pair<int, int> &chosen = ResolutionAt(resolutions, screenResIndex.Get());
     IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
-    ECBase::ECDynArray<DisplayModeEntry> *modes =
-        reinterpret_cast<ECBase::ECDynArray<DisplayModeEntry> *>(caps->GetValuePointer());
+    ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
     refreshRates.Clear(false);
     for (unsigned int i = 0; i < modes->size(); ++i)
     {
@@ -854,4 +1008,114 @@ void CClientOptions::BuildRefreshRateChoices()
             break;
         }
     }
+}
+
+typedef std::pair<int, int> Resolution;
+typedef SmartData::Attribute<int> IntAttribute;
+typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
+namespace SmartData
+{
+bool operator==(IntAttribute &, IntAttribute &);
+}
+
+// The lookup body is visible to this caller in the original translation unit.
+template <> __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+{
+    iterator found = std::find(begin(), end(), value);
+    if (found == end())
+        return -1;
+    return static_cast<int>(found - begin());
+}
+
+static __forceinline bool MatchesAspectRatio(float ratio, float target)
+{
+    const float tolerance = 0.000001f;
+    return !(ratio + tolerance < target) && ratio - tolerance <= target;
+}
+
+// FUNCTION: 0x005E40F0
+void CClientOptions::BuildResolutionChoices()
+{
+    screenResIndex.Set(0);
+    antialiasIndex.Set(0);
+    anisotropicIndex.Set(0);
+    IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
+    ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
+    resolutions.Clear(false);
+    for (unsigned i = 0; i < modes->size(); ++i)
+    {
+        Resolution resolution = std::make_pair((*modes)[i].width, (*modes)[i].height);
+        if (resolutions.IndexOf(resolution) == -1)
+            resolutions.push_back(resolution);
+    }
+
+    int width = g_graphics->vf40();
+    int height = g_graphics->GetFrequency();
+    {
+        Resolution current(width, height);
+        if (resolutions.IndexOf(current) == -1)
+            resolutions.push_back(current);
+    }
+    std::vector<Resolution> &choices = resolutions;
+    std::sort(choices.begin(), choices.end(), CompareResolutions);
+
+    ECBase::ECDynArray<unsigned> *supported = caps->GetMultisampleTypes();
+    ECBase::ECDynArray<IntAttribute> *antialiasChoices = antialiasList.GetValueAddress();
+    antialiasChoices->Clear(false);
+    {
+        IntAttribute disabled(0);
+        antialiasChoices->push_back(disabled);
+    }
+    for (unsigned long level = 2; level <= 16; level *= 2)
+    {
+        if (supported->VectorContains(level))
+        {
+            IntAttribute samples(level);
+            antialiasChoices->push_back(samples);
+        }
+    }
+    for (unsigned i = 1; i < antialiasChoices->size(); ++i)
+    {
+        if ((*antialiasChoices)[i] == antialiasingLevel)
+        {
+            antialiasIndex.Set(i);
+            break;
+        }
+    }
+
+    unsigned maxAnisotropy = caps->GetMaxAnisotropy();
+    anisotropicLevels.Clear(false);
+    anisotropicLevels.push_back(0);
+    for (unsigned long level = 2; level <= maxAnisotropy; level *= 2)
+        anisotropicLevels.push_back(level);
+    for (unsigned i = 1; i < anisotropicLevels.size(); ++i)
+    {
+        if (anisotropicLevels[i] == anisotropicFilteringLevel.Get())
+        {
+            anisotropicIndex.Set(i);
+            break;
+        }
+    }
+
+    ECBase::ECString text;
+    ECBase::ECDynArray<StringAttribute> *resolutionLabels = screenResList.GetValueAddress();
+    resolutionLabels->Clear(false);
+    for (unsigned i = 0; i < resolutions.size(); ++i)
+    {
+        float ratio = (float)resolutions[i].first / (float)resolutions[i].second;
+        ECBase::ECString suffix;
+        if (MatchesAspectRatio(ratio, 1.25f))
+            suffix.Assign(L" (5:4)");
+        else if (MatchesAspectRatio(ratio, 1.3333334f))
+            suffix.Assign(L" (4:3)");
+        else if (MatchesAspectRatio(ratio, 1.6f))
+            suffix.Assign(L" (16:10)");
+        else if (MatchesAspectRatio(ratio, 1.7777778f))
+            suffix.Assign(L" (16:9)");
+        ECBase::ECString::Format(&text, L"%d x %d%s", resolutions[i].first, resolutions[i].second, suffix.c_str());
+        resolutionLabels->push_back(text);
+        if (resolutions[i].first == width && resolutions[i].second == height)
+            screenResIndex.Set(i);
+    }
+    BuildRefreshRateChoices();
 }

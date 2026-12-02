@@ -14,6 +14,10 @@
 #include "ActionBarFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
 #include "CCObject.h"
+#include "CRoom.h"
+#include "CameraControllerExplore.h"
+#include "GameModeController.h"
+#include "CCCreature.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <string.h>
@@ -22,8 +26,6 @@
 #include <vector>
 
 #include "OffscreenIndicatorFloaty.h"
-#undef unk10
-#undef countdown1C
 
 // These batch operations are out of line in the executable.
 template <> __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
@@ -66,34 +68,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
 
-class CameraControllerExplore
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual bool IsTacticalCamera();
-};
-
-class GameModeController
-{
-  public:
-    char pad0[0x60];
-    CameraControllerExplore *cameraController;
-};
-
 extern std::vector<void *> g_floatyBatchUpdateOffscreenIDs;
 
 extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenTypes;
@@ -108,7 +82,7 @@ extern ECBase::ECString g_floatyLayerMovieName;
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
-Floaty::Floaty() : unk28(0)
+Floaty::Floaty() : poolKind(0)
 {
 }
 
@@ -122,15 +96,15 @@ Floaty::~Floaty() throw()
 // FUNCTION: 0x00764580
 void Floaty::Init(bool announce, void *obj, unsigned int id)
 {
-    unk1C = -1.0f;
-    unk10 = obj;
-    unk14 = id;
-    unk18 = false;
-    unk20 = false;
-    unk21 = false;
-    unk22 = false;
-    unk24 = 0;
-    ClearUnk40();
+    secondsRemaining = -1.0f;
+    targetObject = obj;
+    floatyId = id;
+    visible = false;
+    pendingRemoval = false;
+    stagePositionChanged = false;
+    useFixedWorldPosition = false;
+    lastStackOffset = 0;
+    ClearStagePositionAndDistance();
 }
 
 // From src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp
@@ -163,7 +137,7 @@ bool MessageFloaty::IsKind(int kind)
 // FUNCTION: 0x00764600
 bool MessageFloaty::HasStyle(int style)
 {
-    return style == unk50;
+    return style == messageStyle;
 }
 
 // From src/GUI/0x00764610_IconFloaty_IconFloaty.cpp
@@ -232,7 +206,7 @@ void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
     char cVar1 = s->GetByte_0xC();
     if (cVar1 != 0)
     {
-        this->unk1C = s_damageHighlightSeconds;
+        this->secondsRemaining = s_damageHighlightSeconds;
     }
 }
 
@@ -240,7 +214,7 @@ void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
 // FUNCTION: 0x007647B0
 void Floaty::QueueCreate(int symbolId)
 {
-    g_floatyBatchCreateIDs.push_back(reinterpret_cast<void *const &>(unk14));
+    g_floatyBatchCreateIDs.push_back(reinterpret_cast<void *const &>(floatyId));
     g_floatyBatchCreateSymbolIDs.push_back(reinterpret_cast<int *const &>(symbolId));
 }
 
@@ -248,37 +222,37 @@ void Floaty::QueueCreate(int symbolId)
 // FUNCTION: 0x007647D0
 void Floaty::QueueDestroy()
 {
-    g_floatyBatchDestroyIDs.push_back(reinterpret_cast<void *const &>(unk14));
+    g_floatyBatchDestroyIDs.push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x007647E0_Floaty_Show.cpp
 // FUNCTION: 0x007647E0
 void Floaty::Show()
 {
-    unk18 = true;
-    g_floatyBatchShowIDs.push_back(reinterpret_cast<void *const &>(unk14));
+    visible = true;
+    g_floatyBatchShowIDs.push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x00764800_Floaty_Hide.cpp
 // FUNCTION: 0x00764800
 void Floaty::Hide()
 {
-    unk18 = false;
-    g_floatyBatchHideIDs.push_back(reinterpret_cast<void *const &>(unk14));
+    visible = false;
+    g_floatyBatchHideIDs.push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x00764820_Floaty_Update.cpp
 // FUNCTION: 0x00764820
 void Floaty::Update(float dt)
 {
-    unk21 = false;
-    if (unk1C > 0.0f)
+    stagePositionChanged = false;
+    if (secondsRemaining > 0.0f)
     {
-        float t = unk1C - dt;
-        unk1C = t;
+        float t = secondsRemaining - dt;
+        secondsRemaining = t;
         if (t < 0.0f)
         {
-            unk20 = true;
+            pendingRemoval = true;
             return;
         }
     }
@@ -286,16 +260,15 @@ void Floaty::Update(float dt)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    if (unk22)
+    if (useFixedWorldPosition)
     {
-        *(__m128 *)&pos = *(__m128 *)&unk30;
+        *(__m128 *)&pos = *(__m128 *)&fixedWorldPosition;
     }
     else
     {
-        void *obj = unk10;
-        *(__m128 *)&pos = *(__m128 *)((char *)obj + 0x120);
-        typedef float(__thiscall * VF)(void *, int);
-        pos.z = (float)(((VF *)(*(int *)obj + 0x1b0))[0](obj, 0) + 0.10000000149011612 + pos.z);
+        CCObject *obj = (CCObject *)targetObject;
+        *(__m128 *)&pos = *(__m128 *)&obj->position;
+        pos.z = (float)(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
     Vector3 local40;
     local40.x = 0.0f;
@@ -317,15 +290,15 @@ void Floaty::Update(float dt)
             }
             else
             {
-                int iVar5 = *(int *)((char *)unk10 + 0x41c);
-                if (iVar5 == 0 || *(int *)(iVar5 + 0x100) == 1)
+                CRoom *room = ((CCObject *)targetObject)->room;
+                if (room == 0 || room->seenState == 1)
                 {
                     Math::Vector4f tmp;
                     tmp.x = 0.0f;
                     tmp.y = 0.0f;
                     tmp.z = 0.0f;
                     piVar4->GetPosition((float *)(&tmp));
-                    World *world = (World *)(g_clientExoApp->field10C);
+                    World *world = (World *)(g_clientExoApp->world);
                     if (world != 0 && world->IsRayClear(&tmp, &pos, 0x3024, 0.0f))
                     {
                         bVar3 = true;
@@ -342,7 +315,7 @@ void Floaty::Update(float dt)
         {
             if (!bVar2)
                 goto hide;
-            if (!unk18)
+            if (!visible)
             {
                 Show();
                 goto visible;
@@ -352,11 +325,11 @@ void Floaty::Update(float dt)
             goto visible;
     }
 hide:
-    if (!unk18)
+    if (!visible)
         return;
     Hide();
 visible:
-    if (unk18)
+    if (visible)
     {
         Math::Vector4f tmp;
         tmp.x = 0.0f;
@@ -364,10 +337,10 @@ visible:
         tmp.z = 0.0f;
         piVar4->GetPosition((float *)(&tmp));
         local40.z = Math::Vector4f::Distance(pos, tmp);
-        if (local40.NotEquals3(&unk40))
+        if (local40.NotEquals3(&stagePositionAndDistance))
         {
-            unk40 = local40;
-            unk21 = true;
+            stagePositionAndDistance = local40;
+            stagePositionChanged = true;
         }
     }
 }
@@ -377,7 +350,7 @@ visible:
 void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
-    memset(&unk50, 0, 16);
+    memset(&lastStats, 0, sizeof(lastStats));
     if (announce)
     {
         QueueCreate(0);
@@ -389,7 +362,7 @@ void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
 void MessageFloaty::Init(bool announce, void *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
-    unk1C = 4.0f;
+    secondsRemaining = 4.0f;
     if (announce)
     {
         QueueCreate(1);
@@ -412,8 +385,8 @@ void IconFloaty::Init(bool announce, void *obj, unsigned int id)
 void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
-    unk50 = -1.0f;
-    unk54 = false;
+    lastProgress = -1.0f;
+    lastProgressWasInterrupted = false;
     if (announce)
     {
         QueueCreate(3);
@@ -425,7 +398,7 @@ void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
 void ActionBarFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    FloatyTarget *p = static_cast<FloatySource *>(unk10)->GetTarget();
+    FloatyTarget *p = static_cast<FloatySource *>(targetObject)->GetTarget();
     if (p == 0)
         return;
     GuiMovie *m = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
@@ -433,16 +406,16 @@ void ActionBarFloaty::Update(float dt)
         return;
     float f = ((FloatyData *)p->GetFloatyData2())->value.GetFloat_0xC();
     bool c = p->GetFloatyData()->flag;
-    if (f != unk50 || c != unk54)
+    if (f != lastProgress || c != lastProgressWasInterrupted)
     {
         GFxValue args[3];
-        args[0].SetNumber(unk14);
+        args[0].SetNumber(floatyId);
         args[1].SetNumber(f);
         args[2].SetBoolean(p->GetFloatyData()->flag);
         m->Invoke("FloatyLayer.UpdateActionBarFloatyData", 0, args, 3);
     }
-    unk54 = c;
-    unk50 = f;
+    lastProgressWasInterrupted = c;
+    lastProgress = f;
 }
 
 // From src/GUI/0x00764C30_OffscreenIndicatorFloaty_Init.cpp
@@ -450,8 +423,8 @@ void ActionBarFloaty::Update(float dt)
 void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
-    unk50 = 0;
-    unk54 = 0;
+    lastScreenX = 0;
+    lastScreenY = 0;
     if (announce)
     {
         Floaty::QueueCreate(4);
@@ -478,13 +451,13 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
         static_cast<Graphics::ISceneInstance *>(g_graphics->GetCurrentScene())->GetCamera());
     if (camera != 0)
     {
-        FloatyLayer::Get()->WorldToStage((const float *)&data, &x, &y, &onScreen);
+        FloatyLayer::Get()->WorldToStage(&worldPosition.x, &x, &y, &onScreen);
         if (onScreen)
             Show();
         else
             Hide();
 
-        if (unk18 != 0)
+        if (visible != 0)
         {
             GuiMovie *movie;
             {
@@ -494,14 +467,15 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 position.y = 0.0f;
                 position.z = 0.0f;
                 camera->GetPosition(&position.x);
-                distance = Math::Vector4f::Distance(*(const Math::Vector4f *)&data, position);
+                distance =
+                    Math::Vector4f::Distance(*reinterpret_cast<const Math::Vector4f *>(&worldPosition), position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0)
                 {
                     {
                         GFxValue result;
                         GFxValue args[4];
-                        double id = (double)unk14;
+                        double id = (double)floatyId;
                         args[0].SetNumber(id);
                         args[1].SetNumber((double)x);
                         args[2].SetNumber((double)y);
@@ -514,7 +488,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
             if (movie != 0)
             {
                 GFxValue args[2];
-                double id = (double)unk14;
+                double id = (double)floatyId;
                 args[0].SetNumber(id);
                 args[1].SetStringW(text.c_str());
                 movie->Invoke("FloatyLayer.UpdateDebugWorldSpaceTextFloatyData", 0, args, 2);
@@ -525,9 +499,9 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
 
 // From src/GUI/0x00765120_MessageFloaty_SetMessage.cpp
 // FUNCTION: 0x00765120
-void MessageFloaty::SetMessage(std::wstring *text, int style, unsigned int colour, float duration)
+void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
-    this->style50 = style;
+    messageStyle = style;
     if ((unsigned int)style > 0)
     {
         if ((unsigned int)style > 2)
@@ -544,20 +518,20 @@ void MessageFloaty::SetMessage(std::wstring *text, int style, unsigned int colou
             this->duration = 1.25f;
             if (this->target != 0)
             {
-                CCObject *object = static_cast<CCObject *>(this->target);
-                *reinterpret_cast<__m128 *>(&this->Floaty::unk30) = object->position.v;
-                void *volatile &targetAfterPosition = unk10;
+                CCObject *object = this->target;
+                *reinterpret_cast<__m128 *>(&this->Floaty::fixedWorldPosition) = object->position.v;
+                void *volatile &targetAfterPosition = targetObject;
                 double t = static_cast<CCObject *>(targetAfterPosition)->GetHeight(false) + 0.10000000149011612;
-                this->flag22 = 1;
-                this->unk38 = (float)(t + this->unk38);
+                this->useFixedPosition = true;
+                this->fixedPositionZ = (float)(t + this->fixedPositionZ);
             }
             goto done;
         }
     }
     this->duration = (float)(duration + 2.0);
 done:
-    g_floatyBatchUpdateMessageIDs.push_back(reinterpret_cast<void *const &>(unk14));
-    g_floatyBatchUpdateMessageStrings.push_back(*reinterpret_cast<const ECBase::ECString *>(text));
+    g_floatyBatchUpdateMessageIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    g_floatyBatchUpdateMessageStrings.push_back(*text);
     g_floatyBatchUpdateMessageStyles.push_back(style);
     g_floatyBatchUpdateMessageColours.push_back(reinterpret_cast<void *const &>(colour));
     g_floatyBatchUpdateMessageDurations.push_back(duration);
@@ -567,7 +541,7 @@ done:
 // FUNCTION: 0x007651F0
 void IconFloaty::SetIcon(const std::wstring *name)
 {
-    g_floatyBatchUpdateIconIDs.push_back(reinterpret_cast<void *const &>(this->unk14));
+    g_floatyBatchUpdateIconIDs.push_back(reinterpret_cast<void *const &>(this->floatyId));
     g_floatyBatchUpdateIconNames.push_back(*reinterpret_cast<const ECBase::ECString *>(name));
 }
 
@@ -576,17 +550,17 @@ void IconFloaty::SetIcon(const std::wstring *name)
 void OffscreenIndicatorFloaty::Update(float dt)
 {
     float zero = 0.0f;
-    if (unk1C > zero)
+    if (secondsRemaining > zero)
     {
-        dt = unk1C - dt;
-        unk1C = dt;
+        dt = secondsRemaining - dt;
+        secondsRemaining = dt;
         if (dt < 0.0f)
         {
-            unk20 = 1;
+            pendingRemoval = 1;
             return;
         }
     }
-    CCObject *obj = reinterpret_cast<FloatyTarget *&>(Floaty::unk10)->vf04();
+    CCObject *obj = reinterpret_cast<FloatyTarget *&>(Floaty::targetObject)->GetCreature();
     if (obj == 0)
     {
         return;
@@ -601,7 +575,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
     if (cVar1 != 0)
     {
         a1 = 0;
-        show = gameMode == 1 && g_clientExoApp->gameModeController->cameraController->IsTacticalCamera();
+        show = gameMode == 1 && g_clientExoApp->gameModeController->cameraController->vf3C();
     }
     else
     {
@@ -610,23 +584,23 @@ void OffscreenIndicatorFloaty::Update(float dt)
     }
     if (show)
         goto LAB_show;
-    if (unk18 == 1)
+    if (visible == 1)
     {
         Hide();
     }
     return;
 LAB_show:
-    if (unk18 == 0)
+    if (visible == 0)
     {
         Show();
     }
-    if (*(int *)&dt == unk50 && a0 == unk54)
+    if (*(int *)&dt == lastScreenX && a0 == lastScreenY)
     {
         return;
     }
-    unk54 = a0;
-    unk50 = *(int *)&dt;
-    g_floatyBatchUpdateOffscreenIDs.push_back(reinterpret_cast<void *const &>(unk14));
+    lastScreenY = a0;
+    lastScreenX = *(int *)&dt;
+    g_floatyBatchUpdateOffscreenIDs.push_back(reinterpret_cast<void *const &>(floatyId));
     g_floatyBatchUpdateOffscreenTypes.push_back(*(unsigned int *)&a1);
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);

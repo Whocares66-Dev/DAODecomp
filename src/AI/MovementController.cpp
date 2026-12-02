@@ -1,3 +1,4 @@
+#include <cmath>
 #include "MovementController.h"
 #include "MovementParameters.h"
 #include "MovementAnimController.h"
@@ -17,16 +18,6 @@ namespace Angle
 {
 float Wrap(float angle, float lo, float hi);
 }
-
-struct __declspec(align(16)) MovementUpdate
-{
-    Math::Vector4f position;  // +0x00
-    Math::Vector4f direction; // +0x10
-    Math::Vector4f ground;    // +0x20
-    int milliseconds;         // +0x30
-    int area;                 // +0x34
-    CCObject *target;         // +0x38
-};
 
 static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
 {
@@ -506,19 +497,19 @@ void MovementController::SetMoving(bool moving)
 }
 
 // FUNCTION: 0x00A639F0
-void MovementController::CreateAnimController(int a1, int a2, int a3)
+void MovementController::CreateAnimController(MovementUpdate *update, AnimBase *anim, unsigned char gender)
 {
     if (animationController == 0)
     {
-        animationController = new MovementAnimController((AnimBase *)a2);
+        animationController = new MovementAnimController(anim);
     }
     if (g_rules->FindRow(2, appearanceType) != -1)
     {
-        animationController->LoadAppearance(appearanceType, a3);
+        animationController->LoadAppearance(appearanceType, gender);
         animationController->SetState(state);
         animationController->SetCombat(combatSpeed);
     }
-    PushAnimInput((void *)a1);
+    PushAnimInput(update);
 }
 
 // FUNCTION: 0x00A63AC0
@@ -703,6 +694,132 @@ float MovementController::DistanceToEnd(MovementUpdate *frame)
         result = Distance2DInline(f->position, wp);
     }
     return result;
+}
+
+typedef Math::Vector4f Vec;
+
+static __forceinline void ScaleXYZ(Vec *result, const Vec *vector, float scale)
+{
+    result->x = scale * vector->x;
+    result->y = vector->y * scale;
+    result->z = scale * vector->z;
+}
+
+// FUNCTION: 0x00A63F40
+bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, Vec *direction)
+{
+    static bool s_blendAdvanceStep = true;
+    Vec *outputDirection = direction;
+    MovementPath *movementPath = path;
+    int count = movementPath->path->waypoints.size();
+    if (count <= 0)
+        return true;
+
+    // The completion flag is stored at each waypoint decision.
+    bool finished;
+    static_cast<volatile bool &>(finished) = false;
+    if (movementPath->NextWaypoint() == count)
+        static_cast<volatile bool &>(finished) = true;
+
+    Vec currentPosition, currentDirection, waypoint, delta, result;
+    currentPosition.x = position->x;
+    currentPosition.y = position->y;
+    currentPosition.z = position->z;
+    currentDirection.x = movementDirection.x;
+    currentDirection.y = movementDirection.y;
+    currentDirection.z = movementDirection.z;
+
+    float blendSteps = (float)(step / 0.07500000298023224);
+    blendSteps = (float)ceil((double)blendSteps);
+    float blend = 1.0f - std::pow(0.9f, (int)blendSteps);
+    if (!s_blendAdvanceStep)
+        blend = 1.0f;
+
+    __m128 heading = currentDirection.v;
+    if (path->NextWaypoint() < count && !finished)
+    {
+        if (!path->startsAwayFromMover && path->NextWaypoint() == 0)
+        {
+            path->startsAwayFromMover = false;
+            AdvanceWaypoint();
+            Vec *point = (Vec *)GetNextWaypoint(&delta);
+            waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
+            currentDirection.v = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+            blend = 1.0f;
+        }
+
+        path->GetWaypoint(&waypoint, path->NextWaypoint());
+        delta.v = _mm_sub_ps(waypoint.v, currentPosition.v);
+        delta.z = 0.0f;
+        float lengthSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+        float distance = sqrtf(lengthSquared);
+        float travelDistance = (step > distance) ? distance : step;
+        if (path->NextWaypoint() == count - 1 && distance < path->stopRadius)
+        {
+            currentPosition.v = waypoint.v;
+            static_cast<volatile bool &>(finished) = true;
+            AdvanceWaypoint();
+            goto useCurrentDirection;
+        }
+        else if (step < distance)
+        {
+            if (distance > 0.0f)
+            {
+                Vec *displacement = (Vec *)Vector3::Scale3(
+                    &delta, (float *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&delta), travelDistance);
+                currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
+                if (distance < 0.5f && path->NextWaypoint() < count - 1)
+                {
+                    Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
+                    waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
+                    heading = ((Vec *)Vector3::Normalized((Vector3 *)&delta, (Vector3 *)&waypoint))->v;
+                    static_cast<volatile bool &>(finished) = false;
+                }
+                else
+                {
+                    // Both operands are read before the store (as in CCCreature::IsWithinCombatApproachRange):
+                    // *position into xmm1 first, the waypoint into xmm0, subps xmm0, xmm1.
+                    heading = position->v;
+                    __m128 current = waypoint.v;
+                    _ReadBarrier();
+                    waypoint.v = _mm_sub_ps(current, heading);
+                    heading = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+                    static_cast<volatile bool &>(finished) = false;
+                }
+            }
+            else
+            {
+                heading = currentDirection.v;
+                static_cast<volatile bool &>(finished) = false;
+            }
+        }
+        else
+        {
+            currentPosition.v = waypoint.v;
+            if (!AdvanceWaypoint())
+                static_cast<volatile bool &>(finished) = true;
+            Vec *point = (Vec *)GetNextWaypoint(&result);
+            currentDirection.v = _mm_sub_ps(point->v, position->v);
+            currentDirection.z = 0.0f;
+            heading = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&currentDirection))->v;
+        }
+    }
+    else
+    {
+    useCurrentDirection:
+        heading = currentDirection.v;
+    }
+
+    position->v = currentPosition.v;
+    waypoint.x = blend;
+    waypoint.y = blend;
+    waypoint.z = blend;
+    __m128 blendedHeading = _mm_mul_ps(heading, waypoint.v);
+    ScaleXYZ(&waypoint, &movementDirection, 1.0f - blend);
+    outputDirection->v = waypoint.v;
+    waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
+    outputDirection->v = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
+    return static_cast<volatile bool &>(finished);
 }
 
 // FUNCTION: 0x00A64350

@@ -1,12 +1,22 @@
 #pragma once
 
 #include "Graphics/DisplaySettings.h"
+#include "Graphics/Rect.h"
+#include <string>
 
 struct HWND__;
 struct tagRECT;
 namespace ECBase
 {
 class ECString;
+}
+namespace ECFileAccess
+{
+class ImageTextInfo;
+}
+namespace ECMemory
+{
+template <class T> class StringAllocator;
 }
 
 namespace Graphics
@@ -45,7 +55,7 @@ class GraphicsDriver
     virtual SwapChain *CreateDefaultSwapChain(bool p) = 0;                                          // 0x10
     virtual void DestroySwapChain(SwapChain *swapChain) = 0;                                        // 0x14
     virtual DisplaySettings GetDisplaySettings() = 0;                                               // 0x18
-    virtual int vfunction7() = 0;                                                                   // 0x1C
+    virtual HWND__ *GetWindowHandle() = 0;                                                          // 0x1C
     virtual void vfunction8();                                                                      // 0x20 (base: NoOp)
     virtual void vfunction9();                                                                      // 0x24 (base: NoOp)
     virtual bool Present() = 0;                                                                     // 0x28
@@ -93,7 +103,7 @@ class GraphicsDriver
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value) = 0;                // 0xA0
     virtual void SetSamplerState(int sampler, int state, int value) = 0; // 0xA4
-    virtual GraphicsCapabilitiesDriver *vfunction42() = 0;               // 0xA8 (D3D: GetMesh/caps driver)
+    virtual GraphicsCapabilitiesDriver *GetCapabilities() = 0;           // 0xA8
     virtual Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                        int pool) = 0; // 0xAC
     virtual TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
@@ -125,19 +135,30 @@ class GraphicsDriver
     virtual unsigned int PackColor(const float *color) = 0; // 0xEC
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
-    virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                   int a7);      // 0xF4 (0x00868150, ret 28)
+    virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
+                                   int a7);      // 0x00868150 (slot 0xF4)
     virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
-    virtual GraphicsDriver *vfunction62();       // 0xFC (base: ReturnThis)
+    virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(void *surface); // 0x100 (0x0053A7A0)
     virtual void PresentSurfaceRect(void *surface, int a, int b, int c, int d,
                                     int e);     // 0x104 (0x0053A7E0)
     virtual void PresentSurface(void *surface); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
-                                        bool b);       // 0x10C (0x0053AA80)
-    virtual void vfunction68(void *object);            // 0x110 (0x0053A820)
-    virtual void vfunction69(void *object, int a);     // 0x114 (0x0053A830)
-    virtual void vfunction70(void *object, int a);     // 0x118 (0x0053A870)
+                                        bool b); // 0x10C (0x0053AA80)
+    virtual void ApplyViewport(void *object);    // 0x110 (0x0053A820)
+    // 0x114 and 0x118 look a parameter of a device shader up by its narrow name
+    // (the pool char string, ECBase::PoolCharString: BinkVideo::CreateDrawResources
+    // 0x004D7540 builds it through its assign 0x004C1750) and return what the
+    // shader returns: 0x114 forwards to the shader's slot 10, 0x118 to its slot 2
+    // (0x004D7540 keeps the results as sampler and constant handles).
+    // ThreadedGraphicsDriver forwards both to the wrapped driver unqueued
+    // (0x00A22150, 0x00A22160), unlike its texture setters.
+    virtual int vfunction69(void *shader,
+                            const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
+                                &name); // 0x114 (0x0053A830)
+    virtual int vfunction70(void *shader,
+                            const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
+                                &name);                // 0x118 (0x0053A870, one body with slot 72)
     virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
@@ -162,11 +183,10 @@ class GraphicsDriver
                                               int count) = 0; // 0x148
     virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
                                             int count) = 0; // 0x14C
-    virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7, int p8,
-                            int p9,
-                            bool p10); // 0x150 (0x0053AC70)
-    virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7,
-                                 int p8); // 0x154 (0x0053ACD0)
+    virtual void SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode, Rect rect,
+                            ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x150 (0x0053AC70)
+    virtual void SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format, Rect rect,
+                                 ECFileAccess::ImageTextInfo *info); // 0x154 (0x0053ACD0)
     virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);      // 0x158 (0x0053AA00)
     virtual void UnlockBuffer(void *buffer);           // 0x15C (0x0053AA50)

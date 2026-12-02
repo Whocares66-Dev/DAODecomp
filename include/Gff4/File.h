@@ -50,13 +50,27 @@ class File
         bool operator()(const Field &a, const Field &b);
     };
     typedef struct FieldLess FieldOrder; // the member function FieldLess below hides the type's name
-    File();                              // 0x004DEE40
+  protected:
+    // FlatFile initializes these members before building the output buffers.
+    struct EmptyHeader
+    {
+    };
+    explicit __forceinline File(EmptyHeader) : head(), templates(0)
+    {
+    }
+
+  public:
+    File(); // 0x004DEE40
     // ~File is implicit: RootedFile::~RootedFile 0x004DF490 inlines it (destroys
     // templates through 0x004DDC20); 0x004DDC70 is its out-of-line copy, emitted
     // where a caller did not inline it.
     int DefineRootTemplate(void *templateByValue); // 0x004DEA20
     int AddTemplate(void *templateByValue);        // 0x004DF230
     void Reset();                                  // 0x004DEF00
+    bool ConvertValue(File *srcFile, Block *src, unsigned srcOffset, TypeWord srcType, File *dstFile, Block *dst,
+                      unsigned dstOffset, TypeWord dstType);                                 // 0x004DCF00
+    bool StructTypesMatch(File *srcFile, TypeWord srcType, File *dstFile, TypeWord dstType); // 0x004D9E70
+    bool TranslateStructType(File *srcFile, TypeWord srcType, File *dstFile, unsigned *out); // 0x004DA870
     bool ConvertToType(Block *block, File *ctx, TypeWord typeWord, File *pending,
                        Block **out); // 0x004DCB70
     Block *NewBlock(File *ctx, TypeWord typeWord, unsigned int count,
@@ -79,7 +93,7 @@ class File
     unsigned int GetTypeSizeFwd(TypeWord typeWord);      // 0x004DAB10
     TemplateView *GetTemplateViewRef(TemplateView *out,
                                      unsigned int index); // 0x004D9F10
-    bool FieldLess(void *a, void *b);                     // 0x004DAB30
+    bool FieldLess(const Field &a, const Field &b);       // 0x004DAB30
     bool WriteBlock(Block *block, unsigned int offset, unsigned char *dest,
                     unsigned int capacity); // 0x004DADD0
     unsigned int ComputeHeaderSize();       // 0x004DA210

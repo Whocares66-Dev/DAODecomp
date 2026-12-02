@@ -1,23 +1,8 @@
 #include "Resource.h"
 #include "ECBase/ECString.h"
 
-// From src/Resources/0x004CC430_Resource_Resource.cpp
-// FUNCTION: 0x004CC430
-Resource::Resource(const Resource &other) : name(other.name)
-{
-    source = other.source;
-    bytes = other.bytes;
-    request = other.request;
-    offset = other.offset;
-    fileSize = other.fileSize;
-    length = other.length;
-    state = other.state;
-    referenceCount = other.referenceCount;
-    unk3A = other.unk3A;
-    unk3B = other.unk3B;
-    borrowed = other.borrowed;
-    read = other.read;
-}
+// FUNCTION: 0x004CC430 Resource::Resource
+template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
 
 // From src/Resources/0x004CEB90_Resource_SetName.cpp
 // FUNCTION: 0x004CEB90
@@ -35,4 +20,26 @@ bool __stdcall Resource::ReplaceBufferIfValid(Resource *resource, unsigned int a
         return resource->ReplaceBuffer(a, b, (void *)c);
     }
     return false;
+}
+
+#include "WStringMap.h"
+
+// FUNCTION: 0x004E6F30
+void *Resource::FindProcessor(void *extension)
+{
+    return s_processors.GetOrDefault(*static_cast<const ECBase::ECString *>(extension));
+}
+
+// FUNCTION: 0x004E6FC0
+void Resource::RegisterProcessor(const void *extension, void *processor)
+{
+    const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(extension);
+    if (s_processors.map.find(key) != s_processors.map.end())
+    {
+        s_processors.map.erase(key);
+    }
+    if (processor != 0)
+    {
+        s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
+    }
 }

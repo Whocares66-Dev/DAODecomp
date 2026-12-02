@@ -23,6 +23,7 @@ class CD3DEnumeration
                               ECBase::ECDynArray<D3DFORMAT> *adapter_format_list); // 0x0086D710
     int EnumerateDevices(D3DAdapterInfo *pAdapterInfo,
                          ECBase::ECDynArray<D3DFORMAT> *pAdapterFormatList); // 0x0086DAF0
+    ECBase::ECDynArray<D3DAdapterInfo *> *GetAdapterInfoList();              // 0x0054F890 (folded field accessor)
     void ClearAdapterInfoList();                                             // 0x0086DC10
     int EnumerateAdapters(IDirect3D9 *d3d,
                           bool(__stdcall *confirmDevice)(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT, D3DFORMAT,

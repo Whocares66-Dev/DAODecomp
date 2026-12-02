@@ -1,11 +1,24 @@
 #include "Renderer/GTextureD3D9Impl.h"
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/LockedRect.h"
+#include "Graphics/Texture2D.h"
 #include "Graphics/TextureInternal.h"
+#include <string.h>
 
+#include "Renderer/ScaleformRenderer.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
+
+void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
+                              int srcHeight, int srcPitch, int bytesPerPixel);
+
+namespace Renderer
+{
+void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
+} // namespace Renderer
 
 namespace
 {
@@ -26,6 +39,18 @@ int Renderer::GTextureD3D9Impl::GetFormat()
     if (d3dTexture != 0)
         return static_cast<Graphics::TextureInternal *>(d3dTexture)->vf2C();
     return -1;
+}
+
+// FUNCTION: 0x00A27B60
+Renderer::GTextureD3D9Impl::GTextureD3D9Impl(void *renderer)
+    : GTextureImplNode(&static_cast<ScaleformRenderer *>(renderer)->textures), uvLeft(0.0f), uvTop(0.0f), uvRight(1.0f),
+      uvBottom(1.0f)
+{
+    this->renderer = renderer;
+    height = 0;
+    width = 0;
+    resource = static_cast<void *>(0);
+    d3dTexture = 0;
 }
 
 // FUNCTION: 0x00A27C00
@@ -80,6 +105,159 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, in
         resource = handle;
         d3dTexture = static_cast<TextureAttribute *>(handle.Get())->Get();
     }
+    CallOnChange(0);
+    return true;
+}
+
+// FUNCTION: 0x00A27D10
+bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth, int targetHeight)
+{
+    if (d3dTexture)
+    {
+        ReleaseTexture();
+        width = height = 0;
+    }
+    if (!image || !image->pData)
+    {
+        CallOnChange(0);
+        return true;
+    }
+
+    UInt bytesPerPixel = 0;
+    int textureFormat;
+
+    if (image->Format == GImage::Image_ARGB_8888)
+    {
+        bytesPerPixel = 4;
+        textureFormat = 3;
+    }
+    else if (image->Format == GImage::Image_RGB_888)
+    {
+        bytesPerPixel = 3;
+        textureFormat = 3;
+    }
+    else if (image->Format == GImage::Image_A_8)
+    {
+        bytesPerPixel = 1;
+        textureFormat = 5;
+    }
+    else
+    {
+        return false;
+    }
+
+    width = (targetWidth == 0) ? image->Width : targetWidth;
+    height = (targetHeight == 0) ? image->Height : targetHeight;
+
+    UInt widthLevels = 1, heightLevels = 1;
+    UInt texWidth = 1;
+    while (texWidth < image->Width)
+    {
+        texWidth <<= 1;
+        widthLevels++;
+    }
+    UInt texHeight = 1;
+    while (texHeight < image->Height)
+    {
+        texHeight <<= 1;
+        heightLevels++;
+    }
+    UInt levelsNeeded = GTL::gmax<UInt>(widthLevels, heightLevels);
+
+    GPtr<GImage> resampleImage;
+
+    if (texWidth != image->Width || texHeight != image->Height || image->Format == GImage::Image_RGB_888)
+    {
+        if (resampleImage =
+                *new GImage(((image->Format == GImage::Image_RGB_888) ? GImage::Image_ARGB_8888 : image->Format),
+                            texWidth, texHeight))
+        {
+            if (texWidth != image->Width || texHeight != image->Height)
+            {
+                SoftwareResample(resampleImage->pData, texWidth, texHeight, resampleImage->Pitch, image->pData,
+                                 image->Width, image->Height, image->Pitch, bytesPerPixel);
+            }
+            else if (image->Format == GImage::Image_RGB_888)
+            {
+                for (UInt y = 0; y < texHeight; y++)
+                {
+                    UByte *scanline = image->GetScanline(y);
+                    UByte *dest = resampleImage->GetScanline(y);
+                    for (UInt x = 0; x < texWidth; x++)
+                    {
+                        dest[x * 4 + 0] = scanline[x * 3 + 0];
+                        dest[x * 4 + 1] = scanline[x * 3 + 1];
+                        dest[x * 4 + 2] = scanline[x * 3 + 2];
+                        dest[x * 4 + 3] = 255;
+                    }
+                }
+            }
+            if (image->MipMapCount > 1)
+            {
+                levelsNeeded = 1;
+            }
+        }
+    }
+
+    GImageBase *sourceImage = resampleImage ? resampleImage.GetPtr() : image;
+
+    if (sourceImage->Format == GImage::Image_ARGB_8888)
+    {
+        for (UInt y = 0; y < sourceImage->Height; y++)
+        {
+            UByte *scanline = sourceImage->GetScanline(y);
+            for (UInt x = 0; x < sourceImage->Width; x++)
+            {
+                UByte red = scanline[x * 4 + 0];
+                scanline[x * 4 + 0] = scanline[x * 4 + 2];
+                scanline[x * 4 + 2] = red;
+            }
+        }
+    }
+
+    if (image->MipMapCount <= 1 && bytesPerPixel != 1)
+        levelsNeeded = 1;
+    else
+        levelsNeeded = GTL::gmax(1u, levelsNeeded - 1);
+
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    d3dTexture = driver->CreateTexture2D(texWidth, texHeight, levelsNeeded, 1, textureFormat, 1);
+
+    if ((bytesPerPixel == 1) && (levelsNeeded > 1) && !resampleImage)
+    {
+        resampleImage = *GImage::Create(image->Format, image->Width, image->Height);
+        memcpy(resampleImage->pData, image->pData, image->Height * image->Pitch);
+    }
+
+    UInt level;
+    Graphics::Rect sourceRect = {0, 0, static_cast<int>(texWidth), static_cast<int>(texHeight)};
+    Graphics::LockedRect locked;
+
+    for (level = 0; level < levelsNeeded; level++)
+    {
+        static_cast<Graphics::Texture2D *>(d3dTexture)
+            ->LockLevel(level, reinterpret_cast<int *>(&sourceRect), &locked, 0);
+
+        UInt pitch = sourceImage->GetPitch();
+        const UByte *mipData = sourceImage->GetMipLevelData(0, 0, 0, 0);
+        UInt rows = sourceRect.height;
+        for (UInt y = 0; y < rows; y++)
+        {
+            memcpy(static_cast<UByte *>(locked.bits) + y * locked.pitch, mipData + y * pitch, pitch);
+        }
+
+        if (level < (levelsNeeded - 1))
+        {
+            if (sourceImage == image)
+            {
+                resampleImage = new GImage(*image);
+                sourceImage = resampleImage.GetPtr();
+            }
+            MipDownsample2xA8(&sourceRect.width, &sourceRect.height, sourceImage->pData);
+        }
+        static_cast<Graphics::Texture2D *>(d3dTexture)->UnlockLevel(level);
+    }
+
     CallOnChange(0);
     return true;
 }
@@ -177,4 +355,33 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     height = 0;
     width = 0;
     return false;
+}
+
+// FUNCTION: 0x00A27A20
+void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *rects, const GImageBase *image)
+{
+    if (!d3dTexture && !CallRecreate())
+        return;
+
+    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    for (int index = 0; index < count; ++index)
+    {
+        GRect<int> rect = rects[index].src;
+        GPoint<int> point = rects[index].dest;
+        GSize<int> size(rect.Width(), rect.Height());
+        GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
+        Graphics::LockedRect locked;
+        driver->vfunction91(d3dTexture, reinterpret_cast<void *>(level), &dest, &locked, 0);
+        for (int row = 0; row < size.Height; ++row)
+            memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
+                   image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
+                   image->GetBytesPerPixel() * size.Width);
+        driver->UploadTextureLevel(d3dTexture, level, &dest.Left, reinterpret_cast<int>(&locked), 0);
+    }
+}
+
+// FUNCTION: 0x00A283B0
+Renderer::GTextureD3D9Impl::~GTextureD3D9Impl()
+{
+    ReleaseTexture();
 }

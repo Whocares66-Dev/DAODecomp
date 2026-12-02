@@ -22,6 +22,13 @@
 // FUNCTION: 0x0092AB10 GFxCharacter::GetWorldMatrix
 extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)() const = &GFxCharacter::GetWorldMatrix;
 
+// Marks the owning movie root dirty.
+// FUNCTION: 0x0097B020
+void GFxCharacter::FUN_0097B020()
+{
+    GetMovieRoot()->SetDirtyFlag();
+}
+
 // FUNCTION: 0x0097B030
 const GASString &GFxCharacter::GetName() const
 {

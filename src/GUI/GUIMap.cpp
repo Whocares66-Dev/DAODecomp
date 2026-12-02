@@ -5,7 +5,12 @@
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DViewport.h"
+#include "TexManager/TextureManager.h"
 #include "Renderer/RenderContext.h"
 #include "Quaternion.h"
 #include "Math/Matrix4x4f.h"
@@ -43,8 +48,9 @@ void GUI::GUIMap::StampBrush(float *pos)
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int *)&seed);
         Quaternion::FromYawPitchRoll(&q, (float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)unkE4->partMatrix, &q.x, pos, &scale.x);
-        unkD8->Render(unkD4, unkE4, (void *)1);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)brushRenderContext->partMatrix, &q.x, pos,
+                                                         &scale.x);
+        visibilityBrushMaterial->Render(brushBatch, brushRenderContext, (void *)1);
     }
 }
 
@@ -62,7 +68,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
             driver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
             driver->Clear(1);
         }
-        driver->vfunction68(unkE0);
+        driver->ApplyViewport(maskViewport);
     }
 }
 
@@ -83,35 +89,35 @@ void GUI::GUIMap::EndMaskRender()
 void GUI::GUIMap::ReleaseMaskResources()
 {
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    if (unkD4 != 0)
+    if (brushBatch != 0)
     {
-        driver->DestroyBatch(unkD4);
-        unkD4 = 0;
+        driver->DestroyBatch(brushBatch);
+        brushBatch = 0;
     }
-    if (unkD0 != 0)
+    if (brushVertexStream != 0)
     {
-        driver->DestroyStream(unkD0);
-        unkD0 = 0;
+        driver->DestroyStream(brushVertexStream);
+        brushVertexStream = 0;
     }
-    if (unkE0 != 0)
+    if (maskViewport != 0)
     {
-        driver->DestroyViewport(unkE0);
-        unkE0 = 0;
+        driver->DestroyViewport(maskViewport);
+        maskViewport = 0;
     }
-    if (unkE4 != 0)
+    if (brushRenderContext != 0)
     {
-        ::operator delete(unkE4);
-        unkE4 = 0;
+        ::operator delete(brushRenderContext);
+        brushRenderContext = 0;
     }
-    if (unkDC != 0)
+    if (fogBrushMaterial != 0)
     {
-        delete unkDC;
-        unkDC = 0;
+        delete fogBrushMaterial;
+        fogBrushMaterial = 0;
     }
-    if (unkD8 != 0)
+    if (visibilityBrushMaterial != 0)
     {
-        delete unkD8;
-        unkD8 = 0;
+        delete visibilityBrushMaterial;
+        visibilityBrushMaterial = 0;
     }
 }
 
@@ -167,12 +173,12 @@ void GUI::GUIMap::OnShow()
 GUI::GUIMap::GUIMap(const GUIMap &other)
     : GUIScene(other), maskActive(other.maskActive), brushScale(other.brushScale), holder(other.holder)
 {
-    unkD0 = other.unkD0;
-    unkD4 = other.unkD4;
-    unkD8 = other.unkD8;
-    unkDC = other.unkDC;
-    unkE0 = other.unkE0;
-    unkE4 = other.unkE4;
+    brushVertexStream = other.brushVertexStream;
+    brushBatch = other.brushBatch;
+    visibilityBrushMaterial = other.visibilityBrushMaterial;
+    fogBrushMaterial = other.fogBrushMaterial;
+    maskViewport = other.maskViewport;
+    brushRenderContext = other.brushRenderContext;
 }
 
 // FUNCTION: 0x0072F9A0
@@ -184,11 +190,91 @@ SmartData::SmartObject *GUI::GUIMap::Clone()
 // FUNCTION: 0x0072FA10
 GUI::GUIMap::GUIMap() : GUIScene(L"Map", L"Map", 3, 10, 0), maskActive(false), brushScale(0.0f), holder(0)
 {
-    unkD0 = 0;
-    unkD4 = 0;
-    unkD8 = 0;
-    unkDC = 0;
-    unkE0 = 0;
-    unkE4 = 0;
+    brushVertexStream = 0;
+    brushBatch = 0;
+    visibilityBrushMaterial = 0;
+    fogBrushMaterial = 0;
+    maskViewport = 0;
+    brushRenderContext = 0;
     CreateMaskResources();
+}
+
+struct MaskVertex
+{
+    float x, y, z;
+    unsigned color;
+    float u, v;
+};
+
+// FUNCTION: 0x0072F5D0
+void GUI::GUIMap::CreateMaskResources()
+{
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    maskViewport = driver->CreateViewport();
+    static_cast<D3DDriver::D3DViewport *>(maskViewport)->Set(0, 0, 256, 256, 0.0f, 1.0f);
+    visibilityBrushMaterial =
+        static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
+            (void *)&static_cast<const ECBase::ECString &>(L"mapvisbrush")));
+    fogBrushMaterial =
+        static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
+            (void *)&static_cast<const ECBase::ECString &>(L"mapfogbrush")));
+    static const wchar_t *s_maskName = L"mapmask";
+    holder = TexManager::TextureManager::Get()->CreateRenderTarget(&static_cast<const ECBase::ECString &>(s_maskName),
+                                                                   256, 256, 1, 3, 1, 0, 0);
+    brushRenderContext = new Renderer::RenderContext();
+    GraphicsStructures::VertexElement elems[4];
+    MaskVertex vertices[4];
+    vertices[0].x = -0.5f;
+    vertices[0].y = -0.5f;
+    vertices[0].z = 0.0f;
+    elems[0].type = 2;
+    vertices[0].u = 0.0f;
+    elems[0].usage = 0;
+    vertices[0].v = 0.0f;
+    elems[0].method = 0;
+    vertices[1].x = 0.5f;
+    elems[0].offset = 0;
+    elems[0].stream = 0;
+    elems[0].usageIndex = 0;
+    vertices[1].y = -0.5f;
+    elems[1].type = 4;
+    elems[1].usage = 10;
+    vertices[1].z = 0.0f;
+    elems[1].offset = 12;
+    elems[1].method = 0;
+    vertices[1].u = 1.0f;
+    elems[1].stream = 0;
+    vertices[1].v = 0.0f;
+    elems[1].usageIndex = 0;
+    elems[2].type = 1;
+    vertices[2].z = 0.0f;
+    elems[2].usage = 5;
+    elems[2].offset = 16;
+    vertices[2].x = -0.5f;
+    elems[2].method = 0;
+    elems[2].stream = 0;
+    vertices[2].y = 0.5f;
+    elems[2].usageIndex = 0;
+    elems[3].stream = -1;
+    vertices[2].u = 0.0f;
+    vertices[0].color = -1;
+    vertices[3].z = 0.0f;
+    vertices[1].color = -1;
+    vertices[2].color = -1;
+    vertices[2].v = 1.0f;
+    vertices[3].x = 0.5f;
+    vertices[3].y = 0.5f;
+    vertices[3].color = -1;
+    vertices[3].u = 1.0f;
+    vertices[3].v = 1.0f;
+    brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
+
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
+    D3DDriver::VertexStreamBinding binding;
+    binding.offset = 0;
+    binding.number = 0;
+    binding.stride = sizeof(MaskVertex);
+    binding.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(brushVertexStream);
+    streams.push_back(binding);
+    brushBatch = driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
 }

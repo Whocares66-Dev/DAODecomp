@@ -1,5 +1,6 @@
 #include <sstream>
 #include "ECBase/ECString.h"
+#include "SmartData/Attribute.h"
 
 namespace Convert
 {
@@ -27,4 +28,18 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
     std::wstringstream ss;
     ss << *value;
     outString->Assign(ss.str().c_str());
+}
+
+template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() throw()
+{
+    return this->value;
+}
+
+// FUNCTION: 0x006F5C90
+template <> ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned short value = Get();
+    Convert::Uint16ToString(&value, &text);
+    return text;
 }

@@ -84,7 +84,7 @@ class Journal : public SmartData::SmartObject
     // 0x006F0680 (<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >)
     template <class K, class V> MapFindResult<K, V> MapTryFind(const K &key);
     PlotGroup *FindGroup(const ECBase::ECString &name); // 0x006F13B0
-    void AddEntry(const ECBase::ECString &resRef, const TlkString &name, const TlkString &description,
+    void AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                   const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
                   const ECBase::ECString &offerId); // 0x006F1CF0
     PlotGroup *AddPlotGroup(const ECBase::ECString &groupName,

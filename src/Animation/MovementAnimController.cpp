@@ -50,20 +50,15 @@ struct MoveFlags
     unsigned int strafeRight : 1;
 };
 
-class String : public ECBase::ECString
+class WideLocalString : public ECBase::ECString
 {
   public:
-    __forceinline String(const wchar_t *text) : ECBase::ECString(text)
+    __forceinline WideLocalString(const wchar_t *text) : ECBase::ECString(text)
     {
     }
 };
 
-class GdaTables
-{
-  public:
-    static ECBase::ECString *GetAnimName(unsigned int id, unsigned char *found);
-    static int GetAnimId(const ECBase::ECString &name);
-};
+#include "GdaTables.h"
 
 // From
 // src/Animation/0x00A69A00_MovementAnimController_MovementAnimController.cpp
@@ -1383,7 +1378,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     case 25: {
         unsigned int id;
-        scratch.key = id = GdaTables::GetAnimId(LocalStringStorage<String>(source.event->name));
+        scratch.key = id = GdaTables::GetAnimId(LocalStringStorage<WideLocalString>(source.event->name));
         if (((ECBase::ECDynArray<unsigned int> *)&s_runAnimIds)->VectorContains(scratch.key))
         {
             if (data.mode != 2)
@@ -1425,7 +1420,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         break;
     }
     case 26: {
-        LocalStringStorage<String> value(source.event->value);
+        LocalStringStorage<WideLocalString> value(source.event->value);
         scratch.frame = value->WideToLongSigned();
         data.leafStartOffset = static_cast<float>(scratch.frame / 30.0);
         break;

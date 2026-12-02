@@ -3,6 +3,7 @@
 #include <math.h>
 #include <map>
 
+#include "Graphics/GraphicsDriver.h"
 #include "Graphics.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
 
@@ -10,25 +11,6 @@ namespace Renderer
 {
 extern std::map<ECBase::ECString, int> s_sharedTargets;
 }
-
-struct Vec3i
-{
-    int x;
-    int y;
-    int z;
-};
-
-class GraphicsDriver
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual Vec3i vf18();
-};
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -104,18 +86,18 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         int e = engineValue;
         if (e == 0)
         {
-            Vec3i r;
-            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->vf18();
-            value = (float)(unsigned)r.x;
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.width;
             return;
         }
         if (e == 1)
         {
-            Vec3i r;
-            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->vf18();
-            value = (float)(unsigned)r.y;
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.height;
             return;
         }
         if (e == 2)
@@ -139,18 +121,18 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         int e = engineValue;
         if (e == 0)
         {
-            Vec3i r;
-            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->vf18();
-            value = (float)(unsigned)r.x;
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.width;
             return;
         }
         if (e == 1)
         {
-            Vec3i r;
-            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->vf18();
-            value = (float)(unsigned)r.y;
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.height;
             return;
         }
         return;

@@ -6,6 +6,7 @@
 __forceinline Math::Sphere::~Sphere()
 {
 }
+#include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
 
 // out of line in the exe (the library: std::vector<unsigned int>::push_back)
@@ -37,7 +38,7 @@ template <class T> struct __declspec(align(16)) InPlace
 
 extern Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
-struct Core
+struct RenderNodeRange
 {
     template <class T> void GetVectorRange(T **outBegin, T **outEnd);
 };
@@ -58,12 +59,6 @@ void __cdecl GetFrameStamp(int *out);
 }
 } // namespace Renderer
 
-namespace GraphicsStructures
-{
-class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject
-{
-};
-} // namespace GraphicsStructures
 
 extern "C" void _ReadWriteBarrier();
 
@@ -75,9 +70,9 @@ extern "C" size_t mbstowcs(wchar_t *dst, const char *src, size_t n);
 namespace
 {
 typedef Renderer::IPartitionUmbraCommander StdLayoutClass0;
-typedef char StdOffset0_partition8[offsetof(StdLayoutClass0, partition8) == 0x8 ? 1 : -1];
-typedef char StdOffset0_unkC[offsetof(StdLayoutClass0, unkC) == 0xC ? 1 : -1];
-typedef char StdOffset0_unk10[offsetof(StdLayoutClass0, unk10) == 0x10 ? 1 : -1];
+typedef char StdOffset0_partition[offsetof(StdLayoutClass0, partition) == 0x8 ? 1 : -1];
+typedef char StdOffset0_partitionMask[offsetof(StdLayoutClass0, partitionMask) == 0xC ? 1 : -1];
+typedef char StdOffset0_frameStamp[offsetof(StdLayoutClass0, frameStamp) == 0x10 ? 1 : -1];
 } // namespace
 
 // From
@@ -118,7 +113,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                                                                                                         &bounds.radius))
     {
         bool any = false;
-        Core *core = ((Core * (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
+        RenderNodeRange *core = ((RenderNodeRange * (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
         core->GetVectorRange(&bounds.begin, &bounds.end);
         Graphics::IRenderableNode **it = bounds.begin;
         if (it < bounds.end)
@@ -135,14 +130,14 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                 else
                 {
                     any = true;
-                    if (mark->unk8 != unk10)
+                    if (mark->frameStamp != frameStamp)
                     {
-                        mark->unk4 = unkC;
-                        mark->unk8 = unk10;
+                        mark->partitionMask = partitionMask;
+                        mark->frameStamp = frameStamp;
                     }
                     else
                     {
-                        mark->unk4 |= unkC;
+                        mark->partitionMask |= partitionMask;
                     }
                     unsigned objectFlags = object->GetFlags();
                     if ((objectFlags & 0x20) != 0)
@@ -165,7 +160,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                             node->SyncUmbraProperties(oldFlags);
                         }
                         bounds.nodeId = reinterpret_cast<unsigned>(*it);
-                        partition8->invisibleCasters.push_back(bounds.nodeId);
+                        partition->invisibleCasters.push_back(bounds.nodeId);
                     }
                     (*it)->stamp = -1;
                 }
@@ -183,7 +178,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             float *transformed = ((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
                 &outv.x, ShadowMaps::s_lightViewMatrix, &in.x);
             center.NormalizedW(transformed);
-            partition8->AddSphere(&center.x, bounds.radius);
+            partition->AddSphere(&center.x, bounds.radius);
         }
     }
 }
@@ -208,14 +203,14 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
         {
             if (n->slot08())
             {
-                if (data->unk8 != this->unk10)
+                if (data->frameStamp != this->frameStamp)
                 {
-                    data->unk4 = this->unkC;
-                    data->unk8 = this->unk10;
+                    data->partitionMask = this->partitionMask;
+                    data->frameStamp = this->frameStamp;
                 }
                 else
                 {
-                    data->unk4 |= this->unkC;
+                    data->partitionMask |= this->partitionMask;
                 }
                 vs.x = 0.0f;
                 vs.y = 0.0f;
@@ -226,7 +221,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.w = 1.0f;
                 vs.NormalizedW(((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
                     (float *)&out, ShadowMaps::s_lightViewMatrix, (float *)&v));
-                partition8->AddSphere((float *)&vs, sphere.radius);
+                partition->AddSphere((float *)&vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;
                 if (b & 0x20)
@@ -247,23 +242,23 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                         n->SyncUmbraProperties(flags);
                     }
                     unsigned int id = (unsigned int)node;
-                    partition8->invisibleCasters.push_back(id);
+                    partition->invisibleCasters.push_back(id);
                 }
                 n->stamp = -1;
             }
             else
             {
-                ShadowMaps::GetFrameStamp((int *)&data->unk4);
+                ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
             }
         }
         else
         {
-            ShadowMaps::GetFrameStamp((int *)&data->unk4);
+            ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
         }
     }
     else
     {
-        ShadowMaps::GetFrameStamp((int *)&data->unk4);
+        ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
     }
 }
 

@@ -1,14 +1,23 @@
-#include "Stub.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
 #include "CD3DEnumeration.h"
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
 #include <ddraw.h>
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+
+using Graphics::DisplayModeEntry;
+
+template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template <> __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
+template <> std::vector<D3DMULTISAMPLE_TYPE>::vector(const std::vector<D3DMULTISAMPLE_TYPE> &);
+template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
 namespace D3DDriver
 {
@@ -401,8 +410,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
     ApplyCreationParameterDefaults(defaults, request, options);
     float bestScore = -1.0f;
     D3DDeviceCombo *best = 0;
-    ECBase::ECDynArray<D3DAdapterInfo *> *adapters =
-        (ECBase::ECDynArray<D3DAdapterInfo *> *)((Stub *)en)->GetAddress_0x5C();
+    ECBase::ECDynArray<D3DAdapterInfo *> *adapters = en->GetAdapterInfoList();
     unsigned count = adapters->size();
     unsigned i = 0;
     if (i >= count)
@@ -802,6 +810,493 @@ samplesFound:
         }
         return false;
     }
+    return true;
+}
+
+static __forceinline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index)
+{
+    if (index < samples.size())
+    {
+        return samples[index];
+    }
+    return ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::s_default;
+}
+
+// FUNCTION: 0x008678E0
+Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps()
+{
+    Graphics::ExternalDeviceCaps *c = &caps;
+    c->multisampleTypes.Clear(false);
+    c->displayModes.Clear(false);
+    c->maxAnisotropy = 0;
+    caps.maxAnisotropy = driver->GetCapabilities()->GetMaxAnisotropy();
+    if (enumeration != 0)
+    {
+        for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
+        {
+            D3DDisplaySettings *settings = driver->parameterCopy;
+            if (settings->adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal)
+            {
+                unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
+                for (unsigned j = 0; j < n; j++)
+                {
+                    DisplayModeEntry b;
+                    b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
+                    b.height = enumeration->adapterInfoList[ai]->displayModeList[j].Height;
+                    b.refreshRate = enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
+                    caps.displayModes.push_back(b);
+                }
+            }
+        }
+        std::vector<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
+                                                ->deviceInfoList[bestDeviceIndex]
+                                                ->combos[bestComboIndex]
+                                                ->multiSampleTypeList);
+        for (unsigned i = 0; i < ms.size(); i++)
+        {
+            switch ((unsigned)SampleAt(ms, i))
+            {
+#define CASE(n)                                                                                                        \
+    case n: {                                                                                                          \
+        unsigned v = n;                                                                                                \
+        caps.multisampleTypes.push_back(v);                                                                            \
+        break;                                                                                                         \
+    }
+                CASE(0)
+                CASE(2)
+                CASE(3)
+                CASE(4)
+                CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15) CASE(16)
+#undef CASE
+            }
+        }
+    }
+    return c;
+}
+
+// FUNCTION: 0x00865B40
+IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParameters *src, D3DGraphicsDriver *dev,
+                                                        bool flag)
+{
+    extern unsigned int g_multisampleLimit;
+    extern unsigned int g_multisampleRequest;
+    extern bool g_useVSync;
+
+    CreationParameters *p = new CreationParameters;
+    *p = *src;
+    unsigned ms = g_multisampleLimit;
+    if (!(g_multisampleLimit < g_multisampleRequest))
+        ms = g_multisampleRequest;
+    p->pp.MultiSampleType = (D3DMULTISAMPLE_TYPE)ms;
+    if ((int)ms > 0)
+        p->pp.Flags &= ~D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+    p->pp.PresentationInterval = g_useVSync ? D3DPRESENT_INTERVAL_DEFAULT : D3DPRESENT_INTERVAL_IMMEDIATE;
+    IDirect3DDevice9 *result = 0;
+    if (p->pp.Windowed != 0)
+    {
+        if (p->pp.BackBufferWidth < 200)
+            p->pp.BackBufferWidth = 200;
+        if (p->pp.BackBufferHeight < 200)
+            p->pp.BackBufferHeight = 200;
+        RECT client = dev->windowedRect;
+        RECT window = dev->initialWindowRect;
+        SetRect(&client, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        SetRect(&window, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        AdjustWindowRectEx(&window, dev->windowStyle, FALSE, WS_EX_APPWINDOW);
+        dev->windowedRect = client;
+        dev->initialWindowRect = window;
+    }
+    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(reinterpret_cast<const D3DDisplaySettings *>(p)))
+    {
+        char c = dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+        if (c == 1)
+            c = dev->ResetDevice();
+        if (c == 0)
+            dev->SetResetFailed(1);
+        result = dev->device;
+    }
+    else
+    {
+        if (dev->device != 0)
+            dev->ReleaseResetables(0);
+        D3DDEVTYPE deviceType = p->type;
+        IDirect3D9 *d3d = (IDirect3D9 *)this->direct3D9;
+        UINT adapter = p->adapter;
+        if (deviceType != D3DDEVTYPE_NULLREF || p->pp.BackBufferWidth != 0 || p->pp.BackBufferHeight != 0)
+            d3d->CreateDevice(adapter, deviceType, hwnd, p->behavior, &p->pp, &result);
+        if (result != 0)
+        {
+            this->QueryVideoMemory();
+            this->presentation = p->pp;
+            this->deviceWindow = hwnd;
+            dev->SetDevice(result);
+            dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+            dev->RestoreResetables();
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    if (p->pp.Windowed != 0)
+    {
+        RECT rc = dev->initialWindowRect;
+        WINDOWINFO wi;
+        memset(&wi, 0, sizeof(wi));
+        wi.cbSize = sizeof(wi);
+        GetWindowInfo(hwnd, &wi);
+        SetWindowPos(hwnd, HWND_NOTOPMOST, wi.rcWindow.left, wi.rcWindow.top, rc.right - rc.left, rc.bottom - rc.top,
+                     SWP_ASYNCWINDOWPOS);
+    }
+    else
+    {
+        RECT full;
+        SetRect(&full, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        dev->fullscreenRect = full;
+    }
+    delete p;
+    return result;
+}
+} // namespace D3DDriver
+
+// FUNCTION: 0x00867740
+template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release)
+{
+    std::vector<DisplayModeEntry> &modes = *this;
+    if (release)
+    {
+        modes.erase(modes.begin(), modes.end());
+        std::vector<DisplayModeEntry>().swap(modes);
+    }
+    else if (!modes.empty())
+    {
+        modes.resize(0);
+    }
+}
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DAdapterInfo.h"
+#include "D3DDeviceCombo.h"
+#include "D3DDeviceInfo.h"
+#include <stdlib.h>
+#include <string.h>
+#include <vector>
+
+template <> inline __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const
+{
+    return size() == 0;
+}
+
+extern unsigned int g_multisampleLimit;
+
+namespace D3DDriver
+{
+int GetFormatColorBits(int format);
+int GetFormatDepthBits(int format);
+
+// FitCreationParametersToMode uses these format switches inline when ranking supported formats.
+static __forceinline int DepthBits(int format)
+{
+    switch (format)
+    {
+    case D3DFMT_D32:
+    case D3DFMT_D32F_LOCKABLE:
+        return 32;
+    case D3DFMT_D24S8:
+    case D3DFMT_D24X8:
+    case D3DFMT_D24X4S4:
+    case D3DFMT_D24FS8:
+        return 24;
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D16:
+        return 16;
+    case D3DFMT_D15S1:
+        return 15;
+    default:
+        return 0;
+    }
+}
+
+static __forceinline unsigned StencilBits(unsigned format)
+{
+    switch (format)
+    {
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D32:
+    case D3DFMT_D24X8:
+    case D3DFMT_D16:
+    case D3DFMT_D32F_LOCKABLE:
+        return 0;
+    case D3DFMT_D15S1:
+        return 1;
+    case D3DFMT_D24X4S4:
+        return 4;
+    case D3DFMT_D24S8:
+    case D3DFMT_D24FS8:
+        return 8;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: 0x00866E00
+bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo,
+                                                           int *requestWords, int *options, HWND hwnd)
+{
+    const CreationParameters *request = reinterpret_cast<const CreationParameters *>(requestWords);
+    D3DDISPLAYMODE desktop;
+    reinterpret_cast<IDirect3D9 *>(direct3D9)->GetAdapterDisplayMode(combo->AdapterOrdinal, &desktop);
+
+    // The options array specifies whether to use a default (0), preserve the request (1),
+    // or choose the closest supported setting (2).
+    DWORD flags;
+    if (options[4] == 1)
+        flags = request->behavior;
+    else if (options[4] == 0)
+    {
+        flags = (const_cast<D3DDeviceInfo *const &>(combo->deviceInfo)->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+                    ? D3DCREATE_HARDWARE_VERTEXPROCESSING
+                    : D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    }
+    else
+    {
+        flags = request->behavior;
+        int hardwareTransform =
+            const_cast<D3DDeviceInfo *const &>(combo->deviceInfo)->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+        if (!hardwareTransform && (flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING)))
+            flags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+        if (!(flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING |
+                       D3DCREATE_SOFTWARE_VERTEXPROCESSING)))
+        {
+            if (hardwareTransform)
+                flags |= D3DCREATE_HARDWARE_VERTEXPROCESSING;
+            else
+                flags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+        }
+    }
+
+    D3DDISPLAYMODE selectedMode;
+    if (options[5] == 1)
+    {
+        selectedMode.Width = request->pp.BackBufferWidth;
+        selectedMode.Height = request->pp.BackBufferHeight;
+    }
+    else
+    {
+        D3DDISPLAYMODE desiredMode;
+        if (options[5] == 2 && request && request->pp.BackBufferWidth)
+        {
+            desiredMode.Width = request->pp.BackBufferWidth;
+            desiredMode.Height = request->pp.BackBufferHeight;
+        }
+        else if (const_cast<const BOOL &>(combo->Windowed))
+        {
+            desiredMode.Width = 640;
+            desiredMode.Height = 480;
+        }
+        else
+        {
+            desiredMode.Width = desktop.Width;
+            desiredMode.Height = desktop.Height;
+        }
+        FindClosestDisplayResolution(combo, desiredMode, &selectedMode);
+    }
+
+    unsigned buffers;
+    if (options[7] == 1)
+        buffers = request->pp.BackBufferCount;
+    else if (!options[7])
+        buffers = 1;
+    else
+    {
+        buffers = request->pp.BackBufferCount;
+        if (buffers > 3)
+            buffers = 3;
+        else if (buffers < 1)
+            buffers = 1;
+    }
+
+    D3DSWAPEFFECT swap;
+    if (options[9] == 1)
+        swap = request->pp.SwapEffect;
+    else if (!options[9])
+        swap = D3DSWAPEFFECT_DISCARD;
+    else
+    {
+        swap = request->pp.SwapEffect;
+        if (swap != D3DSWAPEFFECT_DISCARD && swap != D3DSWAPEFFECT_FLIP && swap != D3DSWAPEFFECT_COPY)
+            swap = D3DSWAPEFFECT_DISCARD;
+    }
+
+    D3DMULTISAMPLE_TYPE samples;
+    unsigned quality;
+    if (!combo->multiSampleTypeList.empty())
+    {
+        int limit = combo->multiSampleTypeList[combo->multiSampleTypeList.size() - 1];
+        g_multisampleLimit = limit;
+        if (request->pp.MultiSampleType > limit)
+        {
+            quality = 0;
+            samples = static_cast<D3DMULTISAMPLE_TYPE>(limit);
+        }
+        else
+        {
+            samples = request->pp.MultiSampleType;
+            unsigned maxQuality = 0;
+            const unsigned sampleCount = combo->multiSampleTypeList.size();
+            for (unsigned i = 0; i < sampleCount; ++i)
+            {
+                if (combo->multiSampleTypeList[i] == samples)
+                {
+                    maxQuality = combo->multiSampleQualityList[i];
+                    break;
+                }
+            }
+            if (request->pp.MultiSampleQuality > maxQuality)
+                quality = maxQuality;
+            else
+                quality = request->pp.MultiSampleQuality;
+        }
+    }
+    else
+    {
+        g_multisampleLimit = 0;
+        quality = 0;
+        samples = D3DMULTISAMPLE_NONE;
+    }
+
+    // Rank each depth-stencil format by its depth error, then add its stencil penalty.
+    std::vector<int> scores;
+    scores.reserve(combo->depthStencilFormatList.size());
+    int colorBits = GetFormatColorBits(combo->BackBufferFormat);
+    // Once the formats have been ranked, this slot holds the selected D3DFORMAT.
+    int depth = 0;
+    if (request)
+        depth = GetFormatDepthBits(request->pp.AutoDepthStencilFormat);
+    BOOL enabled;
+    if (request->pp.EnableAutoDepthStencil == 1)
+    {
+        unsigned formatCount = combo->depthStencilFormatList.size();
+        for (unsigned i = 0; i < formatCount; ++i)
+        {
+            int bits = DepthBits(combo->depthStencilFormatList[i]);
+            int score;
+            if (options[10] == 1)
+                score = (bits - depth != 0) ? 10000 : 0;
+            else if (options[10] == 0)
+                score = abs(bits - colorBits * 4);
+            else
+                score = abs(bits - depth);
+            scores.push_back(score);
+        }
+        int stencil = StencilBits(request->pp.AutoDepthStencilFormat);
+        unsigned stencilCount = combo->depthStencilFormatList.size();
+        for (unsigned i = 0; i < stencilCount; ++i)
+        {
+            int depthFormat = combo->depthStencilFormatList[i];
+            int score = scores[i];
+            int bits = StencilBits(depthFormat);
+            if (options[11] == 1)
+            {
+                if (bits != stencil)
+                    score += 10000;
+            }
+            else if (options[11] != 0)
+                score += abs(bits - stencil);
+            scores[i] = score;
+        }
+        int best = -1, score = 100000;
+        unsigned candidateCount = combo->depthStencilFormatList.size();
+        for (unsigned i = 0; i < candidateCount; ++i)
+        {
+            int value = scores[i];
+            if (value < score)
+            {
+                score = value;
+                best = i;
+            }
+        }
+        if (best >= 0)
+        {
+            depth = combo->depthStencilFormatList[best];
+            enabled = 1;
+        }
+        else
+        {
+            depth = D3DFMT_UNKNOWN;
+            enabled = 0;
+        }
+    }
+    else
+    {
+        enabled = 0;
+        depth = D3DFMT_UNKNOWN;
+    }
+
+    int present;
+    if (options[12] == 1)
+        present = request->pp.Flags;
+    else if (options[12] == 0)
+        present = 0;
+    else
+        present = request->pp.Flags;
+    if (const_cast<const BOOL &>(combo->Windowed))
+        selectedMode.RefreshRate = 0;
+    else
+    {
+        if (options[13] == 1)
+            selectedMode.RefreshRate = request->pp.FullScreen_RefreshRateInHz;
+        else
+        {
+            unsigned targetRefresh;
+            if (options[13] == 2)
+                targetRefresh = request->pp.FullScreen_RefreshRateInHz;
+            else
+                targetRefresh = desktop.RefreshRate;
+            selectedMode.RefreshRate = 0;
+            if (targetRefresh)
+            {
+                int best = 100000;
+                ECBase::ECDynArray<D3DDISPLAYMODE> &modes = combo->adapterInfo->displayModeList;
+                unsigned modeCount = modes.size();
+                for (unsigned i = 0; i < modeCount; ++i)
+                {
+                    D3DDISPLAYMODE mode = modes[i];
+                    if (mode.Format == combo->AdapterFormat && mode.Height == selectedMode.Height &&
+                        mode.Width == selectedMode.Width)
+                    {
+                        int diff = abs(static_cast<int>(mode.RefreshRate - targetRefresh));
+                        if (diff < best)
+                        {
+                            selectedMode.RefreshRate = mode.RefreshRate;
+                            best = diff;
+                            if (!diff)
+                                break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    memset(output, 0, sizeof(*output));
+    output->adapter = combo->AdapterOrdinal;
+    output->type = combo->DeviceType;
+    output->adapterFormat = combo->AdapterFormat;
+    output->behavior = flags;
+    output->pp.BackBufferWidth = selectedMode.Width;
+    output->pp.BackBufferHeight = selectedMode.Height;
+    output->pp.BackBufferFormat = combo->BackBufferFormat;
+    output->pp.BackBufferCount = buffers;
+    output->pp.MultiSampleType = samples;
+    output->pp.MultiSampleQuality = quality;
+    output->pp.SwapEffect = swap;
+    output->pp.hDeviceWindow = hwnd;
+    output->pp.Windowed = const_cast<const BOOL &>(combo->Windowed);
+    output->pp.EnableAutoDepthStencil = enabled;
+    output->pp.AutoDepthStencilFormat = static_cast<D3DFORMAT>(depth);
+    output->pp.Flags = present;
+    output->pp.FullScreen_RefreshRateInHz = selectedMode.RefreshRate;
     return true;
 }
 } // namespace D3DDriver

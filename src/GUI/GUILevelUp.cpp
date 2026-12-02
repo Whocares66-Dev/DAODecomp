@@ -94,9 +94,9 @@ bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSel
     ObjectId creator = module->CGameObject_data.Get();
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
-    event->SetObject(0, message.unk4);
+    event->SetObject(0, message.creatureId);
     event->type = 0x34;
-    event->SetInteger(0, message.unk8);
+    event->SetInteger(0, message.classId);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
 }

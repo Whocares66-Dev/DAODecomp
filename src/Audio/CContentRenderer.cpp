@@ -34,15 +34,10 @@ void EclipsePrivate::CContentRenderer::SetListenerOrientation(const float *forwa
 #include <fmod.hpp>
 #include <fmod_event.hpp>
 #include "ECBase/ECString.h"
-namespace ECLog
-{
-void __cdecl Log(void *, const wchar_t *, int, unsigned short, const wchar_t *, ...);
-}
-namespace EngineServices
-{
-int Get();
-void *GetLog();
-} // namespace EngineServices
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
+#include "Settings.h"
 #include "Stub.h"
 void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);
 void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
@@ -57,57 +52,9 @@ extern FMOD::EventSystem *g_fmodEventSystem;
 extern FMOD::System *g_fmodSystem;
 extern bool g_fmodUp;
 void *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int, void *, bool);
-struct Settings
-{
-    char pad0[9];
-    bool unk9;
-    char padA[10];
-    bool unk14, unk15;
-    char pad16[2];
-    int unk18, unk1C, unk20, unk24, unk28;
-};
-namespace EclipsePrivate
-{
-class CContentRenderer_FMOD
-{
-  public:
-    virtual ~CContentRenderer_FMOD();
-    virtual bool Init(Settings *, bool, void *);
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual bool GetSpeakerModeName(ECBase::ECString *);
-    char pad4[0x3c];
-    int unk40;
-    char pad44[0x58];
-    bool unk9C;
-    bool LoadAudioCategories();
-    static DWORD s_initThreadId;
-};
-} // namespace EclipsePrivate
 #define LOG(line, message)                                                                                             \
     if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
-    ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
+    ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
 // FUNCTION: 0x005C54B0
 bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, void *extra)
 {
@@ -131,7 +78,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     if (version < 0x42401)
     {
         if (!Stub::ReturnFalse() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x200, 0x15,
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x200, 0x15,
                        L"Error! You are using an old version of FMOD %08x. This "
                        L"program requires %08x\n",
                        version, 0x42401);
@@ -150,8 +97,8 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         ECBase::ECString name("Invalid");
         GetSpeakerModeName(&name);
         if (!Stub::ReturnFalse() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15, L"Speaker mode: %ls",
-                       name.c_str());
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15,
+                       L"Speaker mode: %ls", name.c_str());
         if (caps & FMOD_CAPS_HARDWARE_EMULATED)
         {
             g_fmodSystem->setDSPBufferSize(0x400, 10);

@@ -376,7 +376,7 @@ class GFxLoaderImpl : public GRefCountBase<GFxLoaderImpl>, public GFxSharedState
 
     static GImageInfoBase *CreateStaticUserImage(); // 0x00913AE0
 
-    void RegisterLoadProcess(GFxLoaderTask *ptask);
+    void RegisterLoadProcess(GFxLoaderTask *ptask); // 0x00913540
 
     void UnRegisterLoadProcess(GFxLoaderTask *ptask); // 0x00913590
 

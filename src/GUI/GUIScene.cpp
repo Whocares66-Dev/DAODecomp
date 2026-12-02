@@ -123,3 +123,19 @@ void GUI::GUIScene::OnNotify(void *message)
         system->UncacheScene(id);
     }
 }
+
+template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
+// FUNCTION: 0x00A55AC0
+GUI::GUIScene::GUIScene(const ECBase::ECString &name, const ECBase::ECString &file, int layer, unsigned int behaviour,
+                        unsigned int flags)
+    : name(name), filename(file), layer(layer), behaviourMask(behaviour), movieFlags(flags), cached(false)
+{
+    system = 0;
+    shown = false;
+    hiddenKept = false;
+    field_0xBE = 0;
+    field_0xBF = 0;
+    AddNamedMember(L"Filename", &filename);
+    AddNamedMember(L"Cached", &cached);
+    Observe(static_cast<Messages::Observable *>(&cached));
+}

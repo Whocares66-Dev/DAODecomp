@@ -4,15 +4,15 @@
 // FUNCTION: 0x0070B4F0
 World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
 {
-    unk0.x = src.unk0.x;
-    unk0.y = src.unk0.y;
-    unk0.z = src.unk0.z;
-    unk10 = src.unk10;
-    unk14 = src.unk14;
-    unk18 = src.unk18;
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    type = src.type;
+    objectId = src.objectId;
+    isWalkable = src.isWalkable;
     unk1C = src.unk1C;
-    unk20 = src.unk20;
-    unk24 = src.unk24;
-    unk28 = src.unk28;
+    ownerSimulatable = src.ownerSimulatable;
+    collisionFlags = src.collisionFlags;
+    soundMaterial = src.soundMaterial;
     return *this;
 }

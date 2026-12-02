@@ -17,10 +17,11 @@ __forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureP
     list->push_back(obj);
 }
 
-__forceinline bool EqualType(ECBase::ECString &upper, const char *type)
+// The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
+// const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
+__forceinline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
-    ECBase::ECString temp(type);
-    return upper == temp;
+    return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
 
 class RowTable
@@ -75,34 +76,30 @@ float CreatureProperty::GetCurrent()
 CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, std::wstring *a2, std::vector<CreatureProperty *> *a3,
                                            void *container, int engineLink)
 {
-    std::vector<CreatureProperty *> *list = a3;
     CreatureProperty *obj;
     ECBase::ECString upper = a1->ToUpperAscii();
-    if (EqualType(upper, "ATTRIBUTE"))
+    if (upper == "ATTRIBUTE")
     {
         obj = new CreaturePropertyAttribute(container, engineLink);
     }
-    else if (EqualType(upper, "SIMPLE"))
+    else if (upper == "SIMPLE")
     {
         obj = new CreaturePropertySimple(container, engineLink);
     }
-    else if (EqualType(upper, "DEPLETABLE"))
+    else if (upper == "DEPLETABLE")
     {
         obj = new CreaturePropertyDepletable(container, engineLink);
     }
-    else if (EqualType(upper, "DERIVED"))
+    else if (upper == "DERIVED")
     {
         obj = new CreaturePropertyDerived(container, engineLink);
     }
     else
     {
-        {
-            ECBase::ECString temp("INVALID");
-            upper.operator!=(&temp);
-        }
+        NotEqualType(upper, "INVALID");
         obj = new CreaturePropertySimple(container, engineLink);
     }
-    PushProperty(list, obj, a2);
+    PushProperty(a3, obj, a2);
     return obj;
 }
 

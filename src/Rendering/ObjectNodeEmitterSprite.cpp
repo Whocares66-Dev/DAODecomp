@@ -1,5 +1,18 @@
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Animation/AnimationManager.h"
+#include "Physics/PhysicsActor.h"
+#include "Math/Vector3f.h"
+#include "dao_x87.h"
+#include <stdlib.h>
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "GraphicsStructures/Object.h"
 #include <d3d9.h>
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -91,20 +104,20 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     VertexElement *e)
 {
     e[0].stream = 0;
-    e[0].unk8 = D3DDECLTYPE_FLOAT3;
+    e[0].type = D3DDECLTYPE_FLOAT3;
     e[0].usage = D3DDECLUSAGE_POSITION;
     e[0].usageIndex = 0;
-    e[0].unk14 = 0;
+    e[0].method = 0;
     e[1].stream = 0;
-    e[1].unk8 = D3DDECLTYPE_FLOAT4;
+    e[1].type = D3DDECLTYPE_FLOAT4;
     e[1].usage = D3DDECLUSAGE_TEXCOORD;
     e[1].usageIndex = 0;
-    e[1].unk14 = 0;
+    e[1].method = 0;
     e[2].stream = 0;
-    e[2].unk8 = D3DDECLTYPE_D3DCOLOR;
+    e[2].type = D3DDECLTYPE_D3DCOLOR;
     e[2].usage = D3DDECLUSAGE_COLOR;
     e[2].usageIndex = 0;
-    e[2].unk14 = 0;
+    e[2].method = 0;
     unsigned count;
     if (unk510 == 0)
     {
@@ -114,20 +127,20 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     else
     {
         e[3].stream = 0;
-        e[3].unk8 = D3DDECLTYPE_FLOAT3;
+        e[3].type = D3DDECLTYPE_FLOAT3;
         e[3].usage = D3DDECLUSAGE_NORMAL;
         e[3].usageIndex = 0;
-        e[3].unk14 = 0;
+        e[3].method = 0;
         e[4].stream = 0;
-        e[4].unk8 = D3DDECLTYPE_FLOAT3;
+        e[4].type = D3DDECLTYPE_FLOAT3;
         e[4].usage = D3DDECLUSAGE_BINORMAL;
         e[4].usageIndex = 0;
-        e[4].unk14 = 0;
+        e[4].method = 0;
         e[5].stream = 0;
-        e[5].unk8 = D3DDECLTYPE_FLOAT3;
+        e[5].type = D3DDECLTYPE_FLOAT3;
         e[5].usage = D3DDECLUSAGE_TANGENT;
         e[5].usageIndex = 0;
-        e[5].unk14 = 0;
+        e[5].method = 0;
         e[6].stream = -1;
         count = 7;
     }
@@ -141,8 +154,8 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (i == 0)
                 off = 0;
             else
-                off = D3DDriver::GetVertexElementTypeSize(e[i - 1].unk8) + e[i - 1].unk4;
-            e[i].unk4 = off;
+                off = D3DDriver::GetVertexElementTypeSize(e[i - 1].type) + e[i - 1].offset;
+            e[i].offset = off;
             ++i;
         } while (i < bound);
     }
@@ -276,10 +289,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     UpdateSplats(dt);
     float rate = 0.0f;
     ObjectNodeEmitterBlueprint *ep = emitterBlueprint;
-    if (ep->unk200 != 0)
+    if (ep->flip.flag0 != 0)
     {
-        unsigned int frameCount = ep->unk202 * ep->unk201;
-        rate = (ep->unk204 * dt) / (float)frameCount;
+        unsigned int frameCount = ep->flip.flag2 * ep->flip.flag1;
+        rate = (ep->flip.unk4 * dt) / (float)frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -354,10 +367,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         unsigned seed1 = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
         double sc = 6.103701889514923e-05;
         float t = (float)(int)((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        float life = t * params.unk18 + params.unk14;
+        float life = t * params.lifeRange + params.life;
         if (life <= 0.0f)
         {
-            life = params.unk14;
+            life = params.life;
         }
         seed1 = seed1 * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
@@ -367,11 +380,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         seed1 = seed1 * 0x343fd + 0x269ec3;
         ParticleRandomSeedSpawn = seed1;
         float t2 = (float)(int)seed2 * sc - 1.0;
-        spinParticle->rotationSpeed = t2 * self->params.unk30 + self->params.unk2C;
+        spinParticle->rotationSpeed = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
         float t3 = (float)(int)((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        p->scale = t3 * params.unk38 + 1.0f;
+        p->scale = t3 * params.scaleRange + 1.0f;
 
-        if (emitterBlueprint->unk203 != 0)
+        if (emitterBlueprint->flip.flag3 != 0)
         {
             unsigned seed4 = seed1 * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpawn = seed4;
@@ -409,9 +422,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     UpdateSplats(dt);
     float rate = 0.0f;
     ObjectNodeEmitterBlueprint *prm = emitterBlueprint;
-    if (prm->unk200)
+    if (prm->flip.flag0)
     {
-        rate = (prm->unk204 * dt) / (float)(unsigned)(prm->unk202 * prm->unk201);
+        rate = (prm->flip.unk4 * dt) / (float)(unsigned)(prm->flip.flag2 * prm->flip.flag1);
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -519,11 +532,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         int v1 = (int)((s1 >> 16) & 0x7fff);
         double dv1 = (double)v1;
         float t = (float)(dv1 * 6.103701889514923e-05 - 1.0);
-        float life = t * params.unk18 + params.unk14;
+        float life = t * params.lifeRange + params.life;
         float zero = 0.0f;
         if (life <= zero)
         {
-            life = params.unk14;
+            life = params.life;
         }
         s1 = s1 * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
@@ -534,11 +547,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
         SpriteParticle *__restrict spinParticle = p;
         float t2 = (float)((double)v2 * 6.103701889514923e-05 - 1.0);
-        spinParticle->rotationSpeed = t2 * self->params.unk30 + self->params.unk2C;
+        spinParticle->rotationSpeed = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
         int v3 = (int)((s1 >> 16) & 0x7fff);
         float t3 = (float)((double)v3 * 6.103701889514923e-05 - 1.0);
-        p->scale = t3 * self->params.unk38 + 1.0f;
-        if (emitterBlueprint->unk203 != 0)
+        p->scale = t3 * self->params.scaleRange + 1.0f;
+        if (emitterBlueprint->flip.flag3 != 0)
         {
             unsigned s4 = s1 * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpawn = s4;
@@ -558,6 +571,186 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->unk19C, emitterBlueprint->unk1A0, &worldRotation);
     }
+}
+
+namespace Physics
+{
+float __cdecl GetShapeVolume(NxShape *shape);
+}
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern const double g_particleSubstepDivisor;
+extern const float g_particleSubstepSeconds;
+
+// One of the actor's shapes at random, or 0 when it has none.
+static __forceinline NxShape **RandomShape(Physics::PhysicsActor *actor)
+{
+    unsigned int count = actor->shapes.size();
+    return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
+}
+
+// FUNCTION: 0x005534C0
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Update(
+    bool presimulate, float presimulateTime)
+{
+    bool allowed;
+    if (g_graphics->IsGameRenderingEnabled() && (emitterBlueprint->flags131 & 2))
+        allowed = false;
+    else
+        allowed = true;
+    float zero = 0.0f;
+    if (((owner->GetFlags() & 0x20) || allowed) && opacity > zero)
+    {
+        if (b4dc)
+        {
+            Clear();
+            b4dc = false;
+        }
+        UpdateMotionFrames(false);
+        unsigned int steps;
+        float dt;
+        if (presimulate)
+        {
+            if (presimulateTime < zero)
+                presimulateTime = owner->slot43()->Get()->presimulateTime;
+            steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+            if (steps <= 1)
+                steps = 1;
+            dt = g_particleSubstepSeconds;
+        }
+        else
+        {
+            Object *o = owner;
+            dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) *
+                         o->animationSpeed);
+            steps = 1;
+        }
+        Vector3f forward(*Vector3::UnitY());
+        Vector3f cameraUp(*Vector3::UnitZ());
+        Vector3f cameraRight(*Vector3::UnitX());
+        Vector3f position;
+        Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+        if (scene)
+        {
+            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            if (camera)
+            {
+                camera->GetForward(&forward.x);
+                camera->GetUp(&cameraUp.x);
+                camera->GetRight(&cameraRight.x);
+                camera->GetPosition(&position.x);
+            }
+        }
+        for (; steps > 0; --steps)
+        {
+            EmitterUpdateContext context;
+            BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+            __m128 &acceleration = params.worldAcceleration;
+            if (params.flags1 & 0x20)
+            {
+                Math::Vector4f rotated;
+                acceleration =
+                    Quaternion::RotateVector(&rotated, &static_cast<const Quaternion &>(owner->GetOrientation()),
+                                             (Vector3 *)&params.worldAxisAcceleration)
+                        ->v;
+            }
+            else
+            {
+                acceleration = params.worldAxisAcceleration.v;
+            }
+            UpdateParticles(&context, dt);
+            if ((owner->GetFlags() & 1) == 0)
+            {
+                params.spawnAccumulator = zero;
+                return;
+            }
+            Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
+            unsigned int count = ComputeSpawnCount(&movement.x, dt);
+            if (particles.GetCapacity() < 0x100)
+                particles.SetCapacity(0x100);
+            Vector3f spawnPosition;
+            Vector3f spawnDirection;
+            if (b4c0)
+            {
+                if (count > 0)
+                {
+                    EmitterAttachmentShape *it;
+                    EmitterAttachmentShape *end;
+                    shapes.GetRange(&it, &end);
+                    for (; it != end; ++it)
+                    {
+                        Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                        if (actor == 0)
+                            continue;
+                        NxShape **shape = RandomShape(actor);
+                        if (shape == 0)
+                            continue;
+                        NxShape *nx = *shape;
+                        float volume = Physics::GetShapeVolume(nx);
+                        float accumulated = (float)count * (volume / f4d4) + it->unk4;
+                        it->unk4 = accumulated;
+                        if (accumulated > 1.0f)
+                        {
+                            unsigned int n = DAO_FloatToInt(it->unk4);
+                            it->unk4 = it->unk4 - (float)n;
+                            for (unsigned int k = 0; k < n; ++k)
+                            {
+                                if (it->spawnOnSurface)
+                                {
+                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                }
+                                else
+                                {
+                                    NxShape *target = *shape;
+                                    spawnPosition = actor->GetRandomPointInShape(target);
+                                }
+                                SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                Vector3f emitPosition;
+                bool evenlySpaced;
+                unsigned char flags = emitterBlueprint->flags130;
+                if ((flags & 4) && (flags & 0x20))
+                    evenlySpaced = true;
+                else
+                    evenlySpaced = false;
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    __m128 base;
+                    __m128 offset = _mm_setzero_ps();
+                    if (evenlySpaced)
+                    {
+                        Vector3f step = movement * (float)(i + 1);
+                        Math::Vector4f divided;
+                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        offset = previousWorldPosition.v;
+                    }
+                    else
+                    {
+                        ParticleRandomSeedSpawn = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
+                        offset = movement
+                                     .ScaledDirection((float)((int)((ParticleRandomSeedSpawn >> 16) & 0x7fff) *
+                                                              3.0518509447574615e-05))
+                                     .simd;
+                        base = previousWorldPosition.v;
+                    }
+                    emitPosition.simd = _mm_add_ps(base, offset);
+                    SpawnParticle(&emitPosition, &spawnDirection, &context, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        params.spawnAccumulator = zero;
+    }
+    if (!presimulate)
+        Fill();
 }
 
 // FUNCTION: 0x00553E50
@@ -609,5 +802,100 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                                                static_cast<Graphics::MaterialPass *>(b), reinterpret_cast<unsigned>(c));
             }
         }
+    }
+}
+
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialObjectManager.h"
+
+template <> std::vector<Graphics::MaterialPass *>::vector(const std::vector<Graphics::MaterialPass *> &);
+template <> void std::vector<Graphics::MaterialPass *>::_Tidy() throw();
+
+static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
+                                                                            const ECBase::ECString &name)
+{
+    return static_cast<Graphics::MaterialObjectInstance *>(
+        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x00553C90
+template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch()
+{
+    VertexElement standard[4];
+    VertexElement tangent[7];
+    bool usesTangents = false;
+    if (materialInstance)
+    {
+        Graphics::MaterialSemantic *semantic = materialInstance->GetSemantic();
+        if (semantic)
+        {
+            Graphics::MaterialTechnique *technique =
+                reinterpret_cast<Graphics::MaterialTechnique *>(semantic->GetTechnique());
+            if (technique)
+            {
+                std::vector<Graphics::MaterialPass *> passes(*technique->GetPasses());
+                for (unsigned int i = 0; i < passes.size(); ++i)
+                {
+                    Graphics::MaterialPass **pass = &passes[i];
+                    _ReadWriteBarrier();
+                    usesTangents |= (*pass)->HasVertexStream(6);
+                }
+            }
+            else
+            {
+                if (materialInstance)
+                {
+                    delete materialInstance;
+                    materialInstance = 0;
+                }
+                Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+                materialInstance = CreateSpriteMaterial(manager, L"default_alpha.mao");
+            }
+        }
+    }
+    VertexElement *declaration;
+    unsigned int count;
+    if (usesTangents)
+    {
+        declaration = tangent;
+        count = 7;
+        unk510 = 1;
+    }
+    else
+    {
+        declaration = standard;
+        count = 4;
+        unk510 = 0;
+    }
+    memset(declaration, 0, count * sizeof(VertexElement));
+    bool result = GetVertexDeclaration(declaration);
+    if (result)
+        result = CreateDrawBatch(declaration) != 0;
+    return result;
+}
+
+#include "Physics/MaterialPrototype.h"
+
+// FUNCTION: 0x00550370
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
+    void *physicsWorld)
+{
+    if (emitterBlueprint->flags130 & 1)
+    {
+        Physics::MaterialPrototype *m = 0;
+        if (text.empty())
+        {
+            ECBase::ECString local;
+            ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
+            text = local;
+        }
+        m = new Physics::MaterialPrototype();
+        m->dynamicFriction = params.unkB4;
+        m->staticFriction = 0.5f;
+        m->restitution = params.unkB0;
+        m->name = text;
+        static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
     }
 }

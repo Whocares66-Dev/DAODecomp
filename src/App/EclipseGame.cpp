@@ -39,6 +39,12 @@
 #include "SoundManager.h"
 #include "Stub.h"
 #include "WorldDatabase.h"
+#include "UpdateSplashScreenTask.h"
+#include "Resources.h"
+#include "CTlkTable.h"
+#include "LocString.h"
+#include "ECResMan.h"
+extern bool g_splashScreenActive;
 
 #include <direct.h>
 #include <shlobj.h>
@@ -96,7 +102,8 @@ static __forceinline const wchar_t &CharAtClamped(const ECBase::ECString &s, uns
 namespace Eclipse
 {
 void __cdecl DestroyGraphics();
-}
+void *__cdecl CreateGraphics();
+} // namespace Eclipse
 
 template <> void std::list<void *>::push_back(void *const &value);
 template <> GraphicsStructures::Object *ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
@@ -192,7 +199,7 @@ void EclipseGame::RequestExit(int exitCode)
     Multithreading::ScopedLock lock(&mutex90, false);
     lock.Lock(-1);
     exitCodeField = exitCode;
-    unkCD = 1;
+    exitRequested = 1;
 }
 
 // FUNCTION: 0x00401F30
@@ -223,9 +230,9 @@ bool EclipseGame::ShutdownWorldDatabase()
 }
 
 // FUNCTION: 0x00401FD0
-void EclipseGame::InitializePhysics()
+bool EclipseGame::InitializePhysics()
 {
-    platform->InitializePhysics();
+    return platform->InitializePhysics();
 }
 
 // FUNCTION: 0x00401FE0
@@ -313,13 +320,13 @@ void EclipseGame::DispatchInput()
 void EclipseGame::FrameStep()
 {
     static volatile float s_smoothedFps;
-    timerB4->Update(unk254);
-    unkBC = timerB4->GetDeltaSeconds();
+    timerB4->Update(captureFrameRate);
+    frameDeltaSeconds = timerB4->GetDeltaSeconds();
     Animation::AnimationManager::Get()->Update(timerB4->GetTotalSeconds());
-    if (!(unkBC > 0.0f))
+    if (!(frameDeltaSeconds > 0.0f))
         return;
     float s = s_smoothedFps;
-    s = s + unkBC * (1.0f / unkBC - s);
+    s = s + frameDeltaSeconds * (1.0f / frameDeltaSeconds - s);
     if ((double)s < DAT_00ADE210)
     {
         s_smoothedFps = 0.0f;
@@ -331,16 +338,16 @@ void EclipseGame::FrameStep()
 // FUNCTION: 0x00402690
 bool EclipseGame::UpdateRenderTimer()
 {
-    timerB8->Update(unk254);
+    timerB8->Update(captureFrameRate);
     float tmp = timerB8->GetDeltaSeconds();
-    unkC0 = tmp;
+    renderDeltaSeconds = tmp;
     g_graphics->AdvanceApplicationTime(tmp);
     Eclipse::IGraphicsInternal *gfx = g_graphics;
     gfx->SetSceneTime(timerB8->GetTotalSeconds());
-    if (unkC0 != 0.0f)
+    if (renderDeltaSeconds != 0.0f)
     {
         tmp = g_framesPerSecond;
-        tmp = tmp + unkC0 * (1.0f / unkC0 - tmp);
+        tmp = tmp + renderDeltaSeconds * (1.0f / renderDeltaSeconds - tmp);
         if (tmp < DAT_00ADE210)
         {
             g_framesPerSecond = 0.0f;
@@ -416,6 +423,25 @@ bool EclipseGame::ShutdownUtilities()
 }
 
 // From src/App/0x00402E10_EclipseGame_InitializeInput.cpp
+// FUNCTION: 0x00402CE0
+void AddInsManager::LoadAddInsXml(bool skipRescan)
+{
+    ECBase::ECString path =
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECFileAccess::FileAccess fa(path, DAT_00AF0444, DAT_00AF0458, 2);
+
+    if (fa.handle == (void *)-1)
+    {
+        ((EclipseGame *)this)->GetAddInManager()->CreateDefaultAddInsXml();
+    }
+    else
+    {
+        ((EclipseGame *)this)->GetAddInManager()->LoadAddIns();
+        if (!skipRescan)
+            ((EclipseGame *)this)->GetAddInManager()->ApplyChanges();
+    }
+}
+
 // FUNCTION: 0x00402E10
 bool EclipseGame::InitializeInput()
 {
@@ -486,10 +512,10 @@ bool EclipseGame::InitializeOnlineFeatures()
 // FUNCTION: 0x00403E30
 void EclipseGame::Restart(bool restart)
 {
-    this->unk1E0 = 1;
+    this->autosavingForRestart = 1;
     g_clientExoApp->AutosaveAndWaitForLoading();
-    this->unk1E0 = 0;
-    this->unk1BC = restart;
+    this->autosavingForRestart = 0;
+    this->restartRequested = restart;
     s_exitCode = 999;
     Shutdown();
 }
@@ -594,7 +620,7 @@ bool EclipseGame::ShutdownSystems()
 {
     g_clientExoApp->SendShutdownTelemetry();
     LogShutdown(0x766, 0x16, L"Shutdown - Start");
-    field25b = 1;
+    shutdownStarted = 1;
     Graphics::SetMultiProcessorMode(false);
     if (unk1EC == 1)
         return false;
@@ -701,28 +727,28 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"width") == 1)
     {
-        unk210 = ((ECBase::ECString *)value)->WideToLong();
+        screenWidth = ((ECBase::ECString *)value)->WideToLong();
     }
     else if (key->EqualsNoCase(L"height") == 1)
     {
-        unk214 = ((ECBase::ECString *)value)->WideToLong();
+        screenHeight = ((ECBase::ECString *)value)->WideToLong();
     }
     else if (key->EqualsNoCase(L"singlecore") == 1)
     {
-        field1F4 = 1;
+        singleCore = 1;
     }
     else if (key->EqualsNoCase(L"autoload") == 1)
     {
         f1E8 = 0;
-        g_clientExoApp->unk204 = 0;
-        unk19C = 1;
+        g_clientExoApp->playStartupMovies = 0;
+        pendingStartupAction = 1;
     }
     else if (key->EqualsNoCase(L"prcreboot"))
     {
         if (g_clientExoApp != 0)
         {
-            g_clientExoApp->unk204 = 0;
-            unk19C = 3;
+            g_clientExoApp->playStartupMovies = 0;
+            pendingStartupAction = 3;
             GetOnlineFeatures()->SetPrcRebootFlag(1);
         }
     }
@@ -737,7 +763,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         g_graphics->SetScreenshotSequence(path);
         f250 = 1;
         static_cast<Console::Console *>(Console::Console::Get())->SetDisabled(true);
-        unk254 = 30.0f;
+        captureFrameRate = 30.0f;
         f20a = 1;
         FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
         fam->SetIgnoreVoicePosition(1);
@@ -791,16 +817,16 @@ void EclipseGame::PauseWhileChunksPending()
         if (app->pausedFlag.Get() == 0)
         {
             app->SetPaused(1, 0);
-            this->unk20b = true;
+            this->pausedForPendingChunks = true;
         }
     }
     else
     {
-        bool wasPaused = this->unk20b;
+        bool wasPaused = this->pausedForPendingChunks;
         if (wasPaused == true)
         {
             g_clientExoApp->SetPaused(0, 0);
-            this->unk20b = !wasPaused;
+            this->pausedForPendingChunks = !wasPaused;
         }
     }
 }
@@ -987,6 +1013,38 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
     return scene;
 }
 
+// The frame timers as the constructor resets them, before the exit code
+// (0x0040DD6A..0x0040DD81).
+static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
+{
+    game.frameDeltaSeconds = static_cast<float>(gameTime);
+    game.renderDeltaSeconds = static_cast<float>(renderTime);
+    game.timerB4 = 0;
+    game.timerB8 = 0;
+    return -1;
+}
+
+// Constructs game state and creates the engine, graphics, and client services.
+// FUNCTION: 0x0040DCB0
+EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
+    : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
+      unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
+      exitCodeField(ResetTimers(*this, s_infinity, s_infinity)),
+      platform(reinterpret_cast<Eclipse::IPlatform *>(platform)), exitRequested(0), applyGammaPending(1), strD4(),
+      strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0), f199(0), pendingStartupAction(0),
+      str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0), f1E8(1), unk1EC(0),
+      rendererReloadPending(0), unk1EE(0), unk1F0(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0), f20a(0),
+      pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0), screenHeight(0), voLanguage(L""),
+      locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0), unk25A(0), shutdownStarted(0),
+      frameCount(0), f270(0)
+{
+    EngineServices::CreateServices(this);
+    reinterpret_cast<Stub *>(this)->NoOp();
+    tickCount = GetTickCount();
+    Eclipse::CreateGraphics();
+    CClientExoApp::CreateInstance();
+}
+
 // From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
 void *EclipseGame::Create(void *platform)
@@ -1023,13 +1081,13 @@ bool EclipseGame::InitializeGraphics()
         d410 = GetGraphicsOption(opts->fullScreen);
         iStack44 = opts->resolutionWidth.Get();
         iVar6 = opts->resolutionHeight.Get();
-        if (static_cast<unsigned int>(unk210) > 0)
+        if (static_cast<unsigned int>(screenWidth) > 0)
         {
-            iStack44 = unk210;
+            iStack44 = screenWidth;
         }
-        if (static_cast<unsigned int>(unk214) > 0)
+        if (static_cast<unsigned int>(screenHeight) > 0)
         {
-            iVar6 = unk214;
+            iVar6 = screenHeight;
         }
         g_graphicsThreadId = Multithreading::GetCurrentThreadId();
         iVar7 = opts->graphicsDetailLevel.Get();
@@ -1093,6 +1151,123 @@ bool EclipseGame::InitializeGraphics()
         }
     }
     return false;
+}
+
+// FUNCTION: 0x0040E850
+bool EclipseGame::Initialize()
+{
+    if (unk1EC == 1)
+        return false;
+
+    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(reinterpret_cast<SplashSubobject *>(platform));
+    Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+    int show = !IsInputSuspended();
+    Eclipse::PlatformWin32 *pw = static_cast<Eclipse::PlatformWin32 *>(platform);
+    pw->showCommand = show;
+
+    LogShutdown(1589, 0x16, L"Initialize - Verify Platform capabilities");
+    if (!platform->IsSSESupported())
+    {
+        LogShutdown(1594, 0, L"Failed to ValidateCapabilities");
+        return false;
+    }
+
+    LogShutdown(1600, 0x16, L"Initialize - Resource Manager");
+    if (!ECResMan::SetUpSources(this))
+    {
+        LogShutdown(1604, 0, L"Failed to initialize ResourceManager");
+        return false;
+    }
+
+    LogShutdown(1630, 0x16, L"Initialize - World Database");
+    if (!InitializeWorldDatabase())
+    {
+        LogShutdown(1636, 0, L"Failed to initialize WorldDatabase");
+        return false;
+    }
+
+    LogShutdown(1643, 0x16, L"Initialize - Physics");
+    if (!InitializePhysics())
+    {
+        LogShutdown(1650, 0, L"Failed to initialize Physics");
+        CTlkTable::CreateGlobal(g_clientExoApp);
+        LocString message(408344u);
+        LocString caption(0x295d2u);
+        MessageBoxW(0, message.GetText()->c_str(), caption.GetText()->c_str(), MB_SYSTEMMODAL | MB_ICONWARNING);
+        return false;
+    }
+
+    LogShutdown(1667, 0x16, L"Initialize - Facial Animation");
+    if (!InitializeFacialAnimation())
+    {
+        LogShutdown(1672, 0, L"Failed to initialize facial animation");
+        return false;
+    }
+
+    LogShutdown(1676, 0x16, L"Initialize - Graphics");
+    if (!InitializeGraphics())
+    {
+        LogShutdown(1681, 0, L"Failed to initialize GraphicsSystems");
+        CTlkTable::CreateGlobal(g_clientExoApp);
+        LocString message(399578u);
+        LocString caption(0x295d2u);
+        MessageBoxW(0, message.GetText()->c_str(), caption.GetText()->c_str(), MB_SYSTEMMODAL | MB_ICONWARNING);
+        return false;
+    }
+
+    LogShutdown(1697, 0x16, L"Initialize - Input");
+    if (!InitializeInput())
+    {
+        LogShutdown(1702, 0, L"Failed to initialize InputSystem");
+        return false;
+    }
+
+    LogShutdown(1706, 0x16, L"Initialize - Console");
+    if (!InitializeConsole())
+    {
+        LogShutdown(1711, 0, L"Failed to initialize Console");
+        return false;
+    }
+
+    LogShutdown(1715, 0x16, L"Initialize - GUI");
+    if (!CreateGUISystem())
+    {
+        LogShutdown(1720, 0, L"Failed to initialize GUI");
+        return false;
+    }
+
+    LogShutdown(1724, 0x16, L"Initialize - Game");
+    if (!InitializeGame())
+    {
+        LogShutdown(1729, 0, L"Failed to initialize Game");
+        return false;
+    }
+
+    LogShutdown(1733, 0x16, L"Initialize - Sound");
+    if (!InitializeSound())
+    {
+        LogShutdown(1738, 0, L"Failed to initialize SoundSystem");
+        return false;
+    }
+
+    LogShutdown(1742, 0x16, L"Initialize - GUISounds");
+    if (!InitializeGUISounds())
+    {
+        LogShutdown(1747, 0, L"Failed to initialize GUI sounds");
+        return false;
+    }
+
+    LogShutdown(1751, 0x16, L"Initialize - Online Features");
+    if (!InitializeOnlineFeatures())
+    {
+        LogShutdown(1755, 0, L"Failed to initialize online component");
+    }
+
+    LoadCoreRimFiles();
+    Eclipse::IPlatform *__restrict window = platform;
+    g_splashScreenActive = false;
+    window->SetForegroundWindow();
+    return true;
 }
 
 // FUNCTION: 0x0040F000
@@ -1288,7 +1463,7 @@ int EclipseGame::Run(void *commandLine)
     ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), false);
     ProcessCommandIni();
     Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
-    unsigned char mode = field1F4;
+    unsigned char mode = singleCore;
     tm->Initialize(reinterpret_cast<bool &>(mode));
     Multithreading::Task *t1 = (Multithreading::Task *)new Eclipse::InitializeTask();
     tm->QueueTask(t1, 0);
@@ -1324,7 +1499,7 @@ void EclipseGame::RemoveQueuedSceneObjects()
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()
 {
-    if (unkCD == 1)
+    if (exitRequested == 1)
     {
         return false;
     }
@@ -1332,11 +1507,11 @@ bool EclipseGame::Update()
     OnlineFeatures *volatile of = p;
     p->Update();
     GetAddInManager()->WriteAddInsXmlIfDirty();
-    if (unkCE != 0)
+    if (applyGammaPending != 0)
     {
         D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
         m->GetCurrentDriver()->ApplyBrightnessContrastGamma(0.0f, 0.0f, g_ClientOptions->GetGamma());
-        unkCE = 0;
+        applyGammaPending = 0;
     }
     bool pumped = platform->PumpMessages(&exitCodeField);
     if (!IsInputSuspended())
@@ -1344,9 +1519,9 @@ bool EclipseGame::Update()
         DispatchInput();
     }
     ECResMan::Manager()->SweepClosedSources(1);
-    if (unk1ED == 1)
+    if (rendererReloadPending == 1)
     {
-        unk1ED = 0;
+        rendererReloadPending = 0;
         g_graphics->RequestRendererReload();
     }
     platform->ApplyPendingDisplayMode();
@@ -1384,33 +1559,33 @@ bool EclipseGame::Update()
     }
 skip:
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(0);
-    if (unk19C == 1)
+    if (pendingStartupAction == 1)
     {
-        unk19C = 0;
+        pendingStartupAction = 0;
         g_clientExoApp->SendResumeGame();
         f1E8 = 1;
     }
-    else if (unk19C == 2)
+    else if (pendingStartupAction == 2)
     {
-        unk19C = 0;
+        pendingStartupAction = 0;
         g_clientExoApp->SendLoadExternalSave(&str1A0);
         f1E8 = 1;
     }
-    else if (unk19C == 3)
+    else if (pendingStartupAction == 3)
     {
-        unk19C = 0;
-        if (of->unkED != 0 && g_clientExoApp != 0)
+        pendingStartupAction = 0;
+        if (of->prcRebootFlag != 0 && g_clientExoApp != 0)
         {
             IGUISystem *gui = g_clientExoApp->guiSystem;
             if (gui)
                 gui->ShowScene(0x31);
         }
     }
-    list260.ExecuteAndDeleteAll();
-    field25c = field25c + 1;
+    pending.list260.ExecuteAndDeleteAll();
+    frameCount = frameCount + 1;
     return pumped == false;
 quit:
-    unkCD = 1;
+    exitRequested = 1;
     return false;
 }
 
@@ -1429,7 +1604,7 @@ ECBase::ECString EclipseGame::GetLocaleOverride()
 // FUNCTION: 0x0068CD60
 int EclipseGame::IsCapturingMovie()
 {
-    if (unk254 != 0.0f)
+    if (captureFrameRate != 0.0f)
     {
         return 1;
     }

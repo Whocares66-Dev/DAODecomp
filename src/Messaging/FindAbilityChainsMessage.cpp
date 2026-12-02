@@ -64,9 +64,9 @@ void FindAbilityChainsMessage::InitType()
 void FindAbilityChainsMessage::Read(void *stream)
 {
     Archive *ar = (Archive *)stream;
-    ar->Slot8(&this->FindAbilityChainsMessage_data);
-    ar->Slot9(&this->unk8);
-    ar->Slot8(&this->unkC);
+    ar->Slot8(&this->creatureId);
+    ar->Slot9(&this->abilityKind);
+    ar->Slot8(&this->showInCharGenMask);
 }
 
 // From src/Messaging/0x00717CE0_FindAbilityChainsMessage_Create.cpp

@@ -1,20 +1,15 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 int **__fastcall FUN_0090F280(int **);
 void FUN_0090F7A0();
 void FUN_009803E0();
 
 // Converts a wide string and looks up its bytes, then releases the temporary.
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Data
 {
     unsigned length;
@@ -96,10 +91,6 @@ struct FUN_00980C80_owner
 };
 // Replaces the retained object and updates its ownership flag.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct ScaleformTarget;
 struct TargetVTable
 {
@@ -122,17 +113,6 @@ struct Ref
 };
 // Releases a stale reference and processes the remaining target.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned int count;
-    void Resize(unsigned int newSize);
-};
 class GArrayDataBase_Outer
 {
   public:
@@ -147,11 +127,6 @@ class GArrayDataBase_Outer
 };
 // Returns a recycled element, or allocates and appends a new element.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-
 class GASCFunctionObject
 {
   public:
@@ -159,11 +134,6 @@ class GASCFunctionObject
     GASCFunctionObject(int);
     int unk30;
 };
-
-__forceinline void *operator new(unsigned int, void *where)
-{
-    return where;
-}
 
 // Allocates a 0x34-byte GASCFunctionObject, stamps two tag words, constructs it
 // and returns it (0 on allocation failure).
@@ -190,28 +160,24 @@ class FUN_00982E00_type
 };
 // Forwards to GFxHolder::Forward through the pointer at +0x18.
 
-struct GASValue
-{
-    void FUN_00980BA0(void *object, unsigned char flags);
-    void FUN_00982D40(GASValue *dst, unsigned int flags);
-    void FUN_00980E00(const GASValue *src, unsigned char flags);
-    GASValue *FUN_00983020(GASValue *dst, unsigned int flags);
-};
-
 struct State
 {
     int a, b, c;
 };
 void __fastcall FUN_00980BF0(State *) throw();
 struct Log;
-struct Object;
-struct Value
+struct GASValue
 {
     unsigned int tagword;
     int data;
     int rest[2];
+
+    void FUN_00980BA0(void *object, unsigned char flags);
+    void FUN_00982D40(GASValue *dst, unsigned int flags);
+    void FUN_00980E00(const GASValue *src, unsigned char flags);
+    GASValue *ToFunction(GASValue *dst, unsigned int flags);
     void FUN_00983360() throw();
-    int FUN_00983120(Log *);
+    int ToObject(Log *);
     State FUN_00982D40(Log *);
 };
 struct Dispatch
@@ -231,7 +197,7 @@ struct Log
     char pad[0x74];
     Context *context;
 };
-bool __fastcall FUN_00983070(Value *, void *, Log *, int, Value *);
+bool __fastcall FUN_00983070(GASValue *, void *, Log *, int, GASValue *);
 // Resolves a value to its associated object.
 
 // From src/ThirdParty_Scaleform/0x00980750_FUN_00980750.cpp
@@ -251,19 +217,6 @@ Data **Holder::FUN_00980750(Data **volatile out)
     *dest = (Data *)e;
     Release(up);
     return dest;
-}
-
-// From src/ThirdParty_Scaleform/0x00980830_FUN_00980830.cpp
-// FUNCTION: 0x00980830
-int *X::FUN_00980830(int *out, const char *s)
-{
-    int n = (int)strlen(s);
-    Node *p = unk0;
-    Node *target = p->unk4;
-    int *v = target->FUN_00980540(p->unk0, p->unk14, s, n);
-    ++v[3];
-    *out = (int)v;
-    return out;
 }
 
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
@@ -328,7 +281,7 @@ void FUN_00982E00_type::Forward()
 
 // From src/ThirdParty_Scaleform/0x00983020_FUN_00983020.cpp
 // FUNCTION: 0x00983020
-GASValue *GASValue::FUN_00983020(GASValue *dst, unsigned int flags)
+GASValue *GASValue::ToFunction(GASValue *dst, unsigned int flags)
 {
     unsigned char type = *(unsigned char *)this;
     if (type != 8 && type != 11)
@@ -347,7 +300,7 @@ GASValue *GASValue::FUN_00983020(GASValue *dst, unsigned int flags)
 
 // From src/ThirdParty_Scaleform/0x00983120_FUN_00983120.cpp
 // FUNCTION: 0x00983120
-int Value::FUN_00983120(Log *log)
+int GASValue::ToObject(Log *log)
 {
     switch (*(unsigned char *)&tagword)
     {
@@ -370,11 +323,11 @@ int Value::FUN_00983120(Log *log)
         {
             Context *p = log->context;
             p->table->acquire(p);
-            Value value;
+            GASValue value;
             *(unsigned char *)&value.tagword = 0;
             if (FUN_00983070(this, (void *)&p->unk6C, log, (int)&p->unk6C, &value))
             {
-                int result = value.FUN_00983120(log);
+                int result = value.ToObject(log);
                 if (*(unsigned char *)&value.tagword >= 5)
                     value.FUN_00983360();
                 p->table->release(p, 0);

@@ -17,13 +17,24 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     struct AddInEntry
     {
         ECBase::ECString uid;
-        int unk1C;
-        int unk20;
+        int moduleMountRefCount;
+        int rootSourceMountCount;
         int textureQuality;
         unsigned char changed;
         unsigned char coreMounted;
         unsigned char moduleMounted;
-        unsigned char unk2B;
+        bool hasBeenSeen;
+
+        AddInEntry()
+        {
+            moduleMountRefCount = 0;
+            changed = 1;
+            rootSourceMountCount = 0;
+            textureQuality = 0;
+            coreMounted = 0;
+            moduleMounted = 0;
+            hasBeenSeen = false;
+        }
     };
 
     AddInsManager();  // 0x005F8FD0
@@ -45,23 +56,23 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
                            ECBase::ECDynArray<ECBase::ECString> *out3,
                            ECBase::ECDynArray<ECBase::ECString> *out4); // 0x005F5B10
     bool ApplyChanges();                                                // 0x005F4610
+    template <class T> void VectorClear(bool freeStorage);              // 0x005F8ED0 (<AddInXmlEntry>)
     void ReleaseAllResources();                                         // 0x005F9070
     void EnableAddIn(const ECBase::ECString &name, unsigned char recurse,
                      unsigned char noApply); // 0x005F5F40
     void Disable(const ECBase::ECString &name, unsigned char recurse,
-                 unsigned char noApply);                         // 0x005F6190
-    bool ContainsAddInRecord(const AddInRecord &record);         // 0x005F18A0
-    int IndexOfAddInRecord(const AddInRecord &record);           // 0x005F1910
-    AddInRecord *Find(const ECBase::ECString &key);              // 0x005EF3A0
-    void FindAddInFolder(void *name, bool *a, bool *b, bool *c); // 0x005F0A90
+                 unsigned char noApply);                 // 0x005F6190
+    bool ContainsAddInRecord(const AddInRecord &record); // 0x005F18A0
+    int IndexOfAddInRecord(const AddInRecord &record);   // 0x005F1910
+    AddInRecord *Find(const ECBase::ECString &key);      // 0x005EF3A0
     void FindAddInFolder(const ECBase::ECString &name, bool *a, bool *b,
                          bool *c); // 0x005F0A90
     void LoadAddInsXml(bool flag); // 0x00402CE0
-    static bool __stdcall SetModuleTalkTable(const ECBase::ECString *name, int a,
-                                             bool b);        // 0x005ED030
+    bool SetModuleTalkTable(const ECBase::ECString *name, int a,
+                            bool b);                         // 0x005ED030
     bool IsModuleAddInEnabled(const ECBase::ECString &name); // 0x005EF0B0
-    void MountResources(const ECBase::ECString &moduleName,
-                        bool mount); // 0x005EF460
+    int MountResources(const ECBase::ECString &moduleName,
+                       bool mount); // 0x005EF460
     void CollectEnabledAddInNames(const ECBase::ECString &filter, unsigned char decorate,
                                   std::vector<ECBase::ECString> &names); // 0x005F33F0
     void ParsePrereqItem(NXU::TiXmlAttribute *attribute,
@@ -69,17 +80,20 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void ParsePrereqItemWithStrref(NXU::TiXmlAttribute *attribute); // 0x005F38C0
     bool ParseAddInItem(TiXmlNode *node);                           // 0x005F65C0
     bool ParseAddInItemWithStrref(TiXmlNode *node);                 // 0x005F6C30
-    void SaveAddInsXml();                                           // 0x005FA090
+    bool LoadAddIns();                                              // 0x005FA760
+    bool SaveAddInsXml();                                           // 0x005FA090
+    void ToAddInRecord(AddInRecord *out);                           // 0x005F3AB0
     void ResetWorkingEntry();                                       // 0x005F1BC0
     void WriteAddInsXmlIfDirty();                                   // 0x005FA730
+    bool IsComplete();                                              // 0x005EE150
     bool AddParsedEntry();                                          // 0x005FA590
-    static bool CreateDefaultAddInsXml();                           // 0x005F16C0
+    bool CreateDefaultAddInsXml(); // 0x005F16C0 (the one caller, LoadAddInsXml 0x00402CE0, passes ecx)
 
     ECBase::ECDynArray<AddInRecord> records10;   // +0x10
     ECBase::ECDynArray<AddInXmlEntry> entries20; // +0x20
     AddInXmlEntry entry30;                       // +0x30 (size 0x2C4)
-    char unk2F4;                                 // +0x2F4
-    bool unk2F5;                                 // +0x2F5
+    bool hasCompletedAddInLoad;                  // +0x2F4
+    bool isAddInsXmlDirty;                       // +0x2F5
     char pad2F6[2];
-    void *unk2F8; // +0x2F8
+    void *addInsXmlMutex; // +0x2F8
 };

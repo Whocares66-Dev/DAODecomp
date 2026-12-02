@@ -1,3 +1,4 @@
+#include "Fesl/Debug.h"
 class FeslBlob
 {
   public:
@@ -48,19 +49,6 @@ struct FeslHolder
     void FUN_004325E0(int arg);
 };
 
-namespace Fesl
-{
-class Debug
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void Print(const char *);
-    static Debug *GetInstance();
-};
-} // namespace Fesl
 struct ConnData
 {
     char pad[0xe0];
@@ -68,7 +56,7 @@ struct ConnData
     char padE4[0x10];
     int unkF4;
 };
-struct Callback
+struct FeslConnectionListener
 {
     virtual void v0();
     virtual void v1();
@@ -128,7 +116,7 @@ void FUN_00433B10_Class::FUN_00433C50(int a, int b, int *error)
         if (a == 4 && b == unk54->unkE0)
         {
             unkFD = true;
-            (*(Callback **)((char *)this - 8))->v8();
+            (*(FeslConnectionListener **)((char *)this - 8))->v8();
         }
         return;
     }
@@ -143,9 +131,9 @@ void FUN_00433B10_Class::FUN_00433C50(int a, int b, int *error)
         if (e == -201 || e == -203 || e == -202)
             severity = 2;
         if (b == unk54->unkE0)
-            Fesl::Debug::GetInstance()->Print("FeslConn broken\n");
+            Fesl::Debug::GetInstance()->Write("FeslConn broken\n");
         else if (b == unk54->unkF4)
-            Fesl::Debug::GetInstance()->Print("TheaterConn broken\n");
+            Fesl::Debug::GetInstance()->Write("TheaterConn broken\n");
         ((FUN_00433B10_Class *)((char *)this - 0x2c))->FUN_00433B10(e, severity, 5, "");
     }
     else

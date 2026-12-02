@@ -1,9 +1,7 @@
-#include <intrin.h>
+#include "gfx/GFxConstShapeNoStyles.h"
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+extern "C" void _ReadWriteBarrier();
+
 struct Object;
 struct Ref;
 struct Ops
@@ -72,7 +70,7 @@ struct GASObject
 };
 struct GASKeyAsObject : GASObject
 {
-    void FUN_0093BD90(Context *, int *, GASValue *);
+    void GetMember(Context *, int *, GASValue *);
 };
 __forceinline bool IsObject(unsigned t)
 {
@@ -100,7 +98,7 @@ __forceinline Conversion Convert(Interface *p)
 // object.
 // From src/ThirdParty_Scaleform/0x0093BD90_FUN_0093BD90.cpp
 // FUNCTION: 0x0093BD90
-void GASKeyAsObject::FUN_0093BD90(Context *context, int *key, GASValue *out)
+void GASKeyAsObject::GetMember(Context *context, int *key, GASValue *out)
 {
     if (context && *key == context->data->id)
     {
@@ -150,174 +148,152 @@ void GASKeyAsObject::FUN_0093BD90(Context *context, int *key, GASValue *out)
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct GFxConstShapeNoStyles
+static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned startBit)
 {
-    char pad0[0x2c];
-    unsigned char flags;
-    char pad2D[3];
-    unsigned char *data;
-};
-
-struct ScaleformObject
-{
-    GFxConstShapeNoStyles *source;
-    unsigned char *data;
-    int unk08;
-    int pos;
-    unsigned bit;
-    int unk14, unk18, unk1C;
-    unsigned char state;
-    char pad21[3];
-    int unk24, unk28, x, y, unk34, unk38;
-    unsigned unk3C, unk40, unk44, unk48;
-    int unk4C, unk50;
-    char pad54[0x18];
-    float scale;
-    unsigned char flags;
-
-    void FUN_00946A30();
-    ScaleformObject *FUN_00947220(GFxConstShapeNoStyles *shape);
-
-    __forceinline unsigned Read4(unsigned startBit)
+    unsigned value;
+    switch (startBit)
     {
-        unsigned value;
-        switch (startBit)
-        {
-        case 0:
-            value = data[(volatile int &)pos] >> 4;
-            bit = 4;
-            break;
-        case 1:
-            value = (data[(volatile int &)pos] >> 3) & 15;
-            bit = 5;
-            break;
-        case 2:
-            value = (data[(volatile int &)pos] >> 2) & 15;
-            bit = 6;
-            break;
-        case 3:
-            value = (data[(volatile int &)pos] >> 1) & 15;
-            bit = 7;
-            break;
-        case 4:
-            value = data[pos] & 15;
-            bit = 0;
-            ++pos;
-            break;
-        case 5:
-            value = ((data[pos] & 7) << 1) | (data[pos + 1] >> 7);
-            bit = 1;
-            ++pos;
-            break;
-        case 6:
-            value = ((data[pos] & 3) << 2) | (data[pos + 1] >> 6);
-            bit = 2;
-            ++pos;
-            break;
-        case 7:
-            value = ((data[pos] & 1) << 3) | (data[pos + 1] >> 5);
-            bit = 3;
-            ++pos;
-            break;
-        default:
-            value = 0;
-        }
-        return value;
+    case 0:
+        value = stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 4;
+        stream.CurBitIndex = 4;
+        break;
+    case 1:
+        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 3) & 15;
+        stream.CurBitIndex = 5;
+        break;
+    case 2:
+        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 2) & 15;
+        stream.CurBitIndex = 6;
+        break;
+    case 3:
+        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 1) & 15;
+        stream.CurBitIndex = 7;
+        break;
+    case 4:
+        value = stream.pData[stream.CurByteIndex] & 15;
+        stream.CurBitIndex = 0;
+        ++stream.CurByteIndex;
+        break;
+    case 5:
+        value = ((stream.pData[stream.CurByteIndex] & 7) << 1) | (stream.pData[stream.CurByteIndex + 1] >> 7);
+        stream.CurBitIndex = 1;
+        ++stream.CurByteIndex;
+        break;
+    case 6:
+        value = ((stream.pData[stream.CurByteIndex] & 3) << 2) | (stream.pData[stream.CurByteIndex + 1] >> 6);
+        stream.CurBitIndex = 2;
+        ++stream.CurByteIndex;
+        break;
+    case 7:
+        value = ((stream.pData[stream.CurByteIndex] & 1) << 3) | (stream.pData[stream.CurByteIndex + 1] >> 5);
+        stream.CurBitIndex = 3;
+        ++stream.CurByteIndex;
+        break;
+    default:
+        value = 0;
     }
-};
+    return value;
+}
 
 // Initializes a shape path reader and advances to the first record.
 // From src/ThirdParty_Scaleform/0x00947220_FUN_00947220.cpp
 // FUNCTION: 0x00947220
-ScaleformObject *ScaleformObject::FUN_00947220(GFxConstShapeNoStyles *shape)
+GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 {
-    source = shape;
-    data = shape->data;
-    unk08 = -1;
-    pos = 0;
-    bit = 0;
+    // A pointer to the protected member lets the reader access the native path buffer.
+    struct PathAccess : GFxConstShapeNoStyles
+    {
+        static __forceinline const UByte *ReadPaths(const GFxConstShapeNoStyles *shape)
+        {
+            return shape->*(&PathAccess::pPaths);
+        }
+    };
+    pShapeDef = static_cast<const GFxConstShapeNoStyles *>(shape);
+    Stream.pData = PathAccess::ReadPaths(pShapeDef);
+    Stream.DataSize = -1;
+    Stream.CurByteIndex = 0;
+    Stream.CurBitIndex = 0;
     _ReadWriteBarrier();
-    state = 0;
-    if (data)
+    Record = Rec_None;
+    if (Stream.pData)
     {
         _ReadWriteBarrier();
-        unsigned char header = data[pos];
-        ++pos;
+        unsigned char header = Stream.pData[Stream.CurByteIndex];
+        ++Stream.CurByteIndex;
         _ReadWriteBarrier();
-        flags = header;
-        if (shape->flags & 2)
+        PathFlags = header;
+        if (shape->Flags2C & GFxShapeBase::Flags_Sfactor20)
         {
-            flags |= 0x80;
-            scale = 0.05f;
+            PathFlags |= 0x80;
+            Sfactor = 0.05f;
         }
         else
         {
-            scale = 1.0f;
+            Sfactor = 1.0f;
         }
-        pos += ((flags >> 3) & 3) + 1;
+        Stream.CurByteIndex += ((PathFlags >> 3) & 3) + 1;
         _ReadWriteBarrier();
-        if (flags & 1)
+        if (PathFlags & 1)
         {
-            int offset = static_cast<volatile int &>(pos);
-            unsigned short value = (data[offset + 1] << 8) | data[offset];
-            pos = offset + 2;
-            unk3C = value;
+            int offset = static_cast<volatile UPInt &>(Stream.CurByteIndex);
+            unsigned short value = (Stream.pData[offset + 1] << 8) | Stream.pData[offset];
+            Stream.CurByteIndex = offset + 2;
+            CurFillStylesNum = value;
         }
         else
         {
-            unk3C = 0;
+            CurFillStylesNum = 0;
         }
         _ReadWriteBarrier();
         unsigned startBit;
-        if (flags & 2)
+        if (PathFlags & 2)
         {
-            unsigned short value = (data[pos + 1] << 8) | data[pos];
-            pos += 2;
-            unk40 = value;
-            unk34 = 0;
-            unk38 = 0;
+            unsigned short value = (Stream.pData[Stream.CurByteIndex + 1] << 8) | Stream.pData[Stream.CurByteIndex];
+            Stream.CurByteIndex += 2;
+            CurLineStylesNum = value;
+            FillBase = 0;
+            LineBase = 0;
             _ReadWriteBarrier();
-            startBit = bit;
+            startBit = Stream.CurBitIndex;
         }
         else
         {
-            unk40 = 0;
-            unk34 = 0;
-            unk38 = 0;
+            CurLineStylesNum = 0;
+            FillBase = 0;
+            LineBase = 0;
             _ReadWriteBarrier();
-            startBit = bit;
+            startBit = Stream.CurBitIndex;
         }
-        unk44 = Read4(startBit);
-        unk48 = Read4(bit);
-        y = 0;
-        x = 0;
-        unk4C = 0;
-        unk50 = 0;
-        unk1C = 0;
-        unk18 = 0;
-        unk14 = 0;
-        FUN_00946A30();
+        NumFillBits = ReadPathNibble(Stream, startBit);
+        NumLineBits = ReadPathNibble(Stream, Stream.CurBitIndex);
+        MoveY = 0;
+        MoveX = 0;
+        CurEdgesCount = 0;
+        CurPathsCount = 0;
+        Line = 0;
+        Fill1 = 0;
+        Fill0 = 0;
+        ReadNextEdge();
     }
     else
     {
-        flags = 0;
-        unk40 = 0;
-        scale = 1.0f;
-        unk3C = 0;
-        unk38 = 0;
-        unk34 = 0;
-        unk48 = 0;
-        unk44 = 0;
-        y = 0;
-        x = 0;
-        unk4C = 0;
-        unk50 = 0;
-        unk1C = 0;
-        unk18 = 0;
-        unk14 = 0;
-        unk28 = 0;
-        unk24 = 0;
-        state = 1;
+        PathFlags = 0;
+        CurLineStylesNum = 0;
+        Sfactor = 1.0f;
+        CurFillStylesNum = 0;
+        LineBase = 0;
+        FillBase = 0;
+        NumLineBits = 0;
+        NumFillBits = 0;
+        MoveY = 0;
+        MoveX = 0;
+        CurEdgesCount = 0;
+        CurPathsCount = 0;
+        Line = 0;
+        Fill1 = 0;
+        Fill0 = 0;
+        ShapesCount = 0;
+        PathsCount = 0;
+        Record = Rec_EndOfShape;
     }
-    return this;
 }

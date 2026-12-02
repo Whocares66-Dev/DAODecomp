@@ -1,38 +1,39 @@
 #include "ScriptArray.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "Scripting/VMOpcodes.h"
 
 // FUNCTION: 0x00A2D010
 int ScriptArray::ElementType(int type)
 {
     int iVar1;
 
-    iVar1 = type - 0x40;
+    iVar1 = type - kInt;
     switch (type)
     {
-    case 0x40:
-        return 3;
-    case 0x41:
-        return 4;
-    case 0x42:
-        return 5;
-    case 0x44:
-        return 0x60;
-    case 0x43:
-        return 6;
+    case kInt:
+        return Scripting::ScriptType::Int;
+    case kFloat:
+        return Scripting::ScriptType::Float;
+    case kString:
+        return Scripting::ScriptType::String;
+    case kResource:
+        return Scripting::ScriptType::Resource;
+    case kObject:
+        return Scripting::ScriptType::Object;
     default:
         iVar1 = type;
         break;
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0x56:
-    case 0x57:
-    case 0x58:
-    case 0x59:
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
         break;
     }
     return iVar1;
@@ -80,16 +81,16 @@ ScriptArray::ScriptArray(const ScriptArray &other)
         else
             resources = 0;
         break;
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0x56:
-    case 0x57:
-    case 0x58:
-    case 0x59:
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
         if (other.structures != 0)
             structures = new ScriptArrayRef<StructureArray>(*other.structures);
         else
@@ -141,8 +142,10 @@ ScriptArray::ObjectArray *ScriptArray::GetObjectVector()
 // FUNCTION: 0x00A2D3D0
 ScriptArray::StructureArray *ScriptArray::GetStructureVector()
 {
-    if (structures != 0 && (type == 0x50 || type == 0x51 || type == 0x52 || type == 0x53 || type == 0x54 ||
-                            type == 0x55 || type == 0x56 || type == 0x57 || type == 0x58 || type == 0x59))
+    if (structures != 0 &&
+        (type == kStructure + 0 || type == kStructure + 1 || type == kStructure + 2 || type == kStructure + 3 ||
+         type == kStructure + 4 || type == kStructure + 5 || type == kStructure + 6 || type == kStructure + 7 ||
+         type == kStructure + 8 || type == kStructure + 9))
         return structures->elements;
     return 0;
 }
@@ -162,16 +165,16 @@ int ScriptArray::Size()
         return GetStringVector()->size();
     case kResource:
         return GetResourceVector()->size();
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0x56:
-    case 0x57:
-    case 0x58:
-    case 0x59:
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
         return GetStructureVector()->size();
     }
     return 0;
@@ -235,16 +238,16 @@ ScriptArray::~ScriptArray()
     case kObject:
         delete objects;
         break;
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0x56:
-    case 0x57:
-    case 0x58:
-    case 0x59:
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
         delete structures;
         break;
     }
@@ -272,16 +275,16 @@ ScriptArray::ScriptArray(int arrayType)
     case kResource:
         resources = new ScriptArrayRef<ResourceArray>(new ResourceArray());
         break;
-    case 0x50:
-    case 0x51:
-    case 0x52:
-    case 0x53:
-    case 0x54:
-    case 0x55:
-    case 0x56:
-    case 0x57:
-    case 0x58:
-    case 0x59:
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
         structures = new ScriptArrayRef<StructureArray>(new StructureArray());
         break;
     }

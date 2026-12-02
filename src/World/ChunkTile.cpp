@@ -8,7 +8,16 @@
 #include "Graphics/MaterialStateOverride.h"
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
+#include "CResRef.h"
+#include "Resources.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Math/Vector4f.h"
 #include "Graphics/ISceneInstance.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "EC/ChunkManager.h"
 #include "Multithreading/ThreadManager.h"
 #undef far
 
@@ -21,25 +30,6 @@ namespace Graphics
 {
 bool __cdecl SetMaterialOpacity(MaterialStateOverride *self, int id, float opacity);
 }
-
-namespace Graphics
-{
-class IRenderableNode
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual MaterialObjectInstance *GetMaterialInstance();
-    virtual int GetKind();
-    int pad0[8];
-    unsigned int flags; // 0x24
-    void SyncUmbraProperties(unsigned int oldFlags);
-};
-} // namespace Graphics
 
 namespace EC
 {
@@ -89,23 +79,23 @@ void ChunkTile::SetBounds(const void *sphere, float radius)
 {
     __m128 s = *(const __m128 *)sphere;
     _mm_store_ps((float *)&boundsSphere, s);
-    unk2A0 = radius;
-    unk2A4 = radius * radius;
+    boundsRadius = radius;
+    radiusSq = radius * radius;
     double mid = radius / 0.7770000100135803;
     if (mid < 80.0)
     {
         mid = 80.0;
     }
-    unk2A8 = (float)mid;
+    detailSwitchDistance = (float)mid;
     float t = (float)(radius / 0.5770000219345093);
     float v = (t > 15.0) ? 15.0f : t;
-    unk2AC = v * v;
+    blockingDetailDistanceSq = v * v;
     double w = radius * 0.10000000149011612;
     if (10.0 < w)
     {
         w = 10.0;
     }
-    unk2B0 = (float)w;
+    detailSwitchHysteresis = (float)w;
     double far = radius / 0.05240999907255173;
     double farD = (far < 160.0) ? 160.0 : far;
     unk2B4 = (float)farD;
@@ -119,13 +109,14 @@ namespace EC
 // FUNCTION: 0x005CC600
 void __cdecl ChunkTile::ReplaceModelResource(void *model, void *detailRecord)
 {
-    char *rec = (char *)detailRecord;
-    if (*(int *)(rec + 0xc4) != 0)
+    ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
+    if (rec->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        void **slot = (void **)(*(char **)mgr + 0x38);
+        // slot 14 (ApplyLightmapToExistingModel): the original loads the slot's address first
+        void **slot = &(*(void ***)mgr)[14];
         ((void(__thiscall *)(void *, void *, void *, int, unsigned int))(*slot))(
-            mgr, model, rec + 0xb0, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            mgr, model, &rec->objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
     }
 }
 
@@ -137,21 +128,21 @@ namespace EC
 // FUNCTION: 0x005CC770
 void ChunkTile::RemoveOtherDetailModels(void *layout)
 {
-    char *lay = (char *)layout;
+    ChunkManager *lay = static_cast<ChunkManager *>(layout);
     int level = 0;
     DetailModel **slot = detail;
     for (; level < 2; ++level)
     {
-        if (level != unk2BC && *slot != 0)
+        if (level != currentDetail && *slot != 0)
         {
-            Graphics::ISceneInstance *scene = *(Graphics::ISceneInstance **)(lay + 0x4e0);
+            Graphics::ISceneInstance *scene = lay->scene;
             scene->RemoveObject(*slot, 0);
             if (*slot != 0)
             {
                 (*slot)->vslot0(1);
             }
             *slot = 0;
-            unk288->ReleaseDetailRef(level);
+            ownerChunk->ReleaseDetailRef(level);
         }
         ++slot;
     }
@@ -195,11 +186,11 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
-                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = node->GetMaterialInstance();
-                    Graphics::MaterialStateOverride *mso = (Graphics::MaterialStateOverride *)((char *)mi + 0xb4);
+                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (!((bool(__thiscall *)(Graphics::MaterialStateOverride *, int,
                                               float))Graphics::SetMaterialOpacity)(mso, 5, opacity))
                     {
@@ -243,11 +234,11 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
-                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = node->GetMaterialInstance();
-                    Graphics::MaterialStateOverride *mso = (Graphics::MaterialStateOverride *)((char *)mi + 0xb4);
+                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (mso->mode == 5)
                     {
                         mso->End();
@@ -273,38 +264,38 @@ namespace EC
 // FUNCTION: 0x005CC9E0
 void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
 {
-    if (detail[unk2BC] != 0 && detail[unk2BC] != model)
+    if (detail[currentDetail] != 0 && detail[currentDetail] != model)
     {
-        ReleaseModel(detail[unk2BC]);
-        detail[unk2BC] = 0;
+        ReleaseModel(detail[currentDetail]);
+        detail[currentDetail] = 0;
     }
-    detail[unk2BC] = model;
+    detail[currentDetail] = model;
     if (model != 0)
     {
-        detail[unk2BC] = model;
-        model->vslot37(unk288);
-        Graphics::ISceneInstance *scene = *(Graphics::ISceneInstance **)((char *)layout + 0x4e0);
-        if (!model->vslot17(scene))
+        detail[currentDetail] = model;
+        model->SetRoom(ownerChunk);
+        Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
+        if (!model->IsInScene(scene))
         {
-            scene->PlaceModelObject((Graphics::IBaseObject *)model, unk288, (char *)this + unk2BC * 0x140);
+            scene->PlaceModelObject((Graphics::IBaseObject *)model, ownerChunk, (char *)this + currentDetail * 0x140);
         }
         SetModelOpacity(model, 0.0f, false);
-        if (model->vslot41() & 0x400)
+        if (model->GetFlags() & 0x400)
         {
-            float d = *(float *)((char *)layout + 0xb0);
+            float d = static_cast<ChunkManager *>(layout)->fb0;
             float b = (float)(d + 70.0);
             double a = d * 1.100000023841858;
-            unk2A8 = (float)(a < b ? b : a);
+            detailSwitchDistance = (float)(a < b ? b : a);
             volatile float rounded = d;
             float r = *(float *)&rounded;
-            unk2AC = r * r;
+            blockingDetailDistanceSq = r * r;
         }
     }
     else
     {
-        unk288->ReleaseDetailRef(unk2BC);
+        ownerChunk->ReleaseDetailRef(currentDetail);
     }
-    if (flag == 1 && unk2B8 != -1)
+    if (flag == 1 && previousDetail != -1)
     {
         float v = fade.Begin();
         sine.from = 0.0f;
@@ -322,7 +313,7 @@ void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
         return;
     }
     fade.End();
-    SetModelOpacity(detail[unk2BC], 1.0f, false);
+    SetModelOpacity(detail[currentDetail], 1.0f, false);
     RemoveOtherDetailModels(layout);
 }
 
@@ -334,30 +325,30 @@ namespace EC
 // FUNCTION: 0x005CCBC0
 void ChunkTile::SetDetail(int d, void *layout, bool block)
 {
-    if (layout != 0 && *((char *)layout + 0x561) != 0)
+    if (layout != 0 && static_cast<ChunkManager *>(layout)->f561 != 0)
     {
         d = 0;
     }
-    if (d == unk2BC)
+    if (d == currentDetail)
     {
         return;
     }
-    if (((int *)&records[d].unkB0)[5] != 0 && d != 1)
+    if (((int *)&records[d].objectParams)[5] != 0 && d != 1)
     {
-        if (!unk288->LoadDetailRim(d, block))
+        if (!ownerChunk->LoadDetailRim(d, block))
         {
             return;
         }
     }
-    unk2B8 = unk2BC;
-    unk2BC = d;
-    int old = unk2B8;
+    previousDetail = currentDetail;
+    currentDetail = d;
+    int old = previousDetail;
     void *oldModel = detail[old];
     (void)0;
-    if (((int *)&records[d].unkB0)[5] == 0)
+    if (((int *)&records[d].objectParams)[5] == 0)
     {
         detail[d] = 0;
-        if (unk2B8 != -1)
+        if (previousDetail != -1)
         {
             float one = 1.0f;
             float zero = 0.0f;
@@ -370,11 +361,11 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         return;
     }
     if (old != -1 && oldModel != 0 &&
-        ((ECBase::ECString *)&records[d].unkB0)->operator==(*(ECBase::ECString *)&records[old].unkB0))
+        ((ECBase::ECString *)&records[d].objectParams)->operator==(*(ECBase::ECString *)&records[old].objectParams))
     {
-        unk288->AddDetailRef(unk2BC);
-        unk288->ReleaseDetailRef(unk2B8);
-        detail[unk2B8] = 0;
+        ownerChunk->AddDetailRef(currentDetail);
+        ownerChunk->ReleaseDetailRef(previousDetail);
+        detail[previousDetail] = 0;
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
@@ -382,7 +373,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
-            &waitEvent, &records[d].unkB0, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            &waitEvent, &records[d].objectParams, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
         if (!((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
             ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())
                 ->QueueTask((Multithreading::Task *)task, 0);
@@ -390,7 +381,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
     }
     else
     {
-        unk288->AddDetailRef(unk2BC);
+        ownerChunk->AddDetailRef(currentDetail);
         if (block == 1)
         {
             void *m = ModelPlacement::CreateObject(&records[d]);
@@ -398,7 +389,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
-            &waitEvent, &records[d].unkB0, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            &waitEvent, &records[d].objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
     }
     if (((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
@@ -415,13 +406,13 @@ namespace EC
 // FUNCTION: 0x005CCE80
 void ChunkTile::DropToCoarseDetail(void *layout)
 {
-    if (unk2BC == 0)
+    if (currentDetail == 0)
     {
-        unk288->ReleaseDetailRef(0);
-        unk2BC = 1;
-        unk2B8 = -1;
-        unk288->AddDetailRef(1);
-        PlaceModel((DetailModel *)unk284, layout, 0);
+        ownerChunk->ReleaseDetailRef(0);
+        currentDetail = 1;
+        previousDetail = -1;
+        ownerChunk->AddDetailRef(1);
+        PlaceModel(coarseDetailModel, layout, 0);
     }
 }
 
@@ -436,7 +427,7 @@ void ChunkTile::ChooseDetail(void *pos, void *layout)
     V4 dv;
     __m128 bs = boundsSphere.m;
     dv.m = _mm_sub_ps(*(const __m128 *)pos, bs);
-    char *layoutBytes = (char *)layout;
+    ChunkManager *mgrLayout = static_cast<ChunkManager *>(layout);
     bool flag;
     float dist = LenSq(dv);
     unsigned int detailIndex = 1;
@@ -446,24 +437,24 @@ void ChunkTile::ChooseDetail(void *pos, void *layout)
     {
         flag = false;
     }
-    switch (unk2BC)
+    switch (currentDetail)
     {
     case -1:
-        detailIndex = !(dist < unk2A8 * unk2A8);
+        detailIndex = !(dist < detailSwitchDistance * detailSwitchDistance);
         flag = true;
         break;
     case 0: {
-        if (!(Sq(unk2B0 + unk2A8) < dist))
+        if (!(Sq(detailSwitchHysteresis + detailSwitchDistance) < dist))
         {
             detailIndex = 0;
         }
         break;
     }
     case 1: {
-        if (dist < Sq(unk2A8 - unk2B0))
+        if (dist < Sq(detailSwitchDistance - detailSwitchHysteresis))
         {
             detailIndex = 0;
-            if (dist < unk2AC)
+            if (dist < blockingDetailDistanceSq)
             {
                 flag = true;
             }
@@ -471,21 +462,21 @@ void ChunkTile::ChooseDetail(void *pos, void *layout)
         break;
     }
     }
-    if (*(char *)(layoutBytes + 0x580) != 0 && detailIndex == 1)
+    if (mgrLayout->f580 != 0 && detailIndex == 1)
     {
-        float *t = (float *)(layoutBytes + 0x570);
+        const Math::Vector4f &t = mgrLayout->field570;
         V4 a;
-        a.x = t[0];
-        a.y = t[1];
-        a.z = t[2];
+        a.x = t.x;
+        a.y = t.y;
+        a.z = t.z;
         V4 d;
         d.m = _mm_sub_ps(bs, a.m);
-        if (LenSq(d) < unk2A8 * unk2A8)
+        if (LenSq(d) < detailSwitchDistance * detailSwitchDistance)
         {
             detailIndex = 0;
         }
     }
-    if (*(char *)(layoutBytes + 0x581) != 0)
+    if (mgrLayout->f581 != 0)
     {
         flag = false;
     }
@@ -506,7 +497,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
         float f = sine.fraction;
         if (f >= 1.0f)
         {
-            SetModelOpacity(detail[unk2BC], 1.0f, false);
+            SetModelOpacity(detail[currentDetail], 1.0f, false);
             RemoveOtherDetailModels(layout);
             fade.End();
             return;
@@ -523,8 +514,8 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
             t = 1.0f;
             opacity = (1.0f - f) + (1.0f - f);
         }
-        SetModelOpacity(detail[unk2BC], t, true);
-        SetModelOpacity(detail[unk2B8], opacity, false);
+        SetModelOpacity(detail[currentDetail], t, true);
+        SetModelOpacity(detail[previousDetail], opacity, false);
         return;
     }
     if (task != 0)
@@ -550,19 +541,19 @@ namespace EC
 // FUNCTION: 0x005CD690
 ChunkTile::~ChunkTile()
 {
-    if (unk2EC != 0)
+    if (pendingModelJob != 0)
     {
         waitEvent.Wait(0xffffffff);
-        Job *child = unk2EC->child;
+        Job *child = pendingModelJob->child;
         if (child != 0)
         {
             child->Release(1);
         }
-        if (unk2EC != 0)
+        if (pendingModelJob != 0)
         {
-            unk2EC->Release(1);
+            pendingModelJob->Release(1);
         }
-        unk2EC = 0;
+        pendingModelJob = 0;
     }
 }
 
@@ -596,9 +587,117 @@ void ChunkTile::CollectModels(void *outVector)
 // From src/World/0x005CE950_EC_ChunkTile_ChunkTile.cpp
 // FUNCTION: 0x005CE950
 EC::ChunkTile::ChunkTile(void *owner)
-    : unk288((EC::CExteriorChunk *)owner), unk2A0(1.0f), unk2A4(1.0f), unk2A8(0.0f), unk2AC(0.0f), unk2B0(0.0f),
-      unk2B4(0.0f), unk2B8(-1), unk2BC(-1), unk2E8(false), unk2EC(0), waitEvent(0, 0)
+    : ownerChunk((EC::CExteriorChunk *)owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
+      blockingDetailDistanceSq(0.0f), detailSwitchHysteresis(0.0f), unk2B4(0.0f), previousDetail(-1), currentDetail(-1),
+      unk2E8(false), pendingModelJob(0), waitEvent(0, 0)
 {
-    unk280 = 0;
-    unk284 = 0;
+    fineDetailModel = 0;
+    coarseDetailModel = 0;
+}
+
+extern unsigned int DAT_00AF046C;
+template <> bool std::vector<EC::ChunkTile *>::empty() const;
+
+static __forceinline int ReadListOffset(unsigned int offset, char *data)
+{
+    void *base = reinterpret_cast<void *>(offset);
+    int __based(base) *value = (int __based(base) *)(unsigned int)data;
+    return *value;
+}
+
+static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReader &root, unsigned int id)
+{
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
+    int offset;
+    if (field == 0 || (offset = ReadListOffset(field->unk08, root.dataPtr)) == -1)
+    {
+        list.listAddress = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = ~0u;
+    }
+    else
+    {
+        unsigned int type = field->typeWord & 0xffff;
+        unsigned int image = reinterpret_cast<unsigned int>(root.image);
+        list.listAddress = image + root.image->dataBase + offset;
+        list.imageAddress = image;
+        list.imageSize = root.imageSize;
+        list.elementType = type;
+    }
+}
+
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
+{
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
+    return reader.ReadFloat(field, const_cast<float *>(&fallback));
+}
+
+// FUNCTION: 0x005CF030
+bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, ChunkManager *layout)
+{
+    bool hasTiles = !chunks.empty();
+    if (!resource.IsNotEmpty())
+        return false;
+    ResRef *name = const_cast<CResRef &>(resource);
+    Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
+    if (!res.resource)
+        return false;
+    int size = res.Size();
+    Gff4::ImageView image(res.Data(), size);
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    if (!hasTiles)
+        ReadRmlHeader(&root, layout);
+
+    Gff4::ListReader scatter;
+    ReadTileList(scatter, root, 0xd25);
+    Gff4::ListReader models;
+    ReadTileList(models, root, 0xbea);
+    unsigned int scatterCount = 0;
+    if (scatter.first)
+        scatterCount = *scatter.first;
+    unsigned int modelCount;
+    if (models.first)
+        modelCount = *models.first;
+    else
+        modelCount = 0;
+    unsigned int total = scatterCount + modelCount;
+    for (unsigned int i = 0; i < total; ++i)
+    {
+        ChunkTile *tile;
+        if (hasTiles)
+        {
+            tile = chunks[i];
+        }
+        else
+        {
+            tile = new ChunkTile(this);
+            chunks.push_back(tile);
+        }
+        ModelPlacement placement;
+        Math::Vector4f center(0.0f, 0.0f, 0.0f);
+        bounds.GetCenter(&center);
+        float radius = 0.0f;
+        if (i < modelCount)
+        {
+            Gff4::StructReader item = models.GetStructElement(i);
+            ReadModelPlacement(&item, &placement);
+            Math::Vector4f position;
+            item.ReadFloatVector3(&position, item.GetTemplateView().FindFieldById(0xcf9), &center.x);
+            center.v = position.v;
+            radius = ReadFloatField(item, 0xcfa, 0.0f);
+        }
+        else
+        {
+            Gff4::StructReader item = scatter.GetStructElement(i - modelCount);
+            ReadScatterObject(&item, &placement);
+        }
+        if (radius == 0.0f && placement.objectParams.name.GetLength() != 0)
+            radius = 40.0f;
+        tile->records[level].operator=(&placement);
+        tile->SetBounds(&center, radius);
+    }
+    sceneObjects.ReserveIfAboveSize(total * 2);
+    return true;
 }

@@ -4,15 +4,15 @@
 // FUNCTION: 0x00442DA0
 void Fesl::FeslUnknown_00442940::SetValue(const void *input)
 {
-    unsigned *destination = value;
+    Callback *destination = &value;
     if (destination)
     {
-        destination[0] = 0;
-        destination[1] = 0;
-        destination[2] = 0;
-        destination[3] = 0;
-        destination[4] = 0;
-        destination[5] = 0;
+        destination->dispatch = 0;
+        destination->receiver = 0;
+        destination->plain = 0;
+        destination->unk0C = 0;
+        destination->unk10 = 0;
+        destination->unk14 = 0;
     }
     if (input)
         memcpy(destination, input, sizeof(value));

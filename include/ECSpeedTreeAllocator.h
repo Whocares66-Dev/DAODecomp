@@ -1,8 +1,7 @@
 #pragma once
 // ECSpeedTreeAllocator: the engine's SpeedTree allocator. RTTI:
 // ECSpeedTreeAllocator -> CSpeedTreeAllocator, no other base. Vftable
-// 0x00AF6FA0, 3 slots (the same three CSpeedTreeAllocator declares, so none is
-// redeclared here):
+// 0x00AF6FA0, 3 slots:
 //   0 0x0052BE40 deleting destructor: stores the base's vftable 0x00AF6E80 and
 //   frees the object with 0x004136C0; 1 0x0052D6C0 Allocate: `mov eax,[esp+4];
 //   push eax; call 0x00413660 (engine operator new); ret 8`, i.e. two stack
@@ -17,5 +16,8 @@
 
 class ECSpeedTreeAllocator : public CSpeedTreeAllocator
 {
+  public:
+    virtual void *Allocate(unsigned int size, const char *tag); // 0x0052D6C0
+    virtual void Free(void *memory);                            // 0x00510F00
 };
 typedef char ECSpeedTreeAllocator_size[sizeof(ECSpeedTreeAllocator) == 4 ? 1 : -1];

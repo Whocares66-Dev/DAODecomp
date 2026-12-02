@@ -5,21 +5,21 @@
 void *Math::CollisionOutputParameter::operator=(void *src)
 {
     Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
-    unk4 = s->unk4;
-    f8 = s->f8;
-    fC = s->fC;
-    f10 = s->f10;
-    f14 = s->f14;
-    f18 = s->f18;
-    f1C = s->f1C;
-    i20 = s->i20;
-    i24 = s->i24;
-    i28 = s->i28;
+    volatileWrittenFields = s->volatileWrittenFields;
+    pointX = s->pointX;
+    pointY = s->pointY;
+    pointZ = s->pointZ;
+    normalX = s->normalX;
+    normalY = s->normalY;
+    normalZ = s->normalZ;
+    collisionMask = s->collisionMask;
+    ownerSimulatable = s->ownerSimulatable;
+    objectId = s->objectId;
     i2C = s->i2C;
     f30 = s->f30;
-    i34 = s->i34;
-    i38 = s->i38;
-    i3C = s->i3C;
+    roomId = s->roomId;
+    soundMaterial = s->soundMaterial;
+    physicsActor = s->physicsActor;
     return this;
 }
 
@@ -28,21 +28,21 @@ void *Math::CollisionOutputParameter::operator=(void *src)
 void Math::CollisionOutputParameter::Reset()
 {
     float z = 0.0f;
-    unk3C = 0;
-    unk8 = z;
-    unkC = z;
-    unk10 = z;
-    unk14 = z;
-    unk18 = z;
-    unk1C = 1.0f;
-    unk20 = 0;
-    unk24 = 0;
+    volatilePhysicsActor = 0;
+    volatilePointX = z;
+    volatilePointY = z;
+    volatilePointZ = z;
+    volatileNormalX = z;
+    volatileNormalY = z;
+    volatileNormalZ = 1.0f;
+    volatileCollisionMask = 0;
+    volatileOwnerSimulatable = 0;
     unk30 = z;
-    unk28 = -1;
+    volatileObjectId = -1;
     unk2C = 0;
-    unk4 = 0;
-    unk34 = -1;
-    unk38 = -1;
+    volatileWrittenFields = 0;
+    volatileRoomId = -1;
+    volatileSoundMaterial = -1;
 }
 
 // From
@@ -51,21 +51,21 @@ void Math::CollisionOutputParameter::Reset()
 Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
 {
     Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
-    unk4 = s->unk4;
-    f8 = s->f8;
-    fC = s->fC;
-    f10 = s->f10;
-    f14 = s->f14;
-    f18 = s->f18;
-    f1C = s->f1C;
-    i20 = s->i20;
-    i24 = s->i24;
-    i28 = s->i28;
+    volatileWrittenFields = s->volatileWrittenFields;
+    pointX = s->pointX;
+    pointY = s->pointY;
+    pointZ = s->pointZ;
+    normalX = s->normalX;
+    normalY = s->normalY;
+    normalZ = s->normalZ;
+    collisionMask = s->collisionMask;
+    ownerSimulatable = s->ownerSimulatable;
+    objectId = s->objectId;
     i2C = s->i2C;
     f30 = s->f30;
-    i34 = s->i34;
-    i38 = s->i38;
-    i3C = s->i3C;
+    roomId = s->roomId;
+    soundMaterial = s->soundMaterial;
+    physicsActor = s->physicsActor;
 }
 
 // From

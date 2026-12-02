@@ -1,29 +1,35 @@
 #pragma once
-// ScreenshotFileList: the list of screenshot files, a list that carries a
-// default element (the shape of the library's list-with-default: 0x00408280
-// builds the list's head node at +4 with 0x004C5530, sets the count at +8 to 0
-// and copy-constructs the default element into +0x10). The constructor
-// 0x00624CD0 default-builds that element (a pool string plus three dwords and a
-// byte, all zero) and passes it by value (0x30 bytes) to 0x00408280, which is
-// unnamed in the library and is the list's own constructor. No virtual
-// functions. Only the members the two constructors write are named; the element
-// is not proven to be one named class, and no allocation proves the size, so no
-// size assert (the default ends at +0x3D).
+// GUIScreenshots::RefreshData (0x00721C30) passes this list to ECFileAccess::FindFiles.
+// The default constructor closure (0x00624CD0) passes a zero-initialized entry
+// by value to 0x00408280, which initializes the list and copies its fallback to +0x10.
+// FindFiles (0x004C97C0) stores the last write time in seconds since the Unix epoch,
+// the low 32 bits of the file size, and the directory attribute.
 #include "ECBase/ECString.h"
+
+#include <list>
+#include <stddef.h>
+
+struct ScreenshotFileEntry
+{
+    ECBase::ECString text;
+    char pad1C[4];
+    unsigned int lastWriteTimeLow;
+    unsigned int lastWriteTimeHigh;
+    unsigned int fileSize;
+    bool isDirectory;
+    ScreenshotFileEntry() : lastWriteTimeLow(0), lastWriteTimeHigh(0), fileSize(0), isDirectory(false)
+    {
+    }
+};
 
 class ScreenshotFileList
 {
   public:
-    ScreenshotFileList(); // 0x00624CD0, plain ret
-
-    char pad0[4];                 // +0x00
-    void *head;                   // +0x04: the list's head node (0x004C5530)
-    unsigned int count;           // +0x08: 0
-    char padC[4];                 // +0x0C
-    ECBase::ECString defaultText; // +0x10: the default element's string (0x1C bytes)
-    char pad2C[4];                // +0x2C: element +0x1C, not written by the constructors
-    int defaultUnk20;             // +0x30: default element +0x20, 0
-    int defaultUnk24;             // +0x34: default element +0x24, 0
-    int defaultUnk28;             // +0x38: default element +0x28, 0
-    unsigned char defaultUnk2C;   // +0x3C: default element +0x2C, 0
+    explicit ScreenshotFileList(ScreenshotFileEntry fallback = ScreenshotFileEntry()); // 0x00408280
+    std::list<ScreenshotFileEntry> files;
+    char padC[4];
+    ScreenshotFileEntry fallback; // +0x10
 };
+
+typedef char ScreenshotFileEntry_size[sizeof(ScreenshotFileEntry) == 0x30 ? 1 : -1];
+typedef char ScreenshotFileList_default_offset[offsetof(ScreenshotFileList, fallback) == 0x10 ? 1 : -1];

@@ -1,18 +1,6 @@
 #include "Physics/PhysicsControllerBox.h"
 #include "Physics/PhysicsScene.h"
-
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void Lock(int a);
-    virtual void Unlock();
-    static PhysicsManager *Get();
-};
-} // namespace Physics
+#include "Physics/PhysicsManager.h"
 
 namespace Physics
 {
@@ -70,7 +58,8 @@ class NxController
 // src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
 // FUNCTION: 0x008381A0
 Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, NxController *controller)
-    : scene(scene), controller(controller), unk0C(true), unk0D(false), unk0E(false), unk0F(true)
+    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
+      collisionEnabled(true)
 {
     *(int *)controller->GetUserData() = (int)this;
 }

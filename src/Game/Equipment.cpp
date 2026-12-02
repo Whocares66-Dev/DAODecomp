@@ -35,7 +35,7 @@ class IteratorAccess : public ItemIteratorHandle
     }
 
   public:
-    __forceinline IteratorAccess(ItemContainer *c) : ItemIteratorHandle(c)
+    __forceinline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
     {
     }
     __forceinline bool IsValid() const
@@ -63,7 +63,7 @@ struct IteratorWorkspace
 {
     unsigned int pad0;
     IteratorAccess first;
-    __forceinline IteratorWorkspace(ItemContainer *c) : first(c)
+    __forceinline IteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -72,7 +72,7 @@ struct TargetIteratorWorkspace
 {
     IteratorAccess first;
     unsigned char pad4;
-    __forceinline TargetIteratorWorkspace(ItemContainer *c) : first(c)
+    __forceinline TargetIteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -212,7 +212,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             switching = true;
             InventoryFlagGuard guard(0x202);
             {
-                IteratorWorkspace workspace(reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                IteratorWorkspace workspace(reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &it = workspace.first;
                 while (it.IsValid())
                 {
@@ -228,7 +228,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             }
             {
                 TargetIteratorWorkspace destination(
-                    reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                    reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &target = destination.first;
                 while (target.IsValid())
                 {
@@ -373,6 +373,57 @@ void Equipment::OnItemRemoved(void *event)
             owner->DestroyMadeAmmo(set);
     }
     dirty = true;
+}
+
+// FUNCTION: 0x00797EC0
+ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
+{
+    ItemLocationKey key((UninitializedItemLocationKey()));
+    unsigned weaponSet;
+    if (owner)
+    {
+        unsigned slot = 0;
+        bool found = false;
+        while (!found && slot < slots.slots.entries.size())
+        {
+            CCItem *equippedItem = slots.ItemIn(slot);
+            if (equippedItem && equippedItem->irremovable.Get())
+            {
+                if (slot == 0 && equippedItem->IsTwoHanded())
+                    ++slot;
+            }
+            else if (owner->CanEquipItemInSlot(item, slot, 0))
+            {
+                found = true;
+                continue;
+            }
+            ++slot;
+        }
+        if (found)
+        {
+            weaponSet = activeWeaponSet.Get();
+            key.slot = slot;
+            goto done;
+        }
+    }
+    // VC8 coalesces these initializations into one register store.
+    {
+        unsigned *field = &key.slot;
+        for (int i = 0; i < 2; ++i)
+            *field = 0xff;
+        key.slot = 0xff;
+    }
+    weaponSet = -1;
+done:
+    key.set = weaponSet;
+    key.index = 0;
+    key.group = 0;
+    int defaults[2];
+    memset(defaults, -1, sizeof(defaults));
+    int ItemLocationKeyTail::*const fields[] = {&ItemLocationKeyTail::field10, &ItemLocationKeyTail::field14};
+    for (int i = 1; i >= 0; --i)
+        key.*fields[i] = defaults[i];
+    return key;
 }
 
 // FUNCTION: 0x00797F70

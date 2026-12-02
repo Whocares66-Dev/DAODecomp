@@ -5,6 +5,7 @@
 #include "WideStringStream.h"
 #include "Stub.h"
 #include "Graphics/Material.h"
+#include "Graphics/MaterialObject.h"
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 void __cdecl XML_SetUserData(void *, void *);
@@ -19,29 +20,6 @@ class WideIostream
     void *WideIostreamClearAndWrite(wchar_t *);
 };
 } // namespace Core
-
-namespace Graphics
-{
-class MaterialObject
-{
-  public:
-    int pad[0x158 / 4];
-    MaterialObject(void *, int);
-    bool ApplyMaterialDefaults();
-    void AddTextureRequest(void *, void *);
-    void SetTextureParameterByName(void *, void *);
-    void SetVector4Parameter(void *, void *);
-    void SetVector4ArrayParameter(void *, void *);
-    void SetMatrixParameter(void *, void *);
-    void SetMaterial(void *);
-    void SetSemantic(void *);
-    void SetSoundTypeParameter(void *, unsigned);
-    void SetOverride(const ECBase::ECString &);
-    void SetFloatParameter(void *, float);
-    void *GetResourceContext();
-    void *AssignWString_0x1C(const void *);
-};
-} // namespace Graphics
 
 // From
 // src/Rendering/0x00507700_Graphics_MaterialObjectBuilderXML2_TakeMaterialObject.cpp
@@ -85,7 +63,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
         if (f20 && f21)
         {
             if (f28 == 1)
-                materialObject->AddTextureRequest(&s2c, &s48);
+                materialObject->AddTextureRequest(s2c, s48);
             else
                 materialObject->SetTextureParameterByName(&s2c, &s48);
         }
@@ -93,7 +71,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
     else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4f")))
     {
         if (f20 && f24)
-            materialObject->SetVector4Parameter(&s2c, vec);
+            materialObject->SetVector4Parameter(&s2c, *(const Math::Float4 *)vec);
     }
     else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")))
     {
@@ -108,7 +86,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
     else if (p->EqualsNoCase(&ECBase::ECString(L"Material")))
     {
         if (f20)
-            materialObject->SetMaterial(&s2c);
+            materialObject->SetMaterial(s2c);
     }
     else if (p->EqualsNoCase(&ECBase::ECString(L"DefaultSemantic")))
     {
@@ -178,7 +156,7 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(unsigned short *rawName, 
         {
             return;
         }
-        materialObject = new MaterialObject(device1c, 1);
+        materialObject = new MaterialObject(device1c);
     }
     ReadAttributes(attributes);
 }
@@ -196,7 +174,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, voi
     }
     else
     {
-        ctx = ((Graphics::MaterialObject *)mo)->GetResourceContext();
+        ctx = (void *)((Graphics::MaterialObject *)mo)->GetResourceContext();
     }
     this->device1c = ctx;
     this->materialObject = (Graphics::MaterialObject *)mo;
@@ -268,7 +246,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject")))
-                materialObject->AssignWString_0x1C(&ECBase::ECString(attributes[i + 1]));
+                materialObject->SetName(ECBase::ECString(attributes[i + 1]));
             else if (p->EqualsNoCase(&ECBase::ECString(L"Texture")) ||
                      p->EqualsNoCase(&ECBase::ECString(L"Vector4f")) ||
                      p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")) ||

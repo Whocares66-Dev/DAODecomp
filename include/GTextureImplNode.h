@@ -10,6 +10,11 @@ class GTextureImplNode : public GTexture, public GRendererNode
     GTextureImplNode(GRendererNode *list); // 0x00A276F0
     virtual ~GTextureImplNode();           // 0x00A27930
 
+    virtual Handle GetUserData() const;                       // 0x0041F050
+    virtual void SetUserData(Handle data);                    // 0x00423EE0
+    virtual void AddChangeHandler(ChangeHandler *handler);    // 0x00A27730
+    virtual void RemoveChangeHandler(ChangeHandler *handler); // 0x00A277B0
+
     GRendererNode *pRendererList; // +0x10
     bool unk14;                   // +0x14
     int unk18;                    // +0x18

@@ -10,21 +10,11 @@
 #include <windows.h>
 #include "Stub.h"
 #include "ScriptCache.h"
+#include "Scripting/VMOpcodes.h"
 
 class CVirtualMachine;
 
-class ScriptDebugger
-{
-  public:
-    int vm;
-    void *programCounter;
-    char pad[0xc4 - 8];
-    ScriptDebugger();
-    ~ScriptDebugger();
-    int Poll();
-    void EndSession();
-    void *ReturnZero();
-};
+#include "ScriptDebugger.h"
 
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
@@ -85,7 +75,7 @@ int CVirtualMachine::PopReturnAddress(int *outValue)
 
 // From src/Scripting/0x00A2D180_CVirtualMachine_PushReturnAddress.cpp
 // FUNCTION: 0x00A2D180
-bool CVirtualMachine::PushReturnAddress(int value)
+int CVirtualMachine::PushReturnAddress(int value)
 {
     returnAddresses[returnDepth] = value;
     returnDepth = returnDepth + 1;
@@ -96,11 +86,11 @@ bool CVirtualMachine::PushReturnAddress(int value)
 // FUNCTION: 0x00A2D1B0
 int CVirtualMachine::GetReturnInteger(int *outType, int *outValue)
 {
-    if (returnType != 3)
+    if (returnType != Scripting::ScriptType::Int)
     {
         return 0;
     }
-    *outType = 3;
+    *outType = Scripting::ScriptType::Int;
     *outValue = returnValue;
     return 1;
 }
@@ -115,7 +105,7 @@ int CVirtualMachine::StackPeekString(void **outString, int depth)
         {
             --count;
         }
-        if (stack.tags[count] == 5)
+        if (stack.tags[count] == Scripting::ScriptType::String)
         {
             *outString = (void *)stack.values[count];
             return 1;
@@ -146,7 +136,7 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
 // FUNCTION: 0x00A2D650
 int CVirtualMachine::StackPushInteger(int value)
 {
-    stack.PushCell(3);
+    stack.PushCell(Scripting::ScriptType::Int);
     int index = stack.GetDword_0x0();
     stack.values[index - 1] = value;
     return 1;
@@ -156,7 +146,7 @@ int CVirtualMachine::StackPushInteger(int value)
 // FUNCTION: 0x00A2D690
 int CVirtualMachine::StackPushFloat(float value)
 {
-    stack.PushCell(4);
+    stack.PushCell(Scripting::ScriptType::Float);
     int index = stack.GetDword_0x0();
     ((float *)stack.values)[index - 1] = value;
     return 1;
@@ -185,7 +175,7 @@ int CVirtualMachine::StackPushVector(float *v)
 // FUNCTION: 0x00A2D730
 int CVirtualMachine::StackPushString(ECBase::ECString *s)
 {
-    stack.PushCell(5);
+    stack.PushCell(Scripting::ScriptType::String);
     int idx = stack.GetDword_0x0();
     ECBase::ECString *p = new ECBase::ECString(*s);
     stack.values[idx - 1] = (int)p;
@@ -210,7 +200,7 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
 // FUNCTION: 0x00A2D890
 int CVirtualMachine::StackPushResource(ECBase::ECString *s)
 {
-    stack.PushCell(0x60);
+    stack.PushCell(Scripting::ScriptType::Resource);
     int idx = stack.GetDword_0x0();
     WStringBox *p = new WStringBox(*(WStringBox *)s);
     stack.values[idx - 1] = (int)p;
@@ -226,7 +216,7 @@ int CVirtualMachine::StackPushEngineStructure(int a, void *b)
         return 0;
     }
     void *handle = implementer->CopyGameDefinedStructure(a, b);
-    stack.PushCell(a + 0x10);
+    stack.PushCell(a + Scripting::ScriptType::EngineStructure);
     int index = stack.GetDword_0x0();
     stack.values[index - 1] = reinterpret_cast<int>(handle);
     return 1;
@@ -236,7 +226,7 @@ int CVirtualMachine::StackPushEngineStructure(int a, void *b)
 // FUNCTION: 0x00A2D980
 int CVirtualMachine::StackPushObject(int value)
 {
-    stack.PushCell(6);
+    stack.PushCell(Scripting::ScriptType::Object);
     int idx = stack.GetDword_0x0();
     stack.values[idx - 1] = value;
     return 1;
@@ -247,8 +237,8 @@ int CVirtualMachine::StackPushObject(int value)
 void CVirtualMachine::RunDebugSession(void *programCounter)
 {
     ScriptDebugger *dbg = new ScriptDebugger();
-    dbg->vm = (int)this;
-    dbg->programCounter = programCounter;
+    dbg->owner = this;
+    dbg->programCounter = static_cast<int *>(programCounter);
     if (dbg->ReturnZero() == (void *)1)
     {
         while (dbg->Poll() == 1)
@@ -257,7 +247,7 @@ void CVirtualMachine::RunDebugSession(void *programCounter)
         dbg->EndSession();
     }
     dbg->programCounter = 0;
-    dbg->vm = 0;
+    dbg->owner = 0;
     delete dbg;
 }
 
@@ -274,7 +264,7 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
         for (; i >= 0; --i)
             ECBase::ECString::Format(&msg, L"%s <- %s", StringData(msg), StringData(scripts[i].name));
         --nestingLevel;
-        return -633;
+        return Scripting::VMError::TooManyLevelsOfRecursion;
     }
     ECBase::ECString fullName;
     ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
@@ -282,13 +272,13 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
     if (!res.resource)
     {
         --nestingLevel;
-        return -634;
+        return Scripting::VMError::FileNotOpened;
     }
     scripts[nestingLevel].name = *scriptName;
     if (!scripts[nestingLevel].ParseHeader(&res))
     {
         --nestingLevel;
-        return -635;
+        return Scripting::VMError::FileNotCompiledSuccessfully;
     }
     return 0;
 }
@@ -311,7 +301,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
         if (nestingLevel >= 10)
         {
             nestingLevel = nestingLevel - 1;
-            return -0x279;
+            return Scripting::VMError::TooManyLevelsOfRecursion;
         }
     }
 
@@ -366,7 +356,7 @@ int CVirtualMachine::StackPopInteger(int *out)
         return 0;
     }
     --n;
-    if (stack.tags[n] != 3)
+    if (stack.tags[n] != Scripting::ScriptType::Int)
     {
         return 0;
     }
@@ -383,7 +373,7 @@ int CVirtualMachine::StackPopFloat(float *out)
     if (n <= 0)
         return 0;
     n = n - 1;
-    if (stack.tags[n] != 4)
+    if (stack.tags[n] != Scripting::ScriptType::Float)
         return 0;
     *out = ((float *)stack.values)[n];
     stack.Truncate(n);
@@ -423,7 +413,7 @@ int CVirtualMachine::StackPopString(ECBase::ECString *out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != 5)
+    if (stack.tags[n] != Scripting::ScriptType::String)
     {
         return 0;
     }
@@ -441,7 +431,8 @@ int CVirtualMachine::StackPopArray(ScriptArray **out)
         return 0;
     int tag = stack.tags[n - 1];
     n = n - 1;
-    if (!((tag >= 0x40 && tag <= 0x59) || tag == 0x44))
+    if (!((tag >= Scripting::ScriptType::IntArray && tag <= Scripting::ScriptType::EngineStructureArray + 9) ||
+          tag == Scripting::ScriptType::ResourceArray))
         return 0;
     ScriptArray *p = new ScriptArray(*(ScriptArray *)stack.values[n]);
     *out = p;
@@ -459,7 +450,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != 96)
+    if (stack.tags[n] != Scripting::ScriptType::Resource)
     {
         return 0;
     }
@@ -478,7 +469,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, void **out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != a + 0x10)
+    if (stack.tags[n] != a + Scripting::ScriptType::EngineStructure)
     {
         return 0;
     }
@@ -501,7 +492,7 @@ int CVirtualMachine::StackPopObject(int *out)
     {
         return 0;
     }
-    if (stack.tags[--n] != 6)
+    if (stack.tags[--n] != Scripting::ScriptType::Object)
     {
         return 0;
     }
@@ -619,6 +610,1225 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
     }
 }
 
+#include "ResumeRecord.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+#define ReadBE32(p, o)                                                                                                 \
+    ((int)(((((((unsigned int)((const char *)(p))[o] << 8) + (((const char *)(p))[(o) + 1] & 0xff)) << 8) +            \
+             (((const char *)(p))[(o) + 2] & 0xff))                                                                    \
+            << 8) +                                                                                                    \
+           (((const char *)(p))[(o) + 3] & 0xff)))
+#define ReadBE16(p, o) ((short)(((unsigned short)(p)[o] << 8) ^ (unsigned short)(p)[(o) + 1]))
+template <> inline __declspec(noinline) void std::vector<unsigned char>::resize(size_type count)
+{
+    resize(count, value_type());
+}
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int count)
+{
+    if (count > this->size())
+        this->reserve(count);
+}
+
+static __forceinline const ResumeRecord &DebugResumeState(const int *state)
+{
+    return *reinterpret_cast<const ResumeRecord *>(state);
+}
+
+static __forceinline bool SingleStepping(const int *state)
+{
+    const ResumeRecord &step = DebugResumeState(state);
+    return step.flag == 1 || step.mode == 1;
+}
+
+const int ArrayAccessFailed = -0x289;
+
+static __forceinline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
+                                                const CVirtualMachine &vm)
+{
+    if (curPc == -1)
+        return true;
+    if (extra && SingleStepping(extra))
+    {
+        int line = DebugResumeState(extra).dbg->FindLine(curPc, 1);
+        if (line != -1 && startLine != line &&
+            (DebugResumeState(extra).flag == 1 || (DebugResumeState(extra).mode == 1 && startDepth >= vm.returnDepth)))
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A301B0
+int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extra)
+{
+    int startLine = 0;
+    int startDepth = 0;
+    if (extra && DebugResumeState(extra).dbg && SingleStepping(extra))
+    {
+        startLine = DebugResumeState(extra).dbg->FindLine(*pc, 0);
+        startDepth = returnDepth;
+    }
+
+    const unsigned char *codeBytes = (const unsigned char *)code;
+    for (;;)
+    {
+        if (StopBeforeInstruction(*pc, extra, startLine, startDepth, *this))
+            break;
+        if (*pc + 1 >= codeSize)
+        {
+            return Scripting::VMError::IPOutOfCodeSegment;
+        }
+
+        instructionCount++;
+        if (instructionCount >= 0x20000)
+        {
+            return Scripting::VMError::TooManyInstructions;
+        }
+
+        int opcode = (signed char)codeBytes[*pc];
+        int subtype = (signed char)codeBytes[*pc + 1];
+
+        if (profiling)
+        {
+            Clock::Microseconds();
+        }
+
+        switch (opcode)
+        {
+        // Push a bytecode constant.
+        case Scripting::VMOpcode::Const: {
+            if (subtype == Scripting::ScriptType::Int)
+            {
+                int val = ReadBE32(codeBytes + *pc, 2);
+                if (!StackPushInteger(val))
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+                *pc += 6;
+                break;
+            }
+            else if (subtype == Scripting::ScriptType::Object)
+            {
+                int val = ReadBE32(codeBytes + *pc, 2);
+                unsigned int obj = 0xffffffff;
+                if (val == 1)
+                {
+                    obj = 0xffffffff;
+                }
+                else if (val == 0 && selfValid[nestingLevel] == 1)
+                {
+                    obj = selfId[nestingLevel];
+                }
+                if (!StackPushObject(obj))
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+                *pc += 6;
+            }
+            else if (subtype == Scripting::ScriptType::Float)
+            {
+                int raw = ReadBE32(codeBytes + *pc, 2);
+                float val = *(float *)&raw;
+                if (!StackPushFloat(val))
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+                *pc += 6;
+            }
+            else if (subtype == Scripting::ScriptType::String || subtype == Scripting::ScriptType::Resource)
+            {
+                short len = ReadBE16(codeBytes + *pc, 2);
+                stringScratch.ReserveIfAboveSize(len + 1);
+                if (stringScratch.size() < (unsigned int)(len + 1))
+                {
+                    stringScratch.resize(len + 1);
+                }
+                int i = 0;
+                for (; i < len; i++)
+                {
+                    *(unsigned char *)stringScratch.At(i) = codeBytes[*pc + 4 + i];
+                }
+                *(unsigned char *)stringScratch.At(len) = 0;
+                ECBase::ECString str((const char *)stringScratch.At(0));
+                int ok;
+                if (subtype == Scripting::ScriptType::String)
+                {
+                    ok = StackPushString(&str);
+                }
+                else
+                {
+                    ok = StackPushResource(&str);
+                }
+                if (!ok)
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+                *pc += i + 4;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            break;
+        }
+
+        // Adjust the operand stack by a byte displacement.
+        case Scripting::VMOpcode::MoveSP: {
+            int offset = ReadBE32(codeBytes + *pc, 2);
+            stack.Truncate(stack.sp - (-offset >> 2));
+            *pc += 6;
+            break;
+        }
+
+        // Copy cells into an existing stack or base-relative slot.
+        case Scripting::VMOpcode::CopyDownSP:
+        case Scripting::VMOpcode::CopyDownBP: {
+            int offset = ReadBE32(codeBytes + *pc, 2);
+            short size = ReadBE16(codeBytes + *pc, 6);
+            int i = 0;
+            int dst = 0;
+            if (opcode == Scripting::VMOpcode::CopyDownSP)
+            {
+                dst = stack.sp - (-offset >> 2);
+            }
+            else if (opcode == Scripting::VMOpcode::CopyDownBP)
+            {
+                dst = stack.bp - (-offset >> 2);
+            }
+            size >>= 2;
+            if (dst < 0)
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            for (i = 0; i < size; i++)
+            {
+                int src = stack.sp - size;
+                stack.CopyCell(src + i, dst + i);
+            }
+            *pc += 8;
+            break;
+        }
+
+        // Assign an array element.
+        case Scripting::VMOpcode::WriteArray:
+        case 0x31: {
+            int offset = ReadBE32(codeBytes + *pc, 2);
+            short size = ReadBE16(codeBytes + *pc, 6);
+            int idx = 0;
+            if (opcode == Scripting::VMOpcode::WriteArray)
+            {
+                idx = stack.sp - (-offset >> 2);
+            }
+            else if (opcode == 0x31)
+            {
+                idx = stack.bp - (-offset >> 2);
+            }
+            size >>= 2;
+            if (idx < 0 || stack.tags[stack.sp - 1] != Scripting::ScriptType::Int)
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            int elem;
+            if (!StackPopInteger(&elem))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (!stack.WriteArrayElement(stack.sp - size, idx, elem, size))
+            {
+                return ArrayAccessFailed;
+            }
+            *pc += 8;
+            break;
+        }
+
+        // Push the default value for the operand type.
+        case Scripting::VMOpcode::ReserveSpace: {
+            if (subtype == Scripting::ScriptType::Int)
+            {
+                if (!StackPushInteger(0))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if (subtype == Scripting::ScriptType::Float)
+            {
+                if (!StackPushFloat(0.0f))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if (subtype == Scripting::ScriptType::String)
+            {
+                ECBase::ECString s(L"");
+                if (!StackPushString(&s))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if (subtype == Scripting::ScriptType::Resource)
+            {
+                WStringBox s;
+                if (!StackPushResource((ECBase::ECString *)&s))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if (subtype == Scripting::ScriptType::Object)
+            {
+                if (!StackPushObject(-1))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if (subtype >= 0x10 && subtype <= 0x19)
+            {
+                if (!StackPushEngineStructure(subtype - 0x10, 0))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else if ((subtype >= 0x40 && subtype <= 0x59) || subtype == 0x44)
+            {
+                if (!StackPushNewArray(subtype))
+                    return Scripting::VMError::StackOverflow;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            *pc += 2;
+            break;
+        }
+
+        // Copy cells onto the top of the operand stack.
+        case Scripting::VMOpcode::CopyTopSP:
+        case Scripting::VMOpcode::CopyTopBP: {
+            int offset = ReadBE32(codeBytes + *pc, 2);
+            short size = ReadBE16(codeBytes + *pc, 6);
+            int src = 0;
+            if (opcode == Scripting::VMOpcode::CopyTopSP)
+            {
+                src = stack.sp - (-offset >> 2);
+            }
+            else if (opcode == Scripting::VMOpcode::CopyTopBP)
+            {
+                src = stack.bp - (-offset >> 2);
+            }
+            size >>= 2;
+            if (src < 0)
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            int dst = stack.sp;
+            for (int i = 0; i < size; i++)
+            {
+                stack.CopyCell(src + i, dst + i);
+            }
+            *pc += 8;
+            break;
+        }
+
+        // Read an array element.
+        case Scripting::VMOpcode::ReadArray:
+        case 0x33: {
+            int offset = ReadBE32(codeBytes + *pc, 2);
+            short size = ReadBE16(codeBytes + *pc, 6);
+            int idx = 0;
+            if (opcode == Scripting::VMOpcode::ReadArray)
+            {
+                idx = stack.sp - (-offset >> 2);
+            }
+            else if (opcode == 0x33)
+            {
+                idx = stack.bp - (-offset >> 2);
+            }
+            if (idx < 0)
+                return Scripting::VMError::StackUnderflow;
+
+            if (stack.tags[stack.sp - 1] != Scripting::ScriptType::Int)
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            int elem;
+            if (!StackPopInteger(&elem))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (!stack.ReadArrayElement(idx, stack.sp, elem, (int)size >> 2))
+            {
+                return ArrayAccessFailed;
+            }
+            *pc += 8;
+            break;
+        }
+
+        // Dispatch an engine command.
+        case Scripting::VMOpcode::Action: {
+            short cmdId = ReadBE16(codeBytes + *pc, 2);
+            unsigned char paramCount = codeBytes[*pc + 4];
+            if (!implementer)
+            {
+                return Scripting::VMError::CommandImplementerNotSet;
+            }
+            int err = implementer->ExecuteCommand(cmdId, paramCount);
+            if (err < 0)
+            {
+                return err;
+            }
+            *pc += 5;
+            if (debuggerBreakRequested == 1)
+            {
+                debuggerBreakRequested = 0;
+                if (extra != 0)
+                {
+                    return 0;
+                }
+                RunDebugSession(pc);
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::JumpZero: {
+            int cond;
+            if (!StackPopInteger(&cond))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (cond == 0)
+            {
+                *pc += ReadBE32(codeBytes + *pc, 2);
+            }
+            else
+            {
+                *pc += 6;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::Jump: {
+            *pc += ReadBE32(codeBytes + *pc, 2);
+            break;
+        }
+
+        case Scripting::VMOpcode::Return: {
+            if (!PopReturnAddress(pc))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::CallSub: {
+            int rel = ReadBE32(codeBytes + *pc, 2);
+            *pc += 6;
+            if (!PushReturnAddress(*pc))
+            {
+                return Scripting::VMError::StackOverflow;
+            }
+            *pc += rel - 6;
+            break;
+        }
+
+        // Compare the two top values, including multi-cell structures.
+        case Scripting::VMOpcode::Equal:
+        case Scripting::VMOpcode::NotEqual: {
+            if (subtype != 0x20 && subtype != 0x21 && subtype != 0x22 && subtype != 0x23 && subtype != 0x24 &&
+                (unsigned int)(subtype - 0x30) > 9)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            short byteSize = 4;
+            if (subtype == 0x24)
+            {
+                byteSize = ReadBE16(codeBytes + *pc, 2);
+            }
+            unsigned char eq = 1;
+            int sp = stack.GetDword_0x0();
+            if (sp < ((int)byteSize >> 1))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            byteSize >>= 2;
+            int idx = sp;
+            for (int i = 0; i < byteSize && eq == 1; i++)
+            {
+                idx--;
+                int tag = stack.tags[idx];
+                if (tag == Scripting::ScriptType::Int)
+                {
+                    eq &= static_cast<unsigned char>(stack.values[idx] == stack.values[idx - byteSize]);
+                }
+                else if (tag == Scripting::ScriptType::Float)
+                {
+                    eq &= static_cast<int>(*(float *)&stack.values[idx] == *(float *)&stack.values[idx - byteSize]);
+                }
+                else if (tag == Scripting::ScriptType::Object)
+                {
+                    eq &= static_cast<unsigned char>(stack.values[idx] == stack.values[idx - byteSize]);
+                }
+                else if (tag == Scripting::ScriptType::String || tag == Scripting::ScriptType::Resource)
+                {
+                    ECBase::ECString *left = (ECBase::ECString *)stack.values[idx];
+                    ECBase::ECString *right = (ECBase::ECString *)stack.values[idx - byteSize];
+                    eq &= static_cast<unsigned char>(left->EqualsNoCase(right));
+                }
+                else
+                {
+                    unsigned int st = tag - 0x10;
+                    if (st > 9)
+                    {
+                        return Scripting::VMError::UnknownTypeOnRunTimeStack;
+                    }
+                    void *left = (void *)stack.values[idx];
+                    void *right = (void *)stack.values[idx - byteSize];
+                    if (!implementer)
+                    {
+                        return Scripting::VMError::CommandImplementerNotSet;
+                    }
+                    eq &= static_cast<unsigned char>(implementer->CompareGameDefinedStructure(st, left, right) != 0);
+                }
+            }
+            stack.Truncate(stack.GetDword_0x0() - byteSize * 2);
+            StackPushInteger(opcode == Scripting::VMOpcode::Equal ? eq : !eq);
+            if (subtype == 0x24)
+            {
+                *pc += 4;
+            }
+            else
+            {
+                *pc += 2;
+            }
+            break;
+        }
+
+        // Add scalar or vector operands, or concatenate strings.
+        case Scripting::VMOpcode::Add: {
+            if (subtype == 0x20)
+            {
+                int b, a;
+                if (!StackPopInteger(&b) || !StackPopInteger(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                StackPushInteger(a + b);
+                *pc += 2;
+            }
+            else if (subtype == 0x23)
+            {
+                void *s2;
+                void *s1;
+                if (!StackPeekString(&s2, 0) || !StackPeekString(&s1, 1))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                ECBase::ECString res = *(ECBase::ECString *)s1 + *(ECBase::ECString *)s2;
+                StackPopCells(2);
+                StackPushString(&res);
+                *pc += 2;
+            }
+            else if (subtype == 0x3a)
+            {
+                Math::Vector4f v2(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&v2.x))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                Math::Vector4f v1(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&v1.x))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                Math::Vector4f res;
+                res.v = _mm_add_ps(v1.v, v2.v);
+                StackPushVector(&res.x);
+                *pc += 2;
+            }
+            else if (subtype == 0x25 || subtype == 0x26 || subtype == 0x21)
+            {
+                float b, a;
+                if (subtype == 0x26)
+                {
+                    int ib;
+                    if (!StackPopInteger(&ib))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                    b = (float)ib;
+                }
+                else
+                {
+                    if (!StackPopFloat(&b))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                if (subtype == 0x25)
+                {
+                    int ia;
+                    if (!StackPopInteger(&ia))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                    a = (float)ia;
+                }
+                else
+                {
+                    if (!StackPopFloat(&a))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                float res = a + b;
+                StackPushFloat(res);
+                *pc += 2;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::LogAnd: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (!a || !b)
+            {
+                StackPushInteger(0);
+            }
+            else
+            {
+                StackPushInteger(1);
+            }
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::LogOr: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (!a && !b)
+            {
+                StackPushInteger(0);
+            }
+            else
+            {
+                StackPushInteger(1);
+            }
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::SaveBP: {
+            int oldBp = stack.bp;
+            int oldSp = stack.sp;
+            StackPushInteger(oldBp);
+            stack.bp = oldSp;
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::RestoreBP: {
+            int bp;
+            if (!StackPopInteger(&bp))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            stack.bp = bp;
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::BitOr: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a | b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::BitXor: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a ^ b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::BitAnd: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a & b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::GreaterEqual:
+        case Scripting::VMOpcode::Greater:
+        case Scripting::VMOpcode::Less:
+        case Scripting::VMOpcode::LessEqual: {
+            if (subtype == 0x20)
+            {
+                int b, a;
+                if (!StackPopInteger(&b) || !StackPopInteger(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                if (opcode == Scripting::VMOpcode::GreaterEqual)
+                {
+                    if (!(a >= b))
+                        StackPushInteger(0);
+                    else
+                        StackPushInteger(1);
+                }
+                else if (opcode == Scripting::VMOpcode::LessEqual)
+                {
+                    if (!(a <= b))
+                        StackPushInteger(0);
+                    else
+                        StackPushInteger(1);
+                }
+                else if (opcode == Scripting::VMOpcode::Greater)
+                {
+                    if (!(a > b))
+                        StackPushInteger(0);
+                    else
+                        StackPushInteger(1);
+                }
+                else if (opcode == Scripting::VMOpcode::Less && a < b)
+                {
+                    StackPushInteger(1);
+                }
+                else
+                {
+                    StackPushInteger(0);
+                }
+                *pc += 2;
+                break;
+            }
+            if (subtype == 0x21)
+            {
+                float b, a;
+                if (!StackPopFloat(&b) || !StackPopFloat(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                bool matches;
+                if (opcode == Scripting::VMOpcode::GreaterEqual)
+                    matches = a >= b;
+                else if (opcode == Scripting::VMOpcode::LessEqual)
+                    matches = a <= b;
+                else if (opcode == Scripting::VMOpcode::Greater)
+                    matches = a > b;
+                else if (opcode == Scripting::VMOpcode::Less)
+                    matches = a < b;
+                else
+                    matches = false;
+                if (matches)
+                    StackPushInteger(1);
+                else
+                    StackPushInteger(0);
+                *pc += 2;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::ShiftLeft: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a << b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::ShiftRight: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (a < 0)
+            {
+                StackPushInteger(-(-a >> b));
+            }
+            else
+            {
+                StackPushInteger(a >> b);
+            }
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::UShiftRight: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a >> b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::Sub:
+        case Scripting::VMOpcode::Mul:
+        case Scripting::VMOpcode::Div: {
+            if (subtype == 0x20)
+            {
+                int b, a;
+                if (!StackPopInteger(&b) || !StackPopInteger(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                if (opcode == Scripting::VMOpcode::Sub)
+                {
+                    StackPushInteger(a - b);
+                }
+                else if (opcode == Scripting::VMOpcode::Mul)
+                {
+                    StackPushInteger(a * b);
+                }
+                else
+                {
+                    if (b == 0)
+                    {
+                        return Scripting::VMError::DivideByZero;
+                    }
+                    StackPushInteger(a / b);
+                }
+                *pc += 2;
+            }
+            else if (subtype == 0x25 || subtype == 0x26 || subtype == 0x21)
+            {
+                float b, a;
+                if (subtype == 0x26)
+                {
+                    int ib;
+                    if (!StackPopInteger(&ib))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                    b = (float)ib;
+                }
+                else
+                {
+                    if (!StackPopFloat(&b))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                if (subtype == 0x25)
+                {
+                    int ia;
+                    if (!StackPopInteger(&ia))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                    a = (float)ia;
+                }
+                else
+                {
+                    if (!StackPopFloat(&a))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                if (opcode == Scripting::VMOpcode::Sub)
+                {
+                    float res = a - b;
+                    StackPushFloat(res);
+                }
+                else if (opcode == Scripting::VMOpcode::Mul)
+                {
+                    float res = a * b;
+                    StackPushFloat(res);
+                }
+                else
+                {
+                    if (b == 0.0f)
+                    {
+                        return Scripting::VMError::DivideByZero;
+                    }
+                    float res = a / b;
+                    StackPushFloat(res);
+                }
+                *pc += 2;
+            }
+            else if (subtype == 0x3a)
+            {
+                Math::Vector4f v2(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&v2.x))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                Math::Vector4f v1(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&v1.x))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                if (opcode == Scripting::VMOpcode::Sub)
+                {
+                    Math::Vector4f res;
+                    res.v = _mm_sub_ps(v1.v, v2.v);
+                    StackPushVector(&res.x);
+                }
+                *pc += 2;
+                break;
+            }
+            else if (subtype == 0x3b || subtype == 0x3c)
+            {
+                float s = 0.0f;
+                Math::Vector4f v(0.0f, 0.0f, 0.0f);
+                if (subtype == 0x3b)
+                {
+                    if (!StackPopFloat(&s) || !StackPopVector(&v.x))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                else if (subtype == 0x3c)
+                {
+                    if (!StackPopVector(&v.x) || !StackPopFloat(&s))
+                    {
+                        return Scripting::VMError::StackUnderflow;
+                    }
+                }
+                if (opcode == Scripting::VMOpcode::Mul)
+                {
+                    Math::Vector4f res;
+                    StackPushVector((float *)Vector3::Scale3(&res, &v.x, s));
+                }
+                else if (opcode == Scripting::VMOpcode::Div)
+                {
+                    if (s == 0.0f)
+                    {
+                        return Scripting::VMError::DivideByZero;
+                    }
+                    Math::Vector4f res;
+                    StackPushVector((float *)Vector3::DivideScalar(&res, &v.x, s));
+                }
+                *pc += 2;
+                break;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::Mod: {
+            if (subtype != 0x20)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int b, a;
+            if (!StackPopInteger(&b) || !StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (b == 0)
+            {
+                return Scripting::VMError::DivideByZero;
+            }
+            StackPushInteger(a % b);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::Neg: {
+            if (subtype == Scripting::ScriptType::Int)
+            {
+                int a;
+                if (!StackPopInteger(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                StackPushInteger(-a);
+                *pc += 2;
+            }
+            else if (subtype == Scripting::ScriptType::Float)
+            {
+                float a;
+                if (!StackPopFloat(&a))
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                StackPushFloat(-a);
+                *pc += 2;
+            }
+            else
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            break;
+        }
+
+        case Scripting::VMOpcode::BitNot: {
+            if (subtype != Scripting::ScriptType::Int)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int a;
+            if (!StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(~a);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::LogNot: {
+            if (subtype != Scripting::ScriptType::Int)
+            {
+                return Scripting::VMError::InvalidAuxCode;
+            }
+            int a;
+            if (!StackPopInteger(&a))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            StackPushInteger(a == 0 ? 1 : 0);
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::StoreStateAll: {
+            resumeAddress = *pc + subtype;
+            stateGlobalsBytes = 0;
+            stateLocalsBytes = 0;
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::StoreState: {
+            resumeAddress = *pc + subtype;
+            int globals = ReadBE32(codeBytes + *pc, 2);
+            int locals = ReadBE32(codeBytes + *pc, 6);
+            stateGlobalsBytes = globals;
+            stateLocalsBytes = locals;
+            *pc += 10;
+            break;
+        }
+
+        case 0x34: {
+            resumeAddress = *pc + subtype;
+            stateGlobalsBytes = 0;
+            stateLocalsBytes = 0;
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::JumpNonZero: {
+            int cond;
+            if (!StackPopInteger(&cond))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            if (cond != 0)
+            {
+                *pc += ReadBE32(codeBytes + *pc, 2);
+            }
+            else
+            {
+                *pc += 6;
+            }
+            break;
+        }
+
+        // Discard part of the stack while retaining a span of cells.
+        case Scripting::VMOpcode::Destruct: {
+            short destroy = ReadBE16(codeBytes + *pc, 2) >> 2;
+            short offset = ReadBE16(codeBytes + *pc, 4) >> 2;
+            short save = ReadBE16(codeBytes + *pc, 6) >> 2;
+            int sp = stack.GetDword_0x0();
+            if (offset + save < destroy)
+            {
+                sp = sp + (offset - destroy) + save;
+                stack.Truncate(sp);
+            }
+            if (offset > 0)
+            {
+                int off = offset;
+                for (int i = sp - offset - save; i < sp - offset; i++)
+                {
+                    stack.CopyCell(i + off, i);
+                }
+                stack.Truncate(stack.GetDword_0x0() - offset);
+            }
+            *pc += 8;
+            break;
+        }
+
+        case Scripting::VMOpcode::DecSP:
+        case Scripting::VMOpcode::IncSP:
+        case Scripting::VMOpcode::DecBP:
+        case Scripting::VMOpcode::IncBP: {
+            if (subtype == Scripting::ScriptType::Int)
+            {
+                int offset = ReadBE32(codeBytes + *pc, 2);
+                int idx = 0;
+                if (opcode == Scripting::VMOpcode::IncSP || opcode == Scripting::VMOpcode::DecSP)
+                {
+                    idx = stack.sp - (-offset >> 2);
+                }
+                else if (opcode == Scripting::VMOpcode::IncBP || opcode == Scripting::VMOpcode::DecBP)
+                {
+                    idx = stack.bp - (-offset >> 2);
+                }
+                if (idx < 0)
+                {
+                    return Scripting::VMError::StackUnderflow;
+                }
+                if (opcode == Scripting::VMOpcode::IncSP || opcode == Scripting::VMOpcode::IncBP)
+                {
+                    stack.AddToInteger(idx, 1);
+                }
+                else
+                {
+                    stack.AddToInteger(idx, -1);
+                }
+            }
+            *pc += 6;
+            break;
+        }
+
+        case 0x2e: {
+            float sec;
+            CVirtualMachineScript *cmd;
+            if (!StackPopFloat(&sec) || !StackPopCommand(&cmd))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            CVirtualMachineScript *command = cmd;
+            if (!implementer->WaitFor(command, sec))
+            {
+                delete command;
+            }
+            else
+            {
+                balancedRun = 0;
+            }
+            *pc += 2;
+            break;
+        }
+
+        case 0x2f: {
+            int delay;
+            if (!StackPopInteger(&delay))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            delay += implementer->GetWaitUntilDelay();
+            if (!StackPushInteger(delay))
+            {
+                return Scripting::VMError::StackOverflow;
+            }
+            CVirtualMachineScript *cmd;
+            if (!StackPopCommand(&cmd))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            CVirtualMachineScript *command = cmd;
+            if (!implementer->WaitUntil(command, delay))
+            {
+                delete command;
+                return 0;
+            }
+            if (implementer->vf40() == 0)
+            {
+                if (!StackPushInteger(0))
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+                balancedRun = 0;
+            }
+            else
+            {
+                delete command;
+                if (!StackPushInteger(1))
+                {
+                    return Scripting::VMError::StackOverflow;
+                }
+            }
+            *pc += 2;
+            break;
+        }
+
+        case 0x36: {
+            int val;
+            float sec;
+            if (!StackPopInteger(&val) || !StackPopFloat(&sec))
+            {
+                return Scripting::VMError::StackUnderflow;
+            }
+            implementer->vf3C((int)(sec * 1000.0));
+            if (!StackPushInteger(val))
+            {
+                return Scripting::VMError::StackOverflow;
+            }
+            *pc += 2;
+            break;
+        }
+
+        case Scripting::VMOpcode::Nop: {
+            *pc += 2;
+            break;
+        }
+
+        case 0x35:
+            return 0;
+
+        default:
+            return Scripting::VMError::InvalidOpCode;
+        }
+    }
+    return Scripting::VMError::Success;
+}
+
 // From src/Scripting/0x00A31D00_CVirtualMachine_RunLoadedScript.cpp
 // FUNCTION: 0x00A31D00
 int CVirtualMachine::RunLoadedScript(int param, char keep)
@@ -724,9 +1934,9 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                 int after = stack.GetDword_0x0();
                 if (after == count + 1)
                 {
-                    if (stack.tags[count] == 3)
+                    if (stack.tags[count] == Scripting::ScriptType::Int)
                     {
-                        returnType = 3;
+                        returnType = Scripting::ScriptType::Int;
                         returnValue = stack.values[count];
                     }
                     stack.Truncate(count);

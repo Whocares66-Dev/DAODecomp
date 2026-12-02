@@ -18,6 +18,12 @@ class FxMasterBoneList
     void FUN_00A19360(FxFaceGraph *graph,
                       FxCompiledFaceGraph *compiled); // 0x00A19360
 
+    // Base pose of bone index (the entry's own bone).
+    __forceinline const FxBone &GetRefBone(unsigned int index) const
+    {
+        return bones.data[index].bone;
+    }
+
     FxArray<FxMasterBoneListEntry> bones; // +0x4
 };
 

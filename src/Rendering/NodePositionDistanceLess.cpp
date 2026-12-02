@@ -26,8 +26,8 @@ bool NodePositionDistanceLess::operator()(Node *a, Node *b)
     pb.x = 0.0f;
     pb.y = 0.0f;
     pb.z = 0.0f;
-    a->unk74(&pa);
-    b->unk74(&pb);
+    a->GetWorldTranslationXYZ(&pa);
+    b->GetWorldTranslationXYZ(&pb);
     __m128 r = *(__m128 *)&ref;
     *(__m128 *)&ref = _mm_sub_ps(*(__m128 *)&pa, r);
     *(__m128 *)&pb = _mm_sub_ps(*(__m128 *)&pb, r);

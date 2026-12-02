@@ -14,16 +14,6 @@ void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
 // From src/Data/0x004B1A90_FormatUIntToWString.cpp
 typedef std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WStringStream;
 
-class String
-{
-  public:
-    int unk0;
-    int buf[4];
-    int length;
-    unsigned capacity;
-    static void IntToText(int *value, void *out);
-};
-
 struct IntToTextFrame
 {
     int ssStorage[0x15];

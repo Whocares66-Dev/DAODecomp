@@ -3,8 +3,15 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 
+// FUNCTION: 0x0099B5D0
 GASObjectInterface::GASObjectInterface()
 {
+}
+
+// FUNCTION: 0x0099ADD0
+GASFunctionRef GASObjectInterface::ToFunction()
+{
+    return GASFunctionRef();
 }
 
 extern const GASValue UnsetValue;
@@ -16,12 +23,6 @@ void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::op
     const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x00920440 GASObject::Set__proto__
-#pragma inline_depth(0)
-void EmitGASObject_SetPrototype(GASObject *object, GASStringContext *context, GASObject *prototype)
-{
-    object->GASObject::Set__proto__(context, prototype);
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x00920690
 bool GASObject::DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const
@@ -36,8 +37,6 @@ template void GASObject::MemberHash::container::clear();
 // From src/ThirdParty_Scaleform/0x00926390_FUN_00926390.cpp
 // FUNCTION: 0x00926390 std::ghash_set::clear
 template void GASObject::WatchpointHash::container::clear();
-
-// FUNCTION: 0x00981810 GASObject::~GASObject
 
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
 template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
@@ -240,6 +239,19 @@ bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inc
     return false;
 }
 
+// FUNCTION: 0x0099CD30
+bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    MemberHash::iterator it;
+    it = Members.find_CaseCheck(name, psc->IsCaseSensitive());
+    if (it == Members.end())
+        return false;
+    if (it->second.GetMemberFlags().GetDontDelete())
+        return false;
+    Members.remove(name);
+    return true;
+}
+
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
@@ -257,7 +269,24 @@ GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(
     pProto = 0;
 }
 
+// FUNCTION: 0x0099CC40
+GASObject::GASObject(GASStringContext *psc, GASObject *proto) : pWatchpoints(0), ArePropertiesSet(false)
+{
+    Init();
+    Set__proto__(psc, proto);
+}
+
+// FUNCTION: 0x0099CCA0
+GASObject::GASObject(GASEnvironment *penv) : pWatchpoints(0), ArePropertiesSet(false)
+{
+    Init();
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Object));
+}
+
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
+
+// FUNCTION: 0x0099C960 GASStringHash<GASObject::Watchpoint>::find_CaseInsensitive
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseInsensitive(const GASString &);
 
 // Sets a raw member property on GASObject, handling special __proto__,
 // __resolve, and _listeners properties.
@@ -321,6 +350,12 @@ bool GASObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const
         Members.set(name, GASMember(*pval, flags));
     }
     return true;
+}
+
+// FUNCTION: 0x0099D240
+bool GASObject::FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember)
+{
+    return Members.get_CaseCheck(name, pmember, psc->IsCaseSensitive());
 }
 
 // FUNCTION: 0x0099D290

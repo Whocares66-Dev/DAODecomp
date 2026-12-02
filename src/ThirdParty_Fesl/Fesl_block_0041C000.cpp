@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDate.h"
 
 void operator delete(void *) throw();
 extern const char *DAT_00BF1084;
@@ -18,15 +19,6 @@ void __cdecl operator delete(void *) throw();
 namespace Physics
 {
 }
-
-struct FUN_0041CCF0
-{
-    int unk0;
-    int unk4;
-    FUN_0041CCF0(int value);
-};
-
-// Initializes the two fields from an argument and zero.
 
 struct FeslInterface
 {
@@ -57,27 +49,11 @@ struct FeslHolder
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-struct FESL
-{
-    static void *Alloc(unsigned);
-};
 
 namespace ECMemory
 {
 void __cdecl Free(void *p);
 }
-
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-    FeslDate *DeletingDestructor(unsigned char flags);
-};
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0041CD10_FUN_0041CD10.cpp
 // FUNCTION: 0x0041CD10

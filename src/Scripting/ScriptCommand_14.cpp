@@ -37,15 +37,15 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
         ScriptVariableTable *table = 0;
         if (obj->objectType == 4)
         {
-            table = GetVariables(obj->vf08(), &CCArea::variableTable);
+            table = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            table = GetVariables(obj->vf1C(), &CCModule::variableTable);
+            table = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
-        else if (obj->vf18() != 0)
+        else if (obj->AsObject() != 0)
         {
-            table = GetVariables(obj->vf18(), &CCObject::scriptVariables);
+            table = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
         }
         if (table != 0)
         {

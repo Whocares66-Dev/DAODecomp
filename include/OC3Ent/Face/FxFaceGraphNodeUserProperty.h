@@ -35,5 +35,45 @@ class FxFaceGraphNodeUserProperty : public FxNamedObject
     float unk10;               // +0x10 copied through the x87 stack: a float
     FxArray<FxString> strings; // +0x14 (data, capacity, count); 12-byte elements
 };
+
+template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayFields<FxFaceGraphNodeUserProperty>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        if (!length)
+            data = 0;
+        else
+            data = static_cast<FxFaceGraphNodeUserProperty *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxFaceGraphNodeUserProperty> *source)
+    {
+        unsigned length = source->count;
+        FxFaceGraphNodeUserProperty *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxFaceGraphNodeUserProperty *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+
+    ~FxArrayStorage(); // 0x00A140E0, folded with FxArray<FxFaceGraphNodeUserProperty>::Clear
+};
+
+template <>
+__forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
+    : FxArrayStorage<FxFaceGraphNodeUserProperty>(length)
+{
+}
+
+template <> FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other); // 0x00A1A7D0
 } // namespace Face
 } // namespace OC3Ent

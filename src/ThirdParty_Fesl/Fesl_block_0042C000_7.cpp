@@ -45,7 +45,7 @@ struct FeslService
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct Item
+struct FeslItem
 {
     unsigned identifier;
     int unk4, unk8, unkC;
@@ -76,9 +76,9 @@ struct Item
 
 struct Vec
 {
-    Item *first;
-    Item *last;
-    Item *end;
+    FeslItem *first;
+    FeslItem *last;
+    FeslItem *end;
 };
 
 struct Manager
@@ -88,7 +88,7 @@ struct Manager
     int pad10[7];
     Vec items;
 
-    Item *FUN_0042FC80();
+    FeslItem *FUN_0042FC80();
 };
 
 struct TitleParameters
@@ -132,7 +132,7 @@ struct Logger
 
 extern Provider *DAT_00C1DA08;
 extern Logger *DAT_00C1D9E8;
-void __fastcall FUN_0042F740(Item **);
+void __fastcall FUN_0042F740(FeslItem **);
 
 // From src/ThirdParty_Fesl/0x0042CA80_FUN_0042CA80.cpp
 // Serializes player, team and attribute data into a Fesl object.
@@ -182,14 +182,14 @@ void FeslService::FUN_0042CA80(FeslObject *obj, unsigned maxGames, int ranked, i
 // Reuses or appends an outbound transaction slot and assigns it a new
 // identifier.
 // FUNCTION: 0x0042FC80
-Item *Manager::FUN_0042FC80()
+FeslItem *Manager::FUN_0042FC80()
 {
-    Item *result = 0;
+    FeslItem *result = 0;
     Vec *v = &items;
     unsigned n = v->last - v->first;
     for (unsigned i = 0; i < n; ++i)
     {
-        Item *p = &items.first[i];
+        FeslItem *p = &items.first[i];
         if (!p->identifier)
         {
             p->Clear();

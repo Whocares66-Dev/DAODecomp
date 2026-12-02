@@ -31,13 +31,13 @@ class AnimBase
     class TreeClipCache;
     struct TreeRecord
     {
-        TreeRecord() : gadCache(0), eventsCache(0), flags(0), unkC(false), unkD(false)
+        TreeRecord() : gadCache(0), eventsCache(0), flags(0), isOverrideTree(false), unkD(false)
         {
         }
         Map<int, AnimClip *> *gadCache;
         Map<int, ClipEventsEntry *> *eventsCache;
         unsigned int flags;
-        bool unkC;
+        bool isOverrideTree;
         bool unkD;
     };
     static WStringMap<TreeClipCache *> s_treesByName;        // 0x00C4C21C
@@ -76,7 +76,6 @@ class AnimBase
     // for the call (loads the lods into edx); model is
     // AnimModelLods::currentModel ([lods+4]), whose slot 37 (+0x94) it calls
     void CallModelSlot37(Graphics::IBaseObject *model, int arg);
-    void EraseSharedTreeClipCache(void *result);      // 0x00A61FC0
     void FadeInTreeIfSilent(void *tree, float blend); // 0x00A5F250
     void *FindBlendCurve(int idA, int idB, void *treeA,
                          void *treeB);                           // 0x00A5F350
@@ -108,6 +107,9 @@ class AnimBase
                              void *handle); // 0x00A60260
     static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused,
                                      void *appearance); // 0x006A1180
+    // 0x006A1180 as BuildAppearanceModel 0x006C0DE0 calls it: its bool argument is pushed without
+    // widening (the callee's own body takes the dword)
+    static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, bool unused, void *appearance);
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride);                            // 0x006A1470
@@ -162,7 +164,7 @@ class AnimBase
     virtual bool SetFlaggedMeshValue(int v);
     virtual void ForwardModel37(unsigned int arg);
     virtual void UpdateModelLoads();
-    virtual char LodLevelFromBand(int level, int band);
+    virtual char LodLevelFromBand(int level, bool band);
     virtual void ReleaseModelLod(int lod);
     virtual void SetModelFlags(unsigned int bits);
     virtual void ClearModelFlags(unsigned int bits);

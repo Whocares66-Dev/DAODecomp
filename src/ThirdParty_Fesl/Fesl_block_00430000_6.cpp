@@ -291,15 +291,12 @@ namespace FESL
 {
 void Free(void *p, int size);
 }
-namespace Fesl
-{
-class FeslDate
+class FeslHolder
 {
   public:
-    ~FeslDate();
-    FeslDate *vfunction3(unsigned char flags);
+    ~FeslHolder();
+    FeslHolder *vfunction3(unsigned char flags);
 };
-} // namespace Fesl
 
 struct ListData;
 void FUN_004320B0();
@@ -565,9 +562,9 @@ CopyRecord *CopyRecord::FUN_00433760(const RecordData *src)
 
 // From src/ThirdParty_Fesl/0x00433DE0_FUN_00433DE0.cpp
 // FUNCTION: 0x00433DE0
-Fesl::FeslDate *Fesl::FeslDate::vfunction3(unsigned char flags)
+FeslHolder *FeslHolder::vfunction3(unsigned char flags)
 {
-    this->~FeslDate();
+    this->~FeslHolder();
     if ((flags & 1) != 0)
         FESL::Free(this, 0xa8);
     return this;

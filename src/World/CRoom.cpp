@@ -327,7 +327,7 @@ void CRoom::QueueObjectTasks()
             if (i == n - 1)
                 ev = &pendingEvent;
             GraphicsStructures::ConstructObjectTask *task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->unkB0, Stub::ReturnMaxInt(),
+            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, Stub::ReturnMaxInt(),
                                                                ECMemory::GetCurrentPoolId());
             Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             vec->push_back(task);
@@ -591,7 +591,7 @@ void CRoom::CountModelUses(void *counts)
     char *data = static_cast<char *>(placements->Data());
     if (placements->count > 0)
     {
-        char *placement = data + offsetof(EC::ModelPlacement, unkB0);
+        char *placement = data + offsetof(EC::ModelPlacement, objectParams);
         unsigned int remaining = placements->count;
         do
         {
@@ -648,4 +648,273 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
     if (otherRoom != 0)
         return masks.IntersectsRoomMask(&otherRoom->masks);
     return false;
+}
+
+#include "CRoom.h"
+#include "CResRef.h"
+#include "EC/ChunkManager.h"
+#include "EC/ModelPlacementArray.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/Field.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "Resources.h"
+#include <string.h>
+#include <xmmintrin.h>
+
+extern unsigned int DAT_00AF046C;
+
+// The exe calls these out of line.
+template <> void std::vector<unsigned int>::resize(size_type);                 // 0x0063D330
+template <> void std::vector<int>::resize(size_type);                          // 0x005AE960
+template <> void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
+
+namespace Gff4
+{
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+{
+    const char *b = static_cast<const char *>(base);
+    dst[0] = *reinterpret_cast<const float *>(b + offset);
+    dst[1] = *reinterpret_cast<const float *>(b + offset + 4);
+    dst[2] = *reinterpret_cast<const float *>(b + offset + 8);
+    return dst;
+}
+} // namespace Gff4
+
+inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+{
+    unsigned int local[2];
+    Field *field = static_cast<Field *>(valueRef);
+    ListPointer *list = static_cast<ListPointer *>(out);
+    if (field != 0)
+    {
+        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        if (offset != ~0u)
+        {
+            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(local));
+            char *data = reinterpret_cast<char *>(header) + header->dataBase;
+            list->offset = offset;
+            list->data = data;
+            return out;
+        }
+    }
+    list->data = 0;
+    list->offset = ~0u;
+    return out;
+}
+
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
+                                                                       const float *defaultValue)
+{
+    if (valueRef != 0)
+    {
+        unsigned int local[2];
+        unsigned int *p = GetQword_0x0(local);
+        ImageHeader *header = reinterpret_cast<ImageHeader *>(*p);
+        const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
+        const Field *field = static_cast<const Field *>(valueRef);
+        int offset = dataPtr + field->unk08 - base;
+        CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
+        return outVector3;
+    }
+    static_cast<float *>(outVector3)[0] = defaultValue[0];
+    static_cast<float *>(outVector3)[1] = defaultValue[1];
+    static_cast<float *>(outVector3)[2] = defaultValue[2];
+    return outVector3;
+}
+
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
+                                                                                 const void *valueRef,
+                                                                                 const Math::Vector4f &defaultValue)
+{
+    if (valueRef != 0)
+    {
+        unsigned int local[2];
+        unsigned int *p = GetQword_0x0(local);
+        ImageHeader *header = reinterpret_cast<ImageHeader *>(*p);
+        const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
+        const Field *field = static_cast<const Field *>(valueRef);
+        int offset = dataPtr + field->unk08 - base;
+        CopyFloatVector3(&outVector3->x, base, offset);
+        return outVector3;
+    }
+    outVector3->x = defaultValue.x;
+    outVector3->y = defaultValue.y;
+    outVector3->z = defaultValue.z;
+    return outVector3;
+}
+
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
+                                                                           const float *defaultValue)
+{
+    TemplateView buf;
+    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
+    return outVector3;
+}
+
+inline __declspec(noinline) Math::Vector4f Gff4::StructReader::ReadFloatVector3ById(int fieldId,
+                                                                                    const float *defaultValue)
+{
+    Math::Vector4f outVector3;
+    TemplateView buf;
+    ReadFloatVector3(&outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
+    return outVector3;
+}
+
+// FUNCTION: 0x005D3750
+bool CRoom::LoadRml(const CResRef &filename, void *owner)
+{
+    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
+    if (rmlLoaded)
+        return true;
+    if (!filename.IsNotEmpty())
+        return false;
+    ResRef *fileName = const_cast<CResRef &>(filename);
+    Gff4::ListReader placements;
+    Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
+    if (!res.resource)
+        return false;
+    unsigned int size = res.Size();
+    Gff4::ImageView image(res.Data(), size);
+    Gff4::StructReader root = image.GetRootStructReader();
+    {
+        Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+        _mm_store_ps(&positionX, root.ReadFloatVector3ById(Gff4::FieldId::Position, &zero.x).v);
+    }
+    {
+        Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
+        Math::Vector4f rotation;
+        Math::Vector4f *rot = static_cast<Math::Vector4f *>(
+            root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, static_cast<void *>(&identity)));
+        rotationX = rot->x;
+        rotationY = rot->y;
+        rotationZ = rot->z;
+        rotationW = rot->w;
+    }
+    if (chunks)
+    {
+        Math::Vector4f lo, hi;
+        chunks->GetRoomBoundsMin(&lo, roomId);
+        chunks->GetRoomBoundsMax(&hi, roomId);
+        SetBounds(&lo, &hi);
+        Math::Vector4f sum;
+        sum.v = _mm_add_ps(lo.v, hi.v);
+        Math::Vector4f center;
+        _mm_store_ps(&layoutBoundsCenter.x,
+                     static_cast<Math::Vector4f *>(Vector3::DivideScalar(&center, &sum, 2.0f))->v);
+    }
+    unsigned char byteDefault = 1;
+    Gff4::Field *shadowField = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowEnabled);
+    dynShadowEnabled = static_cast<signed char>(root.ReadByte(shadowField, &byteDefault)) > 0;
+    if (root.GetTemplateView().FindFieldById(Gff4::FieldId::DynamicShadowVectorGame))
+    {
+        const Math::Vector4f *unit = Math::Vector4f::UnitZW();
+        Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
+        dynShadowDirection = root.ReadFloatVector4ById(Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
+    }
+    else
+    {
+        root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
+        const Vector3 *unit = Vector3::UnitZ();
+        Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
+        Vector3 direction;
+        root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);
+        dynShadowDirection = Math::Vector4f(direction.x, direction.y, direction.z, 0.0f);
+    }
+    {
+        root.ReadListById(&placements, Gff4::FieldId::EnvRoomModelList);
+        unsigned int count = placements.first ? *placements.first : 0;
+        modelPlacements.SetSize(count);
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::StructReader item = placements.GetStructElement(i);
+            ReadModelPlacement(&item, static_cast<EC::ModelPlacement *>(modelPlacements.GetAt(i)));
+        }
+    }
+    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
+    unsigned int placementCount = modelPlacements.count;
+    objects->resize(placementCount);
+    NoOp();
+    {
+        Gff4::StructReader::ListPointer list;
+        {
+            Gff4::StructReader::ListPointer tmp;
+            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomVisibilityList));
+            list = tmp;
+        }
+        unsigned int count =
+            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        visibilityList.resize(count);
+        if (count > 0)
+        {
+            const void *src = list.data + list.offset + sizeof(unsigned int);
+            memcpy(visibilityList.Begin(), src, count * sizeof(unsigned int));
+        }
+    }
+    {
+        Gff4::StructReader::ListPointer list;
+        {
+            Gff4::StructReader::ListPointer tmp;
+            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomConnectivityList));
+            list = tmp;
+        }
+        unsigned int count =
+            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        connectivityList.resize(count);
+        if (count > 0)
+        {
+            const void *src = list.data + list.offset + sizeof(unsigned int);
+            memcpy(connectivityList.Begin(), src, count * sizeof(unsigned int));
+        }
+    }
+    {
+        Gff4::StructReader::ListPointer list;
+        {
+            Gff4::StructReader::ListPointer tmp;
+            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomLightVisList));
+            list = tmp;
+        }
+        unsigned int count =
+            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        lightVisList.resize(count);
+        if (count > 0)
+        {
+            const void *src = list.data + list.offset + sizeof(int);
+            memcpy(lightVisList.Begin(), src, count * sizeof(int));
+        }
+    }
+    byteDefault = 0;
+    Gff4::Field *fogEnabled = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogEnabled);
+    if (root.ReadByte(fogEnabled, &byteDefault))
+    {
+        Math::Vector4f black(0.0f, 0.0f, 0.0f);
+        Math::Vector4f color;
+        root.ReadFloatVector3(&color, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogColor), black);
+        SetFogColor(color);
+        Vector3 fog;
+        fog.x = 0.0f;
+        {
+            Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogMinDistance);
+            fog.x = root.ReadFloat(field, &fog.x);
+        }
+        SetFogMinDistance(fog.x);
+        fog.x = 0.0f;
+        {
+            Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogMaxDistance);
+            fog.x = root.ReadFloat(field, &fog.x);
+        }
+        SetFogMaxDistance(fog.x);
+        fog.x = 0.0f;
+        {
+            Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogMaxIntensity);
+            fog.x = root.ReadFloat(field, &fog.x);
+        }
+        SetFogMaxIntensity(fog.x);
+    }
+    rmlLoaded = true;
+    return true;
 }

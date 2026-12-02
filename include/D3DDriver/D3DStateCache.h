@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <d3d9.h>
-#include "../ECBase/ECDynArray.h"
+#include "ECBase/ECDynArray.h"
 namespace D3DDriver
 {
 struct D3DStateChange
@@ -50,9 +50,13 @@ class D3DDeviceStateBlock
 {
   public:
     IDirect3DVertexShader9 *shader;
-    int pad8[0x1140 / 4];
+    BOOL vertexBool[16];
+    float vertexFloat[256][4];
+    int vertexInt[16][4];
     IDirect3DPixelShader9 *pixel;
-    int pad114c[0xf40 / 4];
+    BOOL pixelBool[16];
+    float pixelFloat[224][4];
+    int pixelInt[16][4];
     int rs[210];
     IDirect3DBaseTexture9 *tex[16];
     int tss[528];
@@ -61,7 +65,11 @@ class D3DDeviceStateBlock
     StreamSlot slots[16];
     int freq[16];
     IDirect3DIndexBuffer9 *indices;
-    D3DDeviceStateBlock();
+    D3DDeviceStateBlock()
+    {
+        Reset();
+    }
+    void Reset(); // 0x0086E490
     __forceinline D3DDeviceStateBlock(int)
     {
         int *p = &slots[0].a;
@@ -72,7 +80,7 @@ class D3DDeviceStateBlock
             p[2] = 0;
             p += 3;
         }
-        this->D3DDeviceStateBlock::D3DDeviceStateBlock();
+        Reset();
     }
 };
 class D3DStateStamps
@@ -80,7 +88,11 @@ class D3DStateStamps
   public:
     int vs, ps, rs[210], tex[16], tss[528], ss[224], decl, stream[32];
     unsigned int serial;
-    D3DStateStamps();
+    D3DStateStamps()
+    {
+        Reset();
+    }
+    void Reset(); // 0x0086E580
 };
 class D3DStateCache
 {
@@ -118,28 +130,29 @@ class D3DStateCache
     void Reset(void *);
     __forceinline void ApplyRenderState(IDirect3DDevice9 *dev, int state)
     {
-        dev->SetRenderState((D3DRENDERSTATETYPE)state, second.rs[state]);
+        IDirect3DDevice9_SetRenderState(dev, (D3DRENDERSTATETYPE)state, second.rs[state]);
     }
     __forceinline void ApplyTexture(IDirect3DDevice9 *dev, int stage)
     {
-        dev->SetTexture(stage, second.tex[stage]);
+        IDirect3DDevice9_SetTexture(dev, stage, second.tex[stage]);
     }
     __forceinline void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, int type)
     {
-        dev->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)type, second.tss[stage * 33 + type]);
+        IDirect3DDevice9_SetTextureStageState(dev, stage, (D3DTEXTURESTAGESTATETYPE)type,
+                                              second.tss[stage * 33 + type]);
     }
     __forceinline void ApplySamplerState(IDirect3DDevice9 *dev, int stage, int type)
     {
-        dev->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)type, second.ss[stage * 14 + type]);
+        IDirect3DDevice9_SetSamplerState(dev, stage, (D3DSAMPLERSTATETYPE)type, second.ss[stage * 14 + type]);
     }
     __forceinline void ApplyStreamSource(IDirect3DDevice9 *dev, int stream)
     {
         StreamSlot &slot = second.slots[stream];
-        dev->SetStreamSource(stream, slot.vb, slot.offset, slot.stride);
+        IDirect3DDevice9_SetStreamSource(dev, stream, slot.vb, slot.offset, slot.stride);
     }
     __forceinline void ApplyStreamSourceFreq(IDirect3DDevice9 *dev, int stream)
     {
-        dev->SetStreamSourceFreq(stream, second.freq[stream]);
+        IDirect3DDevice9_SetStreamSourceFreq(dev, stream, second.freq[stream]);
     }
     __forceinline int GetTextureStage(int stage, int type)
     {

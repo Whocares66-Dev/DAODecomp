@@ -10,6 +10,7 @@
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
+#include "ECBase/ECStaticArray.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "Stub.h"
@@ -17,6 +18,9 @@
 #include "Math/Float4.h"
 #include "CRoom.h"
 #include "ECMemory/Pools.h"
+#include "IGUISystem.h"
+#include "LodManager.h"
+#include "Graphics/ICamera.h"
 #include <math.h>
 
 extern ECBase::ECString g_emptyString;
@@ -66,7 +70,7 @@ EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, co
     EC::CExteriorChunk *chunk = new EC::CExteriorChunk(id, cellIndex, name);
     if (chunk != 0)
     {
-        chunk->unk10 = reinterpret_cast<int>(this);
+        chunk->chunkManager = this;
         chunk->EnsureFrameBufferEffects();
         return chunk;
     }
@@ -295,7 +299,7 @@ IRoomLayout *EC::ChunkManager::NewRoom(int index, int roomId)
     {
         room->poolIds[0] = poolId;
         room->poolIds[2] = gpuPoolId;
-        room->unk10 = reinterpret_cast<int>(this);
+        room->chunkManager = this;
         room->EnsureFrameBufferEffects();
     }
     return room;
@@ -378,18 +382,9 @@ void EC::ChunkManager::LoadInteriorRooms()
             if (room != 0)
             {
 
-                struct
-                {
-                    short pad;
-                    CResRef filename;
-                    CResRef lowered;
-                } refs;
-
-                CResRef roomName(GetRoomName(roomId));
-                room->name.CopyLowered(&refs.lowered, &roomName);
+                room->SetName(GetRoomName(roomId));
                 ECBase::ECString filename = GetRoomName(roomId) + L".rml";
-                refs.filename.CResRef::CResRef(filename);
-                room->LoadRml(&refs.filename, this);
+                room->LoadRml(filename, this);
                 if (room->loadState != 3)
                 {
                     RoomRef(rooms, key) = room;
@@ -451,7 +446,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     {
         LoadInteriorRooms();
     }
-    reinterpret_cast<unsigned char *>(&this->scene->umbraScene->pad[18])[0] = b74;
+    this->scene->umbraScene->cutoffEnabled = b74;
     flag510 = true;
 }
 
@@ -904,6 +899,62 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     areaAtmosphere.operator=(&liveAtmosphere);
 }
 
+// FUNCTION: 0x005D0950
+void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
+{
+    typedef ECBase::ECStaticArray<unsigned int> Subset;
+    Gff4::ListReader list;
+    {
+        Gff4::TemplateView view;
+        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0xed8));
+    }
+    if (!list.first)
+        return;
+    const unsigned int subsetCount = *list.first;
+    if (!subsetCount)
+        return;
+
+    unsigned int indexCount;
+    {
+        unsigned int fallback = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xeda);
+        indexCount = reader->ReadDword(field, &fallback);
+    }
+    // The subset table and all its light indices share one allocation.
+    const unsigned int bytes = subsetCount * sizeof(Subset) + indexCount * sizeof(unsigned int);
+    // VC8 reuses the incoming pointer slot for the allocation after the last root read.
+    reader = static_cast<Gff4::StructReader *>(::operator new(bytes));
+    Subset *subsets = reinterpret_cast<Subset *>(reader);
+    unsigned int *nextIndex = reinterpret_cast<unsigned int *>(subsets + subsetCount);
+    for (unsigned int i = 0; i < subsetCount; ++i)
+    {
+        Gff4::StructReader element = list.GetStructElement(i);
+        Gff4::TemplateView view;
+        Gff4::StructReader::ListPointer listRef;
+        element.MakeListReader(&listRef, element.GetTemplateView(&view)->FindFieldById(0xed9));
+        const char *base = listRef.data;
+        const unsigned int offset = listRef.offset;
+        const unsigned int count =
+            base && offset != 0xffffffffu ? *reinterpret_cast<const unsigned int *>(offset + base) : 0;
+        Subset &subset = subsets[i];
+        subset.count = count;
+        if (count == 0)
+        {
+            subset.data = 0;
+            continue;
+        }
+        subset.data = nextIndex;
+        // The values follow the list's own count word.
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            *nextIndex++ = Gff4::ReadDwordAt(listRef.data, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
+        }
+    }
+    p4a0 = reader;
+    p4a4 = subsetCount;
+}
+
 // FUNCTION: 0x005D0C80
 void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
 {
@@ -931,4 +982,163 @@ ECBase::ECString &EC::ChunkManager::GetRoomName(int roomId)
 int EC::ChunkManager::GetRoomIdOfCell(int key)
 {
     return roomIdOfCell.FindValue(key);
+}
+
+extern "C" unsigned long __stdcall GetTickCount();
+extern LodManager g_lodManager;
+namespace AreaLayout
+{
+namespace Update
+{
+extern bool s_treeUpdateEnabled;
+}
+} // namespace AreaLayout
+
+static __forceinline EC::ITimer *GetGameTimer(EclipseGame *game)
+{
+    return game->timerB4;
+}
+
+template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
+{
+    if (!this->empty())
+        return &this->front();
+    return 0;
+}
+
+// FUNCTION: 0x005CA1B0
+void EC::ChunkManager::Update()
+{
+    s_instance = this;
+    const unsigned int now = GetTickCount();
+    const unsigned int elapsedMs = now - f540;
+    const float dt = (elapsedMs * 0.001f) > 0.1f ? 0.1f : (elapsedMs * 0.001f);
+    f540 = now;
+    if (!flag510 || !AreaLayout::Update::s_treeUpdateEnabled)
+        return;
+
+    if (f534)
+    {
+        f534->UpdateModels();
+        if (!g_clientExoApp->pausedFlag.Get())
+        {
+            if (EclipseGame::Get())
+            {
+                f534->UpdateWinds(GetGameTimer(EclipseGame::Get())->GetDeltaSeconds());
+            }
+            else
+            {
+                f534->UpdateWinds(dt);
+            }
+        }
+    }
+
+    if (!f580)
+    {
+        const Math::Vector4f *point = &streamPoint;
+        Math::Vector4f previousPosition(point->x, point->y, point->z);
+        if (useViewers)
+        {
+            ChunkViewer **list = viewers.Begin();
+            unsigned int count = viewers.InlineSize();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                if (list[i]->active)
+                {
+                    streamPoint.v = list[i]->position.v;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            if (camera)
+                camera->GetPosition(&streamPoint.x);
+        }
+        if (!f581 && !g_clientExoApp->GetGameMode() &&
+            Math::Vector4f::DistanceSquared(&previousPosition, &streamPoint) > s_viewerJumpDistanceSquared)
+        {
+            f583 = false;
+            f581 = true;
+            DAT_00C33C80 = 1;
+            f584 = false;
+            f582 = g_clientExoApp->pausedFlag.Get();
+            g_clientExoApp->SetPaused(true, false);
+        }
+    }
+
+    IRoomLayout **roomList = rooms.GetData();
+    unsigned int count = rooms.Size();
+    if (!count)
+        return;
+
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        IRoomLayout *room = roomList[i];
+        if (room)
+            room->Update(dt, this);
+    }
+
+    if (f508)
+    {
+        int state;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            IRoomLayout *room = roomList[i];
+            if (room && room->loadState != 3)
+            {
+                f508->Decide(reinterpret_cast<Layout *>(this), 0, reinterpret_cast<Chunk *>(room), &state);
+                room->SetState(state, this, 0);
+            }
+        }
+    }
+    else if (f50C)
+    {
+        int state = 0;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            IRoomLayout *room = roomList[i];
+            if (room && room->loadState != 3)
+            {
+                f50C->Update(this);
+                f50C->DecideRoomState(this, room, &state);
+                if (state)
+                    room->SetState(state, this, 0);
+            }
+        }
+    }
+    else
+    {
+        UpdateRoomStates();
+    }
+
+    if (f581)
+    {
+        if (!f584)
+        {
+            g_lodManager.Update(1000.0f);
+            f584 = true;
+        }
+        const unsigned char lodPending = static_cast<unsigned char>(g_lodManager.updatePending);
+        const int pending = lodPending > CountPendingRooms() ? static_cast<unsigned char>(g_lodManager.updatePending)
+                                                             : CountPendingRooms();
+        if (!f583 && pending > 0)
+        {
+            g_clientExoApp->guiSystem->ShowScene(0x21);
+            f583 = true;
+        }
+        if (!pending)
+        {
+            f581 = false;
+            DAT_00C33C80 = 0;
+            if (f583)
+            {
+                g_clientExoApp->guiSystem->CloseScene(0x21);
+                f583 = false;
+            }
+            if (!f582)
+                g_clientExoApp->SetPaused(false, false);
+        }
+    }
 }

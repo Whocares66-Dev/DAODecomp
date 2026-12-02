@@ -3,35 +3,26 @@
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 #include "Multithreading/TaskQueue.h"
+#include "Stub.h"
 #undef Yield
 
 // These VC8 instantiations are called out of line by the executable.
-template <> std::basic_string<wchar_t>::basic_string(const wchar_t *);
-template <> std::basic_string<wchar_t>::~basic_string();
 template <> std::vector<Multithreading::Thread *>::vector(unsigned int);
+template <> void std::vector<Multithreading::Thread *>::_Tidy() throw();
 template <> __declspec(noalias) void std::vector<Multithreading::Thread *>::push_back(Multithreading::Thread *const &);
 
 template <> std::vector<Multithreading::TaskQueue *>::vector(unsigned int);
+template <> void std::vector<Multithreading::TaskQueue *>::_Tidy() throw();
 template <>
 __declspec(noalias) void std::vector<Multithreading::TaskQueue *>::push_back(Multithreading::TaskQueue *const &);
 
-inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : std::vector<TaskQueue *>(count)
+inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {
 }
-Multithreading::TaskQueueVector::~TaskQueueVector()
+__forceinline Multithreading::TaskQueueVector::~TaskQueueVector()
 {
 }
 
-namespace ECBase
-{
-template <class T> class ECDynArray
-{
-  public:
-    T *Back();
-    void DeleteAllVirtual(unsigned char);
-    static T s_default;
-};
-} // namespace ECBase
 namespace Multithreading
 {
 void Yield();
@@ -50,258 +41,20 @@ struct ThreadNameInfo
     unsigned int dwFlags;
 };
 void *__cdecl memset(void *, int, unsigned int);
-extern Multithreading::TaskQueue *DAT_00C2B594;
 
 inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefault()
 {
     if (size() > 0)
-        return (*this)[0];
-    return DAT_00C2B594;
+        return ElementAt(0);
+    return ECBase::ECDynArray<TaskQueue *>::s_default;
 }
-namespace Multithreading
-{
-template <class T> class ThreadArrayView
-{
-  public:
-    int unk0;
-    T *first;
-    T *last;
-    T *limit;
-    class iterator
-    {
-      public:
-        ThreadArrayView *cont;
-        T *ptr;
-        __forceinline iterator(T *p, ThreadArrayView *v)
-        {
-            if (!(v == 0 || (v->first <= p && p <= v->last)))
-                _invalid_parameter_noinfo();
-            cont = v;
-            ptr = p;
-        }
-        __forceinline T &operator*() const
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr < cont->last))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-        __forceinline iterator &operator+=(int off)
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr + off <= cont->last && ptr + off >= cont->first))
-                _invalid_parameter_noinfo();
-            ptr += off;
-            return *this;
-        }
-        __forceinline iterator operator-(int off) const
-        {
-            iterator tmp = *this;
-            return tmp += -off;
-        }
-    };
-    unsigned size() const
-    {
-        return first == 0 ? 0 : last - first;
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    iterator begin()
-    {
-        return iterator(first, this);
-    }
-    iterator end()
-    {
-        return iterator(last, this);
-    }
-    T &front()
-    {
-        return *begin();
-    }
-    T &back()
-    {
-        return *(end() - 1);
-    }
-    T *Begin()
-    {
-        return !empty() ? &front() : 0;
-    }
-    T *End()
-    {
-        return !empty() ? &back() + 1 : 0;
-    }
-};
-class QueueArrayView
-{
-  public:
-    int alval;
-    TaskQueue **first;
-    TaskQueue **last;
-    TaskQueue **endp;
-
-    class iterator
-    {
-      public:
-        QueueArrayView *cont;
-        TaskQueue **ptr;
-        iterator(TaskQueue **p, QueueArrayView *v)
-        {
-            if (!(v == 0 || (v->first <= p && p <= v->last)))
-                _invalid_parameter_noinfo();
-            cont = v;
-            ptr = p;
-        }
-        TaskQueue *&operator*() const
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr < cont->last))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-        iterator &operator+=(int off)
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr + off <= cont->last && ptr + off >= cont->first))
-                _invalid_parameter_noinfo();
-            ptr += off;
-            return *this;
-        }
-        iterator operator-(int off) const
-        {
-            iterator tmp = *this;
-            return tmp += -off;
-        }
-    };
-
-    unsigned size() const
-    {
-        return first == 0 ? 0 : last - first;
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    iterator begin()
-    {
-        return iterator(first, this);
-    }
-    iterator end()
-    {
-        return iterator(last, this);
-    }
-    TaskQueue *&front()
-    {
-        return *begin();
-    }
-    TaskQueue *&back()
-    {
-        return *(end() - 1);
-    }
-
-    TaskQueue **Begin()
-    {
-        return !empty() ? &front() : 0;
-    }
-    TaskQueue **End()
-    {
-        return !empty() ? &back() + 1 : 0;
-    }
-};
-template <class T> class DrainArrayView
-{
-  public:
-    int unk0;
-    T *first;
-    T *last;
-    int unkC;
-    static T s_default;
-    unsigned size() const
-    {
-        if (first == 0)
-            return 0;
-        return last - first;
-    }
-    T &operator[](unsigned i)
-    {
-        if (i < size())
-        {
-            if (i >= size())
-                _invalid_parameter_noinfo();
-            return first[i];
-        }
-        return ECBase::ECDynArray<T>::s_default;
-    }
-    class iterator
-    {
-      public:
-        DrainArrayView *cont;
-        T *ptr;
-        iterator(T *p, DrainArrayView *v)
-        {
-            if (!(v != 0 && v->first <= p && p <= v->last))
-                _invalid_parameter_noinfo();
-            cont = v;
-            ptr = p;
-        }
-        T &operator*() const
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr < cont->last))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-        iterator &operator+=(int off)
-        {
-            if (cont == 0)
-                _invalid_parameter_noinfo();
-            if (!(ptr + off <= cont->last && ptr + off >= cont->first))
-                _invalid_parameter_noinfo();
-            ptr += off;
-            return *this;
-        }
-        iterator operator-(int off) const
-        {
-            iterator tmp = *this;
-            return tmp += -off;
-        }
-    };
-    T &front()
-    {
-        return *iterator(first, this);
-    }
-    T &back()
-    {
-        return *(iterator(last, this) - 1);
-    }
-    T *begin()
-    {
-        return size() ? &front() : 0;
-    }
-    T *end()
-    {
-        return size() ? &back() + 1 : 0;
-    }
-};
-} // namespace Multithreading
-class Stub
-{
-  public:
-    unsigned char flag;
-    unsigned int GetDword_0x4_OfArg(const void *);
-};
 // From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
 // FUNCTION: 0x004010C0
-void Multithreading::ThreadManager::Create()
+Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
 {
     Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
     g_threadManager = local;
+    return local;
 }
 
 // From src/Core/0x004BBD50_Multithreading_ThreadManager_ResetEvent.cpp
@@ -331,6 +84,7 @@ void __stdcall Multithreading::ThreadManager::SetThreadName(unsigned int threadI
     {
         RaiseException(0x406d1388, 0, 4, (ULONG_PTR *)&info);
     }
+    // VC8 emits the filter funclet at 0x004BBDDB.
     __except (EXCEPTION_CONTINUE_EXECUTION)
     {
     }
@@ -365,8 +119,7 @@ bool Multithreading::ThreadManager::IsShuttingDown()
 // FUNCTION: 0x004BC2F0
 void Multithreading::ThreadManager::StartAndWait()
 {
-    for (Thread **cur = ((ThreadArrayView<Thread *> *)&threads)->Begin();
-         cur != ((ThreadArrayView<Thread *> *)&threads)->End(); ++cur)
+    for (Thread **cur = threads.Begin(); cur != threads.End(); ++cur)
     {
         (*cur)->Resume();
     }
@@ -379,8 +132,7 @@ void Multithreading::ThreadManager::StartAndWait()
 void Multithreading::ThreadManager::RequestShutdown()
 {
     event.Set();
-    ThreadArrayView<TaskQueue *> *queues = (ThreadArrayView<TaskQueue *> *)&workerQueues;
-    for (TaskQueue **cur = queues->Begin(); cur != queues->End(); ++cur)
+    for (TaskQueue **cur = workerQueues.Begin(); cur != workerQueues.End(); ++cur)
     {
         (*cur)->sem.Release(1);
     }
@@ -390,7 +142,7 @@ void Multithreading::ThreadManager::RequestShutdown()
 // FUNCTION: 0x004BC6A0
 bool Multithreading::ThreadManager::ClearAllQueues()
 {
-    for (TaskQueue **it = ((QueueArrayView *)&taskQueues)->Begin(); it != ((QueueArrayView *)&taskQueues)->End(); ++it)
+    for (TaskQueue **it = taskQueues.Begin(); it != taskQueues.End(); ++it)
     {
         TaskQueue *s = *it;
         s->mutex.Lock(-1);
@@ -445,9 +197,8 @@ void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int poole
     {
         TaskQueue *queue = new TaskQueue();
         taskQueues.push_back(queue);
-        ECBase::ECDynArray<TaskQueue *> *queues = (ECBase::ECDynArray<TaskQueue *> *)&taskQueues;
-        workerQueues.push_back(*queues->Back());
-        queueByKind[kind] = *queues->Back();
+        workerQueues.push_back(taskQueues.Back());
+        queueByKind[kind] = taskQueues.Back();
         return (void *)kind;
     }
     workerQueues.push_back(taskQueues.FirstOrDefault());
@@ -456,17 +207,14 @@ void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int poole
     return &queue;
 }
 
-// The executable calls the three vector destructors out of line.
-#pragma inline_depth(0)
+// The executable calls the vectors' teardown out of line.
 // From src/Core/0x004BE560_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE560
 Multithreading::ThreadManager::~ThreadManager()
 {
-    ((ECBase::ECDynArray<Thread *> *)&threads)->DeleteAllVirtual(0);
+    threads.DeleteAllVirtual(0);
     taskQueues.DeleteAll(false);
 }
-
-#pragma inline_depth()
 
 // From src/Core/0x004BE610_Multithreading_ThreadManager_QueueTask.cpp
 // FUNCTION: 0x004BE610
@@ -485,9 +233,9 @@ bool Multithreading::ThreadManager::QueueTask(Task *waiter, Task *task)
         return true;
     }
     slot->mutex.Lock(-1);
-    Stub s;
-    s.flag = 0;
-    unsigned int key = s.GetDword_0x4_OfArg(arg);
+    Stub keyExtractor;
+    memset(&keyExtractor, 0, sizeof(keyExtractor));
+    unsigned int key = keyExtractor.GetDword_0x4_OfArg(arg);
     std::deque<Task *> *q = &slot->queues[key];
     q->push_back(waiter);
     slot->mutex.Unlock();
@@ -504,10 +252,10 @@ bool Multithreading::ThreadManager::DrainWorkerQueues()
     for (unsigned i = 0; i < 11; ++i)
         if (i != 1)
             queueByKind[i] = 0;
-    unsigned count = ((DrainArrayView<TaskQueue *> *)&taskQueues)->size();
+    unsigned count = taskQueues.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        TaskQueue *slot = (*(DrainArrayView<TaskQueue *> *)&taskQueues)[i];
+        TaskQueue *slot = taskQueues[i];
         if (slot != saved && slot)
         {
             slot->mutex.Lock(-1);
@@ -520,16 +268,15 @@ bool Multithreading::ThreadManager::DrainWorkerQueues()
             slot->mutex.Unlock();
         }
     }
-    for (Thread **it = ((DrainArrayView<Thread *> *)&threads)->begin();
-         it != ((DrainArrayView<Thread *> *)&threads)->end(); ++it)
+    for (Thread **it = threads.Begin(); it != threads.End(); ++it)
     {
-        if ((!shuttingDown && !(*it)->unk52) || shuttingDown)
+        if ((!shuttingDown && !(*it)->isFirstThread) || shuttingDown)
             (*it)->WaitForExit();
     }
     while (!shuttingDown)
     {
-        Thread *thread = (*(DrainArrayView<Thread *> *)&threads)[0];
-        if (thread->unk52 && thread->unk54)
+        Thread *thread = threads[0];
+        if (thread->isFirstThread && thread->waitingForFinalTask)
             break;
         Yield();
     }
@@ -546,6 +293,6 @@ bool Multithreading::ThreadManager::StopWorkerThreads()
     {
         result = false;
     }
-    ((ECBase::ECDynArray<Thread *> *)&threads)->DeleteAllVirtual(0);
+    threads.DeleteAllVirtual(0);
     return result;
 }

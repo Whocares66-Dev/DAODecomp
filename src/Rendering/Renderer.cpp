@@ -2,6 +2,7 @@
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
 #include "Umbra/Library.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
@@ -34,6 +35,13 @@
 #include "Physics/PhysicsManager.h"
 #include "CClientOptions.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include "Math/VectorUA4f.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#undef FindResource
 
 namespace SpeedTree
 {
@@ -55,15 +63,14 @@ void *__cdecl GetViewState();
 
 namespace Graphics
 {
+void *GetDirectDriver();
 class MaterialPass;
-}
+} // namespace Graphics
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 extern unsigned char g_rendererSceneEnabled;
-extern bool g_finalScenePass;
 
 namespace Graphics
 {
-void __cdecl SelectRenderThreadDriver(bool threaded);
 }
 
 extern unsigned int g_multisampleRequest;
@@ -136,17 +143,119 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     g_mainRenderTarget = t;
     if (t != 0)
     {
-        t->unk8 = 1.0f;
-        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->unkC = 1.0f;
+        t->widthScale = 1.0f;
+        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->heightScale = 1.0f;
         ReleaseRenderTargets(0);
         FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                                     g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);
+                                     g_mainRenderTarget->GetWidth(), g_mainRenderTarget->GetHeight(), 1);
     }
 }
 
 extern CClientOptions *g_ClientOptions;
 extern bool g_lowEndHardwareMode;
 void SetGraphicsDetailLevel(int level);
+
+// FUNCTION: 0x00457DF0
+Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
+{
+    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(gffStruct);
+    FrameBufferEffect *effect = 0;
+    unsigned int index = 0;
+    unsigned int noString;
+    unsigned int typeWord;
+    unsigned int type;
+    Gff4::TemplateView fileNameView;
+
+    Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
+    const wchar_t *fileNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(fileNameField, &index));
+    ECBase::ECString fileName(fileNameText);
+    index = 0;
+    Gff4::Field *effectNameField;
+    {
+        Gff4::TemplateView view;
+        effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
+    }
+    const wchar_t *effectNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(effectNameField, &index));
+    ECBase::ECString effectName(effectNameText);
+
+    if (fileName.size() != 0 && effectName.size() != 0)
+    {
+        ECBase::ECDynArray<FrameBufferEffect *> effects(0);
+        if (LoadFrameBufferEffects(fileName, &effects) != 0)
+        {
+            unsigned int count = effects.InlineSize();
+            unsigned int i = 0;
+            if (count > 0)
+            {
+                for (; i < count; ++i)
+                {
+                    if (effectName.EqualsNoCase(&effects[i]->GetName()) == true)
+                    {
+                        effect = effects[i];
+                        effects.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+            effects.DeleteAll(false);
+            if (effect != 0)
+            {
+                ECBase::ECString resourceName;
+                union {
+                    Gff4::TemplateView listView;
+                    Gff4::ValueRef value;
+                };
+                Gff4::Field *field = reader->GetTemplateView(&listView)->FindFieldById(0x1592);
+                Gff4::ListReader list;
+                reader->ReadList(&list, field);
+                unsigned int elementCount = list.first != 0 ? *list.first : 0;
+                index = 0;
+                if (elementCount > 0)
+                {
+                    noString = 0;
+                    do
+                    {
+                        Gff4::StructReader element = list.GetStructElement(index);
+                        Gff4::TemplateView nameView;
+                        field = element.GetTemplateView(&nameView)->FindFieldById(0x1593);
+                        const wchar_t *name = static_cast<const wchar_t *>(element.ReadStringPtr(field, &noString));
+                        resourceName.Assign(name);
+                        FrameBufferResource *resource = effect->FindResource(&resourceName);
+                        if (resource != 0)
+                        {
+                            Gff4::TemplateView valueView;
+                            field = element.GetTemplateView(&valueView)->FindFieldById(0x1594);
+                            type = *element.GetFieldTypeWord(&typeWord, field);
+                            unsigned int raw = element.GetFieldRawDword(field);
+                            Gff4::ImageHeader *image = element.image;
+                            unsigned int imageSize = element.imageSize;
+                            value.offset = raw;
+                            int kind = resource->kind;
+                            value.block = reinterpret_cast<Gff4::ValueBlock *>(image);
+                            value.unk4 = imageSize;
+                            value.type = type;
+                            switch (kind)
+                            {
+                            case 3:
+                                static_cast<FBFloat32Resource *>(resource)->SetValue(value.ReadFloat());
+                                break;
+                            case 4: {
+                                Math::VectorUA4f v(reinterpret_cast<const Math::VectorUA4f &>(value.ReadVector4()));
+                                reinterpret_cast<Math::VectorUA4f *>(
+                                    static_cast<FBVector4fResource *>(resource)->vecRaw)
+                                    ->Math::VectorUA4f::VectorUA4f(&v);
+                                break;
+                            }
+                            }
+                        }
+                        ++index;
+                    } while (index < elementCount);
+                }
+            }
+        }
+    }
+    return effect;
+}
 
 namespace Renderer
 {
@@ -223,7 +332,7 @@ void Renderer::SelectDepthPath()
     }
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
-    Graphics::GraphicsCapabilitiesDriver *caps = dev->vfunction42();
+    Graphics::GraphicsCapabilitiesDriver *caps = dev->GetCapabilities();
     bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
     if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true)
     {
@@ -246,7 +355,7 @@ void Renderer::Renderer::Destroy(void *obj)
 // FUNCTION: 0x004593F0
 void Renderer::Renderer::SetClearFlags(unsigned int *flags)
 {
-    unk48 = *flags;
+    clearFlags = *flags;
 }
 
 // FUNCTION: 0x00459400
@@ -287,9 +396,9 @@ void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e)
 // FUNCTION: 0x004594D0
 void Renderer::Renderer::ResetDisplay()
 {
-    if (vf34() != 0)
+    if (GetMoviePlayer() != 0)
     {
-        vf34()->SetHidden(true);
+        GetMoviePlayer()->SetHidden(true);
     }
     device->ToggleFullscreen();
     TexManager::TextureManager::Get()->ReloadTextures(true);
@@ -299,10 +408,10 @@ void Renderer::Renderer::ResetDisplay()
         g_graphics->MarkMixGuiMoviesDirty();
     }
     Graphics::MaterialManager::Get()->ReloadShaders();
-    if (vf34() != 0)
+    if (GetMoviePlayer() != 0)
     {
-        vf34()->OnDeviceReset();
-        vf34()->SetHidden(false);
+        GetMoviePlayer()->OnDeviceReset();
+        GetMoviePlayer()->SetHidden(false);
     }
 }
 
@@ -342,7 +451,7 @@ void Renderer::Renderer::DrawPhysicsDebug()
     if (mgr->IsDebugVisualizationEnabled())
     {
         void *context = ::Renderer::GetViewState();
-        Physics::DebugLineBatch::Get()->Draw(field28, context);
+        Physics::DebugLineBatch::Get()->Draw(physicsDebugMaterial, context);
     }
 }
 
@@ -384,12 +493,12 @@ void Renderer::Renderer::CollectResourceFootprint(int arg)
 // FUNCTION: 0x004598A0
 void Renderer::Renderer::Clear()
 {
-    if (unk48 != 0)
+    if (clearFlags != 0)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
         drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
         drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        drv->Clear(unk48);
+        drv->Clear(clearFlags);
     }
 }
 
@@ -472,11 +581,12 @@ void Renderer::Renderer::QueueScreenshot(const ShaderParameter &param)
 // FUNCTION: 0x0045A7E0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6,
                              unsigned char a7, unsigned char a8, bool a9)
-    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), unk3C(0), flag41(1), flag44(1), flag45(a5), flag46(a6),
-      frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0), moviePlayer78(0), flag7C(1)
+    : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
+      flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
+      moviePlayer78(0), flag7C(1)
 {
-    unk4 = D3DDriver::D3DGraphicsDriverManager::Get();
-    if (unk4 != 0 && device != 0)
+    driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
+    if (driverManager != 0 && device != 0)
     {
         if (flag46 == 1)
         {
@@ -486,15 +596,15 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
         {
             surface0C = device->CreateDefaultSwapChain(a9);
         }
-        unk48 = 1;
+        clearFlags = 1;
         if (a7 != 0)
         {
-            unk48 = 3;
+            clearFlags = 3;
             device->SetClearDepth(1.0f);
         }
         if (a8 != 0)
         {
-            unk48 |= 4;
+            clearFlags |= 4;
             device->SetClearStencil(0x7f);
         }
         synch14 = static_cast<void *>(0);
@@ -505,11 +615,12 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
         if (device != 0 && a5 == 1)
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-            delete field28;
-            field28 = static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
-            if (field28 != 0)
+            delete physicsDebugMaterial;
+            physicsDebugMaterial =
+                static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
+            if (physicsDebugMaterial != 0)
             {
-                field28->SelectSemantic(&s_physicsSemanticName);
+                physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
             }
             moviePlayer78 = new MoviePlayerInternal(device);
         }
@@ -531,9 +642,10 @@ bool Renderer::Renderer::IsFullScreen()
 
 // FUNCTION: 0x0045A9F0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<void> target)
-    : unk4(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0), field28(0), vec2C(0), unk3C(0),
-      flag40(false), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0), unk48(3), unk4C(0),
-      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
+    : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
+      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1),
+      flag45(0), flag46(0), clearFlags(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)),
+      moviePlayer78(0), flag7C(1)
 {
     r10 =
         device->CreateTextureRenderTarget(static_cast<Graphics::Texture *>(synch14.Get())->GetNativeTexture(), 2, 0x1c);
@@ -543,17 +655,17 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::Sync
 
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(void *dev)
-    : unk4(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0), field28(0),
-      vec2C(0), unk3C(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
-      frameEffects((InitializeClearColor(clearColor), 3))
+    : driverManager(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0),
+      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0),
+      flag45(0), frameEffects((InitializeClearColor(clearColor), 3))
 {
     moviePlayer78 = 0;
     flag7C = 1;
-    unk48 = 6;
+    clearFlags = 6;
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     surface0C = device->CreateDefaultSwapChain(false);
-    unk3C = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
-    static_cast<Console::Console *>(Console::Console::Get())->SetFont(unk3C);
+    consoleFont = new GraphicsStructures::Font(device, r10->GetHeight(), r10->GetWidth());
+    static_cast<Console::Console *>(Console::Console::Get())->SetFont(consoleFont);
 }
 
 // FUNCTION: 0x0045AC70
@@ -564,8 +676,8 @@ Renderer::Renderer::~Renderer()
         delete moviePlayer78;
         moviePlayer78 = 0;
     }
-    delete field28;
-    field28 = 0;
+    delete physicsDebugMaterial;
+    physicsDebugMaterial = 0;
     if (surface0C != 0)
     {
         Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
@@ -576,7 +688,7 @@ Renderer::Renderer::~Renderer()
     synch14 = static_cast<void *>(0);
     unk1C = 0;
     synch20 = static_cast<void *>(0);
-    delete unk3C;
+    delete consoleFont;
     device = 0;
 }
 
@@ -644,6 +756,7 @@ unsigned int GetMinOfLimits(void)
 }
 } // namespace Renderer
 
+extern Renderer::RenderContext g_viewState;
 extern bool g_umbraInitialized;
 extern bool g_umbraDrawDisabled;
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
@@ -651,6 +764,8 @@ extern Renderer::EclipseUmbraServices *g_umbraServices;
 namespace Renderer
 {
 extern SubmissionQueueNULL *g_umbraSubmissionQueue;
+extern bool g_umbraSkippedForMultiGpu;
+void InitUmbra(bool toolset);
 void ShutdownUmbra();
 } // namespace Renderer
 
@@ -696,14 +811,26 @@ void __cdecl ResolveUmbraDepthPassIds(bool flag)
 }
 } // namespace Renderer
 
-// FUNCTION: 0x0045BEE0
-void Renderer::Renderer::DrawVisibleOnDirectDriver()
+// FUNCTION: 0x0045B4D0
+void Renderer::InitUmbra(bool toolset)
 {
-    if (g_finalScenePass)
+    if (!g_umbraInitialized)
     {
-        Graphics::SelectRenderThreadDriver(true);
+        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetDirectDriver());
+        g_pUmbraRenderer = static_cast<IUmbraRenderer *>(driver->GetUmbraRenderer());
+        if (toolset)
+            g_umbraServices = new EclipseToolsetUmbraServices(g_pUmbraRenderer);
+        else
+            g_umbraServices = new EclipseUmbraServices(g_pUmbraRenderer);
+        Umbra::Library::init(static_cast<Umbra::LibraryDefs::MatrixFormat>(0),
+                             static_cast<Umbra::LibraryDefs::Configuration>(1), g_umbraServices);
+        g_umbraInitialized = true;
+        g_umbraSubmissionQueue = new SubmissionQueueNULL();
+        ResolveUmbraDepthPassIds(false);
+        Graphics::GraphicsCapabilitiesDriver *caps = driver->GetCapabilities();
+        g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
-    DrawVisible();
+    static_cast<Console::Console *>(Console::Console::Get())->SetField_0x7C(reinterpret_cast<int>(&g_viewState));
 }
 
 // FUNCTION: 0x00461990
@@ -811,3 +938,84 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
         } while (!found);
     }
 }
+
+template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+namespace Renderer
+{
+void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
+}
+
+// FUNCTION: 0x004578D0
+void Renderer::ProcessFBEffectRequests()
+{
+    if (s_pendingFBEffectRequests->RawFirst() != 0)
+    {
+        int cnt = reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests)->size();
+        if (cnt != 0)
+        {
+            ECBase::ECString name;
+            ECBase::ECDynArray<FrameBufferEffect *> effects(0);
+            ECBase::ECDynArray<FBEffectRequest *> *pending =
+                reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests);
+            s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
+            int index = pending->InlineSize() - 1;
+            while (index >= 0)
+            {
+                FBEffectRequest *request = (*pending)[index];
+                reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->RemoveAt(index);
+                name = request->file;
+                if (!IsFBEffectFileLoaded(&name))
+                {
+                    s_loadedFBEffectFileNames.push_back(name);
+                    LoadFrameBufferEffects(name, &effects);
+                    MergeLoadedFBEffects(request, &effects);
+                }
+                else
+                {
+                    ApplyFBEffectRequestToLoaded(request);
+                }
+                index = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->size() - 1;
+                delete request;
+            }
+            delete pending;
+        }
+    }
+}
+
+namespace Renderer
+{
+static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
+{
+    if (index < queue.size())
+        return queue[index];
+    return VectorAtOrEmpty<ShaderParameter>::s_default;
+}
+
+static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
+                                           const ECBase::ECString &name)
+{
+    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
+                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
+}
+
+// FUNCTION: 0x0045A500
+void Renderer::SaveQueuedScreenshots()
+{
+    for (unsigned i = 0; i < vec2C.size(); ++i)
+    {
+        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        if (GetRenderTarget())
+        {
+            SaveRenderTarget(this, driver, i, ScreenshotAt(vec2C, i).name.c_str());
+        }
+        else
+        {
+            driver->SaveToFile(GetSwapChain(), ScreenshotAt(vec2C, i).name, ScreenshotAt(vec2C, i).imageFormat,
+                               ScreenshotAt(vec2C, i).captureMode, ScreenshotAt(vec2C, i).crop,
+                               ScreenshotAt(vec2C, i).imageInfo, ScreenshotAt(vec2C, i).saveAsynchronously);
+        }
+    }
+    vec2C.Clear(false);
+}
+} // namespace Renderer

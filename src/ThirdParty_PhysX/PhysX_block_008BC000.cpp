@@ -1,20 +1,20 @@
 #include <string.h>
 
-struct Entry
+struct Px8BCEntry
 {
     int value;
     int pad[15];
     int key;
 };
-struct Array
+struct Px8BCArray
 {
     int pad[12];
-    Entry **first;
-    Entry **volatile last;
+    Px8BCEntry **first;
+    Px8BCEntry **volatile last;
 };
 struct Lookup
 {
-    Array *array;
+    Px8BCArray *array;
 };
 // Searches the wrapped array for an entry with the given key.
 
@@ -26,12 +26,12 @@ typedef struct
     const char *name;
     int pad2c[19];
     void *value;
-} Entry;
+} Px8BCEntry;
 typedef struct
 {
     int pad0[16];
-    Entry **first;
-    Entry **volatile last;
+    Px8BCEntry **first;
+    Px8BCEntry **volatile last;
 } Collection;
 class CustomCopy
 {
@@ -53,16 +53,16 @@ struct Shape30
     int key;
 };
 
-struct Owner
+struct Px8BCOwner
 {
     char pad0[0x50];
     Shape30 **begin;
     Shape30 **end;
 };
 
-struct Holder
+struct Px8BCHolder
 {
-    Owner *owner;
+    Px8BCOwner *owner;
     void *FUN_008BC8C0(int key);
 };
 
@@ -70,17 +70,17 @@ struct Holder
 // FUNCTION: 0x008BC700
 int __fastcall FUN_008BC700(Lookup *self, void *, int key)
 {
-    Array *a = self->array;
+    Px8BCArray *a = self->array;
     int result = 0;
     if (a && key)
     {
         unsigned i = 0;
         if (i < (unsigned)(a->last - a->first))
         {
-            Entry **p = (Entry * *volatile &)a->first;
+            Px8BCEntry **p = (Px8BCEntry * *volatile &)a->first;
             do
             {
-                Entry *entry = *p;
+                Px8BCEntry *entry = *p;
                 if (entry->key == key)
                 {
                     result = entry->value;
@@ -105,10 +105,10 @@ void *NXU::CustomCopy::FUN_008BC750(const char *name)
         unsigned int i = 0;
         if (i < (unsigned int)(c->last - c->first))
         {
-            Entry **p = *(Entry * *volatile *)&c->first;
+            Px8BCEntry **p = *(Px8BCEntry * *volatile *)&c->first;
             do
             {
-                Entry *entry = *p;
+                Px8BCEntry *entry = *p;
                 if (strcmp(entry->name, name) == 0)
                 {
                     result = entry->value;
@@ -124,11 +124,11 @@ void *NXU::CustomCopy::FUN_008BC750(const char *name)
 
 // From src/ThirdParty_PhysX/0x008BC8C0_FUN_008BC8C0.cpp
 // FUNCTION: 0x008BC8C0
-void *Holder::FUN_008BC8C0(int key)
+void *Px8BCHolder::FUN_008BC8C0(int key)
 {
     void *result = 0;
     int want = key;
-    Owner *o = owner;
+    Px8BCOwner *o = owner;
     if (o != 0 && want != 0)
     {
         unsigned i = 0;

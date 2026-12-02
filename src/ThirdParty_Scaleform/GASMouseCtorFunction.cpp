@@ -1,7 +1,7 @@
 #include "gfx/GMemory.h"
 #include <string.h>
 
-class TextRef
+class GASMouseCtorFunctionTextRef
 {
   public:
     int value;
@@ -10,7 +10,7 @@ class TextRef
 
 #pragma pack(push, 4)
 class GASValue;
-class Value
+class GASMouseCtorFunctionValue
 {
   public:
     unsigned char type, unk1, unk2, unk3;
@@ -29,7 +29,7 @@ class GASValue
 };
 #pragma pack(pop)
 
-class FUN_0091F9D0_type
+class GASMouseCtorFunctionType
 {
   public:
     void Set(double);
@@ -45,26 +45,26 @@ class GASObject
 {
   public:
     int pad[16];
-    bool vfunction7(char *, TextRef *, GASValue *);
+    bool vfunction7(char *, GASMouseCtorFunctionTextRef *, GASValue *);
 };
 
 class GASMouseCtorFunction : public GASObject
 {
   public:
     GASValue field40;
-    bool FUN_009BFB40(char *, TextRef *, GASValue *);
+    bool GetMember(char *, GASMouseCtorFunctionTextRef *, GASValue *);
 };
 
-struct Entry
+struct GASMouseCtorFunctionEntry
 {
     int *ptr;
     int unk4;
 };
 
-class ArrayData
+class GASMouseCtorFunctionArrayData
 {
   public:
-    Entry *data;
+    GASMouseCtorFunctionEntry *data;
     unsigned unk4, unk8;
     void FUN_00924580(unsigned);
 };
@@ -76,7 +76,7 @@ struct RefNode
     void FUN_009802B0();
 };
 
-struct Holder
+struct GASMouseCtorFunctionHolder
 {
     int pad0[3];
     RefNode *node;
@@ -84,7 +84,7 @@ struct Holder
 
 struct Arg4
 {
-    Holder *FUN_0097DC20();
+    GASMouseCtorFunctionHolder *FUN_0097DC20();
 };
 
 struct Target
@@ -102,7 +102,7 @@ struct Sec
 
 // From src/ThirdParty_Scaleform/0x009BFB40_FUN_009BFB40.cpp
 // FUNCTION: 0x009BFB40
-bool GASMouseCtorFunction::FUN_009BFB40(char *context, TextRef *name, GASValue *result)
+bool GASMouseCtorFunction::GetMember(char *context, GASMouseCtorFunctionTextRef *name, GASValue *result)
 {
     char *data = *(char **)(context + 0x78);
     if (data[0x294] == 1)
@@ -116,7 +116,7 @@ bool GASMouseCtorFunction::FUN_009BFB40(char *context, TextRef *name, GASValue *
         if (key == *(int *)(data + 0x1f8))
         {
             if (result->type >= 5)
-                ((Value *)result)->FUN_00983360();
+                ((GASMouseCtorFunctionValue *)result)->FUN_00983360();
             result->number = 1.0;
             result->type = 3;
             return GASObject::vfunction7(context, name, result);
@@ -124,41 +124,44 @@ bool GASMouseCtorFunction::FUN_009BFB40(char *context, TextRef *name, GASValue *
         if (key == *(int *)(data + 0x1fc))
         {
             if (result->type >= 5)
-                ((Value *)result)->FUN_00983360();
+                ((GASMouseCtorFunctionValue *)result)->FUN_00983360();
             result->number = 2.0;
             result->type = 3;
             return GASObject::vfunction7(context, name, result);
         }
         if (key == *(int *)(data + 0x200))
-            ((FUN_0091F9D0_type *)result)->Set(3.0);
+            ((GASMouseCtorFunctionType *)result)->Set(3.0);
         else if (key == *(int *)(data + 0x204))
-            ((FUN_0091F9D0_type *)result)->Set(0.0);
+            ((GASMouseCtorFunctionType *)result)->Set(0.0);
         else if (key == *(int *)(data + 0x208))
-            ((FUN_0091F9D0_type *)result)->Set(1.0);
+            ((GASMouseCtorFunctionType *)result)->Set(1.0);
         else if (key == *(int *)(data + 0x20c))
-            ((FUN_0091F9D0_type *)result)->Set(2.0);
+            ((GASMouseCtorFunctionType *)result)->Set(2.0);
         else if (name->FUN_0091F920("getTopMostEntity"))
         {
             int temp[4];
-            ((Value *)result)->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BF800));
-            if (((Value *)temp)->type >= 5)
-                ((Value *)temp)->FUN_00983360();
+            ((GASMouseCtorFunctionValue *)result)
+                ->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BF800));
+            if (((GASMouseCtorFunctionValue *)temp)->type >= 5)
+                ((GASMouseCtorFunctionValue *)temp)->FUN_00983360();
             return true;
         }
         else if (name->FUN_0091F920("getPosition"))
         {
             int temp[4];
-            ((Value *)result)->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BFA00));
-            if (((Value *)temp)->type >= 5)
-                ((Value *)temp)->FUN_00983360();
+            ((GASMouseCtorFunctionValue *)result)
+                ->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BFA00));
+            if (((GASMouseCtorFunctionValue *)temp)->type >= 5)
+                ((GASMouseCtorFunctionValue *)temp)->FUN_00983360();
             return true;
         }
         else if (name->FUN_0091F920("getButtonsState"))
         {
             int temp[4];
-            ((Value *)result)->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BF500));
-            if (((Value *)temp)->type >= 5)
-                ((Value *)temp)->FUN_00983360();
+            ((GASMouseCtorFunctionValue *)result)
+                ->FUN_00983480(((GASValue *)temp)->GASValue::GASValue((int *)FUN_009BF500));
+            if (((GASMouseCtorFunctionValue *)temp)->type >= 5)
+                ((GASMouseCtorFunctionValue *)temp)->FUN_00983360();
             return true;
         }
     }

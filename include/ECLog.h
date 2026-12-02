@@ -27,7 +27,7 @@ class ECLog
     void OpenLogFile();                                                                                   // 0x004BF3D0
     ECBase::ECString &SetLogFolder(const ECBase::ECString &folder); // 0x0057F630, folded assignment at +0x1C
     void SetChannelEnabled(unsigned short channel, bool enabled);   // 0x004BF1C0
-    static void __stdcall SetIniPath(const ECBase::ECString &path); // 0x004BF300
+    void SetIniPath(const ECBase::ECString &path);                  // 0x004BF300
     void SetLogFile(const ECBase::ECString *name, unsigned char mode,
                     unsigned int codePage); // 0x004BF960
     void WriteEntry(const wchar_t *srcFile, int line, short level, wchar_t *msg,
@@ -39,7 +39,7 @@ class ECLog
     ECFileAccess::FileAccess *file;   // +0x38
     unsigned int entryCount;          // +0x3C
     unsigned int entryLimit;          // +0x40
-    unsigned char unk44;              // +0x44
+    unsigned char logFileIndex;       // +0x44
     unsigned char mode;               // +0x45
     unsigned char unk46;              // +0x46
     unsigned char unk47;              // +0x47
@@ -52,7 +52,7 @@ class ECLog
     bool writeWide;                   // +0x87C
     char pad_087D[0x3];               // +0x87D nothing proves a field here
     Multithreading::Mutex *lock;      // +0x880
-    unsigned char unk884;             // +0x884
+    unsigned char appendFileAndLine;  // +0x884
     char pad_0885[0x3];               // +0x885 nothing proves a field here
     unsigned int tick;                // +0x888
     unsigned int unk88C;              // +0x88C
@@ -62,7 +62,7 @@ typedef char ECLog_off_logFolder[offsetof(ECLog, logFolder) == 0x1C ? 1 : -1];
 typedef char ECLog_off_file[offsetof(ECLog, file) == 0x38 ? 1 : -1];
 typedef char ECLog_off_entryCount[offsetof(ECLog, entryCount) == 0x3C ? 1 : -1];
 typedef char ECLog_off_entryLimit[offsetof(ECLog, entryLimit) == 0x40 ? 1 : -1];
-typedef char ECLog_off_unk44[offsetof(ECLog, unk44) == 0x44 ? 1 : -1];
+typedef char ECLog_off_logFileIndex[offsetof(ECLog, logFileIndex) == 0x44 ? 1 : -1];
 typedef char ECLog_off_mode[offsetof(ECLog, mode) == 0x45 ? 1 : -1];
 typedef char ECLog_off_unk46[offsetof(ECLog, unk46) == 0x46 ? 1 : -1];
 typedef char ECLog_off_unk47[offsetof(ECLog, unk47) == 0x47 ? 1 : -1];
@@ -74,7 +74,7 @@ typedef char ECLog_off_unk87A[offsetof(ECLog, unk87A) == 0x87A ? 1 : -1];
 typedef char ECLog_off_unk87B[offsetof(ECLog, unk87B) == 0x87B ? 1 : -1];
 typedef char ECLog_off_writeWide[offsetof(ECLog, writeWide) == 0x87C ? 1 : -1];
 typedef char ECLog_off_lock[offsetof(ECLog, lock) == 0x880 ? 1 : -1];
-typedef char ECLog_off_unk884[offsetof(ECLog, unk884) == 0x884 ? 1 : -1];
+typedef char ECLog_off_appendFileAndLine[offsetof(ECLog, appendFileAndLine) == 0x884 ? 1 : -1];
 typedef char ECLog_off_tick[offsetof(ECLog, tick) == 0x888 ? 1 : -1];
 typedef char ECLog_off_unk88C[offsetof(ECLog, unk88C) == 0x88C ? 1 : -1];
 typedef char ECLog_size[sizeof(ECLog) == 0x890 ? 1 : -1];

@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 #include "CameraRig.h"
 #include "ErrorQueue.h"
@@ -80,9 +81,9 @@ struct TransactorImpl
     int FUN_0042FB90(FeslObject *, const char *);
 
     char pad4[0x1c];
-    int unk20;
+    int submittedTransactionCount;
     FeslObject *unk24;
-    FeslTransport *unk28;
+    FeslTransport *transactionTransport;
     char pad2C[0x3394];
     FeslService *unk33C0;
     char pad33C4[0x10];
@@ -249,17 +250,6 @@ struct Inner
     int flag;
 };
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int a, b;
-    virtual ~FeslDate()
-    {
-    }
-};
-
-} // namespace Fesl
 struct FeslBase
 {
     Inner *inner;
@@ -269,14 +259,14 @@ struct FeslBase
     }
 };
 
-struct FeslDate : FeslBase
+struct FeslHolder : FeslBase
 {
     FeslVec v1;
     FeslVec v2;
-    Fesl::FeslDate x1;
-    Fesl::FeslDate x2;
+    Fesl::FeslDateTime x1;
+    Fesl::FeslDateTime x2;
     virtual void f();
-    virtual ~FeslDate();
+    virtual ~FeslHolder();
 };
 
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
@@ -284,7 +274,7 @@ struct FeslDate : FeslBase
 void TransactorImpl::Nonblock(FeslObject *obj, const FeslCallback *callback, const void *payload, unsigned size,
                               int delay)
 {
-    if (!callback->prefix.unk0 && !callback->prefix.unk8)
+    if (!callback->prefix.dispatchThunk && !callback->prefix.callbackFunction)
     {
         vf0C(obj);
         return;
@@ -319,15 +309,15 @@ void TransactorImpl::Nonblock(FeslObject *obj, const FeslCallback *callback, con
         memcpy(entry->payload, payload, entry->size);
         entry->unk4 = 1;
 
-        unk28->vf04(obj, entry->identifier);
+        transactionTransport->vf04(obj, entry->identifier);
         obj->unk24 = entry->identifier;
-        obj->unk1C = unk28->vf18(obj, 1, 0);
+        obj->unk1C = transactionTransport->vf18(obj, 1, 0);
 
         FeslFactory *factory = FUN_00425C00();
         // Select the dispatch slot before the transport call supplies its argument.
         const FeslFactoryMethods *methods = *reinterpret_cast<FeslFactoryMethods **>(factory);
         const FactoryMethod &submit = methods->vf24;
-        entry->unk58 = submit(factory, obj, unk28->vf14(DAT_00C1D9E4, obj));
+        entry->unk58 = submit(factory, obj, transactionTransport->vf14(DAT_00C1D9E4, obj));
         if (!entry->unk58)
         {
             if (FUN_0042FB90(obj, "->N"))
@@ -335,7 +325,7 @@ void TransactorImpl::Nonblock(FeslObject *obj, const FeslCallback *callback, con
         }
         else
         {
-            ++unk20;
+            ++submittedTransactionCount;
             return;
         }
     }
@@ -532,7 +522,7 @@ void __fastcall FUN_00433800(FeslArray **array)
 // From src/ThirdParty_Fesl/0x004339F0_FUN_004339F0.cpp
 // Clears the owner link and destroys two buffers and two date members.
 // FUNCTION: 0x004339F0
-FeslDate::~FeslDate()
+FeslHolder::~FeslHolder()
 {
     if (inner)
         inner->flag = 0;

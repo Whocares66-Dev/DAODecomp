@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <math.h>
 #include <intrin.h>
 #include <string.h>
@@ -79,10 +81,6 @@ struct Context
 };
 // Loads resources and initializes the associated state.
 
-struct GMatrix2D
-{
-    void SetIdentity();
-};
 struct ScaleformThing
 {
     int unk00, unk04, unk08, unk0C, unk10, unk14, unk18, unk1C, unk20;
@@ -123,18 +121,8 @@ struct Holder
 {
     Data *data;
 };
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 
 // Marks every element invalid, frees the array and clears the pointer.
-
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 
 struct PageTable
 {
@@ -149,11 +137,6 @@ struct PageTable
 // Allocates a 0x200-byte page at the requested slot, growing the page table if
 // needed.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 struct ChunkedByteBuffer
 {
     int unk0;

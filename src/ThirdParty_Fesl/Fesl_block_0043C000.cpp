@@ -3,40 +3,33 @@
 #include "Stub.h"
 #include <new>
 #include "Physics/JointPrototype.h"
+#include "Fesl/FeslDateTime.h"
 
 struct Rec
 {
     Rec *operator=(const Rec &);
 };
-struct Node
+struct Fesl43CNode
 {
-    Node *next;
-    Node *prev;
+    Fesl43CNode *next;
+    Fesl43CNode *prev;
     Rec value;
 };
 struct FeslIter
 {
-    Node *p;
-    FeslIter(Node *n) : p(n)
+    Fesl43CNode *p;
+    FeslIter(Fesl43CNode *n) : p(n)
     {
     }
     FeslIter(const FeslIter &x) : p(x.p)
     {
     }
 };
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    void FUN_00438560(Node *, Node *, Node *, int);
-};
-} // namespace Fesl
 struct FeslList
 {
-    Node *head;
+    Fesl43CNode *head;
     FeslIter erase(FeslIter, FeslIter);
-    void FUN_0043AB40(Node *, Node *, Node *, int);
+    void FUN_0043AB40(Fesl43CNode *, Fesl43CNode *, Fesl43CNode *, int);
     FeslList &FUN_0043C030(const FeslList *rhs);
 };
 // Copies records from another list, erasing or appending the remainder.
@@ -44,7 +37,7 @@ struct FeslList
 extern void *DAT_00AE56F8;
 namespace Physics
 {
-class MemoryReadStream
+class Fesl43CMemoryReadStream
 {
   public:
     int pad[2];
@@ -60,7 +53,7 @@ struct Vec
     Elem *first;
     Elem *last;
     Elem *end;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl43CMemoryReadStream alloc;
     __forceinline Vec()
     {
         first = 0;
@@ -82,7 +75,7 @@ struct FeslObject
 };
 // Copies the vector, name, and value from another object.
 
-struct Input
+struct Fesl43CInput
 {
     int unk00;
     int first;
@@ -95,40 +88,35 @@ struct Input
 struct Helper
 {
     void FUN_00439D00(int count);
-    void FUN_0043ADA0(int first, int last, const Input *owner);
+    void FUN_0043ADA0(int first, int last, const Fesl43CInput *owner);
 };
 
-struct Owner
+struct Fesl43COwner
 {
     int unk00;
     Helper helper;
     int pad08[4];
     char text[0x20];
     int unk38;
-    Owner *FUN_0043C190(const Input *other);
+    Fesl43COwner *FUN_0043C190(const Fesl43CInput *other);
 };
 
 // Copies the sequence, text, and trailing field from another object.
 
-struct FeslDateTime
-{
-    int a, b, c;
-    FeslDateTime &operator=(const FeslDateTime &);
-};
 struct FeslCopyObject
 {
     int pad0[15];
     char text[0x20];
     int unk5C, unk60, unk64;
-    FeslDateTime dateTime;
+    Fesl::FeslDateTime dateTime;
     unsigned char unk74;
     void FUN_0043C190(const FeslCopyObject &);
     FeslCopyObject &FUN_0043C430(const FeslCopyObject &);
 };
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-class OnlineFeatures;
-typedef void (OnlineFeatures::*MemberCallback)(void *, int);
+class Fesl43COnlineFeatures;
+typedef void (Fesl43COnlineFeatures::*MemberCallback)(void *, int);
 struct List
 {
     List *next;
@@ -139,22 +127,22 @@ struct FeslFields
 {
     int data[16];
 };
-struct FUN_00424420_Type
+struct Fesl43CType
 {
     int data[16];
-    FUN_00424420_Type();
+    Fesl43CType();
 };
-struct FUN_004244C0_Class
+struct Fesl43CClass
 {
     void Init();
 };
-struct FUN_00433700_Class
+struct Fesl43CClassA
 {
-    void FUN_00433700(FeslFields *, OnlineFeatures *, MemberCallback, int, int);
+    void FUN_00433700(FeslFields *, Fesl43COnlineFeatures *, MemberCallback, int, int);
 };
 struct Service
 {
-    virtual FUN_00433700_Class *request();
+    virtual Fesl43CClassA *request();
     virtual void f1();
     virtual void f2();
     virtual void f3();
@@ -188,20 +176,20 @@ struct Manager
     virtual void f23();
     virtual Service *service();
 };
-struct State
+struct Fesl43CState
 {
     virtual void f0();
     virtual void f1();
     virtual int status();
 };
 extern Manager *DAT_00C1D9E4;
-State *FUN_0041E260();
+Fesl43CState *FUN_0041E260();
 int __fastcall FUN_00437650(int *, int, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
 void FUN_00431FE0();
 
-struct OnlineFeatures
+struct Fesl43COnlineFeatures
 {
     char pad0[0x84];
     List list;
@@ -212,20 +200,20 @@ struct OnlineFeatures
 };
 // Clears the list and starts a Fesl request when the service is available.
 
-struct FeslList_0043A8C0
+struct Fesl43CFeslList
 {
     int unk0, unk4, allocator;
     void FUN_0043A8C0() throw();
-    __forceinline ~FeslList_0043A8C0() throw()
+    __forceinline ~Fesl43CFeslList() throw()
     {
         FUN_0043A8C0();
     }
 };
 
-class FeslBase_00AE1C00
+class Fesl43CFeslBase
 {
   public:
-    virtual ~FeslBase_00AE1C00() throw()
+    virtual ~Fesl43CFeslBase() throw()
     {
     }
     virtual int vf04() = 0;
@@ -234,10 +222,10 @@ class FeslBase_00AE1C00
     virtual void vf10(void *) = 0;
 };
 
-class FeslBase_00AE1BA4
+class Fesl43CFeslBaseA
 {
   public:
-    virtual ~FeslBase_00AE1BA4() throw()
+    virtual ~Fesl43CFeslBaseA() throw()
     {
     }
     virtual const char *vf04() const = 0;
@@ -249,26 +237,26 @@ class FeslBase_00AE1BA4
     virtual void vf1C() = 0;
 };
 
-class FeslSub_00AE570C : public FeslBase_00AE1C00
+class Fesl43CFeslSub : public Fesl43CFeslBase
 {
   public:
-    virtual ~FeslSub_00AE570C() throw()
+    virtual ~Fesl43CFeslSub() throw()
     {
     }
     virtual int vf04();
     virtual void *vf08(const char *);
     virtual void *vf0C(int);
     virtual void vf10(void *);
-    FeslList_0043A8C0 unk4;
+    Fesl43CFeslList unk4;
 };
 
 // Scalar deleting destructor of a Fesl class (vftable 0x00AE5738) owning a
 // sub-object at +0x24 with a list at +0x28.
-class FeslUnknown_0043CE30 : public FeslBase_00AE1BA4
+class Fesl43CFesl : public Fesl43CFeslBaseA
 {
   public:
-    FeslUnknown_0043CE30();
-    virtual ~FeslUnknown_0043CE30() throw()
+    Fesl43CFesl();
+    virtual ~Fesl43CFesl() throw()
     {
     }
     virtual const char *vf04() const;
@@ -280,10 +268,10 @@ class FeslUnknown_0043CE30 : public FeslBase_00AE1BA4
     virtual void vf1C();
     virtual void vf20();
     int unk4[8];
-    FeslSub_00AE570C unk24;
+    Fesl43CFeslSub unk24;
 };
 
-FeslUnknown_0043CE30::FeslUnknown_0043CE30()
+Fesl43CFesl::Fesl43CFesl()
 {
 }
 
@@ -314,45 +302,44 @@ struct FeslRecord
 // frees the record's buffer through its FESL allocator when it holds more than
 // one byte.
 
-struct Ref
+struct Fesl43CRef
 {
     void *p;
-    __forceinline Ref(void *v) : p(v)
+    __forceinline Fesl43CRef(void *v) : p(v)
     {
     }
-    __forceinline Ref(const Ref &v) : p(v.p)
+    __forceinline Fesl43CRef(const Fesl43CRef &v) : p(v.p)
     {
     }
 };
-namespace Fesl
-{
-struct FeslDate
+// A record list whose sentinel starts at +4, sorted by 0x0043EE20 with the
+// comparison installed in DAT_00BF1E04.
+struct Fesl43CSortedList
 {
     int unk0;
     void *unk4;
-    static void __cdecl FeslDate_Constructor_or_Destructor(Ref, Ref, void (*)());
+    static void __cdecl FUN_0043EE20(Fesl43CRef, Fesl43CRef, void (*)());
     void FUN_0043FAD0(void *);
 };
-} // namespace Fesl
 extern void (*DAT_00BF1E04)();
 void FUN_004373a0();
 void FUN_0043cd40();
 // Resets the callback after processing the object at offset 4.
 
-struct FUN_0043FD20_owner
+struct Fesl43COwnerA
 {
     int pad[24];
     void FUN_0043FB30();
     int *FUN_0043FD20();
 };
 
-// Scalar deleting destructor of FeslUnknown_0043C0A0 (vftable 0x00AE570C, base
+// Scalar deleting destructor of Fesl43CFeslA (vftable 0x00AE570C, base
 // 0x00AE1C00).
 
-struct FeslList0043A8C0
+struct Fesl43CFeslListA
 {
     void FUN_0043A8C0();
-    __forceinline ~FeslList0043A8C0()
+    __forceinline ~Fesl43CFeslListA()
     {
         FUN_0043A8C0();
     }
@@ -361,9 +348,9 @@ struct FeslList0043A8C0
     int unk8;
 };
 
-struct FeslListInterface_00AE1C00
+struct Fesl43CFeslListInterface
 {
-    virtual ~FeslListInterface_00AE1C00()
+    virtual ~Fesl43CFeslListInterface()
     {
     }
     virtual int vf04() = 0;
@@ -372,19 +359,19 @@ struct FeslListInterface_00AE1C00
     virtual void vf10(void *) = 0;
 };
 
-struct FeslUnknown_0043C0A0 : FeslListInterface_00AE1C00
+struct Fesl43CFeslA : Fesl43CFeslListInterface
 {
-    FeslUnknown_0043C0A0()
+    Fesl43CFeslA()
     {
     }
-    virtual ~FeslUnknown_0043C0A0()
+    virtual ~Fesl43CFeslA()
     {
     }
     virtual int vf04();
     virtual void *vf08(const char *);
     virtual void *vf0C(int);
     virtual void vf10(void *);
-    FeslList0043A8C0 list;
+    Fesl43CFeslListA list;
 };
 
 struct FeslElem88
@@ -429,23 +416,23 @@ FeslList &FeslList::FUN_0043C030(const FeslList *rhs)
 {
     if (this != rhs)
     {
-        Node *a = head;
-        Node *b = rhs->head;
-        while (a != (Node *)this && b != (Node *)rhs)
+        Fesl43CNode *a = head;
+        Fesl43CNode *b = rhs->head;
+        while (a != (Fesl43CNode *)this && b != (Fesl43CNode *)rhs)
         {
             a->value = b->value;
             a = a->next;
             b = b->next;
         }
-        if (b == (Node *)rhs)
+        if (b == (Fesl43CNode *)rhs)
         {
             FeslIter first(a);
-            FeslIter last((Node *)this);
+            FeslIter last((Fesl43CNode *)this);
             erase(first, last);
         }
         else
         {
-            FUN_0043AB40((Node *)this, b, (Node *)rhs, (int)*(const FeslList *volatile *)&rhs);
+            FUN_0043AB40((Fesl43CNode *)this, b, (Fesl43CNode *)rhs, (int)*(const FeslList *volatile *)&rhs);
         }
     }
     return *this;
@@ -454,10 +441,10 @@ FeslList &FeslList::FUN_0043C030(const FeslList *rhs)
 // From src/ThirdParty_Fesl/0x0043C0A0_FUN_0043C0A0.cpp
 // Destroys the owned list via FUN_0043A8C0, restores base vftable 0x00AE1C00,
 // and frees if bit 0 is set.
-// FUNCTION: 0x0043C0A0 FeslUnknown_0043C0A0::`scalar deleting destructor'
-FeslUnknown_0043C0A0 *Emit_0043C0A0()
+// FUNCTION: 0x0043C0A0 Fesl43CFeslA::`scalar deleting destructor'
+Fesl43CFeslA *Emit_0043C0A0()
 {
-    return new FeslUnknown_0043C0A0;
+    return new Fesl43CFeslA;
 }
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
@@ -472,10 +459,10 @@ FeslObject::FeslObject(const FeslObject *other) : vtable(&DAT_00AE56F8)
 
 // From src/ThirdParty_Fesl/0x0043C190_FUN_0043C190.cpp
 // FUNCTION: 0x0043C190
-Owner *Owner::FUN_0043C190(const Input *other)
+Fesl43COwner *Fesl43COwner::FUN_0043C190(const Fesl43CInput *other)
 {
     helper.FUN_00439D00((other->last - other->first) >> 5);
-    helper.FUN_0043ADA0(other->first, other->last, (const Input *volatile &)other);
+    helper.FUN_0043ADA0(other->first, other->last, (const Fesl43CInput *volatile &)other);
     strcpy(text, other->text);
     unk38 = other->unk38;
     return this;
@@ -497,7 +484,7 @@ FeslCopyObject &FeslCopyObject::FUN_0043C430(const FeslCopyObject &rhs)
 
 // From src/ThirdParty_Fesl/0x0043C740_FUN_0043C740.cpp
 // FUNCTION: 0x0043C740
-void OnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
+void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
 {
     List *p = &list;
     p->FUN_0043A8C0();
@@ -518,15 +505,15 @@ void OnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
             callbacks, (Callback)FUN_00431FE0, ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
         return;
     }
-    FUN_00424420_Type storage;
+    Fesl43CType storage;
     FeslFields &fields = *(FeslFields *)&storage;
     DAT_00C1D9E4->service()->fill(&fields, a, b, c, d, 0);
-    DAT_00C1D9E4->service()->request()->FUN_00433700(&fields, this, &OnlineFeatures::FUN_0043B9A0, 0, 10000);
-    ((FUN_004244C0_Class *)&fields)->Init();
+    DAT_00C1D9E4->service()->request()->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
+    ((Fesl43CClass *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x0043CE30_FUN_0043CE30.cpp
-// FUNCTION: 0x0043CE30 FeslUnknown_0043CE30::`scalar deleting destructor'
+// FUNCTION: 0x0043CE30 Fesl43CFesl::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x0043CEF0_FUN_0043CEF0.cpp
 // FUNCTION: 0x0043CEF0
@@ -572,11 +559,11 @@ FeslElem88 *FeslVec88::FUN_0043F290(unsigned count, FeslElem88 *srcFirst, FeslEl
 
 // From src/ThirdParty_Fesl/0x0043FAD0_FUN_0043FAD0.cpp
 // FUNCTION: 0x0043FAD0
-void Fesl::FeslDate::FUN_0043FAD0(void *p)
+void Fesl43CSortedList::FUN_0043FAD0(void *p)
 {
     if (p)
         DAT_00BF1E04 = (void (*)())p;
-    FeslDate_Constructor_or_Destructor(Ref(unk4), Ref(&unk4), FUN_0043cd40);
+    FUN_0043EE20(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
     DAT_00BF1E04 = FUN_004373a0;
 }
 
@@ -596,7 +583,7 @@ int __fastcall FUN_0043FB10(int param_1)
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp
 // FUNCTION: 0x0043FD20
-int *FUN_0043FD20_owner::FUN_0043FD20()
+int *Fesl43COwnerA::FUN_0043FD20()
 {
     FUN_0043FB30();
     return &pad[24];

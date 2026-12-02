@@ -26,6 +26,7 @@ class FxArchive
     void FUN_00A0DE80(void (*callback)(float), float interval);      // 0x00A0DE80
     ~FxArchive();                                                    // 0x00A0FDA0
     void DiscardObjects(bool reset);                                 // 0x00A0E8A0
+    void Open();                                                     // 0x00A0F8E0
     void Close();                                                    // 0x00A0FD00
     FxObject *GetObject(unsigned int index);                         // 0x00A0E200
     unsigned int FindObject(const FxObject *object);                 // 0x00A0E220
@@ -75,6 +76,13 @@ class FxArchive
             }
         }
 
+        __forceinline char *Release()
+        {
+            char *buffer = data;
+            data = 0;
+            return buffer;
+        }
+
         char *data;
         unsigned int size;
     };
@@ -83,8 +91,7 @@ class FxArchive
     int mode;              // +0x4
     int byteOrder;         // +0x8
     bool active;           // +0xC
-    char padD[3];
-    unsigned int version; // +0x10
+    unsigned int version;  // +0x10
     char *unk14;
     unsigned int unk18;
     char *unk1C;
@@ -92,6 +99,11 @@ class FxArchive
     int unk24;
     struct NameEntry
     {
+        explicit NameEntry(const FxString &text); // 0x00A0E530
+        explicit __forceinline NameEntry(const NameEntry *other) : text(other->text), name(other->name)
+        {
+        }
+
         NameEntry(const NameEntry &other); // 0x00A0E710
         NameEntry();                       // 0x00A0E4D0
         ~NameEntry();                      // 0x00A0E640
@@ -104,7 +116,16 @@ class FxArchive
         ClassVersion() : name()
         {
         }
+        __forceinline ClassVersion(const FxString &text, const unsigned short &classVersion)
+            : name(text, FxString::CopyBuffer()), version(classVersion)
+        {
+        }
         ClassVersion(const ClassVersion &source) : name(source.name, FxString::CopyBuffer()), version(source.version)
+        {
+        }
+
+        explicit __forceinline ClassVersion(const ClassVersion *source)
+            : name(&source->name, FxArrayBase<char>::copyInline), version(source->version)
         {
         }
 

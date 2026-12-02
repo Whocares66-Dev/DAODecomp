@@ -23,6 +23,7 @@ class MaterialArtTexture : public MaterialArtParameter
     virtual int HasSameStage(void *other);
     void *GetDefaultName();
     unsigned short GetStage();
+    ECBase::PoolCharString *GetSamplerName(); // folded getter at 0x00920030
 
     unsigned short stage;               // +0x10, 0xFFFF when unset
     ECBase::PoolCharString samplerName; // +0x14

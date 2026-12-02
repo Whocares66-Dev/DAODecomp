@@ -54,7 +54,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
         }
         Eclipse::IGraphicsInternal *gfx = g_graphics;
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        Graphics::GraphicsDriver *s = drv->vfunction62();
+        Graphics::GraphicsDriver *s = drv->GetWrappedDriver();
         s->Clear(1);
         s->BeginScene();
         if (gfx->GetScaleformRenderer() != 0)

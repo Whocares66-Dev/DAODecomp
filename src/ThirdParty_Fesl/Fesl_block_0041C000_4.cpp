@@ -71,17 +71,6 @@ struct FUN_0041E300
 
 // Searches the 16 slots at +8 and clears the first slot equal to value.
 
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    int FUN_0041D590(char *, int *);
-    int FUN_0041D9F0(int, int, int, int, int, int);
-    int FUN_0041DA80(char *);
-};
-} // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x0041CF20_FUN_0041CF20.cpp
 // FUNCTION: 0x0041CF20
 int __fastcall FUN_0041CF20(void *self, void *, FeslObject *out)
@@ -111,24 +100,6 @@ int __fastcall FUN_0041CF20(void *self, void *, FeslObject *out)
     DAT_00C1D9E0->vf08_Free(value, 2);
     return *(int *)(*(char **)((char *)out + 4) + 0x414);
 }
-
-// From src/ThirdParty_Fesl/0x0041DA80_FUN_0041DA80.cpp
-// Parses a date and applies its components after resolving the month.
-// FUNCTION: 0x0041DA80
-namespace Fesl
-{
-int FeslDateTime::FUN_0041DA80(char *text)
-{
-    char month[4] = {0};
-    int e = 0, d = 0, c = 0, b = 0, a = 0;
-    month[0] = 0;
-    sscanf(text, "%3s-%02d-%4d %02d:%02d:%02d", month, &e, &d, &c, &b, &a);
-    int result = FUN_0041D590(month, (int *)&text);
-    if (result == 0)
-        result = FUN_0041D9F0((int)text, e, d, c, b, a);
-    return result;
-}
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
 // FUNCTION: 0x0041E300

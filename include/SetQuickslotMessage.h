@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 class SetQuickslotMessage : public Messages::GameMessage
 {
   public:
@@ -23,9 +23,9 @@ class SetQuickslotMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
-    int unk8;
-    int unkC;
-    std::wstring text10;
-    std::wstring text2C;
+    unsigned int creatureId;
+    unsigned int slotIndex;
+    int abilityId;
+    ECBase::ECString itemTag;
+    ECBase::ECString itemTemplateResRef;
 };

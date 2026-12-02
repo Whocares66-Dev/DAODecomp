@@ -6,5 +6,4 @@ class CResIFO : public CResGFF
 {
   public:
     CResIFO(ResRef *arg);
-    virtual ~CResIFO();
 };

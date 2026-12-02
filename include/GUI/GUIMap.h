@@ -47,13 +47,13 @@ class GUIMap : public GUIScene
     // +0xC8 the 256x256 "mapmask" render target
     // (TextureManager::CreateRenderTarget in CreateMaskResources 0x0072F5D0)
     Multithreading::SynchSafePointer<Graphics::Texture> holder; // +0xC8
-    Graphics::RenderStream *unkD0;                              // +0xD0 vertex stream (GraphicsDriver slot
+    Graphics::RenderStream *brushVertexStream;                  // +0xD0 vertex stream (GraphicsDriver slot
                                                                 // 0x5C DestroyStream in ReleaseMaskResources)
-    Graphics::Batch *unkD4;                                     // +0xD4 batch (slot 0x6C DestroyBatch)
-    Graphics::MaterialObjectInstance *unkD8;                    // +0xD8 "mapvisbrush" instance
-    Graphics::MaterialObjectInstance *unkDC;                    // +0xDC "mapfogbrush" instance
-    Graphics::IViewport *unkE0;                                 // +0xE0 viewport (slot 0x40 DestroyViewport)
-    Renderer::RenderContext *unkE4;                             // +0xE4 (operator new 0x150)
+    Graphics::Batch *brushBatch;                                // +0xD4 batch (slot 0x6C DestroyBatch)
+    Graphics::MaterialObjectInstance *visibilityBrushMaterial;  // +0xD8 "mapvisbrush" instance
+    Graphics::MaterialObjectInstance *fogBrushMaterial;         // +0xDC "mapfogbrush" instance
+    Graphics::IViewport *maskViewport;                          // +0xE0 viewport (slot 0x40 DestroyViewport)
+    Renderer::RenderContext *brushRenderContext;                // +0xE4 (operator new 0x150)
 };
 } // namespace GUI
 typedef char GUI__GUIMap_off_maskActive[offsetof(GUI::GUIMap, maskActive) == 0xC0 ? 1 : -1];

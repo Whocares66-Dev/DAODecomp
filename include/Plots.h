@@ -47,10 +47,10 @@ class Plots
                                       unsigned int index);        // 0x0075C1B0 (return slot)
     const wchar_t *GetPlotTemplateResRef(unsigned int plotIndex); // 0x0075C3E0
     bool GetStoredFlag(const unsigned int *words,
-                       unsigned int flag);                // 0x0075BC70
-    bool IsCodexType(int entryType);                      // 0x0075BCB0
-    static bool __stdcall IsPlotGroupType(int entryType); // 0x0075BCA0
-    bool IsTutorialType(int entryType);                   // 0x0075BCF0
+                       unsigned int flag); // 0x0075BC70
+    bool IsCodexType(int entryType);       // 0x0075BCB0
+    bool IsPlotGroupType(int entryType);   // 0x0075BCA0
+    bool IsTutorialType(int entryType);    // 0x0075BCF0
     bool RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
                        const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId, unsigned char newValue,
                        unsigned char oldValue); // 0x0075BEA0

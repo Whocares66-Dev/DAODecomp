@@ -7,6 +7,11 @@ extern Fesl::Allocator *DAT_00C1D9E0;
 namespace Fesl
 {
 
+// FUNCTION: 0x0041CAF0
+IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
+{
+}
+
 // FUNCTION: 0x00420D60
 void IntrusiveList::Clear()
 {

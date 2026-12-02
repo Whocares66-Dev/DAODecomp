@@ -3,7 +3,6 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxPlayerImpl.h"
 
-template <> GASPrototype<GASMovieClipLoader>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
 void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
@@ -64,6 +63,27 @@ void GASMovieClipLoaderProto::UnloadClip(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009BB590
+void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        fn.Result->SetUndefined();
+        if (fn.ThisPtr->GetObjectType() != Object_MovieClipLoader)
+            return;
+        GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+        GPtr<GASObject> progress = *new GASObject(fn.Env);
+        GASString path = fn.Arg(0).ToString(fn.Env);
+        const GASMovieClipLoader::ProgressDesc *desc = loader->ProgressInfo.get(path.ToCStr());
+        if (desc)
+        {
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesLoaded", GASValue(desc->LoadedBytes));
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesTotal", GASValue(desc->TotalBytes));
+        }
+        fn.Result->SetAsObject(progress);
+    }
+}
+
 // FUNCTION: 0x009BB4D0
 void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *env, GFxASCharacter *target)
 {
@@ -79,3 +99,43 @@ GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASO
 {
     InitFunctionMembers(context, DAT_00B52328, prototype);
 }
+
+// FUNCTION: 0x009BBCD0
+GASMovieClipLoader::GASMovieClipLoader(GASEnvironment *penv)
+{
+    commonInit(penv);
+}
+
+// FUNCTION: 0x009BBD00
+void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharacter *ptarget, int loadedBytes,
+                                              int totalBytes)
+{
+    if (ptarget)
+    {
+        GFxString path;
+        ptarget->GetAbsolutePath(&path);
+        ProgressDesc *pprogress = ProgressInfo.get(path.ToCStr());
+        if (pprogress)
+        {
+            pprogress->LoadedBytes = loadedBytes;
+            pprogress->TotalBytes = totalBytes;
+        }
+        else
+            ProgressInfo.add(path, ProgressDesc(loadedBytes, totalBytes));
+    }
+    penv->Push(totalBytes);
+    penv->Push(loadedBytes);
+    penv->Push(ptarget);
+    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoadProgress"), 3, penv->GetTopIndex());
+    penv->Drop3();
+}
+
+// FUNCTION: 0x009BB230 std::ghash<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::get
+
+// FUNCTION: 0x009AEAE0 std::ghash_set<>::clear
+
+// FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
+
+// FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype
+template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                        const GASFunctionRef &);

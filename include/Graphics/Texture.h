@@ -21,7 +21,7 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     bool Unlock();
     void UnlockMutex();
     void ReleaseNative();
-    TextureInternal *GetNativeTexture();
+    TextureInternal *GetNativeTexture(); // 0x0053CC40 (folded getter)
     void SetNativeTexture(TextureInternal *tex);
     bool ownsNative;
     NativeTexture *nativeTexture;

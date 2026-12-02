@@ -13,98 +13,7 @@
 #undef ICameraInternal
 
 #include "Renderer/SubmissionQueueProgram.h"
-
-namespace D3DDriver
-{
-struct D3DGraphicsObject
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void *s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29();
-    virtual void s30();
-    virtual void s31();
-    virtual void s32();
-    virtual void s33();
-    virtual void s34();
-    virtual void s35();
-    virtual void s36();
-    virtual void s37();
-    virtual void s38();
-    virtual void s39();
-    virtual void s40();
-    virtual void s41();
-    virtual void s42();
-    virtual void s43();
-    virtual void s44();
-    virtual void s45();
-    virtual void s46();
-    virtual void s47();
-    virtual void s48();
-    virtual void s49();
-    virtual void s50();
-    virtual void s51();
-    virtual void s52();
-    virtual void s53();
-    virtual void s54();
-    virtual void s55();
-    virtual void s56();
-    virtual void s57();
-    virtual void s58();
-    virtual void s59();
-    virtual void s60();
-    virtual void s61();
-    virtual void s62();
-    virtual void s63();
-    virtual void s64();
-    virtual void s65();
-    virtual void s66();
-    virtual void s67();
-    virtual void SetViewport(Renderer::Viewport *viewport);
-};
-} // namespace D3DDriver
-
-namespace D3DDriver
-{
-struct D3DGraphicsDriverManager
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual D3DGraphicsObject *GetGraphics();
-    static D3DGraphicsDriverManager *Get();
-};
-} // namespace D3DDriver
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 extern int g_lastProjectedScreenX;
 
@@ -186,8 +95,7 @@ void Renderer::ICameraInternal::ApplyViewport()
 {
     FrameBufferEffects::OnResize(viewport->Width(), viewport->Height(), viewport->GetWidth(), viewport->GetHeight(), 0);
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    D3DDriver::D3DGraphicsObject *obj = mgr->GetGraphics();
-    obj->SetViewport(viewport);
+    mgr->GetCurrentDriver()->ApplyViewport(viewport);
 }
 
 // From src/Rendering/0x00465670_Renderer_ICameraInternal_SetNearFar.cpp
@@ -238,7 +146,7 @@ void *Renderer::ICameraInternal::GetOrientation(float *outQuat)
 // FUNCTION: 0x004656F0
 Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 {
-    return (SubmissionQueue *)unk8;
+    return reinterpret_cast<SubmissionQueue *>(data);
 }
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
@@ -256,14 +164,14 @@ void Renderer::ICameraInternal::ProjectToScreenInt(float *world, int *x, int *y,
 // FUNCTION: 0x00465750
 float Renderer::ICameraInternal::GetNear()
 {
-    return unk130;
+    return nearDistance;
 }
 
 // From src/Rendering/0x00465760_Renderer_ICameraInternal_GetFar.cpp
 // FUNCTION: 0x00465760
 float Renderer::ICameraInternal::GetFar()
 {
-    return unk134;
+    return farDistance;
 }
 
 // From src/Rendering/0x004657D0_Renderer_ICameraInternal_ICameraInternal.cpp
@@ -282,14 +190,14 @@ Renderer::ICameraInternal::~ICameraInternal()
 void Renderer::ICameraInternal::SetVec120(float *color)
 {
     __m128 v = _mm_load_ps(color);
-    _mm_store_ps((float *)((char *)this + 0x120), v);
+    _mm_store_ps(reinterpret_cast<float *>(&vec120), v);
 }
 
 // From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
 // FUNCTION: 0x00465870
 int *Renderer::ICameraInternal::GetVec120()
 {
-    return &unk120;
+    return reinterpret_cast<int *>(&vec120);
 }
 
 // From
@@ -310,7 +218,7 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
     view = *m;
     float *r = view.InverseRigid(prod.m);
     cameraToWorld = *(Math::Matrix4x4f *)r;
-    GetPosition(unk10);
+    GetPosition(cachedPosition);
 }
 
 // From src/Rendering/0x00465960_Renderer_ICameraInternal_SetViewMatrix.cpp
@@ -330,7 +238,7 @@ void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
     c->row[1] = r[1];
     c->row[2] = r[2];
     c->row[3] = r[3];
-    GetPosition((float *)((char *)this + 0x10));
+    GetPosition(cachedPosition);
 }
 
 // From
@@ -473,7 +381,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
         int kind = p->kind;
         if (kind == 1)
         {
-            ECBase::ECString name(*(ECBase::ECString *)((char *)g_graphics + 0xd0));
+            ECBase::ECString name(g_graphics->strD0);
             if (!name.empty())
             {
                 SubmissionQueueProgram *q = program;
@@ -499,8 +407,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     data = (ICameraData *)SubmissionQueue::Create(queueType);
     LoadSubmissionProgram();
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    D3DDriver::D3DGraphicsObject *obj = (D3DDriver::D3DGraphicsObject *)mgr->GetGraphics();
-    viewport = (Viewport *)obj->s15();
+    viewport = (Viewport *)mgr->GetCurrentDriver()->CreateViewport();
     SetViewport(0, 0, 1, 1);
     float q[4];
     q[0] = 0.0f;

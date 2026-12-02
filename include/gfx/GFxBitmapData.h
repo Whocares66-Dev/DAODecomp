@@ -23,6 +23,10 @@ class GASBitmapData : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASBitmapData(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASBitmapData(GASEnvironment *penv);
 
     ObjectType GetObjectType() const

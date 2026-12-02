@@ -11,3 +11,17 @@ GASMouseProto::GASMouseProto(GASStringContext *sc, GASObject *prototype, const G
 {
     InitFunctionMembers(sc, DAT_00B52F74, prototype);
 }
+
+// FUNCTION: 0x009C0940 GASPrototype<GASMouse,GASEnvironment>::~GASPrototype
+template GASPrototype<GASMouse, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009C0A90
+GASFunctionRef GASMouseCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASMouseCtorFunction(&sc, pgc->GetMovieRoot()));
+    GPtr<GASObject> proto = *new GASMouseProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Mouse, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Mouse), GASValue(ctor));
+    return ctor;
+}

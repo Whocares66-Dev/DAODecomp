@@ -171,7 +171,7 @@ struct GFxEditTextCharacter
     bool FUN_0092BCE0(unsigned, void *, GPoint<float> *);
     void FUN_0092A9F0(bool);
     GMatrix2D *FUN_0092AB10(GMatrix2D *);
-    void FUN_0092D8C0(Event *);
+    void PropagateMouseEvent(Event *);
 };
 bool __fastcall FUN_00920A40(void *);
 struct Helper
@@ -200,7 +200,7 @@ int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 
 // From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
 // FUNCTION: 0x0092D8C0
-void GFxEditTextCharacter::FUN_0092D8C0(Event *arg)
+void GFxEditTextCharacter::PropagateMouseEvent(Event *arg)
 {
     Node *focus;
     GPoint<float> p;

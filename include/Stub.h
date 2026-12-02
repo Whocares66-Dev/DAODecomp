@@ -64,6 +64,9 @@ class Stub
     void *GetDword_0x0();
     // 0x00478290: fld dword ptr [ecx + 0xc]; ret
     float GetFloat_0xC();
+    // 0x004C4E10: mov eax, dword ptr [esp + 4]; mov eax, dword ptr [eax + 4];
+    // ret 4 (TaskPriorityMap::Remove 0x004BCC80 calls it on a zeroed local byte)
+    unsigned int GetDword_0x4_OfArg(const void *); // 0x004C4E10
     // 0x004D7C20: mov edx, dword ptr [ecx + 8]; test edx, edx; jne 0x4d7c2e; xor
     // eax, eax
     int GetVectorByteSize_0x8();
@@ -195,6 +198,7 @@ class Stub
     // 0x00A12A40: mov eax, ecx; mov ecx, dword ptr [esp + 4]; mov edx, dword ptr
     // [ecx]; mov dword ptr [eax],
     int *CopyDword(int);
+    void *CopyDword(const unsigned int *);
     // 0x00A222A0: mov eax, dword ptr [ecx + 4]; ret
     void *GetDword_0x4();
     // 0x00A2CFF0: mov eax, ecx; xor ecx, ecx; mov dword ptr [eax], ecx; mov dword

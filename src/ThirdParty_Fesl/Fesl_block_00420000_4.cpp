@@ -179,18 +179,6 @@ struct Result
 };
 // Initializes the value from the userInfo tag field.
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    virtual void vf00();
-    __forceinline FeslDateTime()
-    {
-    }
-};
-} // namespace Fesl
-// Initializes date and time fields and their embedded polymorphic object.
-
 namespace DirtySDK
 {
 int TagFieldGetNumber(void *tag, int dflt);
@@ -243,7 +231,7 @@ class FeslBase_00AE5558
     }
     virtual void FUN_0041CF20() = 0;
     virtual void FUN_0041D080() = 0;
-    virtual void vf0C();
+    virtual bool vf0C();
 
     static void operator delete(void *p)
     {
@@ -262,7 +250,11 @@ class FeslUnknown_004224B0 : public FeslBase_00AE5558
     FeslUnknown_004224B0();
     virtual void FUN_0041CF20(); // 0x0041CF20
     virtual void FUN_0041D080(); // 0x0041D080
-    virtual void vf0C();
+    // slot 3, 0x004137C0 (folded Stub::ReturnTrue)
+    virtual bool vf0C()
+    {
+        return true;
+    }
 };
 } // namespace Fesl
 
@@ -279,26 +271,6 @@ void __fastcall FUN_004215A0(void *owner, void *, void *p, int unused)
         else
             free(p);
     }
-}
-
-// From src/ThirdParty_Fesl/0x00421FB0_FUN_00421FB0.cpp
-// FUNCTION: 0x00421FB0
-void *__fastcall FUN_00421FB0(char *p)
-{
-    *(volatile int *)(p + 0x20) = 0;
-    *(volatile int *)(p + 0x24) = 0;
-    *(volatile int *)(p + 0x28) = 0;
-    ((volatile char *)p)[0x38] = 1;
-    ((volatile char *)p)[0x39] = 1;
-    *(short *)(p + 0x3a) = 0x7b2;
-    ((Fesl::FeslDateTime *)(p + 0x34))->Fesl::FeslDateTime::FeslDateTime();
-    p[0x3c] = 0;
-    p[0x3d] = 0;
-    p[0x3e] = 0;
-    p[0] = 0;
-    *(int *)(p + 0x30) = 0;
-    p[0x40] = 0;
-    return p;
 }
 
 // From src/ThirdParty_Fesl/0x00422100_FUN_00422100.cpp

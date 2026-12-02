@@ -24,7 +24,7 @@ class GFxTextureGlyphData;
 class GFile;
 class GFxMovieSub;
 class GFxMovieDataDef;
-class GFxShapeCharacterDef;
+class GFxShapeBase;
 class GFxStream;
 
 class GFxLoadProcess;
@@ -184,7 +184,7 @@ class GFxFontData : public GFxFont
     {
         return false;
     }
-    GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex, UInt glyphSize);
+    GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize);
     GFxGlyphRaster *GetGlyphRaster(UInt, UInt)
     {
         return 0;
@@ -227,7 +227,7 @@ class GFxFontData : public GFxFont
 
     GPtr<GFxTextureGlyphData> pTextureGlyphData;
 
-    GTL::garray<GPtr<GFxShapeCharacterDef> > Glyphs;
+    GTL::garray<GPtr<GFxShapeBase> > Glyphs;
 
     GTL::ghash_identity<UInt16, UInt16> CodeTable;
 
@@ -305,7 +305,7 @@ class GFxFontResource : public GFxResource
     {
         return pTGData.GetPtr();
     }
-    GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndexArg, UInt glyphSizeArg) const
+    GFxShapeBase *GetGlyphShape(UInt glyphIndexArg, UInt glyphSizeArg) const
     {
         return pFont->GetGlyphShape(glyphIndexArg, glyphSizeArg);
     }

@@ -152,13 +152,6 @@ void GASArrayObject::SetElement(int iArg, const GASValue &valArg)
     *Elements[iArg] = valArg;
 }
 
-// FUNCTION: 0x009B6050
-void GASArrayObject::Reverse()
-{
-    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
-        GTL::gswap(Elements[lo], Elements[hi]);
-}
-
 // FUNCTION: 0x009B5DE0
 int GASArrayObject::ParseIndex(const GASString &nameArg)
 {
@@ -182,4 +175,27 @@ bool GASArrayObject::HasMember(GASStringContext *scArg, const GASString &nameArg
         return true;
     }
     return GASObject::HasMember(scArg, nameArg, inclPrototypesArg);
+}
+
+// FUNCTION: 0x009B6C50
+bool GASArrayObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    if (penv->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(name, penv->IsCaseSensitive()))
+    {
+        int newLength = (int)val.ToNumber(0);
+        Resize(newLength < 0 ? 0 : newLength);
+        return GASObject::SetMember(penv, name, val, flags);
+    }
+    int index = ParseIndex(name);
+    if (index >= 0)
+    {
+        if (index >= GetSize())
+            Resize(index + 1);
+        if (!Elements[index])
+            Elements[index] = new GASValue;
+        *Elements[index] = val;
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
 }

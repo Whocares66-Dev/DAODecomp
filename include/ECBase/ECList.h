@@ -24,6 +24,15 @@ template <class T> class ECList : public std::list<T>
     // Event). Defined in the file the exe places it in.
     explicit ECList(T fallback);
 
+  protected:
+    struct CopyFallback
+    {
+    };
+    __forceinline ECList(CopyFallback, const T &value) : unkC(value)
+    {
+    }
+
+  public:
     T *GetNext(Cursor *cursor);  // 0x00406030
     T *GetPrev(Cursor *cursor);  // 0x006AD400
     T *GetFirst(Cursor *cursor); // 0x004DF670 (folded: Stub::ListFrontOrDefault)
@@ -46,6 +55,9 @@ template <class T> class ECList : public std::list<T>
     // else appends; returns the new element's position (valid) through the hidden
     // result.
     Cursor Insert(const T &value, const Cursor &position); // 0x00649DB0
+    // The same function, its hidden result written as a parameter (as erase above): ResMan::AddSource 0x004C7EA0
+    // passes its own scan cursor as the result.
+    Cursor *Insert(void *out, const T &value, const Cursor &position);
 
     T unkC; // the fallback element
 };

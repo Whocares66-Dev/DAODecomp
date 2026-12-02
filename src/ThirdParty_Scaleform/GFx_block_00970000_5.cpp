@@ -1,15 +1,8 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <string.h>
 #include <math.h>
 
-template <class T> struct GPoint
-{
-    T x, y;
-};
-struct __declspec(align(8)) GMatrix2D
-{
-    float m[6];
-    void TransformByInverse(GPoint<float> *, const GPoint<float> &) const;
-};
 class GFxButtonCharacter
 {
   public:
@@ -31,7 +24,7 @@ class GFxButtonCharacter
     virtual void v15();
     virtual void v16();
     virtual GFxButtonCharacter *v17();
-    char pad04[0x3c];
+    char pad04[0x44];
     GMatrix2D matrix;
     char pad60[0x38];
     struct Record
@@ -52,17 +45,11 @@ class GFxButtonCharacter
     char pad9c[4];
     GFxButtonCharacter **children;
     unsigned count;
-    GFxButtonCharacter *FUN_00970730(GPoint<float> *p, int flags, GFxButtonCharacter *exclude);
+    GFxButtonCharacter *GetTopMostMouseEntity(GPoint<float> *p, int flags, GFxButtonCharacter *exclude);
 };
 // Tests visible button records after transforming the point into their local
 // coordinates.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void *__stdcall Realloc(void *, unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 struct Data
 {
     void *ptr;
@@ -71,11 +58,6 @@ struct Data
 };
 // Resizes an array of 28-byte entries while respecting its capacity flags.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 struct Entry
 {
     int state;
@@ -101,13 +83,11 @@ void __fastcall FUN_00933BA0(Holder *);
 
 // From src/ThirdParty_Scaleform/0x00970730_FUN_00970730.cpp
 // FUNCTION: 0x00970730
-GFxButtonCharacter *GFxButtonCharacter::FUN_00970730(GPoint<float> *p, int flags, GFxButtonCharacter *exclude)
+GFxButtonCharacter *GFxButtonCharacter::GetTopMostMouseEntity(GPoint<float> *p, int flags, GFxButtonCharacter *exclude)
 {
     if (v3() && exclude != this)
     {
-        GMatrix2D m;
-        for (int j = 0; j < 6; ++j)
-            m.m[j] = matrix.m[j];
+        GMatrix2D m(matrix);
         GPoint<float> local, hit;
         m.TransformByInverse(&local, *p);
         for (unsigned i = 0; i < data->count; ++i)

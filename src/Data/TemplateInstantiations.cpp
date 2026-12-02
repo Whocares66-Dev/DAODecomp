@@ -173,8 +173,8 @@ void *SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup
 // From src/Data/0x005D7040_SmartData_Attribute_HasMember.cpp
 // FUNCTION: 0x005D7040
 template <>
-int SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>::HasMember(unsigned int id)
+bool SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int id)
 {
     return g_clientExoApp->GetObjectById(id) != 0;
 }

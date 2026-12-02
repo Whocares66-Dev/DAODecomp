@@ -1,27 +1,8 @@
 #include "TexManager/TextureLoadTask.h"
 
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    int Get();
-};
-} // namespace SmartData
-
+#include "SmartData/Attribute.h"
+#include "TexManager/TextureManager.h"
 #include "Stub.h"
-
-namespace TexManager
-{
-class TextureManager
-{
-  public:
-    static TextureManager *Get();
-    Multithreading::SynchSafePointer<Graphics::Texture> LoadTextureResource(
-        const ECBase::ECString &name, Resources *res, Multithreading::SynchSafePointer<Graphics::Texture> *existing,
-        int flag);
-};
-} // namespace TexManager
 
 // From src/Rendering/0x0084A840_TexManager_TextureLoadTask_TextureLoadTask.cpp
 // FUNCTION: 0x0084A840
@@ -51,7 +32,7 @@ int TexManager::TextureLoadTask::Execute(float unused)
         {
             local.Get()->ownsNative = false;
             texture.Get()->LockMutex();
-            int v = ((SmartData::Attribute *)local.Get())->Get();
+            int v = ((SmartData::Attribute<int> *)local.Get())->Get();
             ((Stub *)texture.Get())->SetDword_0xC(v);
             texture.Get()->ownsNative = true;
             texture.Get()->UnlockMutex();

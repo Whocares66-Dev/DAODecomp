@@ -12,6 +12,15 @@
 #include "SmartData/IAttribute.h"
 #include <deque>
 
+// Preserve the calls made by the executable's VC8 hash_map subscript.
+template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+    const unsigned int &);
+template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+    const MessageFactoryEntries::value_type &);
+
+// FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
+template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+
 namespace Messages
 {
 ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
@@ -174,12 +183,12 @@ struct ScopedPostedMessage
     ScopedPostedMessage(void *r, void *m)
     {
         PostedMessage &value = *(PostedMessage *)storage;
-        value.unk0 = (unsigned)r;
-        value.unk4 = m;
+        value.receiver = static_cast<MessageReceiver *>(r);
+        value.message = static_cast<Message *>(m);
     }
     ~ScopedPostedMessage()
     {
-        PostedObject *message = (PostedObject *)((PostedMessage *)storage)->unk4;
+        Message *message = ((PostedMessage *)storage)->message;
         if (message)
             delete message;
     }

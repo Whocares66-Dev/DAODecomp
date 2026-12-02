@@ -13,6 +13,13 @@
 #include "CClientOptions.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/Renderer.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
 
 // From src/Rendering/0x004558F0_Renderer_LoadFrameBufferEffects.cpp
 namespace Renderer
@@ -20,21 +27,14 @@ namespace Renderer
 
 void __cdecl ProcessFBEffectRequests();
 
-class FrameBufferEffect
-{
-  public:
-    static int __cdecl LoadEffectFile(void *fileName, void *effectsOut);
-};
-
-int __cdecl LoadFrameBufferEffects(void *fileName, void *effectsOut);
-
 } // namespace Renderer
 
 // FUNCTION: 0x004558F0
 int __cdecl Renderer::LoadFrameBufferEffects(void *fileName, void *effectsOut)
 {
-    int result = Renderer::FrameBufferEffect::LoadEffectFile(fileName, effectsOut);
-    Renderer::ProcessFBEffectRequests();
+    int result = FrameBufferEffect::LoadEffectFile(*static_cast<const ECBase::ECString *>(fileName),
+                                                   *static_cast<ECBase::ECDynArray<FrameBufferEffect *> *>(effectsOut));
+    ProcessFBEffectRequests();
     return result;
 }
 
@@ -79,12 +79,6 @@ int __cdecl ParseFBEffectEvent(void *eventName)
 // From src/Rendering/0x00455AE0_Renderer_SetEffectPassFlag.cpp
 // Candidate for 0x00455AE0 Renderer::SetEffectPassFlag.
 
-namespace Renderer
-{
-extern bool g_effectPassFlag;
-void SetEffectPassFlag();
-} // namespace Renderer
-
 // FUNCTION: 0x00455AE0
 void Renderer::SetEffectPassFlag()
 {
@@ -96,12 +90,6 @@ void Renderer::SetEffectPassFlag()
 
 // From src/Rendering/0x00455B00_Renderer_ClearEffectPassFlag.cpp
 // Candidate for 0x00455B00 Renderer::ClearEffectPassFlag.
-
-namespace Renderer
-{
-extern bool g_effectPassFlag;
-void ClearEffectPassFlag();
-} // namespace Renderer
 
 // FUNCTION: 0x00455B00
 void Renderer::ClearEffectPassFlag(void)
@@ -133,46 +121,6 @@ void __cdecl SetFlag_0xC1E8B7(unsigned char value)
 // From src/Rendering/0x00455D50_Renderer_CacheFrameParameters.cpp
 // Candidate for 0x00455D50 Renderer::CacheFrameParameters.
 
-class Camera
-{
-  public:
-    virtual void unkSlot00();
-    virtual void unkSlot01();
-    virtual void unkSlot02();
-    virtual void unkSlot03();
-    virtual void unkSlot04();
-    virtual void unkSlot05();
-    virtual void unkSlot06();
-    virtual void unkSlot07();
-    virtual void unkSlot08();
-    virtual void unkSlot09();
-    virtual void unkSlot0A();
-    virtual void unkSlot0B();
-    virtual void unkSlot0C();
-    virtual void unkSlot0D();
-    virtual void unkSlot0E();
-    virtual void unkSlot0F();
-    virtual float GetFarPlane();
-};
-
-class GraphicsDevice
-{
-  public:
-    virtual void unkSlot00();
-    virtual void unkSlot01();
-    virtual void unkSlot02();
-    virtual void unkSlot03();
-    virtual void unkSlot04();
-    virtual void unkSlot05();
-    virtual void unkSlot06();
-    virtual void unkSlot07();
-    virtual void unkSlot08();
-    virtual Stub *GetSubobject();
-    char pad0[0x3c - 0x08 + 4];
-    float frameDeltaTime; // 0x3C
-};
-
-extern GraphicsDevice *g_graphics;
 extern float g_sceneFocalPlane;
 
 namespace Renderer
@@ -184,15 +132,14 @@ void CacheFrameParameters();
 // FUNCTION: 0x00455D50
 void Renderer::CacheFrameParameters()
 {
-    Stub *s = g_graphics->GetSubobject();
-    Camera *cam = ((Camera *)(s->GetDword_0xC0()));
+    Graphics::ICamera *cam = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
     if (cam != 0)
     {
-        g_sceneFocalPlane = cam->GetFarPlane();
-        g_effectDeltaTime = g_graphics->frameDeltaTime;
+        g_sceneFocalPlane = cam->GetFar();
+        g_effectDeltaTime = g_graphics->frameSeconds;
         return;
     }
-    g_effectDeltaTime = g_graphics->frameDeltaTime;
+    g_effectDeltaTime = g_graphics->frameSeconds;
 }
 
 // From src/Rendering/0x00455DA0_Renderer_SetRenderTarget.cpp
@@ -261,17 +208,9 @@ void Renderer::SetRenderTarget(void *view, unsigned int slot)
 
 namespace Renderer
 {
-class RenderTarget
-{
-  public:
-    int pad0[0x10 / 4];
-    int handle; // 0x10
-};
 void SetRenderTarget(void *target, int slot);
 void BindMainRenderTarget(unsigned char flag);
 } // namespace Renderer
-
-extern Renderer::RenderTarget *g_mainRenderTarget;
 
 // FUNCTION: 0x00456000
 void __cdecl Renderer::BindMainRenderTarget(unsigned char flag)
@@ -279,10 +218,10 @@ void __cdecl Renderer::BindMainRenderTarget(unsigned char flag)
     SetRenderTarget(g_mainRenderTarget, 0);
     if (flag != 0)
     {
-        int handle = g_mainRenderTarget->handle;
+        Graphics::IViewport *viewport = g_mainRenderTarget->viewport;
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        dev->vfunction68((void *)handle);
+        dev->ApplyViewport(viewport);
     }
 }
 
@@ -292,9 +231,6 @@ void __cdecl Renderer::BindMainRenderTarget(unsigned char flag)
 namespace Renderer
 {
 
-extern int g_areaColorCurveTexture;
-extern int g_defaultColorCurveTexture;
-
 void *GetColorCurveTextureRef(void);
 
 } // namespace Renderer
@@ -303,7 +239,7 @@ void *GetColorCurveTextureRef(void);
 void *Renderer::GetColorCurveTextureRef(void)
 {
     void *p = &g_defaultColorCurveTexture;
-    if (g_areaColorCurveTexture != 0)
+    if (g_areaColorCurveTexture.target != 0)
     {
         p = &g_areaColorCurveTexture;
     }
@@ -336,14 +272,13 @@ void __cdecl ClearAuxRenderTargets(void)
 // From src/Rendering/0x00457AA0_Renderer_QueueFBEffectRequest.cpp
 namespace Renderer
 {
-extern std::vector<unsigned int> *s_pendingFBEffectRequests;
 void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
 
 // FUNCTION: 0x00457AA0
 void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect)
 {
-    Renderer::FBEffectRequest *p = new Renderer::FBEffectRequest(owner, file, effect);
+    FBEffectRequest *p = new FBEffectRequest(owner, file, effect);
     s_pendingFBEffectRequests->push_back((unsigned int)p);
 }
 
@@ -352,7 +287,12 @@ void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, con
 // tools/daocheck.py <this file> Put the declarations it needs above (classes,
 // callees, globals), then the function.
 
-extern std::vector<unsigned int> g_autoClearResources;
+// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
+// elements)
+namespace std
+{
+template <> void vector<void *>::push_back(void *const &value);
+}
 
 namespace Renderer
 {
@@ -362,7 +302,7 @@ void AddClearedResource(void *effect);
 // FUNCTION: 0x00457B30
 void Renderer::AddClearedResource(void *effect)
 {
-    g_autoClearResources.push_back(*reinterpret_cast<const unsigned int *>(&effect));
+    g_autoClearResources.push_back(effect);
 }
 
 // From src/Rendering/0x00458190_Renderer_LoadFBEffectFileByName.cpp
@@ -386,8 +326,8 @@ void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
     bool isDefault = ((ECBase::ECString *)fileName)->operator==(g_emptyString);
     ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
                                     : *(const ECBase::ECString *)fileName);
-    Renderer::QueueFBEffectRequest(0, &copy, &copy);
-    Renderer::ProcessFBEffectRequests();
+    QueueFBEffectRequest(0, &copy, &copy);
+    ProcessFBEffectRequests();
 }
 
 // From src/Rendering/0x00458E90_Renderer_SetMultisampleRequest.cpp
@@ -468,7 +408,6 @@ class BoolOptionValue
 
 extern CClientOptions *g_ClientOptions;
 extern CClientOptions *g_ClientOptionsDefaults;
-extern bool g_frameEffectsEnabled;
 
 void __cdecl SetTextureQuality(int level);
 void __cdecl SetGraphicsDetailLevel(int level);
@@ -600,28 +539,10 @@ void *__cdecl Renderer::ResolveCamera(void *node)
 // From src/Rendering/0x004597B0_Renderer_SetClearColor.cpp
 // Candidate for 0x004597B0 Renderer::SetClearColor.
 
-namespace Renderer
-{
-
-class Renderer
-{
-  public:
-    int pad0[0x50 / 4];
-    unsigned clearColor[4];
-
-    void SetClearColor(float *rgba);
-};
-
-} // namespace Renderer
-
 // FUNCTION: 0x004597B0
-void Renderer::Renderer::SetClearColor(float *rgba)
+void Renderer::Renderer::SetClearColor(const ClearColor &rgba)
 {
-    unsigned *src = (unsigned *)rgba;
-    clearColor[0] = src[0];
-    clearColor[1] = src[1];
-    clearColor[2] = src[2];
-    clearColor[3] = src[3];
+    clearColor = rgba;
 }
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
@@ -666,7 +587,8 @@ namespace Renderer
 // FUNCTION: 0x0045D2F0
 bool __cdecl BindTargetToFilter(void *filter, void *target, wchar_t *param)
 {
-    if (filter && target && ((char *)target)[0x28] && param && *(int *)((char *)target + 4) == 0)
+    FBRenderTargetResource *resource = static_cast<FBRenderTargetResource *>(target);
+    if (filter && resource && resource->dirty && param && resource->kind == 0)
     {
         ECBase::ECString s(param);
         FrameBufferFilter *f = (FrameBufferFilter *)filter;
@@ -675,7 +597,7 @@ bool __cdecl BindTargetToFilter(void *filter, void *target, wchar_t *param)
         }
         else
         {
-            f->SetTextureParameter(&s, (char *)target + 0x58);
+            f->SetTextureParameter(&s, &resource->textureHandle);
             return true;
         }
     }

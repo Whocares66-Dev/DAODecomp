@@ -250,14 +250,14 @@ struct GFxASCharacter
     virtual EnvironmentDeclarations::GASEnvironment *f5C();
     char pad04[0x68];
     Lookup lookup;
-    void FUN_0097E910(int, GFxASCharacter *, int);
+    void OnFocus(int, GFxASCharacter *, int);
 };
 
 // Dispatches a focus event with the other character or a null value on the
 // action stack.
 // From src/ThirdParty_Scaleform/0x0097E910_FUN_0097E910.cpp
 // FUNCTION: 0x0097E910
-void GFxASCharacter::FUN_0097E910(int event, GFxASCharacter *other, int)
+void GFxASCharacter::OnFocus(int event, GFxASCharacter *other, int)
 {
     struct Locals
     {

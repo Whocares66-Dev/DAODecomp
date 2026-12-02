@@ -534,3 +534,7 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
     *reinterpret_cast<__m128 *>(out) = _mm_add_ps(o, *reinterpret_cast<__m128 *>(&buf));
     return result;
 }
+
+PartyFollow::~PartyFollow()
+{
+}

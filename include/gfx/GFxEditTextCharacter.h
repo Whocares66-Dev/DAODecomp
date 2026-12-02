@@ -11,7 +11,7 @@
 // GFxEditTextCharacter: RTTI bases GASTextField -> GFxASCharacter (exe COL
 // 0x00B87840; GASTextField has no vftable of its own). Size 0xF4: operator new
 // (push 0xF4) at 0x0092F870 before the constructor 0x0092A0B0. vftables: +0x00
-// 0x00B49FCC (95 slots: the 72 of GFxASCharacter plus the 23 abstract slots of
+// 0x00B49FCC (95 slots: the 73 of GFxASCharacter plus the 22 abstract slots of
 // GASTextField), +0x10 0x00B49FBC (GFxLogBase), +0x6C 0x00B49F5C
 // (GASObjectInterface); the constructor stores all three. Member offsets are
 // those the constructor stores or its readers use; ranges no code identified
@@ -72,8 +72,19 @@ class GFxEditTextCharacter : public GASTextField
     // +0x04..+0x0C and stores the style sheet at +0x00 with AddRef/Release.
     struct CSSHolder : public GNewOverrideBase
     {
+        // A link's span of text: 0x009287F0 stores the span's saved format and zeroes the two counts; the array's
+        // resize (0x00925040) zeroes new elements and releases the format of removed ones.
+        struct UrlZone
+        {
+            GPtr<GFxTextFormat> SavedFmt; // +0x00 of the range's data
+            UInt32 unk04;
+            UInt32 unk08;
+            UrlZone() : unk04(0), unk08(0)
+            {
+            }
+        };
         GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00
-        GTL::garray<int> unk04;                  // +0x04..+0x0F zeroed on construction
+        GRangeDataArray<UrlZone> UrlZones;       // +0x04..+0x0F zeroed on construction
         UInt8 pad_0010[0x20];
     };
     // Owning pointer: the holder at +0xCC (zeroed by the ctor), the owner flag at
@@ -82,6 +93,25 @@ class GFxEditTextCharacter : public GASTextField
     {
         CSSHolder *pObject; // +0xCC
         bool Owner;         // +0xD0
+        CSSHolderPtr() : pObject(NULL), Owner(true)
+        {
+        }
+        // Inlined into ~GFxEditTextCharacter (0x0092E220); the holder is deleted
+        // out of line.
+        ~CSSHolderPtr()
+        {
+            if (pObject)
+            {
+                if (Owner)
+                {
+                    Owner = false;
+                    Delete(pObject);
+                }
+                pObject = NULL;
+            }
+            Owner = false;
+        }
+        static void Delete(CSSHolder *p); // 0x00928AD0
         CSSHolderPtr &operator=(CSSHolder *p)
         {
             if (pObject != p)
@@ -126,7 +156,8 @@ class GFxEditTextCharacter : public GASTextField
     ImageDescHash *pImageDescAssoc; // +0xF0, allocated by AddIdImageDescAssoc
 
     GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent,
-                         GFxResourceId id); // 0x0092A0B0
+                         GFxResourceId id);  // 0x0092A0B0
+    virtual ~GFxEditTextCharacter() throw(); // 0x0092E220
 
     void SetHtml(bool v = true)
     {
@@ -282,15 +313,12 @@ class GFxEditTextCharacter : public GASTextField
     void NotifyChanged();                                      // 0x00927440
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0
-    // Slot 91 of 0x00B49FCC; GASTextField in GFxText.h has no such slot, so it
-    // stays a plain member.
-    GFxFontResource *GetFontResource(); // 0x00923C40
 
     // Overrides of virtuals the bases already declare (no new slot; the exe's
     // slot of each is noted).
     virtual GFxASCharacter *GetTopMostMouseEntity(const GPointF &pt, bool testAll = false,
-                                                  const GFxASCharacter *ignoreMC = NULL); // 0x0092AD00 slot 43
-    virtual bool IsFocusEnabled() const;                                                  // 0x0092AF80 slot 46
+                                                  const GFxASCharacter *ignoreMC = NULL); // 0x0092AD00 slot 13
+    virtual bool DoesAcceptMouseFocus() const;                                            // 0x0092AF80 slot 46
     virtual bool PointTestLocal(const GPointF &pt,
                                 UInt8 hitTestMask = 0) const; // 0x0092B020
     virtual bool OnMouseWheelEvent(int mwDelta);              // 0x0092B3A0
@@ -310,10 +338,11 @@ class GFxEditTextCharacter : public GASTextField
     virtual void SetOverwriteMode(bool overwMode = true); // 0x0092B440 slot 77
     virtual void SetWideCursor(bool wideCursor = true);   // 0x0092B470 slot 78
     virtual void ReplaceText(const wchar_t *ptext, UPInt beginPos, UPInt endPos,
-                             UPInt textLen = GFC_MAX_UPINT); // 0x009275A0 slot 79
-    virtual bool IsIMEEnabled() const;                       // 0x0092B510 slot 80
-    virtual void CreateCompositionString();                  // 0x00923D10 slot 81
-    virtual void ReleaseCompositionString();                 // 0x00922110 slot 83
+                             UPInt textLen = GFC_MAX_UPINT);                                     // 0x009275A0 slot 79
+    virtual bool IsIMEEnabled() const;                                                           // 0x0092B510 slot 80
+    virtual void CreateCompositionString();                                                      // 0x00923D10 slot 81
+    virtual void ReleaseCompositionString();                                                     // 0x00922110 slot 83
+    virtual void CommitCompositionString(const wchar_t *text = NULL, UPInt len = GFC_MAX_UPINT); // 0x009275F0 slot 84
     virtual void SetCompositionStringText(const wchar_t *pstr,
                                           UPInt len);     // 0x00922140 slot 85
     virtual void SetCompositionStringPosition(UPInt pos); // 0x009221A0 slot 86
@@ -322,22 +351,47 @@ class GFxEditTextCharacter : public GASTextField
     virtual void SetCursorInCompositionString(UPInt pos); // 0x00922290 slot 89
     virtual void HighlightCompositionStringText(UPInt posInCompStr, UPInt len,
                                                 GFxTextIMEStyle::Category hcategory); // 0x009222F0 slot 90
+    virtual GFxFontResource *GetFontResource();                                       // 0x00923C40 slot 91
     virtual GRectF GetCursorBounds(UPInt cursorPos, Float *phscroll = NULL,
                                    Float *pvscroll = NULL); // 0x00923B60 slot 92
     virtual UInt32 GetSelectedTextColor() const;            // 0x00922350 slot 93
     virtual UInt32 GetSelectedBackgroundColor() const;      // 0x00922370 slot 94
 
-    // Slot 24 of the vftable 0x00B49FCC is this function, and it takes the
-    // context alone (ret 4). GFxCharacter.h declares that slot's Display with a
-    // second StackData argument, so a virtual here would add a 96th slot: it
-    // stays a plain member until the base declaration is corrected.
-    void Display(GFxDisplayContext &context); // 0x0092C080
+    virtual void Display(GFxDisplayContext &context); // 0x0092C080 slot 24
+
+    virtual GFxCharacterDef *GetCharacterDef() const
+    {
+        return pDef;
+    }
+    virtual ObjectType GetObjectType() const
+    {
+        return Object_TextField;
+    }
+    virtual const char *GetTextValue(GASEnvironment * = NULL) const
+    {
+        return "";
+    }
+    virtual bool IsFocusRectEnabled() const
+    {
+        return false;
+    }
+    virtual void OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType fmt);
 
     virtual UInt32 GetStandardMemberBitMask() const; // 0x0092AAC0
     virtual GRectF GetBounds(const Matrix &t) const; // 0x0092C050
     virtual GASObject *GetASObject();                // 0x0092AC70
     virtual GASObject *GetASObject() const;          // 0x0092AC70
 
+    virtual void OnEventLoad();                                                                  // 0x0092D800
+    virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                                 // 0x0092DDF0
+    virtual bool OnCharEvent(UInt32 wcharCode);                                                  // 0x0092DF90
+    // Queued by OnKeyEvent/OnCharEvent; params: 0 key down, 1 key up (then the key code with the
+    // special-key state << 16) or 2 char (then the character).
+    static void KeyProcessing(const GASFnCall &fn); // 0x0092B280
+    virtual void PropagateMouseEvent(const GFxEventId &id);                                      // 0x0092D8C0
+    virtual bool SetStandardMember(StandardMember member, const GASValue &val, bool opcodeFlag); // 0x0092B910
+    using GFxASCharacter::GetMember;
+    virtual bool GetMember(GASEnvironment *env, const GASString &name, GASValue *value); // 0x0092C7B0
     using GFxASCharacter::SetMember;
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags()); // 0x0092E340
@@ -349,13 +403,6 @@ class GFxEditTextCharacter : public GASTextField
     void ClearIdImageDescAssoc();                      // 0x00928AA0
     void ProceedImageSubstitution(const GASFnCall &fn, int idx,
                                   const GASValue *pve); // 0x00929080
-
-    // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the
-    // base, as in the exe's RTTI) accounts for all of them; the overrides above
-    // add none. Note: the exe's GFxASCharacter vftable 0x00B4E984 has 73 slots
-    // (slot 72 = 0x004137B0, Stub::ReturnZero) and GFxCharacter's 0x00B4E71C has
-    // 41, one more each than GFxCharacter.h declares, so slots 72..94 of this
-    // class are not proven to be the names GASTextField gives them.
 };
 
 typedef char GFxEditTextCharacter_size[sizeof(GFxEditTextCharacter) == 0xF4 ? 1 : -1];

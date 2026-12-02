@@ -3,6 +3,8 @@
 #include "CLCDBase.h"
 #include <list>
 
+class CLCDBitmap;
+
 class CLCDCollection : public CLCDBase
 {
   public:
@@ -15,6 +17,7 @@ class CLCDCollection : public CLCDBase
 
     void AddObject(CLCDBase *);
     CLCDBase *FUN_00897E10(int, int, unsigned, int, int);
+    CLCDBitmap *FUN_008980A0(int w, int h); // 0x008980A0
 
   protected:
     std::list<CLCDBase *> m_Objects;

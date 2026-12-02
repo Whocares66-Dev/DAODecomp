@@ -28,7 +28,7 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00650CE0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650CE0
-TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), flag4(false)
+TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideInterface(false)
 {
 }
 
@@ -75,19 +75,19 @@ void TakeScreenshotMessage::InitType()
 // FUNCTION: 0x00650E00
 void TakeScreenshotMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot13(&this->flag4);
-    ((Archive *)stream)->Slot5(&this->name8);
-    ((Archive *)stream)->Slot5(&this->name24);
-    ((Archive *)stream)->Slot5(&this->name40);
-    ((Archive *)stream)->Slot5(&this->name5c);
+    ((Archive *)stream)->Slot13(&this->hideInterface);
+    ((Archive *)stream)->Slot5(&this->title);
+    ((Archive *)stream)->Slot5(&this->description);
+    ((Archive *)stream)->Slot5(&this->screenshotType);
+    ((Archive *)stream)->Slot5(&this->storyEventIdText);
 }
 
 // From
 // src/Messaging/0x00650E50_TakeScreenshotMessage_TakeScreenshotMessage_constTakeScreenshotMessage.cpp
 // FUNCTION: 0x00650E50
 TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
-    : Messages::GameMessage(other), flag4(other.flag4), name8(other.name8), name24(other.name24), name40(other.name40),
-      name5c(other.name5c)
+    : Messages::GameMessage(other), hideInterface(other.hideInterface), title(other.title),
+      description(other.description), screenshotType(other.screenshotType), storyEventIdText(other.storyEventIdText)
 {
 }
 

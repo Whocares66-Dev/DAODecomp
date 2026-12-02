@@ -225,7 +225,7 @@ int FUN_0097A2C0_Class::FUN_0097A2C0(Input *input, unsigned start, unsigned end,
 
 // From src/ThirdParty_Scaleform/0x0097ACF0_FUN_0097ACF0.cpp
 // FUNCTION: 0x0097ACF0
-void FUN_0097ACF0(int a, int *b, int c, int d, int e, int f, int g)
+void GFx_GenerateFontBitmaps(int a, int *b, int c, int d, int e, int f, int g)
 {
     Buffer356 local;
     if (a && c)

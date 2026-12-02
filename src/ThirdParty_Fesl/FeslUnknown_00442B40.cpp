@@ -55,11 +55,6 @@ Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_00442B40::FUN_00442B40(unsigned co
     return AllocateNodes<FeslUnknown_00442940>(pool, count);
 }
 
-// FUNCTION: 0x00442BF0 Fesl::FeslUnknown_00442B40::`scalar deleting destructor'
-Fesl::FeslUnknown_00442B40::FeslUnknown_00442B40()
-{
-}
-
 // FUNCTION: 0x00442CE0
 void *Fesl::FeslUnknown_00442B40::FUN_00442CE0(int index, const void *value)
 {

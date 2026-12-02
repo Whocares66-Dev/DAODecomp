@@ -6,6 +6,7 @@
 #include "gfx/GFxString.h"
 
 extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties];
+extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties];
 
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,
                                              GASValue params[GFxRectangle_NumProperties])
@@ -411,4 +412,41 @@ GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype
     SetMemberRaw(psc, psc->CreateConstString("topLeft"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
     SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
     SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+}
+
+// FUNCTION: 0x009A8030
+void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASRectangleObject> object;
+    if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != Object_Rectangle || fn.ThisPtr->IsBuiltinPrototype())
+        object = *new GASRectangleObject(fn.Env);
+    else
+        object = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    fn.Result->SetAsObject(object);
+    if (fn.NArgs > 0)
+    {
+        GASValue values[GFxRectangle_NumProperties];
+        values[0] = fn.Arg(0);
+        if (fn.NArgs > 1)
+        {
+            values[1] = fn.Arg(1);
+            if (fn.NArgs > 2)
+            {
+                values[2] = fn.Arg(2);
+                if (fn.NArgs > 3)
+                    values[3] = fn.Arg(3);
+            }
+        }
+        object->SetProperties(fn.Env->GetSC(), values);
+    }
+}
+
+// FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009A7A00
+GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
+    SetProperties(penv->GetSC(), DAT_00C1A410);
 }

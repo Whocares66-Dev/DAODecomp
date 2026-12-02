@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -81,46 +83,10 @@ struct Array
 // Appends a reference, acquiring the incoming object and releasing the replaced
 // object.
 
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned int size);
-    static void *__stdcall Realloc(void *ptr, unsigned int newSize);
-};
 __forceinline bool Policy(unsigned f)
 {
     return (f >> 1) & 1;
 }
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned newSize);
-    __forceinline void Init()
-    {
-        data = 0;
-        size = 0;
-        capacity = 0;
-    }
-    __forceinline void Reserve()
-    {
-        unsigned c = capacity;
-        unsigned f = c >> 30;
-        if (f == 0 || !Policy(f) || (c & 0x3fffffff) <= 15)
-        {
-            capacity = (c & 0xc000000f) | 0xf;
-            if (data != 0)
-            {
-                data = (T *)GMemory::Realloc(data, 0x3c);
-            }
-            else
-            {
-                data = (T *)GMemory::Alloc(0x3c);
-                memset(data, 0, 0x3c);
-            }
-        }
-    }
-};
 struct Pool
 {
     char *cur;
@@ -182,13 +148,15 @@ void __fastcall FUN_0096B1B0(Array *self, int, Object **value)
 Pool *Pool::FUN_0096B440()
 {
     GArrayDataBase<char *> *a = &blocks;
-    a->Init();
+    a->Data = 0;
+    a->Size = 0;
+    a->Capacity = 0;
     unk1C = 0;
     char *p = (char *)GMemory::Alloc(0x204);
-    a->Reserve();
-    unsigned n = a->size + 1;
+    a->Reserve(15);
+    unsigned n = a->Size + 1;
     a->Resize(n);
-    a->data[n - 1] = p;
+    a->Data[n - 1] = p;
     end = p + 0x200;
     start = p;
     cur = p;

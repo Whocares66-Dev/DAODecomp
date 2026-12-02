@@ -1,5 +1,5 @@
 #pragma once
-#include <string>
+#include "ECBase/ECString.h"
 #include "GameModeData.h"
 #include "ArrivalPoint.h"
 
@@ -22,11 +22,11 @@ class GameModeLoadingData : public GameModeData
             char pad9[3];
         };
     };
-    std::wstring moduleName;
+    ECBase::ECString moduleName;
     int pad28[2];
     ArrivalPoint arrivalPoint;
     int saveSlot;
     int saveKind;
-    std::wstring copyToPath;
-    std::wstring saveName;
+    ECBase::ECString copyToPath;
+    ECBase::ECString saveName;
 };

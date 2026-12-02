@@ -120,3 +120,49 @@ GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *child
     offsetRotation[2] = p->z;
     offsetRotation[3] = p->w;
 }
+
+#include "GraphicsStructures/ObjectNode.h"
+
+// FUNCTION: 0x00568DB0
+bool GraphicsStructures::ObjectAttachDependency::Update()
+{
+    if (appliedThisFrame)
+    {
+        return true;
+    }
+    appliedThisFrame = true;
+    if (targetNode == 0)
+    {
+        return false;
+    }
+    __declspec(align(16)) Math::Float4 pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    pos.w = 1.0f;
+    __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
+    bool r = targetNode->EnsureTransformsUpdated();
+    targetNode->GetWorldTranslation(&pos.x);
+    targetNode->GetWorldRotation(&rot.x);
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (void *)Math::Vector4f::UnitW()))
+    {
+        __declspec(align(16)) Math::Float4 out;
+        if (Math::VectorUA4f::NotEquals4(&rot.x, (float *)Math::VectorUA4f::UnitW()))
+        {
+            reinterpret_cast<Math::Vector4f &>(pos).AddHomogeneous((const Math::Vector4f *)Quaternion::RotateVector4(
+                &out, &rot, reinterpret_cast<const Math::Float4 *>(offsetTranslation)));
+        }
+        else
+        {
+            reinterpret_cast<Math::Vector4f &>(pos).AddHomogeneous((const Math::Vector4f *)&offsetTranslation);
+        }
+    }
+    if (Math::VectorUA4f::NotEquals4(offsetRotation, (float *)Math::VectorUA4f::UnitW()))
+    {
+        Quaternion product;
+        rot = *Quaternion::Multiply(&product, rot, reinterpret_cast<const Quaternion &>(offsetRotation));
+    }
+    follower->SetPlace(reinterpret_cast<const Math::Vector4f *>(&pos));
+    follower->SetOrientation(&rot);
+    return r;
+}

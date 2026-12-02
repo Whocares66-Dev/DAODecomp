@@ -23,15 +23,15 @@ static inline void AssignLocString(LocString &d, const LocString &s)
 
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
-void __cdecl ItemTemplate::ReadDisplay(void *resourceName, ECString *name, ECString *icon, ECString *description,
+void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon, ECString *description,
                                        int *abilityId)
 {
     ECString *p3 = icon;
     ECString *p4 = description;
     ECString *p2 = name;
     int *p5 = abilityId;
-    CResGFF *self = new CExoGFF(resourceName, 0x7e9);
-    if (self->unk5C == 0 ? 0 : self->unk5C)
+    CResGFF *self = new CExoGFF((void *)&resourceName, 0x7e9);
+    if (self->loaded == 0 ? 0 : self->loaded)
     {
         unsigned int root;
         self->GetRootStruct(&root);

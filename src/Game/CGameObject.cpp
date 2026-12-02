@@ -19,12 +19,12 @@ int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int 
 // FUNCTION: 0x00A57F70
 void CGameObject::GetDebugString(void *outString)
 {
-    if (vf1C())
+    if (AsModule())
     {
         ((ECBase::ECString *)outString)->Assign(L"CModule");
         return;
     }
-    if (vf08())
+    if (AsArea())
     {
         ((ECBase::ECString *)outString)->Assign(L"CArea");
         return;
@@ -34,22 +34,22 @@ void CGameObject::GetDebugString(void *outString)
         ((ECBase::ECString *)outString)->Assign(L"CCreature");
         return;
     }
-    if (vf14())
+    if (AsItem())
     {
         ((ECBase::ECString *)outString)->Assign(L"CItem");
         return;
     }
-    if (vf28())
+    if (AsTrigger())
     {
         ((ECBase::ECString *)outString)->Assign(L"CTrigger");
         return;
     }
-    if (vf30())
+    if (AsWayPoint())
     {
         ((ECBase::ECString *)outString)->Assign(L"CWaypoint");
         return;
     }
-    if (vf20())
+    if (AsProjectile())
     {
         ((ECBase::ECString *)outString)->Assign(L"CProjectile");
         return;
@@ -59,17 +59,17 @@ void CGameObject::GetDebugString(void *outString)
         ((ECBase::ECString *)outString)->Assign(L"CPlaceable");
         return;
     }
-    if (vf0C())
+    if (AsAreaOfEffectObject())
     {
         ((ECBase::ECString *)outString)->Assign(L"CAreaOfEffectObject");
         return;
     }
-    if (vf2C())
+    if (AsVisualEffect())
     {
         ((ECBase::ECString *)outString)->Assign(L"CCVisualEffect");
         return;
     }
-    if (vf18())
+    if (AsObject())
     {
         ((ECBase::ECString *)outString)->Assign(L"CCObject");
         return;

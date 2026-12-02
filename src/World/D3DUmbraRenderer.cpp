@@ -1,4 +1,8 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::DebugLine>::_Tidy();
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();
@@ -24,42 +28,6 @@ template <> __forceinline void std::vector<unsigned int>::push_back(const unsign
     else
         insert(end(), key);
 }
-
-namespace D3DDriver
-{
-#define V7(n)                                                                                                          \
-    virtual void n##0();                                                                                               \
-    virtual void n##1();                                                                                               \
-    virtual void n##2();                                                                                               \
-    virtual void n##3();                                                                                               \
-    virtual void n##4();                                                                                               \
-    virtual void n##5();                                                                                               \
-    virtual void n##6();
-} // namespace D3DDriver
-
-namespace D3DDriver
-{
-struct GfxObj
-{
-    V7(a) virtual void a7();
-    V7(b) virtual void b7();
-    V7(c) virtual void c7();
-    V7(d) virtual void d7();
-    V7(e) virtual void e7();
-    V7(f) virtual void f7();
-    V7(g) virtual void g7();
-    V7(h) virtual D3DGraphicsDriver *h7();
-};
-} // namespace D3DDriver
-
-namespace D3DDriver
-{
-struct D3DGraphicsDriverManager
-{
-    static D3DGraphicsDriverManager *Get();
-    V7(a) virtual GfxObj *a7();
-};
-} // namespace D3DDriver
 
 namespace Renderer
 {
@@ -329,8 +297,7 @@ D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(void *device, void *driver)
     : device((IDirect3DDevice9 *)device), vertexDeclaration(0), debugLines(0)
 {
     D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
-    GfxObj *obj = mgr->a7();
-    this->driver = obj->h7();
+    this->driver = static_cast<D3DGraphicsDriver *>(mgr->GetCurrentDriver()->GetWrappedDriver());
     CreatePositionVertexDeclaration();
 }
 

@@ -1,10 +1,8 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GFxArrayData
 {
     struct Element
@@ -81,10 +79,6 @@ struct ScaleformThing
 };
 // Returns a bounded index in this range.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
 struct Unnamed009223C0
 {
     int a, b, c;
@@ -110,10 +104,6 @@ struct Unnamed00924DD0
 };
 // Copies the supplied object into the existing or newly allocated object.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Obj;
 struct Ops
 {
@@ -176,24 +166,6 @@ struct Array
 };
 // Resizes an array, releasing removed entries and clearing new entries.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned);
-    __forceinline void PushBack(T p)
-    {
-        unsigned n = size + 1;
-        Resize(n);
-        data[n - 1] = p;
-    }
-};
 struct Block
 {
     char data[0x200];
@@ -292,10 +264,6 @@ struct Elem20Array
     void InsertAt(unsigned index, const Elem20 &v);
 };
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 // Constructs a string and passes it to the object at offset 0xF0.
 
 // Callee at 0x009265F0 (unnamed): a thiscall on the object at +0, two stack

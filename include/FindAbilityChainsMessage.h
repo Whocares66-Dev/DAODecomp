@@ -5,9 +5,9 @@ class FindAbilityChainsMessage : public Messages::GameMessage
   public:
     FindAbilityChainsMessage()
     {
-        FindAbilityChainsMessage_data = 0;
-        unk8 = 0;
-        unkC = 0;
+        creatureId = 0;
+        abilityKind = 0;
+        showInCharGenMask = 0;
     }
     static void *Create();
     virtual void *GetType();
@@ -17,13 +17,13 @@ class FindAbilityChainsMessage : public Messages::GameMessage
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C();
-    virtual void GetClearColor();
+    virtual void vf20();
     virtual void vf24();
     virtual void vf28();
     static Messages::ClassInfo s_classInfo;
-    int FindAbilityChainsMessage_data;
-    int unk8;
-    int unkC;
+    unsigned int creatureId;
+    int abilityKind;
+    int showInCharGenMask;
     struct GetType
     {
         static unsigned int s_guard;

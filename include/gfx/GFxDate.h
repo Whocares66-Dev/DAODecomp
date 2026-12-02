@@ -41,6 +41,10 @@ class GASDate : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASDate(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASDate(GASEnvironment *penv);
     GASDate(GASEnvironment *penv, SInt64 val);
 
@@ -113,6 +117,7 @@ class GASDateCtorFunction : public GASCFunctionObject
     static void DateUTC(const GASFnCall &fn);
 
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009C36A0
     GASDateCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

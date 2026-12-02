@@ -28,7 +28,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::SwapChain *CreateDefaultSwapChain(bool p);    // 0x00A21F20
     virtual void DestroySwapChain(Graphics::SwapChain *swapChain);  // 0x00A22310
     virtual DisplaySettings GetDisplaySettings();                   // 0x00A22040
-    virtual int vfunction7();                                       // 0x00A22060
+    virtual HWND__ *GetWindowHandle();                              // 0x00A22060
     virtual void vfunction8();                                      // 0x00A22280
     virtual void vfunction9();                                      // 0x00A22290
     virtual bool Present();                                         // 0x00A228C0
@@ -80,7 +80,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value);                // 0x00A220E0
     virtual void SetSamplerState(int sampler, int state, int value); // 0x00A230E0
-    virtual Graphics::GraphicsCapabilitiesDriver *vfunction42();     // 0x00A22110
+    virtual Graphics::GraphicsCapabilitiesDriver *GetCapabilities(); // 0x00A22110
     virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                                  int pool); // 0x00A21FE0
     virtual Graphics::TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
@@ -114,7 +114,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00A22090
     virtual void *GetDevice();            // 0x00A22300
-    virtual Graphics::GraphicsDriver *vfunction62()
+    virtual Graphics::GraphicsDriver *GetWrappedDriver()
     {
         return wrappedDriver;
     } // 0x00A222A0 (folded GetDword_0x4)
@@ -123,11 +123,15 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                     int e);                                                         // 0x00A23410
     virtual void PresentSurface(void *surface);                                                     // 0x00A233A0
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
-    virtual void vfunction68(void *object);                                                         // 0x00A235C0
-    virtual void vfunction69(void *object, int a);                                                  // 0x00A22150
-    virtual void vfunction70(void *object, int a);                                                  // 0x00A22160
-    virtual void SetTexture(void *texture, int stage);                                              // 0x00A23630
-    virtual void vfunction72(void *texture, int sampler);                                           // 0x00A22140
+    virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
+    virtual int vfunction69(
+        void *shader,
+        const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
+    virtual int vfunction70(
+        void *shader,
+        const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160
+    virtual void SetTexture(void *texture, int stage);                                                  // 0x00A23630
+    virtual void vfunction72(void *texture, int sampler);                                               // 0x00A22140
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                     bool isFloat); // 0x00A23AD0 (one jmp to the overload below)
     void SetShaderConstants(int startRegister, const void *data, int count, bool vertex,
@@ -154,11 +158,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                               int count); // 0x00A23A90
     virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
                                             int count); // 0x00A23AB0
-    virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7, int p8,
-                            int p9,
-                            bool p10); // 0x00A23CC0
-    virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7,
-                                 int p8); // 0x00A23E20
+    virtual void SaveToFile(Graphics::SwapChain *swapChain, const ECBase::ECString &path, int format, int mode,
+                            Graphics::Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x00A23CC0
+    virtual void SaveToFileOther(Graphics::RenderTarget *target, const ECBase::ECString &path, int format,
+                                 Graphics::Rect rect, ECFileAccess::ImageTextInfo *info); // 0x00A23E20
     virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);      // 0x00A22E60
     virtual void UnlockBuffer(void *buffer);           // 0x00A22EA0

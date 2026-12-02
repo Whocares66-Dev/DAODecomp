@@ -21,7 +21,7 @@ class ObjectNodeBone : public ObjectNode
     {
     }
     // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
-    // arguments and permits null (an LTCG convention; caller pops 12 bytes):
+    // arguments and permits null (a custom convention; caller pops 12 bytes):
     // declared variadic so callers pass it so.
     ObjectNodeBone(Object *owner, ObjectNodeBoneBlueprint *blueprint, ...) throw();
     // ObjectNodeBone.cpp writes the same function as a static, until the
@@ -38,11 +38,29 @@ typedef char ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1]
 class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual ~ObjectNodeBoneBlueprint();              // 0x0058C020
+    virtual bool IsBone()
+    {
+        return true;
+    } // slot 13: the class test (Stub::ReturnTrue 0x004137C0)
+    virtual ObjectNodeBlueprint *GetBoneBlueprint()
+    {
+        return this;
+    } // slot 28: the class cast (Stub::ReturnThis 0x0079AF30)
+    virtual unsigned GetNodeSize()
+    {
+        return sizeof(ObjectNodeBone);
+    } // slot 3: the node's size (0x0095E9F0, folded: mov eax, 0x200)
+    virtual ~ObjectNodeBoneBlueprint()
+    {
+    } // Scalar deleting destructor at 0x0058C020.
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     int *readerWord); // 0x005B09A0
     int boneIndex;                                    // +0x130
+    // inline in ModelHierarchyReader::ReadBoneBlueprint 0x00595610: no bone yet
+    ObjectNodeBoneBlueprint() : boneIndex(-1)
+    {
+    }
 };
 } // namespace GraphicsStructures

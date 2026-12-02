@@ -25,6 +25,8 @@
 #include "Physics/MaterialPrototype.h"
 #include "SmartData/Attribute.h"
 #include "GeodesicSphere.h"
+#include "Physics/PhysicsCloth.h"
+#include "Console/Console.h"
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -203,7 +205,7 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
                 }
                 return result;
             }
-            return record->unkC;
+            return record->soundMaterial;
         }
     }
     return 0;
@@ -235,7 +237,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
                 }
                 return result;
             }
-            return record->unk8;
+            return record->roomId;
         }
     }
     return -1;
@@ -299,13 +301,13 @@ void __cdecl Physics::SetActorSoundMaterial(NxActor *actor, int soundMaterial)
                 {
                     ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
                     record = mem != 0 ? new (mem) ActorUserRecord() : 0;
-                    record->unkC = soundMaterial;
+                    record->soundMaterial = soundMaterial;
                     actor->userData = record;
                 }
             }
             else
             {
-                record->unkC = soundMaterial;
+                record->soundMaterial = soundMaterial;
             }
         }
     }
@@ -325,13 +327,13 @@ void __cdecl Physics::SetActorRoomId(NxActor *actor, int roomId)
                 {
                     ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
                     record = (mem != 0) ? new (mem) ActorUserRecord() : 0;
-                    record->unk8 = roomId;
+                    record->roomId = roomId;
                     actor->userData = record;
                 }
             }
             else
             {
-                record->unk8 = roomId;
+                record->roomId = roomId;
             }
         }
     }
@@ -342,7 +344,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 {
     if (shape && shape->userData)
     {
-        return ((ShapeUserRecord *)shape->userData)->unk4;
+        return ((ShapeUserRecord *)shape->userData)->volume;
     }
     return 10.0f;
 }
@@ -351,7 +353,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 unsigned char __cdecl Physics::GetShapeAllowEmitterSpawn(NxShape *shape)
 {
     if (shape != 0 && shape->userData != 0)
-        return ((ShapeUserRecord *)shape->userData)->unk8;
+        return ((ShapeUserRecord *)shape->userData)->allowEmitterSpawn;
     return 1;
 }
 
@@ -363,7 +365,7 @@ void *__cdecl Physics::GetShapeOwner(NxShape *shape)
         ShapeUserRecord *record = (ShapeUserRecord *)shape->userData;
         if (record != 0)
         {
-            return (void *)record->unk0;
+            return record->owner;
         }
     }
     return 0;
@@ -380,13 +382,13 @@ void __cdecl Physics::SetShapeVolume(NxShape *shape, float volume)
             {
                 ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
                 ShapeUserRecord *created = mem != 0 ? new (mem) ShapeUserRecord() : 0;
-                created->unk4 = volume;
+                created->volume = volume;
                 shape->userData = created;
             }
         }
         else
         {
-            ((ShapeUserRecord *)shape->userData)->unk4 = volume;
+            ((ShapeUserRecord *)shape->userData)->volume = volume;
         }
     }
 }
@@ -403,13 +405,13 @@ void __cdecl Physics::SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char al
             {
                 ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
                 record = mem != 0 ? new (mem) ShapeUserRecord() : 0;
-                record->unk8 = allow;
+                record->allowEmitterSpawn = allow;
                 shape->userData = record;
             }
         }
         else
         {
-            record->unk8 = allow;
+            record->allowEmitterSpawn = allow;
         }
     }
 }
@@ -430,12 +432,12 @@ void __cdecl Physics::SetShapeOwner(NxShape *shape, void *owner)
         }
         ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
         record = mem != 0 ? new (mem) ShapeUserRecord() : 0;
-        record->unk0 = (int)owner;
+        record->owner = static_cast<PhysicsActor *>(owner);
         shape->userData = record;
     }
     else
     {
-        record->unk0 = (int)owner;
+        record->owner = static_cast<PhysicsActor *>(owner);
     }
 }
 
@@ -463,7 +465,7 @@ void __cdecl Physics::DestroyActorUserRecord(NxActor *actor)
 // FUNCTION: 0x0081C940
 void __cdecl Physics::DestroyShapeUserRecord(NxShape *shape)
 {
-    if (shape != 0 && shape->userData != 0 && ((ShapeUserRecord *)shape->userData)->unk0 != 0)
+    if (shape != 0 && shape->userData != 0 && ((ShapeUserRecord *)shape->userData)->owner != 0)
     {
         ::operator delete(shape->userData);
         shape->userData = 0;
@@ -551,6 +553,19 @@ NxShapeDesc *__fastcall Physics::MakeTriggerBoxShapeDesc(NxShape *const &shape, 
         desc->groupsMask = shape->getGroupsMask();
     }
     return result;
+}
+
+// The shape's PhysX name; an unnamed slot clears the result in place.
+// FUNCTION: 0x0081CC30
+ECBase::ECString &Physics::ShapeRef::GetShapeName(ECBase::ECString *out)
+{
+    if (ptr != 0)
+    {
+        *out = ptr->getName();
+        return *out;
+    }
+    *const_cast<wchar_t *>(out->c_str()) = 0;
+    return *out;
 }
 
 // FUNCTION: 0x008230E0 ECBase::ECDynArray<NxSweepQueryHit>::GetRange
@@ -960,35 +975,8 @@ void __stdcall PhysicsScene::ReleaseVariableSet(void *variableSet)
 } // namespace Physics
 
 // From src/Physics/0x00844970_Console_Print.cpp
-// Candidate for 0x00844970 Console::Print.
-
-namespace Console
-{
-class Console
-{
-  public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual void vfunction2();
-    virtual void vfunction3();
-    virtual void vfunction4();
-    virtual void vfunction5();
-    virtual void vfunction6();
-    virtual void vfunction7();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void vfunction10();
-    virtual void vfunction11();
-    virtual void vfunction12(void *text, int channel, int flag, float seconds);
-    static void *Get();
-};
-
-void Print(void *text, int channel, float seconds);
-} // namespace Console
-
 // FUNCTION: 0x00844970
-void Console::Print(void *text, int channel, float seconds)
+void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 {
-    ::Console::Console *console = (::Console::Console *)::Console::Console::Get();
-    console->vfunction12(text, channel, 0, seconds);
+    static_cast<Console *>(Console::Get())->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
 }

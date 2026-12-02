@@ -1,6 +1,6 @@
 #pragma once
 
-#include <deque>
+#include "Multithreading/TaskDeque.h"
 #include <map>
 #include "Multithreading/Mutex.h"
 
@@ -11,13 +11,14 @@ class Task;
 class Semaphore
 {
   public:
+    Semaphore(int initial, int maximum); // 0x004E64D0
     bool Wait(unsigned int timeout);
     bool Release(long count);
     ~Semaphore();
     void *handle;
 };
 
-typedef std::map<unsigned int, std::deque<Task *>, std::greater<unsigned int> > PriorityQueues;
+typedef std::map<unsigned int, TaskDeque, std::greater<unsigned int> > PriorityQueues;
 
 class TaskPriorityMap : public PriorityQueues
 {
@@ -26,6 +27,7 @@ class TaskPriorityMap : public PriorityQueues
     Task *PopFront();
     bool Remove(Task *&);
     Task *&Front();
+    static Task *s_nullTask;
 };
 
 class TaskQueue

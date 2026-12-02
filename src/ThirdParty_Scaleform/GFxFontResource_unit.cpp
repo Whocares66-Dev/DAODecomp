@@ -16,6 +16,9 @@ GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingA
     return imageResVar ? imageResVar->GetImageInfo() : 0;
 }
 
+// FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''
+// FUNCTION: 0x00911600 std::garray<GFxTextureGlyph>::resize_impl
+// FUNCTION: 0x00960000
 const GFxTextureGlyph &GFxTextureGlyphData::GetTextureGlyph(UInt glyphIndexArg) const
 {
     if (glyphIndexArg >= TextureGlyphs.size())
@@ -90,10 +93,15 @@ void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResource
     }
 }
 
+// FUNCTION: 0x009626C0 GFxFontData::SetTextureGlyphData
+// FUNCTION: 0x009626F0 GFxFontData::HasVectorOrRasterGlyphs
+// FUNCTION: 0x0095E350 GFxFont::GetCharRanges
+// FUNCTION: 0x00962660
 GFxFontData::GFxFontData() : GFxFont(), Name(NULL)
 {
 }
 
+// FUNCTION: 0x00962710
 GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontFlagsArg), Name(NULL)
 {
     Name = (char *)GALLOC(gfc_strlen(nameArg) + 1);
@@ -103,6 +111,7 @@ GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontF
     SetHasLayout(1);
 }
 
+// FUNCTION: 0x009627C0
 GFxFontData::~GFxFontData()
 {
     Glyphs.resize(0);
@@ -114,296 +123,272 @@ GFxFontData::~GFxFontData()
     }
 }
 
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
-void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
+#include "gfx/GFxConstShapeNoStyles.h"
+// Reads glyph shapes, code points and optional layout data from a font tag.
+// FUNCTION: 0x00963DA0
+void GFxFontData::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
-    GASSERT(tagInfoArg.TagType == GFxTag_DefineFont ||
-    tagInfoArg.TagType == GFxTag_DefineFont2 ||
-    tagInfoArg.TagType == GFxTag_DefineFont3);
+    GFxStream *in = load->GetStream();
+    bool hasShapes = load->IsLoadingFontShapes();
 
-    GFxStream * inVar = pArg->GetStream();
-    bool isLoadingFontShapesVar = pArg->IsLoadingFontShapes();
-
-    if (tagInfoArg.TagType == GFxTag_DefineFont)
+    if (tag.TagType == GFxTag_DefineFont)
     {
-        inVar->LogParse("reading DefineFont\n");
+        in->LogParse("reading DefineFont\n");
 
-        int tableBaseVar = inVar->Tell();
+        int offsetTableStart = in->Tell();
 
-        GTL::garray<int> offsetsVar;
-        offsetsVar.push_back(inVar->ReadU16());
-        inVar->LogParse("offset[0] = %d\n", offsetsVar[0]);
-        int countVar = offsetsVar[0] >> 1;
-        for (int iVar = 1; iVar < countVar; iVar++)
+        GTL::garray<int> offsets;
+        offsets.push_back(in->ReadU16());
+        in->LogParse("offset[0] = %d\n", offsets[0]);
+        int count = offsets[0] >> 1;
+        for (int i = 1; i < count; i++)
         {
-            UInt16 offVar = inVar->ReadU16();
-            if (offVar == 0)
+            UInt16 offset = in->ReadU16();
+            if (offset == 0)
             {
-
-                isLoadingFontShapesVar = false;
+                hasShapes = false;
                 break;
             }
-            offsetsVar.push_back(offVar);
-            inVar->LogParse("offset[%d] = %d\n", iVar, offsetsVar[iVar]);
+            offsets.push_back(offset);
+            in->LogParse("offset[%d] = %d\n", i, offsets[i]);
         }
 
-        Glyphs.resize(countVar);
+        Glyphs.resize(count);
 
-        if (isLoadingFontShapesVar)
+        if (hasShapes)
         {
-
-            for (int iVar = 0; iVar < countVar; iVar++)
+            for (int i = 0; i < count; i++)
             {
+                int position = offsetTableStart + offsets[i];
+                in->SetPosition(position);
 
-                int newPosVar = tableBaseVar + offsetsVar[iVar];
-                inVar->SetPosition(newPosVar);
-
-                SPInt shapeDataLenVar;
-                if (iVar + 1 < countVar)
-                shapeDataLenVar = offsetsVar[iVar + 1] - offsetsVar[iVar];
+                SPInt shapeLength;
+                if (i + 1 < count)
+                    shapeLength = offsets[i + 1] - offsets[i];
                 else
-                shapeDataLenVar = tagInfoArg.TagDataOffset + tagInfoArg.TagLength - newPosVar;
+                    shapeLength = tag.TagDataOffset + tag.TagLength - position;
 
-                GPtr<GFxConstShapeNoStyles> sVar = *new GFxConstShapeNoStyles;
-                sVar->Read(pArg, GFxTag_DefineShape, (UInt)shapeDataLenVar, false);
+                GPtr<GFxConstShapeNoStyles> shape = *new GFxConstShapeNoStyles;
+                shape->Read(load, GFxTag_DefineShape, (UInt)shapeLength, false);
 
-                Glyphs[iVar] = sVar;
+                Glyphs[i] = shape;
             }
         }
         else
-        SetGlyphShapesStripped();
+            SetGlyphShapesStripped();
     }
-    else if ((tagInfoArg.TagType == GFxTag_DefineFont2) || (tagInfoArg.TagType == GFxTag_DefineFont3))
+    else if ((tag.TagType == GFxTag_DefineFont2) || (tag.TagType == GFxTag_DefineFont3))
     {
-        if (tagInfoArg.TagType == GFxTag_DefineFont2)
-        inVar->LogParse("reading DefineFont2: ");
+        if (tag.TagType == GFxTag_DefineFont2)
+            in->LogParse("reading DefineFont2: ");
         else
-        inVar->LogParse("reading DefineFont3: ");
+            in->LogParse("reading DefineFont3: ");
 
-        bool hasLayoutVar = (inVar->ReadUInt(1) != 0);
-        SetHasLayout(hasLayoutVar);
+        bool hasLayout = (in->ReadUInt(1) != 0);
+        SetHasLayout(hasLayout);
 
-        bool shiftJisFlagVar = (inVar->ReadUInt(1) != 0);
-        bool ixelAlignedCharsVar = (inVar->ReadUInt(1) != 0);
-        bool ansiFlagVar = (inVar->ReadUInt(1) != 0);
+        bool shiftJis = (in->ReadUInt(1) != 0);
+        in->ReadUInt(1); // Pixel-alignment flag is unused here.
+        bool ansi = (in->ReadUInt(1) != 0);
 
-        if (shiftJisFlagVar) SetCodePage(FF_CodePage_ShiftJis);
-        else if (ansiFlagVar) SetCodePage(FF_CodePage_Ansi);
-        else SetCodePage(FF_CodePage_Unicode);
+        if (shiftJis)
+            SetCodePage(FF_CodePage_ShiftJis);
+        else if (ansi)
+            SetCodePage(FF_CodePage_Ansi);
+        else
+            SetCodePage(FF_CodePage_Unicode);
 
-        GUNUSED(ixelAlignedCharsVar);
+        bool wideOffsets = (in->ReadUInt(1) != 0);
+        SetWideCodes(in->ReadUInt(1) != 0);
+        SetItalic(in->ReadUInt(1) != 0);
+        SetBold(in->ReadUInt(1) != 0);
+        UByte language = in->ReadU8();
 
-        bool wideOffsetsVar = (inVar->ReadUInt(1) != 0);
-        SetWideCodes(inVar->ReadUInt(1) != 0);
-        SetItalic(inVar->ReadUInt(1) != 0);
-        SetBold(inVar->ReadUInt(1) != 0);
-        UByte langCodeVar = inVar->ReadU8();
+        Name = in->ReadStringWithLength();
 
-        langCodeVar = langCodeVar;
+        int glyphCount = in->ReadU16();
 
-        Name = inVar->ReadStringWithLength();
-
-        int glyphCountVar = inVar->ReadU16();
-
-        if (inVar->IsVerboseParse())
+        if (in->IsVerboseParse())
         {
-            inVar->LogParse("  Name = %s, %d glyphs\n", Name ? Name : "(none)", glyphCountVar);
+            in->LogParse("  Name = %s, %d glyphs\n", Name ? Name : "(none)", glyphCount);
 
-            char* codePageVar = "Unicode";
+            const char *codePage = "Unicode";
             if (GetCodePage() == FF_CodePage_ShiftJis)
-            codePageVar = "ShiftJIS";
+                codePage = "ShiftJIS";
             else if (GetCodePage() == FF_CodePage_Ansi)
-            codePageVar = "ANSI";
+                codePage = "ANSI";
 
-            inVar->LogParse("  HasLayout = %d, CodePage = %s, Italic = %d, Bold = %d\n",
-            (int)hasLayoutVar, codePageVar, IsItalic(), IsBold());
-            inVar->LogParse("  LangCode = %d\n", langCodeVar);
+            in->LogParse("  HasLayout = %d, CodePage = %s, Italic = %d, Bold = %d\n", (int)hasLayout, codePage,
+                         IsItalic(), IsBold());
+            in->LogParse("  LangCode = %d\n", language);
         }
 
-        int tableBaseVar = inVar->Tell();
+        int offsetTableStart = in->Tell();
 
-        GTL::garray<int> offsetsVar;
-        int fontCodeOffsetVar;
+        GTL::garray<int> offsets;
+        int codeTableOffset;
 
-        int offsetsCountVar = glyphCountVar;
-        if (glyphCountVar > 0)
+        int offsetCount = glyphCount;
+        if (glyphCount > 0)
         {
-
-            UInt off0Var = (wideOffsetsVar) ? (UInt)inVar->ReadU32() : (UInt)inVar->ReadU16();
-            if (off0Var == 0)
+            UInt firstOffset = (wideOffsets) ? (UInt)in->ReadU32() : (UInt)in->ReadU16();
+            if (firstOffset == 0)
             {
-
-                isLoadingFontShapesVar = false;
-                offsetsCountVar = 0;
+                hasShapes = false;
+                offsetCount = 0;
             }
             else
-            offsetsVar.push_back(off0Var);
+                offsets.push_back(firstOffset);
         }
-        if (wideOffsetsVar)
+        if (wideOffsets)
         {
-
-            for (int iVar = 1; iVar < offsetsCountVar; iVar++)
+            for (int i = 1; i < offsetCount; i++)
             {
-                offsetsVar.push_back(inVar->ReadU32());
+                offsets.push_back(in->ReadU32());
             }
-            fontCodeOffsetVar = inVar->ReadU32();
+            codeTableOffset = in->ReadU32();
         }
         else
         {
-
-            for (int iVar = 1; iVar < offsetsCountVar; iVar++)
+            for (int i = 1; i < offsetCount; i++)
             {
-                offsetsVar.push_back(inVar->ReadU16());
+                offsets.push_back(in->ReadU16());
             }
-            fontCodeOffsetVar = inVar->ReadU16();
+            codeTableOffset = in->ReadU16();
         }
 
-        Glyphs.resize(glyphCountVar);
+        Glyphs.resize(glyphCount);
 
-        if (isLoadingFontShapesVar)
+        if (hasShapes)
         {
-            GFxTagType fontGlyphShapeTagVar = (tagInfoArg.TagType == GFxTag_DefineFont2) ?
-            GFxTag_DefineShape2 : tagInfoArg.TagType;
+            GFxTagType shapeTag = (tag.TagType == GFxTag_DefineFont2) ? GFxTag_DefineShape2 : tag.TagType;
 
-            if (hasLayoutVar)
+            if (hasLayout)
             {
-                AdvanceTable.resize(glyphCountVar);
+                AdvanceTable.resize(glyphCount);
             }
 
-            for (int iVar = 0; iVar < glyphCountVar; iVar++)
+            for (int i = 0; i < glyphCount; i++)
             {
+                int position = offsetTableStart + offsets[i];
 
-                int newPosVar = tableBaseVar + offsetsVar[iVar];
+                in->SetPosition(position);
 
-                GASSERT(newPosVar >= inVar->Tell());
-                inVar->SetPosition(newPosVar);
-
-                SPInt shapeDataLenVar;
-                if (iVar + 1 < glyphCountVar)
-                shapeDataLenVar = offsetsVar[iVar + 1] - offsetsVar[iVar];
+                SPInt shapeLength;
+                if (i + 1 < glyphCount)
+                    shapeLength = offsets[i + 1] - offsets[i];
                 else
-                shapeDataLenVar = fontCodeOffsetVar - offsetsVar[iVar];
-                GASSERT(shapeDataLenVar >= 0);
+                    shapeLength = codeTableOffset - offsets[i];
 
-                GPtr<GFxConstShapeNoStyles> sVar = *new GFxConstShapeNoStyles;
-                sVar->Read(pArg, fontGlyphShapeTagVar, (UInt)shapeDataLenVar, false);
+                GPtr<GFxConstShapeNoStyles> shape = *new GFxConstShapeNoStyles;
+                shape->Read(load, shapeTag, (UInt)shapeLength, false);
 
-                Glyphs[iVar] = sVar;
+                Glyphs[i] = shape;
 
-                if (hasLayoutVar)
+                if (hasLayout)
                 {
-                    GRectF boundsVar;
-                    sVar->ComputeBound(&boundsVar);
-                    AdvanceEntry& geVar = AdvanceTable[iVar];
-                    if (boundsVar.IsNormal())
+                    GRectF bounds;
+                    shape->ComputeBound(&bounds);
+                    AdvanceEntry &entry = AdvanceTable[i];
+                    if (bounds.IsNormal())
                     {
-                        Float leftVar = boundsVar.Left;
-                        Float topVar = boundsVar.Top;
-                        Float wVar = boundsVar.Width();
-                        Float hVar = boundsVar.Height();
+                        Float left = bounds.Left;
+                        Float top = bounds.Top;
+                        Float width = bounds.Width();
+                        Float height = bounds.Height();
 
-                        geVar.Left = (SInt16)(leftVar * 20.f);
-                        geVar.Top = (SInt16)(topVar * 20.f);
-                        geVar.Width = (UInt16)(wVar * 20.f);
-                        geVar.Height = (UInt16)(hVar * 20.f);
+                        entry.Left = (SInt16)(left * 20.f);
+                        entry.Top = (SInt16)(top * 20.f);
+                        entry.Width = (UInt16)(width * 20.f);
+                        entry.Height = (UInt16)(height * 20.f);
                     }
                     else
                     {
-                        geVar.Left = geVar.Top = 0;
-                        geVar.Width = geVar.Height = 0;
+                        entry.Left = entry.Top = 0;
+                        entry.Width = entry.Height = 0;
                     }
                 }
             }
 
-            int currentPositionVar = inVar->Tell();
-            if (fontCodeOffsetVar + tableBaseVar != currentPositionVar)
+            int streamPosition = in->Tell();
+            if (codeTableOffset + offsetTableStart != streamPosition)
             {
-
                 return;
             }
         }
         else
         {
-
-            int newPosVar = tableBaseVar + fontCodeOffsetVar;
-            if (newPosVar >= inVar->GetTagEndPosition())
+            int position = offsetTableStart + codeTableOffset;
+            if (position >= in->GetTagEndPosition())
             {
-
                 return;
             }
 
-            inVar->SetPosition(newPosVar);
+            in->SetPosition(position);
             SetGlyphShapesStripped();
         }
 
-        ReadCodeTable(inVar);
+        ReadCodeTable(in);
 
-        if (hasLayoutVar)
+        if (hasLayout)
         {
+            Float scale = (tag.TagType == GFxTag_DefineFont3) ? 1.0f / 20.0f : 1.0f;
 
-            Float sfactorVar = (tagInfoArg.TagType == GFxTag_DefineFont3) ? 1.0f / 20.0f : 1.0f;
+            Ascent = (Float)in->ReadS16() * scale;
+            Descent = (Float)in->ReadS16() * scale;
+            Leading = (Float)in->ReadS16() * scale;
 
-            Ascent = (Float) inVar->ReadS16() * sfactorVar;
-            Descent = (Float) inVar->ReadS16() * sfactorVar;
-            Leading = (Float) inVar->ReadS16() * sfactorVar;
-
-            if (inVar->IsVerboseParse())
+            if (in->IsVerboseParse())
             {
-                inVar->LogParse("  Ascent = %d, Descent = %d, Leading = %d\n",
-                (int)Ascent, (int)Descent, (int)Leading);
+                in->LogParse("  Ascent = %d, Descent = %d, Leading = %d\n", (int)Ascent, (int)Descent, (int)Leading);
             }
 
             if (AdvanceTable.size() != Glyphs.size())
-            AdvanceTable.resize(Glyphs.size());
-            for (UPInt iVar = 0, nVar = AdvanceTable.size(); iVar < nVar; iVar++)
+                AdvanceTable.resize(Glyphs.size());
+            for (UPInt i = 0, n = AdvanceTable.size(); i < n; i++)
             {
-                AdvanceEntry& geVar = AdvanceTable[iVar];
-                geVar.Advance = (Float) inVar->ReadU16() * sfactorVar;
+                AdvanceEntry &entry = AdvanceTable[i];
+                entry.Advance = (Float)in->ReadU16() * scale;
             }
 
-            GRectF dummyRectVar;
-            {for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
-                {
-
-                    inVar->ReadRect(&dummyRectVar);
-                }}
-
-            int kerningCountVar = inVar->ReadU16();
-            if (inVar->IsVerboseParse())
+            GRectF ignoredBounds;
+            for (UPInt i = 0, n = Glyphs.size(); i < n; i++)
             {
-                inVar->LogParse("  KerningCount = %d\n", (int)kerningCountVar);
+                in->ReadRect(&ignoredBounds);
             }
-            {for (int iVar = 0; iVar < kerningCountVar; iVar++)
+
+            int pairCount = in->ReadU16();
+            if (in->IsVerboseParse())
+            {
+                in->LogParse("  KerningCount = %d\n", (int)pairCount);
+            }
+            for (int i = 0; i < pairCount; i++)
+            {
+                UInt16 firstChar, secondChar;
+                if (AreWideCodes())
                 {
-                    UInt16 char0Var, char1Var;
-                    if (AreWideCodes())
-                    {
-                        char0Var = inVar->ReadU16();
-                        char1Var = inVar->ReadU16();
-                    }
-                    else
-                    {
-                        char0Var = inVar->ReadU8();
-                        char1Var = inVar->ReadU8();
-                    }
-                    Float adjustmentVar = (Float) inVar->ReadS16() * sfactorVar;
+                    firstChar = in->ReadU16();
+                    secondChar = in->ReadU16();
+                }
+                else
+                {
+                    firstChar = in->ReadU8();
+                    secondChar = in->ReadU8();
+                }
+                Float adjustment = (Float)in->ReadS16() * scale;
 
-                    KerningPair kVar;
-                    kVar.Char0 = char0Var;
-                    kVar.Char1 = char1Var;
+                KerningPair pair;
+                pair.Char0 = firstChar;
+                pair.Char1 = secondChar;
 
-                    if (inVar->IsVerboseParse())
-                    inVar->LogParse("     Pair: %d - %d,\tadj = %d\n", (int)char0Var, (int)char1Var, (int)adjustmentVar);
+                if (in->IsVerboseParse())
+                    in->LogParse("     Pair: %d - %d,\tadj = %d\n", (int)firstChar, (int)secondChar, (int)adjustment);
 
-                    KerningPairs.add(kVar, adjustmentVar);
-                }}
+                KerningPairs.add(pair, adjustment);
+            }
         }
     }
 }
-#endif
 
 // FUNCTION: 0x009649E0
 void GFxFontData::ReadFontInfo(GFxStream *inArg, GFxTagType tagTypeArg)
@@ -483,6 +468,7 @@ void GFxFontData::ReadCodeTable(GFxStream *inArg)
     }
 }
 
+// FUNCTION: 0x00962840
 int GFxFontData::GetGlyphIndex(UInt16 codeArg)
 {
     UInt16 glyphIndexVar;
@@ -493,11 +479,15 @@ int GFxFontData::GetGlyphIndex(UInt16 codeArg)
     return -1;
 }
 
-GFxShapeCharacterDef *GFxFontData::GetGlyphShape(UInt indexArg, UInt)
+// FUNCTION: 0x0095E3A0
+GFxShapeBase *GFxFontData::GetGlyphShape(UInt indexArg, UInt)
 {
     if (indexArg < Glyphs.size())
     {
-        return Glyphs[indexArg].GetPtr();
+        GFxShapeBase *shapeVar = Glyphs[indexArg];
+        if (shapeVar)
+            shapeVar->AddRef();
+        return shapeVar;
     }
     else
     {
@@ -538,6 +528,7 @@ Float GFxFontData::GetAdvance(UInt glyphIndexArg) const
     }
 }
 
+// FUNCTION: 0x0095E410
 Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const
 {
     if (glyphIndexArg == (UInt)-1)
@@ -553,6 +544,7 @@ Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const
     return GetAdvance(glyphIndexArg);
 }
 
+// FUNCTION: 0x0095E470
 Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
 {
 
@@ -572,11 +564,8 @@ Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
     }
 }
 
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
-GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
+// FUNCTION: 0x0095E4C0
+GRectF &GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF *rectArg) const
 {
     if (glyphIndexArg == (UInt)-1)
     {
@@ -586,23 +575,22 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
     }
     else if (glyphIndexArg < AdvanceTable.size())
     {
-        GASSERT(glyphIndexArg != (UInt)-1 );
-        const AdvanceEntry& eVar = AdvanceTable[glyphIndexArg];
-        Float wVar = Float(eVar.Width)/20.f;
+        GASSERT(glyphIndexArg != (UInt)-1);
+        const AdvanceEntry &eVar = AdvanceTable[glyphIndexArg];
+        Float wVar = Float(eVar.Width) / 20.f;
         if (wVar == 0)
-        wVar = eVar.Advance;
-        Float hVar = Float(eVar.Height)/20.f;
-        rectArg->Left = Float(eVar.Left)/20.f;
-        rectArg->Top = Float(eVar.Top)/20.f;
+            wVar = eVar.Advance;
+        Float hVar = Float(eVar.Height) / 20.f;
+        rectArg->Left = Float(eVar.Left) / 20.f;
+        rectArg->Top = Float(eVar.Top) / 20.f;
         rectArg->SetWidth(wVar);
         rectArg->SetHeight(hVar);
     }
     else
     {
 
-        GFC_DEBUG_ERROR3((AdvanceTable.size() != 0),
-        "Glyph index %d exceeds advance table (size = %d), font = %s",
-        glyphIndexArg, (int)AdvanceTable.size(), GetName());
+        GFC_DEBUG_ERROR3((AdvanceTable.size() != 0), "Glyph index %d exceeds advance table (size = %d), font = %s",
+                         glyphIndexArg, (int)AdvanceTable.size(), GetName());
 
         rectArg->Left = rectArg->Top = 0;
         rectArg->SetWidth(0);
@@ -610,7 +598,7 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
 
         if (glyphIndexArg < Glyphs.size())
         {
-            GFxShapeCharacterDef* sVar = Glyphs[glyphIndexArg];
+            GFxShapeBase *sVar = Glyphs[glyphIndexArg];
             if (sVar)
             {
                 GRectF boundsVar;
@@ -631,8 +619,8 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
     }
     return *rectArg;
 }
-#endif
 
+// FUNCTION: 0x009638E0
 Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
 {
     Float adjustmentVar;
@@ -679,28 +667,19 @@ GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey &keyArg)
     UpperCaseTop = 0;
 }
 
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
+// Top of a glyph's bounds, negated: 0 when the font has no glyph for the code.
+// FUNCTION: 0x0095E7D0
 UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
 {
-    GFxShapeCharacterDef* shapeVar;
-    GRectF boundsVar;
-
     int idxVar = pFont->GetGlyphIndex(codeArg);
     if (idxVar != -1)
     {
-        shapeVar = GetGlyphShape(idxVar, 0);
-        if (shapeVar)
-        {
-            shapeVar->ComputeBound(&boundsVar);
-            return UInt16(-boundsVar.Top);
-        }
+        GRectF boundsVar;
+        pFont->GetGlyphBounds(idxVar, &boundsVar);
+        return UInt16(-boundsVar.Top);
     }
     return 0;
 }
-#endif
 
 void GFxFontResource::calcLowerUpperTop(GFxLog *logArg)
 {

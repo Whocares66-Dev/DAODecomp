@@ -44,6 +44,11 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
 // Zero-initialized fallback referenced by the original batch reader.
 extern GFxValue DAT_00C313D0;
 
+#include "Multithreading/ScopedLock.h"
+#include "Eclipse/IGraphicsInternal.h"
+extern Multithreading::Mutex g_observerMutex;
+extern Eclipse::IGraphicsInternal *g_graphics;
+
 // FUNCTION: 0x00510FA0
 GPtr<GFxMovieView> GuiMovie::GetMovieView()
 {
@@ -77,7 +82,7 @@ void GuiMovie::AddToRenderer()
 {
     outroFlag = true;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
-    graphics->AddGuiMovie(movieView, layer, (int)&renderTarget);
+    graphics->AddGuiMovie(movieView, layer, renderTarget);
 }
 
 // FUNCTION: 0x005187F0
@@ -390,17 +395,18 @@ void GuiMovie::ProcessAddTokenObserverBatch()
     unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
     if (count > 0)
     {
-        unkC4.resize(count * 3);
-        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0, unkC4.Begin(),
-                                         unkC4.size());
+        tokenObserverAddBatch.resize(count * 3);
+        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0,
+                                         tokenObserverAddBatch.Begin(), tokenObserverAddBatch.size());
         for (unsigned i = 0; i < count; ++i)
         {
-            unsigned id = static_cast<unsigned>(BatchValueAt(unkC4, 3 * i, fallback).GetNumber());
-            if (BatchValueAt(unkC4, 3 * i + 1, fallback).GetType() == GFxValue::VT_String)
+            unsigned id = static_cast<unsigned>(BatchValueAt(tokenObserverAddBatch, 3 * i, fallback).GetNumber());
+            if (BatchValueAt(tokenObserverAddBatch, 3 * i + 1, fallback).GetType() == GFxValue::VT_String)
             {
-                ECBase::ECString label(BatchValueAt(unkC4, 3 * i + 1, fallback).GetString());
-                AddTokenObserverWithID(id, &label,
-                                       static_cast<float>(BatchValueAt(unkC4, 3 * i + 2, fallback).GetNumber()));
+                ECBase::ECString label(BatchValueAt(tokenObserverAddBatch, 3 * i + 1, fallback).GetString());
+                AddTokenObserverWithID(
+                    id, &label,
+                    static_cast<float>(BatchValueAt(tokenObserverAddBatch, 3 * i + 2, fallback).GetNumber()));
             }
         }
         GetMovieView()->SetVariableArraySize("TokenManager.AddTokenObserverBatchData", 0);
@@ -438,12 +444,12 @@ void GuiMovie::ProcessRemoveTokenObserverBatch()
     unsigned int count = GetMovieView()->GetVariableArraySize("TokenManager.RemoveTokenObserverBatchData");
     if (count > 0)
     {
-        unkD4.resize(count);
+        tokenObserverRemoveIds.resize(count);
         GetMovieView()->GetVariableArray(GFxMovie::SA_Int, "TokenManager.RemoveTokenObserverBatchData", 0,
-                                         unkD4.Begin(), unkD4.size());
+                                         tokenObserverRemoveIds.Begin(), tokenObserverRemoveIds.size());
         for (unsigned int i = 0; i < count; ++i)
         {
-            RemoveTokenObserverByID(unkD4[i]);
+            RemoveTokenObserverByID(tokenObserverRemoveIds[i]);
         }
         GetMovieView()->SetVariableArraySize("TokenManager.RemoveTokenObserverBatchData", 0, GFxMovie::SV_Sticky);
     }
@@ -470,7 +476,7 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
         }
         movieView->IsNoInvisibleAdvanceFlagSet();
         movieView->Advance(timeScale * delta, catchUp);
-        unk104 = 0;
+        manualFrameAdvanceCount = 0;
         ProcessRemoveTokenObserverBatch();
         ProcessAddTokenObserverBatch();
     }
@@ -493,4 +499,52 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
             }
         }
     }
+}
+
+// FUNCTION: 0x0051A2F0
+void GuiMovie::Reset()
+{
+    RemoveFromRenderer();
+    Multithreading::ScopedLock lock(&g_observerMutex, false);
+    if (g_graphics && g_graphics->GetByte_0x16C())
+        lock.Lock(-1);
+    observersByLabel.map.clear();
+    observersById.DeleteValues();
+    state = 0;
+}
+
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/GUIManager.h"
+#include "TexManager/TextureManager.h"
+
+static inline int ScreenWidth(const GUI::ScreenRect &rect)
+{
+    return rect.right;
+}
+
+static inline int ScreenHeight(const GUI::ScreenRect &rect)
+{
+    return rect.bottom;
+}
+
+// FUNCTION: 0x0051A040
+GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, int scene, int stageWidth,
+                   int stageHeight, unsigned int movieFlags)
+    : name(movieName), movieView(view), sceneId(scene), flags(movieFlags), active(true), outroFlag(false), layer(-1),
+      timeScale(1.0f), flags34(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
+      renderTarget(0), pendingTokenIds(0), pendingTokenValues(0), tokenObserverAddBatch(0), tokenObserverRemoveIds(0),
+      cursorName(L"standard"), unk100(0), outroStarted(false), manualFrameAdvanceCount(0)
+{
+    if (flags & 1)
+    {
+        int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
+        int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
+        renderTarget = TexManager::TextureManager::Get()->CreateRenderTarget(name, width, height, 1, 3, 1, 0, 0);
+    }
+    movieView->SetUserData(this);
+    movieView->Restart();
+    movieView->SetVariable("_root.Filename", movieName.ToNarrow().c_str());
+    movieView->SetVariable("_root.OriginalStageWidth", GFxValue(double(stageWidth)));
+    movieView->SetVariable("_root.OriginalStageHeight", GFxValue(double(stageHeight)));
 }

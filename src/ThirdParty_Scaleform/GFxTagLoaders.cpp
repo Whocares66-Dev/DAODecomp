@@ -18,9 +18,6 @@
 
 extern const char *PTR_DAT_00B499E4[];
 
-extern GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *, GFxResourceId, const char *, const char *,
-                                                     UInt16, UInt16, UInt16);
-
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
 #pragma inline_depth(0)
@@ -36,6 +33,32 @@ void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
     char *label = load->GetStream()->ReadString();
     load->AddFrameName(label, load->GetLog());
     GFREE(label);
+}
+
+#include "gfx/GFxImageResource.h"
+// From src/ThirdParty_Scaleform/0x00910350_GFx_CreateImageFileResource.cpp
+// FUNCTION: 0x00910350
+static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,
+                                                     const char *pimageExportName, UInt16 bitmapFormat,
+                                                     UInt16 targetWidth, UInt16 targetHeight)
+{
+    GFxResourceHandle hres;
+    GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo;
+    if (pimageFileInfo)
+    {
+        pimageFileInfo->FileName = pimageFileName;
+        pimageFileInfo->ExportName = pimageExportName;
+        pimageFileInfo->pExporterInfo = p->GetExporterInfo();
+        pimageFileInfo->Format = (GFxFileConstants::FileFormatType)bitmapFormat;
+        pimageFileInfo->TargetWidth = targetWidth;
+        pimageFileInfo->TargetHeight = targetHeight;
+
+        if (rid.GetIdType() == GFxResourceId::IdType_FontImage)
+            pimageFileInfo->Use = GFxResource::Use_FontTexture;
+
+        hres = p->AddDataResource(rid, GFxImageFileResourceCreator::CreateImageFileResourceData(pimageFileInfo));
+    }
+    return hres;
 }
 
 // FUNCTION: 0x00910700
@@ -590,10 +613,6 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     p->AddImageResource(GFxResourceId(bitmapCharacterId), pimage);
 }
 
-GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,
-                                              const char *pimageExportName, UInt16 bitmapFormat, UInt16 targetWidth,
-                                              UInt16 targetHeight);
-
 // FUNCTION: 0x00912770
 void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
@@ -728,14 +747,8 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
 
 // These loaders have matched implementations under their executable addresses.
 void GSTDCALL FUN_009117E0(GFxLoadProcess *, const GFxTagInfo &); // DefineShape
-void GSTDCALL FUN_00911B20(GFxLoadProcess *,
-                           const GFxTagInfo &); // RemoveObject
-void GSTDCALL FUN_00911A00(GFxLoadProcess *,
-                           const GFxTagInfo &);                   // SetBackgroundColor
 void GSTDCALL FUN_00910A50(GFxLoadProcess *, const GFxTagInfo &); // DefineFont
 void GSTDCALL FUN_00944330(GFxLoadProcess *, const GFxTagInfo &); // DefineText
-void GSTDCALL FUN_00912FD0(GFxLoadProcess *,
-                           const GFxTagInfo &); // ImportAssets
 
 // The same empty loader handles End, Protect and ExporterInfo.
 // FUNCTION: 0x00738C90
@@ -750,11 +763,11 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     FUN_009117E0,                  // 2 DefineShape
     0,                             // 3
     GFx_PlaceObject2Loader,        // 4 PlaceObject
-    FUN_00911B20,                  // 5 RemoveObject
+    GFx_RemoveObject2Loader,       // 5 RemoveObject
     GFx_DefineBitsJpegLoader,      // 6 DefineBitsJpeg
     GFx_ButtonCharacterLoader,     // 7 ButtonCharacter
     GFx_JpegTablesLoader,          // 8 JpegTables
-    FUN_00911A00,                  // 9 SetBackgroundColor
+    GFx_SetBackgroundColorLoader,  // 9 SetBackgroundColor
     FUN_00910A50,                  // 10 DefineFont
     FUN_00944330,                  // 11 DefineText
     GFx_DoActionLoader,            // 12 DoAction
@@ -773,7 +786,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 25
     GFx_PlaceObject2Loader,        // 26 PlaceObject2
     0,                             // 27
-    FUN_00911B20,                  // 28 RemoveObject2
+    GFx_RemoveObject2Loader,       // 28 RemoveObject2
     0,                             // 29
     0,                             // 30
     0,                             // 31
@@ -802,7 +815,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 54
     0,                             // 55
     GFx_ExportLoader,              // 56 Export
-    FUN_00912FD0,                  // 57 Import
+    GFx_ImportLoader,              // 57 Import
     0,                             // 58
     GFx_DoInitActionLoader,        // 59 DoInitAction
     0,                             // 60
@@ -816,7 +829,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 68
     GFx_FileAttributesLoader,      // 69 FileAttributes
     GFx_PlaceObject2Loader,        // 70 PlaceObject3
-    FUN_00912FD0,                  // 71 Import2
+    GFx_ImportLoader,              // 71 Import2
     0,                             // 72
     0,                             // 73
     GFx_CSMTextSettings,           // 74 CSMTextSettings

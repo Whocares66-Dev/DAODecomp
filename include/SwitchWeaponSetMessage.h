@@ -27,5 +27,5 @@ class SwitchWeaponSetMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    int unk4;
+    unsigned int unk4;
 };

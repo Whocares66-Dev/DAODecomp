@@ -596,107 +596,64 @@ void *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
 
 // From src/Scripting/0x006D9070_ClientScriptCommand_ADDABILITY.cpp
 #include "SmartData/Attribute.h"
-#include <windows.h>
-#include "CClientExoApp.h"
-#include "CCCreature.h"
 #include "CCParty.h"
-#include "CCCreatureStats.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
 
-class CCCreatureStats;
-
-#include "CRules.h"
-
-class CVirtualMachineStack
+// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
+// the unit, so the ability id stays in edi across the calls.
+template <>
+inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
+                                                                  SmartData::PointerMemberLookup>::Get() throw()
 {
-  public:
-    int pad0[3];
-    int *types;
-    int *values;
-    int GetDword_0x0();
-    void Truncate(int index);
-};
-
-class CVirtualMachine
-{
-  public:
-    int pad0[0x1738 / 4];
-    CVirtualMachineStack stack;
-    int StackPopInteger(int *out);
-    int StackPopObject(unsigned int *out);
-    int StackPushInteger(int value);
-};
-
-int CVirtualMachine::StackPopInteger(int *out)
-{
-    int n = stack.GetDword_0x0();
-    if (n <= 0)
-    {
-        return 0;
-    }
-    --n;
-    if (stack.types[n] != 3)
-    {
-        return 0;
-    }
-    *out = stack.values[n];
-    stack.Truncate(n);
-    return 1;
+    return this->value;
 }
-
-extern CVirtualMachine *g_VirtualMachine;
-extern CClientExoApp *g_clientExoApp;
-extern CRules *g_rules;
-
-class ClientScriptCommand
-{
-  public:
-    int ADDABILITY(int commandId, int argumentCount);
-};
 
 // FUNCTION: 0x006D9070
 int ClientScriptCommand::ADDABILITY(int commandId, int argumentCount)
 {
-    unsigned int obj = 0xffffffff;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
-        return -0x27f;
-    int count = 0;
-    if (g_VirtualMachine->StackPopInteger(&count) == 0)
-        return -0x27f;
-    int arg = 0;
-    if (argumentCount > 2 && g_VirtualMachine->StackPopInteger(&arg) == 0)
-        return -0x27f;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
-    int out = 0;
-    bool ok = g_rules->GetInt(1, (volatile int &)count, 0xe1a8f4ea, &out);
-    int ability = count;
-    if ((int)ability > 0 && creature && ok)
+    int objectId = -1;
+    if (g_VirtualMachine->StackPopObject(&objectId) == 0)
+        return 0xfffffd81;
+    int abilityId = 0;
+    if (g_VirtualMachine->StackPopInteger(&abilityId) == 0)
+        return 0xfffffd81;
+    int notify = 0;
+    if (argumentCount > 2 && g_VirtualMachine->StackPopInteger(&notify) == 0)
+        return 0xfffffd81;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
+    int abilityType = 0;
+    bool ok = g_rules->GetInt(1, abilityId, 0xe1a8f4ea, &abilityType);
+    if (abilityId > 0 && creature != 0 && ok)
     {
         switch (commandId)
         {
         case 0x7c:
-            if (out != 4)
+            if (abilityType == 4)
+                break;
+            creature->stats.Get()->AddAbility(abilityId, abilityType, -1);
+            if (notify == 0)
+                break;
+            if (g_clientExoApp->GetParty()->IsInPartyPool(objectId) == 0)
+                break;
             {
-                creature->stats.Get()->AddAbility(ability, out, -1);
-                if (arg && g_clientExoApp->GetParty()->IsInPartyPool(obj))
-                {
-                    CCParty *party = g_clientExoApp->GetParty();
-                    party->notifications.AddUberAbilityAlert(obj, out, (volatile int &)count);
-                }
+                CCParty *party = g_clientExoApp->GetParty();
+                party->notifications.AddUberAbilityAlert(objectId, abilityType, abilityId);
+                break;
             }
-            break;
         case 0x7d: {
             CCCreatureStats *stats = creature->stats.Get();
-            int result = stats->HasAbility(ability, out);
-            if (!g_VirtualMachine->StackPushInteger(result))
-                return -0x27e;
+            int has = stats->HasAbility(abilityId, abilityType);
+            if (g_VirtualMachine->StackPushInteger(has) == 0)
+                return 0xfffffd82;
             break;
         }
         }
     }
     else if (commandId == 0x7d)
     {
-        if (!g_VirtualMachine->StackPushInteger(0))
-            return -0x27e;
+        if (g_VirtualMachine->StackPushInteger(0) == 0)
+            return 0xfffffd82;
     }
     return 0;
 }

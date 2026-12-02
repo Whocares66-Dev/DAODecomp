@@ -1,9 +1,24 @@
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "GUI/HeadPreset.h"
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+} // namespace ECBase
+
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
+typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
+typedef GraphicsStructures::Morph::TargetMap TargetMap;
+
+template <> TargetMap::Map::iterator TargetMap::Map::_Mybase::lower_bound(const ECBase::ECString &);
 
 template <>
-StringMap<GraphicsStructures::Morph::NodeInfo>::Map::iterator StringMap<
-    GraphicsStructures::Morph::NodeInfo>::Map::_Mybase::lower_bound(const std::wstring &);
+GraphicsStructures::Morph::NodeMap::Map::iterator GraphicsStructures::Morph::NodeMap::Map::_Mybase::lower_bound(
+    const ECBase::ECString &);
 
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
 {
@@ -28,21 +43,18 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> &bh =
         const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(blueprintHandle);
-    typedef StringMap<std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > > TargetMap;
-    TargetMap::Cursor cur = targets.FUN_004C5BF0(reinterpret_cast<const std::wstring &>(bh.Get()->name));
-    if (cur.second && targets.GetValue(cur).first ==
-                          reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(blueprintHandle))
+    TargetMap::Cursor cur = targets.FUN_004C5BF0(bh.Get()->name);
+    if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
-        StringMap<int> &inner = const_cast<StringMap<int> &>(
+        TargetNodeMap &inner = const_cast<TargetNodeMap &>(
             targets.GetValueOrDefault(reinterpret_cast<const TargetMap::ConstCursor &>(cur)).second);
-        StringMap<int>::Cursor innerCur = inner.FUN_004C5BF0(reinterpret_cast<const std::wstring &>(name));
+        TargetNodeMap::Cursor innerCur = inner.FUN_004C5BF0(name);
         if (innerCur.second)
         {
-            return reinterpret_cast<ObjectNodeBlueprint *>(
-                inner.GetValueOrDefault(reinterpret_cast<const StringMap<int>::ConstCursor &>(innerCur)));
+            return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
         }
         ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
-        inner.Insert(reinterpret_cast<const std::wstring &>(name), reinterpret_cast<int>(node));
+        inner.Insert(name, node);
         return node;
     }
     return bh.Get()->FindNodeByName(name);
@@ -51,8 +63,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(void *manager)
-    : name(), nodes(NodeInfo()), manager(manager), unk90(0), unkA0(0),
-      targets(std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> >())
+    : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0), targets(TargetEntry())
 {
 }
 
@@ -60,7 +71,7 @@ GraphicsStructures::Morph::Morph(void *manager)
 // FUNCTION: 0x00571B30
 bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
 {
-    return nodes.HasKey(*name);
+    return nodes.HasKey(*reinterpret_cast<const ECBase::ECString *>(name));
 }
 
 #include "StringMap.h"
@@ -74,5 +85,53 @@ typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
 // From src/Rendering/0x00570450_StringMap_StringMap.cpp
 // FUNCTION: 0x00570450
 template <> OuterMorphMap::~StringMap()
+{
+}
+
+// FUNCTION: 0x005701A0
+void GraphicsStructures::Morph::AddTargets(const void *preset)
+{
+    const GUI::HeadPreset *headPreset = static_cast<const GUI::HeadPreset *>(preset);
+    for (unsigned int i = 0; i < headPreset->weights.size(); ++i)
+    {
+        const GUI::HeadPreset::ModelWeight &entry = headPreset->weights[i];
+        if (entry.handle.target != 0)
+        {
+            BlueprintHandle &handle = *reinterpret_cast<BlueprintHandle *>(const_cast<ResourceHandle *>(&entry.handle));
+            const ECBase::ECString &key = handle.Get()->name;
+            bool exists = targets.HasKey(key);
+            if (exists)
+            {
+                const ECBase::ECString &key2 = handle.Get()->name;
+                if (targets.FindOrDefault(key2)->first == handle)
+                {
+                    continue;
+                }
+            }
+            TargetEntry value;
+            value.first = reinterpret_cast<const BlueprintHandle &>(entry.handle);
+            targets.Insert(handle.Get()->name, value);
+        }
+    }
+}
+
+// FUNCTION: 0x0056E9D0
+template <> TargetMap::~StringMap()
+{
+}
+
+// FUNCTION: 0x0056FFF0
+template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+typedef OuterMorphMap::Map OuterMorphTable;
+template __declspec(noinline) OuterMorphTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+
+// FUNCTION: 0x005703C0
+template <>
+OuterMorphMap::StringMap(InnerMorphMap value)
+    : map(OuterMorphMap::Map::key_compare(), OuterMorphMap::Map::allocator_type()), defaultValue(value)
 {
 }

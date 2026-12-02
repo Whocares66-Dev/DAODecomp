@@ -8,6 +8,12 @@
 #include "CCModule.h"
 #include "SmartData/Attribute.h"
 #include "CommandPool.h" // verified class header (tools/adopt.py)
+#include "CCParty.h"
+#include "ArmyControl.h"
+#include "CCItem.h"
+#include "CCCreature.h"
+#include "Inventory.h"
+#include "Money.h"
 
 class GameObject
 {
@@ -26,213 +32,7 @@ class GameObject
 
 void __cdecl Free(void *p);
 
-class PartyPickerGuiStatus
-{
-  public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual void vfunc7();
-    virtual void vfunc8();
-    virtual void vfunc9();
-    virtual void vfunc10();
-    virtual void vfunc11();
-    virtual void vfunc12();
-    virtual void vfunc13();
-    virtual void vfunc14();
-    virtual void vfunc15();
-    virtual void vfunc16();
-    virtual void vfunc17();
-    virtual void vfunc18();
-    virtual void vfunc19();
-    virtual void vfunc20();
-    virtual void SetStatus(int status);
-};
-
-class CCParty
-{
-  public:
-    char pad0[0x74];
-    PartyPickerGuiStatus partyPickerGuiStatus;
-};
-
-class ArmyControl
-{
-  public:
-    void ForScript_SetPlotActionCount(unsigned int id, unsigned int count);
-};
-
-class CCItem
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
-    virtual void vf30();
-    virtual void vf31();
-    virtual void vf32();
-    virtual void vf33();
-    virtual void vf34();
-    virtual void vf35();
-    virtual void vf36();
-    virtual void vf37();
-    virtual void vf38();
-    virtual void vf39();
-    virtual void vf40();
-    virtual void vf41();
-    virtual void vf42();
-    virtual void vf43();
-    virtual void vf44();
-    virtual void vf45();
-    virtual void vf46();
-    virtual void vf47();
-    virtual void vf48();
-    virtual void vf49();
-    virtual void vf50();
-    virtual void vf51();
-    virtual void vf52();
-    virtual void vf53();
-    virtual void vf54();
-    virtual void vf55();
-    virtual void vf56();
-    virtual void vf57();
-    virtual void vf58();
-    virtual void vf59();
-    virtual void vf60();
-    virtual void vf61();
-    virtual void vf62();
-    virtual void vf63();
-    virtual void vf64();
-    virtual void vf65();
-    virtual void vf66();
-    virtual void vf67();
-    virtual void vf68();
-    virtual void vf69();
-    virtual void vf70();
-    virtual void vf71();
-    virtual void vf72();
-    virtual void vf73();
-    virtual void vf74();
-    virtual void vf75();
-    virtual void vf76();
-    virtual void vf77();
-    virtual void vf78();
-    virtual void vf79();
-    virtual void vf80();
-    virtual void vf81();
-    virtual void vf82();
-    virtual void vf83();
-    virtual void vf84();
-    virtual void vf85();
-    virtual void vf86();
-    virtual void vf87();
-    virtual void vf88();
-    virtual void vf89();
-    virtual void vf90();
-    virtual void vf91();
-    virtual void vf92();
-    virtual void vf93();
-    virtual void vf94();
-    virtual void vf95();
-    virtual void vf96();
-    virtual void vf97();
-    virtual void vf98();
-    virtual void vf99();
-    virtual void vf100();
-    virtual void vf101();
-    virtual void ForScript_DestroyObject(int);
-    virtual void vf103();
-    virtual void vf104();
-    virtual void vf105();
-    virtual void vf106();
-    virtual void vf107();
-    virtual void vf108();
-    virtual void vf109();
-    virtual void vf110();
-    virtual void vf111();
-    virtual void vf112();
-    virtual void vf113();
-    virtual void vf114();
-    virtual void SetStackSize(int);
-    char pad0[0x5f0 - 4];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        stackSize;
-    int GetMaxStackSize();
-    bool IsStackable();
-};
-
 extern CClientExoApp *g_clientExoApp;
-
-struct Inventory;
-struct Money;
-
-namespace SmartData
-{
-class AttributeInventory
-{
-  public:
-    Inventory &Get();
-};
-class AttributeMoney
-{
-  public:
-    Money &Get();
-};
-class AttributeInt
-{
-  public:
-    int Get();
-};
-} // namespace SmartData
-
-struct Inventory
-{
-    char pad0[0x28];
-    SmartData::AttributeMoney money;
-};
-
-struct Money
-{
-    char pad0[0x90];
-    SmartData::AttributeInt total;
-};
-
-struct CCCreature
-{
-    char pad0[0xbf0];
-    SmartData::AttributeInventory inventory;
-};
 
 class EngineStructure
 {
@@ -301,7 +101,7 @@ int ScriptCommand::SETPARTYPICKERGUISTATUS(int, int)
     if (g_pVirtualMachine->StackPopInteger(&status) == 0)
         return -639;
     CCParty *party = g_clientExoApp->GetParty();
-    party->partyPickerGuiStatus.SetStatus(status);
+    party->partyPickerGuiStatus.Set(status);
     return 0;
 }
 
@@ -375,7 +175,7 @@ int ScriptCommand::GETGOLD(int, int)
     CCCreature *c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
     {
-        value = c->inventory.Get().money.Get().total.Get();
+        value = c->inventory.Get()->money.Get()->total.Get();
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }

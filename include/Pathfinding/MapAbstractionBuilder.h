@@ -60,7 +60,7 @@ class MapAbstractionBuilder
                                                           // loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row); // 0x00A4F9A0
     void SetParentEntrance(const std::vector<Block> &offsets, void *bytes, unsigned int block, int k, int unused,
-                           unsigned char value); // 0x00A4ECA0
+                           int value); // 0x00A4ECA0
     int SuperBlockCount();                       // 0x00A4E580
     void WriteByte(unsigned int index, unsigned char value,
                    void *bytes); // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0

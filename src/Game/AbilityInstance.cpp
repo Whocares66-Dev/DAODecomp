@@ -22,7 +22,7 @@ void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTem
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(itemTemplate, instance->sourceItemName.GetValueAddress(),
+    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate), instance->sourceItemName.GetValueAddress(),
                               instance->itemIcon.GetValueAddress(), &description, &abilityId);
 }
 

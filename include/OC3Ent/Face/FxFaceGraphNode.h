@@ -28,6 +28,7 @@ namespace Face
 class FxFaceGraphNode : public FxNamedObject, public FxDataContainer
 {
   public:
+    unsigned GetNumUserProperties() const;                          // 0x00875210
     void FUN_00A13E40(float value);                                 // 0x00A13E40
     void FUN_00A13E50(float value);                                 // 0x00A13E50
     FxFaceGraphNodeUserProperty &FUN_00A14000(unsigned int index);  // 0x00A14000

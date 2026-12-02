@@ -5,13 +5,13 @@ class SelectScreenshotMessage : public Messages::Message
   public:
     SelectScreenshotMessage() : Messages::Message()
     {
-        unk4 = 0;
-        unk8 = 0;
+        screenshotIndex = 0;
+        isSelected = 0;
     }
     SelectScreenshotMessage(const SelectScreenshotMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        screenshotIndex = other.screenshotIndex;
+        isSelected = other.isSelected;
     }
     static void *Create();
     virtual void *GetName();
@@ -24,6 +24,6 @@ class SelectScreenshotMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
-    unsigned char unk8;
+    int screenshotIndex;
+    bool isSelected;
 };

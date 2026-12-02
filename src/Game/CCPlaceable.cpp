@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "dao_vc8_intrin.h"
 #include <windows.h>
+#include <float.h>
 #include <math.h>
 #include <xmmintrin.h>
 #include <new>
@@ -51,6 +52,10 @@
 #include "Math/Point4f.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
+#include "Math/Vector3.h"
+#include "dao_x87.h"
+#include "Angle.h"
+#include "Math/Vector4f.h"
 #include "ItemLocation.h"
 #include "ItemPossessor.h"
 #include "ItemRepository.h"
@@ -85,6 +90,8 @@
 #include "AcquireItemMessage.h"
 #include "InventoryClosedMessage.h"
 #include "HideFullScreenGUIMessage.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
 
 inline Resources::~Resources()
 {
@@ -453,7 +460,7 @@ template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x0067A670
 int CCPlaceable::BlocksSight()
 {
-    if (baseType != 1 && baseType != 8)
+    if (baseType != ScriptConst::PLACEABLE_TYPE_DOOR && baseType != 8)
         return 0;
     return 1;
 }
@@ -517,6 +524,12 @@ bool CCPlaceable::CanGlow()
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
 {
+    enum GlowMode
+    {
+        GlowOff = 0,
+        GlowBlue = 1,
+        GlowRed = 2,
+    };
     static float s_glowColorMode1[3] = {70.0f / 255.0f, 70.0f / 255.0f, 170.0f / 255.0f};
     static float s_glowColorMode2[3] = {130.0f / 255.0f, 40.0f / 255.0f, 40.0f / 255.0f};
     AnimBase *anim = GetAnimation();
@@ -524,13 +537,13 @@ void CCPlaceable::SetGlow(int param_1)
     {
         switch (param_1)
         {
-        case 0:
+        case GlowOff:
             anim->SetTintColor(&Vector3::Zero(), false);
             return;
-        case 1:
+        case GlowBlue:
             anim->SetTintColor((const Vector3 *)s_glowColorMode1, false);
             return;
-        case 2:
+        case GlowRed:
             anim->SetTintColor((const Vector3 *)s_glowColorMode2, false);
             return;
         }
@@ -561,16 +574,6 @@ void CCPlaceable::SetShownInRoom(unsigned char on)
     CCObject::ApplyShownInRoomFlag();
 }
 
-// FUNCTION: 0x0074BDE0
-void CCPlaceable::SetRoomSeenState(int *state)
-{
-    if (roomSeenState != *state)
-    {
-        roomSeenState = *state;
-        UpdateGlow();
-    }
-}
-
 // FUNCTION: 0x0074BE00
 void CCPlaceable::OnItemAdded(void *item)
 {
@@ -599,7 +602,7 @@ inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
 int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         {
@@ -659,14 +662,19 @@ void CCPlaceable::PlayOpenContainerSound()
 // FUNCTION: 0x0074C360
 bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
 {
+    enum AnimationEventType
+    {
+        AnimEventAnimationDone = 0xd,
+        AnimEventPlaceableSound = 0x1b,
+    };
     int *event = (int *)eventPtr;
     switch (event[0])
     {
-    case 0xd:
-        if (baseType == 1)
+    case AnimEventAnimationDone:
+        if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
             doorMoving = 0;
         break;
-    case 0x1b: {
+    case AnimEventPlaceableSound: {
         ECBase::ECString key((const wchar_t *)event[7]);
         if (key.size() == 0)
             return false;
@@ -708,12 +716,12 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
 // FUNCTION: 0x0074C720
 short CCPlaceable::GetAction(unsigned int param_1)
 {
-    unsigned short result = 0;
+    unsigned short result = ScriptConst::PLACEABLE_ACTION_INVALID;
     if (stateTable != 0)
     {
         result = stateTable->GetAction(state, param_1);
-        if (result == 4 && plot != 0)
-            return 0;
+        if (result == ScriptConst::PLACEABLE_ACTION_DESTROY && plot != 0)
+            return ScriptConst::PLACEABLE_ACTION_INVALID;
     }
     return result;
 }
@@ -793,7 +801,8 @@ bool CCPlaceable::IsRoomInView()
 void CCPlaceable::UpdateInteractionMarker(bool force, bool highlightHeld)
 {
     if ((highlightHeld || highlighted != 0) && CanGlow() && IsWithinCameraRange() && interactive != 0 &&
-        baseType != 1 && (unsigned char)IsActive() && deactivationPending == 0 && visible != 0)
+        baseType != ScriptConst::PLACEABLE_TYPE_DOOR && (unsigned char)IsActive() && deactivationPending == 0 &&
+        visible != 0)
     {
         if (interactionMarker != 0)
             return;
@@ -884,6 +893,42 @@ float CCPlaceable::GetModelTopHeight()
     return f;
 }
 
+// FUNCTION: 0x0074CE50
+void CCPlaceable::UpdateTurn(float dt)
+{
+    if (turning != 0)
+    {
+        float target = targetFacing;
+        float currentFacing = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(orientation));
+        float difference = target - currentFacing;
+        float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
+        float newFacing = target;
+        float magnitude = (float)fabs((double)signedDelta);
+        if (!(magnitude > 0.000001f) || !(turnRate > 0.0f))
+        {
+            turning = 0;
+        }
+        else
+        {
+            const float &rate = turnRate;
+            magnitude = rate * dt < magnitude ? rate * dt : magnitude;
+            if (signedDelta < 0.0f)
+                magnitude = magnitude * -1.0;
+            newFacing = magnitude + currentFacing;
+        }
+        Math::Vector4f direction;
+        {
+            float radians = (float)(-newFacing * 0.017453279346227646);
+            float sine, cosine;
+            DAO_SinCos(radians, &sine, &cosine);
+            direction.x = sine;
+            direction.y = cosine;
+            direction.z = 0.0f;
+        }
+        SetOrientation(&direction.v);
+    }
+}
+
 // FUNCTION: 0x0074CFA0
 void *CCPlaceable::FindItemByTag(void *tag)
 {
@@ -937,7 +982,7 @@ unsigned char CCPlaceable::OnAnimEventAnimationDone(void *eventRecord)
 bool CCPlaceable::HasLosMask()
 {
     bool r;
-    if (baseType == 1)
+    if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
     {
         ScriptVariableTable *sb = (ScriptVariableTable *)((char *)this + 0x2e0);
         if (sb != 0)
@@ -1052,7 +1097,7 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
             CScriptEvent *ev = new CScriptEvent();
             if (ev != 0)
             {
-                ev->type = 0x4d;
+                ev->type = ScriptConst::EVENT_TYPE_PLACEABLE_COLLISION;
                 ev->creator = CGameObject_data.Get();
                 ev->SetObject(0, creatureId);
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(),
@@ -1066,7 +1111,8 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
 void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
 {
     unsigned int idx = param_1;
-    if (idx < walkPatches.count && ((*(unsigned char *)&collisionMask & 1) == 0 || baseType == 1))
+    if (idx < walkPatches.count &&
+        ((*(unsigned char *)&collisionMask & 1) == 0 || baseType == ScriptConst::PLACEABLE_TYPE_DOOR))
     {
         if (health <= 0 && IsRemovedWhenDead())
             return;
@@ -1230,12 +1276,12 @@ void CCPlaceable::HandleEmptiedContainer()
 void CCPlaceable::UpdateDoorCollision(bool param_1)
 {
     static float s_doorOpenModelValue = 0.6f;
-    if (baseType == 1)
+    if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
     {
         bool blocks = DoorBlocks();
         SetCollisionBlocking(blocks);
         int mode = g_clientExoApp->GetGameMode();
-        if (!blocks && (param_1 || (mode != 4 && mode != 5)))
+        if (!blocks && (param_1 || (mode != ScriptConst::GM_DIALOG && mode != ScriptConst::GM_CUTSCENE)))
         {
             SetFadeScale(s_doorOpenModelValue);
             return;
@@ -1280,7 +1326,7 @@ bool CCPlaceable::ShouldShowInteractiveEffect()
         if (loc->ItemLocation::GetItemCount() != 0)
         {
             int act = (unsigned short)GetAction(0);
-            if (act == 11 || act == 3)
+            if (act == ScriptConst::PLACEABLE_ACTION_OPEN_INVENTORY || act == ScriptConst::PLACEABLE_ACTION_UNLOCK)
                 result = true;
             else
                 result = false;
@@ -1388,7 +1434,7 @@ void CCPlaceable::InitFields()
     appearance = 0;
     unk640 = 5;
     state = 0;
-    baseType = 0;
+    baseType = ScriptConst::PLACEABLE_TYPE_INVALID;
     reinterpret_cast<CResRef &>(artMode).SetFromWideCString(L"");
     LocString().CopyTo(&locString590);
     LocString().CopyTo(&locPopupText);
@@ -1412,7 +1458,7 @@ void CCPlaceable::InitFields()
     state = 0;
     unk688 = 0;
     stateAnimationPlaying = 0;
-    action = 0;
+    action = ScriptConst::PLACEABLE_ACTION_INVALID;
     roomId1 = -1;
     roomId2 = -1;
     doorMoving = 0;
@@ -1536,7 +1582,7 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
     CScriptEvent *ev = new CScriptEvent();
     if (ev)
     {
-        ev->type = 0x10;
+        ev->type = ScriptConst::EVENT_TYPE_TRAP_TRIGGERED;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
         ev->SetVector(0, (Math::Vector4f *)position);
@@ -1550,7 +1596,7 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
 {
     if (stateTable != 0 && (state != (unsigned short)param_1 || param_2 != 0))
     {
-        if (baseType == 1)
+        if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
             doorMoving = 1;
         unsigned int animId = stateTable->GetTransitionAnimation(state, (unsigned short)param_1);
         unsigned int animId_00 = stateTable->GetTransitionAnimation((unsigned short)param_1, 0xffff);
@@ -1578,7 +1624,7 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
         {
             CCArea *area = GetArea();
             if (area != 0)
-                area->unk608 = 1;
+                area->roomsSeenDirty = 1;
         }
         unsigned short oldState = state;
         state = (unsigned short)((int)(unsigned short)param_1 < stateTable->stateCount ? param_1 : 0);
@@ -1593,7 +1639,7 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
         }
         unsigned short act0 = stateTable->GetAction(state, 0);
         unsigned short act1 = stateTable->GetAction(state, 1);
-        if (act0 == 0 && act1 == 0)
+        if (act0 == ScriptConst::PLACEABLE_ACTION_INVALID && act1 == ScriptConst::PLACEABLE_ACTION_INVALID)
             SetObjectInteractive(0);
         RefreshActionLabels(true);
     }
@@ -1616,7 +1662,7 @@ void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool 
             ForScript_SetPlaceableState(r, 0);
         }
     }
-    action = 0;
+    action = ScriptConst::PLACEABLE_ACTION_INVALID;
 }
 
 // FUNCTION: 0x0074FC60
@@ -1636,7 +1682,7 @@ void CCPlaceable::OnItemRemoved(void *item)
 // FUNCTION: 0x0074FCC0
 bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage &msg)
 {
-    CCItem *item = g_clientExoApp->GetItemById(msg.field_0x4);
+    CCItem *item = g_clientExoApp->GetItemById(msg.itemId);
     if (item)
     {
         ItemLocation *holder = item->location;
@@ -1657,42 +1703,45 @@ int CCPlaceable::LoadFromStruct(void *input)
     {
         Gff4::BlockRef *g = (Gff4::BlockRef *)input;
         spawnHandled = 1;
-        state = g->GetUInt16(0x3ee4, (short *)&state);
+        state = g->GetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (short *)&state);
         CCObject::LoadFromStruct(g);
         gffStruct = (void *)GetMaxHealth();
-        SetMaxHealth(g->GetRawDword(0x3f7c, (unsigned int *)&gffStruct));
+        SetMaxHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectMaxHealth, (unsigned int *)&gffStruct));
         gffStruct = (void *)GetHealth();
-        SetCurrentHealth(g->GetRawDword(0x3f7b, (unsigned int *)&gffStruct), 1);
+        SetCurrentHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectHealth, (unsigned int *)&gffStruct), 1);
         *(unsigned char *)&gffStruct = interactive;
-        CCObject::SetObjectInteractive(g->GetUInt8(0x3ee6, (unsigned char *)&gffStruct) != 0);
+        CCObject::SetObjectInteractive(
+            g->GetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, (unsigned char *)&gffStruct) != 0);
         *(unsigned char *)&gffStruct = isBodyBag != 0;
-        SetIsBodyBag(g->GetUInt8(0x40d9, (unsigned char *)&gffStruct));
+        SetIsBodyBag(g->GetUInt8(Gff4::FieldId::SavegameIsBodybag, (unsigned char *)&gffStruct));
         gffStruct = (void *)lootableObjectId;
-        lootableObjectId = g->GetRawDword(0x40da, (unsigned int *)&gffStruct);
-        if (g->HasField(0x3f7d))
-            treasureRank = g->GetRawDword(0x3f7d, (unsigned int *)&treasureRank);
-        if (g->HasField(0x3f82))
-            pickLock = g->GetRawDword(0x3f82, (unsigned int *)&pickLock);
-        if (g->HasField(0x3f7e))
-            treasureCategory = g->GetRawDword(0x3f7e, (unsigned int *)&treasureCategory);
-        if (g->HasField(0x3f81))
-            bodyBagAppearanceType = g->GetUInt16(0x3f81, (short *)&bodyBagAppearanceType);
-        if (g->HasField(0x4047))
+        lootableObjectId = g->GetRawDword(Gff4::FieldId::SavegameLootableObjectID, (unsigned int *)&gffStruct);
+        if (g->HasField(Gff4::FieldId::SavegameObjectRank))
+            treasureRank = g->GetRawDword(Gff4::FieldId::SavegameObjectRank, (unsigned int *)&treasureRank);
+        if (g->HasField(Gff4::FieldId::SavegameObjectPickLock))
+            pickLock = g->GetRawDword(Gff4::FieldId::SavegameObjectPickLock, (unsigned int *)&pickLock);
+        if (g->HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
+            treasureCategory =
+                g->GetRawDword(Gff4::FieldId::SavegameObjectTreasureGroup, (unsigned int *)&treasureCategory);
+        if (g->HasField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType))
+            bodyBagAppearanceType = g->GetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType,
+                                                 (short *)&bodyBagAppearanceType);
+        if (g->HasField(Gff4::FieldId::SavegameIsPlotGiver))
         {
             *(unsigned char *)&gffStruct = isPlotGiver;
-            SetPlotGiver(g->GetUInt8(0x4047, (unsigned char *)&gffStruct) != 0);
+            SetPlotGiver(g->GetUInt8(Gff4::FieldId::SavegameIsPlotGiver, (unsigned char *)&gffStruct) != 0);
         }
-        if (g->HasField(0x3f83))
+        if (g->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
         {
             *(unsigned char *)&gffStruct = (unsigned char)trapDetected;
-            trapDetected = g->GetUInt8(0x3f83, (unsigned char *)&gffStruct);
+            trapDetected = g->GetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, (unsigned char *)&gffStruct);
         }
-        if (g->HasField(0x3f84))
-            trapDetection = g->GetRawDword(0x3f84, (unsigned int *)&trapDetection);
-        if (g->HasField(0x3f85))
-            trapDisarm = g->GetRawDword(0x3f85, (unsigned int *)&trapDisarm);
+        if (g->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
+            trapDetection = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDetectCheck, (unsigned int *)&trapDetection);
+        if (g->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
+            trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, (unsigned int *)&trapDisarm);
         unsigned char keep = interactive;
-        ((ItemRepository *)*inventory.GetValueAddress())->LoadItemList(g, 0x3f5f);
+        ((ItemRepository *)*inventory.GetValueAddress())->LoadItemList(g, Gff4::FieldId::SavegameItems);
         interactive = keep;
         return 1;
     }
@@ -1731,7 +1780,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
                 Gff4::StructReader sr;
                 view.GetRootStructReader(&sr);
                 Gff4::ListReader lr;
-                sr.ReadListById(&lr, 0xbc8);
+                sr.ReadListById(&lr, Gff4::FieldId::EnvAreaRoomList);
                 unsigned int n = lr.first ? *lr.first : 0;
                 walkPatches.Resize(n);
                 for (unsigned int i = 0; i < n; ++i)
@@ -1832,10 +1881,10 @@ void CCPlaceable::SetLocation(CCArea *area, void *position, int flag)
     if (area != 0)
     {
         int handled = spawnHandled;
-        if (handled == 0 && IsEventEnabled(3) == 1)
+        if (handled == 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_SPAWN) == 1)
         {
             CScriptEvent *a6 = new CScriptEvent();
-            a6->type = 3;
+            a6->type = ScriptConst::EVENT_TYPE_SPAWN;
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(),
                                                         10, (int)a6);
         }
@@ -2023,7 +2072,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
     if (inventory.Get() != 0)
     {
         {
-            ItemIteratorHandle it((ItemContainer *)inventory.Get());
+            ItemIteratorHandle it((ItemLocation *)inventory.Get());
             while (IteratorValid(it))
             {
                 CCItem *item = (CCItem *)IteratorCurrent(it);
@@ -2094,21 +2143,21 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
     CCObject::SaveSchema_EffectList(&local, registry);
     SaveSchema::AddObjectNameField(&local, registry);
     CCObject::SaveSchema_InteractionRadius(&local, (int)registry);
-    local.AddField(0x3f7b, 5);
-    local.AddField(0x3f7c, 5);
-    local.AddField(0x3ee4, 2);
-    local.AddField(0x3ee6, 0);
-    local.AddField(0x40d9, 0);
-    local.AddField(0x40da, 4);
-    local.AddField(0x3f7d, 5);
-    local.AddField(0x3f82, 5);
-    local.AddField(0x3f7e, 5);
-    ListItemLocation::AddSaveFieldsToSchema(&local, (unsigned int)registry, 0x3f5f);
-    local.AddField(0x3f81, 2);
-    local.AddField(0x4045, 5);
-    local.AddField(0x3f83, 0);
-    local.AddField(0x3f84, 5);
-    local.AddField(0x3f85, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectHealth, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectMaxHealth, 5);
+    local.AddField(Gff4::FieldId::SavegameAreaPlaceableState, 2);
+    local.AddField(Gff4::FieldId::SavegameAreaPlaceableUseable, 0);
+    local.AddField(Gff4::FieldId::SavegameIsBodybag, 0);
+    local.AddField(Gff4::FieldId::SavegameLootableObjectID, 4);
+    local.AddField(Gff4::FieldId::SavegameObjectRank, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectPickLock, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectTreasureGroup, 5);
+    ListItemLocation::AddSaveFieldsToSchema(&local, (unsigned int)registry, Gff4::FieldId::SavegameItems);
+    local.AddField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
+    local.AddField(Gff4::FieldId::SavegameTeamID, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);
+    local.AddField(Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
+    local.AddField(Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
     Gff4::RootedFile *rf = (Gff4::RootedFile *)registry;
     unsigned int r = rf->AddTemplate(&local);
     return r;
@@ -2239,7 +2288,8 @@ int CCPlaceable::LoadModel(void *param_1, void *param_2)
     if (EclipseGame::Get()->f258 == 0)
     {
         SetSceneControlled(1);
-        SetModelLodLevel(g_lodManager.BandOfObject((LodOwner *)this, g_clientExoApp->GetGameMode() == 9));
+        SetModelLodLevel(
+            g_lodManager.BandOfObject((LodOwner *)this, g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING));
     }
     unsigned int g1 = CGameObject_data.Get();
     unsigned int g2 = CGameObject_data.Get();
@@ -2346,4 +2396,342 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
         CCObject::RemoveInteractiveEffect();
     }
     vf64();
+}
+
+static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<unsigned int> &points, unsigned index)
+{
+    const void *slot;
+    if (index < points.InlineSize())
+        slot = &points.CheckedAt(index);
+    else
+        slot = &ECBase::ECDynArray<Math::Vector4f *>::s_default;
+    Math::Vector4f *vertex;
+    memcpy(&vertex, slot, sizeof vertex);
+    return vertex;
+}
+
+// FUNCTION: 0x0074F650
+void *CCPlaceable::GetNearestPointInList(void *out, void *query)
+{
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    result->x = 0.0f;
+    result->y = 0.0f;
+    result->z = 0.0f;
+    int count = positionList.size();
+    if (count == 0)
+    {
+        result->v = position.v;
+        return result;
+    }
+    float bestDistance = FLT_MAX;
+    unsigned bestIndex = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
+        __m128 vertexValue = vertex->v;
+        Math::Vector4f delta;
+        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
+        float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+        volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
+        float distance = root;
+        if (distance < bestDistance)
+        {
+            bestIndex = i;
+            bestDistance = distance;
+        }
+    }
+    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
+    result->v = nearest.v;
+    return result;
+}
+
+#include "CCPlaceable.h"
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "Combat.h"
+#include "MovementPath.h"
+#include "Math/Vector3.h"
+#include <math.h>
+
+namespace
+{
+struct PatchUseResult
+{
+    float distanceSquared;
+    int status;
+};
+static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
+                                                   Math::Vector4f *out, float radius, Math::Vector4f *first,
+                                                   Math::Vector4f *second)
+{
+    float distanceSquared = 0.0f;
+    const int status = placeable->GetPatchUseSpot(target, out, radius, first, second, &distanceSquared);
+    PatchUseResult result = {distanceSquared, status};
+    return result;
+}
+
+static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
+                                                     Math::Vector4f *spot)
+{
+    spot->z = area->GetGridHeightAt(spot);
+    unsigned int ignoreId = placeable->CGameObject_data.Get();
+    return Combat::LineOfSight(attacker, placeable, ignoreId, spot);
+}
+
+} // namespace
+
+// FUNCTION: 0x0074F240
+unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float radius, bool claim,
+                                         int skipPrimarySpots)
+{
+    static float s_useSpotExtraRadius = 5.0f;
+    CCArea *area = Area();
+    CCObject *attacker = g_clientExoApp->GetObjectById(attackerId);
+    if (area == 0 || attacker == 0)
+        return false;
+
+    Math::Vector4f spot;
+    spot.x = attacker->position.x;
+    spot.y = attacker->position.y;
+    spot.z = attacker->position.z;
+    Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
+    Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
+    const PatchUseResult query = QueryPatchSpot(this, &spot, out, radius, &firstAlternate, &secondAlternate);
+    const int patchResult = query.status;
+    float distanceSquared = query.distanceSquared;
+    if (patchResult == 0)
+    {
+        if (lootableObjectId != 0xffffffff)
+            radius = GetBodyBagPersonalSpace(0) + 0.5 + s_useSpotExtraRadius + radius;
+        else
+            radius = radius * 4.0;
+        spot.z = position.z;
+        if (Math::Vector4f::DistanceSquared(&spot, &position) > static_cast<double>(radius) * radius)
+        {
+            Math::Vector4f diff(_mm_sub_ps(spot.v, position.v));
+            Vector3::Normalized(&spot, &diff);
+            diff.x = radius * spot.x;
+            diff.y = radius * spot.y;
+            diff.z = radius * spot.z;
+            out->v = _mm_add_ps(diff.v, position.v);
+        }
+        else
+        {
+            out->v = spot.v;
+        }
+    }
+
+    if (patchResult != -1 && attacker->GetCreature() != 0)
+    {
+        bool found = false;
+        MovementPath *movement = attacker->GetCreature()->Movement();
+        bool checkSight = baseType == 1;
+        unsigned int areaId = attacker->areaId;
+        if (skipPrimarySpots == 0)
+        {
+            found = movement->IsFree(out, areaId, 0, 0);
+            if (found && checkSight)
+            {
+                found = CheckSpotSightAtGridHeight(this, attacker, area, out);
+            }
+        }
+        if (!found && patchResult == 1)
+        {
+            spot.x = firstAlternate.x;
+            spot.y = firstAlternate.y;
+            spot.z = firstAlternate.z;
+            if (skipPrimarySpots == 0)
+            {
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (!found)
+            {
+                spot.v = secondAlternate.v;
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (found)
+                out->v = spot.v;
+        }
+        if (found)
+        {
+            float searchRadius;
+            if (!checkSight)
+                searchRadius = 3.0f;
+            else
+                searchRadius = 1.5f;
+            bool success = area->GetSafeLocation(out, searchRadius, attacker->GetCreature()->Movement(), 0, out, true,
+                                                 0, 0.0f) != 0;
+            if (success)
+                return success;
+        }
+        const float distance = static_cast<float>(sqrt(static_cast<double>(distanceSquared)));
+        const float minimumDistance = 1.0 > distance ? 1.0f : distance;
+        float fallbackRadius = minimumDistance + 0.5 + radius + GetInteractionRadius();
+        return area->GetSafeLocation(&position, fallbackRadius, attacker->GetCreature()->Movement(), 0, out, false, 0,
+                                     0.0f) != 0;
+    }
+    return true;
+}
+
+#include "Geometry.h"
+
+extern const double DAT_00B1BD60; // 2.5, used for the comparison
+extern const float DAT_00B03B08;  // 2.5f, stored when clamped
+using Math::Vector4f;
+static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
+{
+    __m128 left = _mm_load_ps(&pos.x);
+    __m128 right = rotated->v;
+    return _mm_add_ps(left, right);
+}
+
+// FUNCTION: 0x0074DFB0
+int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
+                                 float *squaredRadius)
+{
+    Vector4f pos, center, scaled;
+    Vector4f lowerLeft, upperRight;
+    Vector4f direction;
+    struct
+    {
+        Vector4f lowerRight, upperLeft;
+    } otherCorners;
+    Vector4f temp;
+    Vector4f forward;
+    if (state >= walkPatches.count)
+        return 0;
+    Pathfinding::AreaGridEntry *patch = static_cast<Pathfinding::AreaGridEntry *>(*walkPatches.At(state));
+    if (!patch)
+        return 0;
+    Pathfinding::Grid *grid = patch->grid;
+    if (!grid)
+        return 0;
+
+    pos.x = position.x;
+    pos.y = position.y;
+    pos.z = position.z;
+    forward.x = orientation.x;
+    forward.y = orientation.y;
+    forward.z = orientation.z;
+    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), &forward);
+
+    // Extend the grid corner positions by half a unit to reach the patch boundary.
+    grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
+    lowerLeft.x -= 0.5;
+    lowerLeft.y -= 0.5;
+    grid->CellPosition(&otherCorners.upperLeft.x, grid->rows - 1, 0, false, 0);
+    otherCorners.upperLeft.x -= 0.5;
+    otherCorners.upperLeft.y += 0.5;
+    grid->CellPosition(&upperRight.x, grid->rows - 1, grid->columns - 1, false, 0);
+    upperRight.x += 0.5;
+    upperRight.y += 0.5;
+    grid->CellPosition(&otherCorners.lowerRight.x, 0, grid->columns - 1, false, 0);
+    otherCorners.lowerRight.x += 0.5;
+    otherCorners.lowerRight.y -= 0.5;
+
+    center.v = _mm_sub_ps(upperRight.v, lowerLeft.v);
+    center.DivideInPlace(2.0f);
+    center.v = _mm_add_ps(center.v, lowerLeft.v);
+
+    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
+    center.v = TranslatePatchCenter(pos, rotated);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
+    lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
+    otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
+    upperRight.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
+    otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
+
+    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.upperLeft.x, &upperRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners.lowerRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.lowerRight.x, &lowerLeft.x, &out->x);
+
+    center.z = input->z;
+    out->z = input->z;
+    const float major = static_cast<float>(grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    const float minor = static_cast<float>(grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    *squaredRadius = major * major * 0.25 + minor * minor * 0.25;
+
+    int result;
+    if (hit)
+    {
+        result = 1;
+
+        temp.v = _mm_sub_ps(out->v, center.v);
+        Vector3::Normalized(&direction, &temp);
+        float extra = 0.0f;
+        if (baseType == 1)
+        {
+            if (!HasLosMask())
+            {
+                float clamp = static_cast<float>(major * 3.0 * 0.25);
+                if (clamp > DAT_00B1BD60)
+                    extra = DAT_00B03B08;
+                else
+                    extra = clamp;
+            }
+            else
+                extra = 0.25f;
+        }
+        float clearance = extra + radius + GetInteractionRadius();
+
+        scaled.x = direction.x * clearance;
+        scaled.y = direction.y * clearance;
+        scaled.z = direction.z * clearance;
+        out->v = _mm_add_ps(out->v, scaled.v);
+        float dist = Math::Vector4f::DistanceSquared(out, &center);
+        if (Math::Vector4f::DistanceSquared(input, &center) < dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+        else
+        {
+            float dot = Vector3::Dot3(&forward.x, &direction.x);
+            direction.x = forward.x;
+            direction.y = forward.y;
+            direction.z = forward.z;
+            if (dot < 0.0f)
+            {
+                scaled.x = direction.x * -1.0;
+                scaled.y = direction.y * -1.0;
+                scaled.z = direction.z * -1.0;
+                direction.v = scaled.v;
+                dot = dot * -1.0;
+            }
+            double offset = dot + 0.5 + radius;
+            const Vector4f *scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(GetInteractionRadius() + offset)));
+            first->v = _mm_add_ps(scaledResult->v, center.v);
+            scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(-(GetInteractionRadius() + offset))));
+            second->v = _mm_add_ps(scaledResult->v, center.v);
+        }
+    }
+    else
+    {
+        result = 0;
+        float dist = Math::Vector4f::DistanceSquared(&center, input);
+        if (Math::Vector4f::DistanceSquared(&center, &lowerLeft) > dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+    }
+    return result;
 }

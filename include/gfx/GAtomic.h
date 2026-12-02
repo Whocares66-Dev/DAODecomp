@@ -956,6 +956,8 @@ template <class T> class GAtomicInt : public GAtomicValueBase<T>
     }
 };
 
+// The exe's GLock is the fast x86 one: LockedThreadId, WaiterCount,
+// hSemaphore, SpinMax, RecursiveLockCount = 0x14.
 class GLock
 {
 
@@ -1007,17 +1009,17 @@ class GLock
         WaiterCount.ExchangeAdd_NoSync(-1);
     }
 
-    void PerfLock(DWORD threadId);
-    void PerfUnlock();
-    void AllocateKernelSemaphore();
-    void SetSpinMax(UInt maxCount);
+    void PerfLock(DWORD threadId);  // 0x0041A920
+    void PerfUnlock();              // 0x0041A900
+    void AllocateKernelSemaphore(); // 0x0041A8A0
+    void SetSpinMax(UInt maxCount); // 0x0041A860
 #else
     CRITICAL_SECTION cs;
 #endif
 
   public:
-    GLock(UInt spinCount = 0);
-    ~GLock();
+    GLock(UInt spinCount = 0); // 0x0041A8E0
+    ~GLock();                  // 0x0041A840
 
 #if !defined(GFC_FAST_GLOCK)
     inline void Lock()
@@ -1029,8 +1031,8 @@ class GLock
         ::LeaveCriticalSection(&cs);
     }
 #else
-    void Lock();
-    void Unlock();
+    void Lock();   // 0x0041A980
+    void Unlock(); // 0x0041A9C0
 #endif
 
 #elif defined(GFC_OS_WINCE) || defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360)
@@ -1137,7 +1139,7 @@ class GLock
             pLock = lockArg;
             pLock->Lock();
         }
-        inline ~Locker()
+        inline ~Locker() // 0x00416D60 (out of line)
         {
             pLock->Unlock();
         }

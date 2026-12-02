@@ -6,6 +6,7 @@
 
 namespace Physics
 {
+class PhysicsActor;
 class ShapeUserRecord
 {
   public:
@@ -18,14 +19,15 @@ class ShapeUserRecord
     {
     }
 
-    int unk0;           // +0x0
-    float unk4;         // +0x4
-    unsigned char unk8; // +0x8: allow emitter spawn (Physics::SetShapeAllowEmitterSpawn
-                        // 0x0081C830 stores the byte as passed)
-    char pad_0009[0x3]; // +0x9 to the end, nothing proves a field
+    PhysicsActor *owner;             // +0x0
+    float volume;                    // +0x4
+    unsigned char allowEmitterSpawn; // +0x8 (SetShapeAllowEmitterSpawn stores the byte as passed)
+    char pad_0009[0x3];              // +0x9 to the end, nothing proves a field
 };
 } // namespace Physics
-typedef char Physics__ShapeUserRecord_off_unk0[offsetof(Physics::ShapeUserRecord, unk0) == 0x0 ? 1 : -1];
-typedef char Physics__ShapeUserRecord_off_unk4[offsetof(Physics::ShapeUserRecord, unk4) == 0x4 ? 1 : -1];
-typedef char Physics__ShapeUserRecord_off_unk8[offsetof(Physics::ShapeUserRecord, unk8) == 0x8 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_off_owner[offsetof(Physics::ShapeUserRecord, owner) == 0x0 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_off_volume[offsetof(Physics::ShapeUserRecord, volume) == 0x4 ? 1 : -1];
+typedef char Physics__ShapeUserRecord_off_allowEmitterSpawn[offsetof(Physics::ShapeUserRecord, allowEmitterSpawn) == 0x8
+                                                                ? 1
+                                                                : -1];
 typedef char Physics__ShapeUserRecord_size[sizeof(Physics::ShapeUserRecord) == 0xC ? 1 : -1];

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 struct Elem
 {
     char data[32];
@@ -32,20 +33,13 @@ struct FeslData
 };
 namespace Fesl
 {
-struct FeslDate
-{
-    virtual ~FeslDate() throw()
-    {
-    }
-    int x, y, z;
-};
-struct FeslDateTime : FeslData
+struct Fesl43C9FeslDateTime : FeslData
 {
     char pad3c[0x2c];
-    FeslDate dateTime;
-    char unk78;
-    FeslDateTime() throw();
-    virtual ~FeslDateTime() throw()
+    FeslDateTime dateTime;
+    bool unk74;
+    Fesl43C9FeslDateTime() throw();
+    virtual ~Fesl43C9FeslDateTime() throw()
     {
     }
 };
@@ -59,48 +53,49 @@ struct FeslObject
     virtual void vf3();
     virtual void vf4();
     char pad04[0x44];
+    int state;
     void FUN_0043D000(void *);
     int FUN_0043E780(char *, int);
 };
 
-struct __single_inheritance FUN_0043E110_Class;
-typedef void (FUN_0043E110_Class::*Method)(int, int);
+struct __single_inheritance Fesl43C9ClassA;
+typedef void (Fesl43C9ClassA::*Method)(int, int);
 void FUN_00437B40();
 struct MethodBinding
 {
-    FUN_0043E110_Class *object;
+    Fesl43C9ClassA *object;
     Method method;
-    __forceinline MethodBinding(FUN_0043E110_Class *target, Method member)
+    __forceinline MethodBinding(Fesl43C9ClassA *target, Method member)
     {
         method = member;
         object = target;
     }
 };
-struct Callback
+struct Fesl43C9Callback
 {
     void (*fn)();
     struct
     {
-        FUN_0043E110_Class *object;
+        Fesl43C9ClassA *object;
         unsigned words[4];
     } storage;
-    __forceinline Callback(FUN_0043E110_Class *target, Method method) : fn(FUN_00437B40)
+    __forceinline Fesl43C9Callback(Fesl43C9ClassA *target, Method method) : fn(FUN_00437B40)
     {
         MethodBinding binding(target, method);
         memset(storage.words, 0, sizeof(storage.words));
         memcpy(&storage, &binding, sizeof(binding));
     }
 };
-struct FUN_00420FF0
+struct Fesl43C9Obj
 {
-    bool Add(int, Callback, unsigned);
+    bool Add(int, Fesl43C9Callback, unsigned);
 };
-struct FUN_00438420_Class
+struct Fesl43C9Class
 {
     char pad[0x33d4];
-    FUN_00420FF0 callbacks;
-    void FUN_00438420(int, FUN_0043E110_Class *, Method, unsigned);
-    void FUN_00438470(int, FUN_0043E110_Class *, Method, int, int);
+    Fesl43C9Obj callbacks;
+    void FUN_00438420(int, Fesl43C9ClassA *, Method, unsigned);
+    void FUN_00438470(int, Fesl43C9ClassA *, Method, int, int);
 };
 struct FeslFields
 {
@@ -110,7 +105,7 @@ struct FeslFields
 };
 struct FeslInterface
 {
-    virtual FUN_00438420_Class *vf0();
+    virtual Fesl43C9Class *vf0();
     virtual void vf4();
     virtual void vf8();
     virtual void vfC();
@@ -122,7 +117,7 @@ struct FeslInterface
     virtual void vf24();
     virtual void vf28(FeslFields *, void *, void *, int, int);
 };
-struct Container
+struct Fesl43C9Container
 {
     char pad[0x40];
     char *begin;
@@ -158,7 +153,7 @@ struct FeslLookup
     virtual void vf60();
     virtual void vf64();
     virtual int vf68();
-    Container *FUN_00439C00(const char *);
+    Fesl43C9Container *FUN_00439C00(const char *);
     int FUN_00437650(int);
 };
 struct FeslManager
@@ -191,8 +186,8 @@ struct FeslManager
 };
 extern FeslManager *DAT_00C1D9E4;
 int __fastcall FUN_00437650(FeslLookup *, void *, int);
-void __fastcall FUN_00438470(FUN_00438420_Class *, void *, int, FUN_0043E110_Class *, Method, int, int);
-struct FUN_0043E110_Class
+void __fastcall FUN_00438470(Fesl43C9Class *, void *, int, Fesl43C9ClassA *, Method, int, int);
+struct Fesl43C9ClassA
 {
     virtual void vf0();
     virtual void vf4();
@@ -210,7 +205,7 @@ struct FUN_0043E110_Class
 // FUNCTION: 0x0043E780
 int FeslObject::FUN_0043E780(char *data, int size)
 {
-    if (*(int *)((char *)this + 0x48) == 3)
+    if (state == 3)
         return -105;
     vf4();
     if (!data)
@@ -229,13 +224,13 @@ int FeslObject::FUN_0043E780(char *data, int size)
         {
             *p = 0;
             int raw[30];
-            Fesl::FeslDateTime *d = (Fesl::FeslDateTime *)raw;
-            d->FeslDateTime::FeslDateTime();
+            Fesl::Fesl43C9FeslDateTime *d = (Fesl::Fesl43C9FeslDateTime *)raw;
+            d->Fesl43C9FeslDateTime::Fesl43C9FeslDateTime();
             d->FUN_00437580(type, s);
             FUN_0043D000(d);
             s = p + 1;
             p = strstr(s, "@");
-            d->FeslDateTime::~FeslDateTime();
+            d->Fesl43C9FeslDateTime::~Fesl43C9FeslDateTime();
         }
         return 0;
     }
@@ -245,18 +240,18 @@ int FeslObject::FUN_0043E780(char *data, int size)
 // From src/ThirdParty_Fesl/0x0043F720_FUN_0043F720.cpp
 // Advances to the next entry and schedules its completion callback.
 // FUNCTION: 0x0043F720
-void FUN_0043E110_Class::FUN_0043F720()
+void Fesl43C9ClassA::FUN_0043F720()
 {
     unk78 = vfC();
     FeslLookup *first = DAT_00C1D9E4->vf3c();
-    Container *c = first->FUN_00439C00(key);
+    Fesl43C9Container *c = first->FUN_00439C00(key);
     if (c)
     {
         if (unk78 >= (c->end - c->begin) / 0x88 - 1)
         {
-            FUN_00438420_Class *p = DAT_00C1D9E4->vf60()->vf0();
+            Fesl43C9Class *p = DAT_00C1D9E4->vf60()->vf0();
             FeslLookup *l = DAT_00C1D9E4->vf3c();
-            p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &FUN_0043E110_Class::FUN_0043E500, 0);
+            p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &Fesl43C9ClassA::FUN_0043E500, 0);
             return;
         }
         char *entry = (char *)c->FUN_00437BF0(unk78 + 1);
@@ -272,14 +267,14 @@ void FUN_0043E110_Class::FUN_0043F720()
             typedef void(__thiscall * Submit)(FeslInterface *, FeslFields *, void *, void *, int, int);
             Submit *submit = (Submit *)*(void **)iface + 10;
             (*submit)(iface, &fields, unk68, &value, 1, lookup->vf68());
-            DAT_00C1D9E4->vf60()->vf0()->FUN_00438470((int)&fields, this, &FUN_0043E110_Class::FUN_0043E500, 0, 10000);
+            DAT_00C1D9E4->vf60()->vf0()->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
             fields.FUN_004244C0();
             return;
         }
     }
-    FUN_00438420_Class *p = DAT_00C1D9E4->vf60()->vf0();
+    Fesl43C9Class *p = DAT_00C1D9E4->vf60()->vf0();
     FeslLookup *l = DAT_00C1D9E4->vf3c();
     int status = l->FUN_00437650(-0x2ca);
-    Callback cb(this, &FUN_0043E110_Class::FUN_0043E500);
+    Fesl43C9Callback cb(this, &Fesl43C9ClassA::FUN_0043E500);
     p->callbacks.Add(status, cb, 0);
 }

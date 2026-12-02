@@ -13,6 +13,15 @@ class FxArchive;
 
 struct FxFaceGraphNodeGroup
 {
+    explicit __forceinline FxFaceGraphNodeGroup(FxClass *type = 0, unsigned reserve = 0) : nodeType(type)
+    {
+        if (reserve)
+        {
+            nodes.data = static_cast<FxFaceGraphNode **>(FxAlloc(reserve * sizeof(*nodes.data)));
+            nodes.capacity = reserve;
+        }
+    }
+
     FxClass *nodeType;
     FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &);
     FxArray<FxFaceGraphNode *> nodes;
@@ -36,6 +45,7 @@ struct FxFaceGraphNodeHash
     ~FxFaceGraphNodeHash();                              // 0x00A1B900
     FxFaceGraphNodeHash();                               // 0x00A16270
     bool FUN_00A16010(const char *, FxFaceGraphNode **); // 0x00A16010
+    bool Find(const char *text, FxFaceGraphNode *&node); // 0x00A1A920
     void Clear();                                        // 0x00A1B690
 };
 
@@ -59,6 +69,19 @@ class FxFaceGraph : public FxObject
     FxArray<FxFaceGraphNode *> nodes;      // +0x04
     FxFaceGraphNodeHash *hash;             // +0x10
     FxArray<FxFaceGraphNodeGroup> entries; // +0x14
+
+  private:
+    __forceinline unsigned FindNodeType(const FxClass *type) const
+    {
+        if (type)
+        {
+            unsigned count = entries.count;
+            for (unsigned i = 0; i < count; ++i)
+                if (entries.data[i].nodeType == type)
+                    return i;
+        }
+        return -1;
+    }
 };
 typedef char FxFaceGraph_size[sizeof(FxFaceGraph) == 0x20 ? 1 : -1];
 } // namespace Face

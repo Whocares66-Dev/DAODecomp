@@ -56,18 +56,25 @@ GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *mdArg) : pMovieDef(mdArg), FrameCoun
     GASSERT(pMovieDef);
 }
 
+// FUNCTION: 0x0096C980
 void GFxSpriteDef::AddFrameName(const char *nameArg, GFxLog *logArg)
 {
     GASSERT(LoadingFrame >= 0 && LoadingFrame < FrameCount);
 
     GFxString nVar = nameArg;
     UInt currentlyAssignedVar = 0;
-    if (NamedFrames.get(nVar, &currentlyAssignedVar) == true)
+    if (NamedFrames.get(nVar, &currentlyAssignedVar) == true && logArg)
+        logArg->LogError("AddFrameName(%d, '%s') -- frame name already assigned "
+                         "to frame %d; overriding\n",
+                         LoadingFrame, nameArg, currentlyAssignedVar);
+    if (nVar.GetLength() > 0 && nVar.ToCStr()[0] == '_')
     {
-        if (logArg)
-            logArg->LogError("AddFrameName(%d, '%s') -- frame name already assigned "
-                             "to frame %d; overriding\n",
-                             LoadingFrame, nameArg, currentlyAssignedVar);
+        if (nVar == "_up")
+            ButtonFrameFlags |= 1;
+        else if (nVar == "_down")
+            ButtonFrameFlags |= 2;
+        else if (nVar == "_over")
+            ButtonFrameFlags |= 4;
     }
     NamedFrames.set(nVar, LoadingFrame);
 }
@@ -243,7 +250,7 @@ void GFxSprite::ExecuteRemoveTags(UInt frameArg)
     SetDirtyFlag();
 }
 
-void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
+void GFxSprite::Display(GFxDisplayContext &contextArg)
 {
 
     if (!IsDisplayable())
@@ -251,10 +258,6 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
 
     GFxResourceBinding *saveVar = contextArg.pResourceBinding;
     contextArg.pResourceBinding = &pDefImpl->GetResourceBinding();
-
-    StackData newStackDataVar;
-    newStackDataVar.stackMatrix = stackDataArg.stackMatrix * this->Matrix_1;
-    newStackDataVar.stackColor = stackDataArg.stackColor * this->ColorTransform;
 
     GFxSprite *maskVar = GetMask();
     bool maskedVar = false;
@@ -267,7 +270,7 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
         }
         else
         {
-            contextArg.PushAndDrawMask(maskVar, newStackDataVar);
+            contextArg.PushAndDrawMask(maskVar);
             maskedVar = true;
         }
     }
@@ -275,12 +278,17 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
     if (pDrawingAPI)
     {
 
-        GRenderer::BlendType blendVar = GetActiveBlendMode();
-        pDrawingAPI->Display(contextArg, newStackDataVar.stackMatrix, newStackDataVar.stackColor, blendVar,
-                             GetClipDepth() > 0);
+        Matrix worldVar;
+        GetWorldMatrix(&worldVar);
+        Cxform colorVar;
+        GetWorldCxform(&colorVar);
+        pDrawingAPI->Display(contextArg, worldVar, colorVar, GetActiveBlendMode(), GetClipDepth() > 0);
     }
 
-    DisplayList.Display(contextArg, newStackDataVar);
+    // 0x00967580 also brackets this call with renderer slots 0x30/0x34 when
+    // the word at +0x1C4 is set; GRenderer declares those slots without
+    // their argument yet.
+    DisplayList.Display(contextArg);
 
     contextArg.pResourceBinding = saveVar;
 
@@ -480,61 +488,6 @@ void GFxSprite::OnEventUnload()
 
     DisplayList.Clear();
     GFxASCharacter::OnEventUnload();
-}
-
-bool GFxSprite::OnEvent(const GFxEventId &idArg)
-{
-
-    GASValue methodVar;
-
-    do
-    {
-
-        if (HasEventHandler(idArg))
-        {
-
-            continue;
-        }
-
-        GASStringContext *scVar = GetASEnvironment()->GetSC();
-        GASString methodNameVar(idArg.GetFunctionName(scVar));
-        if (!methodNameVar.IsEmpty())
-        {
-
-            bool hasMethodVar = false;
-
-            if (ASMovieClipObj && ASMovieClipObj->GetMemberRaw(ASEnvironment.GetSC(), methodNameVar, &methodVar))
-                hasMethodVar = true;
-
-            if (idArg.Id == GFxEventId::Event_KeyDown || idArg.Id == GFxEventId::Event_KeyUp)
-            {
-
-                if (ASEnvironment.GetVersion() >= 6)
-                {
-
-                    if (!GetMovieRoot()->IsKeyboardFocused(this))
-                        hasMethodVar = false;
-                }
-                else
-                {
-
-                    hasMethodVar = false;
-                }
-            }
-
-            if (hasMethodVar)
-                continue;
-        }
-
-        if (idArg.Id == GFxEventId::Event_Unload)
-            SetUnloaded(true);
-        return false;
-    } while (0);
-
-    GFxMovieRoot::ActionEntry *peVar = GetMovieRoot()->InsertEmptyAction();
-    if (peVar)
-        peVar->SetAction(this, idArg);
-    return true;
 }
 
 void GFxSprite::OnEventIntervalTimer()
@@ -1990,6 +1943,68 @@ bool GFxSprite::OnKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
         return OnEvent(idArg);
 }
 
+// FUNCTION: 0x00967C90
+bool GFxSprite::OnEvent(const GFxEventId &idArg)
+{
+    GFxSpriteDef *spriteDefVar = (Flags & 0x40) ? static_cast<GFxSpriteDef *>(pDef.GetPtr()) : 0;
+    if (spriteDefVar && (spriteDefVar->GetButtonFrameFlags() & 7))
+    {
+        UByte frameFlagsVar = spriteDefVar->GetButtonFrameFlags();
+        switch (idArg.Id)
+        {
+        case GFxEventId::Event_ReleaseOutside:
+        case GFxEventId::Event_RollOut:
+            if (frameFlagsVar & 1)
+                GotoLabeledFrame("_up");
+            break;
+        case GFxEventId::Event_Press:
+            if (frameFlagsVar & 2)
+                GotoLabeledFrame("_down");
+            break;
+        case GFxEventId::Event_Release:
+        case GFxEventId::Event_RollOver:
+        case GFxEventId::Event_DragOut:
+            if (frameFlagsVar & 4)
+                GotoLabeledFrame("_over");
+            break;
+        }
+    }
+
+    do
+    {
+        if (HasEventHandler(idArg))
+            continue;
+
+        GASStringContext *scVar = GetASEnvironment()->GetSC();
+        GASString methodNameVar(idArg.GetFunctionName(scVar));
+        if (!methodNameVar.IsEmpty())
+        {
+            bool hasMethodVar = false;
+            GASValue methodVar;
+
+            GASObject *objVar = ASMovieClipObj ? ASMovieClipObj.GetPtr() : Get__proto__();
+            if (objVar && objVar->GetMemberRaw(ASEnvironment.GetSC(), methodNameVar, &methodVar))
+                hasMethodVar = true;
+
+            if ((idArg.Id != GFxEventId::Event_KeyDown && idArg.Id != GFxEventId::Event_KeyUp) ||
+                (ASEnvironment.GetVersion() >= 6 && GetMovieRoot()->IsKeyboardFocused(this)))
+            {
+                if (hasMethodVar)
+                    continue;
+            }
+        }
+
+        if (idArg.Id == GFxEventId::Event_Unload)
+            SetUnloaded(true);
+        return false;
+    } while (0);
+
+    GFxMovieRoot::ActionEntry *peVar = GetMovieRoot()->InsertEmptyAction();
+    if (peVar)
+        peVar->SetAction(this, idArg);
+    return true;
+}
+
 // FUNCTION: 0x00967F10
 bool GFxSprite::Invoke(const char *methodNameArg, GASValue *resultArg, UInt numArgsArg)
 {
@@ -2281,12 +2296,29 @@ void GFxSprite::SetNoLine()
     pDrawingAPI->SetNoLine();
 }
 
-void GFxSprite::SetLineStyle(Float lineWidthArg, UInt rgbaArg, bool hintingArg, GFxLineStyle::LineStyle scalingArg,
-                             GFxLineStyle::LineStyle capsArg, GFxLineStyle::LineStyle joinsArg, Float miterLimitArg)
+// FUNCTION: 0x009690A0
+void GFxSprite::SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
+                             GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit)
 {
-    AcquirePath(false);
-    pDrawingAPI->SetLineStyle(PixelsToTwips(lineWidthArg), rgbaArg, hintingArg, scalingArg, capsArg, joinsArg,
-                              miterLimitArg);
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    if (rgba & 0xFF000000)
+    {
+        if (lineWidth <= 0.0f)
+            lineWidth = TwipsToPixels(1.0f);
+        GFxDrawingContext *pdrawing = pDrawingAPI;
+        lineWidth = PixelsToTwips(lineWidth);
+        if (!pdrawing->SameLineStyle(lineWidth, rgba, hinting, scaling, caps, joins, miterLimit))
+        {
+            AcquirePath(false);
+            pDrawingAPI->SetLineStyle(lineWidth, rgba, hinting, scaling, caps, joins, miterLimit);
+        }
+    }
+    else if (!pDrawingAPI->HasNoLine())
+    {
+        AcquirePath(false);
+        pDrawingAPI->SetNoLine();
+    }
 }
 
 // FUNCTION: 0x00969080
@@ -2704,17 +2736,6 @@ static void GFx_SpriteMoveTo(const GASFnCall &fnArg)
         Float yVar = (Float)(fnArg.Arg(1).ToNumber(fnArg.Env));
         spriteVar->MoveTo(xVar, yVar);
     }
-}
-
-bool GASMovieClipObject::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
-                                   const GASPropFlags &flagsArg)
-{
-
-    GPtr<GFxSprite> sprVar = GetSprite();
-    if (!sprVar || sprVar->GetASRootMovie() != sprVar)
-        TrackMemberButtonHandler(envArg->GetSC(), nameArg);
-
-    return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
 }
 
 // FUNCTION: 0x0096A660
@@ -3686,6 +3707,7 @@ static const GASNameFunction MovieClipFunctionTable[] = {{"play", &GFx_SpritePla
 
                                                          {0, 0}};
 
+// FUNCTION: 0x0096D660
 GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
                                      const GASFunctionRef &constructorArg)
     : GASPrototype<GASMovieClipObject>(scArg, rototypeArg, constructorArg)

@@ -42,7 +42,7 @@ class AnimBaseWield : public AnimBase
     virtual bool SetFlaggedMeshValue(int v);                      // 0x00A67180
     virtual void ForwardModel37(unsigned int arg);                // 0x00A671D0
     virtual void UpdateModelLoads();                              // 0x00A66990
-    virtual char LodLevelFromBand(int level, int band);           // 0x00A669C0
+    virtual char LodLevelFromBand(int level, bool band);          // 0x00A669C0
     virtual void ReleaseModelLod(int lod);                        // 0x00A66A00
     virtual void SetModelFlags(unsigned int bits);                // 0x00A66F10
     virtual void ClearModelFlags(unsigned int bits);              // 0x00A66F60

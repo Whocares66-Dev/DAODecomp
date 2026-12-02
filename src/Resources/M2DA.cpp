@@ -20,9 +20,9 @@ template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 // FUNCTION: 0x004EBB60
 void M2DA::ClearCounts()
 {
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
+    columnCount = 0;
+    rowCount = 0;
+    isLoaded = 0;
 }
 
 // From src/Resources/0x004EBC50_M2DA_GetCellTypeByRowId.cpp
@@ -82,9 +82,9 @@ bool M2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out
 // FUNCTION: 0x004EC0E0
 int M2DA::FindColumn(unsigned int columnHash)
 {
-    if (!unk30.empty())
+    if (!ownedParts.empty())
     {
-        return unk30[0]->FindColumn(columnHash);
+        return ownedParts[0]->FindColumn(columnHash);
     }
     return -1;
 }
@@ -95,7 +95,7 @@ int M2DA::FindRow(int rowId)
 {
     int buf[4];
     unsigned int local14;
-    ECBase::ECDynArray<Gff4::StructReader> &rows = unk20;
+    ECBase::ECDynArray<Gff4::StructReader> &rows = rowReaders;
     int count = rows.size();
     if (count == 0)
     {
@@ -136,11 +136,11 @@ int M2DA::FindRow(int rowId)
 // FUNCTION: 0x004EC250
 bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void *outWString)
 {
-    if (!unk20.empty() && rowIndex < (int)unk20.size())
+    if (!rowReaders.empty() && rowIndex < (int)rowReaders.size())
     {
-        if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount())
+        if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
-            *(ECBase::ECString *)outWString = ((*(Gff4::StructReader *)unk20.At(rowIndex)).*
+            *(ECBase::ECString *)outWString = ((*(Gff4::StructReader *)rowReaders.At(rowIndex)).*
                                                reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(
                 columnIndex + 0x2715, ECBase::ECString());
             return true;
@@ -153,12 +153,12 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void *outWString)
 // FUNCTION: 0x004EC370
 bool M2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 {
-    if (!unk20.empty() && rowIndex < (int)unk20.size())
+    if (!rowReaders.empty() && rowIndex < (int)rowReaders.size())
     {
-        if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount())
+        if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             float def = 0.0f;
-            *out = (*(Gff4::StructReader *)unk20.At(rowIndex)).ReadFloatById(columnIndex + 0x2715, &def);
+            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadFloatById(columnIndex + 0x2715, &def);
             return true;
         }
     }
@@ -169,12 +169,12 @@ bool M2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 // FUNCTION: 0x004EC420
 bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 {
-    if (!unk20.empty() && rowIndex < (int)unk20.size())
+    if (!rowReaders.empty() && rowIndex < (int)rowReaders.size())
     {
-        if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount())
+        if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             unsigned int def = 0;
-            *out = (*(Gff4::StructReader *)unk20.At(rowIndex)).ReadDwordById(columnIndex + 0x2715, &def);
+            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadDwordById(columnIndex + 0x2715, &def);
             return true;
         }
     }
@@ -185,12 +185,12 @@ bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 // FUNCTION: 0x004EC4D0
 bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
 {
-    if (!unk20.empty() && rowIndex < (int)unk20.size())
+    if (!rowReaders.empty() && rowIndex < (int)rowReaders.size())
     {
-        if (columnIndex < unk20[rowIndex].GetTemplateView().GetFieldCount())
+        if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
             unsigned char def = 0;
-            *out = (*(Gff4::StructReader *)unk20.At(rowIndex)).ReadByteById(columnIndex + 0x2715, &def) != 0;
+            *out = (*(Gff4::StructReader *)rowReaders.At(rowIndex)).ReadByteById(columnIndex + 0x2715, &def) != 0;
             return true;
         }
     }
@@ -201,10 +201,10 @@ bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
 // FUNCTION: 0x004EC580
 bool M2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
 {
-    for (unsigned int i = 0; i < unk30.size() && unk30[i]; ++i)
+    for (unsigned int i = 0; i < ownedParts.size() && ownedParts[i]; ++i)
     {
         int result = -1;
-        if (unk30[i]->GetCellTypeByIndices(rowIndex, columnIndex, &result))
+        if (ownedParts[i]->GetCellTypeByIndices(rowIndex, columnIndex, &result))
         {
             *out = result;
             return true;
@@ -216,30 +216,30 @@ bool M2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
 
 // From src/Resources/0x004EC7A0_M2DA_M2DA.cpp
 // FUNCTION: 0x004EC7A0
-M2DA::M2DA(const wchar_t *name) : unk20(0), unk30(0)
+M2DA::M2DA(const wchar_t *name) : rowReaders(0), ownedParts(0)
 {
     ClearCounts();
-    unk4.Assign(name);
+    resourcePrefix.Assign(name);
 }
 
 // From src/Resources/0x004EC830_M2DA_M2DA.cpp
 // FUNCTION: 0x004EC830
-M2DA::M2DA(const ECBase::ECString &nameWString) : unk20(0), unk30(0)
+M2DA::M2DA(const ECBase::ECString &nameWString) : rowReaders(0), ownedParts(0)
 {
     ClearCounts();
-    unk4 = nameWString;
+    resourcePrefix = nameWString;
 }
 
 // From src/Resources/0x004EC8C0_M2DA_Clear.cpp
 // FUNCTION: 0x004EC8C0
 void M2DA::Clear()
 {
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    unk4.Assign((const wchar_t *)&DAT_00adef14);
-    unk20.Clear(true);
-    unk30.DeleteAllVirtual(1);
+    columnCount = 0;
+    rowCount = 0;
+    isLoaded = 0;
+    resourcePrefix.Assign((const wchar_t *)&DAT_00adef14);
+    rowReaders.Clear(true);
+    ownedParts.DeleteAllVirtual(1);
 }
 
 // From src/Resources/0x004EC900_M2DA_Reset.cpp
@@ -263,10 +263,10 @@ static __forceinline Gff4::StructReader EmptyRow()
 // FUNCTION: 0x004EC910
 int M2DA::InsertRowForId(int rowId)
 {
-    int count = unk20.size();
+    int count = rowReaders.size();
     if (count == 0)
     {
-        unk20.push_back(EmptyRow());
+        rowReaders.push_back(EmptyRow());
         return 0;
     }
     int lo = -1;
@@ -277,7 +277,7 @@ int M2DA::InsertRowForId(int rowId)
         do
         {
             int mid = (lo + hi) / 2;
-            Gff4::StructReader &sr = unk20[mid];
+            Gff4::StructReader &sr = rowReaders[mid];
             void *field = sr.GetTemplateView().FindFieldById(0x2715);
             int val = sr.ReadDword(field, &value);
             if (rowId < val)
@@ -294,7 +294,7 @@ int M2DA::InsertRowForId(int rowId)
             }
         } while (hi - lo > 1);
     }
-    unk20.InsertAt(EmptyRow(), hi);
+    rowReaders.InsertAt(EmptyRow(), hi);
     return hi;
 }
 
@@ -317,19 +317,19 @@ bool M2DA::MergePart(G2DA *g2da)
                 int mergedRow = InsertRowForId(rowId);
                 if (mergedRow != -1)
                 {
-                    g2da->GetRowStruct(row, &unk20[mergedRow]);
+                    g2da->GetRowStruct(row, &rowReaders[mergedRow]);
                 }
             }
         }
 
-        unk44 = unk20.size();
-        if (unk40 == 0)
+        rowCount = rowReaders.size();
+        if (columnCount == 0)
         {
-            unk40 = g2da->GetColumnCount();
+            columnCount = g2da->GetColumnCount();
         }
-        if (unk40 > 0 && unk44 > 0)
+        if (columnCount > 0 && rowCount > 0)
         {
-            unk48 = 1;
+            isLoaded = 1;
         }
         return true;
     }
@@ -353,7 +353,7 @@ bool M2DA::AddPart(void *g2da, bool reserveRows)
         {
             if (reserveRows)
             {
-                ((G2DA *)g2da)->NumberRows((unsigned int)(vf14() + 1));
+                ((G2DA *)g2da)->NumberRows((unsigned int)(GetRowCount() + 1));
             }
             MergePart((G2DA *)g2da);
             return true;
@@ -382,6 +382,17 @@ struct CursorPeek : std::list<ECBase::ECString>::iterator
         return _Ptr;
     }
 };
+struct ListPeek : std::list<ECBase::ECString>
+{
+    static ECBase::ECString &ValueOf(void *node)
+    {
+        return ((_Nodeptr)node)->_Myval;
+    }
+    static void *Head(const std::list<ECBase::ECString> *list)
+    {
+        return ((const ListPeek *)list)->_Myhead;
+    }
+};
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
 static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
@@ -394,9 +405,9 @@ static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECSt
         if (!container)
             _invalid_parameter_noinfo();
         void *node = iter.Node();
-        if (node == *(void *const *)((const char *)container + 4))
+        if (node == ListPeek::Head(container))
             _invalid_parameter_noinfo();
-        return *(ECBase::ECString *)((char *)node + 8);
+        return ListPeek::ValueOf(node);
     }
     return list->unkC;
 }
@@ -407,14 +418,15 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
 {
     int count = 0;
     unsigned prefixLength;
-    if (resourceList != 0 && (prefixLength = unk4.size()) != 0)
+    if (resourceList != 0 && (prefixLength = resourcePrefix.size()) != 0)
     {
         ECBase::ECList<ECBase::ECString>::Cursor pos;
         resourceList->GetFirst(&pos);
         while (pos.second)
         {
             ECBase::ECString *resource = &CursorElement(resourceList, pos);
-            if (resource->PrefixEqualsNoCase(&unk4, static_cast<const volatile unsigned &>(prefixLength)) == true &&
+            if (resource->PrefixEqualsNoCase(&resourcePrefix, static_cast<const volatile unsigned &>(prefixLength)) ==
+                    true &&
                 AddPartFromResource(resource, reserveRows))
             {
                 ++count;

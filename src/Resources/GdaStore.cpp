@@ -177,7 +177,7 @@ void GdaStore::Load()
             return;
 
         table->AddMatchingParts(&names, false);
-        tableSlotCount = unk30->vf14();
+        tableSlotCount = unk30->GetRowCount();
         tableSlots = new C2DASource *[tableSlotCount];
         ECBase::ECString worksheet;
         ECResMan::NameList one((ECBase::ECString()));
@@ -232,4 +232,20 @@ int GdaStore::LoadEnvironmentTables()
         names.GetNext_0xC(&position);
     }
     return 1;
+}
+
+template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::find(const unsigned int &);
+
+// FUNCTION: 0x004E0590
+C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
+{
+    if (!name->empty())
+    {
+        unsigned int key = name->Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+        if (nameMap.entries.find(key) != nameMap.entries.end())
+            return nameMap.entries[key];
+        if (environmentTables.Contains(key))
+            return environmentTables.entries[key];
+    }
+    return 0;
 }

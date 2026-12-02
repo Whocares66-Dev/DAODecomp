@@ -118,9 +118,9 @@ struct InterfaceC
 struct Context
 {
     int pad[8];
-    int unk20;
+    int submittedTransactionCount;
     int pad24;
-    InterfaceB *unk28;
+    InterfaceB *transactionTransport;
     int pad2c[(0x33c0 - 0x2c) / 4];
     InterfaceA *unk33C0;
     int FUN_0042FB90(Request *, const char *);
@@ -128,31 +128,15 @@ struct Context
 };
 extern InterfaceC *DAT_00BF1DEC;
 extern int DAT_00C1D9E4;
+// Its destructor is inline: the atexit thunk 0x00AD5350 only restores the
+// vftable 0x00AE16D4.
 struct StaticObject
 {
-    virtual ~StaticObject();
+    virtual ~StaticObject()
+    {
+    }
 };
 // Checks and registers a request.
-
-namespace Fesl
-{
-struct FeslDate
-{
-    char pad[4];
-    signed char month;
-    unsigned char day;
-    unsigned short year;
-    int SetDate(int, int, short);
-};
-} // namespace Fesl
-__forceinline void copy(char *dst, const char *src, int n)
-{
-    if (!src)
-        *dst = (char)(size_t)src;
-    else
-        strncpy(dst, src, n);
-}
-// Copies the record fields and sets its date.
 
 struct NamedItem
 {
@@ -328,41 +312,17 @@ int Context::FUN_00430A30(Request *request)
     int actual = a->f1();
     if (id != actual)
         return -105;
-    unk28->f1(request, request->unk24);
-    request->unk1C = unk28->f6(request, 0, 0);
+    transactionTransport->f1(request, request->unk24);
+    request->unk1C = transactionTransport->f6(request, 0, 0);
     _ReadWriteBarrier();
     Request *saved = request;
     (Request *volatile &)request = 0;
     static StaticObject obj;
     InterfaceC *c = DAT_00BF1DEC;
-    if (!c->f9(saved, unk28->f5(DAT_00C1D9E4, saved)))
+    if (!c->f9(saved, transactionTransport->f5(DAT_00C1D9E4, saved)))
         return FUN_0042FB90(saved, "->R");
-    ++unk20;
+    ++submittedTransactionCount;
     return (int)request;
-}
-
-// From src/ThirdParty_Fesl/0x004314F0_FUN_004314F0.cpp
-// FUNCTION: 0x004314F0
-char *__fastcall FUN_004314F0(char *dst, void *, const char *src)
-{
-    copy(dst, src, 0x80);
-    copy(dst + 0x80, src + 0x80, 0x20);
-    copy(dst + 0xa0, src + 0xa0, 0x80);
-    copy(dst + 0x120, src + 0x120, 4);
-    copy(dst + 0x124, src + 0x124, 4);
-    const Fesl::FeslDate *date = (const Fesl::FeslDate *)(src + 0x148);
-    ((Fesl::FeslDate *)(dst + 0x148))->SetDate(date->month, date->day, date->year);
-    copy(dst + 0x128, src + 0x128, 0x20);
-    dst[0x33c] = src[0x33c];
-    dst[0x33d] = src[0x33d];
-    copy(dst + 0x150, src + 0x150, 0x33);
-    copy(dst + 0x183, src + 0x183, 0x33);
-    copy(dst + 0x1b6, src + 0x1b6, 0x80);
-    copy(dst + 0x236, src + 0x236, 0x80);
-    copy(dst + 0x2b6, src + 0x2b6, 0x40);
-    copy(dst + 0x2f6, src + 0x2f6, 0x40);
-    *(int *)(dst + 0x338) = *(const int *)(src + 0x338);
-    return dst;
 }
 
 // From src/ThirdParty_Fesl/0x00431C20_FUN_00431C20.cpp

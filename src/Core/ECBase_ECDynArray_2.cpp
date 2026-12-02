@@ -1,133 +1,21 @@
 #include "ECBase/ECDynArray.h"
-#include "LockerDownloadRequest.h"
-#include "Offer.h"
-#include "DADM/PacketBuffer.h"
-#include "AddInItem.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/MaterialShader.h"
 #include "Graphics/MaterialTextureDeclaration.h"
+#include "GraphicsStructures/Array.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "Animation/ModelAnimation.h"
 #include <vector>
 #include <string>
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 #include <string.h>
-#include "ScriptVariableTable.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/Object.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-struct PRCDownloadingContent;
-
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Multithreading
-{
-class Thread;
-}
-
-namespace ECBase
-{
-template <class T> class ECDynArray;
-
-// Checked iterator in the shape of the sibling 0x00814460 / 0x008143F0
-// (_SECURE_SCL style)
-template <class T> struct CheckedDynIter
-{
-    const ECDynArray<T> *_Mycont;
-    T *_Myptr;
-
-    __forceinline CheckedDynIter(T *p, const ECDynArray<T> *c)
-    {
-        if (!(c != 0 && (T *)c->first <= p && p <= (T *)c->last))
-        {
-            _invalid_parameter_noinfo();
-        }
-        _Mycont = c;
-        _Myptr = p;
-    }
-
-    __forceinline CheckedDynIter operator-(int off) const
-    {
-        CheckedDynIter tmp = *this;
-        if (!(tmp._Mycont != 0))
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (!(tmp._Myptr - off <= (T *)tmp._Mycont->last && tmp._Myptr - off >= (T *)tmp._Mycont->first))
-        {
-            _invalid_parameter_noinfo();
-        }
-        tmp._Myptr -= off;
-        return tmp;
-    }
-
-    T &operator*() const
-    {
-        if (!(_Mycont != 0))
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (!(_Myptr < (T *)_Mycont->last))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return *_Myptr;
-    }
-};
-
-} // namespace ECBase
-
-// ECDynArray<Elem148>::GetCount: VC8's size() out of line, one COMDAT per
-// element type (as <AddInItem> 0x00479930).
-
-// The address library's Elem148: no header yet; 0x94 bytes, the stride this
-// divides by.
-struct Elem148
-{
-    char pad[0x94];
-};
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
-
-// ECDynArray<LockerDownloadRequest>::RemoveAt (the library's OnlineRec48: the
-// 0x48-byte download request, LockerManager +0x2914): erases the element at
-// index when the index is in range (the start tested first).
-
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
-
-struct WStringPair
-{
-    int pad[16];
-    WStringPair();
-};
-namespace Graphics
-{
-struct MaterialTextureRequest : WStringPair
-{
-    MaterialTextureRequest(const MaterialTextureRequest &);
-    MaterialTextureRequest()
-    {
-    }
-    ~MaterialTextureRequest();
-};
-} // namespace Graphics
 
 namespace std
 {
 template <> basic_string<wchar_t>::~basic_string();
 }
+
+// The array is Graphics::MaterialObject::declaredTextures (+0x10C; ClearParameters 0x00501A50, Load 0x00502CD0),
+// an ECDynArray<Graphics::MaterialTextureDeclaration>. With that class (its destructor out of line) VC8 calls
+// vector::_Tidy out of line instead of inlining it as the exe does, so this copy of its layout stays until the
+// difference is found.
 namespace Online
 {
 class WStringPair
@@ -140,110 +28,6 @@ class WStringPair
     std::wstring unk24;
 };
 } // namespace Online
-
-namespace Graphics
-{
-class MaterialBuilderTemp;
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace std
-{
-template <> vector<wstring>::iterator vector<wstring>::insert(iterator, const wstring &);
-template <> void vector<wstring>::push_back(const wstring &);
-} // namespace std
-
-namespace ECBase
-{
-struct Element80
-{
-    int pad[20];
-};
-
-template <class T> class ECDynArray80
-{
-  public:
-    void *At(unsigned int i);
-    int unk0;
-    int unk4;
-};
-} // namespace ECBase
-
-namespace GraphicsStructures
-{
-template <class T> class Array
-{
-  public:
-    void SetSize(unsigned int n);
-    int unk0;
-    int unk4;
-};
-} // namespace GraphicsStructures
-
-struct Elem8
-{
-    int a, b;
-    Elem8() : a(0)
-    {
-    }
-};
-struct Guard
-{
-    Guard()
-    {
-    }
-    ~Guard();
-};
-
-namespace ECBase
-{
-struct Hdr
-{
-    Hdr()
-    {
-    }
-    ~Hdr();
-    int v;
-};
-} // namespace ECBase
-
-namespace ECBase
-{
-struct DynArrayHeader
-{
-    DynArrayHeader()
-    {
-    }
-    ~DynArrayHeader();
-};
-
-template <class T> struct DynArrayPointers
-{
-    int pad0;
-    T *first;
-    T *last;
-    T *end;
-    DynArrayPointers()
-    {
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-};
-
-} // namespace ECBase
-
-struct Elem12A
-{
-    int a;
-    float b;
-    unsigned char c;
-    unsigned char d;
-    Elem12A() : a(0), b(0.0f), c(0), d(0)
-    {
-    }
-};
 
 // From src/Core/0x00500C20_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00500C20
@@ -266,31 +50,21 @@ template <> void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release)
 void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
                                                      GraphicsStructures::Array<GraphicsStructures::Splat> *array)
 {
-    ECBase::ECDynArray80<ECBase::Element80> *a = reinterpret_cast<ECBase::ECDynArray80<ECBase::Element80> *>(array);
-    unsigned int n = a->unk4 - 1;
+    // 0x50: a splat's size (Splat has no definition yet)
+    unsigned int n = array->size - 1;
     if (index != n)
     {
-        memmove(a->At(index), a->At(index + 1), (a->unk4 - index) * 0x50 - 0x50);
+        memmove(&(*array)[index], &(*array)[index + 1], (array->size - index) * 0x50 - 0x50);
     }
-    reinterpret_cast<GraphicsStructures::Array<int> *>(a)->SetSize(n);
+    array->SetSize(n);
 }
 
 // From src/Core/0x0054C810_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x0054C810 ECBase::ECDynArray<Elem8>::ECDynArray
-template ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
+// GraphicsStructures::Object's clip key cursors (+0x18C; Object::Object 0x0054F990)
+// FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray
+template ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray(unsigned int count);
 
 // From src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x0054CB50
-template <> void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory)
-{
-    if (freeMemory)
-    {
-        erase(begin(), end());
-        std::vector<Elem12A>().swap(*this);
-        return;
-    }
-    if (!empty())
-    {
-        resize(0);
-    }
-}
+// GraphicsStructures::ObjectNodeEmitter::shapes (+0x4C4; Object::UnbindEmittersFromPhysics 0x0054E0C0)
+// FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
+template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear(bool release);

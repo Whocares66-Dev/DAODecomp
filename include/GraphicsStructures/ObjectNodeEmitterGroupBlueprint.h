@@ -5,6 +5,7 @@
 // 0x005B3260.
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 namespace GraphicsStructures
@@ -24,8 +25,8 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
     static void *__cdecl ConstructNode(void *memory, void *a,
                                        void *b); // 0x005B3380
 
-    std::wstring name2; // +0x130
-    char pad_014C[0x4]; // +0x14C to the end, nothing proves a field
+    ECBase::ECString name2; // +0x130
+    char pad_014C[0x4];     // +0x14C to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
 typedef char

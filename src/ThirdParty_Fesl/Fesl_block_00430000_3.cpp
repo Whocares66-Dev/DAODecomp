@@ -99,7 +99,7 @@ struct FeslContext
     char pad0[0x18];
     int unk18;
     char pad1C[4];
-    int unk20;
+    int submittedTransactionCount;
     char pad24[4];
     Interface *iface;
     char pad2C[0x3394];
@@ -188,15 +188,6 @@ struct FeslReceiver
     void FUN_00430D70(int *);
 };
 // Processes an incoming FESL transaction and its payload.
-
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    void __thiscall FeslDate_reset();
-};
-} // namespace Fesl
 
 struct NamedItem
 {
@@ -347,7 +338,7 @@ void FeslContext::FUN_00430430(FeslBuf *request, FeslBuf *response, unsigned del
         }
     }
     else
-        ++unk20;
+        ++submittedTransactionCount;
     FUN_0042EBD0();
     ((void(__thiscall *)(Clock *, int))PTR_PTR_00bf1dd4.vtable[1])(&PTR_PTR_00bf1dd4, 10);
     while (DAT_00c1da20->f2())
@@ -457,13 +448,6 @@ void FeslReceiver::FUN_00430D70(int *msg)
         ((FUN_00424FC0_Class *)((char *)this - 4))->FUN_00424B90(&data);
     }
     FUN_0041F960(&data);
-}
-
-// From src/ThirdParty_Fesl/0x004314E0_FUN_004314E0.cpp
-// FUNCTION: 0x004314E0
-void Fesl::FeslDate::FeslDate_reset()
-{
-    *(void **)((char *)this + 0x148) = (void *)0x00AE8840;
 }
 
 // From src/ThirdParty_Fesl/0x00431870_FUN_00431870.cpp

@@ -6,17 +6,17 @@
 class DirectoryEntry
 {
   public:
-    char unk0[0x80];
-    char unk80[0x80];
-    char unk100[0x40];
-    char unk140[0x10];
-    char unk150[0x14];
+    char fileName[0x80];
+    char description[0x80];
+    char gameName[0x40];
+    char fileType[0x10];
+    char identifier[0x14];
     char unk164[0x14];
-    int unk178;
-    int unk17c;
-    int unk180;
-    int unk184;
-    int unk188;
+    int attributes;
+    int fileSize;
+    int localSize;
+    int permissions;
+    int version;
 };
 
 typedef char DirectoryEntry_size[sizeof(DirectoryEntry) == 0x18C ? 1 : -1];

@@ -18,30 +18,30 @@ class GUITooltips : public GUI::GUIScene
     // declared: secondary table)
     GUITooltips(); // 0x00725410
 
-    char unkC0[40];  // +0xC0
-    char unkE8[40];  // +0xE8
-    char unk110[40]; // +0x110
-    char unk138[16]; // +0x138
-    char unk148[16]; // +0x148
-    char unk158[16]; // +0x158
-    char unk168[16]; // +0x168
-    char unk178[16]; // +0x178
-    char unk188[16]; // +0x188
-    char unk198[16]; // +0x198
-    char unk1A8[16]; // +0x1A8
-    char unk1B8[16]; // +0x1B8
+    SmartData::Attribute<ECBase::ECString> tooltipText;     // +0xC0
+    SmartData::Attribute<ECBase::ECString> tooltipCompare0; // +0xE8
+    SmartData::Attribute<ECBase::ECString> tooltipCompare1; // +0x110
+    SmartData::Attribute<int> tooltipType;                  // +0x138
+    SmartData::Attribute<int> hostAnchor;                   // +0x148
+    SmartData::Attribute<int> tooltipAnchor;                // +0x158
+    SmartData::Attribute<float> minTooltipWidth;            // +0x168
+    SmartData::Attribute<float> maxTooltipWidth;            // +0x178
+    SmartData::Attribute<float> hostX;                      // +0x188
+    SmartData::Attribute<float> hostY;                      // +0x198
+    SmartData::Attribute<float> hostWidth;                  // +0x1A8
+    SmartData::Attribute<float> hostHeight;                 // +0x1B8
 };
 } // namespace GUI
-typedef char GUI__GUITooltips_off_unkC0[offsetof(GUI::GUITooltips, unkC0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unkE8[offsetof(GUI::GUITooltips, unkE8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk110[offsetof(GUI::GUITooltips, unk110) == 0x110 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk138[offsetof(GUI::GUITooltips, unk138) == 0x138 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk148[offsetof(GUI::GUITooltips, unk148) == 0x148 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk158[offsetof(GUI::GUITooltips, unk158) == 0x158 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk168[offsetof(GUI::GUITooltips, unk168) == 0x168 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk178[offsetof(GUI::GUITooltips, unk178) == 0x178 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk188[offsetof(GUI::GUITooltips, unk188) == 0x188 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk198[offsetof(GUI::GUITooltips, unk198) == 0x198 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk1A8[offsetof(GUI::GUITooltips, unk1A8) == 0x1A8 ? 1 : -1];
-typedef char GUI__GUITooltips_off_unk1B8[offsetof(GUI::GUITooltips, unk1B8) == 0x1B8 ? 1 : -1];
+typedef char GUI__GUITooltips_off_tooltipText[offsetof(GUI::GUITooltips, tooltipText) == 0xC0 ? 1 : -1];
+typedef char GUI__GUITooltips_off_tooltipCompare0[offsetof(GUI::GUITooltips, tooltipCompare0) == 0xE8 ? 1 : -1];
+typedef char GUI__GUITooltips_off_tooltipCompare1[offsetof(GUI::GUITooltips, tooltipCompare1) == 0x110 ? 1 : -1];
+typedef char GUI__GUITooltips_off_tooltipType[offsetof(GUI::GUITooltips, tooltipType) == 0x138 ? 1 : -1];
+typedef char GUI__GUITooltips_off_hostAnchor[offsetof(GUI::GUITooltips, hostAnchor) == 0x148 ? 1 : -1];
+typedef char GUI__GUITooltips_off_tooltipAnchor[offsetof(GUI::GUITooltips, tooltipAnchor) == 0x158 ? 1 : -1];
+typedef char GUI__GUITooltips_off_minTooltipWidth[offsetof(GUI::GUITooltips, minTooltipWidth) == 0x168 ? 1 : -1];
+typedef char GUI__GUITooltips_off_maxTooltipWidth[offsetof(GUI::GUITooltips, maxTooltipWidth) == 0x178 ? 1 : -1];
+typedef char GUI__GUITooltips_off_hostX[offsetof(GUI::GUITooltips, hostX) == 0x188 ? 1 : -1];
+typedef char GUI__GUITooltips_off_hostY[offsetof(GUI::GUITooltips, hostY) == 0x198 ? 1 : -1];
+typedef char GUI__GUITooltips_off_hostWidth[offsetof(GUI::GUITooltips, hostWidth) == 0x1A8 ? 1 : -1];
+typedef char GUI__GUITooltips_off_hostHeight[offsetof(GUI::GUITooltips, hostHeight) == 0x1B8 ? 1 : -1];
 typedef char GUI__GUITooltips_size[sizeof(GUI::GUITooltips) == 0x1C8 ? 1 : -1];

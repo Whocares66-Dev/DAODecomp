@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
+#include "ECBase/ECString.h"
 namespace Physics
 {
 class PhysicsScene;
@@ -45,6 +46,7 @@ struct ShapeRef
     ShapeRef() : ptr(0)
     {
     }
+    ECBase::ECString &GetShapeName(ECBase::ECString *out); // 0x0081CC30
     NxShape *Get() const
     {
         return ptr;

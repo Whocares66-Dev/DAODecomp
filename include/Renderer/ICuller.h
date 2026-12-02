@@ -1,8 +1,11 @@
 #pragma once
 #include <vector>
 #include "Math/AABB.h"
+namespace Graphics
+{
 class IRenderable;
-class IObjectStandIn;
+class IRenderableNode;
+} // namespace Graphics
 namespace Renderer
 {
 class ICameraInternal;
@@ -24,8 +27,8 @@ class ICuller
     }
     virtual void FilterNodes(std::vector<unsigned int> *, std::vector<unsigned int> *) = 0;
     virtual void FilterObjects(std::vector<unsigned int> *, std::vector<unsigned int> *) = 0;
-    virtual bool TestNode(IRenderable *) = 0;
-    virtual bool TestObject(IObjectStandIn *) = 0;
+    virtual bool TestNode(Graphics::IRenderableNode *) = 0;
+    virtual bool TestObject(Graphics::IRenderable *) = 0;
     virtual bool TestSphere(float *, float) = 0;
     static void *__cdecl Create(int kind);
     int kind;

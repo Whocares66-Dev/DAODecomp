@@ -1,5 +1,6 @@
 #include "VC8StringOperations.h"
 #include "CNetLayerSessionInfo.h"
+#include "CNetLayerSessionListEntry.h"
 
 // From src/Network/0x00A32B50_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp
 // FUNCTION: 0x00A32B50
@@ -25,23 +26,23 @@ CNetLayerSessionInfo::~CNetLayerSessionInfo()
 
 // From src/Network/0x00A32D20_CNetLayerSessionInfo_AssignFromListEntry.cpp
 // FUNCTION: 0x00A32D20
-CNetLayerSessionInfo *CNetLayerSessionInfo::AssignFromListEntry(void *entry)
+CNetLayerSessionInfo *CNetLayerSessionInfo::AssignFromListEntry(const CNetLayerSessionListEntry *entry)
 {
-    unk0 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk0;
-    unk4 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk4;
-    unk5 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk5;
-    unk6 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk6;
-    unk7 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk7;
-    first = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->first;
-    unk24 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk24;
-    unk28 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk28;
-    unk2C = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk2C;
-    unk30 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk30;
-    second = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->second;
-    third = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->third;
-    unk6C = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk6C;
-    unk70 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk70;
-    unk74 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk74;
-    unk31 = ((CNetLayerSessionInfo *)(*(char **)((char *)entry + 0x5c)))->unk31;
+    unk0 = entry->sessionInfo->unk0;
+    unk4 = entry->sessionInfo->unk4;
+    unk5 = entry->sessionInfo->unk5;
+    unk6 = entry->sessionInfo->unk6;
+    unk7 = entry->sessionInfo->unk7;
+    first = entry->sessionInfo->first;
+    unk24 = entry->sessionInfo->unk24;
+    unk28 = entry->sessionInfo->unk28;
+    unk2C = entry->sessionInfo->unk2C;
+    unk30 = entry->sessionInfo->unk30;
+    second = entry->sessionInfo->second;
+    third = entry->sessionInfo->third;
+    unk6C = entry->sessionInfo->unk6C;
+    unk70 = entry->sessionInfo->unk70;
+    unk74 = entry->sessionInfo->unk74;
+    unk31 = entry->sessionInfo->unk31;
     return this;
 }

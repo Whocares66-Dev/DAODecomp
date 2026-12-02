@@ -17,10 +17,18 @@ template <class T> class Array
     void SetSize(unsigned int size);
     void PushBack(const T &value);
     T &operator[](unsigned int index);
+    const T &operator[](unsigned int index) const;
     Array &operator=(const Array &other);
+    unsigned int GetCapacity(); // out of line, folded (Stub::GetDword_0x8 0x007B51E0)
 
     T *data;               // +0x0
     unsigned int size;     // +0x4
     unsigned int capacity; // +0x8
 };
+
+// 0x005728B0 for 16-byte elements, folded with the mutable overload.
+template <class T> const T &Array<T>::operator[](unsigned int index) const
+{
+    return data[index];
+}
 } // namespace GraphicsStructures

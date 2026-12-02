@@ -15,6 +15,11 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
+namespace Gff4
+{
+class StructReader;
+}
+
 namespace GraphicsStructures
 {
 class StreamDataXMLBuilder;
@@ -35,6 +40,8 @@ class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
     virtual bool EndChildElement(const wchar_t *name, void *child,
                                  bool *done);       // 0x00588490
     virtual void EndElement(const wchar_t *unused); // 0x005885B0
+
+    bool FUN_00588A60(Gff4::StructReader *reader); // 0x00588A60
 
     Morph::NodeInfo nodeInfo;                        // +0x10
     ECBase::ECString morphName;                      // +0x34

@@ -22,15 +22,15 @@ class Actor::ActionSpeakLine : public Actor::Action
     virtual void SetPaused(bool paused);                       // 0x007CE6B0
     virtual bool vf18();                                       // 0x004137C0
 
-    ECBase::ECString unk28;    // +0x28
-    ECBase::ECString unk44;    // +0x44
-    unsigned char unk60;       // +0x60
-    bool unk61;                // +0x61
-    unsigned char unk62;       // +0x62
-    SoundEventInstance *unk64; // +0x64
-    int unk68;                 // +0x68
-    bool unk6c;                // +0x6C
-    LocString text;            // +0x70
+    ECBase::ECString facialAnimSetName;   // +0x28
+    ECBase::ECString facialAnimGroupName; // +0x44
+    unsigned char playbackAttempted;      // +0x60
+    bool isSpeaking;                      // +0x61
+    unsigned char voiceWasPlaying;        // +0x62
+    SoundEventInstance *voiceEvent;       // +0x64
+    int unk68;                            // +0x68
+    bool isTextOnly;                      // +0x6C
+    LocString text;                       // +0x70
 };
 } // namespace Cutscene
 } // namespace EC

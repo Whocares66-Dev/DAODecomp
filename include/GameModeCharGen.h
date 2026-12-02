@@ -25,7 +25,7 @@ class GameModeCharGen : public GameMode
     virtual void Leave(int arg);                            // override slot 7, 0x00719690
     virtual void Update(float dt);                          // override slot 8, 0x007193C0
     virtual bool IsFinished();                              // override slot 11, 0x00719250
-    virtual int IsInterruptible();                          // override slot 12, 0x00719260
+    virtual bool IsInterruptible();                          // override slot 12, 0x00719260
     virtual bool RunsWorld();                               // override slot 18, 0x005C5E80
     GameModeCharGen(int a, int b);                          // 0x00719200
     GameModeCharGen(const GameModeCharGen &other);          // 0x00719340

@@ -19,7 +19,7 @@ class EnableKeyRemappingMessage : public Messages::GameMessage
     virtual void Read(void *stream);
     static Messages::ClassInfo s_classInfo;
     ECBase::ECString name;
-    int unk20;
+    unsigned int bindingSlot;
     static void *Create();
     struct GetType
     {

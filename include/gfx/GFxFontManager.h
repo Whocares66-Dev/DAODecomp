@@ -191,15 +191,15 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     GFxMovieDefImpl *pDefImpl;
     void *pUnk18; // +0x18, zeroed by the constructor 0x009A0070 (0x009A00B1)
 
-    GFxSharedState *pSharedState;
+    GFxFontManagerStates *pFontStates;
 
     GPtr<GFxFontHandle> pEmptyFont;
 
     GFxFontMap::MapEntry FontMapEntry;
-    void *pUnk30; // +0x30, a ref-counted pointer released in the destructor
-                  // 0x0099FE30, zeroed at 0x009A00A6
+    GPtr<GFxFontHandle> pUnk30; // +0x30, released by the destructor 0x0099FE30, zeroed at 0x009A00A6
 
-    void RemoveFontHandle(GFxFontHandle *phandle);
+    void RemoveFontHandle(GFxFontHandle *phandle); // 0x0099ED30
+    void CommonInit();                             // 0x0099FD60
 
   public:
     struct FontSearchPathInfo
@@ -216,6 +216,9 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
                                       FontSearchPathInfo *psearchInfo = NULL);
 
   public:
+    // 0x0099E0F0 receives the shared state cache in ECX and the four font states on the stack.
+    static UByte __thiscall UpdateFontStates(GFxFontManagerStates *states, GFxFontLib *lib, GFxFontMap *map,
+                                             GFxFontProvider *provider, GFxTranslator *translator);
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxSharedState *psharedState);
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxFontManagerStates *pstates);
     ~GFxFontManager();

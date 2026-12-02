@@ -28,8 +28,8 @@ __forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsig
 {
     list.base = ptr;
     list.fieldBase = (int)image;
-    list.unk8 = size;
-    list.unkC = type;
+    list.imageSize = size;
+    list.elementType = type;
 }
 __forceinline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
 {
@@ -144,8 +144,8 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
     bool same = (s_mainWidth == width) & (s_mainHeight == height);
     if (rt != 0)
     {
-        scaleX = (float)(unsigned int)targetWidth / (float)rt->vf04();
-        scaleY = (float)(unsigned int)targetHeight / (float)g_mainRenderTarget->vf08();
+        scaleX = (float)(unsigned int)targetWidth / (float)rt->GetWidth();
+        scaleY = (float)(unsigned int)targetHeight / (float)g_mainRenderTarget->GetHeight();
         same = same & (s_viewportScaleX == scaleX);
         same = same & (s_viewportScaleY == scaleY);
     }
@@ -253,11 +253,11 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     for (void **it = begin; it < end; ++it)
     {
         FBRenderTargetResource *res = static_cast<FBRenderTargetResource *>(*it);
-        Graphics::RenderTarget *target = res->unk54;
+        Graphics::RenderTarget *target = res->renderTarget;
         drv->SetRenderTargetTexture(target, 0, 1, 1);
         ::Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource *>(res)->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
-        drv->Clear((unsigned int)res->unk70);
+        drv->Clear((unsigned int)res->clearFlags);
         target->flags &= ~0x100u;
     }
     drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
@@ -461,16 +461,16 @@ void Renderer::CreateFullScreenQuad()
         float v[20];
         GraphicsStructures::VertexElement elems[3];
         int zero = 0;
-        elems[0].unk8 = 2;
+        elems[0].type = 2;
         elems[0].usage = zero;
-        elems[0].unk14 = zero;
-        elems[0].unk4 = zero;
+        elems[0].method = zero;
+        elems[0].offset = zero;
         elems[0].stream = zero;
         elems[0].usageIndex = zero;
-        elems[1].unk8 = 1;
+        elems[1].type = 1;
         elems[1].usage = 5;
-        elems[1].unk4 = 0xc;
-        elems[1].unk14 = zero;
+        elems[1].offset = 0xc;
+        elems[1].method = zero;
         elems[1].stream = zero;
         elems[1].usageIndex = zero;
         elems[2].stream = -1;
@@ -644,12 +644,12 @@ void ::Renderer::FrameBufferEffects::Shutdown()
 void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
 {
     s_preallocatedResources = (FBRenderTargetResource **)::operator new(4);
-    int a = g_mainRenderTarget->vf04();
-    int b = g_mainRenderTarget->vf08();
+    int a = g_mainRenderTarget->GetWidth();
+    int b = g_mainRenderTarget->GetHeight();
     FBRenderTargetResource *r =
         new FBRenderTargetResource(static_cast<const ECBase::ECString &>(L"PreallocatedResource"));
-    r->unk2C = a;
-    r->unk30 = b;
+    r->width = a;
+    r->height = b;
     r->SetFormat(3);
     if (r->Create())
     {
@@ -722,8 +722,8 @@ void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
         g_renderTargetMutex.Unlock();
 
         g_mainRenderTarget = s_driver->CreateBackBufferRenderTarget(0, 1);
-        g_mainRenderTarget->unk8 = 1.0f;
-        g_mainRenderTarget->unkC = 1.0f;
+        g_mainRenderTarget->widthScale = 1.0f;
+        g_mainRenderTarget->heightScale = 1.0f;
 
         CreatePreallocatedResource();
         s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);

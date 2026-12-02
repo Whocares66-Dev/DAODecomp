@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECBase/ECString.h"
+#include "Math/Vector4f.h"
 
 namespace EC
 {
@@ -9,6 +10,10 @@ class RoomBounds
   public:
     RoomBounds();
     RoomBounds(const float *min, const float *max, const wchar_t *n);
+    RoomBounds(const Math::Vector4f &min, const Math::Vector4f &max, const wchar_t *n)
+        : minX(min.x), minY(min.y), minZ(min.z), maxX(max.x), maxY(max.y), maxZ(max.z), name(n)
+    {
+    }
     float minX; // +0x0 own, 1 files; also: Vector3 mins (used, 1 files), ? minX
                 // (used, 4 files), ? data (used, 1 files)
     float minY; // +0x4 own, 1 files; also: ? minY (used, 4 files), ? b (used, 1

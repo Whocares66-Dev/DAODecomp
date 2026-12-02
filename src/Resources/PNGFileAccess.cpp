@@ -233,3 +233,78 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
     Seek(DAT_00AF0460, savedPos, 0);
     return result;
 }
+
+// FUNCTION: 0x00A39F80
+void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, const ECBase::ECString &value)
+{
+    unsigned int savedPosition = Tell();
+    Seek(DAT_00AF0460, 0, 0);
+    int valueLen = (int)value.GetLength();
+    int keyLen = (int)key.GetLength();
+    if (handle != (void *)-1 && descriptionWritten == 1)
+    {
+        unsigned int readOffset;
+        unsigned int writeSize;
+        unsigned int moveDestination;
+        unsigned int readSize;
+        unsigned int moveSize;
+        unsigned int moveSource;
+        unsigned char moveTail = 0;
+        readOffset = moveSource = 0;
+        if (FindTextChunk(key, &readOffset) == 1)
+        {
+            Seek(DAT_00AF0460, readOffset, moveSource);
+            signed char hdr[8];
+            Read(hdr, 8, 1);
+            int chunkLen = (signed char)hdr[0];
+            chunkLen = (chunkLen << 8) + (signed char)hdr[1];
+            chunkLen = (chunkLen << 8) + (signed char)hdr[2];
+            chunkLen = (chunkLen << 8) + (signed char)hdr[3];
+            int sizeChange = keyLen - chunkLen + 1 + valueLen;
+            readSize = Size();
+            readSize -= readOffset;
+            moveSize = readSize - chunkLen - 8;
+            moveSource = chunkLen + 8;
+            moveDestination = sizeChange + moveSource;
+            writeSize = sizeChange + readSize;
+            readOffset = 0;
+            if (sizeChange != 0)
+            {
+                moveTail = 1;
+            }
+        }
+        else
+        {
+            moveSize = 12;
+            readSize = moveSize;
+            moveDestination = keyLen + 1 + valueLen + moveSize;
+            readOffset = moveDestination;
+            writeSize = moveDestination + readSize;
+        }
+        unsigned char *buffer = new unsigned char[writeSize];
+        LARGE_INTEGER tailDistance;
+        tailDistance.QuadPart = -(int)readSize;
+        Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
+        Read(buffer + readOffset, readSize, 1);
+        if (moveTail == 1)
+        {
+            memmove(buffer + moveDestination, buffer + moveSource, moveSize);
+        }
+        buffer[keyLen + 8] = 0;
+        buffer[3] = (unsigned char)(valueLen + keyLen + 1);
+        buffer[2] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 8);
+        buffer[1] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 16);
+        buffer[0] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 24);
+        unsigned char *afterKey = buffer + keyLen;
+        *(unsigned int *)(buffer + 4) = 0x74584574;
+        memcpy(buffer + 8, key.ToNarrow().c_str(), keyLen);
+        memcpy(afterKey + 9, value.ToNarrow().c_str(), valueLen);
+        unsigned int crc = ComputeCrc(buffer + 4, keyLen + 5 + valueLen);
+        *(unsigned int *)(afterKey + 9 + valueLen) = crc;
+        Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
+        Write(buffer, writeSize, 1);
+        Truncate();
+        delete[] buffer;
+    }
+    Seek(DAT_00AF0460, savedPosition, 0);
+}

@@ -6,7 +6,7 @@ namespace Online
 {
 DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 {
-    Fesl::FeslDateTime::operator=(other);
+    date = other.date;
     this->first = other.first;
     this->second = other.second;
     this->unk44 = other.unk44;
@@ -26,3 +26,10 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 {
 }
 } // namespace Online
+
+// FUNCTION: 0x00485C80
+Online::DatedRecord::DatedRecord(const DatedRecord &other)
+    : date(other.date), first(other.first), second(other.second), unk44(other.unk44), unk45(other.unk45),
+      unk48(other.unk48), unk4c(other.unk4c), imageTextInfo(other.imageTextInfo)
+{
+}

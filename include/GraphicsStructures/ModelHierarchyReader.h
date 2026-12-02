@@ -15,11 +15,13 @@ class StructReader;
 }
 namespace GraphicsStructures
 {
+class AgeMapKey;
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
 class ObjectNodeClothBlueprint;
 class ObjectNodeEmitterBlueprint;
 class ObjectNodeLightProbeBlueprint;
+class SpawnVolumeMesh;
 
 class ModelHierarchyReader
 {
@@ -33,6 +35,10 @@ class ModelHierarchyReader
                     void *nodeBlueprint); // 0x0058F690
     bool ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                   ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E5D0
+    bool ReadLightProbeIrradianceNode(Gff4::StructReader *structReader,
+                                      ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E6B0
+    bool ReadClothMeshGroup(Gff4::StructReader *structReader,
+                            ObjectNodeClothBlueprint *clothBlueprint); // 0x0058ECE0
     bool ReadClothAttachment(Gff4::StructReader *structReader,
                              ObjectNodeClothBlueprint *clothBlueprint); // 0x0058F3E0
     bool ReadClothAttachmentList(Gff4::StructReader *structReader,
@@ -41,28 +47,37 @@ class ModelHierarchyReader
                                 ObjectNodeEmitterBlueprint *node); // 0x0058E8F0
     bool ReadNodeAgeMaps(Gff4::StructReader *structReader, ObjectNodeEmitterBlueprint *node,
                          void *ageMapVector); // 0x0058EB90
+    // ret 8: the body never reads ecx, but every caller loads it with the reader.
+    bool ReadAgeMapElement(Gff4::StructReader *structReader, AgeMapKey *element); // 0x0058D0A0
     bool ReadEmitterSplatParams(Gff4::StructReader *structReader,
                                 ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x005902D0
     bool ReadSpawnVolume(Gff4::StructReader *structReader,
                          ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x00590740
+    // ret 8: the body never reads ecx, but every caller loads it with the reader.
+    bool ReadSpawnVolumeMeshData(Gff4::StructReader *structReader, SpawnVolumeMesh *mesh); // 0x0058F8E0
+    bool ReadNodeScale(Gff4::StructReader *structReader, ObjectNodeBlueprint *node);       // 0x0058CFB0
     bool ReadNodeTranslation(Gff4::StructReader *structReader,
                              ObjectNodeBlueprint *node); // 0x0058CB40
     bool ReadNodeRotation(Gff4::StructReader *structReader,
-                          ObjectNodeBlueprint *node);                                  // 0x0058CF60
-    ObjectNodeBlueprint *ReadWeapontrailBlueprint(Gff4::StructReader *structReader);   // 0x0058FAC0
-    ObjectNodeBlueprint *ReadSnaptoPointBlueprint(Gff4::StructReader *structReader);   // 0x0058FF50
-    ObjectNodeBlueprint *ReadUsePointBlueprint(Gff4::StructReader *structReader);      // 0x00590CF0
-    ObjectNodeBlueprint *ReadEmitterGroupBlueprint(Gff4::StructReader *structReader);  // 0x00591070
-    ObjectNodeBlueprint *ReadCrustBlueprint(Gff4::StructReader *structReader);         // 0x00591460
-    ObjectNodeBlueprint *ReadClothBlueprint(Gff4::StructReader *structReader);         // 0x005918A0
-    ObjectNodeBlueprint *ReadTerrainBlueprint(Gff4::StructReader *structReader);       // 0x005927B0
-    ObjectNodeBlueprint *ReadEmitterBlueprint(Gff4::StructReader *structReader);       // 0x00592C60
-    ObjectNodeBlueprint *ReadLightProbeBlueprint(Gff4::StructReader *structReader);    // 0x00593F20
-    ObjectNodeBlueprint *ReadAmbientLightBlueprint(Gff4::StructReader *structReader);  // 0x005942F0
-    ObjectNodeBlueprint *ReadPointLightBlueprint(Gff4::StructReader *structReader);    // 0x005946F0
-    ObjectNodeBlueprint *ReadMeshBlueprint(Gff4::StructReader *structReader);          // 0x00594D40
-    ObjectNodeBlueprint *ReadBoneBlueprint(Gff4::StructReader *structReader);          // 0x00595610
-    ObjectNodeBlueprint *ReadEmitterTargetBlueprint(Gff4::StructReader *structReader); // 0x00595A90
+                          ObjectNodeBlueprint *node); // 0x0058CF60
+    // ret 0xC: the reader and the 8-byte blueprint pointer by value; the body
+    // never reads ecx, but every caller loads it with the reader.
+    bool ReadNodeBoundingBox(Gff4::StructReader *structReader,
+                             Multithreading::SynchSafePointer<ObjectBlueprint> blueprint); // 0x0058D2F0
+    ObjectNodeBlueprint *ReadWeapontrailBlueprint(Gff4::StructReader *structReader);       // 0x0058FAC0
+    ObjectNodeBlueprint *ReadSnaptoPointBlueprint(Gff4::StructReader *structReader);       // 0x0058FF50
+    ObjectNodeBlueprint *ReadUsePointBlueprint(Gff4::StructReader *structReader);          // 0x00590CF0
+    ObjectNodeBlueprint *ReadEmitterGroupBlueprint(Gff4::StructReader *structReader);      // 0x00591070
+    ObjectNodeBlueprint *ReadCrustBlueprint(Gff4::StructReader *structReader);             // 0x00591460
+    ObjectNodeBlueprint *ReadClothBlueprint(Gff4::StructReader *structReader);             // 0x005918A0
+    ObjectNodeBlueprint *ReadTerrainBlueprint(Gff4::StructReader *structReader);           // 0x005927B0
+    ObjectNodeBlueprint *ReadEmitterBlueprint(Gff4::StructReader *structReader);           // 0x00592C60
+    ObjectNodeBlueprint *ReadLightProbeBlueprint(Gff4::StructReader *structReader);        // 0x00593F20
+    ObjectNodeBlueprint *ReadAmbientLightBlueprint(Gff4::StructReader *structReader);      // 0x005942F0
+    ObjectNodeBlueprint *ReadPointLightBlueprint(Gff4::StructReader *structReader);        // 0x005946F0
+    ObjectNodeBlueprint *ReadMeshBlueprint(Gff4::StructReader *structReader);              // 0x00594D40
+    ObjectNodeBlueprint *ReadBoneBlueprint(Gff4::StructReader *structReader);              // 0x00595610
+    ObjectNodeBlueprint *ReadEmitterTargetBlueprint(Gff4::StructReader *structReader);     // 0x00595A90
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();                // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
     bool FinishOwnBlueprint();                                                       // 0x00596820

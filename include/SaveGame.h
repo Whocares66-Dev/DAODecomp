@@ -23,6 +23,7 @@ class SaveGame
   public:
     typedef std::pair<ECBase::ECString, ECBase::ECString> AddInNames;
 
+    void RecordStorySoFarLevelUp();                                                                    // 0x00646740
     SaveGame();                                                                                        // 0x00642BA0
     ~SaveGame();                                                                                       // 0x00642E50
     bool IsFileValid();                                                                                // 0x00642BD0
@@ -32,6 +33,8 @@ class SaveGame
     static ECBase::ECString __cdecl FindSave(const ECBase::ECString &character, int slot, int kind);   // 0x00645E00
     static ECBase::ECString __cdecl CharacterSavesFolder(const ECBase::ECString *characterFolder);     // 0x00643D00
     static ECBase::ECString __stdcall MakeNewHeroFolderName();                                         // 0x00645A60
+    // Thiscall: Read 0x00645650 passes this in ecx, ret 8; the body ignores it.
+    bool HasPcV40Header(const void *data, unsigned int size); // 0x006454D0
     static bool __stdcall IsSupportedVersion(void *data,
                                              unsigned int size); // 0x00645510
     bool CreateCharacterFolder();                                // 0x00645FC0
@@ -64,8 +67,10 @@ class SaveGame
     void *GetCampaignResource(void *outString);        // 0x006453E0
     void GetCampaignStruct(void *outHandle);           // 0x00642EF0
     void GetGameStateStruct(void *outHandle);          // 0x00643040
+    Gff4::BlockRef GetGameStateStruct();               // 0x00643040
     void GetMetaRootStruct(void *outHandle);           // 0x00643120
     void GetPartyListStruct(void *outHandle);          // 0x00642F60
+    Gff4::BlockRef GetPartyListStruct();               // 0x00642F60
     void GetPlayerCharStruct(void *outHandle);         // 0x00642FD0
     Gff4::BlockRef GetPlayerCharCharStruct();          // 0x00643420
     Gff4::BlockRef GetRootStruct();                    // 0x00643180

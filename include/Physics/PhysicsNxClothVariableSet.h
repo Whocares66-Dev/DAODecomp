@@ -5,6 +5,8 @@
 #pragma include_alias("NxMat34.h", "../../foundation/include/NxMat34.h")
 #include <cloth/NxCloth.h>
 
+class NxActor;
+
 namespace Physics
 {
 class IPhysicsVariableSet
@@ -14,31 +16,31 @@ class IPhysicsVariableSet
     {
     }
     virtual void Apply() = 0;
-    virtual bool vf08()
+    virtual bool IsActorVariableSet()
     {
         return false;
     }
-    virtual unsigned int vf0C()
+    virtual NxActor *GetNxActor()
     {
         return 0;
     }
-    virtual bool vf10()
+    virtual bool IsClothVariableSet()
     {
         return false;
     }
-    virtual NxCloth *vf14()
+    virtual NxCloth *GetNxCloth()
     {
         return 0;
     }
-    virtual bool vf18()
+    virtual bool IsActorPositionSet()
     {
         return false;
     }
-    virtual bool vf1C()
+    virtual bool IsActorOrientationSet()
     {
         return false;
     }
-    virtual bool vf20()
+    virtual bool IsActorPoseSet()
     {
         return false;
     }
@@ -46,7 +48,7 @@ class IPhysicsVariableSet
     {
         return false;
     }
-    virtual bool vf28()
+    virtual bool IsClothFloatSet()
     {
         return false;
     }
@@ -62,15 +64,15 @@ template <class T> class PhysicsNxClothVariableSet : public IPhysicsVariableSet
     {
     }
     virtual void Apply();
-    virtual bool vf10()
+    virtual bool IsClothVariableSet()
     {
         return true;
     }
-    virtual NxCloth *vf14()
+    virtual NxCloth *GetNxCloth()
     {
         return nxCloth;
     }
-    virtual bool vf28()
+    virtual bool IsClothFloatSet()
     {
         return true;
     }

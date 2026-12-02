@@ -1,5 +1,7 @@
 #include "Animation/KeyTrack.h"
 
+typedef Animation::Animation AnimationController;
+
 extern "C" void *memcpy(void *dst, const void *src, size_t count);
 
 __forceinline float FastRecip(float x)
@@ -12,7 +14,8 @@ __forceinline float FastRecip(float x)
 
 // From src/Animation/0x00818490_Animation_KeyTrack_FindKeyPair.cpp
 // FUNCTION: 0x00818490
-void Animation::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache)
+void AnimationController::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time,
+                                                unsigned short *cache)
 {
     unsigned short idx = *cache;
     unsigned short *p7 = Key(idx);

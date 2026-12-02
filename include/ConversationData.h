@@ -19,6 +19,9 @@ class ConversationData : public SmartData::SmartObject
 {
   public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x006902A0
+    // 0x006902A0 again, under the address library's name for it (declared only;
+    // the whole-program link binds it to StaticClassInfo's address).
+    static Messages::ClassInfo *StaticMessageReceiverType();
 
     ConversationData(GameModeDialog *ownerDialog);   // 0x0068FF10
     ConversationData(const ConversationData &other); // 0x006903F0
@@ -34,7 +37,7 @@ class ConversationData : public SmartData::SmartObject
     // re-stores them. (implicit) virtual ~ConversationData(); // override slot 4,
     // 0x0068EE70
 
-    void SetTextAndHasVO(const ECBase::ECString &text, int hasVO);                  // 0x0068CBD0
+    void SetTextAndHasVO(const ECBase::ECString &text, bool hasVO);                 // 0x0068CBD0
     void AddResponse(const ECBase::ECString &text, int icon);                       // 0x00690670
     void ClearResponses();                                                          // 0x00690700
     void RegisterHandler_SelectResponseMessage();                                   // 0x00690310

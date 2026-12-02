@@ -4,6 +4,11 @@
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Splat.h"
 
+namespace Graphics
+{
+class Batch;
+}
+
 namespace GraphicsStructures
 {
 class SplatObjectVertexPool;
@@ -12,7 +17,7 @@ class SplatObject
   public:
     SplatObject(int, unsigned int, unsigned int, unsigned int, void *);
     void *materialInstance;
-    void *unk4;
+    Graphics::Batch *unk4;
     SplatObjectVertexPool *vertexPool;
     // +0xC, the splats: Array<?>::SetSize 0x00540480 destroys 0x50-byte elements
     // (sizeof Splat); ObjectNodeEmitterSprite< PhysicsSpriteParticle>::Clear

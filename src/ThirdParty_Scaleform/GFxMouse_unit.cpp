@@ -119,7 +119,7 @@ void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
         }
     }
 
-    msArg->SetActiveEntity(activeEntityVar);
+    msArg->ActiveEntity = activeEntityVar.GetPtr();
 }
 
 // Sends the cursor shape for one mouse to the movie's user event handler.
@@ -185,4 +185,22 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
     GFxASCharacter *ptopCh = proot->GetTopMostEntity(mousePos, testAll);
     if (ptopCh)
         fn.Result->SetAsCharacter(ptopCh);
+}
+
+// FUNCTION: 0x009BFD20
+bool GASMouseCtorFunction::HasOverriddenSetCursorType() const
+{
+    return SetCursorTypeFunc != GASValue(SetCursorType).ToFunction(0);
+}
+
+// FUNCTION: 0x009BFD70
+bool GASMouseCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                     const GASPropFlags &flags)
+{
+    if (name == penv->GetBuiltin(GASBuiltin_setCursorType) && penv->CheckExtensions())
+    {
+        SetCursorTypeFunc = val.ToFunction(penv);
+        penv->GetMovieRoot()->unk9CC = HasOverriddenSetCursorType();
+    }
+    return GASObject::SetMember(penv, name, val, flags);
 }

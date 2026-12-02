@@ -17,7 +17,7 @@ class SpawnVolumeMesh : public SpawnVolume
     virtual ~SpawnVolumeMesh()
     {
     }
-    virtual void vf04();
+    virtual bool vf04(); // slot 1, 0x004137C0 (ReturnTrue)
     virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection);
     TriangleIndices16 *GetTriangle(unsigned int index);

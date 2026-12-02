@@ -51,9 +51,9 @@ struct GASStringNode
             ReleaseNode();
     }
 
-    void ReleaseNode();
+    void ReleaseNode(); // 0x009802B0
 
-    void ResolveLowercase_Impl();
+    void ResolveLowercase_Impl(); // 0x009808A0
 
     void ResolveLowercase()
     {
@@ -128,7 +128,7 @@ class GASString : public GASStringNodeHolder
         return pNode->GetManager();
     }
 
-    static UInt32 HashFunction(const char *pchar, size_t length);
+    static UInt32 HashFunction(const char *pchar, size_t length); // 0x0097FCD0
 
     UInt GetLength() const;
     UInt32 GetCharAt(UInt index) const;
@@ -142,7 +142,7 @@ class GASString : public GASStringNodeHolder
     GASString ToUpper() const;
     GASString ToLower() const;
 
-    void operator=(const char *str);
+    void operator=(const char *str); // 0x009807E0
     void operator=(const GASString &srcArg)
     {
         AssignNode(srcArg.pNode);
@@ -230,8 +230,8 @@ class GASString : public GASStringNodeHolder
 
         Flag_LengthIsSize = 0x10000000,
 
-        Flag_PathCheck = 0x08000000,
-        Flag_IsNotPath = 0x04000000,
+        Flag_PathCheck = 0x04000000,
+        Flag_IsNotPath = 0x02000000,
     };
 
     inline void ResolveLowercase() const
@@ -428,8 +428,8 @@ class GASStringManager
     GPtr<GFxLog> pLog;
     GFxString FileName;
 
-    void AllocateStringNodes();
-    void AllocateTextBuffers();
+    void AllocateStringNodes(); // 0x0097FD70
+    void AllocateTextBuffers(); // 0x0097FDB0
 
     GASStringNode *AllocStringNode()
     {
@@ -455,17 +455,17 @@ class GASStringManager
         pFreeStringNodes = nodeArg;
     }
 
-    char *AllocTextBuffer(size_t length);
+    char *AllocTextBuffer(size_t length); // 0x0097FE10
 
-    char *AllocTextBuffer(const char *pbuffer, size_t length);
-    void FreeTextBuffer(char *pbuffer, size_t length);
+    char *AllocTextBuffer(const char *pbuffer, size_t length); // 0x0097FE70
+    void FreeTextBuffer(char *pbuffer, size_t length);         // 0x0097FE50
 
-    GASStringNode *CreateConstStringNode(const char *pstr, size_t length, UInt32 stringFlags);
+    GASStringNode *CreateConstStringNode(const char *pstr, size_t length, UInt32 stringFlags); // 0x00980310
 
-    GASStringNode *CreateStringNode(const char *pstr);
-    GASStringNode *CreateStringNode(const char *pstr, size_t length);
+    GASStringNode *CreateStringNode(const char *pstr);                // 0x009804B0
+    GASStringNode *CreateStringNode(const char *pstr, size_t length); // 0x009803E0
 
-    GASStringNode *CreateStringNode(const char *pstr1, size_t l1, const char *pstr2, size_t l2);
+    GASStringNode *CreateStringNode(const char *pstr1, size_t l1, const char *pstr2, size_t l2); // 0x00980540
     GASStringNode *CreateStringNode(const char *pstr1, size_t l1, const char *pstr2, size_t l2, const char *pstr3,
                                     size_t l3);
 
@@ -480,7 +480,7 @@ class GASStringManager
     GASStringManager();
     ~GASStringManager();
 
-    void SetLeakReportLog(GFxLog *plog, const char *pfilename);
+    void SetLeakReportLog(GFxLog *plog, const char *pfilename); // 0x0097FF80
 
     GASString CreateEmptyString()
     {

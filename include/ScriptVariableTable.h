@@ -30,7 +30,7 @@ class ScriptVariable
     ScriptVariableKey id; // +0x0 (table, mode)
     unsigned char type;   // +0x8
     void *value;          // +0xC
-    unsigned char flag;   // +0x10
+    bool flag;            // +0x10
 };
 typedef char ScriptVariable_size[sizeof(ScriptVariable) == 0x14 ? 1 : -1];
 
@@ -42,7 +42,7 @@ class ScriptVariableTable
     ScriptVariableTable();                                          // 0x00703D80
     ~ScriptVariableTable();                                         // 0x00703480
     ScriptVariable *CreateVariable(void *name, unsigned char type); // 0x00703A00
-    void CopyFrom(void *source);                                    // 0x00705760
+    void CopyFrom(ScriptVariableTable *source);                     // 0x00705760
     ScriptVariable *FindVariable(ScriptVariableKey *key,
                                  unsigned char variableType); // 0x00702D50
     ScriptVariable *FindOrCreateVariable(void *name, int type,

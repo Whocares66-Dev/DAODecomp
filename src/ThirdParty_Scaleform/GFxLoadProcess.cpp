@@ -6,6 +6,7 @@
 
 extern GFxFontResourceCreator DAT_00C17D28;
 
+// FUNCTION: 0x0091DCC0
 GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
 {
     GFxImageCreator *pimageCreator = 0;

@@ -9,6 +9,8 @@
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
 #include "CCModule.h"
+#include "CCParty.h"
+#include "Inventory.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include "CRules.h"
@@ -49,6 +51,13 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Stub.h"
 #include "CAppearance.h"
+#include "Resources.h"
+#include "CExoGFF.h"
+#include "ECFileAccess/Aliases.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 #define NOMINMAX
 
@@ -71,6 +80,8 @@ __forceinline Messages::Private::MessageHandler::MessageHandler()
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
+
+extern unsigned int g_inventoryFlags;
 
 extern unsigned char DAT_00B593FD;
 
@@ -116,6 +127,7 @@ template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const 
 template <> int ECBase::ECDynArray<SmartData::Attribute<int> >::IndexOf(const SmartData::Attribute<int> &value);
 
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
+template <> void std::vector<int>::push_back(const int &value);
 
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
@@ -554,6 +566,28 @@ int CCItem::GetSoundVariation()
     return result;
 }
 
+// FUNCTION: 0x007531C0
+int CCItem::GetRequirementCount()
+{
+    int count = 0;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(6);
+    if (table)
+    {
+        int firstProperty = 0;
+        table->GetIntByRowId(GetBaseItem(), 0x4f10f824, &firstProperty);
+        if (firstProperty)
+        {
+            ++count;
+            int secondProperty = 0;
+            table->GetIntByRowId(GetBaseItem(), 0x643dabe7, &secondProperty);
+            if (secondProperty)
+                ++count;
+        }
+    }
+    return count;
+}
+
 // FUNCTION: 0x00753250
 void CCItem::SetDamaged(int value)
 {
@@ -630,14 +664,12 @@ int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
     } buffers;
     char *tmp = buffers.tmp, *out = buffers.out, *res2 = buffers.res2, *res1 = buffers.res1;
     ((CResRef *)tmp)->FromCString("");
-    typedef ResRef *(__thiscall CResGFF::*ReadFieldCResRefRaw)(void *, void *, char *, int *, const CResRef &);
-    (gff->*reinterpret_cast<ReadFieldCResRefRaw>(&CResGFF::ReadFieldCResRef))(res1, entry, "TemplateResRef", &success,
-                                                                              *(CResRef *)tmp);
+    gff->ReadFieldCResRef((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
     if (success == 0)
     {
         ((CResRef *)tmp)->FromCString("");
-        void *src = (gff->*reinterpret_cast<ReadFieldCResRefRaw>(&CResGFF::ReadFieldCResRef))(
-            res2, entry, "InventoryRes", &success, *(CResRef *)tmp);
+        void *src =
+            gff->ReadFieldCResRef((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
         ((CResRef *)res1)->CopyLowered((CResRef *)out, (const CResRef *)src);
         if (success == 0)
             goto fields;
@@ -867,37 +899,37 @@ void CCItem::SaveToStruct(void *saveBlock)
         return;
     CCObject::SaveToStruct(block);
     unsigned char byte = droppable != 0;
-    block->SetUInt8(0x3f60, &byte);
-    if (block->HasField(0x3f67))
+    block->SetUInt8(Gff4::FieldId::SavegameItemDroppable, &byte);
+    if (block->HasField(Gff4::FieldId::SavegameItemStealable))
     {
         byte = stealable != 0;
-        block->SetUInt8(0x3f67, &byte);
+        block->SetUInt8(Gff4::FieldId::SavegameItemStealable, &byte);
     }
     {
         int early = stackSize.Get();
-        block->SetInt32(0x3ea, &early);
+        block->SetInt32(Gff4::FieldId::ItemStackSize, &early);
     }
     {
         unsigned int early = abilityId.Get();
-        block->SetUInt32(0x3f3, &early);
+        block->SetUInt32(Gff4::FieldId::ItemAbilityID, &early);
     }
     {
-        if (block->HasField(0x3fc))
+        if (block->HasField(Gff4::FieldId::ItemCraftingRecipeID))
         {
             int early = recipeId.Get();
-            block->SetInt32(0x3fc, &early);
+            block->SetInt32(Gff4::FieldId::ItemCraftingRecipeID, &early);
         }
-        if (block->HasField(0x3f61))
+        if (block->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
             byte = (unsigned char)damaged.Get();
-            block->SetUInt8(0x3f61, &byte);
+            block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, &byte);
         }
     }
-    Gff4::Field *field = static_cast<Gff4::Field *>(block->GetField(0x3fb));
+    Gff4::Field *field = static_cast<Gff4::Field *>(block->GetField(Gff4::FieldId::ItemSubitemsResRefs));
     if (field && (field->typeWord & 0xffff) == 14)
     {
         Gff4::BlockRef list;
-        block->GetStructFieldRef(&list, 0x3fb);
+        block->GetStructFieldRef(&list, Gff4::FieldId::ItemSubitemsResRefs);
         if (list.block)
         {
             ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
@@ -936,10 +968,10 @@ void CCItem::SaveToStruct(void *saveBlock)
     }
     int value;
     Gff4::BlockRef powerList, effectList, propertyList, vfxList;
-    block->GetStructFieldRef(&propertyList, 0x3f5);
-    block->GetStructFieldRef(&powerList, 0x3f6);
-    block->GetStructFieldRef(&effectList, 0x3f7);
-    block->GetStructFieldRef(&vfxList, 0x3fa);
+    block->GetStructFieldRef(&propertyList, Gff4::FieldId::ItemProperties);
+    block->GetStructFieldRef(&powerList, Gff4::FieldId::ItemPropertyPowers);
+    block->GetStructFieldRef(&effectList, Gff4::FieldId::ItemPropertyEffectID);
+    block->GetStructFieldRef(&vfxList, Gff4::FieldId::ItemPropertyVFXID);
     if (propertyList.block && powerList.block && effectList.block && vfxList.block)
     {
         ECBase::ECDynArray<SmartData::Attribute<int> > *props = properties.GetValueAddress();
@@ -964,36 +996,36 @@ void CCItem::SaveToStruct(void *saveBlock)
             } while (i < count);
         }
     }
-    if (block->HasField(0x3f69))
-        block->SetInt32(0x3f69, &currentVfxPropertyId);
-    if (block->HasField(0x3f6a))
-        block->SetUInt32(0x3f6a, &currentVfxPower);
-    if (block->HasField(0x3fd))
+    if (block->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
+        block->SetInt32(Gff4::FieldId::SavegameItemCurrentVFXPropertyID, &currentVfxPropertyId);
+    if (block->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
+        block->SetUInt32(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, &currentVfxPower);
+    if (block->HasField(Gff4::FieldId::ItemBaseCost))
     {
         value = baseCost;
-        block->SetInt32(0x3fd, &value);
+        block->SetInt32(Gff4::FieldId::ItemBaseCost, &value);
     }
     value = cost.Get();
-    block->SetInt32(0x3e9, &value);
-    if (block->HasField(0x3f64))
+    block->SetInt32(Gff4::FieldId::ItemCost, &value);
+    if (block->HasField(Gff4::FieldId::SavegameItemIrremovable))
     {
         byte = irremovable.Get();
-        block->SetUInt8(0x3f64, &byte);
+        block->SetUInt8(Gff4::FieldId::SavegameItemIrremovable, &byte);
     }
-    if (block->HasField(0x3f65))
+    if (block->HasField(Gff4::FieldId::SavegameItemIndestructible))
     {
         byte = indestructible.Get();
-        block->SetUInt8(0x3f65, &byte);
+        block->SetUInt8(Gff4::FieldId::SavegameItemIndestructible, &byte);
     }
-    if (block->HasField(0x3f66))
+    if (block->HasField(Gff4::FieldId::SavegameItemMaterialType))
     {
         value = materialType.Get();
-        block->SetInt32(0x3f66, &value);
+        block->SetInt32(Gff4::FieldId::SavegameItemMaterialType, &value);
     }
-    if (block->HasField(0x3f68))
+    if (block->HasField(Gff4::FieldId::SavegameItemInfinite))
     {
         byte = infiniteStock.Get() != 0;
-        block->SetUInt8(0x3f68, &byte);
+        block->SetUInt8(Gff4::FieldId::SavegameItemInfinite, &byte);
     }
     if (block->HasField(0x3f6d))
     {
@@ -1024,9 +1056,9 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
             b = stackSize.Get();
             typedef int (__thiscall Gff4::StructReader::*ReadDwordResult)(unsigned int, unsigned int *);
             SetStackSize((reader->*reinterpret_cast<ReadDwordResult>(&Gff4::StructReader::ReadDwordById))(
-                0x3ea, (unsigned int *)&b));
+                Gff4::FieldId::ItemStackSize, (unsigned int *)&b));
             *(unsigned char *)&b = variation;
-            ((CItem *)this)->SetVariation(reader->ReadByteById(0x3ef, (unsigned char *)&b));
+            ((CItem *)this)->SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, (unsigned char *)&b));
             return 1;
         }
     }
@@ -1214,6 +1246,52 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
     }
 }
 
+extern int DAT_00AF046C;
+
+// FUNCTION: 0x00755820
+int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+{
+    ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
+    if (tag != 0 && tag->size() != 0)
+        SetTag(tag);
+    ECBase::ECString name;
+    static_cast<ResRef *>(resref)->ToString(&name);
+    if (!ECFileAccess::Aliases::Get()->HasExtensionOfThree(name))
+    {
+        name.append(L".");
+        int type = 0x7e9;
+        name.append(ECFileAccess::Aliases::Get()->GetExtensionForType(&type));
+    }
+    Resources res = Resources::Find(name, DAT_00AF046C);
+    if (res.resource == 0)
+        return 0;
+    Gff4::ImageView view(res.Data(), res.Size());
+    if (view.IsValid())
+    {
+        Gff4::StructReader reader;
+        if (!LoadPlacementFromStruct(view.GetRootStructReader(&reader), flag ? 9 : 1))
+            return 0;
+    }
+    else
+    {
+        CExoGFF *gff = new CExoGFF(resref, 0x7e9);
+        if (!gff->loaded)
+        {
+            delete gff;
+            return 0;
+        }
+        unsigned int root;
+        gff->GetRootStruct(&root);
+        if (!ReadFields(gff, &root, flag ? 9 : 1))
+        {
+            delete gff;
+            return 0;
+        }
+        delete gff;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00755A70
 bool CCItem::CanMergeWith(CCItem *other)
 {
@@ -1396,8 +1474,36 @@ Messages::ClassInfo *CCItem::GetClassInfo()
     return StaticClassInfo();
 }
 
-// 0x007562E0 CCItem::RemoveProperty left standalone: address library misnames
-// 0x00755EB0 as std::vector::RemoveAt.
+// FUNCTION: 0x007562E0
+void CCItem::RemoveProperty(int propertyId)
+{
+    // the key lives in raw storage and is destroyed by hand: the original
+    // registers no unwind state for it (no EH frame; see IgnoresRequirements)
+    int raw[sizeof(SmartData::Attribute<int>) / 4];
+    SmartData::Attribute<int> *key = static_cast<SmartData::Attribute<int> *>(static_cast<void *>(raw));
+    new (raw) SmartData::Attribute<int>(propertyId);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *props = properties.GetValueAddress();
+    bool found = props->Contains(*key);
+    key->SmartData::Attribute<int>::~Attribute();
+    if (found)
+    {
+        new (raw) SmartData::Attribute<int>(propertyId);
+        unsigned int index = props->IndexOf(*key);
+        key->SmartData::Attribute<int>::~Attribute();
+        properties.GetValueAddressForChange()->RemoveAt(index);
+        properties.NotifyObservers();
+        propertyPowers.GetValueAddressForChange()->RemoveAt(index);
+        propertyPowers.NotifyObservers();
+        propertyEffectIds.RemoveAt(index);
+        propertyVfxIds.RemoveAt(index);
+        if (location)
+        {
+            _ReadWriteBarrier();
+            location->ReAddItem(this);
+        }
+        vf64();
+    }
+}
 
 template <> void std::vector<unsigned int>::resize(size_type count, unsigned int value);
 
@@ -1494,13 +1600,13 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
 }
 
 // FUNCTION: 0x00756950
-void CCItem::CollectProperties(std::vector<unsigned int> *out, char includeRunes)
+void CCItem::CollectProperties(ECBase::ECDynArray<int> *out, char includeRunes)
 {
     unsigned int i = 0;
     for (; i < properties.GetValueAddress()->InlineSize(); ++i)
     {
-        unsigned int id = (*properties.GetValueAddress())[i].Get();
-        if (static_cast<ECBase::ECDynArray<unsigned int> *>(out)->IndexOf(id) == -1)
+        int id = (*properties.GetValueAddress())[i].Get();
+        if (out->IndexOf(id) == -1)
             out->push_back(id);
     }
     if (includeRunes == 1)
@@ -1553,25 +1659,25 @@ void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
     CCObject::SaveSchema_Plot(schema, (int)arg2);
     CCObject::SaveSchema_ScriptVarTable(schema, (int)arg2);
     CCObject::SaveSchema_EffectList(schema, arg2);
-    AddSchemaField(schema, 0x3f60, 0);
-    AddSchemaField(schema, 0x3f67, 0);
-    AddSchemaField(schema, 0x3ea, 5);
-    AddSchemaField(schema, 0x3f3, 4);
-    AddSchemaField(schema, 0x3fc, 5);
-    AddSchemaField(schema, 0x3f5, 0x80000005);
-    AddSchemaField(schema, 0x3f6, 0x80000005);
-    AddSchemaField(schema, 0x3f7, 0x80000005);
-    AddSchemaField(schema, 0x3fa, 0x80000005);
-    AddSchemaField(schema, 0x3f69, 5);
-    AddSchemaField(schema, 0x3f6a, 4);
-    AddSchemaField(schema, 0x3fb, 0x8000000e);
-    AddSchemaField(schema, 0x3f61, 0);
-    AddSchemaField(schema, 0x3fd, 5);
-    AddSchemaField(schema, 0x3e9, 5);
-    AddSchemaField(schema, 0x3f64, 0);
-    AddSchemaField(schema, 0x3f65, 0);
-    AddSchemaField(schema, 0x3f66, 5);
-    AddSchemaField(schema, 0x3f68, 0);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemDroppable, 0);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemStealable, 0);
+    AddSchemaField(schema, Gff4::FieldId::ItemStackSize, 5);
+    AddSchemaField(schema, Gff4::FieldId::ItemAbilityID, 4);
+    AddSchemaField(schema, Gff4::FieldId::ItemCraftingRecipeID, 5);
+    AddSchemaField(schema, Gff4::FieldId::ItemProperties, 0x80000005);
+    AddSchemaField(schema, Gff4::FieldId::ItemPropertyPowers, 0x80000005);
+    AddSchemaField(schema, Gff4::FieldId::ItemPropertyEffectID, 0x80000005);
+    AddSchemaField(schema, Gff4::FieldId::ItemPropertyVFXID, 0x80000005);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyID, 5);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, 4);
+    AddSchemaField(schema, Gff4::FieldId::ItemSubitemsResRefs, 0x8000000e);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemDamaged, 0);
+    AddSchemaField(schema, Gff4::FieldId::ItemBaseCost, 5);
+    AddSchemaField(schema, Gff4::FieldId::ItemCost, 5);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemIrremovable, 0);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemIndestructible, 0);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemMaterialType, 5);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemInfinite, 0);
     AddSchemaField(schema, 0x3f6d, 0);
 }
 
@@ -1770,8 +1876,26 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
     this->vf64();
 }
 
-// 0x00757CF0 CCItem::RemovePropertyEffects left standalone: address library
-// misnames 0x00756700 as std::vector::clear(bool).
+// FUNCTION: 0x00757CF0
+void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
+{
+    EffectMatcherVector matchers(0);
+    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyEffectIds[index], false);
+    creature->RemoveMatchingEffects(&matchers, true);
+    propertyEffectIds[index] = -1;
+    matchers.ECBase::ECDynArray<EffectMatcher>::Clear(false);
+    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyVfxIds[index], false);
+    immediate = 1;
+    RemoveMatchingEffects(&matchers, true);
+    immediate = 0;
+    propertyVfxIds[index] = -1;
+    if ((*properties.GetValueAddress())[index].Get() == currentVfxPropertyId)
+    {
+        currentVfxPropertyId = 200000;
+        currentVfxPower = 0;
+    }
+    vf64();
+}
 
 // FUNCTION: 0x00757EB0
 CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
@@ -1785,11 +1909,11 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             CCModule *module = g_clientExoApp->GetModule();
             SmartData::Attribute<unsigned int> *base = &obj->CGameObject_data;
             attr = base->Get();
-            CCObject *p = reinterpret_cast<CCObject *>(obj->vf18());
+            CCObject *p = reinterpret_cast<CCObject *>(obj->AsObject());
             module->RemoveNamedSlot(&p->tagText, attr);
             obj->SetTag(tagStruct);
             attr = base->Get();
-            p = reinterpret_cast<CCObject *>(obj->vf18());
+            p = reinterpret_cast<CCObject *>(obj->AsObject());
             module->SetNamedSlot(&p->tagText, attr);
         }
         return obj;
@@ -1824,7 +1948,7 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
         if (hit == 2)
         {
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x41;
+            ev->type = ScriptConst::EVENT_TYPE_ITEM_ONHIT;
             ev->creator = param_3;
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
@@ -1897,32 +2021,32 @@ int CCItem::LoadFromStruct(void *sourceArg)
     {
         CCObject::LoadFromStruct(source);
         defaults.byte = droppable;
-        droppable = source->GetUInt8(0x3f60, &defaults.byte) != 0;
-        if (source->HasField(0x3f67))
+        droppable = source->GetUInt8(Gff4::FieldId::SavegameItemDroppable, &defaults.byte) != 0;
+        if (source->HasField(Gff4::FieldId::SavegameItemStealable))
         {
             defaults.byte = stealable;
-            stealable = source->GetUInt8(0x3f67, &defaults.byte) != 0;
+            stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, &defaults.byte) != 0;
         }
         {
             unsigned oldSize = stackSize.Get();
-            SetStackSize(source->GetRawDword(0x3ea, &oldSize));
+            SetStackSize(source->GetRawDword(Gff4::FieldId::ItemStackSize, &oldSize));
         }
-        if (source->HasField(0x3f61))
+        if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
             defaults.byte = static_cast<unsigned char>(damaged.Get());
-            SetDamaged(source->GetUInt8(0x3f61, &defaults.byte));
+            SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, &defaults.byte));
         }
 
-        if (source->HasField(0x3f3))
+        if (source->HasField(Gff4::FieldId::ItemAbilityID))
         {
             {
                 unsigned oldAbility = abilityId.Get();
-                SetAbilityId(source->GetRawDword(0x3f3, &oldAbility));
+                SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, &oldAbility));
             }
-            source->GetStructFieldRef(&lists.properties, 0x3f5);
-            source->GetStructFieldRef(&lists.powers, 0x3f6);
-            source->GetStructFieldRef(&lists.effects, 0x3f7);
-            source->GetStructFieldRef(&lists.vfx, 0x3fa);
+            source->GetStructFieldRef(&lists.properties, Gff4::FieldId::ItemProperties);
+            source->GetStructFieldRef(&lists.powers, Gff4::FieldId::ItemPropertyPowers);
+            source->GetStructFieldRef(&lists.effects, Gff4::FieldId::ItemPropertyEffectID);
+            source->GetStructFieldRef(&lists.vfx, Gff4::FieldId::ItemPropertyVFXID);
             if (lists.properties.block && lists.powers.block)
             {
                 PropertyArray *ids = properties.GetValueAddress();
@@ -1950,36 +2074,40 @@ int CCItem::LoadFromStruct(void *sourceArg)
             }
         }
 
-        if (source->HasField(0x3f69) && !source->IsFieldUnset(0x3f69))
+        if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyID) &&
+            !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
         {
-            currentVfxPropertyId = source->GetRawDword(0x3f69, (unsigned int *)&currentVfxPropertyId);
+            currentVfxPropertyId = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyID,
+                                                       (unsigned int *)&currentVfxPropertyId);
         }
-        if (source->HasField(0x3f6a) && !source->IsFieldUnset(0x3f6a))
+        if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower) &&
+            !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
         {
-            currentVfxPower = source->GetRawDword(0x3f6a, &currentVfxPower);
+            currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, &currentVfxPower);
         }
-        recipeId.Set(ReadDword(source, 0x3fc, recipeId.Get(), defaults.word));
-        if (source->HasField(0x3fd))
+        recipeId.Set(ReadDword(source, Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get(), defaults.word));
+        if (source->HasField(Gff4::FieldId::ItemBaseCost))
         {
-            baseCost = ReadDword(source, 0x3fd, baseCost, defaults.word);
+            baseCost = ReadDword(source, Gff4::FieldId::ItemBaseCost, baseCost, defaults.word);
         }
-        cost.Set(ReadDword(source, 0x3e9, cost.Get(), defaults.word));
+        cost.Set(ReadDword(source, Gff4::FieldId::ItemCost, cost.Get(), defaults.word));
 
-        if (source->HasField(0x3f64))
+        if (source->HasField(Gff4::FieldId::SavegameItemIrremovable))
         {
-            SetIrremovable(ReadByte(source, 0x3f64, 0, defaults.word));
+            SetIrremovable(ReadByte(source, Gff4::FieldId::SavegameItemIrremovable, 0, defaults.word));
         }
-        if (source->HasField(0x3f65))
+        if (source->HasField(Gff4::FieldId::SavegameItemIndestructible))
         {
-            SetIndestructible(ReadByte(source, 0x3f65, 0, defaults.word));
+            SetIndestructible(ReadByte(source, Gff4::FieldId::SavegameItemIndestructible, 0, defaults.word));
         }
-        if (source->HasField(0x3f66))
+        if (source->HasField(Gff4::FieldId::SavegameItemMaterialType))
         {
-            SetMaterialType(ReadDword(source, 0x3f66, 0, defaults.word));
+            SetMaterialType(ReadDword(source, Gff4::FieldId::SavegameItemMaterialType, 0, defaults.word));
         }
-        if (source->HasField(0x3f68) && !source->IsFieldUnset(0x3f68))
+        if (source->HasField(Gff4::FieldId::SavegameItemInfinite) &&
+            !source->IsFieldUnset(Gff4::FieldId::SavegameItemInfinite))
         {
-            infiniteStock.Set(ReadByte(source, 0x3f68, 0, defaults.word));
+            infiniteStock.Set(ReadByte(source, Gff4::FieldId::SavegameItemInfinite, 0, defaults.word));
         }
         if (source->HasField(0x3f6d) && !source->IsFieldUnset(0x3f6d))
         {
@@ -1987,10 +2115,10 @@ int CCItem::LoadFromStruct(void *sourceArg)
             heraldry = source->GetUInt8(0x3f6d, reinterpret_cast<unsigned char *>(&defaults.word));
         }
 
-        Gff4::Field *field = (Gff4::Field *)source->GetField(0x3fb);
+        Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
         if (field && (field->typeWord & 0xFFFF) == 14)
         {
-            source->GetStructFieldRef(&lists.runes, 0x3fb);
+            source->GetStructFieldRef(&lists.runes, Gff4::FieldId::ItemSubitemsResRefs);
             if (lists.runes.block)
             {
                 unsigned count = lists.runes.GetListCount();
@@ -2429,6 +2557,65 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
     runeSlots.NotifyObservers();
     vf64();
     return success;
+}
+
+struct InventoryFlagsGuard
+{
+    unsigned int saved;
+    __forceinline InventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags |= flags;
+    }
+    __forceinline ~InventoryFlagsGuard()
+    {
+        g_inventoryFlags = saved;
+    }
+};
+
+// FUNCTION: 0x00759C60
+bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg)
+{
+    unsigned int slot = msg->slotIndex;
+    bool result = false;
+    CCCreature *creature;
+    GetWearer(wearerId, creature);
+    ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
+    if (slot < runes->size() && *&(*runes)[slot] != ~0u)
+    {
+        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg->slotIndex]);
+        if (item != 0)
+        {
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                if (g_clientExoApp->GetParty()->inventory != 0)
+                {
+                    InventoryFlagsGuard flags(0x14);
+                    {
+                        ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
+                        ItemMove move = ItemLocation::AddItemTo(item, dest);
+                        if (move.success == 1)
+                        {
+                            if (creature != 0)
+                            {
+                                RemoveCreatedEffects(creature, 0xffffffff);
+                            }
+                            *static_cast<unsigned int *>(runes->At(msg->slotIndex)) = 0xffffffff;
+                            if (creature != 0)
+                            {
+                                ApplyProperties(creature, this);
+                            }
+                            RecalculateCost();
+                            result = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    runeSlots.NotifyObservers();
+    vf64();
+    return result;
 }
 
 // FUNCTION: 0x00759E50

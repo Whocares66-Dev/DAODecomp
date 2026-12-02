@@ -38,7 +38,10 @@ static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
     return !(failed + pending);
 }
 
-bool operator==(const AddInRecord &a, const AddInRecord &b);
+__forceinline bool operator==(const AddInRecord &a, const AddInRecord &b)
+{
+    return const_cast<AddInRecord &>(a).UidEqualsNoCase(const_cast<AddInRecord *>(&b));
+}
 
 extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;
@@ -144,7 +147,7 @@ bool AddInsManager::ReleaseFolderSource(const ECBase::ECString &addInName)
 }
 
 // FUNCTION: 0x005ED030
-bool __stdcall AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priority, bool mount)
+bool AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priority, bool mount)
 {
     bool result = false;
     ECBase::ECString lower = name->ToLowerAscii();
@@ -194,15 +197,15 @@ bool __stdcall AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, i
 // FUNCTION: 0x005EDB10
 bool AddInsManager::MarkAddInsXmlDirty()
 {
-    return unk2F5 = true;
+    return isAddInsXmlDirty = true;
 }
 
 // FUNCTION: 0x005EDB20
 bool AddInsManager::TryLock()
 {
-    if (unk2F8 != 0)
+    if (addInsXmlMutex != 0)
     {
-        if (WaitForSingleObject(unk2F8, 0) == 0)
+        if (WaitForSingleObject(addInsXmlMutex, 0) == 0)
         {
             return true;
         }
@@ -213,14 +216,14 @@ bool AddInsManager::TryLock()
 // FUNCTION: 0x005EDB40
 void AddInsManager::Unlock()
 {
-    if (unk2F8 != 0)
-        ReleaseMutex(unk2F8);
+    if (addInsXmlMutex != 0)
+        ReleaseMutex(addInsXmlMutex);
 }
 
 // FUNCTION: 0x005EE270
 void AddInsManager::SetTextureQualitySources(int quality)
 {
-    if (!unk2F4)
+    if (!hasCompletedAddInLoad)
     {
         return;
     }
@@ -611,30 +614,30 @@ void AddInsManager::ResetWorkingEntry()
 {
     entry30.w0 = "";
     entry30.w1 = "";
-    entry30.unk2AC = 0;
+    entry30.titleStrref = 0;
     entry30.w2 = "";
-    entry30.unk2B0 = 0;
+    entry30.descriptionStrref = 0;
     entry30.w3 = "";
-    entry30.unk2B4 = 0;
+    entry30.ratingStrref = 0;
     entry30.w4 = "";
     entry30.w5 = "";
-    entry30.unk2B8 = 0;
+    entry30.ratingDescriptionStrref = 0;
     entry30.w6 = "";
-    entry30.unk2BC = 0;
+    entry30.urlStrref = 0;
     entry30.w7 = "";
     entry30.w8 = "";
     entry30.w9 = "";
     entry30.w10 = "";
-    entry30.unk2C0 = 0;
+    entry30.publisherStrref = 0;
     entry30.w11 = "";
     entry30.w12 = "-1";
-    entry30.unk180 = 0;
+    entry30.xmlFormat = 0;
     entry30.unk16C = -1;
-    entry30.unk170 = -1;
+    entry30.priority = -1;
     entry30.unk174 = 0;
-    entry30.unk178 = 0;
-    entry30.unk17A = 0;
-    entry30.unk179 = 0;
+    entry30.isBioWare = false;
+    entry30.requiresAuthorization = false;
+    entry30.enabled = false;
     while (!entry30.prereqs.empty())
     {
         entry30.prereqs.RemoveAt(0);
@@ -1173,7 +1176,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("Title");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2AC = atol(e->Attribute("strref"));
+            entry30.titleStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("Title");
         if (n && n->ToElement())
@@ -1185,7 +1188,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("Description");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2B0 = atol(e->Attribute("strref"));
+            entry30.descriptionStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("Description");
         if (n && n->ToElement())
@@ -1204,7 +1207,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("Rating");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2B4 = atol(e->Attribute("strref"));
+            entry30.ratingStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("Rating");
         if (n && n->ToElement())
@@ -1216,7 +1219,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("RatingDescription");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2B8 = atol(e->Attribute("strref"));
+            entry30.ratingDescriptionStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("RatingDescription");
         if (n && n->ToElement())
@@ -1228,7 +1231,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("URL");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2BC = atol(e->Attribute("strref"));
+            entry30.urlStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("URL");
         if (n && n->ToElement())
@@ -1261,7 +1264,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         e = node->FirstChildElement("Publisher");
         if (e && e->Attribute("strref"))
         {
-            entry30.unk2C0 = atol(e->Attribute("strref"));
+            entry30.publisherStrref = atol(e->Attribute("strref"));
         }
         n = node->FirstChild("Publisher");
         if (n && n->ToElement())
@@ -1321,10 +1324,10 @@ template <> void ECBase::ECDynArray<AddInRecord>::Clear(bool freeStorage)
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)
 {
-    unk2F4 = 0;
-    unk2F5 = 0;
-    unk2F8 = 0;
-    unk2F8 = CreateMutexW(0, 0, L"DragonAgeAddInsXML");
+    hasCompletedAddInLoad = 0;
+    isAddInsXmlDirty = 0;
+    addInsXmlMutex = 0;
+    addInsXmlMutex = CreateMutexW(0, 0, L"DragonAgeAddInsXML");
 }
 
 // FUNCTION: 0x005F9070
@@ -1389,15 +1392,86 @@ void AddInsManager::ReleaseAllResources()
     }
 
     entries20.Clear(false);
-    CloseHandle(unk2F8);
+    CloseHandle(addInsXmlMutex);
+}
+
+// FUNCTION: 0x005FA090
+bool AddInsManager::SaveAddInsXml()
+{
+    using ECBase::ECString;
+    bool result = false;
+    ECString path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    TiXmlDocument doc;
+    FILE *file = _wfopen(path.c_str(), L"rb");
+    if (file)
+    {
+        result = doc.LoadFile(file, 0);
+        fclose(file);
+        if (result)
+        {
+            TiXmlElement *root = doc.FirstChildElement();
+            if (!root || strcmp(root->Value(), "AddInsList") != 0)
+            {
+                ECString diagnostic(L"SaveAddIns() not a valid AddIns.xml file. Must begin with AddInsList element.");
+                return false;
+            }
+            ECString unused;
+            for (unsigned i = 0; i < entries20.size(); ++i)
+            {
+                for (TiXmlElement *node = root->FirstChildElement("AddInItem"); node;
+                     node = node->NextSiblingElement("AddInItem"))
+                {
+                    TiXmlElement *element = node->vf14();
+                    if (element)
+                    {
+                        ECString uid(element->Attribute("UID"));
+                        if (uid == entries20[i].w0)
+                        {
+                            root->RemoveChild(element);
+                            break;
+                        }
+                    }
+                }
+            }
+            entries20.Clear(false);
+            for (root = root->FirstChildElement("AddInItem"); root; root = root->NextSiblingElement("AddInItem"))
+            {
+                TiXmlElement *element = root->vf14();
+                if (element)
+                {
+                    ECString uid(element->Attribute("UID"));
+                    for (unsigned i = 0; i < GetCount(); ++i)
+                    {
+                        if (uid == (*this)[i].w1c)
+                        {
+                            if ((*this)[i].field15d)
+                                element->SetAttribute("Enabled", 1);
+                            else
+                                element->SetAttribute("Enabled", 0);
+                            break;
+                        }
+                    }
+                }
+            }
+            file = _wfopen(path.c_str(), L"wb");
+            if (!file || !doc.SaveFile(file))
+            {
+                ECString diagnostic(L"SaveAddIns() : Failed to save AddIns.xml file.");
+                result = false;
+            }
+            if (file)
+                fclose(file);
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x005FA590
 bool AddInsManager::AddParsedEntry()
 {
     AddInRecord rec;
-    reinterpret_cast<AddInXmlEntry *>(this)->ToAddInRecord(&rec);
-    if (!reinterpret_cast<AddInXmlEntry *>(this)->IsComplete())
+    ToAddInRecord(&rec);
+    if (!IsComplete())
     {
         records10.push_back(rec);
         ResetWorkingEntry();
@@ -1451,13 +1525,180 @@ bool AddInsManager::AddParsedEntry()
 // FUNCTION: 0x005FA730
 void AddInsManager::WriteAddInsXmlIfDirty()
 {
-    if (unk2F5)
+    if (isAddInsXmlDirty)
     {
         if (TryLock())
         {
             SaveAddInsXml();
             Unlock();
-            unk2F5 = false;
+            isAddInsXmlDirty = false;
         }
     }
+}
+
+// FUNCTION: 0x005EF460
+int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount)
+{
+    int count = 0;
+    ECBase::ECString module(L"module");
+    int priority = 9000;
+    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    for (int i = (int)InlineSize() - 1; i >= 0; --i)
+    {
+        if ((*this)[i].field15d && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
+            (((*this)[i].b15e && static_cast<AddInRecord *>(At(i))->b15f) || !(*this)[i].b15e))
+        {
+            ECBase::ECString lower = (*this)[i].w1c.ToLowerAscii();
+            ReplaceAllStr(lower, " ", "");
+            if (mount)
+            {
+                ++(*this)[i].i164;
+                if ((*this)[i].i164 <= 1 && !(*this)[i].b176)
+                {
+                    bool ok = true;
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module, priority, false);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_DATA"),
+                                          priority, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_ENV"),
+                                          priority, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c,
+                                          module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_AUDIO_VO"),
+                                          priority - 2, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c,
+                                          module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_PATCH"),
+                                          priority - 5, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_OVERRIDE"),
+                                          priority - 6, true);
+                    static_cast<AddInRecord *>(At(i))->b176 = true;
+                    g_tlkTable->LoadTables(lower);
+                    if (ok)
+                        ++count;
+                    ECResMan::Manager()->LoadRim(&(lower + "_dscripts.rim"), false, 0, 0, -1, -1, -1);
+                }
+            }
+            else
+            {
+                --(*this)[i].i164;
+                if ((*this)[i].i164 <= 0 && (*this)[i].b176)
+                {
+                    ECResMan::Manager()->ReleaseRim(lower + "_dscripts.rim");
+                    static_cast<AddInRecord *>(At(i))->i164 = 0;
+                    g_tlkTable->UnloadFile(lower);
+                    module = (static_cast<AddInRecord *>(At(i))->w1c + L"\\") + "module";
+                    ReleaseFolderSource(module + FindAlias("CAMP_OVERRIDE"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_PATCH"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_LOCALE") + locale + L"\\");
+                    ReleaseFolderSource(module + FindAlias("CAMP_AUDIO_VO"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_AUDIO_SOUND"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_ENV"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_DATA"));
+                    ReleaseFolderSource(module + L"\\");
+                    static_cast<AddInRecord *>(At(i))->b176 = false;
+                }
+            }
+        }
+        priority -= 7;
+    }
+    ECBase::ECString scripts = moduleName + "_dscripts.rim";
+    ReplaceAllStr(scripts, " ", "");
+    if (mount)
+        ECResMan::Manager()->LoadRim(&scripts, false, 0, 0, -1, -1, -1);
+    else
+        ECResMan::Manager()->ReleaseRim(scripts);
+    return count;
+}
+
+#include "LocString.h"
+extern const wchar_t DAT_00aec320[];
+
+// FUNCTION: 0x005F3AB0
+void AddInsManager::ToAddInRecord(AddInRecord *out_record)
+{
+    out_record->w1c = entry30.w0.Trim(DAT_00aec320);
+    ECBase::ECString *name = &out_record->w1c;
+    out_record->sortKey = entry30.priority;
+    if (!entry30.xmlFormat)
+    {
+        SetModuleTalkTable(name, out_record->sortKey, true);
+        ECBase::ECString text;
+        if (static_cast<unsigned int>(entry30.titleStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.titleStrref)).GetText();
+            if (!text.empty())
+                entry30.w2 = text;
+        }
+        if (static_cast<unsigned int>(entry30.descriptionStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.descriptionStrref)).GetText();
+            if (!text.empty())
+                entry30.w3 = text;
+        }
+        if (static_cast<unsigned int>(entry30.ratingStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.ratingStrref)).GetText();
+            if (!text.empty())
+                entry30.w5 = text;
+        }
+        if (static_cast<unsigned int>(entry30.ratingDescriptionStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.ratingDescriptionStrref)).GetText();
+            if (!text.empty())
+                entry30.w6 = text;
+        }
+        if (static_cast<unsigned int>(entry30.urlStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.urlStrref)).GetText();
+            if (!text.empty())
+                entry30.w7 = text;
+        }
+        if (static_cast<unsigned int>(entry30.publisherStrref) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.publisherStrref)).GetText();
+            if (!text.empty())
+                entry30.w11 = text;
+        }
+    }
+    if (entry30.w4.empty())
+        out_record->w70.Assign(L"DefaultAddIn");
+    else
+        out_record->w70 = entry30.w4.Trim(DAT_00aec320);
+    out_record->w00 = entry30.w1.Trim(DAT_00aec320);
+    out_record->w38 = entry30.w2.Trim(DAT_00aec320);
+    out_record->w54 = entry30.w3.Trim(DAT_00aec320);
+    out_record->w8c = entry30.w5.Trim(DAT_00aec320);
+    out_record->wa8 = entry30.w6.Trim(DAT_00aec320);
+    out_record->wc4 = entry30.w7.Trim(DAT_00aec320);
+    out_record->we0 = entry30.w8.Trim(DAT_00aec320);
+    out_record->wfc = entry30.w9;
+    out_record->w118 = entry30.w10;
+    out_record->w134 = entry30.w11;
+    out_record->pad150 = entry30.w12.WideToLongSigned();
+    out_record->field15d = entry30.enabled;
+    out_record->pad170 = entry30.addInState;
+    out_record->b15c = entry30.isBioWare;
+    out_record->b15e = entry30.requiresAuthorization;
+    out_record->w17c = entry30.w13;
+    out_record->w198 = entry30.w14;
+    out_record->w1b4 = entry30.w15;
+    out_record->w1d0 = entry30.w16;
+    out_record->w1ec = entry30.w17;
+    out_record->w208 = entry30.w18;
+    out_record->w224 = entry30.w19;
+    out_record->w240 = entry30.w20;
+    out_record->w25c = entry30.w21;
+    out_record->w278 = entry30.w22;
+    for (unsigned i = 0; i < entry30.prereqs.size(); ++i)
+        out_record->v294.push_back(entry30.prereqs[i]);
+    if (!entry30.xmlFormat)
+        SetModuleTalkTable(name, out_record->sortKey, false);
+}
+
+// FUNCTION: 0x005EE150
+bool AddInsManager::IsComplete()
+{
+    if (!entry30.w0.empty() && entry30.w12.WideToLongSigned() != -1 && entry30.priority != -1)
+        return true;
+    return false;
 }

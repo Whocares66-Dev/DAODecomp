@@ -1,26 +1,19 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include <d3dx9shader.h>
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
-
-class ID3DXBuffer : public IUnknown
-{
-  public:
-    virtual void *__stdcall GetBufferPointer() = 0;
-    virtual DWORD __stdcall GetBufferSize() = 0;
-};
-extern "C" long __stdcall D3DXCompileShaderFromFileW(const wchar_t *, const void *, void *, const char *, const char *,
-                                                     DWORD, ID3DXBuffer **, ID3DXBuffer **, IUnknown **);
-extern "C" long __stdcall D3DXGetShaderConstantTable(const unsigned long *, void **);
 
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
 {
-    IDirect3DPixelShader9 *s = *(IDirect3DPixelShader9 **)((char *)this + 0x18);
-    *(bool *)((char *)this + 0x10) = true;
+    IDirect3DPixelShader9 *s = d3dResource;
+    lost = true;
     if (s != 0)
     {
         s->Release();
-        *(IDirect3DPixelShader9 **)((char *)this + 0x18) = 0;
+        d3dResource = 0;
     }
 }
 
@@ -28,13 +21,11 @@ void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
 // FUNCTION: 0x00871400
 void D3DDriver::D3DPixelShader::OnDeviceReset(IDirect3DDevice9 *device)
 {
-    if (*(bool *)((char *)this + 0x10) && *(void **)((char *)this + 0x90))
+    if (lost && bytecodeCopy)
     {
-        *(void **)((char *)this + 0x20) = device;
-        *(bool *)((char *)this + 0x10) = false;
-        typedef int(__stdcall * CreateFn)(void *, void *, void *);
-        CreateFn fn = (CreateFn)(*(void ***)device)[0x1a8 / 4];
-        fn(device, *(void **)((char *)this + 0x90), (char *)this + 0x18);
+        this->device = device;
+        lost = false;
+        device->CreatePixelShader(static_cast<const DWORD *>(bytecodeCopy), &d3dResource);
     }
 }
 
@@ -55,21 +46,21 @@ int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader *param)
 // FUNCTION: 0x00871450
 int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const std::string &name)
 {
-    void *p = ((ShaderConstantTable *)&parameters)->FindParameterByName(name);
-    if (p == 0)
+    ShaderParameter *parameter = reinterpret_cast<ShaderConstantTable *>(&parameters)->FindParameterByName(name);
+    if (parameter == 0)
     {
         return -1;
     }
-    return *(int *)((char *)p + 0x20);
+    return parameter->registerIndex;
 }
 
 // From src/Rendering/0x00871470_D3DDriver_D3DPixelShader_SetBoolConstant.cpp
 // FUNCTION: 0x00871470
 void D3DDriver::D3DPixelShader::SetBoolConstant(ShaderParameter *param, const void *data, unsigned int size)
 {
-    if (param != 0 && param->unk1C == 3)
+    if (param != 0 && param->kind == 3)
     {
-        (*(IDirect3DDevice9 **)deviceRef)->SetPixelShaderConstantB(param->startRegister, (const BOOL *)data, size >> 2);
+        (*(IDirect3DDevice9 **)deviceRef)->SetPixelShaderConstantB(param->registerIndex, (const BOOL *)data, size >> 2);
     }
 }
 
@@ -95,12 +86,12 @@ void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, unsigne
     {
         unsigned int n = 0;
         void *data = param->PackData(a, b, &n);
-        unsigned int count = param->count;
+        unsigned int count = param->registerCount;
         if (n < count)
         {
             count = n;
         }
-        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantF(param->startRegister, data, count, 0);
+        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantF(param->registerIndex, data, count, 0);
     }
 }
 
@@ -112,12 +103,12 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, unsigned 
     {
         unsigned int count = 0;
         void *data = param->PackData(a, b, &count);
-        unsigned int n = param->unk24;
+        unsigned int n = param->registerCount;
         if (count < n)
         {
             n = count;
         }
-        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantI(param->unk20, data, n, 0);
+        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantI(param->registerIndex, data, n, 0);
     }
 }
 
@@ -134,7 +125,7 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 {
     if (param != 0 && data != 0)
     {
-        switch (param->type)
+        switch (param->kind)
         {
         case 1:
             SetFloatConstant(param, (unsigned int)data, size);
@@ -167,9 +158,9 @@ void D3DDriver::D3DPixelShader::SetParameterMatrix(int param1, int param2)
 // FUNCTION: 0x00873330
 D3DDriver::D3DPixelShader::~D3DPixelShader()
 {
-    if (unkC != 0)
+    if (compiledCode != 0)
     {
-        while (((IUnknown *)unkC)->Release() > 0)
+        while (compiledCode->Release() > 0)
         {
         }
     }
@@ -188,49 +179,52 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
 
 // From src/Rendering/0x008739B0_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x008739B0
-D3DDriver::D3DPixelShader::D3DPixelShader(const std::wstring &file, const std::wstring &entry,
-                                          const std::wstring &profile, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef((int)driver + 0x1ac), parameters(0), unk8c(true), constants(0)
+D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const ECBase::ECString &entry,
+                                          const ECBase::ECString &profile, IDirect3DDevice9 *dev,
+                                          D3DGraphicsDriver *driver)
+    : D3DResetable(driver), deviceRef(reinterpret_cast<int>(&driver->stateCache)), parameters(0),
+      compiledFromSource(true), constants(0)
 {
     bytecodeCopy = 0;
     d3dResource = 0;
-    unkC = 0;
+    compiledCode = 0;
     unk1c = false;
     device = dev;
-    std::wstring e(entry.c_str());
-    std::wstring p(profile.c_str());
-    str58 = std::string(e.begin(), e.end());
-    str74 = std::string(p.begin(), p.end());
+    ECBase::PoolString e(entry.c_str());
+    ECBase::PoolString p(profile.c_str());
+    entryPoint = ECBase::PoolCharString(e.begin(), e.end());
+    shaderProfile = ECBase::PoolCharString(p.begin(), p.end());
     ID3DXBuffer *errors;
-    IUnknown *table;
-    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, str58.c_str(), str74.c_str(), 1, (ID3DXBuffer **)&unkC, &errors,
+    ID3DXConstantTable *table;
+    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), 1, &compiledCode, &errors,
                                &table);
     if (errors)
         errors->Release();
-    ((ShaderConstantTable *)&parameters)->ReadParameters((D3DGraphicsDriver *)table);
+    reinterpret_cast<ShaderConstantTable *>(&parameters)->ReadParameters(table);
     table->Release();
-    dev->CreatePixelShader((DWORD *)((ID3DXBuffer *)unkC)->GetBufferPointer(), (IDirect3DPixelShader9 **)&d3dResource);
+    dev->CreatePixelShader(static_cast<const DWORD *>(compiledCode->GetBufferPointer()), &d3dResource);
 }
 
 // From src/Rendering/0x00873E40_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x00873E40
 D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef((int)driver + 0x1ac), parameters(0), unk8c(false), constants(0)
+    : D3DResetable(driver), deviceRef(reinterpret_cast<int>(&driver->stateCache)), parameters(0),
+      compiledFromSource(false), constants(0)
 {
     device = dev;
     d3dResource = 0;
-    unkC = 0;
+    compiledCode = 0;
     unk1c = false;
     bytecodeCopy = 0;
 
     dev->CreatePixelShader((const DWORD *)bytecode, &d3dResource);
 
     unsigned int size;
-    void *table;
+    ID3DXConstantTable *table;
     D3DXGetShaderConstantTable((const unsigned long *)bytecode, &table);
-    ShaderConstantTable::ReadConstants((D3DGraphicsDriver *)table, &constants);
-    ((ShaderConstantTable *)&parameters)->ReadParameters((D3DGraphicsDriver *)table);
-    ((IUnknown *)table)->Release();
+    ShaderConstantTable::ReadConstants(table, &constants);
+    reinterpret_cast<ShaderConstantTable *>(&parameters)->ReadParameters(table);
+    table->Release();
 
     d3dResource->GetFunction(0, &size);
 

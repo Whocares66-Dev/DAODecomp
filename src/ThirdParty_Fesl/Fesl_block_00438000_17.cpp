@@ -1,20 +1,20 @@
-struct Context;
-struct Entry
+struct FeslRequestContext;
+struct FeslGroupEntry
 {
     char pad[0x70];
     int value;
     int count;
     char tail[0x10];
 };
-struct Result
+struct FeslLookupResult
 {
     char pad[0x40];
-    Entry *begin;
-    Entry *end;
+    FeslGroupEntry *begin;
+    FeslGroupEntry *end;
 };
 struct Service
 {
-    Result *FUN_00439C00(void *);
+    FeslLookupResult *FUN_00439C00(void *);
 };
 struct Manager
 {
@@ -35,16 +35,16 @@ struct Manager
     virtual void f14();
     virtual Service *f15();
 };
-struct State
+struct FeslRequestState
 {
     virtual void f0();
     virtual void f1();
     virtual int f2();
 };
 extern Manager *DAT_00C1D9E4;
-extern State *FUN_0041E260();
-int __fastcall FUN_004371B0(Context *);
-struct Context
+extern FeslRequestState *FUN_0041E260();
+int __fastcall FUN_004371B0(FeslRequestContext *);
+struct FeslRequestContext
 {
     char pad[4];
     char unk04[0x74];
@@ -52,31 +52,34 @@ struct Context
     int FUN_0043A2D0();
 };
 
-struct Node;
+struct FeslAchievementNode;
 struct FeslAllocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-namespace Fesl
+// The achievement record copied by 0x00439DA0 (0x78 bytes).
+struct FeslAchievementRecord
 {
-class FeslDateTime
+    char data[0x78];
+    FeslAchievementRecord(const FeslAchievementRecord &other);
+};
+struct FeslAchievementNode
+{
+    FeslAchievementNode *next;
+    FeslAchievementNode *prev;
+    FeslAchievementRecord value;
+};
+// A list of achievement records; this is the list header (sentinel node).
+class FeslAchievementList
 {
   public:
-    FeslDateTime(const FeslDateTime &other);
-    void FUN_00438560(Node *, Node *, Node *, int);
-};
-} // namespace Fesl
-struct Node
-{
-    Node *next;
-    Node *prev;
-    Fesl::FeslDateTime value;
+    void FUN_00438560(FeslAchievementNode *, FeslAchievementNode *, FeslAchievementNode *, int);
 };
 
 // From src/ThirdParty_Fesl/0x0043A2D0_FUN_0043A2D0.cpp
 // Finds the largest eligible value and caches it in the context.
 // FUNCTION: 0x0043A2D0
-int Context::FUN_0043A2D0()
+int FeslRequestContext::FUN_0043A2D0()
 {
     if (!FUN_0041E260())
         goto fail;
@@ -88,10 +91,10 @@ int Context::FUN_0043A2D0()
     if ((char)FUN_004371B0(this))
     {
         Service *service = DAT_00C1D9E4->f15();
-        Result *r = service->FUN_00439C00(unk04);
+        FeslLookupResult *r = service->FUN_00439C00(unk04);
         int best = -1;
-        Entry *p = r->begin;
-        Entry *end = r->end;
+        FeslGroupEntry *p = r->begin;
+        FeslGroupEntry *end = r->end;
         if (p != end)
         {
             int *v = &p->value;
@@ -111,13 +114,14 @@ int Context::FUN_0043A2D0()
 // From src/ThirdParty_Fesl/0x0043AB40_FUN_0043AB40.cpp
 // Copies a range of linked records before the given position.
 // FUNCTION: 0x0043AB40
-void Fesl::FeslDateTime::FUN_00438560(Node *pos, Node *first, Node *last, int unused)
+void FeslAchievementList::FUN_00438560(FeslAchievementNode *pos, FeslAchievementNode *first, FeslAchievementNode *last,
+                                       int unused)
 {
     for (; first != last; first = first->next)
     {
-        Node *node = (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x80, 0);
+        FeslAchievementNode *node = (FeslAchievementNode *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x80, 0);
         if (&node->value)
-            node->value.Fesl::FeslDateTime::FeslDateTime(first->value);
+            node->value.FeslAchievementRecord::FeslAchievementRecord(first->value);
         node->next = pos;
         node->prev = pos->prev;
         pos->prev->next = node;

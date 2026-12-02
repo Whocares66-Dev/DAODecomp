@@ -48,3 +48,14 @@ void *ObjectNodeVFXMesh::Construct(void *where, void *owner, void *blueprint)
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0055B490
+GraphicsStructures::ObjectNodeVFXMesh::~ObjectNodeVFXMesh()
+{
+}
+
+// FUNCTION: 0x0055B9E0
+GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, void *blueprint)
+    : ObjectNodeMesh(owner, blueprint), field1D0(1.0f, 1.0f, 1.0f, 1.0f)
+{
+}

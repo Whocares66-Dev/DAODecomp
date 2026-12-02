@@ -1,6 +1,7 @@
 #include "Renderer/ObjectNodeLightReference.h"
 #include "General/SafePointerBodies.h"
 #include "HttpManager.h"
+#include "OnlineFeatures.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Map.h"
@@ -18,16 +19,6 @@
 #include <vector>
 #include <set>
 #include "Math/Vector4f.h"
-
-struct Compare : stdext::hash_compare<unsigned int>
-{
-    Compare &operator=(const Compare &)
-    {
-        return *this;
-    }
-};
-typedef stdext::_Hmap_traits<unsigned int, int, Compare, std::allocator<std::pair<const unsigned int, int> >, false>
-    Traits;
 
 namespace SmartData
 {
@@ -47,12 +38,6 @@ template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::In
 // ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per
 // element type (as <AddInItem> 0x00479930).
 
-// The address library's OnlineRec84 (OnlineFeatures' game records): no header
-// yet; 0x84 bytes, the stride this divides by.
-struct OnlineRec84
-{
-    char pad[0x84];
-};
 template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
     return this->size();
@@ -97,15 +82,6 @@ template <class T> bool ECBase::ECList<T>::Contains(void *value)
     return std::find(this->begin(), this->end(), *(const T *)value) != this->end();
 }
 
-struct Elem8
-{
-    int a;
-    int b;
-    Elem8() : a(0), b(0)
-    {
-    }
-};
-
 // From src/Core/0x00462920_General_SafePointer_Reset.cpp
 // FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
 template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();
@@ -129,10 +105,6 @@ template void std::_Tree<std::_Tmap_traits<
     unsigned int, ECBase::ECDynArray<Math::Float4>, std::less<unsigned int>,
     std::allocator<std::pair<const unsigned int, ECBase::ECDynArray<Math::Float4> > >, false> >::_Tidy();
 
-// From src/Core/0x00502060_Map_insert_hint_value.cpp
-// FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
-template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
-
 // From src/Core/0x005026F0_Map_operator.cpp
 // FUNCTION: 0x005026F0 Map::operator=
 template class Map<unsigned int, ECBase::ECDynArray<Math::Float4> >;
@@ -149,10 +121,6 @@ template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Relea
 // FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=
 template ECBase::ECDynArray<unsigned int> &ECBase::ECDynArray<unsigned int>::operator=(
     const ECBase::ECDynArray<unsigned int> &);
-
-// From src/Core/0x0040ABF0_ECBase_ECHashMap_operator.cpp
-// FUNCTION: 0x0040ABF0 stdext::_Hash::_Copy
-template class stdext::_Hash<Traits>;
 
 // From src/Core/0x00413100_ECBase_ECHashMap_Insert.cpp
 // FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
@@ -187,8 +155,9 @@ template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
 template bool ECBase::ECList<CooldownEntry *>::Contains(void *);
 
 // From src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x005E3720 ECBase::ECDynArray<Elem8>::Clear
-template void ECBase::ECDynArray<Elem8>::Clear(bool release);
+// The display resolutions (CClientOptions::resolutions; BuildResolutionChoices 0x005E40F0 calls it).
+// FUNCTION: 0x005E3720 ECBase::ECDynArray<std::pair<int,int>>::Clear
+template void ECBase::ECDynArray<std::pair<int, int> >::Clear(bool release);
 
 // From src/Core/0x006AD480_DefaultSet_Begin.cpp
 // FUNCTION: 0x006AD480 DefaultSet::Begin

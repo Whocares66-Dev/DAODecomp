@@ -15,6 +15,10 @@ namespace Graphics
 class GraphicsDriver;
 }
 struct BINK;
+namespace BinkVideo
+{
+struct FrameBuffers;
+}
 
 namespace Renderer
 {
@@ -56,8 +60,7 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
     Multithreading::Mutex mutex;                         // +0x8 (ScopedLock'ed by CreateFrameBuffers,
                                                          // OnDeviceReset, GetDuration, Play)
     BINK *binkHandle;                                    // +0x28 (binkw32 handle)
-    void *frameBuffers;                                  // +0x2C: the 0x98-byte plane set CreateFrameBuffers
-                                                         // allocates (0 until then)
+    BinkVideo::FrameBuffers *frameBuffers;                // +0x2C: the plane set allocated by CreateFrameBuffers
     float field30;                                       // +0x30
     float field34;                                       // +0x34
     float field38;                                       // +0x38
@@ -80,6 +83,7 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
 typedef char MoviePlayerInternal_off_field4[offsetof(MoviePlayerInternal, field4) == 0x4 ? 1 : -1];
 typedef char MoviePlayerInternal_off_mutex[offsetof(MoviePlayerInternal, mutex) == 0x8 ? 1 : -1];
 typedef char MoviePlayerInternal_off_binkHandle[offsetof(MoviePlayerInternal, binkHandle) == 0x28 ? 1 : -1];
+typedef char MoviePlayerInternal_off_frameBuffers[offsetof(MoviePlayerInternal, frameBuffers) == 0x2C ? 1 : -1];
 typedef char MoviePlayerInternal_off_cropToFill[offsetof(MoviePlayerInternal, cropToFill) == 0x44 ? 1 : -1];
 typedef char MoviePlayerInternal_off_volume[offsetof(MoviePlayerInternal, volume) == 0x50 ? 1 : -1];
 typedef char MoviePlayerInternal_off_hasVolume[offsetof(MoviePlayerInternal, hasVolume) == 0x54 ? 1 : -1];

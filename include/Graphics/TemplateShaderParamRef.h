@@ -23,7 +23,7 @@ template <class T> class TemplateShaderParamRef : public TemplateShaderParam<T>
     {
     } // Inlined into the deleting destructors at 0x00510450 and 0x00510480.
     virtual void GetMemoryFootprint(int *bytes, int *other); // 0x005103C0 (float)
-    virtual void vf1C();                                     // slot 7
+    virtual void *GetValueReference();                       // slot 7
     virtual void vf2C();                                     // slot 11
 
     T *ref;

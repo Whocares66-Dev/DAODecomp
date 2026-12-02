@@ -17,7 +17,7 @@ class CharGenSelectAppearanceAndSoundSetMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int field_0x4;
+    unsigned int creatureId;
     int field_0x8;
     std::wstring name;
     static Messages::ClassInfo s_classInfo;

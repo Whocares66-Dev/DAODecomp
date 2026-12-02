@@ -71,7 +71,7 @@ void *PerformAbilityMessage::GetName()
 void PerformAbilityMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadUInt32(&unk4);
-    input->ReadUInt32(&unk8);
-    input->ReadUInt32(&unkC);
+    input->ReadUInt32(&abilityId);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
 }

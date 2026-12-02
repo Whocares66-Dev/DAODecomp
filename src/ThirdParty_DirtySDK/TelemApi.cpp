@@ -1,3 +1,4 @@
+// TOOLCHAIN: rtm
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoAries.h"
@@ -76,7 +77,7 @@ namespace DirtySDK
 namespace DirtySDK
 {
 // FUNCTION: 0x00444F90
-static void TelemApiCallCallback(int index, TelemApiRef *ref)
+static void TelemApiCallCallback(TelemApiRef *ref, int index)
 {
     if (ref->callbacks[index].func != 0)
     {
@@ -91,22 +92,22 @@ int __fastcall TelemApiEventCount(TelemApiRef *events)
     {
         return 0;
     }
-    unsigned flags = *(unsigned *)((char *)events + 0x678);
+    unsigned flags = events->flags;
     if ((flags & 1) != 0)
     {
         return 0;
     }
     if ((flags & 2) != 0)
     {
-        return *(int *)((char *)events + 0x66c);
+        return (int)events->capacity;
     }
-    unsigned tail = *(unsigned *)((char *)events + 0x674);
-    unsigned head = *(unsigned *)((char *)events + 0x670);
+    unsigned tail = events->tail;
+    unsigned head = events->head;
     if (tail >= head)
     {
         return (tail - head) + 1;
     }
-    return (*(int *)((char *)events + 0x66c) - head) + 1 + tail;
+    return ((int)events->capacity - head) + 1 + tail;
 }
 
 // FUNCTION: 0x00444FF0
@@ -164,8 +165,7 @@ void TelemApiCheckCountryList(TelemApiRef *api)
 // FUNCTION: 0x00445140
 int __fastcall TelemApiIsEnabled(TelemApiRef *param)
 {
-    unsigned char *bytes = (unsigned char *)param;
-    if ((bytes[0x678] & 4) != 0 || *(int *)((char *)param + 0x49c) == 1 || *(int *)((char *)param + 0x4a0) == 1)
+    if ((param->flags & 4) != 0 || param->countryListed == 1 || param->unblock == 1)
         return 0;
     return 1;
 }
@@ -361,6 +361,47 @@ TelemRecord *TelemApiRingPop(TelemApiRef *ring, TelemRecord *out)
     return out;
 }
 
+// FUNCTION: 0x00445660
+int TelemApiRingPush(TelemApiRef *ref, const TelemRecord *event)
+{
+    if (!ref || !event)
+        return -1;
+
+    unsigned flags = ref->flags;
+    if (flags & 2)
+    {
+        if (ref->userData == 0)
+            return -2;
+        if (++ref->head == ref->capacity)
+            ref->head = 0;
+    }
+
+    TelemRecord *dest;
+    if (flags & 1)
+    {
+        dest = ref->records;
+        ref->tail = 0;
+        ref->head = 0;
+        ref->flags = flags & ~1U;
+    }
+    else
+    {
+        if (++ref->tail == ref->capacity)
+            ref->tail = 0;
+        dest = ref->records + ref->tail;
+    }
+    *dest = *event;
+    ref->drainPending = 1;
+    if ((ref->tail + 1) % ref->capacity == ref->head)
+    {
+        ref->flags |= 2;
+        TelemCallback *cb = &ref->callbacks[0];
+        if (cb->func)
+            cb->func(ref, cb->userData);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00445760
 static void TelemApiFlushEvents(TelemApiRef *ref)
 {
@@ -402,6 +443,7 @@ static void TelemApiFlushEvents(TelemApiRef *ref)
     }
 }
 
+// FUNCTION: 0x00445900
 void __cdecl TelemApiUpdate(TelemApiRef *ref)
 {
     if (ref->active == 0 || ref->proto == 0)
@@ -444,7 +486,7 @@ void __cdecl TelemApiUpdate(TelemApiRef *ref)
     if (ref->drainPending != 0 && TelemApiEventCount(ref) == 0 && ProtoAriesStatus(ref->proto, 0x6f627566, 0, 0) == 0)
     {
         ref->drainPending = 0;
-        TelemApiCallCallback(2, ref);
+        TelemApiCallCallback(ref, 2);
     }
     if ((ref->flags & 4) == 0 && ref->countryListed != 1 && ref->unblock != 1)
     {

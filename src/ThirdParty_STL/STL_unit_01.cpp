@@ -1,68 +1,39 @@
-#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include <string>
 #include <hash_map>
 #include <utility>
-namespace ECBase
-{
-template <class K, class V, class P> struct ECHashMap : stdext::hash_map<K, V>
-{
-    typedef stdext::hash_map<K, V> Base;
-    typedef std::pair<typename Base::iterator, bool> Cursor;
-    void Previous(Cursor *input);
-};
 // Moves a valid cursor backward, invalidating it at the first element.
 // ECHashMap and cursor layout are established by the adjacent 0x004D0B30.
 // From src/ThirdParty_STL/0x004D0AD0_stdext_hash_map_iterator_operator.cpp
 // FUNCTION: 0x004D0AD0 ECBase::ECHashMap::Previous
-template <class K, class V, class P> void ECHashMap<K, V, P>::Previous(Cursor *input)
-{
-    if (input->second)
-    {
-        if (input->first == Base::begin())
-        {
-            input->second = false;
-            return;
-        }
-        --input->first;
-    }
-}
-template void ECHashMap<std::wstring *, int, ECHashParams<std::wstring *> >::Previous(Cursor *);
-} // namespace ECBase
+template void ECBase::ECHashMap<std::wstring *, int, ECBase::ECHashParams<std::wstring *> >::Previous(
+    ECBase::ECHashMap<std::wstring *, int, ECBase::ECHashParams<std::wstring *> >::Cursor *);
 
-#include <list>
-#include <utility>
+#include "ECBase/ECListDirectoryEntry.h"
 
-namespace ECBase
-{
-template <class T> class ECList
-{
-  public:
-    typedef std::list<T> List;
-    typedef std::pair<typename List::iterator, bool> iterator;
-    List values;
-    int unkC;
-    T defaultValue;
-    T &front(iterator &out);
-};
-} // namespace ECBase
+typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
 // The address-library label names std::list::front, but callers use this
 // ECList operation together with ECBase::ECList::GetNext on the same object.
-// Returns the first element and starts iteration, or returns the default.
+// Returns the first element and starts iteration, or returns the fallback (at
+// +0x10: DirectoryEntry is 8-aligned).
 // From src/ThirdParty_STL/0x005D7080_std_list_front.cpp
-// FUNCTION: 0x005D7080 ECBase::ECList<int>::front
-template <class T> T &ECBase::ECList<T>::front(iterator &out)
+// FUNCTION: 0x005D7080 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(Cursor *cursor)
 {
-    if (values.empty())
+    if (empty())
     {
-        out.second = false;
-        return defaultValue;
+        cursor->second = false;
+        return &unkC;
     }
-    out.first = values.begin();
-    out.second = true;
-    return *out.first;
+    cursor->first = begin();
+    cursor->second = true;
+    return &*cursor->first;
 }
-template int &ECBase::ECList<int>::front(iterator &);
+
+// Emit the COMDAT here; GUIPaperdoll.cpp and CClientExoApp.cpp carry inline copies for their callers.
+extern __declspec(selectany) ECFileAccess::DirectoryEntry *(DirectoryList::*const g_directoryListFront)(
+    DirectoryList::Cursor *) = &DirectoryList::front;
 
 // best attempt, score 0 (0 = match), GPT-6.1 Sol (Codex): NAME: 0x00649DB0
 // std::list<void *>::insert cannot be right because the VC8 list has no

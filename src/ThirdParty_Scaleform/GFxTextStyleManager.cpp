@@ -4,6 +4,7 @@
 #include "gfx/Text/GFxTextStyleParserHandler.h"
 #include "gfx/Text/GFxSGMLParser.h"
 #include <stdlib.h>
+#include <string.h>
 int FUN_00985740(const char *, const char *, size_t);
 
 // FUNCTION: 0x009A9120 std::ghash_set::const_iterator::operator++
@@ -513,10 +514,28 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA820(GTL::garray<GFxT
 // FUNCTION: 0x009AA970 std::ghash_set::clear
 template void GFxTextStyleManager::StyleHash::container::clear();
 
+// FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
+template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
+
 // FUNCTION: 0x009ABC50
 GFxTextStyleManager::~GFxTextStyleManager()
 {
     ClearStyles();
+}
+
+// The same code as every other return-this function; the linker keeps one copy.
+const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
+{
+    return Styles;
+}
+
+// FUNCTION: 0x009ABE90
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
+{
+    if (len == GFC_MAX_UPINT)
+        len = strlen(name);
+    GFxString str(name, len);
+    ClearStyle(type, str);
 }
 
 // FUNCTION: 0x009AC050

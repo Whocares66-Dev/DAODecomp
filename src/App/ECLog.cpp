@@ -20,7 +20,7 @@ extern unsigned int DAT_00AF0440;
 extern unsigned int DAT_00AF045C;
 extern unsigned char DAT_00AF0462;
 
-unsigned long __stdcall FUN_0041E870(); // The executable's GetTickCount import thunk.
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 inline IniFile::~IniFile()
@@ -97,7 +97,7 @@ ECLog::~ECLog()
 }
 
 // FUNCTION: 0x004BF300
-void __stdcall ECLog::SetIniPath(const ECBase::ECString &path)
+void ECLog::SetIniPath(const ECBase::ECString &path)
 {
     unsigned int count = path.length();
     if (count > 0x104)
@@ -120,8 +120,8 @@ void ECLog::OpenLogFile()
         delete file;
         file = 0;
     }
-    unk44 = 1;
-    ECBase::ECString name = logFolder + logName + L'_' + (long)unk44 + L".log";
+    logFileIndex = 1;
+    ECBase::ECString name = logFolder + logName + L'_' + (long)logFileIndex + L".log";
     file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
     if (file != 0 && file->handle != (void *)-1)
     {
@@ -216,7 +216,7 @@ void ECLog::SetLogFile(const ECBase::ECString *name, unsigned char mode, unsigne
     if (name->size() > 0 && mode > 0)
     {
         this->mode = mode;
-        this->unk44 = 0;
+        this->logFileIndex = 0;
         if (codePage > 0)
         {
             this->entryLimit = codePage;
@@ -287,20 +287,20 @@ void ECLog::LoadIni()
     }
     if (ini.ReadIniString(value, L".\\ECLog.ini", L"Format", L"AppendFileNLine"))
     {
-        unk884 = value.WideToLongSigned() > 0;
+        appendFileAndLine = value.WideToLongSigned() > 0;
     }
 }
 
 // FUNCTION: 0x004BFD00
 ECLog::ECLog()
 {
-    tick = FUN_0041E870();
+    tick = GetTickCount();
     entryLimit = 0xfde8;
     entryCount = 0;
-    unk44 = 0;
+    logFileIndex = 0;
     unk46 = 0;
     file = 0;
-    unk884 = 1;
+    appendFileAndLine = 1;
     mode = 4;
     unk88C = 0;
     enabled = true;

@@ -42,7 +42,7 @@ def check(repo, folder, addr, filename, code):
     path = folder / filename
     path.write_text(code, encoding='utf-8')
     p = tool(repo, 'job_daocheck' if (folder/'.class-bases.json').exists() else 'daocheck', path, '--json')
-    # An early LTCG give-up can have only a starter. A checker traceback is an infrastructure failure.
+    # An early give-up can have only a starter. A checker traceback is an infrastructure failure.
     if ((p.returncode == 2 and p.stdout.startswith('COMPILE ERROR')) or
             (p.returncode == 1 and p.stdout.startswith('NOT FOUND') and p.stdout.rstrip().endswith('[]'))):
         return path, dict(match=False, score=None)

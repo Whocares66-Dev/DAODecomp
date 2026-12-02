@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <string.h>
 #include <intrin.h>
 
@@ -91,12 +92,6 @@ struct FUN_009A0300_Owner
 
 // Stores a value in the indexed array at +0x10 when the index is in range.
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
-
 struct Holder
 {
     char pad0[0x10];
@@ -149,24 +144,6 @@ struct Data
     unsigned short flags;
 };
 // Hashes the fields selected by the flags.
-
-// From src/ThirdParty_Scaleform/0x009A0420_FUN_009A0420.cpp
-// FUNCTION: 0x009A0420
-unsigned __fastcall FUN_009A0420(unsigned char *p)
-{
-    HashData data;
-    data.a = *(unsigned *)(p + 0x48);
-    data.b = *(unsigned *)(p + 0x4c);
-    data.c = *(unsigned *)(p + 0x50);
-    data.d = p[0x54];
-    unsigned hash = Hash((unsigned char *)&data, 16);
-    unsigned *a = *(unsigned **)(p + 0x40);
-    StringView av = View(a);
-    unsigned h = FUN_0090F100(av.text, av.length, 0x1505) ^ hash;
-    unsigned *b = *(unsigned **)(p + 0x44);
-    StringView bv = View(b);
-    return FUN_0090F100(bv.text, bv.length, 0x1505) ^ h;
-}
 
 // From src/ThirdParty_Scaleform/0x009A0770_FUN_009A0770.cpp
 // FUNCTION: 0x009A0770

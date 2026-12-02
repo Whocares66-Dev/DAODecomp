@@ -10,27 +10,11 @@ template <> vector<unsigned>::size_type vector<unsigned>::size() const;
 }
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
-
-namespace Physics
-{
-class PhysicsObject
-{
-  public:
-    virtual ~PhysicsObject();
-    PhysicsScene *scene;
-    std::vector<unsigned int> actors;
-    ShapeRef FindShapeByName(void *);
-};
-} // namespace Physics
+#include "Physics/PhysicsObject.h"
+#include "Physics/PhysicsActor.h"
 
 #include "Physics/MemoryStream.h" // verified class header (tools/adopt.py)
-// Supply the static member declaration from 0x008377B0_Math_Vector4f_Copy.cpp
-// alongside the explicit Vector4f constructor in the shared header.
-#define explicit                                                                                                       \
-    static Vector4f *Copy(Vector4f *dst, const Vector4f *src);                                                         \
-    explicit
 #include "Math/Sphere.h"
-#undef explicit
 
 // the PhysX groups mask built from the description's bits (a plain 16-byte
 // value; copied through Vector4f::Copy)
@@ -49,26 +33,7 @@ namespace ECMemory
 {
 }
 
-namespace Physics
-{
-struct MeshFootprint
-{
-    void *p0;
-    int u4;
-    int u8;
-    int u0C;
-    int u10;
-    void *p14;
-    void *p18;
-    int u1C;
-    int u20;
-    void *p24;
-    void *p28;
-    int u2C;
-    int u30;
-    void *p34;
-};
-} // namespace Physics
+#include "Physics/MeshFootprint.h"
 
 struct DescOwner
 {
@@ -106,51 +71,6 @@ class ClothMeshFactory
 typedef void *(__thiscall *Fn0)(void *);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Physics
-{
-class PhysicsActor
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual unsigned int vf4C();
-    virtual void *vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60(PhysicsActor *a, int b);
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C(int a, PhysicsActor *b, float *c);
-    virtual NxActor *GetNxActor(unsigned a);
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C(unsigned int *f);
-    virtual void vf90(unsigned int *f);
-};
-} // namespace Physics
 
 struct Elem
 {
@@ -278,12 +198,12 @@ void Physics::PhysicsCloth::FreeMeshData()
 {
     if (footprint != 0)
     {
-        ::operator delete(footprint->p0);
-        ::operator delete(footprint->p14);
-        ::operator delete(footprint->p18);
-        ::operator delete(footprint->p24);
-        ::operator delete(footprint->p28);
-        ::operator delete(footprint->p34);
+        ::operator delete(footprint->verticesPosBegin);
+        ::operator delete(footprint->numVerticesPtr);
+        ::operator delete(footprint->indicesBegin);
+        ::operator delete(footprint->numIndicesPtr);
+        ::operator delete(footprint->parentIndicesBegin);
+        ::operator delete(footprint->numParentIndicesPtr);
         ::operator delete(footprint);
         footprint = 0;
     }
@@ -405,7 +325,8 @@ void Physics::PhysicsCloth::AttachToShapes()
             Elem *e = &GetElement(ev, i);
             if (e->type == 1)
             {
-                std::vector<unsigned int> *vec = &((PhysicsObject *)self->physicsObject)->actors;
+                std::vector<unsigned int> *vec =
+                    reinterpret_cast<std::vector<unsigned int> *>(&self->physicsObject->actors);
                 unsigned j = 0;
                 unsigned n = vec->size();
                 if (n > 0)

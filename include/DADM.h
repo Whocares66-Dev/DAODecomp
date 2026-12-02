@@ -62,6 +62,7 @@ class DADM
         bool Allocate(unsigned int size);
         PacketBuffer *Append(void *data, unsigned int length);
         ECBase::PoolString *ReadWString(ECBase::PoolString *out);
+        ECBase::ECString ReadWString();
         void WriteWString(const ECBase::PoolString &str);
         union {
             int unk0;
@@ -97,10 +98,10 @@ class DADM
         ECBase::ECString name08;
         ECBase::ECString name24;
         ECBase::ECString name40;
-        char pad_005C[4]; // +0x5C..+0x60
-        int unk60;        // +0x60: UpdateContentProgress 0x004A5980
-        char pad_0064[4]; // +0x64..+0x68
-        int unk68;        // +0x68: UpdateContentProgress 0x004A5980
+        int unk5C;         // +0x5C: ProcessPacket 0x004A8690 (0x004A8924)
+        int progress;      // +0x60: UpdateContentProgress 0x004A5980
+        int unk64;         // +0x64: ProcessPacket 0x004A8690 (0x004A8954)
+        int progressTotal; // +0x68: UpdateContentProgress 0x004A5980
     };
     // 0x5C bytes: ctor 0x004A5530, dtor 0x004A5380; FindMessageByRequestId
     // 0x004A5BA0 reads requestId at +0, StartQueuedDownloads 0x004A8440 the state
@@ -131,7 +132,10 @@ class DADM
 
     DADM();                  // 0x004A69B0
     DADM(const DADM &other); // 0x0048E840
-    ~DADM();                 // 0x00481CF0
+    // Inline, defined in OnlineFeatures' file after its out-of-line container members:
+    // ~OnlineFeatures 0x0048CE60 destroys the members itself; the out-of-line copy
+    // 0x00481CF0 is for OnlineFeatures' constructor unwinding.
+    ~DADM() throw();
 
     // Only methods whose signatures the exe settles with plain types are declared
     // (ret N and the argument reads, see the address library's signature rows);
@@ -205,70 +209,82 @@ class DADM
     void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses); // 0x004A8F70, ret 4
     void Update();                                                         // 0x004A9060
 
-    ECBase::ECString unk0; // +0x00: constructed by 0x004C0D90, copied by
-                           // 0x004C2510, destroyed by 0x004C0DB0 (tail jump)
-    int state;             // +0x1C: 1 in the constructor; OpenHeartBeatSocket 0x004A79F0
-                           // compares it with 2
-    unsigned char unk20;   // +0x20: copied as a byte (0x0048E87B)
-    unsigned char unk21;   // +0x21: 0 in the constructor
-    char pad_0022[2];      // +0x22: copied by nothing, written by nothing
+    ECBase::ECString documentsPath;    // +0x00: constructed by 0x004C0D90, copied by
+                                       // 0x004C2510, destroyed by 0x004C0DB0 (tail jump)
+    int state;                         // +0x1C: 1 in the constructor; OpenHeartBeatSocket 0x004A79F0
+                                       // compares it with 2
+    unsigned char offerResetRequested; // +0x20: copied as a byte (0x0048E87B)
+    unsigned char isBusy;              // +0x21: 0 in the constructor
+    char pad_0022[2];                  // +0x22: copied by nothing, written by nothing
     SOCKET
-    heartBeatSocket;      // +0x24: -1 (INVALID_SOCKET) in the constructor;
-                          // bind(heartBeatSocket, ..., 16) in OpenHeartBeatSocket
-    sockaddr address;     // +0x28: four dwords copied (0x0048E88F..0x0048E8A4); the
-                          // 16 bytes bind() takes
-    int addressLen;       // +0x38: 0x10 in the constructor (0x004A6ADA)
-    char heartbeat[12];   // +0x3C: dwords at +0x3C/+0x40 and a word at +0x44 copied
-                          // (0x0048E8AD..0x0048E8BD); 12 up to the next member
-    SOCKET controlSocket; // +0x48: one dword copied
-    char recvBuffer[256]; // +0x4C: `rep movsd` of 0x40 dwords (0x0048E8CD)
-    unsigned int unk14c;  // +0x14C: 0 in the constructor; ProcessReceivedData
-                          // compares it with 0 (0x004A8E73)
-    unsigned char unk150; // +0x150: 0 in the constructor
-    char pad_0151[3];     // +0x151
-    PacketBuffer *packet; // +0x154: copied as a dword; ProcessReceivedData reads
-                          // it (0x004A8E7B), PacketBuffer members called on it
-    unsigned char unk158, unk159, unk15a, unk15b, unk15c, unk15d, unk15e, unk15f, unk160, unk161, unk162, unk163,
-        unk164;                          // +0x158..+0x164: bytes (constructor 0x004A69FB..0x004A6A46,
-                                         // copied 0x0048E8F9..0x0048E99C)
-    char pad_0165[3];                    // +0x165
-    ECBase::ECDeque<unsigned int> queue; // +0x168: std::deque<unsigned int> copy constructor 0x0048E6D0 and
-                                         // destructor 0x0047C870; QueueCommand5 pushes a new PacketBuffer
-                                         // (operator new(0x10), 0x004A6D63) through push_back 0x0048DD20
+    heartBeatSocket;                    // +0x24: -1 (INVALID_SOCKET) in the constructor;
+                                        // bind(heartBeatSocket, ..., 16) in OpenHeartBeatSocket
+    sockaddr address;                   // +0x28: four dwords copied (0x0048E88F..0x0048E8A4); the
+                                        // 16 bytes bind() takes
+    int addressLen;                     // +0x38: 0x10 in the constructor (0x004A6ADA)
+    char heartbeat[12];                 // +0x3C: dwords at +0x3C/+0x40 and a word at +0x44 copied
+                                        // (0x0048E8AD..0x0048E8BD); 12 up to the next member
+    SOCKET controlSocket;               // +0x48: one dword copied
+    char recvBuffer[256];               // +0x4C: `rep movsd` of 0x40 dwords (0x0048E8CD)
+    unsigned int pendingPacketSize;     // +0x14C: 0 in the constructor; ProcessReceivedData
+                                        // compares it with 0 (0x004A8E73)
+    unsigned char hasPendingPacketSize; // +0x150: 0 in the constructor
+    char pad_0151[3];                   // +0x151
+    PacketBuffer *packet;               // +0x154: copied as a dword; ProcessReceivedData reads
+                                        // it (0x004A8E7B), PacketBuffer members called on it
+    // +0x158..+0x164: bytes (constructor 0x004A69FB..0x004A6A46, copied
+    // 0x0048E8F9..0x0048E99C)
+    unsigned char offerXmlRequestPending;      // +0x158
+    unsigned char entitlementRefreshPending;   // +0x159
+    unsigned char autoDownloadOffers;          // +0x15A
+    unsigned char autoDownloadNewEntitlements; // +0x15B
+    unsigned char autoDownloadOldEntitlements; // +0x15C
+    unsigned char autoInstall;                 // +0x15D
+    unsigned char installPromptInGame;         // +0x15E
+    unsigned char unk15f;                      // +0x15F
+    unsigned char optionsChanged;              // +0x160
+    unsigned char unk161;                      // +0x161
+    unsigned char contentOperationFailed;      // +0x162
+    unsigned char addInWarningShown;           // +0x163
+    unsigned char failureLimitReached;         // +0x164
+    char pad_0165[3];                          // +0x165
+    ECBase::ECDeque<unsigned int> queue;       // +0x168: std::deque<unsigned int> copy constructor 0x0048E6D0 and
+                                               // destructor 0x0047C870; QueueCommand5 pushes a new PacketBuffer
+                                               // (operator new(0x10), 0x004A6D63) through push_back 0x0048DD20
     // The ports: the constructor reads DAUGameTCPPort / DAUGameUDPPort from
     // HKLM\SOFTWARE\BioWare\Dragon Age (0x004A6AE1 RegOpenKeyExA; 0x00AED194,
     // 0x00AED174), clamping them to at most 0xFFFF; the defaults are 0x1F40 and
     // 0x1F41.
     unsigned int tcpPort;                              // +0x17C
     unsigned int udpPort;                              // +0x180
-    int unk184;                                        // +0x184: 0 in the constructor
-    int unk188;                                        // +0x188: 0 in the constructor
+    int disconnectCount;                               // +0x184: 0 in the constructor
+    int connectFailureCount;                           // +0x188: 0 in the constructor
     ECBase::ECDynArray<ContentEntry *> contentEntries; // +0x18C: ECDynArray<unsigned int> copy constructor
                                                        // 0x0048DE30; RemoveContentEntry 0x004A63D0
     ECBase::ECDynArray<MessageEntry *> messages;       // +0x19C: same; FindMessageByRequestId 0x004A5BA0
     ECBase::ECDynArray<OfferEntry *> offers;           // +0x1AC: same; AddRequestsForOfferEntries 0x004A8BC0
 };
 typedef char DADM_size[sizeof(DADM) == 0x1BC ? 1 : -1];
-typedef char DADM_off_unk0[offsetof(DADM, unk0) == 0 ? 1 : -1];
+typedef char DADM_off_documentsPath[offsetof(DADM, documentsPath) == 0 ? 1 : -1];
 typedef char DADM_off_state[offsetof(DADM, state) == 0x1C ? 1 : -1];
-typedef char DADM_off_unk20[offsetof(DADM, unk20) == 0x20 ? 1 : -1];
-typedef char DADM_off_unk21[offsetof(DADM, unk21) == 0x21 ? 1 : -1];
+typedef char DADM_off_offerResetRequested[offsetof(DADM, offerResetRequested) == 0x20 ? 1 : -1];
+typedef char DADM_off_isBusy[offsetof(DADM, isBusy) == 0x21 ? 1 : -1];
 typedef char DADM_off_heartBeatSocket[offsetof(DADM, heartBeatSocket) == 0x24 ? 1 : -1];
 typedef char DADM_off_address[offsetof(DADM, address) == 0x28 ? 1 : -1];
 typedef char DADM_off_addressLen[offsetof(DADM, addressLen) == 0x38 ? 1 : -1];
 typedef char DADM_off_heartbeat[offsetof(DADM, heartbeat) == 0x3C ? 1 : -1];
 typedef char DADM_off_controlSocket[offsetof(DADM, controlSocket) == 0x48 ? 1 : -1];
 typedef char DADM_off_recvBuffer[offsetof(DADM, recvBuffer) == 0x4C ? 1 : -1];
-typedef char DADM_off_unk14c[offsetof(DADM, unk14c) == 0x14C ? 1 : -1];
-typedef char DADM_off_unk150[offsetof(DADM, unk150) == 0x150 ? 1 : -1];
+typedef char DADM_off_pendingPacketSize[offsetof(DADM, pendingPacketSize) == 0x14C ? 1 : -1];
+typedef char DADM_off_hasPendingPacketSize[offsetof(DADM, hasPendingPacketSize) == 0x150 ? 1 : -1];
 typedef char DADM_off_packet[offsetof(DADM, packet) == 0x154 ? 1 : -1];
-typedef char DADM_off_unk158[offsetof(DADM, unk158) == 0x158 ? 1 : -1];
-typedef char DADM_off_unk164[offsetof(DADM, unk164) == 0x164 ? 1 : -1];
+typedef char DADM_off_offerXmlRequestPending[offsetof(DADM, offerXmlRequestPending) == 0x158 ? 1 : -1];
+typedef char DADM_off_failureLimitReached[offsetof(DADM, failureLimitReached) == 0x164 ? 1 : -1];
 typedef char DADM_off_queue[offsetof(DADM, queue) == 0x168 ? 1 : -1];
 typedef char DADM_off_tcpPort[offsetof(DADM, tcpPort) == 0x17C ? 1 : -1];
 typedef char DADM_off_udpPort[offsetof(DADM, udpPort) == 0x180 ? 1 : -1];
-typedef char DADM_off_unk184[offsetof(DADM, unk184) == 0x184 ? 1 : -1];
-typedef char DADM_off_unk188[offsetof(DADM, unk188) == 0x188 ? 1 : -1];
+typedef char DADM_off_disconnectCount[offsetof(DADM, disconnectCount) == 0x184 ? 1 : -1];
+typedef char DADM_off_connectFailureCount[offsetof(DADM, connectFailureCount) == 0x188 ? 1 : -1];
 typedef char DADM_off_contentEntries[offsetof(DADM, contentEntries) == 0x18C ? 1 : -1];
 typedef char DADM_off_messages[offsetof(DADM, messages) == 0x19C ? 1 : -1];
 typedef char DADM_off_offers[offsetof(DADM, offers) == 0x1AC ? 1 : -1];

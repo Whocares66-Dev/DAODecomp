@@ -20,331 +20,443 @@ static __forceinline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBa
 // FUNCTION: 0x004C9E30
 ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(int *type)
 {
+    enum ResourceType
+    {
+        ResType_None = -1,
+        ResType_RES = 0,
+        ResType_BMP = 1,
+        ResType_MVE = 2,
+        ResType_TGA = 3,
+        ResType_WAV = 4,
+        ResType_WFX = 5,
+        ResType_PLT = 6,
+        ResType_INI = 7,
+        ResType_MP3 = 8,
+        ResType_MPG = 9,
+        ResType_TXT = 10,
+        ResType_WMA = 11,
+        ResType_WMV = 12,
+        ResType_XMV = 13,
+        ResType_LOG = 14,
+        ResType_PLH = 2000,
+        ResType_TEX = 2001,
+        ResType_MDL = 2002,
+        ResType_THG = 2003,
+        ResType_FNT = 2005,
+        ResType_LUA = 2007,
+        ResType_SLT = 2008,
+        ResType_NSS = 2009,
+        ResType_NCS = 2010,
+        ResType_MOD = 2011,
+        ResType_ARE = 2012,
+        ResType_SET = 2013,
+        ResType_IFO = 2014,
+        ResType_WOK = 2016,
+        ResType_2DA = 2017,
+        ResType_TLK = 2018,
+        ResType_TXI = 2022,
+        ResType_GIT = 2023,
+        ResType_BTI = 2024,
+        ResType_UTI = 2025,
+        ResType_BTC = 2026,
+        ResType_UTC = 2027,
+        ResType_PCK = 2028,
+        ResType_DLG = 2029,
+        ResType_ITP = 2030,
+        ResType_BTT = 2031,
+        ResType_UTT = 2032,
+        ResType_DDS = 2033,
+        ResType_BTS = 2034,
+        ResType_UTS = 2035,
+        ResType_LTR = 2036,
+        ResType_GFF = 2037,
+        ResType_FAC = 2038,
+        ResType_BTE = 2039,
+        ResType_UTE = 2040,
+        ResType_BTD = 2041,
+        ResType_UTD = 2042,
+        ResType_BTP = 2043,
+        ResType_UTP = 2044,
+        ResType_DFT = 2045,
+        ResType_GIC = 2046,
+        ResType_GUI = 2047,
+        ResType_CSS = 2048,
+        ResType_CCS = 2049,
+        ResType_BTM = 2050,
+        ResType_UTM = 2051,
+        ResType_DWK = 2052,
+        ResType_PWK = 2053,
+        ResType_BTG = 2054,
+        ResType_UTG = 2055,
+        ResType_JRL = 2056,
+        ResType_SAV = 2057,
+        ResType_UTW = 2058,
+        ResType_4PC = 2059,
+        ResType_SSF = 2060,
+        ResType_HAK = 2061,
+        ResType_NWM = 2062,
+        ResType_BIK = 2063,
+        ResType_NDB = 2064,
+        ResType_PTM = 2065,
+        ResType_PTT = 2066,
+        ResType_BAK = 2067,
+        ResType_LST = 2068,
+        ResType_TPC = 2069,
+        ResType_MDX = 2070,
+        ResType_TXB = 2071,
+        ResType_VIS = 2072,
+        ResType_MAP = 2073,
+        ResType_FX = 2100,
+        ResType_XML = 2101,
+        ResType_MML = 2102,
+        ResType_LYT = 3000,
+        ResType_CUT = 3001,
+        ResType_RIM = 3002,
+        ResType_PTH = 3003,
+        ResType_BWM = 3005,
+        ResType_RSV = 3009,
+        ResType_SIG = 3010,
+        ResType_XBX = 3011,
+        ResType_APL = 3012,
+        ResType_LIP = 3028,
+        ResType_ALS = 3029,
+        ResType_XLS = 3300,
+        ResType_SVR = 3301,
+        ResType_FXO = 3302,
+        ResType_PNG = 3303,
+        ResType_ART = 3304,
+        ResType_JPG = 3305,
+        ResType_IDS = 9996,
+        ResType_ERF = 9997,
+        ResType_BIF = 9998,
+        ResType_KEY = 9999
+    };
+
     ECBase::ECString result;
     switch (*type)
     {
-    case -1:
+    case ResType_None:
         result.Assign(L"");
         break;
-    case 0:
+    case ResType_RES:
         result.Assign(L"res");
         break;
-    case 1:
+    case ResType_BMP:
         result.Assign(L"bmp");
         break;
-    case 2:
+    case ResType_MVE:
         result.Assign(L"mve");
         break;
-    case 3:
+    case ResType_TGA:
         result.Assign(L"tga");
         break;
-    case 4:
+    case ResType_WAV:
         result.Assign(L"wav");
         break;
-    case 5:
+    case ResType_WFX:
         result.Assign(L"wfx");
         break;
-    case 6:
+    case ResType_PLT:
         result.Assign(L"plt");
         break;
-    case 7:
+    case ResType_INI:
         result.Assign(L"ini");
         break;
-    case 8:
+    case ResType_MP3:
         result.Assign(L"mp3");
         break;
-    case 9:
+    case ResType_MPG:
         result.Assign(L"mpg");
         break;
-    case 10:
+    case ResType_TXT:
         result.Assign(L"txt");
         break;
-    case 0xb:
+    case ResType_WMA:
         result.Assign(L"wma");
         break;
-    case 0xc:
+    case ResType_WMV:
         result.Assign(L"wmv");
         break;
-    case 0xd:
+    case ResType_XMV:
         result.Assign(L"xmv");
         break;
-    case 0xe:
+    case ResType_LOG:
         result.Assign(L"log");
         break;
-    case 2000:
+    case ResType_PLH:
         result.Assign(L"plh");
         break;
-    case 0x7d1:
+    case ResType_TEX:
         result.Assign(L"tex");
         break;
-    case 0x7d2:
+    case ResType_MDL:
         result.Assign(L"mdl");
         break;
-    case 0x7d3:
+    case ResType_THG:
         result.Assign(L"thg");
         break;
-    case 0x7d5:
+    case ResType_FNT:
         result.Assign(L"fnt");
         break;
-    case 0x7d7:
+    case ResType_LUA:
         result.Assign(L"lua");
         break;
-    case 0x7d8:
+    case ResType_SLT:
         result.Assign(L"slt");
         break;
-    case 0x7d9:
+    case ResType_NSS:
         result.Assign(L"nss");
         break;
-    case 0x7da:
+    case ResType_NCS:
         result.Assign(L"ncs");
         break;
-    case 0x7db:
+    case ResType_MOD:
         result.Assign(L"mod");
         break;
-    case 0x7dc:
+    case ResType_ARE:
         result.Assign(L"are");
         break;
-    case 0x7dd:
+    case ResType_SET:
         result.Assign(L"set");
         break;
-    case 0x7de:
+    case ResType_IFO:
         result.Assign(L"ifo");
         break;
-    case 0x7e0:
+    case ResType_WOK:
         result.Assign(L"wok");
         break;
-    case 0x7e1:
+    case ResType_2DA:
         result.Assign(L"2da");
         break;
-    case 0x7e2:
+    case ResType_TLK:
         result.Assign(L"tlk");
         break;
-    case 0x7e6:
+    case ResType_TXI:
         result.Assign(L"txi");
         break;
-    case 0x7e7:
+    case ResType_GIT:
         result.Assign(L"git");
         break;
-    case 0x7e8:
+    case ResType_BTI:
         result.Assign(L"bti");
         break;
-    case 0x7e9:
+    case ResType_UTI:
         result.Assign(L"uti");
         break;
-    case 0x7ea:
+    case ResType_BTC:
         result.Assign(L"btc");
         break;
-    case 0x7eb:
+    case ResType_UTC:
         result.Assign(L"utc");
         break;
-    case 0x7ec:
+    case ResType_PCK:
         result.Assign(L"pck");
         break;
-    case 0x7ed:
+    case ResType_DLG:
         result.Assign(L"dlg");
         break;
-    case 0x7ee:
+    case ResType_ITP:
         result.Assign(L"itp");
         break;
-    case 0x7ef:
+    case ResType_BTT:
         result.Assign(L"btt");
         break;
-    case 0x7f0:
+    case ResType_UTT:
         result.Assign(L"utt");
         break;
-    case 0x7f1:
+    case ResType_DDS:
         result.Assign(L"dds");
         break;
-    case 0x7f2:
+    case ResType_BTS:
         result.Assign(L"bts");
         break;
-    case 0x7f3:
+    case ResType_UTS:
         result.Assign(L"uts");
         break;
-    case 0x7f4:
+    case ResType_LTR:
         result.Assign(L"ltr");
         break;
-    case 0x7f5:
+    case ResType_GFF:
         result.Assign(L"gff");
         break;
-    case 0x7f6:
+    case ResType_FAC:
         result.Assign(L"fac");
         break;
-    case 0x7f7:
+    case ResType_BTE:
         result.Assign(L"bte");
         break;
-    case 0x7f8:
+    case ResType_UTE:
         result.Assign(L"ute");
         break;
-    case 0x7f9:
+    case ResType_BTD:
         result.Assign(L"btd");
         break;
-    case 0x7fa:
+    case ResType_UTD:
         result.Assign(L"utd");
         break;
-    case 0x7fb:
+    case ResType_BTP:
         result.Assign(L"btp");
         break;
-    case 0x7fc:
+    case ResType_UTP:
         result.Assign(L"utp");
         break;
-    case 0x7fd:
+    case ResType_DFT:
         result.Assign(L"dft");
         break;
-    case 0x7fe:
+    case ResType_GIC:
         result.Assign(L"gic");
         break;
-    case 0x7ff:
+    case ResType_GUI:
         result.Assign(L"gui");
         break;
-    case 0x800:
+    case ResType_CSS:
         result.Assign(L"css");
         break;
-    case 0x801:
+    case ResType_CCS:
         result.Assign(L"ccs");
         break;
-    case 0x802:
+    case ResType_BTM:
         result.Assign(L"btm");
         break;
-    case 0x803:
+    case ResType_UTM:
         result.Assign(L"utm");
         break;
-    case 0x804:
+    case ResType_DWK:
         result.Assign(L"dwk");
         break;
-    case 0x805:
+    case ResType_PWK:
         result.Assign(L"pwk");
         break;
-    case 0x806:
+    case ResType_BTG:
         result.Assign(L"btg");
         break;
-    case 0x807:
+    case ResType_UTG:
         result.Assign(L"utg");
         break;
-    case 0x808:
+    case ResType_JRL:
         result.Assign(L"jrl");
         break;
-    case 0x809:
+    case ResType_SAV:
         result.Assign(L"sav");
         break;
-    case 0x80a:
+    case ResType_UTW:
         result.Assign(L"utw");
         break;
-    case 0x80b:
+    case ResType_4PC:
         result.Assign(L"4pc");
         break;
-    case 0x80c:
+    case ResType_SSF:
         result.Assign(L"ssf");
         break;
-    case 0x810:
+    case ResType_NDB:
         result.Assign(L"ndb");
         break;
-    case 0x811:
+    case ResType_PTM:
         result.Assign(L"ptm");
         break;
-    case 0x812:
+    case ResType_PTT:
         result.Assign(L"ptt");
         break;
-    case 0x813:
+    case ResType_BAK:
         result.Assign(L"bak");
         break;
-    case 0x814:
+    case ResType_LST:
         result.Assign(L"lst");
         break;
-    case 0x815:
+    case ResType_TPC:
         result.Assign(L"tpc");
         break;
-    case 0x819:
+    case ResType_MAP:
         result.Assign(L"map");
         break;
-    case 0x80d:
+    case ResType_HAK:
         result.Assign(L"hak");
         break;
-    case 0x80e:
+    case ResType_NWM:
         result.Assign(L"nwm");
         break;
-    case 0x80f:
+    case ResType_BIK:
         result.Assign(L"bik");
         break;
-    case 0x834:
+    case ResType_FX:
         result.Assign(L"fx");
         break;
-    case 0x835:
+    case ResType_XML:
         result.Assign(L"xml");
         break;
-    case 0x836:
+    case ResType_MML:
         result.Assign(L"mml");
         break;
-    case 0x818:
+    case ResType_VIS:
         result.Assign(L"vis");
         break;
-    case 0x817:
+    case ResType_TXB:
         result.Assign(L"txb");
         break;
-    case 0x816:
+    case ResType_MDX:
         result.Assign(L"mdx");
         break;
-    case 3000:
+    case ResType_LYT:
         result.Assign(L"lyt");
         break;
-    case 0xbb9:
+    case ResType_CUT:
         result.Assign(L"cut");
         break;
-    case 0xbc4:
+    case ResType_APL:
         result.Assign(L"apl");
         break;
-    case 0xbd5:
+    case ResType_ALS:
         result.Assign(L"als");
         break;
-    case 0xbba:
+    case ResType_RIM:
         result.Assign(L"rim");
         break;
-    case 0xbbb:
+    case ResType_PTH:
         result.Assign(L"pth");
         break;
-    case 0xbd4:
+    case ResType_LIP:
         result.Assign(L"lip");
         break;
-    case 0xbbd:
+    case ResType_BWM:
         result.Assign(L"bwm");
         break;
-    case 0xbc1:
+    case ResType_RSV:
         result.Assign(L"rsv");
         break;
-    case 0xbc2:
+    case ResType_SIG:
         result.Assign(L"sig");
         break;
-    case 0xbc3:
+    case ResType_XBX:
         result.Assign(L"xbx");
         break;
-    case 0xce4:
+    case ResType_XLS:
         result.Assign(L"xls");
         break;
-    case 0xce5:
+    case ResType_SVR:
         result.Assign(L"svr");
         break;
-    case 0xce6:
+    case ResType_FXO:
         result.Assign(L"fxo");
         break;
-    case 0xce7:
+    case ResType_PNG:
         result.Assign(L"png");
         break;
-    case 0xce8:
+    case ResType_ART:
         result.Assign(L"art");
         break;
-    case 0xce9:
+    case ResType_JPG:
         result.Assign(L"jpg");
         break;
-    case 0x270c:
+    case ResType_IDS:
         result.Assign(L"ids");
         break;
-    case 9999:
+    case ResType_KEY:
         result.Assign(L"key");
         break;
-    case 0x270e:
+    case ResType_BIF:
         result.Assign(L"bif");
         break;
-    case 0x270d:
+    case ResType_ERF:
         result.Assign(L"erf");
         break;
     default:
@@ -438,4 +550,17 @@ const ECBase::ECString &ECFileAccess::Aliases::Find(const ECBase::ECString &name
         }
     }
     return g_emptyString;
+}
+
+// From src/Core/ECString.cpp (formerly ECBase::ECString::HasExtensionOfThree)
+// FUNCTION: 0x004CA910
+int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
+{
+    if (name->GetLength() > 4)
+    {
+        unsigned idx = name->GetLength() - 4;
+        if (name->CharAt(idx) == L'.')
+            return 1;
+    }
+    return 0;
 }

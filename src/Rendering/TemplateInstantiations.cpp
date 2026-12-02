@@ -1,15 +1,27 @@
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObject.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/MaterialParam.h" // verified class header (tools/adopt.py)
 #include "Graphics/TemplateShaderParam.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <vector>
+#include <new>
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
-#include "Multithreading/Mutex.h"          // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/ObjectNodeEmitterMesh.h"
+#include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
+#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DBatch.h"
+#include "TexManager/TextureManager.h"
+#include "Resources.h"
 
 namespace Math
 {
@@ -20,266 +32,16 @@ template <class T> Graphics::MaterialObjectInstance::IParameterValueProvider<T>:
 {
 }
 
-namespace Math
-{
-struct VectorUA4f;
-}
-namespace ECBase
-{
-template <class T> struct ECDynArray;
-}
-namespace Core
-{
-template <class K, class V> struct Map
-{
-    void Find(void *result, K *key);
-};
-} // namespace Core
+extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Graphics
-{
-
-struct Iterator
-{
-    int *volatile arr;
-    char *volatile index;
-    __forceinline ECBase::ECDynArray<Math::VectorUA4f> *operator*() const
-    {
-        char *n;
-        int *a = arr;
-        if (a)
-        {
-            n = index;
-        }
-        else
-        {
-            _invalid_parameter_noinfo();
-            n = index;
-        }
-        if (n == (char *)a[1])
-            _invalid_parameter_noinfo();
-        return (ECBase::ECDynArray<Math::VectorUA4f> *)(n + 0x10);
-    }
-};
-struct FindResult
-{
-    Iterator it;
-    bool found;
-};
-
-struct MaterialObject
-{
-    char pad0[0x90];
-    Core::Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults;
-    ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(void *param_1);
-};
-} // namespace Graphics
-
-class GFxMovieView;
-
-template <class T> class GPtr
-{
-  public:
-    GPtr() : pObject(0)
-    {
-    }
-    ~GPtr()
-    {
-        if (pObject)
-        {
-            void **vt = *(void ***)((char *)pObject + 8);
-            ((void(__fastcall *)(void *, int))vt[1])(pObject, 0);
-        }
-    }
-    T *pObject;
-};
-
-namespace Multithreading
+// the exe calls these out of line (one folded body each for the 0x10-byte
+// elements)
+template <> ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::ECDynArray(unsigned int);
+template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
 {
 }
-
-class GuiMovieEntry
-{
-  public:
-    GPtr<GFxMovieView> first;
-    int unk4;
-    Multithreading::SynchSafePointer<int> safePtr;
-    ~GuiMovieEntry();
-};
-
-namespace GraphicsStructures
-{
-
-class MeshParticle;
-
-template <class T> class ObjectNodeEmitterMesh
-{
-  public:
-    ObjectNodeEmitterMesh(void *owner, void *blueprint);
-    static void *operator new(unsigned int, void *p)
-    {
-        return p;
-    }
-    static void operator delete(void *, void *)
-    {
-    }
-};
-
-class ObjectNodeEmitterBlueprint
-{
-  public:
-    static void *ConstructMeshNode(void *memory, void *owner, void *blueprint);
-};
-
-} // namespace GraphicsStructures
-
-namespace D3DDriver
-{
-
-class D3DDevice
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual int CreateDrawBuffer(void *indexBuffer, void *batch, int a, int b, int c, int d, int e, void *vertexDecl,
-                                 int f, int g, int h);
-    int CreateBatch(void *indexBuffer, void *batch, void *vertexDecl)
-    {
-        return CreateDrawBuffer(indexBuffer, batch, 0x600, 0, 0, 0, 0, vertexDecl, 0x400, 0, 1);
-    }
-};
-
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual D3DDevice *GetDevice();
-};
-
-} // namespace D3DDriver
-
-namespace GraphicsStructures
-{
-
-class ObjectNodeEmitterSprite : public ObjectNode
-{
-  public:
-    virtual ~ObjectNodeEmitterSprite();
-    int GetVertexStride();
-};
-
-class SpriteParticle;
-
-class IfaceAt180
-{
-  public:
-    virtual void Notify180();
-};
-
-template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite, public IfaceAt180
-{
-  public:
-    bool CreateDrawBatch(void *declaration);
-};
-
-} // namespace GraphicsStructures
-
-struct VertexPool
-{
-    int pad[0x24 / 4];
-    void *vb24;
-    void *vb28;
-};
-extern VertexPool *g_particleStandardVertexPool;
-
-template <> std::vector<Math::Float4>::vector(size_type);
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-
-namespace Multithreading
-{
-template <class T> class SynchSafePointerT
-{
-  public:
-    SynchSafePointerT(void *object);
-};
-} // namespace Multithreading
-
-namespace Resources
-{
-class Resources
-{
-  public:
-    void *Data();
-};
-} // namespace Resources
-
-namespace TexManager
-{
-class TextureManager
-{
-  public:
-    static void *GetResourceTexture(void *out, void *resource);
-};
-} // namespace TexManager
-
-namespace Multithreading
-{
-}
-
-namespace Core
-{
-template <class T> class VectorBase
-{
-  public:
-    int pad[4];
-    template <class U> void VectorRemoveValue(U &value);
-};
-} // namespace Core
-
-namespace D3DDriver
-{
-class D3DResetable;
-class D3DGraphicsDriver
-{
-  public:
-    int pad0[0x174 / 4];
-    Core::VectorBase<D3DResetable *> resetables;
-    Multithreading::Mutex resetablesMutex;
-    void UnregisterResetable(D3DResetable *resetable);
-};
-} // namespace D3DDriver
+template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
+template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
 // From
 // src/Rendering/0x004F25D0_Graphics_MaterialObjectInstance_IParameterValueProvider_IParameterValueProvider.cpp
@@ -287,26 +49,32 @@ class D3DGraphicsDriver
 template Graphics::MaterialObjectInstance::IParameterValueProvider<
     ECBase::ECDynArray<Math::VectorUA4f> >::~IParameterValueProvider();
 
+// Find's body is visible here, as the original unit's template gave it (one
+// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
+// keeps the found node in a register across the call only so.
+template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
+{
+    Iterator result;
+    typename Tree::iterator found(entries.find(key));
+    const typename Tree::iterator end(entries.end());
+    if (found != end)
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
 // From
 // src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF730
-ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
+ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     param_1 = (void *)names->FindId(param_1);
-    FindResult r;
-    vector4ArrayDefaults.Find(&r, (unsigned int *)&param_1);
-    if (r.found)
-    {
-        return *r.it;
-    }
-    return 0;
-}
-
-// From src/Rendering/0x00528F30_GuiMovieEntry_GuiMovieEntry.cpp
-// FUNCTION: 0x00528F30
-GuiMovieEntry::~GuiMovieEntry()
-{
+    Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
+        vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
+    return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
 }
 
 // From src/Rendering/0x0053F3D0_GraphicsStructures_Array_Array.cpp
@@ -327,7 +95,16 @@ template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initia
 // FUNCTION: 0x00560080
 void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, void *owner, void *blueprint)
 {
-    return new (memory) ObjectNodeEmitterMesh<MeshParticle>(owner, blueprint);
+    return new (memory) ObjectNodeEmitterMesh<MeshParticle>(static_cast<Object *>(owner),
+                                                            static_cast<ObjectNodeBlueprint *>(blueprint));
+}
+
+// the particle pool's indexed batch: the arguments are evaluated before the
+// call's constant pushes (the exe keeps the zero in a register for them)
+static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
+                                                          void *streams, void *declaration)
+{
+    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
 }
 
 // From
@@ -335,37 +112,35 @@ void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *me
 // FUNCTION: 0x005861A0
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
 {
-    ReleaseDrawBatch();
-    int stride = GetVertexStride();
-    float elem[4];
-    *(void **)&elem[0] = g_particleStandardVertexPool->vb24;
-    *(int *)&elem[1] = 0;
-    *(int *)&elem[2] = 0;
-    *(int *)&elem[3] = stride;
-    std::vector<Math::Float4> batch(0);
-    batch.push_back(*reinterpret_cast<const Math::Float4 *>(elem));
-    D3DDriver::D3DDevice *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
-    drawBatch = (Graphics::Batch *)device->CreateBatch(g_particleStandardVertexPool->vb28, &batch, declaration);
+    this->ReleaseDrawBatch();
+    int stride = this->GetVertexStride();
+    D3DDriver::VertexStreamBinding elem;
+    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->unk24);
+    elem.number = 0;
+    elem.offset = 0;
+    elem.stride = stride;
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    batch.push_back(elem);
+    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    this->drawBatch =
+        CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->unk28), &batch, declaration);
     return true;
 }
 
-template class GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>;
+template bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
+    void *declaration);
 
 // From
 // src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
 // FUNCTION: 0x00845BE0
-void *TexManager::TextureManager::GetResourceTexture(void *out, void *resource)
+TexManager::TextureManager::TexturePtr TexManager::TextureManager::GetResourceTexture(Resources *resource)
 {
-    volatile int tmp = 0;
-    void *d = ((Resources::Resources *)resource)->Data();
+    void *d = resource->Data();
     if (d == 0)
     {
-        ((Multithreading::SynchSafePointerT<int> *)out)->Multithreading::SynchSafePointerT<int>::SynchSafePointerT(0);
-        return out;
+        return TexturePtr(0);
     }
-    d = ((Resources::Resources *)resource)->Data();
-    ((Multithreading::SynchSafePointer<void> *)out)->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(d);
-    return out;
+    return *static_cast<TexturePtr *>(resource->Data());
 }
 
 // From
@@ -374,6 +149,6 @@ void *TexManager::TextureManager::GetResourceTexture(void *out, void *resource)
 void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
 {
     resetablesMutex.Lock(-1);
-    resetables.VectorRemoveValue(resetable);
+    resetables.RemoveValue(resetable);
     resetablesMutex.Unlock();
 }

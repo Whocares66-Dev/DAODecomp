@@ -21,7 +21,7 @@ class FloatyData
     virtual void vf##n##7();                                                                                           \
     virtual void vf##n##8();                                                                                           \
     virtual void vf##n##9();
-class CCObject;
+class CCCreature;
 class FloatyTarget
 {
   public:
@@ -29,7 +29,7 @@ class FloatyTarget
     virtual void vf01();
     virtual void vf02();
     virtual void vf03();
-    virtual CCObject *vf04(); // OffscreenIndicatorFloaty::Update reads the target object here
+    virtual CCCreature *GetCreature();
     virtual void vf05();
     virtual void vf06();
     virtual void vf07();
@@ -61,6 +61,6 @@ class ActionBarFloaty : public Floaty
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
     int pad4C;
-    float unk50;
-    bool unk54;
+    float lastProgress;
+    bool lastProgressWasInterrupted;
 };

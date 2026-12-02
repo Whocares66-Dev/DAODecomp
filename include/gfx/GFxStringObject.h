@@ -22,6 +22,10 @@ class GASStringObject : public GASObject
     GASStringObject(GASStringContext *scArg) : GASObject(), Value(scArg->GetBuiltin(GASBuiltin_empty_))
     {
     }
+    GASStringObject(GASStringContext *psc, GASObject *pprototype) : GASObject(), Value(psc->GetBuiltin(GASBuiltin_empty_))
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASStringObject(GASEnvironment *penv);
     GASStringObject(GASEnvironment *penv, const GASString &val);
 
@@ -80,6 +84,7 @@ class GASStringCtorFunction : public GASCFunctionObject
     static void StringFromCharCode(const GASFnCall &fn);
 
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B5AB0
     GASStringCtorFunction(GASStringContext *psc);
 
     virtual GASObject *CreateNewObject(GASStringContext *psc) const;

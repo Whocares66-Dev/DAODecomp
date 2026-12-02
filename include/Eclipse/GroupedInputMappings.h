@@ -94,16 +94,23 @@ class GroupedInputMappings : public SmartData::SmartObject
     void AddMapping(const ECBase::ECString &name, unsigned int *state, ECBase::ECString *text,
                     bool *flag); // 0x00894BB0
     void AddMapping(const ECBase::ECString &name, unsigned int *state, const ECBase::ECString &text,
-                    const bool &flag);                        // 0x00894BB0
-    void ClearKeys();                                         // 0x00893D70
-    GroupedInputs *GetAction(ECBase::ECString key);           // 0x00894630
-    void *GetKeyText(const ECBase::ECString &name);           // 0x00894710
-    bool HandleMessage_DisableKeyRemappingMessage(void *msg); // 0x00894880
-    bool HandleMessage_EnableKeyRemappingMessage(void *msg);  // 0x008947F0
-    bool HandleRawInput(unsigned int param);                  // 0x00894ED0
-    void RegisterHandler_DisableKeyRemappingMessage();        // 0x00894970
-    void RegisterHandler_EnableKeyRemappingMessage();         // 0x008948F0
-    void RegisterHandler_RawInputMessage();                   // 0x00895090
+                    const bool &flag); // 0x00894BB0
+    void AddMapperEntry(const unsigned int &key, const unsigned int &state, const ECBase::ECString &text,
+                        const bool &flag);                                                     // 0x00892820
+    void BindWithModifierVariants(const InputWord &key, const int &input, bool withModifiers); // 0x00892850
+    void BindPairWithModifierVariants(const InputWord &first, const InputWord &second, const int &input,
+                                      bool withModifiers);                                  // 0x00892DC0
+    void AddBinding(const InputWord &key, const int &input);                                // 0x008937D0
+    void AddBindingPair(const InputWord &first, const InputWord &second, const int &input); // 0x008937F0
+    void ClearKeys();                                                                       // 0x00893D70
+    GroupedInputs *GetAction(ECBase::ECString key);                                         // 0x00894630
+    void *GetKeyText(const ECBase::ECString &name);                                         // 0x00894710
+    bool HandleMessage_DisableKeyRemappingMessage(void *msg);                               // 0x00894880
+    bool HandleMessage_EnableKeyRemappingMessage(void *msg);                                // 0x008947F0
+    bool HandleRawInput(unsigned int param);                                                // 0x00894ED0
+    void RegisterHandler_DisableKeyRemappingMessage();                                      // 0x00894970
+    void RegisterHandler_EnableKeyRemappingMessage();                                       // 0x008948F0
+    void RegisterHandler_RawInputMessage();                                                 // 0x00895090
     bool SetKey(const ECBase::ECString &key, unsigned int *id, int value,
                 bool flag);                                // 0x00894CC0
     void LoadFromConfig(const ECBase::ECString &fileName); // 0x00895580

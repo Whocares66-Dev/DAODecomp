@@ -17,6 +17,24 @@ static __forceinline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const 
     arr.push_back(val);
 }
 
+// File-local helper in CharGenMorphConfig.cpp (called directly by
+// GUI::CharGenMorphConfig::HandleElement 0x00800B20). Non-address-taken
+// internal linkage enables VC8's intra-TU parameter-homing optimization.
+// FUNCTION: 0x007FFD70
+static int __cdecl LookupKeyword(const GUI::CharGenMorphConfig::KeywordEntry *entries, int count, const wchar_t *key)
+{
+    for (int i = 0; i < count; ++i)
+    {
+        const wchar_t *name = entries[i].keyword;
+        if (name && CompareElementName(key, name) == 0)
+        {
+            return entries[i].value;
+        }
+    }
+
+    return 0;
+}
+
 // FUNCTION: 0x00800B20
 void GUI::CharGenMorphConfig::HandleElement(const wchar_t *name, const wchar_t **atts, int count)
 {

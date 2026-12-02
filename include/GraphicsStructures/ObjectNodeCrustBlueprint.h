@@ -9,6 +9,14 @@ namespace GraphicsStructures
 class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsCrust()
+    {
+        return true;
+    } // slot 20: the class test (Stub::ReturnTrue 0x004137C0)
+    virtual ObjectNodeBlueprint *GetCrustBlueprint()
+    {
+        return this;
+    } // slot 35: the class cast (Stub::ReturnThis 0x0079AF30)
     virtual ~ObjectNodeCrustBlueprint()
     {
     } // 0x0058C5D0
@@ -22,5 +30,9 @@ class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *InstantiateHook(void **cursor, void *a2, Object *owner, Object *target, void *a5,
                                         void *a6); // slot 42, 0x005B3180
     int hookId;                                    // +0x130
+    // inline in ModelHierarchyReader::ReadCrustBlueprint 0x00591460: no hook yet
+    ObjectNodeCrustBlueprint() : hookId(-1)
+    {
+    }
 };
 } // namespace GraphicsStructures

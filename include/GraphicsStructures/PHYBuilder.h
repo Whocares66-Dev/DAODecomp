@@ -1,5 +1,7 @@
 #pragma once
 #include <xmmintrin.h>
+#include "Math/Vector4f.h"
+class Quaternion;
 #include "Multithreading/SynchSafePointer.h"
 // The PHY file reader's builder interface: 78 slots, named by the address
 // library; the matched overrides in PHYToXMLBuilder (and PHYToBlueprintBuilder)
@@ -61,21 +63,21 @@ class PHYBuilder
     virtual void SetD6LinearMotion(int a, int b, int c) = 0;
     virtual void SetD6SwingMotion(int a, int b) = 0;
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion) = 0;
-    virtual void SetD6LinearLimit(float *desc) = 0;
+    virtual void SetD6LinearLimit(const Math::Vector4f &desc) = 0;
     virtual void SetD6SwingLimits(float *a, float *b) = 0;
     virtual void SetD6TwistLimits(float *a, float *b) = 0;
-    virtual void SetD6DriveOrientation(const float *orientation) = 0;
-    virtual void SetD6DrivePosition(const __m128 *position) = 0;
+    virtual void SetD6DriveOrientation(const Quaternion &orientation) = 0;
+    virtual void SetD6DrivePosition(const Math::Vector4f &position) = 0;
     virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
                             float forceLimit) = 0;
-    virtual void SetD6DriveLinearVelocity(const __m128 &v) = 0;
-    virtual void SetD6DriveAngularVelocity(const __m128 *v) = 0;
+    virtual void SetD6DriveLinearVelocity(const Math::Vector4f &v) = 0;
+    virtual void SetD6DriveAngularVelocity(const Math::Vector4f &v) = 0;
     virtual void SetD6Projection(unsigned int projectionMode, float distance, float angle) = 0;
     virtual void SetD6GearRatio(float gearRatio) = 0;
     virtual void SetD6Flags(int value) = 0;
     virtual void SetDistanceLimits(float a, float b) = 0;
     virtual void SetDistanceFlags(unsigned flags) = 0;
-    virtual void SetDistanceSpring(void *param) = 0;
+    virtual void SetDistanceSpring(const Math::Vector4f &param) = 0;
     virtual void SetPulleyPoints(const __m128 *a, const __m128 *b) = 0;
     virtual void SetPulleyDistance(float distance) = 0;
     virtual void SetPulleyStiffness(float v) = 0;
@@ -84,16 +86,16 @@ class PHYBuilder
     virtual void SetPulleyFlags(unsigned int flags) = 0;
     virtual void SetRevoluteLimits(float *a, float *b) = 0;
     virtual void SetRevoluteProjection(int mode, float a, float b) = 0;
-    virtual void SetRevoluteSpring(void *param) = 0;
+    virtual void SetRevoluteSpring(const Math::Vector4f &param) = 0;
     virtual void SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin) = 0;
     virtual void SetRevoluteFlags(unsigned flags) = 0;
-    virtual void SetSphericalSwingAxis(void *param) = 0;
+    virtual void SetSphericalSwingAxis(const Math::Vector4f &param) = 0;
     virtual void SetSphericalProjectionMode(float value, int mode) = 0;
     virtual void SetSphericalTwistLimits(float *a, float *b) = 0;
-    virtual void SetSphericalSwingLimit(void *param) = 0;
-    virtual void SetSphericalTwistSpring(void *param) = 0;
-    virtual void SetSphericalSwingSpring(void *param) = 0;
-    virtual void SetSphericalJointSpring(void *param) = 0;
+    virtual void SetSphericalSwingLimit(const Math::Vector4f &param) = 0;
+    virtual void SetSphericalTwistSpring(const Math::Vector4f &param) = 0;
+    virtual void SetSphericalSwingSpring(const Math::Vector4f &param) = 0;
+    virtual void SetSphericalJointSpring(const Math::Vector4f &param) = 0;
     virtual void SetSphericalFlags(unsigned flags) = 0;
 };
 } // namespace GraphicsStructures

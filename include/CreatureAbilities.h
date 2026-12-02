@@ -1,4 +1,5 @@
 #pragma once
+#include "Elem8.h"
 // CreatureAbilities: a creature's abilities, quickbars and chains (0x1B4 bytes,
 // constructor 0x0062E460). sizeof 0x1B4 (structs.csv / matched files), 0
 // virtual slots own, 0 overrides.
@@ -12,7 +13,7 @@
 class AbilityGUIInfo;
 class AbilityInstance;
 class CCCreature;
-class Elem8;
+typedef ECBase::ECDynArray<Elem8> QueuedAbilityList;
 class QuickslotEntry;
 namespace ECBase
 {
@@ -43,7 +44,7 @@ class CreatureAbilities
     bool HasQuickslotFor(int abilityId, ECBase::ECString *itemTag); // 0x0062ACA0
     int NextFreeQuickslot(int from);                                // 0x0062AD80
     void RebuildMovieQuickSlots();                                  // 0x0062E680
-    void RefreshReadyFlags(std::vector<Elem8> *list);               // 0x0062E7D0
+    void RefreshReadyFlags(QueuedAbilityList *list);                // 0x0062E7D0
     void RemoveAbility(int abilityId, int type, void *tag);         // 0x0062CF60
     void RemoveInstancesFromStats(unsigned int abilityType,
                                   void *creature); // 0x0062A980
@@ -51,8 +52,10 @@ class CreatureAbilities
                              ECBase::ECString *itemTag); // 0x0062BFA0
     void SaveQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062B1E0
     void SetInstanceError(int abilityId, int errorStrRef,
-                          ECBase::ECString *itemTag);    // 0x0062AFD0
-    ~CreatureAbilities();                                // 0x0062D380
+                          ECBase::ECString *itemTag); // 0x0062AFD0
+    ~CreatureAbilities();                             // 0x0062D380
+    // 0x0062B020 (<int, QuickslotEntry *>): deletes every value, then clears the map; the map in ecx
+    template <class K, class V> static void __fastcall DeleteAndClearMap(std::map<K, V> &map);
     ECBase::ECString GetModuleOverrideListWithCurrent(); // 0x0062A560
     void LoadQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId,
@@ -74,7 +77,7 @@ class CreatureAbilities
     SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > skillChains;    // +0xE8 structs.csv
     ECBase::ECString moduleList;                                                // +0x104
     ECBase::ECString moduleOverrideList;                                        // +0x120
-    ECBase::ECDynArray<unsigned long long> lastQueuedAbilities;                 // +0x13C
+    QueuedAbilityList lastQueuedAbilities;                                      // +0x13C
     Map<int, QuickslotEntry *> quickbars[5];                                    // +0x14C
     int activeQuickbar;                                                         // +0x1B0
 };

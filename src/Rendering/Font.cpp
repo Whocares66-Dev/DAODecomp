@@ -1,8 +1,10 @@
 #include "GraphicsStructures/Font.h"
+#include "Graphics/Batch.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include <new>
 #include "VC8StringOperations.h"
+#include "XMLParser2/IXMLParser.h"
 template <> std::wstring &std::wstring::append(const wchar_t *);
 #undef DrawText
 
@@ -11,23 +13,16 @@ namespace Graphics
 void *GetSubmitDriver();
 }
 
-class XMLParserBase
-{
-  public:
-    virtual ~XMLParserBase();
-    virtual void Parse();
-};
-
 extern int DAT_00af046c;
 
 namespace XMLParser2
 {
-void __cdecl DestroyXMLParser(XMLParserBase *parser);
+void __cdecl DestroyXMLParser(XMLParser2::IXMLParser *parser);
 }
 
 namespace XMLParser2
 {
-void *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 }
 
 extern wchar_t *DAT_00C3190C;
@@ -106,12 +101,12 @@ GraphicsStructures::Font::~Font()
 void GraphicsStructures::Font::Flush(void *context)
 {
     glyphBatch->UnlockVertexBuffer();
-    if (glyphBatch->G2DA::GetColumnCount() != 0)
+    if (glyphBatch->GetVertexCount() != 0)
     {
         static ECBase::ECString s_defaultSemantic(L"Default");
         material->SelectSemantic(&s_defaultSemantic);
-        glyphBatch->GetDword_0x28()->Slot2(glyphBatch->G2DA::GetColumnCount());
-        material->Slot2(glyphBatch->GetDword_0x28(), context, 1);
+        glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
+        material->Slot2(glyphBatch->GetBatch(), context, 1);
     }
 }
 
@@ -138,7 +133,7 @@ void GraphicsStructures::Font::LoadDefinition()
     Resources res = Resources::Find(&name, DAT_00af046c);
     if (res.resource != 0)
     {
-        XMLParserBase *parser = (XMLParserBase *)XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         FontBuilderStorage builder(parser, this);
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
@@ -156,9 +151,10 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
         {
             CreateMaterialInstance(s_defaultMaterialName);
         }
-        if (*(int *)((char *)text + 0x14) != 0 && s_drawEnabled != 0)
+        if (!static_cast<const ECBase::ECString *>(text)->empty() && s_drawEnabled != 0)
         {
-            glyphBatch->AddText(text, x, y, colour);
+            glyphBatch->AddText(*static_cast<const ECBase::ECString *>(text), x, y,
+                                reinterpret_cast<const float *>(colour));
         }
     }
 }

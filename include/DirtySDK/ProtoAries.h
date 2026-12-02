@@ -2,7 +2,7 @@
 // DirtySDK ProtoAries: the Aries message protocol over ProtoSSL/sockets, with
 // its signing and RC4 layer. All __cdecl. Read from the exe; the signatures
 // were read from the instructions and the call sites (parameter names are
-// descriptive). Functions that take values in registers (LTCG register
+// descriptive). Functions that take values in registers (custom register
 // conventions) cannot be declared in C++; they are listed at the end.
 
 namespace DirtySDK

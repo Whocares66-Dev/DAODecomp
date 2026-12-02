@@ -124,10 +124,10 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage(const CharGenAs
     ObjectId creator = module->CGameObject_data.Get();
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
-    event->SetObject(0, message.field4);
+    event->SetObject(0, message.creatureId);
     event->type = 0x32;
-    event->SetInteger(0, message.field8);
-    event->SetInteger(1, message.fieldC);
+    event->SetInteger(0, message.attributeId);
+    event->SetInteger(1, message.attributeDelta);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
 }
@@ -141,9 +141,9 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage(const CharGenAssi
         ObjectId creator = module->CGameObject_data.Get();
         CScriptEvent *event = new CScriptEvent();
         event->creator = creator;
-        event->SetObject(0, message.unk4);
+        event->SetObject(0, message.creatureId);
         event->type = 0x33;
-        event->SetInteger(0, message.unk8);
+        event->SetInteger(0, message.abilityId);
         event->SetInteger(1, message.unkC);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
         return true;
@@ -215,3 +215,103 @@ GUICharGenBase::GUICharGenBase(const ECBase::ECString &name, int behaviourMask)
 }
 
 } // namespace GUI
+
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "SmartData/TokenManager.h"
+namespace GUI
+{
+void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
+}
+static __forceinline void SendTelemetry()
+{
+    ECBase::ECString zero("0");
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
+}
+static __forceinline void ClearCreature(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
+    tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x007FCA90
+bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessage &message)
+{
+    CCModule *mod = g_clientExoApp->GetModule();
+    if (mod != 0)
+    {
+        if (message.isLevelUp == 0)
+        {
+            GameModeController *h = g_clientExoApp->gameModeController;
+            GameMode *d = h->modes[9];
+            GameModeLoadingData *g = new GameModeLoadingData(7, &static_cast<GameModeLoading *>(d)->arrivalPoint);
+            g_clientExoApp->SetGameMode(9, 1, g);
+        }
+        else
+        {
+            if (message.creatureId == g_clientExoApp->GetParty()->GetHero() && message.unkC == 1)
+            {
+                SendTelemetry();
+            }
+        }
+        ObjectId attr = mod->CGameObject_data.Get();
+        CScriptEvent *ev = new CScriptEvent();
+        ev->creator = attr;
+        ev->SetObject(0, message.creatureId);
+        ev->type = 0x3b;
+        ev->SetInteger(0, message.isLevelUp);
+        ev->SetInteger(1, message.unkC);
+        g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
+        if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
+        {
+            if (g_clientExoApp->GetParty() != 0)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                CCCreature *cr = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+                if (cr != 0)
+                {
+                    if (!cr->canLevelUp.Get() && message.creatureId == g_clientExoApp->GetParty()->GetHero() &&
+                        message.unkC == 1)
+                    {
+                        if (message.isLevelUp != 0)
+                        {
+                            g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
+                            goto L12;
+                        }
+                    }
+                    else
+                    {
+                        if (message.isLevelUp != 0)
+                            goto end;
+                    }
+                    g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
+                    IGUISystem *gs = g_clientExoApp->guiSystem;
+                    if (gs != 0)
+                    {
+                        GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(1));
+                        if (sc != 0 && sc->paperdoll110 != 0)
+                        {
+                            sc->paperdoll110->UpdateCharacterPortrait();
+                            GUI::WriteHeroStatsXml(sc->paperdoll110);
+                        }
+                    }
+                }
+            }
+        }
+    L12:
+        if (message.isLevelUp == 0)
+            g_clientExoApp->aiMaster->Update(0);
+    }
+end:
+    ClearCreature(L"CharGenCreature");
+    return true;
+}

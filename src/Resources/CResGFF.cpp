@@ -14,13 +14,9 @@ inline Resources::~Resources()
 
 void operator delete(void *p) throw();
 
-struct Elem12
-{
-    int a, b, c;
-};
-
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
+// One 12-byte record of the structs table or the fields table.
 struct CResGFFEntry
 {
     unsigned int type;
@@ -43,22 +39,22 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
     return 0;
 }
 
-struct Label
-{
-    int a[4];
-};
-
 // From src/Resources/0x00689900_CResGFF_CResGFF.cpp
 // FUNCTION: 0x00689900
 CResGFF::CResGFF(void *source)
-    : unk4(((CResGFF *)source)->unk4), unk8(((CResGFF *)source)->unk8), unkC(((CResGFF *)source)->unkC),
-      unk10(((CResGFF *)source)->unk10), unk14(((CResGFF *)source)->unk14), unk18(((CResGFF *)source)->unk18),
-      unk1C(((CResGFF *)source)->unk1C), unk20(((CResGFF *)source)->unk20), unk24(((CResGFF *)source)->unk24),
-      unk28(((CResGFF *)source)->unk28), unk2C(((CResGFF *)source)->unk2C), unk30(((CResGFF *)source)->unk30),
-      unk34(((CResGFF *)source)->unk34), unk38(((CResGFF *)source)->unk38), unk3C(((CResGFF *)source)->unk3C),
-      unk40(((CResGFF *)source)->unk40), unk44(((CResGFF *)source)->unk44), unk48(((CResGFF *)source)->unk48),
-      unk4C(((CResGFF *)source)->unk4C), unk50(((CResGFF *)source)->unk50), unk54(((CResGFF *)source)->unk54),
-      fileType58(((CResGFF *)source)->fileType58), unk5C(((CResGFF *)source)->unk5C), unk60(((CResGFF *)source)->unk60),
+    : structGrowBy(((CResGFF *)source)->structGrowBy), fieldGrowBy(((CResGFF *)source)->fieldGrowBy),
+      labelGrowBy(((CResGFF *)source)->labelGrowBy), fieldDataGrowBy(((CResGFF *)source)->fieldDataGrowBy),
+      fieldIndicesGrowBy(((CResGFF *)source)->fieldIndicesGrowBy),
+      listIndicesGrowBy(((CResGFF *)source)->listIndicesGrowBy), header(((CResGFF *)source)->header),
+      structs(((CResGFF *)source)->structs), structCapacity(((CResGFF *)source)->structCapacity),
+      fields(((CResGFF *)source)->fields), fieldCapacity(((CResGFF *)source)->fieldCapacity),
+      labels(((CResGFF *)source)->labels), labelCapacity(((CResGFF *)source)->labelCapacity),
+      fieldData(((CResGFF *)source)->fieldData), fieldDataCapacity(((CResGFF *)source)->fieldDataCapacity),
+      fieldIndices(((CResGFF *)source)->fieldIndices), fieldIndicesCapacity(((CResGFF *)source)->fieldIndicesCapacity),
+      fieldIndicesWasted(((CResGFF *)source)->fieldIndicesWasted), listIndices(((CResGFF *)source)->listIndices),
+      listIndicesCapacity(((CResGFF *)source)->listIndicesCapacity),
+      listIndicesWasted(((CResGFF *)source)->listIndicesWasted), fileType58(((CResGFF *)source)->fileType58),
+      loaded(((CResGFF *)source)->loaded), dataInResource(((CResGFF *)source)->dataInResource),
       unk64(((CResGFF *)source)->unk64), ref68(((CResGFF *)source)->ref68), resourceAC(((CResGFF *)source)->resourceAC),
       unkB0(((CResGFF *)source)->unkB0)
 {
@@ -68,23 +64,23 @@ CResGFF::CResGFF(void *source)
 // FUNCTION: 0x00A36130
 CResGFF::~CResGFF()
 {
-    if (unk1C != 0 && unk60 == 0)
+    if (header != 0 && dataInResource == 0)
     {
-        operator delete(unk4C);
-        operator delete(unk40);
-        operator delete(unk38);
-        operator delete(unk30);
-        operator delete(unk28);
-        operator delete(unk20);
-        operator delete(unk1C);
+        operator delete(listIndices);
+        operator delete(fieldIndices);
+        operator delete(fieldData);
+        operator delete(labels);
+        operator delete(fields);
+        operator delete(structs);
+        operator delete(header);
     }
-    unk4C = 0;
-    unk40 = 0;
-    unk38 = 0;
-    unk30 = 0;
-    unk28 = 0;
-    unk20 = 0;
-    unk1C = 0;
+    listIndices = 0;
+    fieldIndices = 0;
+    fieldData = 0;
+    labels = 0;
+    fields = 0;
+    structs = 0;
+    header = 0;
 }
 
 // FUNCTION: 0x00A361B0
@@ -104,15 +100,15 @@ void *CResGFF::GetStructEntry(unsigned int *structHandle)
 {
     if (structHandle != 0)
     {
-        int *a = unk1C;
+        int *a = header;
         if (a != 0)
         {
-            int *b = unk20;
+            int *b = structs;
             if (b != 0)
             {
                 if (*structHandle < (unsigned int)a[3])
                 {
-                    return (void *)((char *)b + *structHandle * 12);
+                    return (void *)((StructEntry *)b + *structHandle);
                 }
             }
         }
@@ -124,15 +120,15 @@ void *CResGFF::GetStructEntry(unsigned int *structHandle)
 // FUNCTION: 0x00A36200
 void *CResGFF::GetFieldDataPtr(void *fieldEntry, int *bytesLeft)
 {
-    if (fieldEntry != 0 && unk38 != 0)
+    if (fieldEntry != 0 && fieldData != 0)
     {
         unsigned int *e = (unsigned int *)fieldEntry;
-        unsigned int limit = ((unsigned int *)unk1C)[9];
+        unsigned int limit = ((unsigned int *)header)[9];
         if (e[2] < limit)
         {
             *bytesLeft = limit - e[2];
             unsigned int off = e[2];
-            return (void *)((char *)unk38 + off);
+            return (void *)(reinterpret_cast<char *>(fieldData) + off);
         }
     }
     return 0;
@@ -142,15 +138,15 @@ void *CResGFF::GetFieldDataPtr(void *fieldEntry, int *bytesLeft)
 // FUNCTION: 0x00A36240
 void *CResGFF::GetListIndicesPtr(void *fieldEntry, int *bytesLeft)
 {
-    if (fieldEntry != 0 && unk4C != 0)
+    if (fieldEntry != 0 && listIndices != 0)
     {
         unsigned int *e = (unsigned int *)fieldEntry;
-        unsigned int limit = ((unsigned int *)unk1C)[13];
+        unsigned int limit = ((unsigned int *)header)[13];
         if (e[2] < limit)
         {
             *bytesLeft = limit - e[2];
             unsigned int off = e[2];
-            return (void *)((char *)unk4C + off);
+            return (void *)(reinterpret_cast<char *>(listIndices) + off);
         }
     }
     return 0;
@@ -167,112 +163,111 @@ void CResGFF::GrowBuffers()
     n[8] = 0;
     n[10] = 0;
     n[12] = 0;
-    if (unk1C != 0)
+    if (header != 0)
     {
-        n[0] = unk1C[0];
-        n[1] = unk1C[1];
-        n[3] = unk1C[3];
-        unk24 = unk1C[3] + unk4;
-        n[5] = unk1C[5];
-        unk2C = unk1C[5] + unk8;
-        n[7] = unk1C[7];
-        unk34 = unk1C[7] + unkC;
-        n[9] = unk1C[9];
-        unk3C = unk1C[9] + unk10;
-        n[11] = unk1C[11];
-        unk44 = unk1C[11] + unk14;
-        n[13] = unk1C[13];
-        unk50 = unk1C[13] + unk18;
+        n[0] = header[0];
+        n[1] = header[1];
+        n[3] = header[3];
+        structCapacity = header[3] + structGrowBy;
+        n[5] = header[5];
+        fieldCapacity = header[5] + fieldGrowBy;
+        n[7] = header[7];
+        labelCapacity = header[7] + labelGrowBy;
+        n[9] = header[9];
+        fieldDataCapacity = header[9] + fieldDataGrowBy;
+        n[11] = header[11];
+        fieldIndicesCapacity = header[11] + fieldIndicesGrowBy;
+        n[13] = header[13];
+        listIndicesCapacity = header[13] + listIndicesGrowBy;
     }
     else
     {
         n[0] = 0;
         n[1] = 0;
         n[3] = 0;
-        unk24 = 0x6e;
+        structCapacity = 0x6e;
         n[5] = 0;
-        unk2C = 0x286;
+        fieldCapacity = 0x286;
         n[7] = 0;
-        unk34 = 0x62;
+        labelCapacity = 0x62;
         n[9] = 0;
-        unk3C = 0x72c;
+        fieldDataCapacity = 0x72c;
         n[11] = 0;
-        unk44 = 0xfd4;
+        fieldIndicesCapacity = 0xfd4;
         n[13] = 0;
-        unk50 = 0xfd4;
+        listIndicesCapacity = 0xfd4;
     }
 
-    int *dst = (int *)new Elem12[unk24];
-    if (unk20 != 0)
+    int *dst = (int *)new StructEntry[structCapacity];
+    if (structs != 0)
     {
-        memcpy(dst, unk20, unk1C[3] * 12);
+        memcpy(dst, structs, header[3] * 12);
     }
-    int *dst00 = (int *)new Elem12[unk2C];
-    if (unk28 != 0)
+    int *dst00 = (int *)new FieldEntry[fieldCapacity];
+    if (fields != 0)
     {
-        memcpy(dst00, unk28, unk1C[5] * 12);
+        memcpy(dst00, fields, header[5] * 12);
     }
-    int *dst01 = (int *)new char[unk34][16];
-    if (unk30 != 0)
+    int *dst01 = (int *)new char[labelCapacity][16];
+    if (labels != 0)
     {
-        memcpy(dst01, unk30, unk1C[7] * 16);
+        memcpy(dst01, labels, header[7] * 16);
     }
-    int *dst02 = (int *)::operator new(unk3C);
-    if (unk38 != 0)
+    int *dst02 = (int *)::operator new(fieldDataCapacity);
+    if (fieldData != 0)
     {
-        memcpy(dst02, unk38, unk1C[9]);
+        memcpy(dst02, fieldData, header[9]);
     }
-    int *dst03 = (int *)::operator new(unk44);
-    if (unk40 != 0)
+    int *dst03 = (int *)::operator new(fieldIndicesCapacity);
+    if (fieldIndices != 0)
     {
-        memcpy(dst03, unk40, unk1C[11]);
+        memcpy(dst03, fieldIndices, header[11]);
     }
-    int *dst04 = (int *)::operator new(unk50);
-    if (unk4C != 0)
+    int *dst04 = (int *)::operator new(listIndicesCapacity);
+    if (listIndices != 0)
     {
-        memcpy(dst04, unk4C, unk1C[13]);
+        memcpy(dst04, listIndices, header[13]);
     }
-    if (unk60 == 0)
+    if (dataInResource == 0)
     {
-        operator delete(unk4C);
-        operator delete(unk40);
-        operator delete(unk38);
-        operator delete(unk30);
-        operator delete(unk28);
-        operator delete(unk20);
-        operator delete(unk1C);
+        operator delete(listIndices);
+        operator delete(fieldIndices);
+        operator delete(fieldData);
+        operator delete(labels);
+        operator delete(fields);
+        operator delete(structs);
+        operator delete(header);
     }
-    unk40 = dst03;
-    unk38 = dst02;
-    unk1C = n;
-    unk4C = dst04;
-    unk30 = dst01;
-    unk28 = dst00;
-    unk20 = dst;
+    fieldIndices = dst03;
+    fieldData = dst02;
+    header = n;
+    listIndices = dst04;
+    labels = dst01;
+    fields = dst00;
+    structs = dst;
 }
 
 // From src/Resources/0x00A36520_CResGFF_AddStruct.cpp
 // FUNCTION: 0x00A36520
 unsigned int CResGFF::AddStruct(unsigned int type)
 {
-    if (unk1C != 0 && unk20 != 0)
+    if (header != 0 && structs != 0)
     {
-        unsigned int count = (unsigned int)unk1C[3];
-        if (count >= (unsigned int)unk24)
+        unsigned int count = (unsigned int)header[3];
+        if (count >= (unsigned int)structCapacity)
         {
-            unsigned int old = (unsigned int)unk4;
-            unk24 = (int)(old + count);
-            unk4 = (int)(old * 2);
-            CResGFFEntry *dst = new CResGFFEntry[*(volatile int *)&unk24];
-            memcpy(dst, unk20, count * 12);
-            ::operator delete(unk20);
-            unk20 = (int *)dst;
+            unsigned int old = (unsigned int)structGrowBy;
+            structCapacity = (int)(old + count);
+            structGrowBy = (int)(old * 2);
+            StructEntry *dst = new StructEntry[*(volatile int *)&structCapacity];
+            memcpy(dst, structs, count * 12);
+            ::operator delete(structs);
+            structs = (int *)dst;
         }
-        unk1C[3] = count + 1;
-        unsigned int off = count * 12;
-        *(unsigned int *)((char *)unk20 + off) = type;
-        *(int *)((char *)unk20 + off + 4) = -1;
-        *(int *)((char *)unk20 + off + 8) = 0;
+        header[3] = count + 1;
+        ((StructEntry *)structs)[count].type = type;
+        ((StructEntry *)structs)[count].fieldIndexOrOffset = (unsigned int)-1;
+        ((StructEntry *)structs)[count].fieldCount = 0;
         return count;
     }
     return 0xffffffff;
@@ -281,9 +276,9 @@ unsigned int CResGFF::AddStruct(unsigned int type)
 // FUNCTION: 0x00A365D0
 int CResGFF::AddLabel(char *label)
 {
-    if (unk1C != 0 && unk30 != 0)
+    if (header != 0 && labels != 0)
     {
-        unsigned int uVar1 = (unsigned int)unk1C[7];
+        unsigned int uVar1 = (unsigned int)header[7];
         char key[16];
         memset(key, 0, 16);
         strncpy(key, label, 0x10);
@@ -291,7 +286,7 @@ int CResGFF::AddLabel(char *label)
         unsigned int uVar5 = uVar1;
         if (uVar1 > 0)
         {
-            int *p = (int *)((char *)unk30 + uVar1 * 0x10 - 8);
+            int *p = (int *)(reinterpret_cast<char *>(labels) + uVar1 * 0x10 - 8);
             do
             {
                 if (k[0] == p[-2] && k[1] == p[-1] && k[2] == p[0] && k[3] == p[1])
@@ -302,19 +297,19 @@ int CResGFF::AddLabel(char *label)
                 p = p - 4;
             } while (uVar5 > 0);
         }
-        if (uVar1 >= (unsigned int)unk34)
+        if (uVar1 >= (unsigned int)labelCapacity)
         {
-            int iVar2 = unkC;
-            unk34 = iVar2 + (int)uVar1;
-            unkC = iVar2 * 2;
+            int iVar2 = labelGrowBy;
+            labelCapacity = iVar2 + (int)uVar1;
+            labelGrowBy = iVar2 * 2;
 
-            void *dst = new Label[*(volatile int *)&unk34];
-            memcpy(dst, unk30, uVar1 << 4);
-            ::operator delete(unk30);
-            unk30 = (int *)dst;
+            void *dst = new Label[*(volatile int *)&labelCapacity];
+            memcpy(dst, labels, uVar1 << 4);
+            ::operator delete(labels);
+            labels = (int *)dst;
         }
-        unk1C[7] = (int)(uVar1 + 1);
-        int *e = (int *)((char *)unk30 + uVar1 * 0x10);
+        header[7] = (int)(uVar1 + 1);
+        int *e = (int *)(reinterpret_cast<char *>(labels) + uVar1 * 0x10);
         e[0] = k[0];
         e[1] = k[1];
         e[2] = k[2];
@@ -328,8 +323,8 @@ int CResGFF::AddLabel(char *label)
 // FUNCTION: 0x00A36730
 void *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
 {
-    int *piVar1 = unk1C;
-    if (piVar1 != 0 && unk38 != 0)
+    int *piVar1 = header;
+    if (piVar1 != 0 && fieldData != 0)
     {
         int iVar3 = piVar1[9];
         if (iVar3 == (int)(oldSize + oldOffset))
@@ -337,21 +332,21 @@ void *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
             iVar3 = oldOffset;
         }
         int endOff = iVar3 + newSize;
-        if ((unsigned)endOff >= (unsigned)unk3C)
+        if ((unsigned)endOff >= (unsigned)fieldDataCapacity)
         {
-            unk3C = unk10 + iVar3 + newSize;
-            unk10 = unk10 + unk10;
-            void *dst = ::operator new(unk3C);
-            memcpy(dst, unk38, unk1C[9]);
-            operator delete(unk38);
-            unk38 = (int *)dst;
+            fieldDataCapacity = fieldDataGrowBy + iVar3 + newSize;
+            fieldDataGrowBy = fieldDataGrowBy + fieldDataGrowBy;
+            void *dst = ::operator new(fieldDataCapacity);
+            memcpy(dst, fieldData, header[9]);
+            operator delete(fieldData);
+            fieldData = (int *)dst;
         }
         if (iVar3 != oldOffset)
         {
-            memcpy((char *)unk38 + iVar3, (char *)unk38 + oldOffset, oldSize);
+            memcpy(reinterpret_cast<char *>(fieldData) + iVar3, (char *)fieldData + oldOffset, oldSize);
         }
-        unk1C[9] = endOff;
-        return (char *)unk38 + iVar3;
+        header[9] = endOff;
+        return (char *)fieldData + iVar3;
     }
     return 0;
 }
@@ -360,8 +355,8 @@ void *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
 // FUNCTION: 0x00A367E0
 void *CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSize)
 {
-    int *piVar2 = unk1C;
-    if (piVar2 != 0 && unk40 != 0)
+    int *piVar2 = header;
+    if (piVar2 != 0 && fieldIndices != 0)
     {
         int iVar4 = piVar2[0xb];
         if (iVar4 == (int)(oldSize + oldOffset))
@@ -369,23 +364,23 @@ void *CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSiz
             iVar4 = oldOffset;
         }
         int endOff = iVar4 + newSize;
-        if ((unsigned int)endOff >= (unsigned int)unk44)
+        if ((unsigned int)endOff >= (unsigned int)fieldIndicesCapacity)
         {
-            unk44 = unk14 + iVar4 + newSize;
-            unk14 = unk14 + unk14;
-            void *dst = ::operator new(unk44);
-            memcpy(dst, unk40, unk1C[0xb]);
-            operator delete(unk40);
-            unk40 = (int *)dst;
+            fieldIndicesCapacity = fieldIndicesGrowBy + iVar4 + newSize;
+            fieldIndicesGrowBy = fieldIndicesGrowBy + fieldIndicesGrowBy;
+            void *dst = ::operator new(fieldIndicesCapacity);
+            memcpy(dst, fieldIndices, header[0xb]);
+            operator delete(fieldIndices);
+            fieldIndices = (int *)dst;
         }
         if (iVar4 != oldOffset)
         {
-            char *base = (char *)unk40;
+            char *base = (char *)fieldIndices;
             memcpy(base + iVar4, base + oldOffset, oldSize);
-            unk48 += oldSize;
+            fieldIndicesWasted += oldSize;
         }
-        unk1C[0xb] = endOff;
-        return (char *)unk40 + iVar4;
+        header[0xb] = endOff;
+        return (char *)fieldIndices + iVar4;
     }
     return 0;
 }
@@ -394,30 +389,30 @@ void *CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSiz
 // FUNCTION: 0x00A368A0
 void *CResGFF::AllocListIndices(int oldOffset, unsigned int oldSize, int newSize)
 {
-    int *piVar2 = unk1C;
-    if (piVar2 != 0 && unk4C != 0)
+    int *piVar2 = header;
+    if (piVar2 != 0 && listIndices != 0)
     {
         int iVar4 = piVar2[0xd];
         if (iVar4 == (int)(oldSize + oldOffset))
             iVar4 = oldOffset;
         int endOff = iVar4 + newSize;
-        if ((unsigned int)endOff >= (unsigned int)unk50)
+        if ((unsigned int)endOff >= (unsigned int)listIndicesCapacity)
         {
-            unk50 = unk18 + iVar4 + newSize;
-            unk18 = unk18 + unk18;
-            void *dst = ::operator new(unk50);
-            memcpy(dst, unk4C, unk1C[0xd]);
-            operator delete(unk4C);
-            unk4C = (int *)dst;
+            listIndicesCapacity = listIndicesGrowBy + iVar4 + newSize;
+            listIndicesGrowBy = listIndicesGrowBy + listIndicesGrowBy;
+            void *dst = ::operator new(listIndicesCapacity);
+            memcpy(dst, listIndices, header[0xd]);
+            operator delete(listIndices);
+            listIndices = (int *)dst;
         }
         if (iVar4 != oldOffset)
         {
-            char *base = (char *)unk4C;
+            char *base = (char *)listIndices;
             memcpy(base + iVar4, base + oldOffset, oldSize);
-            unk54 += oldSize;
+            listIndicesWasted += oldSize;
         }
-        unk1C[0xd] = endOff;
-        return (char *)unk4C + iVar4;
+        header[0xd] = endOff;
+        return (char *)listIndices + iVar4;
     }
     return 0;
 }
@@ -441,7 +436,7 @@ unsigned int CResGFF::GetStructFieldCount(void *structEntry)
     {
         return 0xffffffff;
     }
-    return *(unsigned int *)((char *)structEntry + 8);
+    return ((CResGFFEntry *)structEntry)->b;
 }
 
 // From src/Resources/0x00A369A0_CResGFF_GetStructField.cpp
@@ -450,7 +445,7 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
 {
     unsigned int *e = (unsigned int *)structRef;
     int *base;
-    if (e != 0 && (base = unk28) != 0)
+    if (e != 0 && (base = fields) != 0)
     {
         unsigned int count = e[2];
         if (index < count)
@@ -458,11 +453,11 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
             if (count != 1)
             {
                 unsigned int off = e[1] + index * 4;
-                int *tbl = unk40;
-                if (tbl != 0 && off + 4 <= (unsigned int)unk1C[0xb])
+                int *tbl = fieldIndices;
+                if (tbl != 0 && off + 4 <= (unsigned int)header[0xb])
                 {
-                    unsigned int idx = *(unsigned int *)((char *)tbl + off);
-                    if (unk1C != 0 && idx < (unsigned int)unk1C[5])
+                    unsigned int idx = *(unsigned int *)(reinterpret_cast<char *>(tbl) + off);
+                    if (header != 0 && idx < (unsigned int)header[5])
                     {
                         return (char *)base + idx * 12;
                     }
@@ -471,7 +466,7 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
             else
             {
                 unsigned int first = e[1];
-                if (first < (unsigned int)unk1C[5])
+                if (first < (unsigned int)header[5])
                 {
                     return (char *)base + first * 12;
                 }
@@ -491,7 +486,7 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
     unsigned int first;
     if (entry == 0)
         goto invalid;
-    base = unk28;
+    base = fields;
     if (base == 0)
         goto invalid;
     count = entry[2];
@@ -500,19 +495,19 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
     if (count == 1)
     {
         first = entry[1];
-        if (first >= (unsigned int)unk1C[5])
+        if (first >= (unsigned int)header[5])
             goto invalid;
         return (char *)base + first * 12;
     invalid:
         return 0;
     }
-    if (unk40 != 0)
+    if (fieldIndices != 0)
     {
-        int *p = unk1C;
+        int *p = header;
         if ((unsigned int)(entry[1] + 4 + index * 4) <= (unsigned int)p[0xb])
         {
-            unsigned int v = *(unsigned int *)((char *)unk40 + index * 4 + entry[1]);
-            if (unk1C != 0 && v < (unsigned int)unk1C[5])
+            unsigned int v = *(unsigned int *)(reinterpret_cast<char *>(fieldIndices) + index * 4 + entry[1]);
+            if (header != 0 && v < (unsigned int)header[5])
             {
                 return (char *)base + v * 12;
             }
@@ -526,7 +521,7 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
 unsigned int CResGFF::FindFieldIndex(unsigned int *structHandle, char *label)
 {
     char name[16];
-    if (label == 0 || unk30 == 0)
+    if (label == 0 || labels == 0)
     {
         return 0xffffffff;
     }
@@ -542,12 +537,12 @@ unsigned int CResGFF::FindFieldIndex(unsigned int *structHandle, char *label)
         {
             return 0xffffffff;
         }
-        unsigned int fi = *(unsigned int *)((char *)field + 4);
-        if (fi >= (unsigned int)unk1C[7])
+        unsigned int fi = ((CResGFFEntry *)field)->a;
+        if (fi >= (unsigned int)header[7])
         {
             return 0xffffffff;
         }
-        int *p = (int *)(fi * 0x10 + (char *)unk30);
+        int *p = (int *)(fi * 0x10 + (char *)labels);
         int *n = (int *)name;
         if (n[0] == p[0] && n[1] == p[1] && n[2] == p[2] && n[3] == p[3])
         {
@@ -570,17 +565,17 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     {
         return 0;
     }
-    int count = unk1C[5];
-    if ((unsigned int)count >= (unsigned int)unk2C)
+    int count = header[5];
+    if ((unsigned int)count >= (unsigned int)fieldCapacity)
     {
-        unk2C = unk8 + count;
-        unk8 *= 2;
-        Elem12 *dst = new Elem12[unk2C];
-        memcpy(dst, unk28, count * 12);
-        operator delete(unk28);
-        unk28 = (int *)dst;
+        fieldCapacity = fieldGrowBy + count;
+        fieldGrowBy *= 2;
+        FieldEntry *dst = new FieldEntry[fieldCapacity];
+        memcpy(dst, fields, count * 12);
+        operator delete(fields);
+        fields = (int *)dst;
     }
-    unk1C[5] = count + 1;
+    header[5] = count + 1;
     int ebx = entry[2];
     if (ebx == 0)
     {
@@ -609,15 +604,14 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
             }
         }
         ((int *)p)[ebx] = (int)count;
-        entry[1] = (int)p - (int)unk40;
+        entry[1] = (int)p - (int)fieldIndices;
     }
     entry[2] = ebx + 1;
     int lbl = AddLabel(label);
-    unsigned int off = count * 12;
-    *(int *)((char *)unk28 + off + 4) = lbl;
-    *(unsigned int *)((char *)unk28 + off) = type;
-    *(int *)((char *)unk28 + off + 8) = -1;
-    return (char *)unk28 + off;
+    ((FieldEntry *)fields)[count].labelIndex = lbl;
+    ((FieldEntry *)fields)[count].type = type;
+    ((FieldEntry *)fields)[count].dataOrOffset = (unsigned int)-1;
+    return &((FieldEntry *)fields)[count];
 }
 
 // From src/Resources/0x00A36CB0_CResGFF_GetFieldType.cpp
@@ -683,7 +677,7 @@ int CResGFF::GetListElement(unsigned int *outStruct, void *list, unsigned int in
             if (puVar2 != 0 && (unsigned int)bytesLeft >= index * 4 + 8)
             {
                 unsigned int element = puVar2[index + 1];
-                if (index < puVar2[0] && element < (unsigned int)unk1C[3])
+                if (index < puVar2[0] && element < (unsigned int)header[3])
                 {
                     outStruct[0] = element;
                     return 1;
@@ -898,7 +892,7 @@ LocString CResGFF::ReadFieldCExoLocString(unsigned int *structRef, char *label, 
     }
     char *p = (char *)field;
     p += 4;
-    local.unk04 = *(int *)p;
+    local.stringId = *(unsigned int *)p;
     p += 4;
     unsigned count = *(unsigned *)p;
     p += 4;
@@ -954,7 +948,7 @@ int CResGFF::AddList(void *outListRef, void *structRef, char *label)
 {
     if (outListRef != 0 && structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -962,13 +956,13 @@ int CResGFF::AddList(void *outListRef, void *structRef, char *label)
         unsigned int *puVar2 = 0;
         if (p != 0)
         {
-            puVar2 = (unsigned int *)AllocListIndices(*(int *)((char *)p + 8), 0, 4);
+            puVar2 = (unsigned int *)AllocListIndices(((CResGFFEntry *)p)->b, 0, 4);
         }
         if (puVar2 == 0)
         {
             return 0;
         }
-        *(int *)((char *)p + 8) = (int)puVar2 - (int)unk4C;
+        ((CResGFFEntry *)p)->b = (int)puVar2 - (int)listIndices;
         *puVar2 = 0;
         *(unsigned int *)outListRef = *(unsigned int *)structRef;
         strncpy((char *)outListRef + 4, label, 0x10);
@@ -986,7 +980,7 @@ int CResGFF::AddListElement(int *outStructIndex, void *listRef, unsigned int str
     {
         return 0;
     }
-    if (unk60 != 0)
+    if (dataInResource != 0)
     {
         GrowBuffers();
     }
@@ -1013,7 +1007,7 @@ int CResGFF::AddListElement(int *outStructIndex, void *listRef, unsigned int str
     {
         return 0;
     }
-    fieldEntry[2] = (int)newList - (int)unk4C;
+    fieldEntry[2] = (int)newList - (int)listIndices;
     unsigned int r = AddStruct(structType);
     *outStructIndex = (int)r;
     if (r == 0xffffffff)
@@ -1031,7 +1025,7 @@ int CResGFF::AddStructField(int *outStructIndex, void *structRef, char *label, u
 {
     if (outStructIndex != 0 && structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1056,7 +1050,7 @@ int CResGFF::WriteFieldBYTE(void *structRef, unsigned char value, char *label)
 {
     if (structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1074,7 +1068,7 @@ int CResGFF::WriteFieldBYTE(void *structRef, unsigned char value, char *label)
                 return 0;
             }
         }
-        *(unsigned int *)((char *)f + 8) = value;
+        ((CResGFFEntry *)f)->b = value;
         return 1;
     }
     return 0;
@@ -1087,7 +1081,7 @@ int CResGFF::WriteFieldWORD(void *structRef, unsigned short value, char *label)
     void *p;
     if (structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1117,7 +1111,7 @@ int CResGFF::WriteFieldDWORD(void *structRef, unsigned int value, const char *la
 {
     if (structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1133,7 +1127,7 @@ int CResGFF::WriteFieldDWORD(void *structRef, unsigned int value, const char *la
         }
         if (p != 0)
         {
-            *(unsigned int *)((char *)p + 8) = value;
+            ((CResGFFEntry *)p)->b = value;
             return 1;
         }
     }
@@ -1147,7 +1141,7 @@ int CResGFF::WriteFieldINT(void *structRef, int value, char *label)
     void *p;
     if (structRef != 0 && label != 0)
     {
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1178,7 +1172,7 @@ int CResGFF::WriteFieldFLOAT(void *structRef, float value, const char *label)
     if (structRef != 0 && label != 0)
     {
         void *p = 0;
-        if (unk60 != 0)
+        if (dataInResource != 0)
         {
             GrowBuffers();
         }
@@ -1193,7 +1187,7 @@ int CResGFF::WriteFieldFLOAT(void *structRef, float value, const char *label)
         }
         if (p != 0)
         {
-            *(int *)((char *)p + 8) = *(int *)&value;
+            ((CResGFFEntry *)p)->b = *(int *)&value;
             return 1;
         }
     }
@@ -1208,7 +1202,7 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
     {
         return 0;
     }
-    if (unk60 != 0)
+    if (dataInResource != 0)
     {
         GrowBuffers();
     }
@@ -1228,8 +1222,171 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
     {
         return 0;
     }
-    ((int *)f)[2] = (int)data - (int)unk38;
+    ((int *)f)[2] = (int)data - (int)fieldData;
     *data++ = count;
     memcpy(data, value.ToNarrow().c_str(), count);
     return 1;
+}
+
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+
+// FUNCTION: 0x00A37130
+ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
+                                  const CResRef &defaultValue)
+{
+    if (structRef == 0 || label == 0)
+    {
+        *success = 0;
+        goto copy;
+    }
+    {
+        unsigned int index = FindFieldIndex(structRef, label);
+        FieldEntry *fieldEntry = static_cast<FieldEntry *>(GetStructField(structRef, index));
+        if (fieldEntry == 0 || fieldEntry->type != 0xb)
+        {
+            *success = 0;
+            goto copy;
+        }
+        union {
+            unsigned int bytesLeft;
+            unsigned char length;
+        } data;
+        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&data.bytesLeft);
+        if (p == 0 || data.bytesLeft < 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        unsigned char length = *p;
+        unsigned int left = data.bytesLeft;
+        data.length = length;
+        if (left < (unsigned int)length + 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        _ReadWriteBarrier();
+        *success = 1;
+        result->Set((const char *)(p + 1), data.length);
+        return result;
+    }
+copy:
+    memcpy(result, &defaultValue, sizeof(defaultValue));
+    return result;
+}
+
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "ECFileAccess/Aliases.h"
+
+extern unsigned int DAT_00AF046C;
+
+// 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
+const char *CResGFF::s_versionString = "V3.2";
+
+// FUNCTION: 0x00A37AB0
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRef *name)
+{
+    int zero = 0;
+    if (EngineServices::Get() != 0)
+    {
+        static_cast<ECLog *>(EngineServices::GetLog())->DisableChannel(0x17);
+    }
+    header = (int *)zero;
+    structs = (int *)zero;
+    structCapacity = zero;
+    fields = (int *)zero;
+    fieldCapacity = zero;
+    labels = (int *)zero;
+    labelCapacity = zero;
+    fieldData = (int *)zero;
+    fieldDataCapacity = zero;
+    fieldIndices = (int *)zero;
+    fieldIndicesCapacity = zero;
+    fieldIndicesWasted = zero;
+    listIndices = (int *)zero;
+    listIndicesCapacity = zero;
+    listIndicesWasted = zero;
+    structGrowBy = 0x6e;
+    fieldGrowBy = 0x286;
+    labelGrowBy = 0x62;
+    fieldDataGrowBy = 0x72c;
+    fieldIndicesGrowBy = 0xfd4;
+    listIndicesGrowBy = 0xfd4;
+    loaded = zero;
+    dataInResource = zero;
+    unk64 = zero;
+    unkB0 = zero;
+    char *tag = fileTypeTag;
+    *(unsigned int *)tag = 0x20202020;
+    strncpy(tag, fileType.ToNarrow().c_str(), 3);
+    reinterpret_cast<CResRef &>(ref68).CopyLowered(*reinterpret_cast<const CResRef *>(name));
+    ECBase::ECString base(name->ToCString());
+    if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
+    {
+        base.append(1, L'.');
+        unsigned int type = resType;
+        base.append(ECFileAccess::Aliases::Get()->GetExtensionForType((int *)&type));
+    }
+    resourceAC = Resources::Find(base, DAT_00AF046C);
+    if (resourceAC.resource != 0)
+    {
+        int *p = (int *)resourceAC.Data();
+        header = p;
+        if (*p != ((unsigned char)tag[0] | (unsigned char)fileTypeTag[1] << 8 | (unsigned char)fileTypeTag[2] << 16 |
+                   (unsigned char)fileTypeTag[3] << 24))
+        {
+            header = 0;
+            return;
+        }
+        else
+        {
+            int version = p[1];
+            if (version != ((unsigned char)s_versionString[0] | (unsigned char)s_versionString[1] << 8 |
+                            (unsigned char)s_versionString[2] << 16 | (unsigned char)s_versionString[3] << 24))
+            {
+                header = 0;
+                return;
+            }
+        }
+        if (p[3] != 0)
+        {
+            int offset = p[2];
+            structs = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[5] != 0)
+        {
+            int offset = p[4];
+            fields = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[7] != 0)
+        {
+            int offset = p[6];
+            labels = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[9] != 0)
+        {
+            int offset = p[8];
+            fieldData = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[11] != 0)
+        {
+            int offset = p[10];
+            fieldIndices = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[13] != 0)
+        {
+            int offset = p[12];
+            listIndices = (int *)((char *)resourceAC.Data() + offset);
+        }
+        dataInResource = 1;
+        loaded = 1;
+        unk64 = 1;
+    }
 }

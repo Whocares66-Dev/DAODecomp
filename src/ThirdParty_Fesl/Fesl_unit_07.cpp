@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00436F30.h"
 #include <stdio.h>
 #include <string.h>
 class FeslBuf
@@ -98,26 +100,9 @@ typedef struct
 } Interface3;
 } // namespace layout_Interface3
 using layout_Interface3::Interface3;
-// Unidentified interface: only the observed virtual slots are declared.
-namespace layout_Allocator
-{
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual char *alloc(unsigned, int);
-    virtual void free(void *, int);
-} Allocator;
-} // namespace layout_Allocator
-using layout_Allocator::Allocator;
 extern char DAT_00ADFF52;
 extern Interface2 *DAT_00C1DA08;
-extern Allocator *DAT_00C1D9E0;
+extern Fesl::Allocator *DAT_00C1D9E0;
 namespace DirtySDK
 {
 int __cdecl NetConnStatus(int, int, void *, int);
@@ -219,7 +204,7 @@ void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
         unsigned size = count * 35;
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        char *result = DAT_00C1D9E0->alloc(size, 0);
+        char *result = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
         result[0] = 0;
         for (unsigned i = 0; i < count; i++)
         {
@@ -235,7 +220,7 @@ void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
         out->FUN_00424580((unsigned)"RESERVE-TIMEOUT", p->timeout);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->free(result, 0);
+        DAT_00C1D9E0->vf08_Free(result, 0);
     }
     switch (p->join)
     {
@@ -263,34 +248,14 @@ struct List
     void FUN_0043A8C0();
     void *FUN_0041CE80(unsigned, int);
 };
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    FeslDateTime(const FeslDateTime &);
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
-namespace Fesl
-{
-struct FeslDate
-{
-    virtual ~FeslDate()
-    {
-    }
-    int unk4, unk8;
-};
-} // namespace Fesl
 struct CleanupNode
 {
     List links;
     int pad8[4];
-    Fesl::FeslDate date1, date2;
+    Fesl::FeslDateTime date1, date2;
     int tail[18];
 };
-struct Entry
+struct FeslU07Entry
 {
     int pad[10];
     int name[9];
@@ -303,8 +268,8 @@ struct Group
 {
     int pad[19];
     int kind;
-    Entry *first;
-    Entry *last;
+    FeslU07Entry *first;
+    FeslU07Entry *last;
     int tail[3];
 };
 struct FeslContext
@@ -316,7 +281,7 @@ void __stdcall FUN_0041CEC0(void *, int);
 extern int DAT_00AE5684[], DAT_00AE5664[], DAT_00AE5518[], DAT_00AE8840[];
 namespace Physics
 {
-struct MemoryReadStream
+struct FeslU07MemoryReadStream
 {
     int unk0;
     void vfunction8(int *);
@@ -349,7 +314,7 @@ __forceinline Stamp stamp(Interface *p)
     s.flag = 1;
     return s;
 }
-struct Data
+struct FeslU07Data
 {
     int *tag;
     int name[8];
@@ -359,9 +324,9 @@ struct Data
     int date[3];
     int *listTag;
     List list;
-    Physics::MemoryReadStream allocator;
+    Physics::FeslU07MemoryReadStream allocator;
 };
-struct State
+struct FeslU07State
 {
     int pad[21];
     List list;
@@ -372,7 +337,7 @@ struct State
 // Rebuilds the list from the entries in each group.
 // From src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp
 // FUNCTION: 0x0043B390
-void __fastcall FUN_0043B390(State *self)
+void __fastcall FUN_0043B390(FeslU07State *self)
 {
     List *list = &self->list;
     list->FUN_0043A8C0();
@@ -382,13 +347,13 @@ void __fastcall FUN_0043B390(State *self)
     {
         if (group->kind != 1)
         {
-            for (Entry *entry = group->first; entry != group->last;)
+            for (FeslU07Entry *entry = group->first; entry != group->last;)
             {
-                Data data;
+                FeslU07Data data;
                 data.tag = DAT_00AE5684;
                 data.stamp.time = 0;
                 data.stamp.flag = 0;
-                ((Fesl::FeslDateTime *)data.date)->FeslDateTime::FeslDateTime();
+                ((Fesl::FeslDateTime *)data.date)->Fesl::FeslDateTime::FeslDateTime();
                 data.listTag = DAT_00AE5664;
                 memset(&data.list, 0, 8);
                 data.allocator.vfunction8(DAT_00AE5518);
@@ -415,7 +380,8 @@ void __fastcall FUN_0043B390(State *self)
                     *(Fesl::FeslDateTime *)data.date = entry->date;
                 List *node = (List *)(list + 1)->FUN_0041CE80(0x80, 0);
                 if (&node[1])
-                    ((Fesl::FeslDateTime *)&node[1])->FeslDateTime::FeslDateTime(*(Fesl::FeslDateTime *)&data);
+                    ((Fesl::FeslUnknown_00436F30 *)&node[1])
+                        ->Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30(*(Fesl::FeslUnknown_00436F30 *)&data);
                 node->next = list;
                 node->prev = list->prev;
                 list->prev->next = node;
@@ -434,9 +400,9 @@ void __fastcall FUN_0043B390(State *self)
                 {
                     List *old = n;
                     n = n->next;
-                    ((CleanupNode *)old)->date2.Fesl::FeslDate::~FeslDate();
+                    ((CleanupNode *)old)->date2.Fesl::FeslDateTime::~FeslDateTime();
                     _WriteBarrier();
-                    ((CleanupNode *)old)->date1.Fesl::FeslDate::~FeslDate();
+                    ((CleanupNode *)old)->date1.Fesl::FeslDateTime::~FeslDateTime();
                     data.allocator.FUN_0041CEC0(old, 0x78);
                 }
             }

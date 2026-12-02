@@ -94,11 +94,6 @@ static __forceinline void PushInputMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
-// 0x00401F30: a 6-byte thunk to EclipseGame::Get at 0x00402CA0 (the library
-// gives the same name to both addresses, so the call site that goes through the
-// thunk is declared as the unnamed function it is).
-EclipseGame *FUN_00401F30();
-
 extern unsigned short DAT_00AF02C0;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -252,7 +247,7 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void *message_)
     {
         PushInputMode(L"Console");
     }
-    FUN_00401F30()->unk1EE = true;
+    EclipseGame::Get()->unk1EE = true;
     static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(DAT_00AF02C0);
     return true;
 }
@@ -802,10 +797,10 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
                 break;
             if (out->data != 0)
             {
-                out->data->Slot0();
+                out->data->FreeContents();
                 if (out->data != 0)
                 {
-                    out->data->Slot1(1);
+                    delete out->data;
                     out->data = 0;
                 }
             }
@@ -819,10 +814,10 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             {
                 if (out->data == 0)
                     return true;
-                out->data->Slot0();
+                out->data->FreeContents();
                 if (out->data != 0)
                 {
-                    out->data->Slot1(1);
+                    delete out->data;
                     out->data = 0;
                 }
                 return true;
@@ -840,7 +835,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             }
             if (out->data != 0)
             {
-                out->data->Slot1(1);
+                delete out->data;
                 out->data = 0;
             }
             if (ret)
@@ -952,10 +947,10 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
                             GameModeRequest &old = static_cast<RequestArray &>(requestQueue)[i];
                             if (old.data)
                             {
-                                old.data->Slot0();
+                                old.data->FreeContents();
                                 if (old.data)
                                 {
-                                    old.data->Slot1(1);
+                                    delete old.data;
                                     old.data = 0;
                                 }
                             }
@@ -979,10 +974,10 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     baseRequest = updated;
     if (baseRequest.data)
     {
-        baseRequest.data->Slot0();
+        baseRequest.data->FreeContents();
         if (baseRequest.data)
         {
-            baseRequest.data->Slot1(1);
+            delete baseRequest.data;
             baseRequest.data = 0;
         }
     }
@@ -999,8 +994,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 // FUNCTION: 0x006416E0
 bool GameModeController::HandleMessage_SetGameModeMessage(const ::SetGameModeMessage &messageRef)
 {
-    int *msg = (int *)&messageRef;
-    SetGameMode(msg[1], 0, 0);
+    SetGameMode(messageRef.gameMode, 0, 0);
     return true;
 }
 
@@ -1011,10 +1005,10 @@ static __forceinline void FreeRequestData(GameModeRequest &request)
 {
     if (request.data)
     {
-        request.data->Slot0();
+        request.data->FreeContents();
         if (request.data)
         {
-            request.data->Slot1(1);
+            delete request.data;
             request.data = 0;
         }
     }
@@ -1197,8 +1191,8 @@ void GameModeController::SwitchMode()
     {
         if (piVar12 != 0)
         {
-            piVar12->Slot0();
-            piVar12->Slot1(1);
+            piVar12->FreeContents();
+            delete piVar12;
         }
         currentModeObject = 0;
     }
@@ -1293,22 +1287,22 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const ECBase::ECString DAT_00C3478C;
 
-static __forceinline ECBase::ECString &AsECString(const std::wstring &s)
+static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
 {
-    return *reinterpret_cast<ECBase::ECString *>(const_cast<std::wstring *>(&s));
+    return const_cast<ECBase::ECString &>(s);
 }
 
 static __forceinline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
                                        const ECBase::ECString &key)
 {
-    ECBase::ECString &dest = info->entries[key];
+    ECBase::ECString &dest = info->map[key];
     dest = *const_cast<LocString &>(value).GetText();
 }
 
 static __forceinline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECString &value,
                                   const ECBase::ECString &key)
 {
-    info->entries[key] = value;
+    info->map[key] = value;
 }
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
@@ -1321,11 +1315,11 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
 {
     unsigned event = 0;
     ECBase::ECString path(FindAlias(L"SCREENSHOTS_USER"));
-    if (AsECString(msg.name40) == *LocString(0x615f3).GetText() ||
-        AsECString(msg.name40) == *LocString(0x61bbc).GetText())
+    if (AsECString(msg.screenshotType) == *LocString(0x615f3).GetText() ||
+        AsECString(msg.screenshotType) == *LocString(0x61bbc).GetText())
         path = FindAlias(L"SCREENSHOTS_STORY");
-    else if (AsECString(msg.name40) == *LocString(0x615f2).GetText() ||
-             AsECString(msg.name40) == *LocString(0x61bbb).GetText())
+    else if (AsECString(msg.screenshotType) == *LocString(0x615f2).GetText() ||
+             AsECString(msg.screenshotType) == *LocString(0x61bbb).GetText())
         path = FindAlias(L"SCREENSHOTS_ACHIEVEMENT");
     ECFileAccess::CreateDirectory(path, true);
     ECBase::ECString prefix(s_screenshotPrefix), hero("---"), heroClass(L""), folder;
@@ -1340,12 +1334,12 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
         }
         SaveGame *saveGame = g_clientExoApp->saveGame;
         folder = saveGame->characterFolderName;
-        if (AsECString(msg.name5c).size())
+        if (AsECString(msg.storyEventIdText).size())
         {
-            const int id = AsECString(msg.name5c).WideToLong();
+            const int id = AsECString(msg.storyEventIdText).WideToLong();
             if (id != 0)
             {
-                event = AsECString(msg.name5c).WideToLong();
+                event = AsECString(msg.storyEventIdText).WideToLong();
                 if (event > 0 && folder.size())
                     prefix = folder;
             }
@@ -1364,7 +1358,8 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
     __time64_t time;
     _time64(&time);
     DateTimeLocalization::FormatDate(time, &date);
-    ECBase::ECString type(AsECString(msg.name40).empty() ? *LocString(0x615f4).GetText() : AsECString(msg.name40));
+    ECBase::ECString type(AsECString(msg.screenshotType).empty() ? *LocString(0x615f4).GetText()
+                                                                 : AsECString(msg.screenshotType));
     float aspect = 0;
     if (g_graphics)
     {
@@ -1377,20 +1372,20 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
         }
     }
     ECFileAccess::ImageTextInfo *info = new ECFileAccess::ImageTextInfo(ECBase::ECString());
-    info->entries[L"Hero"] = hero;
-    info->entries[L"Date"] = date;
-    info->entries[L"Type"] = type;
+    info->map[L"Hero"] = hero;
+    info->map[L"Date"] = date;
+    info->map[L"Type"] = type;
     SetLocalized(info, LocString(0x5d925), L"Status");
-    info->entries[L"Description"] = AsECString(msg.name24);
-    info->entries[L"Title"] = AsECString(msg.name8);
-    info->entries[L"HeroClassID"] = heroClass;
+    info->map[L"Description"] = AsECString(msg.description);
+    info->map[L"Title"] = AsECString(msg.title);
+    info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
     Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), (int)info,
-                                    AsECString(msg.name40).size() != 0, -1);
-    g_graphics->RequestScreenshot(&param, msg.flag4, msg.flag4);
+                                    AsECString(msg.screenshotType).size() != 0, -1);
+    g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);
     SaveGame *save;
     if (event > 0 && g_clientExoApp && (save = g_clientExoApp->saveGame))
-        save->ForScript_LogStoryEvent(AsECString(msg.name5c).WideToLong(), &filename);
+        save->ForScript_LogStoryEvent(AsECString(msg.storyEventIdText).WideToLong(), &filename);
     return true;
 }
 
@@ -1481,7 +1476,7 @@ void *GetControlledCreature()
 
 // From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
 // FUNCTION: 0x006949C0
-void GameModeController::RequestCameraReset()
+void __fastcall GameModeController::RequestCameraReset(GameMode *)
 {
     g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }

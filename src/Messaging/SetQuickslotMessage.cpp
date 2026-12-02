@@ -19,7 +19,7 @@ class Archive
 
 // From src/Messaging/0x0070AD90_SetQuickslotMessage_SetQuickslotMessage.cpp
 // FUNCTION: 0x0070AD90
-SetQuickslotMessage::SetQuickslotMessage() : unk4(0), unk8(0), unkC(0)
+SetQuickslotMessage::SetQuickslotMessage() : creatureId(0), slotIndex(0), abilityId(0)
 {
 }
 
@@ -67,19 +67,19 @@ void SetQuickslotMessage::InitType()
 void SetQuickslotMessage::Read(void *stream)
 {
     Archive *s = (Archive *)stream;
-    s->Slot8(&this->unk4);
-    s->Slot8(&this->unk8);
-    s->Slot8(&this->unkC);
-    s->Slot5(&this->text10);
-    s->Slot5(&this->text2C);
+    s->Slot8(&this->creatureId);
+    s->Slot8(&this->slotIndex);
+    s->Slot8(&this->abilityId);
+    s->Slot5(&this->itemTag);
+    s->Slot5(&this->itemTemplateResRef);
 }
 
 // From
 // src/Messaging/0x0070AEF0_SetQuickslotMessage_SetQuickslotMessage_constSetQuickslotMessage.cpp
 // FUNCTION: 0x0070AEF0
 SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &other)
-    : Messages::GameMessage(other), unk4(other.unk4), unk8(other.unk8), unkC(other.unkC), text10(other.text10),
-      text2C(other.text2C)
+    : Messages::GameMessage(other), creatureId(other.creatureId), slotIndex(other.slotIndex),
+      abilityId(other.abilityId), itemTag(other.itemTag), itemTemplateResRef(other.itemTemplateResRef)
 {
 }
 

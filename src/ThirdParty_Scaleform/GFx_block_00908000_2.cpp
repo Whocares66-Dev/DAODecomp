@@ -1,7 +1,8 @@
 #include "gfx/GRefCount.h"
 #include "GFxStream.h" // verified class header (tools/adopt.py)
 #include "GFile.h"     // verified class header (tools/adopt.py)
-#include "GFxState.h"  // verified class header (tools/adopt.py)
+#include "GJPEGSystem_jpeglib.h"
+#include "GFxState.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 
 struct Object;
@@ -67,13 +68,6 @@ typedef JSAMPLE *JSAMPROW;
 typedef JSAMPROW *JSAMPARRAY;
 
 int jpeg_write_scanlines(void *cinfo, JSAMPARRAY scanlines, unsigned num_lines);
-
-class GJPEGOutputImpl_jpeglib
-{
-  public:
-    int pad0[2];
-    void vfunction2(JSAMPROW row);
-};
 
 struct GFxInterface
 {
@@ -175,9 +169,9 @@ void FUN_0090AD80(GFxWriter *w)
 
 // From src/ThirdParty_Scaleform/0x0090AF60_FUN_0090AF60.cpp
 // FUNCTION: 0x0090AF60
-void GJPEGOutputImpl_jpeglib::vfunction2(JSAMPROW row)
+void GJPEGOutputImpl_jpeglib::WriteScanline(unsigned char *prgbData)
 {
-    jpeg_write_scanlines((char *)this + 8, (JSAMPARRAY)&row, 1);
+    jpeg_write_scanlines(&CInfo, &prgbData, 1);
 }
 
 // From src/ThirdParty_Scaleform/0x0090B110_FUN_0090B110.cpp

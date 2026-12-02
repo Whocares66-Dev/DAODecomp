@@ -5,13 +5,13 @@ class LoadPresetMessage : public Messages::GameMessage
   public:
     LoadPresetMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
+        presetIndex = 0;
+        presetType = 0;
     }
     LoadPresetMessage(const LoadPresetMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        presetIndex = other.presetIndex;
+        presetType = other.presetType;
     }
     static void *Create();
     virtual void Read(void *ar);
@@ -20,14 +20,14 @@ class LoadPresetMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void vf1C();
-    virtual void GetClearColor();
     virtual void vf20();
     virtual void vf24();
+    virtual void vf28();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {
         static unsigned int s_guard;
     };
-    int unk4;
-    int unk8;
+    int presetIndex;
+    int presetType;
 };

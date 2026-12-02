@@ -1,6 +1,13 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include "dao_vc8_intrin.h"
+#include <intrin.h>
+#include <d3dx9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 
 #include "CClientOptions.h"
+#include "ECBase/ECString.h"
+#include "GraphicsStructures/Array.h"
+#include "Math/Point4f.h"
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
@@ -16,14 +23,19 @@
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DTextureVolume.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
+#include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECDynArray.h"
 #include "Eclipse/IGraphics.h"
+#include "Graphics/VertexStreamMask.h"
+#include "Renderer/VertexStreamList.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
 
 #include <d3d9.h>
+#include <d3dx9.h>
 #include <dao_x87.h>
 #include <math.h>
 #include <new>
@@ -36,7 +48,13 @@ extern const unsigned int DAT_00b2dc30[67];
 
 namespace D3DDriver
 {
+unsigned int GetPrimitiveCount(unsigned int count, unsigned int primitiveType);
 void ClearScratchTextureCache();
+} // namespace D3DDriver
+
+namespace GraphicsStructures
+{
+bool GetVertexElementMasks(void *elements, unsigned int *usage, unsigned int *texcoords, unsigned char *colors);
 }
 
 template <> void std::vector<D3DDriver::D3DResetable *>::push_back(D3DDriver::D3DResetable *const &);
@@ -234,10 +252,10 @@ void D3DDriver::D3DGraphicsDriver::SetClearColor(float r, float g, float b, floa
 // FUNCTION: 0x00868550
 void D3DDriver::D3DGraphicsDriver::GetClearColor(float *r, float *g, float *b, float *a)
 {
-    *r = (float)*((unsigned char *)&clearColor + 2);
-    *g = (float)*((unsigned char *)&clearColor + 1);
-    *b = (float)*((unsigned char *)&clearColor + 0);
-    *a = (float)*((unsigned char *)&clearColor + 3);
+    *r = (float)clearRed;
+    *g = (float)clearGreen;
+    *b = (float)clearBlue;
+    *a = (float)clearAlpha;
 }
 
 // FUNCTION: 0x008685B0
@@ -343,7 +361,7 @@ Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(v
 void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_)
 {
     D3DVertexStream *stream = (D3DVertexStream *)stream_;
-    if (stream->vf04() & 2)
+    if (stream->GetStreamFlags() & 2)
         delete static_cast<D3DVertexStreamDriver *>(stream);
     else
         delete stream;
@@ -353,15 +371,15 @@ void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_
 void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, int p5)
 {
     D3DBatch *batch = (D3DBatch *)batch_;
-    if (batch->vf04() & 0x10)
+    if (batch->GetFlags() & 0x10)
     {
         if (batch->indexed)
         {
             DrawBatchIndexedRange((int)batch, batch->GetParam(), batch->GetResourceContext(), batch->GetVertexCount(),
-                                  batch->vf1C(), batch->vf0C(), p2, p3, p4, p5);
+                                  batch->GetStartIndex(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
             return;
         }
-        DrawBatchRange(batch, batch->GetParam(), batch->vf0C(), p2, p3, p4, p5);
+        DrawBatchRange(batch, batch->GetParam(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
         return;
     }
     batch->Draw(&stateCache, p2, p3, p4, p5);
@@ -392,6 +410,18 @@ Graphics::PixelShader *D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromByteco
     return 0;
 }
 
+// FUNCTION: 0x00868AB0
+Graphics::PixelShader *D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromSource(const ECBase::ECString &file,
+                                                                                 const ECBase::ECString &entry,
+                                                                                 const ECBase::ECString &profile)
+{
+    if (device != 0)
+    {
+        return new D3DPixelShader(file, entry, profile, device, this);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00868B40
 Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const void *data, unsigned int size)
 {
@@ -406,27 +436,22 @@ Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const v
 void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
 {
     D3DPixelShader *obj = static_cast<D3DPixelShader *>(obj_);
-    // The shared header still declares slot 14 as void.
-    typedef IDirect3DPixelShader9 *(__thiscall * GetNativePixelShader)(D3DPixelShader *);
-    IDirect3DPixelShader9 *pixelShader = (*reinterpret_cast<GetNativePixelShader **>(obj))[14](obj);
+    IDirect3DPixelShader9 *pixelShader = obj->GetD3DPixelShader();
     stateCache.SetPixelShader(pixelShader, false);
 }
 
 // FUNCTION: 0x00868D10
 void D3DDriver::D3DGraphicsDriver::SetVertexShader(void *obj)
 {
-    // The vertex-shader header repeats array destructor specializations from the
-    // pixel-shader header.
-    stateCache.SetVertexShader(*reinterpret_cast<IDirect3DVertexShader9 **>(static_cast<char *>(obj) + 0x18), false);
+    D3DVertexShader *shader = static_cast<D3DVertexShader *>(obj);
+    stateCache.SetVertexShader(shader->shader, false);
 }
 
 // FUNCTION: 0x00868D30
 void D3DDriver::D3DGraphicsDriver::DestroyShader(void *shader_)
 {
     Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
-    // The shader headers still declare the kind query in slot 1 as void.
-    typedef int(__thiscall * GetShaderKind)(Graphics::Shader *);
-    if ((*reinterpret_cast<GetShaderKind **>(shader))[1](shader) == 1)
+    if (shader->vf04() == 1)
         delete static_cast<D3DPixelShader *>(shader_);
     else
         delete shader;
@@ -744,7 +769,7 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
         break;
     }
     D3DRenderTarget *target = new D3DRenderTarget(surface, depth, depthMode != 2, this, 0, tex, 0);
-    target->unk54 = depthMode;
+    target->depthMode = depthMode;
     return target;
 }
 
@@ -752,7 +777,8 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
 void D3DDriver::D3DGraphicsDriver::StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                                                int filter)
 {
-    device->StretchRect(((D3DRenderTarget *)src)->vf1C(), srcRect, ((D3DRenderTarget *)dst)->vf1C(), dstRect,
+    device->StretchRect(((D3DRenderTarget *)src)->GetColorSurface(), srcRect,
+                        ((D3DRenderTarget *)dst)->GetColorSurface(), dstRect,
                         (D3DTEXTUREFILTERTYPE)samplerStateValueTable[filter]);
 }
 
@@ -784,7 +810,7 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int ind
     {
         IDirect3DSurface9 *&backBuffer = reinterpret_cast<IDirect3DSurface9 *&>(target);
         device->GetBackBuffer(0, index, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
-        IDirect3DSurface9 *dst = surface->vf1C();
+        IDirect3DSurface9 *dst = surface->GetColorSurface();
         device->StretchRect(backBuffer, 0, dst, 0, D3DTEXF_NONE);
         backBuffer->Release();
     }
@@ -810,7 +836,8 @@ unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const D3DDisplaySettings *settings)
 {
     const D3DDisplaySettings *p = parameterCopy;
-    if (settings->unk0 == p->unk0 && settings->unk4 == p->unk4 && settings->unkC == p->unkC)
+    if (settings->adapterOrdinal == p->adapterOrdinal && settings->deviceType == p->deviceType &&
+        settings->behaviorFlags == p->behaviorFlags)
         return false;
     return true;
 }
@@ -1049,6 +1076,96 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         aspectCorrection = 1.0f;
 }
 
+// FUNCTION: 0x0086A710
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, unsigned int vertexCount,
+                                                           unsigned int primitiveType, unsigned int firstVertex,
+                                                           void *elements, int)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    D3DBatch *batch = 0;
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    unsigned primitiveCount = GetPrimitiveCount(vertexCount, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    return batch;
+}
+
+// FUNCTION: 0x0086A950
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *streamList, int count, int primitive, int,
+                                                                        int firstVertex, int elements, int)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = reinterpret_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitive];
+    unsigned primitiveCount = GetPrimitiveCount(count, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    D3DBatch *batch = new D3DBatch(0x16, primitiveCount, type, firstVertex, declaration, false);
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    return batch;
+}
+
+// FUNCTION: 0x0086AB90
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuffer, void *streamList,
+                                                                  unsigned int indexCount, unsigned int primitiveType,
+                                                                  int firstVertex, int startIndex, int minVertexIndex,
+                                                                  void *elements, int vertexCount, int,
+                                                                  bool alternateType)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    D3DBatchIndex *batch = 0;
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    unsigned primitiveCount = GetPrimitiveCount(indexCount, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    int typeTag = alternateType ? 0x17 : 2;
+    batch = new D3DBatchIndex(typeTag, primitiveCount, type, firstVertex, vertexCount, startIndex, minVertexIndex,
+                              declaration);
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    batch->SetIndexStream(indexBuffer);
+    return batch;
+}
+
 // FUNCTION: 0x0086ADF0
 bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
 {
@@ -1136,7 +1253,7 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     }
     CreationParameters *params = reinterpret_cast<CreationParameters *>(parameterCopy);
     dev->Reset(&params->pp);
-    vf1A8(reinterpret_cast<int>(dev));
+    OnDeviceReset(dev);
     unsigned m = resetables.InlineSize();
     for (unsigned j = 0; j < m; ++j)
     {
@@ -1237,6 +1354,128 @@ void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
     }
 }
 
+typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
+
+static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int i, D3DVERTEXELEMENT9 &element)
+{
+    if (i >= MAX_FVF_DECL_SIZE)
+    {
+        return false;
+    }
+    element = decl[i];
+    return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
+}
+
+// FUNCTION: 0x0086B610
+bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(int filename, int positions, int normals, int tangents,
+                                                     int binormals, int textures, int indices)
+{
+    const ECBase::ECString &file = *reinterpret_cast<const ECBase::ECString *>(filename);
+    AttributeArray *positionValues = reinterpret_cast<AttributeArray *>(positions);
+    AttributeArray *normalValues = reinterpret_cast<AttributeArray *>(normals);
+    AttributeArray *tangentValues = reinterpret_cast<AttributeArray *>(tangents);
+    AttributeArray *binormalValues = reinterpret_cast<AttributeArray *>(binormals);
+    GraphicsStructures::Array<AttributeArray> *textureSets =
+        reinterpret_cast<GraphicsStructures::Array<AttributeArray> *>(textures);
+    ECBase::ECDynArray<unsigned> *indexValues = reinterpret_cast<ECBase::ECDynArray<unsigned> *>(indices);
+    D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
+    D3DINDEXBUFFER_DESC indexDesc;
+    struct
+    {
+        unsigned long materialCount;
+        ID3DXBuffer *adjacency;
+        ID3DXBuffer *effects;
+        ID3DXBuffer *materials;
+    } meshInfo;
+    ID3DXMesh *mesh;
+    void *data;
+
+    D3DXLoadMeshFromXW(file.c_str(), D3DXMESH_MANAGED, device, &meshInfo.adjacency, &meshInfo.materials,
+                       &meshInfo.effects, &meshInfo.materialCount, &mesh);
+    unsigned int vertexCount = mesh->GetNumVertices();
+    unsigned int stride = mesh->GetNumBytesPerVertex();
+    mesh->GetDeclaration(decl);
+    mesh->LockVertexBuffer(D3DLOCK_READONLY, &data);
+    if (vertexCount > 0)
+    {
+        unsigned int vertexOffset = 0;
+        unsigned int remainingVertices = vertexCount;
+        do
+        {
+            unsigned int textureSet = 0;
+            unsigned int i = 0;
+            const unsigned char *vertexData = static_cast<const unsigned char *>(data) + vertexOffset;
+            D3DVERTEXELEMENT9 element;
+            for (; ReadVertexElement(decl, i, element); ++i)
+            {
+                Math::Point4f value;
+                // Float declarations supply one to four components, starting with x.
+                switch (element.Type)
+                {
+                case D3DDECLTYPE_FLOAT4:
+                    value.w = reinterpret_cast<const float *>(vertexData + element.Offset)[3];
+                case D3DDECLTYPE_FLOAT3:
+                    value.z = reinterpret_cast<const float *>(vertexData + element.Offset)[2];
+                case D3DDECLTYPE_FLOAT2:
+                    value.y = reinterpret_cast<const float *>(vertexData + element.Offset)[1];
+                case D3DDECLTYPE_FLOAT1:
+                    value.x = reinterpret_cast<const float *>(vertexData + element.Offset)[0];
+                }
+                switch (element.Usage)
+                {
+                case D3DDECLUSAGE_POSITION:
+                    positionValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_NORMAL:
+                    normalValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_TANGENT:
+                    tangentValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_BINORMAL:
+                    binormalValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_TEXCOORD: {
+                    ++textureSet;
+                    const unsigned int existingSets = textureSets->size;
+                    if (existingSets < textureSet)
+                    {
+                        textureSets->PushBack(AttributeArray(0));
+                    }
+                    (*textureSets)[textureSet - 1].PushBack(value);
+                    break;
+                }
+                default:
+                    break;
+                }
+            }
+            vertexOffset += stride;
+        } while (--remainingVertices != 0);
+    }
+    mesh->UnlockVertexBuffer();
+    unsigned int numFaces = mesh->GetNumFaces();
+    IDirect3DIndexBuffer9 *indexBuffer;
+    mesh->GetIndexBuffer(&indexBuffer);
+    indexBuffer->GetDesc(&indexDesc);
+    mesh->LockIndexBuffer(D3DLOCK_READONLY, &data);
+    unsigned int indexCount = numFaces * 3;
+    for (unsigned int k = 0; k < indexCount; ++k)
+    {
+        unsigned int index;
+        if (indexDesc.Format == D3DFMT_INDEX16)
+        {
+            index = static_cast<const unsigned short *>(data)[k];
+        }
+        else if (indexDesc.Format == D3DFMT_INDEX32)
+        {
+            index = static_cast<const unsigned int *>(data)[k];
+        }
+        indexValues->push_back(index);
+    }
+    mesh->UnlockIndexBuffer();
+    return true;
+}
+
 // FUNCTION: 0x0086BA80
 D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windowed,
                                                 D3DDriver::D3DGraphicsDriverManager *mgr, HWND hwnd)
@@ -1257,7 +1496,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windo
     windowedRect = rc;
     RECT rc2;
     GetWindowRect(hwnd, &rc2);
-    unk154 = rc2;
+    initialWindowRect = rc2;
     memset(&fullscreenRect, 0, sizeof(fullscreenRect));
     windowStyle = GetWindowLongW(hwnd, -16);
     RECT bounds;

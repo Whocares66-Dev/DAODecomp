@@ -27,7 +27,7 @@ extern int DAT_00B58E2C;
 extern unsigned short DAT_00B58EA8;
 extern ECBase::ECString g_emptyString;
 
-unsigned long FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
                        unsigned long sourceLen);
 int __cdecl inflate(ZStream *strm, int flush);
@@ -184,10 +184,10 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
         CNetLayerWindow *window = windows;
         do
         {
-            if (window->unk8 == 1 && window->unkC == connection && window->inflStream != 0)
+            if (window->inUse == 1 && window->connectionId == connection && window->inflStream != 0)
             {
                 stream = windows[i].inflStream;
-                stream->unk0 = (int)((unsigned char *)frame + DAT_00B58E10 + 4);
+                stream->nextIn = static_cast<unsigned char *>(frame) + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 usingStream = true;
                 stream->total_in = 0;
@@ -223,7 +223,7 @@ decoded:
             }
             else
             {
-                stream->unk0 = (int)((unsigned char *)frame + DAT_00B58E10 + 4);
+                stream->nextIn = static_cast<unsigned char *>(frame) + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 stream->total_in = 0;
                 stream->next_out = (int)out;
@@ -271,7 +271,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
 {
     static unsigned int s_splitSize = 512;
     unsigned int i = 0;
-    unsigned int *puVar6 = (unsigned int *)&windows[0].unkC;
+    unsigned int *puVar6 = (unsigned int *)&windows[0].connectionId;
     do
     {
         unsigned int uVar7 = *puVar6;
@@ -420,7 +420,7 @@ int CNetLayer::PurgeStaleEndpoints()
 int CNetLayer::FindConnectionByEndpoint(int endpointId, int *outIndex)
 {
     unsigned int i = 0;
-    while (!(windows[i].unk8 == 1 && windows[i].unk10 == endpointId))
+    while (!(windows[i].inUse == 1 && windows[i].endpointId == endpointId))
     {
         i = i + 1;
         if (i >= 4)
@@ -436,7 +436,7 @@ int CNetLayer::FindConnectionByEndpoint(int endpointId, int *outIndex)
 int CNetLayer::FindActiveConnection(int id, int *outIndex)
 {
     unsigned int i = 0;
-    int *p = &windows[0].unkC;
+    int *p = &windows[0].connectionId;
     do
     {
         if (p[-1] == 1 && *p == id)
@@ -455,10 +455,10 @@ int CNetLayer::GetPlayerEndpointId(int playerIndex, int *outEndpointId)
 {
     if (players[playerIndex].inUse != 0)
     {
-        unsigned int w = players[playerIndex].unk24;
-        if (*(int *)((char *)this + w * 0x950 + 0x18) != 0)
+        unsigned int w = players[playerIndex].windowIndex;
+        if (windows[w].inUse != 0)
         {
-            *outEndpointId = *(int *)((char *)this + w * 0x950 + 0x20);
+            *outEndpointId = windows[w].endpointId;
             return 1;
         }
     }
@@ -472,21 +472,21 @@ int CNetLayer::AllocateConnection(int idA, int idB, int *outIndex)
     for (unsigned int i = 0; i < 4; ++i)
     {
         CNetLayerWindow *w = &windows[i];
-        if (w->unk8 == 1 && w->unk10 == idB && w->unk14 == idA)
+        if (w->inUse == 1 && w->endpointId == idB && w->endpointAddress == idA)
         {
             *outIndex = i;
             return 1;
         }
-        if (freeIndex == -1 && w->unk8 == 0)
+        if (freeIndex == -1 && w->inUse == 0)
             freeIndex = i;
     }
     if (freeIndex != -1)
     {
-        windows[freeIndex].unk10 = idB;
+        windows[freeIndex].endpointId = idB;
         CNetLayerWindow *w = &windows[freeIndex];
-        windows[freeIndex].unk8 = 1;
-        windows[freeIndex].unkC = freeIndex;
-        windows[freeIndex].unk14 = idA;
+        windows[freeIndex].inUse = 1;
+        windows[freeIndex].connectionId = freeIndex;
+        windows[freeIndex].endpointAddress = idA;
         w->StartSendTimer();
         w->StartAckTimer();
         w->StartIdleTimer();
@@ -528,7 +528,7 @@ int CNetLayer::vfunction35(unsigned int index)
 {
     if (index < 4)
     {
-        return *(int *)((char *)this + 0x28 + index * 0x950);
+        return windows[index].unk18;
     }
     return 0;
 }
@@ -602,22 +602,22 @@ int CNetLayer::KeepHostEndpointAlive()
 {
     char buf[16];
     unsigned int *local = (unsigned int *)buf;
-    if (FUN_0041E870() - lastKeepAliveTick >= 3000)
+    if (GetTickCount() - lastKeepAliveTick >= 3000)
     {
         if (joinInProgress == 0)
         {
             if (sessionListingMode == 1)
             {
                 CNetLayerInternal *pi = internal;
-                local[0] = pi->field_cbc;
-                FindOrAddEndpoint(DAT_00B58E00, &local[0], 0, pi->field_cc8);
+                local[0] = pi->listingHostIpv4Address;
+                FindOrAddEndpoint(DAT_00B58E00, &local[0], 0, pi->listingHostPort);
             }
             else
             {
                 internal->IsSocketOpen(DAT_00B58E00);
             }
         }
-        lastKeepAliveTick = FUN_0041E870();
+        lastKeepAliveTick = GetTickCount();
     }
     return 1;
 }
@@ -641,7 +641,7 @@ int CNetLayer::UpdateSessionEntryPing(unsigned int index)
         sessionEntries[index].pingDeadlineTick = 0xffffffff;
         return 1;
     }
-    DWORD now = FUN_0041E870();
+    DWORD now = GetTickCount();
     for (unsigned int k = 0; k < 4; k++)
     {
         if (now > sessionEntries[index].pingDeadlineTick)
@@ -799,14 +799,14 @@ int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::E
             windowState1 = 0;
             windowState2 = 0;
             field43244 = -1;
-            wstr431bc = *password;
+            joinPassword = *password;
             joinArg = a7;
             joinResultReady = 0;
             joinResult = 0;
             joinStatus = 0;
             field431e8 = 0;
             joinEndpointId = sessionEntries[index].endpointId;
-            joinDeadlineTick = FUN_0041E870() + seconds * 1000;
+            joinDeadlineTick = GetTickCount() + seconds * 1000;
             if (joinedSession == 0)
             {
                 joinedSession = new CNetLayerSessionInfo();
@@ -850,7 +850,7 @@ int CNetLayer::PollJoin()
         {
             return joinResult;
         }
-        DWORD now = FUN_0041E870();
+        DWORD now = GetTickCount();
         if (joinDeadlineTick <= now)
         {
             joinResultReady = 0;
@@ -889,7 +889,7 @@ int CNetLayer::DisconnectFromHost()
 // FUNCTION: 0x00A341E0
 int CNetLayer::IsHostAddressLocal()
 {
-    unsigned int id = windows[hostWindowIndex].unk14;
+    unsigned int id = windows[hostWindowIndex].endpointAddress;
     return internal->IsEndpointAddressLocal(id);
 }
 
@@ -897,13 +897,13 @@ int CNetLayer::IsHostAddressLocal()
 void *CNetLayer::GetConnectionAddressString(int connectionId)
 {
     unsigned int i = 0;
-    while (windows[i].unk8 != 1 || windows[i].unkC != connectionId)
+    while (windows[i].inUse != 1 || windows[i].connectionId != connectionId)
     {
         i++;
         if (i >= 4)
             return (void *)&g_emptyString;
     }
-    return internal->GetEndpointAddressString(windows[i].unk14);
+    return internal->GetEndpointAddressString(windows[i].endpointAddress);
 }
 
 // FUNCTION: 0x00A34250
@@ -928,7 +928,7 @@ int CNetLayer::BeginResolveHost(void *host, int seconds)
     resolvingHost = 1;
     resolveFinished = 0;
     resolveResult = 0;
-    resolveDeadlineTick = FUN_0041E870() + seconds * 1000;
+    resolveDeadlineTick = GetTickCount() + seconds * 1000;
     unsigned int pos = ((ECBase::ECString *)host)->find(L':', 0);
     if (pos != 0xffffffff)
     {
@@ -946,7 +946,7 @@ int CNetLayer::PollResolveHost(void *outAddress)
 {
     if (resolvingHost == 0)
         return 0;
-    unsigned int now = FUN_0041E870();
+    unsigned int now = GetTickCount();
     if (resolveDeadlineTick <= now)
     {
         resolveFinished = 1;
@@ -987,9 +987,9 @@ int CNetLayer::Update(unsigned int mask)
         if (sessionListingActive == one)
         {
             KeepHostEndpointAlive();
-            if (FUN_0041E870() - lastListingPollTick >= 10000)
+            if (GetTickCount() - lastListingPollTick >= 10000)
             {
-                lastListingPollTick = FUN_0041E870();
+                lastListingPollTick = GetTickCount();
                 if (historyHostCount > 0 && historyHosts != 0)
                     RegisterListedHostEndpoints(1);
                 if (favoriteHostCount > 0 && favoriteHosts != 0)
@@ -1006,9 +1006,9 @@ int CNetLayer::Update(unsigned int mask)
     }
     else if (mask == 0x800000)
     {
-        if (FUN_0041E870() - lastEndpointPurgeTick >= 30000)
+        if (GetTickCount() - lastEndpointPurgeTick >= 30000)
         {
-            lastEndpointPurgeTick = FUN_0041E870();
+            lastEndpointPurgeTick = GetTickCount();
             PurgeStaleEndpoints();
         }
     }
@@ -1017,7 +1017,7 @@ int CNetLayer::Update(unsigned int mask)
     CNetLayerWindow *w = windows;
     do
     {
-        if (w->unk8 == one)
+        if (w->inUse == one)
         {
             if (w->HasQueuedOutgoing() == one)
                 anyWindowHasQueuedOutgoing = one;
@@ -1033,7 +1033,7 @@ int CNetLayer::Update(unsigned int mask)
 int CNetLayer::HasUsedConnection()
 {
     unsigned int i = 0;
-    int *p = &windows[0].unk8;
+    int *p = &windows[0].inUse;
     do
     {
         if (*p == 1)
@@ -1214,7 +1214,7 @@ void CNetLayer::ProcessDatagrams(unsigned int flush)
         unsigned int i = 0;
         do
         {
-            if (windows[i].unk8 == 1)
+            if (windows[i].inUse == 1)
             {
                 if (flush == 1 && windows[i].unk940 == 1)
                 {
@@ -1266,6 +1266,91 @@ int CNetLayer::Shutdown()
     return 1;
 }
 
+static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
+{
+    return info->unk28 == 1;
+}
+// FUNCTION: 0x00A349D0
+int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int length, unsigned int flags)
+{
+    unsigned int fragments = 1;
+    unsigned int countLength = length;
+    unsigned int available = DAT_00B58E08 - DAT_00B58E10;
+    while (countLength > available)
+    {
+        countLength -= DAT_00B58E08;
+        countLength += DAT_00B58E10;
+        ++fragments;
+    }
+    if (fragments == 1)
+        return QueueOutgoingMessage(target, data, length, flags);
+
+    // A clear bit 2 selects channel 1.
+    unsigned char inverted = static_cast<unsigned char>(~flags);
+    int channel = inverted >> 2;
+    if (channel & 1)
+        channel = 1;
+    else
+        channel = 0;
+    unsigned char *frame = reinterpret_cast<unsigned char *>(pad_42D54);
+    unsigned int fragment = 0;
+    unsigned int remaining = length;
+    while (remaining > 0)
+    {
+        unsigned int header = DAT_00B58E10;
+        memset(frame, 0, header);
+        if (fragment == 0)
+        {
+            if (flags & 0x10)
+                frame[7] |= 4;
+            if (flags & 0x20)
+                frame[7] |= 1;
+            frame[7] |= 2;
+            frame[8] = static_cast<unsigned char>(static_cast<unsigned short>(fragments) >> 8);
+            frame[9] = static_cast<unsigned char>(fragments);
+        }
+        if (channel == 1)
+            frame[7] |= 8;
+        unsigned int count = DAT_00B58E08 - header;
+        if (count > remaining)
+            count = remaining;
+        if (count > 0)
+            memcpy(pad_42D54 + header, static_cast<char *>(data) + (length - remaining), count);
+        header += count;
+        remaining -= count;
+
+        for (unsigned int i = 0; i < 4; ++i)
+        {
+            CNetLayerWindow &window = windows[i];
+            const int &player = window.connectionId;
+            if (player == target ||
+                (player != -2 &&
+                 ((window.inUse == 1 && target == -1) ||
+                  (target == -9 && AcceptsTargetMinusNine(static_cast<CNetLayerPlayerInfo *>(GetPlayerInfo(player)))))))
+            {
+                if (fragment == 0)
+                {
+                    if (channel == 1)
+                    {
+                        QueueFrame(i, 1, window.frame1, window.frame1Length, 1);
+                        window.frame1Length = 0;
+                    }
+                    else
+                    {
+                        QueueFrame(i, channel, window.frame0, window.frame0Length, 1);
+                        window.frame0Length = 0;
+                    }
+                    window.StartSendTimer();
+                }
+                QueueFrame(i, channel, frame, header, 1);
+            }
+        }
+        memset(frame, 0, sizeof(pad_42D54));
+        ++fragment;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00A34BE0
 int CNetLayer::SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port)
 {
@@ -1302,7 +1387,7 @@ int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned
     if (targetId == -3)
     {
         if (hostWindowIndex != -1)
-            local10 = windows[hostWindowIndex].unkC;
+            local10 = windows[hostWindowIndex].connectionId;
         else
             return 0;
     }
@@ -1327,11 +1412,11 @@ int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned
         unsigned int idx = 0;
         for (; idx <= highestWindowIndex; ++idx)
         {
-            if (windows[idx].unk8 == 1 && windows[idx].unkC == targetId && windows[idx].deflStream != 0)
+            if (windows[idx].inUse == 1 && windows[idx].connectionId == targetId && windows[idx].deflStream != 0)
             {
                 flags = flags | 0x20;
                 strm = windows[idx].deflStream;
-                strm->unk0 = (int)data;
+                strm->nextIn = static_cast<unsigned char *>(data);
                 strm->avail_in = sourceLen;
                 strm->total_in = 0;
                 strm->next_out = (int)(p + 4);
@@ -1363,7 +1448,7 @@ LAB_end1:
         }
         else
         {
-            strm->unk0 = (int)data;
+            strm->nextIn = static_cast<unsigned char *>(data);
             strm->avail_in = sourceLen;
             strm->total_in = 0;
             strm->next_out = (int)(p + 4);
@@ -1417,10 +1502,10 @@ void *CNetLayer::GetHostAddressPortString()
     int idx = hostWindowIndex;
     if (idx == -1)
         return &g_emptyString;
-    int active = windows[idx].unk8;
+    int active = windows[idx].inUse;
     if (active == 0)
         return &g_emptyString;
-    unsigned int endpointId = windows[idx].unk10;
+    unsigned int endpointId = windows[idx].endpointId;
     if (endpointId == DAT_00B58DF4)
         return &g_emptyString;
     static ECBase::ECString s_text;
@@ -1436,7 +1521,7 @@ int CNetLayer::FormatSessionEntryString(int index, void *buffer)
     CNetLayerSessionListEntry *entry = (CNetLayerSessionListEntry *)GetSessionListEntry(index);
     if (entry != 0)
     {
-        ECBase::ECString::Format(buffer, L"%ls", entry->name70.c_str());
+        ECBase::ECString::Format(buffer, L"%ls", entry->displayText.c_str());
         return 1;
     }
     return 0;
@@ -1458,8 +1543,8 @@ int CNetLayer::StartSessionListing(int pageSize, int kind, void *hostAddress, un
         if (hostAddress == 0)
             return 0;
         CNetLayerInternal *p = internal;
-        p->field_cbc = *(int *)hostAddress;
-        p->field_cc8 = hostPort;
+        p->listingHostIpv4Address = *(int *)hostAddress;
+        p->listingHostPort = hostPort;
     }
     listingValue = value;
     sessionPageSize = pageSize;
@@ -1652,7 +1737,7 @@ unsigned short CNetLayer::vfunction68()
 }
 
 // FUNCTION: 0x00A35740
-unsigned int CNetLayer::vfunction70()
+unsigned int CNetLayer::HasQueuedOutgoing()
 {
     return (unsigned int)(anyWindowHasQueuedOutgoing);
 }

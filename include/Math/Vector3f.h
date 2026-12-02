@@ -26,9 +26,63 @@ struct __declspec(align(16)) Vector3f
         __m128 simd;
     };
 
+    __forceinline Vector3f(float a, float b, float c) : x(a), y(b), z(c)
+    {
+    }
+    __forceinline Vector3f(__m128 a) : simd(a)
+    {
+    }
+    __forceinline Vector3f &operator=(const Vector3f &o)
+    {
+        simd = o.simd;
+        return *this;
+    }
+    __forceinline Vector3f operator+(const Vector3f &o) const
+    {
+        return Vector3f(_mm_add_ps(simd, o.simd));
+    }
+    __forceinline Vector3f operator-(const Vector3f &o) const
+    {
+        return Vector3f(_mm_sub_ps(simd, o.simd));
+    }
+    __forceinline Vector3f operator*(const float &s) const
+    {
+        return Vector3f(x * s, y * s, z * s);
+    }
+    __forceinline Vector3f ScaledDirection(const float &distance) const
+    {
+        float dx = x;
+        float scale = distance;
+        return Vector3f(dx * scale, y * scale, z * scale);
+    }
+    __forceinline Vector3f operator-() const
+    {
+        return Vector3f(-x, -y, -z);
+    }
+    __forceinline Vector3f Cross(const Vector3f &o) const
+    {
+        return Vector3f(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
+    }
+    __forceinline float Dot(const Vector3f &o) const
+    {
+        return x * o.x + y * o.y + z * o.z;
+    }
+
     static __forceinline const Vector3f &Zero()
     {
         static Vector3f s_vector;
+        return s_vector;
+    }
+    // 16-aligned guarded statics (0x00C1EED0 for UnitZ): the XMLToGff4Converter
+    // joint readers copy them with movaps.
+    static __forceinline const Vector3f &UnitX()
+    {
+        static Vector3f s_vector(1.0f, 0.0f, 0.0f);
+        return s_vector;
+    }
+    static __forceinline const Vector3f &UnitZ()
+    {
+        static Vector3f s_vector(0.0f, 0.0f, 1.0f);
         return s_vector;
     }
     // From a Vector3: ObjectNode's constructor builds its 16-aligned
@@ -49,3 +103,17 @@ struct __declspec(align(16)) Vector3f
         z = 0.0f;
     } // 0x00451950 out of line
 };
+
+#include <math.h>
+inline Vector3f Vector3::Normalized(const Vector3f &v)
+{
+    float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (lenSq <= 0.000001f)
+    {
+        const Vector3 *u = UnitX();
+        return Vector3f(u->x, u->y, u->z);
+    }
+    float len = (float)sqrt((double)lenSq);
+    float r = 1.0f / len;
+    return Vector3f(v.x * r, v.y * r, v.z * r);
+}

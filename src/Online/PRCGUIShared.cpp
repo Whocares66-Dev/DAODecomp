@@ -6,6 +6,8 @@
 #include "DisplayInformationDialogMessage.h"
 #include "EclipseGame.h"
 #include "GUI/DialogBoxClosedMessage.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUILogin.h"
 #include "IGUISystem.h"
 #include "InstallContentMessage.h"
 #include "LocString.h"
@@ -13,6 +15,7 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "OfferManager.h"
+#include "PopupData.h"
 #include "OnlineFeatures.h"
 #include "OpenTechnicalHelpMessage.h"
 #include "PRCDownloadingContent.h"
@@ -94,7 +97,7 @@ bool PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage(const Refr
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
-        if (of->unkDD != 0)
+        if (of->isLoggedIn != 0)
         {
             of = EclipseGame::Get()->GetOnlineFeatures();
             ContentManager *content = of->contentManager;
@@ -180,6 +183,24 @@ bool PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHel
     }
     return true;
 }
+
+namespace GUI
+{
+// FUNCTION: 0x004B2C00
+void __stdcall ShowDialogBoxOk(unsigned int stringId)
+{
+    PopupData popup;
+    popup.first.SetStringId(stringId);
+    *(volatile char *)&popup.pad138 = 0;
+    popup.locs28[0].SetStringId(0x4f76b);
+    popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (gui != 0)
+    {
+        gui->ShowPopup(&popup);
+    }
+}
+} // namespace GUI
 
 // FUNCTION: 0x004B3BF0
 SmartData::SmartObject *PRCGUIShared::Clone()
@@ -293,13 +314,13 @@ bool PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage(const RetryDownlo
         {
             ECBase::ECDynArray<PRCDownloadingContent *> *downloads = cm->field_0xA4.GetValueAddress();
             int count = downloads->InlineSize();
-            if (reinterpret_cast<int>(message.unk4) >= 0 && reinterpret_cast<int>(message.unk4) < count)
+            if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
                 int requestId = (*static_cast<PRCDownloadingContent **>(
-                                     downloads->At(reinterpret_cast<unsigned int>(message.unk4))))
+                                     downloads->At(static_cast<unsigned int>(message.downloadIndex))))
                                     ->a0d0.Get();
                 int status = (*static_cast<PRCDownloadingContent **>(
-                                  downloads->At(reinterpret_cast<unsigned int>(message.unk4))))
+                                  downloads->At(static_cast<unsigned int>(message.downloadIndex))))
                                  ->a108.Get();
                 if (requestId != -1)
                 {
@@ -373,7 +394,7 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &
                 {
                     if (static_cast<AddInItem *>(items->At(i))->w38 == name)
                     {
-                        static_cast<AddInItem *>(items->At(i))->unk1a4 = 1;
+                        static_cast<AddInItem *>(items->At(i))->hasBeenSeen = 1;
                         break;
                     }
                 }
@@ -383,17 +404,14 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &
     return true;
 }
 
-// 0x00401F30 is the alternate entry point for EclipseGame::Get.
-EclipseGame *FUN_00401F30();
-
 // FUNCTION: 0x004B4190
 bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &message)
 {
     const SetAddInSeenMessage *request = &message;
-    if (EclipseGame::Get() != 0 && FUN_00401F30() != 0)
+    if (EclipseGame::Get() != 0 && EclipseGame::Get() != 0)
     {
         AddInsManager *manager = EclipseGame::Get()->GetAddInManager();
-        OnlineFeatures *online = FUN_00401F30()->GetOnlineFeatures();
+        OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         ContentManager *content = online->contentManager;
         ECBase::ECString name(L"");
         if (content != 0)
@@ -407,11 +425,8 @@ bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &
                     content->MarkStatusDirty();
                 }
                 (*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->a78.Set(true);
-                // The installed content UID is the string attribute at +0xF8.
-                typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
-                name = *reinterpret_cast<StringAttribute *>(
-                            (*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->unkF8)
-                            ->GetValueAddress();
+                name = *(*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))
+                            ->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }
         }
@@ -458,6 +473,71 @@ void PRCGUIShared::RegisterHandler_SetAddInSeenMessage()
 {
     RegisterPRCHandler<SetAddInSeenHandler>(reinterpret_cast<MessageRegistry *>(this),
                                             SetAddInSeenMessage::GetType::s_guard, SetAddInSeenMessage::s_classInfo);
+}
+
+// FUNCTION: 0x004B4480
+bool PRCGUIShared::HandleMessage_BuyDownloadMessage(const BuyDownloadMessage &message)
+{
+    bool result = false;
+    if (EclipseGame::Get() != 0)
+    {
+        ContentManager *contentManager = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+        if (contentManager != 0)
+        {
+            contentManager->SelectPurchaseOffer(const_cast<ECBase::ECString *>(&message.name));
+            int status = contentManager->ValidatePurchase();
+            int sceneId;
+            PopupData popup;
+            switch (status)
+            {
+            case 1:
+                if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
+                {
+                    sceneId = 0x27;
+                    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+                    features->vec11C.push_back(sceneId);
+                    GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+                    if (login != 0)
+                    {
+                        login->s2e0.Set(message.name);
+                    }
+                }
+                break;
+            case 6:
+                ShowInformationDialog(this, 0x5c04e);
+                break;
+            case 3:
+                ShowInformationDialog(this, 0x60ac8);
+                break;
+            case 8:
+                ShowInformationDialog(this, 0x636e6);
+                break;
+            case 9:
+                ShowInformationDialog(this, 0x636e7);
+                break;
+            case 4:
+            case 10:
+                ShowInformationDialog(this, 0x5cfe4);
+                break;
+            case 11:
+                ShowInformationDialog(this, 0x6033e);
+                break;
+            case 5:
+                ShowInformationDialog(this, 0x5cfe3);
+                break;
+            case 0:
+                if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
+                {
+                    sceneId = 0x32;
+                    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+                    features->vec11C.push_back(sceneId);
+                    result = true;
+                }
+                break;
+            }
+        }
+    }
+    return result;
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, BuyDownloadMessage, &PRCGUIShared::HandleMessage>

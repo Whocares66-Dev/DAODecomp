@@ -1,19 +1,12 @@
 #include "ECResMan/ResourceSource.h"
+#include "ECResMan/NameList.h"
 #include "Stub.h"
 
 template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECResMan
-{
-class ResMan
-{
-  public:
-    void NoOp_4(int key);
-};
-ResMan *__cdecl Manager();
-} // namespace ECResMan
+#include "ECResMan/ResMan.h"
 
 #include <stddef.h>
 namespace
@@ -137,12 +130,12 @@ void ECResMan::ResourceSource::Close()
 void *ECResMan::ResourceSource::Find(void *name)
 {
     void *result = 0;
-    if (!closed && open && *(int *)((char *)&map + 0x0c) != 0)
+    if (!closed && open && !map.empty())
     {
         void *key = name;
         void **p = (void **)map.Find((ECBase::ECString *const &)key);
         result = *p;
-        if (result != 0 && *(int *)((char *)result + 0x30) == 0)
+        if (result != 0 && ((Resource *)result)->length == 0)
         {
             result = 0;
         }
@@ -154,7 +147,7 @@ void *ECResMan::ResourceSource::Find(void *name)
 // FUNCTION: 0x004E6A90
 bool ECResMan::ResourceSource::ListNames(NameList *names, String *type, unsigned char loaded, unsigned unread)
 {
-    NameList found;
+    NameList found((ECBase::ECString()));
     ECBase::ECString suffix;
     ECBase::ECString *typeName = reinterpret_cast<ECBase::ECString *>(type);
     unsigned count = typeName->size();
@@ -173,12 +166,13 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, String *type, unsigned
     {
         Resource *resource = map.GetValue(cursor);
         const ECBase::ECString *name = static_cast<const ECBase::ECString *>(map.GetKey(cursor));
-        if (resource && !resource->unk3A && (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
+        if (resource && !resource->markedForRemoval &&
+            (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
         {
             if (count == 0 || resource->name.EndsWith((void *)&suffix, count) == true)
             {
                 if (!names->Contains(*name))
-                    found.items.push_back(*name);
+                    found.push_back(*name);
             }
         }
         map.Next(cursor);
@@ -204,7 +198,7 @@ ECResMan::ResourceSource::~ResourceSource()
     while (pos.second)
     {
         int key = (int)map.GetKey(pos);
-        mgr->NoOp_4(key);
+        ((Stub *)mgr)->NoOp_4(key);
         delete map.GetValue(pos);
         map.Next(pos);
     }

@@ -16,13 +16,15 @@ namespace Graphics
 {
 class Batch;
 class MaterialObjectInstance;
-class RenderStream;
+class IndexRenderStream;
+class VertexRenderStream;
 } // namespace Graphics
 
 namespace GraphicsStructures
 {
 class SpeedTreeInstance;
 class SpeedTreeModel;
+class VertexElement;
 
 class SpeedTreeForest : public Graphics::IRenderableNode
 {
@@ -41,7 +43,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
         char pad_0035[0x3];                                       // +0x35 to the end, unproven
     };
 
-    SpeedTreeForest(const ECBase::ECString &n, bool c);                 // 0x00535BB0
+    SpeedTreeForest(const ECBase::ECString &n, bool plainForest);       // 0x00535BB0
     virtual float *GetWorldMatrix();                                    // override slot 2, not yet matched
     virtual float *GetModelWorldMatrix();                               // override slot 3, not yet matched
     virtual void *GetName();                                            // override slot 4, 0x00533050
@@ -78,36 +80,36 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     void UpdateLods();                                        // 0x00536390
     void UpdateVisibility();                                  // 0x00536430
 
-    unsigned char unk2C;                          // +0x2C
-    unsigned char allBillboards;                  // +0x2D
-    unsigned char drawDisabled;                   // +0x2E
-    char pad_002F[0x1];                           // +0x2F unproven
-    int unk30;                                    // +0x30
-    bool unk34;                                   // +0x34
-    char pad_0035[0x3];                           // +0x35 unproven
-    ECBase::ECDynArray<ModelGroup *> modelGroups; // +0x38
-    unsigned int drawFlags;                       // +0x48
-    ECBase::ECString name;                        // +0x4C
-    ModelGroup *lastGroup;                        // +0x68
-    char pad_006C[0x4];                           // +0x6C unproven
-    __m128 cameraPos;                             // +0x70
-    Math::Matrix4x4f matA;                        // +0x80
-    Math::Matrix4x4f matB;                        // +0xC0
-    Renderer::ICuller *culler;                    // +0x100
-    char pad_0104[0xC];                           // +0x104 unproven
-    Math::Sphere bounds;                          // +0x110
-    Renderer::LightState lightState;              // +0x140
-    unsigned int stamp350;                        // +0x350
-    char pad_0354[0xC];                           // +0x354 unproven
-    Math::AABB cameraBounds;                      // +0x360
-    Math::AABB cameraBounds_4A0;                  // +0x4A0
-    Graphics::RenderStream *unk5E0;               // +0x5E0
-    Graphics::RenderStream *unk5E4;               // +0x5E4
-    Graphics::Batch *sink;                        // +0x5E8
-    char pad_05EC[0x4];                           // +0x5EC
-    Graphics::MaterialObjectInstance *unk5F0;     // +0x5F0
-    void *unk5F4;                                 // +0x5F4
-    char pad_05F8[0x8];                           // +0x5F8 to the end, unproven
+    unsigned char isPlainForest;                         // +0x2C
+    unsigned char allBillboards;                         // +0x2D
+    unsigned char drawDisabled;                          // +0x2E
+    char pad_002F[0x1];                                  // +0x2F unproven
+    int staticBillboardCount;                            // +0x30
+    bool staticBillboardsEnabled;                        // +0x34
+    char pad_0035[0x3];                                  // +0x35 unproven
+    ECBase::ECDynArray<ModelGroup *> modelGroups;        // +0x38
+    unsigned int drawFlags;                              // +0x48
+    ECBase::ECString name;                               // +0x4C
+    ModelGroup *lastGroup;                               // +0x68
+    char pad_006C[0x4];                                  // +0x6C unproven
+    Math::Vector4f cameraPos;                            // +0x70
+    Math::Matrix4x4f matA;                               // +0x80
+    Math::Matrix4x4f matB;                               // +0xC0
+    Renderer::ICuller *culler;                           // +0x100
+    char pad_0104[0xC];                                  // +0x104 unproven
+    Math::Sphere bounds;                                 // +0x110
+    Renderer::LightState lightState;                     // +0x140
+    unsigned int stamp350;                               // +0x350
+    char pad_0354[0xC];                                  // +0x354 unproven
+    Math::AABB cameraBounds;                             // +0x360
+    Math::AABB cameraBounds_4A0;                         // +0x4A0
+    Graphics::VertexRenderStream *billboardVertexStream; // +0x5E0
+    Graphics::IndexRenderStream *billboardIndexStream;   // +0x5E4
+    Graphics::Batch *sink;                               // +0x5E8
+    unsigned int billboardVertexStride;                  // +0x5EC
+    Graphics::MaterialObjectInstance *billboardMaterial; // +0x5F0
+    VertexElement *billboardVertexDeclaration;           // +0x5F4
+    char pad_05F8[0x8];                                  // +0x5F8 to the end, unproven
 
   private:
     __forceinline void RegisterGroup(ModelGroup *group, SpeedTreeModel *model, ModelGroup *const &entry)
@@ -130,7 +132,8 @@ typedef char SpeedTreeForest_off_lightState[offsetof(SpeedTreeForest, lightState
 typedef char SpeedTreeForest_off_stamp350[offsetof(SpeedTreeForest, stamp350) == 0x350 ? 1 : -1];
 typedef char SpeedTreeForest_off_cameraBounds[offsetof(SpeedTreeForest, cameraBounds) == 0x360 ? 1 : -1];
 typedef char SpeedTreeForest_off_cameraBounds_4A0[offsetof(SpeedTreeForest, cameraBounds_4A0) == 0x4A0 ? 1 : -1];
-typedef char SpeedTreeForest_off_unk5E0[offsetof(SpeedTreeForest, unk5E0) == 0x5E0 ? 1 : -1];
-typedef char SpeedTreeForest_off_unk5F0[offsetof(SpeedTreeForest, unk5F0) == 0x5F0 ? 1 : -1];
+typedef char
+    SpeedTreeForest_off_billboardVertexStream[offsetof(SpeedTreeForest, billboardVertexStream) == 0x5E0 ? 1 : -1];
+typedef char SpeedTreeForest_off_billboardMaterial[offsetof(SpeedTreeForest, billboardMaterial) == 0x5F0 ? 1 : -1];
 typedef char SpeedTreeForest_size[sizeof(SpeedTreeForest) == 0x600 ? 1 : -1];
 } // namespace GraphicsStructures

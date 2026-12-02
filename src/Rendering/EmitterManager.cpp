@@ -79,7 +79,7 @@ void Renderer::EmitterManager::AddObject(void *object)
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->manager = this;
-        if ((*it)->emitterBlueprint->splat.unk00)
+        if ((*it)->emitterBlueprint->splat.spawnOnContact)
             splatEmitters.push_back(*it);
         Multithreading::Task *task = (*it)->updateTask;
         taskGroup.tasks.push_back(task);
@@ -94,7 +94,7 @@ void Renderer::EmitterManager::RemoveObject(void *object)
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->manager = 0;
-        if ((*it)->emitterBlueprint->splat.unk00)
+        if ((*it)->emitterBlueprint->splat.spawnOnContact)
             reinterpret_cast<Core::Vector *>(&splatEmitters)->VectorRemoveValueUnordered(*it);
         Multithreading::Task *task = (*it)->updateTask;
         reinterpret_cast<Core::Vector *>(&taskGroup.tasks)->VectorRemoveValueUnordered(task);
@@ -149,8 +149,8 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
         group.Begin();
         if ((unsigned int)group.GetStageCount() > 0)
         {
-            group.unk19 = false;
-            group.unk18 = false;
+            group.removedFromQueue = false;
+            group.queueRemovalAcknowledged = false;
             Multithreading::ThreadManager::Get()->QueueTask(&group, 0);
         }
     }

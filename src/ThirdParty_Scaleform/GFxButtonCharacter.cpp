@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxButton.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxButtonCharacter.h"
-#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxMovieDef.h"
 
 // Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53,
@@ -42,6 +42,54 @@ void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
     GetMovieRoot()->SetDirtyFlag();
     if (changed)
         PropagateScale9GridExists();
+}
+
+// FUNCTION: 0x009700C0
+GFxButtonCharacter::GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl,
+                                       GFxASCharacter *parent, GFxResourceId id)
+    : GFxASCharacter(pbindingDefImpl, parent, id), pDef(def), pScale9Grid(0), LastMousePos(0),
+      MouseState(GFxButtonRecord::Event_MouseUp)
+{
+    GASSERT(pDef);
+
+    SetScale9Grid(def->GetScale9Grid());
+    SetTrackAsMenuFlag(pDef->Menu);
+
+    UPInt r, rcount = pDef->ButtonRecords.size();
+    RecordCharacter.resize(rcount);
+
+    for (r = 0; r < rcount; r++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[r];
+        GFxCharacterCreateInfo ccinfo = pbindingDefImpl->GetCharacterCreateInfo(rec.CharacterId);
+        if (ccinfo.pCharDef)
+        {
+            const Matrix &mat = pDef->ButtonRecords[r].ButtonMatrix;
+            const Cxform &cx = pDef->ButtonRecords[r].ButtonCxform;
+            GPtr<GFxCharacter> ch = *ccinfo.pCharDef->CreateCharacterInstance(this, id, ccinfo.pBindDefImpl);
+            RecordCharacter[r] = ch;
+            ch->SetMatrix(mat);
+            ch->SetCxform(cx);
+            ch->Restart();
+            ch->SetBlendMode(rec.BlendMode);
+
+            GFxCharacter *p = ch->GetParent();
+            ch->SetScale9GridExists(false);
+            while (p)
+            {
+                if (p->GetScale9Grid() != 0)
+                {
+                    ch->SetScale9GridExists(true);
+                    ch->PropagateScale9GridExists();
+                    break;
+                }
+                p = p->GetParent();
+            }
+        }
+    }
+
+    pASButtonObj = *new GASButtonObject(GetGC(), this);
+    pProto = pASButtonObj->Get__proto__();
 }
 
 // Dispatches a rollover event when the movie root permits it.
@@ -133,6 +181,12 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x00971A30
+GFxButtonCharacter::~GFxButtonCharacter()
+{
+    delete pScale9Grid;
 }
 
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
@@ -234,4 +288,36 @@ bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
         }
     }
     return handled;
+}
+
+// FUNCTION: 0x00970C60
+bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) const
+{
+    if (IsHitTestDisableFlagSet())
+        return false;
+    if ((hitTestMask & HitTest_IgnoreInvisible) && !GetVisible())
+        return false;
+    if (!DoesScale9GridExist())
+    {
+        if (!GetBounds(Matrix()).Contains(pt))
+            return false;
+        if (!(hitTestMask & HitTest_TestShape))
+            return true;
+    }
+    for (UPInt i = 0; i < pDef->ButtonRecords.size(); i++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if (rec.CharacterId == GFxResourceId::InvalidId || !(rec.Flags & GFxButtonRecord::Flag_HitTest))
+            continue;
+        GFxCharacter *ch = RecordCharacter[i];
+        if (ch && (!(hitTestMask & HitTest_IgnoreInvisible) || ch->GetVisible()))
+        {
+            Matrix m = ch->GetMatrix();
+            GPointF a;
+            m.TransformByInverse(&a, pt);
+            if (ch->PointTestLocal(a, hitTestMask))
+                return true;
+        }
+    }
+    return false;
 }

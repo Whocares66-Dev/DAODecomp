@@ -1,5 +1,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
 #include <intrin.h>
@@ -272,8 +273,6 @@ void Graphics::MaterialObjectInstance::VisitResources(void *sink)
         } while (i.it != static_cast<const Tree &>(textureParameters).end() && i.valid);
     }
 }
-
-template <> void std::map<unsigned int, void *>::const_iterator::_Inc();
 
 // The memory scan calls the checked iterator increment out of line.
 #pragma inline_depth(2)
@@ -699,7 +698,7 @@ bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
     if (sem != 0)
     {
         MaterialTechnique *technique = (MaterialTechnique *)sem->GetTechnique();
-        std::vector<MaterialPass *> *passes = technique->vf0C();
+        std::vector<MaterialPass *> *passes = technique->GetPasses();
         typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
         MaterialPass **first =
             (passes->*reinterpret_cast<FirstFn>(
@@ -853,4 +852,187 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
 Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::GetMaterialObjectHandle()
 {
     return &materialObject;
+}
+
+namespace Graphics
+{
+
+// FUNCTION: 0x004F5E30
+void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
+{
+    typedef Map<unsigned int, void *> ProviderMap;
+    typedef ProviderMap::Iterator ProviderIterator;
+
+    {
+        const TextureParameterMap &textures = source->textureParameters;
+        struct
+        {
+            TextureParameterMap::const_iterator it;
+            bool valid;
+        } texture;
+        if (textures.size())
+        {
+            texture.it = textures.begin();
+            texture.valid = true;
+            do
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.defaultKey;
+                void *name = names->GetName(key);
+                SetTextureParameterFromHandle(
+                    name, texture.valid ? const_cast<Multithreading::SynchSafePointer<int> *>(&texture.it->second)
+                                        : &source->textureParameters.defaultValue.ptr);
+                if (!texture.valid)
+                    break;
+                ++texture.it;
+            } while (texture.it != static_cast<const TextureParameterMap &>(source->textureParameters).end() &&
+                     texture.valid);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->vector4Providers;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<Math::VectorUA4f> *provider =
+                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(source->vector4Providers.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->vector4Providers.Key(cursor));
+                Math::VectorUA4f value(provider->Get());
+                SetParameter(*static_cast<const ECBase::ECString *>(name), value, false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->vector4ArrayProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *provider =
+                static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(
+                    source->vector4ArrayProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->vector4ArrayProviders.Key(cursor));
+                SetVector4ArrayParameter(name, provider->Get(), false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->floatProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<float> *provider =
+                static_cast<IParameterValueProvider<float> *>(source->floatProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->floatProviders.Key(cursor));
+                SetFloatParameter(name, static_cast<float *>(provider->Get()), false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->matrixProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<Math::Matrix4x4f> *provider =
+                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(source->matrixProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->matrixProviders.Key(cursor));
+                SetMatrixParameter(name, provider->Get(), false);
+            }
+            values.Next(cursor);
+        }
+    }
+}
+} // namespace Graphics
+
+// FUNCTION: 0x004F3050
+bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *request, void *passBlock)
+{
+    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
+    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    unsigned int key = parameter->nameId;
+    void *value = 0;
+    unsigned int size = 0;
+    switch (parameter->GetType())
+    {
+    case 0: {
+        typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureValues;
+        TextureValues &textures = reinterpret_cast<TextureValues &>(textureParameters);
+        TextureValues::Iterator pos = textures.Find(key);
+        if (pos.valid)
+        {
+            value = &textures.ValueOrDefault(pos);
+            size = 8;
+        }
+        break;
+    }
+    case 2: {
+        Map<unsigned int, void *>::Iterator pos = vector4Providers.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(vector4Providers.ValueOrDefault(pos))->Get();
+            size = 16;
+        }
+        break;
+    }
+    case 3: {
+        Map<unsigned int, void *>::Iterator pos = vector4ArrayProviders.TryFind(key);
+        if (pos.valid)
+        {
+            IParameterValueProvider<Vector4Array> *provider =
+                static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
+            Vector4Array *array = static_cast<Vector4Array *>(provider->Get());
+            value = array->DataOrNull();
+            size = array->InlineSize() * 16;
+        }
+        break;
+    }
+    case 1: {
+        Map<unsigned int, void *>::Iterator pos = floatProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value = static_cast<IParameterValueProvider<float> *>(floatProviders.ValueOrDefault(pos))->Get();
+            size = 4;
+        }
+        break;
+    }
+    case 5: {
+        Map<unsigned int, void *>::Iterator pos = matrixProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(matrixProviders.ValueOrDefault(pos))->Get();
+            size = 64;
+        }
+        break;
+    }
+    }
+    if (value)
+    {
+        parameter->SetValue(value, size, passBlock);
+        return true;
+    }
+    return false;
 }

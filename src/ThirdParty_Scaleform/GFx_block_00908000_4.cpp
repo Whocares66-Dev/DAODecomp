@@ -1,35 +1,9 @@
+#include "gfx/GMemory.h"
+#include "GJPEGSystem_jpeglib.h"
 #include <setjmp.h>
 #include <windows.h>
 
-struct jpeg_decompress_struct;
-extern "C" void jpeg_destroy(jpeg_decompress_struct *);
-extern "C" int jpeg_finish_decompress(jpeg_decompress_struct *);
-class GJPEGInputImpl_jpeglib
-{
-    int pad0[2];
-    int unk8[191];
-    jmp_buf *unk304;
-    unsigned char unk308;
-    unsigned char unk309;
-
-  public:
-    int FUN_0090A9E0();
-};
-// Finishes decompression, recording an error if the JPEG operation fails.
-
-struct GJPEGOutputImpl_jpeglib
-{
-    int unk0;
-    int unk4;
-    void vfunction4(void *param_1);
-};
-
 extern void __cdecl jpeg_copy_critical_parameters(void *, void *);
-
-struct GMemory
-{
-    static void __stdcall Free(void *ptr);
-};
 
 struct RefObj
 {
@@ -47,9 +21,9 @@ struct RefPtr
 
 // From src/ThirdParty_Scaleform/0x0090AFA0_FUN_0090AFA0.cpp
 // FUNCTION: 0x0090AFA0
-void GJPEGOutputImpl_jpeglib::vfunction4(void *param_1)
+void GJPEGOutputImpl_jpeglib::CopyCriticalParams(void *pSrcDecompressInfo)
 {
-    jpeg_copy_critical_parameters(param_1, (char *)this + 8);
+    jpeg_copy_critical_parameters(pSrcDecompressInfo, &CInfo);
 }
 
 // From src/ThirdParty_Scaleform/0x0090B310_FUN_0090B310.cpp

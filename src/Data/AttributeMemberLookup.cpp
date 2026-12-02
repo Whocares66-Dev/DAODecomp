@@ -32,5 +32,5 @@ unsigned char SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IA
 {
     unsigned int k = key;
     return reinterpret_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
-        .TryInsert(&k, *static_cast<std::wstring *>(name));
+        .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
 }

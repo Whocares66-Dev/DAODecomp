@@ -30,12 +30,13 @@ class TextureManager : public Graphics::IMemoryFootprint
                                                              // 0x00845CE0)
     virtual void GetMemoryFootprint(int *total, int *video); // slot 1, 0x00846680
 
-    TextureManager();                                                                                    // 0x008470B0
-    static TextureManager *Get();                                                                        // 0x008472C0
-    static void DestroyInstance();                                                                       // 0x00844F10
-    void Shutdown();                                                                                     // 0x00845020
-    void ReloadTextures(bool all);                                                                       // 0x00846E50
-    TexturePool *GetTexturePool();                                                                       // 0x00844FA0
+    TextureManager();              // 0x008470B0
+    static TextureManager *Get();  // 0x008472C0
+    static void DestroyInstance(); // 0x00844F10
+    void NoOp();                   // 0x005BDCF0 (folded)
+    void Shutdown();               // 0x00845020
+    void ReloadTextures(bool all); // 0x00846E50
+    TexturePool *GetTexturePool(); // 0x00844FA0
     Multithreading::SynchSafePointer<Graphics::Texture> FindCachedTexture(const ECBase::ECString &name); // 0x00845600
     void ReleaseDeviceTexture(Graphics::TextureInternal *texture);                                       // 0x00844FE0
     const ECBase::ECString &FindNameByTexture(const TexturePtr &texture);                                // 0x008453F0

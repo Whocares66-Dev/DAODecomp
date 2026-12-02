@@ -2,6 +2,7 @@
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GFxObjectProto.h"
 
 // FUNCTION: 0x00980BA0
 void GASFunctionRefBase::Init(GASFunctionObject *function, UByte flags)
@@ -75,6 +76,31 @@ bool GASFunctionRefBase::IsCFunction() const
     return Function->IsCFunction();
 }
 
+void GASFunctionRefBase::operator()(const GASFnCall &fn) const
+{
+    Invoke(fn);
+}
+
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
+{
+    return Function == other.Function;
+}
+
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase *other) const
+{
+    return other ? *this == *other : IsNull();
+}
+
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
+{
+    return Function != other.Function;
+}
+
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase *other) const
+{
+    return !(*this == other);
+}
+
 // FUNCTION: 0x00980E00
 void GASFunctionRefBase::Init(const GASFunctionRefBase &source, UByte flags)
 {
@@ -104,3 +130,8 @@ void GASFunctionRefBase::Assign(const GASFunctionRefBase &other)
             SetLocalFrame(0, false);
     }
 }
+
+// Calls Init(GASFunctionObject &) above with this unit's knowledge of its registers.
+// FUNCTION: 0x009825D0 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
+template void GASPrototype<GASObject, GASEnvironment>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
+                                                                           GASObject *);

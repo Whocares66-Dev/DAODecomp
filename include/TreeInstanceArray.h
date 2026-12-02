@@ -9,6 +9,7 @@ class TreeInstance;
 class TreeInstanceArray
 {
   public:
+    TreeInstance *GetData();           // 0x004621C0 (folded)
     void Clear();                      // 0x00A28840
     TreeInstanceArray(unsigned int n); // 0x00A287A0
     void Resize(unsigned int n);       // 0x00A289C0

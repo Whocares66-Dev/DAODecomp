@@ -1,7 +1,4 @@
 
-void FUN_009A4170(int first, int second);
-void FUN_009A4200(int first, int second);
-
 struct Ref
 {
     int pad[2];
@@ -47,34 +44,6 @@ struct FUN_009A4120_Class
 };
 // Passes a source value and its retrieved reference to the target.
 
-__forceinline void *operator new(unsigned, void *p)
-{
-    return p;
-}
-struct Ctx;
-struct GASValue
-{
-    unsigned char type;
-    unsigned char pad1, pad2, pad3;
-    int data[3];
-    GASValue(int *) throw();
-    GASValue()
-    {
-    }
-    void FUN_00983360() throw();
-};
-struct Obj
-{
-    bool FUN_009202F0(Ctx *, const char *, const GASValue &, const bool &) throw();
-};
-struct Entry
-{
-    const char *name;
-    int *value;
-};
-extern Entry DAT_00B4FF54[];
-// Registers named function values from the table on the supplied object.
-
 struct State
 {
     int pad[6];
@@ -88,7 +57,6 @@ struct RefThingCtor
 };
 char *__fastcall FUN_00983430(State *, void *, unsigned);
 void __fastcall FUN_00983360(void *);
-void FUN_009A42A0(unsigned, int, int);
 // Processes the current entry and updates its state.
 
 template <class T, class U> class GASPrototype
@@ -157,33 +125,6 @@ void FUN_009A4120_Class::FUN_009A4120(Source *source)
         ref->vt->release(ref, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x009A4170_FUN_009A4170.cpp
-// FUNCTION: 0x009A4170
-bool FUN_009A4170(Ctx *ctx, Obj *obj)
-{
-    Obj *target = obj;
-    if (!target)
-        return false;
-    for (int i = 0; DAT_00B4FF54[i].name; ++i)
-    {
-
-        GASValue value;
-        target->FUN_009202F0(ctx, DAT_00B4FF54[i].name, *new (&value) GASValue(DAT_00B4FF54[i].value), true);
-        if (value.type >= 5)
-            value.FUN_00983360();
-    }
-    return true;
-}
-
-// From src/ThirdParty_Scaleform/0x009A4920_FUN_009A4920.cpp
-// FUNCTION: 0x009A4920
-// Forwards the same two arguments to both helper functions.
-void FUN_009A4920(int first, int second)
-{
-    FUN_009A4170(first, second);
-    FUN_009A4200(first, second);
-}
-
 // From src/ThirdParty_Scaleform/0x009A5FE0_FUN_009A5FE0.cpp
 // FUNCTION: 0x009A5FE0
 void ScaleformWrapper::SetProperties(int object, int *values)
@@ -193,34 +134,4 @@ void ScaleformWrapper::SetProperties(int object, int *values)
     target->Add(object, "y", (int *)((char *)values + 0x10));
     target->Add(object, "width", (int *)((char *)values + 0x20));
     target->Add(object, "height", (int *)((char *)values + 0x30));
-}
-
-// From src/ThirdParty_Scaleform/0x009A6860_FUN_009A6860.cpp
-// FUNCTION: 0x009A6860
-void FUN_009A6860_Class::FUN_009A6860(Argument *arg, double *out)
-{
-    Value values[4];
-    values[0].type = 0;
-    values[1].type = 0;
-    values[2].type = 0;
-    values[3].type = 0;
-    object.FUN_00920370((Argument *)((char *)arg + 0x78), "x", &values[0]);
-    object.FUN_00920370((Argument *)((char *)arg + 0x78), "y", &values[1]);
-    object.FUN_00920370((Argument *)((char *)arg + 0x78), "width", &values[2]);
-    object.FUN_00920370((Argument *)((char *)arg + 0x78), "height", &values[3]);
-    volatile double w = values[2].FUN_00983A20(arg);
-    double h = values[3].FUN_00983A20(arg);
-    double x = values[0].FUN_00983A20(arg);
-    double y = values[1].FUN_00983A20(arg);
-    out[0] = x;
-    out[1] = y;
-    out[2] = w + x;
-    out[3] = y + h;
-    Value *p = values + 4;
-    for (int i = 3; i >= 0; --i)
-    {
-        --p;
-        if (p->type >= 5)
-            p->FUN_00983360();
-    }
 }

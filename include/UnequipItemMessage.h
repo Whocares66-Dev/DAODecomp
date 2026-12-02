@@ -3,7 +3,7 @@
 class UnequipItemMessage : public Messages::GameMessage
 {
   public:
-    UnequipItemMessage() : unk4(0)
+    UnequipItemMessage() : itemId(0)
     {
     }
     static void *Create();
@@ -25,5 +25,5 @@ class UnequipItemMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int itemId;
 };

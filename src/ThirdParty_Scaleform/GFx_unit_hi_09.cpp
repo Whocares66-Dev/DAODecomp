@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include <windows.h>
 #undef LoadBitmap
@@ -423,13 +424,6 @@ struct Item
     int pad[4];
     Item *FUN_00982A50(const void *source);
 };
-template <class T> struct GArrayDataBase
-{
-    int *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned newSize);
-};
 struct Owner
 {
     char pad0[0x34];
@@ -451,7 +445,7 @@ void Owner::FUN_009B6F70(const void *source)
         result = 0;
     }
     GArrayDataBase<int> *array = &items;
-    unsigned newSize = array->size + 1;
+    unsigned newSize = array->Size + 1;
     array->Resize(newSize);
-    array->data[newSize - 1] = result;
+    array->Data[newSize - 1] = result;
 }

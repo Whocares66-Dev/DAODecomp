@@ -1,9 +1,7 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <intrin.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Target;
 struct Ops
 {
@@ -91,39 +89,7 @@ __forceinline bool Equal(Ref *const &r, Key *k)
 }
 // Removes a matching entry from the hash table and repairs its chain.
 
-struct RefObj
-{
-    int pad[3];
-    int refs;
-    void FUN_009802B0();
-};
-
-struct Elem
-{
-    int value;
-    RefObj *p;
-};
-
-struct ElemArray
-{
-    Elem *data;
-    int size;
-    void FUN_00934CD0(int n);
-    __forceinline Elem *AppendSlot(int count)
-    {
-        FUN_00934CD0(count);
-        return &data[size - 1];
-    }
-};
-
-struct GASAsFunctionObject
-{
-    char pad[0x54];
-    ElemArray arr;
-    Elem *FUN_00935CC0(int value, RefObj **source);
-};
-
-// Appends an (int, ref-counted pointer) element to the array at +0x54.
+struct GASAsFunctionObject;
 
 struct Entry
 {
@@ -142,15 +108,6 @@ struct ScaleformEntryList
 };
 
 // Copies the current 12-byte entry, then removes it from the entry list.
-
-struct GArrayDataBase
-{
-    unsigned int *data;
-    unsigned int size;
-    unsigned int capacity;
-    void Resize(unsigned int newSize);
-    GArrayDataBase *CopyFrom(const GArrayDataBase *other);
-};
 
 struct Cursor
 {
@@ -200,11 +157,6 @@ struct HashPair
     GASAsFunctionObject *const &key;
     const unsigned &value;
 };
-
-__forceinline void *operator new(unsigned, void *address) throw()
-{
-    return address;
-}
 
 struct HashObject
 {
@@ -310,33 +262,9 @@ void __fastcall FUN_00934E40(Table **self, void *, Key **key)
     } while (true);
 }
 
-// From src/ThirdParty_Scaleform/0x00935CC0_FUN_00935CC0.cpp
-// FUNCTION: 0x00935CC0
-Elem *GASAsFunctionObject::FUN_00935CC0(int value, RefObj **source)
-{
-    Elem *e = arr.AppendSlot(arr.size + 1);
-    e->value = value;
-    RefObj *n = *source;
-    n->refs++;
-    RefObj *o = e->p;
-    if (--o->refs == 0)
-        o->FUN_009802B0();
-    e->p = n;
-    return e;
-}
-
 // From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
-// FUNCTION: 0x009362A0
-GArrayDataBase *GArrayDataBase::CopyFrom(const GArrayDataBase *other)
-{
-    data = 0;
-    size = 0;
-    capacity = 0;
-    Resize(other->size);
-    for (unsigned int i = 0; i < size; ++i)
-        data[i] = other->data[i];
-    return this;
-}
+// FUNCTION: 0x009362A0 GArrayDataBase<unsigned int>::GArrayDataBase
+template GArrayDataBase<unsigned int>::GArrayDataBase(const GArrayDataBase<unsigned int> &);
 
 // From src/ThirdParty_Scaleform/0x00937030_FUN_00937030.cpp
 // FUNCTION: 0x00937030

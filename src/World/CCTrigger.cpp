@@ -32,12 +32,9 @@ __forceinline float Abs(float v)
 }
 
 // the exe calls these out of line
-namespace std
-{
-template <> basic_string<wchar_t>::basic_string();
-template <> basic_string<wchar_t>::~basic_string();
-template <> void vector<void *>::_Tidy() throw();
-} // namespace std
+template <> std::basic_string<wchar_t>::basic_string();
+template <> std::basic_string<wchar_t>::~basic_string();
+template <> void std::vector<void *>::_Tidy() throw();
 
 namespace SaveSchema
 {
@@ -100,6 +97,83 @@ void CCTrigger::Update()
     unsigned __int64 t = Clock::Microseconds();
     this->objectTimer->Update();
     this->StepCommands((int)t, (int)(t >> 32));
+}
+
+static __forceinline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return a.y * b.y + b.x * a.x + a.z * b.z;
+}
+
+static __forceinline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    Math::Vector4f d;
+    d.v = _mm_sub_ps(a.v, b.v);
+    return d;
+}
+
+static __forceinline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
+{
+    return Math::Vector4f(t * v.x, t * v.y, t * v.z);
+}
+
+// FUNCTION: 0x00798DE0
+int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
+{
+    const Math::Vector4f *__restrict query = static_cast<const Math::Vector4f *>(point);
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f best(0.0f, 0.0f, 0.0f);
+    float bestDistance = 10000.0f;
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQueryX)))
+    {
+        result->v = _mm_load_ps(&cachedNearestX);
+        return true;
+    }
+
+    const int count = outlineCount;
+    int i = 0;
+    if (count > 0)
+    {
+        const unsigned *indices = outlineIndices;
+
+        do
+        {
+            const unsigned index = indices[i];
+            const int next = i != count - 1 ? i + 1 : 0;
+            // Unused, as in the original: without it VC8 allocates this in edi, not esi.
+            Math::Vector4f *vertices = reinterpret_cast<Math::Vector4f *>(points);
+            Math::Vector4f delta;
+            delta = TriggerSubtract(*query, reinterpret_cast<Math::Vector4f *>(points)[index]);
+            Math::Vector4f edge;
+            edge = TriggerSubtract(reinterpret_cast<Math::Vector4f *>(points)[indices[next]],
+                                   reinterpret_cast<Math::Vector4f *>(points)[index]);
+            const float t = TriggerDotXYZ(edge, delta) / TriggerDotXYZ(edge, edge);
+            Math::Vector4f nearest;
+            if (t > 1.0f)
+            {
+                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, edge.v);
+            }
+            else if (t < 0.0f)
+            {
+                nearest.v = reinterpret_cast<Math::Vector4f *>(points)[index].v;
+            }
+            else
+            {
+                Math::Vector4f offset = TriggerScale(edge, t);
+                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, offset.v);
+            }
+            Math::Vector4f error;
+            error.v = _mm_sub_ps(query->v, nearest.v);
+            float distance = sqrtf(TriggerDotXYZ(error, error));
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best.v = nearest.v;
+            }
+        } while (++i < outlineCount);
+    }
+    _mm_store_ps(&cachedNearestX, best.v);
+    result->v = best.v;
+    return true;
 }
 
 // FUNCTION: 0x00799010
@@ -218,7 +292,7 @@ int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         ECBase::ECString msg;
@@ -403,12 +477,12 @@ CCTrigger::CCTrigger()
       pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
       unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), unk4D0(0)
 {
-    unk4E0 = 0.0f;
-    unk4E4 = 0.0f;
-    unk4E8 = 0.0f;
-    unk4F0 = 0.0f;
-    unk4F4 = 0.0f;
-    unk4F8 = 0.0f;
+    cachedQueryX = 0.0f;
+    cachedQueryY = 0.0f;
+    cachedQueryZ = 0.0f;
+    cachedNearestX = 0.0f;
+    cachedNearestY = 0.0f;
+    cachedNearestZ = 0.0f;
     *(volatile int *)&spawnHandled = 0;
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }
@@ -468,4 +542,94 @@ void CCTrigger::RegisterSaveStruct(void *registry)
     Gff4::Template b(0x52475254);
     DefineSaveStruct(&b, registry);
     s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
+}
+
+static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
+{
+    trigger->SetTag(const_cast<ECBase::ECString *>(&tag));
+}
+
+// FUNCTION: 0x007993C0
+int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flags)
+{
+    int success;
+    CCObject::ReadFields(gff, structHandle, flags);
+    {
+        SetTriggerTag(this, gff->ReadFieldCExoString(structHandle, "Tag", &success, L""));
+    }
+    unsigned creator = creatorId;
+    this->creatorId = gff->ReadFieldDWORD(structHandle, "CreatorId", &success, creator);
+    int oneShot = trapOneShot;
+    this->trapOneShot = gff->ReadFieldBYTE(structHandle, "TrapOneShot", &success, oneShot);
+    {
+        struct
+        {
+            char list[20];
+            ECBase::ECString linked;
+        } geometry;
+        {
+            geometry.linked = gff->ReadFieldCExoString(structHandle, "LinkedTo", &success, L"");
+        }
+        if (success == 1)
+        {
+            this->linkedTo = geometry.linked;
+        }
+        this->linkedToFlags = gff->ReadFieldBYTE(structHandle, "LinkedToFlags", &success, 0);
+        unsigned int autoRemove = gff->ReadFieldBYTE(structHandle, "AutoRemoveKey", &success, 0);
+        if (success == 1)
+        {
+            this->autoRemoveKey = autoRemove;
+        }
+        {
+            this->keyName = gff->ReadFieldCExoString(structHandle, "KeyName", &success, L"");
+        }
+        this->cursor = gff->ReadFieldBYTE(structHandle, "Cursor", &success, 0);
+        float highlight = gff->ReadFieldFLOAT(structHandle, "HighlightHeight", &success, 0.1f);
+        if (highlight > 0.0f)
+        {
+            this->highlightHeight = highlight;
+        }
+        if (gff->GetList(geometry.list, structHandle, "Geometry") != 0)
+        {
+            unsigned int count = gff->GetListCount(geometry.list);
+            this->pointCount = count;
+            this->outlineCount = count;
+            if (this->points != 0)
+            {
+                delete[] this->points;
+                this->points = 0;
+            }
+            if (this->outlineIndices != 0)
+            {
+                delete[] this->outlineIndices;
+                this->outlineIndices = 0;
+            }
+            Vector3f *pts = new Vector3f[this->pointCount];
+            this->points = pts;
+            this->outlineIndices = new unsigned int[this->pointCount];
+            int i = 0;
+            if (this->pointCount > 0)
+            {
+                do
+                {
+                    unsigned int elem;
+                    if (gff->GetListElement(&elem, geometry.list, i) != 0 && gff->GetStructType(&elem) == 3)
+                    {
+                        Math::Vector4f p;
+                        p.x = gff->ReadFieldFLOAT(&elem, "XPoint", &success, 0.0f);
+                        p.y = gff->ReadFieldFLOAT(&elem, "YPoint", &success, 0.0f);
+                        p.z = gff->ReadFieldFLOAT(&elem, "ZPoint", &success, 0.0f);
+                        __m128 point = p.v;
+                        __m128 origin = position.v;
+                        __m128 *target = &this->points[i].simd;
+                        *target = _mm_add_ps(origin, point);
+                        this->outlineIndices[i] = i;
+                    }
+                    ++i;
+                } while (i < this->pointCount);
+            }
+        }
+        this->vf64();
+    }
+    return 1;
 }

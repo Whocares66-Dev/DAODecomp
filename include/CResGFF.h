@@ -13,35 +13,50 @@
 class CResGFF
 {
   public:
+    struct StructEntry
+    {
+        unsigned int type, fieldIndexOrOffset, fieldCount;
+    };
+    struct FieldEntry
+    {
+        unsigned int type, labelIndex, dataOrOffset;
+    };
+    typedef char Label[16];
+
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
             ResRef *name); // 0x00A37AB0
     CResGFF(void *source); // 0x00689900
     virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    int *unk1C;
-    int *unk20;
-    int unk24;
-    int *unk28;
-    int unk2C;
-    int *unk30;
-    int unk34;
-    int *unk38;
-    int unk3C;
-    int *unk40;
-    int unk44;
-    int unk48;
-    int *unk4C;
-    int unk50;
-    int unk54;
-    unsigned int fileType58; // +0x58
-    int unk5C;
-    int unk60;
+    static const char *s_versionString; // 0x00C1CBB4: "V3.2", the version the constructor requires
+
+    int structGrowBy;
+    int fieldGrowBy;
+    int labelGrowBy;
+    int fieldDataGrowBy;
+    int fieldIndicesGrowBy;
+    int listIndicesGrowBy;
+    int *header;
+    int *structs;
+    int structCapacity;
+    int *fields;
+    int fieldCapacity;
+    int *labels;
+    int labelCapacity;
+    int *fieldData;
+    int fieldDataCapacity;
+    int *fieldIndices;
+    int fieldIndicesCapacity;
+    int fieldIndicesWasted;
+    int *listIndices;
+    int listIndicesCapacity;
+    int listIndicesWasted;
+    union {
+        unsigned int fileType58; // +0x58: the four-character file type, space padded
+        char fileTypeTag[4];     // the same bytes (the constructor 0x00A37AB0 compares them one by one)
+    };
+    int loaded;
+    int dataInResource;
     int unk64;
     ResRef ref68; // +0x68, 0x41 bytes
     inline ResRef GetResRef() const
@@ -95,6 +110,8 @@ class CResGFF
                                      const LocString &defaultValue); // 0x00A37300
     ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
+    ResRef *ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
+                             const CResRef &defaultValue); // 0x00A37130
     ResRef ReadFieldCResRef(void *structRef, char *label, int *success,
                             const CResRef &defaultValue); // 0x00A37130
     unsigned int ReadFieldDWORD(void *structRef, char *label, int *success,

@@ -228,7 +228,7 @@ struct GFxEditTextCharacter
     {
         return (unk58 >> 1) & 1;
     }
-    bool FUN_0092C7B0(Owner *, const ScaleformStringRef &, GASValue *);
+    bool GetMember(Owner *, const ScaleformStringRef &, GASValue *);
 };
 // Resolves edit-text properties, falling back to the script object and global
 // scope.
@@ -357,7 +357,7 @@ struct ScaleformObject
 
 // From src/ThirdParty_Scaleform/0x0092C7B0_FUN_0092C7B0.cpp
 // FUNCTION: 0x0092C7B0
-bool GFxEditTextCharacter::FUN_0092C7B0(Owner *context, const ScaleformStringRef &key, GASValue *out)
+bool GFxEditTextCharacter::GetMember(Owner *context, const ScaleformStringRef &key, GASValue *out)
 {
     GFxASCharacter *character = (GFxASCharacter *)((char *)this - 0x6c);
     __declspec(align(64)) int alignment;

@@ -17,7 +17,7 @@ class VisualEffectCache : public TwoDimArrayCache
         VisualEffectEntry();
         unsigned char unk0C;
         unsigned char pauseAnimate;
-        unsigned char crustEffect;
+        bool crustEffect;
         unsigned char fixedOrientation;
         ECBase::ECString blendTreeName;
         ECBase::ECString tint;

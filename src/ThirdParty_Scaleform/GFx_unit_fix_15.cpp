@@ -9,43 +9,8 @@
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include <math.h>
 #include <intrin.h>
-#include "GFxGlyphRasterCache/TextureEventHandler.h" // verified class header (tools/adopt.py)
+#include "gfx/GRenderer.h"
 #pragma intrinsic(_ReadWriteBarrier)
-
-// From src/ThirdParty_Scaleform/0x009CBE00_FUN_009CBE00.cpp
-struct Value_9CBE00
-{
-    double FUN_00983A20(char *);
-};
-struct Context_9CBE00
-{
-    void FUN_0094E750(int);
-};
-struct State_9CBE00
-{
-    char pad[0x18];
-    char *unk18;
-    int unk1C;
-    Value_9CBE00 *FUN_00983430(unsigned);
-};
-Context_9CBE00 *__fastcall FUN_00930D10(char *);
-// Applies an integer argument to the object obtained from the state.
-// FUNCTION: 0x009CBE00
-void FUN_009CBE00(State_9CBE00 *state)
-{
-    if (state->unk1C >= 1)
-    {
-        Context_9CBE00 *obj = FUN_00930D10(state->unk18);
-        double value = state->FUN_00983430(0)->FUN_00983A20(state->unk18);
-        union {
-            double d;
-            unsigned __int64 u;
-        } bits;
-        bits.d = value;
-        if ((bits.u & 0x7ff0000000000000ui64) != 0x7ff0000000000000ui64 || (bits.u & 0x000fffffffffffffui64) == 0)
-            obj->FUN_0094E750((int)value);
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x009CC4C0_FUN_009CC4C0.cpp
 // These headers use the same internal names for independently defined types.
@@ -192,8 +157,9 @@ ScaleformObject_9CC4C0 *__fastcall FUN_00930D10(GASEnvironment *);
 
 // Registers a timer for a function or named method and returns its numeric ID.
 // FUNCTION: 0x009CC4C0
-void FUN_009CC4C0(GASFnCall *call)
+void FUN_009CC4C0(const GASFnCall &fn)
 {
+    GASFnCall *call = const_cast<GASFnCall *>(&fn);
     Value *out = reinterpret_cast<Value *>(call->unk04);
     out->FUN_00983360();
     out->type = 0;
@@ -494,102 +460,6 @@ void Holder::FUN_009DED20(const Value_9DED20 &value, unsigned hash)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DFD10_FUN_009DFD10.cpp
-struct ScaleformSettings00947160;
-ScaleformSettings00947160 *__fastcall FUN_00947160(ScaleformSettings00947160 *);
-struct GRasterizer
-{
-    GRasterizer();
-};
-void *__fastcall FUN_009DC6F0(unsigned char *, float, float, float);
-struct Stub9DEEE0
-{
-    Stub9DEEE0 *FUN_009DEEE0();
-};
-// Initializes cache entries and related state.
-// FUNCTION: 0x009DFD10
-GFxGlyphRasterCache::GFxGlyphRasterCache()
-{
-    int *self = (int *)this;
-    ((float *)self)[5] = 0.0f;
-    ((float *)self)[6] = 0.0f;
-    ((volatile int &)self[0]) = 0;
-    self[1] = 0;
-    self[2] = 0;
-    self[3] = 0;
-    self[4] = 0;
-    self[7] = 0;
-    self[8] = 0;
-    self[9] = 0;
-    self[10] = 0;
-    _ReadWriteBarrier();
-    self[11] = 0x40;
-    self[12] = 0;
-    self[13] = 0;
-    self[14] = 0;
-    int n = 31;
-    int *p = self + 18;
-    do
-    {
-        ((GFxGlyphRasterCache::TextureEventHandler *)(p - 2))
-            ->GFxGlyphRasterCache::TextureEventHandler::TextureEventHandler();
-        p[-1] = 0;
-        p[0] = -1;
-        p += 5;
-        --n;
-    } while (n >= 0);
-    int *q = self;
-    q[0xaf] = 0;
-    q[0xb0] = 0;
-    q[0xb1] = 0;
-    q[0xb2] = 0;
-    q[0xb3] = 0;
-    q[0xb4] = 0;
-    q[0xb5] = 0;
-    q[0xb6] = 0;
-    q[0xb7] = 0;
-    q[0xb8] = 0;
-    _ReadWriteBarrier();
-    q[0xb9] = 0;
-    q[0xba] = 0;
-    q[0xbb] = 0;
-    FUN_00947160((ScaleformSettings00947160 *)(q + 0xbc));
-    ((GRasterizer *)(q + 0xd0))->GRasterizer::GRasterizer();
-    FUN_009DC6F0((unsigned char *)(q + 0xec), 0.5f, 0.22222222f, 0.05263158f);
-    q[0x1ac] = 0x400;
-    q[0x1ad] = 0;
-    q[0x1ae] = 0;
-    q[0x1af] = 0;
-    q[0x1b0] = 0;
-    q[0x1b1] = 0x40;
-    q[0x1b2] = 0;
-    q[0x1b3] = 0;
-    q[0x1b4] = 0;
-    q[0x1b5] = 0;
-    q[0x1b6] = 0x40;
-    q[0x1b7] = 0;
-    q[0x1b8] = 0;
-    q[0x1b9] = 0;
-    q[0x1ba] = 0;
-    q[0x1bb] = 0;
-    q[0x1bc] = 0;
-    q[0x1bd] = 0;
-    q[0x1be] = 0x40;
-    q[0x1bf] = 0;
-    q[0x1c0] = 0;
-    q[0x1c1] = 0;
-    _ReadWriteBarrier();
-    q[0x1c2] = 0;
-    q[0x1c3] = 0;
-    q[0x1c4] = 0;
-    ((Stub9DEEE0 *)(q + 0x1cb))->FUN_009DEEE0();
-    for (int k = 0; k < 32; k++)
-    {
-        q[0xf + k * 5] = 0;
-        q[0x13 + k * 5] = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009E3DF0_FUN_009E3DF0.cpp
 struct Entry_9E3DF0
 {
@@ -655,14 +525,6 @@ void ScaleformBuffer::FUN_009E3DF0(List_9E3DF0 *list)
 }
 
 // From src/ThirdParty_Scaleform/0x009EC160_FUN_009EC160.cpp
-template <class T> struct GPoint
-{
-    T x, y;
-};
-struct GMatrix2D
-{
-    void Transform(GPoint<float> *, const GPoint<float> &) const;
-};
 struct Sink_9EC160
 {
     virtual void v0();

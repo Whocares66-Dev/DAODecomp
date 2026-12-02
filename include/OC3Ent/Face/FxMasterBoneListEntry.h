@@ -17,24 +17,92 @@ struct FxMasterBonePose
     {
     }
 
+    explicit __forceinline FxMasterBonePose(const FxMasterBonePose *other) : index(other->index), bone(&other->bone)
+    {
+    }
+
+    __forceinline FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const FxVec3 &position,
+                                   const FxQuat &rotation, const FxVec3 &scale)
+        : index(nodeIndex), bone(name, position, rotation, scale)
+    {
+    }
+
     unsigned int index;
     FxBone bone;
 };
 
-struct FxMasterBoneRotation
+// Pose arrays use the same storage cleanup on normal exit and constructor unwinding.
+template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMasterBonePose>
 {
-    float w, x, y, z;
-    __forceinline FxMasterBoneRotation() : w(1), x(0), y(0), z(0)
+    __forceinline FxArrayStorage()
     {
     }
-    __forceinline FxMasterBoneRotation(float w, float x, float y, float z) : w(w), x(x), y(y), z(z)
+
+    explicit __forceinline FxArrayStorage(unsigned length)
     {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
     }
-    static __forceinline FxMasterBoneRotation Inverse(const float *q)
+
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxMasterBonePose> *source)
     {
-        return FxMasterBoneRotation(q[0], -q[1], -q[2], -q[3]);
+        unsigned length = source->count;
+        FxMasterBonePose *storage;
+        if (length == 0)
+            storage = 0;
+        else
+            storage = static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
+        data = storage;
+        capacity = length;
+        count = 0;
     }
+
+    enum StoreMode
+    {
+        storeImmediately
+    };
+
+    __forceinline FxArrayStorage(unsigned length, StoreMode)
+    {
+        if (!length)
+            static_cast<FxMasterBonePose *volatile &>(data) = 0;
+        else
+            static_cast<FxMasterBonePose *volatile &>(data) =
+                static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+
+    __forceinline FxArrayStorage(unsigned n, unsigned &savedCapacity, unsigned emptyCapacity)
+    {
+        const unsigned reserved = n ? n : emptyCapacity;
+        savedCapacity = reserved;
+        if (!n)
+            static_cast<FxMasterBonePose *volatile &>(data) = 0;
+        else
+            static_cast<FxMasterBonePose *volatile &>(data) =
+                static_cast<FxMasterBonePose *>(FxAlloc(n * sizeof(*data)));
+        capacity = reserved;
+        count = 0;
+    }
+
+    ~FxArrayStorage(); // 0x00A187A0
 };
+
+template <> __forceinline FxArray<FxMasterBonePose>::FxArray(unsigned length) : FxArrayStorage<FxMasterBonePose>(length)
+{
+}
+
+template <> __forceinline FxArray<FxMasterBonePose>::~FxArray()
+{
+}
+
+void FUN_00A186E0(FxMasterBonePose *storage);
+void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePose *source);
 
 struct FxMasterBoneListEntry
 {
@@ -46,7 +114,7 @@ struct FxMasterBoneListEntry
                       FxCompiledFaceGraph *compiled); // 0x00A18F60
 
     FxBone bone;
-    FxMasterBoneRotation inverseRotation;
+    FxQuat inverseRotation; // conjugate of bone.rotation
     unsigned int index;
     float defaultWeight;
     float weight;

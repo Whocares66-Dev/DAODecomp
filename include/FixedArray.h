@@ -18,6 +18,7 @@ template <class T> class FixedArray : public Core::PointerArray
     // 0x007CB2F0 (<unsigned int>), 0x007CB370 (<std::pair<unsigned int,float>>):
     // new T[count] zeroed, the first min(count, old) elements copied, the old
     // storage freed; ret 4.
+    void Copy(const FixedArray &source, unsigned int count); // 0x00750FD0 (unsigned int)
     void Resize(unsigned int count);
 
     T *Data() const

@@ -5,6 +5,7 @@ template <class T> class __declspec(novtable) GFxLogBase;
 #include "GASFnCall.h" // verified class header (tools/adopt.py)
 
 class GFxEditTextCharacter;
+struct GFxCharacterHandle;
 class GFxMovieRoot;
 struct GFxTextState;
 struct GFxTextDefinition;
@@ -122,6 +123,7 @@ class GFxASCharacter
     unsigned short unkC4;
     unsigned char SetStandardMember(int, Value_92B910 *, char);
     void OnFocus(int, int, int);
+    GFxCharacterHandle *GetCharacterHandle();
 };
 struct GFxCharacterHandle
 {
@@ -139,13 +141,12 @@ struct Event_92DDF0
 class GFxEditTextCharacter : public GFxASCharacter
 {
   public:
-    bool FUN_0092B910(int, Value_92B910 *, char);
+    bool SetStandardMember(int, Value_92B910 *, char);
     void FUN_0092BF00(int, int, int);
     unsigned char FUN_00920730();
     unsigned char FUN_0092ABE0();
-    GFxCharacterHandle *FUN_0097DC20();
-    bool FUN_0092DDF0(Event_92DDF0 *, unsigned *);
-    bool FUN_0092DF90(int);
+    bool OnKeyEvent(Event_92DDF0 *, unsigned *);
+    bool OnCharEvent(int);
 };
 struct Tail
 {
@@ -301,16 +302,20 @@ struct GFxStream
     void FUN_009165C0(float *);
     int FUN_00916220();
     void FUN_00915E80();
+};
+struct GFxSWFProcessInfo
+{
+    GFxStream Stream;
     int start, end, length, version;
     float bounds[4];
     float rate;
     unsigned frames, flags;
     Record record;
-    bool FUN_00913F80(GFile *, GFxLog *, GFxZlibState *, Info *, bool);
+    bool Initialize(GFile *, GFxLog *, GFxZlibState *, Info *, bool);
 };
 // Reads an SWF header and initializes the stream.
 // FUNCTION: 0x00913F80
-bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info *info, bool verbose)
+bool GFxSWFProcessInfo::Initialize(GFile *file, GFxLog *log, GFxZlibState *zlib, Info *info, bool verbose)
 {
     GFile *source = file;
     start = source->Tell();
@@ -360,28 +365,28 @@ bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info 
         ((Vt8 *)source->pRefCountImpl)->f1(source, 0);
         end = length - 8;
     }
-    Initialize(stream, log, info);
-    FUN_009165C0(bounds);
-    flag15 = 0;
-    if (size - pos < 2)
-        FUN_00915C40(2);
-    int p = (volatile int &)pos;
-    unsigned char *&bytes = buffer;
+    Stream.Initialize(stream, log, info);
+    Stream.FUN_009165C0(bounds);
+    Stream.flag15 = 0;
+    if (Stream.size - Stream.pos < 2)
+        Stream.FUN_00915C40(2);
+    int p = (volatile int &)Stream.pos;
+    unsigned char *&bytes = Stream.buffer;
     unsigned short r = (bytes[p + 1] << 8) | bytes[p];
-    pos = p + 2;
-    flag15 = 0;
+    Stream.pos = p + 2;
+    Stream.flag15 = 0;
     rate = (float)(r * 0.00390625);
-    if (size - pos < 2)
-        FUN_00915C40(2);
-    p = pos;
-    unsigned short n = (buffer[p + 1] << 8) | buffer[p];
-    pos = p + 2;
+    if (Stream.size - Stream.pos < 2)
+        Stream.FUN_00915C40(2);
+    p = Stream.pos;
+    unsigned short n = (Stream.buffer[p + 1] << 8) | Stream.buffer[p];
+    Stream.pos = p + 2;
     frames = n;
-    if ((flags & 0x10) && (unsigned)(offset - size + pos) < (unsigned)end)
+    if ((flags & 0x10) && (unsigned)(Stream.offset - Stream.size + Stream.pos) < (unsigned)end)
     {
-        if (FUN_00916220() == 1000)
+        if (Stream.FUN_00916220() == 1000)
         {
-            record.FUN_00913E50(this, 1000);
+            record.FUN_00913E50(&Stream, 1000);
             if (((unsigned)GetRecord(&record)->version & 0xffffff00u) != 0x200)
             {
                 if (log)
@@ -391,7 +396,7 @@ bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info 
                     ((Vt8 *)stream->pRefCountImpl)->f1(stream, 0);
                 return false;
             }
-            FUN_00915E80();
+            Stream.FUN_00915E80();
         }
         else
         {
@@ -425,7 +430,7 @@ double FUN_00920140(double);
 float FUN_00915B20(float);
 // Updates position or text bounds for an edit text property.
 // FUNCTION: 0x0092B910
-bool GFxEditTextCharacter::FUN_0092B910(int property, Value_92B910 *value, char flag)
+bool GFxEditTextCharacter::SetStandardMember(int property, Value_92B910 *value, char flag)
 {
     __declspec(align(64)) int alignment;
     GMatrix2D m;
@@ -524,57 +529,6 @@ struct GFxTextDefinition
     char pad0[0x50];
     unsigned char unk50a : 3, unk50b : 1, unk50c : 1, unk50d : 1, unk50rest : 2;
 };
-// Updates focus-related text state and forwards the event to the base
-// character.
-// FUNCTION: 0x0092BF00
-void GFxEditTextCharacter::FUN_0092BF00(int a, int b, int c)
-{
-    ScaleformObject *obj = unk9C->unk11C;
-    if ((obj ? obj->unk64b : unk98->unk50d))
-    {
-        if (a == 1)
-        {
-            unsigned char flags = (unsigned char)(unkC4 >> 10);
-            if (!(flags & 1) && c != a)
-            {
-                int value = unk9C->unk10->FUN_009884B0();
-                vfunction74(0, value);
-            }
-            obj = unk9C->unk11C;
-            if (obj)
-            {
-                FUN_00998960(obj);
-                GFxMovieRoot *root = vfunction17();
-                if (root)
-                    root->unk9CA = 1;
-            }
-        }
-        else if (a == 0 && obj)
-        {
-            unsigned char flags = (unsigned char)(unkC4 >> 9);
-            if (!(flags & 1))
-                obj->unk10->FUN_00994170(a, a);
-            FUN_00998980(unk9C->unk11C);
-            GFxMovieRoot *root = vfunction17();
-            if (root)
-                root->unk9CA = 1;
-        }
-    }
-    obj = unk9C->unk11C;
-    if ((obj ? obj->unk64a : unk98->unk50b))
-    {
-        if (!((obj ? obj->unk64b : unk98->unk50d)))
-            return;
-    }
-    if (a == 1 && obj)
-    {
-        obj->FUN_00998740(a, a);
-        GFxMovieRoot *root = vfunction17();
-        if (root)
-            root->unk9CA = 1;
-    }
-    GFxASCharacter::OnFocus(a, b, c);
-}
 
 // From src/ThirdParty_Scaleform/0x0092DDF0_FUN_0092DDF0.cpp
 struct Value_92DDF0
@@ -585,73 +539,6 @@ struct Value_92DDF0
     void FUN_00983360();
 };
 void FUN_0092B280();
-// Handles a keyboard event and queues an action.
-// FUNCTION: 0x0092DDF0
-bool GFxEditTextCharacter::FUN_0092DDF0(Event_92DDF0 *event, unsigned *flags)
-{
-    if (!(*flags & 0x20))
-    {
-        GFxMovieRoot *root = vfunction17();
-        if (root && root->FUN_0092B830(this))
-        {
-            int type = event->type;
-            if (type == 0x40 || type == 0x80)
-            {
-                if (unk9C->unk11C && (!FUN_00920730() || FUN_0092ABE0()))
-                {
-                    int key = event->key;
-                    Tail args = {0, 0, 0};
-                    key |= (event->unkD << 16);
-                    Value_92DDF0 v;
-                    v.type = 4;
-                    if (type == 0x40)
-                    {
-                        v.data = 0;
-                        args.FUN_00926260(&v);
-                    }
-                    else
-                    {
-                        v.data = 1;
-                        args.FUN_00926260(&v);
-                    }
-                    if (v.type >= 5)
-                        v.FUN_00983360();
-                    v.type = 4;
-                    v.data = key;
-                    args.FUN_00926260(&v);
-                    if (v.type >= 5)
-                        v.FUN_00983360();
-                    Action *a = root->actions.InsertEntry(4);
-                    a->type = 4;
-                    GFxCharacterHandle *ref = FUN_0097DC20();
-                    if (ref)
-                        ++ref->refs;
-                    GFxCharacterHandle *old = a->pair;
-                    if (old && --old->refs <= 0)
-                    {
-                        old->~GFxCharacterHandle();
-                        GMemory::Free(old);
-                    }
-                    a->pair = ref;
-                    void *obj = a->ref;
-                    if (obj)
-                    {
-                        typedef void(__fastcall * Release)(void *, int);
-                        Release f = (*(Release **)((char *)obj + 8))[1];
-                        f(obj, 0);
-                    }
-                    a->ref = 0;
-                    a->callback = FUN_0092B280;
-                    a->tail.FUN_00924FF0(args);
-                    args.FUN_00926EA0();
-                }
-                *flags |= 0x20;
-                return true;
-            }
-        }
-    }
-    return false;
-}
 
 // From src/ThirdParty_Scaleform/0x0092DF90_FUN_0092DF90.cpp
 struct Value_92DF90
@@ -672,56 +559,6 @@ struct GFxArrayData_92DF90
     unsigned size, capacity;
     void FUN_00924320(unsigned);
 };
-// Queues an action with two values when the character permits it.
-// FUNCTION: 0x0092DF90
-bool GFxEditTextCharacter::FUN_0092DF90(int arg)
-{
-    GFxMovieRoot *root = vfunction17();
-    if (root)
-    {
-        Flags *flags = unk9C->flags;
-        if (flags && (!flags->IsEnabled() || flags->IsAllowed()))
-        {
-            GFxArrayData_92DF90 arr = {0, 0, 0};
-            Value_92DF90 v;
-            v.type = 4;
-            v.data = 2;
-            arr.FUN_00924320(1);
-            arr.data->FUN_00983480(&v);
-            if (v.type >= 5)
-                v.FUN_00983360();
-            unsigned n = arr.size + 1;
-            v.type = 4;
-            v.data = arg;
-            arr.FUN_00924320(n);
-            arr.data[n - 1].FUN_00983480(&v);
-            if (v.type >= 5)
-                v.FUN_00983360();
-            Action *a = root->actions.InsertEntry(4);
-            a->type = 4;
-            GFxCharacterHandle *p = FUN_0097DC20();
-            if (p)
-                ++p->refs;
-            GFxCharacterHandle *old = a->pair;
-            if (old && --old->refs <= 0)
-            {
-                old->~GFxCharacterHandle();
-                GMemory::Free(old);
-            }
-            a->pair = p;
-            ActionRef *ref = a->ref;
-            if (ref)
-                ref->unk8->release(ref, 0);
-            a->ref = 0;
-            a->callback = FUN_0092B280;
-            a->tail.FUN_00924FF0((const Tail &)arr);
-            arr.FUN_00924320(0);
-            if (arr.data)
-                GMemory::Free(arr.data);
-        }
-    }
-    return true;
-}
 
 // From src/ThirdParty_Scaleform/0x00934040_FUN_00934040.cpp
 struct GFxHolder
@@ -750,33 +587,4 @@ __forceinline GASFnCall::GASFnCall(int r, GASValue *o, unsigned int h, int a, in
 __forceinline GASFnCall::~GASFnCall()
 {
     unk0C.FUN_00980BF0();
-}
-
-// Invokes a function value and reports a non-function invocation.
-// FUNCTION: 0x00934040
-bool FUN_00934040(GASValue *value, GASValue *result, void *object, GFxHolder *holder, int a, int b, int c)
-{
-    GASValue local;
-    value->FUN_00983020(&local, (unsigned)holder);
-    if (result)
-    {
-        ((ValueOps *)result)->FUN_00983360();
-        *(char *)result = 0;
-    }
-    if (((ValueOps *)&local)->FUN_00980F10(0))
-    {
-        {
-            int storage[9];
-            GASFnCall *call = (GASFnCall *)storage;
-            call->GASFnCall::GASFnCall((int)result, (GASValue *)object, (unsigned)holder, a, b);
-            ((ValueOps *)&local)->FUN_00980CD0(call, c);
-            call->GASFnCall::~GASFnCall();
-        }
-        FUN_00980BF0((State *)&local);
-        return true;
-    }
-    if (holder && holder->test())
-        FUN_009333D0(holder, "Error: Invoked method is not a function\n");
-    FUN_00980BF0((State *)&local);
-    return false;
 }

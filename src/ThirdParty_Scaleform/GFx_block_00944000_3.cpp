@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GThreads.h"
 #include <string.h>
 #include <windows.h>
 
@@ -72,11 +74,6 @@ __forceinline int ShouldProcessStatus(unsigned char status)
 
 // Processes negative status values and returns the stored result.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 typedef struct
 {
     int first, last;
@@ -86,12 +83,6 @@ typedef struct
 } Storage;
 // Expands the indexed storage and returns the requested slot.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void *__stdcall Realloc(void *, unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 struct GFxArrayData
 {
     void *data;
@@ -101,11 +92,6 @@ struct GFxArrayData
 };
 // Resizes the allocation according to the capacity flags.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-void __stdcall Free(void *);
-} // namespace GMemory
 typedef struct
 {
     int unk0;
@@ -120,11 +106,6 @@ struct Logger
 {
     virtual void vf0();
     virtual void Log(int level, int msg, void *args);
-};
-struct GThread
-{
-    bool GetExitFlag() const;
-    Logger *GetDword_0x4();
 };
 
 // Forwards a message and its arguments through the object at offset 4 when

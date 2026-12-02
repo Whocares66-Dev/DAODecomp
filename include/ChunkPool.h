@@ -14,7 +14,6 @@ extern unsigned int DAT_00c33ae4;
 template <> std::vector<void *>::~vector() throw();
 template <> std::vector<unsigned int>::~vector() throw();
 template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 template <> void std::vector<unsigned int>::resize(size_type);
 template <> void std::vector<int>::resize(size_type);
 template <> std::vector<void *>::size_type std::vector<void *>::size() const;

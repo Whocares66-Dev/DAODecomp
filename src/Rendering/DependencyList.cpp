@@ -22,25 +22,10 @@ DependencyEntry &stdext::hash_map<const wchar_t *, DependencyEntry, ECBase::ECHa
 
 template <> void std::vector<Resources>::push_back(const Resources &value);
 
-struct ListScratch : Gff4::ListReader
-{
-    ListScratch()
-    {
-        unk0 = 0;
-        unk4 = 0;
-        unk8 = 0;
-        unkC = -1;
-    }
-    ListScratch(void *img, unsigned int size, unsigned int elem, char *data)
-    {
-        unk0 = (unsigned int)data;
-        unk4 = (unsigned int)img;
-        unk8 = size;
-        unkC = elem;
-    }
-};
+typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
+template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(const wchar_t *const &key);
 
-static __forceinline ListScratch ReadList(Gff4::StructReader &reader, Gff4::Field *field)
+static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
 {
     if (field)
     {
@@ -50,11 +35,12 @@ static __forceinline ListScratch ReadList(Gff4::StructReader &reader, Gff4::Fiel
         if (off != -1)
         {
             unsigned int elem = static_cast<unsigned short>(field->typeWord);
-            char *data = (char *)reader.image + *(int *)((char *)reader.image + 0x18) + off;
-            return ListScratch(reader.image, reader.imageSize, elem, data);
+            char *data = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + off;
+            return Gff4::ListReader(reinterpret_cast<unsigned int>(data), reinterpret_cast<unsigned int>(reader.image),
+                                    reader.imageSize, elem);
         }
     }
-    return ListScratch();
+    return Gff4::ListReader(0, 0, 0, -1);
 }
 
 static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, const char *data, unsigned int offset)
@@ -68,6 +54,31 @@ GraphicsStructures::DependencyList::DependencyList()
 {
 }
 
+// 0x005ABAF0 returns a cursor containing both the checked STL iterator and a
+// found flag. The address library labels it as the STL's iterator-only find.
+// FUNCTION: 0x005ABAF0
+DependencyMap::Cursor GraphicsStructures::DependencyList::FindDependency(const wchar_t *const &key)
+{
+    DependencyMap::Cursor result;
+    DependencyMap::Iterator entry = dependencies.lower_bound(key);
+    if (entry != dependencies.end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}
+
+// FUNCTION: 0x005ABB60
+DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECString &key)
+{
+    const wchar_t *lower;
+    DependencyMap::Cursor result = FindDependency((lower = key.ToLowerAscii().c_str(), lower));
+    if (result.second)
+        return result.first->second;
+    return DependencyEntry();
+}
+
 // FUNCTION: 0x005AC3D0
 bool GraphicsStructures::DependencyList::Load(const void *name)
 {
@@ -76,15 +87,14 @@ bool GraphicsStructures::DependencyList::Load(const void *name)
     if (resource.resource == 0)
         return false;
     {
-        unsigned __int64 imageStorage;
-        Gff4::ImageView &img = (Gff4::ImageView &)imageStorage;
+        Gff4::ImageView img;
         int size = resource.Size();
         img.unk0 = (unsigned int)resource.Data();
         img.unk4 = size;
         Gff4::StructReader root;
         img.GetRootStructReader(&root);
         Gff4::Field *f = (Gff4::Field *)root.GetTemplateView().FindFieldById(0x61a8);
-        ListScratch list = ReadList(root, f);
+        Gff4::ListReader list = ReadList(root, f);
         unsigned int count = list.first ? *(unsigned int *)list.first : 0;
         _ReadWriteBarrier();
         if (count > 0)
@@ -97,11 +107,7 @@ bool GraphicsStructures::DependencyList::Load(const void *name)
                 Gff4::Field *f2 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61a9);
                 const wchar_t *key = (const wchar_t *)elem.ReadStringPtr(f2, &defaultKey);
                 Gff4::Field *f3 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61aa);
-                struct Pair
-                {
-                    const char *data;
-                    unsigned int offset;
-                } pair;
+                Gff4::StructReader::ListPointer pair;
                 elem.MakeListReader(&pair, f3);
                 DependencyEntry *__restrict e = &dependencies[key];
                 i = i + 1;

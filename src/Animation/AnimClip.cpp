@@ -318,3 +318,50 @@ bool AnimClip::HasGobYaw()
     }
     return result;
 }
+
+// FUNCTION: 0x00A390F0
+bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
+{
+    Gff4::ListReader tracks;
+    {
+        Gff4::StructReader rootStorage;
+        Gff4::TemplateView rootView;
+        Gff4::StructReader *root = static_cast<Gff4::StructReader *>(GetRootStructReader(&rootStorage));
+        root->ReadList(&tracks, root->GetTemplateView(&rootView)->FindFieldById(0xfa5));
+    }
+
+    for (unsigned int i = 0; i < (tracks.first ? *tracks.first : 0); ++i)
+    {
+        Gff4::StructReader track(tracks.GetStructElement(i));
+        {
+            const wchar_t *defaultName = 0;
+            Gff4::TemplateView trackView;
+            Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
+            if (wcscmp(static_cast<const wchar_t *>(track.ReadStringPtr(nameField, &defaultName)),
+                       L"gob_gobtranslation") != 0)
+                continue;
+        }
+
+        GobListPointer keys;
+        {
+            GobListPointer listPointer;
+            Gff4::TemplateView trackView;
+            track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
+            if (!listPointer.data || listPointer.offset == ~0u)
+                return false;
+            if (*(unsigned int *)(listPointer.data + listPointer.offset) == 0)
+                return false;
+            keys = listPointer;
+        }
+
+        unsigned int count = *(unsigned int *)(keys.data + keys.offset) / 4;
+        {
+            Math::Vector4f sample;
+            float *result = SampleVectorKeys(reinterpret_cast<float *>(&sample), keys.data + keys.offset + 4, count,
+                                             static_cast<float>(timeMs / 1000.0));
+            *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
+        }
+        return true;
+    }
+    return false;
+}

@@ -74,11 +74,11 @@ void DAThreadManager::Initialize(bool singleThreaded)
     CreateThread(L"DragonAge::Update", false, 1, 0);
     --cores;
     CreateThread(L"DragonAge::Render", false, 2, 0);
-    Multithreading::Thread *render = ((ECBase::ECDynArray<Multithreading::Thread *> *)&threads)->Back();
-    g_renderThreadId = render->unk8;
+    Multithreading::Thread *render = threads.Back();
+    g_renderThreadId = render->threadId;
     CreateThread(L"DragonAge::Streaming", false, 5, 0);
-    Multithreading::Thread *streaming = ((ECBase::ECDynArray<Multithreading::Thread *> *)&threads)->Back();
-    g_streamingThreadId = streaming->unk8;
+    Multithreading::Thread *streaming = threads.Back();
+    g_streamingThreadId = streaming->threadId;
     CreateThread(L"DragonAge::FileIO", false, 3, 0);
     CreateThread(L"DragonAge::Network", false, 4, 0);
     CreateThread(L"DragonAge::StackDump", false, 6, 0);

@@ -57,8 +57,8 @@ void *__cdecl ECMemory::Allocate(unsigned int size, int alignShift)
         result = pool->Allocate(size, 0x7fffffff, 0x7fffffff, alignShift);
         if (result == 0 && ECMemory::s_poolFallbackEnabled)
         {
-            int state = pool->unkF4;
-            if (state == 1 || state == 0)
+            int fallbackPolicy = pool->allocationFallbackPolicy;
+            if (fallbackPolicy == 1 || fallbackPolicy == 0)
             {
                 pool = g_memoryManager->FindPoolById(0);
                 result = pool->Allocate(size, 0x7fffffff, 0x7fffffff, alignShift);

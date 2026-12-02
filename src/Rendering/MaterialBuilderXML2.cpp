@@ -56,13 +56,6 @@ extern "C" void _ReadWriteBarrier();
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 
-class Core
-{
-  public:
-    void VectorClear(char clear);               // 0x0086B9A0 (folded)
-    template <class T> void VectorClear(int c); // the same body
-};
-
 // the exe calls these vector members out of line (one folded body each:
 // 0x0049D170 for 4-byte elements, 0x0040AB40 for strings). The 4-byte one's
 // body is visible here, as the original unit's <vector> gave it, but not
@@ -1228,7 +1221,7 @@ Graphics::MaterialLogicTemp::~MaterialLogicTemp()
         delete data[i];
         data[i] = 0;
     }
-    ((Core *)&data)->VectorClear(0);
+    data.Clear(false);
     if (technique != 0)
     {
         delete technique;
@@ -1250,7 +1243,7 @@ void Graphics::MaterialTechniqueTemp::Build()
         technique->AddPass(e->GetPass());
         delete e;
     }
-    ((Core *)&passes)->VectorClear(0);
+    passes.Clear(false);
     technique->Validate();
 }
 
@@ -1402,7 +1395,7 @@ Graphics::MaterialTemp::~MaterialTemp()
         delete semantics[i];
         semantics[i] = 0;
     }
-    ((Core *)&semantics)->VectorClear(0);
+    semantics.Clear(false);
 }
 
 // FUNCTION: 0x0050C280
@@ -1428,7 +1421,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     {
         delete *p;
     }
-    ((Core *)&artParams)->VectorClear<unsigned int>(0);
+    artParams.Clear(false);
 }
 
 // FUNCTION: 0x0050C3D0
@@ -1450,10 +1443,12 @@ Graphics::MaterialPassTemp::MaterialPassTemp()
     pass = 0;
 }
 
+// the address library's MaterialBuilderTemp::SetName: one folded body for every
+// builder whose name is at +8
 // FUNCTION: 0x0050C500
-void Graphics::MaterialBuilderTemp::SetName(const ECBase::ECString &name)
+void Graphics::MaterialPassTemp::SetName(const ECBase::ECString &name)
 {
-    *(ECBase::ECString *)((char *)this + 8) = name;
+    this->name = name;
 }
 
 // FUNCTION: 0x0050C510
@@ -1629,7 +1624,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
         child->Build();
         MaterialBuilderTemp *parent = *static_cast<MaterialBuilderTemp **>(stack.At(stack.size() - 2));
         if (parent->GetKind() & 16)
-            ((MaterialPassTemp *)parent)->AddEffectStage(*(ECBase::ECString *)((char *)child + 8));
+            ((MaterialPassTemp *)parent)->AddEffectStage(static_cast<MaterialEffectStageTemp *>(child)->name);
         delete child;
         goto finish;
     }

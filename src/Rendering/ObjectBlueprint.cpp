@@ -113,7 +113,7 @@ static __forceinline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsS
 {
     if (idx < object->exportValues.InlineSize())
         return object->exportValues.RawFirst()[idx];
-    return GraphicsStructures::Object::s_nullExportValue;
+    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 // FUNCTION: 0x005665B0
@@ -169,6 +169,12 @@ void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object *object)
             }
         }
     }
+}
+
+// FUNCTION: 0x00567A50
+template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
 }
 
 // FUNCTION: 0x00567BE0
@@ -270,7 +276,7 @@ void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportVal
 // pool.
 __declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
-    return reinterpret_cast<Renderer::LightStatePool *>(lightStatePool)->AcquireConstructed();
+    return lightStatePool.AcquireConstructed();
 }
 
 // FUNCTION: 0x00568590

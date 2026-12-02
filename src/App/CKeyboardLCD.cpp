@@ -12,6 +12,7 @@ template <> std::basic_string<wchar_t>::~basic_string();
 #include <xutility>
 // The VC8 SDK supplies the string layout used by LocString in this unit.
 #include "CKeyboardLCD.h"
+#include "Eclipse/PlatformWin32.h"
 
 int _vswprintf_s(wchar_t *buffer, size_t sizeOfBuffer, const wchar_t *format, va_list argptr);
 
@@ -78,8 +79,7 @@ static __forceinline float PropCurrent(CreatureProperties &p, unsigned int id)
 __forceinline const wchar_t *NameText(const LocString *name)
 {
     ECBase::ECString *str = ((LocString *)name)->GetText();
-    return (const wchar_t *)(*(unsigned int *)((char *)str + 0x18) >= 8 ? *(wchar_t **)((char *)str + 4)
-                                                                        : (wchar_t *)((char *)str + 4));
+    return str->c_str();
 }
 
 extern int DAT_00adef14;
@@ -88,30 +88,30 @@ extern int DAT_00adef14;
 // FUNCTION: 0x006C9760
 CKeyboardLCD::CKeyboardLCD()
 {
-    unk14 = 0.0f;
-    unk4 = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2C = 0;
+    characterUpdateElapsedSeconds = 0.0f;
+    lcd = 0;
+    leftStatBitmap = 0;
+    rightStatBitmap = 0;
+    firstPageBitmap = 0;
 }
 
 // From src/App/0x006C9780_CKeyboardLCD_CKeyboardLCD.cpp
 // FUNCTION: 0x006C9780
 CKeyboardLCD::~CKeyboardLCD()
 {
-    DeleteObject((HGDIOBJ)unk24);
-    DeleteObject((HGDIOBJ)unk28);
-    DeleteObject((HGDIOBJ)unk2C);
+    DeleteObject(leftStatBitmap);
+    DeleteObject(rightStatBitmap);
+    DeleteObject(firstPageBitmap);
 }
 
 // From src/App/0x006C97B0_CKeyboardLCD_Refresh.cpp
 // FUNCTION: 0x006C97B0
 void CKeyboardLCD::Refresh()
 {
-    if (unk4 != 0)
+    if (lcd != 0)
     {
-        unk4->FUN_008978D0(0);
-        unk4->Update();
+        lcd->FUN_008978D0(0);
+        lcd->Update();
         return;
     }
 }
@@ -129,60 +129,52 @@ void CKeyboardLCD::FormatText(wchar_t *buffer, const wchar_t *format, ...)
 // FUNCTION: 0x006C97F0
 void CKeyboardLCD::Initialize()
 {
-    CEzLcd *old = unk4;
+    CEzLcd *old = lcd;
     if (old != 0)
     {
         delete old;
-        unk4 = 0;
+        lcd = 0;
     }
-    unk4 = new CEzLcd();
-    if (unk4 == 0)
+    lcd = new CEzLcd();
+    if (lcd == 0)
     {
         return;
     }
     LocString local(0x295d5);
-    void *t = local.GetText();
-    int iVar4;
-    if (*(unsigned int *)((char *)t + 0x18) >= 8)
+    ECBase::ECString *t = local.GetText();
+    int iVar4 = (int)t->c_str();
+    iVar4 = lcd->Initialize((const wchar_t *)iVar4, 0, 0, 0, 0xa0, 0x2b);
+    if (iVar4 == 0 && (lcd->FUN_008974F0(1), lcd->IsConnected()))
     {
-        iVar4 = *(int *)((char *)t + 4);
-    }
-    else
-    {
-        iVar4 = (int)t + 4;
-    }
-    iVar4 = unk4->Initialize((const wchar_t *)iVar4, 0, 0, 0, 0xa0, 0x2b);
-    if (iVar4 == 0 && (unk4->FUN_008974F0(1), unk4->IsConnected()))
-    {
-        unk4->SetAsLCDForegroundApp(1);
+        lcd->SetAsLCDForegroundApp(1);
         EclipseGame *g = EclipseGame::Get();
-        HINSTANCE hInstance = *(HINSTANCE *)(*(int *)((char *)g + 0xc8) + 0x44);
-        unk4->ModifyControlsOnPage(0);
-        unk2C = (int)LoadBitmapW(hInstance, (LPCWSTR)0x70);
-        unk20 = unk4->AddBitmap();
-        unk4->SetBitmap(unk20, unk2C);
-        unk4->SetOrigin(unk20, 0, 0);
-        unk4->AddNewPage();
-        unk4->ModifyControlsOnPage(1);
-        unk8 = unk4->AddText(1, 2, 0, 0xa0);
-        unk4->SetOrigin(unk8, 0, 0);
-        unkC = unk4->AddText(1, 0, 0, 0x3e);
-        unk4->SetOrigin(unkC, 0x12, 0x16);
-        unk10 = unk4->AddText(1, 0, 0, 0x3e);
-        unk4->SetOrigin(unk10, 0x62, 0x16);
-        unk24 = (int)LoadBitmapW(hInstance, (LPCWSTR)0x67);
-        unk28 = (int)LoadBitmapW(hInstance, (LPCWSTR)0x6f);
-        unk18 = unk4->AddBitmap();
-        unk4->SetOrigin(unk18, 0, 0x12);
-        unk1C = unk4->AddBitmap();
-        unk4->SetOrigin(unk1C, 0x50, 0x12);
+        HINSTANCE hInstance = ((Eclipse::PlatformWin32 *)g->platform)->instanceHandle;
+        lcd->ModifyControlsOnPage(0);
+        firstPageBitmap = LoadBitmapW(hInstance, (LPCWSTR)0x70);
+        firstPageBitmapControl = lcd->AddBitmap();
+        lcd->SetBitmap(firstPageBitmapControl, reinterpret_cast<int>(firstPageBitmap));
+        lcd->SetOrigin(firstPageBitmapControl, 0, 0);
+        lcd->AddNewPage();
+        lcd->ModifyControlsOnPage(1);
+        characterNameText = lcd->AddText(1, 2, 0, 0xa0);
+        lcd->SetOrigin(characterNameText, 0, 0);
+        healthText = lcd->AddText(1, 0, 0, 0x3e);
+        lcd->SetOrigin(healthText, 0x12, 0x16);
+        manaOrStaminaText = lcd->AddText(1, 0, 0, 0x3e);
+        lcd->SetOrigin(manaOrStaminaText, 0x62, 0x16);
+        leftStatBitmap = LoadBitmapW(hInstance, (LPCWSTR)0x67);
+        rightStatBitmap = LoadBitmapW(hInstance, (LPCWSTR)0x6f);
+        leftStatBitmapControl = lcd->AddBitmap();
+        lcd->SetOrigin(leftStatBitmapControl, 0, 0x12);
+        rightStatBitmapControl = lcd->AddBitmap();
+        lcd->SetOrigin(rightStatBitmapControl, 0x50, 0x12);
         Refresh();
     }
     else
     {
-        if (unk4 != 0)
-            delete unk4;
-        unk4 = 0;
+        if (lcd != 0)
+            delete lcd;
+        lcd = 0;
     }
 }
 
@@ -197,13 +189,13 @@ void CKeyboardLCD::UpdateCharacterInfo(void *party, float dt, unsigned char forc
     wchar_t buf[256];
     int index;
 
-    if (unk4 == 0)
+    if (lcd == 0)
         return;
-    local_20c = dt + unk14;
-    unk14 = local_20c;
+    local_20c = dt + characterUpdateElapsedSeconds;
+    characterUpdateElapsedSeconds = local_20c;
     if (!(local_20c > 0.10000000149011612) && force == 0)
         return;
-    unk14 = 0.0f;
+    characterUpdateElapsedSeconds = 0.0f;
     if (party == 0)
         return;
     if (g_clientExoApp == 0)
@@ -211,13 +203,13 @@ void CKeyboardLCD::UpdateCharacterInfo(void *party, float dt, unsigned char forc
     else
         id = g_clientExoApp->GetControlledCreatureId();
     ECBase::ECDynArray<unsigned int> *vec = &((CCParty *)party)->activePartyIds;
-    if (unk4->ButtonIsPressed(0))
+    if (lcd->ButtonIsPressed(0))
         index = 0;
-    else if (unk4->ButtonIsPressed(1))
+    else if (lcd->ButtonIsPressed(1))
         index = 1;
-    else if (unk4->ButtonIsPressed(2))
+    else if (lcd->ButtonIsPressed(2))
         index = 2;
-    else if (unk4->ButtonIsPressed(3))
+    else if (lcd->ButtonIsPressed(3))
         index = 3;
     else
         goto LAB_skip;
@@ -233,46 +225,38 @@ LAB_skip:
     if (c != 0)
     {
         FormatText(buf, L"%ls", NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
-        unk4->SetText(unk8, (int)NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
+        lcd->SetText(characterNameText, (int)NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
         FormatText(buf, L"%d/%d", c->GetHealth(), c->GetMaxHealth());
-        unk4->SetText(unkC, (int)buf);
+        lcd->SetText(healthText, (int)buf);
         fStack_208 = PropTotal(c->GetStats()->properties, 8);
         local_20c = PropCurrent(c->GetStats()->properties, 8);
         FormatText(buf, L"%d/%d", (int)local_20c, (int)fStack_208);
-        unk4->SetText(unk10, (int)buf);
-        unk4->SetVisible(unk1C, 1);
-        unk4->SetVisible(unk18, 1);
+        lcd->SetText(manaOrStaminaText, (int)buf);
+        lcd->SetVisible(rightStatBitmapControl, 1);
+        lcd->SetVisible(leftStatBitmapControl, 1);
     }
-    unk4->Update();
+    lcd->Update();
 }
 
 // From src/App/0x006C9D00_CKeyboardLCD_ShowLoading.cpp
 // FUNCTION: 0x006C9D00
 void CKeyboardLCD::ShowLoading()
 {
-    if (unk4 != 0)
+    if (lcd != 0)
     {
-        unk4->FUN_008978D0(1);
+        lcd->FUN_008978D0(1);
         LocString name(0x52153);
-        void *t = name.GetText();
-        int iVar3;
-        if (*(unsigned int *)((char *)t + 0x18) >= 8)
-        {
-            iVar3 = *(int *)((char *)t + 4);
-        }
-        else
-        {
-            iVar3 = (int)t + 4;
-        }
+        ECBase::ECString *t = name.GetText();
+        int iVar3 = (int)t->c_str();
         wchar_t buf[256];
         FormatText(buf, L"%ls...", iVar3);
-        unk4->SetText(unk8, (int)buf);
-        unk4->SetText(unkC, (int)&DAT_00adef14);
-        unk4->SetText(unk10, (int)&DAT_00adef14);
-        unk4->SetBitmap(unk1C, unk28);
-        unk4->SetBitmap(unk18, unk24);
-        unk4->SetVisible(unk1C, 0);
-        unk4->SetVisible(unk18, 0);
-        unk4->Update();
+        lcd->SetText(characterNameText, (int)buf);
+        lcd->SetText(healthText, (int)&DAT_00adef14);
+        lcd->SetText(manaOrStaminaText, (int)&DAT_00adef14);
+        lcd->SetBitmap(rightStatBitmapControl, reinterpret_cast<int>(rightStatBitmap));
+        lcd->SetBitmap(leftStatBitmapControl, reinterpret_cast<int>(leftStatBitmap));
+        lcd->SetVisible(rightStatBitmapControl, 0);
+        lcd->SetVisible(leftStatBitmapControl, 0);
+        lcd->Update();
     }
 }

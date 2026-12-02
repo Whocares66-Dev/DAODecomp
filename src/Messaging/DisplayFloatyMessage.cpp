@@ -1,26 +1,13 @@
 #include "DisplayFloatyMessage.h"
-
-class Stream
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7(void *p);
-    virtual void Slot8(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From
 // src/Messaging/0x0064F5D0_DisplayFloatyMessage_DisplayFloatyMessage_FromArgs.cpp
 // FUNCTION: 0x0064F5D0
 DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t, int style, int colour, float duration)
-    : unk4(object), text(t)
+    : objectId(object), text(t)
 {
-    unk24 = style;
+    this->style = style;
     this->colour = colour;
     this->duration = duration;
 }
@@ -71,21 +58,21 @@ void DisplayFloatyMessage::InitType()
 // FUNCTION: 0x0064F6F0
 void DisplayFloatyMessage::Read(void *stream)
 {
-    Stream *s = (Stream *)stream;
-    s->Slot8(&this->unk4);
-    s->Slot5(&this->text);
-    s->Slot8(&this->unk24);
-    s->Slot8(&this->colour);
-    s->Slot7(&this->duration);
+    Messages::DataStream *s = static_cast<Messages::DataStream *>(stream);
+    s->ReadUInt32(&this->objectId);
+    s->ReadString(&this->text);
+    s->ReadUInt32(&this->style);
+    s->ReadUInt32(&this->colour);
+    s->ReadFloat(&this->duration);
 }
 
 // From
 // src/Messaging/0x0064F740_DisplayFloatyMessage_DisplayFloatyMessage_constDisplayFloatyMessage.cpp
 // FUNCTION: 0x0064F740
 DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &other)
-    : Messages::GameMessage(other), unk4(other.unk4), text(other.text)
+    : Messages::GameMessage(other), objectId(other.objectId), text(other.text)
 {
-    unk24 = other.unk24;
+    style = other.style;
     colour = other.colour;
     duration = other.duration;
 }
@@ -107,9 +94,9 @@ void *DisplayFloatyMessage::GetName()
 
 // From src/Messaging/0x00774FE0_DisplayFloatyMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x00774FE0
-DisplayFloatyMessage::DisplayFloatyMessage() : unk4(0)
+DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
 {
-    unk24 = 0;
+    style = 0;
     colour = 0;
     duration = 0.0f;
 }

@@ -132,7 +132,7 @@ class CCItem : public CCObject, public CItem
     void RemoveProperty(int propertyId);      // 0x007562E0
     bool AddProperty(int propertyId, int power, int effectId,
                      int vfxId); // 0x00756800
-    void CollectProperties(std::vector<unsigned int> *out,
+    void CollectProperties(ECBase::ECDynArray<int> *out,
                            char includeRunes); // 0x00756950
     void RemovePropertyVfx(CCItem *item);      // 0x007579F0
     void RemoveCreatedEffects(CCObject *wearer,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stddef.h>
+#include "Fesl/FeslUnknown_0041CE70.h"
 #include "Fesl/FeslUnknown_004424B0.h"
 #include "Fesl/TreeNode.h"
 
@@ -13,6 +14,16 @@ namespace Fesl
 class FeslUnknown_00442250
 {
   public:
+    FeslUnknown_00442250(const FeslUnknown_00442250 &other); // 0x004434C0
+    __forceinline ~FeslUnknown_00442250()
+    {
+        FUN_00442330(sentinel.mpNodeParent);
+    }
+    __forceinline const FeslTreeNode *EndNode() const
+    {
+        return &sentinel;
+    }
+
     struct Node : FeslTreeNode
     {
         FeslUnknown_004424B0 value;
@@ -48,10 +59,10 @@ class FeslUnknown_00442250
     FeslTreeNode *FUN_00442EE0(FeslTreeNode *source,
                                FeslTreeNode *parent); // 0x00442EE0
 
-    char pad00[4];
+    unsigned : 32;
     FeslTreeNode sentinel;
     unsigned count;
-    char pad18[4];
+    FeslUnknown_0041CE70 allocator;
 };
 
 typedef char FeslUnknown_00442250_node_value_offset[offsetof(FeslUnknown_00442250::Node, value) == 0x10 ? 1 : -1];

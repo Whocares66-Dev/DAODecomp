@@ -27,8 +27,8 @@ namespace Physics
 class MaterialPrototype;
 class PhysicsObject;
 class PhysicsTrigger;
-class PhysicsController;
-class PhysicsControllerDesc;
+class IPhysicsController;
+struct SCtrlDesc;
 typedef Math::CollisionOutputParameter RaycastResult;
 class IPhysicsScene
 {
@@ -44,7 +44,7 @@ class IPhysicsScene
         void *owner) = 0;                                    // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene
                                                              // passes its position)
     virtual PhysicsTrigger *CreateTrigger(int a, int b) = 0; // slot 2, ret 8
-    virtual PhysicsController *CreateController(PhysicsControllerDesc *desc) = 0; // slot 3, ret 4
+    virtual IPhysicsController *CreateController(SCtrlDesc *desc) = 0; // slot 3, ret 4
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag) = 0; // slot 4, ret 0x14
     virtual bool RaycastClosestSegmentMasked(void *out, const float *start, const float *end, unsigned mask,

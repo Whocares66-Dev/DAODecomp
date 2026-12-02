@@ -54,18 +54,22 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/GenericRef.h"
+#include "Conversation.h"
 #include "LookAt.h"
 #include "Stage.h"
 #include "CRules.h"
 #include "CAppearance.h"
 #include "CutscenePlayer.h"
 #include "SoundEmitter.h"
+#include "WStringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include <list>
+#include <map>
+#include <vector>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -176,7 +180,7 @@ static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
 
 static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParameter *e)
 {
-    unsigned int f = *(const unsigned int *)(const float *)&e->i20;
+    unsigned int f = *(const unsigned int *)(const float *)&e->collisionMask;
     return (unsigned char)(f >> 24);
 }
 
@@ -745,17 +749,16 @@ void EC::Cutscene::Actor::ResetModel()
 void EC::Cutscene::Actor::UpdatePoseTransition()
 {
     transitionClip.Assign(L"");
-    void *p = FindConversationParticipant();
+    Conversation::Participant *p = static_cast<Conversation::Participant *>(FindConversationParticipant());
     if (p != 0)
     {
-        int *q = (int *)p;
-        if (q[2] != -1)
+        if (p->poseId != -1)
         {
-            previousPose = q[2];
+            previousPose = p->poseId;
         }
-        q[2] = pose;
-        poseTimeIn = *(float *)((char *)p + 0xc);
-        q[4] = ambientAnimPattern;
+        p->poseId = pose;
+        poseTimeIn = p->poseTime;
+        p->ambientAnimPattern = ambientAnimPattern;
     }
     if (!followerRuleApplied)
     {
@@ -775,7 +778,7 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
             ECBase::ECString::Format(&transitionClip, L"transition_%d_%d", previousPose, pose);
             if (p != 0)
             {
-                *(float *)((char *)p + 0xc) = 0.0f;
+                p->poseTime = 0.0f;
                 return;
             }
         }
@@ -785,7 +788,7 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
 // FUNCTION: 0x007CE560
 void EC::Cutscene::Actor::DispatchMappedCreatureAnimationSounds()
 {
-    if (mappedCreatureId != 0xffffffff && player->unk11B[0] && g_clientExoApp != 0)
+    if (mappedCreatureId != 0xffffffff && player->animSoundEvents && g_clientExoApp != 0)
     {
         CCCreature *obj = GetMappedCreature();
         if (obj != 0)
@@ -1093,7 +1096,7 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     }
     bool bVar1 = false;
     bool local4c = false;
-    if (realignForced || (time >= unk164 && player->field_0x11e))
+    if (realignForced || (time >= unk164 && player->periodicRealignment))
     {
         bVar1 = true;
         local4c = true;
@@ -1416,7 +1419,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
     if (transitionLength == 0.0f && transitionClip.size() && treeName.size())
     {
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
-            Animation::AnimationManager::Get()->GetTree(*reinterpret_cast<ECBase::ECString *>(player->blendtree));
+            Animation::AnimationManager::Get()->GetTree(player->blendtree);
         if (tree.target)
         {
             int index = ((Animation::ModelAnimationTree *)tree.Get())->FindEntryIndex(transitionClip.c_str());
@@ -1485,9 +1488,10 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             entity->SetRootWeightById(1, 1.0f - w, -1.0f);
             entity->SetWeight(&player->blendtreeName, w, -1.0f, &player->blendtreeName);
         }
-        void *participant = FindConversationParticipant();
+        Conversation::Participant *participant =
+            static_cast<Conversation::Participant *>(FindConversationParticipant());
         if (participant)
-            *(float *)((char *)participant + 0xc) = clipTime;
+            participant->poseTime = clipTime;
     }
     ResetModel();
 }
@@ -1729,7 +1733,7 @@ bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
         {
             found = true;
             e = ElemAt(hits, i);
-            float h = e->f10;
+            float h = e->pointZ;
             height = MaxHeight(height, h);
         }
     }
@@ -1998,7 +2002,7 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject *newModel, bool borrowe
     }
     model = newModel;
     modelNotOwned = borrowed;
-    AddAnimationTree(&player->blendtree[0]);
+    AddAnimationTree(&player->blendtree);
     ECBase::ECDynArray<GraphicsStructures::ILight *> *lv =
         (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
     if (lv != 0)
@@ -2236,7 +2240,7 @@ EC::Cutscene::Actor::~Actor()
                 CutscenePlayer *owner = player;
                 typedef void(__thiscall * RemoveTreeFn)(AnimBase *, void *, int);
                 RemoveTreeFn fn = (*reinterpret_cast<RemoveTreeFn **>(piVar5))[37];
-                fn(piVar5, owner->blendtree, 5);
+                fn(piVar5, &owner->blendtree, 5);
             }
             if (appearanceType == 1000)
             {
@@ -2268,6 +2272,177 @@ EC::Cutscene::Actor::~Actor()
     }
 }
 
+typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
+typedef WStringMap<FollowerEntry> FollowerMap;
+
+// FUNCTION: 0x007E0DD0
+template <> FollowerMap::WStringMap(FollowerEntry value)
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x007E0E90
+template <> FollowerMap::~WStringMap()
+{
+}
+
+static FollowerMap s_followerAniHackEntries((FollowerEntry()));
+template <> FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
+{
+    return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
+}
+
+static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
+                                                  const ECBase::ECString &name, bool wildcard)
+{
+    if (wildcard)
+    {
+        std::vector<ECBase::ECString> &list = entries.map[key].list1;
+        list.push_back(name);
+    }
+    else
+    {
+        std::vector<ECBase::ECString> &list = entries.map[key].list0;
+        list.push_back(name);
+    }
+}
+static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
+{
+    dst.it = src.it;
+    dst.found = src.found;
+}
+
+// FUNCTION: 0x007E2210
+bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void **outEntry)
+{
+    static unsigned char s_loaded;
+
+    if (!s_loaded)
+    {
+        C2DASource *table = g_rules->gdaStore->FindTable(0x121);
+        if (table != 0)
+        {
+            int colTag = table->FindColumn(0x88578372);
+            int colTable = table->FindColumn(0x30420c44);
+            int colAni = table->FindColumn(0x60b54bc5);
+            int row = 0;
+            if (0 < table->vf14())
+            {
+                do
+                {
+                    ECBase::ECString keyA, tableName, value;
+                    if (table->GetStringByIndices(row, colTag, &keyA) &&
+                        table->GetStringByIndices(row, colTable, &tableName) &&
+                        table->GetStringByIndices(row, colAni, &value))
+                    {
+                        s_followerAniHackEntries.map[keyA].name = value;
+                        GdaStore *store = g_rules->gdaStore;
+                        C2DASource *sub = store->FindTableByName(&tableName);
+                        if (sub != 0)
+                        {
+                            int colName = sub->FindColumn(0x43c8d895);
+                            int j = 0;
+                            if (0 < sub->vf14())
+                            {
+                                do
+                                {
+                                    ECBase::ECString cell;
+                                    if (sub->GetStringByIndices(j, colName, &cell) && cell.size() != 0)
+                                    {
+                                        if (FollowerCharAt(cell, cell.size() - 1) == L'*')
+                                        {
+                                            AppendFollowerAnimation(
+                                                s_followerAniHackEntries, keyA,
+                                                cell.ToLowerAscii().CheckedSubstring(0, cell.size() - 1), true);
+                                        }
+                                        else
+                                        {
+                                            AppendFollowerAnimation(s_followerAniHackEntries, keyA,
+                                                                    cell.ToLowerAscii() + L".ani", false);
+                                        }
+                                    }
+                                } while (++j < sub->vf14());
+                            }
+                        }
+                    }
+                } while (++row < table->vf14());
+            }
+        }
+        s_loaded = 1;
+    }
+
+    CCCreature *creature = GetMappedCreature();
+    if (creature)
+    {
+        FollowerMap::FindResult entry;
+        CopyFollowerLookup(entry, s_followerAniHackEntries.Find(creature->tagText.ToLowerAscii()));
+        if (entry.found)
+        {
+            *outEntry = &entry.it->second;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x007E33C0
+void EC::Cutscene::Actor::ApplyFollowerAniHack()
+{
+    void *result = 0;
+    if (FindFollowerAniHackEntry(&result))
+    {
+        followerEntryFound = true;
+    }
+    else
+    {
+        if (!usesPose || !poseHumanoid || appearanceType == 0xffff)
+            return;
+        unsigned char rule;
+        g_rules->GetBool(2, appearanceType, 0x469e64c4, &rule);
+        if (rule)
+            return;
+    }
+
+    followerRuleApplied = true;
+    const int count = actions.InlineSize();
+    FollowerAniHackEntry *entry = static_cast<FollowerAniHackEntry *>(result);
+    for (int i = count - 1; i >= 0; --i)
+    {
+        if (actions[i]->type != 4)
+            continue;
+        ActionPlayAnimation *anim = static_cast<ActionPlayAnimation *>(actions[i]);
+        if (entry)
+        {
+            if (entry->list0.Contains(anim->name44))
+                continue;
+            for (unsigned k = 0; k < entry->list1.size(); ++k)
+            {
+                const ECBase::ECString &prefix = entry->list1[k];
+                if (anim->name44.size() >= prefix.size() &&
+                    anim->name44.CheckedSubstring(0, prefix.size()).EqualsNoCase(prefix))
+                {
+                    goto keepAction;
+                }
+            }
+        }
+        actions.RemoveAt(i);
+    keepAction:;
+    }
+
+    pose = -1;
+    previousPose = -1;
+    treeName.Assign(L"");
+    poseClip = !entry ? ECBase::ECString(L"pause") : entry->name;
+    previousPoseClip.Assign(L"");
+    transitionClip.Assign(L"");
+    transitionLength = 0.0f;
+    poseSpeed = 1.0f;
+    transitionDelay = 0.0f;
+}
+
 // FUNCTION: 0x007E36B0
 bool EC::Cutscene::Actor::Bind()
 {
@@ -2294,11 +2469,9 @@ bool EC::Cutscene::Actor::Bind()
                     id = resolvedId;
                     if (resolvedId == ~0u)
                         goto create_model;
-                } while (
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(player->usedObjectIds)->VectorContains(id));
+                } while (player->usedObjectIds.VectorContains(id));
             }
-            if (resolvedId != ~0u && g_clientExoApp &&
-                !reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(player->usedObjectIds)->VectorContains(id))
+            if (resolvedId != ~0u && g_clientExoApp && !player->usedObjectIds.VectorContains(id))
             {
                 CCObject *object = g_clientExoApp->GetObjectById(resolvedId);
                 if (object)
@@ -2309,7 +2482,7 @@ bool EC::Cutscene::Actor::Bind()
                     else
                         putBack = false;
                     player->BindObjectToActor(actorId, object, putBack);
-                    std::vector<int> *used = reinterpret_cast<std::vector<int> *>(player->usedObjectIds);
+                    std::vector<int> *used = reinterpret_cast<std::vector<int> *>(&player->usedObjectIds);
                     used->push_back(reinterpret_cast<const int &>(id));
                 }
             }
@@ -2375,7 +2548,7 @@ bool EC::Cutscene::Actor::Bind()
         AddAnimationTree(&player->blendtree);
     for (unsigned i = 0; i < actions.size(); ++i)
         actions[i]->OnBind();
-    if (g_clientExoApp && player->scene && (!bindRecord || player->unk98 == 1))
+    if (g_clientExoApp && player->scene && (!bindRecord || player->ownsScene == 1))
     {
         CCCreature *creature = GetMappedCreature();
         if (creature)
@@ -2442,4 +2615,93 @@ bool EC::Cutscene::Actor::Bind()
     UpdatePoseTransition();
     bound = true;
     return true;
+}
+
+static __forceinline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
+{
+    offset.x = factor * turn.x;
+    offset.y = factor * turn.y;
+    offset.z = factor * turn.z;
+}
+
+// FUNCTION: 0x007D8610
+void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCategory, float time)
+{
+    if (fromCategory <= 20 && toCategory > 20)
+    {
+        UpdatePose(time);
+        ApplyExtendedGads();
+        ApplyBlendGads();
+        ResetClipGads();
+        if (GetLookAt())
+        {
+            if (pose == -1 && previousPose != -1 && time < 0.0001)
+            {
+                GetLookAt()->ResetToNeutral();
+                GetLookAt()->ClearEyeOffsetRotation();
+                realignWanted = true;
+                realignSkipsToleranceTest = true;
+                realignForced = true;
+            }
+            if (HasHeadtrackingAction())
+            {
+                if (time < 0.0001 && GetLookAt())
+                {
+                    realignWanted = true;
+                    realignForced = true;
+                    if (player->state == 5)
+                        realignSkipsToleranceTest = true;
+                }
+                if (HasRealignContAt(time))
+                    realignWanted = true;
+                RealignOrientation(time);
+            }
+        }
+    }
+
+    if (fromCategory < 50 && toCategory >= 50)
+    {
+        if (cameraTarget != -1)
+        {
+            if (!cameraTargetActor)
+                cameraTargetActor = player->FindActorById(cameraTarget);
+            if (cameraTargetActor)
+            {
+                Math::Vector4f direction, normalized;
+                {
+                    Math::Vector4f target, position;
+                    cameraTargetActor->GetStageLocalPosition(&target.x);
+                    GetStageLocalPosition(&position.x);
+                    _mm_store_ps(&direction.x, _mm_sub_ps(target.v, position.v));
+                }
+
+                _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(reinterpret_cast<Vector3 *>(&normalized),
+                                                                            reinterpret_cast<Vector3 *>(&direction))
+                                                            ->x));
+                float yaw = Vector3::ToAngle(*reinterpret_cast<Vector3 *>(&direction));
+                float pitch = Vector3::Elevation(reinterpret_cast<Vector3 *>(&direction));
+                float roll = Quaternion::Roll(GetStageLocalOrientation());
+                Quaternion result = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
+                SetStageLocalOrientation(result, false);
+            }
+        }
+
+        if (player->cameraActor == this && player->conversation)
+        {
+            Math::Vector4f offset(0.0f, 0.0f, 0.0f);
+            _mm_store_ps(&player->conversation->cameraTurnOffset.x, offset.v);
+            if (time <= 3.0f)
+            {
+                ScaleConversationTurn(static_cast<float>(1.0 - time / 3.0), player->conversationTurnOffset, offset);
+                Quaternion rotation, current, result;
+                SetStageLocalOrientation(
+                    *Quaternion::Multiply(&result,
+                                          *reinterpret_cast<Quaternion *>(GetStageLocalOrientation(&current.x)),
+                                          *Quaternion::FromYawPitchRoll(&rotation, offset.x, offset.y, offset.z)),
+                    false);
+                *reinterpret_cast<__m128 *>(&player->conversation->cameraTurnOffset) =
+                    _mm_add_ps(*reinterpret_cast<__m128 *>(&player->conversation->cameraTurnOffset), offset.v);
+            }
+        }
+    }
 }

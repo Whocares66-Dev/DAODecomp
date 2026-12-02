@@ -8,11 +8,21 @@ namespace Fesl
 class IntrusiveList
 {
   public:
+    IntrusiveList();                    // 0x0041CAF0
     void Clear();                       // 0x00420D60
     void *Append(unsigned payloadSize); // 0x00420DC0
     void PopFront();                    // 0x00420E20
 
     void FUN_00425620(); // 0x00425620
+
+    __forceinline int Size() const
+    {
+        return count;
+    }
+    __forceinline void *Front() const
+    {
+        return count ? head + 1 : 0;
+    }
 
   private:
     struct Node

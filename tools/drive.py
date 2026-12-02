@@ -971,8 +971,8 @@ class Pipeline:
                    for r in read_jsonl(ATTEMPTS))
 
     def marked(self, addr, marker):
-        """The last give-up's notes carry marker: NAME: (bytes match, only a name is in the way) or LTCG: (a custom
-        calling convention from link-time code generation). No stronger model fixes either."""
+        """The last give-up's notes carry marker: NAME: (bytes match, only a name is in the way) or SAMEUNIT: (a custom
+        calling convention: the partner function's body belongs in the same file)."""
         last = None
         for r in read_jsonl(ATTEMPTS):
             if r.get('address', '').upper() == addr.upper() and r.get('result') == 'giveup':
@@ -1078,7 +1078,7 @@ class Pipeline:
         addr = row['address']
         if work_id.kind(addr) != 'function':
             return
-        if row['result'] == 'giveup' and not any(self.marked(addr, marker) for marker in ('COMPILER:', 'LTCG:')):
+        if row['result'] == 'giveup' and not any(self.marked(addr, marker) for marker in ('COMPILER:',)):
             verdict, detail = self.examine(addr)
             if verdict == 'name' and self.rename_in_place(addr):
                 verdict = 'match'
@@ -1357,11 +1357,11 @@ class Pipeline:
                 triage = self.top_reason(tier)
         elif result == 'giveup' and self.marked(addr, 'COMPILER:'):
             triage = 'compiler-generated (no source of its own; check its name upstream)'
-        elif result == 'giveup' and (self.marked(addr, 'LTCG:') or self.marked(addr, 'SAMEUNIT:')):
-            # no unit was compiled /GL (dev/2026-11-24-gl-subset.md): a register convention is local to one object file,
+        elif result == 'giveup' and self.marked(addr, 'SAMEUNIT:'):
+            # a register convention is local to one object file,
             # so the function needs its partner's body in its own file. Escalate with that, never set it aside.
             if tier + 1 < len(self.tiers):
-                self.note(addr, 'SAME FILE (coordinator): not LTCG, nothing in the exe was built /GL. VC8 gives a call a '
+                self.note(addr, 'SAME FILE (coordinator): VC8 gives a call a '
                           'custom register convention when the callee is defined earlier in the same file. Put the '
                           'partner function\'s body in your candidate, before its caller (neighbouring addresses show '
                           'which functions shared the original file). Only your function carries a // FUNCTION: line '

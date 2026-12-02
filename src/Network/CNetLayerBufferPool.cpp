@@ -180,31 +180,25 @@ int CNetLayerBufferPool::SetData(unsigned short id, const void *data, unsigned i
 
 // From src/Network/0x00A433E0_CNetLayerBufferPool_GetData.cpp
 // FUNCTION: 0x00A433E0
-int CNetLayerBufferPool::GetData(unsigned int id, void **outData, unsigned int *outSize, unsigned int *outAux,
+int CNetLayerBufferPool::GetData(unsigned short id, void **outData, unsigned int *outSize, unsigned int *outAux,
                                  unsigned short *outNextId, int locked)
 {
-    union {
-        unsigned int value;
-        struct
-        {
-            unsigned char slot, page;
-        };
-    } cur;
-    cur.value = id;
+    unsigned char idPage = id >> 8;
     if (locked == 0)
     {
         Lock();
     }
     unsigned short *saved = outNextId;
-    unsigned int page = (unsigned char)((unsigned short)cur.value >> 8);
+    unsigned int page = idPage;
     *saved = 0xffff;
     int result;
     if (pages[page] != 0)
     {
-        result = pages[page]->GetSlot((unsigned char)cur.value, outData, outSize, outAux, (unsigned char *)&id);
-        if ((unsigned char)id != 0xff)
+        unsigned char nextSlot;
+        result = pages[page]->GetSlot((unsigned char)id, outData, outSize, outAux, &nextSlot);
+        if (nextSlot != 0xff)
         {
-            *saved = MakeId(cur.page, (unsigned char)id);
+            *saved = MakeId(idPage, nextSlot);
             goto done;
         }
     }

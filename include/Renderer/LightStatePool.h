@@ -5,20 +5,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Renderer/LightState.h"
 
-namespace ECBase
-{
-template <> ECDynArray<void *>::ECDynArray(unsigned int);
-template <> ECDynArray<Renderer::LightState *>::ECDynArray(unsigned int);
-} // namespace ECBase
-
-namespace std
-{
-template <> void vector<Renderer::LightState *>::_Tidy() throw();
-template <> void vector<void *>::push_back(void *const &);
-template <> void vector<Renderer::LightState *>::resize(size_type);
-template <> vector<void *>::size_type vector<void *>::size() const;
-} // namespace std
-
 namespace Renderer
 {
 class LightStatePool

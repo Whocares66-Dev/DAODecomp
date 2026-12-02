@@ -1,21 +1,21 @@
 #include "GASActionBuffer.h"
 #include "GASGlobalContext.h"
 
-struct RefObj
+struct GASActionBufferRefObj
 {
     char pad[12];
     int unkC;
     void FUN_009802B0();
 };
-struct Data
+struct GASActionBufferDataA
 {
-    RefObj **data;
+    GASActionBufferRefObj **data;
     char pad[12];
     void FUN_00934A90(unsigned);
 };
-struct FUN_009804B0Receiver
+struct GASActionBufferReceiver
 {
-    RefObj *FUN_009804B0(const char *);
+    GASActionBufferRefObj *FUN_009804B0(const char *);
 };
 struct Log
 {
@@ -29,7 +29,7 @@ __forceinline bool BufferEmpty(unsigned size, char *text)
         return true;
     return false;
 }
-struct Buffer
+struct GASActionBufferBuffer
 {
     char pad[16];
     char *text;
@@ -41,7 +41,7 @@ struct Buffer
         return false;
     }
 };
-struct Context
+struct GASActionBufferContext
 {
     int pad[4];
     __forceinline char *GetData()
@@ -49,13 +49,13 @@ struct Context
         return (char *)this + 0x10;
     }
 };
-struct FUN_00935F40Receiver
+struct ProcessDeclDictReceiver
 {
     char pad[16];
-    Buffer *buffer;
-    Data data;
+    GASActionBufferBuffer *buffer;
+    GASActionBufferDataA data;
     unsigned offset;
-    void FUN_00935F40(Context **context, unsigned start, unsigned length, Log *log);
+    void ProcessDeclDict(GASActionBufferContext **context, unsigned start, unsigned length, Log *log);
 };
 // Processes the dictionary in the action buffer.
 
@@ -80,7 +80,8 @@ GASActionBuffer::GASActionBuffer(GASStringContext *context, GASActionBufferData 
 
 // From src/ThirdParty_Scaleform/0x00935F40_FUN_00935F40.cpp
 // FUNCTION: 0x00935F40
-void FUN_00935F40Receiver::FUN_00935F40(Context **context, unsigned start, unsigned length, Log *log)
+void ProcessDeclDictReceiver::ProcessDeclDict(GASActionBufferContext **context, unsigned start, unsigned length,
+                                              Log *log)
 {
     char *text = BufferEmpty(buffer->size, buffer->text) ? 0 : buffer->text;
     if (offset == start)
@@ -100,12 +101,13 @@ void FUN_00935F40Receiver::FUN_00935F40(Context **context, unsigned start, unsig
     data.FUN_00934A90(count);
     for (unsigned i = 0; i < count; ++i)
     {
-        RefObj *obj = ((FUN_009804B0Receiver *)((*context)->GetData() + 0x22c))->FUN_009804B0(text + pos + 3);
+        GASActionBufferRefObj *obj =
+            ((GASActionBufferReceiver *)((*context)->GetData() + 0x22c))->FUN_009804B0(text + pos + 3);
         ++obj->unkC;
-        RefObj **slot = &data.data[i];
+        GASActionBufferRefObj **slot = &data.data[i];
         ++obj->unkC;
         {
-            RefObj *old = *slot;
+            GASActionBufferRefObj *old = *slot;
             if (--old->unkC == 0)
                 old->FUN_009802B0();
         }
@@ -120,12 +122,12 @@ void FUN_00935F40Receiver::FUN_00935F40(Context **context, unsigned start, unsig
                     FUN_0092FDD0((char *)log, "Error: Action buffer dict length exceeded\n");
                 for (; i < count; ++i)
                 {
-                    obj = ((FUN_009804B0Receiver *)((*context)->GetData() + 0x22c))->FUN_009804B0("<invalid>");
+                    obj = ((GASActionBufferReceiver *)((*context)->GetData() + 0x22c))->FUN_009804B0("<invalid>");
                     ++obj->unkC;
                     slot = &data.data[i];
                     ++obj->unkC;
                     {
-                        RefObj *old = *slot;
+                        GASActionBufferRefObj *old = *slot;
                         if (--old->unkC == 0)
                             old->FUN_009802B0();
                     }

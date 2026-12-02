@@ -7,10 +7,6 @@ namespace Messages
 void Send(void *a, void *b);
 }
 
-__forceinline Messages::Observer::Observer(const Observer &source) : observed(source.observed)
-{
-}
-
 // From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 // FUNCTION: 0x00402A90
 int Messages::MessageObserver::RegisterClass()

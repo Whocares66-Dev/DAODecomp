@@ -2,7 +2,11 @@
 #define NOMINMAX
 #endif
 
+#include "GraphicsStructures/EmitterUpdateTask.h"
 #include <windows.h>
+#include "dao_x87.h"
+#include "Graphics/Batch.h"
+#include "GraphicsStructures/AgeMapKey.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
@@ -11,17 +15,28 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "StringMap.h"
 #include "ECBase/ECString.h"
+#include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/EmitterRenderData.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/PhysicsActor.h"
+#include "GraphicsStructures/SpriteParticle.h"
+#include "Physics/IPhysicsScene.h"
+#include "Graphics/ISceneInstance.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <math.h>
 
 #ifndef WIN32
 #define WIN32
 #endif
 #include <NxPhysics.h>
+
+// 0x0046C760, instantiated in Object.cpp.
+extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
 
 namespace Physics
 {
@@ -72,51 +87,51 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     switch (tag)
     {
     case 6:
-        return &this->params.unk14;
+        return &this->params.life;
     case 7:
-        return &this->params.unk18;
+        return &this->params.lifeRange;
     case 8:
-        return &this->params.unk0C;
+        return &this->params.birthrate;
     case 9:
-        return &this->params.unk10;
+        return &this->params.birthrateRange;
     case 10:
-        return &this->params.unk1C;
+        return &this->params.initialSpeed;
     case 11:
-        return &this->params.unk20;
+        return &this->params.initialSpeedRange;
     case 12:
-        return &this->params.unk24;
+        return &this->params.acceleration;
     case 13:
-        return &this->params.unk28;
+        return &this->params.gravityMultiplier;
     case 14:
-        return &this->params.unk2C;
+        return &this->params.initialRotationSpeed;
     case 15:
-        return &this->params.unk30;
+        return &this->params.initialRotationSpeedRange;
     case 0x1f:
-        return &this->params.unk34;
+        return &this->params.rotationalAcceleration;
     case 16:
-        return &this->params.unk3C;
+        return &this->params.spawnSpreadX;
     case 17:
-        return &this->params.unk40;
+        return &this->params.spawnSpreadY;
     case 18:
-        return &this->params.unk44;
+        return &this->params.movementSpreadX;
     case 19:
-        return &this->params.unk48;
+        return &this->params.movementSpreadY;
     case 20:
-        return &this->params.unk4C;
+        return &this->params.invMovementSpreadUpdateDelay;
     case 21:
-        return &this->params.unk38;
+        return &this->params.scaleRange;
     case 22:
-        return &this->params.unk60;
+        return &this->params.targetAttraction;
     case 23:
-        return &this->params.unk64;
+        return &this->params.targetRadius;
     case 0x1c:
-        return &this->params.unk6C;
+        return &this->params.ageMapColorMultiplier[0];
     case 0x1d:
-        return &this->params.unk7C;
+        return &this->params.ageMapScaleXMultiplier;
     case 0x1e:
-        return &this->params.unk80;
+        return &this->params.ageMapScaleYMultiplier;
     case 0x20:
-        return &this->params.v90.v;
+        return &this->params.worldAxisAcceleration.v;
     case 0x25:
         if (this->splatObject != 0)
         {
@@ -176,27 +191,27 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void *conte
 void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext, const float *v0, const float *v1,
                                                                const float *v2, const float *v3)
 {
-    float *o = (float *)outContext;
-    *(__m128 *)(o + 4) = *(const __m128 *)v1;
-    *(__m128 *)(o + 12) = *(const __m128 *)v3;
-    *(__m128 *)(o + 8) = *(const __m128 *)v2;
-    *(__m128 *)o = *(const __m128 *)v0;
+    EmitterUpdateContext *ctx = (EmitterUpdateContext *)outContext;
+    *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
+    *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
+    *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
+    *(__m128 *)&ctx->vectors[0] = *(const __m128 *)v0;
     if (params.unk08 != 0 && (params.flags1 & 8) == 0)
     {
-        *((unsigned char *)outContext + 0x40) = 1;
-        *(__m128 *)((char *)outContext + 0x50) = inheritPosition.v;
-        *(__m128 *)((char *)outContext + 0x60) = previousInheritPosition.v;
-        o[0x70 / 4] = inheritRotation.x;
-        o[0x74 / 4] = inheritRotation.y;
-        o[0x78 / 4] = inheritRotation.z;
-        o[0x7c / 4] = inheritRotation.w;
-        o[0x80 / 4] = previousInheritRotationConjugate.x;
-        o[0x84 / 4] = previousInheritRotationConjugate.y;
-        o[0x88 / 4] = previousInheritRotationConjugate.z;
-        o[0x8c / 4] = previousInheritRotationConjugate.w;
+        ctx->inheritsMotion = 1;
+        ctx->inheritPosition.v = inheritPosition.v;
+        ctx->previousInheritPosition.v = previousInheritPosition.v;
+        ctx->inheritRotation.x = inheritRotation.x;
+        ctx->inheritRotation.y = inheritRotation.y;
+        ctx->inheritRotation.z = inheritRotation.z;
+        ctx->inheritRotation.w = inheritRotation.w;
+        ctx->previousInheritRotationConjugate.x = previousInheritRotationConjugate.x;
+        ctx->previousInheritRotationConjugate.y = previousInheritRotationConjugate.y;
+        ctx->previousInheritRotationConjugate.z = previousInheritRotationConjugate.z;
+        ctx->previousInheritRotationConjugate.w = previousInheritRotationConjugate.w;
         return;
     }
-    *((unsigned char *)outContext + 0x40) = 0;
+    ctx->inheritsMotion = 0;
 }
 
 // FUNCTION: 0x0053EC80
@@ -207,27 +222,27 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
     {
         dt = 0.0f;
     }
-    if (unk414 == 0)
+    if (emitType == 0)
     {
-        if (params.unk0C > 0.0f)
+        if (params.birthrate > 0.0f)
         {
             if ((emitterBlueprint->flags130 & 4) != 0)
             {
                 const float distanceSquared =
                     movement[0] * movement[0] + movement[1] * movement[1] + movement[2] * movement[2];
-                params.unk68 = Math::FastSqrt(distanceSquared) + params.unk68;
-                float rate = RandomSignedUnitFloat() * params.unk10 + params.unk0C;
+                params.spawnAccumulator = Math::FastSqrt(distanceSquared) + params.spawnAccumulator;
+                float rate = RandomSignedUnitFloat() * params.birthrateRange + params.birthrate;
                 if (rate > 0.0f)
                 {
-                    count = DAO_FloatToInt((*(volatile float *)&params.unk68) * rate);
-                    params.unk68 -= (unsigned)count / rate;
+                    count = DAO_FloatToInt((*(volatile float *)&params.spawnAccumulator) * rate);
+                    params.spawnAccumulator -= (unsigned)count / rate;
                 }
             }
             else
             {
-                if (params.unk10 != 0.0f)
+                if (params.birthrateRange != 0.0f)
                 {
-                    float expected = (RandomSignedUnitFloat() * params.unk10 + params.unk0C) * dt;
+                    float expected = (RandomSignedUnitFloat() * params.birthrateRange + params.birthrate) * dt;
                     if (expected < 1.0f)
                     {
                         count = RandomUnitFloat() <= expected ? 1 : 0;
@@ -239,23 +254,23 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
                 }
                 else
                 {
-                    params.unk68 = (*(volatile float *)&params.unk68) + dt;
-                    count = DAO_FloatToInt(params.unk68 * params.unk0C);
+                    params.spawnAccumulator = (*(volatile float *)&params.spawnAccumulator) + dt;
+                    count = DAO_FloatToInt(params.spawnAccumulator * params.birthrate);
                     if ((unsigned)count > 0)
                     {
-                        params.unk68 = 0.0f;
+                        params.spawnAccumulator = 0.0f;
                     }
                 }
             }
         }
         else
         {
-            params.unk68 = 0.0f;
+            params.spawnAccumulator = 0.0f;
         }
     }
-    else if (unk414 == 1 && b410)
+    else if (emitType == 1 && b410)
     {
-        count = DAO_FloatToInt(RandomSignedUnitFloat() * params.unk10 + params.unk0C);
+        count = DAO_FloatToInt(RandomSignedUnitFloat() * params.birthrateRange + params.birthrate);
         b410 = false;
     }
     return count;
@@ -287,43 +302,44 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     memset(dst, 0, 0xe0);
     ObjectNodeEmitterBlueprint *bp = this->emitterBlueprint;
     memcpy(&this->params.flags0, &bp->flags130, 3);
-    this->params.unk68 = 0.0f;
-    this->params.unk0C = bp->f178;
-    this->params.unk10 = bp->unk17C;
-    this->params.unk14 = bp->unk180;
-    this->params.unk18 = bp->unk184;
-    this->params.unk1C = bp->unk18C;
-    this->params.unk20 = bp->f190;
-    this->params.unk24 = bp->unk194;
-    this->params.unk28 = bp->unk198;
-    __m128 *p3C0 = (__m128 *)&this->params.v90.v;
-    *p3C0 = bp->unk1B0;
+    this->params.spawnAccumulator = 0.0f;
+    this->params.birthrate = bp->birthrate;
+    this->params.birthrateRange = bp->birthrateRange;
+    this->params.life = bp->life;
+    this->params.lifeRange = bp->lifeRange;
+    this->params.initialSpeed = bp->initialSpeed;
+    this->params.initialSpeedRange = bp->initialSpeedRange;
+    this->params.acceleration = bp->acceleration;
+    this->params.gravityMultiplier = bp->gravityMultiplier;
+    __m128 *p3C0 = (__m128 *)&this->params.worldAxisAcceleration.v;
+    *p3C0 = bp->worldAxisAcceleration.simd;
     bp = this->emitterBlueprint;
-    this->params.unk2C = bp->unk1A4;
-    this->params.unk30 = bp->unk1A8;
-    this->params.unk34 = bp->unk1AC;
-    this->params.unk3C = bp->unk1C0;
-    this->params.unk40 = bp->unk1C4;
-    this->params.unk44 = bp->unk1C8;
-    this->params.unk48 = bp->unk1CC;
-    this->params.unk4C = bp->unk1D0;
-    this->params.unk38 = bp->unk188;
+    this->params.initialRotationSpeed = bp->initialRotationSpeed;
+    this->params.initialRotationSpeedRange = bp->initialRotationSpeedRange;
+    this->params.rotationalAcceleration = bp->rotationalAcceleration;
+    this->params.spawnSpreadX = bp->spawnSpreadX;
+    this->params.spawnSpreadY = bp->spawnSpreadY;
+    this->params.movementSpreadX = bp->movementSpreadX;
+    this->params.movementSpreadY = bp->movementSpreadY;
+    this->params.invMovementSpreadUpdateDelay = bp->invMovementSpreadUpdateDelay;
+    this->params.scaleRange = bp->scaleRange;
     this->params.unk04 = bp->unk16C;
     this->params.unk08 = bp->unk170;
-    this->params.unk60 = bp->unk280;
-    this->params.unk64 = bp->unk284;
-    int *p39C = (int *)&this->params.unk6C;
-    p39C[0] = bp->unk1E4;
-    p39C[1] = bp->unk1E8;
-    p39C[2] = bp->unk1EC;
-    p39C[3] = bp->unk1F0;
+    this->params.targetAttraction = bp->targetAttraction;
+    this->params.targetRadius = bp->targetRadius;
+    int *p39C = (int *)&this->params.ageMapColorMultiplier[0];
+    const int *c1E4 = (const int *)&bp->ageMapColorMultiplier;
+    p39C[0] = c1E4[0];
+    p39C[1] = c1E4[1];
+    p39C[2] = c1E4[2];
+    p39C[3] = c1E4[3];
     bp = this->emitterBlueprint;
-    this->params.unk7C = bp->unk1F4;
-    this->params.unk80 = bp->unk1F8;
+    this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
+    this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
     __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
-    *p3F0 = bp->unk2E0;
+    *p3F0 = bp->unk2E0.simd;
     bp = this->emitterBlueprint;
-    this->params.vD0.v = bp->unk2D0;
+    this->params.vD0.v = bp->unk2D0.simd;
 }
 
 // FUNCTION: 0x0053F070
@@ -432,23 +448,23 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float *r = (float *)Vector3::Normalized((Vector3 *)&work.mat, (const Vector3 *)&scratch);
         vel.v = *(__m128 *)r;
     }
-    if (this->params.unk3C != 0.0)
+    if (this->params.spawnSpreadX != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = Vector3::UnitX();
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk3C;
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
             Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
         vel.v = *(__m128 *)rr;
     }
-    if (this->params.unk40 != 0.0)
+    if (this->params.spawnSpreadY != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = Vector3::UnitY();
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk40;
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
             Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
@@ -457,7 +473,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     {
         int r = (g_randomState >> 0x10) & 0x7fff;
-        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk20 + this->params.unk1C;
+        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
+                      this->params.initialSpeed;
         scratch.x = speed;
         scratch.y = speed;
         scratch.z = speed;
@@ -522,6 +539,244 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     }
 }
 
+inline Math::CollisionOutputParameter::~CollisionOutputParameter()
+{
+}
+
+namespace GraphicsStructures
+{
+template <> Array<Vector3>::~Array() throw();
+template <> Array<Vector3f>::~Array() throw();
+template <class T> T &Array<T>::operator[](unsigned int index)
+{
+    return data[index];
+}
+} // namespace GraphicsStructures
+
+extern unsigned int g_randomState;
+
+namespace
+{
+__forceinline int Random15()
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return (g_randomState >> 16) & 0x7fff;
+}
+
+__forceinline Vector3f Add(const Vector3f &a, const Vector3f &b)
+{
+    return Vector3f(_mm_add_ps(a.simd, b.simd));
+}
+
+__forceinline Vector3f Negated(const Vector3f &a)
+{
+    float x = -a.x;
+    float y = -a.y;
+    float z = -a.z;
+    return Vector3f(x, y, z);
+}
+
+__forceinline Vector3f Scaled(const Vector3f &axis, float factor)
+{
+    return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
+}
+
+// The ray end points are unnamed temporaries (they share stack slots with
+// columnOrigin and the scaled column step, as in the original frame). The
+// volatile store keeps z, and with it y, in a float temporary until x has been
+// written, which is the order the original stores them in.
+__forceinline Vector3f RayPoint(const Vector3f &p, double dz)
+{
+    float y = p.y;
+    float z;
+    // HACK(0x005405E0): volatile store restores the original y/z float staging (see the comment above)
+    const_cast<volatile float &>(z) = (float)(p.z + dz);
+    return Vector3f(p.x, y, z);
+}
+
+__forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    return dst;
+}
+
+__forceinline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
+{
+    difference = (float)fabs(neighbor.z - center.z);
+    if (!(maximum > difference))
+        maximum = difference;
+}
+} // namespace
+
+// FUNCTION: 0x005405E0
+void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
+{
+    // HACK(0x005405E0): a __restrict copy of this tells c2 the blueprint load cannot alias g_randomState, so the
+    // post-RA scheduler drops its WAR edge to the state store and issues it after the imul, as the original does.
+    ObjectNodeEmitter *__restrict self = this;
+    ObjectNodeEmitterBlueprint *blueprint = self->emitterBlueprint;
+
+    float sine, cosine;
+    float angle = (float)(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;
+    DAO_SinCos(angle, &sine, &cosine);
+    float negSine = -sine;
+    Vector3f columnAxis(cosine, negSine, 0.0f);
+    Vector3f rowAxis(negSine, -cosine, 0.0f);
+    float columnStep = blueprint->splat.width / (unsigned)(blueprint->splat.gridColumns - 1);
+    float rowStep = blueprint->splat.height / (unsigned)(blueprint->splat.gridRows - 1);
+    Vector3f columnOrigin = Scaled(Negated(columnAxis), (float)(blueprint->splat.width * 0.5));
+    Vector3f rowOrigin = Scaled(Negated(rowAxis), (float)(blueprint->splat.height * 0.5));
+
+    Array<Vector3f> points(0);
+    points.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
+    Array<Vector3> hits(0);
+    hits.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
+    Vector3f columnScale(columnStep, columnStep, columnStep);
+    columnAxis.simd = _mm_mul_ps(columnAxis.simd, columnScale.simd);
+    Vector3f rowScale(rowStep, rowStep, rowStep);
+    rowAxis.simd = _mm_mul_ps(rowAxis.simd, rowScale.simd);
+    unsigned index = 0;
+    unsigned y = 0;
+    // HACK(0x005405E0): both arms are the same and are merged after register allocation, which also deletes the
+    // test on cosine, so this emits only the loop guard. The test is one extra reference to cosine at stack-packing
+    // time (cosine 5 > sine 4), which puts cosine at esp+0x48 and sine at esp+0x50 as in the original.
+    if (reinterpret_cast<int &>(cosine)) // HACK(0x005405E0): phantom test, removed with the merged arms
+    {
+        if (y >= (unsigned)blueprint->splat.gridRows)
+            goto gridDone;
+    }
+    else
+    {
+        if (y >= (unsigned)blueprint->splat.gridRows)
+            goto gridDone;
+    }
+    do
+    {
+        Vector3f scaled = Scaled(rowAxis, (float)y);
+        Vector3f row;
+        row = Add(scaled, Add(rowOrigin, Vector3f(particle->position)));
+        for (unsigned x = 0; x < (unsigned)blueprint->splat.gridColumns; ++x, ++index)
+        {
+            Vector3f point;
+            point = Add(Add(columnOrigin, Scaled(columnAxis, (float)x)), row);
+            points[index].simd = point.simd;
+        }
+    } while (++y < (unsigned)blueprint->splat.gridRows);
+gridDone:
+
+    unsigned i = 0;
+    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0));
+    Math::CollisionOutputParameter collisionResult;
+    for (; i < points.size; ++i)
+    {
+        const Vector3f &point = points[i];
+        if (scene->RaycastClosestSegment(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 2.0)).x,
+                                         &static_cast<const Vector3f &>(RayPoint(point, -1.75)).x, 0x20, false))
+        {
+            Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
+            CopyVector3(hits[i], hit).z += 0.05f;
+            continue;
+        }
+        const Vector3 &up = *Vector3::UnitZ();
+        Vector3 down(-up.x, -up.y, -up.z);
+        if (scene->RaycastClosestRay(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 3.0)).x, &down.x,
+                                     ~0u, 0x20))
+        {
+            Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
+            CopyVector3(hits[i], hit).z += 0.05f;
+        }
+        else
+        {
+            Vector3 &out = hits[i];
+            out.x = point.x;
+            out.y = point.y;
+            out.z = s_infinity;
+        }
+    }
+
+    unsigned slot;
+    float *vertex = static_cast<float *>(splatObject->vertexPool->AllocateSlot(&slot));
+
+    if (vertex)
+    {
+        unsigned columns = blueprint->splat.gridColumns;
+        unsigned rows = blueprint->splat.gridRows;
+        index = 0;
+        float step = columnStep > rowStep ? columnStep : rowStep;
+        // HACK(0x005405E0): the vertex-loop row counter reuses rowStep's storage (dead after the line above;
+        // the original packs both into one slot). As one symbol rowStep is no longer the later of the two Steps in
+        // c2's stack-symbol list, so columnStep keeps the step slot with the compare written in the original's order.
+        unsigned &y = reinterpret_cast<unsigned &>(rowStep);
+        y = 0;
+        float threshold = (float)(step * 0.75);
+        for (; y < rows; ++y)
+        {
+            for (unsigned x = 0; x < columns; ++x, ++index)
+            {
+                const Vector3 &hit = hits[index];
+                float maximum = 0.0f;
+                float difference;
+                if (y > 0)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x]);
+                    if (x < columns - 1)
+                        IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x + 1]);
+                }
+                if (y < rows - 1)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x]);
+                    if (x > 0)
+                        IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x - 1]);
+                }
+                if (x > 0)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[y * columns + x - 1]);
+                    if (y > 0)
+                        IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x - 1]);
+                }
+                if (x < columns - 1)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[y * columns + x + 1]);
+                    if (y < rows - 1)
+                        IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x + 1]);
+                }
+
+                vertex[0] = hit.x;
+                vertex[1] = hit.y;
+                bool invalid = hit.z == s_infinity;
+                float height = invalid ? particle->position.m128_f32[2] : hit.z;
+                vertex[2] = height;
+                if (maximum > threshold || invalid)
+                    vertex[6] = 0.0f;
+                else
+                    vertex[6] = 1.0f;
+                Vector3f position(hit.x, hit.y, height);
+                boundsMin.v = _mm_max_ps(boundsMin.v, position.simd);
+                boundsMax.v = _mm_min_ps(boundsMax.v, position.simd);
+                vertex += 8;
+            }
+        }
+
+        Math::AABB &box = collision;
+        box.max.v = boundsMin.v;
+        box.min.v = boundsMax.v;
+        b4ec = true;
+        Array<Splat> &splats = splatObject->arr;
+        splats.SetSize(splats.size + 1);
+        Splat &splat = splats[splats.size - 1];
+        reinterpret_cast<__m128 &>(splat) = particle->position;
+        splat.poolSlot = slot;
+        splat.inverseLife = (float)(1.0 / blueprint->splat.lifetime);
+        splat.age = 0.0f;
+        if (blueprint->splat.flip.flag3)
+            splat.flipbookPosition = (float)(Random15() * 3.0518509447574615e-05);
+        else
+            splat.flipbookPosition = 0.0f;
+    }
+}
+
 // FUNCTION: 0x005411B0
 void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
 {
@@ -561,10 +816,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(static_cast<volatile float &>(splat->unk30) + delta) >= 1.0f)
-                    splat->unk30 = lastFrame;
+                if (holdLastFrame && float(static_cast<volatile float &>(splat->flipbookPosition) + delta) >= 1.0f)
+                    splat->flipbookPosition = lastFrame;
                 else
-                    splat->unk30 = splat->unk30 + static_cast<volatile float &>(delta);
+                    splat->flipbookPosition = splat->flipbookPosition + static_cast<volatile float &>(delta);
             }
             ++i;
         }
@@ -609,7 +864,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
 // FUNCTION: 0x00541E00
 GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint), boundsMin(0.0f, 0.0f, 0.0f), boundsMax(0.0f, 0.0f, 0.0f), emitterBlueprint(0),
-      b410(false), unk414(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
+      b410(false), emitType(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
       inheritPosition(0.0f, 0.0f, 0.0f), previousInheritPosition(0.0f, 0.0f, 0.0f),
       worldRotation(0.0f, 0.0f, 0.0f, 1.0f), inheritRotation(0.0f, 0.0f, 0.0f, 1.0f),
       previousInheritRotationConjugate(0.0f, 0.0f, 0.0f, 1.0f), b4c0(false), shapes(0), f4d4(0), splatObject(0),
@@ -769,5 +1024,64 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         conjugate.y = c->y;
         conjugate.z = c->z;
         conjugate.w = c->w;
+    }
+}
+
+static __forceinline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
+{
+    double fraction;
+    if (particle.inverseLife == -1.0f)
+        return 0.0f;
+    if (particle.age < 0.0f)
+        goto expired;
+
+    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
+    if (fraction >= 1.0f)
+        goto expired;
+    return static_cast<float>(fraction);
+
+expired:
+    return 1.0f;
+}
+
+static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w);
+    unsigned red = DAO_FloatToInt(color.x);
+    unsigned green = DAO_FloatToInt(color.y);
+    unsigned blue = DAO_FloatToInt(color.z);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+// FUNCTION: 0x00540090
+void GraphicsStructures::ObjectNodeEmitter::FillSplats()
+{
+    if (!emitterBlueprint->splat.spawnOnContact || !(splatObject->arr.size > 0))
+        return;
+
+    splatObject->unk4->SetFirstVertex(0);
+    splatObject->unk4->SetMinVertexIndex(splatObject->vertexPool->GetFirstVertex());
+    splatObject->unk4->SetVertexCount(splatObject->vertexPool->GetVertexCount());
+    splatObject->unk4->SetStartIndex(splatObject->vertexPool->GetFirstIndex());
+    splatObject->unk4->SetElementCount(splatObject->vertexPool->GetIndexCount());
+
+    if (!emitterBlueprint->splat.list.InlineSize())
+        return;
+
+    unsigned count = splatObject->arr.size;
+    Math::PointUA4f color(0.0f, 0.0f, 0.0f, 0.0f);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        SplatObject *object = splatObject;
+        Splat &particle = object->arr[i];
+        float age = SplatPercentLifeElapsed(particle);
+        float scaleX, scaleY;
+        emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
+                                         *reinterpret_cast<const Math::PointUA4f *>(object->colourMultiplier), 1.0f,
+                                         1.0f, 1.0f);
+        reinterpret_cast<Math::Vector4f &>(color).Saturate();
+        *reinterpret_cast<Math::Float4 *>(&color) = reinterpret_cast<Math::Vector4f &>(color).Scaled(255.0f);
+        unsigned argb = PackSplatColor(color);
+        splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
 }

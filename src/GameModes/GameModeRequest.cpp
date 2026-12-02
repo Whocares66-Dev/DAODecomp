@@ -6,10 +6,10 @@ void GameModeRequest::FreeData()
 {
     if (data)
     {
-        data->Slot0();
+        data->FreeContents();
         if (data)
         {
-            data->Slot1(1);
+            delete data;
             data = 0;
         }
     }

@@ -5,9 +5,10 @@ class CharGenSelectNameMessage : public Messages::GameMessage
   public:
     CharGenSelectNameMessage() : Messages::GameMessage()
     {
-        data4 = 0;
+        creatureId = 0;
     }
-    CharGenSelectNameMessage(const CharGenSelectNameMessage &other) : Messages::GameMessage(other), data4(other.data4)
+    CharGenSelectNameMessage(const CharGenSelectNameMessage &other)
+        : Messages::GameMessage(other), creatureId(other.creatureId)
     {
     }
     virtual void *GetType();
@@ -23,7 +24,7 @@ class CharGenSelectNameMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int data4;
+    unsigned int creatureId;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
 };

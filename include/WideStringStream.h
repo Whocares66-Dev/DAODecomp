@@ -26,13 +26,16 @@ class WideStringStream
     // passed by value (ret 0x1C).
     WideStringStream *ResetWideStringStream(ECBase::ECString text);
     WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
-    // Inline in the exe: clears the stream state and writes the text
-    // (GameModeDialog::AddResponse 0x00690810 builds its "(" and ") " this way,
-    // around the out-of-line ResetWideStringStream, in one chained expression).
-    WideStringStream &operator<<(const char *text)
+    // Clears the stream state and writes the value, by value. Mostly inline in
+    // the exe (GameModeDialog::AddResponse 0x00690810 builds its "(" and ") "
+    // this way, around the out-of-line ResetWideStringStream, in one chained
+    // expression); two copies are out of line (__thiscall, ret 4): const char *
+    // at 0x00520660 and unsigned long at 0x00705A30 (CCObject::StepCommands
+    // 0x0073D320 calls both).
+    template <class T> WideStringStream &operator<<(T value)
     {
         stream.clear();
-        stream << text;
+        stream << value;
         return *this;
     }
     // 0x004D2660: the stream's text as an ECString (default-constructed, then

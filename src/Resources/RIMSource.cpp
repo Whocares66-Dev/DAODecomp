@@ -1,5 +1,6 @@
 // ECResMan::RIMSource: a RIM archive read in one block by a background task
 // (0x004CC1B0..0x004CE970).
+#include "ECResMan.h"
 #include "ECResMan/RIMSource.h"
 #include "ECResMan/ReadRequest.h"
 #include "ECResMan/ResMan.h"
@@ -8,6 +9,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Compression.h"
 #include "Stub.h"
+#include "TexManager.h"
 
 namespace stdext
 {
@@ -16,6 +18,7 @@ template <> unsigned int hash_map<ECBase::ECString *, Resource *>::erase(ECBase:
 } // namespace stdext
 
 extern unsigned char DAT_00AF0460;
+extern ECBase::ECString g_ddsExtension;
 
 namespace ECMemory
 {
@@ -454,6 +457,70 @@ bool ECResMan::RIMSource::ReadBlock()
     return ok;
 }
 
+// Keep these cursor operations out of line for the archive's texture scan.
+// FUNCTION: 0x004CD5E0
+__declspec(noinline) void ECResMan::ResourceMap::GetFirst(Cursor &cursor)
+{
+    if (empty())
+    {
+        cursor.second = false;
+        return;
+    }
+    cursor.first = begin();
+    cursor.second = true;
+}
+
+// Folded with the StringMap cursor advance in FacialAnimationManager.cpp.
+// FUNCTION: 0x0084CBF0
+inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
+{
+    Next(cursor);
+}
+
+// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
+template <>
+inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor)
+{
+    return cursor.second ? cursor.first->second : defaultValue;
+}
+
+// FUNCTION: 0x004CE760
+void ECResMan::RIMSource::LoadTextures()
+{
+    if ((word10C & 0x10) == 0 || !Lock(false))
+        return;
+    if (OpenFile() == true)
+    {
+        if (ReadBlock() == true && Inflate() == true)
+        {
+            ResourceMap::Cursor it;
+            map.GetFirst(it);
+            while (it.second)
+            {
+                ECBase::ECString *path = map.GetKey(it);
+                if (GetFileExtension(path) == g_ddsExtension)
+                {
+                    Resource *resource = map.GetValue(it);
+                    if (resource)
+                    {
+                        TexManager::TextureManager::TexturePtr *texture =
+                            static_cast<TexManager::TextureManager::TexturePtr *>(resource->GetBuffer());
+                        if (texture)
+                        {
+                            char *data = static_cast<char *>(ptrE8) - blockOffset + resource->offset;
+                            TexManager::PreloadTexture(texture, data, resource->length);
+                        }
+                    }
+                }
+                map.Advance(it);
+            }
+        }
+        ::operator delete(ptrE8);
+        ptrE8 = 0;
+    }
+    Unlock();
+}
+
 // FUNCTION: 0x004CE8E0
 bool ECResMan::RIMSource::AttachBlock()
 {
@@ -465,21 +532,21 @@ bool ECResMan::RIMSource::AttachBlock()
     }
     if (count > 0)
     {
-        int offset = 0;
+        int entry = 0;
         do
         {
-            ECBase::ECString *key = reinterpret_cast<ECBase::ECString *>((char *)wstrArr + offset);
+            ECBase::ECString *key = wstrArr + entry;
             Resource *block = blocks[key];
             if (block != 0)
             {
-                block->AttachMemory((void *)(((int)ptrE8 - blockOffset) + block->offset), block->length);
+                block->AttachMemory(static_cast<char *>(ptrE8) - blockOffset + block->offset, block->length);
             }
             else
             {
-                key = reinterpret_cast<ECBase::ECString *>((char *)wstrArr + offset);
+                key = wstrArr + entry;
                 blocks.erase(key);
             }
-            offset += sizeof(ECBase::ECString);
+            ++entry;
             count = count - 1;
         } while (count != 0);
     }
@@ -587,4 +654,29 @@ int ECResMan::RIMSource::Execute(float dt)
     }
 early:
     return status;
+}
+
+// FUNCTION: 0x004CC0A0
+unsigned int ECResMan::RIMSource::LoadDirectory()
+{
+    unsigned int count = 0;
+    ECBase::ECString *ptr = 0;
+    bool ok = ReadHeader(&count, &unpackedSize, &word10C);
+    if (ok == 1)
+    {
+        ptr = new ECBase::ECString[count];
+        wstrArr = ptr;
+        if (ptr != 0)
+        {
+            bool r = ReadDirectory(count, ptr);
+            if (r == 1)
+                open = r;
+        }
+    }
+    if (open == false && file != 0)
+    {
+        delete file;
+        file = 0;
+    }
+    return count;
 }

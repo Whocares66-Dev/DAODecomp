@@ -14,7 +14,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
-#include "Math/Vector3.h"
+#include "WStringMap.h"
+#include "Math/Vector3Decl.h"
 
 class WideStringStream;
 namespace Graphics
@@ -25,7 +26,8 @@ class VertexRenderStream;
 namespace Gff4
 {
 class FlatFile;
-}
+class FlatRef;
+} // namespace Gff4
 namespace Math
 {
 struct Float4;
@@ -35,9 +37,12 @@ namespace GraphicsStructures
 {
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
+class VertexElement;
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
 {
   public:
+    struct NodeTemplates;
+
     // 0x24 bytes, vftable 0x00AF9CF0 (IMemoryFootprint's deleting destructor,
     // GetMemoryFootprint). The constructor's default value (0x0056EB96): the
     // Vector3 (0, 0, 0), +0x10..+0x18 0, +0x1C 1, +0x20 0.
@@ -47,21 +52,25 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         // inline: the Morph constructor builds its default value in place
         // (0x0056EB96: fldz, three float stores after both vftable stores, which
         // only a class-type member with its own constructor gives: a Vector3)
-        NodeInfo() : unk4(0.0f, 0.0f, 0.0f), unk10(0), unk14(0), unk18(0), unk1C(true), material(0)
+        NodeInfo()
+            : translation(0.0f, 0.0f, 0.0f), vertexStream(0), vertexDeclaration(0), vertexCount(0),
+              hasVertexDeltas(true), material(0)
         {
         }
         virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
         void VisitResources(void *visitor);                     // 0x00569110
         void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0
         void Release(void *manager);                            // 0x00569500 (~Morph passes its manager)
+        void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,
-                      const std::wstring &name);                                 // 0x0056B500
+                      const ECBase::ECString &name);                             // 0x0056B500
         ECBase::ECDynArray<Math::Float4> *FindVector4ArrayParameter(void *name); // 0x00569090
-        Vector3 unk4;                                                            // +0x04
-        Graphics::VertexRenderStream *unk10; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
-        int unk14, unk18;                    // +0x14
-        bool unk1C;                          // +0x1C
-        Graphics::MaterialObject *material;  // +0x20 (FindVector4ArrayParameter 0x00569090)
+        Vector3 translation;                                                     // +0x04
+        Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
+        VertexElement *vertexDeclaration;           // +0x14
+        unsigned int vertexCount;                   // +0x18
+        bool hasVertexDeltas;                       // +0x1C
+        Graphics::MaterialObject *material;         // +0x20 (FindVector4ArrayParameter 0x00569090)
     };
 
     explicit Morph(void *manager);                          // 0x0056EB00
@@ -74,23 +83,31 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     ObjectNodeBlueprint *FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle,
                                            const ECBase::ECString &name); // 0x0056B400
     bool WriteXML(WideStringStream &stream);                              // 0x0056C6F0
-    void Write(unsigned int platformTag, void **outData,
-               unsigned int *outSize); // 0x0056FA20
+    unsigned char Write(unsigned int platformTag, void **outData,
+                        unsigned int *outSize); // 0x0056FA20
     struct NodeTemplates
     {
         unsigned int node, position, vector, factor;
     };
     static NodeTemplates AddNodeTemplates(Gff4::FlatFile *flatFile); // 0x0056F1B0
 
-    ECBase::ECString name;                      // +0x08 (AddMorphTargets assigns it with
-                                                // ECString::operator= 0x004C2AB0)
-    StringMap<NodeInfo> nodes;                  // +0x24 (ApplyMorph's FindOrDefault on +0x24)
-    void *manager;                              // +0x8C (the constructor's argument)
-    ECBase::ECDynArray<ECBase::ECString> unk90; // +0x90 (count constructor 0x0040D670)
-    ECBase::ECDynArray<ECBase::ECString> unkA0; // +0xA0
-    // +0xB0: StringMap<pair<SynchSafePointer<?>, StringMap<?>>> (0x94 bytes: the
-    // pair is 0x50, the inner map's value 4 bytes); the two value types are not
-    // read yet.
-    StringMap<std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > > targets;
+    ECBase::ECString name; // +0x08 (AddMorphTargets assigns it with
+                           // ECString::operator= 0x004C2AB0)
+    typedef StringMap<NodeInfo, ECBase::ECString> NodeMap;
+    NodeMap nodes;                                      // +0x24 (ApplyMorph's FindOrDefault on +0x24)
+    void *manager;                                      // +0x8C (the constructor's argument)
+    ECBase::ECDynArray<ECBase::ECString> partNames;     // +0x90 (count constructor 0x0040D670)
+    ECBase::ECDynArray<ECBase::ECString> tintFileNames; // +0xA0
+    struct TargetNode
+    {
+        ObjectNodeBlueprint *node;
+        TargetNode(ObjectNodeBlueprint *node = 0) : node(node)
+        {
+        }
+    };
+    typedef StringMap<TargetNode, ECBase::ECString> TargetNodeMap;
+    typedef std::pair<Multithreading::SynchSafePointer<ObjectBlueprint>, TargetNodeMap> TargetEntry;
+    typedef StringMap<TargetEntry, ECBase::ECString> TargetMap;
+    TargetMap targets; // +0xB0
 };
 } // namespace GraphicsStructures

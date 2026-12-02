@@ -38,6 +38,7 @@ class EclipseGame
     AddInsManager *GetAddInManager();              // 0x004028F0: the AddInsManager global's address
     OnlineFeatures *GetOnlineFeatures();           // 0x00402900: the OnlineFeatures global's address
     void DispatchInput();                          // 0x004025B0
+    bool LaunchDebugServer();                      // 0x004027F0
 
     int Run(void *commandLine);                                  // 0x00410D30
     bool Update();                                               // 0x00412EB0
@@ -46,6 +47,7 @@ class EclipseGame
     void RequestExit(int exitCode);                              // 0x00401BD0
     void Restart(bool restart);                                  // 0x00403E30
     void Shutdown();                                             // 0x004031F0
+    bool IsConsoleEnabled();                                     // 0x0054F810 (folded getter)
     bool IsInputSuspended();                                     // 0x004028A0
     int IsCapturingMovie();                                      // 0x0068CD60
     void PauseWhileChunksPending();                              // 0x00405000
@@ -75,12 +77,14 @@ class EclipseGame
     ECBase::ECString GetStartupScript();            // 0x006C5370
     void SetStartupScript(ECBase::ECString script); // 0x006C5310
 
+    bool Initialize();                // 0x0040E850
     bool InitializeGame();            // 0x00404350
+    void LoadCoreRimFiles();          // 0x00402100
     bool InitializeGraphics();        // 0x0040E4F0
     bool InitializeSound();           // 0x00404260
     bool InitializeInput();           // 0x00402E10
     bool InitializeConsole();         // 0x00402E20
-    void InitializePhysics();         // 0x00401FD0
+    bool InitializePhysics();         // 0x00401FD0
     bool InitializeFacialAnimation(); // 0x00401FF0
     bool InitializeGUISounds();       // 0x00402060
     bool InitializeWorldDatabase();   // 0x00401FB0
@@ -97,7 +101,8 @@ class EclipseGame
     bool ShutdownResourceManager();   // 0x00403E70
     bool ShutdownSystems();           // 0x004044F0
 
-    static int s_exitCode; // 0x00C1D094
+    static int s_exitCode;   // 0x00C1D094
+    static float s_infinity; // 0x00C1D190: the frame timers' reset value (constructor 0x0040DCB0)
 
     int level;                           // +0x0: -1 0x0040DCDC
     ECBase::ECString str4;               // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
@@ -122,13 +127,13 @@ class EclipseGame
     float unkB0;                         // +0xB0: 0x0040DD58 from [0xadef18]
     EC::ITimer *timerB4;                 // +0xB4: 0x0040DD7B zeroed
     EC::ITimer *timerB8;                 // +0xB8: 0x0040DD81 zeroed
-    float unkBC;                         // +0xBC: 0x0040DD6A from s_infinity
-    float unkC0;                         // +0xC0: 0x0040DD75 from s_infinity
+    float frameDeltaSeconds;             // +0xBC: 0x0040DD6A from s_infinity
+    float renderDeltaSeconds;            // +0xC0: 0x0040DD75 from s_infinity
     int exitCodeField;                   // +0xC4: 0x00401C1F in RequestExit
     Eclipse::IPlatform *platform;        // +0xC8: 0x007EDFF3 (the explore camera's input read)
     unsigned char unkCC;                 // +0xCC
-    unsigned char unkCD;                 // +0xCD: 0x0040DD97 cleared; RequestExit sets it
-    unsigned char unkCE;                 // +0xCE: 0x0040DD9D set to 1
+    unsigned char exitRequested;         // +0xCD: 0x0040DD97 cleared; RequestExit sets it
+    unsigned char applyGammaPending;     // +0xCE: 0x0040DD9D set to 1
     unsigned char unkCF;                 // +0xCF
     unsigned int tickCount;              // +0xD0: 0x0040DF48 GetTickCount
     ECBase::ECString strD4;              // +0xD4: 0x0040DDA4
@@ -140,51 +145,57 @@ class EclipseGame
     ECBase::ECString str17C;             // +0x17C: 0x0040DE04
     unsigned char unk198;                // +0x198: 0x0040DE14
     unsigned char f199;                  // +0x199: 0x00404E64 in ProcessCommandLineOption
-    int unk19C;                          // +0x19C: 0x0040DE20
+    int pendingStartupAction;            // +0x19C: 0x0040DE20
     ECBase::ECString str1A0;             // +0x1A0: 0x0040DE26
-    unsigned int unk1BC;                 // +0x1BC: 0x0040DE36
+    unsigned int restartRequested;       // +0x1BC: 0x0040DE36
     int unk1C0;                          // +0x1C0
     ECBase::ECString str1C4;             // +0x1C4: 0x0040DE3C
-    unsigned char unk1E0;                // +0x1E0: 0x0040DE4D
+    unsigned char autosavingForRestart;  // +0x1E0: 0x0040DE4D
     int unk1E4;                          // +0x1E4: 0x0040DE53
     int f1E8;                            // +0x1E8: 0x00404BED in ProcessCommandLineOption (1 in the
                                          // constructor)
     unsigned char unk1EC;                // +0x1EC
-    unsigned char unk1ED;                // +0x1ED
+    unsigned char rendererReloadPending; // +0x1ED
     unsigned char unk1EE;                // +0x1EE
     unsigned char unk1EF;                // +0x1EF
     unsigned char unk1F0;                // +0x1F0
     unsigned char unk1F1;                // +0x1F1
     unsigned char unk1F2;                // +0x1F2
     unsigned char unk1F3;                // +0x1F3
-    unsigned char field1F4;              // +0x1F4: 0x00410E18 in Run
+    unsigned char singleCore;            // +0x1F4: 0x00410E18 in Run
     ECBase::ECDynArray<GraphicsStructures::Object *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
                                                              // deletes its elements)
     unsigned char f208;                                      // +0x208: 0x00404462 in InitializeGame
     unsigned char f209;                                      // +0x209: 0x0040447B in InitializeGame
     unsigned char f20a;                                      // +0x20A: 0x0040445B in InitializeGame
-    bool unk20b;                                             // +0x20B: set while paused for pending chunks
+    bool pausedForPendingChunks;                             // +0x20B: set while paused for pending chunks
     unsigned char unk20C;                                    // +0x20C
     unsigned char unk20D;                                    // +0x20D
     unsigned char unk20E;                                    // +0x20E
     unsigned char unk20F;                                    // +0x20F
-    int unk210;                                              // +0x210
-    int unk214;                                              // +0x214
+    int screenWidth;                                         // +0x210
+    int screenHeight;                                        // +0x214
     ECBase::ECString voLanguage;                             // +0x218: 0x0040DECC
     ECBase::ECString locale;                                 // +0x234: 0x0040DEE1
     unsigned char f250;                                      // +0x250: 0x00404DE9 in ProcessCommandLineOption
     unsigned char f251;                                      // +0x251: 0x00404ED3 in ProcessCommandLineOption
-    float unk254;                                            // +0x254: 0x0040DEEE
+    float captureFrameRate;                                  // +0x254: 0x0040DEEE
     unsigned char f258;                                      // +0x258: 0x00404E25 in ProcessCommandLineOption
     unsigned char f259;                                      // +0x259: 0x00404CEA in ProcessCommandLineOption
     unsigned char unk25A;                                    // +0x25A
-    unsigned char field25b;                                  // +0x25B: 0x0040DF18
-    int field25c;                                            // +0x25C: 0x0040DF1E
-    Core::ListQueue<void *> list260;                         // +0x260: 0x0040DF24
-    unsigned char f270;                                      // +0x270: 0x00404F56 in ProcessCommandLineOption
-    int unk274;                                              // +0x274
-    int unk278;                                              // +0x278
-    int unk27C;                                              // +0x27C
+    unsigned char shutdownStarted;                           // +0x25B: 0x0040DF18
+    int frameCount;                                          // +0x25C: 0x0040DF1E
+    // +0x260: the queue inside a struct with a compiler-made constructor: the
+    // constructor 0x0040DCB0 schedules its ListQueue call (0x0040DF24) so only
+    // through the wrapper; Shutdown ExecuteAndDeleteAll()s it
+    struct PendingQueue
+    {
+        Core::ListQueue<void *> list260;
+    } pending;
+    unsigned char f270; // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274;         // +0x274
+    int unk278;         // +0x278
+    int unk27C;         // +0x27C
 
   private:
     bool OnInitializeConsole(); // 0x004137C0 (folded with Stub::ReturnTrue)

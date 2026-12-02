@@ -66,6 +66,24 @@ void GFxTextHighlighter::UpdateGlyphIndices(const GFxTextCompositionString *comp
     }
 }
 
+// FUNCTION: 0x009DC580
+GFxTextHighlightDesc *GFxTextHighlighter::CreateNewHighlighter(GFxTextHighlightDesc *highlight)
+{
+    Invalidate();
+    UInt id;
+    do
+    {
+        id = ++LastId;
+    } while (GetHighlighterPtr(id));
+
+    highlight->Id = id;
+    const HighlighterIdLess compare;
+    const UPInt index = GAlg::LowerBound<GTL::garray<GFxTextHighlightDesc>, UInt, const HighlighterIdLess &>(
+        Highlighters, highlight->Id, compare);
+    Highlighters.insert(index, *highlight);
+    return &Highlighters[index];
+}
+
 // FUNCTION: 0x009DC5E0
 GFxTextHighlightDesc *GFxTextHighlighter::CreateHighlighter(const GFxTextHighlightDesc &highlight)
 {
@@ -79,4 +97,20 @@ GFxTextHighlightDesc *GFxTextHighlighter::CreateHighlighter(const GFxTextHighlig
         return &Highlighters[index];
     }
     return 0;
+}
+
+// FUNCTION: 0x009DC640
+bool GFxTextHighlighter::FreeHighlighter(UInt id)
+{
+    const UPInt count = Highlighters.size();
+    for (UPInt i = 0; i < count; ++i)
+    {
+        if (Highlighters[i].Id == id)
+        {
+            Highlighters.remove(i);
+            Invalidate();
+            return true;
+        }
+    }
+    return false;
 }

@@ -54,63 +54,77 @@ static int Base64Decode(int len, const char *str, unsigned char *out)
 }
 } // namespace Fesl
 
-void FUN_00420510(int count, const unsigned char *input, char *output)
+// Appends the base64 encoding of the input to the output string.
+// FUNCTION: 0x00420510
+void FUN_00420510(int count, const char *input, char *output)
 {
+    // HACK(0x00420510): read the input pointer once through a volatile lvalue so it is loaded into ebx at entry
+    // (the exe keeps it live across the Base64Decode call; a plain parameter is loaded only after the call).
+    const char *volatile *ps = &input;
+    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the volatile
+    // access (output home dead there, so temp/i get the exe's slots); tail merging removes the branch.
+    const char *in = output ? *ps : *ps;
+    input = in; // HACK(0x00420510): named intermediate; its symbol number sets the operand order at the branch-1 `|`
     int len = (int)strlen(output);
-    unsigned char temp[2];
+    char temp[2];
     temp[0] = 0;
     temp[1] = 0;
     int i = 0;
-    if (Fesl::Base64Decode(len, output, temp))
+    if (Fesl::Base64Decode(len, output, (unsigned char *)temp))
     {
         if (!temp[1])
         {
-            output[len - 4] = s_base64EncodeTable[temp[0] >> 2];
-            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (input[0] >> 4)];
-            output[len - 2] = s_base64EncodeTable[((input[0] & 0xf) << 2) | (input[1] >> 6)];
+            output[len - 4] = s_base64EncodeTable[(temp[0] & 0xff) >> 2];
+            output[len - 3] = s_base64EncodeTable[(((temp[0] & 0xff) & 3) << 4) | ((unsigned char)input[0] >> 4)];
+            output[len - 2] =
+                s_base64EncodeTable[((input[0] & 0xf) << 2) | ((unsigned)(unsigned char)input[1] >>
+                                                               6)]; // HACK(0x00420510): (unsigned) shifts temp
+                                                                    // numbering so this `|` puts the shift first
             output[len - 1] = s_base64EncodeTable[input[1] & 0x3f];
             i = 2;
             count -= 2;
         }
         else
         {
-            output[len - 4] = s_base64EncodeTable[temp[0] >> 2];
-            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (temp[1] >> 4)];
-            output[len - 2] = s_base64EncodeTable[((temp[1] & 0xf) << 2) | (input[0] >> 6)];
+            output[len - 4] = s_base64EncodeTable[(temp[0] & 0xff) >> 2];
+            output[len - 3] = s_base64EncodeTable[(((temp[0] & 0xff) & 3) << 4) | ((temp[1] & 0xff) >> 4)];
+            output[len - 2] = s_base64EncodeTable[(((temp[1] & 0xff) & 0xf) << 2) | ((unsigned char)input[0] >> 6)];
             output[len - 1] = s_base64EncodeTable[input[0] & 0x3f];
-            i = 1;
             count -= 1;
+            i = 1;
         }
     }
-    if (count >= 3)
+    while (count >= 3)
     {
-        unsigned n = (unsigned)count / 3;
-        count = (unsigned)count % 3;
-        do
-        {
-            output[len] = s_base64EncodeTable[input[i] >> 2];
-            output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (input[i + 1] >> 4)];
-            output[len + 2] = s_base64EncodeTable[((input[i + 1] & 0xf) << 2) | (input[i + 2] >> 6)];
-            output[len + 3] = s_base64EncodeTable[input[i + 2] & 0x3f];
-            len += 4;
-            i += 3;
-        } while (--n);
+        output[len] = s_base64EncodeTable[(input[i] & 0xff) >>
+                                          2]; // HACK(0x00420510): spelling shifts temp numbering (tail-2 `|` order)
+        output[len + 1] =
+            s_base64EncodeTable[(((unsigned char)input[i] & 3) << 4) | ((unsigned char)input[i + 1] >> 4)];
+        output[len + 2] =
+            s_base64EncodeTable[(((unsigned char)input[i + 1] & 0xf) << 2) | ((unsigned char)input[i + 2] >> 6)];
+        output[len + 3] =
+            s_base64EncodeTable[(unsigned char)input[i + 2] &
+                                0x3f]; // HACK(0x00420510): redundant cast shifts temp numbering (tail-2 `|` order)
+        len += 4;
+        i += 3;
+        count -= 3;
     }
-    if (count == 1)
+    switch (count)
     {
-        output[len] = s_base64EncodeTable[input[i] >> 2];
+    case 1:
+        output[len] = s_base64EncodeTable[(unsigned char)input[i] >> 2];
         output[len + 1] = s_base64EncodeTable[(input[i] & 3) << 4];
         output[len + 2] = '=';
         output[len + 3] = '=';
         len += 4;
-    }
-    else if (count == 2)
-    {
-        output[len] = s_base64EncodeTable[input[i] >> 2];
-        output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (input[i + 1] >> 4)];
+        break;
+    case 2:
+        output[len] = s_base64EncodeTable[(unsigned char)input[i] >> 2];
+        output[len + 1] = s_base64EncodeTable[((unsigned char)input[i + 1] >> 4) | ((input[i] & 3) << 4)];
         output[len + 2] = s_base64EncodeTable[(input[i + 1] & 0xf) << 2];
         output[len + 3] = '=';
         len += 4;
+        break;
     }
     output[len] = 0;
 }

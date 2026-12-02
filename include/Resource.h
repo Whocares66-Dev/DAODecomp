@@ -22,10 +22,12 @@ class Resource;
 // bytes, their size, the resource and two out pointers, and slot 3; ~Resource
 // 0x004BEAC0 and FreeWhenUnused 0x004BEDE0 call slot 2 with (bytes, length,
 // resource), then slot 3. Slot 3 true: the processor kept the bytes in place.
+template <class T> class WStringMap;
+
 class ResourceProcessor
 {
   public:
-    virtual void vf0();
+    virtual ~ResourceProcessor();
     virtual char Process(void *bytes, unsigned int size, Resource *resource, void **out1, void **out2);
     virtual void Release(void *bytes, unsigned int length, Resource *resource);
     virtual bool InPlace();
@@ -34,14 +36,28 @@ class ResourceProcessor
 class Resource
 {
   public:
-    Resource();                      // 0x004BE890
-    Resource(const Resource &other); // 0x004CC430
-    ~Resource();                     // 0x004BEAC0
-    void AddReference();             // 0x004BE8D0
-    void *GetReadRequest();          // 0x004BE8E0
-    void ReadOnFirstUse();           // 0x004BE950
-    void FreeReadRequest();          // 0x004BEA90
-    int UpdateLoadState();           // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
+    Resource();                                               // 0x004BE890
+    inline Resource(const Resource &other) : name(other.name) // 0x004CC430
+    {
+        source = other.source;
+        bytes = other.bytes;
+        request = other.request;
+        offset = other.offset;
+        fileSize = other.fileSize;
+        length = other.length;
+        state = other.state;
+        referenceCount = other.referenceCount;
+        markedForRemoval = other.markedForRemoval;
+        hasReplacementBuffer = other.hasReplacementBuffer;
+        borrowed = other.borrowed;
+        read = other.read;
+    }
+    ~Resource();            // 0x004BEAC0
+    void AddReference();    // 0x004BE8D0
+    void *GetReadRequest(); // 0x004BE8E0
+    void ReadOnFirstUse();  // 0x004BE950
+    void FreeReadRequest(); // 0x004BEA90
+    int UpdateLoadState();  // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
     // inline, no out-of-line copy (name INFERRED): an unreferenced or
     // still-loading resource may be closed. Its own inline call shapes
     // ResourceSource::Close 0x004E6740 (the same condition written in the caller
@@ -62,7 +78,8 @@ class Resource
     void SetName(ECBase::ECString *name);             // 0x004CEB90
     static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                                                unsigned int c); // 0x004E6550
-    static void *FindProcessor(void *extension);                // 0x004E6F30 (cdecl)
+    static WStringMap<ResourceProcessor *> s_processors;
+    static void *FindProcessor(void *extension); // 0x004E6F30 (cdecl)
     static void RegisterProcessor(const void *extension,
                                   void *processor); // 0x004E6FC0 (cdecl)
 
@@ -75,8 +92,8 @@ class Resource
     unsigned int length;              // +0x30
     int state;                        // +0x34
     unsigned short referenceCount;    // +0x38: AddReference 0x004BE8D0 `add word [ecx+0x38],1`
-    unsigned char unk3A;              // +0x3A
-    bool unk3B;                       // +0x3B
+    unsigned char markedForRemoval;   // +0x3A
+    bool hasReplacementBuffer;        // +0x3B
     bool borrowed;                    // +0x3C: the buffer is not the resource's to free
     bool read;                        // +0x3D: ReadOnFirstUse has run
 };

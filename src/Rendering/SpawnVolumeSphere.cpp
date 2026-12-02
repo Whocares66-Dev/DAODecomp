@@ -1,34 +1,9 @@
 #include "GraphicsStructures/SpawnVolumeSphere.h"
 #include <xmmintrin.h>
+#include "Math/Vector3f.h"
+#include "Quaternion.h"
 
 extern unsigned g_randomState;
-
-class __declspec(align(16)) Vector3
-{
-  public:
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 m;
-    };
-    class UnitZ
-    {
-      public:
-        static Vector3 s_vector;
-        static int s_guard;
-    };
-    static Vector3 *Normalized(Vector3 *out, const Vector3 *v);
-};
-
-class __declspec(align(16)) Quaternion
-{
-  public:
-    float x, y, z, w;
-    static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
-    static Vector3 *RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v);
-};
 
 __forceinline float RandomUnitFloat()
 {
@@ -48,43 +23,30 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
         r *= RandomUnitFloat();
     float yaw = (float)(RandomUnitFloat() * 360.0);
     float pitch = (float)(RandomUnitFloat() * 180.0);
-    if ((Vector3::UnitZ::s_guard & 1) == 0)
-    {
-        Vector3::UnitZ::s_guard = Vector3::UnitZ::s_guard | 1;
-        Vector3::UnitZ::s_vector.x = 0.0;
-        Vector3::UnitZ::s_vector.y = 0.0;
-        Vector3::UnitZ::s_vector.z = 1.0;
-    }
-    Vector3 rv, n;
-    Vector3 *p = Vector3::Normalized(
-        &n, Quaternion::RotateVector(&rv, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f), &Vector3::UnitZ::s_vector));
-    ((Vector3 *)outNormal)->m = p->m;
-    Vector3 pos;
+    Math::Vector4f rv, n;
+    Math::Vector4f *p =
+        Vector3::Normalized(&n, Quaternion::RotateVector(&rv, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
+                                                         reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ())));
+    ((Vector3f *)outNormal)->simd = p->v;
+    Math::Vector4f pos;
     pos.x = r * outNormal[0];
     pos.y = outNormal[1] * r;
     pos.z = r * outNormal[2];
-    ((Vector3 *)outPosition)->m = pos.m;
+    ((Vector3f *)outPosition)->simd = pos.v;
     if (normalsAsDirection)
     {
         if (invertNormals)
         {
-            Vector3 neg;
+            Math::Vector4f neg;
             neg.x = -outNormal[0];
             neg.y = -outNormal[1];
             neg.z = -outNormal[2];
-            ((Vector3 *)outNormal)->m = neg.m;
+            ((Vector3f *)outNormal)->simd = neg.v;
         }
     }
     else
     {
-        if ((Vector3::UnitZ::s_guard & 1) == 0)
-        {
-            Vector3::UnitZ::s_guard = Vector3::UnitZ::s_guard | 1;
-            Vector3::UnitZ::s_vector.x = 0.0;
-            Vector3::UnitZ::s_vector.y = 0.0;
-            Vector3::UnitZ::s_vector.z = 1.0;
-        }
-        ((Vector3 *)outNormal)->m = Vector3::UnitZ::s_vector.m;
+        ((Vector3f *)outNormal)->simd = Vector3f::UnitZ().simd;
     }
 }
 

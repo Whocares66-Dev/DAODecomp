@@ -12,6 +12,13 @@ template <class K, class V> class DefaultHashMap : public StringMap<V, K>
     DefaultHashMap(V defaultValue = V()) : StringMap<V, K>(defaultValue)
     {
     }
+
+  protected:
+    __forceinline explicit DefaultHashMap(const typename StringMap<V, K>::Map &source) : StringMap<V, K>(source)
+    {
+    }
+
+  public:
     ~DefaultHashMap();
 };
 
@@ -19,9 +26,7 @@ class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<
 {
   public:
     typedef DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> Base;
-    NamedHashMap(ECBase::ECDynArray<unsigned int> *defaultValue = 0) : Base(defaultValue)
-    {
-    }
+    NamedHashMap(ECBase::ECDynArray<unsigned int> *defaultValue = 0); // 0x005CB3F0 (folded StringMap constructor)
     NamedHashMap(const NamedHashMap &source); // 0x0068A5B0
     void ClearAndDeleteValues();              // 0x00687F20
 };

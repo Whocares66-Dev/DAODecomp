@@ -3,22 +3,9 @@
 #include "G2DA.h"
 #undef DrawText // windows.h (through Resources.h) maps it to DrawTextA/W; the
                 // member is DrawText
-#include "../Graphics/IFont.h"
+#include "Graphics/IFont.h"
+#include "GraphicsStructures/FontGlyphBatch.h"
 
-class DataObj
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2(unsigned int);
-};
-class FontGlyphBatch : public G2DA
-{
-  public:
-    void LockVertexBuffer();
-    void UnlockVertexBuffer();
-    DataObj *GetDword_0x28();
-};
 namespace Graphics
 {
 class MaterialObjectRef
@@ -33,13 +20,6 @@ class MaterialObjectRef
 } // namespace Graphics
 namespace GraphicsStructures
 {
-class FontGlyphBatch : public ::FontGlyphBatch
-{
-  public:
-    void SetGlyphRects(float *);
-    void SetLeftOffset(unsigned int);
-    bool AddText(void *, int, int, unsigned int);
-};
 class Font : public Graphics::IFont
 {
   public:
@@ -56,6 +36,15 @@ class Font : public Graphics::IFont
     static int s_defaultSemanticName[7];
     static int s_defaultMaterialName[7];
     static ECBase::ECString s_defaultDefinitionName;
+
+    __forceinline FontGlyphBatch *GetGlyphBatch() const
+    {
+        return glyphBatch;
+    }
+    __forceinline unsigned int GetViewportHeight() const
+    {
+        return sizeA;
+    }
 
   private:
     FontGlyphBatch *glyphBatch;

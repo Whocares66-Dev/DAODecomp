@@ -121,12 +121,14 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position
         SpriteParticle *p = &particles[cur];
         unsigned int seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
         int a = (seed >> 16) & 0x7fff;
-        p->inverseLife = 1.0f / params.unk14;
+        p->inverseLife = 1.0f / params.life;
         p->age = 0.0f;
         seed = seed * 0x343fd + 0x269ec3;
         ParticleRandomSeedRibbon = seed;
-        p->rotationSpeed = (float)(a * 6.103701889514923e-05 - 1.0) * params.unk30 + params.unk2C;
-        p->scale = (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * params.unk38 + 1.0f;
+        p->rotationSpeed =
+            (float)(a * 6.103701889514923e-05 - 1.0) * params.initialRotationSpeedRange + params.initialRotationSpeed;
+        p->scale =
+            (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * params.scaleRange + 1.0f;
         Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction), false);
         float local_10[4];
         local_10[0] = 0.0f;
@@ -248,12 +250,13 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
         ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle> *__restrict self = this;
         unsigned int s1 = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
         int r1 = (int)((s1 >> 16) & 0x7fff);
-        p->inverseLife = 1.0f / params.unk14;
+        p->inverseLife = 1.0f / params.life;
         p->age = 0.0f;
-        p->rotationSpeed = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * self->params.unk30 + self->params.unk2C;
+        p->rotationSpeed = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * self->params.initialRotationSpeedRange +
+                           self->params.initialRotationSpeed;
         ParticleRandomSeedRibbon = s1 * 0x343fd + 0x269ec3;
         p->scale = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) *
-                       self->params.unk38 +
+                       self->params.scaleRange +
                    1.0;
         Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction), false);
         Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
@@ -330,11 +333,11 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     unk520 = 0;
     unk524 = 0;
     unk528 = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->vf80());
+    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
     if (obj != 0)
     {
         float v;
-        if (obj->unk203 != 0)
+        if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
             v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
@@ -358,11 +361,11 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
     unk520 = 0;
     unk524 = 0;
     unk528 = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->vf80());
+    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
     if (obj != 0)
     {
         float v;
-        if (obj->unk203 != 0)
+        if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
             v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;

@@ -4,10 +4,6 @@ extern unsigned int DAT_00b58df4;
 
 extern unsigned int DAT_00b58e08;
 
-struct ECMemory
-{
-};
-
 extern unsigned int DAT_00b58dfc;
 
 extern unsigned int DAT_00B58E08;

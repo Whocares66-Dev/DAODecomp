@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR
 #include <stdlib.h>
+#include "Fesl/FeslDateTime.h"
 #include <stdio.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/ISimulatable.h"
@@ -64,7 +65,7 @@ struct TransactorImpl
 {
     char pad[0x24];
     FeslObject *unk24;
-    void *unk28;
+    void *transactionTransport;
     TransactorImpl(ServiceHubImpl *);
 };
 struct ServiceHubImpl
@@ -160,9 +161,9 @@ struct Manager
 {
     char pad0[0x1c];
     unsigned unk1c;
-    int unk20;
+    int submittedTransactionCount;
     int unk24;
-    Service *unk28;
+    Service *transactionTransport;
     char pad2c[0x3394];
     Handler *unk33c0;
     Item *FUN_0042FC80();
@@ -202,27 +203,6 @@ struct Buffer
 
 // Copies the first 0x400 bytes and then the trailing 0x40-byte region.
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-} // namespace Fesl
-struct Thing
-{
-    int pad0[0x148 / 4];
-    Fesl::FeslDate date;
-    Thing();
-};
-
-class FeslTextOwner
-{
-  public:
-    int pad[0x49];
-    void SetText(const char *s);
-};
 char *__cdecl strncpy(char *dst, const char *src, size_t count);
 
 struct Data
@@ -499,29 +479,6 @@ class Fesl_Buffer
     Fesl_Buffer *Reset();
 };
 
-namespace Fesl
-{
-class FeslDateData
-{
-  public:
-    FeslDateData()
-    {
-        unk4 = 1;
-        unk5 = 1;
-        unk8 = 0;
-        unk6 = 0x7b2;
-    }
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-    unsigned char unk8, unk9, unkA;
-};
-class FeslDateTime : public FeslDateData
-{
-  public:
-    FeslDateTime();
-};
-} // namespace Fesl
-
 // Stand-in for the object that receives a pointer to the first stream at +0x70.
 class FeslOwner
 {
@@ -556,7 +513,6 @@ class FeslHolder
     FeslStream stream1;       // +0x8
     FeslStream stream2;       // +0x48
     Fesl::FeslDateTime date1; // +0x88
-    char pad94[4];            // +0x90
     Fesl::FeslDateTime date2; // +0x94
 };
 
@@ -679,7 +635,7 @@ void ServiceHubImpl::FUN_00430000()
     unkE0 = p;
     unkDC->f1(p ? (char *)p + 4 : 0);
     unkE0->unk24 = unkDC;
-    unkE0->unk28 = &DAT_00BF1DDC;
+    unkE0->transactionTransport = &DAT_00BF1DDC;
     void *service = unkE0 ? (char *)unkE0 + 8 : 0;
     for (int i = 0; i < 16; ++i)
     {
@@ -730,9 +686,9 @@ int Manager::FUN_00430720(Request *req)
     if (!unk1c || deadline < unk1c)
         unk1c = deadline;
     item->unk4 = 1;
-    unk28->add(req, item->identifier);
+    transactionTransport->add(req, item->identifier);
     req->unk24 = item->identifier;
-    req->unk1c = unk28->start(req, 1, 0);
+    req->unk1c = transactionTransport->start(req, 1, 0);
     volatile int result = 0;
     if (!(DAT_00c1da1c & 1))
     {
@@ -742,11 +698,11 @@ int Manager::FUN_00430720(Request *req)
     }
     FeslLogger *log = PTR_DAT_00bf1dec;
     int(__thiscall * *send)(FeslLogger *, Request *, int) = &log->vtable->send;
-    int value = unk28->make(DAT_00c1d9e4, req);
+    int value = transactionTransport->make(DAT_00c1d9e4, req);
     item->unk58 = (*send)(log, req, value);
     if (!item->unk58)
         return FUN_0042FB90(req, "->O");
-    ++unk20;
+    ++submittedTransactionCount;
     return result;
 }
 
@@ -835,42 +791,6 @@ char *Buffer::Copy(const char *source)
 
     strncpy(destination, tail, 0x40);
     return data;
-}
-
-// From src/ThirdParty_Fesl/0x00431350_FUN_00431350.cpp
-// FUNCTION: 0x00431350
-Thing::Thing()
-{
-    Thing *p = this;
-    unsigned char *b = (unsigned char *)p;
-    b[0x33c] = 0;
-    b[0x33d] = 0;
-    b[0] = 0;
-    b[0x80] = 0;
-    b[0xa0] = 0;
-    b[0x120] = 0;
-    b[0x124] = 0;
-    b[0x128] = 0;
-    b[0x150] = 0;
-    b[0x183] = 0;
-    b[0x1b6] = 0;
-    b[0x236] = 0;
-    b[0x2b6] = 0;
-    b[0x2f6] = 0;
-    *(int *)(b + 0x338) = 1;
-}
-
-// From src/ThirdParty_Fesl/0x004316E0_FUN_004316E0.cpp
-// FUNCTION: 0x004316E0
-void FeslTextOwner::SetText(const char *s)
-{
-    char *dst = (char *)((int)this + 0x124);
-    if (s == 0)
-    {
-        *dst = '\0';
-        return;
-    }
-    strncpy(dst, s, 4);
 }
 
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp

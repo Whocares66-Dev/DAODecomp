@@ -36,7 +36,7 @@ unsigned char SoundProjectMap::LoadProject(void *name, unsigned char precache)
     }
     if (n->operator==(L"music"))
     {
-        if (SoundManager::Get()->unk56 == 0)
+        if (SoundManager::Get()->allowMusicProjectLoad == 0)
         {
             return 0;
         }

@@ -20,6 +20,8 @@
 #include "ECBase/ECDynArray.h"
 #include "GUI/HighlightInfo.h"
 #include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -126,65 +128,102 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
 
     bool swapMouse = g_ClientOptions->swapMouseButtons.Get();
 
+    enum DesignerTagHash
+    {
+        TagMoveCameraLeft = 0x3099b859u,
+        TagMoveCameraRight = 0x4cc64741u,
+        TagZoomIn = 0x90d8965eu,
+        TagZoomOut = 0x7df5ce9cu,
+        TagRunCharacterForward = 0x1a7cdc63u,
+        TagRunCharacterBackward = 0x573560afu,
+        TagRunCharacterRight = 0xd036f9cdu,
+        TagRunCharacterLeft = 0x81036069u,
+        TagTogglePause = 0x592ce0fdu,
+        TagToggleCharacterRecord = 0xc94b01fdu,
+        TagToggleJournal = 0x2022a75bu,
+        TagToggleInventory = 0x9cc1864eu,
+        TagToggleSkills = 0xc17f2f43u,
+        TagToggleSpellsTalents = 0xcb64b7e5u,
+        TagToggleMap = 0xe20aece1u,
+        TagToggleMainMenu = 0xe3822346u,
+        TagToggleTactics = 0xfe490e28u,
+        TagToggleFullPartySelect = 0xc98d7d59u,
+        TagSelectPartyMember1 = 0x1addb8d9u,
+        TagSelectPartyMember2 = 0x9c49ca77u,
+        TagSelectPartyMember3 = 0x571519d2u,
+        TagSelectPartyMember4 = 0x4a10296au,
+        TagSwapWeaponSets = 0x4e30bcd8u,
+        TagToggleRunWalk = 0x9520567du,
+        TagToggleHoldParty = 0xcf740346u,
+        TagQuickSave = 0xce4cb1b8u,
+        TagQuickLoad = 0xaec865a0u,
+        TagHighlightObjects = 0x07cc5686u,
+        TagScreenshot = 0xdd2671d2u,
+        TagPlayerFirstName = 0x7295cd60u,
+        TagPlayerLastName = 0xcaad80adu,
+        TagPlayerFullName = 0x8595d073u,
+        TagDogName = 0x8473b14cu,
+    };
+
     switch (const_cast<ECBase::ECString &>(tag).Crc32())
     {
-    case 0x3099b859:
+    case TagMoveCameraLeft:
         return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraLeft");
-    case 0x4cc64741:
+    case TagMoveCameraRight:
         return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraRight");
-    case 0x90d8965e:
+    case TagZoomIn:
         return *(ECBase::ECString *)input->GetKeyText(L"ZoomIn");
-    case 0x7df5ce9c:
+    case TagZoomOut:
         return *(ECBase::ECString *)input->GetKeyText(L"ZoomOut");
-    case 0x1a7cdc63:
+    case TagRunCharacterForward:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterForward");
-    case 0x573560af:
+    case TagRunCharacterBackward:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterBackward");
-    case 0xd036f9cd:
+    case TagRunCharacterRight:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterRight");
-    case 0x81036069:
+    case TagRunCharacterLeft:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterLeft");
-    case 0x592ce0fd:
+    case TagTogglePause:
         return *(ECBase::ECString *)input->GetKeyText(L"TogglePause");
-    case 0xc94b01fd:
+    case TagToggleCharacterRecord:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleCharacterRecord");
-    case 0x2022a75b:
+    case TagToggleJournal:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleJournal");
-    case 0x9cc1864e:
+    case TagToggleInventory:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleInventory");
-    case 0xc17f2f43:
+    case TagToggleSkills:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleSkills");
-    case 0xcb64b7e5:
+    case TagToggleSpellsTalents:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleSpellsTalents");
-    case 0xe20aece1:
+    case TagToggleMap:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleMap");
-    case 0xe3822346:
+    case TagToggleMainMenu:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleMainMenu");
-    case 0xfe490e28:
+    case TagToggleTactics:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleTactics");
-    case 0xc98d7d59:
+    case TagToggleFullPartySelect:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleFullPartySelect");
-    case 0x1addb8d9:
+    case TagSelectPartyMember1:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember1");
-    case 0x9c49ca77:
+    case TagSelectPartyMember2:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember2");
-    case 0x571519d2:
+    case TagSelectPartyMember3:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember3");
-    case 0x4a10296a:
+    case TagSelectPartyMember4:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember4");
-    case 0x4e30bcd8:
+    case TagSwapWeaponSets:
         return *(ECBase::ECString *)input->GetKeyText(L"SwapWeaponSets");
-    case 0x9520567d:
+    case TagToggleRunWalk:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleRunWalk");
-    case 0xcf740346:
+    case TagToggleHoldParty:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleHoldParty");
-    case 0xce4cb1b8:
+    case TagQuickSave:
         return *(ECBase::ECString *)input->GetKeyText(L"QuickSave");
-    case 0xaec865a0:
+    case TagQuickLoad:
         return *(ECBase::ECString *)input->GetKeyText(L"QuickLoad");
-    case 0x07cc5686:
+    case TagHighlightObjects:
         return *(ECBase::ECString *)input->GetKeyText(L"HighlightObjects");
-    case 0xdd2671d2:
+    case TagScreenshot:
         return *(ECBase::ECString *)input->GetKeyText(L"Screenshot");
     case 0x4fbe9dfd:
         return *(swapMouse ? LocString(0x6171c) : LocString(0x6171b)).GetText();
@@ -206,13 +245,13 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
         return *(swapMouse ? LocString(0x61722) : LocString(0x61721)).GetText();
     case 0x7174b5f8:
         return *(swapMouse ? LocString(0x61721) : LocString(0x61722)).GetText();
-    case 0x7295cd60:
+    case TagPlayerFirstName:
         return *g_clientExoApp->GetParty()->GetFirstNameString();
-    case 0xcaad80ad:
+    case TagPlayerLastName:
         return *g_clientExoApp->GetParty()->GetLastNameString();
-    case 0x8595d073:
+    case TagPlayerFullName:
         return g_clientExoApp->GetParty()->GetFullNameString();
-    case 0x8473b14c:
+    case TagDogName:
         return *g_clientExoApp->GetParty()->GetDogNameString();
     default:
         return tag;
@@ -311,7 +350,7 @@ void CharGen::ReleaseRims()
 // FUNCTION: 0x007C9C40
 void *GetFullMapScene(void)
 {
-    return g_clientExoApp->guiSystem->Scene(0xf);
+    return g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP);
 }
 
 // From src/GUI/0x00A27970_SoftwareResample.cpp
@@ -328,7 +367,7 @@ bool HasSavedPlayerMorph()
     if (!player.block)
         return false;
     Gff4::BlockRef morph;
-    player.GetStructFieldRef(&morph, 0x4236);
+    player.GetStructFieldRef(&morph, Gff4::FieldId::SavegamePlayerMorph);
     if (!morph.block)
         return false;
     unsigned int count = morph.GetListCount();
@@ -396,34 +435,34 @@ void UploadCharacterInfo(bool silent)
     {
         ECBase::ECString folder(saveGame->characterFolderName);
         LockerUploadRequest req1;
-        req1.name8 = folder + L".xml";
-        req1.name40.Assign(L"");
-        req1.unk5C = 0x835;
-        req1.unk60 = 2;
-        req1.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-        req1.unk66 = silent;
+        req1.fileName = folder + L".xml";
+        req1.description.Assign(L"");
+        req1.resourceType = 0x835;
+        req1.category = 2;
+        req1.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+        req1.silent = silent;
         bool queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req1) >= 0;
         if (queued == true)
         {
             {
                 LockerUploadRequest req2;
-                req2.name8 = folder;
-                req2.name40.Assign(L"Character image");
-                req2.unk5C = 0xce9;
-                req2.unk60 = 3;
-                req2.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-                req2.unk66 = silent;
+                req2.fileName = folder;
+                req2.description.Assign(L"Character image");
+                req2.resourceType = 0xce9;
+                req2.category = 3;
+                req2.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req2.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req2) >= 0;
             }
             if (queued == true)
             {
                 LockerUploadRequest req3;
-                req3.name8 = folder + L"_portrait";
-                req3.name40.Assign(L"Character portrait");
-                req3.unk5C = 0xce7;
-                req3.unk60 = 4;
-                req3.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-                req3.unk66 = silent;
+                req3.fileName = folder + L"_portrait";
+                req3.description.Assign(L"Character portrait");
+                req3.resourceType = 0xce7;
+                req3.category = 4;
+                req3.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req3.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req3) >= 0;
             }
         }

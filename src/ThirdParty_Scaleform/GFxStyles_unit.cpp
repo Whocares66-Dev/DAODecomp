@@ -990,6 +990,7 @@ GFxLineStyle::~GFxLineStyle()
         delete pComplexFill;
 }
 
+// FUNCTION: 0x009CFA20
 GFxLineStyle &GFxLineStyle::operator=(const GFxLineStyle &srcArg)
 {
     Width = srcArg.Width;

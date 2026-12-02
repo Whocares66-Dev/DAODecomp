@@ -3,11 +3,12 @@
 class CharGenAssignAttributeMessage : public Messages::GameMessage
 {
   public:
-    CharGenAssignAttributeMessage() : field4(0), field8(0), fieldC(0)
+    CharGenAssignAttributeMessage() : creatureId(0), attributeId(0), attributeDelta(0)
     {
     }
     CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage &other)
-        : Messages::GameMessage(other), field4(other.field4), field8(other.field8), fieldC(other.fieldC)
+        : Messages::GameMessage(other), creatureId(other.creatureId), attributeId(other.attributeId),
+          attributeDelta(other.attributeDelta)
     {
     }
     virtual void *GetName();
@@ -25,7 +26,7 @@ class CharGenAssignAttributeMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
-    int field8;
-    int fieldC;
+    unsigned int creatureId;
+    unsigned int attributeId;
+    int attributeDelta;
 };

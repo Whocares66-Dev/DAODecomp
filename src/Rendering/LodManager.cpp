@@ -8,9 +8,9 @@ static __forceinline float StoreCost(volatile float *out, float value)
 }
 
 #include "LodManager.h"
+#include <algorithm>
 
 template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 
 #include "AnimBase.h"
@@ -29,9 +29,14 @@ extern char g_modelLodOrder;
 extern float g_objectShowDistance;
 extern float g_creatureShowDistance;
 
-unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
+extern "C" unsigned long __stdcall GetTickCount();
 
 LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
+{
+}
+
+// FUNCTION: 0x00616F90
+LodManager::DistanceEntry::DistanceEntry() : first(~0u), second(0.0f)
 {
 }
 
@@ -327,6 +332,9 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
     }
 }
 
+// FUNCTION: 0x00618790 ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray
+template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
+
 // FUNCTION: 0x006188F0
 LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), unk14(0), unk18(-1), entries(LodEntry())
 {
@@ -443,10 +451,57 @@ LodManager::LodManager()
     bands[3].unk18 = 3;
 }
 
+struct LodLess
+{
+    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
+    {
+        return a.second < b.second;
+    }
+};
+
+// Empties the band's budget and re-weighs each of its objects by distance
+// (dropping the ones that are gone), inline in RebuildBands.
+static __forceinline void RefreshBandWeights(LodBand &band, LodManager *manager)
+{
+    band.Reset();
+    Map<unsigned int, LodEntry>::Iterator it((Map<unsigned int, LodEntry>::Iterator::UninitTag()));
+    if (band.entries.entries.size() == 0)
+        it.valid = false;
+    else
+    {
+        it.it = band.entries.entries.begin();
+        it.valid = true;
+    }
+    while (it.valid)
+    {
+        LodEntry &entry = const_cast<LodEntry &>(band.entries.Value(it));
+        band.entries.Next(it);
+        CCObject *obj = g_clientExoApp->GetObjectById(entry.id);
+        if (obj != 0)
+            entry.weight = manager->BandDistance(obj, false);
+        else
+            band.RemoveObject(entry.id, 0);
+    }
+}
+
+// FUNCTION: 0x00618DC0
+void LodManager::RebuildBands()
+{
+    for (int b = 0; b < 4; ++b)
+        RefreshBandWeights(bands[b], this);
+    for (int i = 0; i < 3; ++i)
+        lists[i].Clear(false);
+    unsigned int count = tail.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+        UpdateObjectBand(tail[i]);
+    for (int i = 0; i < 3; ++i)
+        std::sort(lists[i].begin(), lists[i].end(), LodLess());
+}
+
 // FUNCTION: 0x00618F80
 void LodManager::ClassifyDistancesTimed()
 {
-    unsigned long startTick = FUN_0041E870();
+    unsigned long startTick = GetTickCount();
     bool timedOut = false;
     int band = 0;
     do
@@ -479,7 +534,7 @@ void LodManager::ClassifyDistancesTimed()
                 count = count + 1;
                 if (field160 != 0)
                 {
-                    unsigned long now = FUN_0041E870();
+                    unsigned long now = GetTickCount();
                     timedOut = now - startTick > field160;
                 }
             } while (count < listSize);
@@ -543,5 +598,32 @@ void LodManager::Update(float deltaTime)
             return;
         }
         ++i;
+    }
+}
+
+#include "GameModeController.h"
+// FUNCTION: 0x00618A90
+void LodManager::UpdateObjectBand(unsigned int id)
+{
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0)
+    {
+        float dist = BandDistance(obj, false);
+        int band = obj->lodClass;
+        DistanceEntry buf(id, dist);
+        if (dist > bands[2].f4)
+        {
+            PutInBand(&buf, 3, obj);
+            return;
+        }
+        if (band == 0)
+        {
+            if (g_clientExoApp->GetGameModeController()->GetGameMode() == 0)
+            {
+                PutInBand(&buf, 0, obj);
+                return;
+            }
+        }
+        lists[band].push_back(buf);
     }
 }

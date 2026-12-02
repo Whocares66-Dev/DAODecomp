@@ -18,13 +18,6 @@ template <>
 std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int &value);
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
-class IdProxy
-{
-  public:
-    virtual void unk0();
-    virtual void unk4(unsigned int id);
-};
-
 // FUNCTION: 0x004C52E0
 WorldDatabase *WorldDatabase::CreateInstance()
 {
@@ -53,7 +46,7 @@ WorldDatabase *WorldDatabase::Get()
 // FUNCTION: 0x004D5950
 bool WorldDatabase::AddObjectRef(EC::WDObject *object, int unused)
 {
-    object->vf08();
+    object->IncrementRefCount();
     return true;
 }
 
@@ -239,7 +232,7 @@ bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
             EC::WDObject *object = GetValue(cursor);
             if (object != 0)
             {
-                outIds.push_back(object->vf18());
+                outIds.push_back(object->GetId());
             }
             Next(cursor);
         } while (cursor.second);
@@ -295,7 +288,7 @@ int WorldDatabase::AddObjectWithId(void *proxy, int askedId)
         {
             id = TakeNextId(0);
         }
-        ((IdProxy *)proxy)->unk4(id);
+        static_cast<EC::WDObject *>(proxy)->SetId(id);
         insert(std::make_pair((unsigned int)id, (EC::WDObject *)proxy));
         result = id;
     }
@@ -363,7 +356,7 @@ void WorldDatabase::ReleaseObjectById(unsigned int id)
         EC::WDObject *object = *Find(id);
         if (object != 0)
         {
-            if (object->vf10() > 1)
+            if (object->GetRefCount() > 1)
             {
                 object->DecrementRefCount();
                 return;

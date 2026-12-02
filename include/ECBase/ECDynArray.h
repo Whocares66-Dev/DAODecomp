@@ -21,6 +21,8 @@ template <class T> class ECDynArray : public std::vector<T>
     void FUN_005198D0(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
+    // A second default slot is referenced by the duplicate ECString* At at 0x00A2DAE0.
+    static T s_default2;
     // the vector's first and last words as engine code reads them (e.g.
     // GameModeCutscene::Update 0x00692C60 copies the start before adding the
     // index, which no vector member does): a derived class can read the protected

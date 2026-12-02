@@ -1,3 +1,5 @@
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/IBaseObject.h"
 #include "CClientExoApp.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
@@ -13,6 +15,11 @@
 #include "CCArea.h"
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
+#include "SubActions.h"
+#include "CAppearance.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "TintBlock.h"
 
 // From src/Game/0x00606F10_ControlledCreatureId.cpp
 // FUNCTION: 0x00606F10
@@ -39,132 +46,29 @@ float __stdcall ClampReach60(float value)
 // From src/Game/0x006A0FA0_ApplyFacialHairColor.cpp
 // Candidate for 0x006A0FA0 ApplyFacialHairColor.
 
-namespace Math
-{
-}
-
-// Virtual table stand-in: slots 0..27 unknown, slot 28 (+0x70) takes the name,
-// slot 6 (+0x18) takes none.
-class VT
-{
-  public:
-    virtual void *s0();
-    virtual void *s1();
-    virtual void *s2();
-    virtual void *s3();
-    virtual void *s4();
-    virtual void *s5();
-    virtual void *s6();
-    virtual void *s7();
-    virtual void *s8();
-    virtual void *s9();
-    virtual void *s10();
-    virtual void *s11();
-    virtual void *s12();
-    virtual void *s13();
-    virtual void *s14();
-    virtual void *s15();
-    virtual void *s16();
-    virtual void *s17();
-    virtual void *s18();
-    virtual void *s19();
-    virtual void *s20();
-    virtual void *s21();
-    virtual void *s22();
-    virtual void *s23();
-    virtual void *s24();
-    virtual void *s25();
-    virtual void *s26();
-    virtual void *s27();
-    virtual void *s28(void *name);
-};
-
-struct Stage
-{
-    char pad0[4];
-    VT *b;
-};
-
-struct Model
-{
-    char pad0[0x18];
-    Stage *stage;
-};
-
 // FUNCTION: 0x006A0FA0
 void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void *block)
 {
     static ECBase::ECString s_facialHairColourParamName(L"g_vFacialHairColour");
-    VT *c = (VT *)((Model *)model)->stage->b->s28(name);
-    if (c != 0)
+    Graphics::IRenderableNode *node = static_cast<AnimBase *>(model)->modelLods->currentModel->FindRenderableNodeByName(
+        static_cast<const ECBase::ECString *>(name));
+    if (node != 0)
     {
-        void *v =
-            ((Graphics::MaterialObjectInstance *)c->s6())->GetVector4Parameter((void *)&s_facialHairColourParamName);
+        void *v = static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+                      ->GetVector4Parameter((void *)&s_facialHairColourParamName);
         if (v != 0)
         {
-            ((Math::VectorUA4f *)v)->Math::VectorUA4f::VectorUA4f((char *)block + 0x4c);
+            ((Math::VectorUA4f *)v)->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
             return;
         }
-        ((Graphics::MaterialObjectInstance *)c->s6())
-            ->SetParameter(s_facialHairColourParamName, *(const Math::VectorUA4f *)((char *)block + 0x4c), false);
+        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+            ->SetParameter(s_facialHairColourParamName, static_cast<TintBlock *>(block)->Colour(3), false);
     }
 }
 
 // From src/Game/0x006A1090_FindEquipmentPartNode.cpp
-class CAppearance
-{
-  public:
-    void EquipmentPartName(ECBase::ECString *out, unsigned char part);
-};
-
-class ModelNode
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual ModelNode *FindNode(const ECBase::ECString *name);
-};
-
-struct Holder
-{
-    int unk0;
-    ModelNode *model; // +0x04
-};
-
-struct ModelRef
-{
-    int pad0[6];
-    Holder *holder; // +0x18
-};
-
 // FUNCTION: 0x006A1090
-ModelNode *FindEquipmentPartNode(CAppearance *app, ModelRef *obj, unsigned char part)
+Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj, unsigned char part)
 {
     struct ChestName
     {
@@ -172,8 +76,8 @@ ModelNode *FindEquipmentPartNode(CAppearance *app, ModelRef *obj, unsigned char 
     };
     static ChestName s_chestNodeNames[3];
     ECBase::ECString name;
-    ModelNode *node = 0;
-    if (obj != 0 && obj->holder->model != 0)
+    Graphics::IRenderableNode *node = 0;
+    if (obj != 0 && obj->modelLods->currentModel != 0)
     {
         app->EquipmentPartName(&name, part);
         if (name.size() != 0)
@@ -184,7 +88,7 @@ ModelNode *FindEquipmentPartNode(CAppearance *app, ModelRef *obj, unsigned char 
                 unsigned i = 0;
                 do
                 {
-                    node = obj->holder->model->FindNode(p);
+                    node = obj->modelLods->currentModel->FindRenderableNodeByName(p);
                     if (node != 0)
                         break;
                     i += 0x1c;
@@ -193,7 +97,7 @@ ModelNode *FindEquipmentPartNode(CAppearance *app, ModelRef *obj, unsigned char 
             }
             else
             {
-                node = obj->holder->model->FindNode(&name);
+                node = obj->modelLods->currentModel->FindRenderableNodeByName(&name);
             }
         }
     }
@@ -325,21 +229,11 @@ Ability::Ability()
 #include <xmmintrin.h>
 #include <math.h>
 
-__declspec(align(16)) struct Vec4f
-{
-    float x, y, z, w;
-};
-
-namespace SubActions
-{
-int WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4);
-}
-
 // FUNCTION: 0x007A3090
-int SubActions::WithinBand(const Vec4f *a, const Vec4f *b, float p3, float p4)
+unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3, float p4)
 {
-    Vec4f d;
-    _mm_store_ps((float *)&d, _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a)));
+    Math::Vector4f d;
+    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
     float zero = 0.0f;
     float sum = d.y * d.y + d.x * d.x + zero * zero;
     volatile float t = (float)sqrt((double)sum);

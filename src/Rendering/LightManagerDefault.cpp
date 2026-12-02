@@ -5,6 +5,8 @@
 #include "Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "GraphicsStructures/ObjectNodePointLight.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3f.h"
 
 extern int g_graphicsDetailLevel;
 
@@ -195,56 +197,22 @@ class Owner
 };
 } // namespace Renderer
 
-namespace
-{
-struct Vec3f
-{
-    float x, y, z;
-};
-struct __declspec(align(16)) Vector3
-{
-    float x, y, z;
-    static __forceinline float *UnitX();
-    static Vector3 *Normalized(Vector3 *, const Vector3 *);
-    struct UnitZ
-    {
-        static unsigned s_guard;
-        static Vec3f s_vector;
-    };
-};
-typedef Vector3 MovingVector3;
-} // namespace
-
 namespace Renderer
 {
 template <class T> T *__fastcall VectorAtOrEmpty(void *, float *, unsigned);
 }
 
-namespace
-{
-__forceinline float *Vector3::UnitX()
-{
-    static Vector3 s_vector;
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_vector.x = 1.0f;
-        s_vector.y = 0.0f;
-        s_vector.z = 0.0f;
-    }
-    return &s_vector.x;
-}
-
-Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
+// The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
+// its arguments (ChooseForMoving shares the result's stack slot).
+inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        float *u = Vector3::UnitX();
-        out->x = u[0];
-        out->y = u[1];
-        out->z = u[2];
+        Vector3 *u = Vector3::UnitX();
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
         return out;
     }
     float len = (float)sqrt((double)lenSq);
@@ -255,7 +223,6 @@ Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     return out;
 }
 
-} // namespace
 __forceinline Math::Vector4f SunDirection(float x, float y, float z)
 {
     Math::Vector4f v;
@@ -486,11 +453,11 @@ void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void
     }
     else
     {
-        void *p = ((Fn_70)(*(void ***)renderable)[0x1c])(renderable);
+        Math::Sphere *p = (Math::Sphere *)((Fn_70)(*(void ***)renderable)[0x1c])(renderable);
         if (p != 0)
         {
-            *(__m128 *)&c = *(__m128 *)((char *)p + 0x10);
-            r = *(float *)((char *)p + 0x20);
+            c.v = p->center.v;
+            r = p->radius;
         }
         else
         {
@@ -759,8 +726,8 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
             fabs(centre.z - position.z) > 0.001f)
         {
             *(__m128 *)&direction = _mm_sub_ps(*(__m128 *)&centre, *(__m128 *)&position);
-            MovingVector3 result;
-            MovingVector3 *normalized = MovingVector3::Normalized(&result, (MovingVector3 *)&direction);
+            Math::Vector4f result;
+            Math::Vector4f *normalized = Vector3::Normalized(&result, &direction);
             sun = SunDirection(normalized->x, normalized->y, normalized->z);
         }
         else
@@ -792,16 +759,10 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
     unkB0 = 0.0f;
     unkB4 = 0.0f;
     unkBC = 0.0f;
-    if ((MovingVector3::UnitZ::s_guard & 1) == 0)
-    {
-        MovingVector3::UnitZ::s_guard = MovingVector3::UnitZ::s_guard | 1;
-        MovingVector3::UnitZ::s_vector.x = 0.0f;
-        MovingVector3::UnitZ::s_vector.y = 0.0f;
-        MovingVector3::UnitZ::s_vector.z = 1.0f;
-    }
-    fVar1 = -MovingVector3::UnitZ::s_vector.y;
-    fVar2 = -MovingVector3::UnitZ::s_vector.z;
-    shadowDirection.x = -MovingVector3::UnitZ::s_vector.x;
+    const Vector3f &unitZ = Vector3f::UnitZ();
+    fVar1 = -unitZ.y;
+    fVar2 = -unitZ.z;
+    shadowDirection.x = -unitZ.x;
     shadowDirection.y = fVar1;
     shadowDirection.z = fVar2;
     ((volatile int &)lightsStamp) = 1;
@@ -950,17 +911,17 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
 void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile obj)
 {
     LightSourceObject *o = obj;
-    int kind = o->vf07();
+    int kind = o->GetKind();
     if (kind == 1 || kind == 10 || kind == 8)
     {
-        if ((o->flags24 & 0x4000) == 0)
+        if ((o->flags & 0x4000) == 0)
         {
             bool a = false;
             bool b = false;
-            o = o->vf0e();
+            o = o->GetOwnerObject();
             if (o != 0)
             {
-                if (o->vf29() & 0x10000)
+                if (o->GetFlags() & 0x10000)
                 {
                     a = true;
                     b = true;

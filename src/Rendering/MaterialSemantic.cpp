@@ -1,28 +1,6 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void *unk0();
-    virtual void *unk4();
-    virtual void *unk8();
-    virtual void *unkC();
-    virtual void *unk10();
-    virtual void *unk14();
-    virtual void *unk18();
-    virtual void *GetDevice();
-};
-} // namespace D3DDriver
-
-class GEvent
-{
-  public:
-    bool IsSignaled() const;
-};
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Graphics
 {
@@ -33,19 +11,19 @@ unsigned long long ParseMaterialCategories(const wchar_t *text);
 // FUNCTION: 0x004F6A60
 __int64 Graphics::MaterialSemantic::GetCategories()
 {
-    return unk30;
+    return categories;
 }
 
 // From src/Rendering/0x004F6A80_Graphics_MaterialSemantic_GetTechnique.cpp
 // FUNCTION: 0x004F6A80
-int Graphics::MaterialSemantic::GetTechnique()
+Graphics::MaterialTechnique *Graphics::MaterialSemantic::GetTechnique()
 {
-    return unk24;
+    return selectedTechnique;
 }
 
 // From src/Rendering/0x004F6AA0_Graphics_MaterialSemantic_SetTechniqueTree.cpp
 // FUNCTION: 0x004F6AA0
-void Graphics::MaterialSemantic::SetTechniqueTree(void *tree)
+void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
 {
     if (!techniqueTree)
         techniqueTree = tree;
@@ -55,16 +33,16 @@ void Graphics::MaterialSemantic::SetTechniqueTree(void *tree)
 // FUNCTION: 0x004F6AB0
 void Graphics::MaterialSemantic::SelectTechnique()
 {
-    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
-    technique = unk20->SelectTechnique(dev);
+    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    selectedTechnique = static_cast<MaterialTechnique *>(techniqueTree->SelectTechnique(dev));
 }
 
 // From src/Rendering/0x004F6AD0_Graphics_MaterialSemantic_NotifyPasses.cpp
 // FUNCTION: 0x004F6AD0
 void Graphics::MaterialSemantic::NotifyPasses(void *arg)
 {
-    if (unk20)
-        unk20->VisitShaders(arg);
+    if (techniqueTree)
+        techniqueTree->VisitShaders(arg);
 }
 
 // From src/Rendering/0x004F6AE0_Graphics_MaterialSemantic_AddCategories.cpp
@@ -87,24 +65,24 @@ void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int
 // FUNCTION: 0x004F6BC0
 Graphics::MaterialSemantic::MaterialSemantic()
 {
-    unk38 = true;
-    unk20 = 0;
-    unk24 = 0;
+    isValid = true;
+    techniqueTree = 0;
+    selectedTechnique = 0;
     instanceId = s_nextInstanceId;
     categoriesLow = 0;
     categoriesHigh = 0;
     id = -1;
-    s_nextInstanceId += unk38;
+    s_nextInstanceId += isValid;
 }
 
 // From src/Rendering/0x004F6C40_Graphics_MaterialSemantic_MaterialSemantic.cpp
 // FUNCTION: 0x004F6C40
 Graphics::MaterialSemantic::~MaterialSemantic()
 {
-    if (unk20)
+    if (techniqueTree)
     {
-        delete unk20;
-        unk20 = 0;
+        delete techniqueTree;
+        techniqueTree = 0;
     }
 }
 
@@ -114,13 +92,13 @@ bool Graphics::MaterialSemantic::Validate()
 {
     bool result = false;
     if (*(unsigned int *)((char *)&name + 20) == 0)
-        unk38 = false;
-    if (unk20 == 0 || !reinterpret_cast<GEvent *>(unk20)->IsSignaled())
-        unk38 = false;
-    if (unk24 == 0)
-        unk38 = result;
+        isValid = false;
+    if (techniqueTree == 0 || !techniqueTree->Validate())
+        isValid = false;
+    if (selectedTechnique == 0)
+        isValid = result;
     else
-        result = unk38;
+        result = isValid;
     return result;
 }
 
@@ -135,7 +113,7 @@ void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
     *p2 = 0;
     *p1 = *p1 + 0x40;
     *p1 = *p1 + *(unsigned int *)((char *)&name + 20) * 2;
-    unk20->GetMemoryFootprint(reinterpret_cast<int *>(&first), reinterpret_cast<int *>(&second));
+    techniqueTree->GetMemoryFootprint(reinterpret_cast<int *>(&first), reinterpret_cast<int *>(&second));
     *p1 = *p1 + (int)first;
     *p2 = *p2 + (int)second;
 }

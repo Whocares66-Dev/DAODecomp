@@ -97,7 +97,7 @@ static __forceinline int GetLastAxisY(const GameMode *mode)
 }
 
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
-DWORD FUN_0041E870();
+extern "C" DWORD __stdcall GetTickCount();
 
 unsigned int GameMode::s_timeInModes[13];
 
@@ -268,7 +268,7 @@ void GameMode::SendTimeInModesTelemetry()
 void GameMode::Leave(int arg)
 {
     int idx = modeNumber;
-    DWORD now = FUN_0041E870();
+    DWORD now = GetTickCount();
     s_timeInModes[idx] = s_timeInModes[idx] + (now - enterTime);
     ClearTokenObject(L"GameMode");
 }
@@ -462,7 +462,7 @@ void GameMode::Enter()
     }
     proxy->PublishSavingEnabled();
 done:
-    DWORD t = FUN_0041E870();
+    DWORD t = GetTickCount();
     idleTime = s_idleCursorSeconds;
     enterTime = t;
     int key = 0x2b;

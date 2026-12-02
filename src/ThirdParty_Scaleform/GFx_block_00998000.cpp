@@ -1,3 +1,4 @@
+#include "gfx/GFxCharacter.h"
 
 struct GFxData
 {
@@ -220,13 +221,6 @@ struct ThisObject
 
 // Reads a flag byte at +0x64 and forwards it with the argument.
 
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual int f2();
-} Interface;
-
 // Returns the enclosing object for virtual type codes 2 through 5.
 
 struct StrNode
@@ -342,15 +336,15 @@ void ThisObject::FUN_0099A040(unsigned value)
 
 // From src/ThirdParty_Scaleform/0x0099AD70_FUN_0099AD70.cpp
 // FUNCTION: 0x0099AD70
-void *__fastcall FUN_0099AD70(Interface *object)
+GFxASCharacter *GASObjectInterface::ToASCharacter()
 {
-    switch (object->f2())
+    switch (GetObjectType())
     {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        return (char *)object - 0x6c;
+    case Object_Sprite:
+    case Object_Button:
+    case Object_TextField:
+    case Object_Video:
+        return static_cast<GFxASCharacter *>(this);
     default:
         return 0;
     }

@@ -5,12 +5,12 @@
 class ClusterEntry
 {
   public:
-    int unk0;
-    int unk4;
+    unsigned int unk0;
+    unsigned int unk4;
     FixedArray<unsigned int> arr8;
     GraphicsStructures::ByteBuffer buf10;
-    FixedArray<unsigned int> arr18;
+    FixedArray<float> arr18; // +0x18, resized at 0x00671D37
 
-    ClusterEntry();
-    ~ClusterEntry();
+    ClusterEntry();  // 0x00669DE0
+    ~ClusterEntry(); // 0x00669E60
 };

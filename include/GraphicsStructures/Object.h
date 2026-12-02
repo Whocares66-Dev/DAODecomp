@@ -157,11 +157,12 @@ class Object : public Graphics::IAnimatable,
     virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
-                               Graphics::ISceneInstance *scene); // slot 46, 0x00545830
-    virtual void GetBoundingShapeObjects();                      // slot 47, 0x0054CE30 (signature not settled)
-    virtual void UpdateControllers(double dt);                   // slot 48, 0x00547580
-    virtual void BuildClipLists(double);                         // slot 49, 0x0054D4B0
-    virtual void UpdateTreeWeights();                            // slot 50, 0x00547640
+                               Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
+    virtual ECBase::ECDynArray<Object *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns
+                                                                     // &boundingShapeObjects)
+    virtual void UpdateControllers(double dt);                       // slot 48, 0x00547580
+    virtual void BuildClipLists(double);                             // slot 49, 0x0054D4B0
+    virtual void UpdateTreeWeights();                                // slot 50, 0x00547640
     virtual void UpdateAnimationControllers(double dt);    // slot 51, 0x00549E30 (ret 8; UpdatePhase 0x00546B90 passes
                                                            // its time)
     virtual void UpdateBoundsBoxAndExports(double unused); // slot 52, 0x005476A0
@@ -217,7 +218,7 @@ class Object : public Graphics::IAnimatable,
     virtual ObjectNodeCrust *FindCrustHookNodeByName(int hookId,
                                                      const ECBase::ECString &name); // slot 30, 0x00547D60
     virtual void *FindCrustHookNode(int hookId);                                    // slot 31, 0x00547D20
-    virtual void slot32();                            // slot 32, 0x0054F810 (signature not settled)
+    virtual bool slot32();                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
     virtual void slot33();                            // slot 33, 0x0054F820 (signature not settled)
     virtual bool HasTriggerSubObject();               // slot 34, 0x00542950
     virtual void SetKinematic();                      // slot 35, 0x005428B0
@@ -235,19 +236,19 @@ class Object : public Graphics::IAnimatable,
     virtual void *GetBoundsBoxInterface();                       // slot 46, 0x0054F860
     virtual void *CreateCopy(void *arg);                         // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,
-                          int unused); // slot 49, 0x0054EB20
+                          bool highLod); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void *morphName,
-                                  int morphArg); // slot 50, 0x0054A2E0
+                                  bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset);                        // slot 52, 0x0054EE40
-    virtual void BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
-                                                                       // passes the attached object as IBaseObject)
-    virtual void UnbindEmittersFromPhysics(void *effectInterface);     // slot 54, 0x0054E0C0
-    virtual bool AttachEffectObject(void *effectObject);               // slot 55, 0x00543BD0
-    virtual void DetachEffectObject(void *effectObject);               // slot 56, 0x00543CC0
-    virtual void ReleaseDependents();                                  // slot 57, 0x00549690
-    virtual void RebindDependents();                                   // slot 58, 0x00549740
+                                 void *preset);                       // slot 52, 0x0054EE40
+    virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
+                                                                      // passes the attached object as IBaseObject)
+    virtual void UnbindEmittersFromPhysics(void *effectInterface);    // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(void *effectObject);              // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(void *effectObject);              // slot 56, 0x00543CC0
+    virtual void ReleaseDependents();                                 // slot 57, 0x00549690
+    virtual void RebindDependents();                                  // slot 58, 0x00549740
     virtual bool AttachToObjectNodeByHandle(unsigned int handle,
                                             const ECBase::ECString *nodeName); // slot 59, 0x005427B0
     virtual bool AttachToObjectNode(Object *targetObject, ObjectNode *targetNode, const ECBase::ECString *nodeName,
@@ -397,7 +398,7 @@ class Object : public Graphics::IAnimatable,
     void ReleaseTrackRow(unsigned slot);        // 0x00546E20
     void AcquireTrackRow(Animation::ModelAnimationTree *tree,
                          void *entry);             // 0x0054D380 (ret 8; tree slot 26 BindClip(entry,
-                                                   // &exportValues, the entry's rows in unk18C); stores the row
+                                                   // &exportValues, the entry's rows in clipKeyCursors); stores the row
                                                    // index in the ModelAnimationTree::Entry's clipId +0x2C)
     void RemoveDependency(Dependency *dependency); // 0x0054A280
     void ResetClipKeyCursors(void *clipEntry);     // 0x00549580
@@ -408,9 +409,9 @@ class Object : public Graphics::IAnimatable,
     void SetPhysicsObject(Physics::PhysicsObject *physicsObject); // 0x00542720
     void SyncUmbraProxyVisibility();                              // 0x00543B40
     void TakeOverFrom(Object *source, bool takePhysics,
-                      bool copyMaterials);                                   // 0x0054E180
-    bool BindCrustEmittersToPhysics(Object *effectObject);                   // 0x0054B760
-    static bool __stdcall BindEmittersToFollowedActorShapes(Object *object); // 0x00548A70
+                      bool copyMaterials);                  // 0x0054E180
+    bool BindCrustEmittersToPhysics(Object *effectObject);  // 0x0054B760
+    bool BindEmittersToFollowedActorShapes(Object *object); // 0x00548A70
 
     // 0x00BF7D78 (the address library's name): the export value taken past the
     // end of exportValues (FindExportValueByTarget 0x00547C10, GetMemoryFootprint
@@ -461,9 +462,9 @@ class Object : public Graphics::IAnimatable,
     Math::Vector4f boundsMax;                                           // +0x150
     ECBase::ECString textureVariant;                                    // +0x160
     ECBase::ECDynArray<Animation::ModelAnimationTree *> animationTrees; // +0x17C
-    ECBase::ECDynArray<unsigned __int64> unk18C;                        // +0x18C (8-byte elements: resize 0x0054C880 in
+    ECBase::ECDynArray<unsigned __int64> clipKeyCursors;                // +0x18C (8-byte elements: resize 0x0054C880 in
                                                                         // ClearAnimationArrays/TakeOverFrom)
-    ECBase::ECDynArray<void *> unk19C;                                  // +0x19C (resize 0x005AE960, 4-byte elements)
+    ECBase::ECDynArray<void *> trackRowsInUse;                          // +0x19C (resize 0x005AE960, 4-byte elements)
     ECBase::ECDynArray<Animation::ProceduralController *>
         controllers;                       // +0x1AC (UpdateControllers 0x00547580 calls each one's slot
                                            // 1 Update(double);
@@ -475,7 +476,7 @@ class Object : public Graphics::IAnimatable,
     ECBase::ECDynArray<void *> unk1C4;             // +0x1C4 (~Object tears it down with the 4-byte _Tidy 0x0046C760)
     ECBase::ECDynArray<ExportValue> exportValues;  // +0x1D4
     ECBase::ECDynArray<ExportCopy> exportCopies;   // +0x1E4
-    unsigned int unk1F4;                           // +0x1F4 (UpdatePhase 0x00546B90: the phase bits already
+    unsigned int completedPhases;                  // +0x1F4 (UpdatePhase 0x00546B90: the phase bits already
                                                    // run; phase 0 clears it)
     ECBase::ECDynArray<Dependency *> dependencies; // +0x1F8
     ECBase::ECDynArray<Animation::BlendNode> blendNodes;           // +0x208

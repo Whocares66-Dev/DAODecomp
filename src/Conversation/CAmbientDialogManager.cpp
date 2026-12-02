@@ -12,6 +12,18 @@
 #include "EclipseGame.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "ConversationLine.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "CClientOptions.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "Stub.h"
+#include "GameMode.h"
+#include "GameModeController.h"
+#include "SavedBark.h"
+#include "ECBase/ECDynArray.h"
+
+extern CClientOptions *g_ClientOptions;
 
 typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
 typedef EntryMap::Base::value_type EntryPair;
@@ -38,6 +50,95 @@ static __forceinline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int field
 static __forceinline void UnloadBank(const ECBase::ECString &bank)
 {
     SoundManager::Get()->UnloadProject((void *)&bank, 0);
+}
+
+// FUNCTION: 0x006FE4A0
+bool CAmbientDialogManager::PlayLine(void *entryArg)
+{
+    static float s_lineDelay = 7.0f;
+    AmbientDialogEntry *entry = (AmbientDialogEntry *)entryArg;
+    if (entry == 0)
+    {
+        return false;
+    }
+    if (!entry->IsReady())
+    {
+        return false;
+    }
+    entry->timer = s_lineDelay;
+    entry->armed = false;
+    CGameObject *object = g_clientExoApp->GetGameObjectById(entry->speaker);
+    if (object == 0)
+    {
+        return true;
+    }
+    CCObject *speakerObject = (CCObject *)object->AsObject();
+    if (speakerObject == 0)
+    {
+        return true;
+    }
+    LocString line = entry->conversation->GetLineLocString(entry->line);
+    ECBase::ECString bank((const wchar_t *)entry->conversation->GetVOBank());
+    if (Stub::ReturnFalse())
+    {
+        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
+                   L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls", entry->conversation->GetResRef().c_str(),
+                   speakerObject->tagText.c_str(), line.GetText()->c_str());
+    }
+    ECBase::ECString name;
+    ECBase::ECString lineName;
+    ECBase::ECString eventPath;
+    if (!entry->projectLoaded)
+    {
+        SoundManager::Get()->LoadProject(&bank, false);
+        entry->projectLoaded = true;
+    }
+    name.Assign((const wchar_t *)entry->conversation->GetVOBank());
+    Conversation::BuildVoiceOverName(line.stringId, bank, &eventPath, &lineName);
+    name = lineName;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(entry->speaker);
+    if (creature != 0)
+    {
+        AnimBase *anim = creature->GetAnimation();
+        if (!entry->conversation->IsLineNoVOIngame(entry->line))
+        {
+            if (entry->faceResource.resource != 0)
+            {
+                FacialAnimation::FacialAnimationManager::Get()->LoadAnimSetFromHandle(&name, &entry->faceResource);
+            }
+            if (anim->PlayVoice(name, lineName, eventPath, !(unsigned char)EclipseGame::Get()->IsCapturingMovie(), true,
+                                &creature->soundEmitter.reverbPreset))
+            {
+                entry->timer = 2.0f;
+            }
+        }
+        if (anim->HasVoice())
+        {
+            if (g_ClientOptions->attr78.Get() <= 1)
+            {
+                goto skipFloaty;
+            }
+        }
+        FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
+        entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);
+    }
+skipFloaty:
+    int animId = reinterpret_cast<ConversationLine *>(entry->conversation)->GetAnimation(entry->line);
+    if (animId != -1)
+    {
+        speakerObject->Play(animId, 1.0f, -2.0f, true);
+    }
+    entry->revertAnim = reinterpret_cast<ConversationLine *>(entry->conversation)->GetRevertAnim(entry->line);
+    if (entry->speaker != entry->listener)
+    {
+        CCCreature *listener = g_clientExoApp->GetCreatureById(entry->listener);
+        if (listener != 0 && creature != 0)
+        {
+            creature->SetLookAtTarget(listener->CGameObject_data.Get(), 1);
+            listener->SetLookAtTarget(creature->CGameObject_data.Get(), 1);
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x006FE900
@@ -116,7 +217,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
         }
         if (gameObject)
         {
-            CCObject *object = (CCObject *)gameObject->vf18();
+            CCObject *object = (CCObject *)gameObject->AsObject();
             if (object)
                 object->GetAnimation()->StopVoice(true, flag);
         }
@@ -136,6 +237,123 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
             entry->conversation = 0;
         }
         delete entry;
+    }
+}
+
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+{
+    return this->value;
+}
+template <> void std::list<std::pair<const unsigned int, AmbientDialogEntry *> >::_Tidy() throw();
+
+static __forceinline bool CanUpdateMode(GameModeController *ctrl)
+{
+    return ctrl->currentModeObject->RunsAmbientDialog();
+}
+
+static __forceinline bool UpdateGate(CAmbientDialogManager *self, CClientExoApp *app)
+{
+    if (!app->pausedFlag.Get() && CanUpdateMode(g_clientExoApp->gameModeController))
+    {
+        self->gateWasShut = false;
+        return true;
+    }
+    if (!self->gateWasShut)
+        self->ResetEntryTimers();
+    self->gateWasShut = true;
+    return false;
+}
+
+static __forceinline void CopyEntries(EntryMap &dst, const EntryMap &src)
+{
+    static_cast<EntryMap::Base &>(dst) = src;
+}
+
+template <> EntryMap::Iterator EntryMap::Base::_Mybase::lower_bound(const unsigned int &);
+
+// FUNCTION: 0x006FF570
+void CAmbientDialogManager::Update(float dt)
+{
+    CClientExoApp *app = g_clientExoApp;
+    if (!UpdateGate(this, app))
+        return;
+    {
+        EntryMap copy;
+        CopyEntries(copy, Get()->entries);
+        EntryMap::Cursor it = copy.First();
+        if (it.second)
+        {
+            do
+            {
+                const unsigned &key = copy.GetKey(it);
+                EntryMap &cur = Get()->entries;
+                bool has = false;
+                if (!cur.empty())
+                {
+                    EntryMap::Iterator last = cur.end();
+                    EntryMap::Iterator found = cur.lower_bound(key);
+                    if (found != last)
+                        has = true;
+                }
+                if (has)
+                {
+                    AmbientDialogEntry *entry = copy.GetValue(it);
+                    if (entry)
+                    {
+                        if (entry->armed)
+                        {
+                            if (entry->IsReady() && !PlayLine(entry))
+                                EndEntry(entry->owner, false);
+                        }
+                        else
+                        {
+                            entry->timer -= dt;
+                            CGameObject *gameObject = g_clientExoApp->GetGameObjectById(entry->speaker);
+                            CCObject *object;
+                            if (!gameObject)
+                                object = 0;
+                            else
+                                object = reinterpret_cast<CCObject *>(gameObject->AsObject());
+                            if (entry->timer <= 0.0f)
+                            {
+                                if (object)
+                                {
+                                    AnimBase *anim = object->GetAnimation();
+                                    if (anim->HasVoice() && !anim->IsVoiceFinished())
+                                        goto nextEntry;
+                                }
+                                FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
+                                entry->floatyId = -1;
+                                if (entry->revertAnim && gameObject)
+                                    object->Play(1, 1.0f, -2.0f, 1);
+                                if (!entry->conversation->Advance(-1))
+                                    EndEntry(entry->owner, false);
+                            }
+                        }
+                    }
+                }
+            nextEntry:
+                copy.Next(it);
+            } while (it.second);
+        }
+        while (savedBarks.InlineSize() != 0)
+        {
+            Conversation *c = 0;
+            SavedBark *bark = savedBarks[0];
+            if (bark)
+            {
+                c = new Conversation;
+                if (c && c->Open(reinterpret_cast<unsigned int>(bark->owner), bark->unk4, &bark->text))
+                {
+                    c->startStrref = bark->unk24;
+                    c->Start();
+                    c->PlayStartLine();
+                }
+                delete bark;
+            }
+            // the pointer arrays share one SwapRemoveAt (<void*> 0x0071D580)
+            reinterpret_cast<ECBase::ECDynArray<void *> &>(savedBarks).SwapRemoveAt(0);
+        }
     }
 }
 
@@ -187,9 +405,6 @@ bool CAmbientDialogManager::RequestLine(unsigned int key, int speakerId, int lis
 }
 
 // From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
-#include "SavedBark.h"
-#include "ECBase/ECDynArray.h"
-
 static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
 {
     unsigned int defaultValue;

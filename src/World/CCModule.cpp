@@ -13,6 +13,8 @@
 #include "CGameObjectArray.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
+#include "AIMaster.h"
+#include "SharedCharacterStage.h"
 #include "CResRef.h"
 #include "Resources.h"
 #include "CScriptEvent.h"
@@ -29,11 +31,18 @@
 #include "CCPlayer.h"
 #include "CCCreature.h"
 #include "SaveGame.h"
+#include "Gff4/Field.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "ScriptVariableTable.h"
 #include "ModuleResourceManager.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingState.h"
+#include "GameModeController.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
 #include "GameModeLoadingData.h"
 #include "EclipseGame.h"
 #include "AddInsManager.h"
@@ -42,18 +51,12 @@
 #include "GroupHostility.h"
 #include "CAmbientDialogManager.h"
 
-class EventListenerEntry : public EventListener
-{
-};
-
-template <>
-inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "SpellRimSlots.h"
+#include "GdaTables.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
@@ -300,7 +303,7 @@ EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
         if (!(i < eventListeners.size()))
             return 0;
         EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
-        if (e && e->eventType == (int)eventId)
+        if (e && reinterpret_cast<EventListener *>(e)->eventType == (int)eventId)
             return e;
     }
 }
@@ -375,7 +378,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
     void *root = mrm->rootTree;
     if (root != 0)
     {
-        ReadStringResult text(unk30C, 0xcdd, ECBase::ECString());
+        ReadStringResult text(unk30C, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
         if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
             notSame = false;
     }
@@ -433,7 +436,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     {
         if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
-            return ((TagIndexEntry *)tagIndex.At(idx))->unk84;
+            return ((TagIndexEntry *)tagIndex.At(idx))->objectId;
         }
     }
     return -1;
@@ -456,11 +459,11 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
         if (!objects)
             objects = g_clientExoApp->objectArray;
         int obj;
-        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).unk84, &obj) == DAT_00B59409 &&
+        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).objectId, &obj) == DAT_00B59409 &&
             objectType == ((CGameObject *)obj)->objectType)
         {
             if (!(unsigned &)skipLeft)
-                return ((TagIndexEntry *)tagIndex.At(index))->unk84;
+                return ((TagIndexEntry *)tagIndex.At(index))->objectId;
             --(unsigned &)skipLeft;
         }
     }
@@ -512,23 +515,25 @@ bool CCModule::ReadFromSave()
         {
             ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
             reinterpret_cast<CResRef *>(&arrival.areaResRef)
-                ->SetFromWString(saveStruct.GetStringById(0x42cc, defaultArea));
+                ->SetFromWString(saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
             ECBase::ECString defaultTag(arrival.areaTag);
-            arrival.areaTag = saveStruct.GetStringById(0x42cd, defaultTag);
+            arrival.areaTag = saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryArea, defaultTag);
             unsigned int tmp;
             Math::Vector4f v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42ce, &v);
+            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42cf, &v);
-            if (!saveStruct.IsFieldUnset(0x4073))
+            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v);
+            if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
                 tmp = g_timeBeforeDecay;
-                g_timeBeforeDecay = saveStruct.GetRawDword(0x4073, &tmp);
+                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
             }
             else
             {
@@ -537,17 +542,18 @@ bool CCModule::ReadFromSave()
             variableTable.ReadFromSave(&saveStruct, 0, true);
             GroupHostility *hostility = g_clientExoApp->groupHostility;
             hostility->Load(saveStruct);
-            Gff4::BlockRef journalStruct = saveStruct.GetStructField(0x4078);
+            Gff4::BlockRef journalStruct = saveStruct.GetStructField(Gff4::FieldId::SavegameJournal);
             if (journalStruct.block != 0 && journal != 0)
                 journal->ReadFromSave(&journalStruct);
-            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(0x418c);
+            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(Gff4::FieldId::SavegameWorldmap);
             if (worldMapStruct.block != 0 && worldMap != 0)
                 worldMap->ReadFromSave(&worldMapStruct);
-            Gff4::BlockRef armyStruct = saveStruct.GetStructField(0x41c8);
+            Gff4::BlockRef armyStruct = saveStruct.GetStructField(Gff4::FieldId::SavegamePlotActions);
             if (armyStruct.block != 0 && armyControl != 0)
                 armyControl->ReadFromSave(&armyStruct);
             tmp = 0;
-            ECBase::ECString savedName = saveStruct.GetStringById(0x3e8e, (void **)&tmp);
+            ECBase::ECString savedName =
+                saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource, (void **)&tmp);
             if (savedName != &g_emptyString)
                 result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
@@ -592,7 +598,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
     for (; index < VolatileDynSize(arr); ++index)
     {
-        if (VolatileDynAt(arr, index).unk84 == (int)objectId)
+        if (VolatileDynAt(arr, index).objectId == (int)objectId)
             break;
     }
     if (index < VolatileDynSize(arr))
@@ -628,7 +634,7 @@ bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival)
         }
     }
     GameModeLoadingData *data = new GameModeLoadingData(7, arrival);
-    g_clientExoApp->SetGameMode(9, 1, data);
+    g_clientExoApp->SetGameMode(ScriptConst::GM_LOADING, 1, data);
     return true;
 }
 
@@ -696,12 +702,12 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vec
     {
         TagIndexEntry *e = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                        : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-        CCObject *obj = g_clientExoApp->GetObjectById(e->unk84);
+        CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
         if (obj && (int)obj->GetArea() == typeId)
         {
             TagIndexEntry *e2 = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                             : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-            out->push_back(*(const unsigned int *)&e2->unk84);
+            out->push_back(*(const unsigned int *)&e2->objectId);
         }
         ++i;
         off += 0x88;
@@ -716,21 +722,20 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
     if (entry == 0)
     {
         entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-        entry->eventType = eventType;
+        reinterpret_cast<EventListener *>(entry)->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur =
-                (*reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(&eventListeners))[i];
-            if (cur != 0 && eventType < cur->eventType)
+            EventListenerEntry *cur = eventListeners[i];
+            if (cur != 0 && eventType < reinterpret_cast<EventListener *>(cur)->eventType)
             {
-                reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(&eventListeners)->InsertAt(entry, i);
+                eventListeners.InsertAt(entry, i);
                 goto done;
             }
         }
         eventListeners.push_back(entry);
     }
 done:
-    entry->objects.push_back(listener);
+    reinterpret_cast<EventListener *>(entry)->objects.push_back(listener);
 }
 
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
@@ -759,9 +764,9 @@ int CCModule::LoadModuleIFO()
     ECBase::ECString unused2;
 
     GetRootStruct(&root);
-    ReadFieldVOID(&root, ((ModuleIdInfo *)unk468)->id, 32, "Mod_ID", &success, 0);
-    ((ModuleIdInfo *)unk468)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
-    ((ModuleIdInfo *)unk468)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
+    ReadFieldVOID(&root, ((ModuleIdInfo *)idInfo)->id, 32, "Mod_ID", &success, 0);
+    ((ModuleIdInfo *)idInfo)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
+    ((ModuleIdInfo *)idInfo)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
 
     ECBase::ECString minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
     if (success == 1 && minVersion > "1.30")
@@ -769,10 +774,10 @@ int CCModule::LoadModuleIFO()
         return 34;
     }
 
-    reinterpret_cast<CResRef *>(&unk288)->CopyLowered(
-        (const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
+    reinterpret_cast<CResRef *>(&startMovie)
+        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
-    unk24C = modTag.ToIdentifier();
+    tag = modTag.ToIdentifier();
     reinterpret_cast<CResRef *>(&arrival.areaResRef)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
@@ -788,7 +793,7 @@ int CCModule::LoadModuleIFO()
         arrival.facing.x = 1.0f;
         arrival.facing.y = 0.0f;
     }
-    unk196 = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
+    xpScale = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
 
     GetStruct(&eventStruct, &root, "EventScripts");
     GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
@@ -810,7 +815,7 @@ int CCModule::LoadModuleIFO()
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
-    entryClientScript.ToString(&unk214);
+    entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
     ECBase::ECString script;
@@ -832,7 +837,7 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
     const wchar_t *tag = s.c_str();
     unsigned int index = FindTagIndex(tag);
     TagIndexEntry e;
-    e.unk84 = b;
+    e.objectId = b;
     const wchar_t *p = s.c_str();
     wchar_t *d = e.name;
     wchar_t c;
@@ -927,7 +932,7 @@ CCModule::CCModule(ECBase::ECString n)
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
 {
-    unk468 = ::operator new(0x28);
+    idInfo = ::operator new(0x28);
     arrival.areaTag.Assign(L"");
     reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
@@ -944,7 +949,7 @@ CCModule::CCModule(ECBase::ECString n)
     flag194 = 1;
     unk170 = 1;
     unk195 = 2;
-    unk196 = 10;
+    xpScale = 10;
     unk480 = 0;
     unk484 = 0;
     if (g_clientExoApp->saveGame)
@@ -953,7 +958,7 @@ CCModule::CCModule(ECBase::ECString n)
         g_clientExoApp->saveGame->GetCampaignStruct(&b);
         if (b.block)
         {
-            CGameObject_data.Set(b.GetRawDword(0x17, CGameObject_data.Get()));
+            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, CGameObject_data.Get()));
         }
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
@@ -993,4 +998,578 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
 {
     return linkedMiniMaps;
+}
+
+namespace SpellRimSlots
+{
+void ReleaseAll();
+}
+
+// The game calls the GetTickCount import thunk directly.
+extern "C" unsigned long __stdcall GetTickCount();
+
+__forceinline ArrivalPoint::~ArrivalPoint()
+{
+}
+
+// FUNCTION: 0x00603E70
+CCModule::~CCModule()
+{
+    ECBase::ECString msg;
+    ECBase::ECString::Format(&msg, L"%u", GetTickCount() - loadTickCount);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x54525354, &msg, 0);
+    if (overrideArea)
+    {
+        delete overrideArea;
+        overrideArea = 0;
+    }
+    g_pVirtualMachine->scriptCache->preloaded.Clear();
+    DropAreaList();
+    if (g_clientExoApp)
+    {
+        CCPlayer *player = g_clientExoApp->player;
+        if (player)
+            player->DestroyParty();
+    }
+    if (field_0x498)
+    {
+        delete field_0x498;
+        field_0x498 = 0;
+    }
+    if (armyControl)
+    {
+        delete armyControl;
+        armyControl = 0;
+    }
+    if (journal)
+    {
+        delete journal;
+        journal = 0;
+    }
+    if (worldMap)
+    {
+        delete worldMap;
+        worldMap = 0;
+    }
+    if (timer)
+    {
+        delete timer;
+        timer = 0;
+    }
+    if (currentEvent)
+    {
+        delete currentEvent;
+        currentEvent = 0;
+    }
+    if (redirectedEvent)
+    {
+        delete redirectedEvent;
+        redirectedEvent = 0;
+    }
+    name = "";
+    if (idInfo)
+        ::operator delete(idInfo);
+    ReleaseResources();
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    SpellRimSlots::ReleaseAll();
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+    ECResMan::Manager()->SweepClosedSources(true);
+    GdaTables::ClearAnimNames();
+    {
+        ECBase::ECDynArray<unsigned int> ids(0);
+        if (WorldDatabase::Get()->GetObjectIds(ids))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
+                if (obj)
+                    delete obj;
+            }
+        }
+    }
+}
+
+// Keep the VC8 map copy constructor out of line at 0x006017D0.
+#pragma inline_depth(1)
+template <>
+__forceinline WStringMap<int>::WStringMap(const WStringMap &other)
+    : map(other.map), name(other.name), defaultValue(other.defaultValue)
+{
+}
+// FUNCTION: 0x00602DC0
+CCModule::AreaListEntry::AreaListEntry(const AreaListEntry &other) : WStringMap<int>(other)
+{
+}
+
+#pragma inline_depth()
+
+extern CRules *g_rules;
+
+namespace
+{
+struct __declspec(align(4)) StringStorage
+{
+    wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+};
+
+// Both placement paths use the same two string addresses in opposite order.
+// Keeping the writes inside construction gives each string its own unwind
+// state.
+struct SavePlacementString : private ECBase::ECString
+{
+    __forceinline SavePlacementString(const ECBase::ECString &tag, ECBase::ECString &areaName, Gff4::BlockRef &campaign,
+                                      CCObject *obj)
+        : ECBase::ECString(tag)
+    {
+        GameModeController *controller = g_clientExoApp->gameModeController;
+        if (controller != 0 && controller->IsLoading() == 1)
+        {
+            GameMode **modes = g_clientExoApp->gameModeController->modes;
+            GameModeLoading *mode = static_cast<GameModeLoading *>(modes[ScriptConst::GM_LOADING]);
+            if (mode && mode->state && mode->state->saveKind == 3)
+            {
+                C2DASource *table = g_rules->gdaStore->FindTable(0x120);
+                if (table != 0)
+                {
+                    table->GetStringByRowId(1, 0x64210c1b, &areaName);
+                    table->GetStringByRowId(1, 0x4f978e51, this);
+                }
+            }
+        }
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, &areaName);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &obj->position);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &obj->orientation);
+    }
+
+    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign)
+        : ECBase::ECString(module.arrival.areaTag)
+    {
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &module.arrival.position);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &module.arrival.facing);
+    }
+
+    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, CCObject *obj,
+                                      StringStorage &tagStorage)
+        : ECBase::ECString(module.areaList->GetResRef().ToCString())
+    {
+        CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->AsArea());
+        reinterpret_cast<SavePlacementString *>(&tagStorage)
+            ->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
+        reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+    }
+
+    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, StringStorage &tagStorage)
+        : ECBase::ECString(module.arrival.areaResRef.ToCString())
+    {
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, this);
+        reinterpret_cast<SavePlacementString *>(&tagStorage)
+            ->SavePlacementString::SavePlacementString(module, campaign);
+        reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+    }
+};
+
+} // namespace
+
+// FUNCTION: 0x005FEC00
+void CCModule::WriteToSave()
+{
+    Gff4::BlockRef campaign;
+    SaveGame *sg = g_clientExoApp->saveGame;
+    sg->GetCampaignStruct(&campaign);
+    if (campaign.block != 0)
+    {
+        CGameObject::SaveToStruct(&campaign);
+        campaign.SetStringById(Gff4::FieldId::SavegameCampaignResource, &name);
+        __declspec(align(4)) wchar_t areaStorage[sizeof(SavePlacementString) / sizeof(wchar_t)];
+        StringStorage tagStorage;
+        CCPlayer *player = g_clientExoApp->player;
+        CCObject *obj = 0;
+        if (areaList != 0 && player != 0 && player->GetControlledCreature() != 0)
+            obj = player->GetControlledCreature()->GetCreature();
+        if (obj != 0 && obj->GetArea() != 0)
+        {
+            reinterpret_cast<SavePlacementString *>(&areaStorage)
+                ->SavePlacementString::SavePlacementString(*this, campaign, obj, tagStorage);
+            reinterpret_cast<SavePlacementString *>(&areaStorage)->~SavePlacementString();
+        }
+        else
+        {
+            reinterpret_cast<SavePlacementString *>(&tagStorage)
+                ->SavePlacementString::SavePlacementString(*this, campaign,
+                                                           reinterpret_cast<StringStorage &>(areaStorage));
+            reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+        }
+        unsigned int tmp = g_timeBeforeDecay;
+        campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
+        variableTable.WriteToSave(&campaign);
+        Gff4::BlockRef blocks[3];
+        Gff4::BlockRef &journalBlock = blocks[2];
+        campaign.GetStructField(&journalBlock, Gff4::FieldId::SavegameJournal);
+        if (journalBlock.block != 0 && journal != 0)
+            journal->WriteToSave(&journalBlock);
+        Gff4::BlockRef &mapBlock = blocks[0];
+        campaign.GetStructField(&mapBlock, Gff4::FieldId::SavegameWorldmap);
+        if (mapBlock.block != 0 && worldMap != 0)
+            worldMap->WriteToSave(&mapBlock);
+        Gff4::BlockRef &armyBlock = blocks[1];
+        campaign.GetStructField(&armyBlock, Gff4::FieldId::SavegamePlotActions);
+        if (armyBlock.block != 0 && armyControl != 0)
+            armyControl->WriteToSave(&armyBlock);
+        g_clientExoApp->groupHostility->SaveHostility(&campaign);
+        CAmbientDialogManager::Get()->WriteToSave(&campaign);
+    }
+}
+
+extern ECBase::ECString s_defaultCharStageName;
+extern ECBase::ECString g_partyPickerName;
+
+static __forceinline unsigned int CountModuleEvents(const std::set<int> &events, const int &key)
+{
+    return events.count(key);
+}
+
+// FUNCTION: 0x00605430
+int CCModule::Load()
+{
+    ECBase::ECString resourceName;
+    ResRef resourceRef;
+    ECBase::ECString formattedName;
+
+    levelLoaded = 0;
+    unsigned char resourceLoaded = Resources::WaitLoaded(&res);
+    if (resourceLoaded == 1)
+    {
+        unk174 = resourceLoaded != 0;
+        unsigned int index = 0;
+        while (index < cifs.InlineSize())
+        {
+            Resources::WaitLoaded(&cifs[index]);
+            ++index;
+        }
+    }
+    else if (CResGFF::loaded == 0)
+    {
+        return 17;
+    }
+
+    vf68();
+    ECBase::ECString::Format(&formattedName, L"(%u)%ls", CGameObject_data.Get(), name.c_str());
+    vf70(formattedName.c_str());
+    if (unk174)
+    {
+        LoadCampaignCif();
+    }
+    else
+    {
+        int result = LoadModuleIFO();
+        if (result != 0)
+        {
+            return result;
+        }
+    }
+
+    if (CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_LOAD) == 0)
+    {
+        CScriptEvent *event = new CScriptEvent();
+        event->type = ScriptConst::EVENT_TYPE_MODULE_LOAD;
+        unsigned int id = CGameObject_data.Get();
+        unsigned int other = CGameObject_data.Get();
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+    }
+
+    GroupHostility &hostility = *g_clientExoApp->groupHostility;
+    hostility.LoadMasterlist(this);
+    worldMap->LoadMapResources();
+    armyControl->LoadArmyInfosFromGda();
+    field_0x498->CallInitMessageReceiver();
+
+    bool read = ReadFromSave();
+    worldMap->ApplyLoadedMaps();
+    if (!read && CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_START) == 0)
+    {
+        CScriptEvent *event = new CScriptEvent();
+        event->type = ScriptConst::EVENT_TYPE_MODULE_START;
+        unsigned int id = CGameObject_data.Get();
+        unsigned int other = CGameObject_data.Get();
+        AIMaster *ai = g_clientExoApp->aiMaster;
+        ai->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+    }
+
+    CScriptEvent *event = new CScriptEvent();
+    event->type = ScriptConst::EVENT_TYPE_MODULE_GETCHARSTAGE;
+    event->creator = CGameObject_data.Get();
+    event->target = CGameObject_data.Get();
+    RunEventScripts(event);
+
+    if (sharedCharAreaName.empty())
+    {
+        sharedCharAreaName = s_defaultCharStageName;
+        partyPicker = g_partyPickerName;
+    }
+
+    overrideArea = new SharedCharacterStage(&sharedCharAreaName);
+    unk170 = 0;
+    vf64();
+    loadTickCount = GetTickCount();
+    return 0;
+}
+
+__forceinline CCModule::AreaListEntry::AreaListEntry() : WStringMap<int>(0)
+{
+}
+
+__forceinline unsigned int Gff4::ListReader::GetCount()
+{
+    return first ? *first : 0;
+}
+
+static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+{
+    return *reinterpret_cast<const int *>(reader.dataPtr + field.unk08);
+}
+
+static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
+{
+    Gff4::ListReader out;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
+    int offset;
+    if (field && (offset = ListOffset(reader, *field)) != -1)
+    {
+        unsigned int type = static_cast<unsigned short>(field->typeWord);
+        Gff4::ImageHeader *header = reader.image;
+        unsigned int size = reader.imageSize;
+        // HACK(0x006048B0): the sum is a named local stored after the phantom compare below, so it is a colouring
+        // candidate written in this block (it ends CON(-1)'s split region here; CON(-1) is esi as in the exe).
+        char *list = reinterpret_cast<char *>(header) + header->dataBase + offset; // HACK(0x006048B0): named sum
+        out.imageSize = size;
+        // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
+        // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
+        // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
+        if (static_cast<unsigned int>(offset) == type) // HACK(0x006048B0): phantom compare
+        {
+            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.elementType = type;
+        }
+        else // HACK(0x006048B0): identical arm, merged after colouring
+        {
+            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.elementType = type;
+        }
+        out.base = list;
+    }
+    else
+    {
+        out.listAddress = 0;
+        out.imageAddress = 0;
+        out.imageSize = 0;
+        out.elementType = ~0u;
+    }
+    return out;
+}
+
+static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
+{
+    Gff4::ListReader result;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
+    int offset;
+    if (field && (offset = ListOffset(reader, *field)) != -1)
+    {
+        unsigned int type = static_cast<unsigned short>(field->typeWord);
+        Gff4::ImageHeader *header = reader.image;
+        unsigned int size = reader.imageSize;
+        result.base = reinterpret_cast<char *>(header) + header->dataBase + offset;
+        result.imageAddress = reinterpret_cast<unsigned int>(header);
+        result.imageSize = size;
+        result.elementType = type;
+    }
+    else
+    {
+        result.first = 0;
+        result.imageAddress = 0;
+        result.imageSize = 0;
+        result.elementType = ~0u;
+    }
+    return result;
+}
+
+// NONMATCHING: 31 bytes differ; register choice and store order in the inlined ReadAreaList found arm (header/sum/size in esi/eax/edi, exe eax/esi/eax) and four scratch-register picks after it
+// FUNCTION: 0x006048B0
+void CCModule::ReadCifAreaLists()
+{
+    for (unsigned int i = 0; i < cifs.size(); ++i)
+    {
+        Gff4::ImageView image(cifs[i].Data(), cifs[i].Size());
+        if (!image.IsValid())
+            continue;
+        Gff4::StructReader root = image.GetRootStructReader();
+        CResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
+        if (eventScript.IsNotEmpty())
+        {
+            ECBase::ECString name;
+            static_cast<ResRef *>(eventScript)->ToString(&name);
+            extraEventScriptNames.push_back(name);
+        }
+        CResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
+        if (clientScript.IsNotEmpty())
+        {
+            ECBase::ECString name;
+            static_cast<ResRef *>(clientScript)->ToString(&name);
+            unk278.push_back(name);
+        }
+        Gff4::StructReader area =
+            root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
+        unk32C.push_back(ReadAreaList(area));
+        unsigned int listIndex = unk32C.size() - 1;
+        unsigned int count = unk32C[listIndex].GetCount();
+        AreaListEntry areaMapEntry;
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            Gff4::StructReader item = unk32C[listIndex].GetStructElement(j);
+            if (item.dataPtr)
+            {
+                Gff4::ListReader names = ReadAreaNames(item);
+                // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
+                for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
+                {
+                    if (!(k < names.GetCount()))
+                    {
+                        // HACK(0x006048B0): repeated loop test, never true. It reaches register allocation and is
+                        // deleted afterwards (emits nothing). The 64-bit divide-with-remainder helper returns its
+                        // remainder in ebx:ecx, so the byte-sized EH-state constants 3/7 start with an empty
+                        // register set and are split into block pieces before colouring (mov ebx,3 / mov bl,7,
+                        // listIndex spilled to [esp+0x40] and kept in ebx, ebp = this), as in the exe. The goto
+                        // leaves the j loop so listIndex needs no reload here (its spill slot keeps 2 references).
+                        if (k < names.GetCount()) // HACK(0x006048B0): dead block, see above
+                        {
+                            unsigned __int64 *p = reinterpret_cast<unsigned __int64 *>( // HACK(0x006048B0): dead block
+                                &ECBase::ECDynArray<Gff4::ListReader>::s_default);
+                            unsigned __int64 a = p[0], b = p[1]; // HACK(0x006048B0): dead block
+                            p[2] = a / b;                        // HACK(0x006048B0): dead block
+                            p[3] = a % b;                        // HACK(0x006048B0): dead block
+                            // HACK(0x006048B0): two extra reads of names give it 12 pack-time references (more
+                            // than the 11 of the ListReader temporary), so names is packed at [esp+0x20] and the
+                            // temporary at [esp+0x30], as in the exe.
+                            p[4] = names.imageSize;   // HACK(0x006048B0): dead block, names references
+                            p[5] = names.elementType; // HACK(0x006048B0): dead block, names references
+                            goto listsDone;                      // HACK(0x006048B0): dead block
+                        }
+                        break;
+                    }
+                    Gff4::StructReader entry = names.GetStructElement(k);
+                    if (entry.dataPtr)
+                        areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()), j);
+                }
+            }
+        }
+    listsDone: // HACK(0x006048B0): target of the dead block's goto
+        addInAreaMaps.push_back(areaMapEntry);
+    }
+}
+
+static __forceinline Gff4::Field *CampaignFieldById(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}
+
+static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
+                                                              const Pathfinding::Vector4f &fallback)
+{
+    Pathfinding::Vector4f out;
+    reader.ReadFloatVector3(&out, CampaignFieldById(reader, id), &fallback.x);
+    return out;
+}
+
+static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::StructReader out;
+    reader.GetStructField(&out, CampaignFieldById(reader, id));
+    return out;
+}
+
+static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::ListReader out;
+    reader.ReadList(&out, CampaignFieldById(reader, id));
+    return out;
+}
+
+static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list)
+{
+    if (list.first)
+        return *list.first;
+    return 0;
+}
+
+static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
+{
+    Gff4::Field *field = CampaignFieldById(row, 0xcdc);
+    if (field)
+    {
+        int offset = *reinterpret_cast<const int *>(row.dataPtr + field->unk08);
+        if (offset != -1)
+        {
+            unsigned int image = reinterpret_cast<unsigned int>(row.image);
+            return Gff4::ListReader(image + row.image->dataBase + offset, image, row.imageSize,
+                                    (unsigned short)field->typeWord);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, -1);
+}
+
+// FUNCTION: 0x00604E30
+void CCModule::LoadCampaignCif()
+{
+    Gff4::ImageView image;
+    unsigned int size = res.Size();
+    image.data = res.Data();
+    image.size = size;
+    if (!image.IsValid())
+        return;
+
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWString(root.ReadWStringById(0x42cc, L""));
+    arrival.areaTag = root.ReadWStringById(0x42cd, L"");
+    arrival.position = ReadCampaignVector(root, 0x42ce, Pathfinding::Vector4f(0, 0, 0));
+    arrival.facing = ReadCampaignVector(root, 0x42cf, Pathfinding::Vector4f(1, 0, 0));
+    ReadScriptVariablesFromCifs();
+    variableTable.ReadFromListField17000(&root, 1, false);
+
+    CResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
+    static_cast<ResRef *>(eventName)->ToString(&eventScriptName);
+    CResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
+    static_cast<ResRef *>(clientEventName)->ToString(&clientEventScriptName);
+    if (idInfo)
+    {
+        ::operator delete(idInfo);
+        idInfo = 0;
+    }
+
+    unk30C = ReadCampaignStruct(root, 0xcda);
+    areaListReader = ReadCampaignListField(unk30C, 0xcdc);
+    unsigned int count = CampaignListCount(areaListReader);
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        Gff4::StructReader row = areaListReader.GetStructElement(i);
+        if (row.dataPtr)
+        {
+            Gff4::ListReader list = CampaignAreaRows(row);
+            for (unsigned int j = 0; j < CampaignListCount(list); ++j)
+            {
+                Gff4::StructReader item = list.GetStructElement(j);
+                if (item.dataPtr)
+                    areaMap.Insert(item.ReadWStringById(0xcdd, ECBase::ECString()), i);
+            }
+        }
+    }
+
+    ReadCifAreaLists();
+    ReadRimTreesFromCifs(&root);
+    g_clientExoApp->RunScriptOnControlledCreature(&clientEventScriptName);
+    for (unsigned int k = 0; k < unk278.InlineSize(); ++k)
+        g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
 }

@@ -1,11 +1,9 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <new.h>
 #include <intrin.h>
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 struct Input;
 struct GASObject;
 struct RefTarget
@@ -81,21 +79,11 @@ void FUN_009AE1D0(Args *args)
         object->unk8->release(object, 0);
 }
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 typedef struct
 {
     unsigned char type;
     void FUN_00983360();
 } Value;
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-};
 typedef struct
 {
     char pad[0x34];
@@ -110,10 +98,10 @@ void Object::FUN_009B67F0(int n)
 {
     if (n < 0)
         n = 0;
-    unsigned old = array.size;
+    unsigned old = array.Size;
     for (unsigned i = n; i < old; ++i)
     {
-        Value *p = array.data[i];
+        Value *p = array.Data[i];
         if (p)
         {
             if (p->type >= 5)
@@ -123,14 +111,10 @@ void Object::FUN_009B67F0(int n)
     }
     array.Resize(n);
     for (unsigned i = old; i < (unsigned)n; ++i)
-        array.data[i] = 0;
+        array.Data[i] = 0;
 }
 
 #include <new>
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 struct GASArrayObject
 {
     GASArrayObject(int) throw();
@@ -165,10 +149,6 @@ struct GASBooleanCtorFunction
 {
     GASBooleanObject *vfunction13(int arg);
 };
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 // From src/ThirdParty_Scaleform/0x009B9800_FUN_009B9800.cpp
 // FUNCTION: 0x009B9800
 GASBooleanObject *GASBooleanCtorFunction::vfunction13(int arg)

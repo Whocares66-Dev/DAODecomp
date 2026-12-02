@@ -1,4 +1,5 @@
 #include "Pathfinding/MapAbstraction.h"
+#include <deque>
 
 namespace ECMemory
 {
@@ -196,8 +197,8 @@ void Pathfinding::MapAbstraction::Free()
 {
     ((Block3 *)&Storage(savedSuperPlaces).first)->Tidy();
     ((Block3 *)&Storage(savedPlaces).first)->Tidy();
-    floodVisited.bitCount = 0;
-    ((Block3 *)&Storage(floodVisited.words).first)->Tidy();
+    reinterpret_cast<FloodBits &>(floodVisited).bitCount = 0;
+    ((Block3 *)&Storage(reinterpret_cast<FloodBits &>(floodVisited).words).first)->Tidy();
     ((Block3 *)&Storage(memory).first)->Tidy();
     ((Block3 *)&Storage(blocks).first)->Tidy();
 }
@@ -217,7 +218,7 @@ int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)
 // FUNCTION: 0x00A49CB0
 int Pathfinding::MapAbstraction::SuperBlockCells()
 {
-    return unk0 + unk0;
+    return blockSize + blockSize;
 }
 
 // From src/AI/0x00A49CC0_Pathfinding_MapAbstraction_EntranceCount.cpp
@@ -290,7 +291,7 @@ unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
         _invalid_parameter_noinfo();
     }
     unsigned int result = (unsigned short)((unsigned short *)((int *)Storage(blocks).first))[index * 2];
-    if (index >= (unsigned int)unkC)
+    if (index >= (unsigned int)wrapIndex)
     {
         result += 0x10000;
     }
@@ -518,7 +519,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 
 // From
 // src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
-#define SuperBlockCells() (unk0 + unk0)
+#define SuperBlockCells() (blockSize + blockSize)
 // FUNCTION: 0x00A4A8E0
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
@@ -560,8 +561,9 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
             if (a.ptr != 0)
             {
                 unsigned int *res = a.ptr;
-                unsigned int *after = (unsigned int *)((char *)base + off + 4);
-                unsigned int value = *(unsigned int *)((char *)base + off);
+                const unsigned char *listBytes = (const unsigned char *)base;
+                unsigned int *after = (unsigned int *)(listBytes + off + 4);
+                unsigned int value = *(const unsigned int *)(listBytes + off);
                 a.count = *res;
                 unsigned int *next = res + 1;
                 {
@@ -733,6 +735,95 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
             }
         }
     }
+}
+
+// FUNCTION: 0x00A4B190
+int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
+{
+    if (!const_cast<Grid *>(grid)->IsWalkableCell(row, column))
+    {
+        return -1;
+    }
+
+    floodVisited.clear();
+    floodVisited.resize(blockSize * blockSize);
+
+    int col0 = (column / blockSize) * blockSize;
+    int row0 = (row / blockSize) * blockSize;
+    unsigned int start = (row % blockSize) * blockSize + (column % blockSize);
+
+    std::deque<unsigned int> queue;
+    queue.push_back(start);
+    floodVisited[start] = true;
+
+    int left;
+    while (!queue.empty())
+    {
+        unsigned int cur = queue.front();
+        queue.pop_front();
+
+        for (int i = 0; i < EntranceCount(block); ++i)
+        {
+            if (cur == (unsigned int)memory[BlockOffset(block) + i * 2])
+            {
+                unsigned int end = (unsigned int)EdgesEnd(block, i);
+                unsigned int begin = (unsigned int)EdgesBegin(block, i);
+                if (end - begin > 1)
+                {
+                    return i;
+                }
+                if (end - begin == 1)
+                {
+                    std::vector<std::pair<unsigned short, unsigned short> > neighbours;
+                    Neighbours(block, i, &neighbours);
+                    unsigned int nend = (unsigned int)EdgesEnd(neighbours[0].first, neighbours[0].second);
+                    unsigned int nbegin = (unsigned int)EdgesBegin(neighbours[0].first, neighbours[0].second);
+                    if (nend - nbegin > 1)
+                    {
+                        return i;
+                    }
+                }
+            }
+        }
+
+        if ((int)cur + blockSize < blockSize * blockSize && !floodVisited[(int)cur + blockSize] &&
+            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize + 1,
+                col0 + (int)cur % blockSize) != 0)
+        {
+            queue.push_back((int)cur + blockSize);
+            floodVisited[(int)cur + blockSize] = true;
+        }
+
+        if ((int)cur - blockSize >= 0 && !floodVisited[(int)cur - blockSize] &&
+            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize - 1,
+                col0 + (int)cur % blockSize) != 0)
+        {
+            queue.push_back((int)cur - blockSize);
+            floodVisited[(int)cur - blockSize] = true;
+        }
+
+        if ((int)cur % blockSize > 0 && !floodVisited[(int)cur - 1] &&
+            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
+                col0 + (int)cur % blockSize - 1) != 0)
+        {
+            queue.push_back(left = (int)cur - 1);
+            floodVisited[(int)cur - 1] = true;
+        }
+
+        if ((int)cur % blockSize < blockSize - 1 && !floodVisited[(int)cur + 1] &&
+            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
+                col0 + (int)cur % blockSize + 1) != 0)
+        {
+            queue.push_back((int)cur + 1);
+            floodVisited[(int)cur + 1] = true;
+        }
+    }
+
+    return -1;
 }
 
 // From src/AI/0x00A4BA20_Pathfinding_MapAbstraction_RegionOfCell.cpp

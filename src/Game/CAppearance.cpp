@@ -1,11 +1,15 @@
 #include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/Morph.h"
 #include "TintBlock.h"
 #include "CAppearance.h"
+
+template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "C2DASource.h"
 #include "CResGFF.h"
+#include "Gff4/BlockRef.h"
 #include "CExoGFF.h"
 #include "CCItem.h"
 #include "CClientOptions.h"
@@ -169,7 +173,7 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void
     unsigned int index;
     CExoGFF *gff = new CExoGFF(TemplateResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
 
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         return false;
@@ -602,7 +606,7 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
 
 // From src/Game/0x00748120_CAppearance_EquipmentPartName.cpp
 // FUNCTION: 0x00748120
-void __stdcall CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
+void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
 {
     static unsigned char s_equipmentPartNames[7 * sizeof(ECBase::ECString)];
     if (part < 7)
@@ -1087,9 +1091,8 @@ bool CAppearance::LoadSkinTint(void *dest)
     bool ok = true;
     if (static_cast<int>(skinTint) > 0)
     {
-        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-            static_cast<TintBlock *>(dest), skinTint, 0x55,
-            reinterpret_cast<TintFile::Merge>(&TintBlock::CopySkinColor));
+        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), skinTint, 0x55,
+                                                                        &TintBlock::CopySkinColor);
     }
     return ok;
 }
@@ -1097,16 +1100,15 @@ bool CAppearance::LoadSkinTint(void *dest)
 // FUNCTION: 0x00749B60
 bool CAppearance::LoadTattooTint(void *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-        static_cast<TintBlock *>(dest), tattooTint, 0x56,
-        reinterpret_cast<TintFile::Merge>(&TintBlock::CopyOtherColors));
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), tattooTint, 0x56,
+                                                                      &TintBlock::CopyOtherColors);
 }
 
 // FUNCTION: 0x00749B80
 bool CAppearance::LoadBodyTint(void *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-        static_cast<TintBlock *>(dest), bodyTint, 0x58, reinterpret_cast<TintFile::Merge>(&TintBlock::CopyColors));
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), bodyTint, 0x58,
+                                                                      &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749BA0
@@ -1451,4 +1453,253 @@ CAppearance::CAppearance(const CAppearance &src)
       tintBlock(src.tintBlock), field0x128(src.field0x128),
       headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
 {
+}
+
+#include "CCCreature.h"
+static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
+{
+    sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
+}
+
+// FUNCTION: 0x006BFCD0
+bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
+{
+    CAppearance *a = (CAppearance *)appearance;
+    bool high;
+    unsigned kind = a->GetModelKind(0);
+
+    TintBlock body;
+    a->LoadBodyTint(&body);
+    a->LoadSkinTint(&body);
+    TintBlock eye;
+    TintBlock hair;
+    a->LoadEyeTint(&eye);
+    a->LoadHairTint(&hair);
+    ECBase::ECDynArray<TintBlock> parts(0);
+    ECBase::ECString mesh(L"mesh1");
+
+    switch (kind)
+    {
+    case 1:
+    case 2: {
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        ECBase::ECString mask = a->GetBodyTintMaskFile();
+        if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, reinterpret_cast<int>(&body)))
+            return false;
+        break;
+    }
+    case 4: {
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        ECBase::ECString mask = a->GetBodyTintMaskFile();
+        if (mask.size() > 0)
+        {
+            sink->SetTintMask(&mesh, &mask);
+            sink->AddModelByName(&mesh, reinterpret_cast<int>(&body));
+        }
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
+            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        if (!morph.target)
+        {
+            ECBase::ECString part = a->PartModelName(255, 0, true);
+            a->HeadPartName(&part, 0);
+            mask = a->GetTattooMaskFile();
+            if (mask.size() > 0)
+            {
+                TintBlock tattoo;
+                a->LoadTattooTint(&tattoo);
+                sink->SetTintMask(&part, &mask);
+                sink->AddModelByName(&part, reinterpret_cast<int>(&tattoo));
+            }
+            a->HeadPartName(&part, 1);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            a->tintBlock.operator=(&eye);
+            a->field0x128 = 1;
+            a->HeadPartName(&part, 2);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 3);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 5);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+        }
+        else
+        {
+            high = sink->ownerLodLevel > 1;
+            sink->modelLods->currentModel->SetMorph(&morph, high);
+            CCCreature::ApplyHeadMorph(a, sink);
+        }
+        break;
+    }
+    case 8: {
+        ECBase::ECDynArray<ECBase::ECString> names(0);
+        a->BodyModels(&names, &parts);
+        a->ApplySkinTintToParts(body, &parts);
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
+            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        if (!morph.target)
+        {
+            ECBase::ECString part;
+            a->HeadPartName(&part, 0);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&body));
+            a->HeadPartName(&part, 1);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            a->tintBlock.operator=(&eye);
+            a->field0x128 = 1;
+            a->HeadPartName(&part, 2);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 3);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 5);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+        }
+        else
+        {
+            high = sink->ownerLodLevel > 1;
+            sink->modelLods->currentModel->SetMorph(&morph, high);
+            CCCreature::ApplyHeadMorph(a, sink);
+        }
+        break;
+    }
+    default:
+        return false;
+    }
+    ApplyModelScale(a, sink);
+    UpdateHeadPartVisibility(a, sink);
+    return true;
+}
+
+// FUNCTION: 0x0074A890
+int CAppearance::LoadFromStruct(void *saveStruct)
+{
+    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    if (block->HasField(0x3fc1))
+    {
+        short fallback = static_cast<short>(appearanceType);
+        SizeFromAprBase(block->GetUInt16(0x3fc1, &fallback));
+        const unsigned int appearanceRow = dw54;
+        int original = 0;
+        g_rules->GetInt(5, appearanceRow, 0x52bea01, &original);
+        SetOriginalType(original ? original : GetAppearanceType());
+    }
+    if (block->HasField(0x3fc7))
+    {
+        short fallback = static_cast<short>(appearanceType);
+        unsigned short original = block->GetUInt16(0x3fc7, &fallback);
+        if (original)
+            SetOriginalType(original);
+    }
+    if (block->HasField(0x3fc2))
+    {
+        unsigned char fallback = gender;
+        SetGender(block->GetUInt8(0x3fc2, &fallback));
+    }
+    if (block->HasField(0x3fc4))
+    {
+        SetGore(block->GetFloat(0x3fc4, ForScript_GetCreatureGoreLevel()));
+    }
+    if (block->HasField(0x3fc5))
+    {
+        unsigned char fallback = decapitated;
+        decapitated = block->GetUInt8(0x3fc5, &fallback) != 0;
+    }
+    if (block->HasField(0x3fc6))
+    {
+        memset(slotHeraldry, 0xff, sizeof(slotHeraldry));
+        Gff4::BlockRef list;
+        block->GetStructFieldRef(&list, 0x3fc6);
+        if (list.block)
+        {
+            for (unsigned char slot = 0; slot < 7; ++slot)
+                SetSlotHeraldry(slot, list.GetListElementByte(slot));
+        }
+    }
+    if (block->HasField(0x3fc8))
+    {
+        ECBase::ECString name = block->GetStringById(0x3fc8, L"");
+        if (!name.empty())
+        {
+            Multithreading::SynchSafePointer<void> cleared(0);
+            morphRef = cleared;
+            SetMorphName(&name);
+        }
+    }
+    return 1;
+}
+
+static __forceinline ECBase::ECDynArray<ECBase::ECString> *MorphPartNames(GraphicsStructures::Morph *morph)
+{
+    return &morph->partNames;
+}
+
+// FUNCTION: 0x0074AB40
+ECBase::ECString CAppearance::PartModelName(unsigned int partIndex, int head, bool useDefault)
+{
+    unsigned char part = static_cast<unsigned char>(partIndex);
+    ECBase::ECString name, race;
+    if (head == 1)
+    {
+        typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphHandle;
+        MorphHandle morph(*static_cast<const MorphHandle *>(GetHeadMorph(useDefault)));
+        if (morph.target)
+        {
+            ECBase::ECDynArray<ECBase::ECString> *names = MorphPartNames(morph.Get());
+            unsigned count = names->InlineSize();
+            if (part < count)
+            {
+                name = *static_cast<ECBase::ECString *>(names->At(part));
+                if (name.EndsWithNoCase(L"_0", 2) || name.EndsWithNoCase(L"_1", 2) || name.EndsWithNoCase(L"_2", 2) ||
+                    name.EndsWithNoCase(L"_3", 2))
+                    name.resize(name.size() - 2);
+                return name;
+            }
+        }
+    }
+    if (g_rules->GetString(2, GetAppearanceType(), 0x5d092182, &race) == true)
+    {
+        switch (race.ToLowerAscii()[0])
+        {
+        case L's':
+        case L'w':
+            g_rules->GetString(2, GetAppearanceType(), 0xfd8403d5, &name);
+            break;
+        case L'h':
+            if (head == 0)
+            {
+                g_rules->GetString(2, GetAppearanceType(), 0xfd8403d5, &name);
+            }
+            else
+            {
+                C2DASource *table = HeadVariationTable(part);
+                unsigned char variation = GetHeadPartVariation(part);
+                if (table && variation != 0xff)
+                    name = VariationModelName(table, variation);
+            }
+            break;
+        case L'p':
+            if (part != 0xff)
+            {
+                C2DASource *table;
+                unsigned char variation;
+                if (head == 1)
+                {
+                    table = HeadVariationTable(part);
+                    variation = GetHeadPartVariation(part);
+                }
+                else
+                {
+                    table = EquipmentVariationTable(partIndex);
+                    variation = GetSlotVariation(part);
+                    if (variation == 0xff)
+                        variation = part;
+                }
+                if (table)
+                    name = VariationModelName(table, variation);
+            }
+            break;
+        }
+    }
+    return name;
 }

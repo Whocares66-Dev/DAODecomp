@@ -10,13 +10,13 @@
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 
 // FUNCTION: 0x009C0C00
-static inline bool IsLeapYear(SInt yArg)
+inline bool __fastcall IsLeapYear(SInt yArg)
 {
     return yArg % 4 == 0 && (yArg % 100 != 0 || yArg % 400 == 0);
 }
 
 // FUNCTION: 0x009C0C50
-static inline SInt StartOfYear(SInt yArg)
+inline SInt __fastcall StartOfYear(SInt yArg)
 {
     yArg = yArg - 1970;
     SInt leapDays = (yArg + 1) / 4 - (yArg + 69) / 100 + (yArg + 369) / 400;

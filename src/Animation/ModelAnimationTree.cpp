@@ -1,6 +1,8 @@
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
 #include "Animation/ModelAnimation.h"
 #include "Animation/WeightTween.h"
 #include "ECBase/ECDynArray.h"
@@ -8,10 +10,12 @@
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "GraphicsStructures/Object.h"
+#include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Stub.h"
 #include "VC8VectorAccess.h"
 #include <new>
+#include <string.h>
 #include <vector>
 
 #include "dao_vc8_intrin.h"
@@ -58,8 +62,8 @@ ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &oth
     Multithreading::SynchSafePointer<int>::operator=(other);
     memcpy(&tween, &other.tween, sizeof(tween));
     rate = other.rate;
-    unk24 = other.unk24;
-    unk28 = other.unk28;
+    notifyTime = other.notifyTime;
+    eventIndex = other.eventIndex;
     clipId = other.clipId;
     playhead = other.playhead;
     previousTime = other.previousTime;
@@ -105,14 +109,13 @@ void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
 // FUNCTION: 0x00813710
 int ModelAnimationTree::GetTreeName()
 {
-    int p = reinterpret_cast<int>(unk8.Get());
-    return *(int *)(p + 0x14);
+    return reinterpret_cast<int>(treeDefinition.Get()->treeName);
 }
 
 // FUNCTION: 0x00813720
 int ModelAnimationTree::FindNode(const void *nameKey)
 {
-    return reinterpret_cast<ModelAnimationTree *>(unk8.Get())->FindEntryIndex(nameKey);
+    return reinterpret_cast<ModelAnimationTree *>(treeDefinition.Get())->FindEntryIndex(nameKey);
 }
 
 // FUNCTION: 0x00813740
@@ -180,7 +183,7 @@ bool ModelAnimationTree::SetNotifyTime(void *name, float seconds)
         Entry *entry = &TreeEntries(this)[index];
         if (entry)
         {
-            entry->unk24 = seconds;
+            entry->notifyTime = seconds;
             ok = true;
         }
     }
@@ -204,11 +207,11 @@ float ModelAnimationTree::GetWeight(int index)
     {
         return -1.0f;
     }
-    return t->unk4;
+    return t->currentWeight;
 }
 
 // FUNCTION: 0x008139B0
-bool ModelAnimationTree::IsActive(int index)
+unsigned char ModelAnimationTree::IsActive(int index)
 {
     Entry *e = 0;
     if (index != -1)
@@ -276,7 +279,7 @@ bool ModelAnimationTree::SetSpeed(void *name, float speed)
 bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
 {
     int idx = FindNode(name);
-    AnimationTree::Node *records = reinterpret_cast<AnimationTree *>(unk8.Get())->nodes;
+    AnimationTree::Node *records = treeDefinition.Get()->nodes;
     if (idx != -1)
     {
         Entry *e;
@@ -293,11 +296,11 @@ bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
             reinterpret_cast<GraphicsStructures::Object *>(model)->ResetClipKeyCursors(e);
             e->previousTime = e->playhead;
             e->SetTime(&seconds);
-            if (fireEvents && e->alive && e->tween.unk4 > 0.0f)
+            if (fireEvents && e->alive && e->tween.currentWeight > 0.0f)
             {
                 e->FireEvents((void *)reinterpret_cast<Graphics::IBaseObject *>((char *)model + 8)->slot15(),
-                              reinterpret_cast<AnimationTree *>(unk8.Get())->GetNodeName(idx),
-                              (unsigned int)records[idx].eventFlags, 0.10000000149011612);
+                              treeDefinition.Get()->GetNodeName(idx), (unsigned int)records[idx].eventFlags,
+                              0.10000000149011612);
                 e->SetPreviousTime(&seconds);
             }
             return true;
@@ -335,7 +338,7 @@ bool ModelAnimationTree::IsLooping(void *name, bool *looping)
     if (node != -1)
     {
         found = true;
-        AnimationTree *tree = reinterpret_cast<AnimationTree *>(unk8.Get());
+        AnimationTree *tree = treeDefinition.Get();
         unsigned char *recs = reinterpret_cast<unsigned char *>(tree->nodes);
         unsigned char v = ~recs[node * 28 + 8];
         *(unsigned char *)looping = (unsigned char)(v & (unsigned char)found);
@@ -346,28 +349,27 @@ bool ModelAnimationTree::IsLooping(void *name, bool *looping)
 // FUNCTION: 0x00813CF0
 unsigned char ModelAnimationTree::GetNodesWithClips(void *outVector)
 {
-    return reinterpret_cast<AnimationTree *>(unk8.Get())
-        ->GetNodesWithClips(*static_cast<ECBase::ECDynArray<unsigned int> *>(outVector));
+    return treeDefinition.Get()->GetNodesWithClips(*static_cast<ECBase::ECDynArray<unsigned int> *>(outVector));
 }
 
 // FUNCTION: 0x00813D10
 bool ModelAnimationTree::GetClipNames(void *out)
 {
-    return reinterpret_cast<AnimationTree *>(unk8.Get())
-        ->GetClipNames(static_cast<ECBase::ECDynArray<unsigned int> *>(out));
+    return treeDefinition.Get()->GetClipNames(static_cast<ECBase::ECDynArray<unsigned int> *>(out));
 }
 
 // FUNCTION: 0x00813D30
 void ModelAnimationTree::GetNodeNames(void *outVector)
 {
-    reinterpret_cast<AnimationTree *>(unk8.Get())->GetNodeNames(static_cast<ECBase::ECDynArray<void *> *>(outVector));
+    treeDefinition.Get()->GetNodeNames(static_cast<ECBase::ECDynArray<void *> *>(outVector));
 }
 
 // FUNCTION: 0x00813D50
 bool ModelAnimationTree::BindClip(void *clipHandle, void *nodes, void *out)
 {
     reinterpret_cast<ModelAnimation *>(reinterpret_cast<Stub *>(clipHandle)->GetDword_0x0())
-        ->BindTracks(*static_cast<const std::vector< ::Elem> *>(nodes), static_cast< ::OutTrack *>(out));
+        ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
+                     static_cast<TrackCursor *>(out));
     return true;
 }
 
@@ -395,13 +397,13 @@ bool ModelAnimationTree::PlayNode(void *node, float speed, float startTime)
             e->SetPreviousTime(&startTime);
             if (e->target != 0)
             {
-                e->unk28 = reinterpret_cast<ModelAnimation *>(e->Get())->FindEventIndex(startTime);
+                e->eventIndex = reinterpret_cast<ModelAnimation *>(e->Get())->FindEventIndex(startTime);
             }
             else
             {
-                e->unk28 = -1;
+                e->eventIndex = -1;
             }
-            e->unk24 = -1.0f;
+            e->notifyTime = -1.0f;
             reinterpret_cast<GraphicsStructures::Object *>(model)->ResetClipKeyCursors(e);
             return true;
         }
@@ -439,7 +441,7 @@ static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *e
     {
         ModelAnimation *animation = static_cast<ModelAnimation *>(reinterpret_cast<Stub *>(entry)->GetDword_0x0());
         animation->Load();
-        return animation->unk2d;
+        return animation->isAdditive;
     }
     return 0;
 }
@@ -466,7 +468,7 @@ static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry *e
     {
         ModelAnimation *animation = static_cast<ModelAnimation *>(reinterpret_cast<Stub *>(entry)->GetDword_0x0());
         animation->Load();
-        return animation->unk2C;
+        return animation->isOverride;
     }
     return 0;
 }
@@ -553,8 +555,8 @@ void ModelAnimationTree::EntryRange(void **begin, void **end)
 // FUNCTION: 0x00814260
 void ModelAnimationTree::Advance(double dt, bool fireEvents)
 {
-    int base = (int)reinterpret_cast<AnimationTree *>(unk8.Get())->nodes;
-    AnimationTree *tree = reinterpret_cast<AnimationTree *>(unk8.Get());
+    int base = (int)treeDefinition.Get()->nodes;
+    AnimationTree *tree = treeDefinition.Get();
     GraphicsStructures::Object *obj = reinterpret_cast<GraphicsStructures::Object *>(model);
     void *sink = (void *)reinterpret_cast<Graphics::IBaseObject *>((char *)obj + 8)->slot15();
     Entry *p;
@@ -616,6 +618,9 @@ void ModelAnimationTree::UpdateWeights()
     }
 }
 
+// FUNCTION: 0x00814460 ECBase::ECDynArray<Animation::ClipContribution>::Back
+template Animation::ClipContribution &ECBase::ECDynArray<Animation::ClipContribution>::Back();
+
 // FUNCTION: 0x00814530
 ModelAnimationTree::~ModelAnimationTree()
 {
@@ -651,13 +656,13 @@ head:
         {
             e = &ECBase::ECDynArray<Entry>::s_default;
         }
-        state.w = e->tween.unk4;
+        state.w = e->tween.currentWeight;
         if (e->GetClipLength() < 0.0f)
         {
             if (state.w > 0.0f)
             {
                 hasNodes = true;
-                const wchar_t *name = (const wchar_t *)reinterpret_cast<AnimationTree *>(unk8.Get())->GetNodeName(i);
+                const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
                 nodes.append(name);
                 ECBase::ECString::Format(&fmt, (unsigned short *)L" %.4f | ", (double)state.w);
                 nodes.append(fmt);
@@ -677,8 +682,7 @@ head:
                 }
                 if (e->GetClipLength() > -1.0f)
                 {
-                    const wchar_t *name =
-                        (const wchar_t *)reinterpret_cast<AnimationTree *>(unk8.Get())->GetNodeName(i);
+                    const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
                     line.append(name);
                     line.append(L"");
                     unsigned short ph = e->GetPlayhead();
@@ -701,12 +705,161 @@ done:
     }
 }
 
+template <> void std::vector<Animation::ClipContribution>::resize(unsigned);
+template <> void std::vector<Animation::BlendNode>::resize(unsigned);
+template <> void std::vector<unsigned>::resize(unsigned);
+template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
+template <> Animation::BlendNode &ECBase::ECDynArray<Animation::BlendNode>::Back();
+template <> void *ECBase::ECDynArray<Animation::BlendNode>::At(unsigned);
+template <> void *ECBase::ECDynArray<unsigned>::At(unsigned);
+
+namespace Animation
+{
+static __forceinline ModelAnimationTree::Entry &CollectEntry(ModelAnimationTree::EntryVector &entries, unsigned index)
+{
+    typedef ModelAnimationTree::Entry Entry;
+    if (index < entries.size())
+        return entries[index];
+    return ECBase::ECDynArray<Entry>::s_default;
+}
+
+static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution> &layers,
+                                             ModelAnimationTree::Entry &entry, const Math::Vector4f &currentScale)
+{
+    float weight = entry.tween.currentWeight;
+    if (weight > 0)
+    {
+        layers.resize(layers.GetSize() + 1);
+        ClipContribution &out = layers.Back();
+        out.time = entry.GetPlayhead();
+        out.weight = weight;
+        out.track = entry.clipId;
+        memcpy(out.scale, &currentScale.x, sizeof(out.scale));
+    }
+}
+
+static __forceinline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
+{
+    ModelAnimation *clip = reinterpret_cast<ModelAnimation *>(entry.Get());
+    clip->Load();
+    return *clip;
+}
+
+// FUNCTION: 0x008149D0
+void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *normal,
+                                            ECBase::ECDynArray<ClipContribution> *overrides,
+                                            ECBase::ECDynArray<ClipContribution> *additives, Math::Vector4f *scale)
+{
+    unsigned count = treeDefinition.Get()->nodeCount;
+    const AnimationTree::Node *nodes = treeDefinition.Get()->nodes;
+    float maximumWeight = 0.0f;
+    Math::Vector4f currentScale(0.0f, 0.0f, 0.0f);
+    unsigned base = normal->size();
+    activeNodeIndices.ReserveIfAboveSize(count);
+    if (entries.Back()->tween.currentWeight > 0.0f)
+    {
+        for (unsigned i = 0; i < count; ++i)
+        {
+            Entry &entry = CollectEntry(entries, i);
+            if (!entry.alive)
+                continue;
+            if (entry.IsValid() && LoadedClip(entry).unitScale == 1)
+            {
+                currentScale.x = currentScale.y = currentScale.z = 1.0f;
+            }
+            else
+            {
+                currentScale.v = scale->v;
+            }
+            if (entry.IsValid() && LoadedClip(entry).isAdditive)
+            {
+                AppendContribution(*additives, entry, currentScale);
+                continue;
+            }
+            if (entry.IsValid() && LoadedClip(entry).isOverride)
+            {
+                AppendContribution(*overrides, entry, currentScale);
+                continue;
+            }
+            const AnimationTree::Node &node = nodes[i];
+            float pathWeight = 0.0f;
+            unsigned children = 0;
+            unsigned first = 0;
+            bool keepSingleChild = false;
+            unsigned cursor = 0;
+            if (!node.count && entry.clipId != 0xffff)
+            {
+                pathWeight = entry.tween.currentWeight;
+                for (unsigned parent = node.parent; pathWeight > 0.0f && parent != ~0u; parent = nodes[parent].parent)
+                    pathWeight *= CollectEntry(entries, parent).tween.currentWeight;
+            }
+            else
+            {
+                unsigned size = activeNodeIndices.size();
+                for (; cursor < size; ++cursor)
+                {
+                    unsigned index = activeNodeIndices[cursor];
+                    if (index >= node.firstChild && index < node.firstChild + node.count)
+                    {
+                        first = cursor;
+                        children = 1;
+                        while (++cursor < size && activeNodeIndices[cursor] < node.firstChild + node.count)
+                            ++children;
+                        break;
+                    }
+                }
+                if (children == 1)
+                {
+                    // Reuse a lone child near the end of the active list.
+                    if (first + 2 >= activeNodeIndices.size())
+                    {
+                        float childWeight = entry.tween.currentWeight;
+                        static_cast<BlendTreeNode *>(normal->At(first + base))->weight = childWeight;
+                        *static_cast<unsigned *>(activeNodeIndices.At(first)) = i;
+                    }
+                    else
+                        keepSingleChild = true;
+                }
+            }
+            if (!(pathWeight > 0.0f))
+            {
+                if (children <= 1 && keepSingleChild != true)
+                    continue;
+            }
+            activeNodeIndices.push_back(i);
+            normal->resize(normal->GetSize() + 1);
+            BlendNode &out = normal->Back();
+            out.time = entry.GetPlayhead();
+            out.weight = entry.tween.currentWeight;
+            out.track = entry.clipId;
+            out.firstChild = first + base;
+            out.childCount = children;
+            memcpy(out.sample, &currentScale.x, sizeof(out.sample));
+            maximumWeight = maximumWeight > pathWeight ? maximumWeight : pathWeight;
+        }
+        if (activeNodeIndices.size())
+        {
+            *reinterpret_cast<BlendTreeNode *>(&cachedRootPrefix) = normal->Back();
+            weight = maximumWeight;
+            normal->resize(normal->size() - 1);
+            activeNodeIndices.resize(0);
+            return;
+        }
+        else
+            weight = 0.0f;
+    }
+    else
+        weight = 0.0f;
+    activeNodeIndices.resize(0);
+}
+} // namespace Animation
+
 // FUNCTION: 0x00814FA0
 bool ModelAnimationTree::AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes)
 {
     if (weight > 0)
     {
-        normalNodes->push_back(*reinterpret_cast<BlendTreeNode *>(&unk20));
+        normalNodes->push_back(*reinterpret_cast<BlendTreeNode *>(&cachedRootPrefix));
         return true;
     }
     return false;
@@ -717,11 +870,12 @@ void *ModelAnimationTree::GetTreeHandle(void *out)
 {
     __assume(out != 0);
     volatile int spare = 0;
-    reinterpret_cast<Multithreading::SynchSafePointer<int> *>(out)->CopyFrom(unk8);
+    static_cast<Multithreading::SynchSafePointer<AnimationTree> *>(out)->CopyFrom(treeDefinition);
     return out;
 }
 
 // FUNCTION: 0x00815070
-ModelAnimationTree::ModelAnimationTree() : IModelAnimationTree(), model(0), unk8(0), entries(0), unk50(0)
+ModelAnimationTree::ModelAnimationTree()
+    : IModelAnimationTree(), model(0), treeDefinition(0), entries(0), activeNodeIndices(0)
 {
 }

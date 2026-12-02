@@ -1,38 +1,16 @@
 #include "Renderer/ADSemanticNameAffinity.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
 #include "ECBase/ECString.h"
-
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    void *Get();
-};
-} // namespace SmartData
-
-#include "Stub.h"
-
-class ADSemanticNode
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void *vslot6();
-};
 
 // From src/Rendering/0x0046E350_Renderer_ADSemanticNameAffinity_Matches.cpp
 // FUNCTION: 0x0046E350
 bool Renderer::ADSemanticNameAffinity::Matches(void *node)
 {
-    void *a = ((ADSemanticNode *)node)->vslot6();
-    void *b = ((SmartData::Attribute *)a)->Get();
-    int v = ((Stub *)b)->GetDword_0x3C();
-    if (v == unk4)
+    Graphics::MaterialObjectInstance *m =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    if (m->GetSemantic()->GetId() == unk4)
         return true;
     return false;
 }

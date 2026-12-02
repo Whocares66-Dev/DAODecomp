@@ -20,7 +20,7 @@ GraphicsStructures::ObjectParams::~ObjectParams()
 
 // FUNCTION: 0x00576E90
 GraphicsStructures::ObjectParams::ObjectParams(const ObjectParams &source)
-    : name(source.name), name2(source.name2), unk38(source.unk38), unk3C(source.unk3C), unk40(source.unk40),
+    : name(source.name), name2(source.name2), unk38(source.unk38), unk3C(source.unk3C), groupsMask(source.groupsMask),
       word(source.word), pool(source.pool), meshes(source.meshes)
 {
 }
@@ -32,7 +32,7 @@ GraphicsStructures::ObjectParams &GraphicsStructures::ObjectParams::operator=(co
     name2 = source.name2;
     unk38 = source.unk38;
     unk3C = source.unk3C;
-    unk40 = source.unk40;
+    groupsMask = source.groupsMask;
     word = source.word;
     pool = source.pool;
     static_cast<std::vector<MeshLightmapRecord> &>(meshes) = source.meshes;
@@ -40,6 +40,6 @@ GraphicsStructures::ObjectParams &GraphicsStructures::ObjectParams::operator=(co
 }
 
 // FUNCTION: 0x00578170
-GraphicsStructures::ObjectParams::ObjectParams() : unk38(-1), unk3C(-1), unk40(0), meshes(0)
+GraphicsStructures::ObjectParams::ObjectParams() : unk38(-1), unk3C(-1), groupsMask(0), meshes(0)
 {
 }

@@ -9,7 +9,7 @@ extern unsigned int DAT_00C1D264;
 // FUNCTION: 0x00775C50
 EnableKeyRemappingMessage::EnableKeyRemappingMessage()
 {
-    unk20 = 0;
+    bindingSlot = 0;
 }
 
 // From src/Messaging/0x00775CB0_EnableKeyRemappingMessage_GetType.cpp
@@ -57,7 +57,7 @@ void EnableKeyRemappingMessage::InitType()
 EnableKeyRemappingMessage::EnableKeyRemappingMessage(const EnableKeyRemappingMessage &other)
     : Messages::GameMessage(other), name(other.name)
 {
-    unk20 = other.unk20;
+    bindingSlot = other.bindingSlot;
 }
 
 // From src/Messaging/0x007796A0_EnableKeyRemappingMessage_Create.cpp

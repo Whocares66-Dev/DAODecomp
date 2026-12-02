@@ -1,7 +1,7 @@
 #pragma once
 #include <new>
-struct GASEnvironment;
-struct GASObject;
+class GASEnvironment;
+class GASObject;
 class GASFunctionRef;
 class GASString;
 class GASStringContext;

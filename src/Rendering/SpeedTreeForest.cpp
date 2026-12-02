@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <math.h>
 #include "SpeedTree.h"
@@ -9,6 +9,9 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
@@ -16,6 +19,18 @@
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/LightSlot.h"
 #include "Math/Matrix4x4f.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Renderer/VertexStreamList.h"
+#include "String/String.h"
+#include "GraphicsStructures/BillboardVertex.h"
+#include "Math/VectorUA4f.h"
+
+// The forest destructor inlines the array destructor and calls vector::_Tidy.
+template <> __declspec(nothrow) void std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
+{
+}
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
@@ -31,15 +46,6 @@ extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeIn
 
 namespace
 {
-__declspec(align(16)) struct Vec4f
-{
-    float x, y, z, w;
-};
-
-struct Mat
-{
-    Vec4f r0, r1, r2, r3;
-};
 
 __forceinline int GetLightKind(GraphicsStructures::ILight *light)
 {
@@ -110,14 +116,14 @@ void SpeedTreeForest::UpdateCameraMoved()
         this->drawFlags = flags | 1;
         return;
     }
-    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos);
+    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos.v);
     this->drawFlags = flags & 0xfffffffe;
     float dist = (d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1]) + d.m128_f32[2] * d.m128_f32[2];
     if (dist > 0.001f)
     {
         this->drawFlags |= 1;
     }
-    this->cameraPos = g_speedTreeCameraPosition.v;
+    this->cameraPos.v = g_speedTreeCameraPosition.v;
 }
 
 // FUNCTION: 0x00531F10
@@ -158,12 +164,8 @@ void SpeedTreeForest::UpdateLightProbe()
         }
         else
         {
-            Mat zero;
-            Mat *z = (Mat *)Math::Matrix4x4f::GetZero();
-            *(__m128 *)&zero.r0 = *(__m128 *)&z->r0;
-            *(__m128 *)&zero.r1 = *(__m128 *)&z->r1;
-            *(__m128 *)&zero.r2 = *(__m128 *)&z->r2;
-            *(__m128 *)&zero.r3 = *(__m128 *)&z->r3;
+            Math::Matrix4x4f zero;
+            zero = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetZero());
             SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
         }
 
@@ -263,10 +265,10 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
         {
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-            if (this->unk5E4 != 0)
+            if (this->billboardIndexStream != 0)
             {
-                unsigned short *out = (unsigned short *)dev->LockBuffer(this->unk5E4, 0, count * 12, 1);
-                int ib = reinterpret_cast<int>(dev->LockBuffer(this->unk5E0, 0, 0, 1));
+                unsigned short *out = (unsigned short *)dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1);
+                int ib = reinterpret_cast<int>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
@@ -291,19 +293,19 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
                         }
                     }
                 }
-                dev->UnlockBuffer(this->unk5E0);
-                dev->UnlockBuffer(this->unk5E4);
+                dev->UnlockBuffer(this->billboardVertexStream);
+                dev->UnlockBuffer(this->billboardIndexStream);
             }
         }
     }
     else
     {
-        count = this->unk30;
+        count = this->staticBillboardCount;
     }
     if (0 < count)
     {
         sink->SetElementCount(count * 6);
-        unk5F0->Render(sink, context, reinterpret_cast<void *>(1));
+        billboardMaterial->Render(sink, context, reinterpret_cast<void *>(1));
     }
 }
 
@@ -325,7 +327,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
             ++index;
         } while (index < GetModelGroupCount());
     }
-    unk30 = 0;
+    staticBillboardCount = 0;
     if (total > 0)
     {
         unsigned short id = 0;
@@ -333,7 +335,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
         if (GetModelGroupCount() > 0)
         {
             unsigned short *puVar6 = (unsigned short *)indices;
-            void *out = vertices;
+            BillboardVertex *out = (BillboardVertex *)vertices;
             do
             {
                 ModelGroup *g = GetModelGroupAt(local8);
@@ -353,14 +355,14 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                             *puVar6++ = id;
                             *puVar6++ = uVar5;
                             *puVar6++ = uVar5 + 1;
-                            *(float *)((char *)out + 0x1c) = 1.0f;
-                            *(float *)((char *)out + 0x6c) = 1.0f;
-                            *(float *)((char *)out + 0xbc) = 1.0f;
-                            *(float *)((char *)out + 0x10c) = 1.0f;
-                            unk30 = unk30 + 1;
+                            out[0].attributes[1].w = 1.0f;
+                            out[1].attributes[1].w = 1.0f;
+                            out[2].attributes[1].w = 1.0f;
+                            out[3].attributes[1].w = 1.0f;
+                            staticBillboardCount = staticBillboardCount + 1;
                             indices = (char *)indices + 4;
                             id = id + 4;
-                            out = (char *)out + 0x140;
+                            out += 4;
                         } while ((char *)indices < (char *)vertices);
                     }
                 }
@@ -381,18 +383,18 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 {
     if (this->sink != 0)
     {
-        if (this->unk34 != enable)
+        if (this->staticBillboardsEnabled != enable)
         {
-            this->unk34 = enable;
+            this->staticBillboardsEnabled = enable;
             if (enable)
             {
                 Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-                void *indices = drv->LockBuffer(this->unk5E4, 0, 0, 1);
-                void *vertices = drv->LockBuffer(this->unk5E0, 0, 0, 1);
+                void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, 1);
+                void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, 1);
                 this->FillStaticBillboards(vertices, indices);
-                drv->UnlockBuffer(this->unk5E0);
-                drv->UnlockBuffer(this->unk5E4);
-                this->sink->SetElementCount(this->unk30 * 6);
+                drv->UnlockBuffer(this->billboardVertexStream);
+                drv->UnlockBuffer(this->billboardIndexStream);
+                this->sink->SetElementCount(this->staticBillboardCount * 6);
             }
         }
     }
@@ -407,7 +409,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
     {
         float d = this->cameraBounds_4A0.DistanceSquared(&g_speedTreeCameraPosition);
         this->SetStaticBillboards(d > 0.0f);
-        if (this->allBillboards == 0 && !this->unk34)
+        if (this->allBillboards == 0 && !this->staticBillboardsEnabled)
             return false;
     }
     this->DrawBillboards(context, false);
@@ -418,7 +420,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
 void SpeedTreeForest::DrawModels(void *context)
 {
     UpdateLightProbe();
-    if (!(g_cutoffFade < 1.0f && unk2C == 0))
+    if (!(g_cutoffFade < 1.0f && isPlainForest == 0))
     {
         unsigned int i;
         unsigned int count = modelGroups.size();
@@ -554,7 +556,7 @@ bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
     ModelGroup **groups = GetData(modelGroups);
     bool any = false;
     bool fade;
-    if (!(g_cutoffFade < 1.0f) || unk2C != 0)
+    if (!(g_cutoffFade < 1.0f) || isPlainForest != 0)
         fade = false;
     else
         fade = true;
@@ -663,6 +665,246 @@ void SpeedTreeForest::Render(void *renderContext)
                 this->DrawModels(renderContext);
         }
     }
+}
+
+} // namespace GraphicsStructures
+
+static __forceinline void SetMin(Math::AABB &box, float v)
+{
+    box.min.x = v;
+    box.min.y = v;
+    box.min.z = v;
+    box.UpdateCenter();
+}
+static __forceinline void SetMax(Math::AABB &box, float v)
+{
+    box.max.x = v;
+    box.max.y = v;
+    box.max.z = v;
+    box.UpdateCenter();
+}
+
+// FUNCTION: 0x00535BB0
+GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, bool plainForest)
+    : isPlainForest(plainForest), allBillboards(false), drawDisabled(false), staticBillboardCount(0),
+      staticBillboardsEnabled(false), modelGroups(0), drawFlags(0), lastGroup(0), cameraPos(0, 0, 0), culler(0),
+      stamp350(0), billboardVertexStream(0), billboardIndexStream(0), sink(0), billboardVertexStride(0),
+      billboardMaterial(0), billboardVertexDeclaration(0)
+{
+    SetMin(cameraBounds, 1000000.0f);
+    SetMax(cameraBounds, -1000000.0f);
+    SetMin(cameraBounds_4A0, 1000000.0f);
+    SetMax(cameraBounds_4A0, -1000000.0f);
+    name = n;
+    matA = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    matB = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    Math::Vector4f zero(0, 0, 0);
+    cameraPos.v = zero.v;
+    culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
+}
+
+inline Math::CollisionObject::~CollisionObject()
+{
+}
+
+inline Math::Sphere::~Sphere()
+{
+}
+
+// FUNCTION: 0x00532EF0
+GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
+{
+    if (culler != 0)
+    {
+        delete culler;
+    }
+    culler = 0;
+    if (billboardMaterial != 0)
+    {
+        delete billboardMaterial;
+    }
+    VertexElement *declaration = billboardVertexDeclaration;
+    billboardMaterial = 0;
+    if (declaration != 0)
+    {
+        delete declaration;
+        billboardVertexDeclaration = 0;
+    }
+
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
+    if (billboardVertexStream != 0)
+    {
+        driver->DestroyStream(billboardVertexStream);
+        billboardVertexStream = 0;
+    }
+    if (billboardIndexStream != 0)
+    {
+        driver->DestroyStream(billboardIndexStream);
+        billboardIndexStream = 0;
+    }
+    if (sink != 0)
+    {
+        driver->DestroyBatch(sink);
+        sink = 0;
+    }
+}
+
+namespace SpeedTree
+{
+extern Math::VectorUA4f CameraAngles; // 0x00C31708
+}
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
+static __forceinline void *ParameterName(const ECBase::ECString &name)
+{
+    return const_cast<ECBase::ECString *>(&name);
+}
+
+// FUNCTION: 0x00534230
+void SpeedTreeForest::BuildBillboards(bool all)
+{
+    allBillboards = all;
+    if (GetModelGroupCount() == 0)
+    {
+        return;
+    }
+    unsigned int count = 0;
+    for (unsigned int i = 0; i < GetModelGroupCount(); ++i)
+    {
+        ModelGroup *group = GetModelGroupAt(i);
+        if (!group->model->d58)
+        {
+            count += group->instances.InlineSize();
+        }
+    }
+    if (count == 0)
+    {
+        return;
+    }
+    billboardVertexDeclaration = new VertexElement[6];
+    billboardVertexDeclaration[0].type = 3;
+    billboardVertexDeclaration[0].usage = 0;
+    billboardVertexDeclaration[0].method = 0;
+    billboardVertexDeclaration[0].offset = 0;
+    billboardVertexDeclaration[0].stream = 0;
+    billboardVertexDeclaration[0].usageIndex = 0;
+    billboardVertexDeclaration[1].type = 3;
+    billboardVertexDeclaration[1].usage = 5;
+    billboardVertexDeclaration[1].method = 0;
+    billboardVertexDeclaration[1].offset = 16;
+    billboardVertexDeclaration[1].stream = 0;
+    billboardVertexDeclaration[1].usageIndex = 0;
+    billboardVertexDeclaration[2].type = 3;
+    billboardVertexDeclaration[2].usage = 5;
+    billboardVertexDeclaration[2].method = 0;
+    billboardVertexDeclaration[2].offset = 32;
+    billboardVertexDeclaration[2].stream = 0;
+    billboardVertexDeclaration[2].usageIndex = 1;
+    billboardVertexDeclaration[3].type = 3;
+    billboardVertexDeclaration[3].usage = 5;
+    billboardVertexDeclaration[3].method = 0;
+    billboardVertexDeclaration[3].offset = 48;
+    billboardVertexDeclaration[3].stream = 0;
+    billboardVertexDeclaration[3].usageIndex = 2;
+    billboardVertexDeclaration[4].type = 3;
+    billboardVertexDeclaration[4].usage = 5;
+    billboardVertexDeclaration[4].method = 0;
+    billboardVertexDeclaration[4].offset = 64;
+    billboardVertexDeclaration[4].stream = 0;
+    billboardVertexDeclaration[4].usageIndex = 3;
+    billboardVertexDeclaration[5].stream = -1;
+    billboardVertexStride = GetVertexStride(billboardVertexDeclaration);
+
+    ModelGroup *first = GetModelGroupAt(0);
+    Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+    if (billboardMaterial)
+    {
+        delete billboardMaterial;
+    }
+    billboardMaterial =
+        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(ParameterName(L"SPT_Billboards0")));
+    if (!billboardMaterial)
+    {
+        return;
+    }
+    SpeedTreeModel *model = first->model;
+    billboardMaterial->SetParameter(L"g_vLightDiffuse", *reinterpret_cast<Math::VectorUA4f *>(model->lightDiffuse),
+                                    true);
+    billboardMaterial->SetParameter(L"g_vCameraAngles", SpeedTree::CameraAngles, true);
+    billboardMaterial->SetParameter(L"g_vLightDir", *reinterpret_cast<Math::VectorUA4f *>(model->lightDirection), true);
+    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBNormals"), model->billboardNormals, true);
+    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBBinormals"), model->billboardBinormals, true);
+    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
+    billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_v360TexCoords"), &model->library->billboardTexCoords,
+                                                true);
+    void *irradiance = &modelGroups[0]->model->irradianceParams;
+    billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), irradiance, true);
+    CSpeedTreeRT::SMapBank maps;
+    first->model->GetMapBank(maps);
+
+    ECBase::ECString diffuse(maps.billboardMaps[0]);
+    String::StripPathAndExtension(&diffuse);
+    if (diffuse.size())
+    {
+        billboardMaterial->SetTextureParameter(L"smpDiffuseMap", diffuse);
+    }
+    ECBase::ECString normal(maps.billboardMaps[2]);
+    String::StripPathAndExtension(&normal);
+    if (normal.size())
+    {
+        billboardMaterial->SetTextureParameter(L"smpNormalMap", normal);
+    }
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    if (billboardVertexStream)
+    {
+        Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
+        submit->DestroyStream(billboardVertexStream);
+    }
+    if (billboardIndexStream)
+    {
+        Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
+        submit->DestroyStream(billboardIndexStream);
+    }
+    if (sink)
+    {
+        Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
+        submit->DestroyBatch(sink);
+    }
+    unsigned int vertexCount = count * 4;
+    unsigned int indexCount = count * 6;
+    unsigned short *indices = new unsigned short[indexCount];
+    BillboardVertex *vertices = new BillboardVertex[vertexCount];
+    FillStaticBillboards(vertices, indices);
+    billboardVertexStream = driver->CreateVertexStream(vertices, billboardVertexStride * vertexCount, 3, 1, 0, 0);
+    if (!billboardVertexStream)
+    {
+        delete[] vertices;
+        delete[] indices;
+        return;
+    }
+    billboardIndexStream = driver->CreateIndexStream(indices, indexCount * 2, 3, 0);
+    if (!billboardIndexStream)
+    {
+        Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
+        submit->DestroyStream(billboardVertexStream);
+        billboardVertexStream = 0;
+        delete[] vertices;
+        delete[] indices;
+        return;
+    }
+    Renderer::VertexStreamEntry stream;
+    stream.unk8 = 0;
+    stream.offset = 0;
+    stream.stride = billboardVertexStride;
+    stream.stream = billboardVertexStream;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    streams.push_back(stream);
+    sink = driver->CreateIndexedBatch(billboardIndexStream, &streams, indexCount, 0, 0, 0, 0,
+                                      billboardVertexDeclaration, vertexCount, 0, 0);
+    sink->SetElementCount(staticBillboardCount * 6);
+    delete[] vertices;
+    delete[] indices;
 }
 
 } // namespace GraphicsStructures

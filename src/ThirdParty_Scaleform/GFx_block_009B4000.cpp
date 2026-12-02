@@ -1,12 +1,10 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
 #include <string.h>
 #include <ctype.h>
 
 extern void *PTR_DAT_00C1A930[];
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct RefThing
 {
     int *FUN_00419080();
@@ -119,10 +117,6 @@ struct Outer
 };
 // Cleans up the embedded object at +0x22C, then this object, and returns this.
 
-struct GLock
-{
-    ~GLock();
-};
 struct FUN_0091DA20
 {
     int unk0[2];
@@ -268,36 +262,6 @@ void FUN_009B4C10_Class::FUN_009B4C10(Source *source)
 void *FUN_009B5C70(int index)
 {
     return PTR_DAT_00C1A930[index];
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D00_FUN_009B5D00.cpp
-// FUNCTION: 0x009B5D00
-void __fastcall FUN_009B5D00(RefCountedObj **slots)
-{
-    for (unsigned int i = 0; i < 0x8b; ++i)
-    {
-        RefCountedObj *obj = slots[i];
-        if (--obj->refCount == 0)
-            FUN_009802B0(obj);
-        slots[i] = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D30_FUN_009B5D30.cpp
-// FUNCTION: 0x009B5D30
-Outer *Outer::FUN_009B5D30()
-{
-    inner.FUN_00980930();
-    FUN_009B5C80();
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D50_FUN_009B5D50.cpp
-// FUNCTION: 0x009B5D50
-FUN_0091DA20::~FUN_0091DA20()
-{
-    FUN_009B5D00();
-    reinterpret_cast<GLock *>(reinterpret_cast<char *>(this) + 556)->~GLock();
 }
 
 // From src/ThirdParty_Scaleform/0x009B5D70_FUN_009B5D70.cpp

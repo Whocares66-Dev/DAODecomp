@@ -1,10 +1,4 @@
-class EffectMatcherVector
-{
-  public:
-    EffectMatcherVector(unsigned int count);
-    ~EffectMatcherVector();
-    void PushBack(void *item);
-};
+#include "EffectMatcherVector.h"
 
 class EffectFilter : public EffectMatcherVector
 {
@@ -12,20 +6,13 @@ class EffectFilter : public EffectMatcherVector
     EffectFilter(int param1, int param2, unsigned char param3);
 };
 
-struct EffectFilterRec
-{
-    int param1;
-    int param2;
-    unsigned char param3;
-};
-
 // From src/Scripting/0x006741E0_ScriptBackend_MakeEffectFilter.cpp
 // FUNCTION: 0x006741E0
 EffectFilter::EffectFilter(int param1, int param2, unsigned char param3) : EffectMatcherVector(0)
 {
-    EffectFilterRec rec;
-    rec.param1 = param1;
-    rec.param2 = param2;
-    rec.param3 = param3;
+    EffectMatcherDesc rec;
+    rec.fn = (void *)param1;
+    rec.durationType = param2;
+    rec.flag = param3;
     PushBack(&rec);
 }

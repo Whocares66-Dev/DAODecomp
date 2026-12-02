@@ -7,10 +7,10 @@ extern unsigned int DAT_00C1D264;
 // FUNCTION: 0x00734920
 inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 {
-    unk4 = 0;
+    creatureId = 0;
     unk8 = 0;
-    unkC = 0;
-    unk10 = 0;
+    raceId = 0;
+    rebuildPaperdoll = 0;
 }
 
 // From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp

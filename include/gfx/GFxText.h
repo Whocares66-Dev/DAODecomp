@@ -365,12 +365,10 @@ class GASTextField : public GFxASCharacter
     virtual UPInt GetCompositionStringLength() const = 0;
     virtual void SetCursorInCompositionString(UPInt pos) = 0;
 
-    virtual void SetCompositionStringHighlighting(bool v = true) = 0;
-
-    virtual void HighlightCompositionString(GFxTextIMEStyle::Category) = 0;
     virtual void HighlightCompositionStringText(UPInt posInCompStr, UPInt len, GFxTextIMEStyle::Category) = 0;
 #endif
 
+    virtual GFxFontResource *GetFontResource() = 0;
     virtual GRectF GetCursorBounds(UPInt cursorPos, Float *phscroll = NULL, Float *pvscroll = NULL) = 0;
     virtual UInt32 GetSelectedTextColor() const = 0;
     virtual UInt32 GetSelectedBackgroundColor() const = 0;
@@ -388,7 +386,9 @@ class GASTextFieldObject : public GASObject
     GASTextFieldObject(GASStringContext *psc = 0);
 
   public:
-    GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield);
+    GASTextFieldObject(GASStringContext *psc, GASObject *pprototype);        // 0x009297C0
+    GASTextFieldObject(GASEnvironment *penv);                                // 0x00929890
+    GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield); // 0x00929900
     ~GASTextFieldObject();
 
     virtual ObjectType GetObjectType() const

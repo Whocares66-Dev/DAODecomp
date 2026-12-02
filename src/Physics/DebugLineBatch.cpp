@@ -34,17 +34,17 @@ unsigned int __cdecl GetVertexStride(void *elements);
 void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexElement *out)
 {
     out[0].stream = 0;
-    out[0].unk4 = 0;
-    out[0].unk8 = 2;
+    out[0].offset = 0;
+    out[0].type = 2;
     out[0].usage = 0;
     out[0].usageIndex = 0;
-    out[0].unk14 = 0;
+    out[0].method = 0;
     out[1].stream = 0;
-    out[1].unk4 = 0xc;
-    out[1].unk8 = 4;
+    out[1].offset = 0xc;
+    out[1].type = 4;
     out[1].usage = 10;
     out[1].usageIndex = 0;
-    out[1].unk14 = 0;
+    out[1].method = 0;
     out[2].stream = -1;
 }
 

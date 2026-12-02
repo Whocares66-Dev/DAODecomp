@@ -5,8 +5,8 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
   public:
     CharGenAssignAbilityMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
+        creatureId = 0;
+        abilityId = 0;
         unkC = 0;
     }
     virtual void *GetType();
@@ -24,7 +24,7 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    int unk4;
-    int unk8;
+    unsigned int creatureId;
+    int abilityId; // A negative ID removes the ability.
     int unkC;
 };

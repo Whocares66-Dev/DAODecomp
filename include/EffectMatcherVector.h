@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
 #include "EffectVectorStorage.h"
 
 class CGameEffect;
@@ -47,10 +48,11 @@ struct EffectMatcherDesc
     int durationType;
     unsigned char flag;
 };
-class EffectMatcherVector : public std::vector<void *>
+class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
 {
   public:
-    using std::vector<void *>::_Tidy;
+    bool MatchesAll(CGameEffect *effect); // 0x00A64770
+    using std::vector<EffectMatcher>::_Tidy;
     EffectMatcherVector(unsigned int);
     EffectMatcherVector(EffectMatcher::Fn, int, bool);
     EffectMatcherVector(EffectMatcher::Predicate, int, bool);
@@ -59,4 +61,5 @@ class EffectMatcherVector : public std::vector<void *>
     void PushBack(const EffectMatcher &);
     void PushBack(EffectMatchRule *);
     void PushBackMatcher(void *testFunction, int value, bool flag); // 0x00672E70
+    void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };

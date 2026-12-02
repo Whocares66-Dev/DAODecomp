@@ -21,35 +21,32 @@ int FUN_0042ECA0(int a, int b, int c, int d, int e)
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslFields;
-struct OnlineFeatures;
+struct FeslU09OnlineFeatures;
 typedef void(__thiscall *Callback)(void *, int);
-typedef void (__thiscall OnlineFeatures::*MemberCallback)(void *, int);
-namespace Fesl
+typedef void (__thiscall FeslU09OnlineFeatures::*MemberCallback)(void *, int);
+struct FeslGroupList
 {
-struct FeslDate
-{
-    FeslDate *next;
-    FeslDate *prev;
-    ~FeslDate();
+    FeslGroupList *next;
+    FeslGroupList *prev;
+    ~FeslGroupList();
 };
-} // namespace Fesl
-struct FUN_00424420_Type
+struct FeslU09Type
 {
     int data[16];
-    FUN_00424420_Type();
+    FeslU09Type();
     void Init();
 };
-struct FUN_00433700_Class
+struct FeslU09Class
 {
-    void FUN_00433700(FeslFields *, OnlineFeatures *, MemberCallback, int, int);
+    void FUN_00433700(FeslFields *, FeslU09OnlineFeatures *, MemberCallback, int, int);
 };
 struct Service
 {
-    virtual FUN_00433700_Class *get();
+    virtual FeslU09Class *get();
     virtual void f4();
     virtual void f8();
     virtual void f12();
-    virtual void make(FUN_00424420_Type *, int, int, int, int, int);
+    virtual void make(FeslU09Type *, int, int, int, int, int);
 };
 struct Error
 {
@@ -83,21 +80,21 @@ struct Manager
     virtual void f5c();
     virtual Service *service();
 };
-struct State
+struct FeslU09State
 {
     virtual void f0();
     virtual void f4();
     virtual int state();
 };
 extern Manager *DAT_00C1D9E4;
-State *FUN_0041E260();
+FeslU09State *FUN_0041E260();
 void __fastcall FUN_00438090(int *, int, Callback, int);
 void __fastcall FUN_00437650_dummy();
 void FUN_00432020(void *, int);
-struct OnlineFeatures
+struct FeslU09OnlineFeatures
 {
     char pad[0x94];
-    Fesl::FeslDate date;
+    FeslGroupList groups;
     int unk9c;
     int unka0[16];
     void FUN_0043BE50(int, int, int, int);
@@ -106,10 +103,10 @@ struct OnlineFeatures
 // Clears the pending list and starts a request when the service is ready.
 // From src/ThirdParty_Fesl/0x0043BE50_FUN_0043BE50.cpp
 // FUNCTION: 0x0043BE50
-void OnlineFeatures::FUN_0043BE50(int a, int b, int c, int d)
+void FeslU09OnlineFeatures::FUN_0043BE50(int a, int b, int c, int d)
 {
-    Fesl::FeslDate *p = &date;
-    p->~FeslDate();
+    FeslGroupList *p = &groups;
+    p->~FeslGroupList();
     p->next = p;
     p->prev = p;
     do
@@ -118,10 +115,10 @@ void OnlineFeatures::FUN_0043BE50(int a, int b, int c, int d)
             break;
         if (FUN_0041E260()->state() == 5 || FUN_0041E260()->state() == 4)
         {
-            FUN_00424420_Type request;
+            FeslU09Type request;
             DAT_00C1D9E4->service()->make(&request, a, b, c, d, 0);
-            DAT_00C1D9E4->service()->get()->FUN_00433700((FeslFields *)&request, this, &OnlineFeatures::FUN_0043AF50, 0,
-                                                         10000);
+            DAT_00C1D9E4->service()->get()->FUN_00433700((FeslFields *)&request, this,
+                                                         &FeslU09OnlineFeatures::FUN_0043AF50, 0, 10000);
             request.Init();
             return;
         }

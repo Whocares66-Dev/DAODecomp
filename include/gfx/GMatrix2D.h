@@ -100,7 +100,7 @@ class GMatrix2D : public XMMATRIX2X4
 
     static GMatrix2D Identity;
 
-    GINLINE GMatrix2D();
+    GINLINE GMatrix2D(); // identity
 
     GINLINE GMatrix2D(const GMatrix2D &m);
 
@@ -121,7 +121,7 @@ class GMatrix2D : public XMMATRIX2X4
 
     GINLINE void Reset();
 
-    GEXPORT void Swap(GMatrix2D *pm);
+    GEXPORT void Swap(GMatrix2D *pm); // inline; an out-of-line copy at 0x00402AB0
 
     GEXPORT GMatrix2D &Append(const GMatrix2D &m);  // 0x00977D50
     GEXPORT GMatrix2D &Prepend(const GMatrix2D &m); // 0x00977C90
@@ -146,7 +146,7 @@ class GMatrix2D : public XMMATRIX2X4
 
     GINLINE GMatrix2D &Invert();
 
-    GEXPORT bool IsValid() const;
+    GEXPORT bool IsValid() const; // 0x009778F0
 
     GEXPORT bool DoesFlip() const; // 0x00977BD0
 
@@ -178,7 +178,7 @@ class GMatrix2D : public XMMATRIX2X4
     GINLINE GPointF TransformByInverse(const GPointF &p) const;
     GINLINE void TransformByInverse(Float *x, Float *y) const;
 
-    GEXPORT void EncloseTransform(GRectF *pr, const GRectF &r) const;
+    GEXPORT void EncloseTransform(GRectF *pr, const GRectF &r) const; // 0x00978020
     GINLINE GRectF EncloseTransform(const GRectF &r) const;
 
     GEXPORT void Format(char *pbuffer) const; // 0x00977A80
@@ -333,7 +333,7 @@ GINLINE GMatrix2D GMatrix2D::Rotation(Float r)
     return GMatrix2D(cosa, -sina, sina, cosa, 0.0, 0.0);
 }
 
-void GMatrix2D::PrependScaling(Float sxArg, Float syArg)
+GINLINE void GMatrix2D::PrependScaling(Float sxArg, Float syArg)
 {
     Prepend(Scaling(sxArg, syArg));
 }

@@ -18,25 +18,15 @@ class String;
 namespace ECResMan
 {
 
-// a name list the sources fill (NameList 0x004DFA60, ~NameList 0x004DFAE0,
-// Contains 0x004E66D0, Splice 0x004E6A60)
-class NameList
-{
-  public:
-    NameList(ECBase::ECString name = ECBase::ECString());
-    ~NameList();
-    void Splice(NameList *other);
-    bool Contains(const ECBase::ECString &name);
-
-    std::list<ECBase::ECString> items;
-    ECBase::ECString name;
-};
+class NameList;
 
 // the source's resources by name: Find 0x004CEF10, Remove 0x004CEF80, Add
 // 0x004D0030 (out of line)
 class ResourceMap : public ECBase::ECHashMap<ECBase::ECString *, Resource *>
 {
   public:
+    void GetFirst(Cursor &cursor); // 0x004CD5E0
+    void Advance(Cursor &cursor);  // 0x0084CBF0
     Resource **Find(ECBase::ECString *const &key); // 0x004CEF10: the value's address, or the default's
     void Remove(ECBase::ECString *const &key);     // 0x004CEF80: erases the entry and deletes its resource
     bool Add(ECBase::ECString *const &key, Resource *const &val); // 0x004D0030

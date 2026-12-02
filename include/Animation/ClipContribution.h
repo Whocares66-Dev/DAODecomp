@@ -6,8 +6,9 @@ namespace Animation
 {
 struct ClipContribution
 {
-    char pad00[0x0C];
-    float weight; // +0x0C (CollectActiveClips 0x00814B06)
-    char pad10[0x14 - 0x10];
+    float scale[3];       // +0x00 (CollectActiveClips 0x00814B62)
+    float weight;         // +0x0C (CollectActiveClips 0x00814B06)
+    unsigned short track; // +0x10 (CollectActiveClips 0x00814B5A)
+    unsigned short time;  // +0x12 (CollectActiveClips 0x00814B52)
 };
 } // namespace Animation

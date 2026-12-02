@@ -22,11 +22,11 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
 
         ECBase::ECString name; // +0x00
         ECBase::ECString text; // +0x1C
-        float unk38;
-        unsigned int unk3C;
-        unsigned int unk40;
-        unsigned int unk44;
-        unsigned int unk48;
+        float startWeight;
+        unsigned int playbackFlags;
+        unsigned int firstChildIndex;
+        unsigned int childCount;
+        unsigned int parentIndex;
     };
     // The two NodeVectors are 0x10 bytes apart in the builder constructor.
     class NodeVector : public std::vector<Node>
@@ -80,7 +80,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     NodeVector nodesB;                            // +0x18
     ECBase::ECDynArray<unsigned int> nodeIndices; // +0x28
     ECBase::ECString text;                        // +0x38
-    int unk54;                                    // +0x54
+    int xmlElementKind;                           // +0x54
     // All three manager call sites place the builder in a 0x5C-byte stack slot
     // immediately below the /GS cookie.
     char pad58[4];
@@ -97,6 +97,6 @@ typedef char
 typedef char Animation__AnimationTreeBuilder_off_nodeIndices
     [offsetof(Animation::AnimationTreeBuilder, nodeIndices) == 0x28 ? 1 : -1];
 typedef char Animation__AnimationTreeBuilder_off_text[offsetof(Animation::AnimationTreeBuilder, text) == 0x38 ? 1 : -1];
-typedef char
-    Animation__AnimationTreeBuilder_off_unk54[offsetof(Animation::AnimationTreeBuilder, unk54) == 0x54 ? 1 : -1];
+typedef char Animation__AnimationTreeBuilder_off_xmlElementKind
+    [offsetof(Animation::AnimationTreeBuilder, xmlElementKind) == 0x54 ? 1 : -1];
 typedef char Animation__AnimationTreeBuilder_size[sizeof(Animation::AnimationTreeBuilder) == 0x5C ? 1 : -1];

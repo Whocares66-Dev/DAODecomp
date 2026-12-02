@@ -235,11 +235,12 @@ bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData *message)
     GUI::GUICredits *scene = static_cast<GUI::GUICredits *>(g_clientExoApp->GetGUISystem()->Scene(0x3e));
     if (scene != 0)
     {
-        if (msg.unk4 < memberB8.InlineSize())
+        if (msg.creditsFileIndex < memberB8.InlineSize())
         {
-            reinterpret_cast<ECBase::ECString &>(scene->credits) = *(ECBase::ECString *)memberB8.At(msg.unk4);
+            reinterpret_cast<ECBase::ECString &>(scene->credits) =
+                *(ECBase::ECString *)memberB8.At(msg.creditsFileIndex);
             SoundManager *sm = SoundManager::Get();
-            sm->music->creditsUseChargenTrack = msg.unk4 != 0;
+            sm->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
             static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem())->ShowAndPushScene(0x3e);
         }
     }

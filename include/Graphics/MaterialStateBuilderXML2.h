@@ -4,7 +4,6 @@
 #include <wchar.h>
 #include <vector>
 #include "ECBase/ECString.h"
-#include "Graphics/MaterialBuilderTemp.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IBuilder.h"
@@ -23,14 +22,6 @@ template <> void std::vector<ECBase::PoolString>::pop_back();
 template <> void std::vector<ECBase::PoolString>::push_back(const ECBase::PoolString &);
 template <> bool std::vector<ECBase::PoolString>::empty() const;
 
-namespace String
-{
-int __cdecl EqualsNoCase(const ECBase::PoolString *,
-                         const ECBase::PoolString &); // 0x00851E00
-int __cdecl EqualsNoCase(const ECBase::PoolString *,
-                         const ECBase::PoolString *); // 0x00851E00
-} // namespace String
-
 namespace Graphics
 {
 class MaterialState;
@@ -45,22 +36,22 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     virtual void CharacterData(const wchar_t *text, int count)
     {
     }
-    virtual void ReadAttributes(unsigned short **attrs);                        // 0x0050DDE0
-    virtual Multithreading::SynchSafePointer<MaterialBuilderTemp> TakeResult(); // 0x0050EFB0
-    MaterialStateBuilderXML2(void *parser, void *device);                       // 0x0050ED30
+    virtual void ReadAttributes(unsigned short **attrs);                  // 0x0050DDE0
+    virtual Multithreading::SynchSafePointer<MaterialState> TakeResult(); // 0x0050EFB0
+    MaterialStateBuilderXML2(void *parser, void *device);                 // 0x0050ED30
 
-    Multithreading::SynchSafePointer<MaterialBuilderTemp> synch; // +0x04
-    std::vector<ECBase::PoolString> lists;                       // +0x0C
-    unsigned char flag1C;                                        // +0x1C
-    void *deviceHandle;                                          // +0x20
-    ECBase::ECString s24;                                        // +0x24
-    ECBase::ECString s40;                                        // +0x40
-    ECBase::ECString s5c;                                        // +0x5C
-    ECBase::ECString s78;                                        // +0x78
-    ECBase::ECString s94;                                        // +0x94
-    int unkB0;                                                   // +0xB0
-    void *xmlParser;                                             // +0xB4
-    unsigned char unkB8;                                         // +0xB8
+    Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
+    std::vector<ECBase::PoolString> lists;                 // +0x0C
+    unsigned char flag1C;                                  // +0x1C
+    void *deviceHandle;                                    // +0x20
+    ECBase::ECString s24;                                  // +0x24
+    ECBase::ECString s40;                                  // +0x40
+    ECBase::ECString s5c;                                  // +0x5C
+    ECBase::ECString s78;                                  // +0x78
+    ECBase::ECString s94;                                  // +0x94
+    int unkB0;                                             // +0xB0
+    void *xmlParser;                                       // +0xB4
+    unsigned char unkB8;                                   // +0xB8
 };
 } // namespace Graphics
 

@@ -2,11 +2,17 @@
 #include "gfx/GFxSelection.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxEditTextCharacter.h"
+#include "gfx/GFxSprite.h"
 
-void FUN_009BE430(const GASFnCall &fn);
+// FUNCTION: 0x009BE430
+void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
 
 // FUNCTION: 0x009BE450
-GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context) : GASCFunctionObject(FUN_009BE430)
+GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
+    : GASCFunctionObject(GASSelectionProto::GlobalCtor)
 {
     GASStringContext *__restrict saved = context;
     GASObjectInterface *__restrict object = this;
@@ -86,4 +92,59 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
         if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
             fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetEndIndex());
     }
+}
+
+// FUNCTION: 0x009BE260
+bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                         const GASPropFlags &flags)
+{
+    if (penv->CheckExtensions())
+    {
+        GFxMovieRoot *proot = penv->GetMovieRoot();
+        if (name == "disableFocusAutoRelease")
+        {
+            proot->DisableFocusAutoRelease = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "alwaysEnableArrowKeys")
+        {
+            proot->AlwaysEnableFocusArrowKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusRolloverEvent")
+        {
+            proot->DisableFocusRolloverEvent = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusKeys")
+        {
+            proot->DisableFocusKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "modalClip")
+        {
+            GFxASCharacter *pch = val.ToASCharacter(penv);
+            if (pch && pch->GetObjectType() == Object_Sprite)
+                proot->SetModalClip(static_cast<GFxSprite *>(pch));
+            else
+                proot->SetModalClip(NULL);
+            return true;
+        }
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
+#pragma inline_depth()
+
+// FUNCTION: 0x009BF040
+void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus, GFxFocusMovedType fmt)
+{
+    GASValueArray params;
+    if (pNewFocus)
+        params.push_back(GASValue(pNewFocus));
+    else
+        params.push_back(GASValue(GASValue::NULLTYPE));
+    params.push_back(GASValue((int)fmt));
+    GFxMovieRoot::ActionEntry *pe = penv->GetMovieRoot()->InsertEmptyAction();
+    pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }

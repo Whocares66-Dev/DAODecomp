@@ -17,6 +17,8 @@ class GWeakPtrProxy;
 #define GFC_REFCOUNT_NORMAL 0x00000000
 #define GFC_REFCOUNT_THREADSAFE 0x00000001
 
+// A pair of reference-count functions; the exe has three static tables
+// (null, normal 0x00418F60/0x00418F70, thread-safe 0x00419120/0x00419130).
 class GRefCountImpl
 {
   public:
@@ -24,6 +26,9 @@ class GRefCountImpl
     void(GFASTCALL *pRelease)(GRefCountBaseImpl *pbase, UInt flags);
 };
 
+// The exe's layout: vptr, RefCount +4, pRefCountImpl +8, pWeakProxy +0xC =
+// 0x10; vftable 1 slot (destructor). pRefCountImpl points at one of the null,
+// normal and thread-safe tables in GRefCount.cpp.
 class GRefCountBaseImpl
 {
   public:
@@ -32,10 +37,10 @@ class GRefCountBaseImpl
 
     mutable GWeakPtrProxy *pWeakProxy;
 
-    GEXPORT GRefCountBaseImpl();
-    GEXPORT GRefCountBaseImpl(GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl = 0);
+    GEXPORT GRefCountBaseImpl();                                                         // 0x00418F90
+    GEXPORT GRefCountBaseImpl(GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl = 0); // 0x00418FD0
 
-    GEXPORT virtual ~GRefCountBaseImpl();
+    GEXPORT virtual ~GRefCountBaseImpl(); // 0x00419020
 
     GINLINE void AddRef()
     {
@@ -45,9 +50,9 @@ class GRefCountBaseImpl
     {
         pRefCountImpl->pRelease(this, flags);
     }
-    GEXPORT bool SetRefCountMode(UInt mode);
+    GEXPORT bool SetRefCountMode(UInt mode); // 0x00419040
 
-    GWeakPtrProxy *CreateWeakProxy() const;
+    GWeakPtrProxy *CreateWeakProxy() const; // 0x00419080
 
     SInt GetRefCount() const
     {
@@ -383,7 +388,7 @@ template <class C> class GWeakPtr
     C *pObject;
 };
 
-template <class C> GWeakPtr<C>::operator GPtr<C>()
+template <class C> inline GWeakPtr<C>::operator GPtr<C>()
 {
     CheckProxy();
     return GPtr<C>(pObject);

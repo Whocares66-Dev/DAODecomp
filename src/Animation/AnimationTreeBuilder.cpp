@@ -24,21 +24,21 @@ AnimationTreeBuilder::Node AnimationTreeBuilder::NodeVector::s_default;
 // FUNCTION: 0x008169F0
 AnimationTreeBuilder::Node::Node(const Node &other) : name(other.name), text(other.text)
 {
-    unk38 = other.unk38;
-    unk3C = other.unk3C;
-    unk40 = other.unk40;
-    unk44 = other.unk44;
-    unk48 = other.unk48;
+    startWeight = other.startWeight;
+    playbackFlags = other.playbackFlags;
+    firstChildIndex = other.firstChildIndex;
+    childCount = other.childCount;
+    parentIndex = other.parentIndex;
 }
 
 // FUNCTION: 0x00816AD0
 AnimationTreeBuilder::Node::Node()
 {
-    unk38 = 0.0f;
-    unk3C = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = -1;
+    startWeight = 0.0f;
+    playbackFlags = 0;
+    firstChildIndex = 0;
+    childCount = 0;
+    parentIndex = -1;
 }
 
 // FUNCTION: 0x00816BA0
@@ -54,9 +54,9 @@ void AnimationTreeBuilder::LinkParents()
 {
     for (int i = 0; (unsigned int)i < nodesA.size(); ++i)
     {
-        for (int j = 0; (unsigned int)j < nodesA.AtOrDefault(i).unk44; ++j)
+        for (int j = 0; (unsigned int)j < nodesA.AtOrDefault(i).childCount; ++j)
         {
-            nodesA.AtOrDefault(nodesA.AtOrDefault(i).unk40 + j).unk48 = i;
+            nodesA.AtOrDefault(nodesA.AtOrDefault(i).firstChildIndex + j).parentIndex = i;
         }
     }
 }
@@ -73,7 +73,7 @@ AnimationTreeBuilder::Node *AnimationTreeBuilder::NodeVector::Back()
 void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
 {
     int i = 0;
-    if (unk54 == 4)
+    if (xmlElementKind == 4)
     {
         while (attrs[i] != 0)
         {
@@ -82,17 +82,17 @@ void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
             if (wcscmp(L"Animation", (const wchar_t *)attrs[i]) == 0)
                 nodesB.Back()->text.Assign((const wchar_t *)attrs[i + 1]);
             if (wcscmp(L"StartWeight", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back()->unk38 = (float)wcstod((const wchar_t *)attrs[i + 1], 0);
+                nodesB.Back()->startWeight = (float)wcstod((const wchar_t *)attrs[i + 1], 0);
             if (wcscmp(L"NoLoop", (const wchar_t *)attrs[i]) == 0)
             {
                 short first = (short)*attrs[i + 1];
                 if (first == L'T' || first == L't')
-                    nodesB.Back()->unk3C |= 1;
+                    nodesB.Back()->playbackFlags |= 1;
             }
             i += 2;
         }
     }
-    if (unk54 == 2)
+    if (xmlElementKind == 2)
     {
         while (attrs[i] != 0)
         {
@@ -131,7 +131,7 @@ void AnimationTreeBuilder::NodeVector::Resize(unsigned int count)
 AnimationTreeBuilder::AnimationTreeBuilder(XMLParser2::IXMLParser *parser)
     : XMLBuilderBase(parser), nodesA(0), nodesB(0), nodeIndices(0)
 {
-    unk54 = 1;
+    xmlElementKind = 1;
 }
 
 // FUNCTION: 0x00817B40
@@ -139,18 +139,18 @@ void AnimationTreeBuilder::StartElement(unsigned short *name, unsigned short **a
 {
     if (wcscmp((const wchar_t *)name, L"ModelAnimationTree") == 0)
     {
-        unk54 = 2;
+        xmlElementKind = 2;
         goto parse;
     }
     if (wcscmp((const wchar_t *)name, L"AnimationTree") == 0)
     {
-        unk54 = 3;
+        xmlElementKind = 3;
         goto parse;
     }
     if (wcscmp((const wchar_t *)name, L"AnimationNode") == 0)
     {
         NodeVector &nodes = nodesB;
-        unk54 = 4;
+        xmlElementKind = 4;
         int count = nodes.Count();
         unsigned int idx = count;
         _ReadWriteBarrier();
@@ -158,7 +158,7 @@ void AnimationTreeBuilder::StartElement(unsigned short *name, unsigned short **a
         int count2 = nodes.Count();
         nodes.Resize(count2 + 1);
         Node *back = nodes.Back();
-        back->unk48 = -1;
+        back->parentIndex = -1;
     }
 parse:
     ParseAttributes(attrs);
@@ -184,20 +184,20 @@ void AnimationTreeBuilder::EndElement(unsigned short *name)
                 NodeVector *a = &nodesA;
                 unsigned int m = a->size();
                 NodeVector *b = &self->nodesB;
-                b->At(i)->unk40 = m;
+                b->At(i)->firstChildIndex = m;
                 while (b->Count() - 1 > i)
                 {
                     a->PushBack(*b->Back());
                     b->Resize(b->Count() - 1);
-                    ++b->AtOrDefault(i).unk44;
+                    ++b->AtOrDefault(i).childCount;
                 }
-                if (b->At(i)->unk44 == 0)
-                    b->At(i)->unk40 = 0;
+                if (b->At(i)->childCount == 0)
+                    b->At(i)->firstChildIndex = 0;
             }
             return;
         }
     }
-    unk54 = 0;
+    xmlElementKind = 0;
 }
 
 static __forceinline void AddStructList(Gff4::Template &schema, unsigned int id, unsigned int index)
@@ -265,11 +265,11 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
         Gff4::FlatRef ref = GetStructListElement(array, i);
         SetStringField(ref, 0xfb8, n.name);
         SetStringField(ref, 0xfb9, n.text);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbb), &n.unk3C);
-        ref.SetFloatField(ref.GetTemplateView().FindFieldById(0xfba), &n.unk38);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbc), &n.unk40);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbd), &n.unk44);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbe), &n.unk48);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbb), &n.playbackFlags);
+        ref.SetFloatField(ref.GetTemplateView().FindFieldById(0xfba), &n.startWeight);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbc), &n.firstChildIndex);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbd), &n.childCount);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbe), &n.parentIndex);
     }
     root.SetOffsetField(root.GetTemplateView().FindFieldById(0xfb5), arrayOffset);
     SetStringField(root, 0xfb6, text);
@@ -290,3 +290,5 @@ bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsig
 }
 
 } // namespace Animation
+
+// FUNCTION: 0x0057F970 XMLParser2::IBuilder::~IBuilder

@@ -1,5 +1,11 @@
 #include "GraphicsStructures/Object.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "Animation/KeyTrack.h"
+#include "GraphicsStructures/ExportValue.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include <math.h>
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/RemoteMaterial.h" // verified class header (tools/adopt.py)
@@ -60,6 +66,9 @@
 #include <wchar.h>
 #include <math.h>
 #include <intrin.h>
+
+// FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
+template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
 
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
@@ -224,6 +233,10 @@ template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 template <> void std::vector<void *>::resize(size_type newSize);
 
 template <> void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
+
+template <> void std::vector<Animation::BlendNode>::resize(size_type newSize);
+
+template <> void std::vector<Animation::ClipContribution>::resize(size_type newSize);
 
 template <> void std::vector<Animation::ModelAnimationTree *>::push_back(Animation::ModelAnimationTree *const &);
 
@@ -415,7 +428,7 @@ __forceinline GraphicsStructures::ExportValue &GetExportValueOrNull(GraphicsStru
 {
     if (index < self->exportValues.InlineSize())
         return self->exportValues.RawFirst()[index];
-    return GraphicsStructures::Object::s_nullExportValue;
+    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
@@ -1793,7 +1806,7 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
         for (unsigned j = 0; (int)j < n; ++j)
         {
             Animation::ModelAnimationTree::Entry *e = &TreeEntries(tree)[j];
-            if (e && e->tween.unk4 > 0.0f && e->alive && e->GetClipLength() > -1.0f)
+            if (e && e->tween.currentWeight > 0.0f && e->alive && e->GetClipLength() > -1.0f)
                 ++count;
         }
     }
@@ -1806,10 +1819,10 @@ void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
 {
     if (phase == 0)
     {
-        unk1F4 = 0;
+        completedPhases = 0;
         return;
     }
-    if (unk1F4 & phase)
+    if (completedPhases & phase)
     {
         return;
     }
@@ -1837,7 +1850,7 @@ void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
         }
         break;
     }
-    unk1F4 = unk1F4 | phase;
+    completedPhases = completedPhases | phase;
 }
 
 // From src/Rendering/0x00546C50_GraphicsStructures_Object_HasAnimationNode.cpp
@@ -1881,8 +1894,8 @@ bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *t
 void GraphicsStructures::Object::ReleaseTrackRow(unsigned slot)
 {
     unsigned row = slot / exportValues.size();
-    if (row < unk19C.size())
-        unk19C[row] = 0;
+    if (row < trackRowsInUse.size())
+        trackRowsInUse[row] = 0;
 }
 
 // From src/Rendering/0x00546EB0_GraphicsStructures_Object_StopAnimationNode.cpp
@@ -1905,8 +1918,7 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const void *treeName, con
     Animation::ModelAnimationTree *tree = FindAnimationTree(*(const ECBase::ECString *)treeName);
     if (tree != 0)
     {
-        const char *name = *(unsigned int *)((char *)nodeName + 0x18) >= 8 ? *(const char **)((char *)nodeName + 4)
-                                                                           : (const char *)nodeName + 4;
+        const wchar_t *name = static_cast<const ECBase::ECString *>(nodeName)->c_str();
         return tree->SetSpeed((void *)(name), speed);
     }
     return false;
@@ -1919,8 +1931,7 @@ bool GraphicsStructures::Object::SeekAnimationNode(const void *treeName, const v
     Animation::ModelAnimationTree *tree = FindAnimationTree(*static_cast<const ECBase::ECString *>(treeName));
     if (tree != 0)
     {
-        const char *name = *(unsigned int *)((char *)nodeName + 0x18) >= 8 ? *(const char **)((char *)nodeName + 4)
-                                                                           : (const char *)nodeName + 4;
+        const wchar_t *name = static_cast<const ECBase::ECString *>(nodeName)->c_str();
         typedef bool(__thiscall * SeekFn)(Animation::ModelAnimationTree *, const void *, float, int);
         return (*reinterpret_cast<SeekFn **>(tree))[0x3C / 4](tree, name, time, flag);
     }
@@ -2477,7 +2488,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
             }
             else
             {
-                e = &s_nullExportValue;
+                e = &ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
             }
             GetExportFootprint(*e, &sys, &oth);
             *ps += sys;
@@ -3030,7 +3041,7 @@ void GraphicsStructures::Object::ResetClipKeyCursors(void *clipEntry)
         int iVar5 = exportValues.InlineSize();
         unsigned __int64 *begin;
         unsigned __int64 *rangeEnd;
-        unk18C.GetRange(&begin, &rangeEnd);
+        clipKeyCursors.GetRange(&begin, &rangeEnd);
         char *p = reinterpret_cast<char *>(begin) + uVar2 * 8;
         char *end = p + iVar5 * 8;
         for (; p < end; p += 8)
@@ -3107,13 +3118,13 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     if (!*name)
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->unk414 == 1)
+            if ((*i)->emitType == 1)
                 (*i)->b410 = true;
     }
     else
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->unk414 == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
+            if ((*i)->emitType == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
                 (*i)->b410 = true;
     }
 }
@@ -3284,7 +3295,7 @@ void GraphicsStructures::Object::RemoveDependent(Dependency *dependency)
 }
 
 // FUNCTION: 0x0054A2E0
-bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, int morphArg)
+bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, bool highLod)
 {
     GraphicsStructuresManager *manager;
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
@@ -3295,7 +3306,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, int mor
     {
         return false;
     }
-    return SetMorph(&morph, morphArg);
+    return SetMorph(&morph, highLod);
 }
 
 // FUNCTION: 0x0054B4A0
@@ -3475,8 +3486,8 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 // FUNCTION: 0x0054CC40
 void GraphicsStructures::Object::ClearAnimationArrays()
 {
-    unk18C.resize(0);
-    unk19C.resize(0);
+    clipKeyCursors.resize(0);
+    trackRowsInUse.resize(0);
     exportValues.resize(0);
     controllers.DeleteAll(false);
     dependencies.DeleteAll(false);
@@ -3503,7 +3514,7 @@ ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstanc
                             ->*reinterpret_cast<ShaderPointerGetter>(&MaterialObjectRef::GetShaderPointer))();
             Graphics::Material *material =
                 reinterpret_cast<Graphics::Material *>(static_cast<Stub *>(sp)->GetDword_0x0());
-            ECBase::ECString *s = material->vf08();
+            ECBase::ECString *s = material->GetName();
             if (s->EqualsNoCase((ECBase::ECString *)name) == true)
             {
                 result.push_back(inst);
@@ -3537,6 +3548,87 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
     return count != 0;
 }
 
+namespace GraphicsStructures
+{
+void *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                         bool flagA, bool flagB, float lifetime);
+void SetColor(Graphics::IBaseObject *object, void *color);
+} // namespace GraphicsStructures
+
+// The world translation is the matrix's last column; the orientation comes
+// from the matrix scaled by the object's uniform scale.
+static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
+                                        Math::Vector4f &place, Quaternion &orientation)
+{
+    Math::Matrix4x4f *matrix =
+        reinterpret_cast<Math::Matrix4x4f *>(static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix());
+    place.x = matrix->row0.w;
+    place.y = matrix->row1.w;
+    place.z = matrix->row2.w;
+    place.w = matrix->row3.w;
+    matrix->ToQuaternion(&orientation.x, owner->scale);
+}
+
+// FUNCTION: 0x0054CE30
+ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::GetBoundingShapeObjects()
+{
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = GetRenderableNodes();
+    Graphics::IRenderableNode *const *data = nodes->GetData();
+    int count = nodes->size();
+    Math::Sphere sphere;
+    Math::AABB bounds;
+    Math::Vector4f place(0, 0, 0, 1);
+    Quaternion orientation(0, 0, 0, 1);
+    if (boundingShapeObjects.empty())
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            if (data[i]->GetKind() == 1)
+            {
+                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
+                if (!mesh->GetMeshChunkFlag_0x1D0())
+                {
+                    boundingShapeObjects.push_back(0);
+                }
+                else
+                {
+                    mesh->GetBounds(&sphere, &bounds);
+                    ReadPlacement(mesh, this, place, orientation);
+                    Graphics::IBaseObject *box = static_cast<Graphics::IBaseObject *>(
+                        CreateBoxPrimitive(&bounds.min, &bounds.max, false, -1, false, false, 10.0f));
+                    // The array stores the IBaseObject subobject address.
+                    Object *shape = reinterpret_cast<Object *>(box);
+                    Math::VectorUA4f color(1, 1, 1, 1);
+                    SetColor(box, &color);
+                    box->SetPlace(&place);
+                    box->SetOrientation(&orientation);
+                    static_cast<Object &>(*box).UpdateTransforms(0);
+                    boundingShapeObjects.push_back(shape);
+                }
+            }
+        }
+    }
+    else
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            if (data[i]->GetKind() == 1)
+            {
+                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
+                if (mesh->GetMeshChunkFlag_0x1D0())
+                {
+                    ReadPlacement(mesh, this, place, orientation);
+                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetPlace(&place);
+                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetOrientation(&orientation);
+                    static_cast<Object *>(reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i]))
+                        ->UpdateTransforms(0);
+                }
+            }
+        }
+    }
+    return &boundingShapeObjects;
+}
+
 // From src/Rendering/0x0054D230_GraphicsStructures_Object_AddAnimationTree.cpp
 // FUNCTION: 0x0054D230
 bool GraphicsStructures::Object::AddAnimationTree(
@@ -3547,7 +3639,7 @@ bool GraphicsStructures::Object::AddAnimationTree(
         return false;
     }
     Animation::AnimationTree *factory = animationTree.Get();
-    bool exists = HasAnimationTree(this, (const wchar_t *)factory->unk14);
+    bool exists = HasAnimationTree(this, factory->treeName);
     if (!exists)
     {
         Animation::ModelAnimationTree *tree = (Animation::ModelAnimationTree *)factory->CreateInstance();
@@ -3585,17 +3677,17 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
     if (count != 0)
     {
         void *key = 0;
-        unsigned int idx = unk19C.IndexOf(key);
+        unsigned int idx = trackRowsInUse.IndexOf(key);
         if (idx == (unsigned int)-1)
         {
-            idx = unk19C.InlineSize();
-            unk19C.resize(unk19C.InlineSize() + 1);
-            unk18C.resize(unk18C.InlineSize() + count);
+            idx = trackRowsInUse.InlineSize();
+            trackRowsInUse.resize(trackRowsInUse.InlineSize() + 1);
+            clipKeyCursors.resize(clipKeyCursors.InlineSize() + count);
         }
-        unk19C[idx] = (void *)1; // the row is in use (the static default is the
-                                 // library's ECDynArray<int>::s_default 0x00C2A8D4)
+        trackRowsInUse[idx] = (void *)1; // the row is in use (the static default is the
+                                         // library's ECDynArray<int>::s_default 0x00C2A8D4)
         idx *= count;
-        tree->BindClip(entry, &exportValues, &unk18C[idx]);
+        tree->BindClip(entry, &exportValues, &clipKeyCursors[idx]);
         static_cast<Animation::ModelAnimationTree::Entry *>(entry)->clipId = (unsigned short)idx;
     }
 }
@@ -3800,8 +3892,8 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         animationTrees[i] = tree;
     }
     source->animationTrees.resize(0);
-    source->unk19C.resize(0);
-    source->unk18C.resize(0);
+    source->trackRowsInUse.resize(0);
+    source->clipKeyCursors.resize(0);
 
     source->ReleaseDependents();
     dependents = source->dependents;
@@ -3937,7 +4029,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void *physicsScene)
 
 // From src/Rendering/0x0054EB20_GraphicsStructures_Object_SetMorph.cpp
 // FUNCTION: 0x0054EB20
-bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, int unused)
+bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, bool highLod)
 {
     bool result = true;
     if (morphPointer->target == 0)
@@ -3957,7 +4049,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     {
         Multithreading::SynchSafePointer<Morph> &source =
             const_cast<Multithreading::SynchSafePointer<Morph> &>(*morphPointer);
-        result = result & node->ApplyMorph(source.Get(), unused, 0);
+        result = result & node->ApplyMorph(source.Get(), highLod, 0);
         for (ObjectNode **cur = ChildrenBegin(node->children); cur != ChildrenEnd(node->children); ++cur)
         {
             pending.push_back(*cur);
@@ -4011,9 +4103,9 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     morph->name = *name;
     morph = morphRef.Get();
     _ReadWriteBarrier();
-    morph->unk90 = *static_cast<const ParameterArray *>(preset);
+    morph->partNames = *static_cast<const ParameterArray *>(preset);
     morph = morphRef.Get();
-    morph->unkA0 = static_cast<const ParameterArray *>(preset)[1];
+    morph->tintFileNames = static_cast<const ParameterArray *>(preset)[1];
     morphRef.Get()->ApplyMaterialParameters(preset);
     transformsPending = true;
     placeChanged = true;
@@ -4398,11 +4490,11 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
       usePointsBuilt(false), headBaseNodeIndex(-1), trackedNode(0), transformsPending(true), forceUpdate(false),
       hasEmitterBindRules(false), place(0.0f, 0.0f, 0.0f, 1.0f), lastPlace(0.0f, 0.0f, 0.0f, 1.0f),
       orientation(0.0f, 0.0f, 0.0f, 1.0f), lastOrientation(0.0f, 0.0f, 0.0f, 1.0f), boundsMin(0.0f, 0.0f, 0.0f),
-      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), unk18C(0), unk19C(0), controllers(0), physicsObject(0),
-      facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), unk1F4(0), dependencies(0), blendNodes(0),
-      overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0), simulatableUserData(0),
-      boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0), isCrustEffect(false),
-      flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
+      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), clipKeyCursors(0), trackRowsInUse(0), controllers(0),
+      physicsObject(0), facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), completedPhases(0),
+      dependencies(0), blendNodes(0), overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0),
+      simulatableUserData(0), boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0),
+      isCrustEffect(false), flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
       boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f), tintColor(0.0f, 0.0f, 0.0f, 0.0f),
       variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1), remoteMaterial(0),
       appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1), roomId2(-1), lightState(0)
@@ -4539,4 +4631,211 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
         }
     }
     return result;
+}
+
+static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
+                                                 unsigned int nodeCount, Animation::ClipContribution *overrides,
+                                                 unsigned int overrideCount, Animation::ClipContribution *additives,
+                                                 unsigned int additiveCount, unsigned __int64 *tracks,
+                                                 unsigned int trackCount, int trackStride,
+                                                 const Math::Vector4f &animationScale, unsigned int trackBase)
+{
+    Animation::Animation &controller = reinterpret_cast<Animation::Animation &>(value);
+    const int scale = reinterpret_cast<int>(&animationScale);
+    switch (value.valueType)
+    {
+    case 0:
+        controller.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                         trackCount, trackStride, scale, trackBase);
+        break;
+    case 1:
+        controller.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                          trackCount, trackStride, scale, trackBase);
+        break;
+    case 2:
+        controller.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount,
+                                            tracks, trackCount, trackStride, scale, trackBase);
+        break;
+    case 3:
+        controller.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                           trackCount, trackStride, scale, trackBase);
+        break;
+    }
+}
+
+// FUNCTION: 0x00549E30
+void GraphicsStructures::Object::UpdateAnimationControllers(double)
+{
+    if (!HasAnimationTrees())
+        return;
+
+    const unsigned int overrideCount = overrideClips.InlineSize();
+    const unsigned int blendCount = blendNodes.InlineSize();
+    const unsigned int additiveCount = additiveClips.InlineSize();
+    if (blendCount > 0)
+    {
+        const unsigned int exportCount = exportValues.InlineSize();
+        for (unsigned int index = 0; index < exportCount; ++index)
+        {
+            UpdateExportController(exportValues[index], blendNodes.Begin(), blendCount, overrideClips.Begin(),
+                                   overrideCount, additiveClips.Begin(), additiveCount, clipKeyCursors.Begin(),
+                                   trackRowsInUse.InlineSize(), exportCount, animationScale, index);
+        }
+        placeChanged = true;
+    }
+}
+
+static __forceinline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
+{
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(end.v, start);
+    return delta;
+}
+
+static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delta, float &length)
+{
+    Math::Vector4f v;
+    v.v = delta.v;
+    length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    Vector3f input(delta.v);
+    return Vector3::Normalized(input);
+}
+
+// FUNCTION: 0x00543910
+unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(void *startPtr, void *endPtr,
+                                                                       int *outVertexIndex, void *outHit)
+{
+    const Math::Vector4f *start = static_cast<const Math::Vector4f *>(startPtr);
+    const Math::Vector4f *end = static_cast<const Math::Vector4f *>(endPtr);
+    *outVertexIndex = -1;
+    float length;
+    Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(*end, start->v), length);
+    unsigned int index = 0;
+    TriggerSubObject *trigger = triggerSubObject;
+    unsigned int count = trigger->points.size;
+    const Math::Vector4f *__restrict loopStart = start;
+    for (; index < count; ++index)
+    {
+        Array<Math::Vector4f> *points = &trigger->points;
+        Math::Vector4f startCopy;
+        startCopy.v = loopStart->v;
+        Math::Vector4f *vertex = &(*points)[index];
+        Math::Vector4f relative;
+        relative.v = _mm_sub_ps(vertex->v, startCopy.v);
+        float t = (direction.x * relative.x + relative.y * direction.y) + relative.z * direction.z;
+        if (!(t < 0.0f) && !(length < t))
+        {
+            Math::Vector4f projectedOffset;
+            projectedOffset.x = t * direction.x;
+            projectedOffset.y = t * direction.y;
+            projectedOffset.z = t * direction.z;
+            Math::Vector4f *candidateVertex = &(*points)[index];
+            Math::Vector4f separation;
+            separation.v = _mm_sub_ps(candidateVertex->v, _mm_add_ps(_mm_load_ps(&startCopy.x), projectedOffset.v));
+            float distance =
+                sqrtf((separation.x * separation.x + separation.y * separation.y) + separation.z * separation.z);
+            if (distance < 0.5f)
+            {
+                *outVertexIndex = static_cast<int>(index);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// attachedObjects' first element as DetachFromPhysicsScene and
+// ReleaseNodePhysicsActor read it: the second default slot when empty
+static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
+    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+{
+    if (objects.InlineSize() != 0)
+        return objects.CheckedAt(0);
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
+}
+
+// FUNCTION: 0x00547780
+bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
+{
+    unsigned i = 0;
+    if (physicsObject != 0)
+    {
+        delete physicsObject;
+    }
+    physicsObject = 0;
+    while (attachedObjects.InlineSize() != 0)
+    {
+        Object *e = FirstAttachedObject(attachedObjects);
+        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+    }
+    for (; i < emitters.InlineSize(); ++i)
+    {
+        ObjectNodeEmitter *em = emitters[i];
+        if (em->emitterBlueprint->flags130 & 1)
+        {
+            em->UnregisterPhysics(physicsScene);
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00547880
+void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
+{
+    physicsObject->ReleaseActor(actor);
+    while (attachedObjects.InlineSize() != 0)
+    {
+        Object *e = FirstAttachedObject(attachedObjects);
+        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+    }
+}
+
+// FUNCTION: 0x0054D4B0
+void GraphicsStructures::Object::BuildClipLists(double)
+{
+    if (HasAnimationTrees() == true)
+    {
+        blendNodes.resize(0);
+        additiveClips.resize(0);
+        overrideClips.resize(0);
+        unsigned i;
+        for (i = 0; i < animationTrees.InlineSize(); ++i)
+            animationTrees[i]->CollectActiveClips(&blendNodes, &overrideClips, &additiveClips, &animationScale);
+        unsigned start = blendNodes.InlineSize();
+        unsigned count = 0;
+        for (i = 0; i < animationTrees.InlineSize(); ++i)
+        {
+            Animation::ModelAnimationTree *tree = animationTrees[i];
+            if (tree->AppendCachedRoot(&blendNodes))
+                ++count;
+        }
+        if (count > 1)
+        {
+            blendNodes.resize(blendNodes.InlineSize() + 1);
+            Animation::BlendNode &node = blendNodes.Back();
+            node.weight = 1.0f;
+            node.firstChild = start;
+            node.childCount = count;
+        }
+        for (i = 0; i < blendNodes.InlineSize(); ++i)
+        {
+            Animation::BlendNode &node = blendNodes[i];
+            float sum = 0.0f;
+            unsigned j;
+            for (j = 0; j < (unsigned)node.childCount; ++j)
+                sum += blendNodes[node.firstChild + j].weight;
+            for (j = 0; j < (unsigned)node.childCount; ++j)
+                blendNodes[node.firstChild + j].weight /= sum;
+        }
+    }
+}
+
+// FUNCTION: 0x0054EA50
+void GraphicsStructures::Object::AddCrustNode(void *crustNode)
+{
+    if (crustMap == 0)
+    {
+        crustMap = new CrustHookMap;
+    }
+    crustMap->AddNode(crustNode);
 }

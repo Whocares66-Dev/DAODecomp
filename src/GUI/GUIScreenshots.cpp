@@ -215,14 +215,14 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
         BoolArray *f = listC.GetValueAddress();
         if ((*f)[i].Get() == 1)
         {
-            req.name8 = *(*a)[i].GetValueAddress();
-            req.unk5C = 0xce9;
-            req.unk60 = 0;
+            req.fileName = *(*a)[i].GetValueAddress();
+            req.resourceType = 0xce9;
+            req.category = 0;
             StringArray *b = listB.GetValueAddress();
-            req.name40 = *(*b)[i].GetValueAddress();
+            req.description = *(*b)[i].GetValueAddress();
             {
                 ECBase::ECString name(L"SCREENSHOTS");
-                req.name24 = *static_cast<const ECBase::ECString *>(ECFileAccess::Aliases::Get()->Find(&name));
+                req.directory = *static_cast<const ECBase::ECString *>(ECFileAccess::Aliases::Get()->Find(&name));
             }
             if (EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req) < 0)
             {

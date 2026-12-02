@@ -1,9 +1,14 @@
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
+#include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
 #include <new>
 #include "Store.h"
+#include "CCParty.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "CCPlaceable.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -15,7 +20,6 @@
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "CResGFF.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
 #include "ResRef.h"
@@ -41,6 +45,7 @@
 #include "CloseStoreMessage.h"
 #include "SetFullScreenGUIMessage.h"
 #include "GUI/InvokeCallbackMessage.h"
+#include "Gff4/FieldIds.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
@@ -63,6 +68,10 @@ __declspec(noinline) ItemRepository **SmartData::Attribute<ItemRepository *,
 }
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
 {
     return this->value;
 }
@@ -217,6 +226,37 @@ template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
 
 // Both Store and CCPlaceable return their ItemPossessor base through this
 // folded override.
+// Out-of-line VC8 template code the exe calls for the close-store lists
+// (the arrays' ECDynArray constructor 0x005D27A0, push_back 0x006F1340,
+// insert 0x006F1160; _Tidy 0x0046C760 is inlined into the destructor).
+template <> void std::vector<CCItem *>::push_back(CCItem *const &);
+template <> std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
+template <> void std::vector<CCItem *>::_Tidy() throw();
+template <> ECBase::ECDynArray<CCItem *>::ECDynArray(unsigned int);
+template <> inline ECBase::ECDynArray<CCItem *>::~ECDynArray()
+{
+}
+__forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
+{
+    unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
+    unsigned int cap = vec.RawFirst() == 0 ? 0 : vec.capacity();
+    if (size < cap)
+    {
+        CCItem **last = vec.RawLast();
+        *last = value;
+        vec.RawLastRef() = last + 1;
+    }
+    else
+    {
+        CCItem **where = vec.RawLast();
+        if (vec.RawFirst() > where)
+            _invalid_parameter_noinfo();
+        std::vector<CCItem *>::iterator it;
+        it._Mycont = &vec;
+        it._Myptr = where;
+        vec.insert(it, value);
+    }
+}
 // FUNCTION: 0x00750EC0
 void *Store::GetItemContainer()
 {
@@ -230,7 +270,7 @@ DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
 int Store::LoadTemplate(void *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         {
@@ -268,16 +308,16 @@ void Store::SaveToStruct(void *saveBlock)
     {
         CCObject::SaveToStruct(block);
         int value = markDown.Get();
-        block->SetInt32(0x3f16, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkDown, &value);
         value = markUp.Get();
-        block->SetInt32(0x3f17, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkUp, &value);
         value = money;
-        block->SetInt32(0x3f18, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreGold, &value);
         value = maxBuyPrice;
-        block->SetInt32(0x3f19, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMaxBuyPrice, &value);
 
         Gff4::BlockRef notBuy;
-        block->GetStructFieldRef(&notBuy, 0x3f1a);
+        block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
         if (notBuy.block != 0)
         {
             notBuy.ResizeList(willNotBuy.size());
@@ -286,7 +326,7 @@ void Store::SaveToStruct(void *saveBlock)
         }
 
         Gff4::BlockRef onlyBuy;
-        block->GetStructFieldRef(&onlyBuy, 0x3f1b);
+        block->GetStructFieldRef(&onlyBuy, Gff4::FieldId::SavegameStoreWillOnlyBuy);
         if (onlyBuy.block != 0)
         {
             onlyBuy.ResizeList(willOnlyBuy.size());
@@ -294,7 +334,7 @@ void Store::SaveToStruct(void *saveBlock)
                 onlyBuy.SetListElementDword(i, (int *)&willOnlyBuy[i]);
         }
 
-        inventory.Get()->SaveItemList(block, 0x3f1c);
+        inventory.Get()->SaveItemList(block, Gff4::FieldId::SavegameStoreItemList);
     }
 }
 
@@ -332,7 +372,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     {
         InventoryFlagGuard guard(2);
         void *defaultValue = 0;
-        CResRef templateRef(blockRef->GetStringById(3, &defaultValue));
+        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, &defaultValue));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);
@@ -528,13 +568,13 @@ int Store::LoadFromStruct(void *saveStruct)
     if (block->block != 0)
     {
         CCObject::LoadFromStruct(block);
-        markDown.Set(ReadDword(block, 0x3f16, markDown.Get()));
-        markUp.Set(ReadDword(block, 0x3f17, markUp.Get()));
-        money = ReadDword(block, 0x3f18, money);
-        maxBuyPrice = ReadDword(block, 0x3f19, maxBuyPrice);
+        markDown.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkDown, markDown.Get()));
+        markUp.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkUp, markUp.Get()));
+        money = ReadDword(block, Gff4::FieldId::SavegameStoreGold, money);
+        maxBuyPrice = ReadDword(block, Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
 
         Gff4::BlockRef notBuy;
-        block->GetStructFieldRef(&notBuy, 0x3f1a);
+        block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
         if (notBuy.block != 0)
         {
             register unsigned int i = 0;
@@ -552,7 +592,7 @@ int Store::LoadFromStruct(void *saveStruct)
         }
 
         Gff4::BlockRef onlyBuy;
-        block->GetStructFieldRef(&onlyBuy, 0x3f1b);
+        block->GetStructFieldRef(&onlyBuy, Gff4::FieldId::SavegameStoreWillOnlyBuy);
         if (onlyBuy.block != 0)
         {
             unsigned int i = 0;
@@ -570,7 +610,7 @@ int Store::LoadFromStruct(void *saveStruct)
         }
 
         ItemRepository **repository = inventory.GetValueAddress();
-        (*repository)->LoadItemList(block, 0x3f1c);
+        (*repository)->LoadItemList(block, Gff4::FieldId::SavegameStoreItemList);
         (*repository)->SetMaxInventorySize(-1);
         return 1;
     }
@@ -641,7 +681,7 @@ bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
     int group = item->stackingGroupId.Get();
     int count = 0;
     location = item->location;
-    ItemIteratorHandle it((ItemContainer *)location);
+    ItemIteratorHandle it((ItemLocation *)location);
     for (;; IteratorNext(it))
     {
         if (!IteratorValid(it))
@@ -657,6 +697,77 @@ bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x007EC8B0
+bool Store::HandleMessage_CloseStoreMessage(const CloseStoreMessage &)
+{
+    ECBase::ECDynArray<CCItem *> bought(0), sold(0);
+    int total;
+    for (ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory.Get())); IteratorValid(it); IteratorNext(it))
+    {
+        if (IteratorCurrent(it)->storeFlag.Get() == 2)
+        {
+            CCItem *item = IteratorCurrent(it);
+            sold.push_back(item);
+        }
+        IteratorCurrent(it)->storeFlag.Set(0);
+    }
+    ItemLocation *container = reinterpret_cast<ItemLocation *>(g_clientExoApp->GetParty()->inventory);
+    for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
+    {
+        if (IteratorCurrent(it)->storeFlag.Get() == 1)
+        {
+            CCItem *item = IteratorCurrent(it);
+            AppendItem(bought, item);
+        }
+        IteratorCurrent(it)->storeFlag.Set(0);
+    }
+    InventoryFlagGuard guard(6);
+    if (EclipseGame::Get())
+    {
+        total = 0;
+        for (unsigned i = 0; i < bought.size(); ++i)
+        {
+            int count = bought[i]->stackSize.Get();
+            total += GetBuyPrice(bought[i], count);
+            ECBase::ECString text;
+            unsigned short baseItem = bought[i]->GetBaseItem();
+            ECBase::ECString::Format(&text, L"%d/%d", bought[i]->stackSize.Get(), baseItem);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMCH', &text, 0);
+        }
+        if (total > 0)
+        {
+            ECBase::ECString text;
+            ECBase::ECString::Format(&text, L"%d", total);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMON', &text, 0);
+        }
+    }
+    for (unsigned i = 0; i < bought.size(); ++i)
+    {
+        RemoveItemFromItsLocation(bought[i], -1);
+    }
+    for (unsigned i = 0; i < bought.size(); ++i)
+    {
+        InventoryFlagGuard flag(16);
+        ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
+        ItemLocation::AddItemTo(bought[i], dest);
+    }
+    for (unsigned i = 0; i < sold.size(); ++i)
+    {
+        RemoveItemFromItsLocation(sold[i], -1);
+    }
+    for (unsigned i = 0; i < sold.size(); ++i)
+    {
+        InventoryFlagGuard flag(16);
+        ItemLocation::AddItemTo(sold[i], inventory.Get());
+    }
+    {
+        ECBase::ECString name(L"Store");
+        SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+        manager->ClearObject(manager->tokens.GetMemberId(&name));
+    }
+    return true;
 }
 
 // FUNCTION: 0x007ECF00
@@ -772,7 +883,7 @@ bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
     {
         int group = item->stackingGroupId.Get();
         int count = 0;
-        ItemIteratorHandle it((ItemContainer *)inventory.Get());
+        ItemIteratorHandle it((ItemLocation *)inventory.Get());
         for (;; IteratorNext(it))
         {
             if (!IteratorValid(it))

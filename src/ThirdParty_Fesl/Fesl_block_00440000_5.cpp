@@ -1,28 +1,20 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <string.h>
 #include <new>
 #include <intrin.h>
+#include "Fesl/FeslDateTime.h"
 
 int __fastcall FUN_00443630(void *, __int64, __int64);
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    FeslDateTime(const FeslDateTime &);
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl4405MemoryReadStream
 {
     int data[2];
     void vfunction8(const char *);
 };
 } // namespace Physics
-struct Record
+struct Fesl4405Record
 {
     char pad0[0x28];
     char text1[32];
@@ -40,16 +32,16 @@ struct FeslAllocator
 };
 namespace eastl
 {
-template <class T, class A> struct vector
+template <class T, class A> struct Fesl4405Vector
 {
     T *first;
     T *last;
     T *end;
     A allocator;
-    vector &FUN_0043FD80(const vector &);
+    Fesl4405Vector &FUN_0043FD80(const Fesl4405Vector &);
 };
 } // namespace eastl
-typedef eastl::vector<Record, FeslAllocator> RecordVector;
+typedef eastl::Fesl4405Vector<Fesl4405Record, FeslAllocator> RecordVector;
 struct RecordMap
 {
     RecordVector records;
@@ -60,20 +52,20 @@ struct RecordMap
         flag = rhs.flag;
     }
 };
-struct Input
+struct Fesl4405Input
 {
     char pad[0x3c];
     int value;
     RecordMap map;
 };
-struct Owner
+struct Fesl4405Owner
 {
     char data[0x3c];
-    Owner *FUN_0043C190(const Input *);
+    Fesl4405Owner *FUN_0043C190(const Fesl4405Input *);
 };
 struct FeslDerived
 {
-    Owner owner;
+    Fesl4405Owner owner;
     int value;
     RecordMap map;
     FeslDerived();
@@ -88,9 +80,9 @@ struct List
 };
 struct FeslLookup
 {
-    Input *FUN_00439C00(const char *);
+    Fesl4405Input *FUN_00439C00(const char *);
 };
-struct Clock
+struct Fesl4405Clock
 {
     virtual void f00();
     virtual void f04();
@@ -108,7 +100,7 @@ struct Service
     virtual void f1c();
     virtual void f20();
     virtual void f24();
-    virtual Clock *f28();
+    virtual Fesl4405Clock *f28();
 };
 struct Manager
 {
@@ -155,7 +147,7 @@ struct RecordList
     RecordList()
     {
         memset(&next, 0, 2 * sizeof(RecordList *));
-        ((Physics::MemoryReadStream *)&allocator)->vfunction8("EASTL list");
+        ((Physics::Fesl4405MemoryReadStream *)&allocator)->vfunction8("EASTL list");
         next = this;
         prev = this;
     }
@@ -184,10 +176,10 @@ struct Derived
     Derived(const Derived &);
 };
 #pragma pack(pop)
-struct Node
+struct Fesl4405Node
 {
-    Node *next;
-    Node *prev;
+    Fesl4405Node *next;
+    Fesl4405Node *prev;
     Derived data;
 };
 struct FeslObject
@@ -200,15 +192,15 @@ struct FeslObject
 };
 // Copies records from the named lookup into the object's list.
 
-namespace Fesl
+// The mapped value at +0x10 of each 0x64-byte group: its 0x88-byte records
+// are the vector at +0x40.
+struct Fesl4405Group
 {
-struct FeslDate
-{
+    char pad[0x40];
+    char *first;
+    char *last;
+    char pad48[0xc];
     void FUN_004407C0();
-};
-} // namespace Fesl
-struct FeslTail10
-{
     void FUN_0043CE70();
 };
 struct FeslAlloc
@@ -222,10 +214,9 @@ struct Elem
     char *last;
     char *cap;
     FeslAlloc alloc;
-    Fesl::FeslDate date;
-    char pad[0x53];
+    Fesl4405Group group;
 };
-struct State
+struct Fesl4405State
 {
     char pad[0xe0];
     Elem *first;
@@ -245,7 +236,7 @@ struct Src
     int pad[9];
     int unk24;
 };
-struct Sink
+struct Fesl4405Sink
 {
     virtual void v0();
     virtual void v1();
@@ -253,7 +244,7 @@ struct Sink
 };
 struct Mid
 {
-    virtual Sink *v0();
+    virtual Fesl4405Sink *v0();
 };
 struct Top
 {
@@ -289,7 +280,7 @@ struct Fesl_Holder
     void FUN_004438B0();
     void FUN_00443B80(Src *, const int *);
 };
-__forceinline int *Dispatch(Sink *s, Src *src, Fesl_Holder *owner, void (Fesl_Holder::*fn)())
+__forceinline int *Dispatch(Fesl4405Sink *s, Src *src, Fesl_Holder *owner, void (Fesl_Holder::*fn)())
 {
     Cb cb(owner, fn);
     s->v2(src, &cb, 0, 10000);
@@ -328,14 +319,14 @@ void *FeslObject::FUN_00440B50()
     FeslDerived &result = *(FeslDerived *)frame.storage;
     result.FeslDerived::FeslDerived();
     FeslLookup *lookup = DAT_00C1D9E4->f3c();
-    Input *input = lookup->FUN_00439C00(key);
+    Fesl4405Input *input = lookup->FUN_00439C00(key);
     if (input)
     {
         result.owner.FUN_0043C190(input);
         result.value = input->value;
         result.map = input->map;
     }
-    for (Record *p = result.map.records.first; p != result.map.records.last;)
+    for (Fesl4405Record *p = result.map.records.first; p != result.map.records.last;)
     {
         Derived &d = *(Derived *)frame.local;
         d.Derived::Derived();
@@ -354,11 +345,11 @@ void *FeslObject::FUN_00440B50()
         }
         if (&p->date)
             d.date = p->date;
-        Node *n = (Node *)head->allocator.FUN_0041CE80(0x80, 0);
+        Fesl4405Node *n = (Fesl4405Node *)head->allocator.FUN_0041CE80(0x80, 0);
         if (&n->data)
             n->data.Derived::Derived(d);
-        n->next = (Node *)head;
-        n->prev = (Node *)head->prev;
+        n->next = (Fesl4405Node *)head;
+        n->prev = (Fesl4405Node *)head->prev;
         head->prev->next = (List *)n;
         head->prev = (List *)n;
         ++p;
@@ -370,23 +361,23 @@ void *FeslObject::FUN_00440B50()
 
 // From src/ThirdParty_Fesl/0x00441010_FUN_00441010.cpp
 // FUNCTION: 0x00441010
-void __fastcall FUN_00441010(State *s)
+void __fastcall FUN_00441010(Fesl4405State *s)
 {
     Elem *p = s->first;
     Elem *end = s->last;
     for (; p != end; ++p)
-        p->date.FUN_004407C0();
+        p->group.FUN_004407C0();
     p = s->first;
     while (p != s->last)
     {
         Elem *next = p + 1;
-        if ((*(char **)((char *)p + 0x54) - *(char **)((char *)p + 0x50)) / 0x88 == 0)
+        if ((p->group.last - p->group.first) / 0x88 == 0)
         {
             if (next < s->last)
                 FUN_00440A60(next, s->last, p);
             --s->last;
             Elem *q = s->last;
-            ((FeslTail10 *)((char *)q + 0x10))->FUN_0043CE70();
+            q->group.FUN_0043CE70();
             int n = q->cap - q->first;
             if (n > 1 && q->first)
                 q->alloc.FUN_0041CEC0(q->first, n);

@@ -7,6 +7,7 @@
 #include "Eclipse/IGraphics.h"
 #include "Gff4/StructReader.h"
 #include "Graphics/ISceneInstance.h"
+#include "IRoomLayout.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
@@ -33,20 +34,20 @@ inline Math::CollisionOutputParameter::~CollisionOutputParameter()
 
 inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
 {
-    f8 = 0.0f;
-    fC = 0.0f;
-    i3C = 0;
-    f10 = 0.0f;
-    i20 = 0;
-    f14 = 0.0f;
-    i24 = 0;
-    f18 = 0.0f;
-    i28 = -1;
+    pointX = 0.0f;
+    pointY = 0.0f;
+    physicsActor = 0;
+    pointZ = 0.0f;
+    collisionMask = 0;
+    normalX = 0.0f;
+    ownerSimulatable = 0;
+    normalY = 0.0f;
+    objectId = -1;
     i2C = 0;
-    f1C = 1.0f;
-    const_cast<int &>(unk4) = 0;
-    i34 = -1;
-    i38 = -1;
+    normalZ = 1.0f;
+    const_cast<int &>(volatileWrittenFields) = 0;
+    roomId = -1;
+    soundMaterial = -1;
     f30 = 0.0f;
 }
 
@@ -78,10 +79,10 @@ template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~E
 World::HitResult::HitResult()
 {
     float zero = 0.0f;
-    unk0 = zero;
-    unk4 = zero;
+    positionX = zero;
+    positionY = zero;
     type = 0;
-    unk8 = zero;
+    positionZ = zero;
     id = -1;
     unk18 = 0;
     unk1C = 0;
@@ -110,7 +111,7 @@ Physics::IPhysicsScene *World::CurrentScene()
 // FUNCTION: 0x00648B70
 void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
 {
-    unsigned int flags = hit->i20;
+    unsigned int flags = hit->collisionMask;
     if (!(flags & 3) && !(flags & 0x20000) && !HasBit(flags, 2))
     {
         if (HasBit(flags, 5) || HasBit(flags, 3))
@@ -118,10 +119,10 @@ void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
             out->type = 1;
         }
     }
-    else if (hit->i28 != -1)
+    else if (hit->objectId != -1)
     {
         out->type = 2;
-        out->id = hit->i28;
+        out->id = hit->objectId;
     }
 }
 
@@ -157,16 +158,16 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
         char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
         if (hitOk != 0)
         {
-            tmp.x = hit.f8;
-            tmp.y = hit.fC;
-            tmp.z = hit.f10;
+            tmp.x = hit.pointX;
+            tmp.y = hit.pointY;
+            tmp.z = hit.pointZ;
             reinterpret_cast<Vector3 *>(&point)->CopyXYZ(&tmp);
             *(__m128 *)out = point.v;
             ClassifyHit(out, &hit);
-            out->unk18 = (char)(~((unsigned int)hit.i20 >> 0x18) & 1);
-            out->unk20 = hit.i24;
-            out->flags = hit.i20;
-            out->unk28[0] = hit.i38;
+            out->unk18 = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
+            out->ownerSimulatable = reinterpret_cast<Physics::ISimulatable *>(hit.ownerSimulatable);
+            out->flags = hit.collisionMask;
+            out->soundMaterial = hit.soundMaterial;
             return true;
         }
     }
@@ -200,7 +201,7 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
             ECBase::ECDynArray<unsigned int> *result = static_cast<ECBase::ECDynArray<unsigned int> *>(ids);
             for (unsigned int i = 0; i < hits.InlineSize(); ++i)
             {
-                unsigned int id = hits[i].i28;
+                unsigned int id = hits[i].objectId;
                 if (result->IndexOf(id) == -1)
                     result->push_back(id);
             }
@@ -259,23 +260,88 @@ int __cdecl World::ObjectScreenX(CCObject *object)
 }
 
 // FUNCTION: 0x00A288E0
-void __stdcall World::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
+void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
 {
     Gff4::TemplateView view;
-    placement->unkB0.unk38 = -1;
+    placement->objectParams.unk38 = -1;
     const wchar_t *fallback = 0;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
-    placement->unkB0.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
-    placement->unk0.unk0 = 0.0f;
-    placement->unk0.unk4 = 0.0f;
-    placement->unk0.unk8 = 0.0f;
+    placement->objectParams.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->transform.positionX = 0.0f;
+    placement->transform.positionY = 0.0f;
+    placement->transform.positionZ = 0.0f;
     Math::VectorUA4f *orientation = new (&view) Math::VectorUA4f(true);
-    placement->unk0.unk10 = orientation->x;
-    placement->unk0.unk14 = orientation->y;
-    placement->unk0.unk18 = orientation->z;
+    placement->transform.orientationX = orientation->x;
+    placement->transform.orientationY = orientation->y;
+    placement->transform.orientationZ = orientation->z;
     fallback = 0;
-    placement->unk0.unk1C = orientation->w;
+    placement->transform.orientationW = orientation->w;
     field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
-    placement->unkB0.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
-    placement->unkB0.pool.Assign(L"-1");
+    placement->objectParams.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->objectParams.pool.Assign(L"-1");
+}
+
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Physics/IPhysicsScene.h"
+
+// FUNCTION: 0x006497A0
+int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math::Vector4f *dir, int mask, bool flag,
+                   Physics::IPhysicsScene *scene)
+{
+    const unsigned capacity = static_cast<unsigned>(maxHits);
+    unsigned count = 0;
+    if (!scene)
+    {
+        scene = CurrentScene();
+        if (!scene)
+            return 0;
+    }
+
+    static ECBase::ECDynArray<Math::CollisionOutputParameter> g_raycastResults(0);
+    g_raycastResults.Reserve(32);
+    if (flag)
+        mask |= 0x20000;
+    scene->RaycastAllRay(&g_raycastResults, &from->x, &dir->x, mask, 0);
+
+    for (unsigned i = 0; i < g_raycastResults.size(); ++i)
+    {
+        Math::CollisionOutputParameter &hit = g_raycastResults[i];
+
+        bool duplicate = false;
+        for (unsigned j = 0; j < count; ++j)
+        {
+            const RaycastHit &prior = results[j];
+            if (prior.objectId != -1 && hit.objectId == prior.objectId &&
+                (!flag || (!(hit.collisionMask & 0x20000) && !(prior.collisionFlags & 0x20000))))
+            {
+                duplicate = true;
+                break;
+            }
+        }
+
+        if (duplicate)
+            continue;
+
+        RaycastHit &result = results[count];
+        Math::Vector4f position;
+        Vector3 xyz;
+        xyz.x = hit.pointX;
+        xyz.y = hit.pointY;
+        xyz.z = hit.pointZ;
+        reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+        result.position.v = position.v;
+        ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
+        result.ownerSimulatable = reinterpret_cast<Physics::ISimulatable *>(hit.ownerSimulatable);
+        result.objectId = hit.objectId;
+        result.unk1C = 0;
+        result.isWalkable = static_cast<unsigned char>(~(hit.collisionMask >> 24) & 1);
+        result.collisionFlags = hit.collisionMask;
+        result.soundMaterial = hit.soundMaterial;
+        if (++count >= capacity)
+            break;
+    }
+
+    g_raycastResults.Clear(false);
+    return count;
 }

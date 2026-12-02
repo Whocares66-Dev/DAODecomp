@@ -24,9 +24,9 @@ void AppearanceCache::AppearanceEntry::Load()
         table->GetIntByRowIndex(rowIndex, 0x9274062d, &i9C.v);
         table->GetIntByRowIndex(rowIndex, 0x88d2a3e7, &iA0.v);
         table->GetIntByRowIndex(rowIndex, 0x744dfb70, &iA4.v);
-        table->GetFloatByRowIndex(rowIndex, 0xd11fce15, &fA8.x);
-        table->GetFloatByRowIndex(rowIndex, 0x9b8a2cbe, &fA8.y);
-        table->GetIntByRowIndex(rowIndex, 0xb6d228cd, &iB0.v);
+        table->GetFloatByRowIndex(rowIndex, 0xd11fce15, &terrainTilt.pitchLimit);
+        table->GetFloatByRowIndex(rowIndex, 0x9b8a2cbe, &terrainTilt.rollLimit);
+        table->GetIntByRowIndex(rowIndex, 0xb6d228cd, &terrainTilt.mode);
     }
 }
 

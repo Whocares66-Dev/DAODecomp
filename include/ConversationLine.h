@@ -20,7 +20,7 @@ class ConversationLine : public SmartData::SmartObject
     ConversationLine(unsigned int speaker_name_strref,
                      unsigned int line_strref); // 0x006ECFE0
     ConversationLine(unsigned int line_strref); // 0x006ED1C0
-    void GetAnimation(unsigned int index);      // 0x007F0050
+    int GetAnimation(unsigned int index);       // 0x007F0050
     bool GetRevertAnim(unsigned int param_2);   // 0x007F00A0
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,

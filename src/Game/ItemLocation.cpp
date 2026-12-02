@@ -20,8 +20,12 @@ extern CClientExoApp *g_clientExoApp;
 
 template <> unsigned int std::vector<CCItem *>::size() const;
 template <> bool std::vector<CCItem *>::empty() const;
-template <> void std::vector<CCItem *>::push_back(CCItem *const &value);
 template <> void std::vector<void *>::push_back(void *const &value);
+
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
 
 static __forceinline bool IterValid(const ItemIteratorHandle &it)
 {
@@ -31,6 +35,11 @@ static __forceinline bool IterValid(const ItemIteratorHandle &it)
 static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+}
+
+static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
+{
+    return it.handle ? static_cast<ItemIteratorImpl *>(it)->CurrentId() : -1;
 }
 
 static __forceinline void IterNext(const ItemIteratorHandle &it)
@@ -162,7 +171,7 @@ ItemLocationKey ItemLocation::FindLocationForOrInvalid(CCItem *item)
 // FUNCTION: 0x007613A0
 CCItem *ItemLocation::FindByTag(const ECBase::ECString &tag)
 {
-    ItemIteratorHandle handle(reinterpret_cast<ItemContainer *>(this));
+    ItemIteratorHandle handle(reinterpret_cast<ItemLocation *>(this));
     while (IterValid(handle))
     {
         CCItem *item = IterCurrent(handle);
@@ -191,7 +200,7 @@ void ItemLocation::SaveEmptyItemList(void *saveStruct, unsigned int fieldId)
 // FUNCTION: 0x007614B0
 void ItemLocation::MakeAllItemsDroppable(int unused)
 {
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
     for (; IterValid(it); IterNext(it))
     {
         if (IterCurrent(it))
@@ -220,7 +229,7 @@ void *ItemLocation::LocationToPosition(void *outVector, void *locationIn)
 int ItemLocation::CountByTag(const ECBase::ECString &tag)
 {
     int count = 0;
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
     while (IterValid(it))
     {
         CCItem *item = IterCurrent(it);
@@ -239,7 +248,7 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
 // FUNCTION: 0x00761720
 void ItemLocation::DestroyAllItems()
 {
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
     for (; IterValid(it); IterNext(it))
     {
         CCItem *item = IterCurrent(it);
@@ -258,7 +267,7 @@ void ItemLocation::AppendItemsTo(void *outVector)
     ECBase::ECDynArray<void *> *out = (ECBase::ECDynArray<void *> *)outVector;
     out->ReserveIfAboveSize(n);
     {
-        ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+        ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
         while (IterValid(it))
         {
             if (IterCurrent(it))
@@ -335,7 +344,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
     ItemMove out;
     out.count = 0;
     {
-        ItemIteratorHandle iter(reinterpret_cast<ItemContainer *>(this));
+        ItemIteratorHandle iter(reinterpret_cast<ItemLocation *>(this));
         while (IterValid(iter))
         {
             if (!noLimit && out.count >= count)
@@ -380,7 +389,7 @@ void ItemLocation::SaveItemList(void *structBuilder, unsigned int listId)
         {
             ECBase::ECDynArray<CCItem *> items(0);
             {
-                ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+                ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
                 while (IterValid(it))
                 {
                     if (it.handle == 0)
@@ -487,6 +496,100 @@ ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem *item, int count)
     return result;
 }
 
+// FUNCTION: 0x00762240
+ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
+{
+    ItemMove result;
+    if (item)
+    {
+        result.key = location;
+        result.item = item;
+        bool skipStacking = (g_inventoryFlags & 1) != 0;
+
+        CCItem *existing = GetItemAt(location);
+        if (!skipStacking && (!existing || (unsigned char)item->CanStack(existing)))
+        {
+            if (existing)
+            {
+                if (existing->MergeStack(item))
+                {
+                    item->ForScript_DestroyObject(0);
+                    result.item = existing;
+                    result.itemChanged = true;
+                    result.success = true;
+                }
+                else
+                {
+                    ItemLocationKey alternative = FindLocationForOrInvalid(result.item);
+                    if (!SameKey(alternative, location))
+                        return TryAddItem(result.item, this, alternative);
+                    if (vf1C())
+                    {
+                        result.item = existing;
+                        result.success = true;
+                        result.itemChanged = true;
+                        result.displaced.push_back(item);
+                    }
+                }
+            }
+
+            if (!result.success)
+            {
+                ItemIteratorHandle it(this);
+                while (IterValid(it))
+                {
+                    CCItem *current = it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+                    if (current)
+                    {
+                        int id = IterCurrentId(it);
+                        if (id != item->CGameObject_data.Get() && (unsigned char)item->CanStack(current) &&
+                            current->MergeStack(item))
+                        {
+                            item->ForScript_DestroyObject(0);
+                            result.item = current;
+                            result.success = true;
+                            result.itemChanged = true;
+                            break;
+                        }
+                    }
+                    IterNext(it);
+                }
+            }
+        }
+
+        if (!result.success)
+        {
+            if (vf1C())
+            {
+                CCItem *occupant = GetItemAt(location);
+                if (occupant)
+                {
+                    if (CanRemoveChecked(occupant))
+                    {
+                        Remove(occupant, -1);
+                        result.displaced.push_back(occupant);
+                    }
+                    else
+                    {
+                        result.success = false;
+                        return result;
+                    }
+                }
+            }
+            AddAt(item, location);
+            result.item = item;
+            result.success = true;
+        }
+
+        result.item->location = this;
+        OnItemAdded(&result);
+        ItemPossessor *possessor = g_clientExoApp->GetItemPossessorById(ownerId);
+        if (possessor)
+            possessor->OnItemAdded(result.item);
+    }
+    return result;
+}
+
 // FUNCTION: 0x00762610
 void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile *file, unsigned int id)
 {
@@ -582,7 +685,7 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
     ECBase::ECDynArray<CCItem *> items(0);
     items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
     {
-        ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(src));
+        ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(src));
         for (; IterValid(it); IterNext(it))
         {
             item = IterCurrent(it);

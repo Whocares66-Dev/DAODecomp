@@ -54,10 +54,10 @@ class CustomCopy
 namespace NXU
 {
 
-class TiXmlNode
+class NXU6TiXmlNode
 {
   public:
-    void CopyTo(TiXmlNode *target) const;
+    void CopyTo(NXU6TiXmlNode *target) const;
     char pad0[0xc];
     int userData;
     char pad1[0x20 - 0x10];
@@ -68,21 +68,21 @@ class TiXmlNode
 
 class TiXmlDocument;
 
-class TiXmlNode
+class NXU6TiXmlNode
 {
   public:
-    virtual ~TiXmlNode()
+    virtual ~NXU6TiXmlNode()
     {
     }
     int unk4[3];
-    TiXmlNode *parent;
+    NXU6TiXmlNode *parent;
     int unk14;
-    TiXmlNode *firstChild;
-    TiXmlNode *lastChild;
+    NXU6TiXmlNode *firstChild;
+    NXU6TiXmlNode *lastChild;
     int unk20;
-    TiXmlNode *prev;
-    TiXmlNode *next;
-    void LinkEndChild(TiXmlNode *node);
+    NXU6TiXmlNode *prev;
+    NXU6TiXmlNode *next;
+    void LinkEndChild(NXU6TiXmlNode *node);
 };
 
 namespace NXU
@@ -308,7 +308,7 @@ NXU::ConvexEntry *NXU::CustomCopy::getConvexMeshDescFromName(const char *name)
 
 // From src/ThirdParty_PhysX/0x008D5F10_NXU_TiXmlNode_CopyTo.cpp
 // FUNCTION: 0x008D5F10
-void NXU::TiXmlNode::CopyTo(TiXmlNode *target) const
+void NXU::NXU6TiXmlNode::CopyTo(NXU6TiXmlNode *target) const
 {
     const char *s = value.data();
     target->value.assign(s, (unsigned)strlen(s));
@@ -317,7 +317,7 @@ void NXU::TiXmlNode::CopyTo(TiXmlNode *target) const
 
 // From src/ThirdParty_PhysX/0x008D5F50_NXU_TiXmlNode_LinkEndChild.cpp
 // FUNCTION: 0x008D5F50
-void TiXmlNode::LinkEndChild(TiXmlNode *node)
+void NXU6TiXmlNode::LinkEndChild(NXU6TiXmlNode *node)
 {
     node->parent = this;
     node->prev = lastChild;

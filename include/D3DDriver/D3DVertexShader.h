@@ -4,7 +4,7 @@
 #include <string>
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "D3DDriver/ShaderParameter.h"
+#include "D3DDriver/ShaderArrayOperations.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "General/Token.h"
@@ -16,24 +16,13 @@ class ShaderConstant;
 } // namespace D3DDriver
 
 template <> ECBase::ECDynArray<D3DDriver::ShaderParameter>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<D3DDriver::ShaderConstant>::ECDynArray(unsigned int count);
-namespace std
-{
-template <> void vector<D3DDriver::ShaderParameter>::_Tidy() throw();
-template <> void vector<D3DDriver::ShaderConstant>::_Tidy() throw();
-} // namespace std
-template <> inline ECBase::ECDynArray<D3DDriver::ShaderParameter>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<D3DDriver::ShaderConstant>::~ECDynArray()
-{
-}
-
+#ifndef __D3DX9CORE_H__
 struct ID3DXBuffer : IUnknown
 {
     virtual void *__stdcall GetBufferPointer();
     virtual unsigned long __stdcall GetBufferSize();
 };
+#endif
 
 #include "Graphics/Shader.h"
 namespace Graphics
@@ -48,7 +37,7 @@ class VertexShader : public Shader
     virtual ~VertexShader()
     {
     }
-    virtual void vf04();
+    virtual int vf04();
     virtual void *GetParameterByName(const char *) = 0;
     virtual void SetParameterData(D3DDriver::ShaderParameter *, unsigned int, unsigned int) = 0;
     virtual void SetParameterBool(unsigned int, int) = 0;
@@ -58,7 +47,7 @@ class VertexShader : public Shader
     virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
     virtual bool IsValid() const = 0;
     virtual void GetMemoryFootprint(void *) = 0;
-    virtual void vf2C() = 0;
+    virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
 };
 } // namespace Graphics
 
@@ -80,7 +69,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual void SetParameterScalar(unsigned int, unsigned int);
     virtual bool IsValid() const;
     virtual void GetMemoryFootprint(void *);
-    virtual void vf2C();
+    virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetFloatConstant(ShaderParameter *, unsigned int, unsigned int);
@@ -91,18 +80,15 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     void SetFloatConstant(unsigned int, unsigned int, int);
     void SetFloatConstant(int, int, int);
 
-    ID3DXBuffer *unk14;
+    ID3DXBuffer *compiledBytecode;
     IDirect3DVertexShader9 *shader;
     bool unk1C;
     IDirect3DDevice9 *device;
-    union {
-        D3DStateCache *unk24;
-        D3DStateCache *stateCache;
-    };
+    D3DStateCache *stateCache;
     ECBase::ECDynArray<ShaderParameter> params;
-    ECBase::PoolCharString unk38;
-    ECBase::PoolCharString unk54;
-    bool unk70;
+    ECBase::PoolCharString entryPoint;
+    ECBase::PoolCharString shaderProfile;
+    bool usesShaderSource;
     void *bytecodeCopy;
     ECBase::ECDynArray<ShaderConstant> constants;
 };

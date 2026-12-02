@@ -31,9 +31,13 @@ class GASRectangleObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASRectangleObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
-    GASRectangleObject(GASEnvironment *penv);
+    GASRectangleObject(GASEnvironment *penv); // 0x009A7A00
 
     virtual ObjectType GetObjectType() const
     {

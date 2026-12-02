@@ -34,35 +34,6 @@ GASValue *GASObjectInterface_00931810::FUN_00931810(GASValue *out, GASEnvironmen
     return out;
 }
 
-struct RCPtr
-{
-    int *p;
-    void Assign(const RCPtr &other);
-};
-
-struct ScaleformObject
-{
-    int unk0[9];
-    RCPtr unk24;
-    int unk28;
-    volatile int state2C;
-    unsigned char unk30;
-    bool FUN_0094F7C0(RCPtr *source, int *outValue, unsigned char *outByte);
-};
-
-// From src/ThirdParty_Scaleform/0x0094F7C0_FUN_0094F7C0.cpp
-// FUNCTION: 0x0094F7C0
-bool ScaleformObject::FUN_0094F7C0(RCPtr *source, int *outValue, unsigned char *outByte)
-{
-    int state = state2C;
-    if (state != 1)
-        return false;
-    source->Assign(unk24);
-    *outValue = unk28;
-    *outByte = unk30;
-    return true;
-}
-
 #include "gfx/GFxShapeWithStyles.h"
 #include "gfx/GRefCount.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)

@@ -67,7 +67,6 @@ class ContentManager : public SmartData::SmartObject
     void RemoveDownloadingContent(void *contentId);                         // 0x004AB7C0
     void SelectPurchaseOffer(void *offerId);                                // 0x004AB430
     void SetWalletBalance(int value);                                       // 0x004A9550
-    bool ShowInstallContentPopup();                                         // 0x004B2CE0
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,
                                bool refresh); // 0x004B07C0
@@ -121,10 +120,10 @@ class ContentManager : public SmartData::SmartObject
         field_0x1CC; // +0x1CC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x1DC;                       // +0x1DC
-    char field_0x1EC;                      // +0x1EC
-    char pad_01ED[0x3];                    // +0x1ED nothing proves a field here
-    std::vector<unsigned int> field_0x1F0; // +0x1F0
+        field_0x1DC;                              // +0x1DC
+    char field_0x1EC;                             // +0x1EC
+    char pad_01ED[0x3];                           // +0x1ED nothing proves a field here
+    ECBase::ECDynArray<unsigned int> field_0x1F0; // +0x1F0
 };
 typedef char ContentManager_off_field_0x58[offsetof(ContentManager, field_0x58) == 0x58 ? 1 : -1];
 typedef char ContentManager_off_field_0x68[offsetof(ContentManager, field_0x68) == 0x68 ? 1 : -1];

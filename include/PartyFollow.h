@@ -18,8 +18,9 @@ class PartyFollow
     float GetSlotLength(int slot);                                  // 0x00760520
     bool LeaderPerceives(CCCreature *leader, CCCreature *follower); // 0x00760940
     PartyFollow();                                                  // 0x007607F0
-    void ResetCatchUp(CCParty *party);                              // 0x00760C60
-    void SetCatchUp(CCCreature *leader, CCCreature *follower);      // 0x00760460
+    ~PartyFollow();                    // 0x005BDCF0, folded empty destructor called by CCParty at 0x0063BC32
+    void ResetCatchUp(CCParty *party); // 0x00760C60
+    void SetCatchUp(CCCreature *leader, CCCreature *follower); // 0x00760460
     bool ShouldMove(CCCreature *follower, CCCreature *leader,
                     int slot); // 0x00760980
     static void __cdecl SlotLocation(unsigned int objectId, float *leaderPos, float *leaderDir, int slot,

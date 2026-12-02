@@ -1,18 +1,7 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsManager.h"
 
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    static PhysicsManager *Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void Lock(int);
-    virtual void Unlock();
-};
-} // namespace Physics
 namespace Physics
 {
 struct Vec3
@@ -69,16 +58,16 @@ void Physics::PhysicsControllerCapsule::GetMemoryFootprint(int *size, int *extra
 void Physics::PhysicsControllerCapsule::QueueRelease()
 {
     scene->QueueControllerRelease(this);
-    flag0C = 0;
-    flag0D = 0;
-    flag0E = 0;
+    collidingDown = 0;
+    collidingSides = 0;
+    collidingUp = 0;
 }
 
 // From src/Physics/0x00837D00_Physics_PhysicsControllerCapsule_SetCollision.cpp
 // FUNCTION: 0x00837D00
 void Physics::PhysicsControllerCapsule::SetCollision(unsigned char enabled)
 {
-    flag0F = enabled;
+    collisionEnabled = enabled;
     shape->SetCollision(enabled);
 }
 
@@ -86,18 +75,18 @@ void Physics::PhysicsControllerCapsule::SetCollision(unsigned char enabled)
 // FUNCTION: 0x00837D20
 bool Physics::PhysicsControllerCapsule::GetCollision(int a0)
 {
-    return unkF;
+    return isCollisionEnabled;
 }
 
 // From
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp
 // FUNCTION: 0x00837D60
 Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, IPhysicsControllerShape *sh)
-    : scene(s), shape(sh), flag0C(1), flag0F(1)
+    : scene(s), shape(sh), collidingDown(1), collisionEnabled(1)
 {
-    flag0D = 0;
-    flag0E = 0;
-    void **slot = (void **)sh->vf30();
+    collidingSides = 0;
+    collidingUp = 0;
+    void **slot = (void **)sh->GetUserData();
     *slot = this;
 }
 
@@ -109,7 +98,7 @@ void Physics::PhysicsControllerCapsule::SetStepOffset(float offset)
     scene->mutex.Lock(-1);
     PhysicsManager *m = PhysicsManager::Get();
     m->Lock(1);
-    shape->vf1C(offset);
+    shape->SetStepOffset(offset);
     PhysicsScene *s = scene;
     m = PhysicsManager::Get();
     m->Unlock();
@@ -121,7 +110,7 @@ void Physics::PhysicsControllerCapsule::SetStepOffset(float offset)
 // FUNCTION: 0x00837E20
 void Physics::PhysicsControllerCapsule::ReportSceneChanged()
 {
-    shape->vf2C();
+    shape->ReportSceneChanged();
     PhysicsScene *s = scene;
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -135,7 +124,7 @@ float Physics::PhysicsControllerCapsule::GetRadius()
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    float r = shape->vf38();
+    float r = shape->GetRadius();
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -180,7 +169,7 @@ bool Physics::PhysicsControllerCapsule::SetHeight(float h)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(true);
-    bool ok = shape->vf48(h);
+    bool ok = shape->SetHeight(h);
     PhysicsScene *s = scene;
     PhysicsManager *mgr2 = PhysicsManager::Get();
     mgr2->Unlock();
@@ -196,7 +185,7 @@ void Physics::PhysicsControllerCapsule::SetUserObject(void *userObject)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    shape->vf30()->sub.SetDword_0x4(userObject);
+    shape->GetUserData()->sub.SetDword_0x4(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -211,7 +200,7 @@ void *Physics::PhysicsControllerCapsule::GetUserObject()
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    Holder *h = shape->vf30();
+    Holder *h = shape->GetUserData();
     void *result = h->sub.GetDword_0x4();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
@@ -227,7 +216,7 @@ void Physics::PhysicsControllerCapsule::SetActorUserData(void *userData)
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(1);
-    ActorUserData *d = (ActorUserData *)shape->vf18();
+    ActorUserData *d = (ActorUserData *)shape->GetActor();
     d->userData = userData;
     PhysicsScene *s = scene;
     Physics::PhysicsManager::Get()->Unlock();
@@ -242,7 +231,7 @@ void Physics::PhysicsControllerCapsule::SetActorGroup(int group)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    Physics::CapsuleNxActor *actor = shape->vf18();
+    Physics::CapsuleNxActor *actor = shape->GetActor();
     actor->SetActorGroup(group);
     Physics::PhysicsScene *s = scene;
     mgr = Physics::PhysicsManager::Get();
@@ -263,7 +252,7 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    MaskSource *src = (MaskSource *)shape->vf18();
+    MaskSource *src = (MaskSource *)shape->GetActor();
     MaskHolder *holder = src->GetMaskHolder();
     holder->target->SetGroupsMaskBits(&args);
     PhysicsScene *s = scene;
@@ -277,7 +266,7 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
 // FUNCTION: 0x00838220
 bool Physics::PhysicsControllerCapsule::IsCollidingSides()
 {
-    return unkD;
+    return isCollidingSides;
 }
 
 // From
@@ -285,7 +274,7 @@ bool Physics::PhysicsControllerCapsule::IsCollidingSides()
 // FUNCTION: 0x00838230
 bool Physics::PhysicsControllerCapsule::IsCollidingUp()
 {
-    return unkE;
+    return isCollidingUp;
 }
 
 // From src/Physics/0x00838240_Physics_PhysicsControllerCapsule_Move.cpp
@@ -293,7 +282,7 @@ bool Physics::PhysicsControllerCapsule::IsCollidingUp()
 void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
                                              unsigned int *a6)
 {
-    if (flag0F != 0)
+    if (collisionEnabled != 0)
     {
         Vec3 tmp;
         FilterData f;
@@ -311,10 +300,10 @@ void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3
         scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask *>(&f),
                           *reinterpret_cast<const NxGroupsMask *>(&f));
         scene->PushFilterOps(0, 0, 0);
-        shape->vf04(ToNxVec3((float *)&tmp, p), a2, a3, a4, a5, &f.a);
-        flag0C = (*a4 >> 2) & 1;
-        flag0D = *a4 & 1;
-        flag0E = (*a4 >> 1) & 1;
+        shape->Move(ToNxVec3((float *)&tmp, p), a2, a3, a4, a5, &f.a);
+        collidingDown = (*a4 >> 2) & 1;
+        collidingSides = *a4 & 1;
+        collidingUp = (*a4 >> 1) & 1;
         scene->PopFilter();
         scene->PopFilterOps();
     }
@@ -344,7 +333,7 @@ float *Physics::PhysicsControllerCapsule::GetDebugPosition(float *dst)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    int *src = shape->vf14();
+    int *src = shape->GetDebugPosition();
     DebugPosBuf buf;
     buf.d0 = src[0];
     buf.d1 = src[1];
@@ -381,7 +370,7 @@ void Physics::PhysicsControllerCapsule::SetInteraction(int value)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    shape->vf24(value);
+    shape->SetInteraction(value);
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();
@@ -410,7 +399,7 @@ void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxObject *body = (CapsuleNxObject *)shape->vf18();
+    CapsuleNxObject *body = (CapsuleNxObject *)shape->GetActor();
     CapsuleNxObject *obj = *body->GetHandle();
     obj->SetFlag(7, trigger);
     PhysicsScene *s = scene;
@@ -426,16 +415,16 @@ void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxActor *actor = shape->vf18();
+    CapsuleNxActor *actor = shape->GetActor();
     IPhysicsShape **shapes;
-    unsigned int count = actor->vf4C();
-    actor = shape->vf18();
-    shapes = actor->vf50();
+    unsigned int count = actor->GetNbShapes();
+    actor = shape->GetActor();
+    shapes = actor->GetShapes();
     unsigned int i;
     i = count;
     while (i--)
     {
-        shapes[i]->vf08(arg);
+        shapes[i]->SetGroup(arg);
     }
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();

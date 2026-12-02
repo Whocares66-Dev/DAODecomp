@@ -58,6 +58,8 @@ class CameraControllerBase
     void UpdateTargetHeight(float dt);                          // 0x007EEA70
     float Zoom();                                               // 0x007EE7E0
 
+    static float s_inputCurveGainA; // 0x00C11C28
+    static float s_inputCurveGainB; // 0x00C11C2C
     static const float s_noTargetHeight;
 
   private:

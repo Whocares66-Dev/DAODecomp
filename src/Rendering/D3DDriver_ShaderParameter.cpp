@@ -1,4 +1,7 @@
 #include "D3DDriver/ShaderParameter.h"
+#include <string.h>
+
+#pragma function(memcpy)
 
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int count);
@@ -11,7 +14,92 @@ template <> inline ECBase::ECDynArray<D3DDriver::ShaderMember>::~ECDynArray()
 {
 }
 
+template <> std::vector<unsigned char> &std::vector<unsigned char>::operator=(const std::vector<unsigned char> &);
+template <>
+std::vector<D3DDriver::ShaderMember> &std::vector<D3DDriver::ShaderMember>::operator=(
+    const std::vector<D3DDriver::ShaderMember> &);
 template <> std::string &std::string::assign(const std::string &, std::string::size_type, std::string::size_type);
+
+static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
+{
+    dst[0] = (*source)[column];
+    dst[1] = (*source)[column + 4];
+    dst[2] = (*source)[column + 8];
+    dst[3] = (*source)[column + 12];
+}
+
+// FUNCTION: 0x008711C0
+unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns,
+                                                unsigned elements, unsigned *bytes, int memberKind)
+{
+    if (memberKind == 2)
+    {
+        CopyColumn(dst, source, 0);
+        CopyColumn(dst + 4, source, 1);
+        CopyColumn(dst + 8, source, 2);
+        CopyColumn(dst + 12, source, 3);
+        *source += 16;
+        return 4;
+    }
+
+    if (rows == 1 && elements == rows)
+    {
+        memcpy(dst, *source, columns * 4);
+        *source += columns;
+        *bytes -= columns * sizeof(unsigned);
+        return (columns - 1) / 4 + 1;
+    }
+
+    unsigned registersWritten = 0;
+    if (columns < 4)
+    {
+        const unsigned stride = kind == 3 ? 1 : 4;
+        for (unsigned element = 0; element < elements; ++element)
+        {
+            for (unsigned r = 0; r < rows; ++r)
+            {
+                if (columns > 0)
+                {
+                    unsigned *cursor = dst + registersWritten * stride;
+                    for (unsigned c = columns; c > 0; --c)
+                    {
+                        *cursor++ = **source;
+                        ++*source;
+                        *bytes -= sizeof(unsigned);
+                    }
+                }
+                ++registersWritten;
+                if (*bytes <= 0)
+                    return registersWritten;
+            }
+        }
+    }
+    else
+    {
+        unsigned wordCount = rows * columns;
+        unsigned registers = (wordCount - 1) / 4 + 1;
+        unsigned element = 0;
+        if (elements > 0)
+        {
+            do
+            {
+                memcpy(dst, *source, wordCount * 4);
+                unsigned *remaining = bytes;
+                *source += wordCount;
+                dst += registers * 4;
+                registersWritten += registers;
+                *remaining -= wordCount * sizeof(unsigned);
+                if (*remaining <= 0)
+                {
+                    return registersWritten;
+                }
+                ++element;
+            } while (element < elements);
+        }
+    }
+
+    return registersWritten;
+}
 
 // FUNCTION: 0x00871690
 void *D3DDriver::ShaderParameter::PackData(unsigned param_1, unsigned param_2, unsigned *param_3)
@@ -41,7 +129,7 @@ D3DDriver::ShaderParameter::~ShaderParameter()
 
 // FUNCTION: 0x00872D50
 D3DDriver::ShaderParameter::ShaderParameter()
-    : kind(0), registerIndex(0), registerCount(0), unk28(0), v2c(0), members(0)
+    : kind(0), registerIndex(0), registerCount(0), parameterShape(0), v2c(0), members(0)
 {
 }
 
@@ -52,7 +140,7 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     kind = source.kind;
     registerIndex = source.registerIndex;
     registerCount = source.registerCount;
-    unk28 = source.unk28;
+    parameterShape = source.parameterShape;
     static_cast<std::vector<unsigned char> &>(v2c) = source.v2c;
     static_cast<std::vector<ShaderMember> &>(members) = source.members;
 }

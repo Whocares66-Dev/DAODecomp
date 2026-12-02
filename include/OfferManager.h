@@ -54,11 +54,11 @@ class OfferManager
     ~OfferManager();                                       // 0x004A2AE0
     bool ReleaseOfferSource(const ECBase::ECString &name); // 0x00497A30
     void GetDecodedOfferText(const Offer *offer,
-                             ECBase::ECString &outText); // 0x0049A640
-    void ParseEntitlementListResponse(void *xmlText);    // 0x0049E6D0
-    void ReleaseAllOfferSources();                       // 0x004A2BA0
-    bool LoadOffers();                                   // 0x004A3D40
-    bool RegisterAddInSources();                         // 0x0049AA90
+                             ECBase::ECString &outText);                // 0x0049A640
+    void ParseEntitlementListResponse(const ECBase::ECString *xmlText); // 0x0049E6D0
+    void ReleaseAllOfferSources();                                      // 0x004A2BA0
+    bool LoadOffers();                                                  // 0x004A3D40
+    bool RegisterAddInSources();                                        // 0x0049AA90
 
     ECBase::ECDynArray<AddInItem> addIns0; // +0x0
     ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear
@@ -67,14 +67,15 @@ class OfferManager
     ECBase::ECDynArray<unsigned int> u40;  // +0x40
     ECBase::ECDynArray<unsigned int> u50;  // +0x50
     ECBase::ECDynArray<unsigned int> u60;  // +0x60
-    ECBase::ECDynArray<Offer> offers70;    // +0x70
+    ECBase::ECDynArray<Offer> offers;      // +0x70
     ECBase::ECDynArray<Offer> offers80;    // +0x80
-    unsigned char unk90;                   // +0x90
-    unsigned char unk91;                   // +0x91
-    char pad_0092[0x6];                    // +0x92 nothing proves a field here
-    unsigned char unk98;                   // +0x98
-    unsigned char unk99;                   // +0x99
-    unsigned char unk9A;                   // +0x9A
+    unsigned char addInTelemetryPending;   // +0x90
+    unsigned char offerAlertPending;       // +0x91
+    char pad_0092[2];
+    int unk94;                     // +0x94 entitlement response status
+    unsigned char sourcesReleased; // +0x98
+    unsigned char offersLoaded;    // +0x99
+    unsigned char unk9A;           // +0x9A
 };
 typedef char OfferManager_off_addIns0[offsetof(OfferManager, addIns0) == 0x0 ? 1 : -1];
 typedef char OfferManager_off_addIns[offsetof(OfferManager, addIns) == 0x10 ? 1 : -1];
@@ -83,10 +84,11 @@ typedef char OfferManager_off_u30[offsetof(OfferManager, u30) == 0x30 ? 1 : -1];
 typedef char OfferManager_off_u40[offsetof(OfferManager, u40) == 0x40 ? 1 : -1];
 typedef char OfferManager_off_u50[offsetof(OfferManager, u50) == 0x50 ? 1 : -1];
 typedef char OfferManager_off_u60[offsetof(OfferManager, u60) == 0x60 ? 1 : -1];
-typedef char OfferManager_off_offers70[offsetof(OfferManager, offers70) == 0x70 ? 1 : -1];
+typedef char OfferManager_off_offers[offsetof(OfferManager, offers) == 0x70 ? 1 : -1];
 typedef char OfferManager_off_offers80[offsetof(OfferManager, offers80) == 0x80 ? 1 : -1];
-typedef char OfferManager_off_unk90[offsetof(OfferManager, unk90) == 0x90 ? 1 : -1];
-typedef char OfferManager_off_unk91[offsetof(OfferManager, unk91) == 0x91 ? 1 : -1];
-typedef char OfferManager_off_unk98[offsetof(OfferManager, unk98) == 0x98 ? 1 : -1];
-typedef char OfferManager_off_unk99[offsetof(OfferManager, unk99) == 0x99 ? 1 : -1];
+typedef char OfferManager_off_addInTelemetryPending[offsetof(OfferManager, addInTelemetryPending) == 0x90 ? 1 : -1];
+typedef char OfferManager_off_offerAlertPending[offsetof(OfferManager, offerAlertPending) == 0x91 ? 1 : -1];
+typedef char OfferManager_off_unk94[offsetof(OfferManager, unk94) == 0x94 ? 1 : -1];
+typedef char OfferManager_off_sourcesReleased[offsetof(OfferManager, sourcesReleased) == 0x98 ? 1 : -1];
+typedef char OfferManager_off_offersLoaded[offsetof(OfferManager, offersLoaded) == 0x99 ? 1 : -1];
 typedef char OfferManager_off_unk9A[offsetof(OfferManager, unk9A) == 0x9A ? 1 : -1];

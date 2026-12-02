@@ -57,14 +57,14 @@ struct LightSourceObject
     virtual void vf04();
     virtual void vf05();
     virtual void vf06();
-    virtual int vf07();
+    virtual int GetKind(); // IRenderableNode slot 7
     virtual void vf08();
     virtual void vf09();
     virtual void vf0a();
     virtual void vf0b();
     virtual void vf0c();
     virtual void vf0d();
-    virtual LightSourceObject *vf0e();
+    virtual LightSourceObject *GetOwnerObject(); // IRenderableNode slot 14
     virtual void vf0f();
     virtual void vf10();
     virtual void vf11();
@@ -91,9 +91,9 @@ struct LightSourceObject
     virtual void vf26();
     virtual void vf27();
     virtual void vf28();
-    virtual unsigned vf29();
+    virtual unsigned GetFlags(); // IBaseObject slot 41, on the owner
     int pad0[8];
-    int flags24;
+    int flags; // +0x24, IRenderableNode::flags
 };
 
 namespace Renderer
@@ -142,14 +142,14 @@ class LightManagerDefault : public Graphics::ISceneSubManager
                                     // figureStatic, figureDynamic (own, 2 files), ?
                                     // figureDynamic (own, 1 files), Renderer::LightList
                                     // figureDynamic (structs.csv, 1 files)
-    float unk9C;                    // +0x9C own, 1 files
-    float unkA0;                    // +0xA0 own, 1 files
-    float unkA4;                    // +0xA4 own, 1 files
-    float unkA8;                    // +0xA8 own, 1 files
-    float unkAC;                    // +0xAC own, 1 files
-    float unkB0;                    // +0xB0 own, 1 files
-    float unkB4;                    // +0xB4 own, 1 files
-    float unkB8;                    // +0xB8 own, 1 files
+    float unk9C;                    // +0x9C own, 1 files; the constructor copies +0xAC..+0xB8 here
+    float unkA0;                    // +0xA0 own, 1 files; the constructor copies +0xAC..+0xB8 here
+    float unkA4;                    // +0xA4 own, 1 files; the constructor copies +0xAC..+0xB8 here
+    float unkA8;                    // +0xA8 own, 1 files; the constructor copies +0xAC..+0xB8 here
+    float unkAC;                    // +0xAC own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB0;                    // +0xB0 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB4;                    // +0xB4 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB8;                    // +0xB8 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
     float unkBC;                    // +0xBC own, 1 files
     Math::Vector4f shadowDirection; // +0xC0 own, 3 files; also: Vec4
                                     // shadowDirection (own, 1 files)

@@ -300,48 +300,6 @@ typedef struct
 } RenderContext;
 // Transforms a rectangle and draws it using the renderer.
 
-// From src/ThirdParty_Scaleform/0x009AC430_FUN_009AC430.cpp
-// FUNCTION: 0x009AC430
-void __fastcall FUN_009AC430(char *self, void *, GASStringContext *context, const Pair *entries, int arg)
-{
-    int i = 0;
-    if (entries[i].name)
-    {
-        GASStringContext *savedContext = context;
-        GASObject &object = *reinterpret_cast<GASObject *>(self + 0x10);
-        do
-        {
-            unsigned char flags = 1;
-            GASCFunctionObject *function = new GASCFunctionObject(savedContext, arg, entries[i].function);
-            State state;
-            state.FUN_00980BD0(function, 0);
-            GASValue value;
-            value.FUN_00982C80(&state);
-
-            const char *name = entries[i].name;
-            GASStringNode *entry = reinterpret_cast<StringInternView *>(&savedContext->global->m10)->Intern(name);
-            ++entry->refCount;
-            object.vfunction13(savedContext, &entry, &value, &flags);
-            entry->Release();
-            if (value.type >= 5)
-                value.FUN_00983360();
-            FUN_00980BF0(&state);
-            ++i;
-        } while (entries[i].name);
-    }
-}
-
-// From
-// src/ThirdParty_Scaleform/0x009AE500_GASStyleSheetProto_GASStyleSheetProto.cpp
-// FUNCTION: 0x009AE500
-GASStyleSheetProto::GASStyleSheetProto(int *a, int b, int c)
-    : GASPrototype<GASStyleSheetObject, GASEnvironment>(a, b, c)
-{
-    *(int *)this = (int)&GASStyleSheetProto::vftable;
-    *(int *)((char *)this + 0x10) = (int)&GASStyleSheetProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B508E0, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009AE890_FUN_009AE890.cpp
 // FUNCTION: 0x009AE890
 GFxCharacter *Object::FUN_009AE890(void *arg, GFxCharacter *a, GFxCharacter *b, GFxCharacter *c)
@@ -384,61 +342,4 @@ GFxCharacter *Object::FUN_009AE890(void *arg, GFxCharacter *a, GFxCharacter *b, 
         FUN_009AE7B0(b && b->vf94() == 4 && b->vf140());
     }
     return b;
-}
-
-// From src/ThirdParty_Scaleform/0x009AEAE0_FUN_009AEAE0.cpp
-// FUNCTION: 0x009AEAE0
-void __fastcall FUN_009AEAE0(Table **table)
-{
-    if (*table)
-    {
-        unsigned mask = (*table)->unk4;
-        for (unsigned i = 0; i <= mask; ++i)
-        {
-            Entry *entry = &((Table *)*(Table **)table)->entries[i];
-            if (entry->unk0 != -2)
-            {
-                Ref *ref = entry->unk4;
-                if (InterlockedExchangeAdd(&ref->unk8, -1) - 1 == 0)
-                    GMemory::Free(ref);
-                entry->unk0 = -2;
-            }
-        }
-        GMemory::Free(*table);
-        *table = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009AF8E0_FUN_009AF8E0.cpp
-// FUNCTION: 0x009AF8E0
-bool FUN_009AF8E0(RenderContext **context, GMatrix2D *matrix, const GRectF *rect, void *arg)
-{
-    GRenderer *renderer = (*context)->renderer;
-    reinterpret_cast<void(__thiscall *)(GRenderer *, void *)>((*reinterpret_cast<void ***>(renderer))[0x68 / 4])(
-        renderer, arg);
-    GMatrix2D m(*matrix);
-    GRectF r;
-    FUN_009AF720(&m, rect, &r);
-    renderer->SetMatrix(m);
-    Vertices vertices;
-    vertices.a = (short)r.Left;
-    vertices.b = (short)r.Top;
-    vertices.c = (short)r.Right;
-    vertices.d = vertices.b;
-    vertices.e = vertices.a;
-    vertices.f = (short)r.Bottom;
-    vertices.h = vertices.f;
-    reinterpret_cast<void(__thiscall *)(GRenderer *, Color)>((*reinterpret_cast<void ***>(renderer))[0x58 / 4])(
-        renderer, Color(255, vertices.g, vertices.c));
-    reinterpret_cast<void(__thiscall *)(GRenderer *, void *, int, int, int)>(
-        (*reinterpret_cast<void ***>(renderer))[0x38 / 4])(renderer, &vertices, 4, 1, 0);
-    reinterpret_cast<void(__thiscall *)(GRenderer *, void *, int, int, int)>(
-        (*reinterpret_cast<void ***>(renderer))[0x3C / 4])(renderer, DAT_00B4F58C, 6, 1, 0);
-    renderer->DrawIndexedTriList(0, 0, 6, 0, 2);
-    reinterpret_cast<void(__thiscall *)(GRenderer *, void *, int, int, int)>(
-        (*reinterpret_cast<void ***>(renderer))[0x38 / 4])(renderer, 0, 0, 0, 0);
-    reinterpret_cast<void(__thiscall *)(GRenderer *, void *, int, int, int)>(
-        (*reinterpret_cast<void ***>(renderer))[0x3C / 4])(renderer, 0, 0, 0, 0);
-    renderer->EndSubmitMask();
-    return true;
 }

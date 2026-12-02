@@ -381,3 +381,150 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     scene->drawOnce = 1;
     return 1;
 }
+
+#include "Quaternion.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/RenderTarget.h"
+#include <dao_x87.h>
+
+static __forceinline Vector3f Scaled(const Vector3 &v, float scale)
+{
+    return Vector3f(v.x * scale, v.y * scale, scale * v.z);
+}
+
+static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
+{
+    float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
+    return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
+}
+
+// FUNCTION: 0x007F3130
+void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
+                                   float horizontalOffset, float lightX, float lightY, float lightZ)
+{
+    static float s_cameraDistanceBias;
+    static float s_fovDegrees = 10.0f;
+    C2DASource *table = g_rules->gdaStore->FindTable(7);
+    if (table)
+    {
+        int row = cameraRow;
+        bool changed = false;
+        ECBase::ECString *tag = &sourceCreature->tagText;
+        if (*tag != &g_TagPaperdoll)
+        {
+            CCCreature *source = sourceCreature;
+            CAppearance *appearance = source->appearance;
+            changed = appearance->appearanceType != appearance->originalAppearanceType;
+            changed |= cameraRow == 1 && sourceCreature->appearance->appearanceType != 15 &&
+                       *GetTag(sourceCreature) != &g_TagPlayer;
+            if (changed)
+            {
+                int count = table->vf14();
+                for (int i = 1; i < count; ++i)
+                {
+                    int type;
+                    if (table->GetIntByRowIndex(i, 0x052bea01, &type) == true &&
+                        type == sourceCreature->appearance->appearanceType)
+                    {
+                        row = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (pitch == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
+        if (facing == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x97a92b07, &facing);
+        if (distance == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
+        if (verticalOffset == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
+        if (horizontalOffset == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
+        if (lightX == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x8327ea19, &lightX);
+        if (lightY == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x1e280b6f, &lightY);
+        if (lightZ == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x62492eb4, &lightZ);
+    }
+
+    {
+        float sine, cosine;
+        Vector3f position;
+        position.x = 0.0;
+        position.z = 0.0;
+        position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
+        {
+            Quaternion tilt;
+            AxisVector3 rotated;
+            position.simd = _mm_load_ps(reinterpret_cast<float *>(Quaternion::RotateVector(
+                reinterpret_cast<Vector3 *>(&rotated), Quaternion::FromYawPitchRoll(&tilt, 0.0f, pitch, 0.0f),
+                reinterpret_cast<Vector3 *>(&position))));
+        }
+        Quaternion q;
+        {
+            Math::Vector4f back(-position.x, -position.y, -position.z);
+            Quaternion::FromYawPitchRoll(&q, Vector3::ToAngle(back), -pitch, 0.0f);
+        }
+        {
+            AxisVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
+                                                   q.GetXAxis(reinterpret_cast<Vector3 *>(&axis))),
+                              horizontalOffset) +
+                       position;
+        }
+        {
+            AxisVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
+                                                   q.GetZAxis(reinterpret_cast<Vector3 *>(&axis))),
+                              verticalOffset) +
+                       position;
+        }
+        {
+            Quaternion product, turn;
+            q = *Quaternion::Multiply(&product, q, *Quaternion::FromYawPitchRoll(&turn, 0.0f, 90.0f, 0.0f));
+        }
+        {
+            Quaternion conjugate;
+            q = *q.Conjugate(&conjugate);
+        }
+
+        Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
+        float angle = static_cast<float>(-facing * 0.017453279346227646);
+        DAO_SinCos(angle, &sine, &cosine);
+        Vector3f orientation(sine, cosine, 0.0f);
+        creature.SetOrientation(&orientation.simd);
+        creature.HeadTransform(&head.x);
+        position = Cartesian(head) + position;
+
+        Math::Vector4f light1 = lightRig->GetPlace();
+        Math::Vector4f light2 = lightProbe->GetPlace();
+        light1.x = lightX;
+        light2.x = lightX;
+        light1.y = lightY;
+        light2.y = lightY;
+        light1.z = lightZ;
+        light2.z = lightZ;
+        lightRig->SetPlace(&light1);
+        lightProbe->SetPlace(&light2);
+
+        if (camera)
+        {
+            float fov = static_cast<float>(s_fovDegrees * 0.017453279346227646);
+            camera->SetPositionOrientation(&position.x, &q.x);
+            camera->SetFieldOfView(fov);
+            camera->SetNearFar(0.15f, 40.0f);
+            if (renderer)
+            {
+                Graphics::RenderTarget *target = renderer->GetRenderTarget();
+                if (target)
+                    camera->SetViewport(0, 0, target->GetWidth(), target->GetHeight());
+            }
+        }
+    }
+}

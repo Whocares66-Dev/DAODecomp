@@ -10,7 +10,7 @@ template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECStrin
 // FUNCTION: 0x00841B20
 void Console::Console::NavigateHistory(bool previous)
 {
-    if (unkBC.InlineSize() == 0 || unkEE == 1 || unkEC == 0)
+    if (history.InlineSize() == 0 || unkEE == 1 || isOpen == 0)
     {
         _ReadWriteBarrier();
         return;
@@ -18,21 +18,21 @@ void Console::Console::NavigateHistory(bool previous)
 
     if (previous == true)
     {
-        --unkF4;
-        if (unkF4 < 0)
-            unkF4 = 0;
+        --historyIndex;
+        if (historyIndex < 0)
+            historyIndex = 0;
     }
     else
     {
-        ++unkF4;
-        int index = unkF4;
-        if (index >= (int)unkBC.size())
+        ++historyIndex;
+        int index = historyIndex;
+        if (index >= (int)history.size())
         {
-            unkF4 = unkBC.size();
-            unkF8.Assign(L"");
+            historyIndex = history.size();
+            inputLine.Assign(L"");
             _ReadWriteBarrier();
             return;
         }
     }
-    unkF8 = *static_cast<ECBase::ECString *>(unkBC.At(unkF4));
+    inputLine = *static_cast<ECBase::ECString *>(history.At(historyIndex));
 }

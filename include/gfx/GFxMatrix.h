@@ -24,11 +24,15 @@ class GASMatrixObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASMatrixObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     typedef GASValue GASMatrixArray[6];
 
-    GASMatrixObject(GASEnvironment *penv);
+    GASMatrixObject(GASEnvironment *penv); // 0x009C60B0
 
     virtual ObjectType GetObjectType() const
     {

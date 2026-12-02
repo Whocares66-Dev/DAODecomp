@@ -117,11 +117,13 @@ struct GFxImageSubstCmp
     };
 };
 
+// FUNCTION: 0x00990A90
 void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &araArg)
 {
     pDocument->OnDocumentParagraphRemoving(araArg);
 }
 
+// FUNCTION: 0x00990AA0
 void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt lengthArg, const wchar_t *textInsertingArg)
 {
     GUNUSED3(startPosArg, lengthArg, textInsertingArg);
@@ -134,6 +136,7 @@ void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt leng
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
+// FUNCTION: 0x00990AB0
 void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
 {
     GUNUSED2(startPosArg, lengthArg);
@@ -529,6 +532,7 @@ bool GFxParagraphFormatter::CheckWordWrap()
     return false;
 }
 
+// FUNCTION: 0x00994BC0
 void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 {
     InitParagraph(aragraphArg);
@@ -665,16 +669,20 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
                     if (pLog && !(pDocView->RTFlags & GFxTextDocView::RTFlags_FontErrorDetected))
                     {
 
-                        static int LogCount = 0;
-                        if (LogCount < 10)
-                        {
-                            LogCount++;
-                            pLog->LogError("GFxTextDocView::Format() - missing glyph %d. "
-                                           "Make sure that SWF file includes character "
-                                           "shapes for \"%s\" font.\n",
-                                           chInfoVar.Character, pFont->GetName());
-                        }
-
+                        GFxFontManager::FontSearchPathInfo search(1);
+                        const GFxTextFormat *format = FindFontInfo.pCurrentFormat;
+                        GPtr<GFxFontHandle> font = *pDocView->GetFontManager()->CreateFontHandle(
+                            format->GetFontList().ToCStr(), format->IsBold(), format->IsItalic(),
+                            pDocView->DoesUseDeviceFont(), !format->IsSingleFontNameSet(), &search);
+                        GFxString path =
+                            pDocView->pDocumentListener ? pDocView->pDocumentListener->GetCharacterPath() : GFxString();
+                        GFxString ranges = font->GetFont()->GetFont()->GetCharRanges();
+                        UInt glyphCount = font->GetFont()->GetGlyphShapeCount();
+                        pLog->LogError("Missing \"%s\" glyph '%c' (0x%x) in \"%s\".\n"
+                                       "Font has %u glyphs, ranges %s.\nSearch log: \n%s",
+                                       FindFontInfo.pCurrentFormat->GetFontList().ToCStr(),
+                                       static_cast<char>(chInfoVar.Character), chInfoVar.Character, path.ToCStr(),
+                                       glyphCount, ranges.ToCStr(), search.Info.ToCStr());
                         pDocView->RTFlags |= GFxTextDocView::RTFlags_FontErrorDetected;
                     }
                 }
@@ -738,6 +746,10 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 
             LineCursor.NumOfTrailingSpaces = 0;
             LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+            if (FindFontInfo.pCurrentFormat->IsUrlSet())
+                grecVar.SetUrl();
+            else
+                grecVar.ClearUrl();
         }
         else
         {
@@ -772,16 +784,21 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
             else
             {
                 if (isSpace || isNbsp)
-                    grecVar.SetInvisibleChar();
-                if (isSpace)
                 {
+                    grecVar.SetInvisibleChar();
                     ++LineCursor.NumOfSpaces;
-                    ++LineCursor.NumOfTrailingSpaces;
+                    if (isSpace)
+                        ++LineCursor.NumOfTrailingSpaces;
+                    else
+                    {
+                        LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+                        LineCursor.NumOfTrailingSpaces = 0;
+                    }
                 }
                 else
                 {
-                    LineCursor.NumOfTrailingSpaces = 0;
                     LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+                    LineCursor.NumOfTrailingSpaces = 0;
                 }
                 grecVar.SetLength(1);
 
@@ -920,6 +937,7 @@ UPInt GFxTextDocView::GetCharIndexAtPoint(Float xArg, Float yArg)
     return GFC_MAX_UPINT;
 }
 
+// FUNCTION: 0x009972C0
 bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfCharArg)
 {
     GASSERT(pCharRectArg);
@@ -941,20 +959,34 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
             const GFxTextLineBuffer::GlyphEntry &glyphVar = gitVar.GetGlyph();
             if (iVar == indexInLineVar)
             {
-                rvVar = true;
-                GFxFontResource *fontVar = gitVar.GetFont();
-                Float scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
+                if (!glyphVar.IsFmtHasImage())
+                {
+                    rvVar = true;
+                    GFxFontResource *fontVar = gitVar.GetFont();
+                    Float scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
 
-                fontVar->GetGlyphBounds(glyphVar.GetIndex(), pCharRectArg);
-                if (glyphVar.IsNewLineChar())
-                    pCharRectArg->SetWidth(pCharRectArg->Width() / 3);
+                    fontVar->GetGlyphBounds(glyphVar.GetIndex(), pCharRectArg);
+                    if (glyphVar.IsNewLineChar())
+                        pCharRectArg->SetWidth(pCharRectArg->Width() / 3);
 
-                Float textHeightVar = (fontVar->GetAscent() + fontVar->GetDescent()) * scaleVar;
-                pCharRectArg->Left *= scaleVar;
-                pCharRectArg->Right *= scaleVar;
-                pCharRectArg->Top = lineVar.GetBaseLineOffset() - fontVar->GetAscent() * scaleVar + GFX_TEXT_GUTTER;
-                pCharRectArg->Bottom = pCharRectArg->Top + textHeightVar;
-                (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                    Float textHeightVar = (fontVar->GetAscent() + fontVar->GetDescent()) * scaleVar;
+                    pCharRectArg->Left *= scaleVar;
+                    pCharRectArg->Right *= scaleVar;
+                    pCharRectArg->Top = lineVar.GetBaseLineOffset() - fontVar->GetAscent() * scaleVar + GFX_TEXT_GUTTER;
+                    pCharRectArg->Bottom = pCharRectArg->Top + textHeightVar;
+                    (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                }
+                else
+                {
+                    rvVar = true;
+                    GFxTextImageDesc *pimg = gitVar.GetImage();
+                    pCharRectArg->Left = -pimg->GetBaseLineX();
+                    pCharRectArg->Top = -pimg->GetBaseLineY();
+                    pCharRectArg->SetWidth(pimg->GetScreenWidth());
+                    pCharRectArg->SetHeight(pimg->GetScreenHeight());
+                    (*pCharRectArg) +=
+                        GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, Float(lineVar.GetOffsetY()) + GFX_TEXT_GUTTER);
+                }
                 break;
             }
             advanceVar += glyphVar.GetAdvance();
@@ -963,6 +995,7 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
     return rvVar;
 }
 
+// FUNCTION: 0x00997660
 void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, GFxDisplayContext &contextArg,
                                                    const Matrix &matArg, const Cxform &cxArg)
 {
@@ -1000,6 +1033,7 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
 
             GFxTextLineBuffer::Iterator litVar = documentArg.LineBuffer.FindLineByTextPos(hdescVar.GlyphIndex);
             bool rvVar = false;
+            UPInt indexInLineVar;
 
             GRectF lineRectVar, revLineRectVar;
             lineRectVar.Clear();
@@ -1011,15 +1045,21 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
                 GFxTextLineBuffer::Line &lineVar = *litVar;
                 if (!documentArg.LineBuffer.IsLineVisible(litVar.GetIndex()))
                     continue;
-                UPInt indexInLineVar;
                 if (lineVar.GetTextPos() < hdescVar.GlyphIndex)
-                    indexInLineVar = hdescVar.GlyphIndex + (hdescVar.GlyphNum - lenRemainingVar) - lineVar.GetTextPos();
+                {
+                    GFxTextLineBuffer::GlyphIterator skipVar = lineVar.Begin();
+                    indexInLineVar = 0;
+                    SInt remainVar = hdescVar.GlyphIndex - lineVar.GetTextPos();
+                    for (; remainVar > 0 && !skipVar.IsFinished(); ++skipVar)
+                    {
+                        remainVar -= skipVar.GetGlyph().GetLength();
+                        ++indexInLineVar;
+                    }
+                }
                 else
                 {
                     indexInLineVar = 0;
-
-                    lenRemainingVar -=
-                        lineVar.GetTextPos() - (hdescVar.GlyphIndex + (hdescVar.GlyphNum - lenRemainingVar));
+                    lenRemainingVar = hdescVar.GlyphNum - lineVar.GetTextPos() + hdescVar.GlyphIndex;
                 }
                 GFxTextLineBuffer::GlyphIterator gitVar = lineVar.Begin();
                 SInt advanceVar = 0;

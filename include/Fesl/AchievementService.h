@@ -14,8 +14,15 @@ class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421
   public:
     struct Owner
     {
+        __forceinline Owner() : id(0), type(0)
+        {
+        }
+        explicit __forceinline Owner(__int64 value) : id(value), type(1)
+        {
+        }
         __int64 id;
         unsigned type;
+        int unk0C;
     };
 
     struct Source

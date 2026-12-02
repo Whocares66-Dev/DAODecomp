@@ -26,7 +26,7 @@ class GameMode : public SmartData::SmartObject
     virtual bool TakesData();                              // slot 9, +0x24
     virtual bool IsBaseMode();                             // slot 10, +0x28
     virtual bool IsFinished();
-    virtual int IsInterruptible();
+    virtual bool IsInterruptible();
     virtual unsigned short GetLoadKind(); // 0x0064D250
     virtual bool SetLoadKind(unsigned short kind);
     virtual void OnPausedChanged(bool paused); // 0x006946E0

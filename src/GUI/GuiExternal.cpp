@@ -1,9 +1,12 @@
 #include <string.h>
 #include <windows.h>
 #include "GuiExternal.h"
+#include "Ability.h"
+#include "AbilityInstance.h"
 #include "AddInsManager.h"
 #include "CCCreature.h"
 #include "CCItem.h"
+#include "CCModule.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
@@ -39,29 +42,6 @@ static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 static __forceinline unsigned int GetObjectId(const GFxValue &arg)
 {
     return (unsigned int)arg.GetNumber();
-}
-
-// an attribute's text (IAttribute::GetText fills the hidden result) for the
-// length of one expression
-class HeldAttributeText
-{
-    int storage[sizeof(ECBase::ECString) / 4];
-
-  public:
-    ~HeldAttributeText()
-    {
-        reinterpret_cast<ECBase::ECString *>(this)->~ECString();
-    }
-    HeldAttributeText(SmartData::IAttribute *attr, ECBase::ECString *&text)
-    {
-        text = static_cast<ECBase::ECString *>(attr->GetText(this));
-    }
-};
-
-// the text pointer a HeldAttributeText filled in
-static __forceinline const wchar_t *HeldText(const HeldAttributeText &, ECBase::ECString *const &text)
-{
-    return text->c_str();
 }
 
 GuiExternal::SendMessageResult::~SendMessageResult()
@@ -174,8 +154,7 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
         SmartData::IAttribute *attr = FindAttribute(args->GetString());
         if (attr != 0 && attr != &SmartData::g_nullAttribute)
         {
-            ECBase::ECString *text;
-            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(HeldText(HeldAttributeText(attr, text), text)));
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetText().c_str()));
         }
         else
         {
@@ -192,6 +171,23 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
 void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, int mode)
 {
     GetValue(movie, args, mode);
+}
+
+static __forceinline bool TrySetModuleName(GuiMovie *movie)
+{
+    if (g_clientExoApp && g_clientExoApp->GetModule())
+    {
+        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0051EE10
+void GuiExternal::GetCurrentModuleName(GuiMovie *movie)
+{
+    if (!TrySetModuleName(movie))
+        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
 }
 
 // FUNCTION: 0x0051EF50
@@ -311,6 +307,37 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
         values[15].SetBoolean(item->irremovable.Get());
         values[16].SetBoolean(item->indestructible.Get());
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values, 17,
+                                                GFxMovie::SV_Sticky);
+    }
+}
+
+// The folded icon accessor at 0x00403C70 stays out of line, but VC8 needs
+// its body here to reproduce the caller's stack-slot allocation.
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &value;
+}
+
+static __forceinline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
+{
+    return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
+}
+
+// FUNCTION: 0x00714570
+void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args)
+{
+    AbilityInstance *instance = ResolveAbilityInstance(SmartData::TokenPath(args->GetString(), '.'));
+    if (instance != 0)
+    {
+        Ability *ability = instance->abilityTemplate.Get();
+        GFxValue values[6];
+        values[0].SetNumber(static_cast<double>(ability->abilityId.Get()));
+        values[1].SetNumber(static_cast<double>(ability->m078.Get()));
+        values[2].SetStringW(ability->m0D0.GetValueAddress()->c_str());
+        values[3].SetNumber(static_cast<double>(ability->type.Get()));
+        values[4].SetNumber(static_cast<double>(ability->m168.Get()));
+        values[5].SetNumber(static_cast<double>(static_cast<int>(instance->error.Get())));
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values, 6,
                                                 GFxMovie::SV_Sticky);
     }
 }

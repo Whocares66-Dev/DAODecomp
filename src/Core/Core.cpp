@@ -6,17 +6,14 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Resource.h"
 #include "TexManager/TexturePool.h"
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
-typedef ECBase::ECHashMap<ECBase::ECString *, Resource *> ResourceMap;
 
 // The executable also has a separate string-array accessor COMDAT with a
 // different default element.
@@ -39,9 +36,6 @@ template <class T> void Core::Vector::VectorRemoveValueUnordered(const T &value)
 }
 
 template void Core::Vector::VectorRemoveValueUnordered<unsigned int>(const unsigned int &);
-
-// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
-template Resource *&ResourceMap::GetValue(ResourceMap::Cursor &);
 
 // FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
 template MorphPointer &ECBase::ECDynArray<MorphPointer>::Back();
@@ -96,7 +90,7 @@ template void ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt(unsigned 
 
 #include "Core/PointerArray.h"
 
-class Owner
+class PointerArrayHolder
 {
   public:
     int unk0;
@@ -105,35 +99,7 @@ class Owner
 };
 
 // FUNCTION: 0x00A56370
-void Owner::Forward()
+void PointerArrayHolder::Forward()
 {
     arr.Free();
 }
-
-// From src/Core/0x00867740_Core_VectorClear.cpp
-// The library's element type is a 12-byte placeholder (Elem12): only the
-// vector's code is in the exe.
-struct VectorClearElem12
-{
-    int d[3];
-};
-
-// FUNCTION: 0x00867740
-template <class T> void Core::VectorHolder::VectorClear(bool release)
-{
-    std::vector<T> &v = *(std::vector<T> *)this;
-    if (release)
-    {
-        v.erase(v.begin(), v.end());
-        std::vector<T>().swap(v);
-    }
-    else
-    {
-        if (!v.empty())
-        {
-            v.resize(0);
-        }
-    }
-}
-
-template void Core::VectorHolder::VectorClear<VectorClearElem12>(bool);

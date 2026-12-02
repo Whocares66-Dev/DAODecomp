@@ -90,7 +90,7 @@ void ContentManager::ShowPendingPopup()
     if (field_0x1EC != 0 && g_clientExoApp != 0)
     {
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-        ContentManager *cm = f->contentManager2;
+        PRCGUIShared *cm = f->contentManager2;
         int mode = g_clientExoApp->GetGameMode();
         if (cm != 0 && (mode == 0 || mode == 3))
         {
@@ -187,7 +187,7 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                                 dc->a1a0.Set(item->w168);
                                 dc->a1c8.Set(item->wa8);
                                 dc->a1f0.Set(item->w1c);
-                                dc->a88.Set(*reinterpret_cast<bool *>(&item->unk141));
+                                dc->a88.Set(item->isBioWare);
                                 dc->a218.Set(item->w184);
                                 dc->aA8.Set(item->w8c);
                                 unsigned *p =
@@ -225,26 +225,26 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
             for (unsigned int i = 0; i < count; ++i)
             {
                 Offer &offer = (*list)[i];
-                if (offer.unk00 == contentId)
+                if (offer.contentId == contentId)
                 {
-                    if (!offer.unk90.empty())
+                    if (!offer.title.empty())
                     {
-                        content->a128.Set(offer.unk74);
-                        if (!ECResMan::Manager()->HasResource(offer.unk74 + L".dds"))
+                        content->a128.Set(offer.image);
+                        if (!ECResMan::Manager()->HasResource(offer.image + L".dds"))
                         {
-                            if (!ECResMan::Manager()->HasResource(offer.unk74 + L".png"))
+                            if (!ECResMan::Manager()->HasResource(offer.image + L".png"))
                             {
                                 content->a128.Set(L"DefaultAddIn");
                             }
                         }
-                        content->a150.Set(offer.unk90);
-                        content->a178.Set(offer.unkAC);
-                        content->a1a0.Set(offer.unkC8);
-                        content->a1c8.Set(offer.unkE4);
-                        content->a1f0.Set(offer.unk100);
-                        content->a218.Set(offer.unk138);
-                        content->a88.Set(*(bool *)&offer.unk170);
-                        content->aA8.Set(offer.unk154);
+                        content->a150.Set(offer.title);
+                        content->a178.Set(offer.rating);
+                        content->a1a0.Set(offer.publisher);
+                        content->a1c8.Set(offer.releaseDate);
+                        content->a1f0.Set(offer.description);
+                        content->a218.Set(offer.size);
+                        content->a88.Set(*(bool *)&offer.isBioWare);
+                        content->aA8.Set(offer.gameVersion);
                         *(unsigned char *)&content->unk260 = 1;
                         *content->a68.GetValueAddress() |= 1;
                         content->a68.NotifyObservers();
@@ -347,7 +347,7 @@ void ContentManager::RefreshPurchaseState()
                                 Offer *o = ElemAt(offers, k, &ECBase::ECDynArray<Offer>::s_default);
                                 AddInItem *a2 = ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default);
                                 PRCItem *s = ElemAt(&a2->v1c0, j, reinterpret_cast<PRCItem *>(&DAT_00C2B26C));
-                                if (s->name == o->unk00)
+                                if (s->name == o->contentId)
                                 {
                                     found = true;
                                     break;
@@ -590,7 +590,7 @@ void ContentManager::UpdateOfferList()
                 {
                     if (*(*offers)[i]->a0D0.GetValueAddress() == (*items)[j].w38)
                     {
-                        (*offers)[i]->a78.Set(*(bool *)&(*items)[j].unk1a4);
+                        (*offers)[i]->a78.Set(*(bool *)&(*items)[j].hasBeenSeen);
                         found = true;
                         break;
                     }
@@ -617,7 +617,6 @@ void ContentManager::UpdateOfferList()
 void ContentManager::UpdateInstalledContentList()
 {
     typedef SmartData::Attribute<bool> AttrBool;
-    typedef SmartData::Attribute<ECBase::ECString> AttrStr;
     bool added = false;
     bool removed = false;
     AddInsManager *records = EclipseGame::Get()->GetAddInManager();
@@ -628,22 +627,21 @@ void ContentManager::UpdateInstalledContentList()
         unsigned int j = 0;
         for (; j < list->size(); ++j)
         {
-            if (*reinterpret_cast<AttrStr *>((*list)[j]->unkF8)->GetValueAddress() == (*records)[i].w1c)
+            if (*(*list)[j]->microContentId.GetValueAddress() == (*records)[i].w1c)
             {
-                AttrBool *attr = reinterpret_cast<AttrBool *>((*list)[j]->unk120);
+                AttrBool *attr = &(*list)[j]->status;
                 attr->Set((*records)[i].field15d);
-                attr = reinterpret_cast<AttrBool *>((*list)[j]->unk130);
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b160));
-                attr = reinterpret_cast<AttrBool *>((*list)[j]->unk140);
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b15e));
-                attr = reinterpret_cast<AttrBool *>((*list)[j]->unk150);
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b15f));
+                attr = &(*list)[j]->hadAuthenticationFailures;
+                attr->Set((*records)[i].b160);
+                attr = &(*list)[j]->requiresAuthorization;
+                attr->Set((*records)[i].b15e);
+                attr = &(*list)[j]->authorized;
+                attr->Set((*records)[i].b15f);
                 goto nextRecord;
             }
         }
         {
-            PRCInstalledContent *content =
-                new PRCInstalledContent(reinterpret_cast<ECBase::AddInRecord &>((*records)[i]));
+            PRCInstalledContent *content = new PRCInstalledContent((*records)[i]);
             reinterpret_cast<std::vector<unsigned int> *>(list)->push_back(reinterpret_cast<unsigned int &>(content));
             added = true;
         }
@@ -655,10 +653,10 @@ void ContentManager::UpdateInstalledContentList()
         unsigned int j = 0;
         for (; j < records->GetCount(); ++j)
         {
-            if (*reinterpret_cast<AttrStr *>((*list)[i]->unkF8)->GetValueAddress() == (*records)[j].w1c)
+            if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].w1c)
             {
                 AttrBool *attr = &(*list)[i]->a78;
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[j].b174));
+                attr->Set((*records)[j].b174);
                 goto nextInstalled;
             }
         }
@@ -700,7 +698,7 @@ bool ContentManager::ConfirmPurchase()
     if (EclipseGame::Get() != 0)
     {
         OfferManager *manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
-        if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->unkDE != 0)
+        if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
         {
             ECBase::ECDynArray<int> &ids = reinterpret_cast<ECBase::ECDynArray<int> &>(field_0x1F0);
             if (ids.InlineSize() != 0)
@@ -860,11 +858,10 @@ SmartData::SmartObject *ContentManager::Clone()
 
 // From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp
 // FUNCTION: 0x004B2CE0
-bool ContentManager::ShowInstallContentPopup()
+bool PRCGUIShared::ShowInstallContentPopup()
 {
     bool result = true;
-    char &shown = *reinterpret_cast<char *>(&field_0x58);
-    if (shown == 0)
+    if (flag58 == 0)
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
@@ -879,7 +876,7 @@ bool ContentManager::ShowInstallContentPopup()
             if (gui != 0)
             {
                 result = gui->ShowPopup(&popup);
-                shown = 1;
+                flag58 = 1;
             }
         }
     }

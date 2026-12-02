@@ -266,8 +266,9 @@ struct Logger
     void *pad[3];
     GFxLog *(__thiscall *get)(Logger *, int);
 };
-struct Context
+class GFxMovieRoot
 {
+  public:
     char pad0[16];
     Logger *logger;
     char pad14[0xadc];
@@ -279,7 +280,7 @@ struct Context
     int available;
     int error;
     Item **FUN_009AE9F0(Item **);
-    int FUN_009D64C0(void *);
+    int HandleKoreanIME(void *);
 };
 struct Event
 {
@@ -291,7 +292,7 @@ struct Event
     void *hwnd;
 };
 extern const int DAT_00ADEF14;
-Item **__fastcall FUN_00966F30(Context *, void *, Item **);
+Item **__fastcall FUN_00966F30(GFxMovieRoot *, void *, Item **);
 // Handles Korean IME composition messages.
 
 typedef void(__fastcall *ReleaseFn)(void *, int);
@@ -577,7 +578,7 @@ void __fastcall FUN_009D60D0(int *self)
 
 // From src/ThirdParty_Scaleform/0x009D64C0_FUN_009D64C0.cpp
 // FUNCTION: 0x009D64C0
-int Context::FUN_009D64C0(void *p)
+int GFxMovieRoot::HandleKoreanIME(void *p)
 {
     Event *e = (Event *)p;
     Item *__restrict item;

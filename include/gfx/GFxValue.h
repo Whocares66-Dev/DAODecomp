@@ -17,7 +17,7 @@ struct GASValueProperty : public GRefCountBase<GASValueProperty>
     GASFunctionRef GetterMethod;
     GASFunctionRef SetterMethod;
 
-    GASValueProperty(const GASFunctionRef &getterMethod, const GASFunctionRef &setterMethod);
+    GASValueProperty(const GASFunctionRef &getterMethod, const GASFunctionRef &setterMethod); // 0x00982E60
 };
 
 #if defined(GFC_CC_MSVC) && defined(GFC_CPU_X86)
@@ -107,6 +107,14 @@ class GASValue
         V.pStringNode = strArg.GetNode();
         V.pStringNode->AddRef();
     }
+    // A value of the given type holding a string (0x00928B10 stores a lazily
+    // registered class name as type FUNCTION_11).
+    GASValue(const GASString &strArg, type typeArg)
+    {
+        T.Type = (UByte)typeArg;
+        V.pStringNode = strArg.GetNode();
+        V.pStringNode->AddRef();
+    }
     GASValue(bool valArg)
     {
         T.Type = BOOLEAN;
@@ -136,13 +144,13 @@ class GASValue
     }
 #endif
 
-    GASValue(GASObject *obj);
-    GASValue(GFxASCharacter *pcharacter);
+    GASValue(GASObject *obj);             // 0x00982B90
+    GASValue(GFxASCharacter *pcharacter); // 0x00982C00
     GASValue(GASCFunctionPtr func);
-    GASValue(const GASFunctionRef &func);
+    GASValue(const GASFunctionRef &func); // 0x00982C80
     GASValue(const GASFunctionRef &getter, const GASFunctionRef &setter);
 
-    GASValue(const GASValue &v);
+    GASValue(const GASValue &v); // 0x00982A50
 
     ~GASValue()
     {
@@ -150,9 +158,9 @@ class GASValue
             DropRefs();
     }
 
-    void DropRefs();
+    void DropRefs(); // 0x00983360
 
-    void operator=(const GASValue &v);
+    void operator=(const GASValue &v); // 0x00983480
 
     type GetType() const
     {
@@ -226,28 +234,40 @@ class GASValue
     {
         return T.Type == PROPERTY;
     }
+    bool IsResolveHandler() const
+    {
+        return T.Type == RESOLVEHANDLER;
+    }
+    // A function's name (type 11), resolved through ResolveFunctionName (0x00982D40 tests the type).
+    bool IsFunctionName() const
+    {
+        return T.Type == FUNCTION_11;
+    }
     bool IsPrimitive() const
     {
         return IsString() || IsBoolean() || IsNull() || IsNumber();
     }
 
-    GASString ToString(GASEnvironment *penv, int precision = -1) const;
+    GASString ToString(GASEnvironment *penv, int precision = -1) const; // 0x00983980
     GASString ToStringVersioned(GASEnvironment *penv, UInt version) const;
 
     GASString ToDebugString(GASEnvironment *penv) const;
 
-    GASString ToStringImpl(GASEnvironment *penv, int precision, bool debug) const;
+    GASString ToStringImpl(GASEnvironment *penv, int precision, bool debug) const; // 0x009835B0
 
-    GASNumber ToNumber(GASEnvironment *penv) const;
-    SInt32 ToInt32(GASEnvironment *penv) const;
-    UInt32 ToUInt32(GASEnvironment *penv) const;
+    GASNumber ToNumber(GASEnvironment *penv) const; // 0x00983A20
+    SInt32 ToInt32(GASEnvironment *penv) const;     // 0x00983C00
+    UInt32 ToUInt32(GASEnvironment *penv) const;    // 0x00983CF0
 
-    bool ToBool(const GASEnvironment *penv) const;
-    GASObject *ToObject(const GASEnvironment *penv = NULL) const;
-    GFxASCharacter *ToASCharacter(const GASEnvironment *penv) const;
-    GASObjectInterface *ToObjectInterface(const GASEnvironment *penv) const;
+    bool ToBool(const GASEnvironment *penv) const;                           // 0x00982F20
+    GASObject *ToObject(const GASEnvironment *penv = NULL) const;            // 0x00983120
+    GFxASCharacter *ToASCharacter(const GASEnvironment *penv) const;         // 0x00982CA0
+    GASObjectInterface *ToObjectInterface(const GASEnvironment *penv) const; // 0x00983240
     GASFunctionRef ToFunction() const;
-    GASFunctionRef ToFunction(const GASEnvironment *penv) const;
+    GASFunctionRef ToFunction(const GASEnvironment *penv) const; // 0x00983020
+    GASFunctionRef ToResolveHandler() const;                     // 0x00982CD0
+    // A FUNCTION_11 value holds a function's name: this looks the function up through penv's context.
+    GASFunctionRef ResolveFunctionName(const GASEnvironment *penv) const; // 0x00982D40
 
     enum Hint
     {
@@ -257,7 +277,7 @@ class GASValue
     };
     GASValue ToPrimitive(GASEnvironment *penv, Hint hint = NoHint) const;
 
-    void ConvertToNumber(GASEnvironment *penv);
+    void ConvertToNumber(GASEnvironment *penv); // 0x00983DF0
     void ConvertToString(GASEnvironment *penv);
     void ConvertToStringVersioned(GASEnvironment *penv, UInt version);
 
@@ -306,11 +326,11 @@ class GASValue
         T.Type = INTEGER;
         NV.UInt32Value = valArg;
     }
-    void SetAsObject(GASObject *pobj);
-    void SetAsCharacterHandle(GFxCharacterHandle *pchar);
-    void SetAsCharacter(GFxASCharacter *pchar);
+    void SetAsObject(GASObject *pobj);                    // 0x00984200
+    void SetAsCharacterHandle(GFxCharacterHandle *pchar); // 0x00983E70
+    void SetAsCharacter(GFxASCharacter *pchar);           // 0x00983EA0
     void SetAsObjectInterface(GASObjectInterface *pobj);
-    void SetAsFunction(const GASFunctionRefBase &func);
+    void SetAsFunction(const GASFunctionRefBase &func); // 0x00983ED0
     void SetAsResolveHandler(const GASFunctionRefBase &func);
     void SetUnset()
     {
@@ -361,10 +381,10 @@ class GASValue
 
     void StringConcat(GASEnvironment *penv, const GASString &str);
 
-    bool GetPropertyValue(GASEnvironment *penv, GASObjectInterface *pthis, GASValue *value) const;
-    void SetPropertyValue(GASEnvironment *penv, GASObjectInterface *pthis, const GASValue &val);
+    bool GetPropertyValue(GASEnvironment *penv, GASObjectInterface *pthis, GASValue *value) const; // 0x00983070
+    void SetPropertyValue(GASEnvironment *penv, GASObjectInterface *pthis, const GASValue &val);   // 0x00984C40
 
-    const GASString &GetCharacterNamePath(GASEnvironment *penv) const;
+    const GASString &GetCharacterNamePath(GASEnvironment *penv) const; // 0x00982D00
 };
 
 #if defined(GFC_CC_MSVC) && defined(GFC_CPU_X86)
@@ -382,30 +402,34 @@ class GASFnCall : public GFxLogBase<GASFnCall>
     int FirstArgBottomIndex;
 
     GASFnCall(GASValue *resInArg, GASObjectInterface *thisInArg, GASEnvironment *envInArg, int nargsInArg,
-              int firstInArg)
+              int firstInArg) // 0x00931680
         : Result(resInArg), ThisPtr(thisInArg), Env(envInArg), NArgs(nargsInArg), FirstArgBottomIndex(firstInArg)
     {
     }
 
-    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg, int firstInArg)
+    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg,
+              int firstInArg) // 0x009316C0
         : Result(resInArg), ThisPtr(thisInArg.ToObjectInterface(envInArg)), Env(envInArg), NArgs(nargsInArg),
           FirstArgBottomIndex(firstInArg)
     {
         GASSERT(!thisInArg.IsPrimitive());
         if (thisInArg.IsFunction())
-            ThisFunctionRef = thisInArg.ToFunction();
+            ThisFunctionRef = thisInArg.ToFunction(envInArg);
     }
 
-    virtual ~GASFnCall(); // 0x00931740
+    // Inline; its out-of-line copy (0x00931740) is called where a caller does not expand it.
+    virtual ~GASFnCall()
+    {
+    }
 
-    GASValue &Arg(int n) const;
+    GASValue &Arg(int n) const; // 0x00983430
 
     GFxLog *GetLog() const;
     bool IsVerboseAction() const;
-    bool IsVerboseActionErrors() const;
+    virtual bool IsVerboseActionErrors() const; // 0x00982E10 (vftable 0x00B4A824 slot 1)
 
-    bool CheckThisPtr(UInt type) const;
-    void ThisPtrError(const char *className, const char *psrcfile, int line) const;
+    bool CheckThisPtr(UInt type) const;                                             // 0x00982E20
+    void ThisPtrError(const char *className, const char *psrcfile, int line) const; // 0x00982E40
     bool CheckThisPtr(UInt type, const char *className, const char *psrcfile, int line) const;
 };
 

@@ -2,8 +2,8 @@
 #include "Floaty.h"
 struct DebugWorldSpaceTextFloatyData
 {
-    float unk50, unk54, unk58;
-    DebugWorldSpaceTextFloatyData() : unk50(0), unk54(0), unk58(0)
+    float x, y, z;
+    DebugWorldSpaceTextFloatyData() : x(0), y(0), z(0)
     {
     }
 };
@@ -18,7 +18,7 @@ class DebugWorldSpaceTextFloaty : public Floaty
 
   private:
     int pad4C;
-    DebugWorldSpaceTextFloatyData data;
+    DebugWorldSpaceTextFloatyData worldPosition;
     int pad1;
     std::wstring text;
 };

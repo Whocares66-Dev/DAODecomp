@@ -1,3 +1,4 @@
+#define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 namespace std
 {
@@ -67,7 +68,7 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, u
             }
             if (grid->CellCounter(local_14, param_2) != 0)
             {
-                param_3 = abstraction->unk0 * 2;
+                param_3 = abstraction->blockSize * 2;
                 local_10 = (float)(int)param_3 + local_10;
             }
             if (grid != 0)
@@ -100,7 +101,7 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, u
                 }
                 if (penalty)
                 {
-                    *(volatile unsigned int *)&param_3 = abstraction->unk0 * 2;
+                    *(volatile unsigned int *)&param_3 = abstraction->blockSize * 2;
                     local_10 = (float)(int)param_3 + local_10;
                 }
             }
@@ -117,7 +118,7 @@ Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(vo
 {
 }
 
-// The original destructor omits the derived vptr store after LTCG.
+// The original destructor omits the derived vptr store.
 // Apply novtable after compiling the constructor, which initializes that vptr.
 namespace Pathfinding
 {

@@ -119,7 +119,7 @@ bool ArmyControl::HandleMessage_UsePlotActionMessage(const UsePlotActionMessage 
     CCCreature *creature = g_clientExoApp->GetControlledCreature();
     if (creature != 0)
     {
-        ArmyInfo *info = (*armies.GetValueAddress())[message.unk4];
+        ArmyInfo *info = (*armies.GetValueAddress())[message.plotActionIndex];
         if (info != 0)
         {
             int id = info->armyId.Get();
@@ -487,7 +487,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
         if (list.block != 0)
         {
             cur.block = 0;
-            cur.unk4 = 0;
+            cur.blockOffset = 0;
             cur.offset = 0;
             unsigned int count = list.GetListCount();
             for (unsigned int index = 0; index < count; index++)

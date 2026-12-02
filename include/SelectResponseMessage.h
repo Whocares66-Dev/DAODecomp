@@ -3,7 +3,7 @@
 class SelectResponseMessage : public Messages::GameMessage
 {
   public:
-    SelectResponseMessage() : unk4(0)
+    SelectResponseMessage() : responseIndex(0)
     {
     }
     virtual void *GetType();
@@ -22,5 +22,5 @@ class SelectResponseMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int responseIndex;
 };

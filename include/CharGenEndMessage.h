@@ -5,14 +5,14 @@ class CharGenEndMessage : public Messages::GameMessage
   public:
     CharGenEndMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
+        creatureId = 0;
+        isLevelUp = 0;
         unkC = 0;
     }
     CharGenEndMessage(const CharGenEndMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        creatureId = other.creatureId;
+        isLevelUp = other.isLevelUp;
         unkC = other.unkC;
     }
     static void *Create();
@@ -29,7 +29,9 @@ class CharGenEndMessage : public Messages::GameMessage
     virtual void GetClearColor();
     virtual void vf24();
     virtual void vf28();
-    int unk4, unk8, unkC;
+    unsigned int creatureId;
+    unsigned int isLevelUp;
+    int unkC;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

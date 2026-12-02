@@ -11,6 +11,10 @@ template <> void GTL::ghash_set<GFxTextFormatPtr, GFxTextFormatPtr::HashFunctor>
 template ptrdiff_t GTL::ghash_set<GFxTextFormatPtr, GFxTextFormatPtr::HashFunctor>::find_index_core<
     const GFxTextFormat *>(const GFxTextFormat *const &, size_t) const;
 
+// FUNCTION: 0x00985640 std::ghash_set<GFxTextParagraphFormat>::find_index_core<GFxTextParagraphFormat const *>
+template ptrdiff_t GTL::ghash_set<GFxTextParagraphFormatPtr, GFxTextParagraphFormatPtr::HashFunctor>::find_index_core<
+    const GFxTextParagraphFormat *>(const GFxTextParagraphFormat *const &, size_t) const;
+
 // FUNCTION: 0x00989BD0 std::ghash_set::set_raw_capacity
 template void GTL::ghash_set<GFxTextFormatPtr, GFxTextFormatPtr::HashFunctor>::set_raw_capacity(size_t);
 

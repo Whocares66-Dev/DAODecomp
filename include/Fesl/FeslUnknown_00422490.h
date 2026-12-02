@@ -7,7 +7,9 @@ namespace Fesl
 class FeslUnknown_00422490
 {
   public:
-    virtual ~FeslUnknown_00422490(); // 0x00422490 (scalar deleting)
+    virtual ~FeslUnknown_00422490() // 0x00422490 (scalar deleting)
+    {
+    }
     virtual void *GetValue() = 0;
     virtual void SetValue(const void *value) = 0;
     virtual void ReleaseValue() = 0;

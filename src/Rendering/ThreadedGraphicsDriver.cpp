@@ -189,9 +189,9 @@ DisplaySettings Renderer::ThreadedGraphicsDriver::GetDisplaySettings()
 
 // From src/Rendering/0x00A22060_Renderer_ThreadedGraphicsDriver_vfunction7.cpp
 // FUNCTION: 0x00A22060
-int ::Renderer::ThreadedGraphicsDriver::vfunction7()
+HWND__ * ::Renderer::ThreadedGraphicsDriver::GetWindowHandle()
 {
-    return wrappedDriver->vfunction7();
+    return wrappedDriver->GetWindowHandle();
 }
 
 // From
@@ -254,9 +254,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked(int sampler, i
 
 // From src/Rendering/0x00A22110_Renderer_ThreadedGraphicsDriver_vfunction42.cpp
 // FUNCTION: 0x00A22110
-Graphics::GraphicsCapabilitiesDriver * ::Renderer::ThreadedGraphicsDriver::vfunction42()
+Graphics::GraphicsCapabilitiesDriver * ::Renderer::ThreadedGraphicsDriver::GetCapabilities()
 {
-    return wrappedDriver->vfunction42();
+    return wrappedDriver->GetCapabilities();
 }
 
 // From
@@ -284,16 +284,18 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(void *texture, int sampler)
 
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
-void ::Renderer::ThreadedGraphicsDriver::vfunction69(void *object, int a)
+int ::Renderer::ThreadedGraphicsDriver::vfunction69(
+    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    wrappedDriver->vfunction69(object, a);
+    return wrappedDriver->vfunction69(shader, name);
 }
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp
 // FUNCTION: 0x00A22160
-void ::Renderer::ThreadedGraphicsDriver::vfunction70(void *object, int a)
+int ::Renderer::ThreadedGraphicsDriver::vfunction70(
+    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    wrappedDriver->vfunction70(object, a);
+    return wrappedDriver->vfunction70(shader, name);
 }
 
 // From src/Rendering/0x00A22170_Renderer_ThreadedGraphicsDriver_vfunction91.cpp
@@ -336,7 +338,7 @@ int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
     {
         ring->writeCursor = ring;
         ring->readCursor = ring;
-        ring->unk600008 = (int)&ring->writeCursor;
+        ring->bufferEnd = ring->commandBuffer + sizeof(ring->commandBuffer);
         ring->freeBytes = 0x600000;
         ring->pendingCommands = 0;
     }
@@ -805,7 +807,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, int p4, int p5)
 {
     Graphics::Batch *batch = batchp;
-    unsigned flags = batch->vf04();
+    unsigned flags = batch->GetFlags();
     GraphicsCommandRing *r = commandRing;
     if (flags & 0x10)
     {
@@ -841,11 +843,11 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
             r = commandRing;
             *(int *)r->writeCursor = uVar4;
             r->writeCursor = (char *)r->writeCursor + 4;
-            int v = batch->vf1C();
+            int v = batch->GetStartIndex();
             r = commandRing;
             *(int *)r->writeCursor = v;
             r->writeCursor = (char *)r->writeCursor + 4;
-            uVar4 = batch->vf0C();
+            uVar4 = batch->GetPrimitiveCount();
             r = commandRing;
             *(int *)r->writeCursor = uVar4;
             r->writeCursor = (char *)r->writeCursor + 4;
@@ -880,7 +882,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
         r = commandRing;
         *(int *)r->writeCursor = v;
         r->writeCursor = (char *)r->writeCursor + 4;
-        int uVar4 = batch->vf0C();
+        int uVar4 = batch->GetPrimitiveCount();
         r = commandRing;
         *(int *)r->writeCursor = uVar4;
         r->writeCursor = (char *)r->writeCursor + 4;
@@ -959,7 +961,7 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void *buffer)
     int v = stream->t.a;
     if (v == 0)
     {
-        v = stream->vf10();
+        v = stream->GetBufferSize();
     }
     GraphicsCommandRing *r = commandRing;
     r->freeBytes = r->freeBytes - 0x14;
@@ -1270,7 +1272,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
 
 // From src/Rendering/0x00A235C0_Renderer_ThreadedGraphicsDriver_vfunction68.cpp
 // FUNCTION: 0x00A235C0
-void ::Renderer::ThreadedGraphicsDriver::vfunction68(void *object)
+void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(void *object)
 {
     GraphicsCommandRing *r = commandRing;
     r->freeBytes += -8;
@@ -1597,8 +1599,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const int *red, const int 
 
 // From src/Rendering/0x00A23CC0_Renderer_ThreadedGraphicsDriver_SaveToFile.cpp
 // FUNCTION: 0x00A23CC0
-void ::Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5,
-                                                    int p6, int p7, int p8, int p9, bool p10)
+void ::Renderer::ThreadedGraphicsDriver::SaveToFile(Graphics::SwapChain *swapChain, const ECBase::ECString &path,
+                                                    int format, int mode, Graphics::Rect rect,
+                                                    ECFileAccess::ImageTextInfo *info, bool asynchronous)
 {
     int delta = -0x428;
     GraphicsCommandRing *r = commandRing;
@@ -1612,7 +1615,7 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, const ECBase::ECStri
     *(int *)r->writeCursor = 0x27;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p1;
+    *static_cast<Graphics::SwapChain **>(r->writeCursor) = swapChain;
     r->writeCursor = (char *)r->writeCursor + 4;
 
     const void *src = path.c_str();
@@ -1621,28 +1624,28 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, const ECBase::ECStri
     r->writeCursor = (char *)r->writeCursor + 0x400;
 
     r = commandRing;
-    *(int *)r->writeCursor = p3;
+    *(int *)r->writeCursor = format;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p4;
+    *(int *)r->writeCursor = mode;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p5;
+    *(int *)r->writeCursor = rect.x;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p6;
+    *(int *)r->writeCursor = rect.y;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p7;
+    *(int *)r->writeCursor = rect.width;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p8;
+    *(int *)r->writeCursor = rect.height;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(int *)r->writeCursor = p9;
+    *static_cast<ECFileAccess::ImageTextInfo **>(r->writeCursor) = info;
     r->writeCursor = (char *)r->writeCursor + 4;
     r = commandRing;
-    *(unsigned *)r->writeCursor = (p10 != false) ? 1u : 0u;
+    *(unsigned *)r->writeCursor = (asynchronous != false) ? 1u : 0u;
     r->writeCursor = (char *)r->writeCursor + 4;
     InterlockedIncrement((LONG *)&commandRing->pendingCommands);
 }
@@ -1650,8 +1653,9 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFile(int p1, const ECBase::ECStri
 // From
 // src/Rendering/0x00A23E20_Renderer_ThreadedGraphicsDriver_SaveToFileOther.cpp
 // FUNCTION: 0x00A23E20
-void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5,
-                                                         int p6, int p7, int p8)
+void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(Graphics::RenderTarget *target, const ECBase::ECString &path,
+                                                         int format, Graphics::Rect rect,
+                                                         ECFileAccess::ImageTextInfo *info)
 {
     GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 0x420;
@@ -1664,29 +1668,29 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(int p1, const ECBase::E
     *(int *)ring->writeCursor = 0x28;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p1;
+    *static_cast<Graphics::RenderTarget **>(ring->writeCursor) = target;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     const void *src = path.c_str();
     ring = commandRing;
     memcpy(ring->writeCursor, src, 0x400);
     ring->writeCursor = (char *)ring->writeCursor + 0x400;
     ring = commandRing;
-    *(int *)ring->writeCursor = p3;
+    *(int *)ring->writeCursor = format;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p4;
+    *(int *)ring->writeCursor = rect.x;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p5;
+    *(int *)ring->writeCursor = rect.y;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p6;
+    *(int *)ring->writeCursor = rect.width;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p7;
+    *(int *)ring->writeCursor = rect.height;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = p8;
+    *static_cast<ECFileAccess::ImageTextInfo **>(ring->writeCursor) = info;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     InterlockedIncrement((LONG *)&commandRing->pendingCommands);
 }

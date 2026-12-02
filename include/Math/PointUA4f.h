@@ -13,7 +13,7 @@
 // their elements with the eh vector
 //   constructor iterator: the constructor 0x00462180 (folded with Point4f's),
 //   the destructor 0x005BDCF0 (a folded no-op) and a count cookie.
-// - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (implicit dword copy)
+// - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (memcpy dword copy)
 // from Stub::Vector4One::s_vector 0x00C1E884,
 //   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an
 //   empty atexit destructor (also used by RenderContext::RenderContext and
@@ -40,6 +40,13 @@ class PointUA4f
         y = y_;
         z = z_;
         w = w_;
+    }
+    // Copy-built by a memcpy, like operator=: ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint
+    // 0x00561B10 copies Stub::Vector4One into +0x1E4 with its last dword move before the scale
+    // stores that follow (the implicit member-wise copy sinks it after them).
+    __forceinline PointUA4f(const PointUA4f &o)
+    {
+        memcpy((void *)this, (const void *)&o, sizeof(*this));
     }
     __forceinline ~PointUA4f()
     {

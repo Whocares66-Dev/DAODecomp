@@ -24,9 +24,8 @@ ECPrivate::StringPool::~StringPool()
 // FUNCTION: 0x004BACB0
 ECPrivate::StringPool::StringPool() : ECPrivate::Pool()
 {
-    // Size limits, followed by their free-list indexes.
-    unk120[0] = 0x60;
-    unk120[1] = 0x600;
+    smallStringMaxBytes = 0x60;
+    largeStringMaxBytes = 0x600;
     int n = 0;
     int v = 0x78;
     do
@@ -38,7 +37,7 @@ ECPrivate::StringPool::StringPool() : ECPrivate::Pool()
     {
         n = 0x13;
     }
-    unk120[2] = n;
+    smallStringFreeListIndex = n;
     int m = 0;
     int w = 0x618;
     do
@@ -50,7 +49,7 @@ ECPrivate::StringPool::StringPool() : ECPrivate::Pool()
     {
         m = 0x13;
     }
-    unk120[3] = m;
+    largeStringFreeListIndex = m;
 }
 
 // FUNCTION: 0x004BAD50
@@ -59,12 +58,12 @@ bool ECPrivate::StringPool::FormatArena()
     if (Pool::FormatArena())
     {
         unkFC = 0;
-        void *p = Pool::Allocate(unk120[0], 0x7fffffff, 0x7fffffff, alignShift);
+        void *p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
         unsigned int *hdr = (unsigned int *)((char *)p - 0x10);
         unsigned int n = (arenaSize * 8 / 10) / *hdr;
         do
         {
-            p = Pool::Allocate(unk120[0], 0x7fffffff, 0x7fffffff, alignShift);
+            p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
             if (p == 0)
             {
                 goto rebuildFreeLists;
@@ -73,7 +72,7 @@ bool ECPrivate::StringPool::FormatArena()
         } while (n != 0);
         do
         {
-            p = Pool::Allocate(unk120[1], 0x7fffffff, 0x7fffffff, alignShift);
+            p = Pool::Allocate(largeStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
         } while (p != 0);
     rebuildFreeLists:
         ECMemory::SetPoolFallback(false);
@@ -102,8 +101,8 @@ void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Block *block = 0;
-    if ((size > unk120[0] || (block = reinterpret_cast<Block *>(freeLists[unk120[2]])) == 0) &&
-        (size >= unk120[1] || (block = reinterpret_cast<Block *>(freeLists[unk120[3]])) == 0))
+    if ((size > smallStringMaxBytes || (block = reinterpret_cast<Block *>(freeLists[smallStringFreeListIndex])) == 0) &&
+        (size >= largeStringMaxBytes || (block = reinterpret_cast<Block *>(freeLists[largeStringFreeListIndex])) == 0))
     {
         return 0;
     }
@@ -214,7 +213,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
     case 8:
     case 10: {
         LogPrintf(L"\nString Pool: %ls\n", name);
-        unsigned int limit = static_cast<unsigned int>(unk120[1]) + 0x18;
+        unsigned int limit = static_cast<unsigned int>(largeStringMaxBytes) + 0x18;
         int count = 0, freeCount = 0;
         Block *block = static_cast<Block *>(GetNextBlock(0));
         while (block)

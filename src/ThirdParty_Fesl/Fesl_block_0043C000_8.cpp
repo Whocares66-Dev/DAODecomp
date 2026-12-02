@@ -1,7 +1,7 @@
 #include <string.h>
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl43C8MemoryReadStream
 {
     const char *vfunction8(const char *);
     void FUN_0041CEC0(void *, int);
@@ -12,23 +12,23 @@ struct FeslBuffer
     char *first;
     char *last;
     char *end;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl43C8MemoryReadStream alloc;
     void FUN_00433270(const char *, const char *);
     void FUN_0043CF10(void *);
 };
-struct Record
+struct Fesl43C8Record
 {
     char pad[16];
     FeslBuffer value;
     char rest[68];
 };
-Record *FUN_00438970(Record *, Record *, FeslBuffer *, unsigned char);
-bool FUN_00438210(const FeslBuffer *, const Record *);
+Fesl43C8Record *FUN_00438970(Fesl43C8Record *, Fesl43C8Record *, FeslBuffer *, unsigned char);
+bool FUN_00438210(const FeslBuffer *, const Fesl43C8Record *);
 struct FeslObject
 {
     char pad[0xe0];
-    Record *first;
-    Record *last;
+    Fesl43C8Record *first;
+    Fesl43C8Record *last;
     char pad2[8];
     unsigned char flag;
     void FUN_0043D000(void *);
@@ -36,9 +36,9 @@ struct FeslObject
 
 struct FeslData;
 struct __single_inheritance FUN_0043E110_Class;
-struct Callback;
+struct Fesl43C8Callback;
 typedef void (FUN_0043E110_Class::*Method)(int, int);
-void FUN_00437B40(Callback *, int, int);
+void FUN_00437B40(Fesl43C8Callback *, int, int);
 void FUN_00437B70();
 struct MethodBinding
 {
@@ -50,15 +50,15 @@ struct MethodBinding
         object = target;
     }
 };
-struct Callback
+struct Fesl43C8Callback
 {
-    void (*invoke)(Callback *, int, int);
+    void (*invoke)(Fesl43C8Callback *, int, int);
     struct
     {
         FUN_0043E110_Class *object;
         unsigned methodWords[4];
     } storage;
-    __forceinline Callback(FUN_0043E110_Class *target, Method method) : invoke(FUN_00437B40)
+    __forceinline Fesl43C8Callback(FUN_0043E110_Class *target, Method method) : invoke(FUN_00437B40)
     {
         memset(storage.methodWords, 0, sizeof(storage.methodWords));
         MethodBinding binding(target, method);
@@ -104,16 +104,16 @@ struct FeslLookup
     char pad[0x9c];
     FeslContainer container;
 };
-struct FUN_00438420_Class
+struct Fesl43C8Class
 {
     void FUN_00438420(int, FUN_0043E110_Class *, Method, unsigned);
     virtual void f0();
     virtual void f4();
-    virtual void f8(void *, const Callback &, int, int);
+    virtual void f8(void *, const Fesl43C8Callback &, int, int);
 };
 struct Service
 {
-    virtual FUN_00438420_Class *f0();
+    virtual Fesl43C8Class *f0();
     virtual void f4();
     virtual void f8();
     virtual void fc();
@@ -154,20 +154,20 @@ struct FeslInterface
     virtual Service *f60();
 };
 extern FeslInterface *DAT_00C1D9E4;
-struct State
+struct Fesl43C8State
 {
     virtual void f0();
     virtual void f4();
     virtual int f8();
 };
-State *FUN_0041E260();
+Fesl43C8State *FUN_0041E260();
 bool __fastcall FUN_00436F30(char *);
 
-struct FUN_004244C0_Class
+struct Fesl43C8ClassA
 {
     void Init();
 };
-struct FeslFields : FUN_004244C0_Class
+struct FeslFields : Fesl43C8ClassA
 {
     int data[16];
     void *FUN_00424460(unsigned char *, int);
@@ -188,11 +188,7 @@ struct FeslRange
 extern int DAT_00AE56F8, DAT_00AE8840;
 namespace Fesl
 {
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-};
-struct FeslDateTime
+struct Fesl43C8FeslDateTime
 {
     int *v;
     Elem *first;
@@ -201,18 +197,20 @@ struct FeslDateTime
     FeslAlloc alloc;
     int pad[0x12];
     int value;
-    int pad60[5];
+    int pad60[2];
+    int *dateVtable;
+    int pad6C[2];
     char valid;
     __forceinline void cleanup()
     {
-        *(int **)((char *)this + 0x68) = &DAT_00AE8840;
+        dateVtable = &DAT_00AE8840;
         v = &DAT_00AE56F8;
         ((FeslRange *)&first)->FUN_00438ED0(first, last);
         if (first)
             alloc.FUN_0041CEC0(first, (cap - first) * 32);
     }
-    FeslDateTime *FUN_0043C3A0(const FeslDateTime &);
-    void FeslDate_Constructor_or_Destructor();
+    Fesl43C8FeslDateTime *FUN_0043C3A0(const Fesl43C8FeslDateTime &);
+    void FUN_00439BC0();
 };
 } // namespace Fesl
 struct __single_inheritance FUN_0043E110_Class
@@ -231,7 +229,7 @@ struct __single_inheritance FUN_0043E110_Class
 // FUNCTION: 0x0043D000
 void FeslObject::FUN_0043D000(void *arg)
 {
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl43C8MemoryReadStream alloc;
     const char *name = alloc.vfunction8("EASTL basic_string");
     const char *s = (const char *)arg + 0x18;
     FeslBuffer key;
@@ -240,13 +238,13 @@ void FeslObject::FUN_0043D000(void *arg)
     key.end = 0;
     key.alloc.vfunction8(name);
     key.FUN_00433270(s, s + strlen(s));
-    Record *last = this->last;
-    Record *found = FUN_00438970(first, last, &key, flag);
+    Fesl43C8Record *last = this->last;
+    Fesl43C8Record *found = FUN_00438970(first, last, &key, flag);
     if (found != last && !FUN_00438210(&key, found))
     {
-        Record *end = found;
+        Fesl43C8Record *end = found;
         ++end;
-        const Record *&endref = (const Record *&)end;
+        const Fesl43C8Record *&endref = (const Fesl43C8Record *&)end;
         if (found != endref)
             last = found;
     }
@@ -264,10 +262,10 @@ void FUN_0043E110_Class::FUN_0043F2E0()
 {
     FeslLookup *lookup = DAT_00C1D9E4->f3c();
     FeslLookup *p = (FeslLookup *)lookup->FUN_00439C00(key);
-    Fesl::FeslDateTime *q = (Fesl::FeslDateTime *)p;
+    Fesl::Fesl43C8FeslDateTime *q = (Fesl::Fesl43C8FeslDateTime *)p;
     if (p)
-        q = (Fesl::FeslDateTime *)p->FUN_00439AD0(key2);
-    Fesl::FeslDateTime data;
+        q = (Fesl::Fesl43C8FeslDateTime *)p->FUN_00439AD0(key2);
+    Fesl::Fesl43C8FeslDateTime data;
     data.FUN_0043C3A0(*q);
     if (FUN_0041E260() && (FUN_0041E260()->f8() == 5 || FUN_0041E260()->f8() == 4))
     {
@@ -276,10 +274,10 @@ void FUN_0043E110_Class::FUN_0043F2E0()
             int err = FUN_0043E0C0((FeslData *)&data);
             if (err)
             {
-                FUN_00438420_Class *s = DAT_00C1D9E4->f60()->f0();
+                Fesl43C8Class *s = DAT_00C1D9E4->f60()->f0();
                 FeslLookup *l = DAT_00C1D9E4->f3c();
                 s->FUN_00438420(l->FUN_00437650(err), this, &FUN_0043E110_Class::FUN_0043E110, 0);
-                ((Fesl::FeslDate *)&data)->FeslDate_Constructor_or_Destructor();
+                data.FUN_00439BC0();
                 return;
             }
         }
@@ -295,8 +293,8 @@ void FUN_0043E110_Class::FUN_0043F2E0()
         typedef void(__thiscall * Send)(Service *, void *, char *, char **, int, int);
         Send *send = ((Send *)*(void **)b) + 10;
         (*send)(b, &fields, key3, &keyptr, 1, a->f68());
-        FUN_00438420_Class *dispatcher = DAT_00C1D9E4->f60()->f0();
-        dispatcher->f8(&fields, Callback(this, &FUN_0043E110_Class::FUN_0043E110), 0, 10000);
+        Fesl43C8Class *dispatcher = DAT_00C1D9E4->f60()->f0();
+        dispatcher->f8(&fields, Fesl43C8Callback(this, &FUN_0043E110_Class::FUN_0043E110), 0, 10000);
         fields.Init();
     }
     else if (data.valid)
@@ -308,7 +306,7 @@ void FUN_0043E110_Class::FUN_0043F2E0()
             int status = l->FUN_00437650(err);
             FeslLookup *l2 = DAT_00C1D9E4->f3c();
             l2->container.FUN_00437E20(FUN_00437B70, this, status);
-            ((Fesl::FeslDate *)&data)->FeslDate_Constructor_or_Destructor();
+            data.FUN_00439BC0();
             return;
         }
     }

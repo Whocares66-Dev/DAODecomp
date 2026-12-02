@@ -3,6 +3,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxSoundObject.h"
 
 // GASSoundCtorFunction: RTTI bases GASCFunctionObject -> GASFunctionObject ->
 // GASObject (+ the GASObjectInterface-side vftable at +0x10). Size 0x34: the
@@ -14,6 +15,10 @@
 class GASSoundCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B9CE0
+    GASSoundCtorFunction(GASStringContext *) : GASCFunctionObject(GASSoundProto::GlobalCtor)
+    {
+    }
     virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009B9AE0
 };
 

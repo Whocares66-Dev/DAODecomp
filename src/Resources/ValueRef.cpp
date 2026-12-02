@@ -20,7 +20,7 @@ namespace Gff4
 {
 float ValueRef::ReadFloat()
 {
-    return *(float *)((char *)block + block->base + offset);
+    return *(float *)(reinterpret_cast<char *>(block) + block->base + offset);
 }
 } // namespace Gff4
 
@@ -28,9 +28,9 @@ float ValueRef::ReadFloat()
 // FUNCTION: 0x00456B90
 namespace Gff4
 {
-Vector4 ValueRef::ReadVector4()
+Math::Vector4f ValueRef::ReadVector4()
 {
-    return *(Vector4 *)((char *)block + block->base + offset);
+    return *(Math::Vector4f *)(reinterpret_cast<char *>(block) + block->base + offset);
 }
 } // namespace Gff4
 
@@ -40,7 +40,7 @@ namespace Gff4
 {
 unsigned int ValueRef::ReadDword()
 {
-    return *(unsigned int *)((char *)block + block->base + offset);
+    return *(unsigned int *)(reinterpret_cast<char *>(block) + block->base + offset);
 }
 } // namespace Gff4
 

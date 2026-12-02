@@ -15,19 +15,20 @@ class GASColorObject : public GASObject
 {
     friend class GASColorProto;
     GWeakPtr<GFxASCharacter> pCharacter;
+    void FUN_009B9E50(GFxASCharacter *character); // 0x009B9E50
 
   protected:
     GASColorObject(GASStringContext *scArg = 0)
     {
         GUNUSED(scArg);
     }
+    GASColorObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
-    GASColorObject(GASEnvironment *envArg, GFxASCharacter *characterArg)
-    {
-        pCharacter = characterArg;
-        Set__proto__(envArg->GetSC(), envArg->GetPrototype(GASBuiltin_Color));
-    }
+    GASColorObject(GASEnvironment *env, GFxASCharacter *character); // 0x009BA680
     virtual ObjectType GetObjectType() const
     {
         return Object_Color;

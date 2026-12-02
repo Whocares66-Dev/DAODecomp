@@ -1,9 +1,12 @@
 #include "TexManager/TexturePool.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "ECBase/ECString.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
+
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef ECBase::ECDynArray<TexManager::PoolEntry> PoolEntries;
 typedef Map<TexManager::TextureShape, PoolEntries> ShapeTable;
@@ -12,8 +15,9 @@ typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std:
     ShapeTree;
 
 template <> ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
-template <> __declspec(nothrow) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
-template <> __declspec(nothrow) void std::vector<TexManager::PoolEntry>::_Tidy();
+// Keep the VC8 cleanup routines out of line for the vector destructors.
+template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
+template __declspec(noinline) void std::vector<TexManager::PoolEntry>::_Tidy();
 template <>
 std::vector<TexManager::TexturePool::Spec>::size_type std::vector<TexManager::TexturePool::Spec>::size() const;
 template <> void std::vector<TexManager::PoolEntry>::push_back(const TexManager::PoolEntry &value);
@@ -83,6 +87,35 @@ template <> ShapeTable::Iterator ShapeTable::TryFind(const TexManager::TextureSh
         result.it = found;
     }
     return result;
+}
+
+// FUNCTION: 0x00847C80
+void TexManager::TexturePool::RecreateTextures()
+{
+    if (g_graphics->f_c8)
+    {
+        ShapeTable::Iterator it;
+        for (shapes.Begin(it); it.valid; shapes.Next(it))
+        {
+            PoolEntries &entries = const_cast<PoolEntries &>(shapes.Value(it));
+            for (unsigned i = 0; i < entries.size(); ++i)
+            {
+                if (entries[i].inUse)
+                {
+                    entries[i].texture->flag1C = false;
+                    Graphics::GetSubmitDriver()->DestroyTexture(entries[i].texture);
+                    D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
+                    const TextureShape *shape;
+                    if (it.valid)
+                        static_cast<const TextureShape *volatile &>(shape) = &it.it->first;
+                    else
+                        static_cast<const TextureShape *volatile &>(shape) = &shapes.key;
+                    PoolEntry &entry = entries[i];
+                    entry.texture = CreatePooledDeviceTexture(shape, manager->GetCurrentDriver());
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x008481F0

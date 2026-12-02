@@ -4,12 +4,17 @@ namespace Fesl
 {
 
 class FeslUnknown_0041F960;
+struct FeslUnknown_00421FB0;
+struct FeslUnknown_00426370;
 
 // The next-chunk cursor constructed by 0x00422230.
 class FeslUnknown_00422230
 {
   public:
     explicit FeslUnknown_00422230(FeslUnknown_0041F960 *fields); // 0x00422230
+
+    bool FUN_00421FF0(FeslUnknown_00426370 *value); // 0x00421FF0
+    bool FUN_004261B0(FeslUnknown_00421FB0 *value); // 0x004261B0
 
   private:
     FeslUnknown_0041F960 *owner;

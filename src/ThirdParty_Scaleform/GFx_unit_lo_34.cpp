@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include "gfx/GMemory.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
@@ -259,13 +260,6 @@ struct Block
     int pad[32];
     Block *next;
 };
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Clear();
-};
 struct State
 {
     Obj **current;
@@ -282,11 +276,11 @@ struct State
 // FUNCTION: 0x0096BCD0
 void State::FUN_0096BCD0()
 {
-    Pop((current - last) + (blocks.size - 1) * 32);
+    Pop((current - last) + (blocks.Size - 1) * 32);
     Obj *&top = *current;
     if (top)
         top->info->destroy(top, 0);
-    Block *block = blocks.data[blocks.size - 1];
+    Block *block = blocks.Data[blocks.Size - 1];
     block->next = freeBlocks;
     freeBlocks = block;
     do

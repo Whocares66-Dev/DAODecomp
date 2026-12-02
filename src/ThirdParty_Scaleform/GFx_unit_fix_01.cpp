@@ -1,6 +1,7 @@
 #include <new>
 #include "gfx/GThreads.h"
 #include "gfx/GMemory.h"
+#include "gfx/GFxRandom.h"
 #include <windows.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -89,31 +90,9 @@ struct GFxConstShapeNoStyles
     unsigned char PointTestLocal(const float *, bool, GFxCharacter *);
 };
 
-// From src/ThirdParty_Scaleform/0x004185B0_GWaitCondition_GWaitCondition.cpp
-class GWaitConditionImpl
-{
-  public:
-    GWaitConditionImpl() throw();
-};
-// FUNCTION: 0x004185B0
-GWaitCondition::GWaitCondition() throw()
-{
-    int result;
-    if (void *p = GMemory::Alloc(0x20))
-    {
-        result = (int)new (p) GWaitConditionImpl();
-    }
-    else
-    {
-        result = 0;
-    }
-    pImpl = (GWaitConditionImpl *)result;
-}
-
 // From src/ThirdParty_Scaleform/0x00931890_FUN_00931890.cpp
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 int **__fastcall FUN_0090F280(int **);
-unsigned long FUN_009B3B00();
 struct Value_931890;
 struct ValueVTable_931890
 {
@@ -153,7 +132,7 @@ unsigned long FUN_00931890(Context_931890 *context)
         ((void(__fastcall *)(Value_931890 *, int))value->unk8[1])(value, 0);
         if (!value->unk14)
         {
-            unsigned long result = FUN_009B3B00();
+            unsigned long result = GFxRandom::NextRandom();
             FUN_0090B0D0(buf, 64, "%d", result);
             value->vtable->set(value, "random", buf);
             return result;
@@ -169,162 +148,7 @@ unsigned long FUN_00931890(Context_931890 *context)
         GMemory::Free(ptr);
         return result;
     }
-    return FUN_009B3B00();
-}
-
-// From src/ThirdParty_Scaleform/0x0093A6A0_FUN_0093A6A0.cpp
-// best attempt, score 0 (0 = match), GPT-6.1 Terra (Codex): Byte-identical best
-// uses invented Table_93A6A0 member and incorrectly declares free FUN_00930D10 as a
-// member; corrected free declarations add two bytes at +0x43 from the unused
-// fastcall EDX argument. Explored register allocation and evaluation ordering;
-// a truthful source declaration for FUN_00980310 remains unresolved.
-struct RefObj_93A6A0
-{
-    char pad[12];
-    int refs;
-    void FUN_009802B0();
-};
-struct Value_93A6A0
-{
-    unsigned char type;
-    RefObj_93A6A0 *obj;
-    int extra[2];
-    void FUN_00983360();
-};
-struct Arg_93A6A0
-{
-    char pad[0x108];
-    int a, b;
-};
-struct Context_93A6A0
-{
-    char pad[0x78];
-    Arg_93A6A0 *arg;
-    void *FUN_00930D10();
-};
-struct Table_93A6A0
-{
-    RefObj_93A6A0 *FUN_00980310(const char *, int, unsigned);
-};
-struct State_93A6A0
-{
-    char pad[0x23c];
-    Table_93A6A0 table;
-    char pad2[0x57];
-    unsigned char flag;
-};
-struct Checker_93A6A0
-{
-    bool FUN_00982F20(Context_93A6A0 *);
-};
-struct Target_93A6A0
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual void f5c();
-    virtual void f60();
-    virtual void f64();
-    virtual void f68();
-    virtual void f6c();
-    virtual void f70();
-    virtual void f74();
-    virtual void f78();
-    virtual void f7c();
-    virtual void f80();
-    virtual void f84();
-    virtual void f88();
-    virtual void f8c(bool);
-};
-
-struct GASObject
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual bool SetMember(Context_93A6A0 *, int *, Checker_93A6A0 *, Value_93A6A0 *);
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20(Arg_93A6A0 **, RefObj_93A6A0 **);
-    char pad[0x1c];
-    State_93A6A0 *state;
-    bool FUN_00920270(Arg_93A6A0 **, const char *, Value_93A6A0 *);
-};
-struct GASGlobalObject : GASObject
-{
-    bool SetMember(Context_93A6A0 *, int *, Checker_93A6A0 *, Value_93A6A0 *);
-};
-// Updates the version property and forwards the lookup to GASObject.
-// FUNCTION: 0x0093A6A0
-bool GASGlobalObject::SetMember(Context_93A6A0 *ctx, int *key, Checker_93A6A0 *check, Value_93A6A0 *value)
-{
-    Value_93A6A0 v;
-    Arg_93A6A0 **arg = &ctx->arg;
-    if (*key == ctx->arg->a)
-    {
-        state->flag = !check->FUN_00982F20(ctx) + 1;
-        if (state->flag == 1)
-        {
-            RefObj_93A6A0 *p = state->table.FUN_00980310("2.2.61", 6, 0);
-            ++p->refs;
-            v.type = 5;
-            v.obj = p;
-            ++p->refs;
-            FUN_00920270(arg, "gfxVersion", &v);
-            if (v.type >= 5)
-                v.FUN_00983360();
-            if (!--p->refs)
-                p->FUN_009802B0();
-        }
-        else
-        {
-            check = (Checker_93A6A0 *)state->table.FUN_00980310("gfxVersion", 10, 0);
-            RefObj_93A6A0 *&p = *(RefObj_93A6A0 **)&check;
-            ++p->refs;
-            f20(arg, &p);
-            RefObj_93A6A0 *q = p;
-            --q->refs;
-            if (!q->refs)
-                q->FUN_009802B0();
-        }
-        v.type = 10;
-        bool result = GASObject::SetMember(ctx, key, (Checker_93A6A0 *)&v, value);
-        if (v.type >= 5)
-            v.FUN_00983360();
-        return result;
-    }
-    if (state->flag == 1 && *key == ctx->arg->b)
-    {
-        Target_93A6A0 *target = (Target_93A6A0 *)ctx->FUN_00930D10();
-        if (target)
-        {
-            Context_93A6A0 *c = ctx;
-            target->f8c(check->FUN_00982F20(c));
-        }
-    }
-    return GASObject::SetMember(ctx, key, check, value);
+    return GFxRandom::NextRandom();
 }
 
 // From src/ThirdParty_Scaleform/0x00947B00_FUN_00947B00.cpp

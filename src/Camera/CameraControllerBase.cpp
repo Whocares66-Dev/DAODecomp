@@ -6,7 +6,10 @@
 #include "CCModule.h"
 #include "CGameObject.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
+#include "EclipseGame.h"
 #include "Input.h"
+#include "Rect.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include "TutorialControl.h"
@@ -22,6 +25,49 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &value);
 template <> void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int *value);
 
 const float CameraControllerBase::s_noTargetHeight = -9999.0f;
+
+float CameraControllerBase::s_inputCurveGainA = 1.25f;
+float CameraControllerBase::s_inputCurveGainB = 4.0f;
+extern CClientOptions *g_ClientOptions;
+
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+{
+    return this->value;
+}
+
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+{
+    return this->value;
+}
+
+#define DAO_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define CLAMP(v, lo, hi) DAO_MIN(DAO_MAX(v, lo), hi)
+
+static __forceinline int InputInt(int key)
+{
+    return Input::Get()->IntValue(&key);
+}
+
+static __forceinline float InputFloat(int key)
+{
+    return Input::Get()->FloatValue(&key);
+}
+
+static __forceinline void HoldCursor(EclipseGame *game)
+{
+    game->platform->HoldCursor();
+}
+
+static __forceinline void ReleaseCursor(EclipseGame *game)
+{
+    game->platform->ReleaseCursor();
+}
+
+static __forceinline void ReadClientRect(EclipseGame *game, Rect &rect)
+{
+    game->platform->GetClientRect(&rect.x);
+}
 
 // FUNCTION: 0x007EDB60
 void CameraControllerBase::AddWheelZoomIn()
@@ -77,6 +123,203 @@ float *CameraControllerBase::GetPivotOffset(float *out)
     out[2] = targetHeight;
     return out;
 }
+
+// FUNCTION: 0x007EDC60
+void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, float dt, unsigned int *horizontal,
+                                     int *vertical, char *directional)
+{
+    static const double s_orbitMouseScale = 0.03999999910593033;
+    static const double s_minOrbitRate = -20.0;
+
+    if (horizontal && vertical)
+    {
+        bool up = Input::Get()->IsDown(0x13);
+        bool down = Input::Get()->IsDown(0x14);
+        bool left = Input::Get()->IsDown(0x15);
+        bool right = Input::Get()->IsDown(0x16);
+        if (directional)
+            *directional = (up || down || left || right) ? 1 : 0;
+        *horizontal = left ? -1 : right ? 1 : 0;
+        *vertical = up ? 1 : down ? -1 : 0;
+    }
+
+    *zoom = 0.0f;
+    *pitch = 0.0f;
+    *yaw = 0.0f;
+    *yaw = InputFloat(7);
+    *zoom = InputFloat(8);
+    if (*zoom != 0.0f)
+        lastInputAnalog = 1;
+
+    int dx = 0, dy = 0;
+    bool look = Input::Get()->IsDown(14);
+    bool pan = Input::Get()->IsDown(16);
+    if ((look || pan) && !lookLatched)
+    {
+        bool activate = true;
+        float threshold = g_ClientOptions->debugOptions.delayCameraLookTime.Get();
+        int useTime = threshold > 0.0f;
+        int distance = (int)g_ClientOptions->debugOptions.delayCameraLookOffset.Get();
+        int useDistance = distance > 0;
+        bool instant = pan || Input::Get()->IsDown(6);
+        if ((useTime || useDistance) && !instant)
+        {
+            lookLatchTime += dt;
+            if (look)
+            {
+                lookLatchSum += InputInt(11);
+                if (!IsTacticalView())
+                    lookLatchSum += InputInt(12);
+                if (!Input::Get()->IsDown(15))
+                    lookLatchSum += InputInt(13);
+            }
+            activate = (useTime && lookLatchTime > threshold) || (useDistance && lookLatchSum > distance) ||
+                       lookLatchSum < -distance;
+        }
+        if (activate)
+        {
+            lookLatched = 1;
+            lookLatchTime = 0.0f;
+            lookLatchSum = 0;
+        }
+    }
+    else if (lookLatched && !look)
+    {
+        ReleaseCursor(EclipseGame::Get());
+        if (!pan)
+        {
+            lookLatchTime = 0.0f;
+            lookLatched = 0;
+            lookLatchSum = 0;
+        }
+    }
+
+    if (lookLatched)
+    {
+        if (look)
+        {
+            dx = InputInt(11);
+            if (!IsTacticalView())
+                dy = InputInt(12);
+            if (!Input::Get()->IsDown(15))
+                dy = InputInt(13);
+            HoldCursor(EclipseGame::Get());
+        }
+        else if (pan && (!directional || !*directional))
+        {
+            if (horizontal && vertical)
+            {
+                *horizontal = -InputInt(17);
+                *vertical = -InputInt(18);
+            }
+        }
+    }
+
+    if (*yaw != 0.0f || *zoom != 0.0f || !(dt > 0.000001f))
+    {
+        *yaw = *yaw * *yaw * *yaw;
+        *zoom = *zoom * *zoom * *zoom;
+        *yaw = s_inputCurveGainA * *yaw;
+        *zoom = *zoom * s_inputCurveGainB;
+        *yaw = g_ClientOptions->mouseSensitivity.Get() * *yaw;
+        *pitch = g_ClientOptions->mouseSensitivity.Get() * *pitch;
+        *zoom = g_ClientOptions->mouseSensitivity.Get() * *zoom;
+    }
+    else
+    {
+        float factor = (float)(0.05000000074505806 / dt);
+        float sx = (float)(g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale);
+        float sy = (float)(g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale);
+        *yaw = (float)CLAMP(dx * sx * factor, s_minOrbitRate, 20.0);
+        if (dy)
+        {
+            float y = (float)CLAMP(dy * sy * factor, s_minOrbitRate, 20.0);
+            if (!IsTacticalView())
+                *pitch = y;
+            else
+                *zoom = (float)(y * -1.0);
+        }
+        else
+        {
+            if (Input::Get()->IsDown(23))
+                *zoom = (float)(g_ClientOptions->mouseZoomSensitivity.Get() * dt * 5.0);
+            else if (Input::Get()->IsDown(24))
+                *zoom = (float)(-dt * g_ClientOptions->mouseZoomSensitivity.Get() * 5.0);
+            else
+                *zoom = (float)wheelNotches;
+        }
+        if (dx || dy || *zoom != 0.0f)
+            lastInputAnalog = 0;
+        if (*yaw == 0.0f)
+        {
+            if (lookLatched != 1 && Input::Get()->IsDown(26))
+            {
+                keyTurnRate = (float)(keyTurnRate - dt * 3.0);
+                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, -1.0f, -0.1f);
+            }
+            else if (lookLatched != 1 && Input::Get()->IsDown(27))
+            {
+                keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
+                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, 0.1f, 1.0f);
+            }
+            else
+                keyTurnRate = 0.0f;
+        }
+    }
+
+    if (lookLatched || IsTacticalCamera())
+    {
+        CameraRig *cameraRig = rig;
+        cameraRig->trailCountdown = -1.0f;
+        cameraRig->trailing = 0;
+    }
+    if (g_ClientOptions->invertXAxis.Get())
+        *yaw = (float)(*yaw * -1.0);
+    if (g_ClientOptions->invertYAxis.Get())
+        *pitch = (float)(*pitch * -1.0);
+    if (Input::Get()->IsDown(9))
+    {
+        *pitch = (float)(*pitch + 0.4000000059604645);
+        lastInputAnalog = 0;
+    }
+    else if (Input::Get()->IsDown(10))
+    {
+        *pitch = (float)(*pitch - 0.4000000059604645);
+        lastInputAnalog = 0;
+    }
+
+    if (directional && !*directional && horizontal && vertical)
+    {
+        int width = g_ClientOptions->debugOptions.screenEdgePanningPixels.Get();
+        if (g_ClientOptions->attr1F8.Get() && width > 0 && !pan)
+        {
+            __declspec(align(16)) Rect rect;
+            int cursor[2];
+            Input::Get()->AxisPair(cursor, 43);
+            ReadClientRect(EclipseGame::Get(), rect);
+            if (cursor[0] != -1 && cursor[1] != -1)
+            {
+                bool top = cursor[1] < rect.y + width;
+                bool bottom = cursor[1] > rect.y + rect.h - width - 1;
+                bool left = cursor[0] < rect.x + width;
+                bool right = cursor[0] > rect.x + rect.w - width - 1;
+                *directional = (top || bottom || left || right) ? 1 : 0;
+                *horizontal = left ? -1 : right ? 1 : 0;
+                *vertical = top ? 1 : bottom ? -1 : 0;
+            }
+            else
+            {
+                *directional = 0;
+                *horizontal = 0;
+                *vertical = 0;
+            }
+        }
+    }
+}
+
+#undef CLAMP
+#undef DAO_MIN
+#undef DAO_MAX
 
 // FUNCTION: 0x007EE680
 void CameraControllerBase::OnZoomChanged(float param_1)

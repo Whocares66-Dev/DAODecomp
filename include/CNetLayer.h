@@ -20,7 +20,7 @@ class CNetLayer : public INetLayer
     virtual ~CNetLayer();                // 0x00A35760 (slot 0: scalar deleting destructor
                                          // 0x00A358D0)
     virtual int Initialize(void *owner); // 0x00A32E90
-    virtual void vf2();                  // 0x00A222A0
+    virtual CClientExoApp *GetOwner();   // 0x00A222A0
     virtual int Shutdown();              // 0x00A34950
     virtual int OpenUdpSockets(int kind, int arg2, int arg3,
                                int port);                                // 0x00A338B0
@@ -99,7 +99,7 @@ class CNetLayer : public INetLayer
     virtual unsigned short vfunction68();                  // 0x00A35730
     virtual int GetPlayerEndpointId(int playerIndex,
                                     int *outEndpointId); // 0x00A337B0
-    virtual unsigned int vfunction70();                  // 0x00A35740
+    virtual unsigned int HasQueuedOutgoing();            // 0x00A35740
     virtual int ConnectTcpSocket(int socketIndex, void *host,
                                  int port); // 0x00A34750
     virtual int ReceiveTcpSocket(void *socketIndex, void *buffer,
@@ -169,8 +169,8 @@ class CNetLayer : public INetLayer
     int sessionPageFlags[4];                   // +0x431A4
     int hostConnected;                         // +0x431B4
     int joinInProgress;                        // +0x431B8
-    ECBase::ECString wstr431bc;                // +0x431BC
-    typedef char chk_431BC_wstr431bc[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
+    ECBase::ECString joinPassword;             // +0x431BC
+    typedef char chk_431BC_joinPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     int joinArg;                         // +0x431D8
     int joinResultReady;                 // +0x431DC
     int joinResult;                      // +0x431E0

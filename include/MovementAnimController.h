@@ -16,13 +16,7 @@ struct MovementInput
     __m128 vecs[5];
     float remainingDistance, speed, targetSpeed;
 };
-struct AnimEvent
-{
-    int type;
-    int unk04[5];
-    const wchar_t *name;
-    const wchar_t *value;
-};
+#include "AnimEvent.h"
 class MovementAnimController
 {
   public:

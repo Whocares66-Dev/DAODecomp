@@ -22,21 +22,33 @@ struct FeslVector
 };
 extern int DAT_00AE8840, DAT_00AE56F8;
 char *FUN_0043CBE0(char *, char *, char *);
-namespace Fesl
+// A 0x88-byte achievement record: its key string, then the mapped value whose
+// table pointer is at +0x10, string vector at +0x14 and date at +0x78.
+struct Fesl4404Record
 {
-struct FeslDate
+    char *text;
+    char *textEnd;
+    char *textCapacity;
+    FeslAlloc textAlloc;
+    int *vtable;
+    FeslVector values;
+    char pad24[0x54];
+    int *dateVtable;
+    char pad7C[8];
+    char active;
+};
+struct Fesl4404RecordVector
 {
     char pad[0x40];
-    char *first;
-    char *last;
+    Fesl4404Record *first;
+    Fesl4404Record *last;
     void FUN_004407C0();
 };
-} // namespace Fesl
 // Removes inactive 0x88-byte records from the range.
 
 namespace Physics
 {
-class MemoryReadStream
+class Fesl4404MemoryReadStream
 {
   public:
     void vfunction8(const void *);
@@ -48,27 +60,32 @@ struct FeslBuffer
     char *begin;
     char *current;
     char *end;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl4404MemoryReadStream alloc;
     void FUN_00433270(const char *, const char *);
 };
 struct FeslObject
 {
-    char data[64];
+    void *vtable;
+    char data[56];
+    int unk3C;
     FeslObject(const FeslObject *);
 };
 struct Vec
 {
     int a, b, c;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl4404MemoryReadStream alloc;
     void FUN_0043FD80(const Vec *);
 };
-struct Entry
+struct Fesl4404Values
+{
+    Vec vec;
+    char flag;
+};
+struct Fesl4404Entry
 {
     FeslBuffer buffer;
     FeslObject object;
-    Vec vec;
-    char flag;
-    char pad[3];
+    Fesl4404Values values;
 };
 // Copies a range of Fesl records into uninitialized storage.
 
@@ -79,19 +96,19 @@ struct FeslFields
     FeslFields();
     void Init();
 };
-struct OnlineFeatures;
-typedef void (OnlineFeatures::*Method)(void *, int);
+struct Fesl4404OnlineFeatures;
+typedef void (Fesl4404OnlineFeatures::*Method)(void *, int);
 void FUN_00431FA0();
 struct Payload
 {
     unsigned words[4];
 };
-struct Callback
+struct Fesl4404Callback
 {
     void (*fn)();
-    OnlineFeatures *context;
+    Fesl4404OnlineFeatures *context;
     Payload payload;
-    __forceinline Callback(OnlineFeatures *p, Method m)
+    __forceinline Fesl4404Callback(Fesl4404OnlineFeatures *p, Method m)
     {
         memset(&payload, 0, sizeof(payload));
         Payload source;
@@ -111,15 +128,15 @@ struct Request
     virtual void v3();
     virtual void v4();
     virtual void v5();
-    virtual void v6(void *, const Callback &, int);
+    virtual void v6(void *, const Fesl4404Callback &, int);
 };
-struct FUN_00433700_Class
+struct Fesl4404Class
 {
-    void FUN_00433700(FeslFields *, OnlineFeatures *, Method, int, int);
+    void FUN_00433700(FeslFields *, Fesl4404OnlineFeatures *, Method, int, int);
 };
 struct Service
 {
-    virtual FUN_00433700_Class *v0();
+    virtual Fesl4404Class *v0();
     virtual void v1();
     virtual void v2();
     virtual void v3();
@@ -163,7 +180,7 @@ struct Manager
 };
 extern Manager *DAT_00C1D9E4;
 extern int DAT_00BF1690;
-struct OnlineFeatures
+struct Fesl4404OnlineFeatures
 {
     void FUN_00441FE0();
     __declspec(noalias) void FUN_0043C480(void **, unsigned *);
@@ -190,7 +207,7 @@ struct V1
     virtual void j();
     virtual V2 *k();
 };
-struct FUN_004420E0_Class
+struct Fesl4404ClassA
 {
     int pad0[13];
     Manager *manager;
@@ -242,20 +259,20 @@ struct FeslTree
 // Allocates and clones a single red-black tree node and its payload, attaching
 // it to parent.
 
-struct TreeNode
+struct Fesl4404TreeNode
 {
-    TreeNode *left;
-    TreeNode *right;
-    TreeNode *parent;
+    Fesl4404TreeNode *left;
+    Fesl4404TreeNode *right;
+    Fesl4404TreeNode *parent;
     int color;
     unsigned key;
 };
 struct Tree
 {
     int unk0;
-    TreeNode *head;
-    TreeNode *first;
-    TreeNode *root;
+    Fesl4404TreeNode *head;
+    Fesl4404TreeNode *first;
+    Fesl4404TreeNode *root;
     int unk10;
     int count;
     struct Allocator
@@ -263,13 +280,13 @@ struct Tree
         void *FUN_0041CE80(unsigned, int);
     } allocator;
 };
-struct Result
+struct Fesl4404Result
 {
-    TreeNode *node;
+    Fesl4404TreeNode *node;
     bool inserted;
 };
-TreeNode *FUN_00421120(TreeNode *);
-void FUN_00421200(TreeNode *, TreeNode *, void *, int);
+Fesl4404TreeNode *FUN_00421120(Fesl4404TreeNode *);
+void FUN_00421200(Fesl4404TreeNode *, Fesl4404TreeNode *, void *, int);
 // Inserts a key into an ordered tree if it is absent.
 
 namespace FESL
@@ -295,60 +312,60 @@ void __fastcall FUN_00425580(unsigned char *self);
 // Calls the virtual accessor, processes its field, and resets the returned
 // object.
 
-struct Node
+struct Fesl4404Node
 {
-    Node *first;
-    Node *next;
+    Fesl4404Node *first;
+    Fesl4404Node *next;
     int pad08[2];
     struct Inner
     {
         void FUN_004424E0();
     } inner;
 };
-struct Owner
+struct Fesl4404Owner
 {
     int pad[6];
     struct Inner
     {
-        void FUN_0041CEC0(Node *, int);
+        void FUN_0041CEC0(Fesl4404Node *, int);
     } inner;
-    void FUN_00442330(Node *node);
+    void FUN_00442330(Fesl4404Node *node);
 };
 
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // FUNCTION: 0x004407C0
-void Fesl::FeslDate::FUN_004407C0()
+void Fesl4404RecordVector::FUN_004407C0()
 {
-    char *p = first;
+    Fesl4404Record *p = first;
     while (p != last)
     {
-        if (!p[0x84])
+        if (!p->active)
         {
-            char *next = p + 0x88;
+            Fesl4404Record *next = p + 1;
             if (next < last)
-                FUN_0043CBE0(next, last, p);
-            last -= 0x88;
-            char *q = last;
-            *(int **)(q + 0x78) = &DAT_00AE8840;
+                FUN_0043CBE0((char *)next, (char *)last, (char *)p);
+            --last;
+            Fesl4404Record *q = last;
+            q->dateVtable = &DAT_00AE8840;
             _ReadWriteBarrier();
-            *(int **)(q + 0x10) = &DAT_00AE56F8;
-            FeslVector *v = (FeslVector *)(q + 0x14);
+            q->vtable = &DAT_00AE56F8;
+            FeslVector *v = &q->values;
             v->FUN_00438ED0(v->first, v->last);
             if (v->first)
                 v->alloc.FUN_0041CEC0(v->first, (v->cap - v->first) * 32);
-            char *s = *(char **)q;
-            int n = *(char **)(q + 8) - s;
+            char *s = q->text;
+            int n = q->textCapacity - s;
             if (n > 1 && s)
-                ((FeslAlloc *)(q + 12))->FUN_0041CEC0(s, n);
+                q->textAlloc.FUN_0041CEC0(s, n);
         }
         else
-            p += 0x88;
+            ++p;
     }
 }
 
 // From src/ThirdParty_Fesl/0x004409A0_FUN_004409A0.cpp
 // FUNCTION: 0x004409A0
-void FUN_004409A0(Entry **out, Entry *first, Entry *last, Entry *dest)
+void FUN_004409A0(Fesl4404Entry **out, Fesl4404Entry *first, Fesl4404Entry *last, Fesl4404Entry *dest)
 {
     *out = dest;
     if (first != last)
@@ -356,7 +373,7 @@ void FUN_004409A0(Entry **out, Entry *first, Entry *last, Entry *dest)
         char *cursor = (char *)first + 0x4c;
         do
         {
-            Entry *p = *out;
+            Fesl4404Entry *p = *out;
             if (p)
             {
                 p->buffer.begin = 0;
@@ -366,18 +383,18 @@ void FUN_004409A0(Entry **out, Entry *first, Entry *last, Entry *dest)
                 p->buffer.FUN_00433270(first->buffer.begin, *(char **)(cursor - 0x48));
                 p->object.FeslObject::FeslObject((FeslObject *)(cursor - 0x3c));
                 FeslObject *obj = &p->object;
-                Vec *v = (Vec *)((char *)obj + 64);
-                *(void **)obj = &DAT_00AE5758;
-                v->a = 0;
-                v->b = 0;
-                v->c = 0;
-                v->alloc.vfunction8("EASTL vector");
-                ((Stub *)&v->alloc)->NoOp_4("EASTL vector_map");
-                *(int *)((char *)obj + 60) = *(int *)((char *)(FeslObject *)(cursor - 0x3c) + 60);
-                v->FUN_0043FD80((Vec *)(cursor + 4));
+                Fesl4404Values *v = (Fesl4404Values *)((char *)obj + 64);
+                obj->vtable = &DAT_00AE5758;
+                v->vec.a = 0;
+                v->vec.b = 0;
+                v->vec.c = 0;
+                v->vec.alloc.vfunction8("EASTL vector");
+                ((Stub *)&v->vec.alloc)->NoOp_4("EASTL vector_map");
+                obj->unk3C = ((FeslObject *)(cursor - 0x3c))->unk3C;
+                v->vec.FUN_0043FD80((Vec *)(cursor + 4));
                 char c = *(cursor + 0x14);
-                first = (Entry *volatile &)first;
-                *(char *)((char *)v + 16) = c;
+                first = (Fesl4404Entry *volatile &)first;
+                v->flag = c;
             }
             ++*out;
             ++first;
@@ -388,15 +405,15 @@ void FUN_004409A0(Entry **out, Entry *first, Entry *last, Entry *dest)
 
 // From src/ThirdParty_Fesl/0x004420E0_FUN_004420E0.cpp
 // FUNCTION: 0x004420E0
-void FUN_004420E0_Class::FUN_004420E0()
+void Fesl4404ClassA::FUN_004420E0()
 {
 
-    OnlineFeatures *self;
+    Fesl4404OnlineFeatures *self;
     {
-        Method m = &OnlineFeatures::FUN_0043DA00;
+        Method m = &Fesl4404OnlineFeatures::FUN_0043DA00;
         Request *request = (Request *)manager->v24()->v0();
-        self = (OnlineFeatures *)((char *)this - 8);
-        request->v6(&DAT_00BF1690, Callback(self, m), 0);
+        self = (Fesl4404OnlineFeatures *)((char *)this - 8);
+        request->v6(&DAT_00BF1690, Fesl4404Callback(self, m), 0);
         void *data;
         unsigned size = 0;
         self->FUN_0043C480(&data, &size);
@@ -413,7 +430,7 @@ void FUN_004420E0_Class::FUN_004420E0()
             key.valid = 1;
             Service *service = DAT_00C1D9E4->v24();
             service->v12(&fields, &key, data, length);
-            DAT_00C1D9E4->v24()->v0()->FUN_00433700(&fields, self, &OnlineFeatures::FUN_00442090, 0, 10000);
+            DAT_00C1D9E4->v24()->v0()->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
             Fesl::Allocator::GetInstance()->vf08_Free(data, 2);
             fields.Init();
             return;
@@ -425,12 +442,12 @@ void FUN_004420E0_Class::FUN_004420E0()
 // Recursively processes each linked node, invokes its embedded handlers, then
 // releases it. From src/ThirdParty_Fesl/0x00442330_FUN_00442330.cpp
 // FUNCTION: 0x00442330
-void Owner::FUN_00442330(Node *node)
+void Fesl4404Owner::FUN_00442330(Fesl4404Node *node)
 {
     while (node)
     {
         FUN_00442330(node->first);
-        Node *next = node->next;
+        Fesl4404Node *next = node->next;
         node->inner.FUN_004424E0();
         inner.FUN_0041CEC0(node, 0x28);
         node = next;
@@ -451,10 +468,10 @@ FeslRBNode *FeslTree::FUN_00442E20(FeslRBNode *src, FeslRBNode *parent)
 
 // From src/ThirdParty_Fesl/0x00442F90_FUN_00442F90.cpp
 // FUNCTION: 0x00442F90
-void __fastcall FUN_00442F90(Tree *self, void *, Result *out, unsigned *key, int unused)
+void __fastcall FUN_00442F90(Tree *self, void *, Fesl4404Result *out, unsigned *key, int unused)
 {
-    TreeNode *parent = (TreeNode *)&self->head;
-    TreeNode *node = self->root;
+    Fesl4404TreeNode *parent = (Fesl4404TreeNode *)&self->head;
+    Fesl4404TreeNode *node = self->root;
     bool less = true;
     while (node)
     {
@@ -462,7 +479,7 @@ void __fastcall FUN_00442F90(Tree *self, void *, Result *out, unsigned *key, int
         less = *key < node->key;
         node = less ? node->right : node->left;
     }
-    TreeNode *insertionParent = parent;
+    Fesl4404TreeNode *insertionParent = parent;
     if (less)
     {
         if (parent != self->first)
@@ -471,8 +488,8 @@ void __fastcall FUN_00442F90(Tree *self, void *, Result *out, unsigned *key, int
         }
         else
         {
-            int side = parent != (TreeNode *)&self->head && *key >= parent->key;
-            TreeNode *n = (TreeNode *)self->allocator.FUN_0041CE80(20, 0);
+            int side = parent != (Fesl4404TreeNode *)&self->head && *key >= parent->key;
+            Fesl4404TreeNode *n = (Fesl4404TreeNode *)self->allocator.FUN_0041CE80(20, 0);
             if (&n->key)
                 n->key = *key;
             FUN_00421200(n, parent, &self->head, side);
@@ -484,8 +501,8 @@ void __fastcall FUN_00442F90(Tree *self, void *, Result *out, unsigned *key, int
     }
     if (parent->key < *key)
     {
-        int side = insertionParent != (TreeNode *)&self->head && *key >= insertionParent->key;
-        TreeNode *n = (TreeNode *)self->allocator.FUN_0041CE80(20, 0);
+        int side = insertionParent != (Fesl4404TreeNode *)&self->head && *key >= insertionParent->key;
+        Fesl4404TreeNode *n = (Fesl4404TreeNode *)self->allocator.FUN_0041CE80(20, 0);
         if (&n->key)
             n->key = *key;
         FUN_00421200(n, insertionParent, &self->head, side);

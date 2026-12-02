@@ -1,10 +1,8 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <math.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Ref
 {
     int unk0, unk4;
@@ -94,13 +92,6 @@ typedef struct
 } HashTable;
 // Searches the indexed chain for a matching key.
 
-class GLock
-{
-  public:
-    int opaque;
-    void Lock();
-    void Unlock();
-};
 class Item
 {
   public:
@@ -114,7 +105,6 @@ class Waiter
     int value40;
     char pad44[0xa0];
     GLock lock;
-    char padE8[0x10];
     Item first;
     Item second;
     int value110;

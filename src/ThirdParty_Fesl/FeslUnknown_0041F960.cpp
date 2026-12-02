@@ -81,8 +81,8 @@ FeslUnknown_0041F960 &FeslUnknown_0041F960::operator=(const FeslUnknown_0041F960
 {
     if (this != &other)
     {
-        unk04 = other.unk04;
-        unk08 = other.unk08;
+        value.unk04 = other.value.unk04;
+        value.unk08 = other.value.unk08;
         capacity = other.capacity;
         length = other.length;
         messageType = other.messageType;
@@ -600,8 +600,8 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, FeslUnknown_0041F960 *source)
         out->size = source->length + 1;
     }
     out->unk10 = source->unk2C;
-    out->fields.unk04 = source->unk04;
-    out->fields.unk08 = source->unk08;
+    out->fields.unk04 = source->value.unk04;
+    out->fields.unk08 = source->value.unk08;
     return allocated;
 }
 

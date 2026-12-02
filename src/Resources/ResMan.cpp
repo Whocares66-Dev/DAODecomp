@@ -1,8 +1,4 @@
 #include "ECBase/ECString.h"
-namespace stdext
-{
-size_t hash_value(const ECBase::ECString &key);
-}
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/RIMSource.h"
@@ -11,8 +7,17 @@ size_t hash_value(const ECBase::ECString &key);
 #include "ECResMan/DeleteSourceTask.h"
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
+#include "Resource.h"
 #include "Stub.h"
 #include "dao_vc8_intrin.h"
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+} // namespace ECBase
 
 #undef Yield
 namespace Multithreading
@@ -182,6 +187,61 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x004C5C80
+Resource *ECResMan::ResMan::FindResource(ECBase::ECString *name, int type, void *arg3, bool wait)
+{
+    void *loadArg = arg3;
+    ECBase::ECList<ResourceSource *>::Cursor cursor;
+    Resource *resource = 0;
+    ECBase::ECString lowered;
+    name->ToLowerAscii(lowered);
+    if (Lock(0))
+    {
+        typedef Core::ListQueue<ResourceSource *> SourceList;
+        typedef StringMap<SourceList *, ECBase::ECString> TypeMap;
+        TypeMap::Cursor found = typeMap.FUN_004C5BF0(lowered.Right(3));
+        if (found.second)
+        {
+            // Preserve VC8's load order for the checked iterator's owner.
+            const std::_Container_base *container =
+                static_cast<const volatile TypeMap::Map::iterator &>(found.first)._Mycont;
+            TypeMap::Map::iterator entry = found.first;
+            entry._Mycont = container;
+            SourceList *sources = (*entry).second;
+            ResourceSource *source = *sources->GetFirst(&cursor);
+            while (cursor.second)
+            {
+                if (!source->closed)
+                {
+                    resource = static_cast<Resource *>(source->Find(&lowered));
+                    if (resource)
+                    {
+                        resource->AddReference();
+                        break;
+                    }
+                }
+                source = *sources->GetNext_0xC(&cursor);
+            }
+        }
+        Unlock();
+        if (resource)
+        {
+            if (wait)
+            {
+                while (resource->UpdateLoadState() == 1)
+                    Multithreading::Yield();
+            }
+            if (resource->source->Lock(false))
+            {
+                if (resource->UpdateLoadState() == 0)
+                    resource->StartLoad(type, reinterpret_cast<int>(loadArg), wait);
+                resource->source->Unlock();
+            }
+        }
+    }
+    return resource;
 }
 
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
@@ -382,6 +442,27 @@ bool ECResMan::ResMan::SweepClosedSources(bool flag)
     return result;
 }
 
+// FUNCTION: 0x004C65F0
+void ECResMan::ResMan::UnregisterRimsOfSource(void *source)
+{
+    if (rimMutex.Lock(-1) == true)
+    {
+        RimMap::Cursor current = rimMap.First();
+        if (current.second)
+        {
+            do
+            {
+                RimMap::Cursor old(current.first, current.second);
+                rimMap.Next(current);
+                RimEntry *entry = &rimMap.GetValue(old);
+                if (source == entry->source && entry->state != 2 && entry->state != 1)
+                    rimMap.FUN_004C6410(&old);
+            } while (current.second == true);
+        }
+        rimMutex.Unlock();
+    }
+}
+
 // From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp
 // FUNCTION: 0x004C6880
 bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker)
@@ -522,6 +603,181 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
     return result;
 }
 
+typedef ECResMan::ResourceSource IndexedSource;
+typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
+typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
+
+template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
+template <> IndexedSourceList *&SourceTypeMap::Map::operator[](const ECBase::ECString &);
+
+template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value, const Cursor &position)
+{
+    Cursor inserted;
+    if (position.second)
+        inserted.first = this->insert(position.first, value);
+    else
+    {
+        this->push_back(value);
+        inserted.first = --this->end();
+    }
+    inserted.second = true;
+    return inserted;
+}
+
+// FUNCTION: 0x004C7C50
+void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
+{
+    ResourceSource *const source = incoming;
+    if (!source || !source->open)
+        return;
+    unsigned int count = source->list.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        SourceTypeMap::Cursor found = typeMap.FUN_004C5BF0(source->list[i]);
+        if (found.second)
+        {
+            SourceTypeMap::Map::iterator entry = found.first;
+            IndexedSourceList *sources = entry->second;
+            IndexedSourceList::Cursor position;
+            IndexedSourceList::Cursor cursor;
+            ResourceSource **first = sources->GetFirst(&cursor);
+            bool valid = cursor.second;
+            ResourceSource *current = *first;
+            while (valid)
+            {
+                if (!current->closed)
+                {
+                    if (current->name == source->name)
+                        goto nextType;
+                    if (static_cast<char>(current->ComesBefore(source)))
+                    {
+                        position.first = cursor.first;
+                        position.second = valid;
+                        break;
+                    }
+                }
+                ResourceSource **next = sources->GetNext_0xC(&cursor);
+                valid = cursor.second;
+                // Read the cursor validity before dereferencing the returned slot.
+                _ReadWriteBarrier();
+                current = *next;
+            }
+            if (position.second)
+                sources->Insert(incoming, position);
+            else
+                sources->push_back(incoming);
+        }
+        else
+        {
+            IndexedSourceList *sources = new IndexedSourceList(0);
+            sources->push_back(incoming);
+            typeMap.map[source->list[i]] = sources;
+        }
+    nextType:
+        continue;
+    }
+}
+
+// FUNCTION: 0x004C7EA0
+bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4,
+                                 ResourceSource **volatile out, void *p6, void *p7)
+{
+    ResMan *owner = this;
+    ResMan *self = owner;
+    if (!name->size())
+        return false;
+    typedef ResourceSource *(__stdcall * MakerFn)(ECBase::ECString *, void *, void *, void *, void *);
+    MakerFn maker = (MakerFn)owner->makerMap.FindValue(key);
+    if (!maker)
+        return false;
+    bool &result = *(bool *)&key;
+    result = false;
+    bool needMake = true;
+    ECBase::ECList<ResourceSource *>::Cursor pr;
+    ResourceSource **output = out;
+    ResourceSource *source = 0;
+    ResourceSource *other = source;
+    if (output)
+        other = source = *output;
+    if (!source || source->open != 1)
+    {
+        if (owner->Lock(0) == true)
+        {
+            ResourceSource *cur = *owner->sourceList.GetFirst(&pr);
+            while (pr.second)
+            {
+                if (!cur->closed && cur->name == *name)
+                {
+                    cur->AddReference();
+                    needMake = false;
+                    result = true;
+                    if (output)
+                        *output = cur;
+                    break;
+                }
+                cur = *owner->sourceList.GetNext_0xC(&pr);
+            }
+            self->Unlock();
+            owner = self;
+        }
+        if (needMake == true)
+            other = source = maker(name, p3, p4, p6, p7);
+    }
+
+    if (source)
+    {
+        if (source->open == 1)
+        {
+            if (owner->Lock(0) == true)
+            {
+                ECBase::ECList<ResourceSource *>::Cursor pr2;
+                ResourceSource **next = owner->sourceList.GetFirst(&pr);
+                bool valid = *(volatile bool *)&pr.second;
+                ResourceSource *cur = *next;
+                while (valid)
+                {
+                    if (!cur->closed)
+                    {
+                        if (cur->name == *name)
+                        {
+                            cur->AddReference();
+                            delete source;
+                            source = 0;
+                            owner = self;
+                            goto done;
+                        }
+                        if ((char)cur->ComesBefore(source))
+                        {
+                            pr2.first = pr.first;
+                            pr2.second = valid;
+                            break;
+                        }
+                    }
+                    next = owner->sourceList.GetNext_0xC(&pr);
+                    valid = *(volatile bool *)&pr.second;
+                    cur = *next;
+                }
+                if (pr2.second)
+                    owner->sourceList.Insert(&pr, other, pr2);
+                else
+                    owner->sourceList.push_back(other);
+                owner = self;
+                result = true;
+                owner->IndexSourceByType(source);
+                ResourceSource **finishedOutput = out;
+                if (finishedOutput)
+                    *finishedOutput = source;
+            done:
+                owner->Unlock();
+                owner->NotifySourceListeners(0, source);
+            }
+        }
+        else
+            delete source;
+    }
+    return result;
+}
+
 // From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
 bool ECResMan::ResMan::ReleaseSource(void *param_1)
@@ -550,6 +806,50 @@ bool ECResMan::ResMan::ReleaseSource(void *param_1)
         Unlock();
     }
     return released;
+}
+
+typedef ECResMan::RimMap::Map RimTable;
+template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
+template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
+
+// FUNCTION: 0x004C8190
+bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)
+{
+    volatile bool ok = false;
+    RIMSource *rim = static_cast<RIMSource *>(source);
+    ResourceSource *src = rim;
+    if (src->Lock(false))
+    {
+        if (!rim->OpenFile())
+            return false;
+        {
+            if (rim->LoadDirectory() > 0)
+            {
+                rim->SetManagerState(1);
+                if (rim->StartLoad(false, reinterpret_cast<void *>(a), reinterpret_cast<void *>(b)))
+                {
+                    rim->Pump();
+                    ok = true;
+                }
+            }
+            src->Unlock();
+            if (*(bool *)&ok)
+            {
+                int priority = src->priority;
+                ResourceSource *local = src;
+                ECBase::ECString *name = &src->name;
+                AddSource(name, src->GetSortRank(), reinterpret_cast<void *>(priority), 0, &local, 0, 0);
+                ECBase::ECString lower;
+                src->GetFileName().ToLowerAscii(lower);
+                rimMutex.Lock(-1);
+                RimMap::Cursor result = rimMap.FUN_004C5BF0(lower);
+                if (result.second == true)
+                    (*result.first).second.loaded = true;
+                rimMutex.Unlock();
+            }
+        }
+    }
+    return ok;
 }
 
 // From src/Resources/0x004C8330_ECResMan_ResMan_ReleaseRim.cpp

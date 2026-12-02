@@ -111,13 +111,13 @@ class CNetLayerInternal
     }; // +0xCA8 own, 1 files [width from tsv]; also: unsigned int[4]
        // resolvedRecord (own, 1 files), int unkCA8 (own, 1 files); overlapped by
        // weaker: unsigned int resolvedAddress +0xCAC
-    char pad_0CB8[0x4];         // +0xCB8 unproven
-    int field_cbc;              // +0xCBC used, 2 files
-    char pad_0CC0[0x8];         // +0xCC0 unproven
-    unsigned short field_cc8;   // +0xCC8 used, 2 files
-    char pad_0CCA[0x2];         // +0xCCA unproven
-    void *owner;                // +0xCCC own, 2 files; also: NetHolder* owner (own, 1 files)
-    unsigned int tcpSockets[8]; // +0xCD0 own, 4 files
-    int tcpStates[8];           // +0xCF0 own, 4 files
-    int openUdpFlag;            // +0xD10 own, 2 files
+    char pad_0CB8[0x4];             // +0xCB8 unproven
+    int listingHostIpv4Address;     // +0xCBC
+    char pad_0CC0[0x8];             // +0xCC0 unproven
+    unsigned short listingHostPort; // +0xCC8
+    char pad_0CCA[0x2];             // +0xCCA unproven
+    void *owner;                    // +0xCCC own, 2 files; also: NetHolder* owner (own, 1 files)
+    unsigned int tcpSockets[8];     // +0xCD0 own, 4 files
+    int tcpStates[8];               // +0xCF0 own, 4 files
+    int openUdpFlag;                // +0xD10 own, 2 files
 };

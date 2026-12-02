@@ -109,8 +109,8 @@ class CSSubActionHandler : public CSubActionController
                                  SubAction *subAction);    // 0x007A2240
     bool HasData(CDataArrays *data, CCCreature *creature); // 0x007A2260
     static void __cdecl KeepWalkerOutOfConversation(CCCreature *__restrict creature,
-                                                    float *param);   // 0x007A3B90
-    static bool __stdcall MoveBlockedByHoldPosition(void *creature); // 0x007A2AE0
+                                                    float *param); // 0x007A3B90
+    bool MoveBlockedByHoldPosition(void *creature);                // 0x007A2AE0
     Vector3 *PlainApproachGoal(Vector3 *out, CCArea *area, CCCreature *creature, const Vector3 *place, float distance,
                                float minimum); // 0x007A31C0
     int PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5, unsigned char p6,

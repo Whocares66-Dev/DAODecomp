@@ -1,8 +1,11 @@
 #define NOMINMAX
+#include "AtmosphereSky.h"
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include "Graphics/ISceneInstance.h"
+#include "Stub.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Graphics/MaterialStateManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
@@ -84,10 +87,6 @@ namespace Graphics
 {
 unsigned __int64 ParseMaterialCategories(const wchar_t *);
 }
-namespace Stub
-{
-void *GetDword_0xC0();
-}
 struct ListFront
 {
     void *ListFrontOrDefault(void *);
@@ -99,19 +98,9 @@ struct ListRaw
     void *GetNext_0xC(void *);
 };
 } // namespace ECBase
-namespace Graphics
-{
-class MaterialStateManager
-{
-  public:
-    int pad0[0x17C];
-    unsigned char unk5F0;
-    static MaterialStateManager *Get();
-};
-} // namespace Graphics
 static __forceinline void SetState(unsigned char v)
 {
-    Graphics::MaterialStateManager::Get()->unk5F0 = v;
+    Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
 extern float g_preethamAirRefractiveIndex, g_preethamMolecularDensity;
@@ -124,10 +113,6 @@ struct Color3
 {
     float x, y, z;
 };
-__forceinline void SetScalar(AtmosphereConstants *sky, int offset, float v)
-{
-    *(float *)((char *)sky + offset) = v;
-}
 __forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m28 = c.x;
@@ -148,12 +133,6 @@ __forceinline void SetColor(float *dst, const Color4 &src)
 }
 extern Color4 g_fogOverrideColor;
 extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
-class AtmosphereSky
-{
-  public:
-    void Recompute(void *, float, float, float, float);
-    void SetDefaults(int);
-};
 struct SkyMatrix
 {
     int data[16];
@@ -250,12 +229,12 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    void *node = Stub::GetDword_0xC0();
+    void *node = reinterpret_cast<Stub *>(this)->GetDword_0xC0();
     void *camera = Renderer::ResolveCamera(node);
-    unsigned char saved = MaterialStateManager::Get()->unk5F0;
+    unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->unk8C);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
-    MaterialStateManager::Get()->unk5F0 = saved;
+    MaterialStateManager::Get()->forceSeparateAlphaBlend = saved;
 }
 
 // FUNCTION: 0x00537E80
@@ -550,8 +529,8 @@ void Graphics::ISceneInstance::UpdateSky()
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex,
+                        g_preethamMolecularDensity, DAT_00AF7830);
         *atmosphere = (void *)sky;
     }
     else
@@ -567,7 +546,8 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, g_fogOverrideColor);
         (volatile int &)fogSky->unk84 = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity, DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
+                        DAT_00AF7830);
     }
     if (s_skyHold == 1)
     {
@@ -650,7 +630,8 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->unk84 = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity, DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
+                        DAT_00AF7830);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();

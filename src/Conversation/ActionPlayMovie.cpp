@@ -1,12 +1,12 @@
 #include "EC/Cutscene/Actor/ActionPlayMovie.h"
 
-class SoundManager
+#include "SoundManager.h"
+
+// The sound calls take a pointer to a string the caller built.
+static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
-  public:
-    static SoundManager *Get();
-    void StopByPath(const ECBase::ECString &path);
-    void PlayOneShot(const ECBase::ECString &name, void *p, bool b, unsigned int *q);
-};
+    return const_cast<ECBase::ECString *>(&value);
+}
 
 class MovieSubsystem
 {
@@ -82,14 +82,6 @@ extern GraphicsDevice *g_graphics;
 
 namespace ECResMan
 {
-struct ResMan
-{
-    bool ResolveFilePath(void *inOutName);
-};
-} // namespace ECResMan
-
-namespace ECResMan
-{
 ResMan *Manager();
 }
 
@@ -120,7 +112,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
             {
                 MovieSubsystem *m = g_graphics->GetMovieSubsystem();
                 m->vf4(&path, false);
-                SoundManager::Get()->PlayOneShot(L"audio_categories/ducking/OnMovie", 0, false, 0);
+                SoundManager::Get()->PlayOneShot(StringArgument(L"audio_categories/ducking/OnMovie"), 0, false, 0);
                 unk44 = 1;
             }
             MovieSubsystem *m2 = g_graphics->GetMovieSubsystem();
@@ -148,7 +140,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Stop()
     {
         MovieSubsystem *m = g_graphics->GetMovieSubsystem();
         m->vf18();
-        SoundManager::Get()->StopByPath(L"audio_categories/ducking/OnMovie");
+        SoundManager::Get()->StopByPath(StringArgument(L"audio_categories/ducking/OnMovie"));
         unk44 = 0;
     }
 }

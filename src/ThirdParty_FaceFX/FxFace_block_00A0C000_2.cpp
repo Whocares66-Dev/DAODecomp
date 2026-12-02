@@ -7,6 +7,8 @@ namespace Face
 struct FxName
 {
     int *value;
+    FxName(const FxName &other); // 0x00A08BC0
+    ~FxName();                   // 0x00A09A90
     FxName &operator=(const FxName &);
     static const FxName NullName;
     __forceinline bool Equals(const FxName &other)
@@ -97,41 +99,28 @@ namespace OC3Ent
 namespace Face
 {
 void *__cdecl FxAlloc(unsigned int);
-}
+void __cdecl FxFree(void *, unsigned int);
+} // namespace Face
 } // namespace OC3Ent
-
-struct FaceFXRefCount
-{
-    int unk0;
-    int count;
-};
-struct FaceFXRefObject
-{
-    FaceFXRefCount *refCount;
-};
-struct FaceFXRefPtr
-{
-    FaceFXRefObject *ptr;
-    FaceFXRefPtr(const FaceFXRefPtr &other);
-};
 
 struct FaceFXRefEntry
 {
-    FaceFXRefPtr ref;
+    FxName ref;
     float value;
 };
 
+// The array's storage base. Its destructor destroys the entries and frees the
+// buffer; the unwind funclet of 0x00A0CD40 jumps straight to it at 0x00A0CCF0,
+// where it folds with FxArray<FxAnim::NamedValue>::Clear (FxArray.cpp).
 struct FaceFXArrayBase
-{
-    ~FaceFXArrayBase();
-};
-struct FaceFXRefArray
 {
     FaceFXRefEntry *data;
     unsigned int capacity;
     unsigned int size;
-    FaceFXArrayBase tail;
-    FaceFXRefArray(const FaceFXRefArray &other);
+    __forceinline FaceFXArrayBase(unsigned int n) : capacity(AllocEntries(n)), size(0)
+    {
+    }
+    ~FaceFXArrayBase();
     unsigned int AllocEntries(unsigned int n)
     {
         FaceFXRefEntry *p;
@@ -142,6 +131,10 @@ struct FaceFXRefArray
         data = p;
         return n;
     }
+};
+struct FaceFXRefArray : FaceFXArrayBase
+{
+    FaceFXRefArray(const FaceFXRefArray &other);
 };
 
 // From
@@ -202,9 +195,22 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
     unk34 = 2;
 }
 
+// Same bytes as 0x00A0CCF0 (annotated in FxArray.cpp, where it folds).
+FaceFXArrayBase::~FaceFXArrayBase()
+{
+    FaceFXRefEntry *end = data + size;
+    for (FaceFXRefEntry *entry = data; entry != end; ++entry)
+        if (entry)
+            entry->ref.~FxName();
+    OC3Ent::Face::FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    size = 0;
+    capacity = 0;
+}
+
 // From src/ThirdParty_FaceFX/0x00A0CD40_FUN_00A0CD40.cpp
 // FUNCTION: 0x00A0CD40
-FaceFXRefArray::FaceFXRefArray(const FaceFXRefArray &other) : capacity(AllocEntries(other.size)), size(0)
+FaceFXRefArray::FaceFXRefArray(const FaceFXRefArray &other) : FaceFXArrayBase(other.size)
 {
     for (; size < other.size;)
     {

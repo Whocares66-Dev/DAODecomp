@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <math.h>
 
 class GASButtonObject
@@ -5,14 +8,6 @@ class GASButtonObject
   public:
     GASButtonObject(int arg);
 };
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 class GASButtonCtorFunction
 {
   public:
@@ -26,6 +21,9 @@ struct Event
     short unk8;
     char unkA, unkB, unkC, unkD;
 };
+struct Data;
+struct Target;
+
 class GFxButtonCharacter
 {
   public:
@@ -86,6 +84,14 @@ class GFxButtonCharacter
     virtual void v54();
     virtual void vfunction56(Event *);
     bool FUN_009703B0(int, int);
+    void SwitchState(int);
+
+    char pad[0x94];
+    Data *data;
+    char pad9c[4];
+    Target **targets;
+    char pada4[0x10];
+    int mode;
 };
 // Dispatches an event when the associated state allows it.
 
@@ -165,24 +171,8 @@ struct Target
     virtual void f60();
     virtual void f64();
 };
-struct GFxUnknown
-{
-    char pad[0x98];
-    Data *data;
-    char pad9c[4];
-    Target **targets;
-    char pada4[0x10];
-    int mode;
-    void FUN_00970900(int);
-};
 // Updates targets whose flags differ between the current and requested modes.
 
-struct GMatrix2D
-{
-    float a, b, c, d, e, f;
-    void SetIdentity();
-    GMatrix2D &Prepend(const GMatrix2D &);
-};
 struct Rect
 {
     float a, b, c, d;
@@ -271,11 +261,6 @@ struct FUN_009728A0
 };
 // Sets the angle and builds a shear matrix from its tangent.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-
 struct Pool
 {
     void *first;
@@ -303,7 +288,7 @@ GASButtonObject *GASButtonCtorFunction::vfunction13(int arg)
 
 // From src/ThirdParty_Scaleform/0x00970900_FUN_00970900.cpp
 // FUNCTION: 0x00970900
-void GFxUnknown::FUN_00970900(int mode2)
+void GFxButtonCharacter::SwitchState(int mode2)
 {
     for (unsigned i = 0; i < data->count; ++i)
     {
@@ -387,15 +372,14 @@ Rect *__fastcall FUN_00970E90(Context *self, void *, Rect *out, const GMatrix2D 
     out->c = 0.0f;
     out->d = 0.0f;
     GMatrix2D matrix;
-    matrix.SetIdentity();
     if (self->nodes[index])
     {
-        matrix.a = input->a;
-        matrix.b = input->b;
-        matrix.c = input->c;
-        matrix.d = input->d;
-        matrix.e = input->e;
-        matrix.f = input->f;
+        matrix.M_[0][0] = input->M_[0][0];
+        matrix.M_[0][1] = input->M_[0][1];
+        matrix.M_[0][2] = input->M_[0][2];
+        matrix.M_[1][0] = input->M_[1][0];
+        matrix.M_[1][1] = input->M_[1][1];
+        matrix.M_[1][2] = input->M_[1][2];
         matrix.Prepend(self->nodes[index]->matrix);
         Rect result;
         Rect *bounds = self->nodes[index]->GetBounds(&result, matrix);

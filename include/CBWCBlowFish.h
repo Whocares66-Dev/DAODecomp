@@ -5,10 +5,10 @@
 
 #include <stddef.h>
 
-class CBWCBlowFish
-{ // RTTI base CBWCBase has no truthful header (CBWCXor.h
-    // declares a 6-slot stand-in); its 10 slots are declared
-    // here
+#include "CBWCXor.h"
+
+class CBWCBlowFish : public CBWCBase
+{
   public:
     class Block
     {

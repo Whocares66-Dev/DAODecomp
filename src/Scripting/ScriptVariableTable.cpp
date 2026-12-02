@@ -1,5 +1,7 @@
 #include "ScriptVariableTable.h"
 #include "Command.h"
+#include "CGameEffect.h"
+#include "CResGFF.h"
 #include "CScriptEvent.h"
 #include "CScriptLocation.h"
 #include "Gff4/BlockRef.h"
@@ -16,6 +18,7 @@
 #include <string.h>
 #include <utility>
 #include <vector>
+#include "Gff4/FieldIds.h"
 
 extern unsigned int g_scriptVarTemplateSVI1;
 
@@ -36,7 +39,7 @@ __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned i
 // FUNCTION: 0x00702490
 bool ScriptVariableTable::SaveStructHasList(void *saveStruct)
 {
-    return reinterpret_cast<Gff4::BlockRef *>(saveStruct)->HasField(17000);
+    return reinterpret_cast<Gff4::BlockRef *>(saveStruct)->HasField(Gff4::FieldId::ScriptVarTable);
 }
 
 // From src/Scripting/0x007024A0_ScriptVariableTable_GetSaveLabelForType.cpp
@@ -94,21 +97,21 @@ void __stdcall ScriptVariableTable::WriteValueField(void *volatile record, void 
     {
     case 1: {
         record = *(void **)(rec + 0xc);
-        ((Gff4::BlockRef *)saveStruct)->SetInt32(0x426b, (void *)&record);
+        ((Gff4::BlockRef *)saveStruct)->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
     case 2:
-        ((Gff4::BlockRef *)saveStruct)->SetFloat(0x426b, (float *)(rec + 0xc));
+        ((Gff4::BlockRef *)saveStruct)->SetFloat(Gff4::FieldId::ScriptVarTableValue, (float *)(rec + 0xc));
         return;
     case 4: {
         Gff4::BlockRef *save = (Gff4::BlockRef *)(void *volatile &)saveStruct;
         record = *(void **)(rec + 0xc);
-        save->SetUInt32(0x426b, (void *)&record);
+        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
     case 3:
     case 12:
-        ((Gff4::BlockRef *)saveStruct)->SetStringById(0x426b, *(void **)(rec + 0xc));
+        ((Gff4::BlockRef *)saveStruct)->SetStringById(Gff4::FieldId::ScriptVarTableValue, *(void **)(rec + 0xc));
         return;
     }
 }
@@ -120,7 +123,7 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
     // still declares this by-value argument with the legacy std::wstring type.
     typedef void (Gff4::GenericRef::*SetWideString)(ECBase::ECString);
     SetWideString setWideString = reinterpret_cast<SetWideString>(&Gff4::GenericRef::SetWideString);
-    Gff4::RefOut field = saveStruct->GetGenericRefField(0x426b);
+    Gff4::RefOut field = saveStruct->GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
     Gff4::GenericRef &ref = reinterpret_cast<Gff4::GenericRef &>(field);
     switch (record->type)
     {
@@ -266,31 +269,31 @@ ScriptVariableTable::ScriptVariableTable()
 void ScriptVariableTable::DefineSaveStruct(void *builder, void *registry)
 {
     Gff4::Template svi(0x31495653);
-    AddFieldInline(svi, 0x4269, 0xe);
-    AddFieldInline(svi, 0x426b, 5);
+    AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddFieldInline(svi, Gff4::FieldId::ScriptVarTableValue, 5);
     g_scriptVarTemplateSVI1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svi);
 
     Gff4::Template svf(0x31465653);
-    AddFieldInline(svf, 0x4269, 0xe);
-    AddFieldInline(svf, 0x426b, 8);
+    AddFieldInline(svf, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddFieldInline(svf, Gff4::FieldId::ScriptVarTableValue, 8);
     g_scriptVarTemplateSVF1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svf);
 
     Gff4::Template svs(0x31535653);
-    AddFieldInline(svs, 0x4269, 0xe);
-    AddFieldInline(svs, 0x426b, 0xe);
+    AddFieldInline(svs, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddFieldInline(svs, Gff4::FieldId::ScriptVarTableValue, 0xe);
     g_scriptVarTemplateSVS1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svs);
 
     Gff4::Template svo(0x314f5653);
-    AddFieldInline(svo, 0x4269, 0xe);
-    AddFieldInline(svo, 0x426b, 4);
+    AddFieldInline(svo, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddFieldInline(svo, Gff4::FieldId::ScriptVarTableValue, 4);
     g_scriptVarTemplateSVO1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svo);
 
     Gff4::Template svr(0x31525653);
-    AddFieldInline(svr, 0x4269, 0xe);
-    AddFieldInline(svr, 0x426b, 0xe);
+    AddFieldInline(svr, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddFieldInline(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
     g_scriptVarTemplateSVR1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svr);
 
-    AddFieldInline(*(Gff4::Template *)builder, 0x4268, 0xa000ffff);
+    AddFieldInline(*(Gff4::Template *)builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
 }
 
 template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
@@ -314,13 +317,13 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
     if (saveStruct->block)
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, 0x4268);
+        saveStruct->GetStructListField(&list, Gff4::FieldId::ScriptVarTable);
         if (list.block)
         {
             ScriptVariable key;
             Gff4::BlockRef elem;
             elem.block = 0;
-            elem.unk4 = 0;
+            elem.blockOffset = 0;
             elem.offset = 0;
             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > missing(0);
             unsigned int slot = 0;
@@ -346,8 +349,10 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                                       &Gff4::BlockRef::GetStructListElement))(j);
                                     unsigned char def8;
                                     void *def32;
-                                    if (elem.block && elem.GetUInt8(0x426a, &(def8 = 0)) == key.type &&
-                                        key.id.NameEquals_wstring(&elem.GetStringById(0x4269, &(def32 = 0))))
+                                    if (elem.block &&
+                                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, &(def8 = 0)) == key.type &&
+                                        key.id.NameEquals_wstring(
+                                            &elem.GetStringById(Gff4::FieldId::ScriptVarTableName, &(def32 = 0))))
                                     {
                                         AddValueField(&key, &elem);
                                         goto nextVariable;
@@ -379,8 +384,8 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     key = DynArrayGet(byType[p.first], p.second);
                     elem = (list.*reinterpret_cast<BlockRefGetStructListElement>(
                                       &Gff4::BlockRef::GetStructListElement))(base + i);
-                    elem.SetUInt8(0x426a, &key.type);
-                    elem.SetStringById(0x4269, &key.id.GetName());
+                    elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, &key.type);
+                    elem.SetStringById(Gff4::FieldId::ScriptVarTableName, &key.id.GetName());
                     AddValueField(&key, &elem);
                 }
             }
@@ -427,11 +432,11 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
             struct
             {
                 Gff4::ValueRef ref;
-                unsigned int type;
             } value;
             Gff4::TemplateView view;
         };
-        r->ReadList(&list, reinterpret_cast<Gff4::TemplateView *>(r->GetTemplateView(&view))->FindFieldById(17000));
+        r->ReadList(&list, reinterpret_cast<Gff4::TemplateView *>(r->GetTemplateView(&view))
+                               ->FindFieldById(Gff4::FieldId::ScriptVarTable));
         if (list.first)
         {
             CScriptLocation loc;
@@ -448,20 +453,22 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                 {
                     Gff4::StructReader element = list.GetStructElement(i);
                     Gff4::StructReader &e = reinterpret_cast<Gff4::StructReader &>(element);
-                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001,
-                                                                                                 ECBase::ECString());
+                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(
+                        Gff4::FieldId::ScriptVarTableName, ECBase::ECString());
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    void *f1 = reinterpret_cast<Gff4::TemplateView *>(e.GetTemplateView(&tv1))->FindFieldById(17002);
+                    void *f1 = reinterpret_cast<Gff4::TemplateView *>(e.GetTemplateView(&tv1))
+                                   ->FindFieldById(Gff4::FieldId::ScriptVarTableType);
                     unsigned char kind = e.ReadByte(f1, &def);
-                    Gff4::Field *f = static_cast<Gff4::Field *>(
-                        reinterpret_cast<Gff4::TemplateView *>(e.GetTemplateView(&tv2))->FindFieldById(17003));
+                    Gff4::Field *f =
+                        static_cast<Gff4::Field *>(reinterpret_cast<Gff4::TemplateView *>(e.GetTemplateView(&tv2))
+                                                       ->FindFieldById(Gff4::FieldId::ScriptVarTableValue));
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
                     value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);
                     value.ref.unk4 = e.imageSize;
-                    value.type = ty;
+                    value.ref.type = ty;
                     int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
                     ScriptVariableKey &key = reinterpret_cast<ScriptVariableKey &>(keyStorage);
                     key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
@@ -510,7 +517,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
     if (save->block != 0)
     {
         Gff4::BlockRef fieldList;
-        save->GetStructListField(&fieldList, 0x4268);
+        save->GetStructListField(&fieldList, Gff4::FieldId::ScriptVarTable);
         if (fieldList.block != 0)
         {
             CScriptLocation loc;
@@ -529,10 +536,11 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                     fieldList.GetStructListElement(&elem, i);
                     {
                         void *defaultValue = 0;
-                        name = elem.GetStringById(0x4269, &defaultValue);
+                        name = elem.GetStringById(Gff4::FieldId::ScriptVarTableName, &defaultValue);
                     }
-                    unsigned char kind = elem.GetUInt8(0x426a, reinterpret_cast<unsigned char *>(&def));
-                    Gff4::RefOut ref = elem.GetGenericRefField(0x426b);
+                    unsigned char kind =
+                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<unsigned char *>(&def));
+                    Gff4::RefOut ref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
                     Gff4::GenericRef &gref = reinterpret_cast<Gff4::GenericRef &>(ref);
                     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
                     ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
@@ -573,6 +581,94 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
     }
 }
 
+static __forceinline ECBase::ECString *VariableCopyValue(const ECBase::ECString &value)
+{
+    return const_cast<ECBase::ECString *>(&value);
+}
+
+// FUNCTION: 0x00705760
+void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
+{
+    ECBase::ECDynArray<ScriptVariable> *bucket = source->byType;
+    unsigned int index;
+    int buckets = 13;
+    int one = 1;
+    do
+    {
+        index = 0;
+        if (bucket->GetSize() > 0)
+        {
+            unsigned int offset = 0;
+            do
+            {
+                ScriptVariable *first = bucket->RawFirst();
+                const ScriptVariable *__restrict elem;
+                if (first == 0 || static_cast<unsigned int volatile &>(index) >= bucket->Count())
+                {
+                    elem = &ECBase::ECDynArray<ScriptVariable>::s_default;
+                }
+                else
+                {
+                    elem = static_cast<ScriptVariable *volatile &>(bucket->RawFirstRef()) + offset;
+                }
+                ScriptVariable var;
+                ScriptVariableNames *table = elem->id.table;
+                unsigned int mode = elem->id.mode;
+                var.id.table = table;
+                var.id.mode = mode;
+                // Copy the type and value payload, including the padding of its byte fields.
+                memcpy(&var.type, &elem->type, sizeof(var) - sizeof(var.id));
+                unsigned int typeByte = var.type;
+                switch (typeByte)
+                {
+                case 1:
+                    this->ForScript_SetLocalInt(&var.id, source->ForScript_GetLocalInt(&var.id), one, var.flag);
+                    break;
+                case 2:
+                    this->ForScript_SetLocalFloat(&var.id, source->ForScript_GetLocalFloat(&var.id), one, var.flag);
+                    break;
+                case 3: {
+                    this->ForScript_SetLocalString(
+                        &var.id, VariableCopyValue(source->ForScript_GetLocalString(&var.id)), one, var.flag);
+                    break;
+                }
+                case 4:
+                    this->ForScript_SetLocalObject(&var.id, source->ForScript_GetLocalObject(&var.id), one, var.flag);
+                    break;
+                case 5:
+                    this->ForScript_SetLocalLocation(&var.id, source->ForScript_GetLocalLocation(&var.id), one,
+                                                     var.flag);
+                    break;
+                case 6:
+                    this->ForScript_SetLocalPlayer(&var.id, source->ForScript_GetLocalPlayer(&var.id), one, var.flag);
+                    break;
+                case 8:
+                    this->ForScript_SetLocalEvent(&var.id, source->ForScript_GetLocalEvent(&var.id), one, var.flag);
+                    break;
+                case 9:
+                    this->ForScript_SetLocalCommand(&var.id, source->ForScript_GetLocalCommand(&var.id), one, var.flag);
+                    break;
+                case 10:
+                    this->ForScript_SetLocalEffect(&var.id, source->ForScript_GetLocalEffect(&var.id), one, var.flag);
+                    break;
+                case 11:
+                    this->ForScript_SetLocalItemProperty(&var.id, source->ForScript_GetLocalItemProperty(&var.id), one,
+                                                         var.flag);
+                    break;
+                case 12: {
+                    this->ForScript_SetLocalResource(
+                        &var.id, VariableCopyValue(source->ForScript_GetLocalResource(&var.id)), one, var.flag);
+                    break;
+                }
+                }
+                index += one;
+                ++offset;
+            } while (index < bucket->GetSize());
+        }
+        ++bucket;
+    } while ((buckets -= one) != 0);
+}
+
 // From src/Scripting/0x00705E90_ScriptVariableTable_ReadFromSave.cpp
 // FUNCTION: 0x00705E90
 void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool flag)
@@ -580,7 +676,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
     if (!save->block)
         return;
     Gff4::BlockRef list;
-    save->GetGenericListField(&list, 0x4268);
+    save->GetGenericListField(&list, Gff4::FieldId::ScriptVarTable);
     if (list.block)
     {
         CScriptLocation location;
@@ -600,7 +696,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 reinterpret_cast<Gff4::BlockRef *>(list.GetGenericListElement(&generic, i))->ResolveStruct();
             Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(resolved);
 
-            name = element.GetStringById(0x4269, AsString((const wchar_t *)0));
+            name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
             unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
             ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
@@ -609,7 +705,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
             {
             case 1: {
                 unsigned int fallback = 0;
-                int n = element.GetRawDword(0x426b, &fallback);
+                int n = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, &fallback);
                 ForScript_SetLocalInt(&key, n, create, flag);
                 break;
             }
@@ -619,22 +715,23 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                     float f;
                 } fallback;
                 fallback.u = 0;
-                fallback.f = element.GetFloat(0x426b, fallback.f);
+                fallback.f = element.GetFloat(Gff4::FieldId::ScriptVarTableValue, fallback.f);
                 ForScript_SetLocalFloat(&key, fallback.f, create, flag);
                 break;
             }
             case 3:
-                value = element.GetStringById(0x426b, AsString((const wchar_t *)0));
+                value = element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString((const wchar_t *)0));
                 ForScript_SetLocalString(&key, &value, create, flag);
                 break;
             case 4: {
                 unsigned int fallback = 0;
-                unsigned int id = element.GetRawDword(0x426b, &fallback);
+                unsigned int id = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, &fallback);
                 ForScript_SetLocalObject(&key, id, create, flag);
                 break;
             }
             case 12: {
-                ECBase::ECString resource(AsRef(element.GetStringById(0x426b, AsString((const wchar_t *)0))));
+                ECBase::ECString resource(
+                    AsRef(element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString((const wchar_t *)0))));
                 ForScript_SetLocalResource(&key, &resource, create, flag);
                 break;
             }
@@ -644,5 +741,244 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
     else
     {
         ReadFromSaveFixedList(save, create, flag);
+    }
+}
+
+// FUNCTION: 0x00704240
+void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int create, bool flag)
+{
+    struct
+    {
+        int location, effect, itemProperty, command, event;
+    } handles;
+    struct
+    {
+        Gff4::BlockRef itemProperty, effect, command;
+    } blocks;
+    blocks.command.block = 0;
+    blocks.command.blockOffset = 0;
+    blocks.command.offset = 0;
+
+    CScriptLocation location;
+    CScriptEvent event;
+    ScopedCommand savedCommand;
+    Command &command = savedCommand.command;
+    ECBase::ECString name;
+    struct
+    {
+        char list[20];
+        ECBase::ECString value;
+    } variables;
+    struct
+    {
+        unsigned element;
+        int success;
+    } field;
+
+    if (gff->GetList(variables.list, reinterpret_cast<unsigned int *>(structRef), "VarTable"))
+    {
+        unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
+        ScriptVariableKey &key = reinterpret_cast<ScriptVariableKey &>(keyStorage);
+        for (unsigned index = 0; index < gff->GetListCount(variables.list); ++index)
+        {
+            gff->GetListElement(&field.element, variables.list, index);
+            name = gff->ReadFieldCExoString(&field.element, "Name", &field.success, L"");
+            unsigned type = gff->ReadFieldBYTE(&field.element, "Type", &field.success, 0);
+            key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+
+            switch (type)
+            {
+            case 1: {
+                int value = gff->ReadFieldINT(&field.element, "Value", &field.success, 0);
+                ForScript_SetLocalInt(&key, value, create, flag);
+                break;
+            }
+            case 2: {
+                float value = gff->ReadFieldFLOAT(&field.element, "Value", &field.success, 0.0f);
+                ForScript_SetLocalFloat(&key, value, create, flag);
+                break;
+            }
+            case 3:
+                variables.value = gff->ReadFieldCExoString(&field.element, "Value", &field.success, L"");
+                ForScript_SetLocalString(&key, &variables.value, create, flag);
+                break;
+            case 4:
+                ForScript_SetLocalObject(&key, -1, create, flag);
+                break;
+            case 5:
+                gff->GetStruct(&handles.location, &field.element, "Value");
+                location.ReadFromGff(gff, reinterpret_cast<unsigned>(&handles.location));
+                ForScript_SetLocalLocation(&key, &location, create, flag);
+                break;
+            case 6: {
+                unsigned value = gff->ReadFieldDWORD(&field.element, "Value", &field.success, 0);
+                ForScript_SetLocalPlayer(&key, value, create, flag);
+                break;
+            }
+            case 8:
+                gff->GetStruct(&handles.event, &field.element, "Value");
+                event.ReadFromResGFF(gff, reinterpret_cast<unsigned>(&handles.event));
+                ForScript_SetLocalEvent(&key, &event, create, flag);
+                break;
+            case 9:
+                gff->GetStruct(&handles.command, &field.element, "Value");
+                command.Read(gff, reinterpret_cast<int>(&handles.command), blocks.command);
+                ForScript_SetLocalCommand(&key, &command, create, flag);
+                break;
+            case 10: {
+                gff->GetStruct(&handles.effect, &field.element, "Value");
+                CGameEffect effect(0);
+                blocks.effect.block = 0;
+                blocks.effect.blockOffset = 0;
+                blocks.effect.offset = 0;
+                effect.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.effect), &blocks.effect);
+                ForScript_SetLocalEffect(&key, &effect, create, flag);
+                break;
+            }
+            case 11: {
+                gff->GetStruct(&handles.itemProperty, &field.element, "Value");
+                CGameEffect itemProperty(0);
+                blocks.itemProperty.block = 0;
+                blocks.itemProperty.blockOffset = 0;
+                blocks.itemProperty.offset = 0;
+                itemProperty.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.itemProperty), &blocks.itemProperty);
+                ForScript_SetLocalItemProperty(&key, &itemProperty, create, flag);
+                break;
+            }
+            case 12: {
+                ECBase::ECString resource(
+                    AsRef(gff->ReadFieldCExoString(&field.element, "Value", &field.success, L"")));
+                ForScript_SetLocalResource(&key, &resource, create, flag);
+                break;
+            }
+            }
+        }
+    }
+}
+
+#include "ScriptVariableTable.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include <utility>
+
+extern unsigned int g_scriptVarTemplateSVI1;
+extern unsigned int g_scriptVarTemplateSVF1;
+extern unsigned int g_scriptVarTemplateSVS1;
+extern unsigned int g_scriptVarTemplateSVO1;
+extern unsigned int g_scriptVarTemplateSVR1;
+
+typedef std::pair<unsigned int, unsigned int> IndexPair;
+
+static __forceinline unsigned int ReadLabel(Gff4::BlockRef &ref)
+{
+    unsigned int word;
+    return (*ref.ReadDword(&word) &= ~0x40000000u);
+}
+
+unsigned int ScriptVariableTable::GetSaveLabelForType(char variableType)
+{
+    switch ((unsigned char)variableType)
+    {
+    case 1:
+        return g_scriptVarTemplateSVI1;
+    case 2:
+        return g_scriptVarTemplateSVF1;
+    case 3:
+        return g_scriptVarTemplateSVS1;
+    case 4:
+        return g_scriptVarTemplateSVO1;
+    case 12:
+        return g_scriptVarTemplateSVR1;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: 0x00705A70
+void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
+{
+    if (!saveStruct->block)
+        return;
+    Gff4::BlockRef list;
+    saveStruct->GetGenericListField(&list, Gff4::FieldId::ScriptVarTable);
+    if (list.block)
+    {
+        ScriptVariable variable;
+        Gff4::BlockRef element;
+        ECBase::ECDynArray<IndexPair> missing(0);
+        unsigned int idx;
+        unsigned int slot = 0;
+        do
+        {
+            idx = 0;
+            if (byType[slot].GetSize() > 0)
+            {
+                do
+                {
+                    variable = byType[slot][idx];
+                    if (variable.flag)
+                    {
+                        unsigned int j = 0;
+                        unsigned int count = list.GetListCount();
+                        if (count)
+                        {
+                            for (; j < count; ++j)
+                            {
+                                // The generic element carries the block and offset used by these BlockRef methods.
+                                Gff4::RefOut field = list.GetGenericListElement(j);
+                                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(field);
+                                {
+                                    Gff4::Handle resolved;
+                                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                                    element.block = source->block;
+                                    element.blockOffset = source->blockOffset;
+                                    element.offset = source->typeWord;
+                                }
+                                void *fallback;
+                                if (element.block && ReadLabel(generic) == GetSaveLabelForType((char)variable.type) &&
+                                    variable.id.NameEquals_wstring(
+                                        &element.GetStringById(Gff4::FieldId::ScriptVarTableName, &(fallback = 0))))
+                                {
+                                    WriteValueField(&variable, &element);
+                                    goto nextVariable;
+                                }
+                            }
+                        }
+                        __declspec(align(8)) IndexPair p(slot, idx);
+                        missing.push_back(p);
+                    }
+                nextVariable:
+                    ++idx;
+                } while (idx < byType[slot].GetSize());
+            }
+            ++slot;
+        } while (slot < 13);
+        if (!missing.IsEmpty())
+        {
+            unsigned int base = list.GetListCount();
+            unsigned int extra = missing.InlineSize();
+            list.ResizeList(extra + base);
+            for (unsigned int i = 0; i < extra; ++i)
+            {
+                __declspec(align(8)) IndexPair p = missing[i];
+                variable = byType[p.first][p.second];
+                Gff4::RefOut field = list.GetGenericListElement(i + base);
+                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(field);
+                generic.NewStructBlock(GetSaveLabelForType((char)variable.type));
+                {
+                    Gff4::Handle resolved;
+                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                    element.block = source->block;
+                    element.blockOffset = source->blockOffset;
+                    element.offset = source->typeWord;
+                }
+                element.SetStringById(Gff4::FieldId::ScriptVarTableName, &variable.id.GetName());
+                WriteValueField(&variable, &element);
+            }
+        }
+    }
+    else
+    {
+        WriteToSaveFixedList(saveStruct);
     }
 }

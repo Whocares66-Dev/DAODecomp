@@ -8,6 +8,8 @@
 #include "CLCDCollection.h"
 #include <string>
 
+class CLCDText;
+
 class CLCDStreamingText : public CLCDCollection
 {
   public:
@@ -28,19 +30,18 @@ class CLCDStreamingText : public CLCDCollection
     void SetGapText(const wchar_t *); // 0x0089A780
 
   protected:
-    DWORD unk40;          // +0x40: OnUpdate stores (arg - unk50); Initialize zeroes it
-    int unk44;            // +0x44: Initialize stores 0x7D0
-    int unk48;            // +0x48: Initialize stores 7
-    int unk4C;            // +0x4C: Initialize stores 7
-    DWORD unk50;          // +0x50: Initialize stores the result of the timer call at
-                          // 0x00ADA208
-    int unk54;            // +0x54: Initialize zeroes it
-    int unk58;            // +0x58: Initialize zeroes it
-    void *unk5C;          // +0x5C: Initialize zeroes it
-    std::wstring m_sGap;  // +0x60 (0x1C): built by the constructor
-    std::wstring m_sText; // +0x7C (0x1C): built by the constructor
-    HFONT m_hFont;        // +0x98: Initialize stores GetStockObject(0x11) here
-    int unk9C;            // +0x9C: the constructor zeroes it
-    float fA0;            // +0xA0: Initialize stores 0.0f
+    DWORD elapsedUpdateMs;       // +0x40
+    int scrollDelayMs;           // +0x44
+    int scrollPixelsPerSecond;   // +0x48
+    int scrollStepPixels;        // +0x4C
+    DWORD lastUpdateTick;        // +0x50
+    int isScrolling;             // +0x54
+    int needsTextBoxRecalc;      // +0x58
+    CLCDText *firstTextBox;      // +0x5C
+    std::wstring text;           // +0x60
+    std::wstring gapText;        // +0x7C
+    HFONT m_hFont;               // +0x98
+    int textAlignment;           // +0x9C
+    float scrollRemainderPixels; // +0xA0
 };
 typedef char CLCDStreamingText_size_0xA4[sizeof(CLCDStreamingText) == 0xA4 ? 1 : -1];

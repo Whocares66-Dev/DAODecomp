@@ -9,6 +9,7 @@
 namespace GraphicsStructures
 {
 
+class Mesh;
 class XMLBuilder;
 
 // The mesh XML (.msh) builder. Bases from RTTI: XMLParser2::XMLBuilderBase,
@@ -29,28 +30,28 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
                               unsigned short **attrs); // slot 1, 0x005812B0
     virtual void EndElement(unsigned short *name);     // slot 2, 0x00580D60
     virtual void CharacterData(const wchar_t *text,
-                               int count);                      // slot 3, 0x0057FE60
-    virtual Multithreading::SynchSafePointer<int> TakeResult(); // slot 7, 0x00581200
-    void DefineMeshTemplates();                                 // 0x00582CD0, called at the end of the
-                                                                // constructor (0x00583291)
+                               int count);                       // slot 3, 0x0057FE60
+    virtual Multithreading::SynchSafePointer<Mesh> TakeResult(); // slot 7, 0x00581200
+    void DefineMeshTemplates();                                  // 0x00582CD0, called at the end of the
+                                                                 // constructor (0x00583291)
 
-    Multithreading::SynchSafePointer<int> field8; // +0x08: constructor 0x00534A70 (0x00583233)
-    void *device;                                 // +0x10: the constructor's second argument (0x0058323C)
-    bool field14;                                 // +0x14: cleared at 0x00583248
-    char pad15[7];                                // +0x15
-    ECBase::ECDynArray<XMLBuilder *> field1C;     // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10
-                                                  // bytes to +0x2C
-    bool field2C;                                 // +0x2C: cleared at 0x00583262
-    char pad2D[3];                                // +0x2D
-    int field30;                                  // +0x30: zeroed (0x00583265)
-    int field34;                                  // +0x34: zeroed
-    int field38;                                  // +0x38: zeroed
-    int field3C;                                  // +0x3C: zeroed
-    int field40;                                  // +0x40: zeroed
-    Gff4::FlatFile mesh;                          // +0x44: constructor 0x00A2C3C0 with 'MESH', 'V0.1'
-                                                  // (0x00583250, 0x00583255), ends at +0xF0
-    std::vector<void *> field_F0;                 // +0xF0: constructor 0x00519A40 (0x00583285),
-                                                  // 0x10 bytes to +0x100
+    Multithreading::SynchSafePointer<Mesh> field8; // +0x08: constructor 0x00534A70 (0x00583233)
+    void *device;                                  // +0x10: the constructor's second argument (0x0058323C)
+    bool field14;                                  // +0x14: cleared at 0x00583248
+    char pad15[7];                                 // +0x15
+    ECBase::ECDynArray<XMLBuilder *> field1C;      // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10
+                                                   // bytes to +0x2C
+    bool field2C;                                  // +0x2C: cleared at 0x00583262
+    char pad2D[3];                                 // +0x2D
+    int field30;                                   // +0x30: zeroed (0x00583265)
+    int field34;                                   // +0x34: zeroed
+    int field38;                                   // +0x38: zeroed
+    int field3C;                                   // +0x3C: zeroed
+    int field40;                                   // +0x40: zeroed
+    Gff4::FlatFile mesh;                           // +0x44: constructor 0x00A2C3C0 with 'MESH', 'V0.1'
+                                                   // (0x00583250, 0x00583255), ends at +0xF0
+    std::vector<void *> field_F0;                  // +0xF0: constructor 0x00519A40 (0x00583285),
+                                                   // 0x10 bytes to +0x100
 };
 } // namespace GraphicsStructures
 typedef char MeshBuilderXML2_size[sizeof(GraphicsStructures::MeshBuilderXML2) == 0x100 ? 1 : -1];

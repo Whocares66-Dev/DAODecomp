@@ -57,9 +57,9 @@ class IAreaLayout
     ECBase::ECString s2c; // +0x2C (0x005C9C53; EC::ChunkManager::LoadWind loads
                           // the wind file it names)
     char pad48[8];
-    Math::Vector4f v50; // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
-    Math::Vector4f v60; // +0x60 (0, 0, 0)
-    char pad70[4];
+    Math::Vector4f v50;      // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
+    Math::Vector4f v60;      // +0x60 (0, 0, 0)
+    int i70;                 // +0x70 (Load stores its second argument, 0x005D12E5)
     unsigned char b74;       // +0x74 (1, 0x005C9C71)
     int i78;                 // +0x78
     int layoutType;          // +0x7C (structs.csv: CCArea::IsChunkedLayout 0x0067B4DA

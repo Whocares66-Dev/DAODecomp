@@ -3,21 +3,22 @@
 typedef std::vector<Renderer::ShaderParameter> Parameters;
 template <> Parameters::iterator Parameters::erase(iterator first, iterator last);
 template <> void Parameters::resize(size_type count);
-template <> void Parameters::_Tidy();
+// FUNCTION: 0x00459E20 std::vector<Renderer::ShaderParameter>::_Tidy
+template __declspec(noinline) void Parameters::_Tidy();
 
 // FUNCTION: 0x0045A410
 void Renderer::ShaderParameterList::Clear(bool releaseMemory)
 {
     if (releaseMemory)
     {
-        items.erase(items.begin(), items.end());
-        std::vector<ShaderParameter>().swap(items);
+        erase(begin(), end());
+        std::vector<ShaderParameter>().swap(*this);
     }
     else
     {
-        if (!items.empty())
+        if (!empty())
         {
-            items.resize(0);
+            resize(0);
         }
     }
 }

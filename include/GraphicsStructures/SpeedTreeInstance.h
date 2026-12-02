@@ -97,7 +97,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetLodDistances();
     void UpdateBoundingSphere();
     void UpdateYawVector();
-    void SetDrawDistance(unsigned char step);
+    void SetDrawDistance(int step);
     void CreatePhysicsActor();
     void UpdateRenderTransform();
     void SetPosition(void *position);
@@ -137,9 +137,10 @@ class SpeedTreeInstance : public Physics::ISimulatable
     int branchLod;          // +0x78 own, 5 files
     int frondLod;           // +0x7C own, 5 files
     int leafLod[2];         // +0x80 own, 5 files
-    char pad_0088[0x48];    // +0x88 unproven
-    float yawVector[4];     // +0xD0 own, 2 files; also: Math::Vector4f yawVector
-                            // (structs.csv, 1 files)
+    char pad_0088[8];
+    __m128 renderTransform[4]; // +0x88 unproven
+    float yawVector[4];        // +0xD0 own, 2 files; also: Math::Vector4f yawVector
+                               // (structs.csv, 1 files)
     // +0xE0: the physics object the scene made for this tree
     // (IPhysicsScene::CreatePhysicsObject, scene slot 1): its slot 0 deletes it,
     // slot 3 creates the actor from a RigidBodyPrototype, slot 5 releases the

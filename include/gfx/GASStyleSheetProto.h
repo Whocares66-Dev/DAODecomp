@@ -38,11 +38,29 @@ class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
                        UByte flags); // 0x009AD710
 };
 
+// Prints an object's members as CSS declarations (vftable 0x00B509D4).
+class CSSStringBuilder : public GASObjectInterface::MemberVisitor
+{
+  public:
+    GASEnvironment *pEnv;
+    GFxString *pDest;
+
+    CSSStringBuilder(GASEnvironment *penv, GFxString *pdest) : pEnv(penv), pDest(pdest)
+    {
+    }
+
+    virtual void Visit(const GASString &name, const GASValue &val, UByte flags); // 0x009AD3E0
+};
+
 class GASStyleSheetObject : public GASObject
 {
   public:
-    virtual ~GASStyleSheetObject();           // slot 0, 0x009AE4E0 (scalar deleting
-                                              // destructor)
+    GASStyleSheetObject(GASEnvironment *penv); // 0x009AE150
+    GASStyleSheetObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
+    // The destructor is implicit: 0x009AE0F0 (no vftable reset), scalar deleting destructor 0x009AE4E0.
     virtual ObjectType GetObjectType() const; // 0x009AE0D0 (the library calls it GetKind), returns 0x1F
 
     const GFxTextStyleManager *GetTextStyleManager() const
@@ -54,8 +72,49 @@ class GASStyleSheetObject : public GASObject
         return &CSS;
     }
 
+    void NotifyOnLoad(GASEnvironment *penv, bool success); // 0x009ADF20
+
   protected:
     GFxTextStyleManager CSS; // +0x30
+};
+
+class GFxFileOpener;
+
+// StyleSheet.load(): reads the file on the loading thread (Load), then parses it
+// into the style sheet on the movie's thread (Init).
+class GFxASCSSFileLoader : public GRefCountBase<GFxASCSSFileLoader>
+{
+  public:
+    GFxASCSSFileLoader()
+    {
+        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    }
+    virtual ~GFxASCSSFileLoader()
+    {
+    }
+    virtual void Load(const char *filename, GFxFileOpener *pfo) = 0;
+    virtual void Init(GASEnvironment *penv, GASObject *ptarget) = 0;
+};
+
+// The loader StyleSheet.load() creates (vftable: scalar deleting destructor
+// 0x009ADD10, Load 0x009AC640, Init 0x009ADFE0).
+class GFxCSSFileLoaderAndParserImpl : public GFxASCSSFileLoader
+{
+    enum FileTypeEncoding
+    {
+        UTF8,
+        UTF16
+    };
+    FileTypeEncoding Encoding;
+    UByte *pData;
+    SInt FileSize;
+
+  public:
+    GFxCSSFileLoaderAndParserImpl();          // 0x009AC5E0
+    virtual ~GFxCSSFileLoaderAndParserImpl(); // 0x009AC610
+
+    virtual void Load(const char *filename, GFxFileOpener *pfo); // 0x009AC640
+    virtual void Init(GASEnvironment *penv, GASObject *ptarget);  // 0x009ADFE0
 };
 
 class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironment>

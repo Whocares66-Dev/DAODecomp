@@ -10,15 +10,15 @@ class CVirtualMachine;
 class ScriptDebugger
 {
   public:
-    static bool LaunchDebugServer();                 // 0x004027F0
+    void *ReturnZero();
     void EndSession();                               // 0x00A3D220
     int ReadInt(int *pos, unsigned int *out);        // 0x00A3D270
     int ReadString(int *pos, ECBase::ECString *out); // 0x00A3D2C0
     void ToggleExpanded(ECBase::ECString name);      // 0x00A3D370
-    static char *__stdcall FindLineEnd(char *text, unsigned int length, unsigned int pos, unsigned int *outNext,
-                                       int skipTerminator); // 0x00A3D420
-    int FindFunction(int offset);                           // 0x00A3D490
-    int FindLine(int offset, int exact);                    // 0x00A3D4C0
+    char *FindLineEnd(char *text, unsigned int length, unsigned int pos, unsigned int *outNext,
+                      int skipTerminator); // 0x00A3D420
+    int FindFunction(int offset);          // 0x00A3D490
+    int FindLine(int offset, int exact);   // 0x00A3D4C0
     int FindNextVariableInScope(int file, int offset,
                                 int minStackOffset);         // 0x00A3D580
     int FindFunctionVariable(int file, int n);               // 0x00A3D620
@@ -47,49 +47,49 @@ class ScriptDebugger
     int ProcessCommand(int *pos);                     // 0x00A40450
     int Poll();                                       // 0x00A406D0
 
-    CVirtualMachine *owner;    // +0x00
-    int *programCounter;       // +0x04
-    unsigned char *buf08;      // +0x08
-    int unk0C;                 // +0x0C
-    char *buf10;               // +0x10
-    int unk14;                 // +0x14
-    int unk18;                 // +0x18
-    ECBase::ECString *unk1C;   // +0x1C
-    int unk20;                 // +0x20
-    ECBase::ECString *unk24;   // +0x24
-    int *unk28;                // +0x28
-    ECBase::ECString **unk2C;  // +0x2C
-    ECBase::ECString **unk30;  // +0x30
-    int funcCount;             // +0x34
-    ECBase::ECString *unk38;   // +0x38
-    int *starts;               // +0x3C
-    int *ends;                 // +0x40
-    int *unk44;                // +0x44
-    ECBase::ECString *unk48;   // +0x48
-    ECBase::ECString **unk4C;  // +0x4C
-    int unk50;                 // +0x50
-    int *unk54;                // +0x54
-    int *unk58;                // +0x58
-    int *unk5C;                // +0x5C
-    ECBase::ECString *unk60;   // +0x60
-    ECBase::ECString *unk64;   // +0x64
-    int lineCount;             // +0x68
-    int *lines;                // +0x6C
-    int *lineFiles;            // +0x70
-    int *lines_74;             // +0x74
-    int *unk78;                // +0x78
-    int count_7C;              // +0x7C
-    int *flagsA;               // +0x80
-    int *unk84;                // +0x84
-    int *flagsB;               // +0x88
-    int *slots;                // +0x8C
-    ECBase::ECString *names90; // +0x90
-    ECBase::ECString *types;   // +0x94
-    ECBase::ECString *names;   // +0x98
-    ECBase::ECString *unk9C;   // +0x9C
-    ECBase::ECString text;     // +0xA0
-    Resources res;             // +0xBC
-    int curFrame;              // +0xC0
+    CVirtualMachine *owner;                    // +0x00
+    int *programCounter;                       // +0x04
+    unsigned char *buf08;                      // +0x08
+    int receiveLength;                         // +0x0C
+    char *buf10;                               // +0x10
+    int sendLength;                            // +0x14
+    int sourceFileCount;                       // +0x18
+    ECBase::ECString *sourceFileNames;         // +0x1C
+    int structCount;                           // +0x20
+    ECBase::ECString *structNames;             // +0x24
+    int *structMemberCounts;                   // +0x28
+    ECBase::ECString **structMemberNames;      // +0x2C
+    ECBase::ECString **structMemberTypes;      // +0x30
+    int funcCount;                             // +0x34
+    ECBase::ECString *functionNames;           // +0x38
+    int *starts;                               // +0x3C
+    int *ends;                                 // +0x40
+    int *functionParameterCounts;              // +0x44
+    ECBase::ECString *functionReturnTypes;     // +0x48
+    ECBase::ECString **functionParameterTypes; // +0x4C
+    int localVariableCount;                    // +0x50
+    int *localScopeStarts;                     // +0x54
+    int *localScopeEnds;                       // +0x58
+    int *localStackOffsets;                    // +0x5C
+    ECBase::ECString *localTypes;              // +0x60
+    ECBase::ECString *localNames;              // +0x64
+    int lineCount;                             // +0x68
+    int *lines;                                // +0x6C
+    int *lineFiles;                            // +0x70
+    int *lines_74;                             // +0x74
+    int *unk78;                                // +0x78
+    int count_7C;                              // +0x7C
+    int *flagsA;                               // +0x80
+    int *seenInFrame;                          // +0x84
+    int *flagsB;                               // +0x88
+    int *slots;                                // +0x8C
+    ECBase::ECString *names90;                 // +0x90
+    ECBase::ECString *types;                   // +0x94
+    ECBase::ECString *names;                   // +0x98
+    ECBase::ECString *lastVariableValues;      // +0x9C
+    ECBase::ECString text;                     // +0xA0
+    Resources res;                             // +0xBC
+    int curFrame;                              // +0xC0
 };
 
 typedef char ScriptDebugger_off_text[offsetof(ScriptDebugger, text) == 0xA0 ? 1 : -1];

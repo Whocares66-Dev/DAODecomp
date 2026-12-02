@@ -1,5 +1,10 @@
 #include "Plots.h"
 #include "CRules.h"
+#include "CCCreature.h"
+#include "CCPlayer.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "CVirtualMachine.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
@@ -32,7 +37,7 @@ bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
 }
 
 // FUNCTION: 0x0075BCA0
-bool __stdcall Plots::IsPlotGroupType(int entryType)
+bool Plots::IsPlotGroupType(int entryType)
 {
     return entryType == 0xe;
 }
@@ -73,18 +78,18 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     unsigned int off;
     if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->unk08)) == 0xffffffff)
     {
-        list.unk0 = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.listAddress = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
-        list.unk0 = (unsigned int)((char *)root.image + root.image->dataBase + off);
-        list.unk4 = (unsigned int)root.image;
-        list.unk8 = root.imageSize;
-        list.unkC = word;
+        list.listAddress = (unsigned int)((char *)root.image + root.image->dataBase + off);
+        list.imageAddress = (unsigned int)root.image;
+        list.imageSize = root.imageSize;
+        list.elementType = word;
     }
     return list.GetStructElement(index);
 }
@@ -356,4 +361,78 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
         }
     }
     return result;
+}
+
+// FUNCTION: 0x0075C890
+ECBase::ECString Plots::GetParentPlot(unsigned int plot)
+{
+    Gff4::StructReader buf;
+    return GetPlotStruct(&buf, plot)->ReadWStringById(0x32d9, ECBase::ECString());
+}
+
+// FUNCTION: 0x0075C980
+ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned int index)
+{
+    Gff4::StructReader buf;
+    return GetFlagAssistStruct(&buf, plot, flag, index)->ReadWStringById(0x32dc, ECBase::ECString());
+}
+
+static __forceinline CCPlayer *ExoPlayer(CClientExoApp *app)
+{
+    return app->player;
+}
+
+static __forceinline CCParty *PlayerParty(CCPlayer *player)
+{
+    return player->party;
+}
+
+static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
+{
+    CScriptEvent *event = new CScriptEvent;
+    if (event)
+    {
+        event->type = type;
+        event->creator = object->CGameObject_data.Get();
+    }
+    return event;
+}
+
+// FUNCTION: 0x0075BEA0
+bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
+                          const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
+                          unsigned char newValue, unsigned char oldValue)
+{
+    int result = -1;
+    CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));
+    if (party != 0)
+    {
+        int id = g_clientExoApp->GetControlledCreatureId();
+        CCObject *obj = g_clientExoApp->GetCreatureById(id);
+        if (obj != 0)
+        {
+            CScriptEvent *ev = CreatePlotEvent(eventType, obj);
+            if (ev != 0)
+            {
+                ev->SetString(0, &plotGuid);
+                ev->SetString(1, &templateResRef);
+                ev->SetInteger(1, flag);
+                ev->SetInteger(2, newValue);
+                ev->SetInteger(3, oldValue);
+                ev->SetInteger(4, flag > 0x7f);
+                ev->SetInteger(5, entryType);
+                ev->SetObject(0, ownerId);
+                obj->RunScriptWithEvent(ev, (void *)&script);
+                int outType;
+                int value;
+                if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)
+                {
+                    result = value;
+                }
+                delete ev;
+            }
+        }
+    }
+    bool r = result != 0;
+    return r;
 }

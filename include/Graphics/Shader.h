@@ -48,7 +48,7 @@ class Shader : public General::Token
     virtual ~Shader()
     {
     }
-    virtual void vf04() = 0;
+    virtual int vf04() = 0;
 
     void GetMemoryFootprint(MemoryFootprintTally *tally); // 0x00872820
     void *GetParameterByName(const std::string &name);    // 0x008740A0

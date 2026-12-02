@@ -1,31 +1,7 @@
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "OC3Ent/Face/FxString.h"
 
-namespace OC3Ent
-{
-namespace Face
-{
-class FxName
-{
-  public:
-    FxString &GetAsString();
-};
-class FxActor
-{
-  public:
-    char pad[16];
-    char *entries;
-    int unk14;
-    unsigned count;
-    __forceinline FxName *GetBoneName(unsigned index)
-    {
-        unsigned offset = index * 0x58;
-        offset += (unsigned)entries;
-        return (FxName *)(offset + 4);
-    }
-};
-} // namespace Face
-} // namespace OC3Ent
+#include "OC3Ent/Face/FxActor.h"
 
 namespace FacialAnimation
 {
@@ -79,10 +55,11 @@ FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face
 {
     ECBase::ECString defaultName(L"default_");
     unsigned pos = defaultName.size();
-    for (unsigned i = 0; i < param->count; ++i)
+    for (unsigned i = 0; i < param->bones.bones.count; ++i)
     {
-        OC3Ent::Face::FxName *name = param->GetBoneName(i);
-        OC3Ent::Face::FxString &text = name->GetAsString();
+        unsigned offset = i * sizeof(OC3Ent::Face::FxMasterBoneListEntry);
+        offset += (unsigned)param->bones.bones.data;
+        OC3Ent::Face::FxString &text = ((OC3Ent::Face::FxMasterBoneListEntry *)offset)->bone.name.GetAsString();
         ECBase::ECString key(text.Substring(pos, 0xffffffff).ToWide().GetData());
         boneIndices.Insert(key, i);
     }

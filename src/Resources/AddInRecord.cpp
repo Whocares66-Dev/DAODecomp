@@ -2,18 +2,12 @@
 #include "AddInRecord.h"
 #include "EclipseGame.h"
 #include "Stub.h"
+#include "CClientOptions.h"
 
 // 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an
 // ECString (it reads the size at +0x14), the lower-cased copy returned by
 // value. ECBase::ECString's member once ECString.h declares it.
 
-// The client options' language entry at +0x118 (its string is reached through
-// Stub::GetAddress_0xC 0x00403C70).
-struct CClientOptions
-{
-    char pad0[0x118];
-    Stub stub118;
-};
 extern CClientOptions *g_ClientOptions;
 
 // FUNCTION: 0x00484600
@@ -48,7 +42,7 @@ void *AddInRecord::operator=(void *source)
     pad150 = s->pad150;
     sortKey = s->sortKey;
     pad158 = s->pad158;
-    pad15c = s->pad15c;
+    b15c = s->b15c;
     field15d = s->field15d;
     b15e = s->b15e;
     b15f = s->b15f;
@@ -80,7 +74,7 @@ void *AddInRecord::operator=(void *source)
 AddInRecord::AddInRecord(const AddInRecord &source)
     : w00(source.w00), w1c(source.w1c), w38(source.w38), w54(source.w54), w70(source.w70), w8c(source.w8c),
       wa8(source.wa8), wc4(source.wc4), we0(source.we0), wfc(source.wfc), w118(source.w118), w134(source.w134),
-      pad150(source.pad150), sortKey(source.sortKey), pad158(source.pad158), pad15c(source.pad15c),
+      pad150(source.pad150), sortKey(source.sortKey), pad158(source.pad158), b15c(source.b15c),
       field15d(source.field15d), b15e(source.b15e), b15f(source.b15f), b160(source.b160), i164(source.i164),
       pad168(source.pad168), b16c(source.b16c), pad170(source.pad170), b174(source.b174), b175(source.b175),
       b176(source.b176), b177(source.b177), i178(source.i178), w17c(source.w17c), w198(source.w198), w1b4(source.w1b4),
@@ -113,7 +107,7 @@ void AddInRecord::CheckGameVersion()
 // FUNCTION: 0x005EDEE0
 void *AddInRecord::GetLocalizedText()
 {
-    ECBase::ECString s(*(ECBase::ECString *)g_ClientOptions->stub118.GetAddress_0xC());
+    ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
     s = ((ECBase::ECString *)&s)->ToLowerAscii();
     if (s == L"fr-fr")
         return &this->w198;

@@ -3,12 +3,12 @@
 class FocusCameraOnObject : public Messages::GameMessage
 {
   public:
-    FocusCameraOnObject() : unk4(0)
+    FocusCameraOnObject() : targetObjectId(0)
     {
     }
     FocusCameraOnObject(const FocusCameraOnObject &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        targetObjectId = other.targetObjectId;
     }
     static void *Create();
     virtual void *GetName();
@@ -20,7 +20,7 @@ class FocusCameraOnObject : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int unk4;
+    unsigned int targetObjectId;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

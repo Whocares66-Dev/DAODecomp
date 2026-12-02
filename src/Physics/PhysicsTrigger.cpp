@@ -39,6 +39,7 @@ namespace StandaloneHeader
 #define WIN32
 #endif
 #include <NxUserContactReport.h>
+#include "Physics/PhysicsTriggerReport.h"
 #include <new>
 namespace Physics
 {
@@ -56,12 +57,12 @@ __declspec(align(16)) struct LocalTriggerEvent
     LocalTriggerEvent()
     {
         TriggerEventObjImp &event = *new (storage) TriggerEventObjImp;
-        event.unk20.x = 0.0f;
-        event.unk20.y = 0.0f;
-        event.unk20.z = 0.0f;
-        event.unk40.x = 0.0f;
-        event.unk40.y = 0.0f;
-        event.unk40.z = 0.0f;
+        event.linearVelocity.x = 0.0f;
+        event.linearVelocity.y = 0.0f;
+        event.linearVelocity.z = 0.0f;
+        event.globalPosition.x = 0.0f;
+        event.globalPosition.y = 0.0f;
+        event.globalPosition.z = 0.0f;
     }
     ~LocalTriggerEvent()
     {
@@ -76,24 +77,18 @@ class TriggerShape
     virtual void vf00();
     virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
 };
-class PhysicsTriggerReport : public NxUserTriggerReport
-{
-  public:
-    virtual void onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags);
-    TriggerShape *unk4;
-};
 } // namespace Physics
 // FUNCTION: 0x00838EB0
 void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)
 {
-    if (unk4)
+    if (handler)
     {
         LocalTriggerEvent aStorage, bStorage;
         TriggerEventObjImp &evA = aStorage.get();
         TriggerEventObjImp &evB = bStorage.get();
-        evA.unk50 = reinterpret_cast<PhysicsObjectStandIn *>(&a);
-        evB.unk50 = reinterpret_cast<PhysicsObjectStandIn *>(&b);
+        evA.shape = reinterpret_cast<PhysicsObjectStandIn *>(&a);
+        evB.shape = reinterpret_cast<PhysicsObjectStandIn *>(&b);
         unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
-        unk4->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
+        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
     }
 }

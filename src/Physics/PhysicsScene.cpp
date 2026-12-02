@@ -33,7 +33,7 @@
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsControllerBox.h"
-#include "Physics/PhysicsControllerDesc.h"
+#include "Physics/SCtrlCapsuleDesc.h"
 #include "Physics/PhysicsControllerHitReport.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/MaterialPrototype.h"
@@ -53,6 +53,7 @@
 #include "EC/ITimer.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Quaternion.h"
 #include "Math/CollisionOutputParameter.h"
 #include "CClientOptions.h"
 #include "Gff4/StructReader.h"
@@ -103,20 +104,21 @@ NxVec3 __cdecl ToNxVec3(const ::Vector3 &src);
 NxVec3 __cdecl ToNxVec3(const float *src);
 float *__cdecl ToNxVec3(float *dst, const float *src);
 NxVec3 __cdecl ToNxVec3(const AlignedVec3 &src);
-AlignedVec3 __cdecl ToNxVec3(const NxVec3 &src);
+Vector3f __cdecl ToNxVec3(const NxVec3 &src);
 NxVec3 __cdecl ToNxVec3(const StaticVec3 &src);
+NxQuat __cdecl ToNxQuat(const Quaternion &q);
 } // namespace Physics
 
-static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
+static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->point = *(const NxVec3 *)&v;
-    out->i4 |= 1;
+    out->writtenFields |= 1;
 }
 
-static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
+static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->normal = *(const NxVec3 *)&v;
-    out->i4 |= 2;
+    out->writtenFields |= 2;
 }
 
 static __forceinline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
@@ -413,42 +415,48 @@ Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
 }
 
 // FUNCTION: 0x00821B40
-Physics::PhysicsController *Physics::PhysicsScene::CreateController(PhysicsControllerDesc *desc)
+Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *desc)
 {
-    PhysicsController *result = 0;
+    IPhysicsController *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     switch (desc->GetType())
     {
     case 0: {
+        SCtrlCapsuleDesc *cap = static_cast<SCtrlCapsuleDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
-        cd.position = ToNxExtendedVec3(desc->pos);
-        cd.upDirection = ToNxControllerUpAxis(&desc->upAxis);
-        cd.slopeLimit = desc->slope;
-        cd.stepOffset = desc->step;
-        cd.skinWidth = desc->skin;
+        cd.position = ToNxExtendedVec3(reinterpret_cast<const Vector3 &>(cap->position));
+        cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
+        cd.slopeLimit = cap->slope;
+        cd.stepOffset = cap->step;
+        cd.skinWidth = cap->skin;
         cd.callback = &hit->report;
-        cd.radius = desc->extents.y;
-        cd.height = desc->extents.x;
+        cd.radius = cap->radius;
+        cd.height = cap->height;
         cd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, cd);
-        return reinterpret_cast<PhysicsController *>(
+        return reinterpret_cast<IPhysicsController *>(
             new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh)));
     }
     case 1: {
+        struct BoxDescView : public SCtrlDesc
+        {
+            Math::Vector4f extents;
+        };
+        BoxDescView *box = static_cast<BoxDescView *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
-        bd.position = ToNxExtendedVec3(desc->pos);
-        bd.upDirection = ToNxControllerUpAxis(&desc->upAxis);
-        bd.slopeLimit = desc->slope;
-        bd.stepOffset = desc->step;
-        bd.skinWidth = desc->skin;
-        bd.extents = ToNxVec3(desc->extents);
+        bd.position = ToNxExtendedVec3(reinterpret_cast<const Vector3 &>(box->position));
+        bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
+        bd.slopeLimit = box->slope;
+        bd.stepOffset = box->step;
+        bd.skinWidth = box->skin;
+        bd.extents = ToNxVec3(reinterpret_cast<const Vector3 &>(box->extents));
         bd.callback = &hit->report;
         bd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, bd);
-        return reinterpret_cast<PhysicsController *>(
+        return reinterpret_cast<IPhysicsController *>(
             new PhysicsControllerBox(this, reinterpret_cast<Physics::NxController *>(sh)));
     }
     }
@@ -456,16 +464,43 @@ Physics::PhysicsController *Physics::PhysicsScene::CreateController(PhysicsContr
 }
 
 // FUNCTION: 0x00822070
-Physics::RaycastReportAll::RaycastReportAll(void *a, float b, int c, int d, const NxRay *e, bool f)
+Physics::RaycastReportAll::RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude,
+                                            const NxRay *segmentRay, bool edgeAngle)
 {
-    unk14 = b;
-    unk4 = a;
-    unk8 = c;
-    unkC = d;
-    unk10 = 0;
-    *(NxVec3 *)&r[0] = e->orig;
-    *(NxVec3 *)&r[3] = e->dir;
-    unk30 = f;
+    maxDistance = distance;
+    results = static_cast<std::vector<Math::CollisionOutputParameter> *>(hits);
+    includeMask = include;
+    excludeMask = exclude;
+    hitOwner = 0;
+    ray.orig = segmentRay->orig;
+    ray.dir = segmentRay->dir;
+    computeEdgeAngle = edgeAngle;
+}
+
+// FUNCTION: 0x008220D0
+float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *start, const Math::Vector4f *end,
+                                                          const Math::Vector4f *point, float distance)
+{
+    Math::Vector4f dir;
+    const __m128 &vs = *(const __m128 *)start;
+    _mm_store_ps(&dir.x, _mm_sub_ps(_mm_load_ps(&end->x), vs));
+    double den = (double)dir.x * dir.x + (double)dir.y * dir.y + (double)dir.z * (double)dir.z;
+    double num = (point->y - start->y) * dir.y + (point->x - start->x) * dir.x + (point->z - start->z) * dir.z;
+    float t = (float)(num / den);
+    Math::Vector4f v;
+    v.x = t * dir.x;
+    v.y = t * dir.y;
+    v.z = t * dir.z;
+    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(vs, *(__m128 *)&v), *(const __m128 *)point);
+    Math::Vector4f n;
+    Vector3 *nn = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
+    __m128 pv = _mm_load_ps(&point->x);
+    v.x = nn->x * distance;
+    v.y = nn->y * distance;
+    v.z = nn->z * distance;
+    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
+    Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
+    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
 }
 
 // FUNCTION: 0x00822210
@@ -503,16 +538,16 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
                             SetHitPoint(out, ToNxVec3(hit.worldImpact));
                             SetHitNormal(out, ToNxVec3(hit.worldNormal));
                             unsigned group = shapes[i]->getGroupsMask().bits0;
-                            out->i4 |= 4;
-                            out->i20 = group;
+                            out->writtenFields |= 4;
+                            out->collisionMask = group;
                             unsigned flags = actorObject->GetOwnerSimulatable();
-                            out->i4 |= 8;
-                            out->i24 = flags;
+                            out->writtenFields |= 8;
+                            out->ownerSimulatable = flags;
                             unsigned id = GetActorObjectId(actor);
-                            out->i4 |= 0x10;
-                            out->i28 = id;
-                            out->i34 = GetActorRoomId(actor);
-                            out->i38 = GetActorSoundMaterial(actor);
+                            out->writtenFields |= 0x10;
+                            out->objectId = id;
+                            out->roomId = GetActorRoomId(actor);
+                            out->soundMaterial = GetActorSoundMaterial(actor);
                         }
                     }
                 }
@@ -710,7 +745,7 @@ void Physics::PhysicsScene::RemoveVariableSetsOfActor(NxActor *nxActor)
     for (int index = variableSets.InlineSize() - 1; index >= 0; --index)
     {
         IPhysicsVariableSet *variableSet = variableSets[index];
-        if (variableSet->vf08() && (NxActor *)variableSet->vf0C() == nxActor)
+        if (variableSet->IsActorVariableSet() && variableSet->GetNxActor() == nxActor)
         {
             ReleaseVariableSet(variableSet);
             variableSets.RemoveAt(index);
@@ -726,7 +761,7 @@ void Physics::PhysicsScene::RemoveVariableSetsOfCloth(NxCloth *nxCloth)
     for (int index = variableSets.InlineSize() - 1; index >= 0; --index)
     {
         IPhysicsVariableSet *variableSet = variableSets[index];
-        if (variableSet->vf10() && variableSet->vf14() == nxCloth)
+        if (variableSet->IsClothVariableSet() && variableSet->GetNxCloth() == nxCloth)
         {
             ReleaseVariableSet(variableSet);
             variableSets.RemoveAt(index);
@@ -759,6 +794,13 @@ void Physics::PhysicsScene::PopFilterOps()
         PhysicsManager::Get()->Unlock();
         mutex.Unlock();
     }
+}
+
+// FUNCTION: 0x00825CA0
+void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
+{
+    DefaultSet<PhysicsActor *>::Iterator it = dynamicActors.Find(actor);
+    dynamicActors.Erase(it);
 }
 
 // FUNCTION: 0x00825CE0
@@ -912,6 +954,213 @@ void Physics::PhysicsScene::RecordLoadedTriangleMesh(NxTriangleMesh *mesh)
             loadedMeshes.push_back(mesh);
         }
     }
+}
+
+static __forceinline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.writtenFields |= 1;
+    out.point.x = v.x;
+    out.point.y = v.y;
+    out.point.z = v.z;
+}
+
+static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.normal.x = v.x;
+    out.normal.y = v.y;
+    out.normal.z = v.z;
+    out.writtenFields |= 2;
+}
+
+// FUNCTION: 0x00828400
+bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
+{
+    if (hit.distance < maxDistance && (hit.shape->getGroupsMask().bits0 & includeMask) &&
+        !(hit.shape->getGroupsMask().bits0 & excludeMask) && hit.shape->userData)
+    {
+        Math::CollisionOutputParameter storage;
+        Math::CollisionOutputParameter *record = &storage;
+        NxActor *actor = &hit.shape->getActor();
+        PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+        hitOwner = owner;
+        if (owner)
+        {
+            record->physicsActor = reinterpret_cast<int>(owner);
+            record->ownerSimulatable = owner->GetOwnerSimulatable();
+            record->writtenFields = 8;
+        }
+
+        SetHitPoint(*record, ToNxVec3(hit.worldImpact));
+        SetHitNormal(*record, ToNxVec3(hit.worldNormal));
+
+        record->collisionMask = hit.shape->getGroupsMask().bits0;
+        record->writtenFields |= 4;
+
+        record->objectId = GetActorObjectId(actor);
+        record->writtenFields |= 0x10;
+
+        record->roomId = GetActorRoomId(actor);
+        record->soundMaterial = GetActorSoundMaterial(actor);
+
+        if (computeEdgeAngle)
+        {
+            switch (hit.shape->getType())
+            {
+            case NX_SHAPE_BOX: {
+                const unsigned int adjacentCorners[24] = {1, 3, 7, 0, 2, 6, 1, 3, 5, 0, 2, 4,
+                                                          3, 5, 7, 2, 4, 6, 1, 5, 7, 0, 4, 6};
+                NxBoxShape *box = static_cast<NxBoxShape *>(hit.shape);
+                NxVec3 dim = box->getDimensions();
+                NxVec3 pos = box->getGlobalPosition();
+                NxMat33 rot = box->getGlobalOrientation();
+
+                // Local corners follow the adjacency table above.
+                NxVec3 localCorners[8] = {NxVec3(dim.x, -dim.y, dim.z),   NxVec3(dim.x, -dim.y, -dim.z),
+                                          NxVec3(dim.x, dim.y, -dim.z),   NxVec3(dim.x, dim.y, dim.z),
+                                          NxVec3(-dim.x, dim.y, dim.z),   NxVec3(-dim.x, dim.y, -dim.z),
+                                          NxVec3(-dim.x, -dim.y, -dim.z), NxVec3(-dim.x, -dim.y, dim.z)};
+                NxVec3 corners[8];
+                corners[0] = rot * localCorners[0] + pos;
+                corners[1] = rot * localCorners[1] + pos;
+                corners[2] = rot * localCorners[2] + pos;
+                corners[3] = rot * localCorners[3] + pos;
+                corners[4] = rot * localCorners[4] + pos;
+                corners[5] = rot * localCorners[5] + pos;
+                corners[6] = rot * localCorners[6] + pos;
+                corners[7] = rot * localCorners[7] + pos;
+
+                NxVec3 rayStart = ray.orig;
+                NxVec3 rayEnd = ray.orig + ray.dir * maxDistance;
+                NxVec3 rayDir = rayEnd - rayStart;
+                rayDir.normalize();
+
+                float t = ((pos.x - rayStart.x) * rayDir.x + (pos.y - rayStart.y) * rayDir.y +
+                           (pos.z - rayStart.z) * rayDir.z) /
+                          (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
+                NxVec3 projCenter = NxVec3(rayStart) + rayDir * t;
+                NxVec3 perp = pos - projCenter;
+                perp.normalize();
+
+                // Score each corner by its projection along the ray and the side of the centerline it occupies.
+                float dots[8];
+                for (unsigned int i = 0; i < 8; ++i)
+                {
+                    NxVec3 rel = corners[i] - projCenter;
+                    float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
+                    rel = corners[i] - rayStart;
+                    Vector3f v1 = ToNxVec3(rel);
+                    dots[i] = ToNxVec3(rayEnd - rayStart).Dot(v1) * sign;
+                }
+
+                float maxVal = 0.0f;
+                float minVal = 0.0f;
+                unsigned int maxIdx = 0;
+                unsigned int minIdx = 0;
+                for (unsigned int i = 0; i < 8; ++i)
+                {
+                    float d = dots[i];
+                    if (d > maxVal)
+                    {
+                        maxVal = d;
+                        maxIdx = i;
+                    }
+                    if (d < minVal)
+                    {
+                        minVal = d;
+                        minIdx = i;
+                    }
+                }
+
+                unsigned int bestIdx = (-minVal < maxVal) ? minIdx : maxIdx;
+
+                NxVec3 bestCorner = corners[bestIdx];
+                float bestAngle = 45.0f;
+
+                // Test the three edges incident to the selected corner.
+                Vector3f hitDirNorm = Vector3::Normalized(ToNxVec3(hit.worldImpact - rayStart));
+
+                unsigned int startIdx = bestIdx * 3;
+                unsigned int endIdx = startIdx + 3;
+                for (unsigned int i = startIdx; i < endIdx; ++i)
+                {
+                    unsigned int cornerIdx = adjacentCorners[i];
+                    NxVec3 other = corners[cornerIdx];
+                    NxVec3 edge = other - bestCorner;
+                    float u =
+                        ((hit.worldImpact.x - bestCorner.x) * edge.x + (hit.worldImpact.y - bestCorner.y) * edge.y +
+                         (hit.worldImpact.z - bestCorner.z) * edge.z) /
+                        (edge.x * edge.x + edge.y * edge.y + edge.z * edge.z);
+                    if (u >= 0.0f && u <= 1.0f)
+                    {
+                        NxVec3 edgePt = bestCorner + edge * u;
+                        maxVal = Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(ToNxVec3(edgePt - rayStart)),
+                                                                  &hitDirNorm);
+                        if (maxVal < bestAngle)
+                            bestAngle = maxVal;
+                    }
+                }
+
+                record->f30 = bestAngle;
+                record->writtenFields |= 0x40;
+                break;
+            }
+            case NX_SHAPE_CAPSULE: {
+                NxCapsuleShape *capsule = static_cast<NxCapsuleShape *>(hit.shape);
+                Vector3f rayStart = Physics::ToNxVec3(ray.orig);
+                Vector3f rayEnd = Physics::ToNxVec3(maxDistance * ray.dir + ray.orig);
+                Vector3f rayDir = rayEnd - rayStart;
+                Vector3f center = Physics::ToNxVec3(capsule->getGlobalPosition());
+
+                NxVec3 worldAxis = capsule->getGlobalOrientation() * NxVec3(0.0f, 1.0f, 0.0f);
+                Vector3f axis = Physics::ToNxVec3(worldAxis);
+                float height = capsule->getHeight();
+                float radius = capsule->getRadius();
+
+                Vector3f origin = rayStart;
+                float t = ((center.x - origin.x) * rayDir.x + (center.y - origin.y) * rayDir.y +
+                           (center.z - origin.z) * rayDir.z) /
+                          (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
+                Vector3f closestOnRay = Vector3f(rayDir) * t + rayStart;
+
+                Vector3f axisSeg = (center + Vector3f(axis)) - center;
+                const Vector3f &endPt = rayEnd;
+                Vector3f base = center;
+                t = ((closestOnRay.y - base.y) * axisSeg.y + (closestOnRay.x - base.x) * axisSeg.x +
+                     (closestOnRay.z - base.z) * axisSeg.z) /
+                    ((endPt.x - base.x) * axisSeg.x + (endPt.y - base.y) * axisSeg.y + (endPt.z - base.z) * axisSeg.z);
+                if (!(t < height))
+                    t = height;
+                float lo = -height;
+                if (!(lo < t))
+                    t = lo;
+
+                center = axis.ScaledDirection(t) + center;
+                record->f30 = AngleToSphereEdgeDegrees(reinterpret_cast<const Math::Vector4f *>(&rayStart),
+                                                       reinterpret_cast<const Math::Vector4f *>(&rayEnd),
+                                                       reinterpret_cast<const Math::Vector4f *>(&center), radius);
+                record->writtenFields |= 0x40;
+                break;
+            }
+            case NX_SHAPE_SPHERE: {
+                NxSphereShape *sphere = static_cast<NxSphereShape *>(hit.shape);
+                const float radius = sphere->getRadius();
+                Vector3f center = ToNxVec3(sphere->getGlobalPosition());
+                Vector3f rayStart = ToNxVec3(ray.orig);
+                Vector3f rayEnd = ToNxVec3(maxDistance * ray.dir + ray.orig);
+                record->f30 = AngleToSphereEdgeDegrees(reinterpret_cast<const Math::Vector4f *>(&rayStart),
+                                                       reinterpret_cast<const Math::Vector4f *>(&rayEnd),
+                                                       reinterpret_cast<const Math::Vector4f *>(&center), radius);
+                record->writtenFields |= 0x40;
+                break;
+            }
+            default:
+                break;
+            }
+        }
+
+        results->push_back(*record);
+    }
+    return true;
 }
 
 // FUNCTION: 0x00829B30
@@ -1340,7 +1589,7 @@ void Physics::PhysicsScene::MoveActorGlobalPose(NxActor *actor, const NxMat34 &p
     PhysicsNxActorVariableSet<NxMat34> *tmp;
     v->nxActor = actor;
     v->value = pose;
-    v->unk38 = true;
+    v->moveGlobalPose = true;
     v->muteErrors = mute;
     tmp = v;
     if (resultsPending == false)
@@ -1364,7 +1613,7 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor *actor, const NxMat34 &po
     __declspec(align(4)) bool mute = muteActorPoseErrors;
     v->nxActor = actor;
     v->value = pose;
-    v->unk38 = false;
+    v->moveGlobalPose = false;
     v->muteErrors = mute;
     PhysicsNxActorVariableSet<NxMat34> *tmp = v;
     if (!resultsPending)
@@ -1391,7 +1640,7 @@ void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor *actor, const NxQu
     set->nxActor = actor;
     PhysicsNxActorVariableSet<NxQuat> *tmp = set;
     set->value = orientation;
-    set->unk38 = a;
+    set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
@@ -1416,7 +1665,7 @@ void Physics::PhysicsScene::SetActorGlobalPosition(NxActor *actor, const NxVec3 
     set->nxActor = actor;
     PhysicsNxActorVariableSet<NxVec3> *released = set;
     set->value = position;
-    set->unk38 = a;
+    set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
@@ -1610,15 +1859,15 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *param)
         return 0;
     }
     NxMaterialDesc desc;
-    desc.dynamicFriction = prototype->unk0;
-    desc.staticFriction = prototype->unk4;
-    desc.restitution = prototype->unk8;
-    desc.dynamicFrictionV = prototype->unkC;
-    desc.staticFrictionV = prototype->unk10;
-    desc.dirOfAnisotropy = ToNxVec3(&prototype->unk20);
+    desc.dynamicFriction = prototype->dynamicFriction;
+    desc.staticFriction = prototype->staticFriction;
+    desc.restitution = prototype->restitution;
+    desc.dynamicFrictionV = prototype->dynamicFrictionV;
+    desc.staticFrictionV = prototype->staticFrictionV;
+    desc.dirOfAnisotropy = ToNxVec3(&prototype->anisotropyDirection.x);
     desc.flags = prototype->IsAnisotropic();
-    desc.frictionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->unk34);
-    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->unk38);
+    desc.frictionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->frictionCombineMode);
+    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->restitutionCombineMode);
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
     NxMaterial *obj = nxScene->createMaterial(desc);
@@ -1811,9 +2060,9 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
 
     {
         MaterialPrototype *__restrict prototype = new MaterialPrototype;
-        prototype->unk0 = 0.5f;
-        prototype->unk4 = 0.5f;
-        prototype->unk8 = 0.7f;
+        prototype->dynamicFriction = 0.5f;
+        prototype->staticFriction = 0.5f;
+        prototype->restitution = 0.7f;
         MaterialPrototype *const storedMaterial = prototype;
         prototype->name.Assign(L"DefaultTest");
         __assume(storedMaterial == prototype);
@@ -1877,25 +2126,25 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         SetHitPoint(out, ToNxVec3(hit.worldImpact));
         SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
-        out->i4 |= 4;
-        out->i20 = group;
+        out->writtenFields |= 4;
+        out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         void *owner = GetActorOwner(obj);
         if (owner)
         {
-            out->i3C = (int)owner;
+            out->physicsActor = (int)owner;
             unsigned v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
-            out->i4 |= 8;
-            out->i24 = v;
+            out->writtenFields |= 8;
+            out->ownerSimulatable = v;
         }
         unsigned id = GetActorObjectId(obj);
-        out->i4 |= 16;
-        out->i28 = id;
+        out->writtenFields |= 16;
+        out->objectId = id;
         id = GetActorObjectId(obj);
-        out->i4 |= 16;
-        out->i28 = id;
-        out->i34 = GetActorRoomId(obj);
-        out->i38 = GetActorSoundMaterial(obj);
+        out->writtenFields |= 16;
+        out->objectId = id;
+        out->roomId = GetActorRoomId(obj);
+        out->soundMaterial = GetActorSoundMaterial(obj);
     }
     return shape != 0;
 }
@@ -2041,25 +2290,25 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         SetHitPoint(out, ToNxVec3(hit.worldImpact));
         SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
-        out->i4 |= 4;
-        out->i20 = group;
+        out->writtenFields |= 4;
+        out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         obj->getGroup();
         void *owner = GetActorOwner(obj);
         if (owner != 0)
         {
-            out->i3C = (int)owner;
+            out->physicsActor = (int)owner;
             unsigned uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
-            out->i4 |= 8;
-            out->i24 = uv;
+            out->writtenFields |= 8;
+            out->ownerSimulatable = uv;
         }
         unsigned oid = GetActorObjectId(obj);
-        out->i4 |= 0x10;
-        out->i28 = oid;
+        out->writtenFields |= 0x10;
+        out->objectId = oid;
         unsigned rid = GetActorRoomId(obj);
-        out->i34 = rid;
+        out->roomId = rid;
         int sm = GetActorSoundMaterial(obj);
-        out->i38 = sm;
+        out->soundMaterial = sm;
     }
     return shape != 0;
 }
@@ -2132,15 +2381,15 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
         PhysicsObject *owner = GetActorOwner(actor);
         if (owner)
         {
-            e.i24 = ReadOwnerSimulatable(owner);
-            e.i4 |= 8;
+            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.writtenFields |= 8;
         }
-        e.i20 = mask;
-        e.i4 |= 4;
-        e.i28 = GetActorObjectId(actor);
-        e.i4 |= 16;
-        e.i34 = GetActorRoomId(actor);
-        e.i38 = GetActorSoundMaterial(actor);
+        e.collisionMask = mask;
+        e.writtenFields |= 4;
+        e.objectId = GetActorObjectId(actor);
+        e.writtenFields |= 16;
+        e.roomId = GetActorRoomId(actor);
+        e.soundMaterial = GetActorSoundMaterial(actor);
         hits->push_back(e);
         ++it;
     }
@@ -2200,19 +2449,80 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
             PhysicsObject *owner = GetActorOwner(actor);
             if (owner)
             {
-                e.i24 = ReadOwnerSimulatable(owner);
-                e.i4 |= 8;
+                e.ownerSimulatable = ReadOwnerSimulatable(owner);
+                e.writtenFields |= 8;
             }
-            e.i20 = shape->getGroupsMask().bits0;
-            e.i4 |= 4;
-            e.i28 = GetActorObjectId(actor);
-            e.i4 |= 16;
-            e.i34 = GetActorRoomId(actor);
-            e.i38 = GetActorSoundMaterial(actor);
+            e.collisionMask = shape->getGroupsMask().bits0;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
             hits->push_back(e);
         }
     }
     return count > 0;
+}
+
+// FUNCTION: 0x0082F0D0
+bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const float *p1Ptr, float height, float width,
+                                       unsigned mask, void *filterArg)
+{
+    ECBase::ECDynArray<Math::CollisionOutputParameter> *hits =
+        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    const Math::Vector4f &p0 = *reinterpret_cast<const Math::Vector4f *>(p0Ptr);
+    const Math::Vector4f &p1 = *reinterpret_cast<const Math::Vector4f *>(p1Ptr);
+    Math::Vector4f dir(_mm_sub_ps(p1.v, p0.v));
+    Math::Vector4f extents;
+    extents.x = width;
+    float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    extents.y = width + length * 0.5f;
+    float &lift = extents.z;
+    lift = height * 0.5f;
+    Math::Vector4f sum(_mm_add_ps(p0.v, p1.v));
+    Math::Vector4f center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
+    center.z += lift;
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
+    NxMat33 rotation(ToNxQuat(orientation));
+    NxBox box(ToNxVec3(reinterpret_cast<const ::Vector3 &>(center)),
+              ToNxVec3(reinterpret_cast<const ::Vector3 &>(extents)), rotation);
+    NxGroupsMask filter;
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+    report.entities.Clear(false);
+    PushFilter(true, filter, filter);
+    PushFilterOps(0, 0, 0);
+    int n = report.entities.InlineSize();
+    nxScene->overlapOBBShapes(box, NX_ALL_SHAPES, n, 0, &report, 0xffffffff, &filter, true);
+    PopFilterOps();
+    PopFilter();
+    NxShape **end;
+    NxShape **begin;
+    report.entities.GetRange(&begin, &end);
+    for (NxShape **it = begin; it != end; ++it)
+    {
+        Math::CollisionOutputParameter e;
+        NxActor *actor = &(*it)->getActor();
+        PhysicsObject *owner = GetActorOwner(actor);
+        if (owner)
+        {
+            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.writtenFields |= 8;
+        }
+        e.collisionMask = mask;
+        e.writtenFields |= 4;
+        e.objectId = GetActorObjectId(actor);
+        e.writtenFields |= 16;
+        e.roomId = GetActorRoomId(actor);
+        e.soundMaterial = GetActorSoundMaterial(actor);
+        hits->push_back(e);
+    }
+    return hits->InlineSize() > 0;
 }
 
 static __forceinline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
@@ -2274,20 +2584,90 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
             PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
             if (owner)
             {
-                e.i24 = owner->GetOwnerSimulatable();
-                e.i4 |= 8;
+                e.ownerSimulatable = owner->GetOwnerSimulatable();
+                e.writtenFields |= 8;
             }
             SetHitPoint(&e, ToNxVec3(begin->point));
             SetHitNormal(&e, ToNxVec3(begin->normal));
-            e.i20 = mask;
-            e.i4 |= 4;
-            e.i28 = GetActorObjectId(actor);
-            e.i4 |= 16;
-            e.i34 = GetActorRoomId(actor);
-            e.i38 = GetActorSoundMaterial(actor);
+            e.collisionMask = mask;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
             static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
         }
         ++begin;
     }
     return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
 }
+
+// FUNCTION: 0x0082FA20
+bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,
+                                     float width, unsigned mask, void *filterArg)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    const Math::Vector4f &start = *reinterpret_cast<const Math::Vector4f *>(startPtr);
+    const Math::Vector4f &end = *reinterpret_cast<const Math::Vector4f *>(endPtr);
+    Math::Vector4f extents(width, width, height * 0.5f);
+    Math::Vector4f dir;
+    SweepCapsuleMotion(start, end, dir);
+    Math::Vector4f center;
+    float *xyz = &center.x;
+    xyz[0] = start.x;
+    xyz[1] = start.y;
+    xyz[2] = start.z;
+    xyz[2] += extents.z;
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
+    NxMat33 rotation(ToNxQuat(orientation));
+    NxBox box(ToNxVec3(reinterpret_cast<const ::Vector3 &>(center)),
+              ToNxVec3(reinterpret_cast<const ::Vector3 &>(extents)), rotation);
+    NxGroupsMask filter;
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+    report.entities.Clear(false);
+    PushFilter(true, filter, filter);
+    PushFilterOps(0, 0, 0);
+    unsigned int n = report.entities.InlineSize();
+    nxScene->linearOBBSweep(
+        box, ToNxVec3(reinterpret_cast<const ::Vector3 &>(SweepCapsuleMotion(start, end, Math::Vector4f()))),
+        NX_SF_STATICS | NX_SF_DYNAMICS | NX_SF_ALL_HITS, 0, n, 0, &report, 0xffffffff, &filter);
+    PopFilterOps();
+    PopFilter();
+    NxSweepQueryHit *finish;
+    NxSweepQueryHit *begin;
+    report.entities.GetRange(&begin, &finish);
+    while (begin != finish)
+    {
+        if (begin->hitShape->userData)
+        {
+            Math::CollisionOutputParameter e;
+            NxActor *actor = &begin->hitShape->getActor();
+            PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+            if (owner)
+            {
+                e.ownerSimulatable = owner->GetOwnerSimulatable();
+                e.writtenFields |= 8;
+            }
+            SetHitPoint(&e, ToNxVec3(begin->point));
+            SetHitNormal(&e, ToNxVec3(begin->normal));
+            e.collisionMask = mask;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
+            static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
+        }
+        ++begin;
+    }
+    return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
+}
+
+// FUNCTION: 0x00821410 Physics::IPhysicsScene::~IPhysicsScene
+
+// FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'

@@ -6,13 +6,26 @@
 #include "EC/ChunkViewer.h"
 #include "CameraControllerBase.h"
 #include <stddef.h>
+#include <ECBase/ECDynArray.h>
 class CCObject;
 class CameraRig;
-struct ActivePartyMember;
-namespace ECBase
+class CCCreature;
+// Each entry pairs an active party creature with its selection state.
+struct ActivePartyMember
 {
-template <class T> class ECDynArray;
-}
+    CCCreature *creature;
+    bool selected;
+};
+
+// The list owns the active party entries. The deleting loop is out of line.
+template <> ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray(); // 0x00770FA0
+
+class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
+{
+  public:
+    // The address library calls this constructor CollectActivePartyMembers.
+    ActivePartyList();
+};
 
 class CameraControllerExplore : public CameraControllerBase
 {
@@ -81,6 +94,7 @@ class CameraControllerExplore : public CameraControllerBase
     void PlayerPan(float dt, PanInput *input, CCObject *target,
                    PartyMembers *party); // 0x007703F0
 
+    static float s_sidewaysFocusFactor; // 0x00C379A0
     static float s_closeViewZoom;
     static float s_closeFieldOfView;
     static float s_tacticalFieldOfView;
@@ -96,6 +110,9 @@ class CameraControllerExplore : public CameraControllerBase
 
     struct Point2i
     {
+        Point2i() : x(0), y(0)
+        {
+        }
         int x;
         int y;
     };
@@ -114,8 +131,8 @@ class CameraControllerExplore : public CameraControllerBase
     float roofCutoffHeight;            // +0xA0
     char pad_00A4[0xC];                // +0xA4 nothing proves a field here
     EC::ChunkViewer viewer;            // +0xB0
-    int panDragAnchor[2];              // +0xE0
-    volatile float partyHeight;        // +0xE8
+    Point2i panDragAnchor;             // +0xE0
+    float partyHeight;                 // +0xE8
     float pullSpeed;                   // +0xEC
     Math::Vector4f dragPanOffset;      // +0xF0
     Math::Vector4f panOffset;          // +0x100

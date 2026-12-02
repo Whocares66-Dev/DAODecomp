@@ -49,14 +49,6 @@ __forceinline float Half(float v)
     return v * 0.5;
 }
 
-__declspec(align(16)) struct Vec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 namespace Pathfinding
 {
 __declspec(align(16)) struct AlignedVec3
@@ -76,7 +68,7 @@ __declspec(align(16)) struct WaypointSlot
 int MovementPath::HasPathSearch()
 {
     Pathfinding::Path *p = path;
-    if (p != 0 && (p->flag0 || p->vecB.size() != 0))
+    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
     {
         return 1;
     }
@@ -269,7 +261,7 @@ void MovementPath::Reset()
 // FUNCTION: 0x00A62960
 void MovementPath::Cancel()
 {
-    if (holdState == 2 && path->flag0)
+    if (holdState == 2 && path->hasValidSearch)
     {
         path->RemoveWaypoints(0, 2);
         SetNextWaypoint(0);
@@ -318,7 +310,7 @@ void MovementPath::SetObstacle(void *position, void *owner, unsigned char flagA,
 
 // From src/AI/0x00A62A90_MovementPath_IsFree.cpp
 // FUNCTION: 0x00A62A90
-bool MovementPath::IsFree(void *position, int areaId, int flagA, int flagB)
+bool MovementPath::IsFree(void *position, int areaId, bool flagA, bool flagB)
 {
     bool result = true;
     if (world != 0)
@@ -372,7 +364,7 @@ void MovementPath::HoldAtWaypoint()
     {
         int index = p->nextIndex;
         void *src = p->GetWaypoint(index);
-        Vec4 local;
+        AlignedVec4 local;
         ((::Vector3 *)&local)->CopyXYZ(src);
         *(__m128 *)&heldWaypoint = *(__m128 *)&local;
         holdState = 1;

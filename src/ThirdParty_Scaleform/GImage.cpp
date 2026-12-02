@@ -455,7 +455,7 @@ UInt GImageBase::GetMipMapLevelSize(ImageFormat formatArg, UInt wArg, UInt hArg)
 }
 
 // FUNCTION: 0x00419A00
-UByte *GImageBase::GetMipMapLevelData(UInt levelArg, UInt *widthArg, UInt *heightArg, UInt *pitchArg)
+UByte *GImageBase::GetMipLevelData(UInt levelArg, UInt *widthArg, UInt *heightArg, UInt *pitchArg)
 {
     if (levelArg > MipMapCount)
         return 0;
@@ -506,7 +506,7 @@ static bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &d
         {
             UInt wVar, hVar;
             UInt itchVar;
-            UByte *imgDataVar = imageArg->GetMipMapLevelData(curlevelVar, &wVar, &hVar, &itchVar);
+            UByte *imgDataVar = imageArg->GetMipLevelData(curlevelVar, &wVar, &hVar, &itchVar);
             GASSERT(imgDataVar);
             if (!imgDataVar)
                 return false;
@@ -588,7 +588,7 @@ GImage::GImage()
 
 // From src/ThirdParty_Scaleform/0x00419E60_GImage_GImage.cpp
 // FUNCTION: 0x00419E60
-GImage::GImage(ImageFormat format, UInt32 width, UInt32 height) throw()
+GImage::GImage(ImageFormat format, UInt32 width, UInt32 height)
 {
     Pitch = GetPitch(format, width);
     DataSize = GetMipMapLevelSize(format, width, height);

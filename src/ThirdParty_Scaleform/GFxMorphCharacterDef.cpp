@@ -301,6 +301,166 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
     }
 }
 
+// Reads the two endpoint shapes and partitions their edges into corresponding morph paths.
+// FUNCTION: 0x0095D310
+void GFxMorphCharacterDef::Read(GFxLoadProcess *load, const GFxTagInfo &tag, bool withStyle)
+{
+    GUNUSED(withStyle);
+
+    GFxFillStyleArray &endFills = Shape2FillStyles;
+    GFxLineStyleArray &startLines = Shape1LineStyles;
+    GFxStream *stream = load->GetStream();
+
+    GRectF bound1, bound2;
+    GRectF rbound1, rbound2;
+    stream->ReadRect(&bound1);
+    stream->ReadRect(&bound2);
+
+    if (tag.TagType == GFxTag_DefineShapeMorph2)
+    {
+        stream->ReadRect(&rbound1);
+        stream->ReadRect(&rbound2);
+
+        stream->ReadU8();
+    }
+    else
+    {
+        rbound1 = bound1;
+        rbound2 = bound2;
+    }
+
+    pShape1->Bound = bound1;
+    pShape2->Bound = bound2;
+    pShape1->SetRectBoundsLocal(rbound1);
+    pShape2->SetRectBoundsLocal(rbound2);
+
+    UInt endShapeOffset = stream->ReadU32();
+    int endShapeBase = stream->Tell();
+
+    UInt fillStyleCount = stream->ReadVariableCount();
+
+    UInt i;
+    for (i = 0; i < fillStyleCount; i++)
+    {
+        GFxFillStyle fs1, fs2;
+
+        ReadMorphFillStyle(load, tag.TagType, fs1, fs2);
+
+        Shape1FillStyles.push_back(fs1);
+        endFills.push_back(fs2);
+    }
+
+    UInt lineStyleCount = stream->ReadVariableCount();
+    for (i = 0; i < lineStyleCount; i++)
+    {
+        startLines.resize(Shape1LineStyles.size() + 1);
+        Shape2LineStyles.resize(Shape2LineStyles.size() + 1);
+        GFxLineStyle &ls1 = Shape1LineStyles[Shape1LineStyles.size() - 1];
+        GFxLineStyle &ls2 = Shape2LineStyles[Shape2LineStyles.size() - 1];
+
+        ls1.Width = stream->ReadU16();
+        ls2.Width = stream->ReadU16();
+
+        if (tag.TagType == GFxTag_DefineShapeMorph2)
+        {
+            ls1.StyleFlags = ls2.StyleFlags = stream->ReadU16();
+
+            if (ls1.StyleFlags & GFxLineStyle::LineJoin_Miter)
+            {
+                ls1.MiterSize = ls2.MiterSize = (Float)(stream->ReadU16()) / 256.0f;
+            }
+        }
+
+        if (ls1.StyleFlags & GFxLineStyle::LineFlag_ComplexFill)
+        {
+            GFxFillStyle fs1, fs2;
+            ReadMorphFillStyle(load, tag.TagType, fs1, fs2);
+
+            ls1.SetComplexFill(fs1);
+            ls1.Color = fs1.IsGradientFill() ? (*fs1.GetGradientData())[0].Color : GColor();
+            ls2.SetComplexFill(fs2);
+            ls2.Color = fs2.IsGradientFill() ? (*fs2.GetGradientData())[0].Color : GColor();
+        }
+        else
+        {
+            load->ReadRgbaTag(&ls1.Color, tag.TagType);
+            load->ReadRgbaTag(&ls2.Color, tag.TagType);
+        }
+    }
+    UInt beginShapeAbsOffset = (UInt)stream->Tell();
+    UInt endShapeAbsOffset = (UInt)(endShapeBase + endShapeOffset);
+
+    if (endShapeAbsOffset >= beginShapeAbsOffset)
+    {
+        stream->LogParseShape("GFxMorphCharacterDef, first shape:\n");
+
+        pShape1->Read(load, tag.TagType, endShapeAbsOffset - beginShapeAbsOffset, false);
+
+        stream->LogParseShape("GFxMorphCharacterDef, second shape:\n");
+
+        stream->SetPosition(endShapeAbsOffset);
+        pShape2->Read(load, tag.TagType, tag.TagDataOffset + tag.TagLength - endShapeAbsOffset, false);
+
+        GFxFillStyleArray &fillStyles = shape.FillStyles;
+        fillStyles.resize(Shape1FillStyles.size());
+        for (i = 0; i < fillStyles.size(); i++)
+        {
+            GFxFillStyle &fs = fillStyles[i];
+            GFxFillStyle &fs1 = Shape1FillStyles[i];
+
+            fs.Type = fs1.Type;
+            fs.pGradientData = 0;
+            fs.pImage = 0;
+        }
+        shape.LineStyles.resize(Shape1LineStyles.size());
+
+        unsigned rest1 = 0;
+        unsigned rest2 = 0;
+
+        GFxSwfPathData::PathsIterator pathIter1 = pShape1->GetNativePathsIterator();
+        GFxSwfPathData::PathsIterator pathIter2 = pShape2->GetNativePathsIterator();
+
+        Paths.resize(0);
+
+        while (!pathIter1.IsFinished() || !pathIter2.IsFinished())
+        {
+            Paths.push_back(Path());
+
+            if (rest1 == 0)
+            {
+                rest1 = pathIter1.GetEdgesCount();
+
+                pathIter1.Skip();
+            }
+            if (rest2 == 0)
+            {
+                rest2 = pathIter2.GetEdgesCount();
+
+                pathIter2.Skip();
+            }
+
+            if (rest1 == rest2)
+            {
+                Paths[Paths.size() - 1].Edges.resize(rest1);
+                rest1 = 0;
+                rest2 = 0;
+            }
+            else if (rest1 < rest2)
+            {
+                Paths[Paths.size() - 1].Edges.resize(rest1);
+                rest2 -= rest1;
+                rest1 = 0;
+            }
+            else
+            {
+                Paths[Paths.size() - 1].Edges.resize(rest2);
+                rest1 -= rest2;
+                rest2 = 0;
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x0095DC60
 GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const
 {
@@ -309,8 +469,6 @@ GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const
     return bounds;
 }
 
-// An edge's coordinates are left unset (the paths' edge arrays construct their
-// new elements without code).
-GFxMorphCharacterDef::Edge::Edge()
+GFxMorphCharacterDef::Edge::Edge() : Cx(0), Cy(0), Ax(0), Ay(0)
 {
 }

@@ -46,7 +46,7 @@ static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::IScene
 // FUNCTION: 0x004138F0
 bool Eclipse::PlatformWin32::HideMainWindow()
 {
-    ShowWindow((HWND)unk48, 0);
+    ShowWindow(mainWindow, 0);
     return true;
 }
 
@@ -56,8 +56,8 @@ void Eclipse::PlatformWin32::ClipCursorToWindow()
     RECT windowRect;
     RECT clientRect;
     RECT clipRect;
-    GetWindowRect((HWND)unk48, &windowRect);
-    ::GetClientRect((HWND)unk48, &clientRect);
+    GetWindowRect(mainWindow, &windowRect);
+    ::GetClientRect(mainWindow, &clientRect);
     int wr = windowRect.right;
     int half = ((clientRect.left - (windowRect.left + clientRect.right)) + wr) / 2;
     clipRect.left = windowRect.left + half;
@@ -93,7 +93,7 @@ bool Eclipse::PlatformWin32::GetCursorEdge(int *out)
     POINT pt;
     if (GetCursorPos(&pt) == 1)
     {
-        if (ScreenToClient((HWND)unk48, &pt) != 0)
+        if (ScreenToClient(mainWindow, &pt) != 0)
         {
             if (pt.x <= 0)
             {
@@ -122,11 +122,11 @@ bool Eclipse::PlatformWin32::GetCursorEdge(int *out)
 // FUNCTION: 0x00413A70
 bool Eclipse::PlatformWin32::DestroyMainWindow()
 {
-    if ((HWND)unk48 != 0)
+    if (mainWindow != 0)
     {
-        UnregisterHotKey((HWND)unk48, 0);
-        DestroyWindow((HWND)unk48);
-        unk48 = 0;
+        UnregisterHotKey(mainWindow, 0);
+        DestroyWindow(mainWindow);
+        mainWindow = 0;
     }
     return true;
 }
@@ -167,20 +167,20 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
     int x = (((left - right) - desk.left) + desk.right) / 2;
     int w = right - left;
     int h = bottom - top;
-    return CreateWindowExW(0x40000, L"DragonAge", L"DragonAge", 0x80ca0000, x, y, w, h, NULL, NULL, (HINSTANCE)unk44,
+    return CreateWindowExW(0x40000, L"DragonAge", L"DragonAge", 0x80ca0000, x, y, w, h, NULL, NULL, instanceHandle,
                            NULL);
 }
 
 // FUNCTION: 0x00413CB0
 void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
 {
-    if (!unk60)
+    if (!displayModePending)
     {
         return;
     }
     Renderer::EclipseUmbraScene *umbraScene = GetUmbraScene(g_graphics->GetCurrentScene());
     void(WINAPI * sleepFn)(DWORD) = Sleep;
-    umbraScene->unk4D = true;
+    umbraScene->renderingSuspended = true;
     bool busy = true;
     while (busy)
     {
@@ -192,13 +192,13 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     }
     if (HideMainWindow() == true)
     {
-        if (!g_graphics->ChangeDisplayMode((void *)unk48, unk54, unk50, fullscreen))
+        if (!g_graphics->ChangeDisplayMode(mainWindow, displayHeight, displayWidth, fullscreen))
         {
-            g_graphics->ChangeDisplayMode((void *)unk48, -1, -1, false);
+            g_graphics->ChangeDisplayMode(mainWindow, -1, -1, false);
         }
     }
-    unk60 = false;
-    GetUmbraScene(g_graphics->GetCurrentScene())->unk4D = false;
+    displayModePending = false;
+    GetUmbraScene(g_graphics->GetCurrentScene())->renderingSuspended = false;
     if (fullscreen)
     {
         ClipCursorToWindow();
@@ -210,24 +210,24 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
 // FUNCTION: 0x00413D70
 bool Eclipse::PlatformWin32::SetPendingDisplayMode(int a, int b, bool windowed)
 {
-    unk50 = a;
-    unk54 = b;
+    displayWidth = a;
+    displayHeight = b;
     fullscreen = !windowed;
-    unk60 = true;
+    displayModePending = true;
     return true;
 }
 
 // FUNCTION: 0x00413DA0
 int Eclipse::PlatformWin32::SetForegroundWindow()
 {
-    return ::SetForegroundWindow((HWND)unk48);
+    return ::SetForegroundWindow(mainWindow);
 }
 
 // FUNCTION: 0x00413DB0
 int Eclipse::PlatformWin32::ShowMainWindow()
 {
-    ShowWindow((HWND)unk48, unk58);
-    BOOL r = UpdateWindow((HWND)unk48);
+    ShowWindow(mainWindow, showCommand);
+    BOOL r = UpdateWindow(mainWindow);
     return r;
 }
 
@@ -235,7 +235,7 @@ int Eclipse::PlatformWin32::ShowMainWindow()
 void *Eclipse::PlatformWin32::GetClientRect(int *out)
 {
     RECT rc;
-    ::GetClientRect((HWND)unk48, &rc);
+    ::GetClientRect(mainWindow, &rc);
     out[0] = rc.left;
     int w = rc.right - rc.left;
     out[1] = rc.top;
@@ -252,9 +252,9 @@ bool Eclipse::PlatformWin32::IsSSESupported()
 }
 
 // FUNCTION: 0x00413E20
-void Eclipse::PlatformWin32::InitializePhysics()
+bool Eclipse::PlatformWin32::InitializePhysics()
 {
-    Physics::PhysicsManager::Get()->Initialize(1, 1);
+    return Physics::PhysicsManager::Get()->Initialize(1, 1);
 }
 
 // FUNCTION: 0x00413EF0
@@ -273,8 +273,8 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
         wc.lpfnWndProc = (WNDPROC)SplashScreen::WindowProc;
         wc.cbClsExtra = 0;
         wc.cbWndExtra = 0;
-        wc.hInstance = (HINSTANCE)unk44;
-        wc.hIcon = (HICON)unk4C;
+        wc.hInstance = instanceHandle;
+        wc.hIcon = windowIcon;
         wc.hCursor = 0;
         wc.hbrBackground = 0;
         wc.lpszMenuName = 0;
@@ -282,7 +282,7 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
         ATOM atom = RegisterClassExW(&wc);
         if (atom != 0)
         {
-            hbm = LoadBitmapW((HINSTANCE)unk44, MAKEINTRESOURCEW(0x6e));
+            hbm = LoadBitmapW(instanceHandle, MAKEINTRESOURCEW(0x6e));
             if (hbm != 0)
             {
                 GetObjectW(hbm, 0x18, &bm);
@@ -295,7 +295,7 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 int Y = ((rc2.bottom - rc2.top) - (rc1.bottom - rc1.top)) / 2;
                 int X = ((rc2.right - rc2.left) - (rc1.right - rc1.left)) / 2;
                 HWND hwnd = CreateWindowExW(0, L"DASplash", L"DragonAge", 0x88000000, X, Y, rc1.right - rc1.left,
-                                            rc1.bottom - rc1.top, 0, 0, (HINSTANCE)unk44, 0);
+                                            rc1.bottom - rc1.top, 0, 0, instanceHandle, 0);
                 g_splashWindowX = X;
                 g_splashWindowY = Y;
                 g_splashScreen.hwnd = hwnd;
@@ -403,8 +403,8 @@ void Eclipse::PlatformWin32::HoldCursor()
     {
         RECT cr;
         RECT wr;
-        GetWindowRect((HWND)unk48, &wr);
-        ::GetClientRect((HWND)unk48, &cr);
+        GetWindowRect(mainWindow, &wr);
+        ::GetClientRect(mainWindow, &cr);
         GetClipCursor(&clipRect);
         int half = ((wr.right - wr.left) - (cr.right - cr.left)) / 2;
         ECInput::RawInputWin32 *raw =
@@ -455,7 +455,7 @@ void Eclipse::PlatformWin32::SetCursorClientPosition(int x, int y)
     POINT pt;
     pt.x = x;
     pt.y = y;
-    if (ClientToScreen((HWND)unk48, &pt))
+    if (ClientToScreen(mainWindow, &pt))
     {
         SetCursorPos(pt.x, pt.y);
         ((ECInput::RawInputWin32 *)((Input::DeviceStates *)Input::DeviceStates::Get())->GetRawInputDevice())
@@ -643,7 +643,7 @@ void Eclipse::PlatformWin32::LoadCursors()
 // FUNCTION: 0x00416760
 bool Eclipse::PlatformWin32::CreateMainWindow()
 {
-    if (!unk5C)
+    if (!windowClassRegistered)
     {
         memset(&wc, 0, 0x30);
         wc.cbSize = 0x30;
@@ -651,8 +651,8 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
         wc.lpfnWndProc = WindowProc;
         wc.cbClsExtra = 0;
         wc.cbWndExtra = 0;
-        wc.hInstance = (HINSTANCE)unk44;
-        wc.hIcon = (HICON)unk4C;
+        wc.hInstance = instanceHandle;
+        wc.hIcon = windowIcon;
         wc.hCursor = 0;
         wc.hbrBackground = (HBRUSH)GetStockObject(4);
         wc.lpszMenuName = 0;
@@ -661,14 +661,14 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
         {
             return false;
         }
-        unk5C = true;
+        windowClassRegistered = true;
     }
 
     CClientOptions *options = g_ClientOptions;
     HWND hwnd = MakeWindow(options->resolutionWidth.Get(), options->resolutionHeight.Get());
-    unk48 = (int)hwnd;
-    unk50 = options->resolutionWidth.Get();
-    unk54 = options->resolutionHeight.Get();
+    mainWindow = hwnd;
+    displayWidth = options->resolutionWidth.Get();
+    displayHeight = options->resolutionHeight.Get();
     fullscreen = options->fullScreen.Get();
 
     if (hwnd == 0)
@@ -677,16 +677,17 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
     }
     ECBase::ECString s;
     s = "Dragon Age";
-    SetWindowTextW((HWND)unk48, s.c_str());
+    SetWindowTextW(mainWindow, s.c_str());
     LoadCursors();
     return true;
 }
 
 // FUNCTION: 0x004168F0
 Eclipse::PlatformWin32::PlatformWin32(void *hInstance, void *arg2, int nCmdShow)
-    : unk44(hInstance), unk4C(arg2), unk48(0), unk50(0xdeadbeef), unk54(0xdeadbeef), unk58(nCmdShow), unk5C(false),
-      cursorClipped(false), cursorHeld(false), fullscreen(false), unk60(false), windowActive(true), cursors(0),
-      currentCursor(0), lastMouseX(0), lastMouseY(0)
+    : instanceHandle(static_cast<HINSTANCE>(hInstance)), windowIcon(static_cast<HICON>(arg2)), mainWindow(0),
+      displayWidth(0xdeadbeef), displayHeight(0xdeadbeef), showCommand(nCmdShow), windowClassRegistered(false),
+      cursorClipped(false), cursorHeld(false), fullscreen(false), displayModePending(false), windowActive(true),
+      cursors(0), currentCursor(0), lastMouseX(0), lastMouseY(0)
 {
 }
 
@@ -727,3 +728,251 @@ void __cdecl DestroyGraphics()
 }
 
 } // namespace Eclipse
+
+#include "Console/Console.h"
+#include "InputModes.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "CommitOptionsMessage.h"
+#include "MessageRegistry.h"
+
+using ECInput::RawInputWin32;
+typedef Input::DeviceStates DeviceStates;
+extern const unsigned short DAT_00AF02C0;
+
+struct InputLocals
+{
+    unsigned hotkeyCode, hotkeyMods, releaseStateCode, releaseCode, releaseMods;
+    InputWord hotkeyState;
+    unsigned hotkeyStateCode;
+    InputWord releaseState;
+    POINT heldPoint, clientPoint, leavePoint;
+    InputWord hotkeyWord, releaseWord;
+};
+static __forceinline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
+{
+    window->SetCursorByName(const_cast<ECBase::ECString *>(&name));
+}
+
+static __forceinline void PushMode(const ECBase::ECString &name)
+{
+    InputModes::Get()->Push(&name);
+}
+
+// FUNCTION: 0x00414970
+int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    InputLocals input;
+    LRESULT result;
+    switch (msg)
+    {
+    case WM_HOTKEY:
+        if (wp != 0xfffffffe && wp != 0xffffffff && HIWORD(lp) == VK_SNAPSHOT)
+        {
+            input.hotkeyStateCode = 0x20000;
+            input.hotkeyState.SetKeyboard(&input.hotkeyStateCode);
+            input.hotkeyMods = 0;
+            input.hotkeyCode = 0xb7;
+            ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
+                                 &input.hotkeyState.value, 0, 0);
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetPendingEvent(event);
+        }
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_KEYDOWN: {
+        Console::Console *c = static_cast<Console::Console *>(Console::Console::Get());
+        switch (wp)
+        {
+        case VK_UP:
+            c->NavigateHistory(true);
+            break;
+        case VK_DOWN:
+            c->NavigateHistory(false);
+            break;
+        }
+        self->QueueKeyEvent(wp, lp, true);
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    }
+    case WM_KEYUP:
+        if (wp == VK_SNAPSHOT)
+        {
+            input.releaseStateCode = 0x10000;
+            input.releaseState.SetKeyboard(&input.releaseStateCode);
+            input.releaseMods = 0;
+            input.releaseCode = 0xb7;
+            ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
+                                 &input.releaseState.value, 0, 0);
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetPendingEvent(event);
+        }
+        else
+            self->QueueKeyEvent(wp, lp, false);
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_SYSKEYUP:
+        if (wp == VK_RETURN)
+        {
+            SmartData::Attribute<bool> &fullscreen = g_ClientOptions->fullScreen;
+            fullscreen.Set(!fullscreen.Get());
+            CommitOptionsMessage m;
+            Messages::Send(&m, g_ClientOptions);
+        }
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_CHAR: {
+        bool enabled;
+        enabled = true;
+        if (!EclipseGame::Get() || (enabled = EclipseGame::Get()->IsConsoleEnabled()))
+        {
+            if ((unsigned short)wp == DAT_00AF02C0)
+            {
+                PushMode(L"Console");
+                EclipseGame::Get()->unk1EE = true;
+            }
+            static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(wp);
+        }
+        if (EclipseGame::Get()->unk1EE == 1 && enabled)
+        {
+            if ((short)wp == 10 || (short)wp == VK_RETURN)
+            {
+                static_cast<InputModes *>(InputModes::Get())->Pop(L"Console");
+                EclipseGame::Get()->unk1EE = false;
+            }
+        }
+        else if ((short)wp)
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->AddTypedCharacter((unsigned short)wp);
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    }
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_ACTIVATE:
+        if (!wp)
+        {
+            self->ReleaseCursor();
+            self->UnclipCursor();
+        }
+        else
+        {
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->skipKeyboardRead = true;
+            if (g_ClientOptions && self->fullscreen)
+                self->ClipCursorToWindow();
+        }
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_NCHITTEST: {
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        if (result == HTCLIENT && !self->cursorInside)
+        {
+            SetCursor(static_cast<HCURSOR>(self->currentCursor));
+            self->cursorInside = true;
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->cursorInside = true;
+            SetNamedCursor(self, L"standard");
+            TRACKMOUSEEVENT event;
+            ZeroMemory(&event, sizeof(event));
+            event.cbSize = sizeof(event);
+            event.dwFlags = TME_LEAVE;
+            event.hwndTrack = self->mainWindow;
+            TrackMouseEvent(&event);
+        }
+        return result;
+    }
+    case WM_ACTIVATEAPP:
+        if (wp)
+        {
+            RegisterHotKey(self->mainWindow, 0, 0, VK_SNAPSHOT);
+            self->windowActive = true;
+        }
+        else
+        {
+            UnregisterHotKey(self->mainWindow, 0);
+            self->windowActive = false;
+        }
+        break;
+    case WM_CREATE:
+    case WM_MOVE:
+    case WM_SIZE:
+    case WM_SETFOCUS:
+        if (self->fullscreen)
+            self->ClipCursorToWindow();
+        break;
+    case WM_KILLFOCUS:
+        self->UnclipCursor();
+        break;
+    case WM_ERASEBKGND:
+        if (EclipseGame::Get()->unk1F0)
+            return 0;
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_MOUSEMOVE: {
+        self->lastMouseX = (short)lp;
+        self->lastMouseY = (short)HIWORD(lp);
+        if (self->cursorHeld)
+        {
+            input.heldPoint.x = -1;
+            input.heldPoint.y = -1;
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetHeldCursorPoint(&input.heldPoint);
+        }
+        else
+        {
+            input.clientPoint.x = (short)lp;
+            input.clientPoint.y = (short)HIWORD(lp);
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetHeldCursorPoint(&input.clientPoint);
+        }
+        break;
+    }
+    case WM_LBUTTONDOWN:
+        SetCapture(hwnd);
+        break;
+    case WM_LBUTTONUP:
+        ReleaseCapture();
+        break;
+    case WM_MOUSEHOVER:
+        break;
+    case WM_MOUSELEAVE: {
+        self->cursorInside = false;
+        input.leavePoint.x = -1;
+        input.leavePoint.y = -1;
+        static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            ->SetHeldCursorPoint(&input.leavePoint);
+        static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            ->cursorInside = false;
+        break;
+    }
+    case WM_SYSCOMMAND:
+        if (wp == SC_KEYMENU)
+            break;
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    case WM_COPYDATA: {
+        struct InstallerResult
+        {
+            int error;
+            wchar_t name[1];
+        };
+        COPYDATASTRUCT *data = (COPYDATASTRUCT *)lp;
+        if (data->dwData == 1)
+        {
+            ECBase::ECString name(static_cast<const InstallerResult *>(data->lpData)->name);
+            int error = static_cast<const InstallerResult *>(data->lpData)->error;
+            EclipseGame::Get()->GetOnlineFeatures()->HandleContentInstallerComplete(&name, error);
+        }
+        break;
+    }
+    default:
+        result = DefWindowProcW(hwnd, msg, wp, lp);
+        goto done;
+    }
+    result = 0;
+done:
+    return result;
+}

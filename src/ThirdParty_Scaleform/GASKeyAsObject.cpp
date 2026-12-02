@@ -88,6 +88,15 @@ void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg, UByte
     }
 }
 
+// FUNCTION: 0x00939F00
+GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
+    : LastKeyCode(0), LastAsciiCode(0), LastWcharCode(0), Keyboard(keyboard)
+{
+    pDelegateKeyListener = *new KeyListener(this);
+}
+
+// FUNCTION: 0x00939FD0 GASKeyAsObject::~GASKeyAsObject
+
 // FUNCTION: 0x0093A060
 GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot *rootArg)
 {

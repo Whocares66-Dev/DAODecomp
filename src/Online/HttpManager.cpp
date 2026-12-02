@@ -1,6 +1,8 @@
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
+#include "EclipseGame.h"
 #include "Online/HttpRequest.h"
+#include "OnlineFeatures.h"
 namespace DirtySDK
 {
 void ProtoHttpAbort(ProtoHttpRef *);
@@ -16,23 +18,6 @@ void ProtoHttpUpdate(ProtoHttpRef *);
 int ProtoHttpRecv(ProtoHttpRef *, void *, int, int);
 void ProtoHttpDestroy(ProtoHttpRef *) throw();
 } // namespace DirtySDK
-namespace Stub
-{
-void NoOp(int, const char *);
-void NoOp(int, void *);
-void NoOp(int, const wchar_t *);
-} // namespace Stub
-class OnlineFeatures
-{
-  public:
-    ECBase::ECString GetResultText(int);
-};
-class EclipseGame
-{
-  public:
-    static EclipseGame *Get();
-    OnlineFeatures *GetOnlineFeatures();
-};
 __forceinline void LOG(ECBase::ECString &s)
 {
     Stub::NoOp(0, s.ToNarrow().c_str());
@@ -56,7 +41,7 @@ void HttpManager::CreateSession()
         proto = DirtySDK::ProtoHttpCreate(0x2000);
         tick = GetTickCount();
         DirtySDK::ProtoHttpControl(proto, 0x74696d65, 0x61a8, 0, 0);
-        DirtySDK::ProtoHttpControl(proto, 0x7370616d, field20, 0, 0);
+        DirtySDK::ProtoHttpControl(proto, 0x7370616d, httpVerbosity, 0, 0);
     }
 }
 
@@ -137,8 +122,8 @@ int HttpManager::InitiateRequest(Online::HttpRecord *request)
     default:
         return -1;
     }
-    unk50 = 1;
-    field48 = request->type;
+    state = 1;
+    activeRequestType = request->type;
     DirtySDK::ProtoHttpControl(proto, 0x61706e64, 0, 0, request->headers.ToNarrow().c_str());
     int result;
     if (request->isPost)
@@ -211,10 +196,10 @@ void HttpManager::UpdateUpload()
                 LOG(msg);
             }
         }
-        if (flag25 == 1 && sent == total)
+        if (uploadEndPending == 1 && sent == total)
         {
             DirtySDK::ProtoHttpSend(proto, 0, 0);
-            flag25 = 0;
+            uploadEndPending = 0;
         }
         DirtySDK::ProtoHttpUpdate(proto);
         char buf[0x400];
@@ -271,18 +256,18 @@ HttpManager::~HttpManager()
 HttpManager::HttpManager() : queue(0), records(0)
 {
     flag24 = 0;
-    flag25 = 0;
-    unk8 = 0;
+    uploadEndPending = 0;
+    downloadedBytes = 0;
     proto = 0;
-    unk10[1] = 0;
-    field20 = 5;
-    unk10[3] = 0;
-    unk10[2] = 0;
-    unk10[0] = 0;
+    total = 0;
+    httpVerbosity = 5;
+    unk1c = 0;
+    sent = 0;
+    data = 0;
     unk4 = 0;
-    unk50 = 0;
+    state = 0;
     tick = 0;
-    unk4c = 0;
+    downloadBuffer = 0;
     ECBase::ECString key("Dragon Age : HttpManager");
     strncpy(name, key.ToNarrow().c_str(), 0x20);
 }
@@ -320,7 +305,7 @@ void HttpManager::QueueResponse(void *body, int length)
 {
     ECBase::ECString text((const char *)body, length);
     OnlineRec24 rec;
-    rec.id = field48;
+    rec.id = activeRequestType;
     rec.payload = text;
     rec.status = GetResponseStatusCode();
     records.push_back(rec);
@@ -330,7 +315,7 @@ void HttpManager::QueueResponse(void *body, int length)
 // FUNCTION: 0x00490DE0
 void HttpManager::UpdateDownload()
 {
-    if (unk50 == 1)
+    if (state == 1)
     {
         ECBase::ECString label(name);
         ECBase::ECString text;
@@ -340,7 +325,7 @@ void HttpManager::UpdateDownload()
         while (n > 0)
         {
             char *dst;
-            if (unk4c == 0)
+            if (downloadBuffer == 0)
             {
                 dst = (char *)::operator new(n + 1);
                 memset(dst, 0, n + 1);
@@ -348,18 +333,18 @@ void HttpManager::UpdateDownload()
             }
             else
             {
-                dst = (char *)::operator new(unk8 + n + 1);
-                memset(dst, 0, unk8 + n + 1);
-                strncpy(dst, (char *)unk4c, unk8);
-                strncat(dst + unk8, recv, n);
-                if (unk4c != 0)
+                dst = (char *)::operator new(downloadedBytes + n + 1);
+                memset(dst, 0, downloadedBytes + n + 1);
+                strncpy(dst, downloadBuffer, downloadedBytes);
+                strncat(dst + downloadedBytes, recv, n);
+                if (downloadBuffer != 0)
                 {
-                    ::operator delete((void *)unk4c);
-                    unk4c = 0;
+                    ::operator delete(downloadBuffer);
+                    downloadBuffer = 0;
                 }
             }
-            unk8 += n;
-            unk4c = (int)dst;
+            downloadedBytes += n;
+            downloadBuffer = dst;
             ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n", label.c_str(), n);
             Stub::NoOp(0, text.ToNarrow().c_str());
             Stub::NoOp(0, recv);
@@ -369,32 +354,32 @@ void HttpManager::UpdateDownload()
         {
             int elapsed = (int)(GetTickCount() - tick);
             const wchar_t *labelText = label.c_str();
-            ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, unk8);
+            ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, downloadedBytes);
             Stub::NoOp(0, text.ToNarrow().c_str());
             const wchar_t *labelText2 = label.c_str();
-            int bytes = unk8;
+            int bytes = downloadedBytes;
             float secs = (float)elapsed;
             ECBase::ECString::Format(&text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)", labelText2,
                                      bytes, (double)secs / 1000.0, ((double)bytes * 1000.0) / ((double)secs * 1024.0));
             Stub::NoOp(0, text.ToNarrow().c_str());
-            QueueResponse((void *)unk4c, unk8);
-            unk8 = 0;
-            unk10[1] = 0;
-            unk10[3] = 0;
-            unk10[2] = 0;
-            if (unk10[0] != 0)
+            QueueResponse(downloadBuffer, downloadedBytes);
+            downloadedBytes = 0;
+            total = 0;
+            unk1c = 0;
+            sent = 0;
+            if (data != 0)
             {
-                ::operator delete((void *)unk10[0]);
-                unk10[0] = 0;
+                ::operator delete(data);
+                data = 0;
             }
             unk4 = 0;
             tick = 0;
-            if (unk4c != 0)
+            if (downloadBuffer != 0)
             {
-                ::operator delete((void *)unk4c);
-                unk4c = 0;
+                ::operator delete(downloadBuffer);
+                downloadBuffer = 0;
             }
-            unk50 = 0;
+            state = 0;
         }
     }
 }
@@ -405,14 +390,14 @@ void HttpManager::Update()
 {
     if (proto == 0)
         return;
-    if (unk50 != 0)
+    if (state != 0)
     {
-        if (unk50 == 1)
+        if (state == 1)
         {
             UpdateDownload();
             return;
         }
-        if (unk50 == 2)
+        if (state == 2)
         {
             UpdateUpload();
         }

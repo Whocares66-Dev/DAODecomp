@@ -352,11 +352,3 @@ Pair *__fastcall FUN_009DB160(Pair *self, void *, const Pair *other)
     self->unk4 = other->unk4;
     return self;
 }
-
-// From src/ThirdParty_Scaleform/0x009DB760_FUN_009DB760.cpp
-// FUNCTION: 0x009DB760
-void __fastcall FUN_009DB760(void *param)
-{
-    *(int *)((char *)param + 0x1c) = 0;
-    *((char *)param + 0x8d) = 0;
-}

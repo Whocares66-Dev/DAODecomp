@@ -17,6 +17,8 @@
 #include "CAppearance.h"
 #include "CTlkTable.h"
 #include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "CKeyboardLCD.h"
 #include "CRules.h"
 #include "C2DASource.h"
 #include "CScriptEvent.h"
@@ -32,6 +34,7 @@
 #include "PlotManager.h"
 #include "PartyFollow.h"
 #include "PartyMemberApproval.h"
+#include "PartyMemberRecord.h"
 #include "PartyPickerEntry.h"
 #include "Inventory.h"
 #include "Equipment.h"
@@ -49,6 +52,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIManager.h"
 #include "SmartData/TokenManager.h"
+#include "SmartData/NullAttribute.h"
 #include "ScriptVariableTable.h"
 #include "HideAlertMessage.h"
 #include "HideUberAlertMessage.h"
@@ -61,6 +65,7 @@
 #include "SelectPreviousCharacterMessage.h"
 #include "SelectPartyMemberIndexMessage.h"
 #include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ItemLocationKey.h"
@@ -93,16 +98,22 @@ template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template <> bool std::vector<unsigned int>::empty() const;
+template <> bool std::vector<CCCreature *>::empty() const;
 
 template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 
 template <> void std::vector<unsigned int>::_Tidy() throw();
+template <> void std::vector<CCCreature *>::_Tidy() throw();
+template <> void std::vector<PartyPickerEntry *>::_Tidy() throw();
+template <> void std::vector<SmartData::Attribute<bool> >::_Tidy() throw();
+template <> void std::vector<unsigned int>::resize(unsigned int);
 
 template <> void std::vector<void *>::_Tidy() throw();
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+// Keep the call out of line and let VC8 see that push_back does not modify the ID.
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<CCCreature *>::push_back(CCCreature *const &);
 
@@ -149,7 +160,7 @@ struct FocusMessageScope
     FocusCameraOnObject msg;
     __forceinline FocusMessageScope(unsigned int id)
     {
-        msg.unk4 = id;
+        msg.targetObjectId = id;
     }
 };
 
@@ -366,7 +377,8 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, cons
 typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
 
 template <>
-__declspec(noinline) FollowerMap::hash_map(const FollowerMap::key_compare &c, const FollowerMap::allocator_type &a)
+inline __declspec(noinline) FollowerMap::hash_map(const FollowerMap::key_compare &c,
+                                                  const FollowerMap::allocator_type &a)
     : _Mybase(c, a)
 {
 }
@@ -377,12 +389,18 @@ inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned i
 {
 }
 
+template <class K, class V, class P>
+inline ECBase::ECHashMap<K, V, P>::ECHashMap(V value)
+    : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey(), defaultValue(value)
+{
+}
+
 template <> __forceinline Map<unsigned int, PartyStoredItem>::Map()
 {
-    defaultValue.unk0 = 0;
+    defaultValue.ownerId = 0;
     defaultValue.slot = 0;
     ((unsigned int *)&entries)[2] = 0;
-    defaultValue.unk8 = 0;
+    defaultValue.weaponSet = 0;
 }
 
 extern unsigned char DAT_00B59405;
@@ -431,7 +449,7 @@ struct RestoreFlagsGuard
         void *foundSlot[sizeof(Found) / sizeof(void *)];
         unsigned int saved;
     };
-    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemContainer *container,
+    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
                                     ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry);
     __forceinline ~RestoreFlagsGuard()
     {
@@ -439,7 +457,7 @@ struct RestoreFlagsGuard
     }
 };
 
-__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemContainer *container,
+__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
                                                    ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry)
 {
     {
@@ -454,7 +472,7 @@ __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *f
                 currentEntry.id = IteratorCurrentId(it);
                 PartyStoredItem *item = &(*m)[currentEntry.id];
                 unsigned int attr = follower->CGameObject_data.Get();
-                if (item->unk0 == attr)
+                if (item->ownerId == attr)
                 {
                     currentEntry.item = IteratorCurrent(it);
                     list.push_back(currentEntry.item);
@@ -479,9 +497,9 @@ struct StoredValue
 
 static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 {
-    to.unk0 = from.ownerId;
+    to.ownerId = from.ownerId;
     to.slot = from.slot;
-    to.unk8 = from.set;
+    to.weaponSet = from.set;
 }
 
 // FUNCTION: 0x0062EB50
@@ -1178,7 +1196,8 @@ void CCParty::RegisterWithTokenManager()
     RegisterTokenObject(tm, L"Party", obj);
     typedef void *(__thiscall * GetObservableFn)(void *);
     void *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
-    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)->Observe(observable);
+    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)
+        ->Observe(static_cast<Messages::Observable *>(observable));
     vf64();
 }
 
@@ -1666,7 +1685,7 @@ void CCParty::UpdateHostileIndicators(float dt)
     {
         DefaultSet<int>::Iterator cursor;
         cursor.second = false;
-        unsigned int value = (unsigned int)survivalSet.Begin(cursor);
+        unsigned int value = (unsigned int)survival.survivalSet.Begin(cursor);
         unsigned int id = value;
         while (cursor.second == 1)
         {
@@ -1683,7 +1702,7 @@ void CCParty::UpdateHostileIndicators(float dt)
                     tracked.insert(tracked.end(), id);
                 }
             }
-            value = (unsigned int)survivalSet.Next(cursor);
+            value = (unsigned int)survival.survivalSet.Next(cursor);
             id = value;
         }
     }
@@ -1923,9 +1942,8 @@ void CCParty::RebuildSelectedCreatures()
 }
 
 // FUNCTION: 0x00635FD0
-void CCParty::GatherMemberRooms(std::vector<unsigned int> *out, bool flag)
+void CCParty::GatherMemberRooms(ECBase::ECDynArray<int> *arr, bool flag)
 {
-    ECBase::ECDynArray<int> *arr = (ECBase::ECDynArray<int> *)out;
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -2273,7 +2291,7 @@ bool CCParty::IsObjectInMemberRoom(void *obj)
     CCObject *o = (CCObject *)obj;
     CCPlaceable *room = o->AsPlaceable();
     ECBase::ECDynArray<int> v(0);
-    this->GatherMemberRooms((std::vector<unsigned int> *)&v, false);
+    this->GatherMemberRooms(&v, false);
     for (unsigned int i = 0; i < v.InlineSize(); ++i)
     {
         int id = o->roomId;
@@ -2342,7 +2360,7 @@ int CCParty::Remove(unsigned int id, int force)
     id = (unsigned int)creature;
     if (creature != 0)
     {
-        creature->unkBDC = (int)0xffffffff;
+        creature->playerId = (int)0xffffffff;
         if (ids->InlineSize() != 0)
         {
             CClientExoApp *app = g_clientExoApp;
@@ -2521,7 +2539,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
         ItemLocation *container = *self->inventory->backpack.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(container));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
             while (IteratorValidByte(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2551,7 +2569,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
         ItemLocation *container = *follower->equipment.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(container));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
             while (IteratorValidBool(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2560,9 +2578,9 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                     ItemLocationKey position = it.GetLocation();
                     unsigned int key = IteratorCurrentId(it);
                     PartyStoredItem *__restrict item = &storedItems.entries[key];
-                    item->unk0 = follower->CGameObject_data.Get();
+                    item->ownerId = follower->CGameObject_data.Get();
                     item->slot = position.slot;
-                    item->unk8 = position.set;
+                    item->weaponSet = position.set;
                 }
                 IteratorNext(it);
             }
@@ -2585,14 +2603,14 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
         Backpack *dst = *inventory->backpack.GetValueAddress();
         ECBase::ECDynArray<CCItem *> items(0);
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(src));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(src));
             while (IteratorValidBool(it))
             {
                 unsigned int key = IteratorCurrentId(it);
                 if (storedItems.entries.find(key) != storedItems.entries.end())
                 {
                     unsigned int key2 = IteratorCurrentId(it);
-                    if (storedItems.entries[key2].unk0 == CGameObject_data.Get())
+                    if (storedItems.entries[key2].ownerId == CGameObject_data.Get())
                     {
                         CCItem *item = IteratorCurrent(it);
                         items.push_back(item);
@@ -2628,7 +2646,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         locations.destination = *locations.target->GetValueAddress();
         RestoreEntry currentEntry;
         ECBase::ECDynArray<CCItem *> list(0);
-        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemContainer *>(container), list, currentEntry);
+        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemLocation *>(container), list, currentEntry);
         for (unsigned int u = 0; u < list.size(); ++u)
         {
             CCItem *current = list[u];
@@ -2636,7 +2654,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
             PartyStoredItem *item = &storedItems.entries[currentEntry.id];
             ItemLocationKey position;
             position.slot = item->slot;
-            position.set = item->unk8;
+            position.set = item->weaponSet;
             ItemLocation::MoveItemTo(current, locations.destination, &position);
         }
         locations.source->NotifyObservers();
@@ -2771,7 +2789,7 @@ CCParty::CCParty(const CCParty &)
       leader(0), hero(0), memberRecords(0), activePartyIds(0), poolMembers(ECBase::ECDynArray<unsigned int>(0)),
       nonPartyFollowerIds(0), partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)),
       trackedCreatures(ECBase::ECDynArray<unsigned int>(0)), inCamp(false), seenLines(0),
-      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survivalSet(0)
+      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survival()
 {
 }
 
@@ -2866,17 +2884,17 @@ void CCParty::OnNotify(void *message)
 // FUNCTION: 0x00639F90
 bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
 {
-    this->Select((unsigned int)message->field_4, false);
+    this->Select(message->characterId, false);
     return true;
 }
 
 // FUNCTION: 0x00639FB0
 bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
 {
-    unsigned short index = msg->unk4;
+    unsigned short index = msg->partyMemberIndex;
     ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
     if (index < array->InlineSize())
-        Select((*array)[index], reinterpret_cast<bool &>(msg->unk6));
+        Select((*array)[index], msg->toggleSelection);
     return true;
 }
 
@@ -3154,16 +3172,16 @@ void CCParty::UpdateSurvival()
             }
         }
     }
-    survivalLevel = level;
+    survival.survivalLevel = level;
     survivalSkill.Set(level);
-    survivalFlags.hasTrack = hasTrack;
-    if (survivalLevel <= 0)
+    survival.survivalFlags.hasTrack = hasTrack;
+    if (survival.survivalLevel <= 0)
     {
-        survivalRangeScaled = 0.0f;
-        survivalTotal = -1;
-        survivalSet.set.clear();
-        survivalFlags.low5 = 0;
-        if (!survivalFlags.hasTrack)
+        survival.survivalRangeScaled = 0.0f;
+        survival.survivalTotal = -1;
+        survival.survivalSet.set.clear();
+        survival.survivalFlags.low5 = 0;
+        if (!survival.survivalFlags.hasTrack)
         {
             return;
         }
@@ -3171,12 +3189,12 @@ void CCParty::UpdateSurvival()
     scale = 0.0f;
     g_rules->GetFloat(0x86, 0x10, 0x45bd822c, &scale);
     C2DASource *table = g_rules->gdaStore->FindTable(0x70);
-    int n = survivalLevel;
+    int n = survival.survivalLevel;
     unsigned char a, b, c, d, e;
     double range;
     int skillRange;
     int bonusValue;
-    if (n <= 0 && survivalFlags.hasTrack)
+    if (n <= 0 && survival.survivalFlags.hasTrack)
     {
         int trackRange;
         table->GetIntByRowId(1, 0x81f2a384, &trackRange);
@@ -3192,10 +3210,10 @@ void CCParty::UpdateSurvival()
         table->GetBoolByRowId(n, 0xa891ef11, &d);
         table->GetBoolByRowId(n, 0x7d392386, &e);
         range = (double)skillRange * scale;
-        survivalTotal = bonusValue + total;
-        survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
+        survival.survivalTotal = bonusValue + total;
+        survival.survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
     }
-    survivalRangeScaled = (float)(range / 100.0);
+    survival.survivalRangeScaled = (float)(range / 100.0);
 }
 
 // Out of line in the exe (0x0053CC40, one folded body for every 4-byte
@@ -3296,4 +3314,322 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
     }
 done:
     approval.NotifyObservers();
+}
+
+static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    return static_cast<SmartData::Attribute<unsigned> *>(
+        manager->FindRoot(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
+}
+
+// FUNCTION: 0x00637220
+void CCParty::OnSelectionChanged()
+{
+    RebuildSelectionIds(selectedIds, selectedCreatures);
+    for (unsigned i = 0; i < selectedCreatures.GetValueAddress()->InlineSize(); ++i)
+    {
+        CCCreature *creature = (*selectedCreatures.GetValueAddress())[i];
+        if (creature)
+        {
+            creature->UpdateRoom();
+            creature->userSelected.Set(true);
+        }
+    }
+
+    ECBase::ECDynArray<unsigned> removed = VectorUniqueDifference(&selectedIds, &activePartyIds);
+    for (unsigned index = 0; index < removed.InlineSize(); ++index)
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(removed[index]);
+        if (creature)
+            creature->userSelected.Set(false);
+    }
+    unsigned controlledId = -1;
+    if (!selectedCreatures.GetValueAddress()->empty())
+    {
+        CCCreature *first = (*selectedCreatures.GetValueAddress())[0];
+        if (first)
+            controlledId = first->CGameObject_data.Get();
+    }
+    SetControlled(controlledId);
+
+    CClientExoApp *app = g_clientExoApp;
+    if (app->pausedFlag.Get())
+    {
+        int mode = app->GetGameMode();
+        if (mode == 0 || mode == 1)
+            g_clientExoApp->keyboard.UpdateCharacterInfo(this, 0.0f, 1);
+    }
+    RebuildBar();
+    SmartData::Attribute<unsigned> *root = FindSelectionToken(L"SelectedChar");
+    if (static_cast<SmartData::IAttribute *>(root) != &SmartData::g_nullAttribute)
+    {
+        int id;
+        if (!g_clientExoApp)
+            id = -1;
+        else
+            id = g_clientExoApp->GetControlledCreatureId();
+        root->Set(id);
+    }
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (gui)
+        gui->SetSelectedChar(g_clientExoApp->GetControlledCreatureId());
+}
+
+// Keep the constructor visible to Add so VC8 can discard its allocation cleanup.
+// FUNCTION: 0x0062EA80
+inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ownerId)
+{
+    unkC = 0.0f;
+    creatureId = ownerId;
+    unk4 = 0;
+    unk8 = 0;
+    unk10 = 0;
+    unk14 = 0;
+    unk18 = 0;
+    unk1C = 0;
+}
+
+// InsertAt's body visible in this unit (as VectorContains' and push_back's are):
+// VC8 then knows none of them writes through the id it is passed by address, so
+// Add keeps id in ebp across those calls and reloads it from its own argument
+// slot after the sorted-insert loop has used ebp for the index.
+template <class T> void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
+{
+    if (index < this->InlineSize())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
+}
+
+// FUNCTION: 0x00637560
+int CCParty::Add(unsigned int id)
+{
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+    if (creature == 0)
+        return 0;
+    if (activePartyIds.VectorContains(id) || nonPartyFollowerIds.VectorContains(id))
+        return 0;
+    creature->playerId = owningPlayerId;
+    creature->ForScript_SetGroupId(joinGroupId);
+
+    // Companions join sorted by charType; the leader and charType 1 go first.
+    unsigned char charType = creature->charType;
+    bool added = false;
+    if (charType != 1 && id != leader.Get())
+    {
+        if (charType == 0)
+        {
+            activePartyIds.push_back(id);
+            added = true;
+        }
+        else
+        {
+            for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                unsigned int *member = (unsigned int *)activePartyIds.At(i);
+                CCCreature *other = app->GetCreatureById(*member);
+                if (other != 0 && charType < other->charType)
+                {
+                    activePartyIds.InsertAt(id, i);
+                    added = true;
+                    break;
+                }
+            }
+        }
+    }
+    else
+    {
+        activePartyIds.InsertAt(id, 0);
+        added = true;
+    }
+    if (!added)
+        activePartyIds.push_back(id);
+
+    unsigned int count = activePartyIds.Count();
+    if (count == 1)
+    {
+        leader.Set(id);
+        SetSelection(id, 0, count);
+    }
+
+    for (unsigned int i = 0; i < memberRecords.size(); ++i)
+    {
+        if ((*memberRecords.GetOrDefault(i))->creatureId == creature->CGameObject_data.Get())
+            goto haveRecord;
+    }
+    memberRecords.push_back(new PartyMemberRecord(creature->CGameObject_data.Get()));
+haveRecord:
+    creature->UpdateAILevel();
+    creature->lodClass = 0;
+    if (!creature->IsActive())
+        creature->SetActive(true);
+    g_lodManager.bandPassTimer = -1.0f;
+    creature->UpdatePortrait();
+    creature->CreateOffscreenIndicatorFloaty();
+    creature->UpdatePlotMarker();
+    RebuildSelectedCreatures();
+    UpdateSurvival();
+    vf64();
+    return 1;
+}
+
+static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    const unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    tm->SetRoot(hash, attr);
+    tm->tokens.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+}
+
+// FUNCTION: 0x0063A3C0
+CCParty::CCParty(int playerId, unsigned int objectId)
+    : CGameObject(DAT_00B59405, objectId), unkC4(0), members(ECBase::ECDynArray<unsigned int>(0)),
+      memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), summons(ECBase::ECDynArray<unsigned int>(0)),
+      summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), unk138(ECBase::ECDynArray<unsigned int>(0)),
+      selectedChar(0xffffffff), selectedCreatures(ECBase::ECDynArray<CCCreature *>(0)), maxMembers(4),
+      controlledIdAcrossLoad(0xffffffff), sideFlipTimer(0.0f), poolMembers(ECBase::ECDynArray<unsigned int>(0)),
+      partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)), trackedCreatures(ECBase::ECDynArray<unsigned int>(0)),
+      followerStates(FollowerInfo()), approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f),
+      unk324(0.0f), unk328(0.0f), storedItems(PartyStoredItem()), formationSide(1), runWalk(1), inventoryFullFlag(0),
+      inventoryFullTelemetrySent(false)
+{
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject *>(this)));
+    joinGroupId = 0;
+    leader.Set(0xffffffff);
+    hero.Set(0xffffffff);
+    plotManager = 0;
+    partyFollow = new PartyFollow();
+    followAccumulator = 0.0f;
+    owningPlayerId = playerId;
+    inventory = new Inventory(CGameObject_data.Get(), 9, 12);
+
+    AddNamedMember(L"Leader", &leader);
+    AddNamedMember(L"Hero", &hero);
+    AddNamedMember(L"Members", &members);
+    AddNamedMember(L"MemberSelected", &memberSelected);
+    AddNamedMember(L"Summons", &summons);
+    AddNamedMember(L"SummonSelected", &summonSelected);
+    AddNamedMember(L"PoolMembers", &poolMembers);
+    AddNamedMember(L"SelectableMemberCount", &selectableMemberCount);
+    AddNamedMember(L"SelectedCount", &selectedCount);
+    AddNamedMember(L"InCamp", &inCamp);
+
+    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *membersAttr = &members;
+    membersAttr->GetValueAddressForChange()->resize(4);
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
+        *memberSelectedAttr = &memberSelected;
+    memberSelectedAttr->GetValueAddress()->Resize(4);
+    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *summonsAttr = &summons;
+    summonsAttr->GetValueAddressForChange()->resize(4);
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
+        *summonSelectedAttr = &summonSelected;
+    summonSelectedAttr->GetValueAddress()->Resize(4);
+
+    AddNamedMember(L"Backpack", &inventory->backpack);
+    AddNamedMember(L"BackpackSize", &inventory->backpack.Get()->itemCount);
+    AddNamedMember(L"BackpackMaxSize", &inventory->backpack.Get()->maxItems);
+    AddNamedMember(L"BackpackSort", &inventory->backpack.Get()->sortMode);
+    AddNamedMember(L"PlotItems", &inventory->plotItems);
+    AddNamedMember(L"Money", &inventory->money);
+    AddNamedMember(L"TrackedCreatures", &trackedCreatures);
+    AddNamedMember(L"Alerts", &notifications.alerts);
+    AddNamedMember(L"UberAlerts", &notifications.uberAlerts);
+    AddNamedMember(L"CapturedOnDeath", &capturedOnDeath);
+    AddNamedMember(L"AutoLevelDefault", &autoLevelDefault);
+    AddNamedMember(L"QuickbarLocked", &quickbarLocked);
+    AddNamedMember(L"HoldPositions", &holdPositions);
+    AddNamedMember(L"QuickbarExpandValue", &quickbarExpandValue);
+    AddNamedMember(L"PartyPickerList", &partyPickerList);
+    AddNamedMember(L"PartyPickerGUIStatus", &partyPickerGuiStatus);
+    AddNamedMember(L"MaxMembers", &maxMembers);
+    AddNamedMember(L"SurvivalSkill", &survivalSkill);
+    AddNamedMember(L"Approval", &approval);
+
+    RegisterRootToken(L"SelectedChar", &selectedChar);
+
+    MessageFactoryRegistry::Get()->RegisterText<HideAlertMessage>(L"HideAlertMessage");
+    MessageFactoryRegistry::Get()->RegisterText<HideUberAlertMessage>(L"HideUberAlertMessage");
+
+    heroEquipmentChanged = 1;
+
+    C2DASource *limitsTable = g_rules->gdaStore->FindTable(0x62);
+    C2DASource *thresholdTable = g_rules->gdaStore->FindTable(0xa4);
+    if (limitsTable != 0 && thresholdTable != 0)
+    {
+        float maximum;
+        if (limitsTable->GetFloatByRowId(0x13, 0x61d4debf, &maximum))
+        {
+            int rowCount = thresholdTable->vf14();
+            for (int i = 0; i < rowCount; ++i)
+            {
+                int threshold;
+                if (!thresholdTable->GetIntByRowIndex(i, 0xa0f02e99, &threshold))
+                {
+                    break;
+                }
+                if (threshold > static_cast<int>(maximum))
+                {
+                    break;
+                }
+                unkC4 = i;
+            }
+        }
+    }
+
+    g_clientExoApp->keyboard.ShowLoading();
+}
+
+static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->RemoveRoot(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x0063BA50
+CCParty::~CCParty()
+{
+    RemoveSelectedRoot(L"SelectedChar");
+    ClearPartyRoot(L"Party");
+    while (activePartyIds.InlineSize() != 0)
+    {
+        Remove(activePartyIds[0], true);
+    }
+    while (poolMembers.GetValueAddress()->InlineSize() != 0)
+    {
+        RemoveFromPartyPool((*poolMembers.GetValueAddress())[0], true);
+    }
+    if (inventory != 0)
+    {
+        delete inventory;
+        inventory = 0;
+    }
+    if (plotManager != 0)
+    {
+        delete plotManager;
+        plotManager = 0;
+    }
+    if (partyFollow != 0)
+    {
+        delete partyFollow;
+        partyFollow = 0;
+    }
+    g_clientExoApp->keyboard.Refresh();
+    memberRecords.DeleteAll(false);
+    approval.GetValueAddress()->DestroyAll(0);
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    ClearPartyPickerList();
 }

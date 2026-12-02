@@ -62,7 +62,7 @@ class GFxDisplayContext
                       Float pixelScale, const Matrix &viewportMatrix);
     ~GFxDisplayContext();
 
-    void PushAndDrawMask(GFxCharacter *pmask, StackData stackData);
+    void PushAndDrawMask(GFxCharacter *pmask); // 0x009D69C0
     void PopMask();
 
     Float GetPixelScale() const

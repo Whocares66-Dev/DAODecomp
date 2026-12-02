@@ -3,7 +3,7 @@
 class ShowCreditsMessage : public Messages::GameMessage
 {
   public:
-    ShowCreditsMessage() : unk4(0)
+    ShowCreditsMessage() : creditsFileIndex(0)
     {
     }
     static void *Create();
@@ -16,7 +16,7 @@ class ShowCreditsMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int unk4;
+    unsigned int creditsFileIndex;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

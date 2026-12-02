@@ -1,5 +1,7 @@
 #include "Graphics/MaterialState.h"
+#include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialStateManager.h"
+#include "Graphics/GraphicsDriver.h"
 #include "G2DA.h"
 #include <vector>
 
@@ -44,11 +46,58 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
     return 0;
 }
 
+// FUNCTION: 0x004FA430
+void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const ECBase::ECString &value)
+{
+    int state = ParseDeviceStateName(name);
+    DeviceStatePair p;
+    p.first = state;
+    p.second = ParseDeviceStateValue(value);
+    if (state != -1 && p.second != -1)
+    {
+        deviceStates.push_back(p);
+    }
+}
+
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
 void Graphics::MaterialState::AddDeviceStatePair(void *pair)
 {
     deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
+}
+
+// FUNCTION: 0x004FA490
+void Graphics::MaterialState::CreateDeviceStates(void *material)
+{
+    driver = GetCurrentDriver();
+    Multithreading::SynchSafePointer<MaterialVertexShader> &shaderRef =
+        *static_cast<Multithreading::SynchSafePointer<MaterialVertexShader> *>(material);
+    VertexParams *deviceShader = shaderRef.Get()->GetDeviceShader();
+    unsigned int count = samplerStates.InlineSize();
+    unsigned int i = count;
+    unsigned int mask = 0;
+    for (; i != 0;)
+    {
+        --i;
+        MaterialSamplerState &entry = samplerStates[i];
+        if (entry.useSamplerName == 1)
+        {
+            int serial = shaderRef.Get()->GetSerial();
+            if (entry.samplerIndicesByShader.values.find(serial) == entry.samplerIndicesByShader.values.end())
+            {
+                int &index = entry.samplerIndicesByShader.values[serial];
+                index = static_cast<GraphicsDriver *>(driver)->vfunction69(deviceShader, entry.samplerName);
+            }
+            entry.samplerIndex = entry.samplerIndicesByShader.values[serial];
+            if (static_cast<unsigned short>(entry.samplerIndex) != 0xffff)
+                mask |= 1u << static_cast<unsigned short>(entry.samplerIndex);
+        }
+        else
+        {
+            mask |= 1u << entry.samplerStage;
+        }
+    }
+    word50 = static_cast<unsigned short>(mask);
 }
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
@@ -94,4 +143,42 @@ Graphics::MaterialState::~MaterialState()
 {
     deviceStates.Clear(false);
     samplerStates.Clear(false);
+}
+
+// FUNCTION: 0x004FB8B0
+void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
+                                              const ECBase::ECString &texture)
+{
+    MaterialSamplerState entry;
+    if (texture.empty())
+    {
+        entry.useSamplerName = false;
+        entry.samplerStage = stage;
+    }
+    else
+    {
+        entry.useSamplerName = true;
+        entry.samplerName.assign(texture.ToNarrow(), 0, ECBase::PoolCharString::npos);
+        entry.samplerIndex = 0;
+        entry.samplerStage = 0;
+    }
+    entry.samplerState = ParseSamplerStateName(name);
+    entry.samplerStateValue = ParseSamplerStateValue(value);
+    if (entry.samplerState != -1 && entry.samplerStage != -1)
+        samplerStates.push_back(entry);
+}
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+
+// FUNCTION: 0x004FBA20
+void Graphics::MaterialState::Clone(void *into)
+{
+    Multithreading::SynchSafePointer<MaterialState> &copy =
+        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    copy = new MaterialState(driver);
+    copy.Get()->SetName(name);
+    copy.Get()->deviceStates = deviceStates;
+    copy.Get()->samplerStates = samplerStates;
+    copy.Get()->self.MakeWeak();
 }

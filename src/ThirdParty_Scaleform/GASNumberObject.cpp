@@ -19,6 +19,8 @@ const char *GASNumberObject::GetTextValue(GASEnvironment *) const
     return ToString(StringValue, 10);
 }
 
+// FUNCTION: 0x009B3230 GASNumberObject::~GASNumberObject
+
 // FUNCTION: 0x009B32A0
 GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
 {

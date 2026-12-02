@@ -33,19 +33,6 @@ struct PropArgs
     int f48;
 };
 
-namespace EclipsePrivate
-{
-struct ParamInfo
-{
-    char **name;
-    float value;
-    float rangeMin;
-    float rangeMax;
-    float seekSpeed;
-    float velocity;
-};
-} // namespace EclipsePrivate
-
 #include "EclipsePrivate/CContent.h"
 
 namespace EclipsePrivate
@@ -54,7 +41,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
 {
   public:
     virtual ~CContent_FMOD(); // slot 0, 0x005C1220
-    virtual bool LoadEvent(const ECBase::ECString *name, unsigned int flag,
+    virtual bool LoadEvent(const ECBase::ECString *name, bool flag,
                            unsigned char b);                       // override slot 1, matched, 0x005C3390
     virtual bool EnsureEventLoaded();                              // override slot 2, matched, 0x005C1D30
     virtual bool Play(bool startPaused);                           // override slot 3, matched, 0x005BF130
@@ -114,25 +101,17 @@ class CContent_FMOD : public EclipsePrivate::CContent
                                        // reverbPresetName (own, 1 files), std::wstring first
                                        // (own, 1 files); overlapped by weaker: float
                                        // directOcclusion +0x80, float reverbOcclusion +0x84
-    ECBase::ECString unk8C;            // +0x8C own, 3 files; also: std::wstring wsB (own, 2
-                                       // files), std::wstring second (own, 1 files)
-    union {
-        FMOD::Event *unkA8;
-        FMOD::Event *event;
-    }; // +0xA8 own, 26 files; also: int unkA8 (own, 6 files), void* unkA8 (own, 2
-       // files), FMOD::Event* event (own, 1 files)
-    ECBase::ECString soundDefName; // +0xAC own, 2 files; also: std::wstring wsC (own, 2
-                                   // files), std::wstring third (own, 1 files)
-    union {
-        int soundDefIndex;
-        int unkC8;
-    }; // +0xC8 own, 4 files; also: int unkC8 (own, 2 files)
-    unsigned char unkCC; // +0xCC own, 4 files
-    unsigned char unkCD; // +0xCD own, 4 files
-    char pad_00CE[0x2];  // +0xCE unproven
-    float unkD0;         // +0xD0 own, 4 files
-    float unkD4;         // +0xD4 own, 6 files
-    float unkD8;         // +0xD8 own, 6 files
-    int unkDC;           // +0xDC own, 4 files
+    ECBase::ECString categoryName;     // +0x8C
+    FMOD::Event *event;                // +0xA8
+    ECBase::ECString soundDefName;     // +0xAC own, 2 files; also: std::wstring wsC (own, 2
+                                       // files), std::wstring third (own, 1 files)
+    int soundDefIndex;                 // +0xC8
+    unsigned char bypassReverb;        // +0xCC own, 4 files
+    unsigned char useEventCallback;    // +0xCD own, 4 files
+    char pad_00CE[0x2];                // +0xCE unproven
+    float basePitch;                   // +0xD0 own, 4 files
+    float volumeScale;                 // +0xD4 own, 6 files
+    float pitchOffset;                 // +0xD8 own, 6 files
+    int unkDC;                         // +0xDC own, 4 files
 };
 } // namespace EclipsePrivate

@@ -9,7 +9,8 @@ class ListReader
     ListReader()
     {
     }
-    ListReader(unsigned int a, unsigned int b, unsigned int c, unsigned int d) : unk0(a), unk4(b), unk8(c), unkC(d)
+    ListReader(unsigned int listAddress, unsigned int imageAddress, unsigned int imageSize, unsigned int elementType)
+        : listAddress(listAddress), imageAddress(imageAddress), imageSize(imageSize), elementType(elementType)
     {
     }
     unsigned int GetCount();
@@ -19,15 +20,16 @@ class ListReader
     int IsValid();
     void *GetElement(void *out, unsigned int index);
     union {
-        unsigned int unk0;
+        unsigned int listAddress;
         unsigned int *first;
         int *elements;
         void *base;
     };
     union {
-        unsigned int unk4;
+        unsigned int imageAddress;
         int fieldBase;
     };
-    unsigned int unk8, unkC;
+    unsigned int imageSize;
+    unsigned int elementType;
 };
 } // namespace Gff4

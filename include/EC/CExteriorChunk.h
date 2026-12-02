@@ -25,7 +25,7 @@ class CExteriorChunk : public IRoomLayout
                    const ECBase::ECString &name); // 0x005CF790
     virtual ~CExteriorChunk();                    // slot 0, 0x005CE1E0 (deleting 0x005CEA60)
     virtual bool IsLoaded();                      // slot 1, 0x005CE380 (loadState == 1)
-    virtual bool LoadRml(void *first,
+    virtual bool LoadRml(const CResRef &first,
                          void *second);               // slot 3, 0x00821560 (Stub::ReturnTrue_8)
     virtual void *GetSceneObject(unsigned int index); // slot 4, 0x005CE3D0 (ret 4)
     virtual void Load(int index, void *layout,

@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 // GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode
 // (+0) and the renderable-node interface at +0x180 (vftables 0x00AF800C,
 // 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite,
@@ -43,8 +47,7 @@ struct EmitterAttachmentShape
     bool useNormalForVelocity; // +0x9
 };
 } // namespace GraphicsStructures
-template <> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int);  // 0x00541A10
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy(); // 0x0046C760
+template <> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int); // 0x00541A10
 namespace GraphicsStructures
 {
 
@@ -55,7 +58,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
                       ObjectNodeBlueprint *blueprint); // 0x00541E00
     virtual ~ObjectNodeEmitter();                      // 0x005414E0 (deleting 0x005418B0)
     virtual void *GetName();                           // 0x005B0F00
-    virtual void vf2C();                               // Stub::GetThisPlus_0x180_OrNull
+    virtual Graphics::IRenderableNode *vf2C();         // Stub::GetThisPlus_0x180_OrNull
     virtual int GetKind() = 0;
     virtual void *GetExportValue(int tag,
                                  unsigned char *isObjectLevel); // 0x0053DAD0
@@ -66,7 +69,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // 34: two arguments (the overrides 0x00552CF0, 0x005534C0, 0x00583F80 end ret
     // 8 and test the byte [ebp+8], read dt at [ebp+0xC];
     // Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
-    virtual int Update(bool flag, float dt) = 0;
+    virtual void Update(bool presimulate, float presimulateTime) = 0;
     virtual void RegisterPhysics(void *physicsWorld) = 0;   // 35
     virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, Stub::NoOp
@@ -132,10 +135,10 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     Math::Vector4f boundsMin;                          // +0x2F0
     Math::Vector4f boundsMax;                          // +0x300
     ObjectNodeEmitterBlueprint *emitterBlueprint;      // +0x310
-    std::wstring text;                                 // +0x314
+    ECBase::ECString text;                             // +0x314
     EmitterParameters params;                          // +0x330
     bool b410;                                         // +0x410
-    int unk414;                                        // +0x414
+    int emitType;                                      // +0x414
     ObjectNode *targetNode;                            // +0x418
     Math::Sphere sphere;                               // +0x420
     Math::Vector4f worldPosition;                      // +0x450

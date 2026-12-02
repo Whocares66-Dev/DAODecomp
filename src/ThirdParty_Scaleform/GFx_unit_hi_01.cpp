@@ -1,7 +1,6 @@
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 struct Value
 {
     int a, b, c;
@@ -255,21 +254,6 @@ struct Lexer
     Token FUN_009A8DB0();
 };
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, packedCapacity;
-
-    void FUN_009A9BA0(unsigned);
-
-    __forceinline void Append(const T &item)
-    {
-        unsigned count = size + 1;
-        FUN_009A9BA0(count);
-        data[count - 1] = item;
-    }
-};
-
 class GFxTextFormat;
 typedef GArrayDataBase<GFxTextFormat *> Formats;
 
@@ -412,14 +396,14 @@ nextSelector:
             default:
                 if (!readingValue)
                 {
-                    values.FUN_009A9BA0(0);
+                    values.Resize(0);
                     readingValue = true;
                     if (token.type == Whitespace)
                         token = lexer.FUN_009A8DB0();
                     line = lexer.line;
                     column = lexer.column;
                 }
-                values.Append(token);
+                values.PushBack(token);
                 break;
             }
             break;
@@ -433,10 +417,6 @@ done:
 }
 
 #include <windows.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GValue
 {
     int type;
@@ -571,14 +551,6 @@ class GASNumberObject
   public:
     GASNumberObject(int arg);
 };
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 class GASNumberCtorFunction
 {
   public:
@@ -621,31 +593,6 @@ static struct
 void use(unsigned s)
 {
     instance.FUN_009B39E0(s);
-}
-
-class ScaleformObject
-{
-  public:
-    unsigned char pad0[0x679];
-    unsigned char unk679, unk67A, unk67B;
-    unsigned char FUN_009B3C90(unsigned offset);
-};
-// Returns the byte associated with one of three queried field offsets.
-// From src/ThirdParty_Scaleform/0x009B3C90_FUN_009B3C90.cpp
-// FUNCTION: 0x009B3C90
-unsigned char ScaleformObject::FUN_009B3C90(unsigned offset)
-{
-    switch (offset)
-    {
-    case 0x14:
-        return unk67A;
-    case 0x90:
-        return unk679;
-    case 0x91:
-        return unk67B;
-    default:
-        return 0;
-    }
 }
 
 class GASEnvironment;

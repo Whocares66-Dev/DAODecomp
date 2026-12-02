@@ -59,7 +59,7 @@ void FxFaceGraphNodeLink::FUN_00A12EB0(FxFaceGraphNode *node)
 }
 
 // FUNCTION: 0x00A12EE0
-template <> FxArray<float>::FxArray(const FxArray &other)
+template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
 {
     unsigned int length = other.count;
     float *storage;
@@ -77,6 +77,7 @@ template <> FxArray<float>::FxArray(const FxArray &other)
             *out = other.data[count];
         ++count;
     }
+    return this;
 }
 
 // FUNCTION: 0x00A12F50

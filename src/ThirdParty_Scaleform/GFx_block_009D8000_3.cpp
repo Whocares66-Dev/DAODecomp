@@ -299,45 +299,6 @@ void __fastcall FUN_009DBC30(Obj *self)
         GMemory::Free(frame.result.p[0]);
 }
 
-// From src/ThirdParty_Scaleform/0x009DBD30_FUN_009DBD30.cpp
-// FUNCTION: 0x009DBD30
-void Object::FUN_009DBD30(int a, Matrix *m, Color *c, int d, int e)
-{
-    FUN_009DBC80(0);
-    GFxShapeBase *s = shape;
-    if (s->unk60 || s->unk6c)
-    {
-        if (!(s->flags & 0x10))
-        {
-            Rect r;
-            s->bounds(&r);
-            float b = r.b, c = r.c, d = r.d;
-            Rect *dest = &shape->rect;
-            dest->a = r.a;
-            dest->b = b;
-            dest->c = c;
-            dest->d = d;
-            shape->flags |= 0x10;
-        }
-        Context ctx;
-        ctx.a = a;
-        ctx.b = 0;
-        ctx.c = 0;
-        ctx.m.v[0] = m->v[0];
-        ctx.m.v[1] = m->v[1];
-        ctx.m.v[2] = m->v[2];
-        ctx.m.v[3] = m->v[3];
-        ctx.m.v[4] = m->v[4];
-        ctx.m.v[5] = m->v[5];
-        ctx.color = *c;
-        ctx.d = d;
-        ctx.e = 0;
-        ctx.f = 0;
-        shape->render(&ctx);
-        shape->Display(&ctx, e, 0);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009DBFD0_FUN_009DBFD0.cpp
 // FUNCTION: 0x009DBFD0
 bool FUN_009DBFD0_Object::Check()

@@ -183,3 +183,135 @@ GASPrototype<GASTextFormatObject> *Emit_GASTextFormatObject(GASStringContext *ps
 }
 
 // FUNCTION: 0x009A2C30 GASTextFormatObject::GetObjectType
+
+// FUNCTION: 0x009A2710
+void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
+{
+    TextFormat = textFmt;
+    GASValue nullValue(GASValue::NULLTYPE);
+
+    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
+    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
+    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
+    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
+    SetConstMemberRaw(psc, "font",
+                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
+    SetConstMemberRaw(psc, "color",
+                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
+    SetConstMemberRaw(psc, "letterSpacing",
+                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
+    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
+    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
+    if (psc->pContext->CheckExtensions())
+    {
+        SetConstMemberRaw(psc, "alpha",
+                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
+    }
+}
+
+// FUNCTION: 0x009A1CB0
+void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTextParagraphFormat &paraFmt)
+{
+    ParagraphFormat = paraFmt;
+    GASValue nullValue(GASValue::NULLTYPE);
+
+    if (paraFmt.IsAlignmentSet())
+    {
+        const char *palign = "left";
+        switch (paraFmt.GetAlignment())
+        {
+        case GFxTextParagraphFormat::Align_Right:
+            palign = "right";
+            break;
+        case GFxTextParagraphFormat::Align_Justify:
+            palign = "justify";
+            break;
+        case GFxTextParagraphFormat::Align_Center:
+            palign = "center";
+            break;
+        }
+        SetConstMemberRaw(psc, "align", GASValue(psc->CreateString(palign)));
+    }
+    else
+        SetConstMemberRaw(psc, "align", nullValue);
+    SetConstMemberRaw(psc, "bullet", paraFmt.IsBulletSet() ? GASValue(paraFmt.IsBullet()) : nullValue);
+    SetConstMemberRaw(psc, "blockIndent",
+                      paraFmt.IsBlockIndentSet() ? GASValue(GASNumber(paraFmt.GetBlockIndent())) : nullValue);
+    SetConstMemberRaw(psc, "indent", paraFmt.IsIndentSet() ? GASValue(GASNumber(paraFmt.GetIndent())) : nullValue);
+    SetConstMemberRaw(psc, "leading", paraFmt.IsLeadingSet() ? GASValue(GASNumber(paraFmt.GetLeading())) : nullValue);
+    SetConstMemberRaw(psc, "leftMargin",
+                      paraFmt.IsLeftMarginSet() ? GASValue(GASNumber(paraFmt.GetLeftMargin())) : nullValue);
+    SetConstMemberRaw(psc, "rightMargin",
+                      paraFmt.IsRightMarginSet() ? GASValue(GASNumber(paraFmt.GetRightMargin())) : nullValue);
+    if (paraFmt.IsTabStopsSet())
+    {
+        UInt tabStopsNum = 0;
+        const UInt *ptabStops = paraFmt.GetTabStops(&tabStopsNum);
+        GPtr<GASArrayObject> parr = *new GASArrayObject(psc);
+        parr->Resize(tabStopsNum);
+        for (UInt i = 0; i < tabStopsNum; ++i)
+            parr->SetElement(i, GASValue(GASNumber(ptabStops[i])));
+        SetConstMemberRaw(psc, "tabStops", GASValue(parr.GetPtr()));
+    }
+    else
+        SetConstMemberRaw(psc, "tabStops", nullValue);
+}
+
+// FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009A2B70
+GASTextFormatObject::GASTextFormatObject(GASStringContext *psc, GASObject *pprototype)
+{
+    Set__proto__(psc, pprototype);
+}
+
+// FUNCTION: 0x009A2C50 GASTextFormatObject::~GASTextFormatObject
+
+// FUNCTION: 0x009A2CC0
+GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv)
+{
+    GASStringContext *psc = penv->GetSC();
+    Set__proto__(psc, penv->GetPrototype(GASBuiltin_TextFormat));
+    SetConstMemberRaw(psc, "align", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "blockIndent", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "bold", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "bullet", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "color", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "font", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "indent", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "italic", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "leading", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "leftMargin", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "rightMargin", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "size", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "tabStops", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "target", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "underline", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "url", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    if (penv->GetVersion() >= 8)
+    {
+        SetConstMemberRaw(psc, "kerning", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+        SetConstMemberRaw(psc, "letterSpacing", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    }
+    if (penv->CheckExtensions())
+        SetConstMemberRaw(psc, "alpha", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+}
+
+// FUNCTION: 0x009A39E0 GASPrototype<GASTextFormatObject,GASEnvironment>::GASPrototype
+template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                         const GASFunctionRef &);
+
+// FUNCTION: 0x009A3FA0
+GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASTextFormatCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTextFormatProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_TextFormat, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
+    return ctor;
+}

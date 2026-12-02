@@ -5,6 +5,12 @@ namespace ECPrivate
 class Block
 {
   public:
+    // The 8 bytes closing a block: its size and tag
+    struct Footer
+    {
+        unsigned int size; // +0x0
+        unsigned int tag;  // +0x4
+    };
     void *GetFooter(void *block);
     unsigned int GetFooterTag(void *block);
     bool TryMerge(void *a, void *b);

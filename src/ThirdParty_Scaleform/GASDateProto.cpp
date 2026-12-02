@@ -681,3 +681,9 @@ GASDateProto::GASDateProto(GASStringContext *context, GASObject *prototype, cons
 }
 
 #endif
+
+// FUNCTION: 0x009C2C20 GASPrototype<GASDate,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
+template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();

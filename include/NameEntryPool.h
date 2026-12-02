@@ -3,10 +3,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include <stddef.h>
-namespace ScriptVariableNames
-{
-class Entry;
-}
+#include "ScriptVariableNames.h"
 
 class NameEntryPool
 {
@@ -17,7 +14,7 @@ class NameEntryPool
     unsigned char Grow(unsigned int n);                // 0x004E8060
     void *Allocate();                                  // 0x004E8110
 
-    char blocks[16];                                        // +0x0
+    ECBase::ECDynArray<void *> blocks;                      // +0x0
     ECBase::ECDynArray<ScriptVariableNames::Entry *> slots; // +0x10 structs.csv
     unsigned int inUse;                                     // +0x20 structs.csv
     Multithreading::Mutex mutex;                            // +0x24

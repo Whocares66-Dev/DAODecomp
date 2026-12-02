@@ -52,23 +52,23 @@ template <> struct AttributeArg<TlkString, true>
 #define DAO_SMARTDATA_ATTRIBUTE_SLOTS                                                                                  \
     virtual void *FindMember(unsigned int);                                                                            \
     virtual ~Attribute();                                                                                              \
-    virtual int HasMember(unsigned int);                                                                               \
+    virtual bool HasMember(unsigned int);                                                                              \
     virtual void AddMember(unsigned int, void *);                                                                      \
     virtual void RemoveMember(unsigned int);                                                                           \
     virtual unsigned char SetMemberName(void *, unsigned int);                                                         \
     virtual unsigned int GetMemberId(void *);                                                                          \
     virtual void *GetMemberName(unsigned int);                                                                         \
-    virtual void vf20();                                                                                               \
+    virtual bool vf20();                                                                                               \
     virtual void NotifyObservers();                                                                                    \
     virtual void SetFromText(void *);                                                                                  \
     virtual void *GetTextInto(void *);                                                                                 \
-    virtual void *GetText(void *);                                                                                     \
+    virtual ECBase::ECString GetText();                                                                                \
     virtual double GetNumber();                                                                                        \
     virtual int *GetTypeTag();                                                                                         \
     virtual bool SetFromAttribute(void *);                                                                             \
     virtual int GetMemberCount();                                                                                      \
     virtual void *CreateMemberIterator();                                                                              \
-    virtual void vf48();                                                                                               \
+    virtual Messages::Observable *GetObservable();                                                                     \
     virtual void *GetOwner();                                                                                          \
     virtual void RefreshData();                                                                                        \
     virtual Attribute *Set(typename AttributeArg<T>::Type);
@@ -93,9 +93,6 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // out of line for <int> (0x00621ED0, thiscall, ret 4): Set(Get() + amount),
     // returns this
     Attribute &operator+=(T amount);
-    // the text by value (non-virtual form): <int> 0x00413430, <bool> 0x00489CB0,
-    // <short> 0x004A1D90, <unsigned int> 0x004B1BF0, <float> 0x005E6110
-    ECBase::ECString GetText();
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
     // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short>
     // 0x004985C0: mov eax, esi; ret 4)
@@ -117,7 +114,10 @@ class Attribute<ECBase::ECDynArray<E>, L, S, N>
         return this->value;
     }
     T *GetValueAddress();
-    ECBase::ECString GetText();
+    // the address for a change the caller then announces with NotifyObservers;
+    // out of line, folded at 0x00403C70 with GetValueAddress: CCItem::RemoveProperty
+    // calls it again for the same attribute after a lookup (0x007562FF, 0x0075634D)
+    T *GetValueAddressForChange();
     // slot 21 (in the slot list) takes the array by address and returns this
     // (0x005E3940, 0x005E4020: the argument goes to the array's out-of-line
     // operator!= and operator=; SetFromText 0x005E4060 passes the address of its
@@ -147,9 +147,9 @@ class Attribute<ECBase::ECString, L, S, N>
     {
         return this->value;
     }
+    // The default string attribute compares both operands by address on the stack.
+    bool __cdecl operator==(const Attribute &other); // 0x004A98A0
     ECBase::ECString *GetValueAddress();
-    // GetText's by-value form is 0x00403480 for internal storage.
-    ECBase::ECString GetText();
     // out of line in the exe, the shared 0x0053CC40 (mov eax, [ecx+0xC]): the
     // string an ExternalStorage attribute points at (Attribute<ECString,
     // NoMemberLookup, ExternalStorage> 0x00696760 SetFromText, 0x00696800
@@ -157,23 +157,23 @@ class Attribute<ECBase::ECString, L, S, N>
     ECBase::ECString *Get();
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
-    virtual int HasMember(unsigned int);
+    virtual bool HasMember(unsigned int);
     virtual void AddMember(unsigned int, void *);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void *, unsigned int);
     virtual unsigned int GetMemberId(void *);
     virtual void *GetMemberName(unsigned int);
-    virtual void vf20();
+    virtual bool vf20();
     virtual void NotifyObservers();
     virtual void SetFromText(void *);
     virtual void *GetTextInto(void *);
-    virtual void *GetText(void *);
+    virtual ECBase::ECString GetText();
     virtual double GetNumber();
     virtual int *GetTypeTag();
     virtual bool SetFromAttribute(void *);
     virtual int GetMemberCount();
     virtual void *CreateMemberIterator();
-    virtual void vf48();
+    virtual Messages::Observable *GetObservable();
     virtual void *GetOwner();
     virtual void RefreshData();
     virtual Attribute *Set(const ECBase::ECString &);
@@ -191,7 +191,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     // 0x005C5CA0 pass a temporary table)
     Attribute(const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &value);
     // VC8 explicit overrides select the base implementations of pure slots.
-    virtual int IAttribute::HasMember(unsigned int);
+    virtual bool IAttribute::HasMember(unsigned int);
     virtual unsigned int IAttribute::GetMemberId(void *);
     virtual void IAttribute::NotifyObservers();
     virtual int *IAttribute::GetTypeTag();
@@ -202,14 +202,14 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void *, unsigned int);
     virtual void *GetMemberName(unsigned int);
-    virtual void vf20();
+    virtual bool vf20();
     virtual void SetFromText(void *);
     virtual void *GetTextInto(void *);
-    virtual void *GetText(void *);
+    virtual ECBase::ECString GetText();
     virtual double GetNumber();
     virtual int GetMemberCount();
     virtual void *CreateMemberIterator();
-    virtual void vf48();
+    virtual Messages::Observable *GetObservable();
     // 0x00895130 copies the named member table.
     Attribute(const Attribute &other);
     virtual void *Set(void *);

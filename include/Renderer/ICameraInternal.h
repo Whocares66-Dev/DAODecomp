@@ -34,6 +34,9 @@ struct __declspec(align(16)) Matrix4x4fBuf
 } // namespace Math
 namespace Renderer
 {
+class OrthogonalCamera;
+class PerspectiveCamera;
+
 class ICameraInternal : public Graphics::ICamera
 {
   public:
@@ -57,35 +60,33 @@ class ICameraInternal : public Graphics::ICamera
     virtual void ProjectToScreenInt(float *world, int *x, int *y,
                                     char *inFront); // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(float *world, float *x, float *y,
-                                 char *inFront);         // override slot 19, matched, 0x00465BB0
-    virtual SubmissionQueue *GetSubmissionQueue(int a0); // override slot 25, matched, 0x004656F0
-    virtual void slot27();
-    virtual void slot28();
-    virtual bool IsPerspective();
-    virtual void slot30(); // 29: IGenericMeshFrustumCuller::SetCamera 0x00A242D0
-                           // calls [vtable+0x74]
+                                 char *inFront);                      // override slot 19, matched, 0x00465BB0
+    virtual SubmissionQueue *GetSubmissionQueue(int a0);              // override slot 25, matched, 0x004656F0
+    virtual bool IsOrthogonal();                                      // slot 27
+    virtual OrthogonalCamera *AsOrthogonalCamera();                   // slot 28
+    virtual bool IsPerspective();                                     // slot 29
+    virtual PerspectiveCamera *AsPerspectiveCamera();                 // slot 30
     virtual void SetProjectionMatrix(const Math::Matrix4x4f *matrix); // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float *matrix);                        // new slot 32, matched, 0x00465960
     virtual float GetFieldOfView();
-    virtual Math::Matrix4x4f GetProjectionMatrix(); // new slot 34, matched, 0x00465AA0
-    virtual float *GetViewMatrix(float *out);       // new slot 35, matched, 0x00465AF0
-    virtual void slot36();
-    virtual float GetNear();     // new slot 37, matched, 0x00465750
-    virtual float GetFloat138(); // new slot 38, matched, 0x004656A0
-    virtual float GetFloat13C(); // new slot 39, matched, 0x004656B0
+    virtual Math::Matrix4x4f GetProjectionMatrix();          // new slot 34, matched, 0x00465AA0
+    virtual float *GetViewMatrix(float *out);                // new slot 35, matched, 0x00465AF0
+    virtual void SetSubmissionQueue(SubmissionQueue *queue); // slot 36
+    virtual float GetNear();                                 // new slot 37, matched, 0x00465750
+    virtual float GetFloat138();                             // new slot 38, matched, 0x004656A0
+    virtual float GetFloat13C();                             // new slot 39, matched, 0x004656B0
     virtual void BuildProjection();
     void ApplyViewport();
     void LoadSubmissionProgram();
     ICameraInternal(const ECBase::ECString &nm, int queueType);
     Viewport *viewport;
     union {
-        int unk8;
         ICameraData *data;
         SubmissionQueueProgram *program;
     };
     int pad0c;
     union {
-        float unk10[4];
+        float cachedPosition[4];
         struct
         {
             volatile float f10;
@@ -105,21 +106,14 @@ class ICameraInternal : public Graphics::ICamera
     int pad11c;
     union {
         __m128 vec120;
-        int unk120;
         struct
         {
             float f120, f124, f128;
             int pad12c;
         };
     };
-    union {
-        float nearDistance;
-        float unk130;
-    };
-    union {
-        float farDistance;
-        float unk134;
-    };
+    float nearDistance;
+    float farDistance;
     union {
         float field138;
         float unk138;

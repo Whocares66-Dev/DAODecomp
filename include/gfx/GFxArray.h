@@ -72,6 +72,7 @@ class GASArraySortOnFunctor
 class GASArrayObject : public GASObject
 {
     friend class GASArrayProto;
+    friend class GASArrayCtorFunction;
 
   protected:
     void InitArray(const GASFnCall &fn);
@@ -88,11 +89,16 @@ class GASArrayObject : public GASObject
 
     friend class GASRecursionGuard;
 
-    GASArrayObject(GASEnvironment *penv);
-    GASArrayObject(GASStringContext *psc);
-    ~GASArrayObject();
+    GASArrayObject(GASEnvironment *penv);                       // 0x009B8570
+    GASArrayObject(GASStringContext *psc);                      // 0x009B8600
+    GASArrayObject(GASStringContext *psc, GASObject *pprototype); // 0x009B8670
+    ~GASArrayObject(); // 0x009B86C0
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
+                           const GASPropFlags &flags = GASPropFlags());          // 0x009B6D50
+    virtual bool GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val); // 0x009B61B0
+    using GASObject::GetMember;
     virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val);
     virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
     virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const;
@@ -123,6 +129,7 @@ class GASArrayObject : public GASObject
     void InsertEmpty(int start, int count);
     const char *JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const;
     void Concat(const GASValue &val);
+    void Concat(GASEnvironment *penv, const GASValue &val); // 0x009B6E70
     void ShallowCopyFrom(const GASArrayObject &ao);
     void MakeDeepCopy();
     void DetachAll();
@@ -168,8 +175,10 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
 
     static void GlobalCtor(const GASFnCall &fn); // 0x009B8860
     static void DeclareArray(const GASFnCall &fn);
+    static void concat(const GASFnCall &fn);   // 0x009B6FD0
     static void join(const GASFnCall &fn);     // 0x009B6080
     static void pop(const GASFnCall &fn);      // 0x009B6AC0
+    static void reverse(const GASFnCall &fn);  // 0x009B6160
     static void shift(const GASFnCall &fn);    // 0x009B6B40
     static void unshift(const GASFnCall &fn);  // 0x009B6BC0
     static void push(const GASFnCall &fn);     // 0x009B70B0
@@ -184,7 +193,11 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
 class GASArrayCtorFunction : public GASCFunctionObject
 {
   public:
-    GASArrayCtorFunction(GASStringContext *psc);
+    GASArrayCtorFunction(GASStringContext *psc); // 0x009B8E70
+
+    static void GlobalCtor(const GASFnCall &fn); // 0x009B8740
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009B8FB0
 };
 
 #endif

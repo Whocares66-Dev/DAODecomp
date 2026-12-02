@@ -5,7 +5,7 @@ class ShowAllGuiLabelsMessage : public Messages::GameMessage
   public:
     ShowAllGuiLabelsMessage()
     {
-        unk4 = 0;
+        showLabels = 0;
     }
     static void *Create();
     virtual void *GetType();
@@ -17,7 +17,7 @@ class ShowAllGuiLabelsMessage : public Messages::GameMessage
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    int unk4;
+    int showLabels;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

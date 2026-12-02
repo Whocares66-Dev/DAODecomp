@@ -12,6 +12,8 @@
 #include "Gff4/BlockRef.h"
 #include "QuickslotEntry.h"
 #include "Ability.h"
+#include "GuiAbilityRecords.h"
+#include "CCItem.h"
 #include "AbilityChains.h"
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
@@ -405,7 +407,8 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     do
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, *(unsigned int *)((char *)g_quickbarFieldIds + state.fieldByteOffset));
+        saveStruct->GetStructListField(&list,
+                                       *(unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
         if (list.block != 0)
         {
             unsigned int index = 0;
@@ -498,7 +501,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
         // The helper takes the queue in ECX and the ability on the stack.
         typedef void(__thiscall * QueueAbility)(std::list<Destroyer::DestroyerHelperBase *> *, AbilityInstance *);
         QueueAbility enqueue = reinterpret_cast<QueueAbility>(&Destroyer::AddAbilityInstance);
-        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(&game->list260), instance);
+        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(&game->pending.list260), instance);
     }
 }
 
@@ -565,6 +568,35 @@ void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
     }
 }
 
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries);
+
+// FUNCTION: 0x0062D380
+CreatureAbilities::~CreatureAbilities()
+{
+    spells.GetValueAddress()->DestroyAll(0);
+    talents.GetValueAddress()->DestroyAll(0);
+    skills.GetValueAddress()->DestroyAll(0);
+    talentChains.GetValueAddress()->DestroyAll(0);
+    spellChains.GetValueAddress()->DestroyAll(0);
+    skillChains.GetValueAddress()->DestroyAll(0);
+    itemAbilities.GetValueAddress()->DestroyAll(0);
+    for (int i = 0; i < 5; ++i)
+        DeleteAndClearMap(quickbars[i].entries);
+}
+
+// FUNCTION: 0x0062E460
+CreatureAbilities::CreatureAbilities()
+    : quickbarLocked(false), quickSlots(QuickslotArray(0)), quickslotsDirty(true), autoLevelUp(0),
+      spells(AbilityInstanceList(0)), talents(AbilityInstanceList(0)), skills(AbilityInstanceList(0)),
+      itemAbilities(AbilityInstanceList(0)), talentChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      spellChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)), skillChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      lastQueuedAbilities(0), activeQuickbar(0)
+{
+    quickSlots.GetValueAddress()->Resize(0x32);
+    quickSlots.NotifyObservers();
+}
+
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is a call (0x005DE880)
 template <>
@@ -608,4 +640,124 @@ void CreatureAbilities::RebuildMovieQuickSlots()
         }
         quickslotsDirty = false;
     }
+}
+
+#include "CCItem.h"
+#include "CooldownEntry.h"
+
+template <> unsigned int std::vector<Elem8>::size() const;
+
+static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
+{
+    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
+}
+
+static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
+{
+    ECBase::ECString *tag = 0;
+    if (itemId != -1)
+    {
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
+        if (item)
+            tag = &item->tagText;
+    }
+    return tag;
+}
+
+// FUNCTION: 0x0062E7D0
+void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
+{
+    for (unsigned int i = 0; i < list->size(); ++i)
+    {
+        int id = QueuedEntry(*list, i).abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).itemId));
+        if (ability)
+        {
+            float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
+            ability->pendingActivation.Set(time == 0.0f && ability->status.Get() == 0 && ability->isError.Get() == 0 &&
+                                           ability->isWarning.Get() == 0);
+        }
+    }
+    QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
+    for (unsigned int j = 0; j < removed.InlineSize(); ++j)
+    {
+        int id = QueuedEntry(removed, j).abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).itemId));
+        if (ability)
+            ability->pendingActivation.Set(0);
+    }
+    lastQueuedAbilities.std::vector<Elem8>::operator=(*list);
+}
+
+typedef QuickbarMap::Tree::_Mybase QuickbarTree;
+template <> void QuickbarTree::_Erase(_Nodeptr);
+template <> __declspec(noinline) void QuickbarTree::const_iterator::_Inc()
+{
+    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
+    if (_Isnil(_Ptr))
+    {
+        _SCL_SECURE_OUT_OF_RANGE;
+    }
+    else if (!_Isnil(_Right(_Ptr)))
+        _Ptr = _Min(_Right(_Ptr));
+    else
+    {
+        _Nodeptr p;
+        while (!_Isnil(p = _Parent(_Ptr)) && _Ptr == _Right(p))
+            _Ptr = p;
+        _Ptr = p;
+    }
+}
+
+// FUNCTION: 0x0062B020
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries)
+{
+    for (std::map<int, QuickslotEntry *>::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}
+
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &this->value;
+}
+
+// FUNCTION: 0x0062D760
+void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void *cooldown)
+{
+    Ability *ability = GuiAbilityRecords::Find(abilityId);
+    if (!ability)
+        return;
+
+    ECBase::ECDynArray<AbilityInstance *> *instances = GetInstanceList(type)->GetValueAddress();
+    ECBase::ECString itemTag;
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
+    if (item)
+        itemTag = item->tagText;
+
+    AbilityInstance *instance = reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, instances, &itemTag);
+    if (!instance)
+    {
+        instance = new AbilityInstance();
+        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *list = GetInstanceList(type);
+        ECBase::ECDynArray<AbilityInstance *> *values = list->GetValueAddressForChange();
+        values->push_back(instance);
+        list->NotifyObservers();
+    }
+
+    instance->abilityTemplate.Set(ability);
+    instance->itemIcon.Set(*ability->m0D0.GetValueAddress());
+    if (item)
+    {
+        instance->sourceItem.Set(itemId);
+        instance->sourceItemTag.Set(item->tagText);
+        instance->refTemplate.Set(item->wsA);
+        instance->itemIcon.Set(item->iconName);
+        TlkString *itemName = item->nameAttribute.GetValueAddress();
+        instance->sourceItemName.Set(*itemName->GetText());
+    }
+    instance->SetCooldownEntry(static_cast<CooldownEntry *>(cooldown));
 }

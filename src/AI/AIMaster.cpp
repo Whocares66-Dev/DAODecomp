@@ -318,7 +318,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
     {
         AIEventList *q = &eventQueue;
         rec.block = 0;
-        rec.unk4 = 0;
+        rec.blockOffset = 0;
         rec.typeWord = 0;
         unsigned int n = q->GetCount();
         list.ResizeList(n);
@@ -357,7 +357,7 @@ int AIMaster::Load(Gff4::BlockRef *save)
     save->GetGenericListField(&list, 0x40f6);
     elem[0] = 0;
     handle.block = 0;
-    handle.unk4 = 0;
+    handle.blockOffset = 0;
     handle.typeWord = 0;
     unsigned int count = list.GetListCount();
     unsigned int index = 0;

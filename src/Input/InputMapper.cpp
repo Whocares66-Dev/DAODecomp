@@ -249,7 +249,7 @@ void InputMapper::Dispatch()
         {
             unsigned int key[2];
             const unsigned int *word = events.GetOrDefault(i)->GetKeyWord(key);
-            s_rawInputMessage.unk4 = *word;
+            s_rawInputMessage.inputWord = *word;
             Messages::Send(&s_rawInputMessage, receiver);
         }
     }

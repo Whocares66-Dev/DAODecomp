@@ -3,6 +3,8 @@
 #include "CCCreatureStats.h"
 #include "CRules.h"
 #include "CCCreature.h"
+#include "CCCreatureAppearance.h"
+#include "Equipment.h"
 #include "CCItem.h"
 #include "CItem.h"
 #include "CCParty.h"
@@ -70,17 +72,18 @@ stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_t
     ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
     std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
 
+template <>
+inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *,
+                                                            SmartData::IndexedPointerMemberLookup>::Get() throw()
+{
+    return this->value;
+}
+
 extern CRules *g_rules;
 
 extern char g_quickbarFieldIds[];
 
 int GetAbilityType(unsigned int ability, int hint);
-
-struct Elem8
-{
-    int a;
-    int b;
-};
 
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
@@ -653,10 +656,10 @@ unsigned char CCCreatureStats::HasActiveBlendTreeAbility()
 // FUNCTION: 0x0071A940
 void CCCreatureStats::RegisterAttributes()
 {
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"ClassHasMana", &classHasMana);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"ClassName", &className);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"RaceName", &raceName);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"Race", &race);
+    AddNamedMember(L"ClassHasMana", &classHasMana);
+    AddNamedMember(L"ClassName", &className);
+    AddNamedMember(L"RaceName", &raceName);
+    AddNamedMember(L"Race", &race);
 }
 
 // FUNCTION: 0x0071AB10
@@ -769,6 +772,59 @@ void CCCreatureStats::AddToCurrent(int property, float value, int flag)
     float oldValue = properties.GetCurrent(property);
     properties.AddCurrent(property, value);
     NotifyPropertyChanged(property, oldValue, flag);
+}
+
+// FUNCTION: 0x0071B3C0
+void CCCreatureStats::ApplyItemStats(CCItem *item, float scale)
+{
+    C2DASource *itemStats = g_rules->gdaStore->FindTable(0x6e);
+    C2DASource *propertyTable = g_rules->gdaStore->FindTable(0x6d);
+    C2DASource *baseItems = g_rules->gdaStore->FindTable(0x59);
+    C2DASource *materialScaling = g_rules->gdaStore->FindTable(0x9f);
+    if (!itemStats || !baseItems || !propertyTable || !materialScaling)
+        return;
+
+    const int rowCount = propertyTable->vf14();
+    int materialRow = 0;
+    const int materialType = item->materialType.Get();
+    baseItems->GetIntByRowId(materialType, 0x56bce3d9, &materialRow);
+    int row;
+    // VC8 folds these equivalent row guards after allocating the loop index.
+    if (itemStats != baseItems)
+    {
+        row = 0;
+        if (rowCount <= row)
+            return;
+    }
+    else
+    {
+        row = 0;
+        if (rowCount <= row)
+            return;
+    }
+    do
+    {
+        int propertyId = 0;
+        propertyTable->GetIntByRowIndex(row, 0xd6505aa1, &propertyId);
+        if (!propertyId)
+            continue;
+
+        ECBase::ECString columnName;
+        propertyTable->GetStringByRowIndex(row, 0xb49ca166, &columnName);
+        const unsigned int columnHash = columnName.ToLowerAscii().Crc32();
+
+        float baseValue = 0.0f;
+        const unsigned short baseItem = item->GetBaseItem();
+        itemStats->GetFloatByRowId(baseItem, columnHash, &baseValue);
+        float multiplier = 1.0f;
+        materialScaling->GetFloatByRowId(materialRow, columnHash, &multiplier);
+        if (multiplier <= 0.0f)
+            multiplier = 1.0f;
+
+        const float itemValue = multiplier * baseValue;
+        const float modifier = itemValue * scale;
+        AddModifier(propertyId, modifier, 1);
+    } while (++row < rowCount);
 }
 
 // FUNCTION: 0x0071B970
@@ -918,6 +974,160 @@ bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
         return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
     }
     return HasAbility(ability, 0);
+}
+
+// FUNCTION: 0x0071C310
+int CCCreatureStats::ForScript_CanUseConditionedAbility(unsigned int ability, int mask, int *reason)
+{
+    int conditions = 0;
+    if (!g_rules || !creature)
+    {
+        return 1;
+    }
+    g_rules->GetInt(1, ability, 0xb1caee1d, &conditions);
+    conditions &= mask;
+    int result = 1;
+    if (!conditions)
+    {
+        return 1;
+    }
+    // Equipment conditions are checked in order. A later weapon style can override an earlier result.
+    if (conditions & 0xc7)
+    {
+        bool valid = true;
+        Equipment *equipment = creature->equipment.Get();
+        if (equipment)
+        {
+            CCItem *mainHand = equipment->slots.ItemIn(0);
+            CCItem *offHand = equipment->slots.ItemIn(1);
+            int mainType = 0;
+            int offType = 0;
+            if (mainHand)
+            {
+                mainType = mainHand->GetBaseItemType();
+            }
+            if (offHand)
+            {
+                offType = offHand->GetBaseItemType();
+            }
+            if (conditions & 4)
+            {
+                valid = mainType == 6;
+                if (reason && !valid)
+                {
+                    *reason = 0x364d9;
+                    return 0;
+                }
+            }
+            else
+            {
+                if (conditions & 1)
+                {
+                    valid = mainType == 2 || offType == 2 || mainType == 0;
+                    if (reason && !valid)
+                    {
+                        *reason = 0x364da;
+                    }
+                }
+                if (conditions & 2)
+                {
+                    valid = offType == 3;
+                    if (reason && !valid)
+                    {
+                        *reason = 0x364db;
+                    }
+                }
+                if (conditions & 0x40)
+                {
+                    if (offType == 2 && mainType == 2)
+                    {
+                        valid = true;
+                    }
+                    else
+                    {
+                        valid = false;
+                        if (reason)
+                        {
+                            *reason = 0x4d082;
+                        }
+                    }
+                }
+                if (conditions & 0x80)
+                {
+                    valid = mainType == 2 && mainHand->IsTwoHanded();
+                    if (!valid && reason)
+                    {
+                        *reason = 0x5c674;
+                    }
+                }
+            }
+        }
+        if (!valid)
+        {
+            return 0;
+        }
+    }
+
+    if (conditions & 0x100)
+    {
+        int restriction = 0;
+        g_rules->GetInt(1, ability, 0xc7e5bb24, &restriction);
+        unsigned int group = 0;
+        if (creature && creature->appearance)
+        {
+            group = reinterpret_cast<CCCreatureAppearance *>(creature->appearance)->GetRestrictionGroup();
+        }
+        if (!(restriction & group))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8be;
+            }
+            return 0;
+        }
+    }
+
+    if (conditions & 0xe00)
+    {
+        if (GetClass() == 1 && !(conditions & 0x800))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8bf;
+            }
+            return 0;
+        }
+        else if (GetClass() == 2 && !(conditions & 0x200))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8c0;
+            }
+            return 0;
+        }
+        else if (GetClass() == 3 && !(conditions & 0x400))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8c1;
+            }
+            return 0;
+        }
+    }
+
+    if (conditions & 0x10)
+    {
+        int modal = 0;
+        if (g_rules->GetInt(1, ability, 0x07342ea2, &modal) && modal && !HasActiveModalAbility(modal))
+        {
+            if (reason)
+            {
+                *reason = 0x4be85;
+            }
+            result = 0;
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x0071C990
@@ -1374,8 +1584,8 @@ void CCCreatureStats::RefreshQueuedAbilities()
                 if (cur != 0 && cur->type == 0x19)
                 {
                     Elem8 q;
-                    q.a = cur->data->GetInteger(0);
-                    q.b = cur->data->GetObject(1);
+                    q.abilityId = cur->data->GetInteger(0);
+                    q.itemId = cur->data->GetObject(1);
                     list.push_back(q);
                 }
                 node = st->GetPrev(&p);
@@ -1385,8 +1595,8 @@ void CCCreatureStats::RefreshQueuedAbilities()
             if (cmd != 0 && cmd->type == 0x19)
             {
                 Elem8 q;
-                q.a = cmd->data->GetInteger(0);
-                q.b = cmd->data->GetObject(1);
+                q.abilityId = cmd->data->GetInteger(0);
+                q.itemId = cmd->data->GetObject(1);
                 list.push_back(q);
             }
         }
@@ -1872,4 +2082,111 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
         perceptionRange = range;
     }
     return 1;
+}
+
+// FUNCTION: 0x0071B600
+void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool apply)
+{
+    int passiveRow = 0;
+    g_rules->GetInt(1, ability, 0xC4EE8EE0, &passiveRow);
+    if (passiveRow == 0)
+        return;
+
+    ability = passiveRow;
+    const unsigned int &row = ability;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(0x75);
+    if (table == 0)
+    {
+        return;
+    }
+
+    int conditionMask = 0;
+    g_rules->GetInt(0x75, row, 0xCA5FBBE9, &conditionMask);
+    float factor = 0.0f;
+    if (conditionMask == 0)
+    {
+        factor = 1.0f;
+    }
+    else
+    {
+        switch (condition)
+        {
+        case 0x10:
+            if (conditionMask & 0x10)
+                factor = 1.0f;
+            break;
+        case 1:
+            if (conditionMask & 1)
+                factor = 1.0f;
+            break;
+        case 2:
+            if (conditionMask & 2)
+                factor = 1.0f;
+            break;
+        case 4:
+            if (conditionMask & 4)
+                factor = 1.0f;
+            break;
+        case 8:
+            if (conditionMask & 8)
+                factor = 1.0f;
+            break;
+        }
+    }
+    if (!apply)
+    {
+        factor *= -1.0f;
+    }
+
+    for (int i = 1; i <= 3; i++)
+    {
+        ECBase::ECString propertyName;
+        ECBase::ECString modifierName;
+        ECBase::ECString::Format(&propertyName, L"Prop%d", i);
+        ECBase::ECString::Format(&modifierName, L"Modifier%d", i);
+        unsigned int propertyColumn = propertyName.ToLowerAscii().Crc32();
+        unsigned int modifierColumn = modifierName.ToLowerAscii().Crc32();
+
+        int propertyId = 0;
+        table->GetIntByRowId(row, propertyColumn, &propertyId);
+        if (propertyId == 0)
+        {
+            break;
+        }
+        float modifier = 0.0f;
+        bool hasModifier = table->GetFloatByRowId(row, modifierColumn, &modifier);
+        if (!hasModifier)
+        {
+            break;
+        }
+
+        int previousMaxHealth;
+        if (creature != 0)
+        {
+            previousMaxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            previousMaxHealth = -1;
+        }
+        float scaled = modifier * factor;
+        AddModifier(propertyId, scaled, 1);
+        float current = properties.GetCurrent(propertyId);
+        int maxHealth;
+        if (creature != 0)
+        {
+            maxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            maxHealth = -1;
+        }
+        if (apply && propertyId == 7 && previousMaxHealth != maxHealth &&
+            static_cast<int>(current) == previousMaxHealth)
+        {
+            float now = properties.GetCurrent(7);
+            SetCurrent(propertyId, now + modifier, 0);
+        }
+    }
 }

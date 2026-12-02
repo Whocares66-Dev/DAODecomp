@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include <EASTL/allocator.h>
+#include "Fesl/FeslDateTime.h"
 struct FeslTagOwner
 {
     bool IsDwordSet_0x20();
@@ -29,7 +32,7 @@ struct Links
     Links *prev;
 };
 
-struct Node
+struct FeslHistoryNode
 {
     Links links;
     Dest value;
@@ -101,24 +104,7 @@ typedef int(__thiscall *MapStatus)(ManagerResult *, int);
 
 #include "Stub.h"
 #include "dao_vc8_intrin.h"
-namespace Physics
-{
-class MemoryReadStream
-{
-  public:
-    void vfunction8(const char *) throw();
-};
-} // namespace Physics
 
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    FeslDateTime() throw();
-    int unk04, unk08, unk0C;
-};
-} // namespace Fesl
 struct FeslBaseObj
 {
     virtual ~FeslBaseObj();
@@ -133,9 +119,9 @@ struct FeslBaseObj
         unk04 = 0;
         unk08 = 0;
         unk0C = 0;
-        Physics::MemoryReadStream *s = (Physics::MemoryReadStream *)pad10;
-        s->vfunction8("EASTL vector");
-        ((Stub *)s)->NoOp_4("EASTL vector_map");
+        eastl::allocator *s = (eastl::allocator *)pad10;
+        s->eastl::allocator::allocator("EASTL vector");
+        s->set_name("EASTL vector_map");
         unk18 = 0;
         unk38 = 0;
     }
@@ -154,22 +140,22 @@ FeslBaseObj::~FeslBaseObj()
 {
     ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);
     if (unk04)
-        ((FeslBaseObjAllocator *)pad10)->FUN_0041CEC0((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
+        ((eastl::allocator *)pad10)->deallocate((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
 }
-namespace Fesl
-{
-class FeslDate : public FeslBaseObj
+// A vector_map with two ids, a counter and a timestamp (vftable 0x00AE5708).
+class FeslTimedMap : public FeslBaseObj
 {
   public:
     char unk3C;
     char pad3D[0x1F];
     int unk5C, unk60, unk64;
-    FeslDateTime dateTime;
+    Fesl::FeslDateTime dateTime;
     char unk74;
-    virtual ~FeslDate();
-    FeslDate();
+    virtual ~FeslTimedMap()
+    {
+    } // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
+    FeslTimedMap();
 };
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00439050_FUN_00439050.cpp
 // Appends the response's history entries and notifies listeners of the mapped
@@ -190,7 +176,8 @@ void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
             {
                 Dest entry;
                 entry.FUN_004373D0(&record);
-                Node *node = static_cast<Node *>(reinterpret_cast<Allocate>(FUN_0041CE80)(allocator, sizeof(Node), 0));
+                FeslHistoryNode *node = static_cast<FeslHistoryNode *>(
+                    reinterpret_cast<Allocate>(FUN_0041CE80)(allocator, sizeof(FeslHistoryNode), 0));
                 if (&node->value)
                     node->value.FUN_00437920(&entry);
 
@@ -218,7 +205,7 @@ void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
 
 // From src/ThirdParty_Fesl/0x0043A570_FUN_0043A570.cpp
 // FUNCTION: 0x0043A570
-Fesl::FeslDate::FeslDate()
+FeslTimedMap::FeslTimedMap()
 {
     unk5C = -1;
     unk60 = -1;

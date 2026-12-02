@@ -15,6 +15,8 @@
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CutscenePlayer.h"
+#include "CVirtualMachine.h"
+#include "Math/Vector3.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "LodManager.h"
@@ -28,7 +30,6 @@
 #include "CClientOptions.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GameModeController.h"
-#undef GameModeData
 #include "GameModes.h"
 #include "Graphics/ISceneInstance.h"
 #include "IGUISystem.h"
@@ -357,3 +358,112 @@ int GameModeCutscene::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+#include "CCArea.h"
+#include "CCModule.h"
+template <class T> __forceinline T &ArrayAt(ECBase::ECDynArray<T> &a, unsigned int i)
+{
+    if (i < a.size())
+    {
+        if (!(i < a.size()))
+            _invalid_parameter_noinfo();
+        T *result = a.RawFirst();
+        _ReadWriteBarrier();
+        result += i;
+        return *result;
+    }
+    return ECBase::ECDynArray<T>::s_default;
+}
+// FUNCTION: 0x00692C60
+void GameModeCutscene::Update(float dt)
+{
+    if (player != 0)
+    {
+        if (player->Update(dt))
+        {
+            if (cameraRig != 0)
+            {
+                CCArea *area = g_clientExoApp->GetModule()->CurrentArea();
+                if (area != 0)
+                {
+                    Graphics::ISceneInstance *scene = area->scene;
+                    unsigned int focus = (unsigned int)scene->focusObject;
+                    unsigned int obj = (unsigned int)area->RoomAt(&cameraRig->finalPosition);
+                    if (focus != obj)
+                    {
+                        scene->SetFocusObject(obj);
+                    }
+                    unsigned int count = area->soundObjectIds.size();
+                    unsigned int i = 0;
+                    if (i < count)
+                    {
+                        do
+                        {
+                            unsigned int *q = &ArrayAt(area->soundObjectIds, i);
+                            CCObject *o = g_clientExoApp->GetObjectById(*q);
+                            if (o != 0 && o->AsSoundObject() != 0)
+                            {
+                                o->AIUpdate(dt);
+                            }
+                            ++i;
+                        } while (i < count);
+                    }
+                }
+            }
+        }
+        else
+        {
+            MarkFinished();
+            GameMode::Update(dt);
+            return;
+        }
+    }
+    GameMode::Update(dt);
+}
+
+static __forceinline void ClearToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+static __forceinline void DeactivateMode(const ECBase::ECString &name)
+{
+    int slot = 0;
+    InputModes::Get()->Deactivate(&slot, name);
+}
+
+// FUNCTION: 0x00692450
+void GameModeCutscene::Leave(int arg)
+{
+    g_graphics->EndPillarbox();
+    {
+        Math::Vector4f position;
+        reinterpret_cast<Vector3 &>(position).CopyXYZ(savedCameraPosition);
+        cameraRig->SetPosition(&position, 0.0f, 0);
+    }
+    cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
+    cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
+    ClearSubtitle(L"");
+    ECBase::ECString script(player == 0 ? ECBase::ECString() : player->GetEndScript());
+    if (player)
+    {
+        delete player;
+        player = 0;
+    }
+    if (script.size() != 0)
+    {
+        g_pVirtualMachine->RunScript(&script, -1, 0, -1);
+    }
+    g_clientExoApp->SetWorldClocksStopped(false);
+    g_clientExoApp->guiSystem->CloseConversation();
+    ClearToken(L"Cutscene");
+    DeactivateMode(L"GameModeCutscene");
+    GameModeController::RequestCameraReset(this);
+    g_clientExoApp->gameModeController->ShowRoofsForScene(true);
+    GameMode::Leave(arg);
+    const EclipseGame &game = *EclipseGame::Get();
+    if (game.str144.GetLength() > 0)
+    {
+        EclipseGame::Get()->Shutdown();
+    }
+}

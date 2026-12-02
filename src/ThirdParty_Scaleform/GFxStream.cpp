@@ -4,8 +4,6 @@
 #include "gfx/GFxLoader.h"
 #include "gfx/GFxLog.h"
 
-void __stdcall FUN_00915C40(int value);
-
 // FUNCTION: 0x00915B00
 bool GFxStream::IsVerboseParseShape() const
 {
@@ -24,9 +22,9 @@ GFxStream::~GFxStream() throw()
 }
 
 // FUNCTION: 0x00915D20
-void FUN_00915D20()
+bool GFxStream::PopulateBuffer1()
 {
-    FUN_00915C40(1);
+    return PopulateBuffer(1);
 }
 // FUNCTION: 0x00915EA0
 GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()

@@ -1,17 +1,6 @@
 #include <StdWString.h>
 
-class LocString
-{
-  public:
-    LocString();
-    ~LocString();
-    void SetText(const ECBase::ECString &text);
-
-    unsigned char resolved;
-    unsigned char pad1[3];
-    unsigned int stringId;
-    char pad8[0x20];
-};
+#include "LocString.h"
 
 namespace LocalisedString
 {

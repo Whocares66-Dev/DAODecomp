@@ -6,6 +6,8 @@ template <> std::basic_string<wchar_t>::basic_string(const wchar_t *);
 template <> std::basic_string<wchar_t>::~basic_string();
 namespace GraphicsStructures
 {
+class Font;
+
 class FontBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
@@ -25,14 +27,14 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     virtual void *TakeResult();
     FontBuilderXML2(void *parserFactory, void *sink);
 
-    void *unk4;
+    Font *font;
     ECBase::ECDynArray<ECBase::ECString> items;
-    bool unk18;
+    bool resultReady;
     char pad19[0x81c - 0x19];
-    wchar_t *unk81C;
-    int unk820;
-    int unk824;
-    bool unk828;
+    wchar_t *characterBuffer;
+    int characterCount;
+    int characterCapacity;
+    bool insideMeta;
     void *parser;
 };
 } // namespace GraphicsStructures

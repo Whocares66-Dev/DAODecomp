@@ -7,12 +7,28 @@ template <class T> struct VectorLayout
     T *end;
 };
 
-// LTCG: 0x004860C0 is the out-of-line COMDAT copy of
-// Gff4::Template::Template(unsigned int), which Gff4/Template.h defines inline
-// (its callers, e.g. AIMaster::DefineSaveStruct 0x0064B4D0, inline it). No file
-// defines it out of line, so it is set aside for the whole-program build
-// (dev/2026-11-24-wave-W1.md).
-// FUNCTION: 0x004860C0
+// FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
+template ECBase::ECDynArray<Gff4::Field> &ECBase::ECDynArray<Gff4::Field>::operator=(
+    const ECBase::ECDynArray<Gff4::Field> &);
+
+// FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+template ECBase::ECDynArray<Gff4::Field>::ECDynArray(const ECBase::ECDynArray<Gff4::Field> &);
+
+// FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+template ECBase::ECDynArray<Gff4::Template>::ECDynArray(const ECBase::ECDynArray<Gff4::Template> &);
+
+// FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
+template ECBase::ECDynArray<Gff4::Template> &ECBase::ECDynArray<Gff4::Template>::operator=(
+    const ECBase::ECDynArray<Gff4::Template> &);
+
+// FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
+template ECBase::ECDynArray<Gff4::Template>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
+template void ECBase::ECDynArray<Gff4::Template>::Clear(bool);
+
+// FUNCTION: 0x008676D0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+template ECBase::ECDynArray<Gff4::Field>::ECDynArray(unsigned int);
 
 // From src/Resources/0x004860F0_Gff4_Template_AddField.cpp
 // FUNCTION: 0x004860F0

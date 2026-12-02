@@ -9,8 +9,10 @@
 #include "CGameObject.h"
 #include "CutscenePlayer.h"
 #include "GameModeController.h"
+#include "Math/CollisionOutputParameter.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "World.h"
@@ -317,9 +319,9 @@ CCObject *CameraRig::FindObject(unsigned int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCObject *>(obj->vf18());
+            return reinterpret_cast<CCObject *>(obj->AsObject());
         }
     }
     return 0;
@@ -342,7 +344,7 @@ bool CameraRig::IsSphereClear(void *position, bool wide)
 {
     static float s_wideRadiusScale = 10.0f;
     bool result = false;
-    World *world = g_clientExoApp->field10C;
+    World *world = g_clientExoApp->world;
     if (world != 0)
     {
         float radius = 0.25f;
@@ -484,6 +486,109 @@ void CameraRig::SetZoom(float value)
         return;
     }
     zoom = value;
+}
+
+// FUNCTION: 0x006C2C20
+bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
+{
+    static float s_zoomEaseMaxSpeed = 2.0f;
+    static volatile float s_zoomEaseAcceleration = 20.0f;
+    Math::Vector4f targetSpherical;
+    Math::Vector4f position;
+    Math::Vector4f delta;
+    Math::Vector4f farOffset;
+    targetSpherical.x = record->farRadius;
+    targetSpherical.z = record->pitch;
+    position.x = rawPosition.x;
+    position.y = rawPosition.y;
+    position.z = rawPosition.z;
+    Math::Vector4f centre;
+    GetBehaviourCentre(&centre.x, record);
+    delta.v = _mm_sub_ps(position.v, centre.v);
+    float yawVelocity = record->progress;
+    float pitchVelocity = record->duration;
+    yawVelocity = (float)(yawRate * 60.0 - yawVelocity * 20.0) * dt + yawVelocity;
+    pitchVelocity = (float)(pitchRate * 60.0 - pitchVelocity * 20.0) * dt + pitchVelocity;
+    float newMeasuredYaw;
+    float newMeasuredPitch;
+    Vector3f spherical = Vector3::ToSpherical(&delta);
+    spherical.y += yawVelocity * dt;
+    targetSpherical.z += pitchVelocity * dt;
+#define ORBIT_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define ORBIT_MIN(a, b) ((a) < (b) ? (a) : (b))
+    targetSpherical.z = ORBIT_MIN(ORBIT_MAX(targetSpherical.z, pitchMin), pitchMax);
+    record->progress = yawVelocity;
+    record->duration = pitchVelocity;
+    newMeasuredYaw = spherical.y;
+    float newYaw = yaw + yawVelocity * dt;
+    newMeasuredPitch = spherical.z;
+    measuredRadius = spherical.x;
+    const Math::Vector4f *offset =
+        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
+    __m128 origin = _mm_load_ps(&centre.x);
+    __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
+    float target = record->fromValue;
+    float difference = (float)fabs(zoom - target);
+    if (!(difference < 0.000001f) && !snapZoom)
+    {
+        float accel = s_zoomEaseAcceleration * difference * dt;
+        float speed = ORBIT_MIN(record->toValue + accel, s_zoomEaseMaxSpeed);
+        record->toValue = speed;
+        float step = ORBIT_MIN(speed * dt, difference);
+        if (target < zoom)
+            step = step * -1.0;
+        zoom += step;
+    }
+    else
+    {
+        snapZoom = false;
+        zoom = target;
+        record->toValue = 0.0f;
+    }
+    switch (orbitBlendMode)
+    {
+    case 0:
+        targetSpherical.x = GetOrbitRadius(record);
+        break;
+    case 1: {
+        Vector3 close = OrbitCloseOffset(record);
+        OrbitFarOffset(&farOffset);
+        float z = zoom;
+        delta.x = close.x * z;
+        delta.y = close.y * z;
+        delta.z = close.z * z;
+        float inv = 1.0f - zoom;
+        Math::Vector4f farScaled(farOffset.x * inv, farOffset.y * inv, farOffset.z * inv);
+        targetSpherical.v = _mm_add_ps(farScaled.v, delta.v);
+        break;
+    }
+    }
+    if (trailCountdown >= 0.0f)
+    {
+        trailCountdown -= dt;
+        if (trailCountdown < 0.0f)
+            trailing = true;
+    }
+    if (trailing == true)
+    {
+        delta.v = _mm_sub_ps(oldPosition, origin);
+        targetSpherical.y = (float)atan2(delta.y, delta.x);
+        newYaw = targetSpherical.y;
+    }
+    else
+    {
+        targetSpherical.y = newYaw;
+    }
+    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
+        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
+    _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
+    measuredYaw = newMeasuredYaw;
+    yaw = newYaw;
+    measuredPitch = newMeasuredPitch;
+    record->pitch = targetSpherical.z;
+#undef ORBIT_MIN
+#undef ORBIT_MAX
+    return false;
 }
 
 // From src/Camera/0x006C3010_CameraRig_UpdateLookAt.cpp
@@ -694,7 +799,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         vectors.offset.x = factor * vectors.direction.x;
         ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
         *(__m128 *)&vectors.offset = _mm_add_ps(*(__m128 *)&vectors.offset, *(__m128 *)&rawPosition);
-        World *world = g_clientExoApp->field10C;
+        World *world = g_clientExoApp->world;
         if (world == 0 || world->IsRayClear(&vectors.offset, &vectors.centre, 0x1024, 0.0f))
         {
             pullInReleaseSpeed = 0.0f;
@@ -727,7 +832,7 @@ void CameraRig::ReleasePullIn(float dt)
         }
         if (collisionMode == 1 && (fabsf(local78 - pullIn) > 1e-6f))
         {
-            World *w = g_clientExoApp->field10C;
+            World *w = g_clientExoApp->world;
             if (w != 0)
             {
                 Math::Vector4f local70;
@@ -768,7 +873,7 @@ void CameraRig::UpdatePullIn(float dt)
             float x, y, z, w;
         } centre;
         GetBehaviourCentre((float *)(&centre), behaviour);
-        World *w = g_clientExoApp->field10C;
+        World *w = g_clientExoApp->world;
         if (w != 0)
         {
             World::HitResult hit;
@@ -1190,4 +1295,44 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
     behaviours[i]->duration = duration;
+}
+
+static __forceinline float ApproachFadeTarget(float current, float target, float step)
+{
+    if (target < current)
+        return target < current - step ? current - step : target;
+    return target > current + step ? current + step : target;
+}
+
+// FUNCTION: 0x006C4130
+void CameraRig::FadeNearbyObjects(float dt)
+{
+    static float s_nearFadeTargetAlpha = 0.05f;
+    static float s_nearFadeRate = 5.0f;
+    SetNearFadeTarget(1.0f, ~0u);
+    int mode = g_clientExoApp->GetGameMode();
+    if (mode != 6 && mode != 4 && mode != 5)
+    {
+        World *world = g_clientExoApp->world;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        world->OverlapSphere(&hits, &finalPosition.x, 0.25f, 2);
+        for (unsigned i = 0; i < hits.size(); ++i)
+        {
+            Math::CollisionOutputParameter *hit = i < hits.size() ? &hits.ElementAt(i) : 0;
+            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->objectId);
+        }
+    }
+    float step = s_nearFadeRate * dt;
+    Map<unsigned, float>::Iterator it;
+    for (nearFadeTargets.Begin(it); it.valid;)
+    {
+        unsigned id = nearFadeTargets.Key(it);
+        float current = GetObjectFade(id);
+        float target = nearFadeTargets.Value(it);
+        target = ApproachFadeTarget(current, target, step);
+        SetObjectFade(target, id);
+        nearFadeTargets.Next(it);
+        if (target == 1.0f)
+            nearFadeTargets.entries.erase(id);
+    }
 }

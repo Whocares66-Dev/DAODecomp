@@ -8,6 +8,13 @@ namespace GraphicsStructures
 class SpawnVolumeBox : public GraphicsStructures::SpawnVolume
 {
   public:
+    SpawnVolumeBox()
+    {
+    }
+    SpawnVolumeBox(float x0, float y0, float z0, float x1, float y1, float z1)
+        : minX(x0), minY(y0), minZ(z0), maxX(x1), maxY(y1), maxZ(z1)
+    {
+    }
     virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection); // override slot 2, matched, 0x0053E790
     int pad4[3];

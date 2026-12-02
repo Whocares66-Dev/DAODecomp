@@ -86,6 +86,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
         SetTopmostLevelFlag(false);
     }
     void SetDirtyFlag();
+    void FUN_0097B020(); // 0x0097B020
     virtual void UpdateAlphaFlag()
     {
     }
@@ -323,9 +324,8 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     virtual GASEnvironment *GetASEnvironment();
     virtual const GASEnvironment *GetASEnvironment() const; // 0x0097B1D0
 
-    virtual void Display(GFxDisplayContext &, StackData stackDataArg)
+    virtual void Display(GFxDisplayContext &)
     {
-        stackDataArg;
     }
 
     virtual void Restart()
@@ -409,7 +409,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     // slots 39 and 40 of the exe's vftable (0x00B4E71C, 41 slots): Stub::NoOp_4
     // 0x00455850 and Stub::ReturnFalse 0x005C5E80; the game's build has no
     // virtual GetPointTestCacheProvider there (that would be a ReturnZero stub)
-    virtual void vf9C(void *)
+    virtual void vf9C(UInt8)
     {
     }
     virtual bool vfA0()
@@ -472,6 +472,8 @@ class GFxCharacterHandle : public GNewOverrideBase
 
 class GFxASCharacter : public GFxCharacter, public GASObjectInterface
 {
+    friend class GFxLoadQueueEntryMT_LoadMovie;
+
   protected:
     GPtr<GFxMovieDefImpl> pDefImpl;
 
@@ -1032,6 +1034,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
     }
 
     StandardMember GetStandardMemberConstant(const GASString &newname) const;
+    static bool IsStandardMember(const GASString &memberName, GASString *pcaseInsensitiveName = 0); // 0x0097BA20
 
     static void InitStandardMembers(GASGlobalContext *pcontext);
 
@@ -1270,7 +1273,7 @@ class GFxGenericCharacter : public GFxCharacter
         return pDef;
     }
 
-    virtual void Display(GFxDisplayContext &context, StackData stackData);
+    virtual void Display(GFxDisplayContext &context);
 
     virtual GRectF GetBounds(const Matrix &transformArg) const
     {

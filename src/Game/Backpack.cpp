@@ -16,6 +16,13 @@ void __cdecl Backpack::SaveSchema(void *schema, void *arg2)
     ListItemLocation::AddSaveFieldsToSchema(schema, (unsigned int)arg2, 0x3f52);
 }
 
+// From src/Game/0x0080D140_Backpack_Save.cpp
+// FUNCTION: 0x0080D140
+void Backpack::Save(void *saveStruct)
+{
+    ListItemLocation::SaveItemList(saveStruct, 0x3f52);
+}
+
 // FUNCTION: 0x0080D160
 void Backpack::Load(void *saveStruct)
 {

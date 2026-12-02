@@ -20,6 +20,7 @@
 #include "ItemMove.h"
 #include <vector>
 #include "Gff4/Template.h"
+#include "Gff4/FieldIds.h"
 
 typedef SmartData::Attribute<int> RecipeAttr;
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
@@ -310,7 +311,7 @@ void __cdecl Inventory::SaveSchema(Gff4::Template *schema, void *arg2)
     DeclarePlotItemsField(schema, arg2);
     // The original call passes the registry as a second cdecl argument.
     reinterpret_cast<void(__cdecl *)(void *, void *)>(&Money::SaveSchema)(schema, arg2);
-    schema->AddField(0x3f63, Gff4::FieldType(0x80000005));
+    schema->AddField(Gff4::FieldId::SavegameCraftingRecipeList, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x00740790
@@ -319,10 +320,10 @@ void Inventory::Load(Gff4::BlockRef *saveStruct)
     backpack.Get()->Load(saveStruct);
     plotItems.Get()->Load(saveStruct);
     money.Get()->Load(saveStruct);
-    if (saveStruct->HasField(0x3f63))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructFieldRef(&list, 0x3f63);
+        saveStruct->GetStructFieldRef(&list, Gff4::FieldId::SavegameCraftingRecipeList);
         if (list.block != 0)
         {
             RecipeArray *recipes = craftingRecipes.GetValueAddress();
@@ -396,5 +397,30 @@ ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location)
 // FUNCTION: 0x0080CFB0
 void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
 {
-    ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, 0x3f53);
+    ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, Gff4::FieldId::SavegamePlotItems);
+}
+
+// FUNCTION: 0x0073FC70
+void Inventory::Save(Gff4::BlockRef *structure)
+{
+    backpack.Get()->Save(structure);
+    plotItems.Get()->Save(structure);
+    money.Get()->Save(structure);
+    Gff4::BlockRef *blk = structure;
+    if (!blk->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
+        return;
+    Gff4::BlockRef outRef;
+    blk->GetStructFieldRef(&outRef, Gff4::FieldId::SavegameCraftingRecipeList);
+    if (outRef.block == 0)
+        return;
+    RecipeArray *rec = craftingRecipes.GetValueAddress();
+    unsigned int n = rec->size();
+    outRef.ResizeList(n);
+    unsigned int k = 0;
+    while (k < n)
+    {
+        int v = (*rec)[k].Get();
+        outRef.SetListElementDword(k, &v);
+        ++k;
+    }
 }

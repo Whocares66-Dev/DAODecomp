@@ -52,10 +52,10 @@ void *TlkFile::FindString(unsigned int key)
         {
             unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
             char *data = (char *)root.image + root.image->dataBase;
-            list.unk4 = reinterpret_cast<unsigned int>(root.image);
+            list.imageAddress = reinterpret_cast<unsigned int>(root.image);
             list.base = data + listOffset;
-            list.unk8 = root.imageSize;
-            list.unkC = elementType;
+            list.imageSize = root.imageSize;
+            list.elementType = elementType;
             if (list.base != 0)
             {
                 unsigned int count = *reinterpret_cast<const unsigned int *>(list.base);

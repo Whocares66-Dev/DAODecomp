@@ -5,6 +5,6 @@
 class CFixedPolicy : public ILayoutPolicy
 {
   public:
-    virtual void Decide(Layout *layout, int viewer, Chunk *chunk, int *outState);
+    virtual void Decide(Layout *layout, EC::ChunkViewer *viewer, Chunk *chunk, int *outState);
     int unk8;
 };

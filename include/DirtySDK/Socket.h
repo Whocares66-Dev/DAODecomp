@@ -2,7 +2,7 @@
 // DirtySDK Socket: the winsock layer (socket records, the receive thread,
 // address helpers). All __cdecl. Read from the exe; the signatures were read
 // from the instructions and the call sites (parameter names are descriptive).
-// Functions that take values in registers (LTCG register conventions) cannot be
+// Functions that take values in registers (custom register conventions) cannot be
 // declared in C++; they are listed at the end.
 
 struct sockaddr;

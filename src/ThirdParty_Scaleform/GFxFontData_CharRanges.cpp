@@ -1,6 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontResource.h"
 #include "gfx/GFxFontCompactor.h"
+#include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxMovieDef.h"
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GContainers.h"
 #include "gfx/GStd.h"
@@ -121,6 +124,219 @@ GFxString GFxFontData::GetCharRanges() const
     return GFx_FormatCharRanges(ranges);
 }
 
+static __forceinline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
+{
+    return SInt16(coordinate * Float(nominalSize) * 0.0009765625);
+}
+
+// Builds compact outlines and metrics from a DefineFont2 or DefineFont3 tag.
+// FUNCTION: 0x009629C0
+void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
+{
+    GFxStream *in = load->GetStream();
+    bool hasShapes = true;
+    GFxTagType tagType = tag.TagType;
+    if (tagType != GFxTag_DefineFont2 && tagType != GFxTag_DefineFont3)
+        return;
+
+    GFxLoadProcess *loadProcess = load;
+    const GFxMovieDefBindStates *bindStates = loadProcess->GetBindStates();
+    const GFxFontCompactorParams *params = static_cast<const GFxFontCompactorParams *>(bindStates->state1E.GetPtr());
+    UInt nominalSize = params->NominalSize;
+    bool mergeContours = params->MergeContours;
+    GFxFontDataCompactedSwf *self = this;
+    GFxFontCompactor::ContainerType *container = &self->Container;
+    GFxFontCompactor compactor(container);
+    const GFxTagInfo *tagInfo = &tag;
+    if (tagInfo->TagType == GFxTag_DefineFont2)
+        in->LogParse("reading DefineFont2: ");
+    else
+        in->LogParse("reading DefineFont3: ");
+    UInt hasLayoutBit = in->ReadUInt(1);
+    bool layout = hasLayoutBit != 0;
+    SetHasLayout(layout);
+    UInt shiftJisBit = in->ReadUInt(1);
+    bool shiftJis = shiftJisBit != 0;
+    in->ReadUInt(1);
+    UInt ansiBit = in->ReadUInt(1);
+    bool ansi = ansiBit != 0;
+    if (shiftJis)
+        SetCodePage(FF_CodePage_ShiftJis);
+    else if (ansi)
+        SetCodePage(FF_CodePage_Ansi);
+    else
+        SetCodePage(FF_CodePage_Unicode);
+    UInt wideOffsetsBit = in->ReadUInt(1);
+    bool wideOffsets = wideOffsetsBit != 0;
+    UInt wideCodesBit = in->ReadUInt(1);
+    SetWideCodes(wideCodesBit != 0);
+    UInt italicBit = in->ReadUInt(1);
+    SetItalic(italicBit != 0);
+    UInt boldBit = in->ReadUInt(1);
+    SetBold(boldBit != 0);
+    UByte language = in->ReadU8();
+    char *name = in->ReadStringWithLength();
+    UInt16 glyphCount = in->ReadU16();
+    GlyphCount = glyphCount;
+    const char *displayName;
+    if (in->IsVerboseParse())
+    {
+        displayName = name ? name : "(none)";
+        in->LogParse("  Name = %s, %d glyphs\n", displayName, GlyphCount);
+        const char *page = "Unicode";
+        if (GetCodePage() == FF_CodePage_ShiftJis)
+            page = "ShiftJIS";
+        else if (GetCodePage() == FF_CodePage_Ansi)
+            page = "ANSI";
+        in->LogParse("  HasLayout = %d, CodePage = %s, Italic = %d, Bold = %d\n", layout, page, IsItalic(), IsBold());
+        in->LogParse("  LangCode = %d\n", language);
+    }
+
+    int base = in->Tell();
+    GTL::garray<UInt> offsets;
+    int numOffsets = GlyphCount;
+    if (GlyphCount > 0)
+    {
+        UInt first = wideOffsets ? in->ReadU32() : in->ReadU16();
+        if (!first)
+        {
+            hasShapes = false;
+            numOffsets = 0;
+        }
+        else
+        {
+            offsets.push_back(first);
+        }
+    }
+    UInt codeOffset;
+    if (wideOffsets)
+    {
+        for (int i = 1; i < numOffsets; ++i)
+            offsets.push_back(in->ReadU32());
+        codeOffset = in->ReadU32();
+    }
+    else
+    {
+        for (int i = 1; i < numOffsets; ++i)
+            offsets.push_back(in->ReadU16());
+        codeOffset = in->ReadU16();
+    }
+
+    compactor.StartFont(name, GetFontFlags(), nominalSize, 0, 0, 0);
+    GMemory::Free(name);
+    if (hasShapes)
+    {
+        GFxTagType shapeTag = tag.TagType == GFxTag_DefineFont2 ? GFxTag_DefineShape2 : tag.TagType;
+        for (UInt i = 0; i < GlyphCount; ++i)
+        {
+            in->SetPosition(base + offsets[i]);
+            UInt bytes;
+            if (i + 1 < GlyphCount)
+                bytes = offsets[i + 1] - offsets[i];
+            else
+                bytes = codeOffset - offsets[i];
+            compactor.StartGlyph();
+            GFxPathAllocator allocator(0x1fe2);
+            GFxConstShapeNoStyles shape;
+            shape.Read(load, shapeTag, bytes, false, &allocator);
+            GFxSwfPathData::PathsIterator paths = shape.GetNativePathsIterator();
+            while (!paths.IsFinished())
+            {
+                if (paths.IsNewShape())
+                {
+                    paths.Skip();
+                    continue;
+                }
+                GFxSwfPathData::EdgesIterator edges = paths.GetEdgesIterator();
+                GPointF move;
+                edges.GetMoveXY(&move.x, &move.y);
+                compactor.MoveTo(CompactCoordinate(move.x, nominalSize), CompactCoordinate(move.y, nominalSize));
+                while (!edges.IsFinished())
+                {
+                    GFxSwfPathData::EdgesIterator::Edge edge;
+                    edges.GetEdge(&edge);
+                    if (edge.Curve)
+                    {
+                        compactor.QuadTo(
+                            CompactCoordinate(edge.Cx, nominalSize), CompactCoordinate(edge.Cy, nominalSize),
+                            CompactCoordinate(edge.Ax, nominalSize), CompactCoordinate(edge.Ay, nominalSize));
+                    }
+                    else
+                    {
+                        compactor.LineTo(CompactCoordinate(edge.Ax, nominalSize),
+                                         CompactCoordinate(edge.Ay, nominalSize));
+                    }
+                }
+            }
+            compactor.EndGlyph(mergeContours);
+        }
+        if (int(base + codeOffset) != in->Tell())
+            return;
+    }
+    else
+    {
+        int pos = base + codeOffset;
+        if (pos >= in->GetTagEndPosition())
+            return;
+        in->SetPosition(pos);
+        SetGlyphShapesStripped();
+    }
+
+    in->LogParse("reading code table at offset %d\n", in->Tell());
+    if (AreWideCodes())
+    {
+        for (UInt i = 0, count = GlyphCount; i < count; ++i)
+            compactor.AssignGlyphCode(i, in->ReadU16());
+    }
+    else
+    {
+        for (UInt i = 0, count = GlyphCount; i < count; ++i)
+            compactor.AssignGlyphCode(i, in->ReadU8());
+    }
+    if (layout)
+    {
+        Float scale = tag.TagType == GFxTag_DefineFont3 ? 0.05f : 1.0f;
+        Ascent = in->ReadS16() * scale;
+        Descent = in->ReadS16() * scale;
+        Leading = in->ReadS16() * scale;
+        compactor.SetFontMetrics(SInt(Ascent) * SInt(nominalSize) / 1024, SInt(Descent) * SInt(nominalSize) / 1024,
+                                 SInt(Leading) * SInt(nominalSize) / 1024);
+        if (in->IsVerboseParse())
+            in->LogParse("  Ascent = %d, Descent = %d, Leading = %d\n", (int)Ascent, (int)Descent, (int)Leading);
+        for (UInt i = 0, n = GlyphCount; i < n; ++i)
+        {
+            int advance = int(in->ReadU16() * scale) * int(nominalSize) / 1024;
+            compactor.SetAdvance(i, SInt16(advance));
+        }
+        GRectF bounds;
+        for (UInt i = 0, n = GlyphCount; i < n; ++i)
+            in->ReadRect(&bounds);
+        const int pairs = in->ReadU16();
+        if (in->IsVerboseParse())
+            in->LogParse("  KerningCount = %d\n", pairs);
+        for (int i = 0; i < pairs; ++i)
+        {
+            UInt16 left, right;
+            if (AreWideCodes())
+            {
+                left = in->ReadU16();
+                right = in->ReadU16();
+            }
+            else
+            {
+                left = in->ReadU8();
+                right = in->ReadU8();
+            }
+            Float adjustment = in->ReadS16() * scale;
+            if (in->IsVerboseParse())
+                in->LogParse("     Pair: %d - %d,\tadj = %d\n", left, right, int(adjustment));
+            compactor.AddKerningPair(left, right, int(adjustment) * int(nominalSize) / 1024);
+        }
+    }
+    compactor.EndFont();
+    CompactedFont.FUN_00961180(0);
+}
+
 // FUNCTION: 0x009635C0
 GFxString GFxFontDataCompactedSwf::GetCharRanges() const
 {
@@ -155,7 +371,7 @@ void GFxFontData::ReadCodeTable(GFxStream *inArg)
 // Builds a GFxShapeNoStyles from a compacted SWF font glyph's contour/edge
 // data.
 // FUNCTION: 0x009639B0
-static GFxShapeCharacterDef *FUN_009639B0(const GFxFontDataCompactedSwf *self, UInt glyphIndex)
+static GFxShapeBase *FUN_009639B0(const GFxFontDataCompactedSwf *self, UInt glyphIndex)
 {
     if (glyphIndex >= self->CompactedFont.GetNumGlyphs())
         return 0;
@@ -195,13 +411,13 @@ static GFxShapeCharacterDef *FUN_009639B0(const GFxFontDataCompactedSwf *self, U
         delete shape;
         shape = 0;
     }
-    return (GFxShapeCharacterDef *)shape;
+    return shape;
 }
 
 // Builds a GFxShapeNoStyles from a compacted GFX font glyph's contour/edge
 // data.
 // FUNCTION: 0x00963B50
-static GFxShapeCharacterDef *FUN_00963B50(const GFxFontDataCompactedGfx *self, UInt glyphIndex)
+static GFxShapeBase *FUN_00963B50(const GFxFontDataCompactedGfx *self, UInt glyphIndex)
 {
     if (glyphIndex >= self->CompactedFont.GetNumGlyphs())
         return 0;
@@ -241,18 +457,18 @@ static GFxShapeCharacterDef *FUN_00963B50(const GFxFontDataCompactedGfx *self, U
         delete shape;
         shape = 0;
     }
-    return (GFxShapeCharacterDef *)shape;
+    return shape;
 }
 
 // FUNCTION: 0x00964B90
-GFxShapeCharacterDef *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+GFxShapeBase *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
 {
     GUNUSED(glyphSize);
     return FUN_009639B0(this, glyphIndex);
 }
 
 // FUNCTION: 0x00964BA0
-GFxShapeCharacterDef *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+GFxShapeBase *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
 {
     GUNUSED(glyphSize);
     return FUN_00963B50(this, glyphIndex);

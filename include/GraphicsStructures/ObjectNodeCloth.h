@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 // Drafted by tools/gen_headers.py for GraphicsStructures::ObjectNodeCloth:
 // verify and fix; every line is from what matched files prove. sizeof 0x5C0
 // (structs.csv / matched files), 0 virtual slots own, 7 overrides.
@@ -9,7 +13,10 @@
 #include "Math/Sphere.h"
 #include <stddef.h>
 #include <utility>
-class NxMeshData;
+namespace Physics
+{
+struct MeshFootprint;
+}
 namespace D3DDriver
 {
 class D3DVertexStream;
@@ -29,10 +36,10 @@ namespace GraphicsStructures
 class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode
 {
   public:
-    virtual ~ObjectNodeCloth(); // 0x00564810 (deleting destructor 0x00564A90)
-    virtual void *GetName();    // override slot 10, 0x005B0F00
-    virtual void vf2C();        // override slot 11, 0x0055B420
-    virtual int GetKind();      // override slot 13, 0x00564940
+    virtual ~ObjectNodeCloth();                // 0x00564810 (deleting destructor 0x00564A90)
+    virtual void *GetName();                   // override slot 10, 0x005B0F00
+    virtual Graphics::IRenderableNode *vf2C(); // override slot 11, 0x0055B420
+    virtual int GetKind();                     // override slot 13, 0x00564940
     virtual void UpdateWorldTransform(void *, void *,
                                       void *);     // override slot 17, 0x005637B0
     virtual void CreatePhysicsActors(void *);      // override slot 21, 0x00565740
@@ -68,27 +75,26 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384,
     // 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
-    static void __stdcall CollectVertexRanges(void *elements, int *outOffset,
-                                              void *ranges); // 0x005651F0
     void CollectVertexRanges(VertexElement *elements, int *outOffset,
-                             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > *ranges);
-    bool CopyParentVertexData();                     // 0x005641B0
-    bool CreateDrawBatch(NxMeshData *meshData);      // 0x005650E0
-    bool CreateMaterialInstance(void *materialName); // 0x00563740
-    NxMeshData *CreateMeshData();                    // 0x005653A0
-    bool CreateRenderBuffers(NxMeshData *meshData);  // 0x00563D60
-    void DisableSimulation();                        // 0x00563590
-    void EnableSimulation();                         // 0x00563570
-    void FreeVertexDeclaration();                    // 0x00563720
+                             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > *ranges); // 0x005651F0
+    bool CopyParentVertexData();                                                                  // 0x005641B0
+    bool CreateDrawBatch(Physics::MeshFootprint *meshData);                                       // 0x005650E0
+    bool CreateMaterialInstance(void *materialName);                                              // 0x00563740
+    Physics::MeshFootprint *CreateMeshData();                                                     // 0x005653A0
+    bool CreateRenderBuffers(Physics::MeshFootprint *meshData);                                   // 0x00563D60
+    void DisableSimulation();                                                                     // 0x00563590
+    void EnableSimulation();                                                                      // 0x00563570
+    void FreeVertexDeclaration();                                                                 // 0x00563720
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.
     virtual void GetWorldTranslationXYZ(float *out);
     virtual bool slot1E();
-    virtual void *GetBoundingSphere();             // 0x00563780 (IRenderableNode slot at
-                                                   // +0x70, secondary table at +384)
-    ObjectNodeCloth(void *owner, void *blueprint); // 0x00564EB0
-    void ReleaseMeshData(NxMeshData *meshData);    // 0x00563630
-    void ReleaseRenderBuffers();                   // 0x005636D0
+    const Math::Sphere *GetBoundingSphere() const;          // 0x00563780
+    virtual void *GetBoundingSphere();                      // 0x00563780 (IRenderableNode slot at
+                                                            // +0x70, secondary table at +384)
+    ObjectNodeCloth(void *owner, void *blueprint);          // 0x00564EB0
+    void ReleaseMeshData(Physics::MeshFootprint *meshData); // 0x00563630
+    void ReleaseRenderBuffers();                            // 0x005636D0
     bool SetRestMesh(int unused, MeshChunk *prototype,
                      bool tearable);   // 0x00563550
     void SetWindEnabled(bool enabled); // 0x005635B0
@@ -107,11 +113,11 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     char pad_03F4[0xC];
     Math::Matrix4x4f simulationWorldMatrix; // +0x400
     unsigned int vertexStride;              // +0x440
-    bool unk444;                            // +0x444
-    bool unk445;                            // +0x445
+    bool simulationResultsPending;          // +0x444
+    bool hasUploadedSimulationResults;      // +0x445
     bool simulateGate;                      // +0x446 structs.csv
     bool simulationEnabled;                 // +0x447 structs.csv
-    bool unk448;                            // +0x448
+    bool simulationTransformChanged;        // +0x448
     char pad_0449[7];
     Math::Sphere clothBounds;                 // +0x450
     void *workingVertices;                    // +0x480
@@ -124,8 +130,9 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     char pad_0498[0x8];                       // +0x498 nothing proves a field here
     GraphicsStructures::ClothWind wind;       // +0x4A0 structs.csv
     Math::Matrix4x4f windWorldMatrix;         // +0x570
-    bool unk5B0, unk5B1;                      // +0x5B0
-    float unk5B4;                             // +0x5B4
+    bool unk5B0;                              // +0x5B0
+    bool beyondUpdateDistance;                // +0x5B1
+    float windDeltaTime;                      // +0x5B4
     static float s_updateDistanceSq;
 };
 } // namespace GraphicsStructures
@@ -148,9 +155,8 @@ typedef char GraphicsStructures__ObjectNodeCloth_off_simulationWorldMatrix
     [offsetof(GraphicsStructures::ObjectNodeCloth, simulationWorldMatrix) == 0x400 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_vertexStride
     [offsetof(GraphicsStructures::ObjectNodeCloth, vertexStride) == 0x440 ? 1 : -1];
-typedef char
-    GraphicsStructures__ObjectNodeCloth_off_unk445[offsetof(GraphicsStructures::ObjectNodeCloth, unk445) == 0x445 ? 1
-                                                                                                                  : -1];
+typedef char GraphicsStructures__ObjectNodeCloth_off_hasUploadedSimulationResults
+    [offsetof(GraphicsStructures::ObjectNodeCloth, hasUploadedSimulationResults) == 0x445 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulateGate
     [offsetof(GraphicsStructures::ObjectNodeCloth, simulateGate) == 0x446 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulationEnabled

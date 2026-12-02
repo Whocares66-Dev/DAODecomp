@@ -142,7 +142,7 @@ class GameModeExplore : public GameMode
                                                   // erroneously has 0 params __stdcall(void *this))
     int AttackTargetById(int id);                 // 0x0070C970
     void BeginDragSelect();                       // 0x0070BDB0
-    void BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5,
+    void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5,
                               ECBase::ECString a6);                    // 0x0070BB70
     void BeginTargeting(int ability, int caster, int item);            // 0x0070BA30
     bool CanMoveTo(void *param);                                       // 0x0070C840
@@ -150,14 +150,12 @@ class GameModeExplore : public GameMode
     void CheckTargeting();                                             // 0x00711E80
     void ClearAllGlow();                                               // 0x0070D410
     void ClearCursorLookTarget();                                      // 0x0070BF00
-    void DeliverTargetEvent(int targetId, void *point);                // 0x0070D8D0
     void EndTargeting();                                               // 0x007113F0
     void FlagSteeringReset();                                          // 0x0070AB00
     bool ForwardMessageToParty(void *message);                         // 0x0070B9E0
     bool HandleMessage_SelectHostileUnderCursorMessage(void *message); // 0x00712DE0
     bool HandleMessage_ToggleTacticalCameraMessage(void *message);     // 0x00722AE0
     GameModeExplore(int a, void *b);                                   // 0x00713920
-    int GetAimTargetType();                                            // 0x0070ABE0
     int GetHostileTargetOfCreature(void *creature);                    // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);                          // 0x00710B60
     static void GetObjectCursorName(CCObject *volatile obj,
@@ -259,7 +257,6 @@ class GameModeExplore : public GameMode
     void RegisterHandler_ToggleHoldPartyMessage();                                      // 0x0070E180
     void RegisterHandler_ToggleRunWalkMessage();                                        // 0x0070DF40
     void RegisterHandler_ToggleTacticalCameraMessage();                                 // 0x0070DFD0
-    void ResetAbilityTargeting();                                                       // 0x0070AB60
     void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1,
                                 unsigned char param_2); // 0x0070C900
     void SetHoverObject(int param_1);                   // 0x0070C040
@@ -291,9 +288,9 @@ class GameModeExplore : public GameMode
     float unkB4;                     // +0xB4
     float unkB8;                     // +0xB8
     ObjectId controlledAttackTarget; // +0xBC structs.csv
-    float unkC0;                     // +0xC0
-    unsigned char unkC4;             // +0xC4
-    float unkC8;                     // +0xC8
+    float colorFadeTimer;            // +0xC0
+    unsigned char colorFadeActive;   // +0xC4
+    float colorFadeStart;            // +0xC8
     ObjectId cursorObject;           // +0xCC structs.csv
     World::RaycastHit *cursorHit;    // +0xD0 structs.csv
     bool groundWalkable;             // +0xD4
@@ -360,9 +357,9 @@ typedef char GameModeExplore_off_unkB4[offsetof(GameModeExplore, unkB4) == 0xB4 
 typedef char GameModeExplore_off_unkB8[offsetof(GameModeExplore, unkB8) == 0xB8 ? 1 : -1];
 typedef char
     GameModeExplore_off_controlledAttackTarget[offsetof(GameModeExplore, controlledAttackTarget) == 0xBC ? 1 : -1];
-typedef char GameModeExplore_off_unkC0[offsetof(GameModeExplore, unkC0) == 0xC0 ? 1 : -1];
-typedef char GameModeExplore_off_unkC4[offsetof(GameModeExplore, unkC4) == 0xC4 ? 1 : -1];
-typedef char GameModeExplore_off_unkC8[offsetof(GameModeExplore, unkC8) == 0xC8 ? 1 : -1];
+typedef char GameModeExplore_off_unkC0[offsetof(GameModeExplore, colorFadeTimer) == 0xC0 ? 1 : -1];
+typedef char GameModeExplore_off_unkC4[offsetof(GameModeExplore, colorFadeActive) == 0xC4 ? 1 : -1];
+typedef char GameModeExplore_off_unkC8[offsetof(GameModeExplore, colorFadeStart) == 0xC8 ? 1 : -1];
 typedef char GameModeExplore_off_cursorObject[offsetof(GameModeExplore, cursorObject) == 0xCC ? 1 : -1];
 typedef char GameModeExplore_off_cursorHit[offsetof(GameModeExplore, cursorHit) == 0xD0 ? 1 : -1];
 typedef char GameModeExplore_off_groundWalkable[offsetof(GameModeExplore, groundWalkable) == 0xD4 ? 1 : -1];

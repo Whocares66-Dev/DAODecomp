@@ -8,6 +8,7 @@
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DViewport.h"
+#include "ECBase/ECString.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include <math.h>
@@ -41,19 +42,21 @@ void Graphics::GraphicsDriver::PresentSurfaceRect(void *surface, int a, int b, i
 }
 
 // FUNCTION: 0x0053A820
-void Graphics::GraphicsDriver::vfunction68(void *object)
+void Graphics::GraphicsDriver::ApplyViewport(void *object)
 {
     static_cast<D3DDriver::D3DViewport *>(object)->Apply();
 }
 
 // FUNCTION: 0x0053A830
-void Graphics::GraphicsDriver::vfunction69(void *object, int arg)
+int Graphics::GraphicsDriver::vfunction69(
+    void *object, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     // The executable identifies the operation by slot 10. The object's interface
     // is still unnamed.
-    typedef void(__thiscall * ObjectOperation)(void *, int);
+    typedef int(__thiscall * ObjectOperation)(
+        void *, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &);
     ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
-    operations[10](object, arg);
+    return operations[10](object, name);
 }
 
 // FUNCTION: 0x0053A850
@@ -62,10 +65,11 @@ void Graphics::GraphicsDriver::SetTexture(void *texture, int stage)
     static_cast<TextureInternal *>(texture)->BindToStage(stage);
 }
 
+// Slot 72; slot 70 (vfunction70, a shader's slot 2) compiles to the same body.
 // FUNCTION: 0x0053A870
-void Graphics::GraphicsDriver::vfunction70(void *object, int stage)
+void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
 {
-    static_cast<TextureInternal *>(object)->BindToStageIfValid(stage);
+    static_cast<TextureInternal *>(texture)->BindToStageIfValid(sampler);
 }
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
@@ -177,7 +181,43 @@ void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
     delete static_cast<GraphicsStructures::FontGlyphBatch *>(batch);
 }
 
+// FUNCTION: 0x0053AC70
+void Graphics::GraphicsDriver::SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode,
+                                          Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous)
+{
+    const wchar_t *name = path.c_str();
+    swapChain->SaveToFile(name, format, mode, rect, info, asynchronous, -1);
+}
+
+// FUNCTION: 0x0053ACD0
+void Graphics::GraphicsDriver::SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format,
+                                               Rect rect, ECFileAccess::ImageTextInfo *info)
+{
+    const wchar_t *name = path.c_str();
+    target->SaveToFile(name, format, rect, info);
+}
+
 // FUNCTION: 0x00868140
 Graphics::GraphicsDriver::~GraphicsDriver()
 {
+}
+
+// FUNCTION: 0x00868150
+bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, int)
+{
+    return false;
+}
+
+// FUNCTION: 0x0053AA00
+void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, unsigned int size, unsigned int flags)
+{
+    D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
+    if ((flags & 2) != 0 && !stream->t.flag)
+    {
+        stream->t.c = flags;
+        stream->t.a = size;
+        stream->t.b = offset;
+        return stream->GetShadowCopy() + offset;
+    }
+    return stream->Lock(offset, size, flags);
 }

@@ -81,7 +81,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
         CutscenePlayer *player = actor->player;
         if (player->state == 5)
         {
-            if (player->clock < stop && !player->field_0x118)
+            if (player->clock < stop && !player->seekMode)
             {
                 float d = player->clock - start;
                 unk48 = unk28->Start(0, true);

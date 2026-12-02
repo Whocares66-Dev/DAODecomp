@@ -1,4 +1,5 @@
 #include "ECResMan/DirectorySource.h"
+#include "ECBase/ECListDirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/FileAccess.h"
@@ -12,7 +13,7 @@ template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 template <> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {
 }
 
@@ -113,7 +114,7 @@ void *DirectorySource::Find(void *name)
     key = &lowerName;
     Resource **slot = map.Find(key);
     Resource *result = *slot;
-    if (result != 0 && result->unk3A != 0)
+    if (result != 0 && result->markedForRemoval != 0)
     {
         result = 0;
     }
@@ -127,7 +128,7 @@ bool DirectorySource::Remove(void *name)
     Resource *entry = static_cast<Resource *>(Find(name));
     if (entry != 0)
     {
-        entry->unk3A = 1;
+        entry->markedForRemoval = 1;
         if (entry->referenceCount == 0)
         {
             ECBase::ECString *key = static_cast<ECBase::ECString *>(name);
@@ -321,6 +322,66 @@ void DirectorySource::Reindex(unsigned int unused)
         Manager()->IndexSourceByType(this);
     }
     unk8C = 0;
+}
+
+// FUNCTION: 0x004CFDD0
+bool DirectorySource::Empty(bool a, bool b)
+{
+    bool result = true;
+    bool isOpen = open;
+    if (isOpen)
+    {
+        if (b == true && watchFlag == true)
+        {
+            if (Lock(true))
+            {
+                unsigned int changes = 0;
+                if (child90)
+                {
+                    unk8C = reinterpret_cast<int>(child90->PollDirectoryChanges(&changes));
+                    if (unk8C)
+                        Reindex(changes);
+                }
+                if (!a)
+                {
+                    unk8C = reinterpret_cast<int>(child90->PollDirectoryChanges(&changes));
+                    if (unk8C)
+                        Reindex(changes);
+                    if (field0xC0 == true)
+                    {
+                        ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+                        if (ECFileAccess::FindAllFiles(&folder, &files, false) == true)
+                        {
+                            ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
+                            files.front(&cursor);
+                            while (cursor.second)
+                            {
+                                if (files.ValueOrDefault(&cursor).unk2C == true)
+                                {
+                                    ECBase::ECString path = name + files.ValueOrDefault(&cursor).name;
+                                    path.append(L"\\");
+                                    if (!children.Contains(path))
+                                    {
+                                        Manager()->AddSource(&path, true, (int)priority, 0, 0, 0, 0);
+                                        children.push_back(path);
+                                    }
+                                }
+                                files.GetNext(&cursor);
+                            }
+                        }
+                    }
+                }
+                if (closed)
+                    Close();
+                Unlock();
+            }
+        }
+    }
+    else
+    {
+        result = open;
+    }
+    return result;
 }
 
 // FUNCTION: 0x004D00C0

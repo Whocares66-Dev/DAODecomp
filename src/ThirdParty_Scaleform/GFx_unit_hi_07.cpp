@@ -1,10 +1,8 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <stddef.h>
 #include <string.h>
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned) throw();
-}
 struct RefObj
 {
     int unk0[3];
@@ -452,10 +450,6 @@ Value *__fastcall FUN_009A9CE0(Value *self, void *, const Value *other)
 #include <string.h>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct StringData
 {
     int unk0, unk4;
@@ -556,49 +550,8 @@ template <> void TextStyleParserHandler<char>::FUN_009AA9E0(Token *token, Args *
 
 #include <windows.h>
 #include <string.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
-struct Data
-{
-    unsigned length, capacity;
-    volatile LONG refs;
-};
-typedef struct
-{
-    Data *data;
-    void FUN_0090F320(const char *, unsigned);
-} StringTemp;
-static struct
-{
-    void FUN_009ABDD0(int, StringTemp *);
-    // Constructs a temporary string and passes it to the wrapped operation.
-    // From src/ThirdParty_Scaleform/0x009ABE90_FUN_009ABE90.cpp
-    // FUNCTION: 0x009ABE90
-    void FUN_009ABE90(int a, const char *s, unsigned len)
-    {
-        unsigned n = len;
-        if (n == (unsigned)-1)
-            n = strlen(s);
-        StringTemp *temp = (StringTemp *)&len;
-        temp->FUN_0090F320(s, n);
-        FUN_009ABDD0(a, temp);
-        Data *p = temp->data;
-        if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-            GMemory::Free(p);
-    }
-} object;
-void use(int a, const char *s, unsigned n)
-{
-    object.FUN_009ABE90(a, s, n);
-}
 
 #include <windows.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GValue
 {
     int type;
@@ -739,25 +692,6 @@ GASExternalInterface::GASExternalInterface(Input *input) : GASObject(0)
         ref->unk8->unk4(ref, 0);
 }
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    GArrayDataBase() : data(0), size(0), capacity(0)
-    {
-    }
-    void *operator new(unsigned int n)
-    {
-        return GMemory::Alloc(n);
-    }
-    void Resize(unsigned);
-};
 class GTextureImplNode
 {
   public:
@@ -780,15 +714,15 @@ void GTextureImplNode::FUN_00A27730(void *value)
             unk18 = a;
             if (!a)
                 return;
-            unsigned n = a->size + 1;
+            unsigned n = a->Size + 1;
             a->Resize(n);
-            a->data[n - 1] = value;
+            a->Data[n - 1] = value;
             unk14 = true;
         }
         GArrayDataBase<void *> *a = unk18;
-        unsigned n = a->size + 1;
+        unsigned n = a->Size + 1;
         a->Resize(n);
-        a->data[n - 1] = value;
+        a->Data[n - 1] = value;
     }
     else
         unk18 = (GArrayDataBase<void *> *)value;

@@ -10,6 +10,9 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxIMEManager.h"
+#include "gfx/GFxLoadVars.h"
+#include <math.h>
 #include <stdlib.h>
 
 void FUN_009BDBA0(const GASFnCall &);
@@ -513,6 +516,255 @@ template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t) const;
 
+#include "gfx/GFxPlayerImpl.h"
+#include <float.h>
+#include <limits.h>
+
+// Selects a tab stop or the nearest focus rectangle in the requested direction.
+// FUNCTION: 0x00952940
+void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const GFxSpecialKeysState &modifiers,
+                                   ProcessFocusKeyInfo *info)
+{
+    if (event != GFxEvent::KeyDown)
+        return;
+    if (key != GFxKey::Tab)
+    {
+        if (!IsShowingRect && !info->unk1A)
+            return;
+        if (key != GFxKey::Left && key != GFxKey::Right && key != GFxKey::Up && key != GFxKey::Down)
+            return;
+    }
+
+    FUN_00952810(info);
+    int count = (int)unkAB8.size();
+    if (key == GFxKey::Tab)
+    {
+        if (modifiers.IsShiftPressed())
+        {
+            if (--info->CurFocusIdx < 0)
+                info->CurFocusIdx = count - 1;
+        }
+        else if (++info->CurFocusIdx >= count)
+        {
+            info->CurFocusIdx = 0;
+        }
+        SetDirtyFlag();
+    }
+    else if (info->CurFocusIdx > -1 && info->CurFocused &&
+             (info->CurFocused->IsFocusRectEnabled() || AlwaysEnableFocusArrowKeys.IsTrue()))
+    {
+        GMatrix2D matrix = info->CurFocused->GetLevelMatrix();
+        GRectF source = matrix.EncloseTransform(info->CurFocused->GetFocusRect());
+        if (info->PreviousKey == key)
+        {
+            if (key == GFxKey::Up || key == GFxKey::Down)
+            {
+                source.Left = info->PreviousRect.Left;
+                source.Right = info->PreviousRect.Right;
+            }
+            else if (key == GFxKey::Right || key == GFxKey::Left)
+            {
+                source.Top = info->PreviousRect.Top;
+                source.Bottom = info->PreviousRect.Bottom;
+            }
+        }
+        else
+        {
+            info->PreviousRect = source;
+            info->PreviousKey = key;
+        }
+        GRectF best;
+        if (key == GFxKey::Right || key == GFxKey::Left)
+        {
+            SetDirtyFlag();
+            int index = info->CurFocusIdx;
+            best.Left = best.Right = key == GFxKey::Right ? Float(INT_MAX) : Float(INT_MIN);
+            best.Top = best.Bottom = Float(INT_MAX);
+            bool foundProjected = false;
+            if (count - 1 > 0)
+            {
+                int remaining = count - 1;
+                do
+                {
+                    if (key == GFxKey::Right)
+                        ++index;
+                    else
+                        --index;
+                    if (index >= count)
+                        index = 0;
+                    else if (index < 0)
+                        index = count - 1;
+                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GMatrix2D level;
+                    character->GetLevelMatrix(&level);
+                    GRectF rect = level.EncloseTransform(character->GetFocusRect());
+                    bool projected = false;
+                    if (key == GFxKey::Right)
+                    {
+                        if (rect.Intersects(GRectF(source.Right + 1.0, source.Top, FLT_MAX, source.Bottom)))
+                            projected = true;
+                    }
+                    else
+                    {
+                        if (rect.Intersects(GRectF(FLT_MIN, source.Top, source.Left - 1.0, source.Bottom)))
+                            projected = true;
+                    }
+                    if (projected)
+                    {
+                        if (!foundProjected)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                            foundProjected = true;
+                            continue;
+                        }
+                    }
+                    else if (foundProjected)
+                        continue;
+                    GPointF delta, previous;
+                    if (key == GFxKey::Right)
+                    {
+                        GPointF origin(source.Right, source.Top + source.Height() * 0.5);
+                        GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                        GPointF oldCenter(best.Left + best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                        delta = nextCenter;
+                        delta.x -= origin.x;
+                        delta.y -= origin.y;
+                        previous = oldCenter;
+                        previous.x -= origin.x;
+                        previous.y -= origin.y;
+                        if (delta.x <= 0)
+                            continue;
+                    }
+                    else
+                    {
+                        GPointF origin(source.Left, source.Top + source.Height() * 0.5);
+                        GPointF nextCenter(rect.Right - rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                        GPointF oldCenter(best.Right - best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                        delta = nextCenter;
+                        delta.x -= origin.x;
+                        delta.y -= origin.y;
+                        previous = oldCenter;
+                        previous.x -= origin.x;
+                        previous.y -= origin.y;
+                        if (delta.x >= 0)
+                            continue;
+                    }
+                    const double candidateY = delta.y;
+                    const double candidateX = delta.x;
+                    const double previousY = previous.y;
+                    const double previousX = previous.x;
+                    if (candidateX * candidateX + candidateY * candidateY <
+                        previousX * previousX + previousY * previousY)
+                    {
+                        info->CurFocusIdx = index;
+                        best = rect;
+                    }
+                } while (--remaining);
+            }
+        }
+        else if (key == GFxKey::Up || key == GFxKey::Down)
+        {
+            SetDirtyFlag();
+            int index = info->CurFocusIdx;
+            best.Bottom = best.Right = 0;
+            best.Left = Float(INT_MAX);
+            best.Top = key == GFxKey::Down ? Float(INT_MAX) : Float(INT_MIN);
+            bool foundProjected = false;
+            if (count - 1 > 0)
+            {
+                int remaining = count - 1;
+                do
+                {
+                    if (key == GFxKey::Down)
+                        ++index;
+                    else
+                        --index;
+                    if (index >= count)
+                        index = 0;
+                    else if (index < 0)
+                        index = count - 1;
+                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GMatrix2D level = character->GetLevelMatrix();
+                    GRectF rect = level.EncloseTransform(character->GetFocusRect());
+                    bool projected = false;
+                    if (key == GFxKey::Down)
+                    {
+                        if (rect.Intersects(GRectF(source.Left, source.Bottom + 1.0, source.Right, FLT_MAX)))
+                            projected = true;
+                    }
+                    else
+                    {
+                        if (rect.Intersects(GRectF(source.Left, FLT_MIN, source.Right, source.Top - 1.0)))
+                            projected = true;
+                    }
+                    if (projected)
+                    {
+                        if (!foundProjected)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                            foundProjected = true;
+                            continue;
+                        }
+                    }
+                    else if (foundProjected)
+                        continue;
+                    // Ignore off-strip candidates that overlap the source only on the vertical axis.
+                    if (!(((source.Top >= rect.Top && source.Top <= rect.Bottom) ||
+                           (source.Top <= rect.Top && source.Bottom >= rect.Top)) &&
+                          (source.Right < rect.Left || source.Left > rect.Right) && !projected))
+                    {
+                        GPointF delta, previous;
+                        if (key == GFxKey::Up)
+                        {
+                            GPointF origin(source.Left + source.Width() * 0.5, source.Top);
+                            GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Bottom - rect.Height() * 0.5);
+                            GPointF oldCenter(best.Left + best.Width() * 0.5, best.Bottom - best.Height() * 0.5);
+                            delta = nextCenter;
+                            delta.x -= origin.x;
+                            delta.y -= origin.y;
+                            previous = oldCenter;
+                            previous.x -= origin.x;
+                            previous.y -= origin.y;
+                            if (delta.y >= 0)
+                                continue;
+                        }
+                        else
+                        {
+                            GPointF origin(source.Left + source.Width() * 0.5, source.Bottom);
+                            GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                            GPointF oldCenter(best.Left + best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                            delta = nextCenter;
+                            delta.x -= origin.x;
+                            delta.y -= origin.y;
+                            previous = oldCenter;
+                            previous.x -= origin.x;
+                            previous.y -= origin.y;
+                            if (delta.y <= 0)
+                                continue;
+                        }
+                        const double candidateY = delta.y;
+                        const double candidateX = delta.x;
+                        const double previousY = previous.y;
+                        const double previousX = previous.x;
+                        if (candidateX * candidateX + candidateY * candidateY <
+                            previousX * previousX + previousY * previousY)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                        }
+                    }
+                } while (--remaining);
+            }
+        }
+    }
+    if (info->CurFocusIdx >= 0 && info->CurFocusIdx < count)
+        info->CurFocused = unkAB8[info->CurFocusIdx];
+    else
+        info->CurFocused = 0;
+}
+
 // FUNCTION: 0x009536D0 std::ghash_set<GFxMovieRoot::StickyVarNode>::clear
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::clear();
 
@@ -538,9 +790,9 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
         if (pqueueEntry->URL.GetLength())
         {
             pentryMT = new GFxLoadQueueEntryMT_LoadXML(pqueueEntry, this);
-            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ToObject())
+            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject())
             {
-                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ToObject();
+                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject();
                 GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
                 while (pcur)
                 {
@@ -555,9 +807,9 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
         if (pqueueEntry->URL.GetLength())
         {
             pentryMT = new GFxLoadQueueEntryMT_LoadCSS(pqueueEntry, this);
-            if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ToObject())
+            if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ASObj.ToObject())
             {
-                GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ToObject();
+                GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ASObj.ToObject();
                 GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
                 while (pcur)
                 {
@@ -760,6 +1012,45 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &, size_t);
 
+// FUNCTION: 0x00955340
+bool GFxMovieRoot::SetLevelMovie(SInt level, GFxSprite *psprite)
+{
+    // Levels are kept sorted; a level already taken is refused.
+    UInt i;
+    for (i = 0; i < MovieLevels.size(); i++)
+    {
+        if (MovieLevels[i].Level >= level)
+        {
+            if (MovieLevels[i].Level == level)
+                return false;
+            break;
+        }
+    }
+
+    LevelClipsChanged = true;
+    LevelInfo info;
+    info.Level = level;
+    info.pSprite = psprite;
+    MovieLevels.insert(i, info);
+    psprite->OnInsertionAsLevel(level);
+
+    if (level == 0)
+    {
+        pLevel0Movie = psprite;
+        pLevel0Def = psprite->GetResourceMovieDef();
+        pSharedState->SetDelegate(pLevel0Def->pSharedState);
+        FrameTime = 1.0f / pLevel0Def->GetFrameRate();
+        if (!ViewportSet)
+        {
+            GFxMovieDefImpl *pdef = psprite->GetResourceMovieDef();
+            SetViewport(GViewport((SInt)pdef->GetWidth(), (SInt)pdef->GetHeight(), 0, 0, (SInt)pdef->GetWidth(),
+                                  (SInt)pdef->GetHeight()));
+        }
+    }
+    MouseSupportEnabled = true;
+    return true;
+}
+
 // FUNCTION: 0x009558B0
 GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
 {
@@ -781,6 +1072,38 @@ GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
     return psprite;
 }
 
+// FUNCTION: 0x00955E30
+void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen)
+{
+    if (pentry->LoadVarsHolder.ToObject(NULL))
+    {
+        GASLoadVarsObject *ploadVars = static_cast<GASLoadVarsObject *>(pentry->LoadVarsHolder.ToObject(NULL));
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASString str = penv->CreateString(data);
+        ploadVars->SetLoadedBytes(GASNumber(fileLen));
+        ploadVars->NotifyOnData(penv, str);
+    }
+    else
+    {
+        GPtr<GFxASCharacter> ptarget;
+        if (pentry->Level == -1)
+            ptarget = pentry->pCharacter->ResolveCharacter(this);
+        else
+        {
+            ptarget = GetLevelMovie(pentry->Level);
+            if (!ptarget)
+            {
+                ptarget = *CreateEmptySprite(pls, pentry->Level);
+                if (!ptarget)
+                    return;
+            }
+        }
+        if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
+            ((GASLoadVarsObject *)ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
+        GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
+    }
+}
+
 // FUNCTION: 0x009559F0
 int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
 {
@@ -795,6 +1118,21 @@ int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t);
+
+// FUNCTION: 0x0094DDD0 GFxCharacter::GetLevelMatrix
+
+// FUNCTION: 0x0094E570
+GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::FindEntry(Priority prio, const ActionEntry &entry)
+{
+    ActionEntry *pentry = Entries[prio].pActionRoot;
+    while (pentry)
+    {
+        if (*pentry == entry)
+            return pentry;
+        pentry = pentry->pNextEntry;
+    }
+    return 0;
+}
 
 // FUNCTION: 0x00955F90
 GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
@@ -966,7 +1304,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
         }
     }
 
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
         ok = FUN_00950A90(name, alias, &value, count);
@@ -992,10 +1330,10 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format
     GASValue value;
     va_list args;
     va_start(args, format);
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-        ok = FUN_0094E9A0(name, alias, &value, format, args);
+        ok = InvokeAlias(name, *alias, &value, format, args);
     else
         ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
     va_end(args);
@@ -1015,10 +1353,10 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
     {
         GFxDoublePrecisionGuard precision;
         GASValue value;
-        void *alias;
+        InvokeAliasInfo *alias;
         bool ok;
         if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-            ok = FUN_0094E9A0(name, alias, &value, format, args);
+            ok = InvokeAlias(name, *alias, &value, format, args);
         else
             ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
 
@@ -1265,6 +1603,368 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
                 pmcl->NotifyOnLoadError(penv, pnewChar, "Unknown error", 0);
         }
     }
+}
+
+void __fastcall FUN_0099ED50(GFxFontManager *fontManager);
+
+// FUNCTION: 0x00959590
+Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
+{
+    if (!MovieLevels.size())
+        return pLevel0Def ? (1.0f / pLevel0Def->GetFrameRate()) : 0.0f;
+
+    GFxDoublePrecisionGuard precisionGuard;
+
+    if (deltaT < 0.0f)
+        deltaT = 0.0f;
+
+    AdvanceCalled = true;
+
+    GPtr<GFxActionControl> pac;
+    GFxState *pstates[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    static const GFxState::StateType stateQuery[9] = {GFxState::State_UserEventHandler,
+                                                      GFxState::State_FSCommandHandler,
+                                                      GFxState::State_ExternalInterface,
+                                                      GFxState::State_ActionControl,
+                                                      GFxState::State_Log,
+                                                      GFxState::State_FontLib,
+                                                      GFxState::State_FontMap,
+                                                      GFxState::State_FontProvider,
+                                                      GFxState::State_Translator};
+
+    pSharedState->GetStatesAddRef(pstates, stateQuery, 9);
+    pUserEventHandler = *(GFxUserEventHandler *)pstates[0];
+    pFSCommandHandler = *(GFxFSCommandHandler *)pstates[1];
+    pExtIntfHandler = *(GFxExternalInterface *)pstates[2];
+    pac = *(GFxActionControl *)pstates[3];
+    pCachedLog = *(GFxLog *)pstates[4];
+
+    UByte fontChanges;
+    {
+        GPtr<GFxFontLib> pfontLib = *(GFxFontLib *)pstates[5];
+        GPtr<GFxFontMap> pfontMap = *(GFxFontMap *)pstates[6];
+        GPtr<GFxFontProvider> pfontProvider = *(GFxFontProvider *)pstates[7];
+        GPtr<GFxTranslator> ptranslator = *(GFxTranslator *)pstates[8];
+        fontChanges =
+            GFxFontManager::UpdateFontStates(pFontManagerStates, pfontLib, pfontMap, pfontProvider, ptranslator);
+    }
+
+    CachedLogFlag = 1;
+
+    if (pac)
+    {
+        VerboseAction = (pac->GetActionFlags() & GFxActionControl::Action_Verbose) != 0;
+        SuppressActionErrors = (pac->GetActionFlags() & GFxActionControl::Action_ErrorSuppress) != 0;
+        LogRootFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LogRootFilenames) != 0;
+        LogLongFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LongFilenames) != 0;
+        LogChildFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LogChildFilenames) != 0;
+    }
+    else
+    {
+        VerboseAction = 0;
+        SuppressActionErrors = 0;
+        LogRootFilenames = 0;
+        LogLongFilenames = 0;
+        LogChildFilenames = 0;
+    }
+
+    GFxMovieDefRootNode *pdefNode = RootMovieDefNodes.GetFirst();
+    while (!RootMovieDefNodes.IsNull(pdefNode))
+    {
+        if (!pdefNode->ImportFlag)
+        {
+            pdefNode->BytesLoaded = pdefNode->pDefImpl->GetBytesLoaded();
+            pdefNode->LoadingFrame = pdefNode->pDefImpl->GetLoadingFrame();
+        }
+        if (fontChanges)
+            FUN_0099ED50(pdefNode->pFontManager);
+        pdefNode = pdefNode->pNext;
+    }
+
+    if (fontChanges)
+    {
+        for (UInt movieIndex = 0; movieIndex < (UInt)MovieLevels.size(); movieIndex++)
+            MovieLevels[movieIndex].pSprite->vf9C(fontChanges);
+    }
+
+    if (pLevel0Movie->GetLoadingFrame() == 0)
+    {
+        CachedLogFlag = 0;
+        return 0;
+    }
+
+    if (LevelClipsChanged && pLevel0Movie->GetLoadingFrame() > 0)
+    {
+        LevelClipsChanged = false;
+        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+            MovieLevels[movieIndex - 1].pSprite->ExecuteFrame0Events();
+
+        DoActions();
+        ProcessLoadQueue();
+    }
+
+    TimeElapsed += deltaT;
+    TimeRemainder += deltaT;
+
+    Float minDelta = FrameTime;
+
+    if (IntervalTimers.size() > 0)
+    {
+        UPInt i, n;
+        UInt needCompress = 0;
+        for (i = 0, n = IntervalTimers.size(); i < n; ++i)
+        {
+            if (IntervalTimers[i] && IntervalTimers[i]->IsActive())
+            {
+                IntervalTimers[i]->Invoke(this, FrameTime);
+
+                Float delta = IntervalTimers[i]->GetNextInvokeTime() - TimeElapsed;
+                if (delta < minDelta)
+                    minDelta = delta;
+            }
+            else
+                ++needCompress;
+        }
+        if (needCompress)
+        {
+            n = IntervalTimers.size();
+            UInt j;
+            for (i = j = 0; i < n; ++i)
+            {
+                if (!IntervalTimers[j] || !IntervalTimers[j]->IsActive())
+                {
+                    delete IntervalTimers[j];
+                    IntervalTimers.remove(j);
+                }
+                else
+                    ++j;
+            }
+        }
+    }
+
+    if (pLevel0Movie)
+    {
+        ProcessFocusKeyInfo focusKeyInfo;
+        GPtr<GFxASCharacter> curFocused = LastFocused;
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASStringContext *stringContext = penv->GetSC();
+        UInt updatedMask = 0;
+        UInt allMask = (1u << MouseCursorCount) - 1;
+
+        while (!unkF8.IsEmpty())
+        {
+            const GFxInputEventsQueue::Entry *pev = unkF8.Pop();
+            if (pev->Type == GFxInputEventsQueue::Entry::KeyEvent)
+            {
+                int keyMask = 0;
+                if (pev->Key.KeyCode != 0)
+                {
+                    GFxEventId::IdCode eventIdCode;
+                    GFxEvent::EventType event;
+                    if (pev->Key.Down)
+                    {
+                        eventIdCode = GFxEventId::Event_KeyDown;
+                        event = GFxEvent::KeyDown;
+                    }
+                    else
+                    {
+                        eventIdCode = GFxEventId::Event_KeyUp;
+                        event = GFxEvent::KeyUp;
+                    }
+                    GFxEventId eventId((UByte)eventIdCode, pev->Key.KeyCode, pev->Key.AsciiCode, pev->Key.CharCode);
+                    eventId.SpecialKeysState = GFxSpecialKeysState(pev->Key.Flags);
+
+                    for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                        MovieLevels[movieIndex - 1].pSprite->PropagateKeyEvent(eventId, &keyMask);
+
+                    pKeyboardState->NotifyListeners(stringContext, pev->Key.KeyCode, pev->Key.AsciiCode,
+                                                    pev->Key.CharCode, event);
+
+                    if (!DisableFocusKeys.IsTrue())
+                        ProcessFocusKey(pev->Key.KeyCode, event, eventId.SpecialKeysState, &focusKeyInfo);
+                }
+                else if (pev->Key.CharCode != 0)
+                {
+                    if (curFocused)
+                        curFocused->OnCharEvent(pev->Key.CharCode);
+                }
+            }
+            else if (pev->Type == GFxInputEventsQueue::Entry::MouseEvent)
+            {
+                UInt mouseIndex = pev->Mouse.Index;
+                updatedMask |= 1u << mouseIndex;
+                MouseState[mouseIndex].FUN_009516A0(pev);
+
+                GPointF mousePos(pev->Mouse.X, pev->Mouse.Y);
+                GPtr<GFxASCharacter> ptopMouseCharacter = GetTopMostEntity(mousePos, false, 0);
+                MouseState[mouseIndex].SetActiveEntity(ptopMouseCharacter);
+                UInt buttonsState = MouseState[mouseIndex].CurButtonsState;
+
+                if (pev->Mouse.Buttons != 0)
+                {
+                    GPtr<GFxIMEManager> pIMEManager = GetIMEManager();
+                    if (pIMEManager)
+                    {
+                        if (pIMEManager->IsMovieActive(this))
+                        {
+                            if (pev->Mouse.IsButtonDown())
+                                pIMEManager->OnMouseDown(this, buttonsState, ptopMouseCharacter);
+                            else
+                                pIMEManager->OnMouseUp(this, buttonsState, ptopMouseCharacter);
+                        }
+                    }
+                }
+
+                GFxEventId::IdCode buttonEvent = GFxEventId::Event_Invalid;
+                if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                    buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
+
+                for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                {
+                    GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+                    if (buttonEvent != 0)
+                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, (UInt8)mouseIndex));
+                    if (MouseState[mouseIndex].unk2C_3)
+                        pmovie->PropagateMouseEvent(
+                            GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, (UInt8)mouseIndex));
+                }
+
+                if (MouseState[mouseIndex].unk2C_3 && !DisableFocusAutoRelease.IsTrue())
+                    HideFocusRect();
+
+                if (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)
+                {
+                    if (ptopMouseCharacter)
+                        ptopMouseCharacter->OnMouseWheelEvent(pev->Mouse.Wheel);
+                }
+
+                if (pASMouseListener && !pASMouseListener->IsEmpty() &&
+                    (MouseState[mouseIndex].unk2C_3 || pev->Mouse.Buttons != 0 ||
+                     (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)))
+                {
+                    bool extensions = penv->CheckExtensions();
+                    if (MouseState[mouseIndex].unk2C_3)
+                        pASMouseListener->OnMouseMove(penv, mouseIndex);
+                    if ((pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel) || pev->Mouse.Buttons != 0)
+                    {
+                        GPointF pos(pev->Mouse.X, pev->Mouse.Y);
+                        GPtr<GFxASCharacter> ptop = GetTopMostEntity(pos, true, 0);
+                        if (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)
+                            pASMouseListener->OnMouseWheel(penv, mouseIndex, pev->Mouse.Wheel, ptop);
+                        if (pev->Mouse.Buttons != 0)
+                        {
+                            for (UInt mask = 1, buttonId = 1; (mask & 0xFFFF) != 0; mask <<= 1, ++buttonId)
+                            {
+                                if (pev->Mouse.Buttons & mask)
+                                {
+                                    if (pev->Mouse.IsButtonDown())
+                                        pASMouseListener->OnMouseDown(penv, mouseIndex, buttonId, ptop);
+                                    else
+                                        pASMouseListener->OnMouseUp(penv, mouseIndex, buttonId, ptop);
+                                }
+                                if (!extensions)
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                FUN_00958050(mouseIndex, ptopMouseCharacter);
+
+                if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                {
+                    GPtr<GFxASCharacter> curFocusedNow = LastFocused;
+                    if (ptopMouseCharacter != curFocusedNow)
+                    {
+                        if (curFocusedNow && curFocusedNow->DoesAcceptMouseFocus())
+                        {
+                            if (!ptopMouseCharacter || !ptopMouseCharacter->DoesAcceptMouseFocus())
+                                QueueSetFocusTo(NULL, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                            else
+                                QueueSetFocusTo(ptopMouseCharacter, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                        }
+                        else if (ptopMouseCharacter && ptopMouseCharacter->DoesAcceptMouseFocus())
+                            QueueSetFocusTo(ptopMouseCharacter, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                    }
+                }
+
+                GFx_GenerateMouseEvents(mouseIndex, &MouseState[mouseIndex]);
+            }
+        }
+
+        if (MouseSupportEnabled && (allMask & updatedMask) != allMask)
+        {
+            UInt mask = 1;
+            for (UInt i = 0; i < MouseCursorCount; i++, mask <<= 1)
+            {
+                if (!(updatedMask & mask) && MouseState[i].unk2C_4)
+                {
+                    MouseState[i].RememberButtons();
+                    GPointF pos = MouseState[i].LastPosition;
+                    GPtr<GFxASCharacter> ptop = GetTopMostEntity(pos, false, 0);
+                    MouseState[i].SetActiveEntity(ptop);
+                    FUN_00958050(i, ptop);
+                    GFx_GenerateMouseEvents(i, &MouseState[i]);
+                }
+            }
+        }
+
+        FinalizeProcessFocusKey(&focusKeyInfo);
+        MouseSupportEnabled = false;
+    }
+
+    if (TimeRemainder >= FrameTime)
+    {
+        DoActions();
+
+        bool frameCatchUp = (frameCatchUpCount > 0);
+        do
+        {
+            if (frameCatchUp)
+                TimeRemainder -= FrameTime;
+            else
+                TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+
+            Float framePos = (TimeRemainder >= FrameTime) ? 0.0f : (TimeRemainder / FrameTime);
+
+            for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+            {
+                GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+                pmovie->AdvanceFrame(1, framePos);
+            }
+
+            DoActions();
+            ProcessLoadQueue();
+
+        } while (frameCatchUpCount-- > 0 && TimeRemainder >= FrameTime);
+
+        MouseSupportEnabled = true;
+    }
+    else
+    {
+        Float framePos = TimeRemainder / FrameTime;
+
+        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+        {
+            GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+            pmovie->AdvanceFrame(0, framePos);
+        }
+
+        TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+
+        DoActions();
+        ProcessLoadQueue();
+    }
+
+    if (unkAB5)
+    {
+        unkAB8.resize(0);
+        unkAB5 = false;
+    }
+
+    CachedLogFlag = 0;
+
+    return GTL::gmin(minDelta, FrameTime - TimeRemainder);
 }
 
 // FUNCTION: 0x0095A3B0

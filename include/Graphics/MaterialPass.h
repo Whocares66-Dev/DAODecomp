@@ -13,7 +13,6 @@
 namespace Graphics
 {
 class MaterialParameterBlock;
-class ParameterRequest;
 class MaterialArtParameter;
 class MaterialParam;
 class MaterialState;
@@ -31,6 +30,7 @@ struct ParamRange
 class MaterialPass : public IMemoryFootprint
 {
   public:
+    virtual ~MaterialPass();                                 // 0x00504C40
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x00504230
     virtual bool Load();                                     // 0x00506520
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result;
@@ -98,7 +98,7 @@ class MaterialPass : public IMemoryFootprint
     // +0x98: the parameter requests MaterialObjectInstance::ApplyPassParameters
     // 0x004F3340 walks (ECDynArray::GetRange 0x005D2480 on pass+0x98, each
     // element handed to ProvideParameter)
-    ECBase::ECDynArray<ParameterRequest *> parameterRequests;
+    ECBase::ECDynArray<MaterialParam *> parameterRequests;
     ECBase::ECDynArray<MaterialParam *> fieldA8; // +0xA8
     ECBase::ECDynArray<MaterialParam *> fieldB8; // +0xB8
     ECBase::ECDynArray<MaterialParam *> fieldC8; // +0xC8

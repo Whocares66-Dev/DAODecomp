@@ -120,22 +120,24 @@ done:
     return found;
 }
 
-// Text of the first child of the element called name below root (0 unless that
-// child is text); *found says whether the element exists. Not the function
-// under test: it is here so getElement gets its convention.
-const char *getElementText(TiXmlNode *root, const char *name, bool *found)
+// Text of the first child (when it is text) of the element called name below
+// root; found says whether the element exists. Its register convention (name in
+// eax, root in edi) comes from its callers, the SchemaXML loads, in this unit.
+// FUNCTION: 0x008B6780
+static const char *getElementText(const char *name, bool &found, TiXmlNode *root)
 {
+    const char *ret = 0;
     TiXmlNode *e = getElement(root, name, 0);
-    if (!e)
+    if (e)
     {
-        *found = false;
-        return 0;
+        found = true;
+        TiXmlNode *c = e->firstChild;
+        if (c && c->type == 4)
+            ret = c->Value();
     }
-    *found = true;
-    TiXmlNode *c = e->firstChild;
-    if (c && c->type == 4)
-        return c->Value();
-    return 0;
+    else
+        found = false;
+    return ret;
 }
 
 #include "NXU/SchemaStream.h" // verified class header (tools/adopt.py)
@@ -155,6 +157,54 @@ void SchemaStream::read(unsigned int *param_1)
     else
     {
         readMem(param_1, 4);
+    }
+}
+int Asc2Bin(const char *source, int count, const char *spec, void *dest);
+
+// One class read from the XML: its element at +0x8.
+class SchemaClass
+{
+  public:
+    int mLineNo;
+    int mDepth;
+    TiXmlNode *mNode;
+    const char *locateAttribute(const char *name);
+    // An attribute called name, or else the text of a child element so called.
+    const char *locate(const char *name)
+    {
+        const char *ret = locateAttribute(name);
+        if (!ret)
+        {
+            bool found;
+            ret = getElementText(name, found, mNode);
+        }
+        return ret;
+    }
+};
+
+// FUNCTION: 0x008B6B90
+void SchemaXML::load(NxQuat &q, const char *name, bool attribute)
+{
+    SchemaClass *sc = mSearch;
+    if (sc)
+    {
+        const char *text = sc->locate(name);
+        float v[4];
+        if (text && Asc2Bin(text, 1, "ffff", v))
+            q.setXYZW(v);
+    }
+}
+
+// FUNCTION: 0x008B6DF0
+void SchemaXML::load(NxPlane &p, const char *name, bool attribute)
+{
+    SchemaClass *sc = mSearch;
+    if (sc)
+    {
+        const char *text = sc->locate(name);
+        float v[4];
+        if (text && Asc2Bin(text, 1, "fff f", v))
+            p.set(v[0], v[1], v[2], v[3]);
     }
 }
 } // namespace NXU

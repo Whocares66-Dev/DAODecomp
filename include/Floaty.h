@@ -28,19 +28,19 @@ class Floaty
     void Show();
     void Hide();
     char pad_0004[12];
-    void *unk10;
-    unsigned int unk14;
-    bool unk18;
-    float unk1C;
-    bool unk20, unk21, unk22;
-    int unk24, unk28, unk2C;
-    FloatyVec unk30;
-    Vector3 unk40;
+    void *targetObject;
+    unsigned int floatyId;
+    bool visible;
+    float secondsRemaining;
+    bool pendingRemoval, stagePositionChanged, useFixedWorldPosition;
+    int lastStackOffset, poolKind, unk2C;
+    FloatyVec fixedWorldPosition;
+    Vector3 stagePositionAndDistance;
     // the exe zeroes the three words with integer stores (a float zero would go
     // through fldz)
-    __forceinline void ClearUnk40()
+    __forceinline void ClearStagePositionAndDistance()
     {
-        int *w = reinterpret_cast<int *>(&unk40);
+        int *w = reinterpret_cast<int *>(&stagePositionAndDistance);
         w[0] = 0;
         w[1] = 0;
         w[2] = 0;

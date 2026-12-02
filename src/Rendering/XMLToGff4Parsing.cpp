@@ -1,4 +1,7 @@
 #include "GraphicsStructures/XMLToGff4Converter.h"
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/TemplateView.h"
 #include "WideStringStream.h"
 
 // FUNCTION: 0x00596AA0
@@ -140,6 +143,54 @@ void GraphicsStructures::XMLToGff4Converter::ParseVector4Text(const ECBase::ECSt
     ReadVector4FromStream(&ss, out);
 }
 
+// FUNCTION: 0x005B4360
+void GraphicsStructures::XMLToGff4Converter::ParseVector3Text(const ECBase::ECString &text, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadVector3FromStream(&ss, out);
+}
+
+// FUNCTION: 0x005B4540
+void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text, void *intVector)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadIntListFromStream(&ss, intVector);
+}
+
+// FUNCTION: 0x005B45E0
+void GraphicsStructures::XMLToGff4Converter::ParseFloatText(const ECBase::ECString &text, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatFromStream(&ss.stream, out);
+}
+
+// FUNCTION: 0x005B4680
+void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text, void *floatVector)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatListFromStream(&ss, floatVector);
+}
+
+// FUNCTION: 0x005B4720
+void GraphicsStructures::XMLToGff4Converter::ParseIntAndVector3Text(const ECBase::ECString &text, void *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadIntAndVector3FromStream(&ss, out);
+}
+
+// FUNCTION: 0x005B47F0
+void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECString &text, int count, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatsFromStream(&ss, count, out);
+}
+
 #include <istream>
 
 // The engine's wide-stream byte extractor reads an int and stores its low byte.
@@ -154,3 +205,45 @@ void *__stdcall ReadByteFromStream(std::wistream &stream, unsigned char &out)
     return &FUN_004D29F0(stream, out);
 }
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x005B44A0
+void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECString &text, float *out)
+{
+    WideStringStream stream;
+    stream.ResetWideStringStream(text);
+    ReadMatrix4FromStream(&stream, out);
+}
+
+extern ECBase::ECString g_emptyString;
+
+static __forceinline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
+{
+    ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
+}
+
+static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
+{
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
+}
+
+__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
+// FUNCTION: 0x00598CB0
+void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document_Node *node, Gff4::FlatRef *ref)
+{
+    ECBase::ECString densityText;
+    densityText = node->GetAttribute(L"Density", g_emptyString);
+    SetCollisionFloat(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
+
+    SetCollisionDword(ref, 0x17a9,
+                      ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
+                                               node->GetAttribute(L"Kinematic", g_emptyString)));
+    SetCollisionDword(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
+}

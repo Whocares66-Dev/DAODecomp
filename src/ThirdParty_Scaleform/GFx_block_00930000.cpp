@@ -54,7 +54,10 @@ class Holder
 class EnumerateOpVisitor
 {
   public:
-    virtual ~EnumerateOpVisitor();
+    // Empty: the deleting destructor 0x00932020 only restores the base vftable.
+    virtual ~EnumerateOpVisitor()
+    {
+    }
     void *first;
     void *second;
     EnumerateOpVisitor(void *a, void *b);
@@ -266,13 +269,6 @@ void FUN_00930AD0(int a, int b, int c)
 void FUN_00930AF0(int a, int b, int c)
 {
     FUN_009309B0(a, b, c, &DAT_00B4A29C);
-}
-
-// From src/ThirdParty_Scaleform/0x00930BF0_FUN_00930BF0.cpp
-// FUNCTION: 0x00930BF0
-void __fastcall FUN_00930BF0(void *param_1)
-{
-    FUN_0097F310(param_1);
 }
 
 // From src/ThirdParty_Scaleform/0x00930C30_FUN_00930C30.cpp

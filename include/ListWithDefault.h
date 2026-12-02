@@ -1,28 +1,42 @@
 #pragma once
 
-#include <list>
-#include <stddef.h>
-#include <utility>
+#include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 
-typedef std::pair<ECBase::ECString, std::pair<std::list<ECBase::ECString>, ECBase::ECString> > ListDefault;
+// Each section pairs its name with a list of values and its default value.
+typedef std::pair<ECBase::ECString, ECBase::ECList<ECBase::ECString> > ListDefault;
 
-// Out-of-line VC8 STL members called by ListWithDefault (0x0048A880,
-// 0x0048A900) and IniFile (0x0048A970).
+// Out-of-line VC8 STL members called by ListWithDefault and IniFile.
 template <> ListDefault::pair();
 template <> std::list<ListDefault>::_Nodeptr std::list<ListDefault>::_Buynode();
 template <> void std::list<ListDefault>::clear();
 
-class ListWithDefault
+namespace Core
+{
+// This instantiation copies its fallback at +0xC when the list is empty.
+template <> class ListQueue<ListDefault> : public std::list<ListDefault>
 {
   public:
-    ListWithDefault(ListDefault d); // 0x0048A880
-    ~ListWithDefault();             // 0x0048A900
+    __forceinline ~ListQueue()
+    {
+    }
 
-    std::list<ListDefault> items; // +0x00
-    ListDefault def;              // +0x0C
+    ListDefault PopFront(); // 0x004E2830
+
+  protected:
+    __forceinline explicit ListQueue(const ListDefault &value) : fallback(value)
+    {
+    }
+
+    ListDefault fallback;
+};
+} // namespace Core
+
+class ListWithDefault : public Core::ListQueue<ListDefault>
+{
+  public:
+    ListWithDefault(ListDefault fallback); // 0x0048A880
+    ~ListWithDefault();                    // 0x0048A900
 };
 
-typedef char ListWithDefault_off_items[offsetof(ListWithDefault, items) == 0x00 ? 1 : -1];
-typedef char ListWithDefault_off_def[offsetof(ListWithDefault, def) == 0x0C ? 1 : -1];
 typedef char ListWithDefault_size[sizeof(ListWithDefault) == 0x50 ? 1 : -1];

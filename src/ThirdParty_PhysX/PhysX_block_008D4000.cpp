@@ -1,5 +1,6 @@
 #include <string.h>
 #include "TiXmlString.h" // verified class header (tools/adopt.py)
+#include "NXU/TiXmlString.h"
 
 void __cdecl Free(void *p);
 
@@ -10,14 +11,7 @@ struct Rep
     char str[1];
 };
 extern Rep DAT_00C3EC58;
-class FUN_008D5E60
-{
-  public:
-    Rep *rep_;
-    void Init(unsigned int sz, unsigned int cap);
-};
-
-struct TiXmlNode
+struct Px8D4TiXmlNode
 {
     int pad[6];
     TiXmlString value;
@@ -35,13 +29,13 @@ class TiXmlBase
     virtual void Parse() = 0;
     virtual void StreamOut() = 0;
 };
-class TiXmlNode : public TiXmlBase
+class Px8D4TiXmlNode : public TiXmlBase
 {
   public:
     char pad0[0x20 - 4];
     char *value;
 };
-class TiXmlComment : public TiXmlNode
+class TiXmlComment : public Px8D4TiXmlNode
 {
   public:
     virtual ~TiXmlComment();
@@ -57,25 +51,26 @@ extern const char DAT_00AEEAA4[];
 
 // From src/ThirdParty_PhysX/0x008D5E60_FUN_008D5E60.cpp
 // FUNCTION: 0x008D5E60
-void FUN_008D5E60::Init(unsigned int sz, unsigned int cap)
+void NXU::TiXmlString::init(size_type sz, size_type cap)
 {
+    Rep *&r = reinterpret_cast<Rep *&>(rep);
     if (cap)
     {
         unsigned int bytesNeeded = sizeof(Rep) + cap;
         unsigned int intsNeeded = (bytesNeeded + sizeof(int) - 1) / sizeof(int);
-        rep_ = (Rep *)new int[intsNeeded];
-        rep_->str[rep_->size = sz] = '\0';
-        rep_->capacity = cap;
+        r = (Rep *)new int[intsNeeded];
+        r->str[r->size = sz] = 0;
+        r->capacity = cap;
     }
     else
     {
-        rep_ = &DAT_00C3EC58;
+        r = &DAT_00C3EC58;
     }
 }
 
 // From src/ThirdParty_PhysX/0x008D5EE0_FUN_008D5EE0.cpp
 // FUNCTION: 0x008D5EE0
-void TiXmlNode::SetValue(const char *str)
+void Px8D4TiXmlNode::SetValue(const char *str)
 {
     value.assign(str, (unsigned int)strlen(str));
 }

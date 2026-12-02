@@ -8,6 +8,20 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     ECHashMap(const K &key = K(), const V &value = V()) : defaultKey(key), defaultValue(value)
     {
     }
+
+    explicit ECHashMap(V defaultValue);
+
+  protected:
+    enum DefaultValueTag
+    {
+        WithDefaultValue
+    };
+    __forceinline ECHashMap(DefaultValueTag, const V &value)
+        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultValue(value)
+    {
+    }
+
+  public:
     typedef stdext::hash_map<K, V, P> Base;
     // user-defined: copies only the hash_map and never the defaults at
     // +0x28/+0x2C. Its callers (Attribute<ECHashMap<unsigned int, IAttribute*>

@@ -316,7 +316,7 @@ struct GASTransformObject : GASObject
     RefHolder holder;
     ScaleformOwner *owner;
     GASTransformObject(int value, int zero);
-    bool FUN_009C3950(void *, const char ***, Value *, void *);
+    bool SetMember(void *, const char ***, Value *, void *);
 };
 struct TypeTable
 {
@@ -344,7 +344,7 @@ static __forceinline void Release(Q *p)
 }
 // Sets the color transform or matrix, or forwards the property to GASObject.
 // FUNCTION: 0x009C3950
-bool GASTransformObject::FUN_009C3950(void *ctx, const char ***name, Value *value, void *arg4)
+bool GASTransformObject::SetMember(void *ctx, const char ***name, Value *value, void *arg4)
 {
     const char *s = **name;
     if (!strcmp(s, "pixelBounds"))

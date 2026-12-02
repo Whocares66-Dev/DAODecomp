@@ -1,5 +1,6 @@
+#include "gfx/GMatrix2D.h"
+#include "gfx/GAtomic.h"
 #include "TwoDimArrayCache/Entry.h" // verified class header (tools/adopt.py)
-#include <intrin.h>
 
 struct EntryArray
 {
@@ -132,12 +133,6 @@ struct HashTable
 };
 // Inserts a key and value into the hash table.
 
-class GLock
-{
-  public:
-    void Lock();
-    void Unlock();
-};
 typedef struct
 {
     void FUN_00974AE0(int);
@@ -223,13 +218,6 @@ struct Holder
 
 // Replaces the held object; if it reports flags 0x60000, notifies it through
 // slot 0x7c.
-
-class GMatrix2D
-{
-  public:
-    float M[2][3];
-    bool IsValid() const;
-};
 
 struct FUN_00977FE0_Context
 {

@@ -127,6 +127,10 @@ class GASNumberObject : public GASObject
     GASNumberObject(GASStringContext *) : GASObject(), Value(0)
     {
     }
+    GASNumberObject(GASStringContext *psc, GASObject *pprototype) : GASObject(), Value(0)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
     GASNumberObject(GASEnvironment *penv);
     GASNumberObject(GASEnvironment *penv, GASNumber val);

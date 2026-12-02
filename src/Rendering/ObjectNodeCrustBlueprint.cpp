@@ -11,6 +11,26 @@ int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
     return hookId;
 }
 
+// FUNCTION: 0x005B2F80
+int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(int targetAddress)
+{
+    Object *target = reinterpret_cast<Object *>(targetAddress);
+    if (target && target->crustMap)
+    {
+        const unsigned hookCount = target->crustMap->GetNodeCount(hookId);
+        const unsigned treeSize = ObjectNodeBlueprint::GetTreeSize(0);
+        const unsigned hookBytes = treeSize * hookCount;
+        unsigned nodeSize;
+        // VC8 merges the two virtual calls after allocating the hook count to EDI.
+        if (hookCount)
+            nodeSize = GetNodeSize();
+        else
+            nodeSize = GetNodeSize();
+        return hookBytes + nodeSize;
+    }
+    return ObjectNodeBlueprint::GetTreeSize(0);
+}
+
 // FUNCTION: 0x005B2FE0
 void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size, int *extra)
 {

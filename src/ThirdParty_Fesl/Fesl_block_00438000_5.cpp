@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 
 struct __single_inheritance CallbackTarget;
@@ -13,12 +14,12 @@ struct MethodStorage
         memcpy(data, &member, sizeof(member));
     }
 };
-struct Callback
+struct Fesl4385Callback
 {
     void (*fn)();
     CallbackTarget *object;
     int data[4];
-    __forceinline Callback(CallbackTarget *target, Method member)
+    __forceinline Fesl4385Callback(CallbackTarget *target, Method member)
     {
         object = target;
         *(volatile int *)data = 0;
@@ -31,35 +32,14 @@ struct FeslInterface
 {
     virtual void vf0();
     virtual void vf4();
-    virtual void vf8(int, const Callback &, int, int);
+    virtual void vf8(int, const Fesl4385Callback &, int, int);
 };
 // Forwards arguments and a bound two-argument callback to virtual slot 2.
 
-namespace Fesl
+struct Fesl4385Node
 {
-struct FeslDate
-{
-    virtual void vf00();
-    ~FeslDate()
-    {
-    }
-    int unk4;
-};
-} // namespace Fesl
-namespace Fesl
-{
-struct FeslDateTime : FeslDate
-{
-    ~FeslDateTime()
-    {
-    }
-    int unk8;
-};
-} // namespace Fesl
-struct Node
-{
-    Node *next;
-    Node *prev;
+    Fesl4385Node *next;
+    Fesl4385Node *prev;
     int pad8[4];
     Fesl::FeslDateTime unk18, unk24;
     int unk30[18];
@@ -69,23 +49,23 @@ void __stdcall FUN_0041CEC0(void *, int);
 
 namespace Physics
 {
-class MemoryReadStream
+class Fesl4385MemoryReadStream
 {
   public:
     void vfunction8(const void *p);
 };
 } // namespace Physics
-struct FUN_00438D90_Sub
+struct Fesl4385Sub
 {
     int unk0, unk4, unk8;
-    Physics::MemoryReadStream s;
+    Physics::Fesl4385MemoryReadStream s;
     void FUN_00433270(void *p, unsigned n);
 };
-struct FUN_00438D90_Obj
+struct Fesl4385Obj
 {
-    FUN_00438D90_Sub a;
-    FUN_00438D90_Sub b;
-    FUN_00438D90_Obj *FUN_00438D90(int *param, int *param2);
+    Fesl4385Sub a;
+    Fesl4385Sub b;
+    Fesl4385Obj *FUN_00438D90(int *param, int *param2);
 };
 
 struct FeslNode
@@ -182,17 +162,17 @@ struct FeslVector
 // FUNCTION: 0x00438470
 void __fastcall FUN_00438470(FeslInterface *self, void *, int a, CallbackTarget *b, Method c, int d, int e)
 {
-    self->vf8(a, Callback(b, c), d, e);
+    self->vf8(a, Fesl4385Callback(b, c), d, e);
 }
 
 // From src/ThirdParty_Fesl/0x004386F0_FUN_004386F0.cpp
 // FUNCTION: 0x004386F0
-Node **__fastcall FUN_004386F0(void *owner, void *, Node **out, Node *first, Node *last)
+Fesl4385Node **__fastcall FUN_004386F0(void *owner, void *, Fesl4385Node **out, Fesl4385Node *first, Fesl4385Node *last)
 {
     while (first != last)
     {
-        Node *next = first->next;
-        Node *node = next->prev;
+        Fesl4385Node *next = first->next;
+        Fesl4385Node *node = next->prev;
         node->prev->next = node->next;
         node->next->prev = node->prev;
         node->unk24.Fesl::FeslDateTime::~FeslDateTime();
@@ -206,14 +186,14 @@ Node **__fastcall FUN_004386F0(void *owner, void *, Node **out, Node *first, Nod
 
 // From src/ThirdParty_Fesl/0x00438D90_FUN_00438D90.cpp
 // FUNCTION: 0x00438D90
-FUN_00438D90_Obj *FUN_00438D90_Obj::FUN_00438D90(int *param, int *param2)
+Fesl4385Obj *Fesl4385Obj::FUN_00438D90(int *param, int *param2)
 {
     a.unk0 = 0;
     a.unk4 = 0;
     a.unk8 = 0;
     a.s.vfunction8((char *)param + 0xc);
     a.FUN_00433270((void *)param[0], param[1]);
-    FUN_00438D90_Sub *pb = &b;
+    Fesl4385Sub *pb = &b;
     pb->unk0 = 0;
     pb->unk4 = 0;
     pb->unk8 = 0;

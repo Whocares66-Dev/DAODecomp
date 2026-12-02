@@ -55,5 +55,11 @@ class FrameBufferEffect
     void BlendFrom(void *other, float t);
     static void __thiscall SetFloatParameter(CCArea *context, FrameBufferEffect *effect, const wchar_t *name,
                                              float value); // 0x0067A1D0
+    // inline: LoadFBEffectFromGFF 0x00457DF0 compares it (its temporary shifts that
+    // function's register choice; the bare member does not match)
+    __forceinline ECBase::ECString &GetName()
+    {
+        return name;
+    }
 };
 } // namespace Renderer

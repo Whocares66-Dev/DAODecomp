@@ -30,9 +30,12 @@ Unpacking:
 4. The compiler needs the Visual C++ 2005 x86 runtime: `winget install Microsoft.VCRedist.2005.x86`.
 5. Check: `C:\toolchains\msvc8\VC\Bin\cl.exe` prints `Version 14.00.50727.762 for 80x86`.
 
-About the game: the exe has no Rich header, and its PE header says linker 8.0. Our default flags are
-`/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`. The game was compiled `/GL` and linked `/LTCG`. Why each flag:
-`CLAUDE.md`, "Toolchain".
+About the game: the GOG and Steam executables strip the Rich header, but the EA executable preserves it (`linker 8.0`; `904` `Utc1400_CPP` + `295` `Utc1400_C` + `66` VS2005 + `20` MASM 8.0 objects at build `50727`, plus `1` VC7.1 C / `3` MASM 7.1 / `27` Implib 7.1 at build `4035` from the DirectX 9 SDK and `3` VS2005 pre-RTM objects at `50327`; zero VC6 or VC9 entries). The only VC8 compiler entries are plain C (`0x6d`) and C++ (`0x6e`): every unit was compiled one file at a time, with no whole-program (`/GL`) objects. Our default engine flags are `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`. Why each flag: `CLAUDE.md`, "Toolchain".
+
+### 1a. The RTM compiler (14.00.50727.42) for prebuilt middleware
+
+DirtySDK and AMDMultiGPU were compiled with VC8 RTM, not SP1. Setup, the evidence, and the `// TOOLCHAIN: rtm` per-file
+line are in `BUILD.md` §2.1a; the per-library compiler is in `BUILD.md` §3.
 
 ## 2. The C/C++ runtime: VC 2005 SP1 plus the ATL security update (KB971090)
 
@@ -139,35 +142,44 @@ layouts are 4.24.16's; where the game's code depends on one, its bytes confirm i
 ## 4. Open-source libraries compiled into the game
 
 These versions and builds were confirmed by byte matching. Every build and every variant tried is in
-`docs/third_party_builds.md`; sources and builds go in the ignored `third_party\` folder.
+`docs/third_party_builds.md`; sources and builds go in the ignored `third_party\` folder. **Do not decompile
+open-source or SDK libraries that match these upstream builds** — build and link against the upstream source/SDK
+instead, and reserve decompilation for engine code, BioWare-modified library functions, and closed-source middleware
+(`Scaleform`, `Fesl`, `DirtySDK`, `FaceFX`, `AMDMultiGPU`).
 
-| Library | Version and build that matches | Source |
+| Library | Version and build that matches | Compiler flags (VC8 SP1) | Source |
+|---|---|---|---|
+| zlib | 1.2.3, without the gz* layer | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://zlib.net/fossils/zlib-1.2.3.tar.gz |
+| libjpeg | 6b, with `jmemnobs.c` | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://www.ijg.org/files/jpegsrc.v6b.tar.gz |
+| expat | 1.95.7: wide characters, DTD and namespaces on | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://sourceforge.net/projects/expat/files/expat/1.95.7/ |
+| TinyXML (the game's own copy) | 2.5.3, without STL | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/ |
+| TinyXML (inside NxuStream) | 2.4.3, without STL (bundled in PhysX 2.8.1 `NxuStream2`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/ |
+| Logitech EZ LCD | Monochrome G-series SDK (`ezlcd-g15ping`, `UNICODE`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | See `docs/third_party_builds.md` |
+
+### Per-library compiler switches for closed-source middleware & CRT (binary-fingerprinted)
+
+| Subsystem | Confirmed / Observed Flags | Evidence |
 |---|---|---|
-| zlib | 1.2.3, without the gz* layer | https://zlib.net/fossils/zlib-1.2.3.tar.gz |
-| libjpeg | 6b, with `jmemnobs.c` | https://www.ijg.org/files/jpegsrc.v6b.tar.gz |
-| expat | 1.95.7: wide characters, DTD and namespaces on, `/O2 /Ob1` | https://sourceforge.net/projects/expat/files/expat/1.95.7/ |
-| TinyXML (the game's own copy) | 2.5.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/ |
-| TinyXML (inside NxuStream) | 2.4.3, without STL, `/O2 /Ob1` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/ |
+| Engine (`Game`, `Rendering`, etc.) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Standard project flags (`EH%` 26–59%, `GS%` 26–59%) |
+| `ThirdParty:CRT` (`libcmt` / `libcpmt`) | `/O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | 37.3% `push ebp; mov ebp, esp`, 171 `push imm8; pop reg` |
+| `ThirdParty:Scaleform` | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` (**no `/EHsc`**) | `EH% = 0.1%` across 4,046 functions |
+| `ThirdParty:Fesl` | `/O2 /Ob1` (or `/Ob2`) `/Oy /GS- /Gy /GF /MT /GR-` (**no `/EHsc`**) | `GS% = 0.2%`, `EH% = 0.2%` across 980 functions |
+| `ThirdParty:DirtySDK` | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` (**`/GS-`**, pure C, **no `/EHsc`**) | `GS% = 0.0%` (`0/251`), `EH% = 0.0%`; `/GS-` was decisive for matching `SocketBind` and `SocketControl` (`0` vs `350`/`1907` under `/GS`). Remaining `lea reg,[zero+imm]` vs `mov reg,imm` diffs suggest VC8 RTM (`14.00.50727.42`) for prebuilt DirtySDK objects. |
 
 ## 5. The whole-program build (measuring link)
 
-No unit was compiled `/GL`: compiling the engine `/GL` breaks per-file matches (dev/2026-11-23-ltcg-link.md), and the exe's custom register conventions are all local to one object file, as VC8 makes them per file (dev/2026-11-24-gl-subset.md). The `ltcg` mode stays as a measuring tool. Two tools build and link the whole tree, for measurement:
+The exe's custom register conventions are all local to one object file, as VC8 makes them per file (dev/2026-11-24-gl-subset.md). Two tools build and link the whole tree, for measurement:
 
-- `python tools/link/build_objs.py [--set plain|gl|both] [--jobs 12]` compiles every `src` unit with its own flags
+- `python tools/link/build_objs.py [--jobs 12]` compiles every `src` unit with its own flags
   (the game's, or the unit's `// FLAGS:` line) into `build/link/plain/objs/` (per file, through `daocheck.py --keep`,
-  with the checker's results in `build/link/plain/manifest.json`) and `build/link/gl/objs/` (`/GL`). Incremental: a
+  with the checker's results in `build/link/plain/manifest.json`). Incremental: a
   unit is rebuilt when its flags, its source or any project header it includes changes.
-- `python tools/link/measure_link.py plain|ltcg|report` links them with VC8's linker, the game's CRT (section 2), the
+- `python tools/link/measure_link.py plain` links them with VC8's linker, the game's CRT (section 2), the
   third-party builds (section 4), the DirectX and PhysX SDK libraries and import libraries made from the exe's import
   table, then compares every annotated function in the linked image with the exe.
-  - `plain`: the per-file objects, symbols renamed to the addresses the exe proves (`__dao_<address>`), unknown
-    addresses supplied by an absolute-symbol gap object; `/OPT:NOREF,NOICF`.
-  - `ltcg`: the `/GL` objects linked `/LTCG /OPT:REF,ICF`. Prebuilt middleware (the `src/ThirdParty_*` folders
-    except STL and ATL, which are header templates the engine instantiates) goes in as plain objects. A function is
-    `/INCLUDE`d when the exe shows a caller we don't have or no direct caller, so link-time code generation sees the
-    same visibility the game's build did. Units whose out-of-line definitions collide are left out (fatal under
-    `/LTCG`: LNK1179 duplicate COMDAT).
-  - Both run `/FORCE:MULTIPLE /FORCE:UNRESOLVED`: a missing callee stays opaque, as a DLL import is. The image is a
+  - Symbols are renamed to the addresses the exe proves (`__dao_<address>`), unknown addresses supplied by an
+    absolute-symbol gap object; `/OPT:NOREF,NOICF`.
+  - The link runs `/FORCE:MULTIPLE /FORCE:UNRESOLVED`: a missing callee stays opaque, as a DLL import is. The image is a
     measurement, not a program.
 
 ## Doing it again

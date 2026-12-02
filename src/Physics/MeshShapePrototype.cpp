@@ -1,4 +1,5 @@
 #include "Physics/MeshShapePrototype.h"
+#include "Physics/MemoryStream.h"
 
 namespace ECMemory
 {
@@ -12,20 +13,20 @@ void __cdecl operator delete(void *) throw();
 // FUNCTION: 0x0081B280
 void Physics::MeshShapePrototype::SetMesh(void *mesh)
 {
-    if (unkFC != 0)
+    if (cookedMesh != 0)
     {
-        unkFC->ScalarDelete(1);
-        unkFC = (MeshShapeData *)mesh;
+        delete cookedMesh;
+        cookedMesh = (MemoryStream *)mesh;
         return;
     }
-    unkFC = (MeshShapeData *)mesh;
+    cookedMesh = (MemoryStream *)mesh;
 }
 
 // From src/Physics/0x0081B2C0_Physics_MeshShapePrototype_GetMesh.cpp
 // FUNCTION: 0x0081B2C0
-Physics::MeshShapeData *Physics::MeshShapePrototype::GetMesh()
+Physics::MemoryStream *Physics::MeshShapePrototype::GetMesh()
 {
-    return unkFC;
+    return cookedMesh;
 }
 
 // From src/Physics/0x0081B2E0_Physics_MeshShapePrototype_GetMemoryFootprint.cpp
@@ -35,8 +36,8 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
     *sizeOut = 0;
     *extraOut = 0;
     *sizeOut += 0x110;
-    *sizeOut = unkE8 * unkE0 + *sizeOut;
-    *sizeOut = *sizeOut + unkEC * unkE4 * 3;
+    *sizeOut = vertexStrideBytes * vertexCount + *sizeOut;
+    *sizeOut = *sizeOut + indexSizeBytes * triangleCount * 3;
 }
 
 // From src/Physics/0x0081B560_Physics_MeshShapePrototype_MeshShapePrototype.cpp
@@ -44,31 +45,31 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 Physics::MeshShapePrototype::MeshShapePrototype()
     : ShapePrototype(5, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
 {
-    unkE0 = 0;
-    unk104 = 0.0f;
-    unkE4 = 0;
-    unkE8 = 0;
-    unkEC = 0;
-    unkF0 = 0;
-    unkF4 = 0;
-    unkF8 = 0;
-    unkFC = 0;
-    unk100 = 0;
-    unk108 = 0;
-    unk10C = 0;
+    vertexCount = 0;
+    heightFieldVerticalExtent = 0.0f;
+    triangleCount = 0;
+    vertexStrideBytes = 0;
+    indexSizeBytes = 0;
+    meshFlags = 0;
+    vertices = 0;
+    triangleIndices = 0;
+    cookedMesh = 0;
+    smoothSphereCollisions = 0;
+    heightFieldVerticalAxis = 0;
+    hasHeightFieldAxis = 0;
 }
 
 // From src/Physics/0x0081B690_Physics_MeshShapePrototype_MeshShapePrototype.cpp
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
-    ::operator delete((void *)unkF4);
-    void *q = (void *)unkF8;
+    ::operator delete((void *)vertices);
+    void *q = (void *)triangleIndices;
     ::operator delete(q);
-    if (unkFC)
+    if (cookedMesh)
     {
-        void **vt = *(void ***)unkFC;
-        ((void(__thiscall *)(void *, int))vt[0])(unkFC, 1);
+        void **vt = *(void ***)cookedMesh;
+        ((void(__thiscall *)(void *, int))vt[0])(cookedMesh, 1);
     }
 }
 
@@ -78,28 +79,28 @@ Physics::MeshShapePrototype *Physics::MeshShapePrototype::Clone()
 {
     MeshShapePrototype *p = new MeshShapePrototype();
     CopyCommonFieldsTo(p);
-    p->unkE0 = unkE0;
-    p->unkE4 = unkE4;
-    p->unkE8 = unkE8;
-    p->unkEC = unkEC;
-    p->unkF0 = unkF0;
-    p->unk100 = unk100;
-    p->unk104 = unk104;
-    p->unk108 = unk108;
-    p->unk10C = unk10C;
-    if (unkFC != 0)
+    p->vertexCount = vertexCount;
+    p->triangleCount = triangleCount;
+    p->vertexStrideBytes = vertexStrideBytes;
+    p->indexSizeBytes = indexSizeBytes;
+    p->meshFlags = meshFlags;
+    p->smoothSphereCollisions = smoothSphereCollisions;
+    p->heightFieldVerticalExtent = heightFieldVerticalExtent;
+    p->heightFieldVerticalAxis = heightFieldVerticalAxis;
+    p->hasHeightFieldAxis = hasHeightFieldAxis;
+    if (cookedMesh != 0)
     {
-        p->unkFC = unkFC->Clone();
+        p->cookedMesh = cookedMesh->Clone();
     }
-    if ((unsigned)unkE8 > 0 && (unsigned)unkE0 > 0)
+    if ((unsigned)vertexStrideBytes > 0 && (unsigned)vertexCount > 0)
     {
-        p->unkF4 = ::operator new(unkE8 * unkE0);
-        memcpy(p->unkF4, unkF4, unkE8 * unkE0);
+        p->vertices = ::operator new(vertexStrideBytes * vertexCount);
+        memcpy(p->vertices, vertices, vertexStrideBytes * vertexCount);
     }
-    if ((unsigned)unkEC > 0 && (unsigned)unkE4 > 0)
+    if ((unsigned)indexSizeBytes > 0 && (unsigned)triangleCount > 0)
     {
-        p->unkF8 = ::operator new(unkEC * unkE4 * 3);
-        memcpy(p->unkF8, unkF8, unkE4 * unkEC * 3);
+        p->triangleIndices = ::operator new(indexSizeBytes * triangleCount * 3);
+        memcpy(p->triangleIndices, triangleIndices, triangleCount * indexSizeBytes * 3);
     }
     return p;
 }

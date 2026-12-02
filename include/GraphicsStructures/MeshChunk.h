@@ -15,10 +15,10 @@ namespace GraphicsStructures
 template <class Index> struct MeshChunk_data
 {
     VertexElement *vertexElements;
-    unsigned int vertexSize, unk28, indexCount, unk30, indexFormat;
+    unsigned int vertexSize, storedVertexCount, indexCount, primitiveType, indexFormat;
     Index *indexData;
     void *vertexData;
-    unsigned int unk40, unk44, unk48, vertexCount, unk50, unk54;
+    unsigned int baseVertex, vertexByteOffset, unk48, vertexCount, startIndex, instanceCount;
     __declspec(align(16)) int boundingSphere[0x30 / 4];
     Math::AABB bounds;
     __forceinline ~MeshChunk_data()
@@ -43,10 +43,10 @@ class MeshChunk : public Graphics::IMemoryFootprint
     void GetBounds(void *, void *);
     ECBase::ECString name;         // +0x04
     VertexElement *vertexElements; // +0x20
-    unsigned int vertexSize, unk28, indexCount, unk30, indexFormat;
+    unsigned int vertexSize, storedVertexCount, indexCount, primitiveType, indexFormat;
     void *indexData;  // +0x38, 16 or 32 bit indices
     void *vertexData; // +0x3C
-    unsigned int unk40, unk44, unk48, vertexCount, unk50, unk54;
+    unsigned int baseVertex, vertexByteOffset, unk48, vertexCount, startIndex, instanceCount;
     int pad58[2];
     Math::Sphere boundingSphere; // +0x60
     // Constructed explicitly and destroyed through the index-width data view.

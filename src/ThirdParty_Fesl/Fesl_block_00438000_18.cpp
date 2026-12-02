@@ -4,13 +4,13 @@ struct FeslState
     virtual void f1();
     virtual int f2();
 };
-struct Container
+struct FeslContainer
 {
     bool FUN_00439A80(int, int, int, int);
 };
 struct FeslRegistry
 {
-    Container *FUN_00439C00(void *);
+    FeslContainer *FUN_00439C00(void *);
 };
 struct FeslManager
 {
@@ -43,34 +43,34 @@ struct FeslObject
 extern FeslManager *DAT_00C1D9E4;
 FeslState *FUN_0041E260();
 
-struct Node
+struct FeslNode
 {
-    Node *right;
-    Node *left;
-    Node *parent;
+    FeslNode *right;
+    FeslNode *left;
+    FeslNode *parent;
     unsigned char color;
     unsigned key;
 };
-typedef Node TreeNode;
-struct Result
+typedef FeslNode TreeNode;
+struct FeslResultRec
 {
-    Node *node;
+    FeslNode *node;
     bool inserted;
 };
 struct Tree
 {
     int unk0;
-    Node *head;
-    Node *first;
-    Node *root;
+    FeslNode *head;
+    FeslNode *first;
+    FeslNode *root;
     int unk10;
     int count;
-    Result FUN_00439F80(unsigned *, int);
-    Node **FUN_0043ABA0(Node **, Node *, unsigned *, int);
+    FeslResultRec FUN_00439F80(unsigned *, int);
+    FeslNode **FUN_0043ABA0(FeslNode **, FeslNode *, unsigned *, int);
 };
 TreeNode *FUN_004210E0(TreeNode *);
-void __fastcall FUN_00439520(Tree *, void *, Node **, Node *, unsigned *, char);
-typedef void(__thiscall *InsertFn)(Tree *, Node **, Node *, unsigned *, char);
+void __fastcall FUN_00439520(Tree *, void *, FeslNode **, FeslNode *, unsigned *, char);
+typedef void(__thiscall *InsertFn)(Tree *, FeslNode **, FeslNode *, unsigned *, char);
 
 // From src/ThirdParty_Fesl/0x0043A370_FUN_0043A370.cpp
 // Looks up a container and forwards the request when the state permits it.
@@ -89,7 +89,7 @@ bool __fastcall FUN_0043A370(FeslObject *self, void *, int a, char *b, int c)
 success: {
     *b = 0;
     FeslRegistry *registry = DAT_00C1D9E4->f15();
-    Container *container = registry->FUN_00439C00(self->unk04);
+    FeslContainer *container = registry->FUN_00439C00(self->unk04);
     if (container)
     {
         int key = self->f3();
@@ -103,11 +103,11 @@ success: {
 // From src/ThirdParty_Fesl/0x0043ABA0_FUN_0043ABA0.cpp
 // Inserts a value using a hint when it lies between neighboring tree nodes.
 // FUNCTION: 0x0043ABA0
-Node **Tree::FUN_0043ABA0(Node **out, Node *hint, unsigned *valueArg, int unused)
+FeslNode **Tree::FUN_0043ABA0(FeslNode **out, FeslNode *hint, unsigned *valueArg, int unused)
 {
     unsigned *value;
-    Node *firstNode = head;
-    if (hint == firstNode || hint == (Node *)&head)
+    FeslNode *firstNode = head;
+    if (hint == firstNode || hint == (FeslNode *)&head)
     {
         if (count == 0)
         {
@@ -123,7 +123,7 @@ Node **Tree::FUN_0043ABA0(Node **out, Node *hint, unsigned *valueArg, int unused
     }
     else
     {
-        Node *next = FUN_004210E0(hint);
+        FeslNode *next = FUN_004210E0(hint);
         value = (unsigned *volatile &)valueArg;
         if (hint->key < *value && *value < next->key)
         {

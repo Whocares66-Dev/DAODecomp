@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/FeslDateTime.h"
 #include <intrin.h>
 
 struct FeslNode;
@@ -13,7 +15,7 @@ struct FeslList
 
 void __fastcall FUN_0041F450(FeslList *list);
 
-struct Receiver
+struct FeslU08Receiver
 {
     FeslList list;
     void FUN_004241F0();
@@ -81,7 +83,7 @@ struct FeslState
     Block1 unk4;
     Block2 unk88;
     Block3 unk1A4;
-    Receiver receiver;
+    FeslU08Receiver receiver;
     int unk1EC, unk1F0, unk1F4, unk1F8;
     volatile unsigned unk1FC, unk200;
     int unk204, unk208, unk20C, unk210, unk214, unk218;
@@ -165,26 +167,12 @@ class FeslTagOwner
 };
 namespace Physics
 {
-struct MemoryReadStream
+struct FeslU08MemoryReadStream
 {
-    MemoryReadStream *vfunction8(const char *) throw();
+    FeslU08MemoryReadStream *vfunction8(const char *) throw();
     void *FUN_0041CE80(unsigned, int) throw();
 };
 } // namespace Physics
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    virtual void f00();
-    virtual void Set(const char *);
-    unsigned char day, month;
-    unsigned short year;
-    unsigned char hour, minute, second;
-    FeslDateTime() throw();
-    FeslDateTime &operator=(const FeslDateTime &) throw();
-};
-} // namespace Fesl
 struct FeslDateTimeData
 {
     union {
@@ -208,7 +196,7 @@ struct List
 {
     List *next;
     List *prev;
-    Physics::MemoryReadStream allocator;
+    Physics::FeslU08MemoryReadStream allocator;
     __forceinline List() throw()
     {
         memset(&next, 0, 8);
@@ -260,10 +248,10 @@ struct Derived
     }
     Derived(const Derived &) throw();
 };
-struct Node
+struct FeslU08Node
 {
-    Node *next;
-    Node *prev;
+    FeslU08Node *next;
+    FeslU08Node *prev;
     Derived value;
 };
 struct FeslLookup
@@ -271,7 +259,7 @@ struct FeslLookup
     char pad[0x54];
     void *FUN_00439AD0(const char *);
 };
-struct Entry
+struct FeslU08Entry
 {
     int pad[4];
     FeslLookup lookup;
@@ -312,7 +300,7 @@ struct Manager
 extern Manager *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
 void FUN_00431FE0();
-struct OnlineFeatures
+struct FeslU08OnlineFeatures
 {
     int pad[0x80 / 4];
     Service service;
@@ -320,14 +308,14 @@ struct OnlineFeatures
     int pad90[4];
     Callbacks callbacks;
     int padA4[15];
-    Entry *begin;
-    Entry *end;
+    FeslU08Entry *begin;
+    FeslU08Entry *end;
     void FUN_0043BBD0(FeslTagOwner *, int);
 };
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
-void OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
+void FeslU08OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
 {
     if (!owner->IsDwordSet_0x20())
     {
@@ -339,8 +327,8 @@ void OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
             Derived &record = *(Derived *)recordMemory;
             record.Derived::Derived();
             strncpy((char *)record.key, (const char *)achievement.name, 32);
-            Entry *p = begin;
-            Entry *last = end;
+            FeslU08Entry *p = begin;
+            FeslU08Entry *last = end;
             for (; p != last; ++p)
             {
                 void *found = p->lookup.FUN_00439AD0((const char *)achievement.name);
@@ -358,11 +346,11 @@ void OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
                     record.unk54 = achievement.unk2C;
                     record.date = achievement.date;
                     List *head = &list;
-                    Node *n = (Node *)head->allocator.FUN_0041CE80(0x80, 0);
+                    FeslU08Node *n = (FeslU08Node *)head->allocator.FUN_0041CE80(0x80, 0);
                     if (&n->value)
                         n->value.Derived::Derived(record);
-                    n->next = (Node *)head;
-                    n->prev = (Node *)head->prev;
+                    n->next = (FeslU08Node *)head;
+                    n->prev = (FeslU08Node *)head->prev;
                     head->prev->next = (List *)n;
                     head->prev = (List *)n;
                     break;

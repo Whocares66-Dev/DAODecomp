@@ -103,10 +103,10 @@ int CCTriggerAudioReverb::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsi
 void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
 {
     CCTrigger::SaveToStruct(blockRef);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef1, &this->unk510);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->unk514);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->unk518);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->unk51C);
+    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef1, &this->enterState);
+    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->exitState);
+    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
+    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
 }
 
 // From src/Audio/0x0079A450_CCTriggerAudioReverb_SaveToStruct.cpp
@@ -139,13 +139,13 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
     {
         CCTrigger::LoadFromStruct(blockRef);
         blockRef = 0;
-        unk510 = br->GetRawDword(0x3ef1, (unsigned *)&blockRef);
+        enterState = br->GetRawDword(0x3ef1, (unsigned *)&blockRef);
         blockRef = 0;
-        unk514 = br->GetRawDword(0x3ef2, (unsigned *)&blockRef);
+        exitState = br->GetRawDword(0x3ef2, (unsigned *)&blockRef);
         *(float *)&blockRef = 0.0f;
-        unk518 = br->GetFloat(0x3ef3, *((float *)&blockRef));
+        enterStateDelaySeconds = br->GetFloat(0x3ef3, *((float *)&blockRef));
         *(float *)&blockRef = 0.0f;
-        unk51C = br->GetFloat(0x3ef4, *((float *)&blockRef));
+        exitStateDelaySeconds = br->GetFloat(0x3ef4, *((float *)&blockRef));
         return 1;
     }
     return 0;

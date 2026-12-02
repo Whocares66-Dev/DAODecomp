@@ -18,6 +18,7 @@ template <> ECBase::ECDynArray<unsigned int>::~ECDynArray();
 #include "EclipseGame.h"
 #include "GameModeLoadingState.h"
 #include "Gff4/BlockRef.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "SaveGame.h"
 
@@ -47,9 +48,9 @@ CCCreature *CCPlayer::GetControlledCreature()
     CGameObject *obj = g_clientExoApp->GetGameObjectById(controlledId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCCreature *>(obj->vf18());
+            return reinterpret_cast<CCCreature *>(obj->AsObject());
         }
     }
     return 0;
@@ -120,17 +121,17 @@ void CCPlayer::SetControlled(void *creature)
     }
     CCArea *oldArea = 0;
     CCArea *newArea = 0;
-    if (cur != 0 && cur->vf18() != 0)
+    if (cur != 0 && cur->AsObject() != 0)
     {
         oldArea = cur->Area();
     }
     CCObject *c = (CCObject *)creature;
     controlledId = c->CGameObject_data.Get();
-    if (c->vf18() != 0)
+    if (c->AsObject() != 0)
     {
         newArea = c->Area();
     }
-    if (cur != 0 && cur->vf18() != 0)
+    if (cur != 0 && cur->AsObject() != 0)
     {
         cur->UpdateAILevel();
     }
@@ -170,7 +171,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
         reader = new CExoGFF(templateName, 0x7eb);
         if (reader != 0)
         {
-            if (reader->unk5C != 0)
+            if (reader->loaded != 0)
             {
                 reader->GetRootStruct(&root);
                 int loaded = cr->Load(reader, &root, gffStruct, flag);
@@ -196,6 +197,29 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
         }
     }
     return 0xf917;
+}
+
+// FUNCTION: 0x0069D910
+CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int arg3)
+{
+    CResRef tmpl;
+    CCCreature *hero = 0;
+    tmpl.FromWideCString((unsigned short *)L"default_player");
+    if (record->block != 0)
+    {
+        void *const defaultValue = 0;
+        tmpl.CopyLowered(CResRef(record->GetStringById(3, &defaultValue)));
+    }
+    hero = new CCCreature(arg, 1, 1);
+    hero->playerId = playerId;
+    hero->SetIsPlayerCharacter(1);
+    if (LoadCreatureFromTemplate(&tmpl, hero, record, arg3) != 0)
+    {
+        SetControlled(0);
+        delete hero;
+        return 0;
+    }
+    return hero;
 }
 
 // FUNCTION: 0x0069DA70

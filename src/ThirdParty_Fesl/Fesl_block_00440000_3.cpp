@@ -8,7 +8,7 @@ typedef void(__thiscall *FeslVirtualMethod)(void *, int, int, int, int);
 
 extern int DAT_00AE1A8C, DAT_00AE199C, DAT_00AE57B0, DAT_00AE57A8, DAT_00AE5774, DAT_00AE570C, DAT_00AE5760,
     DAT_00AE5720, DAT_00AE52EC, DAT_00AE1C00, DAT_00AE55F0;
-class FUN_0041E300
+class Fesl4403Obj
 {
   public:
     void Remove(int);
@@ -18,7 +18,7 @@ class FeslContainer
   public:
     void Remove(int);
 };
-extern FUN_0041E300 *DAT_00C1D9E4;
+extern Fesl4403Obj *DAT_00C1D9E4;
 extern FeslContainer *DAT_00C1DA20;
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslRecord
@@ -42,21 +42,20 @@ class List
     void FUN_0043A8C0();
     void FUN_0043F110();
 };
-class FeslDate
+// Two node lists (sentinel links, allocator); their destructors 0x00438530
+// and 0x0043A900 free the nodes.
+class FeslDateTimeList
 {
   public:
     int pad[3];
-    ~FeslDate() throw();
+    ~FeslDateTimeList() throw();
 };
-namespace Fesl
-{
-class FeslDate
+class FeslGroupList
 {
   public:
     int pad[3];
-    ~FeslDate() throw();
+    ~FeslGroupList() throw();
 };
-} // namespace Fesl
 struct FeslAllocator
 {
     int unk0;
@@ -128,7 +127,7 @@ template <> struct ReceiverForVtable<DAT_00AE5720> : ListBase<DAT_00AE5720>
     virtual void *vf08(const char *);
     virtual void *vf0C(int);
     virtual void vf10(void *);
-    Fesl::FeslDate list;
+    FeslGroupList list;
 };
 template <> struct ReceiverForVtable<DAT_00AE5760> : ListBase<DAT_00AE5760>
 {
@@ -195,7 +194,7 @@ class ReceiverForVtable<DAT_00AE57B0> : public ReceiverForVtable<DAT_00AE55F0>,
     FeslBuffer bufferA0;
     FeslVector vectorE0;
     int unkF0;
-    FeslDate listF4;
+    FeslDateTimeList listF4;
     FeslList list100;
     virtual ~ReceiverForVtable() throw();
 };
@@ -205,7 +204,7 @@ class ReceiverForVtable<DAT_00AE57B0> : public ReceiverForVtable<DAT_00AE55F0>,
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl4403MemoryReadStream
 {
     int unk0;
     void vfunction8(const char *);
@@ -217,16 +216,16 @@ struct FeslObject
     int unk[16];
     FeslObject(const FeslObject *);
 };
-struct Stream
+struct Fesl4403Stream
 {
     int *unk0;
     int pad4[14];
     int unk3C;
     int unk40[3];
-    Physics::MemoryReadStream unk4C;
+    Physics::Fesl4403MemoryReadStream unk4C;
     unsigned char unk50;
     void FUN_0043FD80(const int *);
-    Stream *FUN_00440760(const Stream &);
+    Fesl4403Stream *FUN_00440760(const Fesl4403Stream &);
 };
 __forceinline void init(int *v)
 {
@@ -234,12 +233,12 @@ __forceinline void init(int *v)
     v[0] = 0;
     v[1] = 0;
     v[2] = 0;
-    ((Physics::MemoryReadStream *)(v + 3))->vfunction8("EASTL vector");
+    ((Physics::Fesl4403MemoryReadStream *)(v + 3))->vfunction8("EASTL vector");
     ((Stub *)(v + 3))->NoOp_4("EASTL vector_map");
 }
 __forceinline void copy(int *dst, const int *src)
 {
-    ((Stream *)dst)->FUN_0043FD80(src);
+    ((Fesl4403Stream *)dst)->FUN_0043FD80(src);
     unsigned char flag = *((const unsigned char *)src + 16);
     _ReadWriteBarrier();
     *((unsigned char *)dst + 16) = flag;
@@ -252,10 +251,10 @@ struct FeslStorage
     char *end;
     FeslStorage *FUN_0042A250(char *, char *);
 };
-struct Owner
+struct Fesl4403Owner
 {
     char pad[0x3c];
-    Owner *FUN_0043C190(const int *);
+    Fesl4403Owner *FUN_0043C190(const int *);
 };
 struct Tail
 {
@@ -265,7 +264,7 @@ struct Tail
 
 // Inserts a value into an ordered tree if it is absent.
 
-struct FUN_00442580
+struct Fesl4403ObjA
 {
     char pad0[0x34];
     char unk34[0x80];
@@ -280,7 +279,7 @@ struct Key
 {
     int a, b;
 };
-struct Item
+struct Fesl4403Item
 {
     virtual void f0();
     virtual void f1();
@@ -290,11 +289,11 @@ struct Item
     virtual void f5();
     virtual void GetKey(Key *);
 };
-struct Node
+struct Fesl4403Node
 {
     virtual void f0();
-    virtual Item *Get();
-    Node *next;
+    virtual Fesl4403Item *Get();
+    Fesl4403Node *next;
 };
 
 // Searches the linked items for a matching nonzero key.
@@ -428,7 +427,7 @@ struct FeslTop
     virtual FeslService *v1();
 };
 FeslTop *FUN_0041E250();
-struct Pair
+struct Fesl4403Pair
 {
     int a, b;
 };
@@ -446,7 +445,7 @@ ReceiverForVtable<DAT_00AE57B0>::~ReceiverForVtable() throw()
 
 // From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
 // FUNCTION: 0x00440760
-Stream *Stream::FUN_00440760(const Stream &other)
+Fesl4403Stream *Fesl4403Stream::FUN_00440760(const Fesl4403Stream &other)
 {
     ((FeslObject *)this)->FeslObject::FeslObject((const FeslObject *)&other);
     unk0 = &DAT_00AE5758;
@@ -472,7 +471,7 @@ int *FUN_00440AD0(int *a, int *b, int *c)
             q = q + -0x19;
             if (b != c)
                 ((FeslStorage *)c)->FUN_0042A250((char *)*b, (char *)p[-0x12]);
-            ((Owner *)(q - 0xf))->FUN_0043C190(p - 0xf);
+            ((Fesl4403Owner *)(q - 0xf))->FUN_0043C190(p - 0xf);
             q[0] = p[0];
             ((Tail *)(q + 1))->FUN_0043FD80(p + 1);
             *((char *)q + 0x14) = *((char *)p + 0x14);
@@ -572,7 +571,7 @@ void Fesl_Holder::FUN_00443E60(int *a, unsigned count, int *b, const int *values
         unsigned size = count * 0x70 + 0x100;
         mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         fields.FUN_00424460(mem, size);
-        Pair *pairs = (Pair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
+        Fesl4403Pair *pairs = (Fesl4403Pair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
         for (unsigned i = 0; i < count; i++)
         {
             pairs[i].a = b[i];

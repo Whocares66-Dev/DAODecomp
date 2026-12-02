@@ -32,8 +32,9 @@ PHYSX_LIB = daocheck.PHYSX / 'SDKs' / 'lib' / 'Win32'
 # the third-party libraries the game links, built by tools/third_party/ into the ignored third_party/built/
 # Note: nxustream2-2.8.1-O2Ob1.lib already embeds TinyXML 2.4.3 inside namespace NXU (357 NXU::TiXml* symbols),
 # while tinyxml-2.5.3-nostl-O2Ob1.lib provides the global-namespace TiXml* symbols.
-THIRD_PARTY_LIBS = ('nxustream2-2.8.1-O2Ob1.lib', 'expat-1.95.7-wchar-dtd-ns-O2Ob1.lib', 'libjpeg-6b-jmemnobs.lib',
-                    'ezlcd-g15ping-O2Ob1.lib', 'zlib-1.2.3.lib', 'tinyxml-2.5.3-nostl-O2Ob1.lib')
+THIRD_PARTY_LIBS = ('nxustream2-2.8.1-O2Ob1.lib', 'expat-1.95.7-wchar-dtd-ns-O2Ob1.lib',
+                    'libjpeg-6b-jmemnobs-O2Ob1.lib', 'ezlcd-g15ping-O2Ob1.lib', 'zlib-1.2.3-O2Ob1.lib',
+                    'tinyxml-2.5.3-nostl-O2Ob1.lib')
 SYSLIBS = ('kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib',
            'winmm.lib', 'ws2_32.lib', 'wsock32.lib', 'version.lib', 'dbghelp.lib', 'd3d9.lib', 'dinput8.lib',
            'dxguid.lib', 'shlwapi.lib', 'winhttp.lib', 'wininet.lib', 'setupapi.lib', 'imm32.lib', 'comctl32.lib',
@@ -156,8 +157,7 @@ def object_symbols(path):
 def code_definitions(path):
     """(strong, shared): the external functions a plain object defines. Strong: code in a non-COMDAT section, or in a
     COMDAT whose selection is NODUPLICATES (an out-of-line function under /Gy). Shared: the rest (inline functions,
-    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file, and a
-    fatal LNK1179 in a /LTCG link."""
+    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file."""
     data = Path(path).read_bytes()
     machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
     if machine != 0x14c or not symptr:
@@ -491,7 +491,7 @@ def _tables_pair(exe_code, exe_start, our_code, our_start, size):
 
 class Comparer:
     """Compares a linked function with the exe's, instruction by instruction, with absolute addresses and call/jump
-    targets outside the function masked (tools/ltcg/ltcg_probe.py's rule): registers, stack offsets, displacements and
+    targets outside the function masked: registers, stack offsets, displacements and
     branch structure must agree, and our function must end where the exe's does (only padding up to the next symbol)."""
 
     def __init__(self, image, mapfile):

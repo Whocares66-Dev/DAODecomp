@@ -11,11 +11,30 @@ template <> const std::ctype<wchar_t> &std::use_facet<std::ctype<wchar_t> >(cons
 
 #pragma intrinsic(wcslen)
 
+namespace ECBase
+{
+// VC8's counted swprintf wrapper, emitted beside its string callers.
+// FUNCTION: 0x004C0330
+static int swprintf(wchar_t *buffer, size_t count, const wchar_t *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int result = _vswprintf_c_l(buffer, count, format, 0, args);
+    va_end(args);
+    return result;
+}
+} // namespace ECBase
+
 // FUNCTION: 0x004C0D90
 __declspec(noinline) ECBase::ECString::ECString()
 {
 }
 __declspec(noinline) inline ECBase::ECString::~ECString()
+{
+}
+
+// FUNCTION: 0x004C2510
+__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
 {
 }
 
@@ -221,6 +240,14 @@ int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
 unsigned int ECBase::ECString::Crc32()
 {
     return Crc32Wide((void *)c_str(), size());
+}
+
+// FUNCTION: 0x004C2480
+ECBase::ECString::ECString(const wchar_t *text)
+{
+    if (!text)
+        text = s_emptyChars;
+    assign(text, wcslen(text));
 }
 
 // From
@@ -664,6 +691,16 @@ bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bo
     return removed;
 }
 
+// FUNCTION: 0x004C4140
+ECBase::ECString::ECString(const char *text) : BaseString(allocator_type())
+{
+    if (text && *text)
+    {
+        std::string value(text);
+        assign(value.begin(), value.end());
+    }
+}
+
 // From src/Core/0x004C42B0_ECBase_ECString_ECString.cpp
 // FUNCTION: 0x004C42B0
 ECBase::ECString::ECString(const char *text, unsigned n) : BaseString(allocator_type())
@@ -720,25 +757,3 @@ void ECBase::ECString::Split(void *delims, void *out)
     }
 }
 #pragma inline_depth(8)
-
-// From src/Core/0x004CA910_ECBase_ECString_HasExtensionOfThree.cpp
-// FUNCTION: 0x004CA910
-int __stdcall ECBase::ECString::HasExtensionOfThree(const ECString *self)
-{
-    if (self->GetLength() > 4)
-    {
-        unsigned idx = self->GetLength() - 4;
-        if (self->CharAt(idx) == L'.')
-            return 1;
-    }
-    return 0;
-}
-
-// From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp
-// FUNCTION: 0x006BF9F0
-void __cdecl ECBase::ECString::AssignInt(int value, ECString *out)
-{
-    std::wstringstream stream;
-    stream << (unsigned __int64)(__int64)value;
-    out->Assign(stream.str().c_str());
-}

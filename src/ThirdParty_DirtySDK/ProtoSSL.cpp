@@ -1,3 +1,6 @@
+// TOOLCHAIN: rtm
+#include "DirtySDK/ProtoSSLCertificate.h"
+#include <new>
 #include "DirtySDK/SocketLookup.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoSSL.h"
@@ -47,11 +50,7 @@ struct ProtoSSLSession
     CryptSha1 sha1;
     CryptArc4 readCipher;
     CryptArc4 writeCipher;
-    unsigned char cert[0x438];
-    int keyModSize;
-    unsigned char keyModData[0x84];
-    int keyExpSize;
-    unsigned char keyExpData[0x84];
+    ProtoSSLCert cert;
     unsigned char sendData[0x4000];
     unsigned char recvData[0x4000];
 };
@@ -400,6 +399,69 @@ static unsigned char *ProtoSSLFindHandshakeMessage(ProtoSSLRef *ssl, unsigned ch
     return p + 4;
 }
 
+// FUNCTION: 0x0044CBD0
+static void ProtoSSLRsaRecoverDigest(const CertKey *key, const unsigned char *sig, unsigned int sigLen,
+                                     unsigned char *out, int outLen)
+{
+    int rsaStorage[0x614 / sizeof(int)];
+    CryptRSA &rsa = *new (rsaStorage) CryptRSA;
+    CryptRSAInit(&rsa, key->modulus, key->modulusLen, &key->exponent, 4);
+    CryptRSAInitSignature(&rsa, sig, sigLen);
+    CryptRSAEncrypt(&rsa);
+    memcpy(out, rsa.data + ((sigLen & ~1u) - outLen), outLen);
+}
+
+// FUNCTION: 0x0044CC40
+static unsigned char *ProtoSSLAsn1ReadLength(unsigned char *data, const unsigned char *end, unsigned int *tag,
+                                             int *length)
+{
+    if (length != 0)
+    {
+        *length = 0;
+    }
+    if (tag != 0)
+    {
+        *tag = 0;
+    }
+    if (data == 0)
+    {
+        return 0;
+    }
+    if (data == end)
+    {
+        return 0;
+    }
+    if (tag != 0)
+    {
+        *tag = *data;
+    }
+    ++data;
+    if (data == end)
+    {
+        return 0;
+    }
+    unsigned int val = *data++;
+    if (val > 0x7f)
+    {
+        int count = val & 0x7f;
+        val = 0;
+        while (count > 0)
+        {
+            if (data == end)
+            {
+                return 0;
+            }
+            val = (val << 8) | *data++;
+            --count;
+        }
+    }
+    if (length != 0)
+    {
+        *length = (int)val;
+    }
+    return data;
+}
+
 // FUNCTION: 0x0044CCB0
 int ProtoSSLFindOid(const unsigned char *oid, int length)
 {
@@ -415,6 +477,362 @@ int ProtoSSLFindOid(const unsigned char *oid, int length)
         ++i;
     } while (g_asn1OidTable[i].id != 0);
     return result;
+}
+
+static inline void ParseString(const unsigned char *src, int srcLen, char *dst, int dstLen)
+{
+    while (srcLen > 0 && dstLen > 1)
+    {
+        *dst++ = (char)*src++;
+        --srcLen;
+        --dstLen;
+    }
+    if (dstLen > 0)
+    {
+        *dst = '\0';
+    }
+}
+
+// FUNCTION: 0x0044CD90
+int __cdecl ProtoSSLParseCertificate(void *sslVoid, void *certVoid, unsigned char *pData, int length)
+{
+    ProtoSSLCert *cert = (ProtoSSLCert *)certVoid;
+    unsigned int iType;
+    enum NameAttribute
+    {
+        NameCountry = 1,
+        NameState = 2,
+        NameCity = 3,
+        NameOrganization = 4,
+        NameUnit = 5,
+        NameCommonName = 6
+    };
+    int nameAttribute;
+    int subjectAttribute;
+    unsigned char *pInfData;
+    int iInfSize;
+    unsigned char *pInfSkip;
+    unsigned char *pSigSkip;
+    unsigned char *pIssSkip;
+    unsigned char *pSubSkip;
+    unsigned char *pKeySkip;
+    unsigned char *pLast = pData + length;
+
+    memset(cert, 0, sizeof(*cert));
+
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -1;
+    }
+
+    pInfData = pData;
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -2;
+    }
+    iInfSize = length + 4;
+    pInfSkip = pData + length;
+
+    if (*pData != 2)
+    {
+        pData = ProtoSSLAsn1ReadLength(pData, pLast, 0, &length);
+        if (pData == 0)
+        {
+            return -3;
+        }
+        pData += length;
+    }
+
+    pData = ProtoSSLAsn1ReadLength(pData, pInfSkip, &iType, &length);
+    if (pData == 0 || length < 0 || (unsigned int)length > sizeof(cert->serialData))
+    {
+        return -4;
+    }
+    cert->serialSize = length;
+    memcpy(cert->serialData, pData, length);
+    pData += length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pInfSkip, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -5;
+    }
+    pSigSkip = pData + length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pInfSkip, &iType, &length);
+    if (pData == 0 || iType != 6)
+    {
+        return -6;
+    }
+    cert->sigType = ProtoSSLFindOid(pData, length);
+    if (cert->sigType == 0)
+    {
+        return -7;
+    }
+    pData += length;
+
+    pData = ProtoSSLAsn1ReadLength(pSigSkip, pInfSkip, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -8;
+    }
+    pIssSkip = pData + length;
+
+    nameAttribute = 0;
+    while ((pData = ProtoSSLAsn1ReadLength(pData, pIssSkip, &iType, &length)) != 0)
+    {
+        if (iType != 0x30 && iType != 0x31)
+        {
+            if (iType == 6)
+            {
+                nameAttribute = ProtoSSLFindOid(pData, length);
+            }
+            else if (iType == 0x13 || iType == 0x14)
+            {
+                if (nameAttribute == NameCountry)
+                {
+                    ParseString(pData, length, cert->issuer.country, sizeof(cert->issuer.country));
+                }
+                else if (nameAttribute == NameState)
+                {
+                    ParseString(pData, length, cert->issuer.state, sizeof(cert->issuer.state));
+                }
+                else if (nameAttribute == NameCity)
+                {
+                    ParseString(pData, length, cert->issuer.city, sizeof(cert->issuer.city));
+                }
+                else if (nameAttribute == NameOrganization)
+                {
+                    ParseString(pData, length, cert->issuer.org, sizeof(cert->issuer.org));
+                }
+                else if (nameAttribute == NameUnit)
+                {
+                    ParseString(pData, length, cert->issuer.unit, sizeof(cert->issuer.unit));
+                }
+                else if (nameAttribute == NameCommonName)
+                {
+                    ParseString(pData, length, cert->issuer.common, sizeof(cert->issuer.common));
+                }
+                nameAttribute = 0;
+            }
+            pData += length;
+        }
+    }
+
+    pData = ProtoSSLAsn1ReadLength(pIssSkip, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -9;
+    }
+
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x17)
+    {
+        return -10;
+    }
+    ParseString(pData, length, cert->goodFrom, sizeof(cert->goodFrom));
+    pData += length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x17)
+    {
+        return -11;
+    }
+    ParseString(pData, length, cert->goodTill, sizeof(cert->goodTill));
+    pData += length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -12;
+    }
+    pSubSkip = pData + length;
+
+    subjectAttribute = 0;
+    while ((pData = ProtoSSLAsn1ReadLength(pData, pSubSkip, &iType, &length)) != 0)
+    {
+        if (iType != 0x30 && iType != 0x31)
+        {
+            if (iType == 6)
+            {
+                subjectAttribute = ProtoSSLFindOid(pData, length);
+            }
+            else if (iType == 0x13 || iType == 0x14)
+            {
+                if (subjectAttribute == NameCountry)
+                {
+                    ParseString(pData, length, cert->subject.country, sizeof(cert->subject.country));
+                }
+                else if (subjectAttribute == NameState)
+                {
+                    ParseString(pData, length, cert->subject.state, sizeof(cert->subject.state));
+                }
+                else if (subjectAttribute == NameCity)
+                {
+                    ParseString(pData, length, cert->subject.city, sizeof(cert->subject.city));
+                }
+                else if (subjectAttribute == NameOrganization)
+                {
+                    ParseString(pData, length, cert->subject.org, sizeof(cert->subject.org));
+                }
+                else if (subjectAttribute == NameUnit)
+                {
+                    ParseString(pData, length, cert->subject.unit, sizeof(cert->subject.unit));
+                }
+                else if (subjectAttribute == NameCommonName)
+                {
+                    ParseString(pData, length, cert->subject.common, sizeof(cert->subject.common));
+                }
+                subjectAttribute = 0;
+            }
+            pData += length;
+        }
+    }
+
+    pData = ProtoSSLAsn1ReadLength(pSubSkip, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -13;
+    }
+
+    pData = ProtoSSLAsn1ReadLength(pData, pLast, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -14;
+    }
+    pKeySkip = pData + length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pKeySkip, &iType, &length);
+    if (pData == 0 || iType != 6)
+    {
+        return -15;
+    }
+    cert->keyType = ProtoSSLFindOid(pData, length);
+
+    pData = ProtoSSLAsn1ReadLength(pKeySkip, pLast, &iType, &length);
+    if (pData == 0 || iType != 3 || length < 1 || (unsigned int)length > sizeof(cert->keyData))
+    {
+        return -16;
+    }
+    cert->keySize = length - 1;
+    memcpy(cert->keyData, pData + 1, length - 1);
+    pData += length;
+
+    pData = ProtoSSLAsn1ReadLength(pInfSkip, pSigSkip, &iType, &length);
+    if (pData == 0 || iType != 0x30)
+    {
+        return -18;
+    }
+    pSigSkip = pData + length;
+
+    pData = ProtoSSLAsn1ReadLength(pData, pSigSkip, &iType, &length);
+    if (pData == 0 || iType != 6)
+    {
+        return -19;
+    }
+    cert->sigType = ProtoSSLFindOid(pData, length);
+
+    pData = ProtoSSLAsn1ReadLength(pSigSkip, pLast, &iType, &length);
+    if (pData == 0 || iType != 3 || length - 1 < 0 || (unsigned int)(length - 1) > sizeof(cert->sigData))
+    {
+        return -20;
+    }
+    cert->sigSize = length - 1;
+    memcpy(cert->sigData, pData + 1, length - 1);
+    pData += length;
+
+    if (cert->keyType == 7)
+    {
+        pData = ProtoSSLAsn1ReadLength(cert->keyData, cert->keyData + cert->keySize, &iType, &length);
+        if (pData == 0 || iType != 0x30)
+        {
+            return -21;
+        }
+
+        pData = ProtoSSLAsn1ReadLength(pData, cert->keyData + cert->keySize, &iType, &length);
+        if (pData == 0 || iType != 2 || length < 4 || (unsigned int)length > 0x81)
+        {
+            return -22;
+        }
+        if (*pData == 0)
+        {
+            cert->keyModSize = length - 1;
+            memcpy(cert->keyModData, pData + 1, length - 1);
+        }
+        else
+        {
+            cert->keyModSize = length;
+            memcpy(cert->keyModData, pData, length);
+        }
+        pData += length;
+
+        pData = ProtoSSLAsn1ReadLength(pData, cert->keyData + cert->keySize, &iType, &length);
+        if (pData == 0 || iType != 2 || length < 1 || (unsigned int)length > 0x81)
+        {
+            return -23;
+        }
+        if (*pData == 0)
+        {
+            cert->keyExpSize = length - 1;
+            memcpy(cert->keyExpData, pData + 1, length - 1);
+        }
+        else
+        {
+            cert->keyExpSize = length;
+            memcpy(cert->keyExpData, pData, length);
+        }
+        pData += length;
+    }
+
+    if (strcmp(((ProtoSSLRef *)sslVoid)->hostName, cert->subject.common) != 0)
+    {
+        return -24;
+    }
+
+    CertKey *ca;
+    for (ca = g_sslTrustedCertificates; ca->country != 0; ++ca)
+    {
+        if (strcmp(ca->country, cert->issuer.country) == 0 && strcmp(ca->state, cert->issuer.state) == 0 &&
+            strcmp(ca->city, cert->issuer.city) == 0 && strcmp(ca->org, cert->issuer.org) == 0 &&
+            strcmp(ca->common, cert->issuer.common) == 0)
+        {
+            break;
+        }
+    }
+    if (ca->country == 0)
+    {
+        return -25;
+    }
+    if (ca->modulusLen != cert->sigSize)
+    {
+        return -26;
+    }
+
+    HashCtx ctx;
+    Digest20 hash1;
+    Digest20 hash2;
+    int hashLen;
+    switch (cert->sigType)
+    {
+    case 8:
+        CryptMD5Init(&ctx.md5);
+        CryptMD5Update(&ctx.md5, (const char *)pInfData, iInfSize);
+        CryptMD5Final(&ctx.md5, (unsigned char *)&hash1, hashLen = 16);
+        break;
+    case 9:
+        CryptSha1Init(&ctx.sha1);
+        CryptSha1Update(&ctx.sha1, pInfData, iInfSize);
+        CryptSha1Final(&ctx.sha1, (unsigned char *)&hash1, hashLen = 20);
+        break;
+    default:
+        hashLen = 0;
+        break;
+    }
+
+    ProtoSSLRsaRecoverDigest(ca, cert->sigData, cert->sigSize, (unsigned char *)&hash2, hashLen);
+    return (memcmp(&hash1, &hash2, hashLen) != 0) ? -27 : 0;
 }
 
 // FUNCTION: 0x0044DB90
@@ -593,7 +1011,7 @@ static int ProtoSSLHandleCertificate(ProtoSSLRef *ssl, unsigned char *data)
     {
         return 0x1004;
     }
-    int res = ProtoSSLParseCertificate(ssl, s->cert, data + 6, certLen);
+    int res = ProtoSSLParseCertificate(ssl, &s->cert, data + 6, certLen);
     return (res < 0) ? 0x1003 : 0x15;
 }
 
@@ -614,7 +1032,7 @@ int __cdecl ProtoSSLSendClientKeyExchange(ProtoSSLRef *ssl)
     s->preMaster[0] = 3;
     s->preMaster[1] = 0;
 
-    CryptRSAInit(&rsa, s->keyModData, s->keyModSize, s->keyExpData, s->keyExpSize);
+    CryptRSAInit(&rsa, s->cert.keyModData, s->cert.keyModSize, s->cert.keyExpData, s->cert.keyExpSize);
     CryptRSAInitMaster(&rsa, s->preMaster, sizeof(s->preMaster));
     CryptRSAEncrypt(&rsa);
 
@@ -661,9 +1079,9 @@ int __cdecl ProtoSSLSendClientKeyExchange(ProtoSSLRef *ssl)
 
     hdr[0] = 0x10;
     hdr[1] = 0;
-    hdr[2] = (unsigned char)(s->keyModSize >> 8);
-    hdr[3] = (unsigned char)s->keyModSize;
-    ProtoSSLBuildRecord(ssl, 0x16, hdr, 4, (const unsigned char *)rsa.data, s->keyModSize);
+    hdr[2] = (unsigned char)(s->cert.keyModSize >> 8);
+    hdr[3] = (unsigned char)s->cert.keyModSize;
+    ProtoSSLBuildRecord(ssl, 0x16, hdr, 4, (const unsigned char *)rsa.data, s->cert.keyModSize);
     return 0x17;
 }
 

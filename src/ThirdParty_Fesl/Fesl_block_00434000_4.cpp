@@ -1,6 +1,9 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/Debug.h"
 #include "Stub.h"
 #include <stddef.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 #include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include <stdio.h>
 #include <string>
@@ -205,9 +208,12 @@ namespace DirtySDK
 {
 void SocketControl(int, int, int, int, int);
 }
+// Vftable 0x00AE16D4; its destructor is inline (atexit thunk 0x00AD5350).
 struct Local
 {
-    virtual ~Local();
+    virtual ~Local()
+    {
+    }
 };
 __forceinline Logger *GetLogger()
 {
@@ -293,19 +299,6 @@ struct FeslResponse
     int unk0;
     FeslConnection *connection;
 };
-namespace Fesl
-{
-struct Debug
-{
-    static Debug *GetInstance();
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void log(int, const char *, ...);
-};
-} // namespace Fesl
 void __fastcall FUN_00433890(List **);
 void __fastcall FUN_004361C0(List **, int, FeslStorage *);
 void *__stdcall FUN_0041CE80(unsigned, int);
@@ -335,17 +328,6 @@ struct FeslReader
 };
 // Reads a big-endian four-byte value and adjusts its sign bias.
 
-namespace Fesl
-{
-class FeslDateTime
-{
-    int data[3];
-
-  public:
-    FeslDateTime();
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct Fields
 {
     int a, b, c, d;
@@ -552,7 +534,7 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Stub *input, int unused)
     unsigned error = input->GetDword_0x20();
     if (error)
     {
-        Fesl::Debug::GetInstance()->log(0x80, DAT_00AE54D0, error);
+        Fesl::Debug::GetInstance()->Printf(0x80, DAT_00AE54D0, error);
         FUN_00433890(&state->list);
     }
     else

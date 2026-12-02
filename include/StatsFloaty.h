@@ -12,10 +12,18 @@ class StatsFloaty : public Floaty
                                         // (Floaty::Update(float) in the base)
     StatsFloaty();                      // 0x007645C0
 
-    int unk4C;     // +0x4C
-    __int64 unk50; // +0x50
-    __int64 unk58; // +0x58
+    int unk4C; // +0x4C
+
+    struct StatsSnapshot
+    {
+        int flags;
+        int currentHealth;
+        int totalHealth;
+        int rank;
+    };
+    __declspec(align(8)) StatsSnapshot lastStats; // +0x50
 };
+typedef char StatsFloaty_snapshot_size[sizeof(StatsFloaty::StatsSnapshot) == 0x10 ? 1 : -1];
 typedef char StatsFloaty_off_unk4C[offsetof(StatsFloaty, unk4C) == 0x4C ? 1 : -1];
-typedef char StatsFloaty_off_unk50[offsetof(StatsFloaty, unk50) == 0x50 ? 1 : -1];
-typedef char StatsFloaty_off_unk58[offsetof(StatsFloaty, unk58) == 0x58 ? 1 : -1];
+typedef char StatsFloaty_off_lastStats[offsetof(StatsFloaty, lastStats) == 0x50 ? 1 : -1];
+typedef char StatsFloaty_size[sizeof(StatsFloaty) == 0x60 ? 1 : -1];

@@ -1,37 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <Fesl/FeslUnknown_004425C0.h>
 #include "Fesl/FeslUnknown_00422490.h"
-#include "Fesl/FeslUnknown_00442930.h"
-#include "Fesl/FeslUnknown_00443A90.h"
-#include <new>
 #include <string.h>
 
 namespace Fesl
 {
-
-template <class Node> static __forceinline Node *AllocateNodes(IntrusiveList &pool, unsigned count)
-{
-    unsigned size = count * sizeof(Node);
-    Node *const first = static_cast<Node *>(pool.Append(size));
-    unsigned remaining = count - 1;
-    if (remaining > 0)
-    {
-        Node *node = first;
-        do
-        {
-            if (node)
-                new (node) Node;
-            node->next = node + 1;
-            ++node;
-        } while (--remaining);
-    }
-
-    Node *last = &first[count - 1];
-    if (last)
-        new (last) Node;
-    first[count - 1].next = 0;
-    return first;
-}
 
 static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *list)
 {
@@ -47,11 +20,6 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *li
     return node;
 }
 } // namespace Fesl
-
-Fesl::FeslUnknown_004425C0::FeslUnknown_004425C0()
-    : count(0), freeCount(0), growth(0), head(0), tail(0), freeHead(0), pool()
-{
-}
 
 // FUNCTION: 0x004425C0
 void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
@@ -100,16 +68,6 @@ void Fesl::FeslUnknown_004425C0::FUN_004428E0()
     freeHead = 0;
     freeCount = 0;
     pool.Clear();
-}
-
-// FUNCTION: 0x00442A50 Fesl::FeslUnknown_004425C0::`scalar deleting destructor'
-
-// FUNCTION: 0x00442A80
-Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_004425C0::FUN_00442A80(unsigned count)
-{
-    if (unk04)
-        return AllocateNodes<FeslUnknown_00442930>(pool, count);
-    return AllocateNodes<FeslUnknown_00443A90>(pool, count);
 }
 
 // FUNCTION: 0x00442C20

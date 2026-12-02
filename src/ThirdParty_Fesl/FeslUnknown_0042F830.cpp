@@ -2,6 +2,8 @@
 #include "Fesl/FeslUnknown_0042F830.h"
 
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_0042A320.h"
+#include "Fesl/TreeNode.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include <new>
 #include <stdio.h>
@@ -143,4 +145,27 @@ Fesl::FeslUnknown_0042F830 *FUN_00430B10()
             DAT_00C1D9E4 = 0;
     }
     return DAT_00C1D9E4;
+}
+
+typedef Fesl::FeslUnknown_0042F830::Registrations RegistrationMap;
+typedef RegistrationMap::iterator RegistrationIterator;
+template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
+template __forceinline RegistrationIterator::rbtree_iterator(const iterator &x);
+template __forceinline RegistrationIterator &RegistrationIterator::operator++();
+template __forceinline RegistrationIterator::pointer RegistrationIterator::operator->() const;
+typedef RegistrationMap::base_type::base_type RegistrationTree;
+template __forceinline RegistrationIterator RegistrationTree::find(const int &);
+
+// Collect the matching keys before erasing their registrations from the tree.
+// FUNCTION: 0x00430B70
+void Fesl::FeslUnknown_0042F830::RemoveRegistrations(int value)
+{
+    FeslUnknown_0042A320 keys;
+    for (Registrations::iterator it = registrations.begin(); it != registrations.end(); ++it)
+    {
+        if (it->second.target->value == value)
+            keys.Append(it->first);
+    }
+    for (int *key = keys.Begin(); key != keys.End(); ++key)
+        registrations.erase(*key);
 }

@@ -65,7 +65,7 @@ class Waiter
     ArrayData arrf8, arr104;
     void FUN_00917260(int, int);
     bool FUN_00918D40(Object *, bool);
-    void FUN_0091D370(Object *, FUN_0091C8D0_owner *);
+    void Read(Object *, FUN_0091C8D0_owner *);
 };
 // Reads and dispatches tags from the stream until loading finishes or stops.
 
@@ -207,7 +207,7 @@ struct Unnamed0091FE90
 
 // From src/ThirdParty_Scaleform/0x0091D370_FUN_0091D370.cpp
 // FUNCTION: 0x0091D370
-void Waiter::FUN_0091D370(Object *obj, FUN_0091C8D0_owner *callback)
+void Waiter::Read(Object *obj, FUN_0091C8D0_owner *callback)
 {
     GFxStream *stream = obj->unk310;
     if (!stream)

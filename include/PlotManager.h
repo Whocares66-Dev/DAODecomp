@@ -5,6 +5,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "LocString.h"
+#include "NamedHashMap.h"
 #include "PlotEntry.h"
 #include "Resources.h"
 
@@ -41,8 +42,8 @@ class PlotManager
     void *FindPlot(void *key);                             // 0x0075E850
     void ShowAllCodexEntries();                            // 0x00760250
 
-    ECBase::ECHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map + defaultKey + defaultEntry)
-    ECBase::ECDynArray<Resources> resources;              // +0x5C
+    DefaultHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map, key +0x28, default entry +0x44)
+    ECBase::ECDynArray<Resources> resources;           // +0x5C
 };
 typedef char PlotManager_off_plots[offsetof(PlotManager, plots) == 0x0 ? 1 : -1];
 typedef char PlotManager_off_resources[offsetof(PlotManager, resources) == 0x5C ? 1 : -1];

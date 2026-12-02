@@ -3,6 +3,7 @@
 // +0x3C). Proven by 0x00A1BE80 (Compile), 0x00A19B60 (Update), and 0x00A1C310
 // (~FxCompiledFaceGraph).
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxName.h"
 
@@ -14,10 +15,13 @@ namespace Face
 class FxArchive;
 class FxFaceGraph;
 class FxFaceGraphNode;
-class FxFaceGraphNodeUserProperty;
 
 struct FxCompiledFaceGraphLink
 {
+    __forceinline FxCompiledFaceGraphLink(unsigned index, int type, const FxArray<float> &values)
+        : nodeIndex(index), linkFnType(type), params(values)
+    {
+    }
     __forceinline FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0)
     {
     }
@@ -34,19 +38,65 @@ struct FxCompiledFaceGraphLink
 
 void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end);
 
+// Array storage owns the constructed links during copy construction and growth.
+template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayFields<FxCompiledFaceGraphLink>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        FxCompiledFaceGraphLink *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+
+    enum StoreMode
+    {
+        storeImmediately
+    };
+
+    __forceinline FxArrayStorage(unsigned length, StoreMode)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+
+    __forceinline ~FxArrayStorage()
+    {
+        FUN_00A1AB80(data, data + count);
+        FxFree(data, capacity * sizeof(*data));
+        data = 0;
+        count = 0;
+        capacity = 0;
+    }
+};
+
 template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
-    FUN_00A1AB80(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
+template <>
+void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFaceGraphLink &value); // 0x00A1ACD0
+template <>
+FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other); // 0x00A1B180
+
 typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
+typedef char FxCompiledFaceGraphLinkArray_size[sizeof(FxArray<FxCompiledFaceGraphLink>) == 0xC ? 1 : -1];
 
 struct FxCompiledFaceGraphNode
 {
+    int GetCompiledNodeType(FxFaceGraphNode *node);  // 0x00A19AC0
     int nodeType;                                    // +0x00
     FxName name;                                     // +0x04
     float nodeMin;                                   // +0x08
@@ -106,13 +156,6 @@ struct FxCompiledNodeType
     int unk8;
 };
 
-struct FxChannelBank
-{
-    FxChannelNodeState *entries; // +0x00
-    unsigned int capacity;       // +0x04
-    unsigned int count;          // +0x08
-};
-
 struct FxCompiledHashEntry
 {
     FxString key;
@@ -158,9 +201,9 @@ class FxCompiledFaceGraph
     FxArray<FxCompiledFaceGraphNode> nodes; // +0x00
     FxCompiledFaceGraphHash hash;           // +0x0C
 
-    FxCompiledFaceGraph();                                         // 0x00A1BE10
-    ~FxCompiledFaceGraph();                                        // 0x00A1C310
-    void Update(float time, FxChannelBank *states, bool *updated); // 0x00A19B60
+    FxCompiledFaceGraph();                                                       // 0x00A1BE10
+    ~FxCompiledFaceGraph();                                                      // 0x00A1C310
+    void Update(float time, FxArray<FxChannelNodeState> *states, bool *updated); // 0x00A19B60
     void FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
                       FxCompiledFaceGraphHash *seen); // 0x00A1B540
     int FUN_00A1AB50(FxName &name);                   // 0x00A1AB50

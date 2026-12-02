@@ -15,7 +15,7 @@ class FeslDate
     virtual void f0();
     virtual void Set(const char *);
 };
-struct Achievement
+struct FeslAchievement
 {
     char name[32];
     unsigned low, high;
@@ -31,7 +31,7 @@ class FeslIterator
   public:
     TagFieldOwner *owner;
     int index;
-    bool FUN_004261B0(Achievement *);
+    bool FUN_004261B0(FeslAchievement *);
 };
 
 extern int DAT_00AE19D0;
@@ -124,7 +124,7 @@ struct FeslObj : FeslBaseA, FeslBaseB
 // From src/ThirdParty_Fesl/0x004261B0_FUN_004261B0.cpp
 // Reads the next achievement record and advances the iterator.
 // FUNCTION: 0x004261B0
-bool FeslIterator::FUN_004261B0(Achievement *out)
+bool FeslIterator::FUN_004261B0(FeslAchievement *out)
 {
     struct Buffer64
     {

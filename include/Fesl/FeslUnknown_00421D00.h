@@ -10,6 +10,10 @@ struct FeslUnknown_0041CC90;
 class FeslUnknown_00421D00
 {
   public:
+    __forceinline unsigned GetCount() const
+    {
+        return count;
+    }
     bool FUN_00425C60(unsigned index, FeslUnknown_0041CC90 *out);     // 0x00425C60
     FeslUnknown_00421D00 *FUN_00421D00(FeslUnknown_0041F960 *fields); // 0x00421D00
 

@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 class SetForwardingIdMessage : public Messages::Message
 {
   public:
@@ -20,5 +20,5 @@ class SetForwardingIdMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    std::wstring name;
+    ECBase::ECString name;
 };

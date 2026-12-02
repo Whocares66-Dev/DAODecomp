@@ -24,8 +24,6 @@ class ModuleInfo : public SmartData::SmartObject
     // Attribute<ECString>::Attribute(const ECString&) 0x00403280.
     ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &displayName,
                const ECBase::ECString &description); // 0x005D6D90
-    static ModuleInfo *__stdcall LoadFromCif(const ECBase::ECString &path,
-                                             ECBase::ECString name); // 0x005D7840
 
     // ~ModuleInfo 0x005D6F90 destroys three Attribute<ECString> (0x00403310) at
     // +0xA8, +0x80, +0x58: the whole 0xD0.

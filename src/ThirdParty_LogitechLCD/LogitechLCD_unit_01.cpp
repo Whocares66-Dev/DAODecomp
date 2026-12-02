@@ -298,12 +298,12 @@ class CLCDText
     virtual void SetFont(LOGFONTW *font);
     char pad4[0x4c];
     HFONT unk50;
-    void FUN_0089AE30(const wchar_t *name);
+    void SetFontFaceName(const wchar_t *name);
 };
 // Copies the font face name into the current font and applies it.
 // From src/ThirdParty_LogitechLCD/0x0089AE30_FUN_0089AE30.cpp
 // FUNCTION: 0x0089AE30
-void CLCDText::FUN_0089AE30(const wchar_t *name)
+void CLCDText::SetFontFaceName(const wchar_t *name)
 {
     if (name)
     {

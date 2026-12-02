@@ -1,10 +1,13 @@
 #include <intrin.h>
 
+struct Arg;
+
 class GASMouseCtorFunction
 {
   public:
     int pad0[5];
     bool vfunction6();
+    void OnMouseWheel(int a, int b, int d, Arg *c);
 };
 
 // Forwards a 4-argument call to FUN_009C0300 on the object at this-0x34,
@@ -45,11 +48,6 @@ struct Arg
         Rc2 *p;
     };
     Inner *FUN_0097DC20();
-};
-
-struct Self
-{
-    void FUN_009C07A0(int a, int b, int d, Arg *c);
 };
 
 extern char DAT_00B51770[];
@@ -147,7 +145,7 @@ bool GASMouseCtorFunction::vfunction6()
 
 // From src/ThirdParty_Scaleform/0x009C07A0_FUN_009C07A0.cpp
 // FUNCTION: 0x009C07A0
-void Self::FUN_009C07A0(int a, int b, int d, Arg *c)
+void GASMouseCtorFunction::OnMouseWheel(int a, int b, int d, Arg *c)
 {
     if (c)
     {

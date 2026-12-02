@@ -270,26 +270,7 @@ class PhysicsScene;
 namespace Physics
 {
 class PhysicsObject;
-class PhysicsOwner
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void *FindActorBySimulatableNodeName(void *);
-    virtual void vf1C();
-    virtual unsigned vf20();
-};
-class PhysicsFound
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void *vf2();
-};
+class ISimulatable;
 struct ShapeRef;
 class ClothDesc
 {
@@ -346,7 +327,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     ShapeRef FindShapeByName(void *name);
     PhysicsObjectStorage::vector<PhysicsActor *> actors;
     PhysicsObjectStorage::vector<PhysicsCloth *> cloths;
-    PhysicsOwner *owner;
+    ISimulatable *owner;
     int unk2C;
 };
 } // namespace Physics

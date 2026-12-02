@@ -3,6 +3,7 @@
 #include <intrin.h>
 
 #include "ECBase/ECDynArray.h"
+#include "FMODFileHandle.h"
 
 extern FMOD::System *g_fmodSystem;
 extern float g_reverbDefaultFadeSeconds;
@@ -247,16 +248,12 @@ struct Utf8Temporary
             ::operator delete((void *)value().c_str());
     }
 };
-struct ReverbPresetName : ECBase::ECString
-{
-    ECBase::ECString &FUN_004C2AB0(const ECBase::ECString &right);
-};
 extern FMOD::EventSystem *g_fmodEventSystem;
 class ReverbChannelGroup
 {
   public:
     int pad0[2];
-    ReverbPresetName name;
+    ECBase::ECString name;
     FMOD_REVERB_PROPERTIES presetA, presetB, presetC;
     float fadeTime198;
     int pad19C;
@@ -284,7 +281,7 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate
             fmod->getReverbPreset(tmp.c_str(), &p, 0);
         }
     }
-    name.FUN_004C2AB0(*nameWString);
+    name = *nameWString;
     int m = mode1A0;
     if (m > 0)
     {
@@ -310,35 +307,17 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate
     return false;
 }
 
-// From src/Audio/0x005BE210_FMODFileHandle_FMODFileHandle.cpp
-// Candidate for 0x005BE210 FMODFileHandle::FMODFileHandle.
+// The handle constructor calls the folded initializer for Resources. Its
+// exception cleanup releases the resource if semaphore construction fails.
+inline Resources::Resources()
+{
+    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
+}
 
-namespace Multithreading
+inline Resources::~Resources()
 {
-class Semaphore
-{
-  public:
-    Semaphore(int initial, int maximum);
-    ~Semaphore();
-};
-} // namespace Multithreading
-
-class Stub
-{
-  public:
-    Stub();
-    ~Stub();
-};
-
-class FMODFileHandle
-{
-  public:
-    FMODFileHandle();
-    int unk0;
-    Stub unk4;
-    char pad5[0xb];
-    Multithreading::Semaphore sem10;
-};
+    Release();
+}
 
 // FUNCTION: 0x005BE210
 FMODFileHandle::FMODFileHandle() : sem10(1, 1)

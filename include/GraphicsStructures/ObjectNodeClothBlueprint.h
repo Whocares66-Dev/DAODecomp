@@ -24,8 +24,6 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
                                     ObjectBlueprint *objectBlueprint,
                                     int *readerWord); // 0x005B36C0
     virtual unsigned GetNodeSize();                   // 0x005B36B0
-    void *CookClothMesh(void *meshData, void *points,
-                        void *indices); // 0x00597B20
 
     ECBase::ECString w130;       // +0x130
     ECBase::ECString w14C;       // +0x14C

@@ -114,12 +114,12 @@ void GameModeGUI::Update(float dt)
 // FUNCTION: 0x00718090
 bool GameModeGUI::HandleMessage_FindAbilityChainsMessage(const FindAbilityChainsMessage &message)
 {
-    CCCreature *creature = g_clientExoApp->GetCreatureById(message.FindAbilityChainsMessage_data);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     if (creature != 0)
     {
         if (creature->GetStats() != 0)
         {
-            creature->GetStats()->FindAbilityChains(message.unk8, message.unkC);
+            creature->GetStats()->FindAbilityChains(message.abilityKind, message.showInCharGenMask);
             return true;
         }
     }
@@ -183,7 +183,7 @@ bool GameModeGUI::HandleMessage_GiftItemMessage(const ::GiftItemMessage &message
 // FUNCTION: 0x007182E0
 bool GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage(const ShowAllGuiLabelsMessage &msg)
 {
-    ECBase::ECString text(static_cast<long>(msg.unk4), 0);
+    ECBase::ECString text(static_cast<long>(msg.showLabels), 0);
     ECBase::ECString name(L"Map.ShowAllLabels");
     g_clientExoApp->guiSystem->InvokeOnScene(0xf, &name, &text);
     return true;
@@ -220,7 +220,7 @@ bool GameModeGUI::IsFinished()
 }
 
 // FUNCTION: 0x00718740
-int GameModeGUI::IsInterruptible()
+bool GameModeGUI::IsInterruptible()
 {
     return !closeSceneCompletely.Get();
 }

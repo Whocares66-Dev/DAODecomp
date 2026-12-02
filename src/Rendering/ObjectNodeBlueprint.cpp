@@ -1,4 +1,7 @@
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/Object.h"
+#include "Math/VectorUA4f.h"
+#include <new>
 #include "GUI/HeadPreset.h"
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/Morph.h"
@@ -41,7 +44,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
 int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
 {
     int size = 0;
-    if (!vf34())
+    if (!IsBone())
         size = GetNodeSize();
     for (unsigned int i = 0; i < children.size(); ++i)
         size += (*children.GetOrDefault(i))->GetFilteredTreeSize();
@@ -72,13 +75,13 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
     {
         if (ni >= nodeCount)
             break;
-        if (!children[bi]->vf34())
+        if (!children[bi]->IsBone())
         {
             ++bi;
             continue;
         }
         {
-            if (node->children[ni]->blueprint->vf34())
+            if (node->children[ni]->blueprint->IsBone())
             {
                 result &= children[bi]->UpdateNodeTree(node->children[ni], a, b, c, d);
                 ++bi;
@@ -88,7 +91,7 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
     }
     for (unsigned i = 0; i < bpCount; ++i)
     {
-        if (!children[i]->vf34())
+        if (!children[i]->IsBone())
         {
             int count = 0;
             node->AddChild(children[i]->Instantiate(a, &count, b, 0, c, d));
@@ -102,7 +105,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float *p
                                                                   const float *parentPosition4)
 {
     Quaternion local_80;
-    Quaternion::Multiply(&local_80, *(const Quaternion *)parentRotation4, *(const Quaternion *)localRot);
+    Quaternion::Multiply(&local_80, *(const Quaternion *)parentRotation4, *(const Quaternion *)&rotation);
     Math::Vector4f local_70;
     Math::Vector4f local_60;
 
@@ -184,15 +187,50 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
     }
 }
 
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace GraphicsStructures
+{
+void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
+}
+template <> void std::vector<GraphicsStructures::Object::ExportCopy>::reserve(unsigned int);
+template <> void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
+
+// FUNCTION: 0x00571E20
+void __stdcall GraphicsStructures::AddExportBinding(Object *owner, void *source, void *destination, unsigned char size)
+{
+    typedef Object::ExportCopy ExportCopy;
+    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
+    unsigned count = copies.size();
+    _ReadWriteBarrier();
+    if (count == copies.capacity())
+        copies.reserve(count + 4);
+    copies.resize(count + 1);
+    ExportCopy &copy = copies[count];
+    copy.size = size;
+    copy.source = source;
+    copy.destination = destination;
+}
+
+// FUNCTION: 0x00571ED0
+GraphicsStructures::ObjectNodeBlueprint::ObjectNodeBlueprint()
+    : rotation(true), translation(0.0f, 0.0f, 0.0f), scale(1.0f, 1.0f, 1.0f), children(0), soundMaterial(0),
+      exportValues(0)
+{
+    physicsDescription = 0;
+    drawBatch = 0;
+}
+
 // FUNCTION: 0x00572230
 void GraphicsStructures::ObjectNodeBlueprint::InitNode(void *ownerPointer, void *, void *nodePointer, void *)
 {
     Object *owner = static_cast<Object *>(ownerPointer);
     ObjectNode *node = static_cast<ObjectNode *>(nodePointer);
-    node->localRotation.x = localRot[0];
-    node->localRotation.y = localRot[1];
-    node->localRotation.z = localRot[2];
-    node->localRotation.w = localRot[3];
+    node->localRotation.x = rotation.x;
+    node->localRotation.y = rotation.y;
+    node->localRotation.z = rotation.z;
+    node->localRotation.w = rotation.w;
     node->restTranslation.v = translation.v;
     node->localScale.v = scale.v;
     node->owner = owner;
@@ -249,7 +287,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     {
         Morph *target = morph.Get();
         typedef StringMap<Morph::NodeInfo, ECBase::ECString> NodeMap;
-        Vector3 &result = reinterpret_cast<NodeMap::Map &>(target->nodes.map)[*key].unk4;
+        Vector3 &result = reinterpret_cast<NodeMap::Map &>(target->nodes.map)[*key].translation;
         result.x = sum.x;
         result.y = sum.y;
         result.z = sum.z;
@@ -282,4 +320,75 @@ void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(in
     ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
     main += baseMain;
     other += baseOther;
+}
+
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ExportValue.h"
+
+// FUNCTION: 0x00571F90
+void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, ObjectNode *node)
+{
+    unsigned int count = exportValues.InlineSize();
+    unsigned char isObjectLevel = 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ModelExport &entry = exportValues[i];
+        if (entry.valueIndex < target->exportValues.InlineSize())
+        {
+            bool bound = false;
+            ExportValue &value = target->exportValues[entry.valueIndex];
+            if (value.valueType != 4)
+                bound = true;
+            switch (entry.controllerType)
+            {
+            case 0: {
+                void *source = node->GetExportValue(entry.variableType, &isObjectLevel);
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 1;
+                }
+                break;
+            }
+            case 2: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 2;
+                }
+                break;
+            }
+            case 3: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 4);
+                else
+                {
+                    value.InitScalar2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 0;
+                }
+                break;
+            }
+            case 9: {
+                int *source = static_cast<int *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 3;
+                }
+                break;
+            }
+            }
+        }
+    }
 }

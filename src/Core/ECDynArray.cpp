@@ -40,6 +40,7 @@
 #include "Multithreading/TaskQueue.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
+#include "CameraControllerExplore.h"
 #include "PartyMemberRecord.h"
 #include "TintBlock.h"
 #include "PRCDownloadingContent.h"
@@ -49,6 +50,7 @@
 #include "ScriptVariableTable.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
+#include "VfxManager.h"
 #include "Animation/BlendNode.h"
 #include "Animation/ClipContribution.h"
 #include "GraphicsStructures/ExportValue.h"
@@ -116,7 +118,7 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 typedef std::pair<int, int> Resolution;
 typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
-typedef std::pair<unsigned int, CCVisualEffect *> VisualEffectEntry;
+typedef VfxManager::KeptEffect VisualEffectEntry;
 typedef std::pair<ECString, ECString> StringPair;
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 typedef GraphicsStructures::ExportValue ExportValue;
@@ -732,27 +734,29 @@ template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(unsigned int);
 // FUNCTION: 0x00635180 ECBase::ECDynArray<Attribute<bool> >::Resize
 template void ECBase::ECDynArray<Attribute<bool> >::Resize(unsigned int);
 
-// CCParty releases its member records through this folded pointer-array
-// implementation.
-// FUNCTION: 0x006352C0
-template <> void ECDynArray<PartyMemberRecord *>::DeleteAll(bool release)
+// CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
+template <class T> void ECDynArray<T>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
     {
-        PartyMemberRecord *member = ElementAt(i);
+        T member = ElementAt(i);
         delete member;
     }
     if (release)
     {
         clear();
-        std::vector<PartyMemberRecord *>().swap(*this);
+        std::vector<T>().swap(*this);
     }
     else
     {
         resize(0, 0);
     }
 }
+
+// FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
+template void ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll(bool);
+template void ECBase::ECDynArray<ActivePartyMember *>::DeleteAll(bool);
 
 // FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty* >::operator[]
 template __declspec(noinline) StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
@@ -982,11 +986,17 @@ template <> void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(unsign
         this->resize(0, 0);
 }
 
-// FUNCTION: 0x0079D530 ECBase::ECDynArray<std::pair<unsigned int,CCVisualEffect*> >::At
+// FUNCTION: 0x0079D530 ECBase::ECDynArray<VfxManager::KeptEffect>::At
 template void *ECBase::ECDynArray<VisualEffectEntry>::At(unsigned int);
 
-// FUNCTION: 0x0079DE70 ECBase::ECDynArray<std::pair<unsigned int,CCVisualEffect*> >::Reserve
+// FUNCTION: 0x0079DE70 ECBase::ECDynArray<VfxManager::KeptEffect>::Reserve
 template void ECBase::ECDynArray<VisualEffectEntry>::Reserve(unsigned int);
+
+// FUNCTION: 0x0079DEA0 ECBase::ECDynArray<VfxManager::KeptEffect>::ECDynArray
+template ECBase::ECDynArray<VisualEffectEntry>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x0079E110 ECBase::ECDynArray<VfxManager::KeptEffect>::Clear
+template void ECBase::ECDynArray<VisualEffectEntry>::Clear(bool);
 
 // FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry*> >::At
 template void *ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At(unsigned int);
@@ -1171,4 +1181,37 @@ template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
     {
         resize(0, 0);
     }
+}
+
+template <class Iterator> static __forceinline Iterator AdvanceIterator(Iterator it, unsigned int offset)
+{
+    it += offset;
+    return it;
+}
+
+template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (RawFirst() && index < size())
+    {
+        if (index + count >= size())
+            erase(AdvanceIterator(begin(), index), end());
+        else
+            erase(AdvanceIterator(begin(), index), AdvanceIterator(AdvanceIterator(begin(), index), count));
+    }
+}
+
+// FUNCTION: 0x00617B30 ECBase::ECDynArray<std::pair<unsigned int,float>>::RemoveRange
+template void ECBase::ECDynArray<std::pair<unsigned int, float> >::RemoveRange(unsigned int, unsigned int);
+
+// FUNCTION: 0x00A479A0 ECBase::ECDynArray<Vector3>::RemoveRange
+template void ECBase::ECDynArray<Vector3>::RemoveRange(unsigned int, unsigned int);
+
+// FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray
+template ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x0054C8A0
+template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count, GraphicsStructures::ExportValue());
 }

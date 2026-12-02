@@ -25,10 +25,6 @@ class FlagGuard
     }
 };
 
-struct unk_ptr
-{
-};
-
 template <> __declspec(noalias) void ECBase::ECDynArray<CCItem *>::RemoveValue(CCItem *const &);
 
 // FUNCTION: 0x007CA4F0
@@ -218,4 +214,38 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int li
 {
     ItemLocation::AddItemListToSchema((Gff4::Template *)tmpl, (Gff4::RootedFile *)listLabel, unused);
     ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
+}
+
+// FUNCTION: 0x007CA5E0
+ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
+{
+    int index = 0;
+    CCItem *other;
+    unsigned int group;
+    if (ItemLocation::GetItemCount() > 0)
+    {
+        do
+        {
+            other = (CCItem *)GetItemByIndex(index);
+            if (item->IsStackable())
+            {
+                if (static_cast<unsigned char>(item->CanStack(other)))
+                {
+                    return FindItemLocationOrInvalid(other);
+                }
+            }
+            else if (item->CanMergeWith(other))
+            {
+                ItemLocationKey k = FindItemLocationOrInvalid(other);
+                return ItemLocationKey(ItemLocationKeyHead(index, k.group), 0xff);
+            }
+            index++;
+        } while (index < ItemLocation::GetItemCount());
+        group = other != 0 ? FindItemLocationOrInvalid(other).group + 1 : 1;
+    }
+    else
+    {
+        group = 1;
+    }
+    return ItemLocationKey(ItemLocationKeyHead(ItemLocation::GetItemCount(), group), 0xff);
 }

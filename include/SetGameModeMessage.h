@@ -9,11 +9,11 @@ class SetGameModeMessage : public Messages::GameMessage
     };
     SetGameModeMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        gameMode = 0;
     }
     SetGameModeMessage(const SetGameModeMessage &o) : Messages::GameMessage(o)
     {
-        unk4 = o.unk4;
+        gameMode = o.gameMode;
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
@@ -27,5 +27,5 @@ class SetGameModeMessage : public Messages::GameMessage
     virtual void GetClearColor();
     virtual void vf24();
     virtual void vf28();
-    int unk4;
+    int gameMode;
 };

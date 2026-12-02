@@ -1,4 +1,5 @@
 #pragma once
+#include "OC3Ent/Face/FxString.h"
 // OC3Ent::Face::FxArray<T>: FaceFX's growable array, 12 bytes whatever T is, no
 // virtuals. Proven by the exe:
 //   +0 data pointer, +4 capacity (in elements), +8 count: the push_back at
@@ -20,25 +21,135 @@ class FxArchive;
 void *__cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void *, unsigned int);
 class FxString;
-template <class T> class FxArray
+template <class T> struct FxArrayFields
+{
+    T *data;               // +0x0
+    unsigned int capacity; // +0x4 elements allocated
+    unsigned int count;    // +0x8 elements in use
+};
+
+template <class T> struct FxArrayStorage : public FxArrayFields<T>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit FxArrayStorage(unsigned length);
+    explicit FxArrayStorage(const FxArrayFields<T> *source);
+    __forceinline ~FxArrayStorage()
+    {
+    }
+};
+
+void DestroyStrings(FxString *first, FxString *end);
+
+template <> struct FxArrayStorage<FxString> : public FxArrayFields<FxString>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxString *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxString> *source)
+    {
+        unsigned length = source->count;
+        FxString *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxString *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+    __forceinline ~FxArrayStorage()
+    {
+        DestroyStrings(data, data + count);
+        FxFree(data, capacity * sizeof(*data));
+        data = 0;
+        count = 0;
+        capacity = 0;
+    }
+};
+
+template <class T> class FxArray : public FxArrayStorage<T>
 {
   public:
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
-    FxArray() : data(0), capacity(0), count(0)
+    FxArray()
     {
+        data = 0;
+        capacity = 0;
+        count = 0;
     }
     // Inlined: zeroed, then the requested size reserved; a constant 0 allocates
     // nothing but leaves the exception frame the allocation needed
     // (FxAnimGroup::FxAnimGroup 0x00A0CC80).
-    explicit FxArray(unsigned int reserve) : data(0), capacity(0), count(0)
+    explicit FxArray(unsigned int reserve)
     {
+        data = 0;
+        capacity = 0;
+        count = 0;
         if (reserve)
             Reserve(reserve);
     }
     __forceinline FxArray(T *storage, unsigned int reserved, unsigned int length)
-        : data(storage), capacity(reserved), count(length)
     {
+        data = storage;
+        capacity = reserved;
+        count = length;
     }
+    __forceinline FxArray(unsigned n, unsigned &savedCapacity, unsigned emptyCapacity)
+    {
+        const unsigned reserved = n ? n : emptyCapacity;
+        savedCapacity = reserved;
+        if (!n)
+            static_cast<T *volatile &>(data) = 0;
+        else
+            static_cast<T *volatile &>(data) = static_cast<T *>(FxAlloc(n * sizeof(T)));
+        capacity = reserved;
+        count = 0;
+    }
+
+    __forceinline FxArray(unsigned oldCapacity, unsigned &newCapacity)
+    {
+        if (!oldCapacity)
+        {
+            newCapacity = 1;
+            goto allocate;
+        }
+        newCapacity = oldCapacity * 2;
+        if (!newCapacity)
+        {
+            data = 0;
+            goto ready;
+        }
+    allocate:
+        data = static_cast<T *>(FxAlloc(newCapacity * sizeof(T)));
+    ready:
+        capacity = newCapacity;
+        count = 0;
+    }
+
+    __forceinline unsigned Length() const
+    {
+        return count;
+    }
+    __forceinline const T &Back() const
+    {
+        return data[count - 1];
+    }
+    __forceinline T &operator[](unsigned index)
+    {
+        return data[index];
+    }
+
     void Reserve(unsigned int count);
     void Clear();
     void PushBack(const T &value);
@@ -50,10 +161,21 @@ template <class T> class FxArray
     void Remove(unsigned int index);          // FxArray<FxAnimGroup> 0x00A0A120
     FxArchive &Serialize(FxArchive &arc);     // FxArray<FxAnimGroup> 0x00A0A390
 
-    T *data;               // +0x0
-    unsigned int capacity; // +0x4 elements allocated
-    unsigned int count;    // +0x8 elements in use
+  private:
+    FxArray *InitializeCopy(const FxArray &other); // FxArray<float> 0x00A12EE0
+
+    enum ReserveStorage
+    {
+        reserveStorage
+    };
+    FxArray(const unsigned int &length, ReserveStorage);
 };
+
+// Link copies inline this constructor and initialize the parameter storage out of line.
+template <> __forceinline FxArray<float>::FxArray(const FxArray &other)
+{
+    InitializeCopy(other);
+}
 
 template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *const &value)
 {
@@ -77,7 +199,7 @@ template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *
         unsigned count = 0;
         for (; count < array.count; ++count)
         {
-            T **destination = reinterpret_cast<T **>(reinterpret_cast<char *>(storage) + count * sizeof(T *));
+            T **destination = storage + count;
             if (destination)
                 *destination = array.data[count];
         }

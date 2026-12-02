@@ -1,10 +1,6 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <new>
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
 
 struct RefObj
 {
@@ -118,13 +114,6 @@ typedef struct
 } Array;
 // Appends an entry and updates its reference count.
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned);
-};
 struct Node
 {
     int entries[32];

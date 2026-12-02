@@ -335,15 +335,6 @@ bool GFxMovieRoot::FUN_0094D680(const char *name, int arg1, int arg2)
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0094DDD0_FUN_0094DDD0.cpp
-// FUNCTION: 0x0094DDD0
-GMatrix2D *GMatrix2D::FUN_0094DDD0(GMatrix2D *m)
-{
-    m->SetIdentity();
-    FUN_0097B090(m);
-    return m;
-}
-
 // From src/ThirdParty_Scaleform/0x0094DE00_FUN_0094DE00.cpp
 // FUNCTION: 0x0094DE00
 void SharedStateOwner::FUN_0094DE00()
@@ -411,19 +402,4 @@ StateBlock::StateBlock()
     v[25] = 1;
     v[23] = 1;
     v[24] = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0094E570_FUN_0094E570.cpp
-// FUNCTION: 0x0094E570
-Node *__fastcall FUN_0094E570(Bucket *buckets, void *, int index, const Node *key)
-{
-    Node *p = buckets[index].first;
-    while (p)
-    {
-        if (p->unk04 == key->unk04 && p->unk0C == key->unk0C && p->unk08 == key->unk08 && p->unk2C == key->unk2C &&
-            p->unk20 == key->unk20 && p->unk10 == key->unk10 && (!(p->unk10 & 0x20000) || p->unk18 == key->unk18))
-            return p;
-        p = p->next;
-    }
-    return 0;
 }

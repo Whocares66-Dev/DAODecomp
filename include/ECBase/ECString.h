@@ -97,7 +97,8 @@ class ECString : public PoolString
     int Find(const wchar_t *chars, unsigned start);       // 0x004C0FB0
     unsigned int Crc32();                                 // 0x004C1150
     unsigned int LowerCaseCrc32();                        // 0x005CC6F0
-    void Insert(const wchar_t *value, unsigned position); // 0x004C25F0
+    void Insert(const ECString &value, unsigned position); // 0x004C25D0
+    void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
     ECString *Assign(const wchar_t *value);               // 0x004C2AD0
     void AssignUtf8(const char *);                        // 0x004C2BF0
     std::string ToUtf8();                                 // 0x004C2CC0
@@ -154,9 +155,8 @@ class ECString : public PoolString
             return 0;
         return (*this)[i];
     }
-    wchar_t &_Ptr_at_clamped(unsigned int offset);                  // 0x00403E00
-    static int __stdcall HasExtensionOfThree(const ECString *self); // 0x004CA910
-    static void __cdecl AssignInt(int, ECString *);                 // 0x006BF9F0
+    wchar_t &_Ptr_at_clamped(unsigned int offset);  // 0x00403E00
+    static void __cdecl AssignInt(int, ECString *); // 0x006BF9F0
 };
 
 ECString operator+(const wchar_t *text, const ECString &s); // 0x004C35F0

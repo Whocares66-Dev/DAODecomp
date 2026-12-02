@@ -48,7 +48,8 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
     static void *__cdecl ConstructNode(void *memory, void *owner,
                                        void *blueprint); // 0x0055F280
     Math::Vector4f color;                                // +0x130
-    char pad140[0x10];                                   // +0x140, not read by any matched function
+    bool useVariationTint;                               // +0x140, GFF field 0x18C4
+    char pad141[0x0F];
 };
 typedef char ObjectNodeAmbientLightBlueprint_size_check[sizeof(ObjectNodeAmbientLightBlueprint) == 0x150 ? 1 : -1];
 } // namespace GraphicsStructures

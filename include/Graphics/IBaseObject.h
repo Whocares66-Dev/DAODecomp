@@ -95,7 +95,7 @@ class IBaseObject : public IMemoryFootprint
         int hookId,
         const ECBase::ECString &name);                // slot 30, 0x00547D60
     virtual void *FindCrustHookNode(int hookId);      // slot 31, 0x00547D20
-    virtual void slot32();                            // slot 32, 0x0054F810 (signature not settled)
+    virtual bool slot32();                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
     virtual void slot33();                            // slot 33, 0x0054F820 (signature not settled)
     virtual bool HasTriggerSubObject();               // slot 34, 0x00542950
     virtual void SetKinematic();                      // slot 35, 0x005428B0
@@ -118,13 +118,13 @@ class IBaseObject : public IMemoryFootprint
                                         float *radius); // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)
     virtual void *CreateCopy(void *arg);                // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morphPointer,
-                          int unused); // slot 49, 0x0054EB20
+                          bool highLod); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void *morphName,
-                                  int morphArg); // slot 50, 0x0054A2E0
+                                  bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
                                  void *preset);                    // slot 52, 0x0054EE40
-    virtual void BindEmittersToPhysics(IBaseObject *object);       // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
+    virtual int BindEmittersToPhysics(IBaseObject *object);        // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                    // passes the attached object as IBaseObject, with
                                                                    // the null-checked conversion)
     virtual void UnbindEmittersFromPhysics(void *effectInterface); // slot 54, 0x0054E0C0

@@ -6,7 +6,7 @@ extern unsigned int DAT_00C1D264;
 // From
 // src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
-inline CharGenSelectClassMessage::CharGenSelectClassMessage() : unk4(0), unk8(0), unkC(0), unk10(0)
+inline CharGenSelectClassMessage::CharGenSelectClassMessage() : creatureId(0), unk8(0), classId(0), rebuildPaperdoll(0)
 {
 }
 

@@ -1,18 +1,13 @@
 #pragma once
 #include "Messages/Message.h"
-struct ClassInfoRecord
-{
-    void *unk0;
-    void *parent;
-};
 class RetryDownloadOrInstallMessage : public Messages::Message
 {
   public:
-    RetryDownloadOrInstallMessage() : Messages::Message(), unk4(0)
+    RetryDownloadOrInstallMessage() : Messages::Message(), downloadIndex(0)
     {
     }
     RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage &other)
-        : Messages::Message(other), unk4(other.unk4)
+        : Messages::Message(other), downloadIndex(other.downloadIndex)
     {
     }
     static void *Create();
@@ -21,10 +16,10 @@ class RetryDownloadOrInstallMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     virtual void *GetName();
-    static ClassInfoRecord s_classInfo;
+    static Messages::ClassInfo s_classInfo;
     struct GetType
     {
         static unsigned int s_guard;
     };
-    void *unk4;
+    int downloadIndex;
 };

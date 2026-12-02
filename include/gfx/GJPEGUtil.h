@@ -16,7 +16,7 @@ class GJPEGInput : public GNewOverrideBase
 
     static GJPEGInput *GSTDCALL CreateSwfJpeg2HeaderOnly(GFile *pin);
     static GJPEGInput *GSTDCALL CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, size_t bufSize);
-    virtual ~GJPEGInput();
+    virtual ~GJPEGInput(); // 0x0041B7B0 (scalar deleting 0x0041B7C0); vftable 0x00AE09FC, 11 slots
 
     virtual void DiscardPartialBuffer() = 0;
     virtual int StartImage() = 0;
@@ -39,7 +39,7 @@ class GJPEGOutput : public GNewOverrideBase
     static GJPEGOutput *GSTDCALL Create(GFile *pout, int width, int height, int quality);
     static GJPEGOutput *GSTDCALL Create(GFile *pout);
 
-    virtual ~GJPEGOutput();
+    virtual ~GJPEGOutput(); // 0x0041B7E0 (scalar deleting 0x0041B7F0); vftable 0x00AE0A2C, 5 slots
 
     virtual void WriteScanline(unsigned char *prgbData) = 0;
     virtual void WriteRawData(const void *prawData) = 0;

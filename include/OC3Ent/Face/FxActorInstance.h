@@ -52,6 +52,11 @@ class FxActorInstance : public FxNamedObject
     void StopAnim();                           // 0x00A0B990
     int Tick(double time, float position);     // 0x00A0BAF0
 
+    __forceinline FxActor *GetActor() const
+    {
+        return actor;
+    }
+
     FxActor *actor;                        // +0x08
     bool unk0C;                            // +0x0C
     bool unk0D;                            // +0x0D

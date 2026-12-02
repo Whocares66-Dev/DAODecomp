@@ -53,7 +53,10 @@ struct GFxHolder
 
 struct MemberVisitor
 {
-    virtual ~MemberVisitor();
+    // Empty: the deleting destructor 0x00932020 only restores the base vftable.
+    virtual ~MemberVisitor()
+    {
+    }
     int unk4;
     int unk8;
     unsigned char unkC;

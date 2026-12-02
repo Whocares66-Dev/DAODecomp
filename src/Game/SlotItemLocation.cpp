@@ -83,6 +83,28 @@ int SlotItemLocation::GetSlotOfItem(CCItem *item)
     return FindItemLocationOrInvalid(item).slot;
 }
 
+// FUNCTION: 0x007F4F00
+ItemLocationKey SlotItemLocation::FindLocationFor(CCItem *)
+{
+    ItemLocationKey key((UninitializedItemLocationKey()));
+    // The staged writes reproduce VC8's stores for the invalid key.
+    unsigned int *const headFields[] = {&key.index, &key.group, &key.slot};
+    int *const tailFields[] = {&key.set, &key.field10, &key.field14};
+    for (int i = 0; i < 3; ++i)
+        *headFields[i] = 0xff;
+    for (int i = 0; i < 3; ++i)
+        *tailFields[i] = 0xff;
+    for (int i = 0; i < 2; ++i)
+        *headFields[i] = -1;
+    key.index = 0;
+    key.group = 0;
+    key.slot = 0xff;
+    key.set = -1;
+    key.field10 = -1;
+    key.field14 = -1;
+    return key;
+}
+
 // FUNCTION: 0x007F4F30
 CCItem *SlotItemLocation::GetItemByIndex(unsigned int index)
 {

@@ -7,11 +7,11 @@ class SetSaveLoadModeMessage : public Messages::GameMessage
   public:
     SetSaveLoadModeMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        saveLoadMode = 0;
     }
     SetSaveLoadModeMessage(const SetSaveLoadModeMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        saveLoadMode = other.saveLoadMode;
     }
     static void *Create();
     virtual void *GetName();
@@ -23,7 +23,7 @@ class SetSaveLoadModeMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int unk4;
+    int saveLoadMode;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

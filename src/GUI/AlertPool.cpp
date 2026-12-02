@@ -25,18 +25,13 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     }
 }
 
-struct Core
-{
-    template <class T> int VectorIndexOf(T *value);
-};
-
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650
 void AlertPool::Release(void **alert)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)((Core *)&freeList)->VectorIndexOf((unsigned int *)alert);
+    unsigned int idx = (unsigned int)((ECBase::ECDynArray<unsigned int> *)&freeList)->IndexOf(*(unsigned int *)alert);
     if (idx == 0xffffffff)
         return;
     if (idx >= count)

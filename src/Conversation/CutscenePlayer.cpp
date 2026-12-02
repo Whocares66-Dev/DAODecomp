@@ -1,3 +1,4 @@
+#include "Renderer/LightManagerDefault.h"
 #include "SmartData/Attribute.h"
 #include "Stub.h"
 #include "CutscenePlayer.h"
@@ -10,6 +11,8 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
 #include "Core/Vector.h"
+#include "Core/ListQueue.h"
+#include "Map.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "EC/Cutscene/Actor.h"
@@ -38,6 +41,15 @@
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "GraphicsStructures/Object.h"
+#include "EclipseGame.h"
+#include "LodManager.h"
+#include "IAreaLayout.h"
+#include "IGUISystem.h"
+#include "CCPlaceable.h"
+#include "Animation/AnimationManager.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "GameModeController.h"
+#include "GameModeMovie.h"
 
 namespace EC
 {
@@ -329,11 +341,11 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         facing.angle = facing.angle * 0.017453279346227646;
         Quaternion *orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
-        *reinterpret_cast<Resources *>(&stageResource) = Resources::Find(&stageResRef, DAT_00AF046C);
-        if (reinterpret_cast<Resources *>(&stageResource)->resource != 0)
+        stageResource = Resources::Find(&stageResRef, DAT_00AF046C);
+        if (stageResource.resource != 0)
         {
-            unsigned int sz = reinterpret_cast<Resources *>(&stageResource)->Size();
-            stageData = reinterpret_cast<Resources *>(&stageResource)->Data();
+            unsigned int sz = stageResource.Size();
+            stageData = stageResource.Data();
             stageSize = sz;
         }
         return true;
@@ -415,18 +427,17 @@ void CutscenePlayer::UpdateLodPositions(float t)
 char CutscenePlayer::AreResourcesLoaded()
 {
     unsigned int index = 0;
-    while (index < reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->size())
+    while (index < preloads.size())
     {
-        if (reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->GetOrDefault(index)->State() != 2)
+        if (preloads.GetOrDefault(index)->State() != 2)
         {
             if ((flags & 1) == 0)
             {
                 return 0;
             }
-            if (!Resources::WaitLoaded(
-                    reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->GetOrDefault(index)))
+            if (!Resources::WaitLoaded(preloads.GetOrDefault(index)))
             {
-                reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->SwapRemoveAt(index);
+                preloads.SwapRemoveAt(index);
                 state = 6;
                 return 0;
             }
@@ -579,19 +590,19 @@ void CutscenePlayer::ApplyHenchmanActions()
             if (henchmanActor->actions[i]->type == 4)
                 ((ECBase::ECDynArray<unsigned int> *)&henchmanActor->actions)->RemoveAt(i);
         }
-        for (unsigned int i = 0; i < (henchmanActions ? *henchmanActions : 0); ++i)
+        for (unsigned int i = 0; i < henchmanActions.Count(); ++i)
         {
             struct
             {
                 Gff4::Block *block;
                 unsigned int offset;
                 unsigned int a, b;
-            } image = {henchmanActions1, henchmanActions2, 0, 0};
+            } image = {henchmanActions.block, henchmanActions.imageSize, 0, 0};
             _WriteBarrier();
-            unsigned int value = henchmanActions[i * 2 + 2];
+            unsigned int value = henchmanActions.list[i * 2 + 2];
             Gff4::GenericRef ref;
             ref.block = image.block;
-            ref.unkC = *(unsigned short *)&henchmanActions[i * 2 + 1];
+            ref.unkC = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
             ref.imageSize = image.offset;
             ref.a = value;
             unsigned int reader[4];
@@ -636,6 +647,268 @@ void *CutscenePlayer::AddActor(void *gff4Struct)
     gff4Struct = actor;
     delete actor;
     return 0;
+}
+
+extern float g_shadowRangeOverrideSq;
+
+// FUNCTION: 0x007E10A0
+CutscenePlayer::~CutscenePlayer()
+{
+    struct __declspec(align(16))
+    {
+        Math::Vector4f facing, position;
+        Vector3 forward;
+        int pad0;
+        Vector3 oldFacing;
+        int pad1;
+        Vector3 pitchFacing;
+        int pad2;
+        Vector3 oldPosition;
+        int pad3;
+        Vector3 yawFacing;
+        int pad4;
+        Quaternion orientation;
+        Vector3 finalPos;
+        int pad5;
+        Vector3 placePosition;
+        int pad6;
+        Math::Vector4f restoreFacing;
+        Math::Vector4f restorePosition;
+    } vectors;
+    struct __declspec(align(16)) VectorResults
+    {
+        Math::Vector4f rotated;
+        Quaternion yaw;
+        Math::Vector4f normalized;
+        Math::Vector4f facing;
+        __forceinline VectorResults()
+        {
+        }
+    };
+    const VectorResults &temporaryResults = VectorResults();
+    VectorResults &results = const_cast<VectorResults &>(temporaryResults);
+    state = 7;
+    unsigned int i = 0;
+    while (i < actors.size())
+    {
+        actors[i]->Reset();
+        ++i;
+    }
+    for (i = 0; i < actors.size(); ++i)
+    {
+        if (actors[i])
+        {
+            delete actors[i];
+            actors[i] = 0;
+        }
+    }
+    lodCurves.DeleteAll(false);
+    unsigned int count = soundProjects.size();
+    for (i = 0; i < count; ++i)
+        SoundManager::Get()->UnloadProject(&soundProjects[i], 0);
+    if (g_clientExoApp)
+    {
+        for (i = 0; i < bindRecords.size(); ++i)
+        {
+            BindRecord &record = bindRecords[i];
+            CCObject *object = g_clientExoApp->GetObjectById(record.objectId);
+            if (object)
+            {
+                object->notHeldByCutscene = true;
+                CCCreature *creature = object->GetCreature();
+                CCPlaceable *placeable = object->AsPlaceable();
+                if (creature || placeable)
+                {
+                    if (savedScene)
+                    {
+                        object->ResetVisualState();
+                        object->AddToScene(savedScene);
+                    }
+                    if (!record.putBack && !placeable)
+                    {
+                        vectors.position.v = object->position.v;
+                        vectors.facing.v = object->orientation.v;
+                        vectors.oldPosition.CopyXYZ(&record.position);
+                        if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&vectors.position), &vectors.oldPosition))
+                        {
+                            vectors.oldFacing.CopyXYZ(&record.facing);
+                            if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&vectors.facing), &vectors.oldFacing))
+                            {
+                                vectors.finalPos.CopyXYZ(&record.finalPos);
+                                vectors.position.v = _mm_add_ps(
+                                    stagePosition.v,
+                                    Quaternion::RotateVector(&results.rotated, &stageOrientation, &vectors.finalPos)
+                                        ->v);
+                                Quaternion::Multiply(&vectors.orientation, stageOrientation, record.finalOri);
+                                vectors.forward.x = 0.0f;
+                                vectors.forward.y = 1.0f;
+                                vectors.forward.z = 0.0f;
+                                vectors.facing.v =
+                                    Quaternion::RotateVector(&results.facing, &vectors.orientation, &vectors.forward)
+                                        ->v;
+                                vectors.facing.z = 0.0f;
+                                vectors.facing.v = Vector3::Normalized(&results.normalized, &vectors.facing)->v;
+                                object->SetPosition(&vectors.position, true);
+                                object->SetOrientation(&vectors.facing.v);
+                                if (creature && creature->Area())
+                                {
+                                    CCArea *creatureArea = creature->Area();
+                                    creature->ReattachAreasOfEffect(&vectors.position,
+                                                                    creatureArea->CGameObject_data.Get());
+                                }
+                                goto restored;
+                            }
+                        }
+                        object->SetPosition(&vectors.position, true);
+                    }
+                    else
+                    {
+                        reinterpret_cast<Vector3 &>(vectors.restorePosition).CopyXYZ(&record.position);
+                        object->SetPosition(&vectors.restorePosition, true);
+                        reinterpret_cast<Vector3 &>(vectors.restoreFacing).CopyXYZ(&record.facing);
+                        object->SetOrientation(&vectors.restoreFacing.v);
+                    }
+                restored:
+                    object->SetModelRoom();
+                    if (placeable)
+                    {
+                        vectors.placePosition.CopyXYZ(&record.position);
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->SetPlaceXYZ(&vectors.placePosition.x);
+                        vectors.pitchFacing.CopyXYZ(&record.facing);
+                        vectors.yawFacing.CopyXYZ(&record.facing);
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->SetOrientation(
+                                Quaternion::FromYawPitchRoll(&results.yaw, Vector3::ToAngle(vectors.yawFacing),
+                                                             Vector3::Elevation(&vectors.pitchFacing), 0.0f));
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->AsAnimatable()
+                            ->RemoveAllAnimationTrees();
+                        for (std::vector<ECBase::ECString>::iterator it = record.animationTreeNames.begin();
+                             it != record.animationTreeNames.end(); ++it)
+                        {
+                            Animation::AnimationManager *manager = Animation::AnimationManager::Get();
+                            Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
+                                manager->GetTree(*it + L".anb");
+                            if (tree.target)
+                                static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                                    ->AsAnimatable()
+                                    ->AddAnimationTree(tree);
+                        }
+                    }
+                    UnbindObject(object);
+                }
+            }
+        }
+    }
+    if (savedScene)
+    {
+        EclipseGame::Get()->SetCurrentScene(savedScene);
+        savedScene = 0;
+    }
+    if (scene)
+    {
+        Renderer::LightManagerDefault *manager = static_cast<Renderer::LightManagerDefault *>(scene->GetManager(1));
+        manager->useLightSubsets = true;
+        manager->MarkLayoutChanged();
+    }
+    if (ownsScene)
+    {
+        EclipseGame::Get()->DestroyScene(scene);
+        scene = 0;
+    }
+    if (area)
+    {
+        area->ResumeAfterCutscene();
+        EC::ChunkManager *manager = area->chunkManager_658;
+        if (manager)
+        {
+            manager->useViewers = true;
+            manager->f580 = false;
+        }
+    }
+    if (g_clientExoApp)
+        g_clientExoApp->guiSystem->CloseScene(0x21);
+    if (g_currentFrameBufferEffects)
+        g_currentFrameBufferEffects->enabled = true;
+    g_shadowRangeOverrideSq = savedShadowRangeSq;
+    g_graphics->ClearCutsceneRunning();
+}
+
+typedef Core::ListQueue<unsigned int> ActorDependencyList;
+typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;
+typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
+
+template <> ActorDependencyMap::Map(ActorDependencyList);
+template <> ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
+template <> ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
+template <> void ActorDependencyList::ListRemoveValue(const unsigned int *value);
+
+static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
+                                                            ActorDependencyMap::Iterator it)
+{
+    return it.valid ? it.it->second : dependencies.defaultValue;
+}
+
+// FUNCTION: 0x007E2D70
+void CutscenePlayer::SortActors()
+{
+    unsigned int output;
+    ActorDependencyMap dependencies((ActorDependencyList(0)));
+    unsigned int i;
+    for (i = 0; i < actors.size(); ++i)
+    {
+        EC::Cutscene::Actor *actor = actors[i];
+        unsigned int key = reinterpret_cast<unsigned int>(actor);
+        actor->CollectDependencies(&dependencies.entries[key]);
+    }
+
+    output = 0;
+    while (!dependencies.entries.empty())
+    {
+        ActorDependencyMap::Iterator it = dependencies.Begin();
+        unsigned int selected;
+        unsigned int key;
+        for (;;)
+        {
+            if (ActorDependencies(dependencies, it).empty())
+            {
+                selected = dependencies.Key(it);
+                key = selected;
+                break;
+            }
+            dependencies.Next(it);
+            if (!it.valid)
+                goto fallback;
+        }
+        if (!selected)
+        {
+        fallback:
+            if (dependencies.entries.empty())
+                it.valid = false;
+            else
+            {
+                it.it = dependencies.entries.begin();
+                it.valid = true;
+            }
+            selected = dependencies.Key(it);
+            key = selected;
+        }
+        actors[output++] = reinterpret_cast<EC::Cutscene::Actor *>(selected);
+        if (it.valid)
+            dependencies.entries.erase(it.it);
+        for (dependencies.Begin(it); it.valid; dependencies.Next(it))
+            ActorDependencies(dependencies, it).ListRemoveValue(&key);
+    }
+
+    for (i = 0; i < actors.size(); ++i)
+        if (actors[i]->master)
+        {
+            EC::Cutscene::Actor *actor = actors[i];
+            actors.RemoveAt(i);
+            actors.InsertAt(actor, 0);
+            break;
+        }
 }
 
 static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
@@ -734,7 +1007,7 @@ bool CutscenePlayer::BindObjectIdToActor(int actorId, int objectId, bool putBack
         CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
         if (obj != 0)
         {
-            CCObject *object = reinterpret_cast<CCObject *>(obj->vf18());
+            CCObject *object = reinterpret_cast<CCObject *>(obj->AsObject());
             if (object != 0)
             {
                 return BindObjectToActor(actorId, object, putBack);
@@ -754,4 +1027,226 @@ bool CutscenePlayer::BindObjectIdToActorByTag(const ECBase::ECString &tag, int o
         return BindObjectIdToActor(actor->actorId, objectId, putBack);
     }
     return false;
+}
+
+extern LodManager g_lodManager;
+extern unsigned char g_areaChunkQueueEmpty;
+
+// the area's chunk manager, read through an inline accessor (Update reloads the
+// area for the second store)
+static __forceinline EC::ChunkManager *AreaChunkManager(CCArea *area)
+{
+    return area->chunkManager_658;
+}
+
+// FUNCTION: 0x007E3D30
+bool CutscenePlayer::Update(float dt)
+{
+    bool playAll = true;
+    unsigned char flag = 0;
+    if (EclipseGame::Get())
+        flag = EclipseGame::Get()->f259;
+    if (!cameraActor && g_clientExoApp)
+    {
+        void *camera = g_clientExoApp->GetCamera();
+        if (camera)
+            SoundManager::Get()->SetListenerPosition((float *)((char *)camera + 0x70), 0);
+    }
+    switch (state)
+    {
+    case 0:
+        if (!AreResourcesLoaded())
+            break;
+        MoveHenchmanActorsToEnd();
+        MoveCrustActorsToEnd();
+        state = 1;
+    case 1: {
+        if (area && area->chunkManager_658)
+        {
+            area->chunkManager_658->useViewers = false;
+            AreaChunkManager(area)->f580 = true;
+        }
+        for (unsigned int i = 0; i < actors.size(); ++i)
+        {
+            if (!actors[i]->bindRecord && actors[i]->Bind() && yieldWhileBinding && !flag)
+            {
+                if (showLoadingScene && g_clientExoApp)
+                {
+                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    _ReadWriteBarrier();
+                }
+                return true;
+            }
+        }
+        UpdateLodPositions(0.0f);
+        EC::ChunkManager *chunks = 0;
+        if (area && (chunks = area->chunkManager_658) != 0)
+            chunks->Update();
+        g_lodManager.Update(1000.0f);
+        int count = 0;
+        for (;;)
+        {
+            char lodPending = g_lodManager.updatePending;
+            bool roomPending = chunks && chunks->CountPendingRooms() != 0;
+            if (!lodPending && !roomPending)
+                break;
+            if (roomPending)
+                chunks->Update();
+            if (lodPending)
+                g_lodManager.Update(1000.0f);
+            if ((yieldWhileBinding || count > 10000) && !flag)
+            {
+                if (showLoadingScene && g_clientExoApp)
+                {
+                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    _ReadWriteBarrier();
+                }
+                return true;
+            }
+            ++count;
+        }
+        SortActors();
+        state = 2;
+    }
+    case 2:
+        if ((flags & 2) && g_areaChunkQueueEmpty)
+        {
+            if (area)
+                area->SuspendForCutscene(1);
+            g_graphics->SetCutsceneRunning();
+            if (scene && scene->umbraScene)
+                scene->umbraScene->BuildSceneDatabase();
+            if (flags & 4)
+                state = 5;
+            else
+            {
+                reinterpret_cast<Stub *>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
+                for (unsigned int i = 0; i < bindRecords.size(); ++i)
+                {
+                    CCObject *object = g_clientExoApp->GetObjectById(GetBindRecord(i).objectId);
+                    if (object)
+                        object->SetShownInRoom(true);
+                }
+                for (unsigned int i = 0; i < actors.size(); ++i)
+                {
+                    if (actors[i]->bindRecord)
+                    {
+                        actors[i]->Bind();
+                        if (!conversation)
+                        {
+                            unsigned int id = actors[i]->boundPlaceableId;
+                            if (id != ~0u)
+                            {
+                                CCObject *object = g_clientExoApp->GetObjectById(id);
+                                if (object)
+                                    object->AIUpdate(0.0f);
+                            }
+                        }
+                    }
+                }
+                if (conversation)
+                    conversation->RemoveMarkedParticipants();
+                if (cameraActor)
+                {
+                    Quaternion orientation;
+                    SetView(&cameraActor->GetPosition(), cameraActor->GetOrientation(&orientation), cameraActor->fov);
+                }
+                state = 3;
+                if (ownsScene && scene && g_graphics->GetCurrentScene() != scene)
+                {
+                    savedScene = g_graphics->GetCurrentScene();
+                    EclipseGame::Get()->SetCurrentScene(scene);
+                }
+                if (!animatic.empty() && EclipseGame::Get() && !flag)
+                {
+                    state = 7;
+                    static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[10])
+                        ->PlayMovie(&(animatic + L".bik"));
+                }
+            }
+        }
+        if (scene)
+        {
+            Renderer::LightManagerDefault *lights = static_cast<Renderer::LightManagerDefault *>(scene->GetManager(1));
+            lights->useLightSubsets = lightOcclusion;
+            lights->MarkLayoutChanged();
+        }
+        if (state != 3)
+            break;
+    case 3:
+        if (g_areaChunkQueueEmpty)
+        {
+            switch (warmUp)
+            {
+            case 0:
+                warmUp = 1;
+                dt = 0.0f;
+                if (g_clientExoApp)
+                    g_clientExoApp->guiSystem->CloseScene(0x21);
+                playAll = false;
+                break;
+            case 1:
+                warmUp = 2;
+                dt = 0.0f;
+            case 2: {
+                accumulator += dt;
+                if (accumulator < jumpTarget)
+                {
+                    accumulator = jumpTarget;
+                    for (unsigned int i = 0; i < actors.size(); ++i)
+                        actors[i]->StopActions();
+                    speakingLines = 0;
+                    playAll = false;
+                }
+                jumpTarget = 0.0f;
+                int frame = (int)(accumulator * fps + 0.5);
+                if (!ended && frame >= lastFrame)
+                {
+                    frame = lastFrame;
+                    ended = true;
+                }
+                float time = (float)frame / fps;
+                dt = time - clock;
+                clock = time;
+                break;
+            }
+            }
+            Step(dt, playAll);
+            if (ended && !holdAtEnd)
+                Skip();
+        }
+        if (area)
+            area->UpdateLayout();
+        if (state == 7)
+        {
+            if (g_clientExoApp)
+                g_clientExoApp->guiSystem->CloseScene(0x21);
+            return false;
+        }
+        break;
+    case 5: {
+        accumulator = dt;
+        float oldTime = clock;
+        clock = (float)(int)(accumulator * fps + 0.5) / fps;
+        if (seekMode || clock < oldTime)
+        {
+            oldTime = 0.0f;
+            for (unsigned int i = 0; i < actors.size(); ++i)
+            {
+                actors[i]->StopActions();
+                actors[i]->Reset();
+            }
+        }
+        Step(clock - oldTime, true);
+        break;
+    }
+    case 6:
+    case 7:
+        if (g_clientExoApp)
+            g_clientExoApp->guiSystem->CloseScene(0x21);
+        return false;
+    }
+    if ((unsigned int)state <= 2 && showLoadingScene && g_clientExoApp)
+        g_clientExoApp->guiSystem->ShowScene(0x21);
+    return true;
 }

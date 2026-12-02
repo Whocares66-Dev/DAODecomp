@@ -1,4 +1,5 @@
-struct Callback
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+struct FeslU01Callback
 {
     virtual void f0();
     virtual void f1();
@@ -12,16 +13,16 @@ struct Operation
     virtual void f3();
     virtual void f4(void *, int);
 };
-struct Context
+struct FeslU01Context
 {
     char pad[0x33c0];
-    Callback *callback;
+    FeslU01Callback *callback;
 };
 typedef struct
 {
     char pad[0xf0];
     Operation *operation;
-    Context *context;
+    FeslU01Context *context;
     int unkF8;
     void *unkFC;
     short unk100;
@@ -47,6 +48,7 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
 }
 
 #include <string.h>
+#include "Fesl/FeslUnknown_0043C3A0.h"
 struct TagFieldOwner
 {
     char pad[0x20];
@@ -133,7 +135,7 @@ void Interface::FUN_004236F0(TagFieldOwner *owner, int unused)
     unk10 = 4;
 }
 
-struct Entry
+struct FeslU01Entry
 {
     char pad0[4];
     int unk04;
@@ -147,9 +149,9 @@ class FeslContext
     char pad0[0x1c];
     unsigned unk1C;
     char pad20[0xc];
-    Entry *unk2C;
-    Entry *unk30;
-    void FUN_00429F00(Entry *, int);
+    FeslU01Entry *unk2C;
+    FeslU01Entry *unk30;
+    void FUN_00429F00(FeslU01Entry *, int);
     void FUN_0042A010(unsigned);
 };
 // Processes expired entries and records the earliest remaining deadline.
@@ -165,7 +167,7 @@ void FeslContext::FUN_0042A010(unsigned now)
         for (unsigned i = 0; i != count; ++i)
         {
 
-            Entry *entry = (Entry *)((char *)unk2C + i * sizeof(Entry));
+            FeslU01Entry *entry = (FeslU01Entry *)((char *)unk2C + i * sizeof(FeslU01Entry));
             if (entry->unk04)
             {
                 unsigned deadline = entry->unk50;
@@ -187,22 +189,22 @@ void FeslContext::FUN_0042A010(unsigned now)
     unk1C = earliest;
 }
 
-struct FUN_00424420_Type
+struct FeslU01Type
 {
     int data[16];
-    FUN_00424420_Type();
+    FeslU01Type();
 };
-struct FUN_004244C0_Class
+struct FeslU01Class
 {
     void Init();
 };
-struct State
+struct FeslU01State
 {
     virtual void f0();
     virtual void f1();
     virtual int f2();
 };
-struct Sink
+struct FeslU01Sink
 {
     virtual void f0();
     virtual void f1();
@@ -211,7 +213,7 @@ struct Sink
 };
 struct Service
 {
-    virtual Sink *f0();
+    virtual FeslU01Sink *f0();
     virtual void f1();
     virtual void f2();
     virtual void f3();
@@ -254,7 +256,7 @@ struct Manager
     virtual void f23();
     virtual Service *f24();
 };
-State *FUN_0041E260();
+FeslU01State *FUN_0041E260();
 extern Manager *DAT_00C1D9E4;
 // Sends a constructed request through the Fesl service when its state permits.
 // From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
@@ -264,10 +266,10 @@ void __stdcall FUN_004377D0(int a, int b, int c)
     int buffer[16];
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
-        ((FUN_00424420_Type *)buffer)->FUN_00424420_Type::FUN_00424420_Type();
+        ((FeslU01Type *)buffer)->FeslU01Type::FeslU01Type();
         DAT_00C1D9E4->f24()->f13(buffer, a, b, c);
         DAT_00C1D9E4->f24()->f0()->f3(buffer);
-        ((FUN_004244C0_Class *)buffer)->Init();
+        ((FeslU01Class *)buffer)->Init();
     }
 }
 
@@ -307,151 +309,70 @@ void force_emit(void *p)
 
 #include <string.h>
 
-namespace Physics
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
+static __forceinline void AssignText(char (&text)[32], const char *source)
 {
-struct MemoryReadStream
-{
-    void vfunction8(const char *) throw();
-};
-} // namespace Physics
-
-struct FeslAllocator
-{
-    Physics::MemoryReadStream storage;
-    int unk4;
-
-    void set_name(const char *) throw();
-    void FUN_0041CEC0(void *, int);
-};
-
-namespace eastl
-{
-template <class T> struct vector
-{
-    T *first;
-    T *last;
-    T *end;
-    FeslAllocator alloc;
-
-    void FUN_00438ED0(T *, T *);
-
-    __forceinline vector() throw() : first(0), last(0), end(0)
-    {
-        alloc.storage.vfunction8("EASTL vector");
-        alloc.set_name("EASTL vector_map");
-    }
-
-    __forceinline ~vector() throw()
-    {
-        FUN_00438ED0(first, last);
-        if (first)
-            alloc.FUN_0041CEC0(first, (end - first) * sizeof(T));
-    }
-};
-} // namespace eastl
+    if (!source)
+        text[0] = 0;
+    else
+        strncpy(text, source, sizeof(text));
+}
 
 namespace Fesl
 {
-struct FeslDate
+__forceinline FeslUnknown_00439950::FeslUnknown_00439950()
 {
-    virtual ~FeslDate() throw()
-    {
-    }
-    int pad4[2];
-};
-
-struct FeslDateTime : FeslDate
+    name[0] = 0;
+    displayName = 0;
+}
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    FeslDateTime() throw();
-};
+}
+__forceinline FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
+{
+    key[0] = 0;
+    unk5C = -1;
+    unk60 = -1;
+    unk64 = 0;
+    unk74 = false;
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+{
+}
 } // namespace Fesl
 
-struct Elem
-{
-    char data[32];
-};
-
-struct Text32
-{
-    char first;
-    unsigned storage[7];
-
-    __forceinline void assign(const char *src)
-    {
-        if (!src)
-            first = 0;
-        else
-            strncpy(reinterpret_cast<char *>(this), src, sizeof(*this));
-    }
-};
-
-// The two vftables identify the base and derived record types.
-struct Type_00AE56F8
-{
-    eastl::vector<Elem> fields;
-    Text32 text;
-    int unk38;
-
-    __forceinline Type_00AE56F8() throw()
-    {
-        text.first = 0;
-        unk38 = 0;
-    }
-    __forceinline virtual ~Type_00AE56F8() throw()
-    {
-    }
-};
-
-struct Type_00AE5708 : Type_00AE56F8
-{
-    Text32 name;
-    int unk5C, unk60, unk64;
-    Fesl::FeslDateTime date;
-    bool valid;
-
-    __forceinline Type_00AE5708() throw()
-    {
-        name.first = 0;
-        unk5C = -1;
-        unk60 = -1;
-        unk64 = 0;
-        valid = false;
-    }
-    __forceinline ~Type_00AE5708() throw()
-    {
-    }
-};
-
-struct Input
+struct FeslU01Input
 {
     char name[32];
     char text[32];
     int value;
 };
 
-struct FUN_00441330_Obj
+struct FeslU01Obj
 {
     char pad0[0x38];
     int unk38, unk3C;
     unsigned positiveCount, totalCount;
     int unk48, unk4C;
 
-    void FUN_00441330(const Type_00AE5708 &) throw();
+    void FUN_00441330(const Fesl::FeslUnknown_0043C3A0 &) throw();
     int FUN_00437650(int) throw();
-    int FUN_004419B0(const Input *, unsigned);
+    int FUN_004419B0(const FeslU01Input *, unsigned);
 };
 
 // Validates both strings in each record, counts positive values, and inserts
 // the records.
 // From src/ThirdParty_Fesl/0x004419B0_FUN_004419B0.cpp
 // FUNCTION: 0x004419B0
-int FUN_00441330_Obj::FUN_004419B0(const Input *input, unsigned count)
+int FeslU01Obj::FUN_004419B0(const FeslU01Input *input, unsigned count)
 {
     positiveCount = 0;
     totalCount = count;
     for (unsigned i = 0; i < count; ++i)
     {
-        Type_00AE5708 record;
+        Fesl::FeslUnknown_0043C3A0 record;
         const char *name = input[i].name;
         const char *text = input[i].text;
         if (!input[i].name[0])
@@ -461,15 +382,15 @@ int FUN_00441330_Obj::FUN_004419B0(const Input *input, unsigned count)
             unk48 = 5;
             return -720;
         }
-        record.name.assign(name);
-        record.valid = true;
+        AssignText(record.key, name);
+        record.unk74 = true;
         if (!input[i].text[0])
         {
             unk4C = FUN_00437650(-720);
             unk48 = 5;
             return -720;
         }
-        record.text.assign(text);
+        AssignText(record.name, text);
         record.unk5C = input[i].value;
         if (record.unk5C > 0)
             ++positiveCount;
@@ -482,9 +403,9 @@ extern int DAT_00AE5858;
 void *__stdcall FUN_0041CE80(unsigned, int);
 // The shared allocator ignores ECX, but this call site supplies its context.
 typedef void *(__thiscall *AllocateCall)(void *, unsigned, int);
-struct Node
+struct FeslU01Node
 {
-    Node *left, *right, *parent;
+    FeslU01Node *left, *right, *parent;
     char color;
     char pad[3];
     int vtable, unk14, unk18, unk1C, unk20, unk24;
@@ -492,24 +413,24 @@ struct Node
 struct FeslTree
 {
     char pad[24];
-    Node *FUN_00442E20(Node *, Node *);
-    Node *FUN_00442EE0(Node *, Node *);
+    FeslU01Node *FUN_00442E20(FeslU01Node *, FeslU01Node *);
+    FeslU01Node *FUN_00442EE0(FeslU01Node *, FeslU01Node *);
 };
 // Copies a tree branch and links its nodes to their new parents.
 // From src/ThirdParty_Fesl/0x00442EE0_FUN_00442EE0.cpp
 // FUNCTION: 0x00442EE0
-Node *FeslTree::FUN_00442EE0(Node *src, Node *parent)
+FeslU01Node *FeslTree::FUN_00442EE0(FeslU01Node *src, FeslU01Node *parent)
 {
-    Node *root = FUN_00442E20(src, parent);
+    FeslU01Node *root = FUN_00442E20(src, parent);
     if (src->left)
         root->left = FUN_00442EE0(src->left, root);
-    Node *p = src->right;
-    Node *prev = root;
+    FeslU01Node *p = src->right;
+    FeslU01Node *prev = root;
     if (p)
     {
         do
         {
-            Node *n = (Node *)reinterpret_cast<AllocateCall>(FUN_0041CE80)((char *)this + 0x18, 0x28, 0);
+            FeslU01Node *n = (FeslU01Node *)reinterpret_cast<AllocateCall>(FUN_0041CE80)((char *)this + 0x18, 0x28, 0);
             int *value = &n->vtable;
             if (value)
             {

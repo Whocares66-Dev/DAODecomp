@@ -116,12 +116,12 @@ class CapsuleNxObject
 
 namespace Physics
 {
-class IPhysicsShape
+class IPhysicsShape // PhysX 2.8.1 NxShape (slot 1 getActor, slot 2 setGroup)
 {
   public:
     virtual void vf00();
-    virtual void vf04();
-    virtual void vf08(int group);
+    virtual void GetActor();
+    virtual void SetGroup(int group);
 };
 } // namespace Physics
 
@@ -142,54 +142,54 @@ class ActorUserData
     int unk00;
     void *userData;
 };
-class CapsuleNxActor
+class CapsuleNxActor // PhysX 2.8.1 NxActor (vtable order of NxActor.h)
 {
   public:
     virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual int vf4C();
-    virtual IPhysicsShape **vf50();
+    virtual void GetScene();
+    virtual void SaveToDesc();
+    virtual void SetName();
+    virtual void GetName();
+    virtual void SetGlobalPose();
+    virtual void SetGlobalPosition();
+    virtual void SetGlobalOrientation();
+    virtual void SetGlobalOrientationQuat();
+    virtual void GetGlobalPose();
+    virtual void GetGlobalPosition();
+    virtual void GetGlobalOrientation();
+    virtual void GetGlobalOrientationQuat();
+    virtual void MoveGlobalPose();
+    virtual void MoveGlobalPosition();
+    virtual void MoveGlobalOrientation();
+    virtual void MoveGlobalOrientationQuat();
+    virtual void CreateShape();
+    virtual void ReleaseShape();
+    virtual int GetNbShapes();
+    virtual IPhysicsShape **GetShapes();
     virtual void SetActorGroup(int);
 };
-class IPhysicsControllerShape
+class IPhysicsControllerShape // PhysX 2.8.1 NxCapsuleController (NxController.h, NxCapsuleController.h)
 {
   public:
     virtual void vf00();
-    virtual void vf04(float *, unsigned int, float, unsigned char *, float, unsigned int *);
+    virtual void Move(float *, unsigned int, float, unsigned char *, float, unsigned int *);
     virtual bool SetPosition(double *);
-    virtual void vf0C();
-    virtual void vf10();
-    virtual int *vf14();
-    virtual CapsuleNxActor *vf18();
-    virtual void vf1C(float);
+    virtual void GetPosition();
+    virtual void GetFilteredPosition();
+    virtual int *GetDebugPosition();
+    virtual CapsuleNxActor *GetActor();
+    virtual void SetStepOffset(float);
     virtual void SetCollision(unsigned char);
-    virtual void vf24(int);
+    virtual void SetInteraction(int);
     virtual int GetInteraction();
-    virtual void vf2C();
-    virtual Holder *vf30();
-    virtual void vf34();
-    virtual float vf38();
+    virtual void ReportSceneChanged();
+    virtual Holder *GetUserData();
+    virtual void GetType();
+    virtual float GetRadius();
     virtual bool SetRadius(float);
     virtual float GetHeight();
-    virtual void vf44();
-    virtual bool vf48(float);
+    virtual void GetClimbingMode();
+    virtual bool SetHeight(float);
 };
 } // namespace Physics
 namespace Physics
@@ -233,18 +233,18 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     PhysicsControllerCapsule(PhysicsScene *s, IPhysicsControllerShape *sh);
     PhysicsScene *scene;
     IPhysicsControllerShape *shape;
-    unsigned char flag0C;
+    unsigned char collidingDown;
     union {
-        unsigned char flag0D;
-        bool unkD;
+        unsigned char collidingSides;
+        bool isCollidingSides;
     };
     union {
-        unsigned char flag0E;
-        bool unkE;
+        unsigned char collidingUp;
+        bool isCollidingUp;
     };
     union {
-        unsigned char flag0F;
-        bool unkF;
+        unsigned char collisionEnabled;
+        bool isCollisionEnabled;
     };
     char pad_0010[4]; // the constructor (0x00837D60) never writes it and no
                       // virtual reads it; the allocation (0x00821EA9 call) pushes

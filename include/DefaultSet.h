@@ -20,6 +20,7 @@ template <class T> class DefaultSet
   public:
     typedef std::set<T> Set;
     typedef std::pair<typename Set::const_iterator, bool> Iterator;
+    typedef std::pair<typename Set::iterator, bool> MutableIterator;
     // Out of line in the exe (each owner calls them); defined per instantiation
     // in the file the exe places them in: `DefaultSet(T defaultValue) :
     // defaultValue(new T(defaultValue)) {}` and `~DefaultSet() { delete
@@ -28,16 +29,21 @@ template <class T> class DefaultSet
     ~DefaultSet();
     DefaultSet &operator=(const DefaultSet &other);
     const T &Begin(Iterator &i);
+    const T &Begin(MutableIterator &i);
+    template <class Cursor> __forceinline const T &BeginCursor(Cursor &i);
     const T &Next(Iterator &i);
+    const T &Next(MutableIterator &i);
+    template <class Cursor> __forceinline const T &NextCursor(Cursor &i);
     // thiscall, out of line (the library names them for <unsigned int>; they were
     // filed under a second name, ECSet, until 2026-11-25): Insert passes the
     // value to the tree's insert 0x00870710 and drops the returned pair (ret 4)
-    bool Contains(const T *key);  // 0x008704D0 (<unsigned int>)
-    void Insert(const T *value);  // 0x00870780 (<unsigned int>)
-    Iterator find(const T &key);  // 0x00823190 (<Physics::PhysicsActor*>)
-    Iterator Erase(Iterator &it); // 0x00824B30 (<Physics::PhysicsActor*>)
-    Set set;                      // +0x00
-    T *defaultValue;              // +0x0C
+    bool Contains(const T *key);                // 0x008704D0 (<unsigned int>)
+    void Insert(const T *value);                // 0x00870780 (<unsigned int>)
+    Iterator Find(const T &key);                // 0x00823190 (<Physics::PhysicsActor*>)
+    Iterator Erase(Iterator &it);               // 0x00824B30 (<Physics::PhysicsActor*>)
+    MutableIterator Erase(MutableIterator &it); // 0x006AFF70 (<int>)
+    Set set;                                    // +0x00
+    T *defaultValue;                            // +0x0C
 };
 
 // Begin 0x006AD480 / Next 0x006AD4D0 (one body each for every 4-byte T):
@@ -45,7 +51,7 @@ template <class T> class DefaultSet
 // their bodies are visible to callers. A caller's iterator pair whose address
 // goes to them then does not escape, and its words are read when needed and
 // kept in registers (FetchResults 0x00822E20; dev/2026-11-24-pattern-RI.md).
-template <class T> const T &DefaultSet<T>::Begin(Iterator &i)
+template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>::BeginCursor(Cursor &i)
 {
     if (set.empty())
     {
@@ -57,7 +63,7 @@ template <class T> const T &DefaultSet<T>::Begin(Iterator &i)
     return *i.first;
 }
 
-template <class T> const T &DefaultSet<T>::Next(Iterator &i)
+template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>::NextCursor(Cursor &i)
 {
     if (i.second)
     {
@@ -72,4 +78,24 @@ template <class T> const T &DefaultSet<T>::Next(Iterator &i)
         }
     }
     return *defaultValue;
+}
+
+template <class T> const T &DefaultSet<T>::Begin(Iterator &i)
+{
+    return BeginCursor(i);
+}
+
+template <class T> const T &DefaultSet<T>::Begin(MutableIterator &i)
+{
+    return BeginCursor(i);
+}
+
+template <class T> const T &DefaultSet<T>::Next(Iterator &i)
+{
+    return NextCursor(i);
+}
+
+template <class T> const T &DefaultSet<T>::Next(MutableIterator &i)
+{
+    return NextCursor(i);
 }

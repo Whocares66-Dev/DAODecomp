@@ -44,6 +44,7 @@ template <> wostream &operator<< <wchar_t, char_traits<wchar_t> >(wostream &, co
 #include "Stub.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -652,17 +653,17 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
             obj = integers->GetObject(0);
         }
         command = (Command *)new CScriptEvent();
-        ((CScriptEvent *)command)->type = 0x24;
+        ((CScriptEvent *)command)->type = ScriptConst::EVENT_TYPE_COMMAND_COMPLETE;
         ((CScriptEvent *)command)->creator = creator;
         ((CDataArrays *)command)->SetObject(0, creator);
         ((CDataArrays *)command)->SetObject(1, obj);
         ((CDataArrays *)command)->SetInteger(0, src->type);
         ((CDataArrays *)command)->SetInteger(1, endResult);
-        if (src->type == 0x19)
+        if (src->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         {
             ((CDataArrays *)command)->SetInteger(2, integers->GetInteger(0));
         }
-        if (endResult == -9)
+        if (endResult == ScriptConst::COMMAND_FAILED_PATH_ACTION_REQUIRED)
         {
             CCCreature *c = object->GetCreature();
             if (c != 0)
@@ -679,6 +680,224 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, (int)command);
         }
     }
+}
+
+#include <CSCommandHandler.h>
+#include <Command.h>
+#include <CCCreature.h>
+#include <CCCreatureStats.h>
+#include <CCItem.h>
+#include <CCCombatData.h>
+#include <CClientExoApp.h>
+#include <CGameEffect.h>
+#include <GdaTables.h>
+#include <Math/Vector4f.h>
+
+extern CRules *g_rules;
+float __fastcall ClampReach60(CCCreature *creature, float value);
+
+// FUNCTION: 0x00743F50
+int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
+{
+    struct
+    {
+        int effectType, type, flags, loopRow, reach, animation;
+    } values;
+    if (!command || !object || object->ForScript_IsDead() == 1 || !object->GetCreature())
+        return 0;
+    CCCreature *creature = object->GetCreature();
+    int ability = command->data->GetInteger(0);
+    values.flags = -1;
+    values.reach = -1;
+    values.type = 0;
+    if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &values.type) ||
+        !g_rules->GetInt(1, ability, 0x0f642429, &values.flags) ||
+        !g_rules->GetInt(1, ability, 0x81f2a384, &values.reach))
+        return 0;
+    int itemId = -1;
+    CCCreatureStats *stats;
+    int canUse;
+    if (values.type == 4)
+    {
+        itemId = command->data->GetObject(1);
+        if (itemId == -1)
+        {
+            ECBase::ECString tag(*command->data->GetString(0));
+            CCItem *found = static_cast<CCItem *>(creature->FindAbilityItem(ability, &tag, false));
+            if (!found)
+                return 0;
+            itemId = found->CGameObject_data.Get();
+            command->data->SetObject(1, itemId);
+        }
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
+        if (!item)
+            return 0;
+        stats = creature->stats.Get();
+        canUse = stats->CanUseAbility(ability, 0, reinterpret_cast<std::wstring *>(&item->tagText));
+    }
+    else
+    {
+        stats = creature->stats.Get();
+        canUse = stats->CanUseAbility(ability, 0, 0);
+    }
+    if (!canUse)
+        return 0;
+    unsigned userId = creature->CGameObject_data.Get();
+    int targetId = command->data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(targetId);
+    Math::Vector4f position(0.0f, 0.0f, 0.0f);
+    if (targetId == -1 || !target)
+    {
+        position.v = command->data->GetVector(0)->v;
+        targetId = -1;
+    }
+    else
+        position.v = target->position.v;
+    if (!IsValidAbilityTarget(userId, targetId, values.flags))
+        return 0;
+    if (userId != targetId)
+    {
+        CCCombatData *combat = creature->combatData;
+        combat->attackTargetId = targetId;
+    }
+    char ground = targetId == -1;
+    int autoDraw;
+    {
+        ECBase::ECString description(ground ? "ground" : "valid target");
+        autoDraw = GetAbilityAutoDraw(creature, ability);
+        if (userId != targetId)
+        {
+            float moveSpeed;
+            if (!(creature->GetDefaultEffectFlags() & 1))
+            {
+                moveSpeed = command->data->GetFloat(5);
+                CDataArrays *movement;
+                if (values.reach == 0)
+                {
+                    movement = new CDataArrays;
+                    movement->SetFlag(1, 1);
+                    movement->SetInteger(2, autoDraw);
+                    movement->SetFloat(5, moveSpeed);
+                    if (!ground)
+                    {
+                        movement->SetObject(0, targetId);
+                        movement->SetFloat(1, 0.0f);
+                        movement->SetFloat(0, 0.25f);
+                        movement->SetFloat(3, creature->PersonalSpace());
+                        creature->AddSubAction(4, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                    else
+                    {
+                        movement->SetVector(0, &position);
+                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                }
+                else
+                {
+                    float distance = 0.0f;
+                    g_rules->GetFloat(0x86, values.reach, 0x45bd822c, &distance);
+                    distance = ClampReach60(creature, distance);
+                    int ruleFlag = 0;
+                    g_rules->GetInt(1, ability, 0x015032bb, &ruleFlag);
+                    int flag = ruleFlag != 0;
+                    movement = new CDataArrays;
+                    movement->SetObject(0, targetId);
+                    movement->SetFlag(1, 1);
+                    movement->SetFloat(1, 0.0f);
+                    movement->SetFloat(0, distance);
+                    movement->SetFlag(7, flag);
+                    movement->SetInteger(2, autoDraw);
+                    movement->SetFloat(5, moveSpeed);
+                    if (!ground)
+                    {
+                        unsigned int condition = ((unsigned)values.flags >> 6) & 1;
+                        movement->SetFlag(13, condition);
+                        movement->SetObject(0, targetId);
+                        creature->AddSubAction(15, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                    else
+                    {
+                        movement->SetVector(0, &position);
+                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                }
+            }
+            if (!(creature->GetDefaultEffectFlags() & 2))
+            {
+                if (!ground)
+                {
+                    CDataArrays *data = new CDataArrays;
+                    data->SetObject(0, targetId);
+                    creature->AddSubAction(39, reinterpret_cast<int>(data), 0, 0, 0);
+                }
+                else
+                {
+                    CDataArrays *data = new CDataArrays;
+                    data->SetVector(0, &position);
+                    creature->AddSubAction(40, reinterpret_cast<int>(data), 0, 0, 0);
+                }
+            }
+        }
+        CDataArrays *source;
+        CDataArrays *data = new CDataArrays(*(source = command->data));
+        values.animation = 0;
+        values.loopRow = 0;
+        values.effectType = 0;
+        bool ready = g_rules->GetInt(1, ability, 0x9abeaef1, &values.animation) &&
+                     g_rules->GetInt(1, ability, 0x07f4f006, &values.loopRow) &&
+                     g_rules->GetInt(1, ability, 0x2b6bdc9f, &values.effectType);
+        if (!ready)
+            return 0;
+        if ((unsigned short)values.animation)
+        {
+            unsigned short anim = (unsigned short)values.animation;
+            unsigned short transition = (unsigned short)GdaTables::GetAnimTransitionTo(anim);
+            int animLength = object->AnimationLength(anim);
+            int transitionLength = object->AnimationLength(transition);
+            int duration = 0;
+            if (object->IsAnimationLooping(transition))
+            {
+                int loops = 0;
+                g_rules->GetInt(0x87, values.loopRow, 0x07f4f006, &loops);
+                if (loops > 0)
+                    duration = loops * transitionLength + animLength;
+            }
+            else
+                transitionLength = 0;
+            float requested;
+            if ((requested = command->data->GetFloat(0)) > 0.0f)
+                duration = animLength - (int)(requested * -1000.0);
+            float speed = 1.0f;
+            if (animLength > duration && transitionLength == 0 && duration > 0)
+                speed = (float)animLength / (float)duration;
+            if (values.effectType > 0)
+            {
+                CGameEffect *effect = new CGameEffect(4);
+                effect->durationType = 2;
+                effect->duration = (unsigned)((float)duration / speed);
+                CGameEffect::SetCreatorFromObjectId(effect, object->CGameObject_data.Get());
+                effect->abilityId = ability;
+                effect->SetInteger(0, values.effectType);
+                effect->engineParams.SetFlag(5, 1);
+                effect->engineParams.SetInteger(5, 1);
+                unsigned effectId = effect->id;
+                data->SetInteger(3, effectId);
+                object->AddEffect(effect);
+            }
+            data->SetInteger(4, duration);
+            data->SetInteger(5, anim);
+            data->SetFloat(0, speed);
+        }
+        data->SetInteger(0, command->type);
+        data->SetInteger(1, ability);
+        data->SetInteger(2, 4 << values.type);
+        data->SetInteger(6, autoDraw);
+        data->SetVector(0, &position);
+        data->SetObject(0, targetId);
+        data->SetObject(1, itemId);
+        creature->AddSubAction(50, reinterpret_cast<int>(data), 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00744870
@@ -1250,10 +1469,10 @@ void CSCommandHandler::Initialize()
     int i = 0;
     do
     {
-        *(int *)((char *)startHandlers + i) = 0;
-        *(int *)((char *)endHandlers + i) = 0;
-        i = i + 4;
-    } while (i < 0xac);
+        startHandlers[i] = 0;
+        endHandlers[i] = 0;
+        i = i + 1;
+    } while (i < 0x2b);
     startHandlers[1] = &CSCommandHandler::AttackStart;
     endHandlers[1] = &CSCommandHandler::AttackEnd;
     startHandlers[0x19] = &CSCommandHandler::UseAbilityStart;
@@ -1377,4 +1596,312 @@ void CSCommandHandler::Initialize()
     type = 0x97f088c1;
     first.push_back(*(int *)&type);
     combatAnimTable.Load(0x66, &first, &second, &third);
+}
+
+#include "CAppearance.h"
+
+extern const float DAT_00B0F268;
+
+static __forceinline float AppearanceRadius(const CCCreature *creature)
+{
+    return creature->appearance->radius;
+}
+
+static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline Vector3 Scale3(const Math::Vector4f &v, const float &s)
+{
+    float dx = v.x;
+    float dy = v.y;
+    return Vector3(dx * s, dy * s, v.z * s);
+}
+
+static __forceinline float LengthSquared(const Math::Vector4f &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+// FUNCTION: 0x007452A0
+int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    CDataArrays *data = command->data;
+    int id = data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(id);
+    if (!creature)
+        return 1;
+
+    CDataArrays *action = new CDataArrays();
+    action->SetObject(0, id);
+    action->SetFlag(1, 1);
+    float radius = target->GetInteractionRadius();
+    if (radius == 0.0f)
+    {
+        float space = AppearanceRadius(creature);
+        float distance =
+            static_cast<float>(3.0 > space + DAT_00B0F268 ? 3.0 : AppearanceRadius(creature) + DAT_00B0F268);
+        action->SetFloat(0, distance);
+        int mode = GetMovementMode(creature, command->type);
+        action->SetInteger(2, mode);
+        object->AddSubAction(0xf, reinterpret_cast<int>(action), 0, 0, 0);
+    }
+    else
+    {
+        Math::Vector4f direction;
+        InitXYZ(direction, target->orientation.x, target->orientation.y, target->orientation.z);
+        Math::Vector4f normalized;
+        direction.v = Vector3::Normalized(&normalized, &direction)->v;
+        Math::Vector4f center;
+        center.x = target->position.x;
+        center.y = target->position.y;
+        center.z = target->position.z;
+        float distance = creature->PersonalSpace() + radius;
+        __m128 targetPosition = target->position.v;
+        Vector3 scaled = Scale3(direction, distance);
+        SetXYZ(direction, scaled.x, scaled.y, scaled.z);
+        Math::Vector4f approach;
+        approach.v = _mm_add_ps(_mm_load_ps(&direction.x), targetPosition);
+        Math::Vector4f offset;
+        direction.v = _mm_sub_ps(creature->position.v, center.v);
+        offset.v = _mm_sub_ps(approach.v, center.v);
+        if (LengthSquared(direction) > LengthSquared(offset))
+        {
+            CAppearance *appearance = creature->appearance;
+            float space = appearance->radius;
+            action->SetFloat(0, space);
+            action->SetVector(0, &approach);
+            creature->AddSubAction(0xe, reinterpret_cast<int>(action), 0, 0, 0);
+            action = new CDataArrays();
+            action->SetVector(0, &center);
+            creature->AddSubAction(0x28, reinterpret_cast<int>(action), 0, 0, 0);
+        }
+    }
+    CDataArrays *conversation = new CDataArrays(*(data = command->data));
+    conversation->SetFlag(0, 0);
+    creature->AddSubAction(0xc, reinterpret_cast<int>(conversation), 0, 0, 0);
+    return 1;
+}
+
+#include <CSCommandHandler.h>
+#include <Command.h>
+#include <CCCreature.h>
+#include <CClientExoApp.h>
+#include <CClientOptions.h>
+#include <CGameEffect.h>
+#include <DeathblowParams.h>
+#include <Equipment.h>
+#include <CCItem.h>
+#include <CCCombatData.h>
+#include <CAppearance.h>
+#include <GdaTables.h>
+#include <GameModeController.h>
+#include <CameraControllerExplore.h>
+
+extern CRules *g_rules;
+extern CClientOptions *g_ClientOptions;
+
+static __forceinline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
+{
+    g_rules->GetString(2, row, 0xdc9c928d, out);
+}
+
+static __forceinline void ReadAppearanceKind(unsigned short row, int *out)
+{
+    g_rules->GetInt(2, row, 0x8a442afe, out);
+}
+
+// FUNCTION: 0x00745E10
+int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
+{
+    if (!object || !command || !command->data)
+        return 0;
+    CDataArrays *data = command->data;
+    unsigned targetId = data->GetObject(0);
+    unsigned row = data->GetInteger(0);
+    CCCreature *creature = object->GetCreature();
+    if (!creature || !creature->ForScript_IsHumanoid())
+        return 0;
+    MovementController *movement = &creature->movementController;
+    movement->SetState(0);
+    SyncAlign &alignment = creature->syncAlign;
+    CCCreature *target = 0;
+    SmartData::Attribute<unsigned int> *id = &creature->CGameObject_data;
+    if (targetId != id->Get())
+        target = g_clientExoApp->GetCreatureById(targetId);
+
+    int placement = 0;
+    creature->RemoveTemporaryAnimationTrees();
+    if (!row)
+    {
+        bool piercing = true;
+        Equipment *equipment = creature->equipment.Get();
+        CCItem *item = equipment->slots.ItemIn(0);
+        if (!item)
+            return 0;
+        int type = item->GetPiercingType();
+        if (type == 2)
+            piercing = false;
+        else if (type != 1)
+            return 0;
+
+        bool special = false;
+        int kind = 0;
+        if (target)
+        {
+            Command *cmd = target->GetCurrentCommand();
+            if (!cmd || !cmd->isStatic || cmd->type == 32)
+            {
+                if (!target->HasTopDeathEffect(false))
+                {
+                    if (GdaTables::GetAnimState(target->GetPlayingAnimation()) != 1)
+                    {
+                        CAppearance *appearance = target->appearance;
+                        if (appearance && g_rules)
+                        {
+                            if (!g_ClientOptions->attr88.Get())
+                                special = false;
+                            else
+                            {
+                                ECBase::ECString name;
+                                ReadAppearanceString(appearance->appearanceType, &name);
+                                if (name.size() > 0u)
+                                    special = true;
+                            }
+                            if (!target->ForScript_IsHumanoid())
+                            {
+                                ReadAppearanceKind(appearance->appearanceType, &kind);
+                                if (kind == 2)
+                                {
+                                    kind = 1;
+                                    placement = creature->FindDeathblowSyncPlacement(target);
+                                    if (placement <= 1)
+                                        placement = 1;
+                                }
+                                else if (kind >= 0)
+                                    goto chooseAnimation;
+                                else
+                                    goto applyDeathblow;
+                            }
+                        }
+                        goto chooseAnimation;
+                    }
+                    goto applyDeathblow;
+                }
+                else
+                    target = 0;
+            }
+            goto applyDeathblow;
+        }
+    chooseAnimation:
+        int style = 0;
+        if (creature->combatData && !placement)
+            style = creature->combatData->weaponStyle;
+        int specialValue = special, piercingValue = piercing;
+        {
+            ECBase::ECDynArray<int> specialValues(0), weaponValues(0), targetValues(0);
+            specialValues.push_back(specialValue);
+            targetValues.push_back(placement);
+            targetValues.push_back(kind);
+            targetValues.push_back(style);
+            weaponValues.push_back(piercingValue);
+            row = combatAnimTable.PickRandomAnimation(&weaponValues, &targetValues, &specialValues);
+        }
+    }
+    else if (row - 0x13 <= 4)
+        placement = row - 0x12;
+applyDeathblow:
+    if (alignment.record)
+        alignment.record->dwarfOffset = 1.0f;
+    CCCreature *paramsTarget = target;
+    if (target)
+    {
+        CGameEffect *effect = new CGameEffect(7);
+        effect->durationType = 6;
+        CGameEffect::SetCreatorFromObjectId(effect, id->Get());
+        if (row)
+        {
+            effect->SetInteger(0, row);
+            effect->SetInteger(1, 1);
+        }
+        else
+        {
+            effect->SetInteger(0, 1);
+            effect->SetInteger(1, 0);
+        }
+        if (placement)
+            effect->engineParams.SetInteger(3, 1);
+        target->AddEffect(effect);
+        ECBase::ECString name;
+        if (paramsTarget->GetSyncTreeName(&name))
+        {
+            CDataArrays *sub = new CDataArrays;
+            sub->SetString(0, &name);
+            sub->SetInteger(1, 1);
+            sub->SetFlag(1, 1);
+            object->AddSubAction(5, reinterpret_cast<int>(sub), 1, 0, 0);
+            data->SetString(0, &name);
+        }
+    }
+
+    int anim = 0x6b;
+    if (row)
+        anim = GdaTables::GetDeathAnimation(row, 0, 1);
+    DeathblowParams *params = 0;
+    if (paramsTarget)
+    {
+        DeathblowParams *newParams = new DeathblowParams;
+        params = newParams;
+        newParams->field4 = 1;
+        SmartData::Attribute<unsigned int> *other = &paramsTarget->CGameObject_data;
+        newParams->field0 = other->Get();
+        unsigned partner = other->Get();
+        int syncPlacement = placement;
+        creature->syncAlign.partnerId = partner;
+        if (syncPlacement > 0)
+        {
+            CAppearance *targetAppearance = target->appearance;
+            if (targetAppearance)
+            {
+                newParams->field8 = syncPlacement + 0x75;
+                newParams->fieldC = targetAppearance->appearanceType;
+            }
+        }
+        else
+        {
+            newParams->field14 =
+                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+            newParams->field38 = 0.15f;
+        }
+        unsigned tableId = 0x76;
+        if (newParams->field8 != 0)
+            tableId = newParams->field8;
+        alignment.SetDwarfOffsetFromTable(tableId, target->appearance->appearanceType, id->Get());
+        creature->manualPlacement = 1;
+    }
+
+    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, reinterpret_cast<int *>(params));
+    if (params)
+        delete params;
+    if (result)
+    {
+        g_clientExoApp->AcquireTimeScale(id->Get());
+        if (placement)
+        {
+            g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(id->Get(), true);
+            data->SetFlag(1, 1);
+        }
+    }
+    return result;
 }

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
 template <> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -87,6 +88,54 @@ void GASLoadVarsProto::sendAndLoad(const GASFnCall &fn)
         log->LogScriptError("LoadVars.sendAndLoad is not implemented.");
 }
 
+// FUNCTION: 0x009BCA80
+void GASLoadVarsProto::ToString(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    struct MemberVisitor : GASObjectInterface::MemberVisitor
+    {
+        GASEnvironment *Env;
+        GFxString *Output;
+        __declspec(noinline) MemberVisitor(GASEnvironment *env, GFxString *output) : Env(env), Output(output)
+        {
+        }
+        virtual void Visit(const GASString &name, const GASValue &value, UByte)
+        {
+            GFxString text, escaped;
+            text = name.ToCStr();
+            GASGlobalContext::Escape(text.ToCStr(), text.GetSize(), &escaped);
+            *Output += escaped;
+            *Output += "=";
+            escaped.Clear();
+            text = value.ToString(Env).ToCStr();
+            GASGlobalContext::Escape(text.ToCStr(), text.GetSize(), &escaped);
+            *Output += escaped;
+            *Output += "&";
+        }
+    };
+    GFxString encoded;
+    MemberVisitor visitor(fn.Env, &encoded);
+    object->VisitMembers(fn.Env->GetSC(), &visitor, 0);
+    encoded.Remove(encoded.GetLength() - 1, 1);
+    fn.Result->SetString(fn.Env->CreateString(encoded));
+}
+
+// FUNCTION: 0x009BCC40
+void GASLoadVarsProto::DefaultOnData(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    GFxString source = fn.Arg(0).ToString(fn.Env).ToCStr();
+    object->NotifyOnLoad(fn.Env, LoadVariables(fn.Env, object, fn.Arg(0).ToString(fn.Env).ToCStr()));
+}
+
+// FUNCTION: 0x009BD0A0
+GASObject *GASLoadVarsLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASLoadVarsObject(penv);
+}
+
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASLoadVarsObject>(context, prototype, constructor)
@@ -96,3 +145,9 @@ GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototy
     const GASValue onData(DefaultOnData);
     SetConstMemberRaw(context, "onData", onData, flags);
 }
+
+// FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BC470 GASPrototype<GASLoadVarsObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

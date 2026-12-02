@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // GFxEditTextCharacter: the dynamic/input text field character (Scaleform
-// GFx 2.1), exe 0x00920760..0x0092E340.
+// GFx), exe 0x00920760..0x0092E340.
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxEditTextCharacter.h"
@@ -13,6 +13,7 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxBitmapData.h"
 #include "gfx/GFxAsBroadcaster.h"
+#include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include <math.h>
 #include <string.h>
@@ -33,6 +34,8 @@ void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditText
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
 
 extern const UInt16 DAT_00B4F58C[];
+
+GFxTextAllocator *__fastcall FUN_00956180(GFxMovieRoot *root);
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
@@ -510,6 +513,12 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
     pImageDescAssoc = NULL;
 }
 
+// FUNCTION: 0x00928AD0
+void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
+{
+    delete p;
+}
+
 // FUNCTION: 0x00928FD0
 void GFxEditTextCharacter::AddIdImageDescAssoc(const char *id, GFxTextImageDesc *image)
 {
@@ -666,6 +675,103 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
     return true;
 }
 
+// FUNCTION: 0x0092A0B0
+GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl,
+                                           GFxASCharacter *parent, GFxResourceId id)
+    : GASTextField(pbindingDefImpl, parent, id), pDef(def),
+      VariableName(parent->GetASEnvironment()->CreateString(def->VariableName))
+{
+    pImageDescAssoc = NULL;
+    pBinding = &pbindingDefImpl->GetResourceBinding();
+
+    Flags = 0;
+
+    Alignment = def->Alignment;
+    SetPassword(def->IsPassword());
+    SetHtml(def->IsHtml());
+    SetMouseWheelEnabled(true);
+    pShadow = 0;
+
+    BackgroundColor = GColor(255, 255, 255, 0);
+    BorderColor = GColor(0, 0, 0, 0);
+    if (def->IsBorder())
+    {
+        BackgroundColor.SetAlpha(255);
+        BorderColor.SetAlpha(255);
+    }
+
+    ASTextFieldObj = *new GASTextFieldObject(GetGC(), this);
+    pProto = ASTextFieldObj->Get__proto__();
+
+    GASAsBroadcaster::InitializeInstance(parent->GetASEnvironment()->GetSC(), this);
+    GASAsBroadcaster::AddListener(parent->GetASEnvironment(), this, this);
+
+    GPtr<GFxTextAllocator> ptextAlloc = FUN_00956180(parent->GetMovieRoot());
+    pDocument = *new GFxTextDocView(ptextAlloc, parent->GetFontManager(), GetLog());
+    pDocument->SetDocumentListener(&TextDocListener);
+    pDocument->GetStyledText()->SetNewLine0D();
+
+    SetInitialFormatsAsDefault();
+
+    if (def->MaxLength > 0)
+        pDocument->SetMaxLength(UPInt(def->MaxLength));
+
+    pDocument->SetViewRect(def->TextRect);
+    if (def->DoesUseDeviceFont())
+    {
+        pDocument->SetUseDeviceFont();
+        pDocument->SetAAForReadability();
+    }
+    if (def->IsMultiline())
+        pDocument->SetMultiline();
+    else
+        pDocument->ClearMultiline();
+
+    const bool autoSizeByX = (def->IsAutoSize() && !(def->IsWordWrap() && def->IsMultiline()));
+    const bool autoSizeByY = (def->IsAutoSize());
+    if (autoSizeByX)
+        pDocument->SetAutoSizeX();
+    if (autoSizeByY)
+        pDocument->SetAutoSizeY();
+    if (def->IsWordWrap())
+        pDocument->SetWordWrap();
+    if (IsPassword())
+        pDocument->SetPasswordMode();
+    if (pDef->IsAAForReadability())
+        pDocument->SetAAForReadability();
+    if (!IsReadOnly() || pDef->IsSelectable())
+    {
+        CreateEditorKit();
+    }
+
+    if (pDef->DefaultText.GetLength() > 0)
+    {
+        bool varExists = false;
+        if (!VariableName.IsEmpty())
+        {
+            GASEnvironment *penv = GetASEnvironment();
+            if (penv)
+            {
+                GASValue val;
+                varExists = penv->GetVariable(VariableName, &val);
+            }
+        }
+        if (!varExists)
+        {
+            SetTextValue(pDef->DefaultText.ToCStr(), IsHtml());
+            UpdateVariable();
+        }
+    }
+    else
+    {
+        SetTextValue("", IsHtml());
+    }
+
+    UpdateTextFromVariable();
+
+    pDocument->Format();
+}
+
 // FUNCTION: 0x0092A9D0 GFxEditTextCharacter::SetCondenseWhite
 
 // FUNCTION: 0x0092A9F0 GFxEditTextCharacter::SetHandCursor
@@ -749,7 +855,7 @@ bool GFxEditTextCharacter::IsTabable() const
 }
 
 // FUNCTION: 0x0092AF80
-bool GFxEditTextCharacter::IsFocusEnabled() const
+bool GFxEditTextCharacter::DoesAcceptMouseFocus() const
 {
     return !IsReadOnly() || IsSelectable();
 }
@@ -1068,6 +1174,49 @@ GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
     : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))
 {
     ShadowColor = GColor(0, 0, 0, 255);
+}
+
+// FUNCTION: 0x0092DDF0
+bool GFxEditTextCharacter::OnKeyEvent(const GFxEventId &id, int *keyMask)
+{
+    if (!(*keyMask & GFxCharacter::KeyMask_FocusedItemHandled))
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot && proot->IsFocused(this))
+        {
+            if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+            {
+                if (pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+                {
+                    GASValueArray params;
+                    int keyCode = id.KeyCode | (id.SpecialKeysState.States << 16);
+                    if (id.Id == GFxEventId::Event_KeyDown)
+                        params.push_back(GASValue(0));
+                    else
+                        params.push_back(GASValue(1));
+                    params.push_back(GASValue(keyCode));
+                    proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+                }
+                *keyMask |= GFxCharacter::KeyMask_FocusedItemHandled;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0092DF90
+bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
+{
+    GFxMovieRoot *proot = GetMovieRoot();
+    if (proot && pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+    {
+        GASValueArray params;
+        params.push_back(GASValue(2));
+        params.push_back(GASValue(int(wcharCode)));
+        proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+    }
+    return true;
 }
 
 // FUNCTION: 0x0092E340

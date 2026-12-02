@@ -89,7 +89,7 @@ GraphicsStructures::Mesh::~Mesh()
 // From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x005556F0
 GraphicsStructures::Mesh::Mesh(int flag)
-    : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), unk24(1), ownsDeviceBuffers(flag),
+    : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), version(1), ownsDeviceBuffers(flag),
       deviceBuffer0(0), deviceBuffer1(0), chunks(0), field58(0)
 {
 }

@@ -38,17 +38,18 @@ class Pool
     unsigned int alignShift;
     unsigned int granule;
     int unkF0;
-    unsigned int unkF4;
+    unsigned int allocationFallbackPolicy;
     int unkF8;
     unsigned char unkFC;
     unsigned char unkFD;
     char pad1[2];
     Multithreading::Mutex mutex;
 
-    bool Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c, unsigned int d);
+    bool Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c,
+                    unsigned int allocationFallbackPolicy);
     void *FindFit(void *block, unsigned int size,
-                  unsigned int align); // 0x004B9770
-    static bool __stdcall ExtractPrintableText(void *block, void *out, int maxChars);
+                  unsigned int align);                               // 0x004B9770
+    bool ExtractPrintableText(void *block, void *out, int maxChars); // 0x004B9C80
     unsigned int GetBlockSize(void *ptr);
     void *FindFreeBlock(int size, unsigned int align);
     void *GetNextBlock(void *block);
@@ -73,7 +74,10 @@ class StringPool : public Pool
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
-    int unk120[4];
+    int smallStringMaxBytes;
+    int largeStringMaxBytes;
+    int smallStringFreeListIndex;
+    int largeStringFreeListIndex;
 };
 
 class BlockPool : public Pool

@@ -142,3 +142,28 @@ GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const G
 {
     InitFunctionMembers(sc, DAT_00B520AC, prototype);
 }
+
+// FUNCTION: 0x009BA730
+void GASColorProto::GlobalCtor(const GASFnCall &fn)
+{
+    GFxASCharacter *target = 0;
+    if (fn.NArgs >= 1)
+        target = fn.Env->FindTargetByValue(fn.Arg(0));
+
+    GPtr<GASColorObject> object;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Color)
+    {
+        object = static_cast<GASColorObject *>(fn.ThisPtr);
+        object->FUN_009B9E50(target);
+    }
+    else
+        object = *new GASColorObject(fn.Env, target);
+    fn.Result->SetAsObject(object);
+}
+
+// FUNCTION: 0x009BA680
+GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
+{
+    pCharacter = character;
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Color));
+}

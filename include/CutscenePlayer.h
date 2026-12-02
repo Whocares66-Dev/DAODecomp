@@ -3,6 +3,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
+#include "Resources.h"
 #include "ECBase/ECString.h"
 
 namespace ECBase
@@ -22,6 +23,7 @@ namespace Gff4
 class Block;
 class StructReader;
 } // namespace Gff4
+#include "Gff4/ListPtr.h"
 namespace Graphics
 {
 class ISceneInstance;
@@ -61,6 +63,9 @@ class CutscenePlayer
                 z = o.z;
             }
         };
+        BindRecord()
+        {
+        }
         BindRecord(const BindRecord *src); // 0x007D7080
         void *operator=(void *src);        // 0x007D7100: assigns from the raw record at
                                            // src (the names last)
@@ -82,8 +87,8 @@ class CutscenePlayer
                    const ECBase::ECString &name); // 0x007E2A70
     // 0x007E10A0: out of line (11 callers; no vftable, so no deleting
     // destructor).
-    ~CutscenePlayer(); // 0x007E10A0
-    void Load(Gff4::StructReader *gff4Struct, bool loadResources);
+    ~CutscenePlayer();                                           // 0x007E10A0
+    void Load(Gff4::StructReader *gff4Struct, bool loadResources); // 0x007E1910
 
     void SetBlockingLoad(unsigned char value);    // 0x007CD010
     void SetStageAtCurrentLocation(bool value);   // 0x007CD030
@@ -170,15 +175,14 @@ class CutscenePlayer
                                                 // identity at 0x007E2769..0x007E277D)
     float viewFov;                              // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
     int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
-    unsigned char unk98;                        // +0x098 (Update 0x007E3D30 case 2 tests it)
+    unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
     unsigned char flags;                        // +0x099 (Update tests 2 and 4)
     char unk09A[0xA0 - 0x9A];                   // +0x09A
     Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
-    void *stageResource;                        // +0x0C0 a Resources handle (4 bytes; not included here:
-                                                // Resources.h conflicts with private copies;
-                                                // SetStageByTag 0x007D2C1E; the constructor clears the
-                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1)
+    Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
+                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
+                                                // 0x007E10A0 releases it)
     void *stageData;                            // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data
                                                 // pointer; GetStageBounds compares its first word with the
                                                 // GFF magic)
@@ -187,38 +191,27 @@ class CutscenePlayer
                                                 // 5001; the constructor 0x007E27ED builds it)
     int speakingLines;                          // +0x0E8
     ECBase::ECDynArray<BindRecord> bindRecords; // +0x0EC (its s_default 0x00C117B8)
-    char usedObjectIds[0x10];                   // +0x0FC vector of object ids (type not settled: a
-                                                // std::vector<unsigned> member here instantiates
-                                                // the vector before files that specialise it;
-                                                // Actor::Bind casts)
-    char unk10C[0x110 - 0x10C];                 // +0x10C
+    ECBase::ECDynArray<unsigned int> usedObjectIds; // +0x0FC the bound object ids (Actor::Bind tests and
+                                                    // appends; the destructor 0x007E10A0 frees it)
+    Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
     bool holdAtEnd;                             // +0x110
     bool yieldWhileBinding;                     // +0x111
     char unk112[2];
-    int warmUp;            // +0x114
-    bool field_0x118;      // +0x118 (Update 0x007E3D30 case 5 tests it)
-    bool playedThrough;    // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
-                           // clears it)
-    bool showLoadingScene; // +0x11A
-    union {
-        unsigned char unk11B[2]; // +0x11B
-        struct
-        {
-            bool animSoundEvents;      // +0x11B (Load 0x007E20E1 from field 5012;
-                                       // DispatchMappedCreatureAnimationSounds tests it;
-                                       // the constructor sets 1)
-            bool playUntilVoCompletes; // +0x11C (Load 0x007E210A from field 5018;
-                                       // IsFinished 0x007CD29C tests it)
-        };
-    };
+    int warmUp;                                          // +0x114
+    bool seekMode;                                       // +0x118 (Update 0x007E3D30 case 5 tests it)
+    bool playedThrough;                                  // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
+                                                         // clears it)
+    bool showLoadingScene;                               // +0x11A
+    bool animSoundEvents;                                // +0x11B (Load 0x007E20E1 from field 5012)
+    bool playUntilVoCompletes;                           // +0x11C (Load 0x007E210A from field 5018)
     bool stageAtCurrentLocation;                         // +0x11D
-    unsigned char field_0x11e;                           // +0x11E
+    unsigned char periodicRealignment;                   // +0x11E
     char unk11F;                                         // +0x11F
     unsigned int stageSpeakerId;                         // +0x120 (SetStageSpeaker 0x007CD044 stores it)
     ECBase::ECString animatic;                           // +0x124 (Update: the movie name, ".bik" appended)
-    int blendtree[7];                                    // +0x140 (Actor::Bind passes its address to
-                                                         // AddAnimationTree)
-    std::wstring blendtreeName;                          // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
+    ECBase::ECString blendtree; // +0x140 (Actor::Bind passes its address to
+                                // AddAnimationTree)
+    ECBase::ECString blendtreeName; // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
     int unk178;                                          // +0x178
     int henchmanCounter;                                 // +0x17C
     Math::Vector4f conversationTurnOffset;               // +0x180 (MakeLineCutscene 0x007F0B20
@@ -232,10 +225,7 @@ class CutscenePlayer
     float jumpTarget;                                    // +0x1B0 (SeekToNextSkipMarker sets it)
     bool skipped;                                        // +0x1B4
     char unk1B5[3];                                      // +0x1B5
-    char preloads[0x10];                                 // +0x1B8 ECDynArray of SynchSafePointers (constructor
-                                                         // 0x007E28E5 calls 0x00577F50; Load 0x007E1CDD pushes
-                                                         // the FindNoWait handles; element type unnamed in the
-                                                         // library)
+    ECBase::ECDynArray<Resources> preloads;              // +0x1B8: Load appends FindNoWait handles
     ECBase::ECDynArray<EC::Cutscene::Actor *> actors;    // +0x1C8 (AddActor 0x007E0D84 push_back)
     EC::Cutscene::Actor *cameraActor;                    // +0x1D8
     ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves; // +0x1DC (Load 0x007E1EBD resizes it and fills it with new
@@ -248,10 +238,7 @@ class CutscenePlayer
     ECBase::ECString henchmanTag;                        // +0x210 (BindObjectToActor 0x007E30B0 compares
                                                          // an object's tag with it)
     EC::Cutscene::Actor *henchmanActor;                  // +0x22C (BindObjectToActor 0x007E31C9)
-    unsigned int *henchmanActions;                       // +0x230 the henchman action list (three
-                                                         // words, Load 0x007E2032..0x007E2042)
-    Gff4::Block *henchmanActions1;                       // +0x234
-    unsigned int henchmanActions2;                       // +0x238
+    Gff4::ListPtr henchmanActions;                       // +0x230, list, image and image size
     Conversation *conversation;                          // +0x23C (Conversation::MakeLineCutscene 0x007F0B0D)
     int lineId;                 // +0x240 (MakeLineCutscene 0x007F0B13; the constructor sets -1,
                                 // 0x007E2976)

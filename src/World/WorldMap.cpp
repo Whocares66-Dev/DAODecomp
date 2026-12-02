@@ -27,10 +27,22 @@
 #include "VC8VectorAccess.h"
 #include "Gff4/BlockRef.h"
 #include "Core/Vector.h"
+#include "ECResMan/ResMan.h"
+#include "ECResMan/NameList.h"
+#include "Resources.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
+extern int DAT_00af046c;
+
+// The exe calls empty out of line (0x0086BEE0, folded across pointer element types).
+template <> bool std::vector<MapObject *>::empty() const;
+// the name list's cursor is built by a call (0x005389F0); none of the cursor
+// calls lets the cursor's address escape
+template <> __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
+template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -501,7 +513,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
         {
             Gff4::BlockRef elem;
             elem.block = 0;
-            elem.unk4 = 0;
+            elem.blockOffset = 0;
             elem.offset = 0;
             vals[0] = list.GetListCount();
             index = 0;
@@ -644,9 +656,35 @@ SmartData::SmartObject *WorldMap::Clone()
     return new WorldMap(*this);
 }
 
-// 0x00701990 WorldMap::LoadMapResources left standalone in
-// src/World/0x00701990_WorldMap_LoadMapResources.cpp: MapObject.h lacks
-// LoadFromResource (shared header outside scope).
+// FUNCTION: 0x00701990
+void WorldMap::LoadMapResources()
+{
+    if (maps.empty())
+    {
+        ECResMan::NameList names((ECBase::ECString()));
+        ECResMan::Manager()->ListNames(&names, L"", L"MAP", 0, g_emptyString);
+        ECResMan::NameList::Cursor it;
+        names.GetFirst(&it);
+        if (it.second)
+        {
+            do
+            {
+                ECBase::ECString &name = *it.first;
+                Resources res = Resources::Find(name, DAT_00af046c);
+                if (res.resource == 0)
+                    continue;
+                MapObject *map = new MapObject(&name);
+                map->LoadFromResource(&res);
+                maps.push_back(map);
+                if (name == "fade_map.map")
+                    fadeMap.Set(map);
+                names.GetNext_0xC(&it);
+            } while (it.second);
+        }
+    }
+    MergeLoadedMaps();
+    ResolveMapConnections();
+}
 
 // From src/World/0x00701F70_WorldMap_WorldMap.cpp
 static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString &name, SmartData::IAttribute *attr)

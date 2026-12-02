@@ -35,16 +35,6 @@ template <> __declspec(noalias) FxArchive &FxArray<char>::Serialize(FxArchive &a
 
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *);
 
-template <> __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned int length)
-{
-    if (!length)
-        data = 0;
-    else
-        data = static_cast<FxFaceGraphNodeUserProperty *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
-
 template <> void FxArray<FxFaceGraphNodeLink>::Clear();
 template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear();
 
@@ -251,19 +241,29 @@ template <> void FxArray<FxFaceGraphNodeLink>::Clear()
     capacity = 0;
 }
 
-// FUNCTION: 0x00A140E0
-template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear()
+static __forceinline void ClearUserProperties(FxArrayFields<FxFaceGraphNodeUserProperty> &storage)
 {
-    FxFaceGraphNodeUserProperty *end = data + count;
-    for (FxFaceGraphNodeUserProperty *property = data; property != end; ++property)
+    FxFaceGraphNodeUserProperty *end = storage.data + storage.count;
+    for (FxFaceGraphNodeUserProperty *property = storage.data; property != end; ++property)
     {
         if (property)
             property->~FxFaceGraphNodeUserProperty();
     }
-    FxFree(data, capacity * sizeof(FxFaceGraphNodeUserProperty));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    FxFree(storage.data, storage.capacity * sizeof(FxFaceGraphNodeUserProperty));
+    storage.data = 0;
+    storage.count = 0;
+    storage.capacity = 0;
+}
+
+FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
+{
+    ClearUserProperties(*this);
+}
+
+// FUNCTION: 0x00A140E0
+template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear()
+{
+    ClearUserProperties(*this);
 }
 
 // FUNCTION: 0x00A14140
@@ -430,7 +430,6 @@ template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray()
 // FUNCTION: 0x00A14670
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
-    Clear();
 }
 
 // FUNCTION: 0x00A14680

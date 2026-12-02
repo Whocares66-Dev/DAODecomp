@@ -1,6 +1,14 @@
 #pragma once
 #include <hash_map>
 #include "Stub.h"
+namespace ECBase
+{
+class ECString;
+}
+namespace Messages
+{
+class Observable;
+}
 namespace SmartData
 {
 class IAttribute
@@ -11,9 +19,9 @@ class IAttribute
 // These attribute tables inherit the out-of-line IAttribute implementations.
 #if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
-    virtual int HasMember(unsigned int id);
+    virtual bool HasMember(unsigned int id);
 #else
-    virtual int HasMember(unsigned int id) = 0;
+    virtual bool HasMember(unsigned int id) = 0;
 #endif
     virtual void AddMember(unsigned int key, void *value) = 0;
     virtual void RemoveMember(unsigned int key) = 0;
@@ -25,7 +33,7 @@ class IAttribute
     virtual unsigned int GetMemberId(void *name) = 0;
 #endif
     virtual void *GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
+    virtual bool vf20() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual void NotifyObservers();
 #else
@@ -33,7 +41,7 @@ class IAttribute
 #endif
     virtual void SetFromText(void *text) = 0;
     virtual void *GetTextInto(void *outText) = 0;
-    virtual void *GetText(void *out) = 0;
+    virtual ECBase::ECString GetText() = 0;
     virtual double GetNumber() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual int *GetTypeTag();
@@ -53,8 +61,9 @@ class IAttribute
     {
         return 0;
     }
-    virtual void vf48()
+    virtual Messages::Observable *GetObservable()
     {
+        return 0;
     }
     virtual void *GetOwner()
     {
@@ -62,6 +71,14 @@ class IAttribute
     }
     virtual void RefreshData()
     {
+    }
+    // A member by name: GetMemberId (slot 6), then FindMember through the slot-0
+    // vcall thunk 0x006796E0 (inline in CClientOptions::ApplyChangedOptions
+    // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).
+    __forceinline IAttribute *FindMemberByName(const ECBase::ECString &name)
+    {
+        void *(IAttribute::*find)(unsigned int) = &IAttribute::FindMember;
+        return static_cast<IAttribute *>((this->*find)(GetMemberId(const_cast<ECBase::ECString *>(&name))));
     }
 };
 } // namespace SmartData

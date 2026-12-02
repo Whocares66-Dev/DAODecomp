@@ -6,11 +6,23 @@
 // copies from ItemLocation::s_invalidLocation (0x00C1CEF8). ItemMove::ItemMove
 // stores the first two words, then the -1 for the rest: the key is built in two
 // parts, which a flat constructor does not give (it loads the -1 first).
+// Used when the caller initializes all six key fields.
+struct UninitializedItemLocationKey
+{
+    // Not value-initialized: a tag passed by value stores nothing.
+    UninitializedItemLocationKey()
+    {
+    }
+};
+
 struct ItemLocationKeyHead
 {
     unsigned int index; // +0x0: the item's index in a list location; 0 in a slot
                         // location's keys
     unsigned int group; // +0x4: the item's stacking group id; 0 in a slot location's keys
+    explicit ItemLocationKeyHead(UninitializedItemLocationKey)
+    {
+    }
     ItemLocationKeyHead()
     {
         index = 0;
@@ -50,6 +62,16 @@ struct ItemLocationKeyTail
         field10 = -1;
         field14 = -1;
     }
+    explicit ItemLocationKeyTail(unsigned int slotNumber)
+    {
+        field10 = -1;
+        field14 = -1;
+        set = -1;
+        slot = slotNumber;
+    }
+    explicit ItemLocationKeyTail(UninitializedItemLocationKey)
+    {
+    }
     ItemLocationKeyTail()
     {
         slot = 0xFF;
@@ -63,6 +85,9 @@ struct ItemLocationKeyTail
 // the unwinding state a trivial type does not get.
 struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
 {
+    explicit ItemLocationKey(UninitializedItemLocationKey tag) : ItemLocationKeyHead(tag), ItemLocationKeyTail(tag)
+    {
+    }
     ItemLocationKey()
     {
     }
@@ -73,11 +98,22 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
         : ItemLocationKeyHead(i, g), ItemLocationKeyTail(ss)
     {
     }
-    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet &ss) : ItemLocationKeyTail(ss)
+    // EquipmentItemIteratorImpl::CurrentLocation 0x007972B0: the head, the slot
+    // and set, then the last two words in the executable's order (high first),
+    // as SlotItemLocation::FindItemLocation 0x007F5080 writes them.
+    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet &ss)
+        : ItemLocationKeyTail(UninitializedItemLocationKey())
     {
         *reinterpret_cast<__int64 *>(&index) = headBits;
+        *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = ss;
+        *static_cast<volatile int *>(&field14) = -1;
+        *static_cast<volatile int *>(&field10) = -1;
     }
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
+    {
+    }
+    ItemLocationKey(const ItemLocationKeyHead &head, unsigned int slotNumber)
+        : ItemLocationKeyHead(head), ItemLocationKeyTail(slotNumber)
     {
     }
     ~ItemLocationKey()

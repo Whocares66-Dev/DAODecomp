@@ -53,7 +53,7 @@ int __cdecl GetGPUCount();
 D3DDriver::D3DGraphicsCapabilitiesDriver::D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver *driver)
     : D3DResetable(driver)
 {
-    unk158 = 0;
+    capsInitialized = 0;
 }
 
 // From
@@ -68,10 +68,9 @@ D3DDriver::D3DGraphicsCapabilitiesDriver::~D3DGraphicsCapabilitiesDriver()
 // FUNCTION: 0x0086E070
 void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(IDirect3DDevice9 *target)
 {
-    if (*(unsigned char *)((char *)this + 0x158) != 0)
+    if (capsInitialized != 0)
     {
-        typedef void(__stdcall * Fn)(IDirect3DDevice9 *, void *);
-        ((Fn)((void **)*(void **)target)[7])(target, (void *)((char *)this + 0x28));
+        target->GetDeviceCaps(&caps);
     }
 }
 
@@ -80,7 +79,7 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(IDirect3DDevice9 *t
 // FUNCTION: 0x0086E090
 bool D3DDriver::D3DGraphicsCapabilitiesDriver::IsShaderModel(unsigned int version)
 {
-    if (vsMajorVer == version && psMajorVer == version)
+    if (vertexShaderMajorVersion == version && pixelShaderMajorVersion == version)
         return true;
     return false;
 }
@@ -90,7 +89,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::IsShaderModel(unsigned int versio
 // FUNCTION: 0x0086E0C0
 bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int version)
 {
-    if (unkED >= version && unkF5 >= version)
+    if (vertexShaderMajorVersion >= version && pixelShaderMajorVersion >= version)
         return true;
     return false;
 }
@@ -102,9 +101,9 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
 {
     static char s_adapterDescription[sizeof(ECBase::ECString)];
     caps = *c;
-    unk04 = *(int *)((char *)&caps + 0x58);
-    unk08 = *(int *)((char *)&caps + 0x5c);
-    unk0C = *(int *)((char *)&caps + 0x60);
+    maxTextureWidth = caps.MaxTextureWidth;
+    maxTextureHeight = caps.MaxTextureHeight;
+    maxVolumeExtent = caps.MaxVolumeExtent;
     vendor = 2;
     gpuCount = 1;
     IDirect3DDevice9 *dev = driver->device;
@@ -175,5 +174,5 @@ fail:
     DAO_LOG(0xd4, L"Failed trying to query number of GPUs. Assuming a single-GPU system.");
     gpuCount = 1;
 done:
-    unk158 = 1;
+    capsInitialized = 1;
 }

@@ -20,10 +20,11 @@ class D3DSwapChain : public Graphics::SwapChain, private D3DResetable
     virtual ~D3DSwapChain(); // 0x00869E60
 
     virtual bool PresentSurfaceRect(int left, int right, int top, int bottom,
-                                    HWND hwndOverride);   // 0x008791A0
-    virtual bool Present();                               // 0x00879180
-    virtual bool BindSwapSurface();                       // 0x00879210
-    virtual void SaveToFile();                            // slot 4
+                                    HWND hwndOverride); // 0x008791A0
+    virtual bool Present();                             // 0x00879180
+    virtual bool BindSwapSurface();                     // 0x00879210
+    virtual void SaveToFile(const wchar_t *path, int format, int mode, Graphics::Rect rect,
+                            ECFileAccess::ImageTextInfo *info, bool asynchronous, int deviceFormat); // 0x00879750
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable, 0x00879260
     virtual void OnDeviceLost(int unused);                // D3DResetable, 0x008793F0
 

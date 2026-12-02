@@ -253,9 +253,8 @@ void PartyTacticEntry::RefreshItem(bool flag)
         else if (flag)
         {
             ECBase::ECString description;
-            __declspec(align(1)) CResRef ref(itemResRef);
             int abilityId;
-            ItemTemplate::ReadDisplay(&ref, itemName.GetValueAddress(), itemIcon.GetValueAddress(), &description,
+            ItemTemplate::ReadDisplay(itemResRef, itemName.GetValueAddress(), itemIcon.GetValueAddress(), &description,
                                       &abilityId);
         }
     }
@@ -319,8 +318,8 @@ bool PartyTactics::HandleMessage_SetBehaviourMessage(void *message)
 // FUNCTION: 0x007AD170
 bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void *message)
 {
-    int *msg = (int *)message;
-    RefreshAllItems(msg[1] != 0);
+    const RefreshTacticsDataMessage *refresh = static_cast<const RefreshTacticsDataMessage *>(message);
+    RefreshAllItems(refresh->readItemTemplateFallback != 0);
     return true;
 }
 
@@ -607,14 +606,14 @@ void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source
 // FUNCTION: 0x007AE4B0
 bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
 {
-    int *msg = (int *)message;
+    const LoadPresetMessage *msg = static_cast<const LoadPresetMessage *>(message);
     SmartData::Attribute<bool> *volatile dirtyPtr = &dirty;
     *(bool *)dirty.GetValueAddress() = false;
-    if (msg[2] == 2)
+    if (msg->presetType == 2)
     {
         *(bool *)enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg[1];
+        int index = msg->presetIndex;
         if (index >= 0)
         {
             ECBase::ECDynArray<SmartData::Attribute<int> > *ids =
@@ -636,11 +635,11 @@ bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
             }
         }
     }
-    else if (msg[2] == 1)
+    else if (msg->presetType == 1)
     {
         *(bool *)enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg[1];
+        int index = msg->presetIndex;
         if (index >= 0)
         {
             int count = customPresets.InlineSize();
@@ -649,7 +648,7 @@ bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
                     (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
-                *(int *)presetIndex.GetValueAddress() = msg[1];
+                *(int *)presetIndex.GetValueAddress() = msg->presetIndex;
                 *(int *)presetType.GetValueAddress() = 1;
                 presetType.NotifyObservers();
                 presetIndex.NotifyObservers();
@@ -1413,4 +1412,89 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     AddNamedMember(L"Dirty", &dirty);
     customPresets.resize(numCustomSlots.Get());
     SetNumTactics(4);
+}
+
+// FUNCTION: 0x007B0A80
+bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsigned int> *ids,
+                                       std::vector<unsigned int> *objects)
+{
+    bool found = false;
+    unsigned char perMember;
+    struct
+    {
+        int active;
+        unsigned int objectId;
+        int count;
+    } values;
+    CCParty *volatile party;
+
+    unsigned heroValue;
+    const unsigned &hero = heroValue;
+    int i;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x8c);
+    if (table != 0)
+    {
+        party = g_clientExoApp->GetParty();
+        heroValue = ((CCParty *&)party)->GetHero();
+        values.count = table->vf14();
+        i = 0;
+        if (i < values.count)
+            do
+            {
+                unsigned int row = 0;
+                table->GetIntByRowIndex(i, 0x66fbc936, (int *)&row);
+                bool hasActive = table->GetIntByRowId((int)row, 0x2a1af533, &values.active);
+                bool hasPerMember = table->GetBoolByRowId((int)row, 0x1f36ea4e, &perMember);
+                if ((hasActive & hasPerMember) && values.active != 0)
+                {
+                    if (perMember != 0)
+                    {
+                        int memberIndex = 0;
+                        if (memberIndex < party->GetPartyPoolCount())
+                        {
+                            ECBase::ECDynArray<unsigned int> &pool = *party->poolMembers.GetValueAddress();
+                            do
+                            {
+                                unsigned int memberId = pool[memberIndex];
+                                if (memberId != hero && memberId != creature &&
+                                    PartyTactics::ListCommands(creature, (int)row, 0, 0))
+                                {
+                                    found = true;
+                                    if (ids == 0)
+                                    {
+                                        return true;
+                                    }
+                                    ids->push_back(row);
+                                    if (objects != 0)
+                                    {
+                                        values.objectId = memberId;
+                                        objects->push_back(values.objectId);
+                                    }
+                                }
+                                ++memberIndex;
+                            } while (memberIndex < party->GetPartyPoolCount());
+                        }
+                    }
+                    else
+                    {
+                        if ((creature != hero || row != 5) && PartyTactics::ListCommands(creature, (int)row, 0, 0))
+                        {
+                            found = true;
+                            if (ids == 0)
+                            {
+                                return true;
+                            }
+                            ids->push_back(row);
+                            if (objects != 0)
+                            {
+                                values.objectId = 0xffffffff;
+                                objects->push_back(values.objectId);
+                            }
+                        }
+                    }
+                }
+                i = i + 1;
+            } while (i < values.count);
+    }
+    return found;
 }

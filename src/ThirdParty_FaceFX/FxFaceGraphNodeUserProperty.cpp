@@ -12,23 +12,12 @@ void DestroyStrings(FxString *first, FxString *last);
 
 void CopyConstructString(FxString *destination, const FxString &source);
 
-template <> __forceinline FxArray<FxString>::FxArray(unsigned int length)
+template <> __forceinline FxArray<FxString>::FxArray(unsigned int length) : FxArrayStorage<FxString>(length)
 {
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxString *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
 }
 
 template <> __forceinline FxArray<FxString>::~FxArray()
 {
-    DestroyStrings(data, data + count);
-    FxFree(data, capacity * sizeof(FxString));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 extern FxClass *DAT_00C4BDA4;
@@ -80,6 +69,18 @@ void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString &value)
         destination->buf.size = capacity;
         destination->buf.length = static_cast<volatile unsigned &>(replacement->length);
         FxFree(oldData, oldCapacity);
+    }
+}
+
+// FUNCTION: 0x00A133E0
+template <> FxArray<FxString>::FxArray(const FxArray &other) : FxArrayStorage<FxString>(&other)
+{
+    while (count < other.count)
+    {
+        const FxString *source = other.data + count;
+        FxString *destination = data + count;
+        ::new (destination) FxString(*source);
+        ++count;
     }
 }
 

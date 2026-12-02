@@ -1,6 +1,15 @@
 #include "Renderer/LightStatePool.h"
 
 #include <stddef.h>
+
+template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<Renderer::LightState *>::ECDynArray(unsigned int);
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
+template <> void std::vector<void *>::push_back(void *const &);
+template <> void std::vector<Renderer::LightState *>::resize(size_type);
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
+
 namespace
 {
 typedef Renderer::LightStatePool StdLayoutClass0;

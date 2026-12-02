@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "WideStringStream.h"
 #include "CRules.h"
+#include "C2DASource.h"
 #include "CClientExoApp.h"
 #include "CCCreature.h"
 #include "CCItem.h"
@@ -78,26 +79,6 @@ namespace Messages
 void Post(void *message, void *receiver);
 }
 
-class ContextName
-{
-    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
-    void FUN_004C4140(const char *text);
-
-  public:
-    explicit ContextName(const char *text)
-    {
-        FUN_004C4140(text);
-    }
-    ~ContextName()
-    {
-        value()->~ECString();
-    }
-    ECBase::ECString *value()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 class GuiCursorHost
 {
   public:
@@ -116,27 +97,19 @@ void ReplaceDesignerTags(ECBase::ECString *text);
 
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
-// an attribute's text (IAttribute::GetText fills the hidden result) for the
-// length of one expression
-class AttributeText
-{
-    int storage[sizeof(ECBase::ECString) / 4];
-
-  public:
-    ~AttributeText()
-    {
-        reinterpret_cast<ECBase::ECString *>(this)->~ECString();
-    }
-    AttributeText(SmartData::IAttribute *attr, ECBase::ECString *&text)
-    {
-        text = static_cast<ECBase::ECString *>(attr->GetText(this));
-    }
-};
-
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)
 {
     GUI::GUIManager::Get()->PlaySound((void *)&eventName);
+}
+
+typedef std::vector<ECBase::ECString> GuiStringVector;
+template <> GuiStringVector::iterator GuiStringVector::erase(iterator, iterator);
+
+static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
+                                          GuiStringVector::iterator last)
+{
+    strings.erase(first, last);
 }
 
 // FUNCTION: 0x0051B3A0
@@ -169,8 +142,8 @@ void GuiFSCommand::RemoveTokenObserver(GuiMovie *movie, const char *name)
 void GuiFSCommand::SendMessage(int unused, const char *text)
 {
     Messages::PostedMessage m = Messages::FromCallbackText(text);
-    if (m.unk0 && m.unk4)
-        Messages::Send(static_cast<Messages::Message *>(m.unk4), reinterpret_cast<Messages::MessageReceiver *>(m.unk0));
+    if (m.receiver && m.message)
+        Messages::Send(m.message, m.receiver);
 }
 
 // FUNCTION: 0x0051B680
@@ -306,8 +279,8 @@ void GuiFSCommand::CreateContext(int unused, const char *text)
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char *text)
 {
-    ContextName name(text);
-    static_cast<InputModes *>(InputModes::Get())->Push(name.value());
+    ECBase::ECString name(text);
+    static_cast<InputModes *>(InputModes::Get())->Push(&name);
 }
 
 // FUNCTION: 0x0051C090
@@ -388,10 +361,10 @@ void GuiFSCommand::StopMovie(const ECBase::ECString &fallback, const char *name)
 // FUNCTION: 0x0051CCC0
 void GuiFSCommand::AdvanceFrame(GuiMovie *movie)
 {
-    if (movie->unk104 < 2)
+    if (movie->manualFrameAdvanceCount < 2)
     {
         movie->GetMovieView()->Advance(0.0f, 0);
-        movie->unk104 = movie->unk104 + 1;
+        movie->manualFrameAdvanceCount = movie->manualFrameAdvanceCount + 1;
     }
 }
 
@@ -413,9 +386,7 @@ void GuiFSCommand::GetValue(GuiMovie *movie, const char *name)
             movie->SetFSCommandReturnValue(GFxValue(GFxValue::VT_Null));
             return;
         }
-        ECBase::ECString *text;
-        AttributeText holder(attr, text);
-        movie->SetFSCommandReturnValue(GFxValue(text->c_str()));
+        movie->SetFSCommandReturnValue(GFxValue(attr->GetText().c_str()));
     }
 }
 
@@ -1029,6 +1000,110 @@ void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
     }
 }
 
+// out of line in the exe (0x005DE880)
+template <> unsigned int std::vector<SmartData::Attribute<int> >::size() const;
+
+// out of line in the exe (0x0053CC40), its body visible in this unit
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+{
+    return this->value;
+}
+
+// FUNCTION: 0x00715440
+void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
+{
+    ECBase::ECString arg(name);
+    WideStringStream ss;
+    ss << name;
+    ECBase::ECString result;
+    unsigned int itemId = 0xFFFFFFFF;
+    ss.stream >> itemId;
+    unsigned int creatureId = 0xFFFFFFFF;
+    ss.stream >> creatureId;
+
+    ECBase::ECString prefix = *LocString(0x5213a).GetText() + ": ";
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (item != 0)
+    {
+        if (!item->IgnoresRequirements())
+        {
+            for (int i = 0; i < item->GetRequirementCount(); ++i)
+            {
+                float value = 0.0f;
+                int property = 0;
+                bool meets = true;
+                // Reconstruction workaround, not recovered source: never runs and emits no code. The
+                // original keeps meets in memory with its `true` stored before GetRequirement; taking
+                // its address in dead code (likely a compiled-out debug macro) does the same in VC8.
+                if (false)
+                    ss.stream >> meets;
+                item->GetRequirement(i, &property, &value, creature);
+                if (property != 0)
+                {
+                    if (creature != 0)
+                        meets = creature->MeetsItemRequirement(item, i);
+                    int strref = 0;
+                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, (const wchar_t *)0);
+                    C2DASource *table = g_rules->gdaStore->FindTable(0x62);
+                    if (table != 0)
+                    {
+                        table->GetIntByRowId(property, 0xafea8efb, &strref);
+                        if (strref == 0)
+                        {
+                            ECBase::ECString text;
+                            table->GetStringByRowId(property, 0x1f872a59, &text);
+                            desc.append(L" ?(" + text + L")");
+                        }
+                        else
+                        {
+                            desc.append(L" " + *LocString(strref).GetText());
+                        }
+                    }
+                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                }
+            }
+        }
+        C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+        if (table != 0)
+        {
+            ECBase::ECDynArray<SmartData::Attribute<int> > &props = *item->properties.GetValueAddress();
+            for (unsigned int i = 0; i < props.size(); ++i)
+            {
+                int propType = 0;
+                table->GetIntByRowId(props[i].Get(), 0x4fe5e973, &propType);
+                if (propType == 3)
+                {
+                    int strref = 0;
+                    ECBase::ECString desc;
+                    table->GetIntByRowId(props[i].Get(), 0xb133f6f9, &strref);
+                    if (strref == 0)
+                    {
+                        ECBase::ECString text;
+                        table->GetStringByRowId(props[i].Get(), 0xb49ca166, &text);
+                        desc = L"?(" + text + L")";
+                    }
+                    else
+                    {
+                        desc = *LocString(strref).GetText();
+                    }
+                    bool meets = true;
+                    if (creature != 0)
+                    {
+                        meets = creature->MeetsItemPropertyCondition(item, i);
+                    }
+                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                }
+            }
+        }
+        if (creature != 0 && item->GetEquippableSlots() != 0 && !creature->HasEquippableSlotMatch(item))
+        {
+            result.append(L"0;CANNOT_EQUIP_ON_CREATURE;");
+        }
+    }
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
+}
+
 // FUNCTION: 0x00715CA0
 void GuiFSCommand::HasAbility(GuiMovie *movie, const char *name)
 {
@@ -1144,4 +1219,16 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
     ret.SetBoolean(reinterpret_cast<bool &>(has));
     movie->SetFSCommandReturnValue(ret);
+}
+
+// FUNCTION: 0x0051F910
+template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (index < size())
+    {
+        if (index + count >= size())
+            EraseGuiStrings(*this, begin() + index, end());
+        else
+            EraseGuiStrings(*this, begin() + index, begin() + index + count);
+    }
 }

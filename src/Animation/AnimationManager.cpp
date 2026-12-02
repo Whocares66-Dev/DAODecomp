@@ -1,8 +1,10 @@
 #include "Animation/AnimationManager.h"
+#include "AnimationEvent.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Animation/ModelAnimation.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/Field.h"
 #include "Gff4/StructReader.h"
 #include "Multithreading/ScopedLock.h"
 #include "Resources.h"
@@ -29,17 +31,17 @@ void Animation::AnimationManager::Update(double now)
     {
         dt = 0.10000000149011612;
     }
-    this->frameDelta80 = dt;
-    this->frameDelta80 *= this->timeScale;
-    this->time70 += this->frameDelta80;
+    this->pauseIndependentFrameDelta = dt;
+    this->pauseIndependentFrameDelta *= this->timeScale;
+    this->pauseIndependentTime += this->pauseIndependentFrameDelta;
     if (this->paused != 0)
     {
-        this->frameDelta88 = 0;
+        this->gameFrameDelta = 0;
         this->lastTime = now;
         return;
     }
-    this->frameDelta88 = this->frameDelta80;
-    this->time78 += this->frameDelta80;
+    this->gameFrameDelta = this->pauseIndependentFrameDelta;
+    this->gameTime += this->pauseIndependentFrameDelta;
     this->lastTime = now;
 }
 
@@ -138,6 +140,118 @@ void *Animation::AnimationManager::PopEvent(unsigned char which)
     return result;
 }
 
+// Same-unit visible COMDAT body (0x00A38EA0): VC8's register allocator relies
+// on seeing that HasGff4Header preserves ecx/edx and does not write through
+// image when coalescing converted into esi across the call.
+inline __declspec(noinline) int Gff4::StructReader::HasGff4Header() const
+{
+    unsigned int *p = reinterpret_cast<unsigned int *>(image);
+    return p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456;
+}
+
+static __forceinline const char *ImageData(const Gff4::ImageHeader *header)
+{
+    const char *bytes = reinterpret_cast<const char *>(header);
+    unsigned int offset = header->dataBase;
+    return bytes + offset;
+}
+
+static __forceinline const unsigned int *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
+{
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        const char *fields = reader.dataPtr;
+        unsigned int offset = *reinterpret_cast<const unsigned int *>(fields + fieldOffset);
+        if (offset != ~0u)
+        {
+            return reinterpret_cast<const unsigned int *>(ImageData(reader.image) + offset);
+        }
+    }
+    return 0;
+}
+
+static __forceinline const unsigned int *ReadClipList(Gff4::StructReader &reader, Gff4::TemplateView &view)
+{
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0xfb5);
+    return ResolveClipList(reader, field);
+}
+
+static __forceinline const wchar_t *GffString(const char *base, int offset)
+{
+    return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
+}
+
+static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
+{
+    image.data = data;
+    image.size = size;
+    if (written && static_cast<unsigned char>(reinterpret_cast<const Gff4::StructReader &>(image).HasGff4Header()))
+        return true;
+    if (data)
+        ::operator delete(data);
+    return false;
+}
+
+// FUNCTION: 0x0080ECF0
+bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName, void *nodeNames, void *clipNames)
+{
+    typedef ECBase::ECDynArray<ECBase::ECString> Names;
+    Names &nodes = *static_cast<Names *>(nodeNames);
+    Names &clips = *static_cast<Names *>(clipNames);
+    bool result = false;
+    void *converted = 0;
+    unsigned int convertedSize = 0;
+    Gff4::ImageView image;
+    Gff4::StructReader root;
+    unsigned int imageWords[2];
+    Gff4::TemplateView view;
+    Resources resource = Resources::Find(treeName, DAT_00AF046C);
+    if (resource.resource)
+    {
+        unsigned int size = resource.Size();
+        image = Gff4::ImageView(resource.Data(), size);
+        if (!image.IsValid())
+        {
+            XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
+            AnimationTreeBuilder builder(parser);
+            result = parser->Parse();
+            XMLParser2::DestroyXMLParser(parser);
+            if (result)
+            {
+                builder.AnimationTreeBuilder::LinkParents();
+                bool written = builder.WriteGff(&converted, &convertedSize, 0x20204350) != 0;
+                if (!SetConvertedImage(image, converted, convertedSize, written))
+                    return false;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        image.GetRootStructReader(&root);
+        unsigned int dataOffset = 0;
+        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*root.GetQword_0x0(imageWords));
+        dataOffset = header->dataBase;
+        const char *strings = reinterpret_cast<const char *>(header) + dataOffset;
+        const unsigned int *list = ReadClipList(root, view);
+        const AnimationTree::Node *treeNodes = reinterpret_cast<const AnimationTree::Node *>(list + 1);
+        unsigned int count = list ? *list : 0;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            if (treeNodes[i].clipOffset != -1)
+            {
+                clips.push_back(GffString(strings, treeNodes[i].clipOffset));
+                nodes.push_back(GffString(strings, treeNodes[i].nameOffset));
+            }
+        }
+        result = true;
+        if (converted)
+            ::operator delete(converted);
+    }
+    return result;
+}
+
 // FUNCTION: 0x0080EFF0
 void Animation::AnimationManager::AddEvent(void *event, unsigned char targets)
 {
@@ -227,7 +341,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<vo
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && *(int *)((char *)which + 0x14) == owner)
+        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
         {
             key.second = found.second;
             key.first = found.first;
@@ -428,7 +542,7 @@ unsigned char Animation::AnimationManager::IsAdditive(const ECBase::ECString &cl
     {
         Animation::ModelAnimation *m = local.Get();
         m->Load();
-        return m->unk2d;
+        return m->isAdditive;
     }
     return 0;
 }
@@ -445,7 +559,7 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
     {
         Animation::ModelAnimation *m = h.Get();
         m->Load();
-        return m->unk2C;
+        return m->isOverride;
     }
     return 0;
 }
@@ -456,9 +570,9 @@ Animation::AnimationManager::AnimationManager()
       trees(Multithreading::SynchSafePointer<AnimationTree>(0)), unk90(0), listA0(0), listB0(0), mutexC0(true, 6),
       mutexE0(true, 6)
 {
-    time70 = 0.0;
+    pauseIndependentTime = 0.0;
     paused = 0;
-    time78 = 0.0;
+    gameTime = 0.0;
     lastTime = 0.0;
     timeScale = 1.0;
 }
@@ -480,17 +594,17 @@ double Animation::AnimationManager::GetTime(bool game)
 {
     if (game)
     {
-        return time78;
+        return gameTime;
     }
-    return time70;
+    return pauseIndependentTime;
 }
 
 // FUNCTION: 0x00810340
 double Animation::AnimationManager::GetFrameDelta(bool game)
 {
     if (game)
-        return frameDelta88;
-    return frameDelta80;
+        return gameFrameDelta;
+    return pauseIndependentFrameDelta;
 }
 
 // FUNCTION: 0x00810360
@@ -535,3 +649,77 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
 
 // FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
 // FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
+
+#include "Gff4/ListReader.h"
+#include "Gff4/Field.h"
+#include <string.h>
+
+static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = sr->GetTemplateView(&view)->FindFieldById(fieldId);
+    if (field != 0)
+    {
+        int offset;
+        memcpy(&offset, sr->dataPtr + field->unk08, sizeof(offset));
+        if (offset != -1)
+        {
+            const unsigned int type = static_cast<unsigned short>(field->typeWord);
+            const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
+            const unsigned int listAddress = sr->image->dataBase + imageAddress + offset;
+            return Gff4::ListReader(listAddress, imageAddress, sr->imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, 0xffffffff);
+}
+
+static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    return reader->ReadDword(field, &def);
+}
+
+static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    def = reader->ReadDouble(field, &def);
+    return def;
+}
+
+// FUNCTION: 0x0080E3F0
+double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipName, int eventId)
+{
+    Gff4::ListReader list(0, 0, 0, 0);
+    Resources res;
+    unsigned int extension = clipName.find_last_of(L".", ECBase::ECString::npos);
+    ECBase::ECString evtName = clipName.CheckedSubstring(0, extension) + L".evt";
+    res = Resources::Find(evtName, DAT_00AF046C);
+    if (res.resource != 0)
+    {
+        unsigned int size = static_cast<unsigned int>(res.Size());
+        Gff4::ImageView image(res.Data(), size);
+        if (image.IsValid())
+        {
+            Gff4::StructReader element(0, 0, 0);
+            Gff4::StructReader root;
+            image.GetRootStructReader(&root);
+            list = ReadListById(&root, 0xfb4);
+            if (list.first != 0)
+            {
+                for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
+                {
+                    element = list.GetStructElement(i);
+                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
+                    {
+                        return ReadDoubleAt(&element, 0, 0.0);
+                    }
+                }
+            }
+        }
+    }
+    return -1.0;
+}
+
+// FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint

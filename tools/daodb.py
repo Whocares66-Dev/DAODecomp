@@ -356,7 +356,7 @@ def _norm(n):
     m = re.match(r'^[\w.]+\.dll!_?(\w+?)(?:@\d+)?$', n, flags=re.I)
     if m:  # an import: user32.dll!ShowWindow, binkw32.dll!_BinkPause@8 are the functions ShowWindow, BinkPause
         n = m.group(1)
-    n = re.sub(r'\?\d+\?\?', '', n)  # a function-local static (scope < 10): Class::?1??Func::var -> Class::Func::var
+    n = re.sub(r'\?\d+\?\?(?:\?0)?', '', n)  # a function-local static (scope < 10, incl. ctor ?0): Class::?1???0Class::var -> Class::Class::var
     n = re.sub(r'\?\?([^:]+)::\?[A-P]+::', r'\1::', n)  # a function-local static (scope >= 10): Class::??Func::?BC::var -> Class::Func::var
     n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
     # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
@@ -404,8 +404,8 @@ def names_agree(symbol, address):
                      # by addr-lib-agent until the parameter types are known (2026-11-20)
     if want[-1] == got[-1] and any(w == 'signature' and '__thiscall' in v for w, v, _ in fixes().get(address, [])) \
             and len(strip_templates(_norm(t['name'])).split('::')) < len(strip_templates(_norm(d)).split('::')):
-        return True  # a free function the library knows takes its first argument in ecx (LTCG's own convention,
-                     # /GL): a caller can only reproduce the call by declaring it a member; its own name is checked
+        return True  # a free function the library knows takes its first argument in ecx (a same-file custom
+                     # convention): a caller can only reproduce the call by declaring it a member; its own name is checked
     if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
         return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
                      # the owner it would be a member of is not recorded, so the function's own name is what to check

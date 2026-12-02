@@ -16,15 +16,19 @@ namespace GraphicsStructures
 class SpawnVolumeCylinder : public SpawnVolume
 {
   public:
+    SpawnVolumeCylinder(float radius_, float height_, float x, float y, float z)
+        : radius(radius_), height(height_), axisX(x), axisY(y), axisZ(z)
+    {
+    }
     virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection); // slot 2, 0x0053E540
 
-    float unk04;   // +0x04
-    float unk08;   // +0x08
+    float radius;  // +0x04
+    float height;  // +0x08
     char pad0C[4]; // +0x0C
-    float unk10;   // +0x10
-    float unk14;   // +0x14
-    float unk18;   // +0x18
+    float axisX;   // +0x10
+    float axisY;   // +0x14
+    float axisZ;   // +0x18
     char pad1C[4]; // +0x1C
 };
 typedef char SpawnVolumeCylinder_size[sizeof(SpawnVolumeCylinder) == 0x20 ? 1 : -1];

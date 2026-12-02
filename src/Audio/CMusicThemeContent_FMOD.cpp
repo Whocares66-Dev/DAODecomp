@@ -25,41 +25,41 @@ extern ECBase::ECString g_emptyString;
 namespace
 {
 typedef EclipsePrivate::CMusicThemeContent_FMOD StdLayoutClass0;
-typedef char StdOffset0_unk04[offsetof(StdLayoutClass0, unk04) == 0x4 ? 1 : -1];
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
-typedef char StdOffset0_unk24[offsetof(StdLayoutClass0, unk24) == 0x24 ? 1 : -1];
-typedef char StdOffset0_unk28[offsetof(StdLayoutClass0, unk28) == 0x28 ? 1 : -1];
-typedef char StdOffset0_unk2C[offsetof(StdLayoutClass0, unk2C) == 0x2C ? 1 : -1];
-typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, unk30) == 0x30 ? 1 : -1];
-typedef char StdOffset0_unk34[offsetof(StdLayoutClass0, unk34) == 0x34 ? 1 : -1];
-typedef char StdOffset0_unk38[offsetof(StdLayoutClass0, unk38) == 0x38 ? 1 : -1];
-typedef char StdOffset0_unk3C[offsetof(StdLayoutClass0, unk3C) == 0x3C ? 1 : -1];
-typedef char StdOffset0_unk40[offsetof(StdLayoutClass0, unk40) == 0x40 ? 1 : -1];
-typedef char StdOffset0_unk44[offsetof(StdLayoutClass0, unk44) == 0x44 ? 1 : -1];
-typedef char StdOffset0_unk48[offsetof(StdLayoutClass0, unk48) == 0x48 ? 1 : -1];
-typedef char StdOffset0_unk4C[offsetof(StdLayoutClass0, unk4C) == 0x4C ? 1 : -1];
-typedef char StdOffset0_unk68[offsetof(StdLayoutClass0, unk68) == 0x68 ? 1 : -1];
-typedef char StdOffset0_unk84[offsetof(StdLayoutClass0, unk84) == 0x84 ? 1 : -1];
-typedef char StdOffset0_unkA0[offsetof(StdLayoutClass0, unkA0) == 0xA0 ? 1 : -1];
-typedef char StdOffset0_unkBC[offsetof(StdLayoutClass0, unkBC) == 0xBC ? 1 : -1];
-typedef char StdOffset0_unkD8[offsetof(StdLayoutClass0, unkD8) == 0xD8 ? 1 : -1];
-typedef char StdOffset0_unkF4[offsetof(StdLayoutClass0, unkF4) == 0xF4 ? 1 : -1];
-typedef char StdOffset0_unk110[offsetof(StdLayoutClass0, unk110) == 0x110 ? 1 : -1];
-typedef char StdOffset0_unk114[offsetof(StdLayoutClass0, unk114) == 0x114 ? 1 : -1];
-typedef char StdOffset0_unk118[offsetof(StdLayoutClass0, unk118) == 0x118 ? 1 : -1];
-typedef char StdOffset0_unk11C[offsetof(StdLayoutClass0, unk11C) == 0x11C ? 1 : -1];
-typedef char StdOffset0_unk120[offsetof(StdLayoutClass0, unk120) == 0x120 ? 1 : -1];
-typedef char StdOffset0_unk124[offsetof(StdLayoutClass0, unk124) == 0x124 ? 1 : -1];
-typedef char StdOffset0_unk128[offsetof(StdLayoutClass0, unk128) == 0x128 ? 1 : -1];
+typedef char StdOffset0_unk04[offsetof(StdLayoutClass0, projectPath) == 0x4 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, eventProject) == 0x20 ? 1 : -1];
+typedef char StdOffset0_unk24[offsetof(StdLayoutClass0, themeGroup) == 0x24 ? 1 : -1];
+typedef char StdOffset0_unk28[offsetof(StdLayoutClass0, stingerGroup) == 0x28 ? 1 : -1];
+typedef char StdOffset0_unk2C[offsetof(StdLayoutClass0, mainEvent) == 0x2C ? 1 : -1];
+typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, combatEvent) == 0x30 ? 1 : -1];
+typedef char StdOffset0_unk34[offsetof(StdLayoutClass0, deathEvent) == 0x34 ? 1 : -1];
+typedef char StdOffset0_unk38[offsetof(StdLayoutClass0, stingerEvent) == 0x38 ? 1 : -1];
+typedef char StdOffset0_unk3C[offsetof(StdLayoutClass0, fromMainStinger) == 0x3C ? 1 : -1];
+typedef char StdOffset0_unk40[offsetof(StdLayoutClass0, toMainStinger) == 0x40 ? 1 : -1];
+typedef char StdOffset0_unk44[offsetof(StdLayoutClass0, currentEvent) == 0x44 ? 1 : -1];
+typedef char StdOffset0_unk48[offsetof(StdLayoutClass0, previousEvent) == 0x48 ? 1 : -1];
+typedef char StdOffset0_unk4C[offsetof(StdLayoutClass0, fevProjectName) == 0x4C ? 1 : -1];
+typedef char StdOffset0_unk68[offsetof(StdLayoutClass0, themeGroupName) == 0x68 ? 1 : -1];
+typedef char StdOffset0_unk84[offsetof(StdLayoutClass0, previousTrack) == 0x84 ? 1 : -1];
+typedef char StdOffset0_unkA0[offsetof(StdLayoutClass0, currentTrack) == 0xA0 ? 1 : -1];
+typedef char StdOffset0_unkBC[offsetof(StdLayoutClass0, currentTheme) == 0xBC ? 1 : -1];
+typedef char StdOffset0_unkD8[offsetof(StdLayoutClass0, pendingTrack) == 0xD8 ? 1 : -1];
+typedef char StdOffset0_unkF4[offsetof(StdLayoutClass0, pendingTheme) == 0xF4 ? 1 : -1];
+typedef char StdOffset0_unk110[offsetof(StdLayoutClass0, duckVolume) == 0x110 ? 1 : -1];
+typedef char StdOffset0_unk114[offsetof(StdLayoutClass0, musicVolume) == 0x114 ? 1 : -1];
+typedef char StdOffset0_unk118[offsetof(StdLayoutClass0, duckPitch) == 0x118 ? 1 : -1];
+typedef char StdOffset0_unk11C[offsetof(StdLayoutClass0, musicPitch) == 0x11C ? 1 : -1];
+typedef char StdOffset0_unk120[offsetof(StdLayoutClass0, themeDelay) == 0x120 ? 1 : -1];
+typedef char StdOffset0_unk124[offsetof(StdLayoutClass0, musicStateValue) == 0x124 ? 1 : -1];
+typedef char StdOffset0_unk128[offsetof(StdLayoutClass0, playState) == 0x128 ? 1 : -1];
 typedef char StdOffset0_pad_012C[offsetof(StdLayoutClass0, pad_012C) == 0x12C ? 1 : -1];
-typedef char StdOffset0_unk138[offsetof(StdLayoutClass0, unk138) == 0x138 ? 1 : -1];
-typedef char StdOffset0_unk13C[offsetof(StdLayoutClass0, unk13C) == 0x13C ? 1 : -1];
-typedef char StdOffset0_unk140[offsetof(StdLayoutClass0, unk140) == 0x140 ? 1 : -1];
-typedef char StdOffset0_unk144[offsetof(StdLayoutClass0, unk144) == 0x144 ? 1 : -1];
-typedef char StdOffset0_unk148[offsetof(StdLayoutClass0, unk148) == 0x148 ? 1 : -1];
-typedef char StdOffset0_unk14C[offsetof(StdLayoutClass0, unk14C) == 0x14C ? 1 : -1];
-typedef char StdOffset0_unk15C[offsetof(StdLayoutClass0, unk15C) == 0x15C ? 1 : -1];
-typedef char StdOffset0_unk15D[offsetof(StdLayoutClass0, unk15D) == 0x15D ? 1 : -1];
+typedef char StdOffset0_unk138[offsetof(StdLayoutClass0, fadeInProgress) == 0x138 ? 1 : -1];
+typedef char StdOffset0_unk13C[offsetof(StdLayoutClass0, fadeInMs) == 0x13C ? 1 : -1];
+typedef char StdOffset0_unk140[offsetof(StdLayoutClass0, combatFadeInMs) == 0x140 ? 1 : -1];
+typedef char StdOffset0_unk144[offsetof(StdLayoutClass0, mainFadeInMs) == 0x144 ? 1 : -1];
+typedef char StdOffset0_unk148[offsetof(StdLayoutClass0, switchPositionMs) == 0x148 ? 1 : -1];
+typedef char StdOffset0_unk14C[offsetof(StdLayoutClass0, syncPointTimes) == 0x14C ? 1 : -1];
+typedef char StdOffset0_unk15C[offsetof(StdLayoutClass0, returnToMainOnEnd) == 0x15C ? 1 : -1];
+typedef char StdOffset0_unk15D[offsetof(StdLayoutClass0, pendingReturnToMainOnEnd) == 0x15D ? 1 : -1];
 } // namespace
 
 static bool SetEventReverbInstance(FMOD::Event *event, int instance)
@@ -113,12 +113,12 @@ static __forceinline void LogMusicWarning(const ECBase::ECString &)
 // FUNCTION: 0x005BFDF0
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(ECBase::ECString *name, bool p2, bool p3)
 {
-    if (unkD8 == DAT_00adef14 && unkA0 == *name && unk128 == 8)
+    if (pendingTrack == DAT_00adef14 && currentTrack == *name && playState == 8)
         return true;
     if (p3 || *name == DAT_00afed2c)
-        unk15C = 0;
-    unkD8 = *name;
-    unk15D = p2;
+        returnToMainOnEnd = 0;
+    pendingTrack = *name;
+    pendingReturnToMainOnEnd = p2;
     return true;
 }
 
@@ -166,13 +166,13 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopMusicEvent(void *event, bool i
 // FUNCTION: 0x005BFEC0
 void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool param_1)
 {
-    StopMusicEvent(unk44, param_1);
-    StopMusicEvent(unk2C, param_1);
-    StopMusicEvent(unk30, param_1);
-    StopMusicEvent(unk38, param_1);
-    StopMusicEvent(unk34, param_1);
-    StopMusicEvent(unk3C, param_1);
-    StopMusicEvent(unk40, param_1);
+    StopMusicEvent(currentEvent, param_1);
+    StopMusicEvent(mainEvent, param_1);
+    StopMusicEvent(combatEvent, param_1);
+    StopMusicEvent(stingerEvent, param_1);
+    StopMusicEvent(deathEvent, param_1);
+    StopMusicEvent(fromMainStinger, param_1);
+    StopMusicEvent(toMainStinger, param_1);
 }
 
 // From
@@ -180,14 +180,14 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool param_1)
 // FUNCTION: 0x005BFF20
 void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(bool paused)
 {
-    if (unk2C != 0)
-        ((FMOD::Event *)(unk2C))->setPaused(paused);
-    if (unk30 != 0)
-        ((FMOD::Event *)(unk30))->setPaused(paused);
-    if (unk34 != 0)
-        ((FMOD::Event *)(unk34))->setPaused(paused);
-    if (unk38 != 0)
-        ((FMOD::Event *)(unk38))->setPaused(paused);
+    if (mainEvent != 0)
+        ((FMOD::Event *)(mainEvent))->setPaused(paused);
+    if (combatEvent != 0)
+        ((FMOD::Event *)(combatEvent))->setPaused(paused);
+    if (deathEvent != 0)
+        ((FMOD::Event *)(deathEvent))->setPaused(paused);
+    if (stingerEvent != 0)
+        ((FMOD::Event *)(stingerEvent))->setPaused(paused);
 }
 
 // From src/Audio/0x005BFF70_SetMusicEventVolume.cpp
@@ -209,17 +209,17 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(void *event, f
 // FUNCTION: 0x005BFFC0
 void EclipsePrivate::CMusicThemeContent_FMOD::SetVolume(float volume)
 {
-    unk114 = volume;
+    musicVolume = volume;
     float s;
-    double v = volume * unk110;
+    double v = volume * duckVolume;
     volume = (float)v;
-    s = (float)(v * unk138);
-    SetMusicEventVolume(unk44, s);
-    SetMusicEventVolume(unk48, volume);
-    SetMusicEventVolume(unk34, volume);
-    SetMusicEventVolume(unk38, volume);
-    SetMusicEventVolume(unk3C, volume);
-    SetMusicEventVolume(unk40, volume);
+    s = (float)(v * fadeInProgress);
+    SetMusicEventVolume(currentEvent, s);
+    SetMusicEventVolume(previousEvent, volume);
+    SetMusicEventVolume(deathEvent, volume);
+    SetMusicEventVolume(stingerEvent, volume);
+    SetMusicEventVolume(fromMainStinger, volume);
+    SetMusicEventVolume(toMainStinger, volume);
 }
 
 // From src/Audio/0x005C0060_SetMusicEventPitch.cpp
@@ -240,11 +240,11 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventPitch(void *event, fl
 // FUNCTION: 0x005C00B0
 void EclipsePrivate::CMusicThemeContent_FMOD::SetPitch(float pitch)
 {
-    unk11C = pitch;
-    float p = pitch + unk118;
-    SetMusicEventPitch(unk2C, p);
-    SetMusicEventPitch(unk30, p);
-    SetMusicEventPitch(unk34, p);
+    musicPitch = pitch;
+    float p = pitch + duckPitch;
+    SetMusicEventPitch(mainEvent, p);
+    SetMusicEventPitch(combatEvent, p);
+    SetMusicEventPitch(deathEvent, p);
 }
 
 // From src/Audio/0x005C0110_SetMusicStateParameter.cpp
@@ -266,13 +266,13 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event
 // FUNCTION: 0x005C0150
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState(float value)
 {
-    int state = unk128;
-    unk124 = value;
+    int state = playState;
+    musicStateValue = value;
     if (state != 9 && state != 2)
     {
-        SetMusicStateParameter(unk2C, value);
-        SetMusicStateParameter(unk30, value);
-        SetMusicStateParameter(unk34, value);
+        SetMusicStateParameter(mainEvent, value);
+        SetMusicStateParameter(combatEvent, value);
+        SetMusicStateParameter(deathEvent, value);
     }
     return true;
 }
@@ -282,15 +282,15 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState(float value)
 // FUNCTION: 0x005C01B0
 bool EclipsePrivate::CMusicThemeContent_FMOD::IsPlaying(bool needChannels)
 {
-    if (unk128 == 1)
+    if (playState == 1)
     {
         return false;
     }
-    if (IsMusicEventPlaying(unk44, needChannels))
+    if (IsMusicEventPlaying(currentEvent, needChannels))
     {
         return true;
     }
-    return IsMusicEventPlaying(unk48, needChannels) ? true : false;
+    return IsMusicEventPlaying(previousEvent, needChannels) ? true : false;
 }
 
 // From
@@ -298,18 +298,18 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::IsPlaying(bool needChannels)
 // FUNCTION: 0x005C0200
 bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
 {
-    if (unk128 != 8)
+    if (playState != 8)
         return false;
-    if (unk44 != 0)
+    if (currentEvent != 0)
     {
         unsigned int state;
-        if (unk44->getState(&state) == 0 && (state & 0x10) != 0)
+        if (currentEvent->getState(&state) == 0 && (state & 0x10) != 0)
             return false;
     }
-    if (unk48 != 0)
+    if (previousEvent != 0)
     {
         unsigned int state;
-        if (unk48->getState(&state) == 0 && (state & 0x10) != 0)
+        if (previousEvent->getState(&state) == 0 && (state & 0x10) != 0)
             return false;
     }
     return true;
@@ -320,12 +320,12 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
 // FUNCTION: 0x005C0D50
 bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
 {
-    if (unk4C.empty())
+    if (fevProjectName.empty())
         return false;
-    ECBase::ECString tmp = unk4C + L".fev";
+    ECBase::ECString tmp = fevProjectName + L".fev";
     ECBase::ECString name(tmp);
     ECResMan::Manager()->ResolveFilePath(&name);
-    return name != &unk04;
+    return name != &projectPath;
 }
 
 // From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
@@ -334,27 +334,27 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString &n
 {
     ECBase::ECString copy(name);
     Normalize(copy, L"\\", L"/");
-    if (unkF4 == copy)
+    if (pendingTheme == copy)
         return true;
-    if (unkBC == copy && unk128 != 1)
+    if (currentTheme == copy && playState != 1)
         return true;
     int idx = copy.Find(L"/", 0);
     if (idx < 0)
         return false;
-    unk4C = copy.Left(idx);
-    unk68 = copy.CheckedSubstring(idx + 1, 0xffffffff);
-    unkD8.Assign(L"");
-    unkF4 = copy;
+    fevProjectName = copy.Left(idx);
+    themeGroupName = copy.CheckedSubstring(idx + 1, 0xffffffff);
+    pendingTrack.Assign(L"");
+    pendingTheme = copy;
     if (delay > 0)
     {
-        unk120 = delay;
-        unk128 = 9;
+        themeDelay = delay;
+        playState = 9;
     }
     else
     {
         StopAllEvents(0);
-        unk128 = 2;
-        unk120 = 0;
+        playState = 2;
+        themeDelay = 0;
     }
     return true;
 }
@@ -364,9 +364,9 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString &n
 void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
 {
     StopAllEvents(0);
-    unk128 = 1;
-    unkD8.Assign(DAT_00adef14);
-    unk120 = 0;
+    playState = 1;
+    pendingTrack.Assign(DAT_00adef14);
+    themeDelay = 0;
 }
 
 // VC8 reproduces the string temporary offsets with GetDebugText before the
@@ -376,67 +376,67 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
 void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out)
 {
     ECBase::ECString s;
-    ECBase::ECString::Format(&s, L"Music theme= '%s', track= '%s' ", unkBC.c_str(), unkA0.c_str());
+    ECBase::ECString::Format(&s, L"Music theme= '%s', track= '%s' ", currentTheme.c_str(), currentTrack.c_str());
     out->append(s);
-    if (!unkD8.empty())
+    if (!pendingTrack.empty())
     {
-        ECBase::ECString::Format(&s, L"sw to track= '%s'", unkD8.c_str());
+        ECBase::ECString::Format(&s, L"sw to track= '%s'", pendingTrack.c_str());
         out->append(s);
     }
-    if (!unkF4.empty())
+    if (!pendingTheme.empty())
     {
-        ECBase::ECString::Format(&s, L"sw to theme= '%s'", unkF4.c_str());
+        ECBase::ECString::Format(&s, L"sw to theme= '%s'", pendingTheme.c_str());
         out->append(s);
     }
     float musicState = -2.0f;
     out->append(L"(int = ");
-    out->append(ECBase::ECString((long)unk128, 0));
+    out->append(ECBase::ECString((long)playState, 0));
     out->append(L")");
-    if (unk44 != 0)
+    if (currentEvent != 0)
     {
         FMOD::EventParameter *p1;
-        if (unk44->getParameter("music_state", &p1) == 0)
+        if (currentEvent->getParameter("music_state", &p1) == 0)
             ((FMOD::EventParameter *)p1)->getValue(&musicState);
-        if (IsMusicEventPlaying(unk44, false))
+        if (IsMusicEventPlaying(currentEvent, false))
         {
             float vol = -1.0f;
             FMOD::EventParameter *p2;
-            if (unk44->getParameter("volume", &p2) == 0)
+            if (currentEvent->getParameter("volume", &p2) == 0)
                 ((FMOD::EventParameter *)p2)->getValue(&vol);
             ECBase::ECString::Format(&s, L" main fdin=%2.2f ", (double)vol);
             out->append(s);
             bool paused = true;
-            unk44->getPaused(&paused);
+            currentEvent->getPaused(&paused);
             if (paused)
                 out->append(L" (paused) ");
         }
     }
-    if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
+    if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
     {
         float vol = -1.0f;
         FMOD::EventParameter *p3;
-        if (unk48->getParameter("volume", &p3) == 0)
+        if (previousEvent->getParameter("volume", &p3) == 0)
             ((FMOD::EventParameter *)p3)->getValue(&vol);
         ECBase::ECString::Format(&s, L" combat fdin=%2.2f ", (double)vol);
         out->append(s);
         bool paused = true;
-        unk48->getPaused(&paused);
+        previousEvent->getPaused(&paused);
         if (paused)
             out->append(L" (paused) ");
     }
-    if (unk38 != 0 && IsMusicEventPlaying((void *)unk38, false))
+    if (stingerEvent != 0 && IsMusicEventPlaying((void *)stingerEvent, false))
         out->append(L" playin sting main ");
-    bool b3 = IsMusicEventPlaying(unk44, false);
-    bool b4 = IsMusicEventPlaying(unk44, true);
+    bool b3 = IsMusicEventPlaying(currentEvent, false);
+    bool b4 = IsMusicEventPlaying(currentEvent, true);
     unsigned int pos = 1;
     bool starving = false;
-    if (unk44 != 0)
+    if (currentEvent != 0)
     {
         FMOD::ChannelGroup *grp;
-        if (unk44->getChannelGroup(&grp) == 0)
+        if (currentEvent->getChannelGroup(&grp) == 0)
             GetChannelGroupPositionMs(grp, &pos);
         unsigned int st;
-        if (unk44->getState(&st) == 0 && (st & 0x40))
+        if (currentEvent->getState(&st) == 0 && (st & 0x40))
             starving = true;
     }
     if (starving)
@@ -454,9 +454,9 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
 bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
 {
     FMOD::EventSystem *__restrict system = g_fmodEventSystem;
-    ECBase::PoolCharString projectName = unk4C.ToNarrow();
+    ECBase::PoolCharString projectName = fevProjectName.ToNarrow();
     const char *projectNameStr = projectName.c_str();
-    ECBase::ECString fileName = unk4C + L".fev";
+    ECBase::ECString fileName = fevProjectName + L".fev";
     ECBase::PoolCharString fileNameA = fileName.ToNarrow();
     const char *fileNameStr = fileNameA.c_str();
     ECBase::ECString path(fileName);
@@ -464,18 +464,18 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
 
     FMOD::EventProject *project = 0;
     FMOD_RESULT res = system->getProject(projectNameStr, &project);
-    if ((res == FMOD_OK && project != unk20) || (path != &unk04))
+    if ((res == FMOD_OK && project != eventProject) || (path != &projectPath))
     {
         if (res == FMOD_OK && project != 0)
         {
             project->release();
             project = 0;
         }
-        unk20 = 0;
-        unk04 = g_emptyString;
+        eventProject = 0;
+        projectPath = g_emptyString;
     }
 
-    if (unk20 == 0)
+    if (eventProject == 0)
     {
         project = 0;
         res = system->getProject(projectNameStr, &project);
@@ -484,7 +484,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
             res = system->load(fileNameStr, 0, &project);
             if (res != FMOD_OK)
             {
-                unkF4.Assign(L"");
+                pendingTheme.Assign(L"");
                 return false;
             }
             FMOD::EventGroup *precache;
@@ -493,81 +493,81 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
             {
                 precache->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT);
             }
-            unk20 = project;
-            unk04 = path;
+            eventProject = project;
+            projectPath = path;
         }
         else
         {
-            unkF4.Assign(L"");
+            pendingTheme.Assign(L"");
             return false;
         }
     }
-    ECBase::PoolCharString groupName = unk68.ToNarrow();
+    ECBase::PoolCharString groupName = themeGroupName.ToNarrow();
     const char *groupNameStr = groupName.c_str();
-    unkA0.Assign(L"");
-    res = unk20->getGroup(groupNameStr, false, &unk24);
+    currentTrack.Assign(L"");
+    res = eventProject->getGroup(groupNameStr, false, &themeGroup);
     if (res != FMOD_OK)
     {
-        unk24 = 0;
-        unkF4.Assign(L"");
+        themeGroup = 0;
+        pendingTheme.Assign(L"");
         return false;
     }
 
-    unkBC = unkF4;
-    unkF4.Assign(L"");
-    unk128 = 1;
+    currentTheme = pendingTheme;
+    pendingTheme.Assign(L"");
+    playState = 1;
 
-    if (unk2C == 0)
+    if (mainEvent == 0)
     {
-        if (unk24->getEvent("main", FMOD_EVENT_NONBLOCKING, &unk2C) == FMOD_OK)
+        if (themeGroup->getEvent("main", FMOD_EVENT_NONBLOCKING, &mainEvent) == FMOD_OK)
         {
             float val = -60.0f;
-            unk2C->setPropertyByIndex(0x22, &val, true);
-            unk2C->getPropertyByIndex(3, &unk11C, false);
-            unk2C->getPropertyByIndex(0x24, &unk144, true);
+            mainEvent->setPropertyByIndex(0x22, &val, true);
+            mainEvent->getPropertyByIndex(3, &musicPitch, false);
+            mainEvent->getPropertyByIndex(0x24, &mainFadeInMs, true);
             int zero = 0;
-            unk2C->setPropertyByIndex(0x24, &zero, true);
+            mainEvent->setPropertyByIndex(0x24, &zero, true);
         }
     }
 
-    if (unk30 == 0)
+    if (combatEvent == 0)
     {
-        if (unk24->getEvent("combat", FMOD_EVENT_NONBLOCKING, &unk30) == FMOD_OK)
+        if (themeGroup->getEvent("combat", FMOD_EVENT_NONBLOCKING, &combatEvent) == FMOD_OK)
         {
             float val = -60.0f;
-            unk30->setPropertyByIndex(0x22, &val, true);
-            unk30->getPropertyByIndex(0x24, &unk140, true);
+            combatEvent->setPropertyByIndex(0x22, &val, true);
+            combatEvent->getPropertyByIndex(0x24, &combatFadeInMs, true);
             int zero = 0;
-            unk30->setPropertyByIndex(0x24, &zero, true);
+            combatEvent->setPropertyByIndex(0x24, &zero, true);
         }
     }
 
-    res = unk24->getGroup("stingers", true, &unk28);
+    res = themeGroup->getGroup("stingers", true, &stingerGroup);
     if (res == FMOD_OK)
     {
-        if (unk28->getEvent("from_main", FMOD_EVENT_NONBLOCKING, &unk3C) == FMOD_OK)
+        if (stingerGroup->getEvent("from_main", FMOD_EVENT_NONBLOCKING, &fromMainStinger) == FMOD_OK)
         {
-            unk3C->setPaused(true);
-            if (unk3C->start() != FMOD_OK)
+            fromMainStinger->setPaused(true);
+            if (fromMainStinger->start() != FMOD_OK)
             {
-                unk3C = 0;
+                fromMainStinger = 0;
             }
         }
-        res = unk28->getEvent("to_main", FMOD_EVENT_NONBLOCKING, &unk40);
+        res = stingerGroup->getEvent("to_main", FMOD_EVENT_NONBLOCKING, &toMainStinger);
         if (res == FMOD_OK)
         {
-            unk40->setPaused(true);
-            res = unk40->start();
+            toMainStinger->setPaused(true);
+            res = toMainStinger->start();
             if (res != FMOD_OK)
             {
-                unk40 = 0;
+                toMainStinger = 0;
             }
         }
     }
 
-    SetMusicState(unk124);
-    unk148 = 0;
-    unk15C = false;
+    SetMusicState(musicStateValue);
+    switchPositionMs = 0;
+    returnToMainOnEnd = false;
     return true;
 }
 
@@ -575,57 +575,57 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
 bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name)
 {
     bool flag = false;
-    if (!(unkA0 != name))
+    if (!(currentTrack != name))
         return false;
 
-    unk15C = false;
+    returnToMainOnEnd = false;
     if (*name == L"death")
     {
-        if (unk34 == 0)
+        if (deathEvent == 0)
         {
-            if (unk24 == 0)
+            if (themeGroup == 0)
                 return false;
-            if (unk24->getEvent("death", FMOD_EVENT_NONBLOCKING, &unk34) != FMOD_OK)
+            if (themeGroup->getEvent("death", FMOD_EVENT_NONBLOCKING, &deathEvent) != FMOD_OK)
                 return false;
             float val = -60.0f;
-            unk34->setPropertyByIndex(0x22, &val, true);
-            SetMusicStateParameter(unk34, unk124);
+            deathEvent->setPropertyByIndex(0x22, &val, true);
+            SetMusicStateParameter(deathEvent, musicStateValue);
         }
         flag = true;
-        unk48 = unk44;
-        unk44 = unk34;
+        previousEvent = currentEvent;
+        currentEvent = deathEvent;
     }
     else if (*name == L"combat")
     {
-        if (unk30 == 0)
+        if (combatEvent == 0)
             return false;
         flag = true;
-        unk48 = unk44;
-        unk44 = unk30;
-        unk13C = unk140;
+        previousEvent = currentEvent;
+        currentEvent = combatEvent;
+        fadeInMs = combatFadeInMs;
     }
     else if (*name == L"main")
     {
-        if (unkA0 == "combat")
+        if (currentTrack == "combat")
             flag = true;
-        unk48 = unk44;
-        unk44 = unk2C;
-        unk13C = unk144;
+        previousEvent = currentEvent;
+        currentEvent = mainEvent;
+        fadeInMs = mainFadeInMs;
     }
     else
     {
         ECBase::PoolCharString narrow = name->ToNarrow();
         const char *narrowStr = narrow.c_str();
         FMOD::Event *ev;
-        if (unk24 != 0 && unk24->getEvent(narrowStr, FMOD_EVENT_NONBLOCKING, &ev) == FMOD_OK)
+        if (themeGroup != 0 && themeGroup->getEvent(narrowStr, FMOD_EVENT_NONBLOCKING, &ev) == FMOD_OK)
         {
             float val = -60.0f;
             ev->setPropertyByIndex(0x22, &val, true);
-            SetMusicStateParameter(ev, unk124);
-            unk48 = unk44;
-            unk44 = ev;
-            unk13C = unk144;
-            unk15C = unk15D;
+            SetMusicStateParameter(ev, musicStateValue);
+            previousEvent = currentEvent;
+            currentEvent = ev;
+            fadeInMs = mainFadeInMs;
+            returnToMainOnEnd = pendingReturnToMainOnEnd;
         }
         else
         {
@@ -633,47 +633,47 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
         }
     }
 
-    unk84 = unkA0;
-    unkA0 = *name;
-    if (unk44 == 0)
+    previousTrack = currentTrack;
+    currentTrack = *name;
+    if (currentEvent == 0)
         return false;
 
-    if (unk28 == 0)
+    if (stingerGroup == 0)
     {
-        if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
-            unk24->getGroup("stingers", true, &unk28);
+        if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
+            themeGroup->getGroup("stingers", true, &stingerGroup);
     }
 
-    if (unk28 != 0 && unk48 != 0 && flag)
+    if (stingerGroup != 0 && previousEvent != 0 && flag)
     {
-        if (unk38 != 0)
-            unk38->stop(true);
-        unk38 = 0;
+        if (stingerEvent != 0)
+            stingerEvent->stop(true);
+        stingerEvent = 0;
         if (*name == L"combat")
         {
-            unk38 = unk3C;
+            stingerEvent = fromMainStinger;
         }
         else if (*name == L"main")
         {
-            unk38 = unk40;
+            stingerEvent = toMainStinger;
         }
         else if (*name == L"death")
         {
-            unk28->getEvent("to_death", FMOD_EVENT_NONBLOCKING, &unk38);
+            stingerGroup->getEvent("to_death", FMOD_EVENT_NONBLOCKING, &stingerEvent);
         }
-        if (unk38 != 0)
+        if (stingerEvent != 0)
         {
             float val = -60.0f;
-            unk38->setPropertyByIndex(0x22, &val, true);
-            unk38->setPaused(true);
-            unk38->start();
-            SetEventReverbInstance(unk38, -1);
+            stingerEvent->setPropertyByIndex(0x22, &val, true);
+            stingerEvent->setPaused(true);
+            stingerEvent->start();
+            SetEventReverbInstance(stingerEvent, -1);
         }
     }
 
-    unk44->setPaused(true);
-    unk138 = 1.0f;
-    unk128 = 3;
+    currentEvent->setPaused(true);
+    fadeInProgress = 1.0f;
+    playState = 3;
     return true;
 }
 
@@ -683,11 +683,11 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
 EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 {
     Stop(1);
-    unk24 = 0;
+    themeGroup = 0;
     FMOD::EventSystem *sys = g_fmodEventSystem;
     if (sys != 0)
     {
-        ECBase::PoolCharString name = unk4C.ToNarrow();
+        ECBase::PoolCharString name = fevProjectName.ToNarrow();
         const char *p = name.c_str();
         FMOD::EventProject *project;
         FMOD_RESULT r = sys->getProject(p, &project);
@@ -701,7 +701,7 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 // FUNCTION: 0x005C3A50
 bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 {
-    return unk15C;
+    return returnToMainOnEnd;
 }
 
 // From
@@ -709,7 +709,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 // FUNCTION: 0x005C3A60
 bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
 {
-    *out = unkA0;
+    *out = currentTrack;
     return true;
 }
 
@@ -718,30 +718,30 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECStri
 // FUNCTION: 0x005C3E60
 void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1)
 {
-    unk110 = 1.0f;
+    duckVolume = 1.0f;
     WStringMap<CategoryData *>::FindResult res = g_audioCategoryTable.Find(L"music");
     if (res.found)
     {
         CategoryData *data = res.it->second;
-        unk110 = data->duckVolume;
-        unk118 = data->duckPitch;
+        duckVolume = data->duckVolume;
+        duckPitch = data->duckPitch;
     }
-    SetVolume(unk114);
-    SetPitch(unk11C);
-    if (unk138 < 1.0f && unk138 > 0.0f)
+    SetVolume(musicVolume);
+    SetPitch(musicPitch);
+    if (fadeInProgress < 1.0f && fadeInProgress > 0.0f)
     {
-        int iVar = unk13C;
+        int iVar = fadeInMs;
         if (iVar < 1)
         {
-            unk138 = 1.0f;
+            fadeInProgress = 1.0f;
             return;
         }
         float t = (float)((double)iVar * 0.0010000000474974513);
-        float r = param_1 / t + unk138;
-        unk138 = r;
+        float r = param_1 / t + fadeInProgress;
+        fadeInProgress = r;
         if (r > 1.0f)
         {
-            unk138 = 1.0f;
+            fadeInProgress = 1.0f;
             return;
         }
         return;
@@ -754,46 +754,46 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Restart()
 {
     if (HasProjectFileChanged())
     {
-        unkD8 = g_emptyString;
-        unkF4 = (unk4C + L'/') + unk68;
+        pendingTrack = g_emptyString;
+        pendingTheme = (fevProjectName + L'/') + themeGroupName;
         StopAllEvents(0);
-        unk128 = 2;
-        unk120 = 0;
-        unkD8 = unkA0;
-        unk15D = 0;
+        playState = 2;
+        themeDelay = 0;
+        pendingTrack = currentTrack;
+        pendingReturnToMainOnEnd = 0;
     }
 }
 
 // From
 // src/Audio/0x005C4680_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
 // FUNCTION: 0x005C4680
-EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : unk14C(0)
+EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : syncPointTimes(0)
 {
-    unk124 = 0.0f;
-    unk44 = 0;
-    unk2C = 0;
-    unk110 = 1.0f;
-    unk30 = 0;
-    unk114 = 1.0f;
-    unk48 = 0;
-    unk34 = 0;
-    unk118 = 0.0f;
-    unk38 = 0;
-    unk11C = 0.0f;
-    unk24 = 0;
-    unk28 = 0;
-    unk128 = 0;
-    unk120 = 0;
-    unk138 = 1.0f;
-    unk13C = 0;
-    unk140 = 0;
-    unk144 = 0;
-    unk15C = 0;
-    unk15D = 0;
-    unk3C = 0;
-    unk40 = 0;
-    unk20 = 0;
-    unk148 = 0;
+    musicStateValue = 0.0f;
+    currentEvent = 0;
+    mainEvent = 0;
+    duckVolume = 1.0f;
+    combatEvent = 0;
+    musicVolume = 1.0f;
+    previousEvent = 0;
+    deathEvent = 0;
+    duckPitch = 0.0f;
+    stingerEvent = 0;
+    musicPitch = 0.0f;
+    themeGroup = 0;
+    stingerGroup = 0;
+    playState = 0;
+    themeDelay = 0;
+    fadeInProgress = 1.0f;
+    fadeInMs = 0;
+    combatFadeInMs = 0;
+    mainFadeInMs = 0;
+    returnToMainOnEnd = 0;
+    pendingReturnToMainOnEnd = 0;
+    fromMainStinger = 0;
+    toMainStinger = 0;
+    eventProject = 0;
+    switchPositionMs = 0;
 }
 
 // From
@@ -832,7 +832,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
             {
                 ((FMOD::Sound *)sound)->getSyncPoint(i, &local.point);
                 ((FMOD::Sound *)sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
-                unk14C.push_back(*(void **)&local.value);
+                syncPointTimes.push_back(*(void **)&local.value);
             }
             return true;
         }
@@ -854,83 +854,83 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
 
     UpdateVolumeAndPitch(dt);
     FMOD_EVENT_STATE state;
-    switch (unk128)
+    switch (playState)
     {
     case 3:
-        if (unk38 != 0)
+        if (stingerEvent != 0)
         {
-            unk38->getState(&state);
+            stingerEvent->getState(&state);
             if (state & FMOD_EVENT_STATE_LOADING)
                 return;
         }
-        if (unk44 != 0)
+        if (currentEvent != 0)
         {
-            unk44->start();
+            currentEvent->start();
             LogMusicWarning(L"Music failed to start");
         }
-        unk12C = 0.0f;
-        unk128 = 4;
+        waitTimer = 0.0f;
+        playState = 4;
         return;
 
     case 4:
-        if (unk44 != 0)
+        if (currentEvent != 0)
         {
-            unk44->getState(&state);
+            currentEvent->getState(&state);
             if (state & FMOD_EVENT_STATE_LOADING)
             {
-                unk12C += dt;
-                if (unk12C < s_trackWaitSeconds)
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
                     return;
-                unk12C = 0.0f;
+                waitTimer = 0.0f;
             }
             if (!(state & FMOD_EVENT_STATE_CHANNELSACTIVE))
             {
-                if (unkD8 != L"")
+                if (pendingTrack != L"")
                 {
-                    if (unkD8 == unkA0)
+                    if (pendingTrack == currentTrack)
                     {
-                        unkD8.Assign(L"");
+                        pendingTrack.Assign(L"");
                     }
                     else
                     {
-                        unk44->setPaused(false);
-                        unk44->stop(true);
-                        unk38->setPaused(false);
-                        unk38->stop(true);
-                        unk44 = unk48;
-                        unkA0 = unk84;
-                        unk128 = 8;
+                        currentEvent->setPaused(false);
+                        currentEvent->stop(true);
+                        stingerEvent->setPaused(false);
+                        stingerEvent->stop(true);
+                        currentEvent = previousEvent;
+                        currentTrack = previousTrack;
+                        playState = 8;
                         return;
                     }
                 }
-                unk12C += dt;
-                if (unk12C < s_trackWaitSeconds)
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
                     return;
-                unk12C = 0.0f;
-                unk38->stop(false);
+                waitTimer = 0.0f;
+                stingerEvent->stop(false);
             }
-            unk130 = 0;
-            if ((unkA0 == L"main" || unkA0 == L"combat") && (unk84 == L"main" || unk84 == L"combat") &&
-                (!mode || unk84 != L"combat"))
+            syncPositionMs = 0;
+            if ((currentTrack == L"main" || currentTrack == L"combat") &&
+                (previousTrack == L"main" || previousTrack == L"combat") && (!mode || previousTrack != L"combat"))
             {
                 unsigned int pos = 0;
-                if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
+                if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
                 {
                     FMOD::ChannelGroup *group;
-                    if (unk48->getChannelGroup(&group) == FMOD_OK)
+                    if (previousEvent->getChannelGroup(&group) == FMOD_OK)
                     {
                         GetChannelGroupPositionMs(group, &pos);
                     }
                 }
-                unk130 = pos;
+                syncPositionMs = pos;
                 if (pos > 0)
-                    unk130 = pos + 400;
+                    syncPositionMs = pos + 400;
                 ECBase::ECDynArray<unsigned int> &syncPoints =
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(unk14C);
+                    reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(syncPointTimes);
                 syncPoints.FUN_005198D0(false);
                 FMOD::ChannelGroup *curGroup;
-                FMOD_RESULT res = unk44->getChannelGroup(&curGroup);
-                if (unk130 > 0)
+                FMOD_RESULT res = currentEvent->getChannelGroup(&curGroup);
+                if (syncPositionMs > 0)
                 {
                     if (res == FMOD_OK)
                     {
@@ -942,167 +942,167 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
                             {
                                 if (*(unsigned int *)syncPoints.At(i) - pos < 15000)
                                 {
-                                    unk130 = *(unsigned int *)syncPoints.At(i);
+                                    syncPositionMs = *(unsigned int *)syncPoints.At(i);
                                 }
                                 break;
                             }
                         }
                     }
-                    if (unk130 > 0)
+                    if (syncPositionMs > 0)
                     {
                         FMOD::ChannelGroup *g;
-                        unk44->getChannelGroup(&g);
-                        SetChannelGroupPositionMs(g, unk130);
+                        currentEvent->getChannelGroup(&g);
+                        SetChannelGroupPositionMs(g, syncPositionMs);
                     }
                 }
             }
         }
-        unk12C = 0.0f;
-        unk134 = 0;
-        unk148 = 0;
-        unk128 = 5;
+        waitTimer = 0.0f;
+        previousPositionMs = 0;
+        switchPositionMs = 0;
+        playState = 5;
         return;
 
     case 5:
-        if (unk44 != 0)
+        if (currentEvent != 0)
         {
-            unk44->getState(&state);
+            currentEvent->getState(&state);
             if (state & FMOD_EVENT_STATE_LOADING)
             {
-                unk12C += dt;
-                if (unk12C < s_trackWaitSeconds)
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
                     return;
-                unk12C = 0.0f;
+                waitTimer = 0.0f;
             }
-            if (unk48 != 0 && unk130 > 0)
+            if (previousEvent != 0 && syncPositionMs > 0)
             {
                 unsigned int pos = 0;
                 FMOD::ChannelGroup *group;
-                unk48->getChannelGroup(&group);
-                if (GetChannelGroupPositionMs(group, &pos) && unk134 < pos)
+                previousEvent->getChannelGroup(&group);
+                if (GetChannelGroupPositionMs(group, &pos) && previousPositionMs < pos)
                 {
-                    unk134 = pos;
-                    if (pos < unk130 && unk130 - pos < 15000)
+                    previousPositionMs = pos;
+                    if (pos < syncPositionMs && syncPositionMs - pos < 15000)
                     {
-                        unk12C += dt;
-                        if (unk12C < s_trackWaitSeconds)
+                        waitTimer += dt;
+                        if (waitTimer < s_trackWaitSeconds)
                             return;
-                        unk12C = 0.0f;
+                        waitTimer = 0.0f;
                     }
                 }
             }
-            if (unk48 != 0)
+            if (previousEvent != 0)
             {
-                if (IsMusicEventPlaying(unk48, false))
+                if (IsMusicEventPlaying(previousEvent, false))
                 {
-                    if (unk38 != 0)
+                    if (stingerEvent != 0)
                     {
-                        SetEventReverbInstance(unk38, -1);
-                        unk38->setPaused(false);
+                        SetEventReverbInstance(stingerEvent, -1);
+                        stingerEvent->setPaused(false);
                         if (mode)
-                            unk38->stop(false);
+                            stingerEvent->stop(false);
                     }
                 }
                 else
                 {
-                    if (unk38 != 0)
-                        unk38->stop(false);
+                    if (stingerEvent != 0)
+                        stingerEvent->stop(false);
                 }
             }
-            unk138 = 0.0001f;
+            fadeInProgress = 0.0001f;
             UpdateVolumeAndPitch(0.0f);
-            SetEventReverbInstance(unk44, -1);
-            unk44->setPaused(false);
+            SetEventReverbInstance(currentEvent, -1);
+            currentEvent->setPaused(false);
             FMOD::ChannelGroup *group;
-            if (unk44->getChannelGroup(&group) == FMOD_OK)
+            if (currentEvent->getChannelGroup(&group) == FMOD_OK)
             {
-                GetChannelGroupPositionMs(group, (unsigned int *)&unk148);
+                GetChannelGroupPositionMs(group, (unsigned int *)&switchPositionMs);
             }
         }
-        unk12C = 0.0f;
-        unk128 = 6;
+        waitTimer = 0.0f;
+        playState = 6;
         return;
 
     case 6:
-        unk138 = 0.0001f;
+        fadeInProgress = 0.0001f;
         UpdateVolumeAndPitch(0.0f);
-        if (unk44 != 0)
+        if (currentEvent != 0)
         {
             FMOD::ChannelGroup *group;
             unsigned int pos = 0;
-            if (unk44->getChannelGroup(&group) == FMOD_OK && GetChannelGroupPositionMs(group, &pos) &&
-                (unsigned int)unk148 >= pos)
+            if (currentEvent->getChannelGroup(&group) == FMOD_OK && GetChannelGroupPositionMs(group, &pos) &&
+                (unsigned int)switchPositionMs >= pos)
             {
-                unk12C += dt;
-                if (unk12C < s_trackWaitSeconds)
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
                     return;
-                unk12C = 0.0f;
+                waitTimer = 0.0f;
             }
         }
-        if (unk48 != 0)
-            unk48->stop(false);
-        unk128 = 7;
+        if (previousEvent != 0)
+            previousEvent->stop(false);
+        playState = 7;
         return;
 
     case 7:
-        if (unk38 != 0)
+        if (stingerEvent != 0)
         {
-            if (IsMusicEventPlaying(unk38, false))
+            if (IsMusicEventPlaying(stingerEvent, false))
                 return;
-            unk38->stop(false);
-            unk38 = 0;
+            stingerEvent->stop(false);
+            stingerEvent = 0;
         }
-        unk128 = 8;
+        playState = 8;
         return;
 
     case 9:
-        --unk120;
-        if (unk120 > 0)
+        --themeDelay;
+        if (themeDelay > 0)
             return;
         StopAllEvents(false);
-        unk128 = 2;
+        playState = 2;
         return;
 
     case 2:
-        if (unk38 != 0 && IsMusicEventPlaying(unk38, false))
+        if (stingerEvent != 0 && IsMusicEventPlaying(stingerEvent, false))
             return;
-        if (unk44 != 0 && IsMusicEventPlaying(unk44, false))
+        if (currentEvent != 0 && IsMusicEventPlaying(currentEvent, false))
             return;
-        if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
+        if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
             return;
-        if (unk24 != 0)
+        if (themeGroup != 0)
         {
-            unk28 = 0;
-            unk48 = 0;
-            unk34 = 0;
-            unk2C = 0;
-            unk30 = 0;
-            unk44 = 0;
-            unk38 = 0;
-            unk24 = 0;
-            unk3C = 0;
-            unk40 = 0;
+            stingerGroup = 0;
+            previousEvent = 0;
+            deathEvent = 0;
+            mainEvent = 0;
+            combatEvent = 0;
+            currentEvent = 0;
+            stingerEvent = 0;
+            themeGroup = 0;
+            fromMainStinger = 0;
+            toMainStinger = 0;
         }
-        unkBC.Assign(L"");
-        unk128 = 1;
+        currentTheme.Assign(L"");
+        playState = 1;
         LoadTheme();
         return;
 
     case 1:
     case 8:
-        if (unk15C && unk44 != 0 && !IsMusicEventPlaying(unk44, true))
+        if (returnToMainOnEnd && currentEvent != 0 && !IsMusicEventPlaying(currentEvent, true))
         {
-            if (unkD8.size() == 0)
-                unkD8.Assign(L"main");
-            unk15C = false;
-            unk44->stop(false);
-            unk44 = 0;
+            if (pendingTrack.size() == 0)
+                pendingTrack.Assign(L"main");
+            returnToMainOnEnd = false;
+            currentEvent->stop(false);
+            currentEvent = 0;
         }
-        if (unkD8.size() != 0 && !unk15C)
+        if (pendingTrack.size() != 0 && !returnToMainOnEnd)
         {
-            SwitchTrack(&unkD8);
-            unkD8.Assign(L"");
-            unk15D = false;
+            SwitchTrack(&pendingTrack);
+            pendingTrack.Assign(L"");
+            pendingReturnToMainOnEnd = false;
         }
         break;
     }

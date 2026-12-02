@@ -23,6 +23,7 @@ class GFxButtonCharacter : public GFxASCharacter
 
     GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent,
                        GFxResourceId id);                    // 0x009700C0
+    ~GFxButtonCharacter(); // 0x00971A30
     void SetScale9Grid(const GFxScale9Grid *gr);             // 0x0096EBF0
     void SwitchState(GFxButtonRecord::MouseState prevState); // 0x00970900
 
@@ -30,7 +31,16 @@ class GFxButtonCharacter : public GFxASCharacter
     {
         return pScale9Grid;
     }
-    virtual void PropagateScale9GridExists(); // 0x009704E0
+    virtual GRectF GetBounds(const Matrix &transform) const;             // 0x00971580
+    virtual GRectF GetRectBounds(const Matrix &transform) const;         // 0x00971720
+    virtual bool PointTestLocal(const GPointF &point, UInt8 mask) const; // 0x00970C60
+    virtual GFxASCharacter *GetTopMostMouseEntity(const GPointF &point, bool testAll,
+                                                  const GFxASCharacter *ignore);               // 0x00970730
+    virtual void Display(GFxDisplayContext &context);                                          // 0x00970630
+    virtual bool OnKeyEvent(const GFxEventId &id, int *mask);                                  // 0x009712E0
+    virtual bool GetStandardMember(StandardMember member, GASValue *value, bool opcode) const; // 0x00971140
+    virtual bool SetStandardMember(StandardMember member, const GASValue &value, bool opcode); // 0x00970A70
+    virtual void PropagateScale9GridExists();                                                  // 0x009704E0
     virtual GFxCharacterDef *GetCharacterDef() const;
     virtual void Restart();                                    // 0x00970540
     virtual void AdvanceFrame(bool nextFrame, Float framePos); // 0x009705A0

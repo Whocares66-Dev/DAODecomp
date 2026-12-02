@@ -6,13 +6,13 @@ class EquipItemMessage : public Messages::GameMessage
   public:
     EquipItemMessage() : Messages::GameMessage()
     {
-        field4 = 0;
-        field8 = 0;
+        itemId = 0;
+        equipSlot = 0;
     }
     EquipItemMessage(const EquipItemMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
-        field8 = other.field8;
+        itemId = other.itemId;
+        equipSlot = other.equipSlot;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -26,6 +26,6 @@ class EquipItemMessage : public Messages::GameMessage
     virtual void vf28();
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int field4;
-    int field8;
+    unsigned int itemId;
+    int equipSlot;
 };

@@ -64,18 +64,18 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     __forceinline void AssignTarget(TexManager::TextureManager *tm, const ECBase::ECString &n, unsigned char fB,
                                     unsigned char fA)
     {
-        int mode = unk3C;
-        int height = unk30;
-        int width = unk2C;
-        sync58 = tm->CreateRenderTarget((void *)&n, width, height, 1, mode, fB, fA, 0);
+        int mode = surfaceFormat;
+        int targetHeight = height;
+        int targetWidth = width;
+        textureHandle = tm->CreateRenderTarget((void *)&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
     }
 
-    unsigned unk4C;
-    int unk50;
-    Graphics::RenderTarget *unk54;
-    Multithreading::SynchSafePointer<int> sync58;
-    Vec4Field vec60;
-    int unk70;
-    unsigned char unk74;
+    unsigned configurationFlags;
+    int depthFormat;
+    Graphics::RenderTarget *renderTarget;
+    Multithreading::SynchSafePointer<int> textureHandle;
+    Vec4Field autoClearColor;
+    int clearFlags;
+    unsigned char ownsRenderTarget;
 };
 } // namespace Renderer

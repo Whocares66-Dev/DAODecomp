@@ -1,5 +1,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ReadRequestTask.h"
+#include "ECResMan/TaskPool.h"
 #include "ECResMan/ReadRequest.h"
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
@@ -36,17 +37,10 @@ int __cdecl ReturnMaxInt();
 
 namespace ECResMan
 {
-class TaskPool
-{
-  public:
-    void Release(void *taskRef);
-    ReadRequestTask *NewReadRequestTask();
-};
-
 __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 {
     ReadRequestTask *self = task;
-    ReadRequestTask::s_taskPool.Release(&self);
+    ReadRequestTask::s_taskPool.Release((unsigned int *)&self);
 }
 } // namespace ECResMan
 
@@ -54,11 +48,11 @@ __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 // FUNCTION: 0x004E9B20
 ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
 {
-    unk18 = 0;
-    unk38 = 0;
-    unk3C = 0;
+    file = 0;
+    waiter = 0;
+    poolId = 0;
     unk40 = 0;
-    unk44 = 2;
+    accessHint = 2;
 }
 
 // From src/Resources/0x004E9B90_ECResMan_ReadRequestTask_ReadRequestTask.cpp
@@ -71,11 +65,11 @@ ECResMan::ReadRequestTask::~ReadRequestTask()
 // FUNCTION: 0x004E9BF0
 void ECResMan::ReadRequestTask::Init(void *file, int a1, int a2, int a3, unsigned int a4, unsigned int a5)
 {
-    unk18 = file;
-    unk38 = a3;
-    unk3C = a4;
+    this->file = static_cast<ECFileAccess::FileAccess *>(file);
+    waiter = reinterpret_cast<Multithreading::Task *>(a3);
+    poolId = a4;
     unk40 = a5;
-    unk44 = a2;
+    accessHint = a2;
     unk4 = a1;
 }
 
@@ -84,12 +78,12 @@ void ECResMan::ReadRequestTask::Init(void *file, int a1, int a2, int a3, unsigne
 void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, int a3, unsigned int a4,
                                              unsigned int a5)
 {
-    unk18 = 0;
+    file = 0;
     name = path;
-    unk38 = a3;
-    unk3C = a4;
+    waiter = reinterpret_cast<Multithreading::Task *>(a3);
+    poolId = a4;
     unk40 = a5;
-    unk44 = a2;
+    accessHint = a2;
     unk4 = a1;
 }
 
@@ -113,7 +107,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         r = (Resource *)st->resource;
         if (f == 0 && this->name.size() > 0)
         {
-            f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->unk44);
+            f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->accessHint);
         }
         if (f != 0)
         {

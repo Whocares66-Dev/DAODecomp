@@ -12,16 +12,14 @@ namespace Graphics
 class IndexRenderStream : public RenderStream
 {
   public:
-    virtual void vf4();
+    virtual int GetStreamFlags(); // slot 1, 0x007B51E0
     virtual void *Lock(unsigned int, unsigned int, unsigned int) = 0;
     virtual void Unlock() = 0;
-    virtual void vf10();
+    virtual unsigned int GetSizeInBytes(); // slot 4, 0x0086A210
     virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0;
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void *vf20(); // slot 8: the D3D override 0x00A53690 is `mov
-                          // eax,[ecx+0x34]; ret`, the index buffer
-                          // D3DBatchIndex::Draw 0x00870DE0 passes to SetIndices
+    virtual void *GetShadowCopy();
+    virtual D3DFORMAT GetIndexFormat(); // slot 7, 0x009601A0
+    virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer();
 };
 
 } // namespace Graphics
@@ -53,8 +51,8 @@ class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
     virtual void *Lock(unsigned int, unsigned int, unsigned int);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
-    virtual void vf18();
-    virtual void *vf20();
+    virtual void *GetShadowCopy();                      // slot 6, 0x004F6A90
+    virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer(); // slot 8, 0x00A53690
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);

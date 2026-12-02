@@ -22,6 +22,7 @@ class CLCDOutput : public CLCDManager
     void UnlockScreen();
     BOOL IsOpened();
     void SetAsForeground(BOOL foreground);
+    void SetScreenPriority(DWORD priority);
     void FUN_008985E0(int family, int reserved);
     BOOL FUN_008988A0(int family, int reserved);
 

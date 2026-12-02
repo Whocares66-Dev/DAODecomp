@@ -131,7 +131,7 @@ Physics::PhysicsParticleActor::~PhysicsParticleActor()
             {
                 DestroyActorUserRecord(actor);
             }
-            void *inner = *(void **)((char *)scene + 0x24);
+            void *inner = scene->sceneObject;
             typedef void(__thiscall * Fn)(void *, void *);
             int *vt = *(int **)inner;
             ((Fn)vt[8])(inner, nxActor);
@@ -575,14 +575,14 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
                                            RigidBodyPrototype *prototype, void *owner, int group)
 {
     this->owner = owner;
-    int m = prototype->unk50;
+    int m = prototype->bodyType;
     mode = m;
     NxActorDesc_Template<PhysicsAllocator> desc;
     NxShapeDesc *shape = CreateParticleShape(this, prototype);
     desc.shapes.pushBack(shape);
     NxBodyDesc body;
     desc.body = &body;
-    desc.density = prototype->unk58;
+    desc.density = prototype->density;
     if (desc.density == 0.0f)
         desc.density = 0.000001f;
     Math::Matrix4x4f matrix;

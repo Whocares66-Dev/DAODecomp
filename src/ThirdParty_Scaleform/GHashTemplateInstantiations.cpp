@@ -47,6 +47,13 @@ template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set<
     GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(
     const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref &);
 
+// The prototype table (GASBuiltinType to GPtr<GASObject>): inserts a key and
+// value with their hash.
+// FUNCTION: 0x00927B10 std::ghash_set::add
+template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::add<
+    GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref>(
+    const GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref &, size_t);
+
 // GASObject::MemberHash: steps an iterator to the next occupied entry.
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
 template void GASObject::MemberHash::container::const_iterator::operator++();
@@ -89,6 +96,14 @@ template void GASStringHash<GASFunctionRef>::container::add<
 template void GASStringHash<GASValue>::container::add<
     GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref &, size_t);
+
+// GFxMovieRoot's invoke aliases (GASStringHash<InvokeAliasInfo>): inserts a
+// key and value with their hash; a new entry is built from the pair.
+// FUNCTION: 0x00958600 std::ghash_set::add
+// FUNCTION: 0x00953840 std::ghashset_entry::ghashset_entry
+template void GASStringHash<GFxMovieRoot::InvokeAliasInfo>::container::add<
+    GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref &, size_t);
 
 // From src/ThirdParty_Scaleform/0x00961140_FUN_00961140.cpp
 // FUNCTION: 0x00961140 std::ghash_set::begin

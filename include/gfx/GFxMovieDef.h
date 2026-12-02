@@ -566,50 +566,11 @@ class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates>
 
     GPtr<GFxGradientParams> pGradientParams;
     GPtr<GFxFontPackParams> pFontPackParams;
-    GPtr<GFxFontProvider> pFontProvider;
-    GPtr<GFxFontLib> pFontLib;
-    GPtr<GFxFontMap> pFontMap;
     GPtr<GFxPreprocessParams> pPreprocessParams;
+    GPtr<GFxState> state1E;
 
-    GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-
-        GFxState *statesVar[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-        const static GFxState::StateType stateQuery[10] = {
-            GFxState::State_FileOpener,      GFxState::State_URLBuilder,     GFxState::State_ImageCreator,
-            GFxState::State_ImportVisitor,   GFxState::State_GradientParams, GFxState::State_FontPackParams,
-            GFxState::State_FontProvider,    GFxState::State_FontLib,        GFxState::State_FontMap,
-            GFxState::State_PreprocessParams};
-
-        sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 10);
-        pFileOpener = *(GFxFileOpener *)statesVar[0];
-        pURLBulider = *(GFxURLBuilder *)statesVar[1];
-        pImageCreator = *(GFxImageCreator *)statesVar[2];
-        pImportVisitor = *(GFxImportVisitor *)statesVar[3];
-        pGradientParams = *(GFxGradientParams *)statesVar[4];
-        pFontPackParams = *(GFxFontPackParams *)statesVar[5];
-        pFontProvider = *(GFxFontProvider *)statesVar[6];
-        pFontLib = *(GFxFontLib *)statesVar[7];
-        pFontMap = *(GFxFontMap *)statesVar[8];
-        pPreprocessParams = *(GFxPreprocessParams *)statesVar[9];
-    }
-
-    GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-        pFileOpener = otherArg->pFileOpener;
-        pURLBulider = otherArg->pURLBulider;
-        pImageCreator = otherArg->pImageCreator;
-        pImportVisitor = otherArg->pImportVisitor;
-
-        pFontPackParams = otherArg->pFontPackParams;
-        pGradientParams = otherArg->pGradientParams;
-        pFontProvider = otherArg->pFontProvider;
-        pFontLib = otherArg->pFontLib;
-        pFontMap = otherArg->pFontMap;
-        pPreprocessParams = otherArg->pPreprocessParams;
-    }
+    GFxMovieDefBindStates(GFxSharedState *sharedStateArg);  // 0x0091DAE0
+    GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg); // 0x0091DF20
 
     size_t GetHashCode() const;
     bool operator==(GFxMovieDefBindStates &other) const;
@@ -1272,7 +1233,7 @@ class GFxPlaceObject2 : public GASExecuteTag
 
     void InitializeToAdd(const GFxCharPosInfo &posInfo);
 
-    void ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame = GFC_MAX_UINT);
+    void ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame = GFC_MAX_UINT); // 0x0094D950
 
     void Execute(GFxSprite *mArg)
     {
@@ -1298,7 +1259,7 @@ class GFxRemoveObject2 : public GASExecuteTag
         Depth = -1;
     }
 
-    void Read(GFxLoadProcess *p, GFxTagType tagType);
+    void Read(GFxLoadProcess *p, GFxTagType tagType); // 0x0094DAD0
 
     virtual void Execute(GFxSprite *m);
     virtual void ExecuteState(GFxSprite *mArg)
@@ -1325,7 +1286,7 @@ class GFxSetBackgroundColor : public GASExecuteTag
         Execute(mArg);
     }
 
-    void Read(GFxLoadProcess *p);
+    void Read(GFxLoadProcess *p); // 0x00951620
 };
 
 class GFxInitImportActions : public GASExecuteTag

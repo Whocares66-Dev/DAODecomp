@@ -1,8 +1,8 @@
 #ifndef INC_GASMOVIECLIPCTORFUNCTION_H
 #define INC_GASMOVIECLIPCTORFUNCTION_H
 
-#include "GFxAction.h"
-#include "GFxObjectProto.h"
+#include "gfx/GFxAction.h"
+#include "gfx/GFxObjectProto.h"
 
 // GASMovieClipCtorFunction: RTTI bases GASCFunctionObject -> GASFunctionObject
 // -> GASObject (+ the GASObjectInterface-side vftable at +0x10). Size 0x34: the
@@ -14,7 +14,11 @@
 class GASMovieClipCtorFunction : public GASCFunctionObject
 {
   public:
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x00939ED0
+    explicit GASMovieClipCtorFunction(GASCFunctionPtr callback) : GASCFunctionObject(callback)
+    {
+    }
+
+    virtual GASObject *CreateNewObject(GASEnvironment *) const; // slot 12, 0x00939ED0
 };
 
 typedef char GASMovieClipCtorFunction_size_check[sizeof(GASMovieClipCtorFunction) == 0x34 ? 1 : -1];

@@ -1,6 +1,6 @@
 #include <string.h>
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDateTime.h"
 
 void operator delete(void *) throw();
 typedef int(__thiscall *CountFn)(void *);
@@ -230,27 +230,6 @@ class FeslObject
     void FUN_00436290(int p);
 };
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-} // namespace Fesl
-struct Thing
-{
-    int pad0[3];
-    Thing *atC;
-    int pad1[(0x148 - 0x10) / 4];
-    Fesl::FeslDate date;
-    int tail[(0x340 - 0x154) / 4];
-    Thing();
-    void FUN_00436800(int);
-    void FUN_004314F0(const Thing &);
-    void FUN_004362D0();
-};
-
 struct FeslBuffer
 {
     int unk0;
@@ -301,15 +280,6 @@ struct FeslWrapper
 };
 // Writes data at a displaced stream position and restores the saved offsets.
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct Source
 {
     int a, b, c, d;
@@ -574,15 +544,6 @@ void FeslObject::FUN_00436290(int p)
         sub.FUN_00440390(p);
 }
 
-// From src/ThirdParty_Fesl/0x00436800_FUN_00436800.cpp
-// FUNCTION: 0x00436800
-void Thing::FUN_00436800(int)
-{
-    Thing *target = *(Thing **)(*(int *)((char *)this + 4) + 0x7c);
-    target->atC->FUN_004314F0(Thing());
-    FUN_004362D0();
-}
-
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp
 // FUNCTION: 0x00436B80
 void __fastcall FUN_00436B80(FeslReader *self, void *, unsigned *out)
@@ -614,18 +575,6 @@ void FeslWrapper::FUN_00436D30(const void *data, int size)
         else
             unk4->unk408 = a;
     }
-}
-
-// From src/ThirdParty_Fesl/0x00436F10_FUN_00436F10.cpp
-// FUNCTION: 0x00436F10
-Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
-{
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x00437150_FUN_00437150.cpp

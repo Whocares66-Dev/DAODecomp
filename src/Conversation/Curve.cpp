@@ -72,8 +72,8 @@ EC::Cutscene::Curve::Curve(void *gff4Struct)
     reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(b))->FindFieldById(0x14e7));
     vertices = *(Gff4::ListReader *)a;
     reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(b))->FindFieldById(0x14e8));
-    unk28 = 0.0f;
-    unk24 = 0;
+    overrideValue = 0.0f;
+    hasValueOverride = 0;
     transitions = *(Gff4::ListReader *)a;
 }
 
@@ -93,9 +93,9 @@ float EC::Cutscene::Curve::ValueAt(float time)
         double lo;
         float value;
     } scalar;
-    if (unk24 != 0)
+    if (hasValueOverride != 0)
     {
-        return unk28;
+        return overrideValue;
     }
     if ((vertices.elements != 0 ? *vertices.elements : 0) == 0)
     {

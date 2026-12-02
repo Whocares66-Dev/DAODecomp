@@ -1,3 +1,4 @@
+// TOOLCHAIN: rtm
 #include "DirtySDK/TagField.h"
 #include <string.h>
 
@@ -314,6 +315,37 @@ int TagFieldSetNumber(char *record, int size, const char *name, int number)
         *out++ = g_tagFieldSeparator;
     *out = 0;
     return out - record;
+}
+
+// FUNCTION: 0x00444430
+int TagFieldGetNumber(const char *value, int fallback)
+{
+    int sign = 1;
+    unsigned int base = 10;
+    if (!value)
+        return fallback;
+    if (*value == '-')
+    {
+        value++;
+        sign = -1;
+    }
+    else if (*value == '$')
+    {
+        base = 16;
+        value++;
+    }
+    else if (*value == '+')
+    {
+        value++;
+    }
+    int number = 0;
+    unsigned int digit = DAT_00AE5B50[*value];
+    while (digit < base)
+    {
+        number = number * base + digit;
+        digit = DAT_00AE5B50[*++value];
+    }
+    return number * sign;
 }
 
 // FUNCTION: 0x004444A0

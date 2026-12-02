@@ -7,6 +7,17 @@
 #include "gfx/GFxString.h"
 #include "gfx/GRefCount.h"
 #include "gfx/GTLTypes.h"
+#include "GFxState.h"
+
+class GFxLoadProcess;
+struct GFxTagInfo;
+
+class GFxFontCompactorParams : public GFxState
+{
+  public:
+    UInt NominalSize;   // +0x14
+    bool MergeContours; // +0x18
+};
 
 class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
 {
@@ -103,7 +114,17 @@ class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
     UInt FontTotalGlyphBytes;                     // +0x90
     UInt FontMetricsPos;                          // +0x94
 
-    void computeBounds(int *x1, int *y1, int *x2, int *y2) const; // 0x009D7140
+    GFxFontCompactor(ContainerType *container);                                                           // 0x009D8730
+    ~GFxFontCompactor();                                                                                  // 0x009D87C0
+    void StartFont(const char *name, UInt flags, UInt nominalSize, int ascent, int descent, int leading); // 0x009DA6E0
+    void StartGlyph();                                                                                    // 0x009D7590
+    void MoveTo(SInt16 x, SInt16 y);                                                                      // 0x009D9E80
+    void AssignGlyphCode(UInt glyphIndex, UInt code);                                                     // 0x009DA110
+    void SetFontMetrics(int ascent, int descent, int leading);                                            // 0x009D82D0
+    void SetAdvance(UInt glyphIndex, SInt16 advance);                                                     // 0x009D78C0
+    void AddKerningPair(UInt c1, UInt c2, int adjustment);                                                // 0x009DA170
+    void EndFont();                                                                                       // 0x009DA220
+    void computeBounds(int *x1, int *y1, int *x2, int *y2) const;                                         // 0x009D7140
     bool contoursEqual(UInt pos1, const GFxFontCompactor *p2,
                        UInt pos2) const;      // 0x009D76C0
     UPInt computeContourHash(UInt pos) const; // 0x009D7830
@@ -175,6 +196,7 @@ template <class ContainerType> class GFxCompactedFont
         return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
     }
 
+    UInt FUN_00961180(UInt pos);             // 0x00961180
     SInt GetGlyphIndex(UInt16 code) const;   // 0x0095EE90 (contiguous)
     Float GetAdvance(UInt glyphIndex) const; // 0x0095ECE0 (paged)
     Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
@@ -201,6 +223,7 @@ template <class ContainerType> class GFxCompactedFont
     };
 
     void AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
+    void GetGlyphBounds(UInt glyphIndex, GRectF *prect) const; // 0x00960960 (paged)
 };
 
 class GFxFontDataCompactedSwf : public GFxFont
@@ -223,8 +246,7 @@ class GFxFontDataCompactedSwf : public GFxFont
     {
         return false;
     }
-    virtual GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex,
-                                                UInt glyphSize); // 0x00964B90
+    virtual GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize); // 0x00964B90
     virtual GFxGlyphRaster *GetGlyphRaster(UInt, UInt)
     {
         return 0;
@@ -263,7 +285,8 @@ class GFxFontDataCompactedSwf : public GFxFont
     UInt pad20;
     GPodBVector<UByte, 12> Container;
     GFxCompactedFont<GPodBVector<UByte, 12> > CompactedFont;
-    UInt pad7C;
+    UInt GlyphCount;                                        // +0x7C
+    void Read(GFxLoadProcess *load, const GFxTagInfo &tag); // 0x009629C0
 
     UInt16 GetGlyphCode(UInt glyphIndex) const
     {
@@ -291,8 +314,7 @@ class GFxFontDataCompactedGfx : public GFxFont
     {
         return false;
     }
-    virtual GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex,
-                                                UInt glyphSize); // 0x00964BA0
+    virtual GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize); // 0x00964BA0
     virtual GFxGlyphRaster *GetGlyphRaster(UInt, UInt)
     {
         return 0;

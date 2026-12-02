@@ -9,6 +9,7 @@ template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *
 template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *);
 
 extern const GASNameFunction DAT_00B4F618[];
+extern const GASNameFunction DAT_00B4EB80[];
 
 // FUNCTION: 0x0099AEB0
 void GASObjectProto::AddProperty(const GASFnCall &fn)
@@ -136,6 +137,37 @@ void GASObjectProto::ValueOf(const GASFnCall &fn)
     fn.Result->SetAsObjectInterface(fn.ThisPtr);
 }
 
+// FUNCTION: 0x0099CDA0
+void GASObjectProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        const GASValue &arg = fn.Arg(0);
+        GASValue result;
+        if (arg.IsNumber())
+            result = GASValue(arg.ToNumber(fn.Env));
+        else if (arg.IsBoolean())
+            result = GASValue(arg.ToBool(fn.Env));
+        else if (arg.IsString())
+            result = GASValue(arg.ToString(fn.Env));
+        else if (arg.IsObject() || arg.IsCharacter())
+            result = arg;
+        if (!result.IsUndefined())
+        {
+            *fn.Result = result;
+            return;
+        }
+    }
+    GPtr<GASObject> obj;
+    if (fn.ThisPtr)
+        obj = static_cast<GASObject *>(fn.ThisPtr);
+    else
+        obj = *new GASObject(fn.Env);
+    GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Object);
+    obj->Set_constructor(fn.Env->GetSC(), ctor);
+    fn.Result->SetAsObject(obj);
+}
+
 // FUNCTION: 0x0099DD30
 GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASObject>(sc, prototype, constructor)
@@ -155,3 +187,52 @@ GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &const
 {
     InitFunctionMembers(sc, DAT_00B4F618);
 }
+
+// FUNCTION: 0x009828C0
+GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor,
+                                   bool initFuncs)
+    : GASPrototype<GASObject>(psc, prototype, constructor)
+{
+    if (initFuncs)
+        InitFunctionMembers(psc, DAT_00B4EB80, prototype);
+}
+
+// FUNCTION: 0x00981220
+void GASFunctionProto::Call(const GASFnCall &fn)
+{
+    GPtr<GASObject> objectHolder;
+    GPtr<GFxASCharacter> charHolder;
+    GASObjectInterface *pthis = NULL;
+    int nArgs = 0;
+    fn.Result->SetUndefined();
+    if (fn.NArgs >= 1)
+    {
+        pthis = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (pthis)
+        {
+            if (pthis->IsASCharacter())
+                charHolder = pthis->ToASCharacter();
+            else
+                objectHolder = static_cast<GASObject *>(pthis);
+        }
+    }
+    if (fn.NArgs >= 2)
+        nArgs = fn.NArgs - 1;
+    GASValue result;
+    if (!fn.ThisFunctionRef.IsNull())
+    {
+        fn.ThisFunctionRef.Invoke(GASFnCall(&result, pthis, fn.Env, nArgs, fn.Env->GetTopIndex() - 4));
+    }
+    else
+    {
+        GPtr<GASFunctionObject> func = static_cast<GASFunctionObject *>(fn.ThisPtr);
+        func->Invoke(GASFnCall(&result, pthis, fn.Env, nArgs, fn.Env->GetTopIndex() - 4), NULL);
+    }
+    *fn.Result = result;
+}
+
+// FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009CB2C0 GASPrototype<GASObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

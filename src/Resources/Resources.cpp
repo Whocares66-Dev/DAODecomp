@@ -30,23 +30,22 @@ class ResourceStringTemporary
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
-// From src/Resources/0x00402100_Resources_LoadCoreRimFiles.cpp
 // FUNCTION: 0x00402100
-void Resources::LoadCoreRimFiles()
+void EclipseGame::LoadCoreRimFiles()
 {
     unsigned i = 0;
-    if (s_coreRimCount > i)
+    if (Resources::s_coreRimCount > i)
     {
         do
         {
-            Stub::NoOp(s_coreRimTags[i]);
+            Stub::NoOp(Resources::s_coreRimTags[i]);
             {
-                ResourceStringTemporary name(s_coreRimNames[i]);
+                ResourceStringTemporary name(Resources::s_coreRimNames[i]);
                 ECResMan::Manager()->LoadRim(&name, true, 0, 0, 0x186a4, -1, -1);
             }
-            Stub::NoOp(s_coreRimTags[i]);
+            Stub::NoOp(Resources::s_coreRimTags[i]);
             i++;
-        } while (i < s_coreRimCount);
+        } while (i < Resources::s_coreRimCount);
     }
 }
 
@@ -235,11 +234,10 @@ void Resources::Assign(void *other)
 
 // From src/Resources/0x004D58E0_Resources_Resources_copy.cpp
 // FUNCTION: 0x004D58E0
-void *Resources::Resources_copy(void *other)
+__declspec(noinline) Resources::Resources(const Resources &other)
 {
     resource = 0;
-    Assign(other);
-    return this;
+    Assign(const_cast<Resources *>(&other));
 }
 
 // From src/Resources/0x004D5900_Resources_operator.cpp
@@ -289,7 +287,7 @@ void *Resources::FindFast(void *out, void *name)
 {
     volatile int slot = 0;
     void *result = 0;
-    if (*(int *)((char *)name + 0x14) != 0)
+    if (((ECBase::ECString *)name)->size() != 0)
     {
         int type = DAT_00AF0464;
         ECResMan::ResMan *mgr = ECResMan::Manager(name, type, 0, 1);
@@ -313,31 +311,6 @@ Resources Resources::Find(void *name, unsigned int mode)
     if (local.resource != 0)
         WaitLoaded(&local);
     return local;
-}
-
-// From src/Resources/0x005D4550_Resources_BuildModulePath.cpp
-// FUNCTION: 0x005D4550
-ECBase::ECString __stdcall Resources::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
-{
-    ECBase::ECString result;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-    if (mgr->IsModuleAddInEnabled(name) == true)
-    {
-        bool a, b, flag;
-        mgr->FindAddInFolder(name, &a, &b, &flag);
-        if (flag)
-            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
-        else
-            result = (L"ADDINS:" + name) + L"\\" + L"Module";
-    }
-    else
-    {
-        if (forWrite)
-            result = (L"WRITE_MODULES:" + name);
-        else
-            result = (L"MODULES:" + name);
-    }
-    return result;
 }
 
 // From src/Resources/0x005D4740_Resources_BuildPackagePath.cpp

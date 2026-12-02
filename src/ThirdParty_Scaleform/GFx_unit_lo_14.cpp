@@ -47,18 +47,18 @@ struct LocalArgs
     unsigned flags;
 };
 bool FUN_00930D20(PathRef *);
-struct GFxHolder
+struct GASEnvironment
 {
     bool FUN_0093CD50(Args *);
     bool FUN_0093D340(LocalArgs *, bool, int *);
-    bool FUN_00933650(Args *);
+    bool GetVariable(Args *);
 };
-void __cdecl FUN_009333D0(GFxHolder *, const char *, ...);
+void __cdecl FUN_009333D0(GASEnvironment *, const char *, ...);
 void __fastcall FUN_00983480(Value *, void *, const Value *);
 // Resolves a variable path and copies the resulting value when available.
 // From src/ThirdParty_Scaleform/0x00933650_FUN_00933650.cpp
 // FUNCTION: 0x00933650
-bool GFxHolder::FUN_00933650(Args *args)
+bool GASEnvironment::GetVariable(Args *args)
 {
     if (!args->path->data->HasFlag() && FUN_00930D20(args->path))
     {

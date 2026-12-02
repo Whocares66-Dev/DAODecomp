@@ -23,9 +23,9 @@ CCObject *AIMaster::LevelList::NextObject()
         unsigned int id = objectIds[cursor];
         CClientExoApp *app = g_clientExoApp;
         CGameObject *obj = app->GetGameObjectById(id);
-        if (obj && obj->vf18())
+        if (obj && obj->AsObject())
         {
-            return reinterpret_cast<CCObject *>(obj->vf18());
+            return reinterpret_cast<CCObject *>(obj->AsObject());
         }
     }
     return 0;

@@ -7,7 +7,7 @@
 #include "GFxString.h"
 
 class GFxTextureGlyphData;
-class GFxShapeCharacterDef;
+class GFxShapeBase;
 class GFxFontProvider;
 
 class GFxGlyphRaster : public GRefCountBase<GFxGlyphRaster>
@@ -81,7 +81,7 @@ class GFxFont : public GRefCountBase<GFxFont>
     virtual int GetGlyphIndex(UInt16 code) = 0;
     virtual bool IsHintedVectorGlyph(UInt glyphIndex, UInt glyphSize) const = 0;
     virtual bool IsHintedRasterGlyph(UInt glyphIndex, UInt glyphSize) const = 0;
-    virtual GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex, UInt glyphSize) = 0;
+    virtual GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize) = 0;
     virtual GFxGlyphRaster *GetGlyphRaster(UInt glyphIndex, UInt glyphSize) = 0;
     virtual Float GetAdvance(UInt glyphIndex) const = 0;
     virtual Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const = 0;

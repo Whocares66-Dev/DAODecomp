@@ -15,48 +15,40 @@ extern int g_observerMutex;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // These operations are out of line in the game.
-template <> std::vector<Messages::Observable *>::vector(size_type);
 template <> void std::vector<Messages::Observable *>::_Tidy() throw();
-template <> void std::vector<void *>::push_back(void *const &value); // 0x006F1340
+template <> void std::vector<Messages::Observable *>::push_back(Messages::Observable *const &value); // 0x006F1340
 
-__forceinline Messages::Observer::ObservedList::ObservedList(unsigned count) : std::vector<Observable *>(count)
+static __forceinline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observable *> &observed)
 {
+    return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());
 }
 
-// The address library identifies the game's default element as
-// std::vector<Messages::Observable*>::s_default. VC8 has no such SDK member.
-extern Messages::Observable *DAT_00C301BC;
-
-__forceinline unsigned Messages::Observer::ObservedList::count() const
+static __forceinline Messages::Observable *&GetObserved(
+    ECBase::ECDynArray<Messages::Observable *> &observed, unsigned index)
 {
-    return _Myfirst == 0 ? 0 : (unsigned)(((int)_Mylast - (int)_Myfirst) >> 2);
-}
-
-__forceinline Messages::Observable *&Messages::Observer::ObservedList::atOrDefault(unsigned index)
-{
-    if (_Myfirst == 0 || index >= count())
-        return DAT_00C301BC;
-    Observable **volatile *data = &_Myfirst;
+    if (observed.RawFirst() == 0 || index >= CountObserved(observed))
+        return ECBase::ECDynArray<Messages::Observable *>::s_default;
+    Messages::Observable **volatile *data = &observed.RawFirstRef();
     return (*data)[index];
 }
 
 // From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp
 // FUNCTION: 0x004E96B0
-void Messages::Observer::StopObserving(void *observable)
+void Messages::Observer::StopObserving(Observable *observable)
 {
-    Observable *source = static_cast<Observable *>(observable);
-    if (observable != 0)
+    Observable *source = observable;
+    if (source != 0)
     {
-        reinterpret_cast<ECBase::ECDynArray<void *> &>(observed).RemoveValue(observable);
+        observed.RemoveValue(observable);
         source->RemoveObserver(this);
     }
 }
 
 // From src/Messaging/0x004E96E0_Messages_Observer_ObservableDestroyed.cpp
 // FUNCTION: 0x004E96E0
-void Messages::Observer::ObservableDestroyed(void *observable)
+void Messages::Observer::ObservableDestroyed(Observable *observable)
 {
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(observed).RemoveValue(observable);
+    observed.RemoveValue(observable);
     OnNotifierDestroyed(observable);
 }
 
@@ -68,14 +60,14 @@ Messages::Observer::Observer() : observed(0)
 
 // From src/Messaging/0x004E9730_Messages_Observer_Observe.cpp
 // FUNCTION: 0x004E9730
-void Messages::Observer::Observe(void *observable)
+void Messages::Observer::Observe(Observable *observable)
 {
     if (observable != 0)
     {
-        static_cast<Observable *>(observable)->AddObserver(this);
-        if (reinterpret_cast<ECBase::ECDynArray<void *> &>(observed).IndexOf(observable) == -1)
+        observable->AddObserver(this);
+        if (observed.IndexOf(observable) == -1)
         {
-            reinterpret_cast<ECBase::ECDynArray<void *> &>(observed).push_back(observable);
+            observed.push_back(observable);
         }
     }
 }
@@ -94,12 +86,12 @@ void Messages::Observer::StopObservingAll()
     }
     unsigned int i = 0;
 
-    while (i != observed.count())
+    while (i != CountObserved(observed))
     {
-        observed.atOrDefault(i)->RemoveObserver(this);
+        GetObserved(observed, i)->RemoveObserver(this);
         i = i + 1;
     }
-    reinterpret_cast<ECBase::ECDynArray<Observable *> &>(observed).Clear(false);
+    observed.Clear(false);
 }
 
 // From src/Messaging/0x004E9860_Messages_Observer_Observer.cpp

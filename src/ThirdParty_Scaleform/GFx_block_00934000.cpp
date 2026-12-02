@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GASUnknown_00934B50.h"
 #include "gfx/GMemory.h"
 #include "dao_vc8_intrin.h"
 #include <intrin.h>
@@ -6,31 +8,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned packedCapacity;
-    __forceinline void ReserveZero(unsigned requested)
-    {
-        unsigned mode = packedCapacity >> 30;
-        if (mode)
-        {
-            if ((unsigned char)(mode >> 1) & 1)
-                if (requested < (packedCapacity & 0x3fffffff))
-                    return;
-            if (mode & 1)
-                return;
-        }
-        (volatile unsigned &)packedCapacity = packedCapacity & 0xc0000000;
-        T *ptr = (T *volatile &)data;
-        if (ptr)
-            GMemory::Free(ptr);
-        data = 0;
-    }
-    void FUN_00985F50(unsigned);
-    void FUN_00934B50(unsigned);
-};
 // Resizes a 12-byte element array and initializes new elements.
 
 // Drops this holder's reference to its target; the last drop calls the target's
@@ -123,33 +100,40 @@ struct Elem
     Node *node;
     char flag;
     int value;
-};
-struct ElemArray
-{
-    Elem *data;
-    unsigned size;
-    void FUN_00934BF0(unsigned n);
-    void Assign(const ElemArray &other);
+
+    Elem() : node(0), value(0)
+    {
+        flag = 0;
+    }
+    ~Elem()
+    {
+        if (node)
+            node->ops->release(node, 0);
+    }
+    Elem &operator=(const Elem &s)
+    {
+        if (s.node)
+            s.node->ops->addRef(s.node);
+        if (node)
+            node->ops->release(node, 0);
+        node = s.node;
+        flag = s.flag;
+        value = s.value;
+        return *this;
+    }
 };
 
 // Copy-assigns an array of ref-counted elements.
 
 // Stand-in for the container at +0xb4: data pointer at +0, count at +4. Entries
 // are 12 bytes.
-class EntryList
-{
-  public:
-    char *data; // +0
-    int count;  // +4
-    void FUN_00934B50(int index);
-};
 
 // Stand-in owner; the list sits at +0xb4.
 class Owner
 {
   public:
     char pad0[0xb4];
-    EntryList list;
+    GArrayDataBase<GASUnknown_00934B50> list;
     void FUN_00936110(unsigned param1, int *param2);
 };
 
@@ -189,40 +173,6 @@ struct FUN_00936CD0_Class
 };
 // Removes entries from the current stack.
 
-// From src/ThirdParty_Scaleform/0x00934E10_FUN_00934E10.cpp
-// FUNCTION: 0x00934E10
-void RefHolder::Release()
-{
-    sub.FUN_00980BF0();
-    RefTarget *t = target;
-    if (--t->refCount == 0)
-    {
-        t->FUN_009802B0();
-    }
-    state = -2;
-}
-
-// From src/ThirdParty_Scaleform/0x00935070_FUN_00935070.cpp
-// FUNCTION: 0x00935070
-unsigned HashSet::FindIndex(HNode *const *key, unsigned index)
-{
-    HTable *t = table;
-    unsigned r = index;
-    HEntry *e = &t->entries[index];
-    if (e->next != -2 && (e->key->hash & t->mask) == index)
-    {
-        while ((e->key->hash & t->mask) != index || e->key != *key)
-        {
-            r = e->next;
-            if (r == (unsigned)-1)
-                return (unsigned)-1;
-            e = &t->entries[r];
-        }
-        return r;
-    }
-    return (unsigned)-1;
-}
-
 // From src/ThirdParty_Scaleform/0x009351F0_FUN_009351F0.cpp
 // FUNCTION: 0x009351F0
 void FUN_009351F0(void *a, void *b, void *c, int *p)
@@ -230,54 +180,6 @@ void FUN_009351F0(void *a, void *b, void *c, int *p)
     unsigned count = ((p[2] - p[3]) >> 4) + (p[7] << 5) - 32;
     _ReadWriteBarrier();
     FUN_00934040((GASValue *)a, (GASValue *)b, c, p, 0, count + 1, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x009356C0_FUN_009356C0.cpp
-// FUNCTION: 0x009356C0
-void ElemArray::Assign(const ElemArray &other)
-{
-    FUN_00934BF0(other.size);
-    for (unsigned i = 0; i < size; i++)
-    {
-        Elem *s = &other.data[i];
-        Elem *d = &data[i];
-        if (s->node)
-            s->node->ops->addRef(s->node);
-        if (d->node)
-            d->node->ops->release(d->node, 0);
-        d->node = s->node;
-        d->flag = s->flag;
-        d->value = s->value;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00936110_FUN_00936110.cpp
-// FUNCTION: 0x00936110
-void Owner::FUN_00936110(unsigned param1, int *param2)
-{
-    int *p = param2;
-    int n = *p;
-    if (0 < n)
-    {
-        unsigned count = list.count;
-        for (; count > 0 && n >= 0; n = n - 1)
-        {
-            unsigned *e = (unsigned *)(list.data + count * 12 - 12);
-            unsigned start = e[1];
-            if (param1 >= start)
-            {
-                unsigned char *name = (unsigned char *)e[0];
-                unsigned len = (unsigned)name[1] | ((unsigned)name[2] << 8);
-                if (param1 < len + start)
-                {
-                    return;
-                }
-            }
-            *p = *p - 1;
-            list.FUN_00934B50(list.count - 1);
-            count = list.count;
-        }
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x009364A0_FUN_009364A0.cpp

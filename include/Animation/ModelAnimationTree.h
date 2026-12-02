@@ -14,7 +14,11 @@ class Vector4f;
 namespace Animation
 {
 
-struct BlendTreeNode;
+class AnimationTree;
+struct BlendNode;
+// the node vector Object::BuildClipLists 0x0054D4B0 passes to both
+// CollectActiveClips and AppendCachedRoot is Object::blendNodes
+typedef BlendNode BlendTreeNode;
 struct ClipContribution;
 
 // vftable 0x00B26674 (32 slots, slot 0 the scalar deleting destructor),
@@ -41,12 +45,12 @@ class ModelAnimationTree : public IModelAnimationTree
 
         WeightTween tween;
         float rate;
-        float unk24;
-        int unk28;
+        float notifyTime;
+        int eventIndex;
         unsigned short clipId;
         unsigned short playhead;
-        unsigned short previousTime;
-        bool alive;
+        unsigned int previousTime : 16;
+        unsigned int alive : 8;
     };
 
     class EntryVector : public std::vector<Entry>
@@ -95,21 +99,25 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual void ClearClipIds();               // slot 27, 0x008140E0
     virtual int FindNode(const void *nameKey); // slot 28, 0x00813720
     virtual float GetWeight(int index);        // slot 29, 0x00813950
-    virtual bool IsActive(int index);          // slot 30, 0x008139B0
+    virtual unsigned char IsActive(int index); // slot 30, 0x008139B0
     virtual void DumpDebug(void *outLines);    // slot 31, 0x00814710
 
     int FindEntryIndex(const void *nameKey);                        // 0x00812320
     void ResizeEntries(unsigned int count);                         // 0x008134B0
     void EntryRange(void **begin, void **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
+    void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes,
+                            ECBase::ECDynArray<ClipContribution> *overrideClips,
+                            ECBase::ECDynArray<ClipContribution> *additiveClips,
+                            Math::Vector4f *scale); // 0x008149D0
 
-    int model;                                  // +0x4 (GraphicsStructures::Object*)
-    Multithreading::SynchSafePointer<int> unk8; // +0x8
-    EntryVector entries;                        // +0x10
-    int unk20[9];                               // +0x20
-    float weight;                               // +0x44
-    int unk48[2];                               // +0x48
-    ECBase::ECDynArray<void *> unk50;           // +0x50
+    int model;                                                      // +0x04 (GraphicsStructures::Object*)
+    Multithreading::SynchSafePointer<AnimationTree> treeDefinition; // +0x08
+    EntryVector entries;                                            // +0x10
+    int cachedRootPrefix[9];                                        // +0x20
+    float weight;                                                   // +0x44
+    int unk48[2];                                                   // +0x48
+    ECBase::ECDynArray<unsigned int> activeNodeIndices;             // +0x50
 };
 
 } // namespace Animation

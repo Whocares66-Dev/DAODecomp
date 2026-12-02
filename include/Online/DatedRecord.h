@@ -1,33 +1,19 @@
 #pragma once
 #include "ECBase/ECString.h"
+#include "Fesl/FeslDateTime.h"
 #include "ECFileAccess/ImageTextInfo.h"
-
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    FeslDateTime();
-    ~FeslDateTime();
-    FeslDateTime &operator=(const FeslDateTime &other);
-    __int64 ToTime64(); // 0x0041DB90
-    short unk0;
-    short unk2;
-    short unk4;
-    short year;
-    int unk8;
-};
-} // namespace Fesl
 
 namespace Online
 {
-class DatedRecord : public Fesl::FeslDateTime
+class DatedRecord
 {
   public:
     DatedRecord();
+    DatedRecord(const DatedRecord &other); // 0x00485C80
     DatedRecord &operator=(const DatedRecord &other);
 
   private:
+    Fesl::FeslDateTime date;
     ECBase::ECString first;
     ECBase::ECString second;
     unsigned char unk44;

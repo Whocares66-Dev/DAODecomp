@@ -98,6 +98,61 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
     }
 }
 
+// FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
+
+// FUNCTION: 0x0097A8E0
+void GFxFontGlyphPacker::generateGlyphInfo(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f)
+{
+    if (f->GetGlyphShapeCount())
+    {
+        GPtr<GFxTextureGlyphData> tgd = *new GFxTextureGlyphData(f->GetGlyphShapeCount(), false);
+        tgd->SetTextureConfig(PackTextureConfig);
+        f->SetTextureGlyphData(tgd);
+
+        Float scale = Float(PackTextureConfig.NominalSize / 1536.0);
+        UInt n = f->GetGlyphShapeCount();
+        for (UInt i = 0; i < n; i++)
+        {
+            const GFxTextureGlyph &tg = tgd->GetTextureGlyph(i);
+            if (tg.HasImageResource())
+                continue;
+
+            GFxShapeBase *shape = f->GetFont()->GetGlyphShape(i, 0);
+            if (!shape)
+                continue;
+
+            GRectF bounds;
+            shape->ComputeBound(&bounds);
+            if (bounds.Width() > 0 && bounds.Height() > 0)
+            {
+                Float pad = (Float)PackTextureConfig.PadPixels;
+                GlyphInfo gi;
+                gi.PixBounds.Left = scale * bounds.Left - pad;
+                gi.PixBounds.Top = scale * bounds.Top - pad;
+                gi.PixBounds.Right = pad + scale * bounds.Right;
+                gi.PixBounds.Bottom = scale * bounds.Bottom + pad;
+                gi.PixOrigin.x = 0;
+                gi.PixOrigin.y = 0;
+                if (gi.PixBounds.Width() > 0 && gi.PixBounds.Height() > 0)
+                {
+                    gi.GlyphReuse = ~0U;
+                    gi.TextureIdx = ~0U;
+                    gi.pFont = f;
+                    gi.GlyphIndex = i;
+                    GlyphGeometryKey key(f, shape, shape->vf07());
+                    const UInt *reuse = GlyphGeometryHash.get(key);
+                    if (reuse)
+                        gi.GlyphReuse = *reuse;
+                    else
+                        GlyphGeometryHash.add(key, (UInt)glyphs->size());
+                    glyphs->push_back(gi);
+                }
+            }
+            shape->Release();
+        }
+    }
+}
+
 // FUNCTION: 0x00979F50 std::ghash_set::add
 template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
     GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey> >(

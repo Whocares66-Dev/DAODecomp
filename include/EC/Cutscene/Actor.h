@@ -153,6 +153,7 @@ class __declspec(align(16)) Actor
                            bool resetFirst);                // 0x007D07A0
     void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
+    Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
     float *GetStageLocalPosition(float *out);               // 0x007CF640
     void *GetStagePlacePosition(void *out, void *placeTag); // 0x007D3600

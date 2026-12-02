@@ -30,38 +30,38 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     class PoseEntry
     {
       public:
-        int unk00;
-        float unk04;
-        float unk08;
-        float unk0C;
-        float unk10;
-        float unk14;
-        float unk18;
-        float unk1C;
-        float unk20;
-        float unk24;
-        float unk28;
-        float unk2C;
-        float unk30;
-        float unk34;
-        float unk38;
-        float unk3C;
-        float unk40;
-        float unk44;
-        float unk48;
-        float unk4C;
-        float unk50;
-        int unk54;
+        int node;
+        float fadeRotationX;
+        float fadeRotationY;
+        float fadeRotationZ;
+        float fadeRotationW;
+        float fadePositionX;
+        float fadePositionY;
+        float fadePositionZ;
+        float fadeScaleX;
+        float fadeScaleY;
+        float fadeScaleZ;
+        float rotationX;
+        float rotationY;
+        float rotationZ;
+        float rotationW;
+        float positionX;
+        float positionY;
+        float positionZ;
+        float scaleX;
+        float scaleY;
+        float scaleZ;
+        int level;
         PoseEntry()
         {
-            unk04 = 0.0f;
-            unk08 = 0.0f;
-            unk0C = 0.0f;
-            unk10 = 1.0f;
-            unk38 = 1.0f;
-            unk2C = 0.0f;
-            unk30 = 0.0f;
-            unk34 = 0.0f;
+            fadeRotationX = 0.0f;
+            fadeRotationY = 0.0f;
+            fadeRotationZ = 0.0f;
+            fadeRotationW = 1.0f;
+            rotationW = 1.0f;
+            rotationX = 0.0f;
+            rotationY = 0.0f;
+            rotationZ = 0.0f;
         }
         PoseEntry(const PoseEntry &other)
         {
@@ -69,28 +69,28 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
         }
         PoseEntry &operator=(const PoseEntry &other)
         {
-            unk00 = other.unk00;
-            unk04 = other.unk04;
-            unk08 = other.unk08;
-            unk0C = other.unk0C;
-            unk10 = other.unk10;
-            unk14 = other.unk14;
-            unk18 = other.unk18;
-            unk1C = other.unk1C;
-            unk20 = other.unk20;
-            unk24 = other.unk24;
-            unk28 = other.unk28;
-            unk2C = other.unk2C;
-            unk30 = other.unk30;
-            unk34 = other.unk34;
-            unk38 = other.unk38;
-            unk3C = other.unk3C;
-            unk40 = other.unk40;
-            unk44 = other.unk44;
-            unk48 = other.unk48;
-            unk4C = other.unk4C;
-            unk50 = other.unk50;
-            unk54 = other.unk54;
+            node = other.node;
+            fadeRotationX = other.fadeRotationX;
+            fadeRotationY = other.fadeRotationY;
+            fadeRotationZ = other.fadeRotationZ;
+            fadeRotationW = other.fadeRotationW;
+            fadePositionX = other.fadePositionX;
+            fadePositionY = other.fadePositionY;
+            fadePositionZ = other.fadePositionZ;
+            fadeScaleX = other.fadeScaleX;
+            fadeScaleY = other.fadeScaleY;
+            fadeScaleZ = other.fadeScaleZ;
+            rotationX = other.rotationX;
+            rotationY = other.rotationY;
+            rotationZ = other.rotationZ;
+            rotationW = other.rotationW;
+            positionX = other.positionX;
+            positionY = other.positionY;
+            positionZ = other.positionZ;
+            scaleX = other.scaleX;
+            scaleY = other.scaleY;
+            scaleZ = other.scaleZ;
+            level = other.level;
             return *this;
         }
         ~PoseEntry()
@@ -144,11 +144,11 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     Math::Float4 v28, v38, v48, v58;
     double fadeOutStartTime;
     double currentTime;
-    int unk78;
+    int fadeOutLevel;
     bool looping;
     bool fadingOut;
     char pad7E[2];
-    int field80;
+    int playLevel;
     // +0x84..+0xD8: engine strings, each built by the pool string's default
     // constructor 0x004C0D90 in the constructor 0x008509A0.
     ECBase::ECString animationGroupName;

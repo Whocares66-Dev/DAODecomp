@@ -6,9 +6,9 @@
 // 0x00934B50).
 struct GASUnknown_00934B50
 {
-    int unk0;
+    const unsigned char *unk0;
     int unk4;
-    int unk8;
+    UInt unk8;
 
     GASUnknown_00934B50() : unk8(0)
     {

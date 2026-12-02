@@ -254,9 +254,9 @@ void Graphics::MaterialShaderManager::ReloadVertexShaders()
 extern unsigned char g_forceSimplePixelShader;
 
 // FUNCTION: 0x004FE680
-ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const std::wstring &name)
+ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const ECBase::ECString &name)
 {
-    ECBase::ECString local(reinterpret_cast<const ECBase::ECString &>(name));
+    ECBase::ECString local(name);
     if (g_forceSimplePixelShader == 1)
         local.Assign(L"SimplePixelShader.psh");
 
@@ -275,9 +275,8 @@ ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const std::wstring
 }
 
 // FUNCTION: 0x004FE7F0
-ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const std::wstring &name)
+ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECString &shaderName)
 {
-    const ECBase::ECString &shaderName = reinterpret_cast<const ECBase::ECString &>(name);
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {

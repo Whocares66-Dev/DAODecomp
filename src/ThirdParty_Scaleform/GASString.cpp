@@ -89,6 +89,15 @@ GASString GASString::Substring(int first, int last) const
     return GetManager()->CreateString(begin, end - begin);
 }
 
+// FUNCTION: 0x00980830
+GASString GASString::operator+(const char *suffix) const
+{
+    size_t length = strlen(suffix);
+    GASStringNode *node = pNode;
+    GASStringManager *manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, suffix, length));
+}
+
 // FUNCTION: 0x00980B30
 GASString GASString::ToLower() const
 {

@@ -1,7 +1,12 @@
 #pragma once
 #include "SmartData/Attribute.h"
 
+class CCAreaOfEffectObject;
 class CCCreature;
+class CCSoundObject;
+class CCSoundObjectPannable;
+class CCTrigger;
+class CCWayPoint;
 class CCPlaceable;
 class Store;
 class CResGFF;
@@ -10,35 +15,48 @@ class VisualEffectParams;
 class CGameObject
 {
   public:
-    virtual ~CGameObject();             // slot 0, 0x00689B00
-    virtual void SetId(int unique);     /* new slot 1, not yet matched, named after
-                                           CCObject::SetId */
-    virtual int vf08();                 /* new slot 2, not yet matched */
-    virtual int vf0C();                 /* new slot 3, not yet matched */
-    virtual CCCreature *GetCreature();  // slot 4: the object as a creature, or 0
-                                        // (CCCreature returns itself)
-    virtual int vf14();                 /* new slot 5, not yet matched */
-    virtual int vf18();                 /* new slot 6, not yet matched */
-    virtual int vf1C();                 /* new slot 7, not yet matched */
-    virtual int vf20();                 /* new slot 8, not yet matched */
-    virtual CCPlaceable *AsPlaceable(); // slot 9 (INFERRED name): the object as a placeable, or 0
-    virtual int vf28();                 /* new slot 10, not yet matched */
-    virtual int vf2C();                 /* new slot 11, not yet matched */
-    virtual int vf30();                 /* new slot 12, not yet matched */
-    virtual void *GetItemContainer();   /* new slot 13, not yet matched, named after
-                                           CCObject::GetItemContainer */
-    virtual void vf38();                /* new slot 14, not yet matched */
-    virtual void *AsEffectsHolder();    /* new slot 15, not yet matched, named after
-                                           CCArea::AsEffectsHolder */
-    virtual void vf40();                /* new slot 16, not yet matched */
-    virtual void vf44();                /* new slot 17, not yet matched */
-    virtual void vf48();                /* new slot 18, not yet matched */
-    virtual void vf4C();                /* new slot 19, not yet matched */
+    virtual ~CGameObject();                               // slot 0, 0x00689B00
+    virtual void SetId(int unique);                       /* new slot 1, not yet matched, named after
+                                                             CCObject::SetId */
+    virtual int AsArea();                                 /* slot 2: the object as a CCArea, or 0 (CCArea and
+                                                             SharedCharacterStage have Stub::ReturnThis 0x0079AF30 here) */
+    virtual CCAreaOfEffectObject *AsAreaOfEffectObject(); /* slot 3: the object as a CCAreaOfEffectObject, or 0
+                                           (its table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual CCCreature *GetCreature();                    // slot 4: the object as a creature, or 0
+                                                          // (CCCreature returns itself)
+    virtual int AsItem();                                 /* slot 5: the object as a CCItem, or 0 (CCItem's table
+                                                             has Stub::ReturnThis 0x0079AF30 here) */
+    virtual int AsObject();                               /* slot 6: the object as a CCObject, or 0 (every CCObject
+                                                             table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual int AsModule();                               /* slot 7: the object as a CCModule, or 0 (CCModule's
+                                                             table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual int AsProjectile();                           /* slot 8: the object as a CProjectile, or 0 (CProjectile's
+                                                             table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual CCPlaceable *AsPlaceable();                   // slot 9 (INFERRED name): the object as a placeable, or 0
+    virtual CCTrigger *AsTrigger();                       /* slot 10: the object as a CCTrigger, or 0 (CCTrigger and
+                                                      its subclasses have Stub::ReturnThis 0x0079AF30 here) */
+    virtual int AsVisualEffect();                         /* slot 11: the object as a CCVisualEffect, or 0 (its table
+                                                             has Stub::ReturnThis 0x0079AF30 here) */
+    virtual CCWayPoint *AsWayPoint();                     /* slot 12: the object as a CCWayPoint, or 0 (its table
+                                                     has Stub::ReturnThis 0x0079AF30 here) */
+    virtual void *GetItemContainer();                     /* new slot 13, not yet matched, named after
+                                                             CCObject::GetItemContainer */
+    virtual void vf38();                                  /* new slot 14, not yet matched */
+    virtual void *AsEffectsHolder();                      /* new slot 15, not yet matched, named after
+                                                             CCArea::AsEffectsHolder */
+    virtual CCSoundObject *AsSoundObject();               /* slot 16: the object as a CCSoundObject, or 0 (CCSoundObject
+                                                  and CCSoundObjectPannable have Stub::ReturnThis here) */
+    virtual CCSoundObjectPannable *AsSoundObjectPannable(); /* slot 17: the object as a CCSoundObjectPannable, or 0
+                                             (its table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual void AsMapObject();                             /* slot 18: the object as a MapObject, or 0 (MapObject's
+                                                               table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual void AsMapLocation();                           /* slot 19: the object as a MapLocation, or 0 (MapLocation's
+                                                               table has Stub::ReturnThis 0x0079AF30 here) */
     // slot 20: the object as a Store, or 0: Store's table has 0x0079AF30 (returns
     // this) here, every other game object's 0x004137B0 (returns 0) (vftables);
     // ScriptCommand::STORESETMARKDOWN 0x0065ABC0 calls it and sets
     // Store::markDown (+0x464)
-    virtual Store *vf50();
+    virtual Store *AsStore();
     virtual void SaveToStruct(void *saveBlock);                             // new slot 21, matched, 0x00A582C0
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct, int b); /* new slot 22, not yet matched, named after
                                                                                CCObject::LoadPlacementFromStruct */

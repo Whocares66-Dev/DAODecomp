@@ -1,39 +1,22 @@
 #include <windows.h>
 #include <string.h>
+#include "Fesl/Allocator.h"
 #include "Physics/SphereShapePrototype.h"
 
-namespace Fesl
+// A list sentinel; 0x0043A900 frees its nodes.
+struct FeslRecordList
 {
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor();
-    FeslDate *next;
-    FeslDate *prev;
+    void FUN_0043A900();
+    FeslRecordList *next;
+    FeslRecordList *prev;
 };
-} // namespace Fesl
 struct FeslContainer
 {
     int pad[37];
-    Fesl::FeslDate date;
+    FeslRecordList list;
     void Init();
 };
 
-namespace Fesl
-{
-class Allocator
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void *Allocate(int, int);
-    static Allocator *GetInstance();
-};
-} // namespace Fesl
 class FeslObject
 {
   public:
@@ -71,7 +54,7 @@ class FeslContext
 struct Range;
 struct FUN_00438690_Obj;
 
-struct Pair
+struct Fesl4402Pair
 {
     FUN_00438690_Obj *first;
     bool second;
@@ -80,7 +63,7 @@ struct Pair
 bool FUN_00438210(const Range *a, const Range *b);
 FUN_00438690_Obj *FUN_004388A0(FUN_00438690_Obj *head, FUN_00438690_Obj *end, const Range *key, unsigned char flag);
 
-struct FUN_004408B0_Obj
+struct Fesl4402Obj
 {
     FUN_00438690_Obj *head; // +0
     FUN_00438690_Obj *end;  // +4
@@ -88,7 +71,7 @@ struct FUN_004408B0_Obj
     unsigned char flag10; // +0x10
 
     FUN_00438690_Obj *FUN_004406F0(FUN_00438690_Obj *pos, const Range *key);
-    Pair FUN_004408B0(const Range *key);
+    Fesl4402Pair FUN_004408B0(const Range *key);
 };
 
 // Copy-assigns a range of 100-byte elements (std::copy of an element type),
@@ -99,10 +82,10 @@ struct Sub50
     char pad[0x10];
     Sub50 *FUN_0043FD80(const Sub50 *other);
 };
-struct Owner
+struct Fesl4402Owner
 {
     char pad[0x3c];
-    Owner *FUN_0043C190(const Input *other);
+    Fesl4402Owner *FUN_0043C190(const Input *other);
 };
 struct Elem
 {
@@ -110,7 +93,7 @@ struct Elem
     char *last;
     int unk8;
     int unkC;
-    Owner owner; // 0x10
+    Fesl4402Owner owner; // 0x10
     int unk4C;
     Sub50 sub; // 0x50
     char flag; // 0x60
@@ -159,7 +142,7 @@ struct Request
 {
     virtual void v0();
     virtual void v1();
-    virtual void v2(void *, const struct Callback &, int, int);
+    virtual void v2(void *, const struct Fesl4402Callback &, int, int);
 };
 struct Service
 {
@@ -175,17 +158,17 @@ struct Service
 extern Manager *DAT_00C1D9E4;
 void FUN_00431FA0();
 void FUN_00441B90();
-struct FUN_00441FE0_Class
+struct Fesl4402Class
 {
     void FUN_00441FE0();
     void FUN_00441B90();
 };
-struct FUN_004244C0_Class
+struct Fesl4402ClassA
 {
     void Init();
 };
-typedef void (FUN_00441FE0_Class::*Method)();
-struct Callback
+typedef void (Fesl4402Class::*Method)();
+struct Fesl4402Callback
 {
     void (*a)();
     void *b;
@@ -193,7 +176,7 @@ struct Callback
         Method method;
         int data[4];
     };
-    Callback(FUN_00441FE0_Class *p, Method m)
+    Fesl4402Callback(Fesl4402Class *p, Method m)
     {
         memset(data, 0, sizeof(data));
         a = FUN_00431FA0;
@@ -201,7 +184,7 @@ struct Callback
         method = m;
     }
 };
-struct Buffer
+struct Fesl4402Buffer
 {
     int data[32];
 };
@@ -210,7 +193,7 @@ struct Buffer
 // Finds the matching node in the tree or returns its sentinel.
 
 extern int DAT_00AE5858;
-struct FUN_004424B0
+struct Fesl4402ObjA
 {
     int unk00;
     int unk04;
@@ -218,7 +201,7 @@ struct FUN_004424B0
     int unk0C;
     int unk10;
     int unk14;
-    FUN_004424B0(int a, int b, int c, int d);
+    Fesl4402ObjA(int a, int b, int c, int d);
 };
 
 struct FeslValue
@@ -230,22 +213,22 @@ struct FeslValue
 };
 // Compares the two pairs of signed 64-bit values.
 
-struct Unnamed_00442770_entry
+struct Fesl4402Unnamedentry
 {
     virtual void unk00();
     virtual const char *unk04();
 };
-struct Unnamed_00442770_node
+struct Fesl4402Unnamednode
 {
     virtual void unk00();
-    virtual Unnamed_00442770_entry *unk04();
-    Unnamed_00442770_node *next;
+    virtual Fesl4402Unnamedentry *unk04();
+    Fesl4402Unnamednode *next;
 };
-struct Unnamed_00442770
+struct Fesl4402Unnamed
 {
     char pad0[0x18];
-    Unnamed_00442770_node *head;
-    Unnamed_00442770_entry *FUN_00442770(const char *name);
+    Fesl4402Unnamednode *head;
+    Fesl4402Unnamedentry *FUN_00442770(const char *name);
 };
 // Finds an entry whose name matches the supplied string.
 
@@ -274,8 +257,8 @@ struct FeslList
 // FUNCTION: 0x00440430
 void FeslContainer::Init()
 {
-    Fesl::FeslDate *p = &date;
-    p->FeslDate_Constructor_or_Destructor();
+    FeslRecordList *p = &list;
+    p->FUN_0043A900();
     p->next = p;
     p->prev = p;
 }
@@ -287,7 +270,7 @@ void FeslContext::FUN_00440600(int **out, int *count)
     FUN_0043FB30();
     FUN_0043B6F0();
     *count = (end - begin) / 100;
-    int *result = (int *)Fesl::Allocator::GetInstance()->Allocate(*count * 4, 2);
+    int *result = (int *)Fesl::Allocator::GetInstance()->vf07_Allocate(*count * 4, 2);
     int i = 0;
     for (; i < a.Count(); ++i)
         result[i] = a.At(i)->Get();
@@ -299,9 +282,9 @@ void FeslContext::FUN_00440600(int **out, int *count)
 
 // From src/ThirdParty_Fesl/0x004408B0_FUN_004408B0.cpp
 // FUNCTION: 0x004408B0
-Pair FUN_004408B0_Obj::FUN_004408B0(const Range *key)
+Fesl4402Pair Fesl4402Obj::FUN_004408B0(const Range *key)
 {
-    Pair r;
+    Fesl4402Pair r;
     FUN_00438690_Obj *last = end;
     FUN_00438690_Obj *node = FUN_004388A0(head, last, key, flag10);
     if (node != last)
@@ -330,7 +313,7 @@ Elem *FUN_00440A60(Elem *src, Elem *srcEnd, Elem *dst)
         {
             if (src != dst)
                 dst->FUN_0042A250(src->first, (char *)s[-0x12]);
-            ((Owner *)(d - 15))->FUN_0043C190((const Input *)(s - 15));
+            ((Fesl4402Owner *)(d - 15))->FUN_0043C190((const Input *)(s - 15));
             *d = *s;
             ((Sub50 *)(d + 1))->FUN_0043FD80((Sub50 *)(s + 1));
             *((char *)(d + 5)) = *((char *)(s + 5));
@@ -345,17 +328,17 @@ Elem *FUN_00440A60(Elem *src, Elem *srcEnd, Elem *dst)
 
 // From src/ThirdParty_Fesl/0x00441FE0_FUN_00441FE0.cpp
 // FUNCTION: 0x00441FE0
-void FUN_00441FE0_Class::FUN_00441FE0()
+void Fesl4402Class::FUN_00441FE0()
 {
-    Buffer buffer;
+    Fesl4402Buffer buffer;
     FeslFields fields;
     fields.FUN_00424460((unsigned char *)&buffer, 128);
     DAT_00C1D9E4->v24()->v7(&fields, 0, 0, 0);
-    Method m = &FUN_00441FE0_Class::FUN_00441B90;
+    Method m = &Fesl4402Class::FUN_00441B90;
     Service *service = DAT_00C1D9E4->v24();
     Request *req = service->v0();
-    req->v2(&fields, Callback(this, m), 0, 10000);
-    ((FUN_004244C0_Class *)&fields)->Init();
+    req->v2(&fields, Fesl4402Callback(this, m), 0, 10000);
+    ((Fesl4402ClassA *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x00442550_FUN_00442550.cpp

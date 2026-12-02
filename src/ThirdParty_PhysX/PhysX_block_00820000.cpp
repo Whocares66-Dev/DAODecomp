@@ -1,88 +1,82 @@
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+// Controller headers depend on NxPhysics.h types being defined first.
+#include <NxBoxController.h>
+#include <NxCapsuleController.h>
 
-class NxControllerDesc
+namespace
 {
-  public:
-    virtual bool isValid() const;
-    int pad0[10];
-    float slopeLimit;
-    float skinWidth;
-    float stepOffset;
-};
-
-struct NxBoxControllerDesc
+struct NxUserAllocatorInstantiator : public NxUserAllocator
 {
-    int pad0[2];
-    int unk08;
-    int pad0C;
-    double unk10;
-    double unk18;
-    double unk20;
-    int unk28;
-    float unk2C;
-    float unk30;
-    float unk34;
-    int unk38;
-    int unk3C;
-    int unk40;
-    int pad44;
-    float unk48;
-    float unk4C;
-    float unk50;
-    void vfunction2();
-};
-
-void operator delete(void *) throw();
-
-class NxUserRaycastReport
-{
-  public:
-    virtual ~NxUserRaycastReport()
+    virtual void *mallocDEBUG(size_t, const char *, int)
+    {
+        return 0;
+    }
+    virtual void *malloc(size_t)
+    {
+        return 0;
+    }
+    virtual void *realloc(void *, size_t)
+    {
+        return 0;
+    }
+    virtual void free(void *)
     {
     }
-    NxUserRaycastReport *DeletingDestructor(unsigned char flags);
 };
 
-// From src/ThirdParty_PhysX/0x00820EE0_FUN_00820EE0.cpp
+struct NxUserRaycastReportInstantiator : public NxUserRaycastReport
+{
+    NxUserRaycastReportInstantiator()
+    {
+    }
+    virtual ~NxUserRaycastReportInstantiator()
+    {
+    }
+    virtual bool onHit(const NxRaycastHit &)
+    {
+        return false;
+    }
+};
+
+struct NxJointDescInstantiator : public NxJointDesc
+{
+    NxJointDescInstantiator() : NxJointDesc(NX_JOINT_PRISMATIC)
+    {
+    }
+};
+
+struct NxEffectorDescInstantiator : public NxEffectorDesc
+{
+    NxEffectorDescInstantiator() : NxEffectorDesc(NX_EFFECTOR_SPRING_AND_DAMPER)
+    {
+    }
+};
+} // namespace
+
+// FUNCTION: 0x00818770 NxUserAllocator::mallocDEBUG
+// FUNCTION: 0x00818790 NxUserAllocator::malloc
 // FUNCTION: 0x00820EE0 NxControllerDesc::isValid
-bool NxControllerDesc::isValid() const
+// FUNCTION: 0x00820F70 NxBoxControllerDesc::setToDefault
+// FUNCTION: 0x00821990 NxCapsuleControllerDesc::isValid
+// FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
+// FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
+// FUNCTION: 0x008316D0 NxJointDesc::setToDefault
+// FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
+// FUNCTION: 0x00837750 NxEffectorDesc::setToDefault
+void InstantiatePhysXInlineMethods()
 {
-    if (slopeLimit < 0.0f)
-        return false;
-    if (stepOffset < 0.0f)
-        return false;
-    if (skinWidth < 0.0f)
-        return false;
-    return true;
-}
-
-// From src/ThirdParty_PhysX/0x00820F70_FUN_00820F70.cpp
-// FUNCTION: 0x00820F70
-void NxBoxControllerDesc::vfunction2()
-{
-    unk2C = 0.7070000171661377f;
-    unk08 = 0;
-    unk30 = 0.10000000149011612f;
-    unk28 = 1;
-    unk38 = 0;
-    unk40 = 0;
-    unk34 = 0.5f;
-    unk3C = 0;
-    unk20 = 0.0;
-    unk18 = 0.0;
-    unk10 = 0.0;
-    unk48 = 0.5f;
-    unk4C = 1.0f;
-    unk50 = 0.5f;
-}
-
-// From src/ThirdParty_PhysX/0x008221F0_FUN_008221F0.cpp
-// FUNCTION: 0x008221F0
-NxUserRaycastReport *NxUserRaycastReport::DeletingDestructor(unsigned char flags)
-{
-    this->NxUserRaycastReport::~NxUserRaycastReport();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
+    NxUserAllocatorInstantiator allocator;
+    NxUserRaycastReportInstantiator raycastReport;
+    NxJointDescInstantiator jointDesc;
+    NxEffectorDescInstantiator effectorDesc;
+    NxBoxControllerDesc boxDesc;
+    NxCapsuleControllerDesc capsuleDesc;
+    boxDesc.setToDefault();
+    (void)boxDesc.isValid();
+    (void)capsuleDesc.isValid();
+    jointDesc.setToDefault();
+    effectorDesc.setToDefault();
 }

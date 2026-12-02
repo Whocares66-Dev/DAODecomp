@@ -5,11 +5,11 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
   public:
     ShowCraftingGUIMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        craftingSkillId = 0;
     }
     ShowCraftingGUIMessage(const ShowCraftingGUIMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        craftingSkillId = other.craftingSkillId;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -29,6 +29,6 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int craftingSkillId;
     static void *Create();
 };

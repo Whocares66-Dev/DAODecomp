@@ -146,6 +146,25 @@ void EffectList::CollectMatchingEffects(void *out, int type, unsigned char inclu
     }
 }
 
+// From src/Game/0x00A64A80_EffectList_CollectEffectsMatchingPattern.cpp
+// FUNCTION: 0x00A64A80
+void EffectList::CollectEffectsMatchingPattern(void *out, void *patternArg)
+{
+    std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
+    EffectMatcherVector *pattern = static_cast<EffectMatcherVector *>(patternArg);
+    for (unsigned int i = 0; i < EffectArray(this).size(); ++i)
+    {
+        CGameEffect **elem = EffectArray(this).GetOrDefault(i);
+        if (*elem != 0)
+        {
+            if (pattern->MatchesAll(*elem))
+            {
+                outEffects->push_back(*EffectArray(this).GetOrDefault(i));
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00A64B10
 void EffectList::ReadFromSave(void *resGffArg, void *parentStructArg, void *blockRefArg)
 {
@@ -200,7 +219,7 @@ void EffectList::ReadFromSave(void *resGffArg, void *parentStructArg, void *bloc
                     resGff->GetListElement(&elem, list, index);
                     effect = new CGameEffect(0);
                     emptyBlock.block = 0;
-                    emptyBlock.unk4 = 0;
+                    emptyBlock.blockOffset = 0;
                     emptyBlock.offset = 0;
                     effect->ReadFromSave(resGff, (unsigned int)&elem, &emptyBlock);
                     AddEffect(effect);

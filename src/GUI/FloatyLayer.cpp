@@ -64,52 +64,20 @@ template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
 {
     return size() == 0;
 }
-template <> inline __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<float>::push_back(const float &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<const wchar_t *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
-template <>
-inline __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](const unsigned int &_Keyval)
-{
-    iterator _Where = this->lower_bound(_Keyval);
-    if (_Where == this->end() || this->comp(_Keyval, _Key(_Where._Mynode())))
-        _Where = this->insert(_Where, value_type(_Keyval, 0));
-    return ((*_Where).second);
-}
+template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
+template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
+template __declspec(noinline) void std::vector<const wchar_t *>::_Tidy();
+template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
+    const unsigned int &_Keyval);
 
 static __forceinline float FloatyX(const Floaty *f)
 {
-    return f->unk40.x;
+    return f->stagePositionAndDistance.x;
 }
 static __forceinline float FloatyY(const Floaty *f)
 {
-    return f->unk40.y;
+    return f->stagePositionAndDistance.y;
 }
 
 template <class T> static __forceinline bool VecEmpty(const ECBase::ECDynArray<T> &v)
@@ -264,7 +232,7 @@ bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
-        if (f->unk10 == owner && f->IsKind(2) && f->HasStyle(4))
+        if (f->targetObject == owner && f->IsKind(2) && f->HasStyle(4))
             return true;
     }
     return false;
@@ -278,7 +246,7 @@ unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type)
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
-        if (reinterpret_cast<unsigned int>(f->unk10) == objectId && f->IsKind(type))
+        if (reinterpret_cast<unsigned int>(f->targetObject) == objectId && f->IsKind(type))
             ++count;
     }
     return count;
@@ -294,9 +262,9 @@ void FloatyLayer::ReleaseFloaty(void *floatyRef)
         f->QueueDestroy();
         (*(Floaty **)floatyRef)->Init(false, 0, 0);
         Floaty *g = *(Floaty **)floatyRef;
-        int kind = g->unk28;
-        g->unk28 = 0;
-        (*(Floaty **)floatyRef)->unk20 = 1;
+        int kind = g->poolKind;
+        g->poolKind = 0;
+        (*(Floaty **)floatyRef)->pendingRemoval = 1;
         switch (kind)
         {
         case 1:
@@ -366,7 +334,7 @@ Floaty *FloatyLayer::CreateFloaty(int kind)
         break;
     }
     if (floaty != 0)
-        floaty->unk28 = kind;
+        floaty->poolKind = kind;
     return floaty;
 }
 
@@ -415,7 +383,7 @@ void FloatyLayer::Update()
             Floaty *f = MValue(floaties, it);
             if (f->IsKind(2))
             {
-                CGameObject *obj = (CGameObject *)f->unk10;
+                CGameObject *obj = (CGameObject *)f->targetObject;
                 messageCounts.entries[obj->CGameObject_data.Get()]++;
             }
         }
@@ -428,15 +396,15 @@ void FloatyLayer::Update()
 
             if (!g_floatyBatchCreateIDs.VectorContains(id))
             {
-                if (f->unk28 != 0 && f->unk14 > 0 && !f->unk20)
+                if (f->poolKind != 0 && f->floatyId > 0 && !f->pendingRemoval)
                 {
                     f->Update(g_clientExoApp->worldTimer->GetDeltaSeconds());
                 }
-                if (f->unk20)
+                if (f->pendingRemoval)
                 {
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->unk10;
+                        CGameObject *obj = (CGameObject *)f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                     RemoveFloaty(id);
@@ -446,12 +414,12 @@ void FloatyLayer::Update()
                     unsigned int offset = 0;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->unk10;
+                        CGameObject *obj = (CGameObject *)f->targetObject;
                         offset = messageCounts.entries[obj->CGameObject_data.Get()];
                     }
-                    if (f->unk21 || offset != (unsigned int)f->unk24)
+                    if (f->stagePositionChanged || offset != (unsigned int)f->lastStackOffset)
                     {
-                        float dist = f->unk40.z;
+                        float dist = f->stagePositionAndDistance.z;
                         float distScale = CalcDistanceScale(dist);
                         float nearScale = CalcNearScale(dist);
                         unk20.push_back(*(void *const *)&id);
@@ -462,10 +430,10 @@ void FloatyLayer::Update()
                         unk30.push_back(nearScale);
                         unk40.push_back(offset);
                     }
-                    f->unk24 = (int)offset;
+                    f->lastStackOffset = (int)offset;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->unk10;
+                        CGameObject *obj = (CGameObject *)f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                 }
@@ -661,7 +629,7 @@ void FloatyLayer::SignalDamage(CCObject *owner)
     unsigned int id;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
-        if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(5))
+        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(5))
         {
             id = floaties.Key(i);
             if (id != 0)
@@ -683,7 +651,7 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
     FloatyMap::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
-        if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(3))
+        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(3))
         {
             unsigned int id = floaties.Key(i);
             if (id > 0)
@@ -698,5 +666,20 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
         Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
         if (floaty != 0)
             floaty->SetIcon(static_cast<const std::wstring *>(icon));
+    }
+}
+
+// FUNCTION: 0x0063DD70
+void FloatyLayer::EraseAllWithValue(CCObject *owner)
+{
+    Map<unsigned int, Floaty *>::Iterator it;
+    floaties.Begin(it);
+    while (it.valid)
+    {
+        unsigned int id = floaties.Key(it);
+        Floaty *floaty = floaties.Value(it);
+        floaties.Next(it);
+        if (floaty && floaty->targetObject == owner)
+            RemoveFloaty(id);
     }
 }

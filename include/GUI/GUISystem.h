@@ -39,7 +39,7 @@ class GUISystem : public IGUISystem
     virtual int RegisterClass();                                        // slot 2
     virtual void RegisterMessageHandlers();                             // slot 3
     virtual bool Initialize(void *arg);                                 // slot 5
-    virtual void vf18();                                                // slot 6
+    virtual bool vf18();                                                // slot 6
     virtual void Shutdown();                                            // slot 7
     virtual void Update(float a, float b, bool paused);                 // slot 8
     virtual void SetGuiVisible(bool visible);                           // slot 11

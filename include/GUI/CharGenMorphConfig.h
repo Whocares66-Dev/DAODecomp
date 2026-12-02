@@ -32,8 +32,7 @@ class CharGenMorphConfig
                                              const wchar_t **atts); // 0x00802260
     static void __cdecl EndElementCallback(void *userData,
                                            const wchar_t *name); // 0x007FFA60
-    static int __cdecl LookupKeyword(const KeywordEntry *entries, int count,
-                                     const wchar_t *key); // 0x007FFD70
+    // 0x007FFD70 LookupKeyword is file-local static in CharGenMorphConfigElements.cpp.
 
     ECBase::ECDynArray<unsigned int> ptrs0;               // +0x00
     ECBase::ECDynArray<ECBase::ECString> headPresets[6];  // +0x10

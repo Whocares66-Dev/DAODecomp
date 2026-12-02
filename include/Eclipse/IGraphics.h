@@ -12,6 +12,11 @@ namespace ECBase
 class ECString;
 }
 
+namespace Multithreading
+{
+template <class T> class SynchSafePointer;
+}
+
 class IGameRenderOperation;
 class GFxMovieView;
 namespace Graphics
@@ -85,7 +90,8 @@ class IGraphics
     virtual void *GetMoviePlayer() = 0;
     virtual void ForwardToRenderers(void *x) = 0;
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer() = 0;
-    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer, int rect) = 0;
+    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
+                             const Multithreading::SynchSafePointer<int> &renderTarget) = 0;
     virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie) = 0;
     virtual void MarkMixGuiMoviesDirty() = 0;
     virtual bool GetFlag_0xCB() = 0;
