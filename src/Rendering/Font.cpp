@@ -4,6 +4,7 @@
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include <new>
 #include "VC8StringOperations.h"
+#include "XMLParser2/IXMLParser.h"
 template <> std::wstring &std::wstring::append(const wchar_t *);
 #undef DrawText
 
@@ -12,23 +13,16 @@ namespace Graphics
 void *GetSubmitDriver();
 }
 
-class XMLParserBase
-{
-  public:
-    virtual ~XMLParserBase();
-    virtual void Parse();
-};
-
 extern int DAT_00af046c;
 
 namespace XMLParser2
 {
-void __cdecl DestroyXMLParser(XMLParserBase *parser);
+void __cdecl DestroyXMLParser(XMLParser2::IXMLParser *parser);
 }
 
 namespace XMLParser2
 {
-void *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 }
 
 extern wchar_t *DAT_00C3190C;
@@ -139,7 +133,7 @@ void GraphicsStructures::Font::LoadDefinition()
     Resources res = Resources::Find(&name, DAT_00af046c);
     if (res.resource != 0)
     {
-        XMLParserBase *parser = (XMLParserBase *)XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         FontBuilderStorage builder(parser, this);
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);

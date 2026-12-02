@@ -1,31 +1,13 @@
 #include "Renderer/ADClassAffinity.h"
-
-namespace Graphics
-{
-class MaterialObjectInstance
-{
-  public:
-    unsigned long long GetCategories();
-};
-} // namespace Graphics
-
-class ADNodeBase
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 // From src/Rendering/0x0046E290_Renderer_ADClassAffinity_Matches.cpp
 // FUNCTION: 0x0046E290
 bool Renderer::ADClassAffinity::Matches(void *node)
 {
-    Graphics::MaterialObjectInstance *m = ((ADNodeBase *)node)->GetMaterial();
+    Graphics::MaterialObjectInstance *m =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)node)->GetMaterialInstance();
     if (m != 0)
     {
         if ((m->GetCategories() & mask) != 0)

@@ -1,18 +1,6 @@
 #include "Physics/PhysicsControllerBox.h"
 #include "Physics/PhysicsScene.h"
-
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void Lock(int a);
-    virtual void Unlock();
-    static PhysicsManager *Get();
-};
-} // namespace Physics
+#include "Physics/PhysicsManager.h"
 
 namespace Physics
 {

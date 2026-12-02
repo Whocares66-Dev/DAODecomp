@@ -16,6 +16,7 @@ class MaterialSemantic : public IMemoryFootprint
     virtual void GetMemoryFootprint(int *, int *);
     __int64 GetCategories();
     MaterialTechnique *GetTechnique();
+    int GetId(); // 0x004F6A90 (folded getter of +0x3C)
     void SetTechniqueTree(MaterialLogicBlock *tree);
     void SelectTechnique();
     void NotifyPasses(void *);

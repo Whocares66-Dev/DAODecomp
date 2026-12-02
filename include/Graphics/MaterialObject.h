@@ -54,6 +54,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     void Load();                                                           // 0x00502CD0
     void ClearParameters();                                                // 0x00501A50
     int GetResourceContext();                                              // 0x004FE900
+    void SetName(const ECBase::ECString &name); // 0x0057F630 (folded string assign into +0x1C)
     const ECBase::ECString &GetName();                                     // 0x004FE8F0
     ECBase::ECDynArray<MaterialTextureDeclaration> *GetDeclaredTextures(); // 0x004FE910
     void AddTextureRequest(const ECBase::ECString &name,

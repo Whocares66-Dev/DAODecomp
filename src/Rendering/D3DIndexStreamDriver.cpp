@@ -5,11 +5,6 @@ namespace ECMemory
 void Free(void *p);
 }
 
-template <class T> __forceinline T &At(const void *self, int off)
-{
-    return *(T *)((char *)self + off);
-}
-
 // From
 // src/Rendering/0x0086A220_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
 // FUNCTION: 0x0086A220
@@ -53,21 +48,20 @@ D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
 // FUNCTION: 0x0086FF90
 void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
 {
-    if (At<unsigned char>(this, 0x2c) != 0)
+    if (lost)
     {
-        At<unsigned char>(this, 0x2c) = 0;
+        lost = false;
         IDirect3DIndexBuffer9 *ib = 0;
-        target->CreateIndexBuffer(At<unsigned>(this, 0x1c), At<unsigned>(this, 0x38),
-                                  (D3DFORMAT)At<unsigned>(this, 0x20), D3DPOOL_DEFAULT, &ib, 0);
-        if (At<void *>(this, 0x3c) != 0 && ib != 0)
+        target->CreateIndexBuffer(length, usage, (D3DFORMAT)format, D3DPOOL_DEFAULT, &ib, 0);
+        if (shadowCopy != 0 && ib != 0)
         {
             void *data = 0;
             ib->Lock(0, 0, &data, 0);
-            memcpy(data, At<void *>(this, 0x3c), At<unsigned>(this, 0x1c));
+            memcpy(data, shadowCopy, length);
             ib->Unlock();
-            At<unsigned char>(this, 0x18) = 0;
+            t.flag = false;
         }
-        At<IDirect3DIndexBuffer9 *>(this, 0x34) = ib;
+        indexBuffer = ib;
     }
 }
 

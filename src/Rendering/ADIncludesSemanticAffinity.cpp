@@ -1,16 +1,8 @@
 #include "ECBase/ECString.h"
 #include "Renderer/ADIncludesSemanticAffinity.h"
 #include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
-#include "MaterialObjectRef.h"         // verified class header (tools/adopt.py)
-
-namespace Graphics
-{
-class MaterialObjectInstance
-{
-  public:
-    bool HasSemanticAffinity(int affinity);
-};
-} // namespace Graphics
+#include "Graphics/MaterialObjectInstance.h"
+#include "MaterialObjectRef.h" // verified class header (tools/adopt.py)
 
 class ADNodeBase
 {
