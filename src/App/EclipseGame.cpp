@@ -517,6 +517,17 @@ bool EclipseGame::InitializeOnlineFeatures()
     return GetOnlineFeatures()->Initialize(const_cast<char *>(OnlineFeatures::GetLocaleLanguageCode()));
 }
 
+// the character at offset, the terminator past the end (CAppearance::VariationModelName
+// and CharGenMorphConfig::HandleElement call it)
+// NONMATCHING: 33 bytes differ; size kept in a register (exe: compared and reloaded from memory), pointer add folded into lea
+// FUNCTION: 0x00403E00
+wchar_t &ECBase::ECString::_Ptr_at_clamped(unsigned int offset)
+{
+    if (offset > size())
+        offset = size();
+    return _Myptr()[offset];
+}
+
 // FUNCTION: 0x00403E30
 void EclipseGame::Restart(bool restart)
 {
