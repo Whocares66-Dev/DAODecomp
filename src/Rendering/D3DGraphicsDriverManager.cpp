@@ -15,7 +15,7 @@ using Graphics::DisplayModeEntry;
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
 template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
+template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
 template <> std::vector<D3DMULTISAMPLE_TYPE>::vector(const std::vector<D3DMULTISAMPLE_TYPE> &);
 template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 

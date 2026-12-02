@@ -82,7 +82,7 @@ inline Resources::~Resources()
 }
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
-template <> std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
+template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
 template <>
 __forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
 {

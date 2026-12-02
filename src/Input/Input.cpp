@@ -18,7 +18,7 @@ extern CRules *g_rules;
 
 // The executable calls this instantiation out of line.
 template <> void std::list<unsigned int>::push_back(const unsigned int &);
-template <> unsigned int &std::list<unsigned int>::front();
+template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
 template <> __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);

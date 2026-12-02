@@ -5,7 +5,7 @@ typedef Map<int, int>::Tree IntTree;
 
 template <> OwnedVectorTree::_Nodeptr OwnedVectorTree::_Buynode();
 template <> IntTree::_Nodeptr IntTree::_Buynode();
-template <> OwnedVectorTree::iterator OwnedVectorTree::erase(iterator, iterator);
+template __declspec(noinline) OwnedVectorTree::iterator OwnedVectorTree::_Mybase::erase(iterator, iterator);
 template <> IntTree::iterator IntTree::erase(iterator, iterator);
 template <> void IntTree::_Erase(_Nodeptr);
 

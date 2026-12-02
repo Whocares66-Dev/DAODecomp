@@ -2,7 +2,7 @@
 #include "AnimBase.h"
 
 // the exe calls resize(n) out of line (0x007F4CC0)
-template <> void std::vector<AnimWeightRequests::Request>::resize(size_type);
+template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
 
 __forceinline double MaxWeight(double a, double b)
 {

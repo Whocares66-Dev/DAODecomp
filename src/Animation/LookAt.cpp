@@ -1,6 +1,6 @@
 #include <list>
 
-template <> unsigned int &std::list<unsigned int>::front();
+template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
 
 #include "LookAt.h"
 #include <xmmintrin.h>

@@ -41,7 +41,7 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECS
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
 template <> void std::vector<ECBase::ECString>::resize(size_type count);
 template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int index);
-template <> void std::vector<TintBlock>::push_back(const TintBlock &value);
+template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 

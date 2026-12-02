@@ -16,7 +16,7 @@ extern CRules *g_rules;
 
 // The command queue's push_front (0x0073CCD0) and push_back (0x00698C30) are
 // out of line in the exe.
-template <> void std::list<Command *>::push_front(Command *const &);
+template __declspec(noinline) void std::list<Command *>::push_front(Command *const &);
 template <> void std::list<Command *>::push_back(Command *const &);
 
 // FUNCTION: 0x0073CD10

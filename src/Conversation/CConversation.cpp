@@ -73,7 +73,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 
 extern const unsigned int DAT_00AF046C;
 
-template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
+template __declspec(noinline) void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
 
 struct PlotGuidLocals
 {

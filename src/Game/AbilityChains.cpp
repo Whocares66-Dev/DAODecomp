@@ -334,7 +334,7 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 typedef ECBase::ECDynArray<Elem8> ChainEntries;
 template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int);
 template <> bool ChainEntries::Contains(const Elem8 &);
-template <> void std::vector<Elem8>::push_back(const Elem8 &);
+template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &);
 template <> unsigned int std::vector<Elem8>::size() const;
 
 static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)

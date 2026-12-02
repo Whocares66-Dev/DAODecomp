@@ -53,9 +53,9 @@ typedef EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue ParameterVa
 
 typedef std::map<ECBase::ECString, ParameterValue> ParameterMap;
 
-template <> ParameterMap::_Nodeptr ParameterMap::_Mybase::_Buynode();
+template __declspec(noinline) ParameterMap::_Nodeptr ParameterMap::_Mybase::_Buynode();
 
-template <> ParameterMap::iterator ParameterMap::_Mybase::erase(iterator, iterator);
+template __declspec(noinline) ParameterMap::iterator ParameterMap::_Mybase::erase(iterator, iterator);
 
 // From
 // src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp

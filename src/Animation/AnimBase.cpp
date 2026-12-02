@@ -139,7 +139,7 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
 
 namespace std
 {
-template <>
+template __declspec(noinline)
 void _Tree<_Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
 
 template <>

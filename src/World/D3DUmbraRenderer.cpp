@@ -5,9 +5,9 @@
 template <>
 std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::vector(
     std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::size_type);
-template <>
+template __declspec(noinline)
 void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(const D3DDriver::D3DUmbraRenderer::DebugLine &);
-template <> bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
+template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::_Tidy();
 

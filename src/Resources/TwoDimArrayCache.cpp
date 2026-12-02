@@ -10,7 +10,7 @@ typedef stdext::_Hash<stdext::_Hmap_traits<unsigned int, EntryPtr, ECBase::ECHas
 namespace std
 {
 template <> list<EntryPtr>::size_type list<EntryPtr>::size() const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
-template <> EntryPtr &list<EntryPtr>::front();                      // 0x00697BF0
+template __declspec(noinline) EntryPtr &list<EntryPtr>::front();                      // 0x00697BF0
 template <> void list<EntryPtr>::push_back(const EntryPtr &value);  // 0x00698C30
 } // namespace std
 namespace stdext

@@ -56,7 +56,7 @@ template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
 {
 }
 
-template <> void std::vector<Elem8>::push_back(const Elem8 &value);
+template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
 
 template <> std::pair<std::list<Command *>::iterator, bool>::pair();
 

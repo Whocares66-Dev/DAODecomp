@@ -2,7 +2,7 @@
 #include "ECResMan/ResMan.h"
 #include "WStringMap.h"
 
-template <> int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
+template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
 
 extern WStringMap<int> g_rimRefCounts;
 
