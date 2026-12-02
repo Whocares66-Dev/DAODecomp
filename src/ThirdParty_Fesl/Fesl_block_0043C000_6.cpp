@@ -1,12 +1,5 @@
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int x[2];
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct FeslStorage
 {
     FeslStorage *FUN_0042A250(char *first, char *last);
