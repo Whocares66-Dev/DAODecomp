@@ -1,6 +1,40 @@
-#include "GraphicsStructures/ObjectNodePointLight.h"
+// The original translation unit of the object 0x0053CC50..0x0053D4E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "CRoom.h"
+
+// The exe calls the 4-byte element's At out of line here (0x005B74E0).
+template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
+
+#include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
+
+namespace Math
+{
+float __cdecl FastSqrt(float x);
+
+}
+
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
+
+static __forceinline double AbsSum2(float a, float b)
+{
+    return (float)fabs(a) + (float)fabs(b);
+}
+
+// From
+// src/Rendering/0x0053CC50_GraphicsStructures_ObjectNodeLight_ObjectNodeLight.cpp
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053CC50
+ObjectNodeLight::~ObjectNodeLight()
+{
+}
+
+} // namespace GraphicsStructures
 
 // From
 // src/Rendering/0x0053CCA0_GraphicsStructures_ObjectNodePointLight_ObjectNodePointLight.cpp
@@ -15,6 +49,27 @@ GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, Object
 // FUNCTION: 0x0053CD60
 GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 {
+}
+
+// From src/Rendering/0x0053CD90_GraphicsStructures_ObjectNodeLight_Color.cpp
+// FUNCTION: 0x0053CD90
+void GraphicsStructures::ObjectNodeLight::Color(float *out)
+{
+    if (useVariationTint == 0)
+    {
+        const float *color = reinterpret_cast<const float *>(this + 1);
+        *(int *)&out[0] = *(const int *)&color[0];
+        *(int *)&out[1] = *(const int *)&color[1];
+        *(int *)&out[2] = *(const int *)&color[2];
+        *(int *)&out[3] = *(const int *)&color[3];
+        return;
+    }
+    float *t = &owner->variationTint.x;
+    const float *color = reinterpret_cast<const float *>(this + 1);
+    out[0] = color[0] * t[0];
+    out[1] = color[1] * t[1];
+    out[2] = color[2] * t[2];
+    out[3] = color[3] * t[3];
 }
 
 // From
@@ -43,6 +98,53 @@ void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
 }
 
 // From
+// src/Rendering/0x0053CEC0_GraphicsStructures_ObjectNodeLightProbe_ObjectNodeLightProbe.cpp
+// FUNCTION: 0x0053CEC0
+GraphicsStructures::ObjectNodeLightProbe::ObjectNodeLightProbe(Object *owner, ObjectNodeBlueprint *blueprint)
+    : GraphicsStructures::ObjectNodeLight(owner, blueprint)
+{
+}
+
+// From
+// src/Rendering/0x0053CF40_GraphicsStructures_ObjectNodeLightProbe_ObjectNodeLightProbe.cpp
+// FUNCTION: 0x0053CF40
+GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
+{
+}
+
+// From
+// src/Rendering/0x0053CF70_GraphicsStructures_ObjectNodeAmbientLight_ObjectNodeAmbientLight.cpp
+// FUNCTION: 0x0053CF70
+GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object *owner, ObjectNodeBlueprint *blueprint)
+    : GraphicsStructures::ObjectNodeLight(owner, blueprint)
+{
+}
+
+// From
+// src/Rendering/0x0053D010_GraphicsStructures_ObjectNodeAmbientLight_ObjectNodeAmbientLight.cpp
+// FUNCTION: 0x0053D010
+GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
+{
+}
+
+// From
+// src/Rendering/0x0053D040_GraphicsStructures_ObjectNodeAmbientLight_Score.cpp
+// FUNCTION: 0x0053D040
+void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *position, float size, int room,
+                                                       int otherRoom)
+{
+    struct
+    {
+        float x, y, z, w;
+    } c;
+    c.x = 0.0f;
+    c.y = 0.0f;
+    c.z = 0.0f;
+    ((GraphicsStructures::ObjectNodeLight *)this)->Color(&c.x);
+    this->score = (AbsSum2(c.x, c.y) + (float)fabs(c.z)) / 3.0;
+}
+
+// From
 // src/Rendering/0x0053D0E0_GraphicsStructures_ObjectNodePointLight_SetRadius.cpp
 // FUNCTION: 0x0053D0E0
 void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
@@ -55,6 +157,56 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
     }
     this->radius = radius;
 }
+
+template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
+{
+    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
+}
+
+// From src/Rendering/0x0053D150_GraphicsStructures_ObjectNodeLight_SetRoom.cpp
+// FUNCTION: 0x0053D150
+void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
+{
+    CRoom *r = (CRoom *)roomArg;
+    int id = -1;
+    if (r)
+        id = r->roomId;
+    roomId = id;
+    room = r;
+    ECBase::ECDynArray<ObjectNode *> &nodes = children;
+    for (ObjectNode **it = nodes.Begin(); it != RangeEnd(nodes); ++it)
+        (*it)->SetRoom(r);
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053D210
+bool ObjectNodeLight::PassesRoomTest(int roomId)
+{
+    CRoom *currentRoom;
+    if (roomId != -1)
+    {
+        currentRoom = room;
+        if (currentRoom != 0)
+        {
+            if (roomId == this->roomId)
+                return true;
+            ECBase::ECDynArray<int> &list = currentRoom->lightVisList;
+            unsigned int count = list.Count();
+            if (count == 0)
+                return false;
+            if (count == 1)
+            {
+                if (*(int *)list.At(0) == -1)
+                    return true;
+            }
+            return list.VectorContains(roomId) ? true : false;
+        }
+    }
+    return true;
+}
+
+} // namespace GraphicsStructures
 
 // This body matches Math_Funcs.cpp. Seeing it in this TU lets VC8 reload center
 // after GetPosition while keeping the square root call out of line.
@@ -109,4 +261,36 @@ void GraphicsStructures::ObjectNodePointLight::Score(const Math::Vector4f *cente
     {
         score = (float)((reach - distance) * Math::ReciprocalNR(reach)) * ((float)fabs((double)intensity) * brightness);
     }
+}
+
+// From
+// src/Rendering/0x0053D3E0_GraphicsStructures_ObjectNodeLightProbe_Score.cpp
+// FUNCTION: 0x0053D3E0
+void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *center, float unused, int roomA, int roomB)
+{
+    if (!PassesRoomTest(roomA))
+    {
+        if (roomB == -1 || !PassesRoomTest(roomB))
+        {
+            score = 0.0f;
+            return;
+        }
+    }
+    Math::Vector4f d;
+    Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    GetPosition(&v.x);
+    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(&center->x)));
+    float s = Math::FastSqrt((d.x * d.x + d.y * d.y) + d.z * d.z);
+    if (s == 0.0f)
+    {
+        s = 9.999999747378752e-06f;
+    }
+    float r;
+    __m128 t = _mm_load_ss(&s);
+    _mm_store_ss(&r, _mm_rcp_ss(t));
+    r = (float)((2.0 - r * s) * r);
+    score = r;
 }
