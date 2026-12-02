@@ -217,14 +217,6 @@ void *FUN_009B5C70(int index)
     return PTR_DAT_00C1A930[index];
 }
 
-// From src/ThirdParty_Scaleform/0x009B5D70_FUN_009B5D70.cpp
-// FUNCTION: 0x009B5D70
-FUN_009B5D70::FUN_009B5D70(RefCounted *value)
-{
-    unk0 = value;
-    ++value->refCount;
-}
-
 // From src/ThirdParty_Scaleform/0x009B6310_FUN_009B6310.cpp
 // FUNCTION: 0x009B6310
 bool GASArrayObject::FUN_009B6310(Value *value, char ***key)

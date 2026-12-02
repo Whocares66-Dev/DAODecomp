@@ -104,22 +104,6 @@ static __forceinline void Swap(GASValue *&a, GASValue *&b)
 // Sorts the array by the supplied fields, using insertion sort for small
 // partitions.
 
-// From src/ThirdParty_Scaleform/0x009B69D0_FUN_009B69D0.cpp
-// FUNCTION: 0x009B69D0
-void __fastcall FUN_009B69D0(ArrayStorage *self, void *, int index, int count)
-{
-    int oldSize = self->array.Size;
-    GArrayDataBase<int> *a = &self->array;
-    a->Resize(oldSize + count);
-    if (oldSize)
-    {
-        for (int i = self->array.Size - 1; i >= index + count; --i)
-            a->Data[i] = a->Data[i - count];
-    }
-    for (int i = 0; i < count; ++i)
-        a->Data[index + i] = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009B7C30_FUN_009B7C30.cpp
 // FUNCTION: 0x009B7C30
 void FUN_009B7C30(Array *a, Context context, int end)

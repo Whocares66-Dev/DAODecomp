@@ -114,27 +114,6 @@ void Collection::FUN_009B6780(const Collection &other)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009B6A50_FUN_009B6A50.cpp
-// FUNCTION: 0x009B6A50
-void GArrayOwner::FUN_009B6A50()
-{
-    if (items.Size != 0)
-    {
-        GArrayDataBase<unsigned int *> *arr = &items;
-        GArrayElem *e = (GArrayElem *)*arr->Data;
-        if (e)
-        {
-            if (e->kind >= 5)
-                e->FUN_00983360();
-            GMemory::Free(e);
-        }
-        for (unsigned int i = 1; i < items.Size; i++)
-            arr->Data[i - 1] = arr->Data[i];
-        arr->Data[items.Size - 1] = 0;
-        arr->Resize(items.Size - 1);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009B6D50_FUN_009B6D50.cpp
 // FUNCTION: 0x009B6D50
 bool GASObject::FUN_009B6D50(Ctx *ctx, GASValue *key, GASValue *value, StrNode *node)

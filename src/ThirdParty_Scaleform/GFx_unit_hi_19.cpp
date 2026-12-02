@@ -48,29 +48,6 @@ typedef struct
     GArrayDataBase<Value *> array;
     void FUN_009B67F0(int);
 } Object;
-// Resizes an array of values, releasing removed entries and clearing new
-// entries.
-// From src/ThirdParty_Scaleform/0x009B67F0_FUN_009B67F0.cpp
-// FUNCTION: 0x009B67F0
-void Object::FUN_009B67F0(int n)
-{
-    if (n < 0)
-        n = 0;
-    unsigned old = array.Size;
-    for (unsigned i = n; i < old; ++i)
-    {
-        Value *p = array.Data[i];
-        if (p)
-        {
-            if (p->type >= 5)
-                p->FUN_00983360();
-            GMemory::Free(p);
-        }
-    }
-    array.Resize(n);
-    for (unsigned i = old; i < (unsigned)n; ++i)
-        array.Data[i] = 0;
-}
 
 #include <new>
 struct GASArrayObject

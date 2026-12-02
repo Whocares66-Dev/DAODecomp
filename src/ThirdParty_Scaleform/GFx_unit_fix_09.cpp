@@ -489,16 +489,6 @@ struct Owner
     }
     void FUN_009B5ED0();
 };
-// Copies each non-null item into a newly allocated object.
-// FUNCTION: 0x009B5ED0
-void Owner::FUN_009B5ED0()
-{
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        if (At(i))
-            At(i) = new GASValue(*At(i));
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x009B6230_FUN_009B6230.cpp
 class GASArrayObject : public GASObject
