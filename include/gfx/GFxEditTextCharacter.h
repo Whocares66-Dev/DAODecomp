@@ -28,6 +28,9 @@ class GFxEditTextCharacter : public GASTextField
         TextDocumentListener(); // 0x00920870
 
         void FUN_00927F90(GFxTextDocView &view);                    // 0x00927F90
+        virtual bool View_OnLineFormat(GFxTextDocView &view,
+                                       GFxTextDocView::LineFormatDesc &desc); // 0x009208F0 slot 1
+        virtual GFxString GetCharacterPath();                                  // 0x00920A10 slot 9
         virtual void View_OnMaxScrollChanged(GFxTextDocView &view); // 0x009281F0
         virtual void View_OnChanged(GFxTextDocView &view);          // 0x009208D0
         virtual void View_OnHScroll(GFxTextDocView &view,

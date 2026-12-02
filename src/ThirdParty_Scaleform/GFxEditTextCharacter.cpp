@@ -100,6 +100,51 @@ void GFxEditTextCharacter::TextDocumentListener::View_OnChanged(GFxTextDocView &
     owner->SetDirtyFlag();
 }
 
+// The translator wraps lines in pixels: the description is converted from twips
+// (the character widths in place) and the proposed break copied back.
+// FUNCTION: 0x009208F0
+bool GFxEditTextCharacter::TextDocumentListener::View_OnLineFormat(GFxTextDocView &,
+                                                                   GFxTextDocView::LineFormatDesc &desc)
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> ptranslator = owner->GetMovieRoot()->GetTranslator();
+    if (ptranslator)
+    {
+        GFxTranslator::LineFormatDesc tdesc;
+        tdesc.CurrentLineWidth = TwipsToPixels(desc.CurrentLineWidth);
+        tdesc.DashSymbolWidth = TwipsToPixels(desc.DashSymbolWidth);
+        tdesc.LineStartPos = desc.LineStartPos;
+        tdesc.LineWidthBeforeWordWrap = TwipsToPixels(desc.LineWidthBeforeWordWrap);
+        tdesc.NumCharsInLine = desc.NumCharsInLine;
+        tdesc.pWidths = desc.pWidths;
+        tdesc.pParaText = desc.pParaText;
+        tdesc.ParaTextLen = desc.ParaTextLen;
+        tdesc.ProposedWordWrapPoint = desc.ProposedWordWrapPoint;
+        tdesc.VisibleRectWidth = TwipsToPixels(desc.VisibleRectWidth);
+        tdesc.UseHyphenation = desc.UseHyphenation;
+        for (UPInt i = 0; i < tdesc.NumCharsInLine; ++i)
+            desc.pWidths[i] = TwipsToPixels(desc.pWidths[i]);
+        if (ptranslator->OnWordWrapping(&tdesc))
+        {
+            desc.ProposedWordWrapPoint = tdesc.ProposedWordWrapPoint;
+            desc.UseHyphenation = tdesc.UseHyphenation;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00920A10
+GFxString GFxEditTextCharacter::TextDocumentListener::GetCharacterPath()
+{
+    GFxString path;
+    reinterpret_cast<GFxEditTextCharacter *>(reinterpret_cast<char *>(this) -
+                                             offsetof(GFxEditTextCharacter, TextDocListener))
+        ->GetAbsolutePath(&path);
+    return path;
+}
+
 // FUNCTION: 0x00920A60
 void GFxEditTextCharacter::UpdateVariable()
 {
