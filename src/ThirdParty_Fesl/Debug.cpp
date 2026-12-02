@@ -30,6 +30,12 @@ void Fesl::Debug::SetOutputCallback(int context, void(__cdecl *callback)(int, co
     unk0C = context;
 }
 
+// FUNCTION: 0x0041CD70
+void Fesl::Debug::SetFlushCallback(void (*callback)())
+{
+    flushCallback = callback;
+}
+
 // FUNCTION: 0x0041DDB0
 void Fesl::Debug::Write(const char *text)
 {

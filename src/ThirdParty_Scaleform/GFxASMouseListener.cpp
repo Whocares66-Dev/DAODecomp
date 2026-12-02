@@ -1,4 +1,5 @@
 #include "GFxASMouseListener.h"
+#include "gfx/GFxObject.h"
 
 // From src/ThirdParty_Scaleform/0x009BF4E0_FUN_009BF4E0.cpp
 // FUNCTION: 0x009BF4E0

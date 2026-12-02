@@ -136,6 +136,12 @@ bool Graphics::Texture::Lock(void *a, void *b, void *c, void *d)
     return nativeTexture->Lock(a, b, c, d);
 }
 
+// FUNCTION: 0x0053BFC0
+void Graphics::Texture::UnlockMutex()
+{
+    mutex14.Unlock();
+}
+
 // From src/Rendering/0x0053C060_Graphics_Texture_Unlock.cpp
 // FUNCTION: 0x0053C060
 bool Graphics::Texture::Unlock()

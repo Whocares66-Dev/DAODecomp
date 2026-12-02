@@ -66,6 +66,7 @@ __declspec(noinline) void CAppearance::SetBodyTintMask(int value)
 {
     bodyTintMask = value;
 }
+// FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
 {
     dw54 = value;

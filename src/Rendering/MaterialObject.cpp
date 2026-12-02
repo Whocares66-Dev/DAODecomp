@@ -710,3 +710,9 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
 }
 
 unsigned int Graphics::MaterialObject::s_nextId;
+
+// FUNCTION: 0x004FE920
+bool Graphics::MaterialObject::IsValid()
+{
+    return field10;
+}

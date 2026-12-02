@@ -1275,3 +1275,9 @@ void CProjectile::Update(float param_1)
         return;
     }
 }
+
+// FUNCTION: 0x007E68B0
+CastRecord *CProjectile::GetCastRecord()
+{
+    return records.GetCastRecord();
+}

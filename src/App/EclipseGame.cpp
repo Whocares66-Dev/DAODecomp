@@ -1556,5 +1556,5 @@ float EclipseGame::s_infinity;
 // FUNCTION: 0x0054F810
 bool EclipseGame::IsConsoleEnabled()
 {
-    return f270;
+    return *reinterpret_cast<bool *>(&f270);
 }

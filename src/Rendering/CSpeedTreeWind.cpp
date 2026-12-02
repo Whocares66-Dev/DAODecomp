@@ -45,11 +45,13 @@ extern char DAT_00C4C0E4;
 extern const unsigned int DAT_00AF046C;
 void *operator new(unsigned);
 void operator delete(void *) throw();
+// FUNCTION: 0x005BDE60
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)
 {
     unk10 = a;
     unk14 = b;
 }
+// FUNCTION: 0x00A55D60
 void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
 {
     gustFrequency = f;

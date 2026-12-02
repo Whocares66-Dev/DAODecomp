@@ -14,6 +14,12 @@ template <class T> int __fastcall VectorIndexOf(std::vector<T> *records, void *,
 } // namespace Cutscene
 } // namespace EC
 
+// FUNCTION: 0x007CD350
+void EC::Cutscene::Actor::ActionPlayAnimation::Reset()
+{
+    extendedGadApplied = false;
+}
+
 // From
 // src/Conversation/0x007CD360_EC_Cutscene_Actor_ActionPlayAnimation_ResetAppliedGad.cpp
 // FUNCTION: 0x007CD360

@@ -388,3 +388,9 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     memset(&flags130, 0, 3);
 }
+
+// FUNCTION: 0x0087DE40
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticName()
+{
+    return &wsB;
+}

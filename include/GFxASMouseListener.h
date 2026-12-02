@@ -6,7 +6,7 @@ namespace ECMemory
 void __cdecl Free(void *);
 }
 
-struct GASCFunctionObject;
+class GASCFunctionObject;
 
 // The executable's listener interface has no bases or data members.
 // Slot zero is its deleting destructor; the remaining slots are pure.
@@ -26,11 +26,6 @@ class GFxASMouseListener
     // The class index assigns this cleanup here. Its argument is the enclosing
     // object.
     static void __fastcall FUN_009C02A0(GASCFunctionObject *object);
-};
-
-struct GASCFunctionObject
-{
-    ~GASCFunctionObject() throw();
 };
 
 template <class T> struct GArrayDataBase

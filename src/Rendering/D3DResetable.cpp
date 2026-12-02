@@ -27,3 +27,9 @@ D3DDriver::D3DResetable::~D3DResetable()
         this->driver->UnregisterResetable(this);
     }
 }
+
+// FUNCTION: 0x00868040
+void D3DDriver::D3DResetable::ReleaseForReset(int unused)
+{
+    OnDeviceLost(unused);
+}

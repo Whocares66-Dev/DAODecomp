@@ -189,3 +189,27 @@ void ServiceHubImpl::RemoveRegistrations(int value)
     for (int *key = keys.Begin(); key != keys.End(); ++key)
         registrations.erase(*key);
 }
+
+// FUNCTION: 0x0042FA20
+void *ServiceHubImpl::GetManager6()
+{
+    return managers[6];
+}
+
+// FUNCTION: 0x005CF910
+Fesl::FeslUnknown_00427090 *ServiceHubImpl::GetService6()
+{
+    return static_cast<Fesl::FeslUnknown_00427090 *>(services[6]);
+}
+
+// FUNCTION: 0x00844F90
+void *ServiceHubImpl::GetService16()
+{
+    return services[16];
+}
+
+// FUNCTION: 0x00844FA0
+void *ServiceHubImpl::GetService13()
+{
+    return services[13];
+}

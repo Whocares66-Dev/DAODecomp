@@ -282,8 +282,8 @@ ECBase::ECString InputWord::ToIniText() const
 }
 
 // FUNCTION: 0x00A12A40
-unsigned int *InputWord::CopyDword(const InputWord *src)
+__declspec(noinline) InputWord *InputWord::CopyDword(const InputWord *src)
 {
     value = src->value;
-    return &value;
+    return this;
 }

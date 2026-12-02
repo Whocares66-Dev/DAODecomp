@@ -181,3 +181,9 @@ void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag
         }
     }
 }
+
+// FUNCTION: 0x004D7C20
+int Multithreading::SynchSafePointerListBase::GetListByteSize()
+{
+    return holders.size() * sizeof(SynchSafePointer<void> *);
+}

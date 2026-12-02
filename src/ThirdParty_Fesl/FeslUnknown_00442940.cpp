@@ -17,3 +17,9 @@ void Fesl::FeslUnknown_00442940::SetValue(const void *input)
     if (input)
         memcpy(destination, input, sizeof(value));
 }
+
+// FUNCTION: 0x00442940
+void Fesl::FeslUnknown_00442940::ReleaseValue()
+{
+    GetValue();
+}
