@@ -1,15 +1,15 @@
 #include "gfx/GImage.h"
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
+#include "GJPEGSystem_jpeglib.h"
 
-extern char DAT_00C3FAD8;
-
-void FUN_0041B810(void *value);
+// The jpeglib-based system this state installs.
+extern GJPEGSystem_jpeglib DAT_00C3FAD8;
 
 // FUNCTION: 0x00510E80
 GFxJpegSupport::GFxJpegSupport() : GFxState(GFxState::State_JpegSupport)
 {
-    FUN_0041B810(&DAT_00C3FAD8);
+    GJPEGSystem::SetSystem(&DAT_00C3FAD8);
 }
 
 // FUNCTION: 0x0090CB00
