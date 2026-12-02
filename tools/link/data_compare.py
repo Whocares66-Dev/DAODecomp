@@ -592,9 +592,9 @@ def _text(b, cat):
 
 KINDS = ['unknown', 'PE: import directory/IAT', 'PE: export directory', 'PE: debug/TLS/load config', 'RTTI',
          'vftable', 'EH table', 'throw info', 'CRT initializer table', 'float constant', 'string', 'wide string',
-         'other data (ours)', 'zero fill (no raw data)', 'zero bytes']
+         'other data (ours)', 'zero fill (no raw data)', 'zero bytes', 'code pointer table']
 OWNERS = ['unknown', 'ours identical', 'ours differs', 'ours unresolved', 'PE structure', 'CRT', 'prebuilt library',
-          'compiler/linker', 'engine (not ours)', 'ours: referenced, defined nowhere']
+          'compiler/linker', 'engine (not ours)', 'ours: referenced, defined nowhere', 'alignment padding']
 PREBUILT = ('ThirdParty:libjpeg', 'ThirdParty:expat', 'ThirdParty:zlib', 'ThirdParty:TinyXML', 'ThirdParty:LogitechLCD',
             'ThirdParty:NVAPI', 'ThirdParty:PhysX', 'ThirdParty:ATL', 'ThirdParty:AMDMultiGPU', 'ThirdParty:SpeedTree')
 CAT_KIND = {'string': 'string', 'wide string': 'wide string', 'float constant': 'float constant', 'vftable': 'vftable',
@@ -823,6 +823,7 @@ def inventory(placed, undefined):
 
     # owners of the rest: the subsystem of the code that references each address (base relocations in .text)
     refs = defaultdict(set)
+    drefs = defaultdict(set)  # target -> locations in .rdata/.data that hold a pointer to it
     rel = pe.OPTIONAL_HEADER.DATA_DIRECTORY[5]
     rbytes = pe.get_data(rel.VirtualAddress, rel.Size)
     p = 0
@@ -835,10 +836,13 @@ def inventory(placed, undefined):
             if e >> 12 != 3:
                 continue
             loc = base + page + (e & 0xfff)
-            if not is_text(loc):
+            if not (is_text(loc) or which(loc)):
                 continue
             v = struct.unpack_from('<I', img.read(loc, 4))[0]
             if which(v):
+                if not is_text(loc):
+                    drefs[v].add(loc)
+                    continue
                 i = bisect.bisect_right(fstarts, loc) - 1
                 s = fsub[i] if i >= 0 else 'unknown'
                 refs[v].add(s)
@@ -874,19 +878,118 @@ def inventory(placed, undefined):
         while e < end - m.lo and m.owner[e] == 0:
             e += 1
         m.set(m.owner, ad, e - s0, O['ours: referenced, defined nowhere'])
-    for i, v in enumerate(targets):
-        g = group(refs[v])
-        if not g:
-            continue
-        n = which(v)
-        m = maps[n]
-        end = min(targets[i + 1] if i + 1 < len(targets) else m.lo + m.size, m.lo + m.size)
-        # up to the next referenced address or the next byte whose kind is told
+    alltargets = sorted(set(targets) | set(drefs))
+
+    def extent(v):
+        """The bytes from v up to the next referenced address, the next kind change or the next told owner."""
+        m = maps[which(v)]
+        k = bisect.bisect_right(alltargets, v)
+        end = min(alltargets[k] if k < len(alltargets) else m.lo + m.size, m.lo + m.size)
         s = v - m.lo
         e = s + 1
         while e < end - m.lo and (m.kind[e] == m.kind[s]) and m.owner[e] == 0:
             e += 1
-        m.set(m.owner, v, e - s, O[g])
+        return m, s, e - s
+
+    for v in targets:
+        g = group(refs[v])
+        if g:
+            m, s, n = extent(v)
+            m.set(m.owner, v, n, O[g])
+    how = Counter()  # attributed bytes by method (.rdata, .data)
+
+    # pointers held in data: the target belongs to whoever owns the table that points at it (to a fixed point)
+    OURS = {O['ours identical'], O['ours differs'], O['ours unresolved']}
+    for _ in range(8):
+        changed = 0
+        for v in sorted(drefs):
+            m = maps[which(v)]
+            if m.owner[v - m.lo]:
+                continue
+            owners = Counter()
+            for loc in drefs[v]:
+                mm = maps[which(loc)]
+                oc = mm.owner[loc - mm.lo]
+                if oc and oc != O['PE structure']:
+                    owners[O['ours: referenced, defined nowhere'] if oc in OURS else oc] += 1
+            if owners:
+                m2, s, n = extent(v)
+                changed += m2.set(m2.owner, v, n, owners.most_common(1)[0][0])
+                how['pointed at from a table whose owner is told' + ' ' + which(v)] += n
+        if not changed:
+            break
+
+    # tables of code pointers (switch jump tables, function pointer arrays): the subsystem of the code they point at
+    for n, m in maps.items():
+        o = 0
+        while o + 4 <= m.size:
+            v = struct.unpack_from('<I', raw[n], o)[0]
+            if m.owner[o] or not is_text(v) or v % 4 and False:
+                o += 4
+                continue
+            j = o
+            tg = []
+            while j + 4 <= m.size and not m.owner[j]:
+                w = struct.unpack_from('<I', raw[n], j)[0]
+                if not is_text(w):
+                    break
+                tg.append(w)
+                j += 4
+            if len(tg) >= 2 or (tg and not refs.get(m.lo + o)):
+                gs = Counter()
+                for w in tg:
+                    i = bisect.bisect_right(fstarts, w) - 1
+                    if i >= 0:
+                        gs[group({fsub[i]}) or 'unknown'] += 1
+                top = gs.most_common(1)[0][0] if gs else 'unknown'
+                if top != 'unknown':
+                    if not any(m.kind[o:j]):
+                        m.set(m.kind, m.lo + o, j - o, K['code pointer table'])
+                    m.set(m.owner, m.lo + o, j - o, O[top])
+                    how['code pointer table: owner is the subsystem of the code pointed at ' + n] += j - o
+            o = max(j, o + 4)
+    # what is left lies between told things: a table longer than its first reference reaches, padding, a lookup table
+    # next to the jump table that uses it. Between two things of the same foreign owner it is that owner's; after a
+    # foreign thing it continues it (an alignment gap or tail); next to ours it stays unknown.
+    FOREIGN = {O[x] for x in ('CRT', 'prebuilt library', 'compiler/linker', 'engine (not ours)')}
+    for n, m in maps.items():
+        i = 0
+        while i < m.size:
+            if m.owner[i]:
+                i += 1
+                continue
+            j = i
+            while j < m.size and not m.owner[j]:
+                j += 1
+            before = m.owner[i - 1] if i else 0
+            after = m.owner[j] if j < m.size else 0
+            pick = None
+            if before == after and before in FOREIGN:
+                pick = before
+                how['between two things of one foreign owner ' + n] += j - i
+            elif before in FOREIGN and after not in OURS and after != O['ours: referenced, defined nowhere']:
+                pick = before
+                how['continues the foreign thing before it ' + n] += j - i
+            if pick:
+                m.owner[i:j] = bytes([pick]) * (j - i)
+            i = j
+
+    # zero runs of up to 15 bytes with something told on both sides: alignment between objects (the linker produces
+    # them from the sections' alignment; reproduced when the neighbours are)
+    for n, m in maps.items():
+        i = 0
+        while i < m.size:
+            if m.owner[i]:
+                i += 1
+                continue
+            j = i
+            while j < m.size and not m.owner[j]:
+                j += 1
+            if j - i <= 15 and i and j < m.size and not any(raw[n][i:j]):
+                m.owner[i:j] = bytes([O['alignment padding']]) * (j - i)
+                how['zero run of up to 15 bytes between told things (alignment padding) ' + n] += j - i
+            i = j
+
     # zero fill past the raw data, zero runs
     for n, m in maps.items():
         rawn = secs[n][2]
@@ -904,6 +1007,7 @@ def inventory(placed, undefined):
                       kinds={k: dict(v) for k, v in sorted(tabk.items(), key=lambda kv: -sum(kv[1].values()))},
                       identical=sum(1 for oc in m.owner if oc == O['ours identical']),
                       largest_untold=_untold_runs(m, raw[n], tab))
+    out['attributed_by'] = dict(how)
     out['exe_counts'] = dict(type_descriptors=len(tds), complete_object_locators=len(cols),
                              hierarchy_descriptors=len(chds), base_class_descriptors=len(bcds), vftables=nvft,
                              funcinfos=nfi, catchable_types=len(cts), catchable_type_arrays=len(ctas))
@@ -977,6 +1081,9 @@ def report(items, meta, inv, nlist):
         for k, own in s['kinds'].items():
             print('  %-28s %9d  %s' % (k, sum(own.values()), ', '.join('%s %d' % kv for kv in
                                                                     sorted(own.items(), key=lambda kv: -kv[1]))))
+    print('\nowners found beyond the base-relocation targets of .text (bytes):')
+    for k, v in sorted(inv['attributed_by'].items(), key=lambda kv: -kv[1]):
+        print('  %-90s %9d' % (k, v))
     print('\nexe structures:', inv['exe_counts'])
     diff = [it for it in items if it['status'] == 'differs']
     diff.sort(key=lambda it: (it['category'], -it['size']))
