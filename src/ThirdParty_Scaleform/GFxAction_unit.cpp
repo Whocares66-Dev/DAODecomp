@@ -1031,6 +1031,7 @@ static void GAS_GlobalUpdateAfterEvent(const GASFnCall &fnArg)
 }
 
 #ifndef GFC_NO_IME_SUPPORT
+// FUNCTION: 0x00932500
 static void GAS_GlobalIMECommand(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs >= 2)
@@ -1306,7 +1307,6 @@ void FUN_009CC4C0(const GASFnCall &fn);
 
 void FUN_00965C20(const GASFnCall &);
 void FUN_009352B0(const GASFnCall &);
-void FUN_00932500(const GASFnCall &);
 void FUN_00933190(const GASFnCall &);
 void FUN_009330D0(const GASFnCall &);
 void FUN_00933150(const GASFnCall &);
@@ -1337,7 +1337,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "ifFrameLoaded", GASValue(GAS_GlobalIfFrameLoaded));
     pGlobal->SetConstMemberRaw(&sc, "isNaN", GASValue(GAS_GlobalIsNaN));
     pGlobal->SetConstMemberRaw(&sc, "isFinite", GASValue(GAS_GlobalIsFinite));
-    pGlobal->SetConstMemberRaw(&sc, "imecommand", GASValue(FUN_00932500));
+    pGlobal->SetConstMemberRaw(&sc, "imecommand", GASValue(GAS_GlobalIMECommand));
     pGlobal->SetConstMemberRaw(&sc, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
     pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(FUN_00933190));
     pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(FUN_009330D0));
