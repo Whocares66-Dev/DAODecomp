@@ -3,48 +3,48 @@
 
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl4406MemoryReadStream
 {
-    MemoryReadStream *vfunction8(const char *);
+    Fesl4406MemoryReadStream *vfunction8(const char *);
 };
 } // namespace Physics
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslBuffer
 {
     char *begin, *current, *end;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl4406MemoryReadStream alloc;
     void FUN_00433270(const char *, const char *);
 };
 namespace Fesl
 {
-struct FeslDateTime
+struct Fesl4406FeslDateTime
 {
     int pad0[15];
     int unk3C[15];
-    FeslDateTime *FUN_0043C3A0(const FeslDateTime &);
+    Fesl4406FeslDateTime *FUN_0043C3A0(const Fesl4406FeslDateTime &);
 };
 } // namespace Fesl
 struct FeslRecord
 {
     FeslBuffer buffer;
-    Fesl::FeslDateTime date;
+    Fesl::Fesl4406FeslDateTime date;
     void FUN_0043A510();
 };
 struct Range;
-struct Pair
+struct Fesl4406Pair
 {
     void *first;
     bool second;
 };
-struct FUN_004408B0_Obj
+struct Fesl4406Obj
 {
-    Pair FUN_004408B0(const Range *);
+    Fesl4406Pair FUN_004408B0(const Range *);
 };
-struct FUN_00440D80_Obj
+struct Fesl4406ObjA
 {
     char pad0[0x40];
-    FUN_004408B0_Obj tree;
-    void FUN_00440D80(const Fesl::FeslDateTime &);
+    Fesl4406Obj tree;
+    void FUN_00440D80(const Fesl::Fesl4406FeslDateTime &);
 };
 // Copies a date-time record into the keyed collection.
 
@@ -127,11 +127,11 @@ struct TreeNodeIface
     {
     }
 };
-struct TreeNode
+struct Fesl4406TreeNode
 {
-    TreeNode *left;
-    TreeNode *parent;
-    TreeNode *right;
+    Fesl4406TreeNode *left;
+    Fesl4406TreeNode *parent;
+    Fesl4406TreeNode *right;
     int color;
     TreeNodeIface iface;
 };
@@ -144,7 +144,7 @@ struct FeslAllocator
 };
 
 // Callees (declarations from the packet; verified against their matched files).
-TreeNode *FUN_004210E0(TreeNode *node);
+Fesl4406TreeNode *FUN_004210E0(Fesl4406TreeNode *node);
 void FUN_00425630(void *node, void *head);
 
 // Tree stand-in: head sentinel at +4, element count at +0x14, allocator at
@@ -152,7 +152,7 @@ void FUN_00425630(void *node, void *head);
 struct FeslTree
 {
     int pad0;
-    TreeNode *head; // +4 (this+4 is the sentinel the nodes link to)
+    Fesl4406TreeNode *head; // +4 (this+4 is the sentinel the nodes link to)
     int pad8[3];
     int count;           // +0x14
     FeslAllocator alloc; // +0x18
@@ -171,11 +171,11 @@ struct FeslFields
     int pad[16];
     void *FUN_00424460(unsigned char *, int);
 };
-struct FUN_004244C0_Class
+struct Fesl4406Class
 {
     void Init();
 };
-struct Sink
+struct Fesl4406Sink
 {
     virtual void v0();
     virtual void v1();
@@ -192,7 +192,7 @@ struct Sink
 struct Mid
 {
     virtual void v0();
-    virtual Sink *v1();
+    virtual Fesl4406Sink *v1();
 };
 Mid *FUN_0041E250();
 struct Fesl_Holder
@@ -205,10 +205,10 @@ struct Fesl_Holder
 
 // From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
 // FUNCTION: 0x00440D80
-void FUN_00440D80_Obj::FUN_00440D80(const Fesl::FeslDateTime &value)
+void Fesl4406ObjA::FUN_00440D80(const Fesl::Fesl4406FeslDateTime &value)
 {
-    Physics::MemoryReadStream a;
-    Physics::MemoryReadStream *p = a.vfunction8("EASTL basic_string");
+    Physics::Fesl4406MemoryReadStream a;
+    Physics::Fesl4406MemoryReadStream *p = a.vfunction8("EASTL basic_string");
     const char *s = (const char *)value.unk3C;
     FeslBuffer key;
     key.begin = 0;
@@ -227,7 +227,8 @@ void FUN_00440D80_Obj::FUN_00440D80(const Fesl::FeslDateTime &value)
     record.FUN_0043A510();
     int size = key.end - key.begin;
     if (size > 1 && key.begin)
-        ((void(__thiscall *)(Physics::MemoryReadStream *, void *, int))FUN_0041CEC0)(&key.alloc, key.begin, size);
+        ((void(__thiscall *)(Physics::Fesl4406MemoryReadStream *, void *, int))FUN_0041CEC0)(&key.alloc, key.begin,
+                                                                                             size);
 }
 
 // From src/ThirdParty_Fesl/0x004411A0_FUN_004411A0.cpp
@@ -274,8 +275,8 @@ void __fastcall FUN_004411A0(char *p)
 int FeslTree::FUN_00442E80(int param)
 {
     FUN_00442250(&param, param);
-    TreeNode *node = (TreeNode *)param;
-    if (node != (TreeNode *)((char *)this + 4))
+    Fesl4406TreeNode *node = (Fesl4406TreeNode *)param;
+    if (node != (Fesl4406TreeNode *)((char *)this + 4))
     {
         count = count - 1;
         FUN_004210E0(node);
@@ -298,5 +299,5 @@ void Fesl_Holder::FUN_00443C70(int a, int count, const int *values)
     FUN_0041E250()->v1()->v10(&src, 0, 0, 0, 0, a, count);
     FUN_00443B80((Src *)&src, values);
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
-    ((FUN_004244C0_Class *)&src)->Init();
+    ((Fesl4406Class *)&src)->Init();
 }

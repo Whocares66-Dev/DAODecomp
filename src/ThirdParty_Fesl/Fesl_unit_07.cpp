@@ -290,7 +290,7 @@ struct CleanupNode
     Fesl::FeslDate date1, date2;
     int tail[18];
 };
-struct Entry
+struct FeslU07Entry
 {
     int pad[10];
     int name[9];
@@ -303,8 +303,8 @@ struct Group
 {
     int pad[19];
     int kind;
-    Entry *first;
-    Entry *last;
+    FeslU07Entry *first;
+    FeslU07Entry *last;
     int tail[3];
 };
 struct FeslContext
@@ -316,7 +316,7 @@ void __stdcall FUN_0041CEC0(void *, int);
 extern int DAT_00AE5684[], DAT_00AE5664[], DAT_00AE5518[], DAT_00AE8840[];
 namespace Physics
 {
-struct MemoryReadStream
+struct FeslU07MemoryReadStream
 {
     int unk0;
     void vfunction8(int *);
@@ -349,7 +349,7 @@ __forceinline Stamp stamp(Interface *p)
     s.flag = 1;
     return s;
 }
-struct Data
+struct FeslU07Data
 {
     int *tag;
     int name[8];
@@ -359,9 +359,9 @@ struct Data
     int date[3];
     int *listTag;
     List list;
-    Physics::MemoryReadStream allocator;
+    Physics::FeslU07MemoryReadStream allocator;
 };
-struct State
+struct FeslU07State
 {
     int pad[21];
     List list;
@@ -372,7 +372,7 @@ struct State
 // Rebuilds the list from the entries in each group.
 // From src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp
 // FUNCTION: 0x0043B390
-void __fastcall FUN_0043B390(State *self)
+void __fastcall FUN_0043B390(FeslU07State *self)
 {
     List *list = &self->list;
     list->FUN_0043A8C0();
@@ -382,9 +382,9 @@ void __fastcall FUN_0043B390(State *self)
     {
         if (group->kind != 1)
         {
-            for (Entry *entry = group->first; entry != group->last;)
+            for (FeslU07Entry *entry = group->first; entry != group->last;)
             {
-                Data data;
+                FeslU07Data data;
                 data.tag = DAT_00AE5684;
                 data.stamp.time = 0;
                 data.stamp.flag = 0;

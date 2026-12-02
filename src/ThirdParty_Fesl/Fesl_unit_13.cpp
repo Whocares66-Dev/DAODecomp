@@ -33,18 +33,18 @@ class FeslTree
   public:
     int FUN_00442E80(int);
 };
-struct Node
+struct FeslU13Node
 {
     virtual void unused();
     virtual void *value();
-    Node *next;
+    FeslU13Node *next;
 };
 struct List
 {
     char pad[0x14];
-    Node *head;
+    FeslU13Node *head;
 };
-__forceinline char *nextValue(Node *&node)
+__forceinline char *nextValue(FeslU13Node *&node)
 {
     char *result = 0;
     if (node)
@@ -68,7 +68,7 @@ void __fastcall FUN_004432C0(char *self, void *, int arg, char *object)
 
         if (list->head)
         {
-            Node *node = list->head;
+            FeslU13Node *node = list->head;
             do
             {
                 char *found = nextValue(node);

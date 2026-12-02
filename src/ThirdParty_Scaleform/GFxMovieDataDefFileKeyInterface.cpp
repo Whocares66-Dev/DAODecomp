@@ -1,6 +1,6 @@
 #include "GFxMovieDataDefFileKeyInterface.h"
 
-struct Holder
+struct GFxMovieDataDefFileKeyInterfaceHolder
 {
     char pad0[0x10];
     int unk10;
@@ -13,7 +13,7 @@ unsigned __stdcall FUN_0090F0D0(const char *a, unsigned b, unsigned c);
 // FUNCTION: 0x00917A10
 const char *GFxMovieDataDefFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle hdata) const
 {
-    return (const char *)(((Holder *)hdata)->unk10 + 0xc);
+    return (const char *)(((GFxMovieDataDefFileKeyInterfaceHolder *)hdata)->unk10 + 0xc);
 }
 
 // From src/ThirdParty_Scaleform/0x00917A80_FUN_00917A80.cpp

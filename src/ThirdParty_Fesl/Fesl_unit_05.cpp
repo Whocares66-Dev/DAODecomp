@@ -86,12 +86,12 @@ struct Leaf
     Fesl::FeslDate a, b;
     char pad[0x58];
 };
-struct Link
+struct FeslU05Link
 {
-    Link *next;
-    Link *prev;
+    FeslU05Link *next;
+    FeslU05Link *prev;
 };
-struct LeafNode : Link
+struct LeafNode : FeslU05Link
 {
     Leaf value;
 };
@@ -101,7 +101,7 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5664>
 {
     __forceinline virtual ~ReceiverForVtable() throw()
     {
-        Link *p = head.next;
+        FeslU05Link *p = head.next;
         while (p != &head)
         {
             LeafNode *n = (LeafNode *)p;
@@ -113,15 +113,15 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5664>
             ((D)FUN_0041CEC0)(&allocator, n, 0x78);
         }
     }
-    Link head;
+    FeslU05Link head;
     int allocator;
 };
 namespace Fesl
 {
-class FeslDateTime
+class FeslU05FeslDateTime
 {
   public:
-    FeslDateTime(const FeslDateTime &) throw();
+    FeslU05FeslDateTime(const FeslU05FeslDateTime &) throw();
     int data[30];
 };
 } // namespace Fesl
@@ -144,23 +144,24 @@ struct Rec
 {
     Rec *operator=(const Rec &);
 };
-struct Node
+struct FeslU05Node
 {
-    Node *next;
-    Node *prev;
-    Fesl::FeslDateTime value;
+    FeslU05Node *next;
+    FeslU05Node *prev;
+    Fesl::FeslU05FeslDateTime value;
 };
 // Sorts a linked range of records with a supplied comparison.
 // From src/ThirdParty_Fesl/0x0043A630_FUN_0043A630.cpp
 // FUNCTION: 0x0043A630
-void FUN_0043A630(Node *first, Node *last, bool(__cdecl *compare)(Fesl::FeslDateTime, Fesl::FeslDateTime))
+void FUN_0043A630(FeslU05Node *first, FeslU05Node *last,
+                  bool(__cdecl *compare)(Fesl::FeslU05FeslDateTime, Fesl::FeslU05FeslDateTime))
 {
     if (first != last)
-        for (Node *i = first->next; i != last; i = i->next)
+        for (FeslU05Node *i = first->next; i != last; i = i->next)
         {
-            Fesl::FeslDateTime value(i->value);
-            Node *previous = i->prev;
-            Node *current = i;
+            Fesl::FeslU05FeslDateTime value(i->value);
+            FeslU05Node *previous = i->prev;
+            FeslU05Node *current = i;
             while (current != first)
             {
                 if (!compare(value, previous->value))

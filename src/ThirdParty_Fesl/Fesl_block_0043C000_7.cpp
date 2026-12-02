@@ -1,7 +1,7 @@
 #include <string.h>
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl43C7MemoryReadStream
 {
     char *vfunction8(const char *);
 };
@@ -11,7 +11,7 @@ struct MemoryReadStream
 // pointer, so its earlier free __stdcall definition also matched the callee.
 struct FeslAllocator
 {
-    Physics::MemoryReadStream state;
+    Physics::Fesl43C7MemoryReadStream state;
     void FUN_0041CEC0(void *, int);
 };
 namespace Fesl
@@ -22,19 +22,19 @@ struct FeslDateTime
     FeslDateTime &operator=(const FeslDateTime &);
 };
 } // namespace Fesl
-struct Input
+struct Fesl43C7Input
 {
     char pad[0x3c];
     char text[0x24];
     int a, b;
     Fesl::FeslDateTime date;
 };
-struct Owner
+struct Fesl43C7Owner
 {
     char pad[0x60];
     int a, b;
     Fesl::FeslDateTime date;
-    Owner *FUN_0043C190(const Input *);
+    Fesl43C7Owner *FUN_0043C190(const Fesl43C7Input *);
 };
 struct Range
 {
@@ -49,22 +49,22 @@ struct FeslBuffer
     FeslAllocator alloc;
     void FUN_00433270(const char *, const char *);
 };
-struct Record
+struct Fesl43C7Record
 {
     Range range;
     char pad[8];
-    Owner owner;
+    Fesl43C7Owner owner;
 };
-struct Context
+struct Fesl43C7Context
 {
     char pad[0x40];
-    Record *first;
-    Record *end;
+    Fesl43C7Record *first;
+    Fesl43C7Record *end;
     char pad48[8];
     unsigned char flag;
 };
-extern Record *__cdecl FUN_004388A0(Record *, Record *, FeslBuffer *, unsigned char);
-extern bool __cdecl FUN_00438210(const FeslBuffer *, const Record *);
+extern Fesl43C7Record *__cdecl FUN_004388A0(Fesl43C7Record *, Fesl43C7Record *, FeslBuffer *, unsigned char);
+extern bool __cdecl FUN_00438210(const FeslBuffer *, const Fesl43C7Record *);
 
 struct CallbackTarget;
 typedef void (CallbackTarget::*Method)(int, int);
@@ -80,7 +80,7 @@ struct FeslFields
     void *FUN_00424460(unsigned char *, int);
     void Init();
 };
-struct FUN_00438420_Class
+struct Fesl43C7Class
 {
     void FUN_00438470(int, CallbackTarget *, Method, int, int);
     void FUN_00438420(int, CallbackTarget *, Method, unsigned);
@@ -88,7 +88,7 @@ struct FUN_00438420_Class
 struct FeslInterface;
 struct FeslInterfaceTable
 {
-    FUN_00438420_Class *(__thiscall *vf0)(FeslInterface *);
+    Fesl43C7Class *(__thiscall *vf0)(FeslInterface *);
     void *unused[10];
     void(__thiscall *vf2C)(FeslInterface *, FeslFields *, void *, void *, int, int);
 };
@@ -165,7 +165,7 @@ struct Manager
     virtual FeslInterface *v60();
 };
 extern Manager *DAT_00C1D9E4;
-__forceinline FUN_00438420_Class *GetDispatcher(FeslInterface *p)
+__forceinline Fesl43C7Class *GetDispatcher(FeslInterface *p)
 {
     return p->lpVtbl->vf0(p);
 }
@@ -193,9 +193,9 @@ struct FeslObject
 // From src/ThirdParty_Fesl/0x0043CF10_FUN_0043CF10.cpp
 // Finds a record by the input text and copies its payload.
 // FUNCTION: 0x0043CF10
-void __fastcall FUN_0043CF10(Context *self, void *, Input *input)
+void __fastcall FUN_0043CF10(Fesl43C7Context *self, void *, Fesl43C7Input *input)
 {
-    Physics::MemoryReadStream tmp;
+    Physics::Fesl43C7MemoryReadStream tmp;
     char *name = tmp.vfunction8("EASTL basic_string");
     const char *text = input->text;
     FeslBuffer key;
@@ -204,12 +204,12 @@ void __fastcall FUN_0043CF10(Context *self, void *, Input *input)
     key.end = 0;
     key.alloc.state.vfunction8(name);
     key.FUN_00433270(text, text + strlen(text));
-    Record *end = self->end;
-    Record *found = FUN_004388A0(self->first, end, &key, self->flag);
+    Fesl43C7Record *end = self->end;
+    Fesl43C7Record *found = FUN_004388A0(self->first, end, &key, self->flag);
     struct
     {
-        Record *first;
-        Record *last;
+        Fesl43C7Record *first;
+        Fesl43C7Record *last;
     } range;
     if (found != end && !FUN_00438210(&key, found))
     {
@@ -225,7 +225,7 @@ void __fastcall FUN_0043CF10(Context *self, void *, Input *input)
         end = range.first;
     if (end != self->end)
     {
-        Owner *owner = &end->owner;
+        Fesl43C7Owner *owner = &end->owner;
         owner->FUN_0043C190(input);
         owner->a = input->a;
         owner->b = input->b;
@@ -255,7 +255,7 @@ failure: {
 success: {
     if (!self->v1C())
     {
-        FUN_00438420_Class *p = GetDispatcher(DAT_00C1D9E4->v60());
+        Fesl43C7Class *p = GetDispatcher(DAT_00C1D9E4->v60());
         ManagerPart *mgr = DAT_00C1D9E4->v3C();
         p->FUN_00438420(mgr->FUN_00437650(-717), self, &CallbackTarget::FUN_0043E340, 0);
         return;

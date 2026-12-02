@@ -112,10 +112,10 @@ struct FeslFields
     void FUN_004244C0();
 };
 
-struct FUN_00433700_Class;
+struct Fesl44010Class;
 struct Service
 {
-    virtual FUN_00433700_Class *request();
+    virtual Fesl44010Class *request();
     virtual void v1();
     virtual void v2();
     virtual void v3();
@@ -160,7 +160,7 @@ extern Manager *DAT_00C1D9E4;
 struct FeslContext;
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 typedef void (FeslContext::*MemberCallback)(void *, int);
-struct FUN_00433700_Class
+struct Fesl44010Class
 {
     void FUN_00433700(FeslFields *, FeslContext *, MemberCallback, int, int);
 };
@@ -240,7 +240,7 @@ struct LocalPacket
 
 namespace Physics
 {
-class MemoryReadStream
+class Fesl44010MemoryReadStream
 {
   public:
     int vfunction8(int);
@@ -254,7 +254,7 @@ class FeslState
     int pad[0x39];
     int unkE4[4];
     int unkF4;
-    Physics::MemoryReadStream stream;
+    Physics::Fesl44010MemoryReadStream stream;
 };
 void FUN_00425500();
 
@@ -354,7 +354,7 @@ void FeslObject::FUN_00443350(const unsigned char **packets, unsigned count)
 FeslState *FeslState::FUN_00443450()
 {
     FUN_00425500();
-    Physics::MemoryReadStream local;
+    Physics::Fesl44010MemoryReadStream local;
     int value = local.vfunction8(0x00ae585c);
     memset(unkE4, 0, 16);
     unkF4 = 0;

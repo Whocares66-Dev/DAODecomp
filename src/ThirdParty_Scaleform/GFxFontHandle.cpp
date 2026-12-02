@@ -20,7 +20,7 @@ class ScaleformWrapper
 // Releases referenced resources and frees the object when its reference count
 // reaches zero.
 
-struct RefData
+struct GFxFontHandleRefData
 {
     int unk0, unk4;
     LONG unk8;
@@ -28,7 +28,7 @@ struct RefData
 typedef struct
 {
     int unk0, unk4, unk8;
-    RefData *unkC;
+    GFxFontHandleRefData *unkC;
     float unk10;
     GFxResource *unk14;
     GFxResource *unk18;

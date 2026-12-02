@@ -56,7 +56,7 @@ struct Vec3
 {
     float x, y, z;
 };
-class FUN_008CC760_owner
+class Px8D0Owner
 {
   public:
     virtual void v0();
@@ -75,7 +75,7 @@ class C_TriangleMesh
     void addTri(Vec3 *, Vec3 *, Vec3 *);
 };
 } // namespace NXU
-struct Data
+struct Px8D0Data
 {
     char pad0[0x14];
     unsigned unk14;
@@ -86,11 +86,11 @@ struct Data
     int unk2C;
     int unk30;
 };
-struct Input
+struct Px8D0Input
 {
     char pad0[0x18];
-    Data *unk18;
-    FUN_008CC760_owner *unk1C;
+    Px8D0Data *unk18;
+    Px8D0Owner *unk1C;
 };
 // Adds a triangle from three indexed vertices when the input format is
 // compatible.
@@ -127,10 +127,10 @@ Physics::C_PhysicsModel *Physics::C_PhysicsModel::ScalarDeletingDtor(unsigned fl
 
 // From src/ThirdParty_PhysX/0x008D0FB0_FUN_008D0FB0.cpp
 // FUNCTION: 0x008D0FB0
-void __stdcall FUN_008D0FB0(unsigned a, unsigned b, unsigned c, NXU::C_TriangleMesh *mesh, Input *input)
+void __stdcall FUN_008D0FB0(unsigned a, unsigned b, unsigned c, NXU::C_TriangleMesh *mesh, Px8D0Input *input)
 {
-    Data *data = input->unk18;
-    FUN_008CC760_owner *vertices = input->unk1C;
+    Px8D0Data *data = input->unk18;
+    Px8D0Owner *vertices = input->unk1C;
     if (vertices && vertices->v3() == 2 && data && ((data->unk1C - data->unk18) & ~3) == 12 && data->unk30 == 3)
     {
         unsigned count = data->unk14;
