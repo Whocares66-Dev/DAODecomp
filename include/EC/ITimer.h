@@ -17,3 +17,7 @@ class ITimer
     double totalSeconds;           // +0x18
 };
 } // namespace EC
+
+inline EC::ITimer::~ITimer()
+{
+}
