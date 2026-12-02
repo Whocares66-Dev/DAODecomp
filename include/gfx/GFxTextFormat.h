@@ -37,7 +37,9 @@ class GASTextFormatObject : public GASObject
 class GASTextFormatProto : public GASPrototype<GASTextFormatObject>
 {
   public:
-    GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor);
+    GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor); // 0x009A3F00
+
+    static const GASNameFunction FunctionTable[]; // 0x00B4FC20
 
     static void GetTextExtent(const GASFnCall &fn);
 };

@@ -315,3 +315,10 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009A3F00
+GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASTextFormatObject>(psc, pprototype, constructor)
+{
+    InitFunctionMembers(psc, FunctionTable, pprototype);
+}
