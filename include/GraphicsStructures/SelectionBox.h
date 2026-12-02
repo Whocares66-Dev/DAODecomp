@@ -5,10 +5,6 @@
 #include <windows.h>
 #include <GraphicsStructures/VertexElement.h>
 
-inline IGameRenderOperation::~IGameRenderOperation()
-{
-}
-
 namespace GraphicsStructures
 {
 struct SelectionBoxVertex

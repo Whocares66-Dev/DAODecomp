@@ -1,20 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
-// The factory renames the base and supplies its destructor in that translation
-// unit.
-#pragma push_macro("IAffinityDirective")
-#ifdef IAffinityDirective
-#undef IAffinityDirective
 #include "Renderer/IAffinityDirective.h"
-#else
-#include "Renderer/IAffinityDirective.h"
-namespace Renderer
-{
-inline IAffinityDirective::~IAffinityDirective()
-{
-}
-} // namespace Renderer
-#endif
 namespace Renderer
 {
 class ADMaterialNameAffinity : public IAffinityDirective
@@ -29,4 +15,3 @@ class ADMaterialNameAffinity : public IAffinityDirective
     ECBase::ECString name;
 };
 } // namespace Renderer
-#pragma pop_macro("IAffinityDirective")

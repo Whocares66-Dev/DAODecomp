@@ -198,6 +198,7 @@ struct LiteralWString
 
 // From
 // src/Rendering/0x00554D80_GraphicsStructures_SelectionBox_ReleaseGraphics.cpp
+// FUNCTION: 0x00554D70 IGameRenderOperation::~IGameRenderOperation
 // FUNCTION: 0x00554D80
 void GraphicsStructures::SelectionBox::ReleaseGraphics()
 {
