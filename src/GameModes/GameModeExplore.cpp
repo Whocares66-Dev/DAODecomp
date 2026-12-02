@@ -4125,7 +4125,8 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
                         int pt[2];
                         pt[0] = a;
                         pt[1] = b;
-                        if ((hit && rect.ContainsPointWithMargin(pt, 0, 0)) || (down && party->IsSelected((*ids)[i])))
+                        if ((hit && (char)rect.ContainsPointWithMargin(pt, 0, 0)) ||
+                            (down && party->IsSelected((*ids)[i])))
                         {
                             list->push_back((*ids)[i]);
                         }

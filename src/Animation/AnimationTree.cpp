@@ -1,5 +1,6 @@
 #include "Animation/AnimationTree.h"
 #include "Animation/AnimationManager.h"
+#include "Animation/ModelAnimationTree.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Gff4/TemplateView.h"     // verified class header (tools/adopt.py)
@@ -40,25 +41,26 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field,
 
 __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *valueRef)
 {
+    Gff4::ListReader *out = (Gff4::ListReader *)field;
     if (valueRef != 0)
     {
-        int idx = *(int *)((char *)dataPtr + *(int *)((char *)valueRef + 8));
+        int idx = *(int *)(dataPtr + *(int *)((char *)valueRef + 8));
         if (idx != -1)
         {
             unsigned int count = *(unsigned short *)((char *)valueRef + 4);
             unsigned int *img = (unsigned int *)image;
             unsigned int size = imageSize;
-            *(int *)field = (int)img + idx + *(int *)((char *)img + 0x18);
-            *(unsigned int *)((char *)field + 0xc) = count;
-            *(unsigned int **)((char *)field + 4) = img;
-            *(unsigned int *)((char *)field + 8) = size;
+            out->listAddress = (unsigned int)img + idx + *(int *)((char *)img + 0x18);
+            out->elementType = count;
+            out->imageAddress = (unsigned int)img;
+            out->imageSize = size;
             return field;
         }
     }
-    *(int *)field = 0;
-    *(int *)((char *)field + 4) = 0;
-    *(int *)((char *)field + 8) = 0;
-    *(int *)((char *)field + 0xc) = -1;
+    out->listAddress = 0;
+    out->imageAddress = 0;
+    out->imageSize = 0;
+    out->elementType = (unsigned int)-1;
     return field;
 }
 
@@ -66,31 +68,6 @@ namespace Animation
 {
 #pragma vtordisp(off)
 }
-
-namespace Animation
-{
-class ModelAnimationTree
-{
-  public:
-    ModelAnimationTree();
-    void ResizeEntries(unsigned int count);
-
-    struct Entry
-    {
-        Multithreading::SynchSafePointer<ModelAnimation> handle;
-        WeightTween tween;
-        char tweenPadding[16];
-        short pad30;
-        bool active;
-        char pad33;
-    };
-    int vptr;
-    int unk4;
-    Multithreading::SynchSafePointer<AnimationTree> treeDefinition;
-    ECBase::ECDynArray<Entry> entries;
-    int pad20[16];
-};
-} // namespace Animation
 
 // From src/Animation/0x00811F70_Animation_AnimationTree_GetNodeName.cpp
 // FUNCTION: 0x00811F70
@@ -291,14 +268,15 @@ Animation::AnimationTree::AnimationTree(void *gff, void *buffer)
 void *Animation::AnimationTree::CreateInstance()
 {
     Animation::ModelAnimationTree *tree = new Animation::ModelAnimationTree();
-    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries = &tree->entries;
+    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries =
+        reinterpret_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *>(&tree->entries);
     ((Animation::ModelAnimationTree *)entries)->ResizeEntries(nodeCount);
     for (unsigned int i = 0; i < nodeCount; i++)
     {
-        Animation::ModelAnimationTree::Entry &e = tree->entries[i];
-        e.handle = clips[i];
+        Animation::ModelAnimationTree::Entry &e = (*entries)[i];
+        reinterpret_cast<Multithreading::SynchSafePointer<ModelAnimation> &>(e) = clips[i];
         bool active = nodes[i].count > 0;
-        e.active = active;
+        e.alive = active;
         if (active)
         {
             e.tween.SetImmediate(1.0f);

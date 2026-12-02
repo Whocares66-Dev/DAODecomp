@@ -312,14 +312,14 @@ int SyncAlign::AreBothRatesStopped()
 // FUNCTION: 0x007C1B20
 void SyncAlign::AttachRecord(unsigned char flag)
 {
-    int *piVar1 = (int *)GetRecord();
+    SyncRecord *piVar1 = GetRecord();
     int iVar2 = (int)g_clientExoApp->GetCreatureById(partnerId);
-    *piVar1 = iVar2;
-    piVar1[1] = 0;
-    *(unsigned char *)(piVar1 + 4) = 0;
+    piVar1->partner = (CCCreature *)iVar2;
+    piVar1->partnerNode = 0;
+    piVar1->atGoal = 0;
     if (iVar2 != 0)
     {
-        *(unsigned char *)((char *)piVar1 + 0x11) = flag;
+        piVar1->useNodes = flag;
         int v = owner->CGameObject_data.Get();
         ((CCCreature *)iVar2)->syncAlign.followerId = v;
         UpdateRecord();
