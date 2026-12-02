@@ -40,16 +40,16 @@ struct FeslAllocator
 };
 namespace eastl
 {
-template <class T, class A> struct vector
+template <class T, class A> struct Fesl4405Vector
 {
     T *first;
     T *last;
     T *end;
     A allocator;
-    vector &FUN_0043FD80(const vector &);
+    Fesl4405Vector &FUN_0043FD80(const Fesl4405Vector &);
 };
 } // namespace eastl
-typedef eastl::vector<Fesl4405Record, FeslAllocator> RecordVector;
+typedef eastl::Fesl4405Vector<Fesl4405Record, FeslAllocator> RecordVector;
 struct RecordMap
 {
     RecordVector records;

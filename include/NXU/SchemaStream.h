@@ -4,6 +4,13 @@
 #endif
 #include <NxArray.h>
 #include <NxVec3.h>
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include <NxQuat.h>
 #include <NxPlane.h>
 
@@ -44,10 +51,14 @@ class SchemaBlock
     int mDepth;
     bool mFlushed;
     void __cdecl add(bool attribute, const char *format, ...); // 0x008B90A0
+    void store(const NxMat33 &, const char *, bool);
+    void store(const NxMat34 &, const char *, bool);
+    void store(const NxBounds3 &, const char *, bool);
+    void store(const NxQuat &, const char *, bool);
     SchemaBlock(const char *, SchemaStream *, int) throw();
     void flush();
     void FUN_008BA160(int, const char *, unsigned int);
-    void FUN_008BA1e0(unsigned int, const char *, unsigned int);
+    void FUN_008BA1E0(unsigned int, const char *, unsigned int);
     void FUN_008BA770(NxVec3 *, const char *, unsigned int);
     void FUN_008BA350(const char *, const char *, bool); // 0x008BA350
     void FUN_008BA3D0(NxArray<float> *, const char *, unsigned int);

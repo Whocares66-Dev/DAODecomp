@@ -323,7 +323,7 @@ void NXU::SchemaStream::store(unsigned int param1, const char *param2, unsigned 
     {
         if (schema)
         {
-            return schema->FUN_008BA1e0(param1, param2, param3);
+            return schema->FUN_008BA1E0(param1, param2, param3);
         }
         if (flag9c)
         {

@@ -242,7 +242,7 @@ FeslRecord **FUN_0043CB70(FeslRecord **out, FeslRecord *first, FeslRecord *last,
 
 namespace eastl
 {
-template <class T, class Allocator> struct vector
+template <class T, class Allocator> struct Fesl43C2Vector
 {
     T *first;
     T *last;
@@ -251,11 +251,11 @@ template <class T, class Allocator> struct vector
 
     T *FUN_0043F290(unsigned count, T *first, T *last);
     void FUN_0043B2C0(T *first, T *last);
-    vector &FUN_0043FD80(const vector &other);
+    Fesl43C2Vector &FUN_0043FD80(const Fesl43C2Vector &other);
 };
 } // namespace eastl
 
-typedef eastl::vector<FeslRecord, FeslAllocator> RecordVector;
+typedef eastl::Fesl43C2Vector<FeslRecord, FeslAllocator> RecordVector;
 
 // Copy-assigns the records, reusing the existing allocation when they fit.
 

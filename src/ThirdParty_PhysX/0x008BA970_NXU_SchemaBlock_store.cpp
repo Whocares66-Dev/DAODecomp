@@ -1,3 +1,4 @@
+#include "NXU/SchemaStream.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -5,14 +6,6 @@
 namespace NXU
 {
 const char *fstring(float, int);
-class SchemaBlock
-{
-  public:
-    char pad0[0x28];
-    int unk28;
-    void add(int, const char *, ...);
-    void store(const NxMat34 &value, const char *name, bool attribute);
-};
 } // namespace NXU
 // FUNCTION: 0x008BA970
 void NXU::SchemaBlock::store(const NxMat34 &value, const char *name, bool attribute)
@@ -21,7 +14,7 @@ void NXU::SchemaBlock::store(const NxMat34 &value, const char *name, bool attrib
     float m[9];
     for (int j = 0; j < 9; ++j)
         m[j] = v[j];
-    int count = unk28 + 1;
+    int count = mDepth + 1;
     for (int n = 0; n < count; ++n)
         add(0, "  ");
     add(0, "<%s>%s %s %s  %s %s %s  %s %s %s  %s %s %s</%s>\r\n", name, fstring(m[0], 0), fstring(m[1], 0),

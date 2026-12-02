@@ -12,10 +12,10 @@ class FeslDate
 };
 } // namespace Fesl
 void __stdcall FUN_0041CEC0(void *, int);
-struct Node
+struct Fesl4387Node
 {
-    Node *next;
-    Node *prev;
+    Fesl4387Node *next;
+    Fesl4387Node *prev;
     char pad[16];
     Fesl::FeslDate date;
 };
@@ -23,10 +23,10 @@ struct Node
 namespace Fesl
 {
 
-class FeslUnknown_00422490
+class Fesl4387Fesl
 {
   public:
-    virtual ~FeslUnknown_00422490()
+    virtual ~Fesl4387Fesl()
     {
     }
     virtual int vf04() = 0;
@@ -34,40 +34,40 @@ class FeslUnknown_00422490
     virtual void vf0C(void *) = 0;
 };
 
-class FeslUnknown_00438500
+class Fesl4387FeslA
 {
   public:
-    ~FeslUnknown_00438500();
+    ~Fesl4387FeslA();
 };
 
-class FeslUnknown_00439280 : public FeslUnknown_00422490
+class Fesl4387FeslB : public Fesl4387Fesl
 {
   public:
-    explicit FeslUnknown_00439280(int);
-    virtual ~FeslUnknown_00439280()
+    explicit Fesl4387FeslB(int);
+    virtual ~Fesl4387FeslB()
     {
     }
     virtual int vf04();
     virtual void *vf08(int);
     virtual void vf0C(void *);
 
-    FeslUnknown_00438500 unk4;
+    Fesl4387FeslA unk4;
 };
 } // namespace Fesl
 
-struct Entry
+struct Fesl4387Entry
 {
     int data[34];
 };
-struct Result
+struct Fesl4387Result
 {
     char pad[0x40];
-    Entry *first;
-    Entry *last;
+    Fesl4387Entry *first;
+    Fesl4387Entry *last;
 };
 struct Service
 {
-    Result *FUN_00439C00(void *);
+    Fesl4387Result *FUN_00439C00(void *);
 };
 struct Manager
 {
@@ -89,7 +89,7 @@ struct Manager
     virtual Service *f3c();
 };
 extern Manager *DAT_00C1D9E4;
-struct Object
+struct Fesl4387Object
 {
     int pad0;
     char unk04[0x74];
@@ -107,7 +107,7 @@ int **Fesl::FeslDate::FUN_004387A0(int **out, int *first, int *last)
         do
         {
             int *next = (int *)*first;
-            Node *node = (Node *)next[1];
+            Fesl4387Node *node = (Fesl4387Node *)next[1];
             node->prev->next = node->next;
             node->next->prev = node->prev;
             node->date.FeslDate::~FeslDate();
@@ -120,12 +120,12 @@ int **Fesl::FeslDate::FUN_004387A0(int **out, int *first, int *last)
 }
 
 // From src/ThirdParty_Fesl/0x00439280_FUN_00439280.cpp
-// Scalar deleting destructor of FeslUnknown_00439280 (vftable 0x00AE5674, base
+// Scalar deleting destructor of Fesl4387FeslB (vftable 0x00AE5674, base
 // 0x00AE1A0C).
-// FUNCTION: 0x00439280 Fesl::FeslUnknown_00439280::`scalar deleting destructor'
+// FUNCTION: 0x00439280 Fesl::Fesl4387FeslB::`scalar deleting destructor'
 namespace Fesl
 {
-FeslUnknown_00439280::FeslUnknown_00439280(int)
+Fesl4387FeslB::Fesl4387FeslB(int)
 {
 }
 
@@ -134,10 +134,10 @@ FeslUnknown_00439280::FeslUnknown_00439280(int)
 // From src/ThirdParty_Fesl/0x0043A470_FUN_0043A470.cpp
 // Selects an entry when the index is within the retrieved range.
 // FUNCTION: 0x0043A470
-void __fastcall FUN_0043A470(Object *self, void *, int index)
+void __fastcall FUN_0043A470(Fesl4387Object *self, void *, int index)
 {
     Service *service = DAT_00C1D9E4->f3c();
-    Result *result = service->FUN_00439C00(self->unk04);
+    Fesl4387Result *result = service->FUN_00439C00(self->unk04);
     if (index >= 0 && index < result->last - result->first)
         self->unk78 = index;
 }
