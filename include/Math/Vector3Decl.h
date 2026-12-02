@@ -67,8 +67,6 @@ struct Vector3
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
     static bool Equals(const Vector3 *a,
                        const Vector3 *b); // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
-    // The same on 16-aligned Vector3f, returning int: Geometry::NearestPointOnSegment 0x004EED76 tests eax.
-    static int __cdecl Equals(const Vector3f *a, const Vector3f *b); // 0x004D4EB0
     static Vector3 *NormalizedOrXAxis(Vector3 *out,
                                       const Vector3 *in); // 0x004EDE50
     static float ToAngle(const Vector3 &v);               // 0x004EE570
@@ -90,8 +88,6 @@ struct Vector3
     // Out-of-line members, each with the signature its own file
     // (src/Core/0x..._Vector3_*.cpp) compiles to:
     static float Magnitude(const Vector3 &v); // 0x00451990
-    // The same on a 16-aligned vector's x, y, z (SoundManager::TestOcclusion 0x005B7220)
-    static float Magnitude(const Math::Vector4f &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(void *v);                          // 0x004CB4D0
@@ -138,4 +134,10 @@ struct Vector3
         y = y_;
         z = z_;
     }
+#ifdef DAO_VECTOR3_EQUALS_VECTOR3F
+    // The same on 16-aligned Vector3f, returning int: Geometry::NearestPointOnSegment 0x004EED76 tests eax.
+    // Opt-in: one more member here flips register ties in declaration-count-sensitive functions
+    // (Store::Store 0x007ED830, BuildPrimitiveBlueprint 0x00557590; dev/LINKING.md).
+    static int __cdecl Equals(const Vector3f *a, const Vector3f *b); // 0x004D4EB0
+#endif
 };

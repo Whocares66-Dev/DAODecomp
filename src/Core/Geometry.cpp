@@ -1,3 +1,4 @@
+#define DAO_VECTOR3_EQUALS_VECTOR3F
 #include <xmmintrin.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"

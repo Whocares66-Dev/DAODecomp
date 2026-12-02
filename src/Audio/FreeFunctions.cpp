@@ -446,13 +446,13 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         instance->GetPosition(&a);
         if (instance->unk1C & 1)
         {
-            dist = Vector3::Magnitude(a);
+            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(a));
         }
         else
         {
             GetListenerPosition(&b);
             b.v = _mm_sub_ps(a.v, b.v);
-            dist = Vector3::Magnitude(b);
+            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(b));
         }
 
         if (dist > instance->maxDistance * 1.25)
@@ -477,7 +477,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         __m128 left = b.v;
         _ReadWriteBarrier();
         c.v = _mm_sub_ps(left, right);
-        if (Vector3::Magnitude(c) > 0.05f)
+        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(c)) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;

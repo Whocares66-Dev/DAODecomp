@@ -24,8 +24,9 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
     float yaw = (float)(RandomUnitFloat() * 360.0);
     float pitch = (float)(RandomUnitFloat() * 180.0);
     Math::Vector4f rv, n;
-    Math::Vector4f *p = Vector3::Normalized(
-        &n, Quaternion::RotateVector(&rv, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f), &Vector3f::UnitZ()));
+    Math::Vector4f *p =
+        Vector3::Normalized(&n, Quaternion::RotateVector(&rv, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
+                                                         reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ())));
     ((Vector3f *)outNormal)->simd = p->v;
     Math::Vector4f pos;
     pos.x = r * outNormal[0];
