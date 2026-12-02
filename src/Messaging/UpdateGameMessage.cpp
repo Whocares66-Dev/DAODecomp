@@ -1,11 +1,8 @@
 #include "UpdateGameMessage.h"
 #include "ECBase/ECString.h"
 
-extern int DAT_00C2B418;
-
-extern void *DAT_00BF3FB8;
-
-extern char DAT_00BF3FB4[];
+Messages::ClassInfo UpdateGameMessage::s_classInfo = {-1, 0};
+unsigned int UpdateGameMessage::GetType::s_guard;
 
 int __cdecl atexit(void(__cdecl *func)(void));
 
@@ -13,22 +10,22 @@ int __cdecl atexit(void(__cdecl *func)(void));
 // FUNCTION: 0x004B2840
 void *UpdateGameMessage::GetType()
 {
-    if ((DAT_00C2B418 & 1) == 0)
+    if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C2B418 |= 1;
-        DAT_00BF3FB8 = &Messages::Message::s_classInfo;
+        UpdateGameMessage::GetType::s_guard |= 1;
+        UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return (void *)DAT_00BF3FB4;
+    return &UpdateGameMessage::s_classInfo;
 }
 
 // From src/Messaging/0x004B2870_UpdateGameMessage_InitType.cpp
 // FUNCTION: 0x004B2870
 void UpdateGameMessage::InitType()
 {
-    if ((DAT_00C2B418 & 1) == 0)
+    if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C2B418 |= 1;
-        DAT_00BF3FB8 = &Messages::Message::s_classInfo;
+        UpdateGameMessage::GetType::s_guard |= 1;
+        UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

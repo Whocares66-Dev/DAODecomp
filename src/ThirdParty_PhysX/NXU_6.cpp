@@ -119,7 +119,6 @@ class TiXmlDeclaration
 };
 } // namespace NXU
 
-extern char DAT_00B39704[];
 
 int FUN_008C1A60(void *f, const char *fmt, ...);
 
@@ -367,7 +366,7 @@ void NXU::TiXmlUnknown::Print(FILE *cfile, int depth) const
     {
         do
         {
-            FUN_008C1A60(cfile, DAT_00B39704);
+            FUN_008C1A60(cfile, "\t\t");
             depth = depth - 1;
         } while (depth != 0);
     }

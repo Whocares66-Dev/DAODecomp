@@ -57,8 +57,6 @@ class TiXmlDocument : public TiXmlNode
 
 } // namespace NXU
 
-extern const char DAT_00aef1a4[];
-extern const char DAT_00adff52[];
 
 // FUNCTION: 0x008DF060
 const char *NXU::TiXmlDocument::Parse(const char *p, TiXmlParsingData *prevData, int enc)
@@ -66,7 +64,7 @@ const char *NXU::TiXmlDocument::Parse(const char *p, TiXmlParsingData *prevData,
 
     this->error = false;
     this->errorId = 0;
-    this->errorDesc.assign(DAT_00adff52, 0);
+    this->errorDesc.assign("", 0);
     this->unk40 = 0;
     this->unk3c = 0;
     if (!p || !(*p))
@@ -122,7 +120,7 @@ const char *NXU::TiXmlDocument::Parse(const char *p, TiXmlParsingData *prevData,
                 enc = 1;
             else if (TiXmlBase::StringEqual(e, "UTF-8", true, 0))
                 enc = 1;
-            else if (TiXmlBase::StringEqual(e, DAT_00aef1a4, true, 0))
+            else if (TiXmlBase::StringEqual(e, "UTF8", true, 0))
                 enc = 1;
             else
                 enc = 2;

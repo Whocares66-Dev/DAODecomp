@@ -4,10 +4,6 @@
 Messages::ClassInfo PerformUseObjectMessage::s_classInfo = {-1, 0};
 unsigned int PerformUseObjectMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C360E0;
-
 // From src/Messaging/0x00773B30_PerformUseObjectMessage_GetType.cpp
 // FUNCTION: 0x00773B30
 void *PerformUseObjectMessage::GetType()
@@ -16,9 +12,9 @@ void *PerformUseObjectMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *PerformUseObjectMessage::GetType()
 // FUNCTION: 0x00773B70
 void PerformUseObjectMessage::InitType()
 {
-    if ((DAT_00C360E0 & 1) == 0)
+    if ((PerformUseObjectMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C360E0 = DAT_00C360E0 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        PerformUseObjectMessage::GetType::s_guard = PerformUseObjectMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

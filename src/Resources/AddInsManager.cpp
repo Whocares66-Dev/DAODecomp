@@ -1611,12 +1611,11 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
 }
 
 #include "LocString.h"
-extern const wchar_t DAT_00aec320[];
 
 // FUNCTION: 0x005F3AB0
 void AddInsManager::ToAddInRecord(AddInRecord *out_record)
 {
-    out_record->w1c = entry30.w0.Trim(DAT_00aec320);
+    out_record->w1c = entry30.w0.Trim(L"\t\n ");
     ECBase::ECString *name = &out_record->w1c;
     out_record->sortKey = entry30.priority;
     if (!entry30.xmlFormat)
@@ -1663,14 +1662,14 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     if (entry30.w4.empty())
         out_record->w70.Assign(L"DefaultAddIn");
     else
-        out_record->w70 = entry30.w4.Trim(DAT_00aec320);
-    out_record->w00 = entry30.w1.Trim(DAT_00aec320);
-    out_record->w38 = entry30.w2.Trim(DAT_00aec320);
-    out_record->w54 = entry30.w3.Trim(DAT_00aec320);
-    out_record->w8c = entry30.w5.Trim(DAT_00aec320);
-    out_record->wa8 = entry30.w6.Trim(DAT_00aec320);
-    out_record->wc4 = entry30.w7.Trim(DAT_00aec320);
-    out_record->we0 = entry30.w8.Trim(DAT_00aec320);
+        out_record->w70 = entry30.w4.Trim(L"\t\n ");
+    out_record->w00 = entry30.w1.Trim(L"\t\n ");
+    out_record->w38 = entry30.w2.Trim(L"\t\n ");
+    out_record->w54 = entry30.w3.Trim(L"\t\n ");
+    out_record->w8c = entry30.w5.Trim(L"\t\n ");
+    out_record->wa8 = entry30.w6.Trim(L"\t\n ");
+    out_record->wc4 = entry30.w7.Trim(L"\t\n ");
+    out_record->we0 = entry30.w8.Trim(L"\t\n ");
     out_record->wfc = entry30.w9;
     out_record->w118 = entry30.w10;
     out_record->w134 = entry30.w11;

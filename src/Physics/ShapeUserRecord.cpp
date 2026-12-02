@@ -1,12 +1,11 @@
 #include "Physics/ShapeUserRecord.h"
 
-extern float DAT_00AE72F8;
 
 // From src/Physics/0x0081C750_Physics_ShapeUserRecord_ShapeUserRecord.cpp
 // FUNCTION: 0x0081C750
 Physics::ShapeUserRecord::ShapeUserRecord()
 {
-    volume = DAT_00AE72F8;
+    volume = 1e+01f;
     owner = 0;
     allowEmitterSpawn = true;
 }

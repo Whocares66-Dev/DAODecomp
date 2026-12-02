@@ -10,9 +10,6 @@
 template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
 template <> std::wostream &std::wostream::operator<<(float);
 
-extern const wchar_t DAT_00af0c94[];
-extern const wchar_t DAT_00af0ca0[];
-extern const wchar_t DAT_00af0ca4[];
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -245,13 +242,13 @@ float Vector3::SignedAngleBetween(void *a, void *b)
 void *__cdecl operator<<(void *stream, Vector3 &vec)
 {
     void *p = stream ? (char *)stream + 8 : 0;
-    std::operator<<(*(std::wostream *)p, DAT_00af0ca0);
+    std::operator<<(*(std::wostream *)p, L"[");
     float *v = &vec.x;
     void *esi = (char *)stream + 8;
-    std::operator<<(((std::wostream *)esi)->operator<<(v[0]), DAT_00af0ca4);
-    std::operator<<(((std::wostream *)esi)->operator<<(v[1]), DAT_00af0ca4);
+    std::operator<<(((std::wostream *)esi)->operator<<(v[0]), L" ");
+    std::operator<<(((std::wostream *)esi)->operator<<(v[1]), L" ");
     ((std::wostream *)esi)->operator<<(v[2]);
-    std::operator<<(*(std::wostream *)(stream ? esi : 0), DAT_00af0c94);
+    std::operator<<(*(std::wostream *)(stream ? esi : 0), L"]");
     return stream;
 }
 

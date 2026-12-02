@@ -19,5 +19,9 @@ class DisplayLastFullScreenGUIMessage : public Messages::GameMessage
     virtual void vf24();
     virtual void vf28();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     static void *Create();
 };

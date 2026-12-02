@@ -4,10 +4,6 @@
 Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
 unsigned int UnpauseMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C34674;
-
 // From src/Messaging/0x00774800_UnpauseMessage_GetType.cpp
 // FUNCTION: 0x00774800
 void *UnpauseMessage::GetType()
@@ -16,9 +12,9 @@ void *UnpauseMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *UnpauseMessage::GetType()
 // FUNCTION: 0x00774840
 void UnpauseMessage::InitType()
 {
-    if ((DAT_00C34674 & 1) == 0)
+    if ((UnpauseMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C34674 = DAT_00C34674 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        UnpauseMessage::GetType::s_guard = UnpauseMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

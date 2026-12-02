@@ -11,7 +11,6 @@ extern template __declspec(noinline) void std::vector<void *>::push_back(void *c
 extern template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
 
 extern const wchar_t DAT_00adef14[];
-extern const wchar_t DAT_00afed2c[];
 __forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
@@ -115,7 +114,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(ECBase::ECString *name, b
 {
     if (pendingTrack == DAT_00adef14 && currentTrack == *name && playState == 8)
         return true;
-    if (p3 || *name == DAT_00afed2c)
+    if (p3 || *name == L"death")
         returnToMainOnEnd = 0;
     pendingTrack = *name;
     pendingReturnToMainOnEnd = p2;

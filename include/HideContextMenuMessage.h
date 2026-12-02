@@ -19,5 +19,9 @@ class HideContextMenuMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     static void *Create();
 };

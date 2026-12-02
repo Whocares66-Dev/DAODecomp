@@ -15,7 +15,6 @@ static __forceinline void AppendChar(TiXmlString *str, char c)
 int FUN_004B7120(int c, int encoding);
 int FUN_004B7140(int c, int encoding);
 
-extern char DAT_00adff52[];
 
 // From src/ThirdParty_TinyXML/0x004B5AA0_TiXmlBase_EncodeString.cpp
 // FUNCTION: 0x004B5AA0
@@ -79,7 +78,7 @@ void TiXmlBase::EncodeString(const TiXmlString &str, TiXmlString *outString)
 // FUNCTION: 0x004B7380
 const char *TiXmlBase::ReadName(const char *p, TiXmlString *name, int encoding)
 {
-    name->assign(DAT_00adff52, 0);
+    name->assign("", 0);
     if (p)
     {
         int c0 = (unsigned char)*p;

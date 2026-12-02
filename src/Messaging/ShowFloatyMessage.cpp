@@ -2,10 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ShowFloatyMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C37A9C;
+unsigned int ShowFloatyMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775050_ShowFloatyMessage_GetType.cpp
 // FUNCTION: 0x00775050
@@ -15,9 +12,9 @@ void *ShowFloatyMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +26,19 @@ void *ShowFloatyMessage::GetType()
 // FUNCTION: 0x00775090
 void ShowFloatyMessage::InitType()
 {
-    if ((DAT_00C37A9C & 1) == 0)
+    if ((ShowFloatyMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C37A9C = DAT_00C37A9C | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        ShowFloatyMessage::GetType::s_guard = ShowFloatyMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

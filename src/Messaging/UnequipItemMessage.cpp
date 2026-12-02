@@ -4,10 +4,6 @@
 Messages::ClassInfo UnequipItemMessage::s_classInfo = {-1, 0};
 unsigned int UnequipItemMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C3554C;
-
 // From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
 // FUNCTION: 0x0069E3A0
 void *UnequipItemMessage::GetType()
@@ -16,9 +12,9 @@ void *UnequipItemMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *UnequipItemMessage::GetType()
 // FUNCTION: 0x007738F0
 void UnequipItemMessage::InitType()
 {
-    if ((DAT_00C3554C & 1) == 0)
+    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C3554C = DAT_00C3554C | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        UnequipItemMessage::GetType::s_guard = UnequipItemMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

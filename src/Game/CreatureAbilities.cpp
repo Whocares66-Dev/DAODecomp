@@ -23,7 +23,6 @@ using ECBase::ECString;
 extern ECString g_emptyString;
 
 extern CRules *g_rules;
-extern const wchar_t DAT_00ADEE0C[];
 unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
 
 typedef Map<int, QuickslotEntry *> QuickbarMap;
@@ -108,7 +107,7 @@ ECString CreatureAbilities::GetModuleOverrideListWithCurrent()
         for (int i = 0; i < count; ++i)
         {
             table->GetStringByRowIndex(i, 0xc9112dda, &value);
-            if (value.Trim(DAT_00ADEE0C).EqualsNoCase(name))
+            if (value.Trim(L" \t").EqualsNoCase(name))
             {
                 table->GetStringByRowIndex(i, 0x634d845d, &sp);
             }

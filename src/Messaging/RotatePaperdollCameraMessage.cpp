@@ -9,17 +9,6 @@ namespace Messages
 extern int s_classInfo[1];
 }
 
-struct ClassInfoStub
-{
-    void *parent;
-};
-
-extern unsigned int DAT_00C331B8;
-
-extern ClassInfoStub DAT_00BFB248;
-
-extern ClassInfoStub DAT_00BF0C2C;
-
 // From src/Messaging/0x00605CE0_RotatePaperdollCameraMessage_GetType.cpp
 // FUNCTION: 0x00605CE0
 void *RotatePaperdollCameraMessage::GetType()
@@ -37,10 +26,10 @@ void *RotatePaperdollCameraMessage::GetType()
 // FUNCTION: 0x00605D10
 void RotatePaperdollCameraMessage::InitType()
 {
-    if ((DAT_00C331B8 & 1) == 0)
+    if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331B8 = DAT_00C331B8 | 1;
-        DAT_00BFB248.parent = &DAT_00BF0C2C;
+        RotatePaperdollCameraMessage::GetType::s_guard = RotatePaperdollCameraMessage::GetType::s_guard | 1;
+        RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

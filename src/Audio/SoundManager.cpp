@@ -50,7 +50,6 @@ struct __declspec(align(16)) Work
 
 extern CRules *g_rules;
 
-extern const wchar_t DAT_00adee0c[];
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -489,7 +488,7 @@ unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
     {
         name = ECBase::ECString("Unknown");
     }
-    return ((ECBase::ECString &)name.Trim(DAT_00adee0c)).ToLowerAscii().Crc32();
+    return ((ECBase::ECString &)name.Trim(L" \t")).ToLowerAscii().Crc32();
 }
 
 // From src/Audio/0x005B7540_SoundManager_SetCategoryPaused.cpp

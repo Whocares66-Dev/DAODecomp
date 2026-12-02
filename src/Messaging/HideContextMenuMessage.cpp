@@ -2,10 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo HideContextMenuMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C331FC;
+unsigned int HideContextMenuMessage::GetType::s_guard;
 
 // From src/Messaging/0x00773A90_HideContextMenuMessage_GetType.cpp
 // FUNCTION: 0x00773A90
@@ -15,9 +12,9 @@ void *HideContextMenuMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +26,19 @@ void *HideContextMenuMessage::GetType()
 // FUNCTION: 0x00773AD0
 void HideContextMenuMessage::InitType()
 {
-    if ((DAT_00C331FC & 1) == 0)
+    if ((HideContextMenuMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331FC = DAT_00C331FC | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        HideContextMenuMessage::GetType::s_guard = HideContextMenuMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

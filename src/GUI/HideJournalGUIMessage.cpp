@@ -2,8 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::HideJournalGUIMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00c332a4;
+unsigned int GUI::HideJournalGUIMessage::GetType::s_guard;
 
 // From src/GUI/0x006070E0_GUI_HideJournalGUIMessage_Create.cpp
 // FUNCTION: 0x006070E0
@@ -36,9 +35,9 @@ void *GUI::HideJournalGUIMessage::Clone()
 // FUNCTION: 0x006087A0
 void GUI::HideJournalGUIMessage::InitType()
 {
-    if ((DAT_00c332a4 & 1) == 0)
+    if ((GUI::HideJournalGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c332a4 = DAT_00c332a4 | 1;
+        GUI::HideJournalGUIMessage::GetType::s_guard = GUI::HideJournalGUIMessage::GetType::s_guard | 1;
         GUI::HideJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

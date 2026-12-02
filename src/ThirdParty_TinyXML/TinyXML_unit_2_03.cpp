@@ -1,6 +1,5 @@
 #include "../../third_party/src/tinyxml-2.5.3/tinyxml/tinyxml.h"
 
-extern char DAT_00AEEAB0[];
 
 // From src/ThirdParty_TinyXML/0x004B5860_FUN_004B5860.cpp
 // FUNCTION: 0x004B5860
@@ -10,7 +9,7 @@ void TiXmlUnknown::Print(FILE *cfile, int depth) const
     {
         do
         {
-            fprintf(cfile, DAT_00AEEAB0);
+            fprintf(cfile, "    ");
             depth = depth - 1;
         } while (depth != 0);
     }

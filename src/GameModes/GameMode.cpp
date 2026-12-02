@@ -65,11 +65,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern float g_cameraFarClipDistance;
 
-extern float DAT_00aff3e8;
 
-extern float DAT_00ae72f8;
 
-extern float DAT_00b0eb3c;
 
 int Stub_ReturnTrue_4();
 
@@ -226,9 +223,9 @@ void GameMode::UpdateCamera(float dt)
 // FUNCTION: 0x006942E0
 void GameMode::SetLodBandEdges()
 {
-    g_lodManager.SetBandEdge(0, DAT_00ae72f8, DAT_00ae72f8);
+    g_lodManager.SetBandEdge(0, 1e+01f, 1e+01f);
     g_lodManager.SetBandEdge(1, 0.0f, 0.0f);
-    g_lodManager.SetBandEdge(2, DAT_00b0eb3c, DAT_00ae72f8);
+    g_lodManager.SetBandEdge(2, 29.0f, 1e+01f);
     g_lodManager.skipDistanceScale = false;
 }
 
@@ -525,7 +522,7 @@ void GameModeFlyCam::Leave(int arg)
         DeactivateInputMode(0, L"GameModeFlyCam");
     }
     Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(DAT_00aff3e8, g_cameraFarClipDistance);
+    camera->SetNearFar(0.25f, g_cameraFarClipDistance);
     GameMode::Leave(arg);
 }
 

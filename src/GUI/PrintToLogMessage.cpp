@@ -6,8 +6,6 @@ unsigned int GUI::PrintToLogMessage::GetType::s_guard;
 
 extern std::wstring g_emptyString;
 
-extern unsigned int DAT_00C313B8;
-
 // From src/GUI/0x00525090_GUI_PrintToLogMessage_PrintToLogMessage.cpp
 // FUNCTION: 0x00525090
 GUI::PrintToLogMessage::PrintToLogMessage(const std::wstring &text, short level)
@@ -38,9 +36,9 @@ void *GUI::PrintToLogMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C313B8 & 1) == 0)
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C313B8 = DAT_00C313B8 | 1;
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
             GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &GUI::GUIMessage::s_classInfo;

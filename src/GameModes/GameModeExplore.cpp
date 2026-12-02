@@ -135,7 +135,6 @@ extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 unsigned char g_objectGlowEnabled;
 unsigned int g_selectedTarget = 0xffffffff;
-extern float DAT_00B16154;
 
 CCCreature *__cdecl GetControlledCreature();
 unsigned char __cdecl IsObjectOnScreen(void *object, void *offset, int marginX, int marginY);
@@ -4377,7 +4376,7 @@ void GameModeExplore::Update(float dt)
         }
         float v = colorFadeTimer + dt;
         colorFadeTimer = v;
-        if (v >= DAT_00B16154)
+        if (v >= 2.0f)
         {
             v = (float)(colorFadeStart - (v - 2.0) * 0.5);
             if (v < 0.0f)

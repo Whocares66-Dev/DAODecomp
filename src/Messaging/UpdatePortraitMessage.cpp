@@ -2,22 +2,12 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
+unsigned int UpdatePortraitMessage::GetType::s_guard;
 
 namespace Messages
 {
 extern int s_classInfo[1];
 }
-
-struct ClassInfoStub
-{
-    void *parent;
-};
-
-extern unsigned int DAT_00C331BC;
-
-extern ClassInfoStub DAT_00BFB274;
-
-extern ClassInfoStub DAT_00BF0C2C;
 
 // From src/Messaging/0x00605D60_UpdatePortraitMessage_GetType.cpp
 // FUNCTION: 0x00605D60
@@ -36,10 +26,10 @@ void *UpdatePortraitMessage::GetType()
 // FUNCTION: 0x00605D90
 void UpdatePortraitMessage::InitType()
 {
-    if ((DAT_00C331BC & 1) == 0)
+    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331BC = DAT_00C331BC | 1;
-        DAT_00BFB274.parent = &DAT_00BF0C2C;
+        UpdatePortraitMessage::GetType::s_guard = UpdatePortraitMessage::GetType::s_guard | 1;
+        UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

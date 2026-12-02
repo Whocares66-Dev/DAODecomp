@@ -3,10 +3,6 @@
 
 Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C31374;
-
 // From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
 void *GUICursorMiddleButtonDownMessage::GetType()
@@ -15,9 +11,9 @@ void *GUICursorMiddleButtonDownMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +25,19 @@ void *GUICursorMiddleButtonDownMessage::GetType()
 // FUNCTION: 0x00771DA0
 void GUICursorMiddleButtonDownMessage::InitType()
 {
-    if ((DAT_00C31374 & 1) == 0)
+    if ((GUICursorMiddleButtonDownMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C31374 = DAT_00C31374 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorMiddleButtonDownMessage::GetType::s_guard = GUICursorMiddleButtonDownMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

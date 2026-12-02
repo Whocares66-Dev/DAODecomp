@@ -7,7 +7,6 @@
 #include "G2DA.h"
 #include "M2DA.h"
 
-extern const wchar_t DAT_00ADEE0C[];
 extern ECBase::ECString g_emptyString;
 
 typedef Map<unsigned int, C2DASource *> TableMap;
@@ -142,7 +141,7 @@ void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::N
     }
     else
     {
-        unsigned int key = worksheetName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+        unsigned int key = worksheetName.Trim(L" \t").ToLowerAscii().Crc32();
         tableSlots[slot] = table;
         nameMap.entries[key] = table;
     }
@@ -218,7 +217,7 @@ int GdaStore::LoadEnvironmentTables()
         if (length != 0)
         {
             ECBase::ECString stem = name->CheckedSubstring(0, length - 4);
-            unsigned int key = stem.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+            unsigned int key = stem.Trim(L" \t").ToLowerAscii().Crc32();
             G2DA *table = new G2DA(*name);
             if (table->Load())
             {
@@ -241,7 +240,7 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
 {
     if (!name->empty())
     {
-        unsigned int key = name->Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+        unsigned int key = name->Trim(L" \t").ToLowerAscii().Crc32();
         if (nameMap.entries.find(key) != nameMap.entries.end())
             return nameMap.entries[key];
         if (environmentTables.Contains(key))

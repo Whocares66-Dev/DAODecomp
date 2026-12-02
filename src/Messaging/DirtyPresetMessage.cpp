@@ -2,10 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo DirtyPresetMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C389DC;
+unsigned int DirtyPresetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
@@ -15,9 +12,9 @@ void *DirtyPresetMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +26,19 @@ void *DirtyPresetMessage::GetType()
 // FUNCTION: 0x007AC060
 void DirtyPresetMessage::InitType()
 {
-    if ((DAT_00C389DC & 1) == 0)
+    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C389DC = DAT_00C389DC | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        DirtyPresetMessage::GetType::s_guard = DirtyPresetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

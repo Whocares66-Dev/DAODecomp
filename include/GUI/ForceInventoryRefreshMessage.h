@@ -18,6 +18,10 @@ class ForceInventoryRefreshMessage : public Messages::Message
     virtual void Read(void *stream);
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     static void *Create();
 };
 } // namespace GUI

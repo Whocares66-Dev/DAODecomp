@@ -138,11 +138,9 @@ class WorldTimer
 
 extern CClientExoApp *g_clientExoApp;
 
-extern wchar_t DAT_00adee0c[];
 
 extern CRules *g_rules;
 
-extern const wchar_t DAT_00ADEE0C[];
 
 extern CTlkTable *g_tlkTable;
 
@@ -1595,7 +1593,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
         }
         if (table != 0)
         {
-            table->GetStringByRowId(row, columnName.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &result);
+            table->GetStringByRowId(row, columnName.Trim(L" \t").ToLowerAscii().Crc32(), &result);
         }
     }
     if (g_pVirtualMachine->StackPushString(&result) == 0)
@@ -1670,7 +1668,7 @@ int ScriptCommand::GETM2DAINT(int, int argc)
     }
     if (table != 0)
     {
-        table->GetIntByRowId(rowIdx, name.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &out);
+        table->GetIntByRowId(rowIdx, name.Trim(L" \t").ToLowerAscii().Crc32(), &out);
     }
     if (g_pVirtualMachine->StackPushInteger(out) == 0)
         return VMError::StackOverflow;
@@ -1733,7 +1731,7 @@ int ScriptCommand::GETM2DAFLOAT(int, int argc)
         table = store->FindTableByName(&tableName);
     }
     if (table)
-        table->GetFloatByRowId(rowId, colName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32(), &value);
+        table->GetFloatByRowId(rowId, colName.Trim(L" \t").ToLowerAscii().Crc32(), &value);
     if (!g_pVirtualMachine->StackPushFloat(value))
         return VMError::StackOverflow;
     return 0;

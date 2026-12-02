@@ -46,8 +46,6 @@ class TiXmlComment : public Px8D4TiXmlNode
 void nxu_fputs(const char *str, void *file);
 void nxu_fprintf(void *file, const char *format, const char *text);
 } // namespace NXU
-extern const char DAT_00B396D4[];
-extern const char DAT_00AEEAA4[];
 
 // From src/ThirdParty_PhysX/0x008D5E60_FUN_008D5E60.cpp
 // FUNCTION: 0x008D5E60
@@ -83,11 +81,11 @@ void NXU::TiXmlComment::Print(void *file, int indent)
     {
         do
         {
-            NXU::nxu_fputs(DAT_00B396D4, file);
+            NXU::nxu_fputs("\t\t ", file);
             --indent;
         } while (indent != 0);
     }
-    NXU::nxu_fprintf(file, DAT_00AEEAA4, this->value + 8);
+    NXU::nxu_fprintf(file, "<!--%s-->", this->value + 8);
 }
 
 // From src/ThirdParty_PhysX/0x008D6280_FUN_008D6280.cpp

@@ -73,7 +73,6 @@ void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
 
 // From
 // src/GUI/0x007FD130_GUI_GUICharGenBase_RegisterHandler_CharGenAssignAttributeMessage.cpp
-extern unsigned int DAT_00c1d264;
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAttributeMessage,
                                                         &GUI::GUICharGenBase::HandleMessage>
     AttributeHandler;
@@ -91,9 +90,9 @@ void GUI::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
     if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
     {
         CharGenAssignAttributeMessage::GetType::s_guard = CharGenAssignAttributeMessage::GetType::s_guard | 1;
-        if ((DAT_00c1d264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00c1d264 = DAT_00c1d264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

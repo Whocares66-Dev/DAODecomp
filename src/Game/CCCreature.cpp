@@ -222,7 +222,6 @@ extern bool DAT_00AF1111;
 extern bool DAT_00AF1110;
 extern CClientOptions *g_ClientOptions;
 extern AppearanceCache g_appearanceCache; // 0x00C0CB78
-extern float DAT_00AE2E00;
 class ItemLocation;
 extern CRules *g_rules; // 0x00C1D090 (no header declares it)
 class CCItem;
@@ -428,7 +427,6 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 }
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
-extern unsigned int DAT_00C35548;
 
 static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
 {
@@ -5454,7 +5452,7 @@ bool CCCreature::OnDeathblowAttackEvent(void *event)
     if (animId != 0)
     {
         ResetRootMotion();
-        Play(animId, 1.0f, DAT_00AE2E00, 0);
+        Play(animId, 1.0f, (-1.0f), 0);
         return true;
     }
     return false;
@@ -5838,7 +5836,7 @@ void CCCreature::ResetPooledCreature()
             teamId = originalTeamId;
             area->AddObjectToTeam(this, originalTeamId);
         }
-        Play(1, 1.0f, DAT_00AE2E00, 1);
+        Play(1, 1.0f, (-1.0f), 1);
     }
 }
 
@@ -8861,7 +8859,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
 // FUNCTION: 0x006B7530
 void CCCreature::RebuildPhysicsAtPosition()
 {
-    CreatePhysicsController(DAT_00AE2E00, DAT_00AE2E00);
+    CreatePhysicsController((-1.0f), (-1.0f));
     Math::Vector4f p;
     p.x = position.x;
     p.y = position.y;
@@ -10237,9 +10235,9 @@ template <> inline EquipItemMessageHandler::MemberFunctionMessageHandler()
 void CCCreature::RegisterHandler_EquipItemMessage()
 {
     EquipItemMessageHandler *handler = new EquipItemMessageHandler();
-    if ((DAT_00C35548 & 1) == 0)
+    if ((EquipItemMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C35548 |= 1;
+        EquipItemMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;
@@ -11998,22 +11996,18 @@ void CCCreature::UpdateTerrainTilt()
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void SwitchWeaponSetMessage::vf1C()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf20()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf24()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf28()
 {
-
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);

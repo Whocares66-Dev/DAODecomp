@@ -33,4 +33,8 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
     int specializationId;
     int rebuildPaperdoll;
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

@@ -180,8 +180,6 @@ bool Send(void *param_1, void *param_2);
 // 0x004796B0: takes OnlineFeatures* in ecx (unused) and 0x1c-byte url by value
 void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
 
-extern const wchar_t DAT_00ADEE0C[];
-
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
 {
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
@@ -1296,19 +1294,16 @@ template <> inline Handler_0x0060CDD0::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern unsigned DAT_00C331FC;
-extern unsigned DAT_00C1D264;
-
 // FUNCTION: 0x0060CDD0
 void GUI::DragonAgeGUISystem::RegisterHandler_HideContextMenuMessage()
 {
     Handler_0x0060CDD0 *h = new Handler_0x0060CDD0;
-    if ((DAT_00C331FC & 1) == 0)
+    if ((HideContextMenuMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331FC |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        HideContextMenuMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         HideContextMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1329,15 +1324,13 @@ template <> inline Handler_0x0060CE80::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern unsigned DAT_00c33238;
-
 // FUNCTION: 0x0060CE80
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowInventoryGUIMessage()
 {
     Handler_0x0060CE80 *h = new Handler_0x0060CE80;
-    if ((DAT_00c33238 & 1) == 0)
+    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c33238 |= 1;
+        GUI::ShowInventoryGUIMessage::GetType::s_guard |= 1;
         ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     reinterpret_cast<MessageRegistry *>(this)->Register(
@@ -1508,8 +1501,6 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage()
 // interfaces. The handler header supplies callback interfaces rather than
 // receiver layouts.
 
-extern unsigned int DAT_00C1D264;
-
 template <>
 inline Messages::Private::MemberFunctionMessageHandler<
     GUI::DragonAgeGUISystem, ShowCraftingGUIMessage,
@@ -1529,9 +1520,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
     if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
         ShowCraftingGUIMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1582,16 +1573,13 @@ template <> inline Handler_0x0060D340::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern unsigned DAT_00c33358;
-extern unsigned DAT_00C1D264;
-
 // FUNCTION: 0x0060D340
 void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage()
 {
     Handler_0x0060D340 *h = new Handler_0x0060D340;
-    if ((DAT_00c33358 & 1) == 0)
+    if ((GUI::ShowContainerGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c33358 |= 1;
+        GUI::ShowContainerGUIMessage::GetType::s_guard |= 1;
         GUI::ShowContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     ((MessageRegistry *)this)
@@ -1715,15 +1703,13 @@ template <> inline Handler_0x0060D610::MemberFunctionMessageHandler()
         &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern int DAT_00c3340c;
-
 // FUNCTION: 0x0060D610
 void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage()
 {
     Handler_0x0060D610 *h = new Handler_0x0060D610();
-    if ((DAT_00c3340c & 1) == 0)
+    if ((GUI::GoToJournalPRCTabMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c3340c |= 1;
+        GUI::GoToJournalPRCTabMessage::GetType::s_guard |= 1;
         GUI::GoToJournalPRCTabMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     ((MessageRegistry *)this)
@@ -2112,7 +2098,7 @@ void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, ECBase::ECString *funct
         GuiMovie *movie = scaleformManager->FindMovie(*scene->filename.GetValueAddress());
         if (movie != 0)
         {
-            ECBase::ECString a = argument->Trim(DAT_00ADEE0C);
+            ECBase::ECString a = argument->Trim(L" \t");
             GFxValue result;
             GFxValue args[1];
             args[0].SetStringW(a.c_str());
@@ -2129,7 +2115,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
     GuiMovie *movie = scaleformManager->FindMovie(message.movieName);
     if (movie != 0)
     {
-        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(DAT_00ADEE0C);
+        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(L" \t");
         GFxValue result;
         GFxValue args(a.c_str());
         movie->Invoke(const_cast<ECBase::ECString &>(message.functionName).ToNarrow().c_str(), &result, &args, 1);
@@ -3078,8 +3064,6 @@ template <> inline Handler_0x00611600::MemberFunctionMessageHandler()
         &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern int DAT_00c313e0;
-
 // FUNCTION: 0x00611600
 void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
 {
@@ -3094,9 +3078,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
     {
         h = 0;
     }
-    if ((DAT_00c313e0 & 1) == 0)
+    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c313e0 |= 1;
+        PushGUIScreenMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;
@@ -3183,19 +3167,16 @@ template <> inline Handler_0x00613820::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern unsigned DAT_00C331C8;
-extern unsigned DAT_00C1D264;
-
 // FUNCTION: 0x00613820
 void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
 {
     Handler_0x00613820 *h = new Handler_0x00613820;
-    if ((DAT_00C331C8 & 1) == 0)
+    if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331C8 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        DisplayLastFullScreenGUIMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         DisplayLastFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -3216,15 +3197,13 @@ template <> inline Handler_0x006138D0::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::DragonAgeGUISystem::HandleMessage;
 }
 
-extern unsigned DAT_00c331e8;
-
 // FUNCTION: 0x006138D0
 void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
 {
     Handler_0x006138D0 *h = new Handler_0x006138D0;
-    if ((DAT_00c331e8 & 1) == 0)
+    if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c331e8 |= 1;
+        CycleFullScreenGUIRightMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;
