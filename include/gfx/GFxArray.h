@@ -189,7 +189,9 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
 class GASArrayCtorFunction : public GASCFunctionObject
 {
   public:
-    GASArrayCtorFunction(GASStringContext *psc);
+    GASArrayCtorFunction(GASStringContext *psc); // 0x009B8E70
+
+    static void GlobalCtor(const GASFnCall &fn); // 0x009B8740
 };
 
 #endif
