@@ -182,6 +182,18 @@ The exe's custom register conventions are all local to one object file, as VC8 m
   - The link runs `/FORCE:MULTIPLE /FORCE:UNRESOLVED`: a missing callee stays opaque, as a DLL import is. The image is a
     measurement, not a program.
 
+**Resource compiler.** `rc.exe` 6.0.5724 (Windows Vista SDK ISO, package `WinSDKWin32Tools-x86`, unpacked without
+running the installer) lives in `C:\toolchains\msvc8\SDK\Bin` (with `rcdll.dll`); `tools/rsrc_extract.py` builds the
+game's resources with it and VC8's `cvtres`.
+
+**Final link** (`python tools/link/final_link.py [--force]`, next to the measuring link, same plain objects and
+bindings, output `build/final/DragonAge.exe`): the game's own flags (`/OPT:REF /OPT:ICF /LARGEADDRESSAWARE /FIXED:NO
+/SAFESEH:NO /INCREMENTAL:NO /DEBUG /PDB:DragonAge.pdb`, the exe's subsystem, stack and heap), the import libraries in
+the exe's import-descriptor order, no `/FORCE` (what fails is reported; `--force` writes an image anyway). Our own
+vftables stay ours, references to the exe's import thunks are left to the import libraries, and the export table is
+the exe's. After the link the resources are written with UpdateResource and the load configuration's
+ProcessAffinityMask is set to 3. Results: `dev/2026-12-02-final-link.md`.
+
 ## Doing it again
 
 `python tools/third_party/fetch_toolchain_extras.py` repeats sections 2 and 3: download, hash check, signature check,
