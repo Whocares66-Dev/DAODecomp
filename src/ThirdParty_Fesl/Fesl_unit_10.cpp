@@ -15,10 +15,8 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 // The transaction vector's destructor is out of line (0x0042ED10).
 template <> TransactionVector::~vector();
 
-// The interface destructors are inline here.
-__forceinline Fesl::FeslUnknown_00423180::~FeslUnknown_00423180()
-{
-}
+// ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
+// FUNCTION: 0x00423180 Fesl::FeslUnknown_00423180::`scalar deleting destructor'
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp

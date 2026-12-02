@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -187,6 +187,11 @@ template TransactionVector::~vector();
 // From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
 // FUNCTION: 0x0042EE30 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
 template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
+
+// Appends a cleared transaction record.
+// From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::push_back
+template void TransactionVector::push_back();
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp
 // The packet's field list is destroyed inline here.

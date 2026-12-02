@@ -72,9 +72,7 @@ Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *)
 {
 }
 
-Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &)
-{
-}
+// The copy constructor (also folded into 0x0041CE70) is emitted by Fesl_block_0042C000_6.cpp, which inlines it.
 
 Fesl::FeslUnknown_0041CE70 &Fesl::FeslUnknown_0041CE70::operator=(const FeslUnknown_0041CE70 &)
 {

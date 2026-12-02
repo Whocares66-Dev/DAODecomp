@@ -15,8 +15,21 @@ class FeslUnknown_0041F960;
 // response to its callback.
 struct FeslUnknown_00422640
 {
+    // The vector's push_back (0x0042F740) constructs cleared records (the callbacks' storage first).
     __forceinline FeslUnknown_00422640()
     {
+        memset(statusCallback.storage.words, 0, sizeof(statusCallback.storage.words));
+        memset(callback.storage.words, 0, sizeof(callback.storage.words));
+        state = 0;
+        id = 0;
+        response = 0;
+        context = 0;
+        unk50 = 0;
+        block = 0;
+        unk4C = 0;
+        callback.Clear();
+        statusCallback.Clear();
+        debugError = 0;
     }
     ~FeslUnknown_00422640(); // 0x00426F60
 
