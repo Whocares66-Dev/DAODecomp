@@ -4,27 +4,6 @@
 Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
 unsigned int ShowCreditsMessage::GetType::s_guard;
 
-// From src/Messaging/0x00774960_ShowCreditsMessage_InitType.cpp
-// FUNCTION: 0x00774960
-void ShowCreditsMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
 // From src/Messaging/0x007787F0_ShowCreditsMessage_Create.cpp
 // FUNCTION: 0x007787F0
 void *ShowCreditsMessage::Create(void)
