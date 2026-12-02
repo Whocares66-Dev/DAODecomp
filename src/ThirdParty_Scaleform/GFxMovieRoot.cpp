@@ -2736,6 +2736,7 @@ void GFxMovieRoot::ActivateFocusCapture()
     FinalizeProcessFocusKey(&focusInfo);
 }
 
+// FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
 // FUNCTION: 0x0094F360 GFxLoadQueueEntry::PConstruct
 // FUNCTION: 0x0094F3D0 GFxLoadQueueEntry::GFxLoadQueueEntry
 // FUNCTION: 0x0094F470 GFxLoadQueueEntry::GFxLoadQueueEntry
@@ -2809,5 +2810,68 @@ void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, 
     {
         pentry->MovieClipLoaderHolder.SetAsObject(pmovieClipLoader);
         AddMovieLoadQueueEntry(pentry);
+    }
+}
+
+// A destination already typed with the convert bit asks for that type; otherwise
+// the ActionScript value's own type decides. Strings live in pRetValHolder until
+// the next call resets it.
+// FUNCTION: 0x00954910
+void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value, GFxValue *pdestVal) const
+{
+    UInt type = pdestVal->GetType();
+    if (type & GFxValue::VT_ConvertBit)
+        type &= ~GFxValue::VT_ConvertBit;
+    else
+    {
+        switch (value.GetType())
+        {
+        case GASValue::UNDEFINED:
+            type = GFxValue::VT_Undefined;
+            break;
+        case GASValue::BOOLEAN:
+            type = GFxValue::VT_Boolean;
+            break;
+        case GASValue::NULLTYPE:
+            type = GFxValue::VT_Null;
+            break;
+        case GASValue::NUMBER:
+        case GASValue::INTEGER:
+            type = GFxValue::VT_Number;
+            break;
+        default:
+            type = GFxValue::VT_String;
+            break;
+        }
+    }
+    switch (type)
+    {
+    case GFxValue::VT_Undefined:
+        pdestVal->SetUndefined();
+        break;
+    case GFxValue::VT_Boolean:
+        pdestVal->SetBoolean(value.ToBool(penv));
+        break;
+    case GFxValue::VT_Null:
+        pdestVal->SetNull();
+        break;
+    case GFxValue::VT_Number:
+        pdestVal->SetNumber(value.ToNumber(penv));
+        break;
+    case GFxValue::VT_String: {
+        UInt slot = pRetValHolder->StringArrayPos++;
+        if (pRetValHolder->StringArray.size() < pRetValHolder->StringArrayPos)
+            pRetValHolder->ResizeStringArray(pRetValHolder->StringArrayPos);
+        pRetValHolder->StringArray[slot] = value.ToString(penv);
+        pdestVal->SetString(pRetValHolder->StringArray[slot].ToCStr());
+        break;
+    }
+    case GFxValue::VT_StringW: {
+        GASString text = value.ToString(penv);
+        wchar_t *pbuffer = (wchar_t *)pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t));
+        GUTF8Util::DecodeString(pbuffer, text.ToCStr());
+        pdestVal->SetStringW(pbuffer);
+        break;
+    }
     }
 }
