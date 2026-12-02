@@ -212,12 +212,6 @@ struct RaycastAllSegmentLocals
     }
 };
 
-// The destructor is inline and empty in the exe's callers (out-of-line copy
-// 0x0069F740).
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 // Out-of-line VC8 template members as the exe calls them.
 template <>
 inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor *>::const_iterator, bool>::pair()

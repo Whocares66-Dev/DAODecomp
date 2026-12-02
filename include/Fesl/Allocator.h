@@ -18,7 +18,7 @@ namespace Fesl
 class Allocator
 {
   public:
-    virtual ~Allocator(); // slot 0, 0x0041CB70 (scalar deleting destructor)
+    virtual ~Allocator() {} // slot 0, 0x0041CB70 (scalar deleting destructor)
     virtual void vf01_00837BF0(void *(__cdecl *allocFn)(unsigned size, const char *what,
                                                         int flags));       // stores +4, ret 4
     virtual void vf02_0041CD70(void(__cdecl *freeFn)(void *p, int flags)); // stores +8, ret 4

@@ -11,7 +11,7 @@ class SearchEnvironment
 // The owner emits the checked out-of-line destructor; callers inline its empty
 // body.
 #ifdef PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
-    virtual ~SearchEnvironment();
+    virtual inline ~SearchEnvironment();
 #else
     virtual ~SearchEnvironment()
     {

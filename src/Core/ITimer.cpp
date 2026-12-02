@@ -41,10 +41,7 @@ float EC::ITimer::SinceUpdate()
 }
 
 // From src/Core/0x004CB220_EC_ITimer_ITimer.cpp
-// FUNCTION: 0x004CB220
-EC::ITimer::~ITimer()
-{
-}
+// FUNCTION: 0x004CB220 EC::ITimer::~ITimer
 
 // From src/Core/0x004CB230_EC_ITimer_GetDeltaSeconds.cpp
 // FUNCTION: 0x004CB230

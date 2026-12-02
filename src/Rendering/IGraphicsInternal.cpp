@@ -112,10 +112,6 @@ static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsi
     renderer->SetClearFlags(const_cast<unsigned *>(&flags));
 }
 
-inline Eclipse::IGraphics::~IGraphics()
-{
-}
-
 static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
 {
     return static_cast<Graphics::ICamera *>(scene->GetCamera());
@@ -144,6 +140,7 @@ static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphi
     return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
 
+// FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
 {

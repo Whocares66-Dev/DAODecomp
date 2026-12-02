@@ -5,7 +5,7 @@ namespace Graphics
 class IWindWorld
 {
   public:
-    virtual ~IWindWorld();
+    virtual ~IWindWorld() {}
     virtual void SetWind(void *wind) = 0;
     virtual void Update() = 0;
     virtual void *CreateWindProxy(void *position) = 0; // returns the new proxy

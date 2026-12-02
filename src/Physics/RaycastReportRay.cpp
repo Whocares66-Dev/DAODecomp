@@ -6,10 +6,6 @@
 #include "Math/Vector3f.h"
 #include "Physics/PhysicsActor.h"
 
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 template <>
 void std::vector<Math::CollisionOutputParameter>::push_back(const Math::CollisionOutputParameter &); // 0x00539F50
 

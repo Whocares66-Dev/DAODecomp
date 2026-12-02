@@ -109,12 +109,6 @@ typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1
 typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
 } // namespace
 
-// From src/Game/0x0067A3B0_EffectsHolder_EffectsHolder.cpp
-// FUNCTION: 0x0067A3B0
-EffectsHolder::~EffectsHolder()
-{
-}
-
 // From src/Game/0x0079F180_EffectsHolder_TryStartEffectAnimation.cpp
 // FUNCTION: 0x0079F180
 bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *effect)

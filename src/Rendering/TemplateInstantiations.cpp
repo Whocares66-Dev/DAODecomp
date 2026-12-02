@@ -28,10 +28,6 @@ namespace Math
 class VectorUA4f;
 }
 
-template <class T> Graphics::MaterialObjectInstance::IParameterValueProvider<T>::~IParameterValueProvider()
-{
-}
-
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
 // the exe calls these out of line (one folded body each for the 0x10-byte

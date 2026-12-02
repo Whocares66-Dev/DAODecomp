@@ -67,9 +67,6 @@ KDCreatureNode::KDCreatureNode() throw()
     nextByY = 0;
 }
 
-IKDNode::~IKDNode()
-{
-}
 KDCreatureNode::~KDCreatureNode()
 {
 }

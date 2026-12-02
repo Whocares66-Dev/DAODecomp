@@ -3,16 +3,6 @@
 
 namespace Renderer
 {
-#ifdef IAffinityDirective
-// CreateAffinityDirective includes the canonical base under the attribute
-// affinity name and supplies a destructor for each legacy base name.
-class IAffinityDirective_ADMultiPassAffinity : public IAffinityDirective_ADAttributeAffinity
-{
-  public:
-    virtual ~IAffinityDirective_ADMultiPassAffinity();
-};
-#endif
-
 class ADMultiPassAffinity : public Renderer::IAffinityDirective
 {
   public:

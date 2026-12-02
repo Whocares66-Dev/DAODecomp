@@ -26,18 +26,13 @@ void vector<GraphicsStructures::SpeedTreeWorld::WindProxy *>::push_back(
     GraphicsStructures::SpeedTreeWorld::WindProxy *const &value);
 }
 
-// ~IWindWorld is an inline empty body in the original (SpeedTreeWorld's
-// destructor stores its vftable and ends).
-__forceinline Graphics::IWindWorld::~IWindWorld()
-{
-}
-
 float g_debugSpeedTreeWorldTime;
 
 // From
 // src/Rendering/0x0052D060_GraphicsStructures_SpeedTreeWorld_GetWindByFraction.cpp
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
 // FUNCTION: 0x0052D060
 void *SpeedTreeWorld::GetWindByFraction(void *position, float fraction)
 {

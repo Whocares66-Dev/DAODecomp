@@ -8,10 +8,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
 {
     pointX = 0.0f;

@@ -28,10 +28,6 @@
 #include <new>
 #include <xmmintrin.h>
 
-inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh()
-{
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_emptyString;
@@ -68,6 +64,7 @@ static __forceinline const float *RadiusAddress(const float &radius)
     return &radius;
 }
 
+// FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
 // FUNCTION: 0x00559D60
 void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
 {

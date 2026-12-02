@@ -202,19 +202,7 @@ inline Resources::~Resources()
 {
     Release();
 }
-inline EffectsHolder::~EffectsHolder()
-{
-}
-inline SEffectsHolder::~SEffectsHolder()
-{
-}
 inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
-// The destructor is inline and empty in the exe's callers (out-of-line copy
-// 0x0069F740).
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
 {
 }
 

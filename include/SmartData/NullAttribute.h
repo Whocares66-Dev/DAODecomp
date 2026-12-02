@@ -3,10 +3,6 @@
 #include "ECBase/ECString.h"
 namespace SmartData
 {
-inline IAttribute::~IAttribute()
-{
-}
-
 class NullAttribute : public IAttribute
 {
   public:

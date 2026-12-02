@@ -443,10 +443,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     }
 }
 
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 namespace GraphicsStructures
 {
 template <> Array<Vector3>::~Array() throw();

@@ -15,7 +15,7 @@ class IAttribute
 {
   public:
     virtual void *FindMember(unsigned int token) = 0;
-    virtual ~IAttribute();
+    virtual ~IAttribute() {}
 // These attribute tables inherit the out-of-line IAttribute implementations.
 #if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
