@@ -241,6 +241,19 @@ bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inc
     return false;
 }
 
+// FUNCTION: 0x0099CD30
+bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    MemberHash::iterator it;
+    it = Members.find_CaseCheck(name, psc->IsCaseSensitive());
+    if (it == Members.end())
+        return false;
+    if (it->second.GetMemberFlags().GetDontDelete())
+        return false;
+    Members.remove(name);
+    return true;
+}
+
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
