@@ -9,7 +9,7 @@ Import causes:
   - an import of ours the exe lacks: which of our objects reference __imp_<name> or the name (else a library member).
 
 Outputs build/exe/pe_compare.json.
-usage: python tools/link/pe_compare.py [--link-dir build/link/plain] [--out build/exe] [--jobs 12]
+usage: python tools/link/pe_compare.py [--link-dir build/link/plain] [--image measure] [--out build/exe] [--jobs 12]
 """
 import argparse
 import json
@@ -259,15 +259,16 @@ def entry(exe, ours, mapfile, out_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--link-dir', default=str(L.LINK / 'plain'))
+    ap.add_argument('--image', default='measure', help='the image stem in --link-dir: <stem>.exe and <stem>.map')
     ap.add_argument('--out', default=str(L.ROOT / 'build' / 'exe'))
     ap.add_argument('--jobs', type=int, default=12)
     a = ap.parse_args()
     link, out = Path(a.link_dir), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    exe, ours = load(daodb.EXE), load(link / 'measure.exe')
+    exe, ours = load(daodb.EXE), load(link / (a.image + '.exe'))
     res = dict(headers=headers(exe, ours), imports=imports(exe, ours, out, a.jobs), exports=exports(exe, ours),
-               tls=tls(exe, ours, link / 'measure.map'), load_config=load_config(exe, ours), debug=debug(exe, ours),
-               entry=entry(exe, ours, link / 'measure.map', out))
+               tls=tls(exe, ours, link / (a.image + '.map')), load_config=load_config(exe, ours), debug=debug(exe, ours),
+               entry=entry(exe, ours, link / (a.image + '.map'), out))
     (out / 'pe_compare.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
     h, i = res['headers'], res['imports']
     print('file flags: exe %s, ours %s' % (h['file_characteristics']['exe'], h['file_characteristics']['ours']))

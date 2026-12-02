@@ -38,10 +38,10 @@ THIRD_PARTY_LIBS = ('nxustream2-2.8.1-O2Ob1.lib', 'expat-1.95.7-wchar-dtd-ns-O2O
 SYSLIBS = ('kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib',
            'winmm.lib', 'ws2_32.lib', 'wsock32.lib', 'version.lib', 'dbghelp.lib', 'd3d9.lib', 'dinput8.lib',
            'dxguid.lib', 'shlwapi.lib', 'winhttp.lib', 'wininet.lib', 'setupapi.lib', 'imm32.lib', 'comctl32.lib',
-           'd3dx9.lib', 'PhysXLoader.lib', 'NxCooking.lib', 'NxCharacter.lib')
+           'd3dx9.lib', 'PhysXLoader.lib', 'NxCooking.lib', 'NxCharacter.lib', 'netapi32.lib', 'psapi.lib')
 # DLLs with a stock import library in the toolchain or an SDK; the others get one from the exe's import table
 STOCK_DLLS = {'kernel32', 'user32', 'gdi32', 'advapi32', 'shell32', 'ole32', 'oleaut32', 'winmm', 'ws2_32', 'version',
-              'd3d9', 'dinput8', 'd3dx9_36', 'physxloader', 'nxcooking', 'nxcharacter'}
+              'd3d9', 'dinput8', 'd3dx9_36', 'physxloader', 'nxcooking', 'nxcharacter', 'netapi32', 'psapi'}
 
 
 def third_party_dir():
@@ -60,8 +60,12 @@ def third_party_dir():
     return here
 
 
+# folders searched before all others (the final link: the SDK whose import libraries carry the exe's hints)
+PRIORITY_LIB_DIRS = []
+
+
 def lib_dirs():
-    return [CRT_LIB, MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib', DXSDK_LIB, PHYSX_LIB]
+    return [Path(p) for p in PRIORITY_LIB_DIRS] + [CRT_LIB, MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib', DXSDK_LIB, PHYSX_LIB]
 
 
 def link_env(tmp):
@@ -70,38 +74,140 @@ def link_env(tmp):
                 TMP=str(tmp), TEMP=str(tmp))
 
 
-def import_libs():
-    """Import libraries for the DLLs without a stock .lib, read from the exe's import table (build/link/implibs)."""
+def short_import_object(name, dll):
+    """A COFF short import object (code, name type NAME: the symbol is imported exactly as spelled, so a decorated
+    stdcall C name keeps its leading underscore, which lib /def never writes: it gives name type NOPREFIX)."""
+    body = name.encode('ascii') + b'\0' + dll.encode('ascii') + b'\0'
+    return struct.pack('<HHHHIIHH', 0, 0xFFFF, 0, 0x14c, 0, len(body), 0, 1 << 2) + body
+
+
+def read_archive(path):
+    """[(member name, bytes, [symbols])] of a static library's object members (the two linker members and the long
+    names member left out); symbols from the second linker member."""
+    data = Path(path).read_bytes()
+    pos, headers = 8, []
+    while pos + 60 <= len(data):
+        name, size = data[pos:pos + 16].decode('latin-1').strip(), int(data[pos + 48:pos + 58])
+        headers.append((pos, name, data[pos + 60:pos + 60 + size]))
+        pos += 60 + size + (size & 1)
+    second = next(body for _, name, body in headers[1:] if name == '/')
+    nmembers, = struct.unpack_from('<I', second, 0)
+    offsets = struct.unpack_from('<%dI' % nmembers, second, 4)
+    nsyms, = struct.unpack_from('<I', second, 4 + 4 * nmembers)
+    base = 8 + 4 * nmembers
+    indices = struct.unpack_from('<%dH' % nsyms, second, base)
+    names = second[base + 2 * nsyms:].split(b'\0')[:nsyms]
+    by_offset = {off: (name, body) for off, name, body in headers}
+    syms = [[] for _ in offsets]
+    for idx, n in zip(indices, names):
+        syms[idx - 1].append(n.decode('latin-1'))
+    return [(by_offset[o][0].rstrip('/'), by_offset[o][1], syms[k]) for k, o in enumerate(offsets)]
+
+
+def write_archive(path, members):
+    """A static library from [(member name, bytes, [symbols])]: both linker members, the second sorted, as lib.exe
+    writes them (it cannot be given short import objects: it crashes)."""
+    symbols = [(s, k) for k, (_, _, ss) in enumerate(members, 1) for s in ss]  # (name, 1-based member)
+    strings = b''.join(s.encode('ascii') + b'\0' for s, _ in symbols)
+
+    def header(name, size):
+        return ('%-16s%-12d%-6d%-6d%-8s%-10d`\n' % (name, 0, 0, 0, '0', size)).encode('ascii')
+
+    def padded(b):
+        return b + (b'\n' if len(b) & 1 else b'')
+    ordered = sorted(symbols)
+    first_size = 4 + 4 * len(symbols) + len(strings)
+    second_size = 4 + 4 * len(members) + 4 + 2 * len(symbols) + len(strings)
+    offset = 8 + 60 + first_size + (first_size & 1) + 60 + second_size + (second_size & 1)
+    offsets = []
+    for _, body, _ in members:
+        offsets.append(offset)
+        offset += 60 + len(body) + (len(body) & 1)
+    first = struct.pack('>I', len(symbols)) + b''.join(struct.pack('>I', offsets[m - 1]) for _, m in symbols) + strings
+    second = (struct.pack('<I', len(members)) + b''.join(struct.pack('<I', o) for o in offsets) +
+              struct.pack('<I', len(ordered)) + b''.join(struct.pack('<H', m) for _, m in ordered) +
+              b''.join(s.encode('ascii') + b'\0' for s, _ in ordered))
+    out = b'!<arch>\n' + header('/', len(first)) + padded(first) + header('/', len(second)) + padded(second)
+    for name, body, _ in members:
+        out += header(name + '/', len(body)) + padded(body)
+    Path(path).write_bytes(out)
+
+
+def import_dlls():
+    """The exe's imported DLLs in its import-descriptor order: [(dll, [imports])] (pefile Import objects)."""
     import pefile
+    pe = pefile.PE(str(daodb.EXE), fast_load=True)
+    pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
+    return [(e.dll.decode(), e.imports) for e in pe.DIRECTORY_ENTRY_IMPORT]
+
+
+def is_c_stdcall(n):
+    return n.startswith('_') and '@' in n and not n.startswith('_?')
+
+
+def import_libs():
+    """Import libraries for the DLLs without a stock .lib, read from the exe's import table (build/link/implibs):
+    by name through lib /def; a stdcall C import whose exe name starts with `_` (binkw32, FMOD) as a short import
+    object with name type NAME, put into the same library next to the import descriptor members lib /def wrote."""
     out = LINK / 'implibs'
     out.mkdir(parents=True, exist_ok=True)
-    pe = pefile.PE(str(daodb.EXE))
     made = []
-    for e in pe.DIRECTORY_ENTRY_IMPORT:
-        dll = e.dll.decode()
+    for dll, imports in import_dlls():
         stem = dll.rsplit('.', 1)[0]
         if stem.lower() in STOCK_DLLS:
             continue
         lines = ['LIBRARY "%s"' % dll, 'EXPORTS']
-        for i in e.imports:
+        short = []
+        for i in imports:
             if i.name is None:
                 lines.append('  ord%d @%d NONAME' % (i.ordinal, i.ordinal))
                 continue
             n = i.name.decode()
-            if n.startswith('_') and '@' in n and not n.startswith('_?'):
-                n = n[1:]  # a decorated stdcall C export: lib adds the underscore back
+            if is_c_stdcall(n):
+                short.append(n)
+                continue
             lines.append('  ' + n)
+        dummy = 'dao_unused_' + stem
+        if len(lines) == 2:  # only short names: the def library still supplies the import descriptor members
+            lines.append('  ' + dummy)
         d = out / (stem + '.def')
         lib = out / (stem + '.lib')
         text = '\n'.join(lines) + '\n'
-        if not lib.exists() or not d.exists() or d.read_text(encoding='ascii') != text:
+        stamp = out / (stem + '.stamp')
+        want = text + '\n'.join(short)
+        if not lib.exists() or not stamp.exists() or stamp.read_text(encoding='ascii') != want:
             d.write_text(text, encoding='ascii')
+            deflib = out / (stem + '.def.lib')
             subprocess.run([str(MSVC / 'VC' / 'Bin' / 'lib.exe'), '/nologo', '/def:' + str(d), '/machine:x86',
-                            '/out:' + str(lib)], capture_output=True, text=True, env=link_env(out),
+                            '/out:' + str(deflib)], capture_output=True, text=True, env=link_env(out),
                            creationflags=NO_WINDOW_LOW)
-        if lib.exists():
-            made.append(lib)
+            if not deflib.exists():
+                continue
+            members = [m for m in read_archive(deflib) if not any(dummy in s for s in m[2])]
+            members += [(dll, short_import_object(n, dll), ['__imp_' + n, n]) for n in short]
+            write_archive(lib, members)
+            stamp.write_text(want, encoding='ascii')
+        made.append(lib)
     return made
+
+
+def final_library_order(libs, syslibs):
+    """The libraries in the order of the exe's import descriptors (the original link line's): each imported DLL's
+    import library first, in the exe's order, then everything else (the C runtime, the third-party libraries, the
+    system libraries the exe imports nothing from). A flat list of names and paths for the response file."""
+    names = defaultdict(list)
+    for l in libs:
+        names[Path(str(l)).stem.lower().removesuffix('-c')].append(l)
+    sysnames = {l.rsplit('.', 1)[0].lower(): l for l in syslibs}
+    alias = {'d3dx9_36': 'd3dx9'}
+    first = []
+    for dll, _ in import_dlls():
+        stem = dll.rsplit('.', 1)[0].lower()
+        picks = [] if stem in STOCK_DLLS else names.get(stem, [])
+        picks = picks or ([sysnames[alias.get(stem, stem)]] if alias.get(stem, stem) in sysnames else [])
+        first += [p for p in picks if p not in first]
+    rest = [l for l in libs if l not in first] + [l for l in syslibs if l not in first]
+    return first + rest
 
 
 def libraries():
@@ -420,14 +526,14 @@ def gap_object(addrs, kinds, path):
     path.write_bytes(hdr + bytes(syms) + bytes(strtab))
 
 
-def run_link(out_dir, objects, libs, syslibs, extra):
-    """link.exe on a response file; returns (exit code, log text)."""
+def run_link(out_dir, objects, libs, syslibs, extra, name='measure'):
+    """link.exe on a response file; writes <name>.exe and <name>.map; returns (exit code, log text)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rsp = out_dir / 'link.rsp'
     rsp.write_text('\n'.join('"%s"' % p for p in list(objects) + list(libs)) + '\n' + '\n'.join(syslibs) + '\n' +
                    '\n'.join(extra) + '\n', encoding='utf-8')
-    cmd = [str(MSVC / 'VC' / 'Bin' / 'link.exe'), '/nologo', '/OUT:' + str(out_dir / 'measure.exe'),
-           '/MAP:' + str(out_dir / 'measure.map'), '@' + str(rsp)]
+    cmd = [str(MSVC / 'VC' / 'Bin' / 'link.exe'), '/nologo', '/OUT:' + str(out_dir / (name + '.exe')),
+           '/MAP:' + str(out_dir / (name + '.map')), '@' + str(rsp)]
     r = subprocess.run(cmd, env=link_env(out_dir), capture_output=True, text=True, errors='replace',
                        creationflags=NO_WINDOW_LOW)
     log = r.stdout + r.stderr

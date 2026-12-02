@@ -194,12 +194,11 @@ def section(pe, name):
     return s, s.get_data()[:s.Misc_VirtualSize]
 
 
-def update():
-    """The same resources written into a copy of the linked DLL with the Windows UpdateResource API (all old ones
-    deleted first): the exe's .rsrc layout (directory version 4.0, the build machine's ANSI code page in the data
-    entries, data aligned to 4) is this writer's, not cvtres's."""
+def write_resources(target):
+    """Every resource of DAOrigins.res written into the image `target` with the Windows UpdateResource API (all old
+    ones deleted first): the exe's .rsrc layout (directory version 4.0, the build machine's ANSI code page in the
+    data entries, data aligned to 4) is this writer's, not cvtres's."""
     import ctypes
-    import shutil
     from ctypes import wintypes
     k = ctypes.WinDLL('kernel32', use_last_error=True)
     k.BeginUpdateResourceW.restype = wintypes.HANDLE
@@ -207,8 +206,6 @@ def update():
     k.UpdateResourceW.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, wintypes.WORD, ctypes.c_void_p,
                                   wintypes.DWORD]
     k.EndUpdateResourceW.argtypes = [wintypes.HANDLE, wintypes.BOOL]
-    target = OUT / 'rsrc_updated.dll'
-    shutil.copyfile(OUT / 'rsrc_only.dll', target)
     h = k.BeginUpdateResourceW(str(target), True)
     if not h:
         raise SystemExit('BeginUpdateResource failed: %d' % ctypes.get_last_error())
@@ -221,6 +218,14 @@ def update():
             raise SystemExit('UpdateResource failed: %d' % ctypes.get_last_error())
     if not k.EndUpdateResourceW(h, False):
         raise SystemExit('EndUpdateResource failed: %d' % ctypes.get_last_error())
+
+
+def update():
+    """The same resources written into a copy of the resource-only DLL (rsrc_updated.dll)."""
+    import shutil
+    target = OUT / 'rsrc_updated.dll'
+    shutil.copyfile(OUT / 'rsrc_only.dll', target)
+    write_resources(target)
     print('update: UpdateResource -> %s' % target)
 
 
