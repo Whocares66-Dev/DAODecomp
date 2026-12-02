@@ -91,11 +91,6 @@ struct D3DMatrix
 };
 } // namespace D3DDriver
 
-// Out-of-line vector/ECDynArray operations for D3DDriver::DebugLine.
-template <> std::vector<D3DDriver::DebugLine>::vector(std::vector<D3DDriver::DebugLine>::size_type);
-template <> void std::vector<D3DDriver::DebugLine>::push_back(const D3DDriver::DebugLine &);
-template <> bool std::vector<D3DDriver::DebugLine>::empty() const;
-
 namespace D3DDriver
 {
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer
@@ -130,8 +125,9 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     IDirect3DDevice9 *device;                            // +0x04
     IDirect3DVertexDeclaration9 *vertexDeclaration;      // +0x08
     ECBase::ECHashMap<unsigned int, void *> queries;     // +0x0c
-    ECBase::ECDynArray<D3DDriver::DebugLine> debugLines; // +0x3c
+    ECBase::ECDynArray<DebugLine> debugLines;             // +0x3c
     D3DGraphicsDriver *driver;                           // +0x4c
     DWORD savedRenderStates[8];                          // +0x50
 };
 } // namespace D3DDriver
+

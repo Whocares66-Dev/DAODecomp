@@ -3375,7 +3375,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
         }
         HeadPreset::ModelWeight *s = VolatileWeightAt(a, i);
         ECBase::ECString *str =
-            reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(s->handle.GetDword_0x0()) + 8);
+            reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(s->handle.Get()) + 8);
         if (str->EqualsNoCase(name))
         {
             found = true;
@@ -5801,7 +5801,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
                     ->GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i));
                 GraphicsStructures::ObjectBlueprint *blueprint =
-                    static_cast<GraphicsStructures::ObjectBlueprint *>(weight->handle.GetDword_0x0());
+                    static_cast<GraphicsStructures::ObjectBlueprint *>(weight->handle.Get());
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
                 SetFloat(element, Gff4::FieldId::MorphModelValue,
                          static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i))->weight);
