@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GCompoundShape.h"
+#include <math.h>
 
 // FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
 #pragma inline_depth(0)
@@ -46,5 +47,36 @@ void GCompoundShape::BeginPath(int left, int right, int line, GCoordType x, GCoo
 {
     BeginPath(left, right, line);
     Vertices.push_back(GPointType(x, y));
+    ++CurrPath->NumVertices;
+}
+
+// Splits the quadratic curve at its midpoint until the control point lies close
+// enough to the chord, then emits the end point.
+// FUNCTION: 0x009D6150
+void GCompoundShape::flattenQuadraticCurve(GCoordType x1, GCoordType y1, GCoordType x2, GCoordType y2, GCoordType x3,
+                                           GCoordType y3)
+{
+    GCoordType mx12 = (x2 + x1) * 0.5;
+    GCoordType my12 = (y2 + y1) * 0.5;
+    GCoordType mx23 = (x3 + x2) * 0.5;
+    GCoordType my23 = (y3 + y2) * 0.5;
+    GCoordType chordX = x3 - x1;
+    GCoordType chordY = y3 - y1;
+    GCoordType dist = (GCoordType)fabs(chordY * (x2 - x3) - chordX * (y2 - y3));
+    if (dist > G_CollinearCurveEpsilon)
+    {
+        if (dist * dist <= ToleranceSquare * (chordX * chordX + chordY * chordY))
+        {
+            Vertices.push_back(GPointType(x3, y3));
+            ++CurrPath->NumVertices;
+            return;
+        }
+        GCoordType midX = (mx12 + mx23) * 0.5;
+        GCoordType midY = (my12 + my23) * 0.5;
+        flattenQuadraticCurve(x1, y1, mx12, my12, midX, midY);
+        flattenQuadraticCurve(midX, midY, mx23, my23, x3, y3);
+        return;
+    }
+    Vertices.push_back(GPointType(x3, y3));
     ++CurrPath->NumVertices;
 }
