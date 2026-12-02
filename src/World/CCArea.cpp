@@ -486,7 +486,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
 // SetCurrent's stack packing.
 inline __declspec(noinline) float Stub::GetFloat_0xC()
 {
-    return *(float *)((char *)this + 0xC);
+    return reinterpret_cast<float *>(this)[3];
 }
 
 namespace Core
@@ -596,12 +596,7 @@ class EventListenerEntry
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            void *field, const ECBase::ECString &name)
 {
-    const void *p = &name;
-    unsigned int nameId;
-    if (*(const unsigned int *)((const char *)p + 0x18) >= 8)
-        nameId = *(const unsigned int *)((const char *)p + 4);
-    else
-        nameId = (unsigned int)p + 4;
+    unsigned int nameId = (unsigned int)name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
     int sBuf[4];
@@ -1617,7 +1612,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
             {
                 return true;
             }
-            if ((out.collisionMask & 0x10) != 0 && out.objectId == **(int **)((char *)controller + 0x10))
+            if ((out.collisionMask & 0x10) != 0 && out.objectId == ((MovementPath *)controller)->parameters->moverId)
             {
                 return true;
             }
@@ -2036,7 +2031,7 @@ void CCArea::SelectFrameBufferEffects(void *source)
     Renderer::FrameBufferEffects *effects = this->frameEffects;
     if (source != 0)
     {
-        Renderer::FrameBufferEffects *p = *(Renderer::FrameBufferEffects **)((char *)source + 0x260);
+        Renderer::FrameBufferEffects *p = ((IRoomLayout *)source)->frameBufferEffects;
         if (p->effects.RawFirst() != 0)
         {
             long count = (char *)p->effects.RawLast() - (char *)p->effects.RawFirst();
