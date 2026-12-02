@@ -298,25 +298,3 @@ void Buffer356::FUN_0097AB80(Input *input)
     if (cleanup.data)
         GMemory::Free(cleanup.data);
 }
-
-// From src/ThirdParty_Scaleform/0x0097B5D0_FUN_0097B5D0.cpp
-// FUNCTION: 0x0097B5D0
-void Object::FUN_0097B5D0(Arg *arg)
-{
-    Value value;
-    value.type = 0;
-    Result *result = f5c();
-    Target *target = &result->target;
-    Value *p = &value;
-    if (Lookup(arg, target, (char *)*(void **)target + 0x11c, p))
-        this->target.f3c(target, value.FUN_00983120(0));
-    if (value.type >= 5)
-        value.FUN_00983360();
-}
-
-// From src/ThirdParty_Scaleform/0x0097BEB0_FUN_0097BEB0.cpp
-// FUNCTION: 0x0097BEB0
-void GFxGenericCharacter::vfunction25(int param)
-{
-    owner->Notify(param, this);
-}

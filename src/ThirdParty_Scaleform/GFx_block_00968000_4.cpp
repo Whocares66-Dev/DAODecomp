@@ -98,18 +98,3 @@ void GFxSprite::FUN_00969000()
         FUN_009DB760(unk1B4);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0096A440_FUN_0096A440.cpp
-// FUNCTION: 0x0096A440
-bool __fastcall FUN_0096A440(void *self, void *, int **env, GASValue *value)
-{
-    GASValue temp;
-    ((GASValue *)((char *)self + 0x3c))->FUN_00980E50(value->FUN_00983020(&temp, 0));
-    FUN_00980BF0((State *)&temp);
-    *(unsigned char *)&value = 3;
-    temp.type = 10;
-    ((GASMovieClipObject *)((char *)self + 0x10))->vfunction13(env, *env + 0x49, &temp, &value);
-    if (temp.type >= 5)
-        temp.FUN_00983360();
-    return true;
-}

@@ -284,18 +284,6 @@ void GASMovieClipObject::FUN_0096A1D0(GASStringContext *context, GASObject *obje
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0096B200_FUN_0096B200.cpp
-// FUNCTION: 0x0096B200
-void MovementPath::ClearWaypoints()
-{
-    // This function's original receiver stores its path at byte offset 0x1b0.
-    Pathfinding::Path *path = *reinterpret_cast<Pathfinding::Path **>(reinterpret_cast<char *>(this) + 0x1b0);
-    if (path != 0)
-    {
-        path->ClearWaypoints();
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0096B5A0_FUN_0096B5A0.cpp
 // FUNCTION: 0x0096B5A0
 void Data::FUN_0096B5A0(unsigned index)

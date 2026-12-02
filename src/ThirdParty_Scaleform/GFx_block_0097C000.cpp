@@ -287,13 +287,6 @@ struct FUN_0097F560Owner
 };
 // Checks whether the buffer should be allocated or resized.
 
-// From src/ThirdParty_Scaleform/0x0097C1B0_FUN_0097C1B0.cpp
-// FUNCTION: 0x0097C1B0
-GFxLog *GFxCharacter::GetLog() const
-{
-    return ((GFxCharacter *)this)->vf40()->FUN_00933EA0();
-}
-
 // From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
 // FUNCTION: 0x0097D960
 unsigned Table::Find(Key **key, unsigned index)

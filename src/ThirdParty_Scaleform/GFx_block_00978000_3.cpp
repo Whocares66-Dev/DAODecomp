@@ -243,13 +243,6 @@ class GFxCharacter
   public:
     unsigned GetVersion() const;
 };
-// FUNCTION: 0x0097B170
-unsigned GFxCharacter::GetVersion() const
-{
-    void *object = (void *)this;
-    void *result = ((Getter *)*(void **)object)[18](object);
-    return ((VersionGetter *)*(void **)result)[3](result);
-}
 
 // From src/ThirdParty_Scaleform/0x0097B2E0_FUN_0097B2E0.cpp
 // FUNCTION: 0x0097B2E0
@@ -258,14 +251,4 @@ void FUN_0097B2E0_Class::FUN_0097B2E0(float a, float b, bool flag)
     unk60 = a;
     unk6A = (flag ? 8 : 4) | (unk6A & 0xF3);
     unk64 = b;
-}
-
-// From src/ThirdParty_Scaleform/0x0097B360_FUN_0097B360.cpp
-// FUNCTION: 0x0097B360
-void ScaleformOwner::Method(ScaleformTarget *param_1)
-{
-    if (flag4 == 0)
-    {
-        param_1->FUN_0094D400(&unk0C);
-    }
 }
