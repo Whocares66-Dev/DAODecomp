@@ -25,10 +25,12 @@ class FeslUnknown_00431AA0 : public FeslUnknown_0042C430, public ConnectionState
     int unk78;
     FeslUnknown_00435070 *session; // +0x7C, 0x930 bytes built by 0x00435070
     ::ServiceHubImpl *hub;         // +0x80, the first constructor argument (DAT_00C1D9E4 from 0x004310B0)
-    char pad84[0xA4];
+    char unk84;                    // +0x84, cleared by 0x00433B10
+    char pad85[0xA3];
     bool unk128; // +0x128, set while closing; 0x00433C50 ignores errors then
     bool unk129; // +0x129, set when the FESL connection reports state 4
-    char pad12A[0x8E];
+    char unk12A; // +0x12A, cleared by 0x00433B10
+    char pad12B[0x8D];
 };
 typedef char ConnectionDispatcherOffset[offsetof(FeslUnknown_00431AA0, listeners) == 0x30 ? 1 : -1];
 typedef char ConnectionDispatcherSize[sizeof(FeslUnknown_00431AA0) == 0x1B8 ? 1 : -1];

@@ -20,6 +20,10 @@ class FeslUnknown_00427090 : public FeslUnknown_00431180, public FeslUnknown_004
     virtual int vf00();                                        // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields); // slot 1, 0x00426FE0
     virtual ~FeslUnknown_00427090();                           // slot 2, 0x00427390 (scalar deleting)
+    virtual void FUN_0042EB10(); // slot 3, 0x0042EB10: registers 0x00427480/0x00427490 with the transactor
+    virtual void FUN_004271B0(int a, int b, int c, int d, int e, int f, int g, int h); // slot 4, 0x004271B0 (ret 0x20)
+    // slot 5, 0x004272A0: builds the "fsys" Goodbye request (reason 5 selects a second reason string).
+    virtual void FUN_004272A0(FeslUnknown_0041F960 *request, int reason, const char *message);
 
     void FUN_00427090(void *value);                    // 0x00427090
     void FUN_00427130(void *value);                    // 0x00427130

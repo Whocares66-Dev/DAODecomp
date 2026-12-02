@@ -16,6 +16,7 @@ class TransactorImpl;
 namespace Fesl
 {
 class FeslUnknown_00426A80;
+class FeslUnknown_00427090;
 class FeslUnknown_00427EC0;
 } // namespace Fesl
 
@@ -82,7 +83,7 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
     virtual void *GetService1();                         // slot 24 (folded getter of +0x70)
     virtual void *GetService2();                         // slot 25, 0x0042F940
     virtual void *GetService3();                         // slot 26 (folded getter of +0x78)
-    virtual void *GetService6();                         // slot 27, 0x005CF910
+    virtual Fesl::FeslUnknown_00427090 *GetService6();   // slot 27, 0x005CF910
     virtual void *GetService12();                        // slot 28, 0x0042F990
     virtual void *GetService13();                        // slot 29, 0x00844FA0
     virtual void *GetService14();                        // slot 30, 0x0042F9A0
