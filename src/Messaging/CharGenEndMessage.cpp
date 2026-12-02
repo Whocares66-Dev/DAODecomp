@@ -1,8 +1,11 @@
+// The original translation unit of the object 0x007FC080..0x007FC1D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CharGenEndMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo CharGenEndMessage::s_classInfo = {-1, 0};
-unsigned int CharGenEndMessage::GetType::s_guard;
+#include "PerformAbilityMessage.h"
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp
 // FUNCTION: 0x007FC080
@@ -43,24 +46,19 @@ void CharGenEndMessage::InitType()
     }
 }
 
+// FUNCTION: 0x007FC120
+void PerformAbilityMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&abilityId);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
+}
+
 // From src/Messaging/0x007FC160_CharGenEndMessage_GetName.cpp
 // FUNCTION: 0x007FC160
 void *CharGenEndMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenEndMessage");
     return &s_name;
-}
-
-// From src/Messaging/0x007FC630_CharGenEndMessage_Create.cpp
-// FUNCTION: 0x007FC630
-void *CharGenEndMessage::Create()
-{
-    return new CharGenEndMessage();
-}
-
-// From src/Messaging/0x007FC8A0_CharGenEndMessage_Clone.cpp
-// FUNCTION: 0x007FC8A0
-void *CharGenEndMessage::Clone()
-{
-    return new CharGenEndMessage(*this);
 }

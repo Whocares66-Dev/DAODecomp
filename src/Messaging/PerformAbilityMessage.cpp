@@ -65,12 +65,3 @@ void *PerformAbilityMessage::GetName()
     static ECBase::ECString s_name(L"PerformAbilityMessage");
     return &s_name;
 }
-
-// FUNCTION: 0x007FC120
-void PerformAbilityMessage::Read(void *stream)
-{
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadUInt32(&abilityId);
-    input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&itemId);
-}
