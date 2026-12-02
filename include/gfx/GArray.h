@@ -7,48 +7,74 @@
 
 // The exe's dynamic array storage: 12 bytes, element pointer, element count, capacity word. The capacity word's top
 // two bits are the array's size policy: NoShrink keeps the buffer when the array shrinks, NoClear keeps it when the
-// array is emptied (Resize 0x00934DA0, Reserve 0x00985E80). Every element type has its own Resize, Reserve and
-// Clear in the exe; they are declared here and defined in the unit that holds them.
+// array is emptied. Each element type has its own Resize, Reserve and Clear in the exe (Resize 0x00934DA0 and
+// Reserve 0x00985E80 for 4-byte elements).
 template <class T> struct GArrayDataBase
 {
     enum SizePolicy
     {
         Policy_NoClear = 1,  // keep the buffer when the array is emptied
         Policy_NoShrink = 2, // keep the buffer when the array shrinks
-        Policy_Shift = 30,
+        Policy_Mask = 3,
+        Policy_Shift = 30
+    };
+    enum
+    {
         Capacity_Mask = 0x3FFFFFFF,
         Capacity_PolicyMask = 0xC0000000
     };
 
     T *Data;        // +0x00
     UPInt Size;     // +0x04
-    UPInt Capacity; // +0x08, capacity | size policy bits
+    UPInt Capacity; // +0x08, capacity | size policy << Policy_Shift
 
     GFC_MEMORY_REDEFINE_NEW(GArrayDataBase)
 
     GArrayDataBase() throw() : Data(0), Size(0), Capacity(0)
     {
     }
+    // 0x009362A0 (4-byte elements).
+    GArrayDataBase(const GArrayDataBase<T> &other) throw() : Data(0), Size(0), Capacity(0)
+    {
+        operator=(other);
+    }
     ~GArrayDataBase() throw()
     {
         Clear();
     }
 
-    // Sets Size; grows or shrinks the buffer through Reserve(newSize + newSize / 4), constructing and destructing
-    // elements of a non-POD type. 0x00934DA0 (pointer elements), 0x00934B50, 0x00934BF0, 0x00924580, 0x00986B80,
-    // 0x009A9BA0 (other element types).
+    SizePolicy GetSizePolicy() const
+    {
+        return (SizePolicy)((Capacity >> Policy_Shift) & Policy_Mask);
+    }
+    bool IsNoShrink() const
+    {
+        return (GetSizePolicy() & Policy_NoShrink) != 0;
+    }
+    bool IsNoClear() const
+    {
+        return (GetSizePolicy() & Policy_NoClear) != 0;
+    }
+    UPInt GetCapacity() const
+    {
+        return Capacity & Capacity_Mask;
+    }
+
+    // Sets Size, destructing removed and constructing added elements; reallocates through Reserve when the array
+    // outgrows its buffer or shrinks to half of it. 0x00934DA0 (4-byte elements), 0x00934B50, 0x00934BF0,
+    // 0x00924580, 0x00986B80, 0x009A9BA0 (other element types).
     void Resize(UPInt newSize);
+
     // Reallocates the buffer to newCapacity elements unless the size policy forbids it; a new buffer is zeroed.
     // Out of line at 0x00985E80 (4-byte elements), 0x00985F50 (12-byte elements); inlined where the capacity is a
     // constant (0x0096B440).
     void Reserve(UPInt newCapacity)
     {
-        UPInt policy = GetPolicy();
-        if (policy)
+        if (GetSizePolicy() != 0)
         {
-            if (IsNoShrink(policy) && newCapacity < GetCapacity())
+            if (IsNoShrink() && newCapacity < GetCapacity())
                 return;
-            if (IsNoClear(policy) && newCapacity == 0)
+            if (IsNoClear() && newCapacity == 0)
                 return;
         }
         Capacity = (Capacity & Capacity_PolicyMask) | newCapacity;
@@ -59,33 +85,35 @@ template <class T> struct GArrayDataBase
             Data = 0;
         }
         else if (Data)
-            Data = (T *)GREALLOC(Data, newCapacity * sizeof(T));
+            Data = (T *)GREALLOC(Data, sizeof(T) * newCapacity);
         else
         {
-            Data = (T *)GALLOC(newCapacity * sizeof(T));
-            memset(Data, 0, newCapacity * sizeof(T));
+            Data = (T *)GALLOC(sizeof(T) * newCapacity);
+            memset(Data, 0, sizeof(T) * newCapacity);
         }
     }
-    // Resize(0), then frees the buffer even where the size policy kept it: the whole destruction of a POD array,
+
+    // Resize(0), then frees the buffer even where the size policy kept it: the whole destruction of the array,
     // which the destructor calls. 0x009738F0.
     void Clear();
 
-    static bool IsNoShrink(UPInt policy)
+    // Element-wise copy after resizing to the source's size; out of line at 0x009356C0.
+    void operator=(const GArrayDataBase<T> &other)
     {
-        return (policy >> 1) & 1;
+        Resize(other.Size);
+        for (UPInt i = 0; i < Size; i++)
+            Data[i] = other[i];
     }
-    static bool IsNoClear(UPInt policy)
+
+    // Grows by one and moves the tail up to make room at index; out of line at 0x009B06C0 (int elements).
+    void InsertAt(UPInt index, const T &value)
     {
-        return policy & Policy_NoClear;
+        Resize(Size + 1);
+        if (index < Size - 1)
+            memmove(Data + index + 1, Data + index, sizeof(T) * (Size - 1 - index));
+        new (Data + index) T(value);
     }
-    UPInt GetPolicy() const
-    {
-        return Capacity >> Policy_Shift;
-    }
-    UPInt GetCapacity() const
-    {
-        return Capacity & Capacity_Mask;
-    }
+
     T &operator[](UPInt index)
     {
         return Data[index];
@@ -101,5 +129,24 @@ template <class T> struct GArrayDataBase
         Data[size - 1] = value;
     }
 };
+
+template <class T> void GArrayDataBase<T>::Resize(UPInt newSize)
+{
+    UPInt oldSize = Size;
+    Size = newSize;
+    UPInt i;
+    for (i = newSize; i < oldSize; i++)
+        (Data + i)->~T();
+    UPInt capacity = GetCapacity();
+    if (newSize == 0)
+        Reserve(0);
+    else if (Size <= capacity && Size > (capacity >> 1))
+    {
+    }
+    else
+        Reserve(Size + (Size >> 2));
+    for (i = oldSize; i < newSize; i++)
+        new (Data + i) T;
+}
 
 #endif

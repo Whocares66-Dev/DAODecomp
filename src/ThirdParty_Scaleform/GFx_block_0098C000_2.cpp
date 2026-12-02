@@ -3,6 +3,8 @@
 #include "GFxStyledText.h"
 
 struct Entry;
+// Resize for these 12-byte range entries is out of line at 0x00986B80.
+template <> void GArrayDataBase<Entry>::Resize(UPInt);
 
 struct ScaleformUnknown
 {

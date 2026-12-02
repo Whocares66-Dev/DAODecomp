@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 
 extern unsigned DAT_00BF0E28;
@@ -64,11 +66,6 @@ struct FUN_00418210_Object
 
 // Tests whether the mutex implementation field at offset 8 is zero.
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 struct HandleNode
 {
     HANDLE handle;
@@ -102,24 +99,6 @@ struct FUN_00418F70_Object
     void FUN_00418F70();
 };
 // Decrements the reference count and deletes the object at zero.
-
-// Stand-in for the array's base: Resize lives here (GArrayDataBase<?>::Resize).
-class GArrayDataBase
-{
-  public:
-    void Resize(unsigned int newSize);
-};
-
-// Array of 4-byte elements: data pointer at +0, count at +4.
-class GArrayStub : public GArrayDataBase
-{
-  public:
-    unsigned int *data;
-    unsigned int count;
-    // Copies the elements of another array of 4-byte values into this one
-    // (resizing first).
-    void Assign(const GArrayStub *other);
-};
 
 // From src/ThirdParty_Scaleform/0x00418060_GEvent_SetEvent.cpp
 // FUNCTION: 0x00418060
@@ -233,15 +212,8 @@ void __fastcall FUN_00419130(int *object)
 }
 
 // From src/ThirdParty_Scaleform/0x00419CC0_FUN_00419CC0.cpp
-// FUNCTION: 0x00419CC0
-void GArrayStub::Assign(const GArrayStub *other)
-{
-    Resize(other->count);
-    for (unsigned int i = 0; i < count; i++)
-    {
-        data[i] = other->data[i];
-    }
-}
+// FUNCTION: 0x00419CC0 GArrayDataBase<unsigned int>::operator=
+template void GArrayDataBase<unsigned int>::operator=(const GArrayDataBase<unsigned int> &);
 
 // From src/ThirdParty_Scaleform/0x0041A860_FUN_0041A860.cpp
 // FUNCTION: 0x0041A860
