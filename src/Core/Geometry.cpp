@@ -1,4 +1,4 @@
-#define DAO_VECTOR3_EQUALS_VECTOR3F
+#define DAO_VECTOR3_EQUALS_VECTOR3F // HACK(0x004EED50): opt-in int view of Vector3::Equals (dev/hack-matches.tsv)
 #include <xmmintrin.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"
