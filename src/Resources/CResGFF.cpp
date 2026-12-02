@@ -108,7 +108,7 @@ void *CResGFF::GetStructEntry(unsigned int *structHandle)
             {
                 if (*structHandle < (unsigned int)a[3])
                 {
-                    return (void *)((char *)b + *structHandle * 12);
+                    return (void *)(reinterpret_cast<char *>(b) + *structHandle * 12);
                 }
             }
         }
@@ -128,7 +128,7 @@ void *CResGFF::GetFieldDataPtr(void *fieldEntry, int *bytesLeft)
         {
             *bytesLeft = limit - e[2];
             unsigned int off = e[2];
-            return (void *)((char *)fieldData + off);
+            return (void *)(reinterpret_cast<char *>(fieldData) + off);
         }
     }
     return 0;
@@ -146,7 +146,7 @@ void *CResGFF::GetListIndicesPtr(void *fieldEntry, int *bytesLeft)
         {
             *bytesLeft = limit - e[2];
             unsigned int off = e[2];
-            return (void *)((char *)listIndices + off);
+            return (void *)(reinterpret_cast<char *>(listIndices) + off);
         }
     }
     return 0;
@@ -266,9 +266,9 @@ unsigned int CResGFF::AddStruct(unsigned int type)
         }
         header[3] = count + 1;
         unsigned int off = count * 12;
-        *(unsigned int *)((char *)structs + off) = type;
-        *(int *)((char *)structs + off + 4) = -1;
-        *(int *)((char *)structs + off + 8) = 0;
+        *(unsigned int *)(reinterpret_cast<char *>(structs) + off) = type;
+        *(int *)(reinterpret_cast<char *>(structs) + off + 4) = -1;
+        *(int *)(reinterpret_cast<char *>(structs) + off + 8) = 0;
         return count;
     }
     return 0xffffffff;
@@ -287,7 +287,7 @@ int CResGFF::AddLabel(char *label)
         unsigned int uVar5 = uVar1;
         if (uVar1 > 0)
         {
-            int *p = (int *)((char *)labels + uVar1 * 0x10 - 8);
+            int *p = (int *)(reinterpret_cast<char *>(labels) + uVar1 * 0x10 - 8);
             do
             {
                 if (k[0] == p[-2] && k[1] == p[-1] && k[2] == p[0] && k[3] == p[1])
@@ -310,7 +310,7 @@ int CResGFF::AddLabel(char *label)
             labels = (int *)dst;
         }
         header[7] = (int)(uVar1 + 1);
-        int *e = (int *)((char *)labels + uVar1 * 0x10);
+        int *e = (int *)(reinterpret_cast<char *>(labels) + uVar1 * 0x10);
         e[0] = k[0];
         e[1] = k[1];
         e[2] = k[2];
@@ -344,7 +344,7 @@ void *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
         }
         if (iVar3 != oldOffset)
         {
-            memcpy((char *)fieldData + iVar3, (char *)fieldData + oldOffset, oldSize);
+            memcpy(reinterpret_cast<char *>(fieldData) + iVar3, (char *)fieldData + oldOffset, oldSize);
         }
         header[9] = endOff;
         return (char *)fieldData + iVar3;
@@ -457,7 +457,7 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
                 int *tbl = fieldIndices;
                 if (tbl != 0 && off + 4 <= (unsigned int)header[0xb])
                 {
-                    unsigned int idx = *(unsigned int *)((char *)tbl + off);
+                    unsigned int idx = *(unsigned int *)(reinterpret_cast<char *>(tbl) + off);
                     if (header != 0 && idx < (unsigned int)header[5])
                     {
                         return (char *)base + idx * 12;
@@ -507,7 +507,7 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
         int *p = header;
         if ((unsigned int)(entry[1] + 4 + index * 4) <= (unsigned int)p[0xb])
         {
-            unsigned int v = *(unsigned int *)((char *)fieldIndices + index * 4 + entry[1]);
+            unsigned int v = *(unsigned int *)(reinterpret_cast<char *>(fieldIndices) + index * 4 + entry[1]);
             if (header != 0 && v < (unsigned int)header[5])
             {
                 return (char *)base + v * 12;
@@ -610,9 +610,9 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     entry[2] = ebx + 1;
     int lbl = AddLabel(label);
     unsigned int off = count * 12;
-    *(int *)((char *)fields + off + 4) = lbl;
-    *(unsigned int *)((char *)fields + off) = type;
-    *(int *)((char *)fields + off + 8) = -1;
+    *(int *)(reinterpret_cast<char *>(fields) + off + 4) = lbl;
+    *(unsigned int *)(reinterpret_cast<char *>(fields) + off) = type;
+    *(int *)(reinterpret_cast<char *>(fields) + off + 8) = -1;
     return (char *)fields + off;
 }
 
@@ -647,7 +647,7 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, char *label)
             if (p != 0 && (unsigned int)bytesLeft >= 4)
             {
                 *(unsigned int *)outList = *structHandle;
-                strncpy((char *)outList + 4, label, 0x10);
+                strncpy(reinterpret_cast<char *>(outList) + 4, label, 0x10);
                 return 1;
             }
         }
@@ -967,7 +967,7 @@ int CResGFF::AddList(void *outListRef, void *structRef, char *label)
         ((CResGFFEntry *)p)->b = (int)puVar2 - (int)listIndices;
         *puVar2 = 0;
         *(unsigned int *)outListRef = *(unsigned int *)structRef;
-        strncpy((char *)outListRef + 4, label, 0x10);
+        strncpy(reinterpret_cast<char *>(outListRef) + 4, label, 0x10);
         return 1;
     }
     return 0;

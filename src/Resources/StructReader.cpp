@@ -16,7 +16,7 @@ __declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
 }
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)((char *)base + fieldOffset);
+    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 } // namespace Gff4
 

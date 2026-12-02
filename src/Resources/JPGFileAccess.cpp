@@ -94,7 +94,7 @@ void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
 bool ECFileAccess::JPGFileAccess::ReadExifSoftwareTag(void *p, unsigned int a, unsigned int b)
 {
     isDragonAgeImage = 0;
-    if (memcmp((char *)p + a, "Dragon Age: Origins", b) == 0)
+    if (memcmp(reinterpret_cast<char *>(p) + a, "Dragon Age: Origins", b) == 0)
         isDragonAgeImage = 1;
     return isDragonAgeImage;
 }
@@ -282,10 +282,10 @@ bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(void *p, unsigned int a, uns
     if (strcmp(src, "UNICODE") != 0)
         return false;
     unsigned int offset = a + b;
-    unsigned short saved = *(unsigned short *)((char *)p + offset);
-    *(unsigned short *)((char *)p + offset) = 0;
+    unsigned short saved = *(unsigned short *)(reinterpret_cast<char *>(p) + offset);
+    *(unsigned short *)(reinterpret_cast<char *>(p) + offset) = 0;
     ECBase::ECString s((wchar_t *)(src + 8));
-    *(unsigned short *)((char *)p + offset) = saved;
+    *(unsigned short *)(reinterpret_cast<char *>(p) + offset) = saved;
     ParseScreenshotInfo(&s);
     return true;
 }

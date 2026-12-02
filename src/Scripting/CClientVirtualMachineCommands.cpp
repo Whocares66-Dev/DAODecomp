@@ -432,7 +432,7 @@ void CClientVirtualMachineCommands::InitializeCommands()
     int i = 0;
     do
     {
-        *(int *)((char *)commandTable + i) = 0;
+        *(int *)(reinterpret_cast<char *>(commandTable) + i) = 0;
         i += 4;
     } while (i < 0x2b0);
 
