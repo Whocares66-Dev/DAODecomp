@@ -590,73 +590,6 @@ struct Value_92DDF0
     void FUN_00983360();
 };
 void FUN_0092B280();
-// Handles a keyboard event and queues an action.
-// FUNCTION: 0x0092DDF0
-bool GFxEditTextCharacter::OnKeyEvent(Event_92DDF0 *event, unsigned *flags)
-{
-    if (!(*flags & 0x20))
-    {
-        GFxMovieRoot *root = vfunction17();
-        if (root && root->FUN_0092B830(this))
-        {
-            int type = event->type;
-            if (type == 0x40 || type == 0x80)
-            {
-                if (unk9C->unk11C && (!FUN_00920730() || FUN_0092ABE0()))
-                {
-                    int key = event->key;
-                    Tail args = {0, 0, 0};
-                    key |= (event->unkD << 16);
-                    Value_92DDF0 v;
-                    v.type = 4;
-                    if (type == 0x40)
-                    {
-                        v.data = 0;
-                        args.FUN_00926260(&v);
-                    }
-                    else
-                    {
-                        v.data = 1;
-                        args.FUN_00926260(&v);
-                    }
-                    if (v.type >= 5)
-                        v.FUN_00983360();
-                    v.type = 4;
-                    v.data = key;
-                    args.FUN_00926260(&v);
-                    if (v.type >= 5)
-                        v.FUN_00983360();
-                    Action *a = root->actions.InsertEntry(4);
-                    a->type = 4;
-                    GFxCharacterHandle *ref = GetCharacterHandle();
-                    if (ref)
-                        ++ref->refs;
-                    GFxCharacterHandle *old = a->pair;
-                    if (old && --old->refs <= 0)
-                    {
-                        old->~GFxCharacterHandle();
-                        GMemory::Free(old);
-                    }
-                    a->pair = ref;
-                    void *obj = a->ref;
-                    if (obj)
-                    {
-                        typedef void(__fastcall * Release)(void *, int);
-                        Release f = (*(Release **)((char *)obj + 8))[1];
-                        f(obj, 0);
-                    }
-                    a->ref = 0;
-                    a->callback = FUN_0092B280;
-                    a->tail.FUN_00924FF0(args);
-                    args.FUN_00926EA0();
-                }
-                *flags |= 0x20;
-                return true;
-            }
-        }
-    }
-    return false;
-}
 
 // From src/ThirdParty_Scaleform/0x0092DF90_FUN_0092DF90.cpp
 struct Value_92DF90
@@ -677,56 +610,6 @@ struct GFxArrayData_92DF90
     unsigned size, capacity;
     void FUN_00924320(unsigned);
 };
-// Queues an action with two values when the character permits it.
-// FUNCTION: 0x0092DF90
-bool GFxEditTextCharacter::OnCharEvent(int arg)
-{
-    GFxMovieRoot *root = vfunction17();
-    if (root)
-    {
-        Flags *flags = unk9C->flags;
-        if (flags && (!flags->IsEnabled() || flags->IsAllowed()))
-        {
-            GFxArrayData_92DF90 arr = {0, 0, 0};
-            Value_92DF90 v;
-            v.type = 4;
-            v.data = 2;
-            arr.FUN_00924320(1);
-            arr.data->FUN_00983480(&v);
-            if (v.type >= 5)
-                v.FUN_00983360();
-            unsigned n = arr.size + 1;
-            v.type = 4;
-            v.data = arg;
-            arr.FUN_00924320(n);
-            arr.data[n - 1].FUN_00983480(&v);
-            if (v.type >= 5)
-                v.FUN_00983360();
-            Action *a = root->actions.InsertEntry(4);
-            a->type = 4;
-            GFxCharacterHandle *p = GetCharacterHandle();
-            if (p)
-                ++p->refs;
-            GFxCharacterHandle *old = a->pair;
-            if (old && --old->refs <= 0)
-            {
-                old->~GFxCharacterHandle();
-                GMemory::Free(old);
-            }
-            a->pair = p;
-            ActionRef *ref = a->ref;
-            if (ref)
-                ref->unk8->release(ref, 0);
-            a->ref = 0;
-            a->callback = FUN_0092B280;
-            a->tail.FUN_00924FF0((const Tail &)arr);
-            arr.FUN_00924320(0);
-            if (arr.data)
-                GMemory::Free(arr.data);
-        }
-    }
-    return true;
-}
 
 // From src/ThirdParty_Scaleform/0x00934040_FUN_00934040.cpp
 struct GFxHolder

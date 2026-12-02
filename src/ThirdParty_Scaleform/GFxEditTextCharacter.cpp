@@ -1170,6 +1170,49 @@ GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
     ShadowColor = GColor(0, 0, 0, 255);
 }
 
+// FUNCTION: 0x0092DDF0
+bool GFxEditTextCharacter::OnKeyEvent(const GFxEventId &id, int *keyMask)
+{
+    if (!(*keyMask & GFxCharacter::KeyMask_FocusedItemHandled))
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot && proot->IsFocused(this))
+        {
+            if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+            {
+                if (pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+                {
+                    GASValueArray params;
+                    int keyCode = id.KeyCode | (id.SpecialKeysState.States << 16);
+                    if (id.Id == GFxEventId::Event_KeyDown)
+                        params.push_back(GASValue(0));
+                    else
+                        params.push_back(GASValue(1));
+                    params.push_back(GASValue(keyCode));
+                    proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+                }
+                *keyMask |= GFxCharacter::KeyMask_FocusedItemHandled;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0092DF90
+bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
+{
+    GFxMovieRoot *proot = GetMovieRoot();
+    if (proot && pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+    {
+        GASValueArray params;
+        params.push_back(GASValue(2));
+        params.push_back(GASValue(int(wcharCode)));
+        proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+    }
+    return true;
+}
+
 // FUNCTION: 0x0092E340
 bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
                                      const GASPropFlags &flagsArg)
