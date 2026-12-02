@@ -1,3 +1,4 @@
+#include "gfx/GContainers.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 #include "gfx/GRefCount.h"
 #include <math.h>
@@ -11,15 +12,6 @@ struct Reader
     int pad[6];
     Reader(GPodVector<unsigned char> *);
     void FUN_0095F220(int);
-};
-template <class T> struct GPodVector
-{
-    unsigned size, capacity;
-    T *data;
-    __forceinline const T &operator[](unsigned index) const
-    {
-        return data[index];
-    }
 };
 typedef GPodVector<unsigned char> Data;
 struct BufferReader

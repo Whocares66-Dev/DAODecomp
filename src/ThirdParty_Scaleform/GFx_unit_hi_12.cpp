@@ -58,11 +58,9 @@ unsigned invoke(const Handle &key, unsigned index)
     return table.FUN_009AA900(key, index);
 }
 
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <stddef.h>
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 struct Log;
 struct Value
 {
@@ -79,22 +77,6 @@ struct FUN_009B5D70
     void FUN_009B5D80();
 };
 bool __fastcall FUN_009B6520(int);
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-    __forceinline void Append(T p)
-    {
-        unsigned n = size + 1;
-        Resize(n);
-        data[n - 1] = p;
-    }
-    __forceinline T &operator[](unsigned i)
-    {
-        return data[i];
-    }
-};
 struct TypeInfo
 {
     virtual void f0();
@@ -124,15 +106,15 @@ void Object::FUN_009B6E70(Log *log, Value *value)
     Object *other = (Object *)value->FUN_00983120(log);
     if (other && other->type.f2() == 7)
     {
-        if (other->values.size)
+        if (other->values.Size)
         {
-            unsigned start = values.size;
-            FUN_009B67F0(start + other->values.size);
-            for (unsigned i = 0; i < other->values.size; ++i)
+            unsigned start = values.Size;
+            FUN_009B67F0(start + other->values.Size);
+            for (unsigned i = 0; i < other->values.Size; ++i)
             {
                 Value *p = (Value *)GMemory::Alloc(16);
                 p = p ? ((Value * (__thiscall *)(Value *, const Value *)) FUN_00982A50)(p, other->values[i]) : 0;
-                values.data[start + i] = p;
+                values.Data[start + i] = p;
             }
         }
     }
@@ -140,7 +122,7 @@ void Object::FUN_009B6E70(Log *log, Value *value)
     {
         Value *p = (Value *)GMemory::Alloc(16);
         p = p ? ((Value * (__thiscall *)(Value *, const Value *)) FUN_00982A50)(p, value) : 0;
-        values.Append(p);
+        values.PushBack(p);
     }
     guard.FUN_009B5D80();
 }

@@ -1,29 +1,12 @@
 #pragma once
 #include "Fesl/FeslUnknown_00436F10.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004384C0.h"
 #include <EASTL/list.h>
 #include <Fesl/AchievementService.h>
 namespace Fesl
 {
 class FeslUnknown_0041F960;
-// 0x00437920 copies a pair of dates and two 32-byte identifiers.
-struct FeslUnknown_00437920
-{
-    FeslUnknown_00437920(const FeslUnknown_00437920 &); // 0x00437920
-    AchievementService::Owner owner;
-    FeslDateTime from, to;
-    int unk28;
-    char name[32], group[32];
-};
-class FeslUnknown_004384C0
-{
-  public:
-    virtual ~FeslUnknown_004384C0();
-    virtual unsigned Count() const;
-    virtual FeslUnknown_00437920 *At(int);
-    virtual void Sort(int(__cdecl *)(const FeslUnknown_00437920 *, const FeslUnknown_00437920 *));
-    eastl::list<FeslUnknown_00437920> history;
-};
 class FeslUnknown_00436F30 : public FeslUnknown_00436F10
 {
   public:
@@ -38,7 +21,7 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     virtual const FeslDateTime *GetDate();
     virtual void vf24(int value);
     virtual FeslUnknown_00422490 *vf28();
-    virtual void vf2C();
+    virtual void vf2C(); // 0x00439030: clears the award history
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();

@@ -1,11 +1,11 @@
 #include "Fesl/FeslDateTime.h"
-struct Pair
+struct FeslIdPair
 {
     unsigned a, b;
 };
-struct Node
+struct FeslHashNode
 {
-    Node *next;
+    FeslHashNode *next;
     int pad[3];
     unsigned key;
     unsigned value;
@@ -15,7 +15,7 @@ struct Tree
     int pad0;
     int head[4];
     int count;
-    Node *freeNodes;
+    FeslHashNode *freeNodes;
     struct
     {
         void *FUN_0041CE80(unsigned, int);
@@ -24,7 +24,7 @@ struct Tree
     unsigned size;
 };
 void *__stdcall FUN_0041CE80(unsigned, int);
-void __cdecl FUN_00421200(Node *, Node *, void *, int);
+void __cdecl FUN_00421200(FeslHashNode *, FeslHashNode *, void *, int);
 
 #include <string.h>
 
@@ -152,18 +152,18 @@ bool __fastcall FUN_00436F30(char *);
 // Inserts a node into the tree, taking storage from its free list when
 // available.
 // FUNCTION: 0x00439520
-void __fastcall FUN_00439520(Tree *self, void *, Node **out, Node *parent, unsigned *value, char flag)
+void __fastcall FUN_00439520(Tree *self, void *, FeslHashNode **out, FeslHashNode *parent, unsigned *value, char flag)
 {
-    int side = !flag && parent != (Node *)&self->head && value[0] >= parent->key;
-    Node *node = self->freeNodes;
+    int side = !flag && parent != (FeslHashNode *)&self->head && value[0] >= parent->key;
+    FeslHashNode *node = self->freeNodes;
     if (node)
         self->freeNodes = node->next;
     else
-        node = (Node *)self->allocator.FUN_0041CE80(self->size, 0);
+        node = (FeslHashNode *)self->allocator.FUN_0041CE80(self->size, 0);
     if (&node->key)
-        *(struct Pair *)&node->key = *(struct Pair *)value;
+        *(struct FeslIdPair *)&node->key = *(struct FeslIdPair *)value;
     FUN_00421200(node, parent, &self->head, side);
-    Node **dest = (Node * *volatile &)out;
+    FeslHashNode **dest = (FeslHashNode * *volatile &)out;
     ++self->count;
     *dest = node;
 }

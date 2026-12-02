@@ -11,20 +11,17 @@ struct Fesl4389Container
     int *Get(int index);
 };
 
-namespace Fesl
+struct ListNode
 {
-struct FeslDate
-{
-    ~FeslDate();
-    FeslDate *next;
-    FeslDate *prev;
+    ListNode *next;
+    ListNode *prev;
 };
-} // namespace Fesl
+void __fastcall FUN_00438500(ListNode *);
 
 struct FeslContainer
 {
     int pad[32];
-    Fesl::FeslDate date;
+    ListNode list;
     void Init();
 };
 
@@ -206,8 +203,8 @@ int *Fesl4389Container::Get(int index)
 // FUNCTION: 0x00439330
 void FeslContainer::Init()
 {
-    Fesl::FeslDate *p = &date;
-    p->~FeslDate();
+    ListNode *p = &list;
+    FUN_00438500(p);
     p->next = p;
     p->prev = p;
 }

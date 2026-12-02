@@ -4,48 +4,12 @@
 
 #include "Eclipse/UpdateTask.h"
 
-namespace Eclipse
-{
-class PlatformWin32
-{
-  public:
-    virtual ~PlatformWin32();
-    virtual bool IsWindowActive();
-    virtual void CreateMainWindow();
-    virtual bool DestroyMainWindow();
-    virtual void vf10();
-    virtual void CreateSplashScreen();
-    virtual bool PumpSplashScreenMessages();
-    virtual void DestroySplashScreen();
-    virtual int SetForegroundWindow();
-    virtual int ShowMainWindow();
-};
-} // namespace Eclipse
-
-class EclipseGame
-{
-  public:
-    static EclipseGame *Get();
-    bool Initialize();
-    char pad0[0xc8];
-    Eclipse::PlatformWin32 *platform;
-    char padCC[0x124];
-    unsigned char unk1F0;
-};
+#include "ECLog.h"
+#include "EclipseGame.h"
+#include "EngineServices.h"
+#include "Eclipse/IPlatform.h"
 
 #include "Stub.h"
-
-class ECLog
-{
-  public:
-    static void Log(ECLog *, const wchar_t *, int, unsigned short, const wchar_t *, ...);
-};
-
-namespace EngineServices
-{
-int Get();
-ECLog *GetLog();
-} // namespace EngineServices
 
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 {
@@ -66,7 +30,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     if (EclipseGame::Get()->Initialize() == true)
     {
         if (!Stub::ReturnFalse() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
                        L"Initialize - Initialization Complete");
         Multithreading::Task *task = new Eclipse::UpdateTask();
         reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
@@ -78,7 +42,8 @@ int Eclipse::InitializeTask::Execute(float dt)
     else
     {
         if (!Stub::ReturnFalse() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0, L"Failed to Initialize Eclipse");
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
+                       L"Failed to Initialize Eclipse");
         reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->RequestShutdown();
         result = 5;
     }

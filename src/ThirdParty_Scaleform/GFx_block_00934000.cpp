@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GASUnknown_00934B50.h"
 #include "gfx/GMemory.h"
 #include "dao_vc8_intrin.h"
 #include <intrin.h>
@@ -6,31 +8,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned packedCapacity;
-    __forceinline void ReserveZero(unsigned requested)
-    {
-        unsigned mode = packedCapacity >> 30;
-        if (mode)
-        {
-            if ((unsigned char)(mode >> 1) & 1)
-                if (requested < (packedCapacity & 0x3fffffff))
-                    return;
-            if (mode & 1)
-                return;
-        }
-        (volatile unsigned &)packedCapacity = packedCapacity & 0xc0000000;
-        T *ptr = (T *volatile &)data;
-        if (ptr)
-            GMemory::Free(ptr);
-        data = 0;
-    }
-    void FUN_00985F50(unsigned);
-    void FUN_00934B50(unsigned);
-};
 // Resizes a 12-byte element array and initializes new elements.
 
 // Drops this holder's reference to its target; the last drop calls the target's
@@ -123,33 +100,40 @@ struct Elem
     Node *node;
     char flag;
     int value;
-};
-struct ElemArray
-{
-    Elem *data;
-    unsigned size;
-    void FUN_00934BF0(unsigned n);
-    void Assign(const ElemArray &other);
+
+    Elem() : node(0), value(0)
+    {
+        flag = 0;
+    }
+    ~Elem()
+    {
+        if (node)
+            node->ops->release(node, 0);
+    }
+    Elem &operator=(const Elem &s)
+    {
+        if (s.node)
+            s.node->ops->addRef(s.node);
+        if (node)
+            node->ops->release(node, 0);
+        node = s.node;
+        flag = s.flag;
+        value = s.value;
+        return *this;
+    }
 };
 
 // Copy-assigns an array of ref-counted elements.
 
 // Stand-in for the container at +0xb4: data pointer at +0, count at +4. Entries
 // are 12 bytes.
-class EntryList
-{
-  public:
-    char *data; // +0
-    int count;  // +4
-    void FUN_00934B50(int index);
-};
 
 // Stand-in owner; the list sits at +0xb4.
 class Owner
 {
   public:
     char pad0[0xb4];
-    EntryList list;
+    GArrayDataBase<GASUnknown_00934B50> list;
     void FUN_00936110(unsigned param1, int *param2);
 };
 

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "Core/ListQueue.h"
 
 // FUNCTION: 0x004796B0
 bool __stdcall OpenWebPage(ECBase::ECString url)
@@ -33,26 +34,14 @@ class QueueItem
   public:
     virtual void Execute();
 };
-
-class ListQueue
-{
-  public:
-    int unk0;
-    int unk4;
-    int size;
-    int unk1C;
-    int unk20;
-    QueueItem *PopFront();
-    void ExecuteAndDeleteAll();
-};
 } // namespace Core
 
 // FUNCTION: 0x004D1F80
-void Core::ListQueue::ExecuteAndDeleteAll()
+template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 {
-    while (this->size != 0)
+    while (this->size() != 0)
     {
-        Core::QueueItem *item = this->PopFront();
+        Core::QueueItem *item = (Core::QueueItem *)this->PopFront();
         item->Execute();
         ::operator delete(item);
     }
@@ -61,6 +50,7 @@ void Core::ListQueue::ExecuteAndDeleteAll()
 // From src/App/0x004C0050_EngineServices_EngineServices.cpp
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
 // tools/daocheck.py <this file>
+#include "ECFileAccess/Aliases.h"
 #include "ECLog.h"
 #include "NameSlot.h"
 #include "EngineServices.h"
@@ -70,17 +60,6 @@ void Core::ListQueue::ExecuteAndDeleteAll()
 #include "RandomGenerator.h"      // verified class header (tools/adopt.py)
 
 void NoOp();
-
-namespace ECFileAccess
-{
-class Aliases
-{
-  public:
-    Aliases();
-    void Clear();
-    unsigned char pad0[4];
-};
-} // namespace ECFileAccess
 
 namespace Multithreading
 {
@@ -107,14 +86,14 @@ EngineServices::EngineServices()
 #include <vector>
 #include <algorithm>
 #include <utility>
-class CClientOptions
+class IntPairListOwner
 {
   public:
     std::vector<std::pair<int, int> > records;
     int VectorIndexOf(const std::pair<int, int> &value);
 };
 // FUNCTION: 0x005DF7E0
-int CClientOptions::VectorIndexOf(const std::pair<int, int> &value)
+int IntPairListOwner::VectorIndexOf(const std::pair<int, int> &value)
 {
     std::vector<std::pair<int, int> >::iterator it = std::find(records.begin(), records.end(), value);
     if (it == records.end())
@@ -126,35 +105,21 @@ int CClientOptions::VectorIndexOf(const std::pair<int, int> &value)
 // Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
 // tools/daocheck.py <this file>
 
-namespace Stub
-{
+#include "Console/Console.h"
 #include "Stub.h"
-}
 
-namespace Console
+struct ConsoleFont
 {
-class ConsoleSub
-{
-  public:
     int unk0;
-    Stub::Stub *unk4;
+    Stub *unk4;
 };
-
-class Console
-{
-  public:
-    int pad0[0x78 / 4];
-    ConsoleSub *unk78;
-    int GetLineHeight();
-};
-} // namespace Console
 
 // FUNCTION: 0x00840D40
 int Console::Console::GetLineHeight()
 {
-    if (unk78 != 0)
+    if (font != 0)
     {
-        return unk78->unk4->GetDword_0x848();
+        return ((ConsoleFont *)font)->unk4->GetDword_0x848();
     }
     return 0;
 }

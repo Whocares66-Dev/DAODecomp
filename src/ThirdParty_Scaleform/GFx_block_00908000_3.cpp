@@ -1,5 +1,6 @@
-#include "gfx/GAtomic.h"
 #include "gfx/GMemory.h"
+#include "GJPEGSystem_jpeglib.h"
+#include "gfx/GAtomic.h"
 #include "gfx/GThreads.h"
 #include <setjmp.h>
 
@@ -7,24 +8,6 @@ void FUN_0090A580();
 void FUN_0090A810();
 void FUN_0090AD80();
 
-struct jpeg_decompress_struct
-{
-    int pad[5];
-    int unk14;
-};
-extern "C" void jpeg_destroy(jpeg_decompress_struct *);
-extern "C" int jpeg_read_header(jpeg_decompress_struct *, int);
-class GJPEGInputImpl_jpeglib
-{
-    int pad0[2];
-    jpeg_decompress_struct jpeg;
-    char pad20[0x304 - 0x20];
-    jmp_buf *unk304;
-    char unk308, unk309;
-
-  public:
-    int FUN_0090A960();
-};
 // Reads the JPEG header and handles a JPEG error.
 
 struct AllocatedObject
@@ -38,16 +21,7 @@ struct ResultHolder
 };
 // Allocates and constructs the object stored at +0x18.
 
-void jpeg_write_coefficients(void *data, int value);
-
-class GJPEGOutputImpl_jpeglib
-{
-  public:
-    int unk0;
-    int unk1;
-    int GJPEGOutputImpl_jpeglib_data;
-    void vfunction3(int value);
-};
+void jpeg_write_coefficients(void *cinfo, const void *coefArrays);
 
 struct Object
 {
@@ -163,9 +137,9 @@ void FUN_0090AEB0(ResultHolder *object, int arg)
 
 // From src/ThirdParty_Scaleform/0x0090AF80_FUN_0090AF80.cpp
 // FUNCTION: 0x0090AF80
-void GJPEGOutputImpl_jpeglib::vfunction3(int value)
+void GJPEGOutputImpl_jpeglib::WriteRawData(const void *prawData)
 {
-    jpeg_write_coefficients(&GJPEGOutputImpl_jpeglib_data, value);
+    jpeg_write_coefficients(&CInfo, prawData);
 }
 
 // From src/ThirdParty_Scaleform/0x0090B1A0_FUN_0090B1A0.cpp

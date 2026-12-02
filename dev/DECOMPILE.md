@@ -44,9 +44,9 @@ The single biggest source of rework in a large C++ decompilation is mutating wid
 
 A purely linear "decompile everything first, fix linking later" approach stalls on the last 1–5% of functions. Alternating tight cycles of **Decompile → Consolidate → Rename → Link** breaks through plateaus at every stage:
 
-1. **Consolidation unlocks intra-TU compiler effects ("fake LTCG").**
-   - Hundreds of functions in `DAOrigins.exe` exhibited custom register conventions or callers relying on `ecx`/`edx` preservation across calls, and were initially set aside as `/GL` (Link-Time Code Generation).
-   - Systematic data-flow analysis proved that **zero units in `DAOrigins.exe` required `/GL`** — compiling with `/GL` actually made matching *worse*. Every custom convention and register reliance was **object-local**: VC8 assigns custom conventions to internal-linkage helpers and uses mod/ref and register-preservation info from any callee already defined earlier in the *same* translation unit.
+1. **Consolidation unlocks intra-TU compiler effects.**
+   - Hundreds of functions in `DAOrigins.exe` exhibited custom register conventions or callers relying on `ecx`/`edx` preservation across calls, and were at first set aside for a whole-program build.
+   - Every unit was compiled one file at a time (the Rich header has only plain C/C++ objects). Every custom convention and register reliance was **object-local**: VC8 assigns custom conventions to internal-linkage helpers and uses mod/ref and register-preservation info from any callee already defined earlier in the *same* translation unit.
    - Moving functions into their owning class `.cpp` files (and removing bodiless `template <>` declarations that hide template bodies from VC8's mod/ref analysis) immediately closed stubborn 2–50 byte diffs across dozens of functions.
 2. **Renaming and address-library reconciliation unblock 0-byte diffs.**
    - Many "failed" matches are actually **0 bytes differ** with a single symbol-name mismatch caused by an inaccurate upstream guess (e.g., `Animation::ControllerEntryVector::Back` was really `ECBase::ECDynArray<Animation::ClipContribution>::Back`, and `ModuleInfo::LoadFromCif` was really `CClientExoApp::LoadModuleInfoFromCif`).

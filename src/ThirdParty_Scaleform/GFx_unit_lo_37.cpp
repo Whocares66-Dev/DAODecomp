@@ -1,3 +1,4 @@
+#include "gfx/GContainers.h"
 #include "gfx/GRefCount.h"
 #include "GFxFont.h"
 
@@ -30,30 +31,6 @@ struct Tag
 void FUN_00910540(GFxStream *stream, const char *format, ...);
 void FUN_0090CDB0(GFxStream *stream, const char *format, ...);
 
-template <class T> struct GPodVector
-{
-    unsigned size;
-    unsigned capacity;
-    T *data;
-
-    __forceinline void ClearAndReserve(unsigned n)
-    {
-        size = 0;
-        if (n > capacity)
-        {
-            if (data)
-                GMemory::Free(data);
-            capacity = n;
-            data = n ? static_cast<T *>(GMemory::Alloc(n * sizeof(T))) : 0;
-        }
-    }
-
-    __forceinline void PushBack(const T &value)
-    {
-        data[size++] = value;
-    }
-};
-
 template <class Container> struct GFxCompactedFont
 {
     char pad0[0x30];
@@ -70,7 +47,7 @@ enum
 
 __forceinline void ReadBytes(GPodVector<unsigned char> &bytes, GFxStream *stream, unsigned size, unsigned char *buffer)
 {
-    bytes.ClearAndReserve(size);
+    bytes.capacity(size);
     int total = 0;
     do
     {
@@ -82,7 +59,7 @@ __forceinline void ReadBytes(GPodVector<unsigned char> &bytes, GFxStream *stream
             // Indexing from the end preserves VC8's base and index register order.
             const unsigned char *end = buffer + BufferSize;
             for (int i = 0; i < read; ++i)
-                bytes.PushBack(end[i - BufferSize]);
+                bytes.push_back(end[i - BufferSize]);
         }
         if (read != count)
         {

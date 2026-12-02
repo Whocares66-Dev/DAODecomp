@@ -2,7 +2,7 @@
 // DirtySDK NetConn: the connection manager (startup, status, MAC address, the
 // idle callback list). All __cdecl. Read from the exe; the signatures were read
 // from the instructions and the call sites (parameter names are descriptive).
-// Functions that take values in registers (LTCG register conventions) cannot be
+// Functions that take values in registers (custom register conventions) cannot be
 // declared in C++; they are listed at the end.
 
 namespace DirtySDK

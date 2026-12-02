@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include <intrin.h>
 #include "GFxLoadQueueEntryMT.h" // verified class header (tools/adopt.py)
 #include <string.h>
@@ -128,12 +129,6 @@ __forceinline void ReleaseRef(Ref **p)
 }
 // Removes an entry and releases its associated reference.
 
-struct GArrayDataBase
-{
-    void *data;
-    unsigned int size;
-    void Resize(unsigned int newSize);
-};
 struct Item
 {
     char pad0[0x34];
@@ -142,8 +137,7 @@ struct Item
 struct ScaleformObject
 {
     char pad0[0xAA4];
-    GArrayDataBase entries;
-    unsigned int unkAAC;
+    GArrayDataBase<Item *> entries;
     unsigned int counter;
     unsigned int Add(Item *param_1);
 };

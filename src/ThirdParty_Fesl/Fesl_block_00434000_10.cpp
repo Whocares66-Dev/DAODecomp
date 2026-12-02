@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00431F10.h"
+#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -9,17 +11,17 @@ typedef void(__thiscall *Callback)(void *);
 void __fastcall FUN_00433210(int *, void *, Callback);
 void __fastcall FUN_00432080(void *, void *);
 
-struct State
+struct FeslLoginStatus
 {
     int state;
     int unk14;
     char text[1];
 };
 
-struct Inner
+struct FeslLoginInfo
 {
     char pad0[0x10];
-    State state;
+    FeslLoginStatus state;
 };
 
 struct Target
@@ -28,20 +30,13 @@ struct Target
     int list[16];
     int *other;
     char pad74[8];
-    Inner *inner;
+    FeslLoginInfo *inner;
     char pad80[0x84];
     char text[0x26];
     char flag;
 };
 
-struct Data
-{
-    int kind;
-    char a[0x80];
-    char b[0x20];
-    char c[0x400];
-    unsigned char flag;
-};
+typedef Fesl::FeslUnknown_004311F0 Data;
 
 struct Fn
 {
@@ -56,13 +51,8 @@ struct Fn
 };
 
 typedef unsigned int uint;
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-    void FUN_004244C0();
-};
-struct Buffer
+typedef Fesl::FeslUnknown_0041F960 FeslFields;
+struct FeslTagBuffer
 {
     int data[64];
 };
@@ -101,7 +91,7 @@ void Fn::FUN_00435DE0(Data *arg)
 {
     Target *t = target;
     unk4b8 = 0;
-    State *i = &t->inner->state;
+    FeslLoginStatus *i = &t->inner->state;
     if (!t->flag)
     {
         if (i->text[0])
@@ -123,9 +113,9 @@ void Fn::FUN_00435DE0(Data *arg)
         return;
     }
 
-    Data *d = (Data *)((unsigned)arg & ((unsigned)(arg->kind != 2) - 1));
+    Data *d = (Data *)((unsigned)arg & ((unsigned)(arg->type != 2) - 1));
     unsigned int ch = (unsigned char)t->text[0];
-    FUN_00435360(d->a, d->b, d->c, d->flag, (unsigned char)ch ? t->text : 0);
+    FUN_00435360(d->text04, d->text84, d->textA4, d->unk4A4, (unsigned char)ch ? t->text : 0);
 }
 
 // From src/ThirdParty_Fesl/0x00435FE0_FUN_00435FE0.cpp
@@ -159,9 +149,8 @@ void __fastcall FUN_00437050(char *self)
         if (VCALL(p, 2, int(__thiscall *)(void *))(p) == 5 ||
             VCALL((p = FUN_0041E260()), 2, int(__thiscall *)(void *))(p) == 4)
         {
-            Buffer buffer;
-            FeslFields fields;
-            fields.FUN_00424460((unsigned char *)&buffer, 256);
+            FeslTagBuffer buffer;
+            FeslFields fields((unsigned char *)&buffer, 256);
             FeslParam param;
             self += 4;
             for (int i = 0; i < 3; ++i)
@@ -177,7 +166,6 @@ void __fastcall FUN_00437050(char *self)
             c = VCALL(DAT_00C1D9E4, 24, void *(__thiscall *)(void *))(DAT_00C1D9E4);
             c = VCALL(c, 0, void *(__thiscall *)(void *))(c);
             VCALL(c, 3, void(__thiscall *)(void *, FeslFields *))(c, &fields);
-            fields.FUN_004244C0();
         }
     }
 }

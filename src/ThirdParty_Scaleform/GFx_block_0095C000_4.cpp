@@ -1,8 +1,6 @@
+#include "gfx/GMemory.h"
+#include "gfx/GContainers.h"
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GFxArrayData
 {
     void *data;
@@ -63,18 +61,6 @@ struct GFxMorphCharacterDef
     virtual void v10();
     virtual void GetBoundsInto(GRectF *r);
     GRectF *GetBounds(GRectF *r);
-};
-
-template <class T> struct GPodVector
-{
-    unsigned size;
-    unsigned unk04;
-    T *data;
-
-    __forceinline const T &operator[](unsigned index) const
-    {
-        return data[index];
-    }
 };
 
 // The caller at 0x009613D0 also uses this decoder at +0x10 in its font.

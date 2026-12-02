@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "GFxResource.h"
 #include "GFxStream.h" // verified class header (tools/adopt.py)
 #include "gfx/GRefCount.h"
@@ -107,10 +108,11 @@ struct Data
     float FUN_009431F0();
 };
 
-class GArrayDataBase
+// The text record list (an array of 0x28-byte records); AddRecord allocates, initializes and appends one.
+struct GFxStaticTextRecordList
 {
-  public:
-    Data *FUN_00943D70();
+    GArrayDataBase<Data *> Records;
+    Data *AddRecord(); // 0x00943D70
 };
 
 struct Loader
@@ -136,7 +138,7 @@ class FUN_00943DB0_this
     char pad0[0x10];
     GRectF rect;
     GRenderer::Matrix matrix;
-    GArrayDataBase array;
+    GFxStaticTextRecordList array;
 
     void FUN_00943DB0(Loader *, int);
 };
@@ -231,7 +233,7 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
         else
         {
             pending = false;
-            Data *run = array.FUN_00943D70();
+            Data *run = array.AddRecord();
             if (run)
             {
                 run->x = offset.x;

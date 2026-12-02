@@ -1,17 +1,8 @@
 #include "EC/Cutscene/Actor/ActionSetGore.h"
 #include "Gff4/StructReader.h"
 
-class ScriptBackend;
-
 #include "CAppearance.h"
-
-class CCCreature
-{
-  public:
-    char pad0[0x7b0];
-    CAppearance *appearance;
-    bool ApplyGoreLevel(ScriptBackend *backend);
-};
+#include "CCCreature.h"
 
 void SetModelGoreThreshold(void *model, float goreLevel);
 
@@ -31,7 +22,7 @@ void EC::Cutscene::Actor::ActionSetGore::Update(float dt, float tLocal)
     if (creature != 0 && creature->appearance != 0)
     {
         creature->appearance->SetGore(unk28);
-        creature->ApplyGoreLevel((ScriptBackend *)creature->appearance);
+        creature->ApplyGoreLevel(creature->appearance);
         return;
     }
     void *entity = actor->GetEntity();
@@ -49,7 +40,7 @@ void EC::Cutscene::Actor::ActionSetGore::Reset()
     if (creature != 0 && creature->appearance != 0)
     {
         creature->appearance->SetGore(0.0f);
-        creature->ApplyGoreLevel((ScriptBackend *)creature->appearance);
+        creature->ApplyGoreLevel(creature->appearance);
         return;
     }
     void *entity = actor->GetEntity();

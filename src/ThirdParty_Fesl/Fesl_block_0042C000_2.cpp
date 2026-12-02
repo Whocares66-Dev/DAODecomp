@@ -57,7 +57,7 @@ struct Message
     void FUN_00424580(const char *, unsigned);
     void FUN_00424690(const char *, const char *);
 };
-struct Owner
+struct FeslOwnerId
 {
     unsigned lo, hi, type, unkC;
 };
@@ -120,8 +120,8 @@ struct Interface
     void FUN_004236F0(TagFieldOwner *, int);
 };
 typedef void (Interface::*Method)(TagFieldOwner *, int);
-struct Callback;
-void FUN_00431FA0(Callback *, TagFieldOwner *, int);
+struct FeslTagCallback;
+void FUN_00431FA0(FeslTagCallback *, TagFieldOwner *, int);
 
 struct MethodStorage
 {
@@ -133,12 +133,12 @@ struct MethodStorage
         memcpy(data, &method, sizeof(method));
     }
 };
-struct Callback
+struct FeslTagCallback
 {
-    void (*fn)(Callback *, TagFieldOwner *, int);
+    void (*fn)(FeslTagCallback *, TagFieldOwner *, int);
     Interface *self;
     int data[4];
-    Callback(Interface *owner, Method method)
+    FeslTagCallback(Interface *owner, Method method)
     {
         MethodStorage storage(method);
         fn = FUN_00431FA0;
@@ -150,7 +150,7 @@ struct Request
 {
     virtual void f0();
     virtual void f1();
-    virtual void f2(FeslData *, const Callback &, int, int);
+    virtual void f2(FeslData *, const FeslTagCallback &, int, int);
 };
 struct Service
 {
@@ -228,7 +228,7 @@ typedef struct
 extern unsigned int DAT_00AE12A0[];
 extern unsigned int DAT_00AE16A0[];
 unsigned int *LowerBoundU32(unsigned int *, unsigned int *, const unsigned int &);
-struct Result
+struct FeslGrowResult
 {
     bool unk0;
     unsigned int unk4;
@@ -236,10 +236,10 @@ struct Result
 // Updates a capacity and reports whether a larger size was selected.
 
 extern "C" int __cdecl printf(const char *, ...);
-struct Node
+struct FeslPoolNode
 {
-    Node *left;
-    Node *right;
+    FeslPoolNode *left;
+    FeslPoolNode *right;
 };
 struct Allocator
 {
@@ -254,15 +254,15 @@ struct Allocator
     virtual void deallocate(void *, int);
 };
 extern Allocator *DAT_00c1d9e0;
-class Unnamed_0042E5A0
+class FeslNodePool
 {
   public:
     char pad0[0x18];
-    Node *unk18;
+    FeslPoolNode *unk18;
     char pad1c[4];
-    Node *unk20;
-    Node *unk24;
-    void FUN_0042E5A0(Node *node);
+    FeslPoolNode *unk20;
+    FeslPoolNode *unk24;
+    void FUN_0042E5A0(FeslPoolNode *node);
 };
 // Recursively releases the left branches and iterates through the right
 // branches.
@@ -285,7 +285,7 @@ void __fastcall FUN_0042C580(void *self, void *, FeslBuf *buf, char *session, Te
 
 // From src/ThirdParty_Fesl/0x0042CE70_FUN_0042CE70.cpp
 // FUNCTION: 0x0042CE70
-void __stdcall FUN_0042CE70(Message *msg, Owner *owners, unsigned count)
+void __stdcall FUN_0042CE70(Message *msg, FeslOwnerId *owners, unsigned count)
 {
     struct
     {
@@ -332,7 +332,7 @@ void __fastcall FUN_0042D3B0(void *self)
     DAT_00C1D9E4->f1()->f13(&message);
     Method method = &Interface::FUN_004236F0;
     Request *request = DAT_00C1D9E4->f1()->f0();
-    request->f2(&message, Callback((Interface *)((char *)self - 8), method), 0, 10000);
+    request->f2(&message, FeslTagCallback((Interface *)((char *)self - 8), method), 0, 10000);
     FUN_0041F960(&message);
 }
 
@@ -376,7 +376,8 @@ void FeslContext::FUN_0042E390(int object)
 
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
 // FUNCTION: 0x0042E400
-void __fastcall FUN_0042E400(float *self, void *, Result *__restrict result, unsigned int count, float a, float b)
+void __fastcall FUN_0042E400(float *self, void *, FeslGrowResult *__restrict result, unsigned int count, float a,
+                             float b)
 {
     unsigned int total = (unsigned int &)b + (unsigned int &)a;
     if (total > *(unsigned int *)(self + 2))
@@ -407,12 +408,12 @@ void __fastcall FUN_0042E400(float *self, void *, Result *__restrict result, uns
 
 // From src/ThirdParty_Fesl/0x0042E5A0_FUN_0042E5A0.cpp
 // FUNCTION: 0x0042E5A0
-void Unnamed_0042E5A0::FUN_0042E5A0(Node *node)
+void FeslNodePool::FUN_0042E5A0(FeslPoolNode *node)
 {
     while (node)
     {
         FUN_0042E5A0(node->left);
-        Node *next = node->right;
+        FeslPoolNode *next = node->right;
         if (node >= unk20 && node < unk24)
         {
             node->left = unk18;

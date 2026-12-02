@@ -1,11 +1,7 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <new>
-
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 
 struct Data
 {
@@ -79,12 +75,6 @@ struct Table
     void FUN_009ABAC0(Pair *, volatile unsigned);
 };
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-};
 template <class Char> struct TextStyleParserHandler
 {
     int unk0;
@@ -136,9 +126,9 @@ void TextStyleParserHandler<wchar_t>::FUN_009AC1B0(Input *input, GArrayDataBase<
     {
         FUN_009AB7B0(value);
     }
-    unsigned n = out->size + 1;
+    unsigned n = out->Size + 1;
     out->Resize(n);
-    out->data[n - 1] = value;
+    out->Data[n - 1] = value;
     release(key.data.p);
     release(s.p);
 }

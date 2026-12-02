@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include "gfx/GFxRandom.h"
 #include <windows.h>
@@ -41,15 +42,6 @@ struct Object
 // Releases resources described by the flag entries and advances the
 // accompanying pointers.
 
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned int size;
-    void Resize(unsigned int newSize);
-    void Insert(unsigned int index, const T *value);
-};
-
 struct DataInit
 {
     char data[0x64];
@@ -84,18 +76,8 @@ struct ScaleformObject
 int FUN_009B2E20(double value, int param1, int param2);
 
 // From src/ThirdParty_Scaleform/0x009B06C0_FUN_009B06C0.cpp
-// FUNCTION: 0x009B06C0
-template <> void GArrayDataBase<int>::Insert(unsigned int index, const int *value)
-{
-    Resize(size + 1);
-    if (index < size - 1)
-    {
-        memmove(data + index + 1, data + index, (size - index) * sizeof(int) - sizeof(int));
-    }
-    int *p = data + index;
-    if (p != 0)
-        *p = *value;
-}
+// FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
+template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
 
 // From src/ThirdParty_Scaleform/0x009B2FF0_FUN_009B2FF0.cpp
 // FUNCTION: 0x009B2FF0

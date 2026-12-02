@@ -38,7 +38,7 @@ struct Change
     int type;
     Date date;
 };
-struct State
+struct FeslTagCursor
 {
     TagFieldOwner *owner;
     int index;
@@ -52,22 +52,22 @@ struct Buffer64
     int data[16];
 };
 
-struct FeslCallback
+struct FeslDataCallback
 {
-    void(__cdecl *callback)(FeslCallback *, int, void *, int);
+    void(__cdecl *callback)(FeslDataCallback *, int, void *, int);
     int unk4;
     void(__cdecl *fallback)(int, void *, int);
 };
 struct FeslObject
 {
     char pad0[8];
-    FeslCallback callback;
+    FeslDataCallback callback;
     char pad14[0x28];
     int unk3C[4];
     int unk4C;
     void FUN_00422670(int value);
 };
-__forceinline void dispatch(FeslCallback *cb, int value, void *data, int extra)
+__forceinline void dispatch(FeslDataCallback *cb, int value, void *data, int extra)
 {
     if (cb->callback)
         cb->callback(cb, value, data, extra);
@@ -78,7 +78,7 @@ __forceinline void dispatch(FeslCallback *cb, int value, void *data, int extra)
 // From src/ThirdParty_Fesl/0x004222B0_FUN_004222B0.cpp
 // Reads the next change's name, type and date from tag fields.
 // FUNCTION: 0x004222B0
-bool __fastcall FUN_004222B0(State *self, void *, Change *out)
+bool __fastcall FUN_004222B0(FeslTagCursor *self, void *, Change *out)
 {
     Buffer32 d;
     Buffer64 k;

@@ -64,16 +64,16 @@ def gave_up():
 
 
 # triage reasons that hold a function back: a name problem (the bytes match; a rename for the address library) and a
-# tool problem (the checker first). Not 'LTCG': no unit was compiled /GL (dev/2026-11-24-gl-subset.md); such a function
-# needs its partner's body in its own file (AGENTS.md). Not triage's 'compiler-generated': the 30 so marked are real code
+# tool problem (the checker first). A custom register convention is ordinary work: the function needs its partner's
+# body in its own file (AGENTS.md). Not triage's 'compiler-generated': the 30 so marked are real code
 # (EclipseGame::Initialize ...); compiler output is recognised from the code instead (candidates()).
 SET_ASIDE = ('name problem', 'tool problem')
 
 
 def set_aside():
-    """Addresses no agent can fix by decompiling, by their triage reason (build/triage): LTCG (matches only in the
-    whole-program build), a name problem (the bytes match; a rename for the address library), compiler-generated
-    (no source of its own), a tool problem (the checker first); and anything dropped. The user, 2026-11-22: never
+    """Addresses no agent can fix by decompiling, by their triage reason (build/triage): a name problem (the bytes
+    match; a rename for the address library), compiler-generated (no source of its own), a tool problem (the checker
+    first); and anything dropped. The user, 2026-11-22: never
     send these to agents."""
     out = set()
     triage = daodb.REPO / 'build' / 'triage'

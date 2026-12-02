@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 
 #include "gfx/GRefCount.h"
+#include "gfx/GArray.h"
 #include "GFxTextFilter.h" // verified class header (tools/adopt.py)
 #include "GFxStream.h"     // verified class header (tools/adopt.py)
 
@@ -20,19 +21,6 @@ class GFxSwfEvent
     {
     }
     void Read(GFxStream *, unsigned);
-};
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-    __forceinline void PushBack(T value)
-    {
-        unsigned n = size + 1;
-        Resize(n);
-        data[n - 1] = value;
-    }
 };
 struct FilterData
 {

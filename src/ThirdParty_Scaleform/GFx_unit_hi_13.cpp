@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
@@ -269,11 +270,6 @@ class GTexture : public GNewOverrideBase
     int unk4;
     GRendererNode node;
 };
-template <class T> class GArrayDataBase
-{
-  public:
-    void Clear();
-};
 class GTextureImplNode : public GTexture
 {
   public:
@@ -284,13 +280,13 @@ class GTextureImplNode : public GTexture
     virtual void vf28();
     void *unk10;
     char unk14;
-    GArrayDataBase<void> *unk18;
+    GArrayDataBase<void *> *unk18;
 };
 // From src/ThirdParty_Scaleform/0x00A278A0_GTextureImplNode_GTextureImplNode.cpp
 // FUNCTION: 0x00A278A0
 GTextureImplNode::~GTextureImplNode()
 {
-    GArrayDataBase<void> *p = unk18;
+    GArrayDataBase<void *> *p = unk18;
     if (p && unk14)
     {
         p->Clear();

@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 
 struct __single_inheritance CallbackTarget;
@@ -35,33 +36,12 @@ struct FeslInterface
 };
 // Forwards arguments and a bound two-argument callback to virtual slot 2.
 
-namespace Fesl
-{
-struct FeslDate
-{
-    virtual void vf00();
-    ~FeslDate()
-    {
-    }
-    int unk4;
-};
-} // namespace Fesl
-namespace Fesl
-{
-struct Fesl4385FeslDateTime : FeslDate
-{
-    ~Fesl4385FeslDateTime()
-    {
-    }
-    int unk8;
-};
-} // namespace Fesl
 struct Fesl4385Node
 {
     Fesl4385Node *next;
     Fesl4385Node *prev;
     int pad8[4];
-    Fesl::Fesl4385FeslDateTime unk18, unk24;
+    Fesl::FeslDateTime unk18, unk24;
     int unk30[18];
 };
 void __stdcall FUN_0041CEC0(void *, int);
@@ -195,8 +175,8 @@ Fesl4385Node **__fastcall FUN_004386F0(void *owner, void *, Fesl4385Node **out, 
         Fesl4385Node *node = next->prev;
         node->prev->next = node->next;
         node->next->prev = node->prev;
-        node->unk24.Fesl::Fesl4385FeslDateTime::~Fesl4385FeslDateTime();
-        node->unk18.Fesl::Fesl4385FeslDateTime::~Fesl4385FeslDateTime();
+        node->unk24.Fesl::FeslDateTime::~FeslDateTime();
+        node->unk18.Fesl::FeslDateTime::~FeslDateTime();
         ((void(__thiscall *)(void *, void *, int))FUN_0041CEC0)((char *)owner + 8, node, 0x78);
         first = next;
     }

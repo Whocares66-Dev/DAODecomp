@@ -95,7 +95,7 @@ struct FUN_004244C0_Class
 {
     void Init();
 };
-struct Holder
+struct FeslSessionData
 {
     void FUN_00433A90();
 };
@@ -109,7 +109,7 @@ struct FUN_00433B10_Class
     virtual void v0();
     virtual void OnEvent(int, Event *);
     char pad[0x7c - 4];
-    Holder *holder;
+    FeslSessionData *holder;
     char pad80[4];
     char unk84;
     char pad85[0x128 - 0x85];

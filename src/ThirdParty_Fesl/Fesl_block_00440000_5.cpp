@@ -1,19 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <string.h>
 #include <new>
 #include <intrin.h>
+#include "Fesl/FeslDateTime.h"
 
 int __fastcall FUN_00443630(void *, __int64, __int64);
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    FeslDateTime(const FeslDateTime &);
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 namespace Physics
 {
 struct Fesl4405MemoryReadStream
@@ -200,15 +192,15 @@ struct FeslObject
 };
 // Copies records from the named lookup into the object's list.
 
-namespace Fesl
+// The mapped value at +0x10 of each 0x64-byte group: its 0x88-byte records
+// are the vector at +0x40.
+struct Fesl4405Group
 {
-struct FeslDate
-{
+    char pad[0x40];
+    char *first;
+    char *last;
+    char pad48[0xc];
     void FUN_004407C0();
-};
-} // namespace Fesl
-struct FeslTail10
-{
     void FUN_0043CE70();
 };
 struct FeslAlloc
@@ -222,8 +214,7 @@ struct Elem
     char *last;
     char *cap;
     FeslAlloc alloc;
-    Fesl::FeslDate date;
-    char pad[0x53];
+    Fesl4405Group group;
 };
 struct Fesl4405State
 {
@@ -375,18 +366,18 @@ void __fastcall FUN_00441010(Fesl4405State *s)
     Elem *p = s->first;
     Elem *end = s->last;
     for (; p != end; ++p)
-        p->date.FUN_004407C0();
+        p->group.FUN_004407C0();
     p = s->first;
     while (p != s->last)
     {
         Elem *next = p + 1;
-        if ((*(char **)((char *)p + 0x54) - *(char **)((char *)p + 0x50)) / 0x88 == 0)
+        if ((p->group.last - p->group.first) / 0x88 == 0)
         {
             if (next < s->last)
                 FUN_00440A60(next, s->last, p);
             --s->last;
             Elem *q = s->last;
-            ((FeslTail10 *)((char *)q + 0x10))->FUN_0043CE70();
+            q->group.FUN_0043CE70();
             int n = q->cap - q->first;
             if (n > 1 && q->first)
                 q->alloc.FUN_0041CEC0(q->first, n);

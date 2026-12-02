@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 namespace Physics
 {
@@ -14,26 +15,20 @@ struct FeslAllocator
     Physics::Fesl43C7MemoryReadStream state;
     void FUN_0041CEC0(void *, int);
 };
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[4];
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct Fesl43C7Input
 {
     char pad[0x3c];
     char text[0x24];
     int a, b;
     Fesl::FeslDateTime date;
+    bool unk74;
 };
 struct Fesl43C7Owner
 {
     char pad[0x60];
     int a, b;
     Fesl::FeslDateTime date;
+    bool unk74;
     Fesl43C7Owner *FUN_0043C190(const Fesl43C7Input *);
 };
 struct Range

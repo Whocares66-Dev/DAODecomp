@@ -126,7 +126,7 @@ def build():
             reason = json.loads(path.read_text(encoding="utf-8"))["reason"]
         except FileNotFoundError:
             continue
-        triaged[int(path.stem, 16)] = not reason.lower().startswith(("ltcg", "compiler-generated"))
+        triaged[int(path.stem, 16)] = not reason.lower().startswith("compiler-generated")
     for addr, row in sorted(daodb.table().items()):
         cls = owner(addr)
         if not cls or cls in namespaces:

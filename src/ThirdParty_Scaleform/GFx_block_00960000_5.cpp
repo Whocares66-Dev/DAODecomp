@@ -1,3 +1,4 @@
+#include "gfx/GContainers.h"
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
 
@@ -27,17 +28,6 @@ struct FUN_00960A10_owner
     Reader reader;
     unsigned unk18;
     void FUN_00960A10(unsigned index, Decoder *decoder);
-};
-
-template <class T> struct GPodVector
-{
-    unsigned size, capacity;
-    T *data;
-
-    __forceinline const T &operator[](unsigned i) const
-    {
-        return data[i];
-    }
 };
 
 template <class Buffer> struct FUN_0095E070_Data

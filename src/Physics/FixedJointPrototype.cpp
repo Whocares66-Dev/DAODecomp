@@ -1,5 +1,7 @@
 #include "Physics/FixedJoint.h"
 #include "Physics/FixedJointPrototype.h"
+#include "Physics/PhysicsActor.h"
+#include "Physics/PhysicsScene.h"
 
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
 void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
@@ -28,12 +30,13 @@ Physics::FixedJointPrototype::FixedJointPrototype()
 // FUNCTION: 0x00833690
 void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
 {
-    typedef NxActor *(__thiscall * GetActorFn)(void *, int);
     NxFixedJointDesc desc;
-    NxActor *a0 = ((GetActorFn)(*(void ***)p1)[28])(p1, 0);
-    void *raw1 = ((GetActorFn)(*(void ***)p2)[28])(p2, 0);
-    char *mid = *(char **)((char *)p1 + 8);
-    NxScene *scene = *(NxScene **)(mid + 0x24);
+    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(p1);
+    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(p2);
+    NxActor *a0 = actorObjA->GetNxActor(0);
+    void *raw1 = actorObjB->GetNxActor(0);
+    PhysicsScene *physicsScene = actorObjA->scene;
+    NxScene *scene = physicsScene->nxScene;
     desc.localNormal[0] = ToNxVec3(localAxisA);
     desc.localNormal[1] = ToNxVec3(localAxisB);
     desc.localAxis[0] = ToNxVec3(localNormalA);

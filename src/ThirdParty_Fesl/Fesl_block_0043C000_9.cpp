@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 struct Elem
 {
     char data[32];
@@ -32,18 +33,11 @@ struct FeslData
 };
 namespace Fesl
 {
-struct FeslDate
-{
-    virtual ~FeslDate() throw()
-    {
-    }
-    int x, y, z;
-};
 struct Fesl43C9FeslDateTime : FeslData
 {
     char pad3c[0x2c];
-    FeslDate dateTime;
-    char unk78;
+    FeslDateTime dateTime;
+    bool unk74;
     Fesl43C9FeslDateTime() throw();
     virtual ~Fesl43C9FeslDateTime() throw()
     {
@@ -59,6 +53,7 @@ struct FeslObject
     virtual void vf3();
     virtual void vf4();
     char pad04[0x44];
+    int state;
     void FUN_0043D000(void *);
     int FUN_0043E780(char *, int);
 };
@@ -210,7 +205,7 @@ struct Fesl43C9ClassA
 // FUNCTION: 0x0043E780
 int FeslObject::FUN_0043E780(char *data, int size)
 {
-    if (*(int *)((char *)this + 0x48) == 3)
+    if (state == 3)
         return -105;
     vf4();
     if (!data)

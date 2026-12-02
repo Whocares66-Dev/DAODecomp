@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <string.h>
 #include <math.h>
 
@@ -175,17 +177,6 @@ struct FakeRoot
 // Converts the pixel position of entry `index` to movie coordinates and returns
 // its id.
 
-template <class T> struct GRect
-{
-    T x1, y1, x2, y2;
-};
-class GMatrix2D
-{
-  public:
-    float m[6];
-    void SetIdentity();
-    void EncloseTransform(GRect<float> *, const GRect<float> *);
-};
 class TransformNode
 {
   public:
@@ -249,10 +240,6 @@ __forceinline float GAbs(float x)
 }
 // Compares the transformed bounds of two nodes.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct RefThing;
 struct RefOps
 {
@@ -503,11 +490,6 @@ struct FUN_009533A0_class
 };
 // Applies the selected entry and its associated parameters.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 struct RefObj
 {
     int pad[3];
@@ -624,27 +606,26 @@ int GFxMovieRoot::FUN_009503F0(Event *e)
 // FUNCTION: 0x00950B90
 int __stdcall FUN_00950B90(TransformNode *a, TransformNode *b)
 {
-    GMatrix2D m1, m2;
-    m1.SetIdentity();
+    GMatrix2D m1;
     a->FUN_0097B090(&m1);
-    m2.SetIdentity();
+    GMatrix2D m2;
     b->FUN_0097B090(&m2);
     GRect<float> r1, r2;
     {
         GRect<float> temp;
-        m1.EncloseTransform(&r1, a->GetBounds(&temp));
-        m2.EncloseTransform(&r2, b->GetBounds(&temp));
+        m1.EncloseTransform(&r1, *a->GetBounds(&temp));
+        m2.EncloseTransform(&r2, *b->GetBounds(&temp));
     }
     struct Point
     {
         float x, y;
     };
     Point c2, c1;
-    c1.x = (r1.x1 + r1.x2) * 0.5;
-    c1.y = (r1.y1 + r1.y2) * 0.5;
-    c2.x = (r2.x1 + r2.x2) * 0.5;
-    c2.y = (r2.y1 + r2.y2) * 0.5;
-    if (!(GAbs(r1.y1 - r2.y1) <= 20.0f) && !(GAbs(r1.y2 - r2.y2) <= 20.0f) && !(GAbs(c1.y - c2.y) <= 20.0f))
+    c1.x = (r1.Left + r1.Right) * 0.5;
+    c1.y = (r1.Top + r1.Bottom) * 0.5;
+    c2.x = (r2.Left + r2.Right) * 0.5;
+    c2.y = (r2.Top + r2.Bottom) * 0.5;
+    if (!(GAbs(r1.Top - r2.Top) <= 20.0f) && !(GAbs(r1.Bottom - r2.Bottom) <= 20.0f) && !(GAbs(c1.y - c2.y) <= 20.0f))
     {
         return c1.y < c2.y;
     }

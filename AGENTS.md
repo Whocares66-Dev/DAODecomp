@@ -35,7 +35,7 @@ Not every agent launched in this repository is decompiling a single function. Re
 ## Toolchain & Flags
 
 - **Compiler:** Visual C++ 2005 SP1 (`cl` 14.00.50727.762) at `C:\toolchains\msvc8` (CRT KB971090 at `C:\toolchains\msvc8-kb971090`, PhysX 2.8.1 at `C:\toolchains\physx281`, DirectX SDK Nov 2007 at `C:\toolchains\dxsdk-nov2007`). See `docs/toolchain.md`.
-- **Standard flags:** `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (no `/GL` LTCG anywhere in the exe — all custom register conventions are intra-TU).
+- **Standard flags:** `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (custom register conventions are per file: VC8 makes them when the callee's body comes earlier in the same file).
 - **CRT-only flag override:** `ThirdParty:CRT` uses `// FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`.
 - Pass compiler flags from Python or PowerShell, never Git Bash (Git Bash rewrites `/O2` into a path).
 

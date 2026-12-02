@@ -117,7 +117,7 @@ The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers matc
 
 ## 3. Compiler & Linker Flags
 
-**No unit in `DAOrigins.exe` was compiled with `/GL` (LTCG).** All custom register conventions and callee register-preservation effects are intra-TU (per-file VC8 optimizations).
+Every unit is compiled one file at a time (docs/toolchain.md section 1: the EA exe's Rich header lists only plain C and C++ objects). Custom register conventions and callee register-preservation effects are per file: VC8 makes them when the callee's body comes earlier in the same file.
 
 | Scope | Compiler | Flags | Notes |
 |---|---|---|---|

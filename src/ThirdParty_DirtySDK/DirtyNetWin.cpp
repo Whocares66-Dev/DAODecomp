@@ -1315,14 +1315,14 @@ int SocketGetLocalAddress(sockaddr *out, int outlen, sockaddr *dest, int destlen
             if (WSAIoctl(s, 0xc8000014, dest, len, &local, 16, (DWORD *)&outlen, 0, 0) < 0)
                 WSAGetLastError();
             else
-                *(int *)((char *)out + 4) = *(int *)((char *)&local + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
             if (GetAddr(out) == 0x7f000001)
-                *(int *)((char *)out + 4) = *(int *)((char *)dest + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)dest)->sin_addr.S_un.S_addr;
         }
         if (!GetAddr(out))
         {
             if (connect(s, dest, len) == 0 && getsockname(s, &local, &outlen) == 0)
-                *(int *)((char *)out + 4) = *(int *)((char *)&local + 4);
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
         }
         if (!GetAddr(out))
         {
@@ -1396,7 +1396,7 @@ int SocketGetLocalAddress(sockaddr *out, int outlen, sockaddr *dest, int destlen
             gethostname((char *)&hostname, 256);
             hostent *host = gethostbyname((char *)&hostname);
             if (host)
-                *(int *)((char *)out + 4) = *(int *)*host->h_addr_list;
+                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = *(int *)*host->h_addr_list;
         }
         closesocket(s);
         return 0;

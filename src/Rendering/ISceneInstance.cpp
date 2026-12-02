@@ -1,4 +1,5 @@
 #define NOMINMAX
+#include "AtmosphereSky.h"
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include "Graphics/ISceneInstance.h"
@@ -112,10 +113,6 @@ struct Color3
 {
     float x, y, z;
 };
-__forceinline void SetScalar(AtmosphereConstants *sky, int offset, float v)
-{
-    *(float *)((char *)sky + offset) = v;
-}
 __forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m28 = c.x;
@@ -136,12 +133,6 @@ __forceinline void SetColor(float *dst, const Color4 &src)
 }
 extern Color4 g_fogOverrideColor;
 extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
-class AtmosphereSky
-{
-  public:
-    void Recompute(void *, float, float, float, float);
-    void SetDefaults(int);
-};
 struct SkyMatrix
 {
     int data[16];
@@ -538,8 +529,8 @@ void Graphics::ISceneInstance::UpdateSky()
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex,
+                        g_preethamMolecularDensity, DAT_00AF7830);
         *atmosphere = (void *)sky;
     }
     else
@@ -555,7 +546,8 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, g_fogOverrideColor);
         (volatile int &)fogSky->unk84 = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity, DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
+                        DAT_00AF7830);
     }
     if (s_skyHold == 1)
     {
@@ -638,7 +630,8 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->unk84 = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity, DAT_00AF7830);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
+                        DAT_00AF7830);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();

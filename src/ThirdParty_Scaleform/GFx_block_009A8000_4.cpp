@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <windows.h>
 #include <stdlib.h>
@@ -115,18 +116,6 @@ class GFxTextFormat : public GRefCountBaseImpl
 struct Token
 {
     int type, start, length;
-};
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, capacity;
-    void FUN_009A9BA0(unsigned);
-    __forceinline void Append(const T &item)
-    {
-        unsigned n = size + 1;
-        FUN_009A9BA0(n);
-        data[n - 1] = item;
-    }
 };
 struct Lexer
 {
@@ -360,14 +349,14 @@ reset:
             default:
                 if (!flag25)
                 {
-                    tokens.FUN_009A9BA0(0);
+                    tokens.Resize(0);
                     flag25 = 1;
                     if (t.type == 2)
                         t = lex.FUN_009A8AC0();
                     line = lex.line;
                     col = lex.col;
                 }
-                tokens.Append(t);
+                tokens.PushBack(t);
                 break;
             }
             break;

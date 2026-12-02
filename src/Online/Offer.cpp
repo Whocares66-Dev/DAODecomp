@@ -161,6 +161,8 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
 #include "GUI/DragonAgeGUISystem.h"
 #define LOCSTRING_DTOR
 #include <PopupData.h>
+#include "LockerManager.h"
+#include "CClientExoApp.h"
 #pragma inline_depth(0)
 __forceinline LocString::~LocString()
 {
@@ -185,14 +187,6 @@ class PopupStorage
 // The wide input and the call to CW2AEX::Init identify the conversion direction.
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
 template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
-
-class CClientExoApp
-{
-  public:
-    char pad0[0x158];
-    GUI::DragonAgeGUISystem *guiSystem;
-};
-extern CClientExoApp *g_clientExoApp;
 
 class VObj
 {
@@ -235,49 +229,19 @@ int FUN_00A1D750(void *a, void (*cb)(void *, int, void *, void *), void *c);
 void FUN_00A1D890(int a, void *b, void *c);
 void FUN_00A1D8D0(int a, void *b, void *c);
 
-class Core
-{
-  public:
-    template <class T> void VectorClear(char c);
-};
-
-class LockerManager
-{
-  public:
-    int unk0;
-    int unk4;
-    void *name8;
-    char pad0c[0x0c];
-    int unk18;
-    int unk1c;
-    int unk20;
-    char pad24[0x40];
-    char pad64[0x80];
-    char pad_e4[0x8e4 - 0xe4];
-    int unk8e4;
-    char pad8e8[0x29a4 - 0x8e8];
-    Core list29a4;
-    char pad29a5[0x0f];
-    bool flag29b4;
-    bool flag29b5;
-
-    bool Connect();
-    static void __cdecl StaticLockerCallback(void *handle, int event, void *fileName, void *locker);
-};
-
 #pragma inline_depth(1)
 // FUNCTION: 0x004970A0
 bool LockerManager::Connect()
 {
     char buf[100];
-    if (unk20 != 0)
+    if (lockerApi != 0)
     {
         return false;
     }
-    if (!(unk18 != 0 && (unsigned)unk18 <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->vf48() != 0 &&
+    if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->vf48() != 0 &&
           AS(FUN_0041E250()->vf48())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
     {
-        GUI::DragonAgeGUISystem *gs = g_clientExoApp->guiSystem;
+        GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
         if (gs != 0)
         {
             ECBase::ECString msg(*(ECBase::ECString *)LocString(0x5fe95).GetText());
@@ -293,25 +257,25 @@ bool LockerManager::Connect()
     }
     char *name = (char *)AS(AS(FUN_0041E250()->vf48())->vf28())->vf04();
     AS(FUN_0041E250()->vf54())->FUN_0041E010(buf);
-    strncpy(pad64, (char *)AS(FUN_0041E260()->vf68()), 0x80);
-    strncpy(pad24, name, 0x40);
+    strncpy(host64, (char *)AS(FUN_0041E260()->vf68()), 0x80);
+    strncpy(name24, name, 0x40);
     void *pv;
-    if ((unsigned)unk1c >= 8)
+    if (wname4.capacity() >= 8)
     {
-        pv = name8;
+        pv = *(void **)((char *)&wname4 + 4);
     }
     else
     {
-        pv = (void *)&name8;
+        pv = (char *)&wname4 + 4;
     }
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
-    int h = FUN_00A1D750(conv.m_psz, StaticLockerCallback, &unk20);
-    unk20 = h;
+    int h = FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);
+    lockerApi = h;
     unk8e4 = -1;
-    FUN_00A1D890(h, pad64, pad24);
-    list29a4.VectorClear<void *>(0);
-    flag29b4 = false;
-    flag29b5 = false;
-    FUN_00A1D8D0(unk20, pad24, buf);
+    FUN_00A1D890(h, host64, name24);
+    deleteQueue.Clear(false);
+    directoryReceived = false;
+    cleanupQueued = false;
+    FUN_00A1D8D0(lockerApi, name24, buf);
     return true;
 }

@@ -42,10 +42,17 @@ class LockerManager
     void LockerCallback(void *handle, int event, void *fileName,
                         void *locker); // 0x00495F10
 
-    int currentOperation;          // +0x0
-    ECBase::ECString wname4;       // +0x4
-    int lockerApi;                 // +0x20
-    char pad_0024[0x8C0];          // +0x24 nothing proves a field here
+    int currentOperation;    // +0x0
+    ECBase::ECString wname4; // +0x4
+    int lockerApi;           // +0x20
+    union {
+        char pad_0024[0x8C0]; // +0x24 nothing else proves a field here
+        struct
+        {
+            char name24[0x40]; // +0x24 (Connect 0x004970A0)
+            char host64[0x80]; // +0x64
+        };
+    };
     int unk8e4;                    // +0x8E4
     char pad_08E8[0x28CC - 0x8E8]; // +0x8E8 nothing proves a field here
     int unk28cc;                   // +0x28CC

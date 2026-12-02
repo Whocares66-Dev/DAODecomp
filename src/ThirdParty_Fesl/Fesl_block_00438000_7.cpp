@@ -1,23 +1,21 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslDate.h"
+#include <EASTL/allocator.h>
 
-    int **FUN_004387A0(int **, int *, int *);
-};
-} // namespace Fesl
-void __stdcall FUN_0041CEC0(void *, int);
 struct Fesl4387Node
 {
     Fesl4387Node *next;
     Fesl4387Node *prev;
     char pad[16];
     Fesl::FeslDate date;
+};
+// A list of 0x68-byte nodes: sentinel links, then the allocator at +8.
+struct Fesl4387List
+{
+    Fesl4387Node *next;
+    Fesl4387Node *prev;
+    eastl::allocator allocator;
+    int **FUN_004387A0(int **, int *, int *);
 };
 
 namespace Fesl
@@ -99,19 +97,18 @@ struct Fesl4387Object
 // From src/ThirdParty_Fesl/0x004387A0_FUN_004387A0.cpp
 // Removes nodes in a range and frees their associated entries.
 // FUNCTION: 0x004387A0
-int **Fesl::FeslDate::FUN_004387A0(int **out, int *first, int *last)
+int **Fesl4387List::FUN_004387A0(int **out, int *first, int *last)
 {
     if (first != last)
     {
-        FeslDate *allocator = (FeslDate *)((char *)this + 8);
         do
         {
             int *next = (int *)*first;
             Fesl4387Node *node = (Fesl4387Node *)next[1];
             node->prev->next = node->next;
             node->next->prev = node->prev;
-            node->date.FeslDate::~FeslDate();
-            ((void(__thiscall *)(FeslDate *, void *, int))FUN_0041CEC0)(allocator, node, 0x68);
+            node->date.Fesl::FeslDate::~FeslDate();
+            allocator.deallocate(node, 0x68);
             first = next;
         } while (first != last);
     }

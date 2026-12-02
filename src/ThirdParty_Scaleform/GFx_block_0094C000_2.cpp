@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 
 class GFxConstShapeNoStyles
@@ -45,14 +46,6 @@ struct GFxShapeCharacterDef
     void vfunction13(int value, float amount);
 };
 
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Clear();
-};
 // Destroys the entries and frees their array and its storage.
 
 struct Unknown94D2A0
@@ -158,10 +151,10 @@ void FUN_0094D0E0(GArrayDataBase<void *> **array)
 {
     if (*array)
     {
-        unsigned count = (*array)->size;
+        unsigned count = (*array)->Size;
         for (unsigned i = 0; i < count; ++i)
         {
-            void *entry = (*array)->data[i];
+            void *entry = (*array)->Data[i];
             if (entry)
             {
                 typedef void(__thiscall * Destroy)(void *, unsigned);
@@ -169,15 +162,15 @@ void FUN_0094D0E0(GArrayDataBase<void *> **array)
             }
         }
         GArrayDataBase<void *> *p = *array;
-        unsigned cap = p->capacity;
+        unsigned cap = p->Capacity;
         unsigned flags = cap >> 30;
-        p->size = 0;
+        p->Size = 0;
         if (!(flags ? (((unsigned char)(flags >> 1) & 1) && ((cap & 0x3fffffff) > 0) || (flags & 1)) : false))
         {
-            p->capacity = cap & 0xc0000000;
-            if (p->data)
-                GMemory::Free(p->data);
-            p->data = 0;
+            p->Capacity = cap & 0xc0000000;
+            if (p->Data)
+                GMemory::Free(p->Data);
+            p->Data = 0;
         }
         p = *array;
         if (p)

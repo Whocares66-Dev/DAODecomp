@@ -48,7 +48,9 @@ struct FeslMember
     {
         __assume(this != 0);
     }
-    char pad[0x10];
+    char pad4[8];
+    void *unkC;
+    char pad10[4];
 };
 struct FeslStorage
 {
@@ -58,7 +60,7 @@ struct FeslStorage
     char pad20[0x280];
     ~FeslStorage() throw()
     {
-        void *p = *(void **)((char *)this + 0xc);
+        void *p = member.unkC;
         if (p && p != unk1C)
         {
             if (!DAT_00c1d9e0)
@@ -310,27 +312,10 @@ void CallbackTarget::FUN_0043F8F0()
 namespace ECFileAccess
 {
 }
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-    int pad4[2];
-};
-class FeslU11FeslDateTime : public FeslDate
-{
-  public:
-    ~FeslU11FeslDateTime()
-    {
-    }
-};
-} // namespace Fesl
+#include "Fesl/FeslDateTime.h"
 namespace Online
 {
-class __declspec(novtable) FeslU11DatedRecord : public Fesl::FeslU11FeslDateTime
+class __declspec(novtable) FeslU11DatedRecord : public Fesl::FeslDateTime
 {
   public:
     ECBase::ECString first;

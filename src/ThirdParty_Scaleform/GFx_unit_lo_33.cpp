@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include <new>
 
 #define GASValue GASFnCallValue
@@ -306,11 +307,6 @@ bool GFxSprite::FUN_0096D5B0(int a, unsigned *b, int c, int d)
     return ((Forward *)clip->unk10)[12](iface, a, b, c, d);
 }
 
-struct GMatrix2D
-{
-    float m[6];
-    void SetIdentity();
-};
 struct Rect
 {
     float x1, y1, x2, y2;
@@ -419,7 +415,6 @@ class GFxButtonCharacter
 Rect GFxButtonCharacter::FUN_00970F40()
 {
     GMatrix2D m;
-    m.SetIdentity();
     Rect r;
     r = StateBounds(m, 3);
     if (!r.IsEmpty())

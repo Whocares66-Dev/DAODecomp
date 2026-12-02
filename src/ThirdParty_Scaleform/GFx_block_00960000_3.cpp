@@ -1,18 +1,7 @@
+#include "gfx/GContainers.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 #include "gfx/GMemory.h"
 #include <math.h>
-
-template <class T> struct GPodVector
-{
-    unsigned size;
-    unsigned capacity;
-    T *data;
-
-    __forceinline const T &operator[](unsigned index) const
-    {
-        return data[index];
-    }
-};
 
 typedef GPodVector<unsigned char> Data;
 
@@ -37,13 +26,13 @@ template <class T> struct GFxCompactedFont
     __forceinline void ReadBounds(Reader &r, unsigned index) const
     {
         unsigned off = unk18 + index * 8;
-        const unsigned char *p = data->data + off + 4;
+        const unsigned char *p = data->data() + off + 4;
         unsigned v = (unsigned(p[3]) << 24) | (unsigned(p[2]) << 16) | (unsigned(p[1]) << 8) | p[0];
         r.FUN_0095F220(v);
         if (r.x1 >= r.x2 || r.y1 >= r.y2)
         {
             r.x1 = 0;
-            p = data->data + off + 2;
+            p = data->data() + off + 2;
             r.x2 = short((unsigned(p[1]) << 8) | p[0]);
         }
     }

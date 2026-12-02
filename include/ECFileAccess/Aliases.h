@@ -21,6 +21,7 @@ struct AliasNode
 class Aliases
 {
   public:
+    Aliases();                                                  // 0x00451780 (folded with Stub::ClearDword_0x0)
     static Aliases *Get();                                      // 0x004C0010
     bool Add(void *name, void *path);                           // 0x004CA620
     void Clear();                                               // 0x004CA590

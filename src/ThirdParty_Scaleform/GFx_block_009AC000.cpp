@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <windows.h>
 #include <new>
@@ -53,12 +54,6 @@ struct Table
     TableData *data;
     int FUN_009AA900(const Handle &, unsigned);
     void FUN_009ABAC0(Pair *, unsigned);
-};
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
 };
 struct Input
 {
@@ -284,9 +279,9 @@ template <> void TextStyleParserHandler<char>::FUN_009AC070(Input *input, GArray
     }
     else
         FUN_009AB7B0(value);
-    unsigned n = out->size + 1;
+    unsigned n = out->Size + 1;
     out->Resize(n);
-    out->data[n - 1] = value;
+    out->Data[n - 1] = value;
     unsigned *q = key.data.p;
     if (InterlockedExchangeAdd((LONG *)(q + 2), -1) - 1 == 0)
         GMemory::Free(q);

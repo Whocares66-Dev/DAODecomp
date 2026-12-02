@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <new>
 #include <intrin.h>
@@ -88,17 +89,10 @@ struct Data
 
 // Resizes the entry array, destroying removed values and constructing new ones.
 
-class GArrayDataBase
-{
-  public:
-    int *data;
-    void Resize(unsigned int newSize);
-};
 struct ArrayOwner
 {
     int pad[13];
-    GArrayDataBase array;
-    int count;
+    GArrayDataBase<int> array;
 };
 
 struct GASValue;
@@ -180,9 +174,9 @@ void Data::FUN_009B6690(unsigned requested)
 // FUNCTION: 0x009B6FB0
 void __fastcall FUN_009B6FB0(ArrayOwner *self)
 {
-    unsigned int newSize = self->count + 1;
+    unsigned int newSize = self->array.Size + 1;
     self->array.Resize(newSize);
-    self->array.data[newSize - 1] = 0;
+    self->array.Data[newSize - 1] = 0;
 }
 
 // From src/ThirdParty_Scaleform/0x009B7EF0_FUN_009B7EF0.cpp

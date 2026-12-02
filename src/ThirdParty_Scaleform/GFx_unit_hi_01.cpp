@@ -1,7 +1,6 @@
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 struct Value
 {
     int a, b, c;
@@ -255,21 +254,6 @@ struct Lexer
     Token FUN_009A8DB0();
 };
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, packedCapacity;
-
-    void FUN_009A9BA0(unsigned);
-
-    __forceinline void Append(const T &item)
-    {
-        unsigned count = size + 1;
-        FUN_009A9BA0(count);
-        data[count - 1] = item;
-    }
-};
-
 class GFxTextFormat;
 typedef GArrayDataBase<GFxTextFormat *> Formats;
 
@@ -412,14 +396,14 @@ nextSelector:
             default:
                 if (!readingValue)
                 {
-                    values.FUN_009A9BA0(0);
+                    values.Resize(0);
                     readingValue = true;
                     if (token.type == Whitespace)
                         token = lexer.FUN_009A8DB0();
                     line = lexer.line;
                     column = lexer.column;
                 }
-                values.Append(token);
+                values.PushBack(token);
                 break;
             }
             break;
@@ -433,10 +417,6 @@ done:
 }
 
 #include <windows.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GValue
 {
     int type;
@@ -571,14 +551,6 @@ class GASNumberObject
   public:
     GASNumberObject(int arg);
 };
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 class GASNumberCtorFunction
 {
   public:
