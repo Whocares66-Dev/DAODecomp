@@ -1,6 +1,11 @@
+// The original translation unit of the object 0x00A32B50..0x00A32CB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "VC8StringOperations.h"
 #include "CNetLayerSessionInfo.h"
 #include "CNetLayerSessionListEntry.h"
+
+extern int DAT_00B58DF4;
 
 // From src/Network/0x00A32B50_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp
 // FUNCTION: 0x00A32B50
@@ -18,31 +23,22 @@ CNetLayerSessionInfo::CNetLayerSessionInfo()
     unk6C = 0;
 }
 
-// From src/Network/0x00A32CB0_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp
-// FUNCTION: 0x00A32CB0
-CNetLayerSessionInfo::~CNetLayerSessionInfo()
+// From
+// src/Network/0x00A32BE0_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
+// FUNCTION: 0x00A32BE0
+CNetLayerSessionListEntry::CNetLayerSessionListEntry()
 {
-}
-
-// From src/Network/0x00A32D20_CNetLayerSessionInfo_AssignFromListEntry.cpp
-// FUNCTION: 0x00A32D20
-CNetLayerSessionInfo *CNetLayerSessionInfo::AssignFromListEntry(const CNetLayerSessionListEntry *entry)
-{
-    unk0 = entry->sessionInfo->unk0;
-    unk4 = entry->sessionInfo->unk4;
-    unk5 = entry->sessionInfo->unk5;
-    unk6 = entry->sessionInfo->unk6;
-    unk7 = entry->sessionInfo->unk7;
-    first = entry->sessionInfo->first;
-    unk24 = entry->sessionInfo->unk24;
-    unk28 = entry->sessionInfo->unk28;
-    unk2C = entry->sessionInfo->unk2C;
-    unk30 = entry->sessionInfo->unk30;
-    second = entry->sessionInfo->second;
-    third = entry->sessionInfo->third;
-    unk6C = entry->sessionInfo->unk6C;
-    unk70 = entry->sessionInfo->unk70;
-    unk74 = entry->sessionInfo->unk74;
-    unk31 = entry->sessionInfo->unk31;
-    return this;
+    endpointId = DAT_00B58DF4;
+    portEndpointId = DAT_00B58DF4;
+    unk24 = 0;
+    memset(pingSendTicks, 0, sizeof(pingSendTicks));
+    memset(pingReplyTicks, 0, sizeof(pingReplyTicks));
+    pingTotal = 0;
+    pingCount = 0;
+    pingStarted = 0;
+    pingDeadlineTick = 0xffffffff;
+    sessionInfo = new CNetLayerSessionInfo();
+    mark = 0;
+    unk68 = 0;
+    unk6C = 0;
 }
