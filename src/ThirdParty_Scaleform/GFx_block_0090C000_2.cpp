@@ -309,21 +309,3 @@ void *FUN_0090C680(File *file, int type, int mode, Log *log, JPEG *jpeg, PNG *pn
     }
     return result;
 }
-
-// From src/ThirdParty_Scaleform/0x0090D3B0_FUN_0090D3B0.cpp
-// FUNCTION: 0x0090D3B0
-void GFxObject::FUN_0090D3B0(GFxUnknown *p)
-{
-    if (unk14 != p)
-    {
-        if (unk18)
-            ((void(__fastcall *)(GFxAux *, int))unk18->vtable[1])(unk18, 0);
-        unk18 = 0;
-        _ReadWriteBarrier();
-        if (unk14)
-            unk14->remove(&unk10);
-        if (p)
-            p->add(&unk10);
-        Assign(unk14, p);
-    }
-}

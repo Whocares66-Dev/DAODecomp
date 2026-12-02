@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxText.h"
+#include "gfx/GFxStream.h"
 #include "gfx/GFxStaticTextCharacter.h"
 
 // FUNCTION: 0x00943280
@@ -46,3 +47,37 @@ UInt EmitGFxStaticTextCharacterDef_GetResourceTypeCode(const GFxStaticTextCharac
 
 // The bounds slot is emitted with the vftable stored by the constructor above.
 // FUNCTION: 0x00944310 GFxStaticTextCharacterDef::GetBoundsLocal
+
+// FUNCTION: 0x009431F0
+Float GFxStaticTextRecord::GetCumulativeAdvance() const
+{
+    Float total = 0.0f;
+    for (UInt i = 0, n = (UInt)Glyphs.size(); i < n; i++)
+        total += Glyphs[i].GlyphAdvance;
+    return total;
+}
+
+// FUNCTION: 0x00943420
+void GFxStaticTextRecord::Read(GFxStream *in, int glyphCount, int glyphBits, int advanceBits)
+{
+    Glyphs.resize(glyphCount);
+    for (int i = 0; i < glyphCount; i++)
+    {
+        Glyphs[i].GlyphIndex = in->ReadUInt(glyphBits);
+        Glyphs[i].GlyphAdvance = (Float)in->ReadSInt(advanceBits);
+    }
+}
+
+// FUNCTION: 0x00943D40
+GFxStaticTextRecord::GFxStaticTextRecord() : Offset(0.0f), TextHeight(1.0f), FontId(0)
+{
+}
+
+// FUNCTION: 0x00943D70
+GFxStaticTextRecord *GFxStaticTextRecordList::AddRecord()
+{
+    GFxStaticTextRecord *precord = new GFxStaticTextRecord;
+    if (precord)
+        Records.push_back(precord);
+    return precord;
+}
