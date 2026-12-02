@@ -59,7 +59,6 @@
 #include "EffectList.h"
 #include "CCWayPoint.h"
 #include "CCPlaceable.h"
-#include "CCAreaOfEffectObject.h"
 #include "SaveGameMessage.h"
 #include "MessageRegistry.h"
 #include "GUI/GUIInventory.h"
@@ -4121,7 +4120,7 @@ int ScriptCommand::ADDITEMVFX(int, int)
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
         if (obj != 0)
         {
-            CCItem *item = (CCItem *)obj->vf14();
+            CCItem *item = (CCItem *)obj->AsItem();
             if (item != 0)
             {
                 if (item->wearerId != -1)
