@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00627D50..0x00628500 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <Alert.h>
 
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
