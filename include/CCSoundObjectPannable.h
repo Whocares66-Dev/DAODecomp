@@ -11,9 +11,7 @@ class CCSoundObjectPannable : public CCSoundObject
 {
   public:
     CCSoundObjectPannable(CCTriggerAudioVolume *owner, int objectId); // 0x007C2B20
-    virtual ~CCSoundObjectPannable()
-    {
-    }
+    // The destructor is the implicit one
     virtual void AIUpdate(float seconds);                   // slot 88, 0x007C2EE0
     virtual CCSoundObjectPannable *AsSoundObjectPannable(); // CGameObject slot 17, folded Stub::ReturnThis 0x0079AF30
     virtual int CreateEventInstance();                      // slot 112, 0x007C2750

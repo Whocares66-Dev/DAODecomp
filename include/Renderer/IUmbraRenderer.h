@@ -6,11 +6,11 @@ class IUmbraRenderer
 {
   public:
     virtual ~IUmbraRenderer();
-    virtual bool CreateQuery(unsigned int key) = 0;
-    virtual void DestroyQuery(unsigned int key) = 0;
-    virtual void BeginQuery(unsigned int key) = 0;
-    virtual int EndQuery(unsigned int key) = 0;
-    virtual bool GetQueryResult(unsigned int key, void *data, bool flush) = 0;
+    virtual bool CreateQuery(int key) = 0;
+    virtual void DestroyQuery(int key) = 0;
+    virtual void BeginQuery(int key) = 0;
+    virtual int EndQuery(int key) = 0;
+    virtual bool GetQueryResult(int key, void *data, bool flush) = 0;
     virtual void BeginBatch() = 0;
     virtual void EndBatch() = 0;
     virtual void DrawQuery(void *query) = 0;

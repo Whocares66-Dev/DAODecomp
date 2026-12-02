@@ -106,11 +106,11 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     };
     D3DUmbraRenderer(void *device, void *driver);
     virtual ~D3DUmbraRenderer();
-    virtual bool CreateQuery(unsigned int key);
-    virtual void DestroyQuery(unsigned int key);
-    virtual void BeginQuery(unsigned int key);
-    virtual int EndQuery(unsigned int key);
-    virtual bool GetQueryResult(unsigned int key, void *data, bool flush);
+    virtual bool CreateQuery(int key);
+    virtual void DestroyQuery(int key);
+    virtual void BeginQuery(int key);
+    virtual int EndQuery(int key);
+    virtual bool GetQueryResult(int key, void *data, bool flush);
     virtual void BeginBatch();
     virtual void EndBatch();
     virtual void DrawQuery(void *query);
@@ -124,7 +124,25 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
 
     IDirect3DDevice9 *device;                            // +0x04
     IDirect3DVertexDeclaration9 *vertexDeclaration;      // +0x08
-    ECBase::ECHashMap<unsigned int, void *> queries;     // +0x0c
+    // The query map's hash parameters: the key is its own hash, ordered as a signed int.
+    struct QueryHashCompare
+    {
+        enum
+        {
+            bucket_size = 4,
+            min_buckets = 8
+        };
+        size_t operator()(int key) const
+        {
+            return key;
+        }
+        bool operator()(int a, int b) const
+        {
+            return a < b;
+        }
+    };
+    typedef ECBase::ECHashMap<int, IDirect3DQuery9 *, QueryHashCompare> QueryMap;
+    QueryMap queries;                                    // +0x0c
     ECBase::ECDynArray<DebugLine> debugLines;             // +0x3c
     D3DGraphicsDriver *driver;                           // +0x4c
     DWORD savedRenderStates[8];                          // +0x50

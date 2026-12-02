@@ -20,9 +20,7 @@ class CharGenEndMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~CharGenEndMessage()
-    {
-    }
+    // The destructor is the implicit one
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C();

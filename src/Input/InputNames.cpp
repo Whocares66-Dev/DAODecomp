@@ -11,10 +11,10 @@ bool InputNames::HasName(const ECBase::ECString &name)
 // FUNCTION: 0x00882010
 void InputNames::Register(const unsigned int *word, const ECBase::ECString &name)
 {
-    if (byWord.entries.find(*word) == byWord.entries.end())
+    if (byWord.Entries().find(*word) == byWord.Entries().end())
     {
     }
-    byWord.entries[*word] = name;
+    byWord.Entries()[*word] = name;
     byName.map[name].value = *word;
 }
 
@@ -63,10 +63,10 @@ InputNames *InputNames::Get()
 // FUNCTION: 0x00882070
 ECBase::ECString InputNames::NameOf(const unsigned int *word)
 {
-    if (byWord.entries.find(*word) == byWord.entries.end())
+    if (byWord.Entries().find(*word) == byWord.Entries().end())
     {
         return ECBase::ECString(L"---<ERROR - Unregistered value >---");
     }
-    ECBase::ECString &name = byWord.entries[*word];
+    ECBase::ECString &name = byWord.Entries()[*word];
     return name;
 }

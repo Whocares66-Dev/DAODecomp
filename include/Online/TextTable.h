@@ -18,7 +18,7 @@ class TextTable
     ~TextTable();                      // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address
                                        // library)
 
-    std::map<unsigned int, ECBase::ECString> entries; // +0x00
+    std::map<int, ECBase::ECString> entries;          // +0x00
     unsigned int unk0C;                               // +0x0C
     ECBase::ECString text;                            // +0x10
 };

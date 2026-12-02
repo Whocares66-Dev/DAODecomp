@@ -11,8 +11,7 @@ class GFxShapeNoStyles : public GFxShapeBase
 {
   public:
     explicit GFxShapeNoStyles(UInt pageSize); // 0x0094C380
-    virtual inline ~GFxShapeNoStyles();              // slot 0, 0x0094C3C0 (scalar deleting
-                                              // destructor)
+    // slot 0 (the scalar deleting destructor 0x0094C3C0) is the implicit destructor.
 
     virtual bool PointTestLocal(const GPointF &pt, bool testShape,
                                 const GFxCharacter *pinst) const; // slot 3, 0x0094C720 (via 0x0094CA90)

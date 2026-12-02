@@ -287,8 +287,8 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
 // FUNCTION: 0x008787F0
 void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
 {
-    ECBase::ECDynArray<unsigned int> keys;
-    ECBase::ECHashMap<unsigned int, void *>::Cursor position = queries.First();
+    ECBase::ECDynArray<int> keys;
+    QueryMap::Cursor position = queries.First();
     while (position.second)
     {
         keys.push_back(queries.GetKey(position));
@@ -311,7 +311,7 @@ D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(void *device, void *driver)
 
 // From src/World/0x00879040_D3DDriver_D3DUmbraRenderer_CreateQuery.cpp
 // FUNCTION: 0x00879040
-bool D3DDriver::D3DUmbraRenderer::CreateQuery(unsigned int key)
+bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
 {
     typedef int(__stdcall * Fn)(void *self, unsigned int type, unsigned int *out);
     unsigned int out = 0;
@@ -329,7 +329,7 @@ bool D3DDriver::D3DUmbraRenderer::CreateQuery(unsigned int key)
 
 // From src/World/0x00879090_D3DDriver_D3DUmbraRenderer_BeginQuery.cpp
 // FUNCTION: 0x00879090
-void D3DDriver::D3DUmbraRenderer::BeginQuery(unsigned int key)
+void D3DDriver::D3DUmbraRenderer::BeginQuery(int key)
 {
     void **slot = (void **)&this->queries[key];
     void *obj = *slot;
@@ -340,7 +340,7 @@ void D3DDriver::D3DUmbraRenderer::BeginQuery(unsigned int key)
 
 // From src/World/0x008790B0_D3DDriver_D3DUmbraRenderer_EndQuery.cpp
 // FUNCTION: 0x008790B0
-int D3DDriver::D3DUmbraRenderer::EndQuery(unsigned int key)
+int D3DDriver::D3DUmbraRenderer::EndQuery(int key)
 {
     Renderer::IRenderObject *obj = (Renderer::IRenderObject *)queries[key];
     return obj->slot6(1);
@@ -348,7 +348,7 @@ int D3DDriver::D3DUmbraRenderer::EndQuery(unsigned int key)
 
 // From src/World/0x008790D0_D3DDriver_D3DUmbraRenderer_GetQueryResult.cpp
 // FUNCTION: 0x008790D0
-bool D3DDriver::D3DUmbraRenderer::GetQueryResult(unsigned int key, void *data, bool flush)
+bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, void *data, bool flush)
 {
     typedef int(__stdcall * Fn)(void *self, void *data, unsigned int size, int wait);
     void *q = this->queries[key];
@@ -368,7 +368,7 @@ bool D3DDriver::D3DUmbraRenderer::GetQueryResult(unsigned int key, void *data, b
 
 // From src/World/0x00879120_D3DDriver_D3DUmbraRenderer_DestroyQuery.cpp
 // FUNCTION: 0x00879120
-void D3DDriver::D3DUmbraRenderer::DestroyQuery(unsigned int key)
+void D3DDriver::D3DUmbraRenderer::DestroyQuery(int key)
 {
     void **slot = (void **)&this->queries[key];
     void *obj = *slot;

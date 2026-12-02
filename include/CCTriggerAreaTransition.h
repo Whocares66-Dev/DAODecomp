@@ -7,9 +7,7 @@ class CCTriggerAreaTransition : public CCTrigger
 {
   public:
     CCTriggerAreaTransition(); // 0x0079B2C0
-    virtual ~CCTriggerAreaTransition()
-    {
-    }
+    // The destructor is the implicit one
     virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799F70
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x00799970

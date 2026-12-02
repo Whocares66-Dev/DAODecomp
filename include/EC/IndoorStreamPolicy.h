@@ -76,9 +76,7 @@ namespace EC
 class IndoorStreamPolicy : public ILayoutPolicy
 {
   public:
-    virtual ~IndoorStreamPolicy()
-    {
-    }
+    // The destructor is the implicit one
     virtual void Decide(Layout *a, ChunkViewer *b, Chunk *c,
                         int *out); // override slot 1, matched, 0x005D3FA0
     IndoorStreamPolicy(float nearDistance, float farDistance);

@@ -17,7 +17,7 @@ struct Tag;
 class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
 {
   public:
-    virtual inline ~GFxConstShapeCharacterDef() throw(); // +0x00
+    // slot 0 (the scalar deleting destructor 0x00910970) is the implicit destructor.
     // +0x04 is inherited from GFxResource.
     virtual UInt GetResourceTypeCode() const; // +0x08
     virtual void Display(GFxDisplayContext &context,
