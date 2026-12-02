@@ -20,18 +20,6 @@ LocString::~LocString()
 {
 }
 
-// FUNCTION: 0x00401E90
-LocString &LocString::operator=(const LocString &other)
-{
-    resolved = other.resolved;
-    stringId = other.stringId;
-    text = other.text;
-    tlkFlag = other.tlkFlag;
-    hasText = other.hasText;
-    isLiteral = other.isLiteral;
-    return *this;
-}
-
 // From src/Core/0x004D1B80_LocString_Reset.cpp
 // FUNCTION: 0x004D1B80
 void LocString::Reset()
