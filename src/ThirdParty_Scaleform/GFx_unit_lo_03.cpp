@@ -70,19 +70,6 @@ namespace GMemory
 {
 void *__stdcall Alloc(unsigned int size);
 }
-// From src/ThirdParty_Scaleform/0x0092F870_FUN_0092F870.cpp
-// FUNCTION: 0x0092F870
-GFxEditTextCharacter *GFxEditTextCharacterDef::vfunction9(int *param_1, GFxLogConstants param_2, int param_3)
-{
-    GFxEditTextCharacter *p = (GFxEditTextCharacter *)GMemory::Alloc(0xf4);
-    if (p)
-    {
-        ((unsigned *)p)[1] = 0x56471e89;
-        ((unsigned *)p)[2] = 0x9fe1234a;
-        return new (p) GFxEditTextCharacter(this, param_3, param_1, param_2);
-    }
-    return 0;
-}
 
 namespace GMemory
 {

@@ -470,6 +470,35 @@ void GFxEditTextCharacter::ReplaceText(const wchar_t *ptext, UPInt beginPos, UPI
     }
 }
 
+// Inserts the composition string (or the given text) at its position, clipped to the
+// maximum length, then clears it and moves the cursor after the inserted text.
+// FUNCTION: 0x009275F0
+void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt len)
+{
+    if (pDocument->HasEditorKit())
+    {
+        GPtr<GFxTextCompositionString> cs = pDocument->GetEditorKit()->GetCompositionString();
+        if (!pstr)
+        {
+            pstr = cs->GetText();
+            len = cs->GetLength();
+        }
+        else if (len == GFC_MAX_UPINT)
+        {
+            len = gfc_wcslen(pstr);
+        }
+        if (pDocument->HasMaxLength() && pDocument->GetLength() + len > pDocument->GetMaxLength())
+            len = pDocument->GetMaxLength() - pDocument->GetLength();
+        pDocument->GetStyledText()->InsertString(pstr, cs->GetPosition(), len, cs->GetDefaultTextFormat(),
+                                                 pDocument->GetDefaultParagraphFormat());
+        cs->SetText(L"");
+        UPInt newCursorPos = cs->GetPosition() + len;
+        cs->SetPosition(newCursorPos);
+        pDocument->GetEditorKit()->SetCursorPos(newCursorPos, false);
+        NotifyChanged();
+    }
+}
+
 // FUNCTION: 0x00927E00 std::ghash_set<GFxString,GPtr<GFxTextImageDesc> >::add
 
 // FUNCTION: 0x00927F90
@@ -1907,6 +1936,13 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         break;
     }
     return GFxASCharacter::SetMember(envArg, nameArg, valArg, flagsArg);
+}
+
+// FUNCTION: 0x0092F870
+GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id,
+                                                               GFxMovieDefImpl *pbindingImpl)
+{
+    return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
 }
 
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
