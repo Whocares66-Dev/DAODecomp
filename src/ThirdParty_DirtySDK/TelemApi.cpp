@@ -92,22 +92,22 @@ int __fastcall TelemApiEventCount(TelemApiRef *events)
     {
         return 0;
     }
-    unsigned flags = *(unsigned *)((char *)events + 0x678);
+    unsigned flags = events->flags;
     if ((flags & 1) != 0)
     {
         return 0;
     }
     if ((flags & 2) != 0)
     {
-        return *(int *)((char *)events + 0x66c);
+        return (int)events->capacity;
     }
-    unsigned tail = *(unsigned *)((char *)events + 0x674);
-    unsigned head = *(unsigned *)((char *)events + 0x670);
+    unsigned tail = events->tail;
+    unsigned head = events->head;
     if (tail >= head)
     {
         return (tail - head) + 1;
     }
-    return (*(int *)((char *)events + 0x66c) - head) + 1 + tail;
+    return ((int)events->capacity - head) + 1 + tail;
 }
 
 // FUNCTION: 0x00444FF0
@@ -165,8 +165,7 @@ void TelemApiCheckCountryList(TelemApiRef *api)
 // FUNCTION: 0x00445140
 int __fastcall TelemApiIsEnabled(TelemApiRef *param)
 {
-    unsigned char *bytes = (unsigned char *)param;
-    if ((bytes[0x678] & 4) != 0 || *(int *)((char *)param + 0x49c) == 1 || *(int *)((char *)param + 0x4a0) == 1)
+    if ((param->flags & 4) != 0 || param->countryListed == 1 || param->unblock == 1)
         return 0;
     return 1;
 }
