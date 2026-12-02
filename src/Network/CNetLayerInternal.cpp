@@ -179,8 +179,8 @@ int CNetLayerInternal::SendDatagram(int endpointId, void *data, unsigned int siz
     if ((unsigned int)endpointId < endpointCapacity && endpointKinds[endpointId] == 1)
     {
         sa.sa_family = 2;
-        *(unsigned short *)&sa.sa_data[0] = htons(*(unsigned short *)((char *)endpointRecords + endpointId * 0x10 + 2));
-        *(unsigned int *)&sa.sa_data[2] = *(unsigned int *)((char *)endpointRecords + endpointId * 0x10 + 4);
+        *(unsigned short *)&sa.sa_data[0] = htons(endpointRecords[endpointId].sin_port);
+        *(unsigned int *)&sa.sa_data[2] = endpointRecords[endpointId].sin_addr.s_addr;
         int r = sendto(sockets[3], (const char *)data, size, 0, &sa, 16);
         return r != -1;
     }
@@ -357,7 +357,7 @@ int CNetLayerInternal::GetEndpointPort(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity)
     {
-        return *(unsigned short *)((char *)endpointRecords + endpointId * 0x10 + 2);
+        return endpointRecords[endpointId].sin_port;
     }
     return -1;
 }
@@ -370,8 +370,8 @@ int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind,
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
     {
         *outKind = 1;
-        **(unsigned int **)outAddress = *(unsigned int *)((char *)endpointRecords + endpointId * 16 + 4);
-        *outPort = *(unsigned short *)((char *)endpointRecords + endpointId * 16 + 2);
+        **(unsigned int **)outAddress = endpointRecords[endpointId].sin_addr.s_addr;
+        *outPort = endpointRecords[endpointId].sin_port;
         return 1;
     }
     return 0;
@@ -832,7 +832,7 @@ void *CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != DAT_00B58DF0 &&
         endpointKinds[endpointId] == DAT_00B58DF1)
     {
-        static ECBase::ECString s_text(inet_ntoa(*(struct in_addr *)((char *)endpointRecords + endpointId * 0x10 + 4)));
+        static ECBase::ECString s_text(inet_ntoa(endpointRecords[endpointId].sin_addr));
         return &s_text;
     }
     return &g_emptyString;
@@ -966,7 +966,7 @@ void CNetLayerInternal::SetResolvedHost(void *hostent)
     {
         resolveSucceeded = 1;
         memset(resolvedWords, 0, sizeof(resolvedWords));
-        memcpy(&resolvedWords[1], **(void ***)((char *)hostent + 0xc), *(short *)((char *)hostent + 10));
+        memcpy(&resolvedWords[1], *((struct hostent *)hostent)->h_addr_list, ((struct hostent *)hostent)->h_length);
         resolveMutex.Unlock();
         return;
     }

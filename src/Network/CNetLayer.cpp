@@ -456,9 +456,9 @@ int CNetLayer::GetPlayerEndpointId(int playerIndex, int *outEndpointId)
     if (players[playerIndex].inUse != 0)
     {
         unsigned int w = players[playerIndex].windowIndex;
-        if (*(int *)((char *)this + w * 0x950 + 0x18) != 0)
+        if (windows[w].inUse != 0)
         {
-            *outEndpointId = *(int *)((char *)this + w * 0x950 + 0x20);
+            *outEndpointId = windows[w].endpointId;
             return 1;
         }
     }
@@ -528,7 +528,7 @@ int CNetLayer::vfunction35(unsigned int index)
 {
     if (index < 4)
     {
-        return *(int *)((char *)this + 0x28 + index * 0x950);
+        return windows[index].unk18;
     }
     return 0;
 }
