@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/FeslUnknown_00428B40.h"
 #include <stdio.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
@@ -432,19 +433,20 @@ void ServiceHubImpl::Idle()
 
 // From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
 // FUNCTION: 0x0042DD20
-void __fastcall FUN_0042DD20(FeslVTable **self, void *, FeslRequest *req, const char *user, int a3, int a4, int type,
-                             int a6, const char *a7, int a8, int a9, int a10, int a11)
+void Fesl::FeslUnknown_00428B40::FUN_0042DD20(FeslUnknown_0041F960 *fields, const char *user, unsigned port,
+                                              unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
+                                              int playerType, __int64 groupId)
 {
-    (*self)->unk9C(self, req, a3, a4, a6, a7, a8, a9, a10, a11);
-    req->FUN_00424690("USER", user);
-    req->FUN_00424690("R-USER", user);
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    fields->FUN_00424690("USER", user);
+    fields->FUN_00424690("R-USER", user);
     switch (type)
     {
     case 0:
-        req->FUN_00424690("TYPE", "G");
+        fields->FUN_00424690("TYPE", "G");
         break;
     case 1:
-        req->FUN_00424690("TYPE", "P");
+        fields->FUN_00424690("TYPE", "P");
         break;
     }
 }

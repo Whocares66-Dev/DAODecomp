@@ -1,3 +1,5 @@
+#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -338,18 +340,19 @@ void __fastcall FUN_0042D3B0(void *self)
 
 // From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
-void __fastcall FUN_0042DE80(FeslVTable **self, void *, FeslRequest *req, int a2, int a3, int a4, int a5, int a6,
-                             int a7, int a8, int a9, int a10, int a11)
+void Fesl::FeslUnknown_00428B40::FUN_0042DE80(FeslUnknown_0041F960 *fields, int, unsigned port, unsigned intPort,
+                                              int type, void *attrs, __int64 *groups, unsigned count, int playerType,
+                                              __int64 groupId)
 {
-    (*self)->unk9C(self, req, a3, a4, a6, a7, a8, a9, a10, a11);
-    req->unk20 = -112;
-    switch (a5)
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    fields->SetStatus(-112);
+    switch (type)
     {
     case 0:
-        req->FUN_00424690("TYPE", "G");
+        fields->FUN_00424690("TYPE", "G");
         break;
     case 1:
-        req->FUN_00424690("TYPE", "P");
+        fields->FUN_00424690("TYPE", "P");
         break;
     }
 }

@@ -1,4 +1,5 @@
 #include "Fesl/LegacyCommand.h"
+#include "Fesl/FeslUnknown_00428B40.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_0041CBB0.h"
 #include "Fesl/TitleParameters.h"
@@ -98,7 +99,7 @@ unsigned __stdcall FUN_00420B00(const Fesl::FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x004238B0
-void FUN_004238B0()
+void Fesl::FeslUnknown_00428B40::FUN_004238B0()
 {
     if (!DAT_00c1da04)
     {

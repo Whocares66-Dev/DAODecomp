@@ -1,3 +1,5 @@
+#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 struct Owner;
 struct Entry;
 struct FeslBuf
@@ -86,22 +88,23 @@ void FeslContext::FUN_0042D230(FeslBuf *msg, Owner *owners, unsigned count, Entr
 // From src/ThirdParty_Fesl/0x0042DDC0_FUN_0042DDC0.cpp
 // Adds UID, R-UID and TYPE fields after forwarding the other arguments.
 // FUNCTION: 0x0042DDC0
-void FeslObject::FUN_0042DDC0(FeslMessage *msg, int lo, int hi, int a, int b, int type, int c, int d, int e, int f,
-                              int g, int h)
+void Fesl::FeslUnknown_00428B40::FUN_0042DDC0(FeslUnknown_0041F960 *fields, __int64 userId, unsigned port,
+                                              unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
+                                              int playerType, __int64 groupId)
 {
     int buf[8];
-    v9c(msg, a, b, c, d, e, f, g, h);
-    sprintf((char *)buf, "%I64d", *(__int64 *)&lo);
-    msg->FUN_00424690("UID", (char *)buf);
-    sprintf((char *)buf, "%I64d", *(__int64 *)&lo);
-    msg->FUN_00424690("R-UID", (char *)buf);
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    sprintf((char *)buf, "%I64d", userId);
+    fields->FUN_00424690("UID", (char *)buf);
+    sprintf((char *)buf, "%I64d", userId);
+    fields->FUN_00424690("R-UID", (char *)buf);
     switch (type)
     {
     case 0:
-        msg->FUN_00424690("TYPE", "G");
+        fields->FUN_00424690("TYPE", "G");
         break;
     case 1:
-        msg->FUN_00424690("TYPE", "P");
+        fields->FUN_00424690("TYPE", "P");
         break;
     }
 }

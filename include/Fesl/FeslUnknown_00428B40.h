@@ -14,7 +14,37 @@ class FeslUnknown_0041D1C0;
 class FeslUnknown_00428B40 : public FeslUnknown_00431180, public FeslUnknown_00421660
 {
   public:
-    struct GameRequest;
+    // The create-game request read by 0x0042D700 (MAGC).
+    struct GameRequest
+    {
+        char pad0[4];
+        char version[0x80];          // +0x004
+        unsigned lid, qlen;          // +0x084
+        char reserveHost;            // +0x08C
+        char name[0x83];             // +0x08D
+        int type;                    // +0x110
+        unsigned intPort;            // +0x114
+        char password;               // +0x118
+        char pad119[3];              //
+        FeslUnknown_0041D1C0 *attrs; // +0x11C
+        __int64 *ids;                // +0x120
+        unsigned count, timeout;     // +0x124
+        char ugid[0x40];             // +0x12C
+        char secret[0x80];           // +0x16C
+        int sgPort;                  // +0x1EC
+        char sid[0x20];              // +0x1F0
+        int xlspPort;                // +0x210
+        char xlspName[0x40];         // +0x214
+        char rt[0x80];               // +0x254
+        int join;                    // +0x2D4
+        char pad2D8[8];              //
+        char hxfr;                   // +0x2E0
+        char pad2E1[3];              //
+        int httype;                  // +0x2E4
+        unsigned maxPlayers;         // +0x2E8
+        unsigned maxObservers;       // +0x2EC
+        char disable;                // +0x2F0
+    };
     struct LobbyLimits
     {
         int maxPlayers;
@@ -67,13 +97,17 @@ class FeslUnknown_00428B40 : public FeslUnknown_00431180, public FeslUnknown_004
     virtual void FUN_00429020(FeslUnknown_0041F960 *, int, int,
                               FeslUnknown_0041D1C0 *); // 0x00429020
     virtual void FUN_00429080(FeslUnknown_0041F960 *, int, int, int, FeslUnknown_0041D1C0 *,
-                              int);                                                                      // 0x00429080
-    virtual void FUN_00429100(FeslUnknown_0041F960 *message, int param2, int param3, char param4);       // 0x00429100
-    virtual void FUN_0042DE80(FeslUnknown_0041F960 *, int, int, int, int, int, int, int, int, int, int); // 0x0042DE80
-    virtual void FUN_0042DDC0(FeslUnknown_0041F960 *, int, int, int, int, int, int, int, int, int, int,
-                              int); // 0x0042DDC0
-    virtual void FUN_0042DD20(FeslUnknown_0041F960 *, const char *, int, int, int, int, const char *, int, int, int,
-                              int); // 0x0042DD20
+                              int);                                                                // 0x00429080
+    virtual void FUN_00429100(FeslUnknown_0041F960 *message, int param2, int param3, char param4); // 0x00429100
+    virtual void FUN_0042DE80(FeslUnknown_0041F960 *fields, int unused, unsigned port, unsigned intPort, int type,
+                              void *attrs, __int64 *groups, unsigned count, int playerType,
+                              __int64 groupId); // 0x0042DE80
+    virtual void FUN_0042DDC0(FeslUnknown_0041F960 *fields, __int64 userId, unsigned port, unsigned intPort, int type,
+                              void *attrs, __int64 *groups, unsigned count, int playerType,
+                              __int64 groupId); // 0x0042DDC0
+    virtual void FUN_0042DD20(FeslUnknown_0041F960 *fields, const char *user, unsigned port, unsigned intPort, int type,
+                              void *attrs, __int64 *groups, unsigned count, int playerType,
+                              __int64 groupId); // 0x0042DD20
     virtual void FUN_00429160(FeslUnknown_0041F960 *fields, int lid, int gid, unsigned port, unsigned internalPort,
                               void *callback, __int64 *groups, unsigned count, int type, __int64 groupId); // 0x00429160
     virtual void FUN_004291C0(FeslUnknown_0041F960 *message, int param2,

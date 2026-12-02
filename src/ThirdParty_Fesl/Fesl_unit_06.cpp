@@ -1,3 +1,6 @@
+#include "Fesl/FeslUnknown_0041D1C0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00428B40.h"
 #include "Fesl/FeslDate.h"
 class FeslBuf
 {
@@ -17,13 +20,14 @@ class FeslObject : public FeslBuf
 // Initializes a Fesl request with game and player filters.
 // From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
 // FUNCTION: 0x0042D4B0
-void __stdcall FUN_0042D4B0(FeslObject *p, unsigned lid, int type, bool fav, bool full, bool priv, bool closed,
-                            unsigned minsize, void *attrs, const char *player, const char *game, int gid,
-                            unsigned count, const char *playeruid, const char *gameuid)
+void Fesl::FeslUnknown_00428B40::FUN_0042D4B0(FeslUnknown_0041F960 *p, unsigned lid, int type, bool fav, bool full,
+                                              bool priv, bool closed, unsigned minsize, void *attrs, const char *player,
+                                              const char *game, int gid, unsigned count, const char *playeruid,
+                                              const char *gameuid)
 {
-    p->Reset();
-    p->unk18 = 0x474c5354;
-    p->unk28 = 3;
+    p->FUN_0041FE20();
+    p->SetMessageType(0x474c5354);
+    p->SetUnk28(3);
     p->FUN_00424580("LID", lid);
     switch (type)
     {
@@ -40,10 +44,7 @@ void __stdcall FUN_0042D4B0(FeslObject *p, unsigned lid, int type, bool fav, boo
     p->FUN_00424580("FILTER-NOT-CLOSED", closed != 0);
     p->FUN_00424580("FILTER-MIN-SIZE", minsize);
     if (attrs)
-    {
-        typedef void(__thiscall * Method)(void *, FeslObject *, const char *, const char *);
-        (*(Method **)attrs)[22](attrs, p, "FILTER-ATTR-U-", "");
-    }
+        static_cast<FeslUnknown_0041D1C0 *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
     p->FUN_00424690("FAV-PLAYER", player);
     p->FUN_00424690("FAV-GAME", game);
     if (gid > 0)
