@@ -196,6 +196,8 @@ All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /
 > - EZ LCD: the exe's wrapper (`lgLcdConnectContextExW`, `CEzLcdPage : CLCDManager`, virtual `CEzLcd`) is the Logitech G-series LCD SDK 3.x one (EX API); the g15ping fork is the older 1.x wrapper (no Ex API). No archive of the 3.x wrapper could be obtained (Logitech removed the LGS downloads), so the 4 differing functions stay.
 > - CRT: `libcmt` of KB971090 (identical to KB2538218's code; the SP1/RTM `libcmt` differs in 62 objects, and the exe agrees with KB971090 in 68 of 84 functions there against 26). The remaining differing names are mostly pairing noise (`_invoke_watson` exists twice in `invarg.obj`, the exe address is paired to both) plus `output.obj`/`open.obj` internals.
 
+> `third_party/src` and `third_party/built` are kept read-only (`attrib +R /S /D`) so a stray recursive delete fails; clear it with `attrib -R /S /D third_party\src third_partyuilt` before a rebuild.
+
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
 - `python tools/third_party/build_nxustream.py` — builds `nxustream2-2.8.1-O2Ob1.lib`
