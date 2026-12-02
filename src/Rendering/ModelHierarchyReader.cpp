@@ -2549,6 +2549,7 @@ static __forceinline Math::Vector4f ReadSpawnVector(Gff4::StructReader *reader, 
     return value;
 }
 
+// FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
 // FUNCTION: 0x00590740
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
                                                                ObjectNodeEmitterBlueprint *emitter)
