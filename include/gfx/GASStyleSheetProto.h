@@ -123,6 +123,8 @@ class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironme
     GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype,
                        const GASFunctionRef &constructor); // 0x009AE500
 
+    static void GlobalCtor(const GASFnCall &fn); // 0x009AE1D0
+
     // Natives from the table at 0x00B508E0 (ActionScript names in the library):
     static void clear(const GASFnCall &fn);         // 0x009AC310
     static void parseCSS(const GASFnCall &fn);      // 0x009AC350

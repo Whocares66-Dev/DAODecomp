@@ -32,3 +32,19 @@ GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_String), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009B4AB0
+void GASStringCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_String && !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GASStringObject *nobj = static_cast<GASStringObject *>(fn.ThisPtr);
+        GASValue retVal = (fn.NArgs > 0) ? fn.Arg(0) : GASValue(fn.Env->GetBuiltin(GASBuiltin_empty_));
+        nobj->SetValue(fn.Env, retVal);
+        *fn.Result = retVal;
+    }
+    else if (fn.NArgs == 0)
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
+    else
+        fn.Result->SetString(fn.Arg(0).ToString(fn.Env));
+}

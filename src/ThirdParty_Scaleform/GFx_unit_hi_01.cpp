@@ -105,27 +105,6 @@ struct Args
     Target *unk4;
     Item *unk8;
 };
-// Checks the item and passes its associated object to the target.
-// From src/ThirdParty_Scaleform/0x009A46A0_FUN_009A46A0.cpp
-// FUNCTION: 0x009A46A0
-void FUN_009A46A0(Args *arg)
-{
-    if (arg->unk8 && arg->unk8->vtable->type(arg->unk8) == 0x23 && !arg->unk8->vtable->test(arg->unk8))
-    {
-        Obj *p = arg->unk8 ? (Obj *)((char *)arg->unk8 - 0x10) : 0;
-        if (p)
-            p->unk8->add(p);
-        arg->unk4->FUN_00984200(p);
-        if (p)
-            p->unk8->release(p, 0);
-    }
-    else
-    {
-        Target *p = arg->unk4;
-        p->FUN_00983360();
-        p->unk0 = 1;
-    }
-}
 
 struct RefThingCtor
 {
@@ -146,21 +125,6 @@ struct Output
 };
 
 void FUN_009A4920(int, int);
-// Forwards the current state entry to an output buffer, then parses from offset
-// 0x78.
-// From src/ThirdParty_Scaleform/0x009A4A20_FUN_009A4A20.cpp
-// FUNCTION: 0x009A4A20
-void FUN_009A4A20(State *self)
-{
-    if (self->limit >= 1)
-    {
-        int value = ((RefThingCtor *)self->FUN_00983430(0))->FUN_00983240(self->position);
-        Output *out = (Output *)self->output;
-        out->FUN_00983360();
-        *(char *)out = 0;
-        FUN_009A4920(self->position + 0x78, value);
-    }
-}
 
 class FUN_009A02A0_Class
 {

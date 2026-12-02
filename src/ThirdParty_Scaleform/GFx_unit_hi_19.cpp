@@ -36,48 +36,6 @@ struct Args
     int pad[3];
     Input *input;
 };
-// Assigns an existing stylesheet object or creates one for the value.
-// From src/ThirdParty_Scaleform/0x009AE1D0_FUN_009AE1D0.cpp
-// FUNCTION: 0x009AE1D0
-void FUN_009AE1D0(Args *args)
-{
-    GASObject *object;
-    if (args->object && ((int(__thiscall *)(GASObjectInterface *))(*(void ***)args->object)[2])(args->object) == 0x1f &&
-        !((bool(__thiscall *)(GASObjectInterface *))(*(void ***)args->object)[18])(args->object))
-    {
-        if (args->object)
-        {
-            object = (GASObject *)((char *)args->object - 0x10);
-            if (object)
-                object->unk8->addref(object);
-        }
-        else
-        {
-            object = 0;
-            _ReadWriteBarrier();
-        }
-    }
-    else
-    {
-        void *p = GMemory::Alloc(0x34);
-        GASStyleSheetObject *sheet;
-        if (p)
-        {
-            ((GASObject *)p)->unk4 = 0x56471e89;
-            ((GASObject *)p)->unk8 = (RefTarget *)0x9fe1234a;
-            sheet = new (p) GASStyleSheetObject(args->input);
-        }
-        else
-        {
-            sheet = 0;
-        }
-        _ReadWriteBarrier();
-        object = sheet;
-    }
-    args->value->FUN_00984200(object);
-    if (object)
-        object->unk8->release(object, 0);
-}
 
 typedef struct
 {

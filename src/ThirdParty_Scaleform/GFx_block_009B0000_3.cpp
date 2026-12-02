@@ -193,28 +193,6 @@ class ScaleformObject
 };
 #pragma pack(pop)
 
-// From src/ThirdParty_Scaleform/0x009B2D20_FUN_009B2D20.cpp
-// FUNCTION: 0x009B2D20
-__declspec(nothrow) void FUN_009B2D20(State *s)
-{
-    if (s->iface && s->iface->f2() == 9 && !s->iface->f18())
-    {
-        Object *obj = s->iface ? (Object *)((char *)s->iface - 16) : 0;
-        Value v(s->count > 0 ? *(Value *)s->FUN_00983430(0) : Value());
-        obj->f1(s->args, &v);
-        s->result->FUN_00983480(&v);
-    }
-    else
-    {
-        double n = s->count == 0 ? 0.0 : ((Value *)s->FUN_00983430(0))->FUN_00983A20(s->args);
-        Value *result = s->result;
-        if (result->type >= 5)
-            result->FUN_00983360();
-        result->type = 3;
-        result->number = n;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009B3B70_FUN_009B3B70.cpp
 // FUNCTION: 0x009B3B70
 void Unk009B3B70::FUN_009B3B70(short a, char b, int c, int d, char e)

@@ -198,48 +198,6 @@ struct GASFnCall
     const GASValue *FUN_00983430(unsigned) const throw();
 };
 
-// Initializes a String receiver, or returns the first argument as a string.
-// From src/ThirdParty_Scaleform/0x009B4AB0_FUN_009B4AB0.cpp
-// FUNCTION: 0x009B4AB0
-void FUN_009B4AB0(const GASFnCall &args)
-{
-    if (args.object && args.object->vf2() == 8 && !args.object->vf18())
-    {
-        GASObjectInterface *iface = args.object;
-        GASStringObject *obj = static_cast<GASStringObject *>(iface);
-        GASValue copy;
-        copy.FUN_00982A50(args.count > 0 ? args.FUN_00983430(0) : &TempValue(args.env->data));
-        obj->vfunction2(args.env, &copy);
-        args.result->FUN_00983480(&copy);
-        if (copy.type >= 5)
-            copy.FUN_00983360();
-    }
-    else if (args.count == 0)
-    {
-        EnvironmentData *data = args.env->data;
-        GASValue *result = args.result;
-        if (result->type >= 5)
-            result->FUN_00983360();
-        result->type = 5;
-        result->ref = data->ref;
-        ++result->ref->unkC;
-    }
-    else
-    {
-        RefObj *str;
-        RefObj **converted = args.FUN_00983430(0)->FUN_00983980(&str, args.env, -1);
-        GASValue *result = args.result;
-        if (result->type >= 5)
-            result->FUN_00983360();
-        result->type = 5;
-        result->ref = *converted;
-        ++result->ref->unkC;
-        RefObj *node = str;
-        if (--node->unkC == 0)
-            node->FUN_009802B0();
-    }
-}
-
 #include <math.h>
 
 struct Point

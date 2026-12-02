@@ -24,3 +24,10 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009A5380
+void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASBitmapData> obj = *new GASBitmapData(fn.Env);
+    fn.Result->SetAsObject(obj);
+}

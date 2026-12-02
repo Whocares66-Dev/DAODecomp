@@ -75,29 +75,6 @@ struct Owner
     int unk18;
 };
 
-// Creates a bitmap data object, registers it, then calls its slot 1 through
-// field +8.
-// From src/ThirdParty_Scaleform/0x009A5380_FUN_009A5380.cpp
-// FUNCTION: 0x009A5380
-void FUN_009A5380(Owner *o)
-{
-    Raw *m = (Raw *)GMemory::Alloc(0x34);
-    Raw *r;
-    if (m)
-    {
-        m->w4 = 0x56471e89;
-        m->w8 = (Slot *)0x9fe1234a;
-        r = (Raw *)new (m) GASBitmapData(o->unk18);
-    }
-    else
-    {
-        r = 0;
-    }
-    o->unk4->FUN_00984200(r);
-    if (r)
-        r->w8->fn1(r, 0);
-}
-
 #include "gfx/GMemory.h"
 struct Tag
 {

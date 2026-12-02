@@ -38,3 +38,17 @@ GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Number), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009B2D20
+void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Number && !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GASNumberObject *nobj = static_cast<GASNumberObject *>(fn.ThisPtr);
+        GASValue retVal = (fn.NArgs > 0) ? fn.Arg(0) : GASValue();
+        nobj->SetValue(fn.Env, retVal);
+        *fn.Result = retVal;
+    }
+    else
+        fn.Result->SetNumber((fn.NArgs == 0) ? 0 : fn.Arg(0).ToNumber(fn.Env));
+}

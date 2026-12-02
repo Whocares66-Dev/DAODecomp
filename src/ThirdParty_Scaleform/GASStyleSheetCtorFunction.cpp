@@ -3,10 +3,8 @@
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/GFxText.h"
 
-void FUN_009AE1D0(const GASFnCall &fn);
-
 // FUNCTION: 0x009AE540
-GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *) : GASCFunctionObject(FUN_009AE1D0)
+GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *) : GASCFunctionObject(GASStyleSheetProto::GlobalCtor)
 {
 }
 
@@ -27,4 +25,15 @@ GASFunctionRef GASStyleSheetCtorFunction::Register(GASGlobalContext *pgc)
         static_cast<GASTextFieldProto *>(pgc->GetPrototype(GASBuiltin_TextField).GetPtr())->GetConstructor();
     textFieldCtor->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_StyleSheet), GASValue(ctor));
     return ctor;
+}
+
+// FUNCTION: 0x009AE1D0
+void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASObject> obj;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_StyleSheet && !fn.ThisPtr->IsBuiltinPrototype())
+        obj = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    else
+        obj = *new GASStyleSheetObject(fn.Env);
+    fn.Result->SetAsObject(obj);
 }
