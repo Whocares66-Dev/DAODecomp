@@ -23,7 +23,8 @@
 
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern ECBase::ECString g_TagPaperdoll, g_TagPlayer;
+ECBase::ECString g_TagPaperdoll(L"paperdoll");
+ECBase::ECString g_TagPlayer(L"player");
 
 namespace Graphics
 {

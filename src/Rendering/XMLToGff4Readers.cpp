@@ -11,7 +11,7 @@
 #include <windows.h>
 
 extern ECBase::ECString g_emptyString;
-extern float g_jointLimitInfinity;
+float g_jointLimitInfinity;
 
 namespace GraphicsStructures
 {

@@ -11,7 +11,7 @@
 
 extern unsigned int DAT_00AF046C;
 
-extern bool g_inUmbraDepthPass;
+bool g_inUmbraDepthPass;
 extern float g_cutoffFade;
 
 namespace Graphics

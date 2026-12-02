@@ -691,3 +691,5 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
     }
     parameter->SetValue(value, size, passBlock);
 }
+
+unsigned int Graphics::MaterialObject::s_nextId;

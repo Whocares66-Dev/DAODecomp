@@ -45,7 +45,7 @@ class GameObject
 
 void __cdecl _invalid_parameter_noinfo();
 
-extern CVirtualMachine *g_pVirtualMachine;
+CVirtualMachine *g_pVirtualMachine;
 
 extern CClientExoApp *g_clientExoApp;
 

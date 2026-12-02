@@ -99,3 +99,5 @@ void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(void *registry)
     CCTriggerAudioReverb::DefineSaveStruct(&buf, registry);
     CCTriggerAudioReverb::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }
+
+int CCTriggerAudioReverb::s_dataClass;

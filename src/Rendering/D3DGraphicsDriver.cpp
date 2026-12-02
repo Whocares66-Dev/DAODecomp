@@ -1517,3 +1517,56 @@ void D3DDriver::D3DGraphicsDriver::RegisterResetable(D3DResetable *resetable)
     resetables.push_back(resetable);
     resetablesMutex.Unlock();
 }
+
+const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
+const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
+const int D3DDriver::D3DGraphicsDriver::s_samplerStateToD3D[12] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 4};
+
+const D3DFORMAT D3DDriver::D3DGraphicsDriver::s_formatToD3D[42] = {
+    D3DFMT_INDEX16,
+    D3DFMT_INDEX32,
+    D3DFMT_R8G8B8,
+    D3DFMT_A8R8G8B8,
+    D3DFMT_X8R8G8B8,
+    D3DFMT_A8,
+    D3DFMT_A2B10G10R10,
+    D3DFMT_A8B8G8R8,
+    D3DFMT_X8B8G8R8,
+    D3DFMT_G16R16,
+    D3DFMT_A2R10G10B10,
+    D3DFMT_A16B16G16R16,
+    D3DFMT_L8,
+    D3DFMT_L16,
+    D3DFMT_A8L8,
+    D3DFMT_V8U8,
+    D3DFMT_Q8W8V8U8,
+    D3DFMT_V16U16,
+    D3DFMT_Q16W16V16U16,
+    D3DFMT_CxV8U8,
+    D3DFMT_X8L8V8U8,
+    D3DFMT_A2W10V10U10,
+    D3DFMT_DXT1,
+    D3DFMT_DXT2,
+    D3DFMT_DXT3,
+    D3DFMT_DXT4,
+    D3DFMT_DXT5,
+    D3DFMT_D32,
+    D3DFMT_D24S8,
+    D3DFMT_D24X8,
+    D3DFMT_VERTEXDATA,
+    D3DFMT_R16F,
+    D3DFMT_G16R16F,
+    D3DFMT_A16B16G16R16F,
+    D3DFMT_R32F,
+    D3DFMT_G32R32F,
+    D3DFMT_A32B32G32R32F,
+    D3DFMT_A4R4G4B4,
+    D3DFMT_FORCE_DWORD,
+    D3DFMT_FORCE_DWORD,
+    (D3DFORMAT)MAKEFOURCC('A', 'T', 'I', '2'),
+    D3DFMT_UNKNOWN,
+};
+
+const unsigned int D3DDriver::D3DGraphicsDriver::s_formatElementSize[41] = {
+    2, 4, 4,  4,  4,  1,  4, 4, 4, 4, 4, 8, 1, 2, 2, 2,  4, 4,  8, 2, 4,
+    4, 8, 16, 16, 16, 16, 4, 4, 4, 0, 2, 4, 8, 4, 8, 32, 2, 16, 8, 16};

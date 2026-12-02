@@ -40,8 +40,8 @@ Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
-extern CClientOptions *g_ClientOptionsSaved;
-extern CClientOptions *g_ClientOptionsDefaults;
+CClientOptions *g_ClientOptionsSaved;
+CClientOptions *g_ClientOptionsDefaults;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -61,7 +61,7 @@ namespace Renderer
 void __cdecl SetMultisampleRequest(int level);
 }
 
-extern bool g_useVSync;
+bool g_useVSync;
 
 static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {
@@ -1122,3 +1122,6 @@ void CClientOptions::BuildResolutionChoices()
     }
     BuildRefreshRateChoices();
 }
+
+const wchar_t *CClientOptions::s_groupNames[6] = {L"GameOptions",  L"OnlineOptions", L"ControlOptions",
+                                                  L"AudioOptions", L"VideoOptions",  L"Movies"};

@@ -8,7 +8,7 @@ extern const double g_randomScale15;
 
 namespace GraphicsStructures
 {
-extern unsigned int MeshParticleRandomSeed;
+unsigned int MeshParticleRandomSeed;
 }
 
 __forceinline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -159,3 +159,5 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
     spinAngle = dt * rotationSpeed * 6.283185482025146484375f + spinAngle;
 }
 #pragma float_control(pop)
+
+const double g_randomScale15 = 0.00006103702f;

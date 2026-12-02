@@ -365,3 +365,6 @@ failed:
 inline Math::CollisionObject::~CollisionObject()
 {
 }
+
+float Renderer::CShadowCasterCuller::s_defaultCasterDistance = 50.0f;
+float Renderer::CShadowCasterCuller::s_farPlaneScale = 20.0f;

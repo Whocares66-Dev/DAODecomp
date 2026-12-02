@@ -254,3 +254,5 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     }
     UpdateCenter();
 }
+
+float Math::AABB::s_infinity;

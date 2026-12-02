@@ -495,3 +495,5 @@ SmartData::SmartObject *GUI::GUISystem::Clone()
 {
     return new GUISystem(*this);
 }
+
+GUI::GUISystem *g_GUISystem;

@@ -1750,7 +1750,7 @@ void Physics::PhysicsScene::Simulate()
     static float s_sdkParam8 = 0, s_sdkParam68 = 0, s_sdkParam69 = 0, s_sdkParam73 = 0.001f;
     static float s_defaultMaterialValue24 = 0.5f, s_defaultMaterialValue14 = 0.5f, s_defaultMaterialValue1C = 0.5f,
                  s_defaultMaterialValue34 = 0.5f, s_defaultMaterialValue2C = 0.5f;
-    static StaticVec3 s_upVector = {0, 0, 1, 0};
+    static StaticVec3 s_upVector = {0, 0, 1, 1};
     static float s_vectorScaleDivisor = 1.0f;
     static unsigned char s_enableSse = 0;
     static const float s_minStepSeconds = 0.01666666753590107f;
@@ -2679,3 +2679,16 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
 
 // FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'
+
+float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
+int Physics::PhysicsScene::s_maxIterations = 1;
+bool Physics::PhysicsScene::s_accumulateTimeSteps;
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
+    30);
+Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
+    s_nxClothFloatVariableSetPool(30);
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
+    30);
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
+    30);

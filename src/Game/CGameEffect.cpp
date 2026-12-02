@@ -420,3 +420,5 @@ unsigned int __cdecl CGameEffect::DefineSaveStruct(void *templateSet)
     r = ((Gff4::RootedFile *)templateSet)->AddTemplate(&t);
     return r;
 }
+
+int CGameEffect::s_nextEffectId = 1;

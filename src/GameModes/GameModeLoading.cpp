@@ -201,7 +201,7 @@ template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArra
 
 class CProjectileManager;
 
-extern CClientExoApp *g_clientExoApp;
+CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
 void *GetControlledCreature();

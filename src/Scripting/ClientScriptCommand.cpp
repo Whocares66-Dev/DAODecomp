@@ -130,12 +130,12 @@ enum ClientCommandId
 
 extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;
-extern CVirtualMachine *g_VirtualMachine;
+CVirtualMachine *g_VirtualMachine;
 extern wchar_t DAT_00adee0c[];
 extern bool DAT_00B59409;
 extern unsigned char DAT_00B593FC;
 extern unsigned char DAT_00B59400;
-extern float g_lineOfSightEyeHeight;
+float g_lineOfSightEyeHeight = 1.8f;
 
 CCCreature *GetControlledCreature();
 

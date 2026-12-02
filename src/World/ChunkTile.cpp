@@ -701,3 +701,5 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
     sceneObjects.ReserveIfAboveSize(total * 2);
     return true;
 }
+
+int EC::TileFade::s_activeCount;

@@ -24,3 +24,5 @@ bool Multithreading::TaskDeque::Remove(Task *&task)
     }
     return false;
 }
+
+Multithreading::Task *Multithreading::TaskDeque::s_nullTask;

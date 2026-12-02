@@ -710,3 +710,5 @@ int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void 
     }
     return iVar3;
 }
+
+Pathfinding::World *Pathfinding::World::s_instance;

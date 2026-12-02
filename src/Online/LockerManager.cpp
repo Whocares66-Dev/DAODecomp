@@ -44,7 +44,7 @@ extern unsigned int DAT_00AF0458;
 
 int FUN_00A1DF70(int v);
 
-extern LockerUploadRequest g_defaultLockerUploadRequest;
+LockerUploadRequest g_defaultLockerUploadRequest;
 
 template <> ECBase::ECString &std::map<ECBase::ECString, ECBase::ECString>::operator[](const ECBase::ECString &key);
 

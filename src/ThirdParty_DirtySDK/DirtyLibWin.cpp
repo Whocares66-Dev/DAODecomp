@@ -24,13 +24,13 @@ extern int g_memGroupStack[16];
 
 extern int g_memGroupStack[];
 
-extern NetCrit g_netIdleCrit;
+NetCrit g_netIdleCrit;
 
-extern HANDLE g_netIdleThreadRun;
+HANDLE g_netIdleThreadRun;
 
-extern int g_netTickUseQpc;
+int g_netTickUseQpc;
 
-extern unsigned int(__cdecl *g_netTickClock)();
+unsigned int(__cdecl *g_netTickClock)();
 
 void NetIdleReset();
 

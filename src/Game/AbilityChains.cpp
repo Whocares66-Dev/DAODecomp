@@ -361,3 +361,5 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
     }
     return result;
 }
+
+unsigned char AbilityChains::s_built;

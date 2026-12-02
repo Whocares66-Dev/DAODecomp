@@ -466,3 +466,5 @@ void CreaturePropertyDepletable::DefineSaveStruct(void *templ, void *registry)
     AddSaveField(schema, 0x3faf, 5);
     AddSaveField(schema, 0x3fb0, 5);
 }
+
+int CreaturePropertyAttribute::s_saveTemplate;

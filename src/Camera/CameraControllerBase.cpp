@@ -16,7 +16,7 @@
 #include <intrin.h>
 #include <math.h>
 
-extern double g_cameraYawOffsetDegrees;
+double g_cameraYawOffsetDegrees = 270.0;
 extern double DAT_00AF14C0;
 extern float DAT_00AF2670;
 extern float DAT_00B24554;

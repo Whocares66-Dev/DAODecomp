@@ -1209,3 +1209,5 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         holder->SEffectsHolder_OnSyncEffectApplied(effect);
     return 0;
 }
+
+bool EffectsManager::s_staticsInitialized;

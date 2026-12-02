@@ -115,3 +115,4 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
     ++tbi->refCount;
     return tbi;
 }
+

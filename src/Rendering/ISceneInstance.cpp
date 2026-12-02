@@ -103,7 +103,8 @@ static __forceinline void SetState(unsigned char v)
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
-extern float g_preethamAirRefractiveIndex, g_preethamMolecularDensity;
+float g_preethamAirRefractiveIndex = 1.0003f;
+float g_preethamMolecularDensity = 2.545e+25f;
 extern float DAT_00AF7830;
 struct Color4
 {
@@ -139,7 +140,7 @@ struct SkyMatrix
 };
 namespace Graphics
 {
-extern bool g_fogOverrideEnabled;
+bool g_fogOverrideEnabled;
 bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 } // namespace Graphics
 extern Math::Vector4f g_treeColorLevelTint;

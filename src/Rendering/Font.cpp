@@ -185,3 +185,8 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
     CreateMaterialInstance(s_defaultMaterialName);
     LoadDefinition();
 }
+
+int GraphicsStructures::Font::s_defaultMaterialName[7];
+int GraphicsStructures::Font::s_defaultSemanticName[7];
+
+ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");

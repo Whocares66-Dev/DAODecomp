@@ -35,7 +35,7 @@ __forceinline Graphics::IWindWorld::~IWindWorld()
 {
 }
 
-extern float g_debugSpeedTreeWorldTime;
+float g_debugSpeedTreeWorldTime;
 
 // From
 // src/Rendering/0x0052D060_GraphicsStructures_SpeedTreeWorld_GetWindByFraction.cpp

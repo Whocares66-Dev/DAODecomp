@@ -52,3 +52,5 @@ Physics::CapsuleShapePrototype *Physics::CapsuleShapePrototype::Clone()
     dest->height = height;
     return dest;
 }
+
+float Physics::CapsuleShapePrototype::s_capsuleAxisRotation = -1.5707964f;

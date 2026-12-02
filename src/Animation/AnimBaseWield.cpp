@@ -33,7 +33,7 @@ bool IsWithinTolerance(float a, float b, float tolerance);
 
 namespace PtrVector_AtOrDefault
 {
-extern Graphics::IRenderableNode *s_default;
+Graphics::IRenderableNode *s_default;
 }
 
 // The parameter name is the caller's temporary, built before the material is

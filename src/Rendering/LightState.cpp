@@ -13,9 +13,9 @@
 #include "ECBase/ECString.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern ECBase::ECString g_defaultBlackCubemapName;
+ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");
 extern unsigned char g_gameRenderingEnabled;
-extern unsigned int g_materialApplyGeneration;
+unsigned int g_materialApplyGeneration;
 
 // whether a slot holds a light (an inline test of the pointer's target)
 static __forceinline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
@@ -453,3 +453,6 @@ void *Renderer::LightState::LightState_Complete()
         g_lightStateVec4Array14.resize(14);
     return this;
 }
+
+float Renderer::LightState::s_fadeRate = 4.0f;
+void *Renderer::LightState::s_defaultIrradiancePtr;

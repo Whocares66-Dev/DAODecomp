@@ -182,3 +182,5 @@ void Graphics::MaterialState::Clone(void *into)
     copy.Get()->samplerStates = samplerStates;
     copy.Get()->self.MakeWeak();
 }
+
+unsigned int Graphics::MaterialState::s_nextId;

@@ -26,8 +26,8 @@ typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> 
 template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
-extern ECBase::ECString g_morphNameAttribute;
-extern ECBase::ECString g_morphBuilderMorExtension;
+ECBase::ECString g_morphNameAttribute(L"Name");
+ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
 // From
 // src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp

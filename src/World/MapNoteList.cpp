@@ -26,3 +26,5 @@ void *MapNoteList::GetMapNotes()
     }
     return &s_instance->mapNotes;
 }
+
+MapNoteList *MapNoteList::s_instance;

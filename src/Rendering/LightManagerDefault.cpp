@@ -933,3 +933,8 @@ void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile o
         ChooseForMoving((Graphics::IRenderableNode **)&obj, &sunDirection, &sunColorFigures, false);
     }
 }
+
+int Renderer::LightManagerDefault::pointLights;
+int Renderer::LightManagerDefault::pointLightsOther;
+int Renderer::LightManagerDefault::lightsOfType2;
+int Renderer::LightManagerDefault::lightsOfType3;

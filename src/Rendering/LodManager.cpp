@@ -25,8 +25,8 @@ template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
 
-extern char g_modelLodOrder;
-extern float g_objectShowDistance;
+char g_modelLodOrder;
+float g_objectShowDistance = 60.0f;
 extern float g_creatureShowDistance;
 
 extern "C" unsigned long __stdcall GetTickCount();

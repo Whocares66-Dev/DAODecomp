@@ -26,11 +26,9 @@ void NetCritEnter(NetCritT *crit);
 
 void NetCritLeave(NetCritT *crit);
 
-extern int g_memGroupDepth;
+int g_memGroupDepth;
 
-extern int g_memGroupStack[16];
-
-extern int g_memGroupStack[];
+int g_memGroupStack[16] = {'dflt'};
 
 // FUNCTION: 0x0044C230
 void DirtyMemGroupEnter(int group)

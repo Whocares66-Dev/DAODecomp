@@ -2,7 +2,7 @@
 
 #include "TexManager/TextureManager.h"
 
-extern int g_terrainMaskTextureCounter;
+int g_terrainMaskTextureCounter;
 
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MemoryFootprintTally.h"

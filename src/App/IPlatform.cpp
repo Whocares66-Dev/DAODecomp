@@ -1,6 +1,6 @@
 #include "Eclipse/IPlatform.h"
 
-extern Eclipse::IPlatform *g_platform;
+Eclipse::IPlatform *g_platform;
 
 // From src/App/0x00413780_Eclipse_IPlatform_IPlatform.cpp
 // FUNCTION: 0x00413780

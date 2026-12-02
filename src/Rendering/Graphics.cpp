@@ -147,9 +147,9 @@ __forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
     }
 }
 
-extern bool g_forceSimplePixelShader;
+bool g_forceSimplePixelShader;
 
-extern bool g_materialGlobalFlag;
+bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
@@ -158,15 +158,15 @@ unsigned int GetCurrentThreadId();
 
 extern unsigned int g_graphicsThreadId;
 
-extern bool g_multiProcessorMode;
+bool g_multiProcessorMode;
 
-extern __m128 g_fogOverrideColor;
+__m128 g_fogOverrideColor;
 
-extern float g_fogOverrideIntensity;
+float g_fogOverrideIntensity;
 
-extern float g_fogOverrideCap;
+float g_fogOverrideCap;
 
-extern float g_fogOverrideZenith;
+float g_fogOverrideZenith;
 
 // From src/Rendering/0x004F6660_Graphics_ParseMaterialCategory.cpp
 // FUNCTION: 0x004F6660

@@ -93,3 +93,5 @@ void FxAnimGroup::Serialize(FxArchive &arc)
 
 } // namespace Face
 } // namespace OC3Ent
+
+OC3Ent::Face::FxName OC3Ent::Face::FxAnimGroup::Default;

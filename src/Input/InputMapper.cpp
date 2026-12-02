@@ -24,12 +24,12 @@ extern InputMapper::KeyRecordMap g_keyboardKeyTexts;
 extern InputMapper::KeyRecordMap g_mouseKeyTexts;
 extern InputMapper::KeyRecordMap g_axisTexts;
 extern InputMapper::KeyRecordMap g_triggerTexts;
-extern LocString g_shiftPrefixText;
-extern LocString g_ctrlPrefixText;
-extern LocString g_altPrefixText;
-extern LocString g_unknownKeyText;
+LocString g_shiftPrefixText;
+LocString g_ctrlPrefixText;
+LocString g_altPrefixText;
+LocString g_unknownKeyText;
 
-extern InputMapper *g_inputMapper;
+InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
 template <> void std::list<unsigned int>::push_back(const unsigned int &);
@@ -652,3 +652,4 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3034, 34, L"Gamepad::ThumbRX");
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
+

@@ -44,7 +44,7 @@
 #include "CTlkTable.h"
 #include "LocString.h"
 #include "ECResMan.h"
-extern bool g_splashScreenActive;
+bool g_splashScreenActive = true;
 
 #include <direct.h>
 #include <shlobj.h>
@@ -52,26 +52,27 @@ extern bool g_splashScreenActive;
 
 #undef CreateDirectory
 
-extern EclipseGame *g_eclipseGame;
+EclipseGame *g_eclipseGame;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern AddInsManager g_addInsManager;
-extern OnlineFeatures g_onlineFeatures;
+AddInsManager g_addInsManager;
+OnlineFeatures g_onlineFeatures;
 extern EngineServices *g_services;
-extern CClientOptions *g_ClientOptions;
+CClientOptions *g_ClientOptions;
 extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 extern wchar_t DAT_00ADEE0C[];
 extern const double DAT_00ADE210;
-extern float g_cameraFarClipDistance;
-extern float g_framesPerSecond;
-extern float g_soundCpuUsage;
+float g_cameraFarClipDistance = 4000.0f;
+float g_framesPerSecond = 100.0f;
+float g_soundCpuUsage = 100.0f;
 extern unsigned char g_areaChunkQueueEmpty;
 extern unsigned char g_captureMovie;
 extern float g_shadowRangeOverrideSq;
 
 namespace SpeedTree
 {
-extern float s_lodNearDistanceSq, s_lodFarDistanceSq;
-}
+float s_lodNearDistanceSq = 400.0f;
+float s_lodFarDistanceSq = 3600.0f;
+} // namespace SpeedTree
 namespace Renderer
 {
 void __cdecl SetFlag_0xC1E8B7(unsigned char value);
@@ -170,7 +171,7 @@ static __forceinline void SetGameLogFile(const ECBase::ECString &name)
     static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
 }
 extern unsigned char DAT_00C1D078;
-extern unsigned char g_removeQueuedSceneObjectsEnabled;
+unsigned char g_removeQueuedSceneObjectsEnabled = 1;
 template <> std::pair<std::list<void *>::iterator, bool>::pair();
 namespace Console
 {
@@ -1622,3 +1623,7 @@ ECBase::ECString EclipseGame::GetStartupScript()
 {
     return startupScript;
 }
+
+int EclipseGame::s_exitCode;
+
+float EclipseGame::s_infinity;

@@ -224,3 +224,5 @@ Graphics::Material::~Material()
 {
     DeleteSemantics();
 }
+
+ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");

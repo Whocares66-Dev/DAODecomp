@@ -17,12 +17,12 @@ extern HDC g_splashWindowDC;
 
 namespace Eclipse
 {
-extern int g_splashWidth;
+int g_splashWidth;
 }
 
 namespace Eclipse
 {
-extern int g_splashHeight;
+int g_splashHeight;
 }
 
 namespace Eclipse

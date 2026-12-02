@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
-extern float g_lookDistanceLimitsSquared;
+float g_lookDistanceLimitsSquared;
 extern float DAT_00C35788;
 extern float DAT_00C3578C;
 extern float DAT_00C35790;
@@ -23,7 +23,7 @@ __forceinline float InverseRoot(float value)
 
 namespace Animation
 {
-extern int g_rotationOrder[4][4];
+int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3}};
 void InitializeLookAtThresholds();
 void __stdcall AddScaledVector3(void *dest, void *vec, float scale);
 void DecodeRotation32(unsigned int, float *);

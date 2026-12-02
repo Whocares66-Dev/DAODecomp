@@ -138,7 +138,7 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 // Candidate for 0x0073D540 RandomSymmetric. Check: python tools/daocheck.py
 // <this file>
 
-extern unsigned int g_randomSymmetricSeed;
+unsigned int g_randomSymmetricSeed;
 
 // FUNCTION: 0x0073D540
 int RandomSymmetric(int n)

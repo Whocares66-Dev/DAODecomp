@@ -54,7 +54,7 @@ template <> std::vector<Renderer::ShaderParameter>::~vector();
 namespace Renderer
 {
 void ReleaseRenderTargets(unsigned char release);
-extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
+ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames(0);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 class ObjectNodeLightReference;
@@ -67,7 +67,7 @@ void *GetDirectDriver();
 class MaterialPass;
 } // namespace Graphics
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
-extern unsigned char g_rendererSceneEnabled;
+unsigned char g_rendererSceneEnabled = 1;
 
 namespace Graphics
 {
@@ -262,8 +262,8 @@ namespace Renderer
 void SetLowEndHardwareMode(bool lowEnd);
 }
 
-extern unsigned char g_textureManagerCreated;
-extern int g_textureQuality;
+unsigned char g_textureManagerCreated;
+int g_textureQuality = 1;
 
 // FUNCTION: 0x00459060
 void __cdecl SetTextureQuality(int level)
@@ -757,14 +757,14 @@ unsigned int GetMinOfLimits(void)
 } // namespace Renderer
 
 extern Renderer::RenderContext g_viewState;
-extern bool g_umbraInitialized;
-extern bool g_umbraDrawDisabled;
-extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
-extern Renderer::EclipseUmbraServices *g_umbraServices;
+bool g_umbraInitialized;
+bool g_umbraDrawDisabled;
+Renderer::IUmbraRenderer *g_pUmbraRenderer;
+Renderer::EclipseUmbraServices *g_umbraServices;
 namespace Renderer
 {
-extern SubmissionQueueNULL *g_umbraSubmissionQueue;
-extern bool g_umbraSkippedForMultiGpu;
+SubmissionQueueNULL *g_umbraSubmissionQueue;
+bool g_umbraSkippedForMultiGpu;
 void InitUmbra(bool toolset);
 void ShutdownUmbra();
 } // namespace Renderer
@@ -1019,3 +1019,6 @@ void Renderer::SaveQueuedScreenshots()
     vec2C.Clear(false);
 }
 } // namespace Renderer
+
+ECBase::ECString Renderer::Renderer::s_physicsMaterialName(L"Physics.mao");
+ECBase::ECString Renderer::Renderer::s_physicsSemanticName(L"Default");

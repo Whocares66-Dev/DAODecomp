@@ -51,7 +51,7 @@ float __cdecl FastSqrt(float x);
 extern const double DAT_00ADE210;
 float __cdecl RandomUnitFloat();
 float __cdecl RandomSignedUnitFloat();
-extern unsigned int g_randomState;
+unsigned int g_randomState;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template <> std::vector<GraphicsStructures::Dependency *>::vector(size_type);
@@ -1085,3 +1085,5 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
 }
+
+float GraphicsStructures::ObjectNodeEmitter::s_infinity;

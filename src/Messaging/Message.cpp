@@ -36,3 +36,5 @@ void Messages::Message::vf0C()
 void Messages::Message::Read(void *stream)
 {
 }
+
+int Messages::Message::s_instanceCount;

@@ -4,8 +4,8 @@
 
 namespace CharGen
 {
-extern wchar_t *s_rimNames[2];
-extern unsigned int s_rimCount;
+wchar_t *s_rimNames[2] = {L"chargen.rim", L"chargentexturepack.gpu.rim"};
+unsigned int s_rimCount = 2;
 } // namespace CharGen
 
 // The resource manager's pointer APIs receive a string for the duration of the

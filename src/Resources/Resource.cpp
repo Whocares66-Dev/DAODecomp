@@ -412,3 +412,4 @@ void *Resource::GetBuffer()
     }
     return 0;
 }
+

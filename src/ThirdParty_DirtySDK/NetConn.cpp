@@ -25,8 +25,8 @@ struct NetConnIdleHook
     void *ref;
 };
 
-extern NetConnRef *g_netConn;
-extern NetConnIdleHook g_netConnIdleHooks[32];
+NetConnRef *g_netConn;
+NetConnIdleHook g_netConnIdleHooks[32];
 
 } // namespace DirtySDK
 

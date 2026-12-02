@@ -90,3 +90,6 @@ void CameraControllerExplore::EaseFocusBackToTarget(unsigned int target)
     }
     ClearPan();
 }
+
+float CameraControllerExplore::s_focusEaseSeconds = 0.6f;
+float CameraControllerExplore::s_focusEaseMinSeconds = 0.3f;

@@ -357,3 +357,7 @@ bool ExploredAreaMap::NoExploredCellNear(const float *position)
     }
     return noneExplored;
 }
+
+ExploredAreaMap *ExploredAreaMap::s_current;
+float ExploredAreaMap::s_exploreRadius;
+float ExploredAreaMap::s_noExploredCellRadius;

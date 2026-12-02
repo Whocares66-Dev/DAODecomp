@@ -195,7 +195,7 @@ void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
 
 namespace D3DDriver
 {
-extern int s_vertexElementTypeSizes[17];
+int s_vertexElementTypeSizes[17] = {4, 8, 12, 16, 4, 4, 4, 8, 4, 4, 8, 4, 8, 4, 4, 4, 8};
 unsigned int GetVertexElementTypeSize(int type);
 } // namespace D3DDriver
 
