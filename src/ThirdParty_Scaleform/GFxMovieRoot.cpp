@@ -2740,7 +2740,21 @@ void GFxMovieRoot::ActivateFocusCapture()
 // FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
 // FUNCTION: 0x0094F360 GFxLoadQueueEntry::PConstruct
 // FUNCTION: 0x0094F3D0 GFxLoadQueueEntry::GFxLoadQueueEntry
-// FUNCTION: 0x0094F470 GFxLoadQueueEntry::GFxLoadQueueEntry
+// FUNCTION: 0x0094F470
+GFxLoadQueueEntry::GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg,
+                                     bool queitOpenArg)
+{
+    LoadTypeFlags typeFlagVar;
+    if (loadingVarsArg)
+    {
+        typeFlagVar = LTF_VarsFlag;
+    }
+    else
+    {
+        typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
+    }
+    PConstruct((LoadType)(typeFlagVar | LTF_LevelFlag), NULL, levelArg, urlArg, methodArg, queitOpenArg);
+}
 
 // Image URLs (img://, imgps://) and loads without a task manager go through the
 // synchronous queue; everything else is loaded on a task.

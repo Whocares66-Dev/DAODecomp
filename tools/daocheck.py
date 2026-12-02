@@ -652,26 +652,41 @@ def main(*, record_attempt=False):
             print('  warning: NONMATCHING ' + p)
     coff = Coff(obj)
     extents = {addr: comparison_extent(pe, addr) for addr, _ in annotated}
+    def closeness(addr, q):
+        d = coff.defined(q[0])
+        if d is None:
+            return -1
+        sec = coff.sections[d['section']]['data']
+        body = sec[d['value']:]
+        # bytes past Ghidra's extent count too: Ghidra cuts some functions short (a long overload must
+        # not lose to a short one only because the extent is short; 0x00973C70)
+        size = extents[addr][1] or len(body)
+        orig = pe.read(addr, len(body))
+        return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - size)
+    # several compiled functions carry the annotated name (overloads): the address says which one is meant, so
+    # take the one whose bytes are closest to the original's. Annotations that share one overload set get
+    # different overloads (one-to-one, best total closeness): two constructors annotated with the same name must
+    # not both be checked against the same compiled one (0x0094F3D0 / 0x0094F470).
+    groups = {}
     for k, (addr, p) in enumerate(annotated):
         if isinstance(p, tuple) and p and p[0] == 'overloads':
-            p = p[1]
-            # several compiled functions carry the annotated name (overloads): the address says which one is meant,
-            # so take the one whose bytes are closest to the original's
-            def closeness(q):
-                d = coff.defined(q[0])
-                if d is None:
-                    return -1
-                sec = coff.sections[d['section']]['data']
-                body = sec[d['value']:]
-                # bytes past Ghidra's extent count too: Ghidra cuts some functions short (a long overload must
-                # not lose to a short one only because the extent is short; 0x00973C70)
-                size = extents[addr][1] or len(body)
-                orig = pe.read(addr, len(body))
-                return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - size)
-            best = max(p, key=closeness)
+            groups.setdefault(tuple(sorted(q[0] for q in p[1])), []).append(k)
+    for ks in groups.values():
+        cands = annotated[ks[0]][1][1]
+        scores = {(k, i): closeness(annotated[k][0], q) for k in ks for i, q in enumerate(cands)}
+        if 1 < len(ks) <= len(cands) <= 7:
+            import itertools
+            best_perm = max(itertools.permutations(range(len(cands)), len(ks)),
+                            key=lambda perm: sum(scores[(k, i)] for k, i in zip(ks, perm)))
+            picks = dict(zip(ks, best_perm))
+        else:
+            picks = {k: max(range(len(cands)), key=lambda i: scores[(k, i)]) for k in ks}
+        for k in ks:
+            addr = annotated[k][0]
+            best = cands[picks[k]]
             annotated[k] = (addr, best)
             if not args.json:
-                print('  0x%08x: %d compiled functions are named so; checking the closest (%s)' % (addr, len(p), best[0]))
+                print('  0x%08x: %d compiled functions are named so; checking the closest (%s)' % (addr, len(cands), best[0]))
     bound = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
     bound = {k: int(v, 16) for k, v in bound.items()}
     ck = Checker(coff, pe, annotated, bound)
