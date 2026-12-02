@@ -10,7 +10,8 @@ namespace Fesl
 class FeslUnknown_00442DD0
 {
   public:
-    FeslUnknown_00442DD0 *Reset(); // 0x00442DD0
+    FeslUnknown_00442DD0 *Reset();                     // 0x00442DD0
+    void FUN_00440280(void **pos, void *const &value); // 0x00440280
 
     struct Allocator
     {

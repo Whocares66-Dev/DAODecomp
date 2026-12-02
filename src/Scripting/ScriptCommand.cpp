@@ -12518,12 +12518,6 @@ static __forceinline float PerceptionRange(CCCreature &creature)
     return creature.stats.Get()->perceptionRange;
 }
 
-static __forceinline unsigned char &FriendlyFlag(ByteArray &flags, unsigned int index)
-{
-    return index >= flags.count ? ECBase::ECStaticArray<unsigned char>::s_default
-                                : static_cast<unsigned char *>(flags.data)[index];
-}
-
 static __forceinline float ClusterDistance(const Math::Vector4f &center, const CCCreature &other)
 {
     Math::Vector4f point;
@@ -12665,7 +12659,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 if (!hostility->IsCreatureHostile(source->GetCreature(), target))
                 {
                     ++cluster.unk4;
-                    FriendlyFlag(flags, j) = 1;
+                    flags.At(j) = 1;
                 }
             }
             int friendly = cluster.unk4;
@@ -12690,7 +12684,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
             unsigned int enemyCount = cluster.unk0 - cluster.unk4;
             for (unsigned int i = 0; i < cluster.unk0; ++i)
             {
-                if (!FriendlyFlag(cluster.buf10, i))
+                if (!cluster.buf10.At(i))
                 {
                     CCCreature *member = creatures[*CheckedElement(cluster.arr8, i)];
                     center.simd = _mm_add_ps(member->position.v, center.simd);

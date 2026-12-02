@@ -82,7 +82,7 @@ class GASLocalFrame : public GRefCountBase<GASLocalFrame>
     GASStringHash<GASValue> Variables;
     GPtr<GASLocalFrame> PrevFrame;
     GASObjectInterface *SuperThis;
-    GTL::ghash_set<GASFunctionObject *> LocallyDeclaredFuncs;
+    GTL::ghash<GASFunctionObject *, int> LocallyDeclaredFuncs;
     GASEnvironment *CallEnv;
     int CallNArgs;
     int CallFirstArgBottomIndex;
@@ -351,6 +351,8 @@ template <class T, int DefPageSize = GFX_DEF_STACK_PAGE_SIZE> class GASPagedStac
 
 class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBase
 {
+    friend class GASActionBuffer;
+
   public:
     enum RecursionType
     {
@@ -389,7 +391,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     GTL::garray<RecursionGuardHash> RecursionGuards;
     GTL::garray<GASUnknown_00934B50> unkB4;
     GASValue unkC0;
-    volatile int unkD0;
+    int unkD0;
     char unkD4;
 
   public:
@@ -520,6 +522,13 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     bool GetVariable(const GetVarParams *pparams) const;    // 0x00933650
     bool GetVariableRaw(const GetVarParams *pparams) const; // 0x0093CD50
+    bool FindVariable(const GetVarParams *pparams, bool onlyTargets = false,
+                      GASString *varName = 0) const; // 0x0093D340
+
+    bool GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval); // 0x009382C0
+    bool GetMember(GASObjectInterface *pobj, const GASValue &name, GASValue *pval);  // 0x00938450
+    void UnwindTryBlocks(UInt pc, int *ptryBlocksCount);                             // 0x00936110
+    void PushTryBlock(const GASUnknown_00934B50 &block);                             // 0x00936C90
 
     bool GetVariable(const GASString &varname, GASValue *presult,
                      const GTL::garray<GASWithStackEntry> *pwithStack = NULL, GFxASCharacter **ppnewTarget = 0,
@@ -585,6 +594,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GASObject *OperatorNew(const GASFunctionRef &constructor, int nargs = 0, int argsTopOff = -1);
     GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);
+    GASObject *OperatorNewRaw(const GASString &className, int nargs = 0, int argsTopOff = -1); // 0x0093BD20
     GASObject *OperatorNew(GASObject *ppackageObj, const GASString &className, int nargs = 0,
                            int argsTopOff = -1); // 0x0093ACF0
 
@@ -658,6 +668,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     }
 
     GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const; // 0x00939640
+    GASObject *FUN_00939590(const GASString &className) const;  // 0x00939590
     void SetPrototype(GASBuiltinType typeArg, GPtr<GASObject> objPtrArg)
     {
         Prototypes.set(typeArg, objPtrArg);
@@ -739,9 +750,7 @@ inline GASString GASEnvironment::CreateString(const GFxString &strArg) const
 }
 inline GPtr<GASObject> GASEnvironment::GetPrototype(GASBuiltinType typeArg) const
 {
-    GPtr<GASObject> resultVar;
-    GetGC()->GetPrototype(&resultVar, typeArg);
-    return resultVar;
+    return GetGC()->GetPrototype(typeArg);
 }
 inline bool GASEnvironment::CheckExtensions() const
 {
@@ -792,6 +801,11 @@ bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *p
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisPtr, GASEnvironment *penv, int nargs,
                 int firstArgBottomIndex);
+
+bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisPtr, GASEnvironment *penv, int nargs,
+                int firstArgBottomIndex, const char *pmethodName); // 0x00934120
+
+UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot); // 0x00931890
 
 bool GAS_Invoke(const char *pmethodName, GASValue *presult, GASObjectInterface *pthis, GASEnvironment *penv,
                 int numArgs, int firstArgBottomIndex);

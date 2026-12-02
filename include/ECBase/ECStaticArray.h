@@ -34,4 +34,19 @@ template <> struct ECStaticArray<Math::Vector4f> : public Core::PointerArray
     }
     Math::Vector4f *At(unsigned int index);
 };
+
+// The byte instance: Core::PointerArray's {data, count} with the out-of-range
+// byte 0x00C32058 (read by ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940 and
+// ScriptCommand::GETCLUSTERCENTER 0x00671980). Its constructor 0x0057CBE0 and
+// Resize 0x00666E70 are the byte instances of the {data, count} template's
+// 0x00455B30 and 0x007CB2F0; ByteArray and GraphicsStructures::ByteBuffer
+// carry them under their library names.
+template <> struct ECStaticArray<unsigned char> : public Core::PointerArray
+{
+    static unsigned char s_default;
+    __forceinline unsigned char &At(unsigned int i)
+    {
+        return i >= count ? s_default : static_cast<unsigned char *>(data)[i];
+    }
+};
 } // namespace ECBase

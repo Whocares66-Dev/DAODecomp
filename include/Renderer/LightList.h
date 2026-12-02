@@ -36,9 +36,14 @@ class LightList
     ~LightList();                                                 // 0x004632D0
     static bool __cdecl LightBefore(const void *, const void *);  // 0x00461EB0
     static bool __cdecl ScoreGreater(const void *, const void *); // 0x004621D0
-    void SetLimits(int, bool (*)(const void *, const void *));    // 0x00461F10
-    void RefreshBrightness();                                     // 0x00462790
-    void ChooseFor(void *, float, void *, bool, int, int, int, unsigned, void *);
+    struct LightBefore
+    {
+        bool operator()(General::SafePointer<ObjectNodeLightReference> &left,
+                        General::SafePointer<ObjectNodeLightReference> &right) const;
+    };
+    void SetLimits(int, bool (*)(const void *, const void *));                     // 0x00461F10
+    void RefreshBrightness();                                                      // 0x00462790
+    void ChooseFor(void *, float, void *, bool, bool, int, int, unsigned, void *); // 0x00463E40
     int AdvanceGroupFades(void *, bool);
     static int __stdcall AdvanceGroupFades(LightGroup &, bool); // 0x00461F20
     void Insert(GraphicsStructures::ObjectNodePointLight *);    // 0x00464A50

@@ -5,50 +5,6 @@
 #include <new>
 #include "GFxMeshSet.h" // verified class header (tools/adopt.py)
 
-struct Entry
-{
-    int pad;
-    GPtr<GASObject> object;
-    int other;
-};
-struct Table
-{
-    Entry *entries;
-    int FUN_00918FC0(const GASBuiltinType *);
-    __forceinline const GPtr<GASObject> *Find(const GASBuiltinType *key)
-    {
-        int i = FUN_00918FC0(key);
-        if (i < 0)
-            return 0;
-        Entry *e = (Entry *)((char *)entries + (i * 3 + 3) * 4);
-        return e ? &e->object : 0;
-    }
-};
-GASObject *__fastcall FUN_00939590(const GASGlobalContext *, void *, const M10 &);
-// Looks up an object, creating it when absent, and returns a retained
-// reference.
-// From src/ThirdParty_Scaleform/0x00939640_FUN_00939640.cpp
-// FUNCTION: 0x00939640
-GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
-{
-    unsigned state = 0;
-    volatile unsigned resultState = state;
-    Table *t = reinterpret_cast<Table *>(const_cast<M270 *>(&m270));
-    const GPtr<GASObject> *p = t->Find(&type);
-    if (!p)
-    {
-        typedef GASObject *(__thiscall * Create)(const GASGlobalContext *, const M10 &);
-        ((Create)FUN_00939590)(this, (&m10)[type]);
-        p = t->Find(&type);
-    }
-    // The original reuses the lookup key's stack slot for the empty fallback.
-    GPtr<GASObject> *fallback = reinterpret_cast<GPtr<GASObject> *>(&type);
-    GPtr<GASObject> result(p ? *p : (state |= 1, *::new (&type) GPtr<GASObject>()));
-    if (state & 1)
-        fallback->~GPtr();
-    return result;
-}
-
 #pragma intrinsic(_WriteBarrier)
 
 struct GASStringContext;

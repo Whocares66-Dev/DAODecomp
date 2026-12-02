@@ -92,6 +92,7 @@ class FeslUnknown_00433210
 
     void FUN_00438090(Callback1 callback, int arg);             // 0x00438090
     void FUN_004380E0(Callback3 callback, int a, int b, int c); // 0x004380E0
+    void FUN_00440390(void *value);                             // 0x00440390
 
     FeslUnknown_00442DD0 entries;
     void *extraEntry;

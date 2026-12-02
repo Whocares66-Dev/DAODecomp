@@ -21,6 +21,13 @@
 #include "GraphicsStructures/EmitterRenderData.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/PhysicsActor.h"
+#include "GraphicsStructures/SpriteParticle.h"
+#include "Physics/IPhysicsScene.h"
+#include "Graphics/ISceneInstance.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <math.h>
 
 #ifndef WIN32
 #define WIN32
@@ -528,6 +535,244 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         inheritRotation.y = u.y;
         inheritRotation.z = u.z;
         inheritRotation.w = u.w;
+    }
+}
+
+inline Math::CollisionOutputParameter::~CollisionOutputParameter()
+{
+}
+
+namespace GraphicsStructures
+{
+template <> Array<Vector3>::~Array() throw();
+template <> Array<Vector3f>::~Array() throw();
+template <class T> T &Array<T>::operator[](unsigned int index)
+{
+    return data[index];
+}
+} // namespace GraphicsStructures
+
+extern unsigned int g_randomState;
+
+namespace
+{
+__forceinline int Random15()
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return (g_randomState >> 16) & 0x7fff;
+}
+
+__forceinline Vector3f Add(const Vector3f &a, const Vector3f &b)
+{
+    return Vector3f(_mm_add_ps(a.simd, b.simd));
+}
+
+__forceinline Vector3f Negated(const Vector3f &a)
+{
+    float x = -a.x;
+    float y = -a.y;
+    float z = -a.z;
+    return Vector3f(x, y, z);
+}
+
+__forceinline Vector3f Scaled(const Vector3f &axis, float factor)
+{
+    return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
+}
+
+// The ray end points are unnamed temporaries (they share stack slots with
+// columnOrigin and the scaled column step, as in the original frame). The
+// volatile store keeps z, and with it y, in a float temporary until x has been
+// written, which is the order the original stores them in.
+__forceinline Vector3f RayPoint(const Vector3f &p, double dz)
+{
+    float y = p.y;
+    float z;
+    // HACK(0x005405E0): volatile store restores the original y/z float staging (see the comment above)
+    const_cast<volatile float &>(z) = (float)(p.z + dz);
+    return Vector3f(p.x, y, z);
+}
+
+__forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    return dst;
+}
+
+__forceinline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
+{
+    difference = (float)fabs(neighbor.z - center.z);
+    if (!(maximum > difference))
+        maximum = difference;
+}
+} // namespace
+
+// FUNCTION: 0x005405E0
+void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
+{
+    // HACK(0x005405E0): a __restrict copy of this tells c2 the blueprint load cannot alias g_randomState, so the
+    // post-RA scheduler drops its WAR edge to the state store and issues it after the imul, as the original does.
+    ObjectNodeEmitter *__restrict self = this;
+    ObjectNodeEmitterBlueprint *blueprint = self->emitterBlueprint;
+
+    float sine, cosine;
+    float angle = (float)(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;
+    DAO_SinCos(angle, &sine, &cosine);
+    float negSine = -sine;
+    Vector3f columnAxis(cosine, negSine, 0.0f);
+    Vector3f rowAxis(negSine, -cosine, 0.0f);
+    float columnStep = blueprint->splat.width / (unsigned)(blueprint->splat.gridColumns - 1);
+    float rowStep = blueprint->splat.height / (unsigned)(blueprint->splat.gridRows - 1);
+    Vector3f columnOrigin = Scaled(Negated(columnAxis), (float)(blueprint->splat.width * 0.5));
+    Vector3f rowOrigin = Scaled(Negated(rowAxis), (float)(blueprint->splat.height * 0.5));
+
+    Array<Vector3f> points(0);
+    points.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
+    Array<Vector3> hits(0);
+    hits.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
+    Vector3f columnScale(columnStep, columnStep, columnStep);
+    columnAxis.simd = _mm_mul_ps(columnAxis.simd, columnScale.simd);
+    Vector3f rowScale(rowStep, rowStep, rowStep);
+    rowAxis.simd = _mm_mul_ps(rowAxis.simd, rowScale.simd);
+    unsigned index = 0;
+    unsigned y = 0;
+    // HACK(0x005405E0): both arms are the same and are merged after register allocation, which also deletes the
+    // test on cosine, so this emits only the loop guard. The test is one extra reference to cosine at stack-packing
+    // time (cosine 5 > sine 4), which puts cosine at esp+0x48 and sine at esp+0x50 as in the original.
+    if (reinterpret_cast<int &>(cosine)) // HACK(0x005405E0): phantom test, removed with the merged arms
+    {
+        if (y >= (unsigned)blueprint->splat.gridRows)
+            goto gridDone;
+    }
+    else
+    {
+        if (y >= (unsigned)blueprint->splat.gridRows)
+            goto gridDone;
+    }
+    do
+    {
+        Vector3f scaled = Scaled(rowAxis, (float)y);
+        Vector3f row;
+        row = Add(scaled, Add(rowOrigin, Vector3f(particle->position)));
+        for (unsigned x = 0; x < (unsigned)blueprint->splat.gridColumns; ++x, ++index)
+        {
+            Vector3f point;
+            point = Add(Add(columnOrigin, Scaled(columnAxis, (float)x)), row);
+            points[index].simd = point.simd;
+        }
+    } while (++y < (unsigned)blueprint->splat.gridRows);
+gridDone:
+
+    unsigned i = 0;
+    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0));
+    Math::CollisionOutputParameter collisionResult;
+    for (; i < points.size; ++i)
+    {
+        const Vector3f &point = points[i];
+        if (scene->RaycastClosestSegment(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 2.0)).x,
+                                         &static_cast<const Vector3f &>(RayPoint(point, -1.75)).x, 0x20, false))
+        {
+            Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
+            CopyVector3(hits[i], hit).z += 0.05f;
+            continue;
+        }
+        const Vector3 &up = *Vector3::UnitZ();
+        Vector3 down(-up.x, -up.y, -up.z);
+        if (scene->RaycastClosestRay(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 3.0)).x, &down.x,
+                                     ~0u, 0x20))
+        {
+            Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
+            CopyVector3(hits[i], hit).z += 0.05f;
+        }
+        else
+        {
+            Vector3 &out = hits[i];
+            out.x = point.x;
+            out.y = point.y;
+            out.z = s_infinity;
+        }
+    }
+
+    unsigned slot;
+    float *vertex = static_cast<float *>(splatObject->vertexPool->AllocateSlot(&slot));
+
+    if (vertex)
+    {
+        unsigned columns = blueprint->splat.gridColumns;
+        unsigned rows = blueprint->splat.gridRows;
+        index = 0;
+        float step = columnStep > rowStep ? columnStep : rowStep;
+        // HACK(0x005405E0): the vertex-loop row counter reuses rowStep's storage (dead after the line above;
+        // the original packs both into one slot). As one symbol rowStep is no longer the later of the two Steps in
+        // c2's stack-symbol list, so columnStep keeps the step slot with the compare written in the original's order.
+        unsigned &y = reinterpret_cast<unsigned &>(rowStep);
+        y = 0;
+        float threshold = (float)(step * 0.75);
+        for (; y < rows; ++y)
+        {
+            for (unsigned x = 0; x < columns; ++x, ++index)
+            {
+                const Vector3 &hit = hits[index];
+                float maximum = 0.0f;
+                float difference;
+                if (y > 0)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x]);
+                    if (x < columns - 1)
+                        IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x + 1]);
+                }
+                if (y < rows - 1)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x]);
+                    if (x > 0)
+                        IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x - 1]);
+                }
+                if (x > 0)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[y * columns + x - 1]);
+                    if (y > 0)
+                        IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x - 1]);
+                }
+                if (x < columns - 1)
+                {
+                    IncludeHeight(maximum, difference, hit, hits[y * columns + x + 1]);
+                    if (y < rows - 1)
+                        IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x + 1]);
+                }
+
+                vertex[0] = hit.x;
+                vertex[1] = hit.y;
+                bool invalid = hit.z == s_infinity;
+                float height = invalid ? particle->position.m128_f32[2] : hit.z;
+                vertex[2] = height;
+                if (maximum > threshold || invalid)
+                    vertex[6] = 0.0f;
+                else
+                    vertex[6] = 1.0f;
+                Vector3f position(hit.x, hit.y, height);
+                boundsMin.v = _mm_max_ps(boundsMin.v, position.simd);
+                boundsMax.v = _mm_min_ps(boundsMax.v, position.simd);
+                vertex += 8;
+            }
+        }
+
+        Math::AABB &box = collision;
+        box.max.v = boundsMin.v;
+        box.min.v = boundsMax.v;
+        b4ec = true;
+        Array<Splat> &splats = splatObject->arr;
+        splats.SetSize(splats.size + 1);
+        Splat &splat = splats[splats.size - 1];
+        reinterpret_cast<__m128 &>(splat) = particle->position;
+        splat.poolSlot = slot;
+        splat.inverseLife = (float)(1.0 / blueprint->splat.lifetime);
+        splat.age = 0.0f;
+        if (blueprint->splat.flip.flag3)
+            splat.flipbookPosition = (float)(Random15() * 3.0518509447574615e-05);
+        else
+            splat.flipbookPosition = 0.0f;
     }
 }
 

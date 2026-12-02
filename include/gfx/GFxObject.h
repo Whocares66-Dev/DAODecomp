@@ -519,6 +519,7 @@ class GASCFunctionObject : public GASFunctionObject
 
 class GASAsFunctionObject : public GASFunctionObject
 {
+  public:
     struct ArgSpec
     {
         int Register;
@@ -532,6 +533,7 @@ class GASAsFunctionObject : public GASFunctionObject
         }
     };
 
+  private:
     GWeakPtr<GFxMovieRoot> pRoot;
     GPtr<GFxCharacterHandle> TargetHandle;
     GPtr<GASActionBuffer> pActionBuffer;
@@ -567,6 +569,22 @@ class GASAsFunctionObject : public GASFunctionObject
     virtual int GetNumArgs() const
     {
         return (int)Args.size();
+    }
+
+    const ArgSpec &AddArg(int argReg, const GASString &name); // 0x00935CC0
+    void SetLocalRegisterCount(UByte count)
+    {
+        LocalRegisterCount = count;
+    }
+    void SetFunction2Flags(UInt16 flags)
+    {
+        Function2Flags = flags;
+    }
+    void SetLength(int len)
+    {
+        // HACK(0x0093DF70): keeps 0x00943490 and 0x009700C0 matching after this header change (symbol numbering)
+        GASSERT(len >= 0);
+        Length = len;
     }
 };
 

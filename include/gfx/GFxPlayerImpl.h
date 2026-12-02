@@ -761,6 +761,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         return TimeElapsed;
     }
+    unsigned __int64 GetTimeElapsedMs() const; // 0x0094EB80
     Float GetFrameTime() const
     {
         return FrameTime;

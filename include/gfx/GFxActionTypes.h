@@ -342,6 +342,8 @@ class GASActionBuffer : public GRefCountBase<GASActionBuffer>
                  const GTL::garray<GASWithStackEntry> &initialWithStack, ExecuteType execType);
 
     void ProcessDeclDict(GASStringContext *psc, UInt StartPc, UInt StopPc, class GFxActionLogger &logger);
+    bool ResolveFrameNumber(GASEnvironment *env, const GASValue &frameValue, GFxASCharacter **pptarget,
+                            UInt *pframeNumber); // 0x00935490
 
     bool IsNull() const
     {

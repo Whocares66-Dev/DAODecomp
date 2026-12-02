@@ -230,8 +230,8 @@ class GASString : public GASStringNodeHolder
 
         Flag_LengthIsSize = 0x10000000,
 
-        Flag_PathCheck = 0x08000000,
-        Flag_IsNotPath = 0x04000000,
+        Flag_PathCheck = 0x04000000,
+        Flag_IsNotPath = 0x02000000,
     };
 
     inline void ResolveLowercase() const

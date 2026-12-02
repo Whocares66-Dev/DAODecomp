@@ -110,7 +110,7 @@ struct Owner
     int pad34[2];
     int FUN_00424530(int key, unsigned index);
 };
-int FUN_00420510(int, int *, int);
+void FUN_00420510(int count, const char *input, char *output); // 0x00420510, src/ThirdParty_Fesl/Base64.cpp
 // Calls the helper for each node when the destination and index are valid.
 
 namespace DirtySDK
@@ -221,7 +221,7 @@ int Owner::FUN_00424530(int key, unsigned index)
             do
             {
                 Node *next = node->next;
-                FUN_00420510(node->key, &node->value, key);
+                FUN_00420510(node->key, reinterpret_cast<const char *>(&node->value), reinterpret_cast<char *>(key));
                 node = next;
             } while (node != 0);
             return key;

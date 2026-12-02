@@ -27,6 +27,7 @@ class Object;
 class ObjectBlueprint;
 class ObjectNode;
 class ObjectNodeClothBlueprint;
+class ObjectNodeMeshBlueprint;
 class MeshChunk;
 class PhysicsDescription;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
@@ -95,8 +96,9 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     virtual bool IsEmitterGroup(); // new: slot 25 (+0x64) of the table for Graphics::IMemoryFootprint at
                                    // 0x005C5E80; true only in ObjectNodeEmitterGroupBlueprint's table
                                    // (Stub::ReturnTrue);
-    virtual void vf68();           // new: slot 26 (+0x68) of the table for Graphics::IMemoryFootprint at
-                                   // 0x004137B0; no name known (Stub::ReturnZero);
+    // Slot 26 returns null on the base and this on mesh nodes. ApplyMorph (0x0057DD72)
+    // uses the returned pointer to read the mesh blueprint's material name and bounding shape.
+    virtual ObjectNodeMeshBlueprint *vf68();
     virtual ObjectNodeBlueprint *GetMeshBlueprint(); // new: slot 27 (+0x6C) of the table for Graphics::IMemoryFootprint
                                                      // at 0x004137B0; ObjectNodeMeshBlueprint's table returns this
                                                      // (Stub::ReturnThis);

@@ -58,6 +58,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include "gfx/GFxObjectProto.h"
+#include "GFxFSCommandHandler.h"
+#include <math.h>
+#include <string.h>
 
 // Built-ins and template members emitted by this translation unit.
 // FUNCTION: 0x009301A0 GAS_Math_exp
@@ -820,7 +824,8 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
     koVar->RemoveListener(listenerRefVar, listenerVar);
 }
 
-static void GAS_GlobalTrace(const GASFnCall &fnArg)
+// Not file-static: Execute (0x0093DF70) pushes its argument.
+void GAS_GlobalTrace(const GASFnCall &fnArg)
 {
     GASSERT(fnArg.NArgs >= 1);
 
@@ -1857,6 +1862,2130 @@ void GASActionBufferData::Read(GFxStream *inArg)
     GASSERT(Buffer[Buffer.size() - 1] == 0);
 }
 
+GINLINE bool GASEnvironment::FindVariable(const GASString &path, GASValue *presult,
+                                          const GTL::garray<GASWithStackEntry> *pwithStack,
+                                          GFxASCharacter **pplastTarget, GASValue *powner, bool onlyTargets,
+                                          GASString *varName) const
+{
+    GetVarParams params;
+    params.pVarName = &path;
+    params.pResult = presult;
+    params.pWithStack = pwithStack;
+    params.ppLastTarget = pplastTarget;
+    params.pOwner = powner;
+    params.ExcludeFlags = 0;
+    return FindVariable(&params, onlyTargets, varName);
+}
+
+// FUNCTION: 0x00935CC0
+const GASAsFunctionObject::ArgSpec &GASAsFunctionObject::AddArg(int reg, const GASString &name)
+{
+    Args.resize(Args.size() + 1);
+    ArgSpec &arg = Args.back();
+    arg.Register = reg;
+    arg.Name = name;
+    return arg;
+}
+
+// FUNCTION: 0x00939640
+GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
+{
+    const GPtr<GASObject> *pproto = Prototypes.get(type);
+    if (!pproto)
+    {
+        FUN_00939590(GetBuiltin(type));
+        pproto = Prototypes.get(type);
+    }
+    return pproto ? *pproto : GPtr<GASObject>();
+}
+
+// FUNCTION: 0x00935490
+bool GASActionBuffer::ResolveFrameNumber(GASEnvironment *env, const GASValue &frameValue, GFxASCharacter **pptarget,
+                                         UInt *pframeNumber)
+{
+    GFxASCharacter *ptarget = env->GetTarget();
+    bool success = false;
+    if (frameValue.GetType() == GASValue::STRING)
+    {
+        GASString str(frameValue.ToString(env));
+        int len = (int)str.GetLength();
+        for (int i = 0; i < len; ++i)
+        {
+            if (str.GetCharAt(i) == ':')
+            {
+                GASString targetStr(str.Substring(0, i));
+                ptarget = env->FindTarget(targetStr);
+                if (ptarget)
+                {
+                    if (i < len)
+                    {
+                        str = str.Substring(i + 1, len + 1);
+                        break;
+                    }
+                    ptarget = 0;
+                }
+            }
+        }
+        if (ptarget)
+        {
+            if (ptarget->GetLabeledFrame(str.ToCStr(), pframeNumber, true))
+                success = true;
+        }
+    }
+    else if (frameValue.IsObject())
+    {
+    }
+    else if (frameValue.IsNumber())
+    {
+        *pframeNumber = (UInt)(frameValue.ToNumber(env) - 1.0);
+        success = true;
+    }
+    if (success && pptarget)
+        *pptarget = ptarget;
+    return success;
+}
+
+// FUNCTION: 0x0093DF70
+void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, GASValue *retval,
+                              const GTL::garray<GASWithStackEntry> &InitialWithStack, ExecuteType execType)
+{
+    GASSERT(env);
+
+    int tryBlocksCount = 0;
+    ++env->unkD0;
+    GTL::garray<GASWithStackEntry> WithStack(InitialWithStack);
+
+    UInt version = env->GetTarget()->GetVersion();
+    bool isFunc2 = (execType == Exec_Function2);
+
+    const UByte *Buffer = GetBufferPtr();
+    int hack00 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack01 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack02 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack03 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack04 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack05 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack06 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack07 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack08 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack09 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack10 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack11 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack12 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack13 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack14 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack15 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack16 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack17 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack18 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack19 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack20 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack21 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack22 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack23 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack24 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack25 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack26 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack27 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack28 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack29 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack30 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack31 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack32 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack33 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+    int hack34 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
+
+    bool isOrigTargetValid = env->IsTargetValid();
+    GFxASCharacter *poriginalTarget = env->GetTarget();
+
+    GFxActionLogger log(poriginalTarget, pBufferData->GetFileName());
+    const bool verboseAction = log.IsVerboseAction();
+    const bool verboseActionErrors = log.IsVerboseActionErrors();
+
+    class ASLoggerHelper
+    {
+        GASEnvironment *pEnv;
+        GFxActionLogger *pOldLogger;
+
+      public:
+        ASLoggerHelper(GASEnvironment *penv, GFxActionLogger *plog)
+        {
+            pEnv = penv;
+            pOldLogger = penv->GetASLogger();
+            penv->SetASLogger(plog);
+        }
+        ~ASLoggerHelper()
+        {
+            pEnv->SetASLogger(pOldLogger);
+        }
+    } logHelper(env, &log);
+
+    if (verboseAction)
+        log.LogAction("\n");
+
+    int len = (int)GetLength();
+    int StopPc = StartPc + (ExecBytes < len ? ExecBytes : len);
+
+    for (int pc = StartPc; pc < StopPc;)
+    {
+        while (WithStack.size() > 0 && pc >= WithStack.back().BlockEndPc)
+        {
+            WithStack.resize(WithStack.size() - 1);
+        }
+
+        int NextPc;
+        int actionId = Buffer[pc];
+        if ((actionId & 0x80) == 0)
+        {
+            NextPc = pc + 1;
+            if (verboseAction)
+            {
+                log.LogAction("EX: %4.4X\t", pc);
+                log.LogDisasm(&Buffer[pc]);
+            }
+
+            switch (actionId)
+            {
+            default:
+                break;
+
+            case 0x00:
+                return;
+
+            case 0x04:
+                if (env->IsTargetValid())
+                    env->GetTarget()->GotoFrame(env->GetTarget()->GetCurrentFrame() + 1);
+                break;
+
+            case 0x05:
+                if (env->IsTargetValid())
+                    env->GetTarget()->GotoFrame(env->GetTarget()->GetCurrentFrame() - 1);
+                break;
+
+            case 0x06:
+                if (env->IsTargetValid())
+                    env->GetTarget()->SetPlayState(GFxMovie::Playing);
+                break;
+
+            case 0x07:
+                if (env->IsTargetValid())
+                    env->GetTarget()->SetPlayState(GFxMovie::Stopped);
+                break;
+
+            case 0x08:
+            case 0x09:
+                break;
+
+            case 0x0A:
+                env->Top1().Add(env, env->Top());
+                env->Drop1();
+                break;
+
+            case 0x0B:
+                env->Top1().Sub(env, env->Top());
+                env->Drop1();
+                break;
+
+            case 0x0C:
+                env->Top1().Mul(env, env->Top());
+                env->Drop1();
+                break;
+
+            case 0x0D:
+                env->Top1().Div(env, env->Top());
+                env->Drop1();
+                break;
+
+            case 0x0E:
+                env->Top1().SetBool(env->Top1().IsEqual(env, env->Top()));
+                env->Drop1();
+                break;
+
+            case 0x0F:
+                env->Top1() = env->Top1().Compare(env, env->Top(), -1);
+                env->Drop1();
+                break;
+
+            case 0x10:
+                env->Top1().SetBool(env->Top1().ToBool(env) && env->Top().ToBool(env));
+                env->Drop1();
+                break;
+
+            case 0x11:
+                env->Top1().SetBool(env->Top1().ToBool(env) || env->Top().ToBool(env));
+                env->Drop1();
+                break;
+
+            case 0x12: {
+                GASValue &topVal = env->Top();
+                if (topVal.GetType() == GASValue::BOOLEAN)
+                    topVal.V.BooleanValue = !topVal.V.BooleanValue;
+                else if (topVal.GetType() == GASValue::UNDEFINED)
+                {
+                    topVal.T.Type = GASValue::BOOLEAN;
+                    topVal.V.BooleanValue = true;
+                }
+                else
+                    topVal.SetBool(!topVal.ToBool(env));
+                break;
+            }
+
+            case 0x13:
+                env->Top1().SetBool(env->Top1().ToStringVersioned(env, version) ==
+                                    env->Top().ToStringVersioned(env, version));
+                env->Drop1();
+                break;
+
+            case 0x14:
+                env->Top().SetInt(env->Top().ToStringVersioned(env, version).GetLength());
+                break;
+
+            case 0x15: {
+                GASString retVal(GASStringProto::StringSubstring(env->Top(2).ToStringVersioned(env, version),
+                                                                 env->Top1().ToInt32(env) - 1,
+                                                                 env->Top().ToInt32(env)));
+                env->Drop2();
+                env->Top().SetString(retVal);
+                break;
+            }
+
+            case 0x17:
+                env->Drop1();
+                break;
+
+            case 0x18:
+                env->Top().SetInt(env->Top().ToInt32(env));
+                break;
+
+            case 0x1C: {
+                GASValue &variable = env->Top();
+                GASString varString(variable.ToString(env));
+
+                if (env->IsCaseSensitive())
+                {
+                    if (varString == env->GetBuiltin(GASBuiltin_NaN))
+                        variable.SetNumber(GASNumberUtil::NaN());
+                    else if (varString == env->GetBuiltin(GASBuiltin_Infinity))
+                        variable.SetNumber(GASNumberUtil::POSITIVE_INFINITY());
+                    else if (varString == env->GetBuiltin(GASBuiltin_minusInfinity_))
+                        variable.SetNumber(GASNumberUtil::NEGATIVE_INFINITY());
+                    else
+                    {
+                        variable.SetUndefined();
+                        env->GetVariable(varString, &variable, &WithStack);
+                    }
+                }
+                else
+                {
+                    if (env->GetBuiltin(GASBuiltin_NaN).CompareBuiltIn_CaseInsensitive(varString))
+                        variable.SetNumber(GASNumberUtil::NaN());
+                    else if (env->GetBuiltin(GASBuiltin_Infinity).CompareBuiltIn_CaseInsensitive(varString))
+                        variable.SetNumber(GASNumberUtil::POSITIVE_INFINITY());
+                    else if (env->GetBuiltin(GASBuiltin_minusInfinity_).CompareBuiltIn_CaseInsensitive(varString))
+                        variable.SetNumber(GASNumberUtil::NEGATIVE_INFINITY());
+                    else
+                    {
+                        variable.SetUndefined();
+                        env->GetVariable(varString, &variable, &WithStack);
+                    }
+                }
+
+                if (verboseAction)
+                {
+                    GASString sv(variable.ToDebugString(env));
+                    if (!variable.ToObjectInterface(env))
+                        log.LogAction("-- get var: %s=%s\n", varString.ToCStr(), sv.ToCStr());
+                    else
+                        log.LogAction("-- get var: %s=%s at %p\n", varString.ToCStr(), sv.ToCStr(),
+                                      variable.ToObjectInterface(env));
+                }
+                break;
+            }
+
+            case 0x1D: {
+                env->SetVariable(env->Top1().ToString(env), env->Top(), &WithStack);
+                if (verboseAction)
+                {
+                    GASString s1(env->Top1().ToDebugString(env));
+                    log.LogAction("-- set var: %s \n", s1.ToCStr());
+                }
+                env->Drop2();
+                break;
+            }
+
+            case 0x20: {
+                GFxASCharacter *newTarget = NULL;
+                GASValue targetVal = env->Top();
+
+                if (targetVal.GetType() != GASValue::STRING && targetVal.GetType() != GASValue::CHARACTER)
+                {
+                    targetVal.SetString(targetVal.ToStringVersioned(env, version));
+                }
+
+                if (targetVal.GetType() == GASValue::STRING)
+                {
+                    if (targetVal.ToString(env).IsEmpty())
+                    {
+                        newTarget = poriginalTarget;
+                    }
+                    else
+                    {
+                        GASValue val;
+                        env->GetVariable(env->Top().ToString(env), &val, &WithStack, &newTarget);
+                        if (verboseAction)
+                        {
+                            GASString valStr = env->Top().ToDebugString(env);
+                            if (newTarget && newTarget->IsASCharacter())
+                                log.LogAction("-- ActionSetTarget2: %s (%d)\n", valStr.ToCStr(),
+                                              newTarget->ToASCharacter()->GetId().GetIdIndex());
+                            else
+                                log.LogAction("-- ActionSetTarget2: %s - no target found\n", valStr.ToCStr());
+                        }
+                    }
+                }
+                else if (targetVal.GetType() == GASValue::CHARACTER)
+                {
+                    newTarget = env->Top().ToASCharacter(env);
+                }
+
+                if (newTarget == NULL)
+                {
+                    if (verboseActionErrors)
+                    {
+                        GASString valStr = targetVal.ToDebugString(env);
+                        log.LogScriptError("Error: SetTarget2(tellTarget) with invalid target '%s'.\n",
+                                           valStr.ToCStr());
+                    }
+                    env->SetInvalidTarget(poriginalTarget);
+                }
+                else
+                {
+                    env->SetTarget(newTarget);
+                }
+
+                env->Drop1();
+                break;
+            }
+
+            case 0x21:
+                env->Top1().ConvertToStringVersioned(env, version);
+                env->Top1().StringConcat(env, env->Top().ToStringVersioned(env, version));
+                env->Drop1();
+                break;
+
+            case 0x22: {
+                GFxASCharacter *ptarget = env->FindTargetByValue(env->Top1());
+                if (ptarget)
+                {
+                    GFxASCharacter::StandardMember member = (GFxASCharacter::StandardMember)env->Top().ToInt32(env);
+                    ptarget->GetStandardMember(member, &env->Top1(), 1);
+                }
+                else
+                {
+                    env->Top1() = GASValue();
+                }
+                env->Drop1();
+                break;
+            }
+
+            case 0x23: {
+                GFxASCharacter *ptarget = env->FindTargetByValue(env->Top(2));
+                if (ptarget)
+                {
+                    GFxASCharacter::StandardMember member = (GFxASCharacter::StandardMember)env->Top1().ToInt32(env);
+                    ptarget->SetStandardMember(member, env->Top(), 1);
+                }
+                env->Drop3();
+                break;
+            }
+
+            case 0x24: {
+                GFxASCharacter *target = env->FindTargetByValue(env->Top(2));
+                if (target)
+                {
+                    target->CloneDisplayObject(env->Top1().ToString(env), env->Top().ToInt32(env), NULL);
+                }
+                env->Drop3();
+                break;
+            }
+
+            case 0x25: {
+                GFxASCharacter *target = env->FindTargetByValue(env->Top());
+                if (target)
+                {
+                    if (target->GetDepth() < 16384)
+                    {
+                        log.LogScriptWarning("removeMovieClip(\"%s\") failed - depth must be >= 0\n",
+                                             target->GetName().ToCStr());
+                        env->Drop1();
+                        break;
+                    }
+                    target->RemoveDisplayObject();
+                }
+                env->Drop1();
+                break;
+            }
+
+            case 0x26:
+                GAS_GlobalTrace(GASFnCall(&env->Top(), 0, env, 1, env->GetTopIndex()));
+                env->Drop1();
+                break;
+
+            case 0x27: {
+                GFxMovieRoot::DragState st;
+                bool lockCenter = env->Top1().ToBool(env);
+
+                st.pCharacter = env->FindTargetByValue(env->Top());
+                if (st.pCharacter == NULL)
+                {
+                    if (verboseActionErrors)
+                    {
+                        GASString s0(env->Top().ToDebugString(env));
+                        log.LogScriptError("Error: StartDrag of invalid target '%s'.\n", s0.ToCStr());
+                    }
+                }
+
+                st.Bound = env->Top(2).ToBool(env);
+                if (st.Bound)
+                {
+                    st.BoundLT.x = GFC_PIXELS_TO_TWIPS((Float)env->Top(6).ToNumber(env));
+                    st.BoundLT.y = GFC_PIXELS_TO_TWIPS((Float)env->Top(5).ToNumber(env));
+                    st.BoundRB.x = GFC_PIXELS_TO_TWIPS((Float)env->Top(4).ToNumber(env));
+                    st.BoundRB.y = GFC_PIXELS_TO_TWIPS((Float)env->Top(3).ToNumber(env));
+                    env->Drop(4);
+                }
+
+                st.InitCenterDelta(lockCenter);
+
+                env->Drop3();
+
+                GFxMovieRoot *pmovieRoot = env->GetTarget()->GetMovieRoot();
+                GASSERT(pmovieRoot);
+
+                if (pmovieRoot && st.pCharacter)
+                    pmovieRoot->SetDragState(st);
+
+                break;
+            }
+
+            case 0x28: {
+                GFxMovieRoot *pmovieRoot = env->GetTarget()->GetMovieRoot();
+                GASSERT(pmovieRoot);
+
+                pmovieRoot->StopDrag();
+                break;
+            }
+
+            case 0x29:
+                env->Top1().SetBool(env->Top1().ToStringVersioned(env, version) <
+                                    env->Top().ToStringVersioned(env, version));
+                env->Drop1();
+                break;
+
+            case 0x2A:
+                env->UnwindTryBlocks(pc, &tryBlocksCount);
+                env->unkC0 = env->Top();
+                env->Drop1();
+                NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                break;
+
+            case 0x2B: {
+                const GASValue &objVal = env->Top();
+                const GASValue &ctorFuncVal = env->Top1();
+                GASValue rv(GASValue::NULLTYPE);
+
+                if (ctorFuncVal.IsFunction())
+                {
+                    GASFunctionRef ctorFunc = ctorFuncVal.ToFunction(env);
+                    if (!ctorFunc.IsNull())
+                    {
+                        GASObjectInterface *obj = objVal.ToObjectInterface(env);
+                        if (obj != 0)
+                        {
+                            GASValue prototypeVal;
+                            if (ctorFunc->GetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype),
+                                                       &prototypeVal))
+                            {
+                                GASObject *prototype = prototypeVal.ToObject(env);
+                                if (obj->InstanceOf(env, prototype))
+                                {
+                                    rv.SetAsObjectInterface(obj);
+                                }
+                            }
+                            else
+                            {
+                                if (verboseActionErrors)
+                                    log.LogScriptError(
+                                        "Error: The constructor function in 'cast' should have 'prototype'.\n");
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    if (verboseActionErrors)
+                        log.LogScriptError("Error: The parameter of 'cast' should be a function.\n");
+                }
+
+                env->Drop2();
+                env->Push(rv);
+                break;
+            }
+
+            case 0x2C: {
+                GASValue ctorFuncVal(env->Top());
+                int intfNum = env->Top1().ToInt32(env);
+                env->Drop2();
+
+                if (ctorFuncVal.IsFunction())
+                {
+                    GASFunctionRef ctorFunc = ctorFuncVal.ToFunction(env);
+                    if (!ctorFunc.IsNull())
+                    {
+                        GASValue protoVal;
+                        if (ctorFunc->GetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype), &protoVal))
+                        {
+                            GASObject *proto = protoVal.ToObject(env);
+                            if (proto != 0)
+                            {
+                                proto->AddInterface(env->GetSC(), intfNum, NULL);
+                                for (int i = 0; i < intfNum; ++i)
+                                {
+                                    const GASValue &intfVal = env->Top(i);
+                                    if (intfVal.IsFunction())
+                                    {
+                                        GASFunctionRef intfFunc = intfVal.ToFunction(env);
+                                        if (!intfFunc.IsNull())
+                                        {
+                                            proto->AddInterface(env->GetSC(), i, intfFunc.GetObjectPtr());
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError(
+                                    "Error: The constructor function in 'implements' should have 'prototype'.\n");
+                        }
+                    }
+                }
+                else
+                {
+                    if (verboseActionErrors)
+                        log.LogScriptError("Error: The parameter of 'implements' should be a function.\n");
+                }
+                env->Drop(intfNum);
+                break;
+            }
+
+            case 0x30: {
+                int max = env->Top().ToInt32(env);
+                if (max < 1)
+                    max = 1;
+                env->Top().SetInt(GAS_GetRandomNumber(env->GetMovieRoot()) % UInt(max));
+                break;
+            }
+
+            case 0x31: {
+                UInt strLen = env->Top().ToStringVersioned(env, version).GetLength();
+                env->Top().SetInt(strLen);
+                break;
+            }
+
+            case 0x32:
+                env->Top().SetInt(env->Top().ToString(env).ToCStr()[0]);
+                break;
+
+            case 0x33: {
+                char buf[2];
+                buf[0] = (char)env->Top().ToInt32(env);
+                buf[1] = 0;
+                env->Top().SetString(env->CreateString(buf));
+                break;
+            }
+
+            case 0x34:
+                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetTimeElapsedMs());
+                break;
+
+            case 0x35: {
+                GASString retVal(GASStringProto::StringSubstring(env->Top(2).ToStringVersioned(env, version),
+                                                                 env->Top1().ToInt32(env) - 1,
+                                                                 env->Top().ToInt32(env)));
+                env->Drop2();
+                env->Top().SetString(retVal);
+                break;
+            }
+
+            case 0x36: {
+                GASString str(env->Top().ToStringVersioned(env, version));
+                env->Top().SetInt((str.GetSize() == 0) ? 0 : str.GetCharAt(0));
+                break;
+            }
+
+            case 0x37: {
+                wchar_t buf[2];
+                buf[0] = (wchar_t)env->Top().ToUInt32(env);
+                buf[1] = 0;
+                env->Top().SetString(env->CreateString(buf));
+                break;
+            }
+
+            case 0x3A: {
+                bool res = false;
+                const GASValue &top1 = env->Top1();
+                if (version <= 6 && (top1.IsNull() || top1.IsUndefined()))
+                {
+                    GASString propname = env->Top().ToString(env);
+                    GASValue owner;
+                    if (env->FindOwnerOfMember(propname, &owner, &WithStack))
+                    {
+                        GASObjectInterface *pobj = owner.ToObjectInterface(env);
+                        if (pobj)
+                            res = pobj->DeleteMember(env->GetSC(), propname);
+                    }
+                }
+                else
+                {
+                    GASObjectInterface *pobj = env->Top1().ToObjectInterface(env);
+                    if (pobj)
+                    {
+                        res = pobj->DeleteMember(env->GetSC(), env->Top().ToString(env));
+                    }
+                }
+                env->Drop1();
+                env->Top().SetBool(res);
+                break;
+            }
+
+            case 0x3B: {
+                GASString memberName(env->Top().ToString(env));
+                GASValue ownerVal;
+                GASObjectInterface *piobj = NULL;
+
+                bool found = false;
+                if (memberName.IsNotPath() || !GASEnvironment::IsPath(memberName))
+                {
+                    found = env->FindOwnerOfMember(memberName, &ownerVal, &WithStack);
+                }
+                else
+                {
+                    bool retVal = env->FindVariable(memberName, NULL, &WithStack, NULL, &ownerVal, false, &memberName);
+                    found = (retVal && !ownerVal.IsUndefined());
+                }
+
+                if (found)
+                {
+                    piobj = ownerVal.ToObjectInterface(env);
+                    if (piobj)
+                    {
+                        env->Top().SetBool(piobj->DeleteMember(env->GetSC(), memberName));
+                    }
+                }
+                if (!piobj)
+                {
+                    env->Top().SetBool(false);
+                }
+                break;
+            }
+
+            case 0x3C: {
+                GASString varname = env->Top1().ToString(env);
+                if (isFunc2 || (execType == Exec_Function))
+                    env->SetLocal(varname, env->Top());
+                else
+                    env->SetVariable(varname, env->Top(), &WithStack);
+                env->Drop2();
+                break;
+            }
+
+            case 0x3D: {
+                GASValue function;
+                GASValue owner;
+                bool invokeFunction = true;
+
+                if (env->Top().GetType() == GASValue::STRING)
+                {
+                    const GASString functionName(env->Top().ToString(env));
+                    env->GetVariable(functionName, &function, &WithStack, 0, &owner);
+
+                    if (!function.IsFunction())
+                    {
+                        GPtr<GASObject> obj;
+                        if (function.IsObject() && (obj = function.ToObject(env)) && obj->IsSuper())
+                        {
+                            function = obj->Get__constructor__(env->GetSC());
+                            owner.SetAsObject(obj);
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: CallFunction - '%s' is not a function\n",
+                                                   functionName.ToCStr());
+                            invokeFunction = false;
+                        }
+                    }
+                }
+                else
+                {
+                    function = env->Top();
+                }
+
+                int nargs = (int)env->Top1().ToNumber(env);
+                GASValue result;
+                if (invokeFunction)
+                {
+                    GASObjectInterface *ownerObj = owner.ToObjectInterface(env);
+                    GAS_Invoke(function, &result, ownerObj, env, nargs, env->GetTopIndex() - 2, 0);
+                }
+                env->Drop(nargs + 1);
+                env->Top() = result;
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x3E: {
+                if (retval)
+                {
+                    *retval = env->Top();
+                }
+                env->Drop1();
+
+                NextPc = StopPc;
+                break;
+            }
+
+            case 0x3F: {
+                GASNumber result = 0;
+                GASNumber y = env->Top().ToNumber(env);
+                GASNumber x = env->Top1().ToNumber(env);
+                if (y != 0)
+                {
+                    result = (GASNumber)fmod(x, y);
+                }
+                env->Drop2();
+                env->Push(result);
+                break;
+            }
+
+            case 0x40: {
+                GASString classname(env->Top().ToString(env));
+                int nargs = (int)env->Top1().ToNumber(env);
+                env->Drop2();
+
+                if (verboseAction)
+                    log.LogAction("---new object: %s\n", classname.ToCStr());
+
+                GPtr<GASObject> pnewObj;
+                GASValue constructor;
+
+                if (env->GetVariable(classname, &constructor, &WithStack) && constructor.IsFunction())
+                {
+                    GASFunctionRef func = constructor.ToFunction(env);
+                    pnewObj = *env->OperatorNew(func, nargs);
+
+                    if (!pnewObj)
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: can't create object with unknown class '%s'\n",
+                                               classname.ToCStr());
+                    }
+                }
+                else
+                {
+                    if (verboseActionErrors)
+                        log.LogScriptError("Error: can't create object with unknown class '%s'\n", classname.ToCStr());
+                }
+
+                env->Drop(nargs);
+                if (pnewObj)
+                    env->Push(pnewObj.GetRawRef());
+                else
+                    env->Push(GASValue());
+
+                if (verboseAction)
+                    log.LogAction("New object %s at %p\n", classname.ToCStr(), pnewObj.GetPtr());
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x41: {
+                GASString varname = env->Top().ToString(env);
+                if (isFunc2 || (execType == Exec_Function))
+                    env->DeclareLocal(varname);
+                env->Drop1();
+                break;
+            }
+
+            case 0x42: {
+                int arraySize = (int)env->Top().ToNumber(env);
+                env->Drop1();
+
+                GASValue result;
+                GASArrayProto::GlobalCtor(GASFnCall(&result, 0, env, arraySize, env->GetTopIndex()));
+
+                if (arraySize > 0)
+                    env->Drop(arraySize);
+                env->Push(result);
+                break;
+            }
+
+            case 0x43: {
+                int argCount = (int)env->Top().ToNumber(env);
+                GPtr<GASObject> pobj = *env->OperatorNewRaw(env->GetBuiltin(GASBuiltin_Object));
+                env->Drop1();
+
+                if (pobj)
+                {
+                    for (int i = 0; i < argCount; i++)
+                    {
+                        if (env->GetTopIndex() >= 1)
+                        {
+                            if (env->Top1().GetType() == GASValue::STRING)
+                                pobj->SetMember(env, env->Top1(), env->Top());
+                            env->Drop2();
+                        }
+                    }
+                }
+                env->Push(pobj.GetPtr());
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x44: {
+                GASBuiltinType typeStrIndex = GASBuiltin_undefined;
+                const GASValue &top = env->Top();
+
+                switch (top.GetType())
+                {
+                case GASValue::UNDEFINED:
+                    break;
+                case GASValue::STRING:
+                    typeStrIndex = GASBuiltin_string;
+                    break;
+                case GASValue::BOOLEAN:
+                    typeStrIndex = GASBuiltin_boolean;
+                    break;
+                case GASValue::CHARACTER: {
+                    GFxASCharacter *pchar = env->Top().ToASCharacter(env);
+                    if (!pchar || (pchar && pchar->IsSprite()))
+                        typeStrIndex = GASBuiltin_movieclip;
+                    else
+                        typeStrIndex = GASBuiltin_object;
+                    break;
+                }
+                case GASValue::OBJECT:
+                    typeStrIndex = GASBuiltin_object;
+                    break;
+                case GASValue::NULLTYPE:
+                    typeStrIndex = GASBuiltin_null;
+                    break;
+                case GASValue::FUNCTION:
+                    typeStrIndex = GASBuiltin_function;
+                    break;
+                default:
+                    if (top.IsNumber())
+                        typeStrIndex = GASBuiltin_number;
+                    else
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: typeof unknown: %02X\n", env->Top().GetType());
+                    }
+                    break;
+                }
+
+                env->Top().SetString(env->GetBuiltin(typeStrIndex));
+                break;
+            }
+
+            case 0x45: {
+                GFxASCharacter *pchar = env->Top().ToASCharacter(env);
+                if (pchar)
+                    env->Top().SetString(pchar->GetCharacterHandle()->GetNamePath());
+                else
+                    env->Top().SetUndefined();
+                break;
+            }
+
+            case 0x55:
+            case 0x46: {
+                GASObjectInterface *piobj = 0;
+                GASValue varName = env->Top();
+                env->Drop1();
+
+                GASValue nullvalue;
+                nullvalue.SetNull();
+                env->Push(nullvalue);
+
+                if (actionId == 0x55)
+                {
+                    piobj = varName.ToObjectInterface(env);
+                    if (!piobj)
+                        break;
+                }
+                else
+                {
+                    GASString varString(varName.ToString(env));
+                    GASValue variable;
+                    if (env->GetVariable(varString, &variable, &WithStack))
+                    {
+                        piobj = variable.ToObjectInterface(env);
+                        if (!piobj)
+                            break;
+                    }
+                    else
+                        break;
+                }
+
+                if (verboseAction)
+                    log.LogAction("---enumerate - Push: NULL\n");
+
+                struct EnumerateOpVisitor : public GASObjectInterface::MemberVisitor
+                {
+                    GASEnvironment *pEnv;
+                    GFxActionLogger *pLog;
+
+                    EnumerateOpVisitor(GASEnvironment *penv, GFxActionLogger *plog)
+                    {
+                        pEnv = penv;
+                        pLog = plog;
+                    }
+
+                    virtual void Visit(const GASString &name, const GASValue &, UByte)
+                    {
+                        pEnv->Push(name);
+                        pLog->LogAction("---enumerate - Push: %s\n", name.ToCStr());
+                    }
+                };
+
+                EnumerateOpVisitor memberVisitor(env, &log);
+                piobj->VisitMembers(env->GetSC(), &memberVisitor,
+                                    GASObjectInterface::VisitMember_Prototype |
+                                        GASObjectInterface::VisitMember_ChildClips);
+                break;
+            }
+
+            case 0x47:
+                env->Top1().Add(env, env->Top());
+                env->Drop1();
+                break;
+
+            case 0x48:
+                env->Top1() = env->Top1().Compare(env, env->Top(), -1);
+                env->Drop1();
+                break;
+
+            case 0x49:
+                env->Top1().SetBool(env->Top1().IsEqual(env, env->Top()));
+                env->Drop1();
+                break;
+
+            case 0x4A:
+                env->Top().ConvertToNumber(env);
+                break;
+
+            case 0x4B:
+                env->Top().ConvertToStringVersioned(env, version);
+                break;
+
+            case 0x4C:
+                env->Push(env->Top());
+                break;
+
+            case 0x4D: {
+                GASValue temp = env->Top1();
+                env->Top1() = env->Top();
+                env->Top() = temp;
+                break;
+            }
+
+            case 0x4E: {
+                GASValue &top1Ref = env->Top1();
+                GASObjectInterface *pobj = top1Ref.ToObjectInterface(env);
+
+                if (!pobj)
+                {
+                    GASValue objVal = env->PrimitiveToTempObject(1);
+                    if ((pobj = objVal.ToObject(env)) != 0)
+                    {
+                        if (!env->GetMember(pobj, env->Top(), &top1Ref))
+                        {
+                            top1Ref.SetUndefined();
+                        }
+                    }
+                    else
+                    {
+                        top1Ref.SetUndefined();
+                    }
+                }
+                else
+                {
+                    GPtr<GASObject> pobjSave;
+                    if (top1Ref.IsObject() || top1Ref.IsFunction())
+                        pobjSave = top1Ref.ToObject(env);
+
+                    top1Ref.SetUndefined();
+                    env->GetMember(pobj, env->Top(), &top1Ref);
+
+                    if (verboseAction)
+                    {
+                        GASString s1(top1Ref.ToDebugString(env));
+                        if (top1Ref.ToObjectInterface(env) == NULL)
+                        {
+                            GASString s0(env->Top().ToString(env));
+                            log.LogAction("-- GetMember %s=%s\n", s0.ToCStr(), s1.ToCStr());
+                        }
+                        else
+                        {
+                            GASString s0(env->Top().ToString(env));
+                            log.LogAction("-- GetMember %s=%s at %p\n", s0.ToCStr(), s1.ToCStr(),
+                                          top1Ref.ToObjectInterface(env));
+                        }
+                    }
+                }
+
+                env->Drop1();
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x4F: {
+                GASObjectInterface *piobj = env->Top(2).ToObjectInterface(env);
+                if (piobj)
+                {
+                    piobj->SetMember(env, env->Top1(), env->Top());
+
+                    if (verboseAction)
+                    {
+                        GASString s2(env->Top(2).ToDebugString(env));
+                        GASString s0(env->Top().ToDebugString(env));
+                        GASString s1(env->Top1().ToString(env));
+
+                        log.LogAction("-- SetMember %s.%s=%s\n", s2.ToCStr(), s1.ToCStr(), s0.ToCStr());
+                    }
+                }
+                else
+                {
+                    if (verboseAction)
+                    {
+                        GASString s2(env->Top(2).ToDebugString(env));
+                        GASString s1(env->Top1().ToDebugString(env));
+                        GASString s0(env->Top().ToDebugString(env));
+
+                        log.LogAction("- SetMember %s.%s=%s on invalid object\n", s2.ToCStr(), s1.ToCStr(),
+                                      s0.ToCStr());
+                    }
+                }
+                env->Drop3();
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x50:
+                env->Top().Add(env, 1);
+                break;
+
+            case 0x51:
+                env->Top().Sub(env, 1);
+                break;
+
+            case 0x52: {
+                int nargs = (int)env->Top(2).ToNumber(env);
+                GASValue result;
+
+                GASString methodName(env->Top().ToString(env));
+                GASObjectInterface *piobj = 0;
+
+                if (env->Top().IsUndefined() || methodName.IsEmpty())
+                {
+                    GASValue function = env->Top1();
+
+                    GPtr<GASObject> obj;
+                    GASValue thisVal;
+
+                    if (function.IsObject() && (obj = function.ToObject(env)) && obj->IsSuper())
+                    {
+                        function = obj->Get__constructor__(env->GetSC());
+                        thisVal.SetAsObject(obj);
+                    }
+                    else
+                    {
+                        env->GetVariable(env->GetBuiltin(GASBuiltin_this), &thisVal, &WithStack);
+                    }
+
+                    if (function.IsFunction())
+                    {
+                        GAS_Invoke(function, &result, thisVal, env, nargs, env->GetTopIndex() - 3, 0);
+                    }
+                    else
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError(
+                                "Error: CallMethod \"as a function\" - pushed object is not a function object\n");
+                    }
+                }
+                else if (!env->Top1().IsFunction() && (piobj = env->Top1().ToObjectInterface(env)) != 0)
+                {
+                    GASValue method;
+
+                    if (piobj->IsSuper())
+                    {
+                        GPtr<GASSuperObject> superObj = static_cast<GASSuperObject *>(piobj);
+                        GPtr<GASObject> newProto = superObj->GetSuperProto()->FindOwner(env->GetSC(), methodName);
+                        if (newProto)
+                        {
+                            superObj->SetAltProto(newProto);
+                        }
+                        else
+                            piobj = 0;
+                    }
+
+                    if (piobj)
+                    {
+                        if (env->GetMember(piobj, methodName, &method))
+                        {
+                            if (!method.IsFunction())
+                            {
+                                if (verboseActionErrors)
+                                    log.LogScriptError("Error: CallMethod - '%s' is not a method\n",
+                                                       methodName.ToCStr());
+                            }
+                            else
+                            {
+                                GAS_Invoke(method, &result, piobj, env, nargs, env->GetTopIndex() - 3,
+                                           methodName.ToCStr());
+                            }
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: CallMethod - can't find method %s\n", methodName.ToCStr());
+                        }
+                    }
+                }
+                else if (env->Top1().IsFunction())
+                {
+                    const GASValue &thisVal = env->Top1();
+                    piobj = thisVal.ToObject(env);
+                    if (piobj != 0)
+                    {
+                        GASValue method;
+                        if (env->GetMember(piobj, methodName, &method))
+                        {
+                            GAS_Invoke(method, &result, thisVal, env, nargs, env->GetTopIndex() - 3,
+                                       methodName.ToCStr());
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: Static method '%s' is not found.\n", methodName.ToCStr());
+                        }
+                    }
+                    else
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: Function is not an object for static method '%s'.\n",
+                                               methodName.ToCStr());
+                    }
+                }
+                else
+                {
+                    GASValue objVal = env->PrimitiveToTempObject(1);
+                    if (objVal.IsObject())
+                    {
+                        piobj = objVal.ToObject(env);
+                        GASValue method;
+                        if (env->GetMember(piobj, methodName, &method))
+                        {
+                            if (method.GetType() != GASValue::FUNCTION)
+                            {
+                                if (verboseActionErrors)
+                                    log.LogScriptError("Error: CallMethod - '%s' is not a method\n",
+                                                       methodName.ToCStr());
+                            }
+                            else
+                            {
+                                GAS_Invoke(method, &result, piobj, env, nargs, env->GetTopIndex() - 3,
+                                           methodName.ToCStr());
+                            }
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: CallMethod - can't find method %s\n", methodName.ToCStr());
+                        }
+                    }
+                    else
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: CallMethod - '%s' on invalid object.\n", methodName.ToCStr());
+                    }
+                }
+                env->Drop(nargs + 2);
+                env->Top() = result;
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x53: {
+                GASValue constructorName(env->Top());
+                GASValue object(env->Top1());
+                int nargs = (int)env->Top(2).ToNumber(env);
+                env->Drop3();
+
+                GASValue constructor;
+                GASString constructorNameStr(constructorName.ToString(env));
+
+                if (verboseAction)
+                    log.LogAction("---new method: %s\n", constructorNameStr.ToCStr());
+
+                if (constructorName.IsUndefined() || (constructorName.IsString() && constructorNameStr.IsEmpty()))
+                {
+                    constructor = object.ToFunction(env);
+                }
+                else
+                {
+                    GASObjectInterface *piobj = object.ToObjectInterface(env);
+                    if (!piobj || !env->GetMember(piobj, constructorNameStr, &constructor))
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: Method '%s' is not found.\n", constructorNameStr.ToCStr());
+                    }
+                }
+
+                GPtr<GASObject> pnewObj;
+                if (constructor.IsFunction())
+                {
+                    GASFunctionRef func = constructor.ToFunction(env);
+                    pnewObj = *env->OperatorNew(func, nargs);
+                }
+                else
+                {
+                    if (verboseActionErrors)
+                        log.LogScriptError("Error: can't create object with unknown ctor\n");
+                }
+
+                env->Drop(nargs);
+                env->Push(GASValue(pnewObj));
+                if (verboseAction)
+                    log.LogAction("New object created at %p\n", pnewObj.GetPtr());
+
+                if (env->unkC0.IsSet())
+                {
+                    env->UnwindTryBlocks(pc, &tryBlocksCount);
+                    NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
+                }
+                break;
+            }
+
+            case 0x54: {
+                const GASValue &ctorFuncVal = env->Top();
+                const GASValue &objVal = env->Top1();
+                bool rv = false;
+
+                if (ctorFuncVal.IsFunction())
+                {
+                    GASFunctionRef ctorFunc = ctorFuncVal.ToFunction(env);
+                    if (!ctorFunc.IsNull())
+                    {
+                        GASObjectInterface *obj = objVal.ToObjectInterface(env);
+                        if (obj != 0)
+                        {
+                            GASValue prototypeVal;
+                            if (ctorFunc->GetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype),
+                                                       &prototypeVal))
+                            {
+                                GASObject *prototype = prototypeVal.ToObject(env);
+                                rv = obj->InstanceOf(env, prototype);
+                            }
+                            else
+                            {
+                                if (verboseActionErrors)
+                                    log.LogScriptError(
+                                        "Error: The constructor function in InstanceOf should have 'prototype'.\n");
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    if (verboseActionErrors)
+                        log.LogScriptError("Error: The parameter of InstanceOf should be a function.\n");
+                }
+
+                env->Drop2();
+                env->Push(rv);
+                break;
+            }
+
+            case 0x60:
+                env->Top1().And(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x61:
+                env->Top1().Or(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x62:
+                env->Top1().Xor(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x63:
+                env->Top1().Shl(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x64:
+                env->Top1().Asr(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x65:
+                env->Top1().Lsr(env, env->Top());
+                env->Drop1();
+                break;
+            case 0x66:
+                if (!env->Top1().TypesMatch(env->Top()))
+                {
+                    env->Top1().SetBool(false);
+                    env->Drop1();
+                }
+                else
+                {
+                    env->Top1().SetBool(env->Top1().IsEqual(env, env->Top()));
+                    env->Drop1();
+                }
+                break;
+            case 0x67:
+                env->Top1() = env->Top1().Compare(env, env->Top(), 1);
+                env->Drop1();
+                break;
+            case 0x68:
+                env->Top1().SetBool(env->Top1().ToStringVersioned(env, version) >
+                                    env->Top().ToStringVersioned(env, version));
+                env->Drop1();
+                break;
+
+            case 0x69: {
+                GASValue superClassCtorVal = env->Top();
+                GASValue subClassCtorVal = env->Top1();
+                GASFunctionRef superClassCtor = superClassCtorVal.ToFunction(env);
+                GASFunctionRef subClassCtor = subClassCtorVal.ToFunction(env);
+                if (!superClassCtor.IsNull() && !subClassCtor.IsNull())
+                {
+                    GASValue superProtoVal;
+                    if (!superClassCtor->GetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype),
+                                                      &superProtoVal) ||
+                        !superProtoVal.IsObject())
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: can't extends by the class w/o prototype.\n");
+                    }
+                    else
+                    {
+                        GPtr<GASObject> superProto = superProtoVal.ToObject(env);
+                        GPtr<GASObject> newSubclassProto = *new GASObjectProto(env->GetSC(), superProto);
+
+                        subClassCtor->SetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype),
+                                                   GASValue(newSubclassProto));
+                        newSubclassProto->Set__constructor__(env->GetSC(), superClassCtor);
+                    }
+                }
+                else
+                {
+                    if (superClassCtor.IsNull())
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: can't extends with unknown super class.\n");
+                }
+
+                env->Drop2();
+                break;
+            }
+            }
+        }
+        else
+        {
+            if (verboseAction)
+                log.LogAction("EX: %4.4X\t", pc);
+            log.LogDisasm(&Buffer[pc]);
+
+            int length = Buffer[pc + 1] | (Buffer[pc + 2] << 8);
+            NextPc = pc + length + 3;
+
+            switch (actionId)
+            {
+            default:
+                break;
+
+            case 0x81: {
+                int frame = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                if (env->IsTargetValid())
+                {
+                    if (env->GetTarget())
+                        env->GetTarget()->GotoFrame(frame);
+                }
+                break;
+            }
+
+            case 0x83: {
+                const char *url = (const char *)&Buffer[pc + 3];
+                UInt urlLen = (UInt)strlen(url);
+                const char *target = (const char *)&Buffer[pc + 3 + urlLen + 1];
+
+                if (verboseAction)
+                    log.LogAction("GetURL - path: %s  URL: %s", target, url);
+
+                if (strncmp(url, "FSCommand:", 10) == 0)
+                {
+                    GFxFSCommandHandler *phandler = poriginalTarget->GetMovieRoot()->pFSCommandHandler;
+                    if (phandler)
+                        phandler->Callback(env->GetTarget()->GetMovieRoot(), url + 10, target);
+                }
+                else
+                {
+                    env->GetMovieRoot()->AddLoadQueueEntry(target, url, env);
+                }
+                break;
+            }
+
+            case 0x87: {
+                int reg = Buffer[pc + 3];
+                if (isFunc2)
+                {
+                    *env->LocalRegisterPtr(reg) = env->Top();
+
+                    if (verboseAction)
+                    {
+                        GASString vstr = env->Top().ToDebugString(env);
+                        log.LogAction("-------------- local register[%d] = '%s'", reg, vstr.ToCStr());
+                        GASObjectInterface *piobj = env->Top().ToObjectInterface(env);
+                        if (piobj)
+                            log.LogAction(" at %p", piobj);
+                        log.LogAction("\n");
+                    }
+                }
+                else if (reg >= 0 && reg < 4)
+                {
+                    env->GetGlobalRegister(reg) = env->Top();
+                    if (verboseAction)
+                    {
+                        GASString vstr = env->Top().ToDebugString(env);
+                        log.LogAction("-------------- global register[%d] = '%s'", reg, vstr.ToCStr());
+                        GASObjectInterface *piobj = env->Top().ToObjectInterface(env);
+                        if (piobj)
+                            log.LogAction(" at %p", piobj);
+                        log.LogAction("\n");
+                    }
+                }
+                else if (verboseActionErrors)
+                {
+                    log.LogScriptError("Error: StoreRegister[%d] - register out of bounds!", reg);
+                }
+                break;
+            }
+
+            case 0x88:
+                ProcessDeclDict(env->GetSC(), pc, NextPc, log);
+                break;
+
+            case 0x8A:
+            case 0x8D: {
+                UInt frame = 0;
+                GFxSprite *ptargetSprite = env->IsTargetValid() ? env->GetTarget()->ToSprite() : 0;
+                UInt skip = 0;
+                bool result;
+                if (actionId == 0x8A)
+                {
+                    frame = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                    skip = Buffer[pc + 5];
+                    result = true;
+                }
+                else
+                {
+                    result = ResolveFrameNumber(env, env->Top(), 0, &frame);
+                    skip = Buffer[pc + 3];
+                    env->Drop1();
+                }
+
+                if (ptargetSprite && result)
+                {
+                    UInt frameCount = ptargetSprite->GetFrameCount();
+                    if (frameCount > 0 && frame >= frameCount)
+                        frame = frameCount - 1;
+                    if (frame >= ptargetSprite->GetLoadingFrame())
+                    {
+                        UInt len = GetLength();
+                        UInt curpc = (UInt)NextPc;
+                        for (UInt i = 0; i < skip && curpc < len; ++i)
+                        {
+                            UByte cmd = Buffer[curpc++];
+                            if (cmd & 0x80)
+                            {
+                                curpc += (Buffer[curpc] | (Buffer[curpc + 1] << 8));
+                                curpc += 2;
+                            }
+                        }
+                        if (curpc >= len)
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError(
+                                    "Error: WaitForFrame branch to offset %d - this section only runs to %d\n", NextPc,
+                                    StopPc);
+                        }
+                        else
+                        {
+                            NextPc = (int)curpc;
+                        }
+                    }
+                }
+                break;
+            }
+
+            case 0x8B: {
+                const char *ptargetName = (const char *)&Buffer[pc + 3];
+                if (ptargetName[0] == 0)
+                {
+                    env->SetTarget(poriginalTarget);
+                }
+                else
+                {
+                    GASString targetName(env->CreateString(ptargetName));
+                    GFxASCharacter *ptarget = env->FindTarget(targetName);
+                    if (!ptarget)
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: SetTarget(tellTarget) with invalid target '%s'.\n", ptargetName);
+                        env->SetInvalidTarget(poriginalTarget);
+                    }
+                    else
+                    {
+                        env->SetTarget(ptarget);
+                    }
+                }
+                break;
+            }
+
+            case 0x8C: {
+                const char *frameLabel = (const char *)&Buffer[pc + 3];
+                if (env->IsTargetValid())
+                {
+                    GFxASCharacter *ptarget = env->GetTarget();
+                    GASSERT(ptarget);
+                    GFxSprite *ptargetSprite = ptarget->ToSprite();
+                    if (ptargetSprite)
+                        ptargetSprite->GotoLabeledFrame(frameLabel);
+                }
+                break;
+            }
+
+            case 0x8E: {
+                GPtr<GASAsFunctionObject> func =
+                    *new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function2);
+
+                int i = pc;
+                i += 3;
+
+                GASString name = env->CreateString((const char *)&Buffer[i]);
+                i += (int)name.GetSize() + 1;
+
+                int nargs = Buffer[i] | (Buffer[i + 1] << 8);
+                i += 2;
+
+                UByte registerCount = Buffer[i];
+                i += 1;
+                func->SetLocalRegisterCount(registerCount);
+
+                UInt16 flags = Buffer[i] | (Buffer[i + 1] << 8);
+                i += 2;
+                func->SetFunction2Flags(flags);
+
+                for (int n = 0; n < nargs; n++)
+                {
+                    int argReg = Buffer[i];
+                    ++i;
+
+                    const char *pargStr = (const char *)&Buffer[i];
+                    UPInt argLen = strlen(pargStr);
+                    i += (int)func->AddArg(argReg, env->CreateString(pargStr, argLen)).Name.GetSize() + 1;
+                }
+
+                int codeLength = Buffer[i] | (Buffer[i + 1] << 8);
+                i += 2;
+
+                NextPc += codeLength;
+                func->SetLength(codeLength);
+
+                GASFunctionRef funcRef = func.GetPtr();
+
+                GASLocalFrame *localFrame = env->GetTopLocalFrame();
+                if (localFrame)
+                {
+                    funcRef.SetLocalFrame(localFrame);
+                    localFrame->LocallyDeclaredFuncs.set(func.GetPtr(), 0);
+                }
+                GASValue funcVal(funcRef);
+                if (!name.IsEmpty())
+                {
+                    env->GetTarget()->SetMemberRaw(env->GetSC(), name, funcVal);
+                }
+
+                GASStringContext *psc = env->GetSC();
+                GPtr<GASFunctionProto> funcProto =
+                    *new GASFunctionProto(psc, env->GetPrototype(GASBuiltin_Object), funcRef, false);
+                funcRef->SetProtoAndCtor(psc, env->GetPrototype(GASBuiltin_Function));
+                func->SetMemberRaw(psc, env->GetBuiltin(GASBuiltin_prototype), GASValue(funcProto));
+
+                if (name.IsEmpty())
+                {
+                    env->Push(funcVal);
+                }
+
+                break;
+            }
+
+            case 0x8F: {
+                env->UnwindTryBlocks(pc, &tryBlocksCount);
+                ++tryBlocksCount;
+                GASUnknown_00934B50 tb;
+                tb.unk0 = &Buffer[pc + 3];
+                tb.unk4 = NextPc;
+                tb.unk8 = env->Stack.TopIndex();
+                env->PushTryBlock(tb);
+                break;
+            }
+
+            case 0x94: {
+                if (verboseAction)
+                    log.LogAction("-------------- with block start: stack size is %d\n", (int)WithStack.size());
+                if (WithStack.size() < 8)
+                {
+                    const GASValue &withObjVal = env->Top();
+                    int blockLength = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                    int blockEnd = NextPc + blockLength;
+                    if (withObjVal.IsCharacter())
+                    {
+                        GFxASCharacter *pch = env->Top().ToASCharacter(env);
+                        WithStack.push_back(GASWithStackEntry(pch, blockEnd));
+                    }
+                    else
+                    {
+                        GASObject *pwithObj = env->Top().ToObject(env);
+                        WithStack.push_back(GASWithStackEntry(pwithObj, blockEnd));
+                    }
+                }
+                env->Drop1();
+                break;
+            }
+
+            case 0x96: {
+                int i = pc;
+                do
+                {
+                    int type = Buffer[i + 3];
+                    i++;
+                    if (type == 4)
+                    {
+                        int reg = Buffer[i + 3];
+                        i++;
+                        if (isFunc2)
+                        {
+                            env->Push(*env->LocalRegisterPtr(reg));
+                            if (verboseAction)
+                            {
+                                GASString vstr = env->Top().ToDebugString(env);
+                                log.LogAction("-------------- pushed local register[%d] = '%s'", reg, vstr.ToCStr());
+                                GASObjectInterface *piobj = env->Top().ToObjectInterface(env);
+                                if (piobj)
+                                    log.LogAction(" at %p", piobj);
+                                log.LogAction("\n");
+                            }
+                        }
+                        else if (reg >= 0 && reg < 4)
+                        {
+                            env->Push(env->GetGlobalRegister(reg));
+                            if (verboseAction)
+                            {
+                                GASString vstr = env->Top().ToDebugString(env);
+                                log.LogAction("-------------- pushed global register[%d] = '%s'", reg, vstr.ToCStr());
+                                GASObjectInterface *piobj = env->Top().ToObjectInterface(env);
+                                if (piobj)
+                                    log.LogAction(" at %p", piobj);
+                                log.LogAction("\n");
+                            }
+                        }
+                        else
+                        {
+                            env->Push(GASValue());
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: push register[%d] - register out of bounds\n", reg);
+                        }
+                    }
+                    else if (type == 8)
+                    {
+                        UInt id = Buffer[i + 3];
+                        i++;
+                        if (id < Dictionary.size())
+                        {
+                            env->Push(Dictionary[id]);
+                            if (verboseAction)
+                                log.LogAction("-------------- pushed '%s'\n", Dictionary[id].ToCStr());
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: DictLookup(%d) is out of bounds\n", id);
+                            env->Push(GASValue());
+                            if (verboseAction)
+                                log.LogAction("-------------- pushed 0\n");
+                        }
+                    }
+                    else if (type == 0)
+                    {
+                        const GASString str(env->CreateString((const char *)&Buffer[i + 3]));
+                        i += (int)str.GetSize() + 1;
+                        env->Push(str);
+
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed '%s'\n", str.ToCStr());
+                    }
+                    else if (type == 1)
+                    {
+                        union {
+                            float f;
+                            UInt32 i;
+                        } u;
+                        memcpy(&u.i, &Buffer[i + 3], sizeof(UInt32));
+                        i += 4;
+
+                        env->Push(u.f);
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed '%f'\n", u.f);
+                    }
+                    else if (type == 2)
+                    {
+                        GASValue nullvalue;
+                        nullvalue.SetNull();
+                        env->Push(nullvalue);
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed NULL\n");
+                    }
+                    else if (type == 3)
+                    {
+                        env->Push(GASValue());
+
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed UNDEFINED\n");
+                    }
+                    else if (type == 5)
+                    {
+                        bool boolVal = Buffer[i + 3] ? true : false;
+                        i++;
+                        env->Push(boolVal);
+
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed %s\n", boolVal ? "true" : "false");
+                    }
+                    else if (type == 6)
+                    {
+                        union {
+                            double D;
+                            UInt64 I;
+                            struct
+                            {
+                                UInt32 Lo;
+                                UInt32 Hi;
+                            } Sub;
+                        } u;
+                        memcpy(&u.Sub.Hi, &Buffer[i + 3], sizeof(UInt32));
+                        memcpy(&u.Sub.Lo, &Buffer[i + 3 + sizeof(UInt32)], sizeof(UInt32));
+                        i += 8;
+
+                        env->Push(u.D);
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed double %f\n", u.D);
+                    }
+                    else if (type == 7)
+                    {
+                        SInt32 val = (Buffer[i + 3]) | (Buffer[i + 3 + 1] << 8) | (Buffer[i + 3 + 2] << 16) |
+                                     (Buffer[i + 3 + 3] << 24);
+                        i += 4;
+
+                        env->Push(val);
+                        if (verboseAction)
+                            log.LogAction("-------------- pushed int32 %d\n", val);
+                    }
+                    else if (type == 9)
+                    {
+                        UInt id = Buffer[i + 3] | (Buffer[i + 4] << 8);
+                        i += 2;
+                        if (id < Dictionary.size())
+                        {
+                            env->Push(Dictionary[id]);
+
+                            if (verboseAction)
+                                log.LogAction("-------------- pushed '%s'\n", Dictionary[id].ToCStr());
+                        }
+                        else
+                        {
+                            if (verboseActionErrors)
+                                log.LogScriptError("Error: DictLookup(%d) is out of bounds\n", id);
+
+                            env->Push(GASValue());
+                            if (verboseAction)
+                                log.LogAction("-------------- pushed 0");
+                        }
+                    }
+                } while (i - pc < length);
+
+                break;
+            }
+
+            case 0x99: {
+                SInt16 offset = (Buffer[pc + 3]) | (Buffer[pc + 4] << 8);
+                NextPc += offset;
+                if ((UInt)NextPc >= GetLength())
+                {
+                    env->SetTarget(poriginalTarget);
+                    if (verboseActionErrors)
+                        log.LogScriptError(" Error: Branch destination %d is out of action buffer bounds!\n", NextPc);
+                    return;
+                }
+                break;
+            }
+
+            case 0x9A: {
+                UByte method = Buffer[pc + 3];
+                GASString targetPath(env->Top().ToString(env));
+                GASString url(env->Top1().ToString(env));
+
+                if (verboseAction)
+                    log.LogAction("GetURL2 - path: %s  URL: %s", targetPath.ToCStr(), url.ToCStr());
+
+                if (strncmp(url.ToCStr(), "FSCommand:", 10) == 0)
+                {
+                    GFxFSCommandHandler *phandler = poriginalTarget->GetMovieRoot()->pFSCommandHandler;
+                    if (phandler)
+                        phandler->Callback(env->GetTarget()->GetMovieRoot(), url.ToCStr() + 10, targetPath.ToCStr());
+                }
+                else
+                {
+                    GFxLoadQueueEntry::LoadMethod loadMethod = GFxLoadQueueEntry::LM_None;
+                    switch (method & 3)
+                    {
+                    case 1:
+                        loadMethod = GFxLoadQueueEntry::LM_Get;
+                        break;
+                    case 2:
+                        loadMethod = GFxLoadQueueEntry::LM_Post;
+                        break;
+                    }
+
+                    const char *ptail = "";
+                    int level =
+                        GFxMovieRoot::ParseLevelName(targetPath.ToCStr(), &ptail, env->GetTarget()->IsCaseSensitive());
+
+                    if (method & 0x80)
+                    {
+                        env->GetMovieRoot()->AddVarLoadQueueEntry(targetPath.ToCStr(), url.ToCStr(), loadMethod);
+                    }
+                    else if ((method & 0x40) || ((level != -1) && (*ptail == 0)))
+                    {
+                        env->GetMovieRoot()->AddLoadQueueEntry(targetPath.ToCStr(), url.ToCStr(), env, loadMethod);
+                    }
+                }
+
+                env->Drop2();
+                break;
+            }
+
+            case 0x9B: {
+                GPtr<GASAsFunctionObject> func =
+                    *new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function);
+
+                int i = pc;
+                i += 3;
+
+                GASString name = env->CreateString((const char *)&Buffer[i]);
+                i += (int)name.GetSize() + 1;
+
+                int nargs = Buffer[i] | (Buffer[i + 1] << 8);
+                i += 2;
+
+                for (int n = 0; n < nargs; n++)
+                {
+                    i += (int)func->AddArg(0, env->CreateString((const char *)&Buffer[i])).Name.GetSize() + 1;
+                }
+
+                int codeLength = Buffer[i] | (Buffer[i + 1] << 8);
+                i += 2;
+
+                NextPc += codeLength;
+                func->SetLength(codeLength);
+
+                GASFunctionRef funcRef = func.GetPtr();
+
+                GASLocalFrame *localFrame = env->GetTopLocalFrame();
+                if (localFrame)
+                {
+                    funcRef.SetLocalFrame(localFrame);
+                    localFrame->LocallyDeclaredFuncs.set(func.GetPtr(), 0);
+                }
+                GASValue funcVal(funcRef);
+                if (!name.IsEmpty())
+                {
+                    env->GetTarget()->SetMemberRaw(env->GetSC(), name, funcVal);
+                }
+
+                GPtr<GASFunctionProto> funcProto =
+                    *new GASFunctionProto(env->GetSC(), env->GetPrototype(GASBuiltin_Object), funcRef, false);
+                funcRef->SetProtoAndCtor(env->GetSC(), env->GetPrototype(GASBuiltin_Function));
+                func->SetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype), GASValue(funcProto));
+
+                if (name.IsEmpty())
+                {
+                    env->Push(funcVal);
+                }
+                break;
+            }
+
+            case 0x9D: {
+                SInt16 offset = Buffer[pc + 3] | (SInt16(Buffer[pc + 4]) << 8);
+                bool test = env->Top().ToBool(env);
+                env->Drop1();
+                if (test)
+                {
+                    NextPc += offset;
+
+                    if (NextPc > StopPc)
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: branch to offset %d - this section only runs to %d\n", NextPc,
+                                               StopPc);
+                    }
+                }
+                break;
+            }
+
+            case 0x9E: {
+                GFxASCharacter *ptarget = env->GetTarget();
+                if (env->IsTargetValid())
+                {
+                    UInt frameNumber = 0;
+                    if (ResolveFrameNumber(env, env->Top(), &ptarget, &frameNumber))
+                    {
+                        GASSERT(ptarget);
+                        GFxSprite *ptargetSprite = ptarget->ToSprite();
+                        if (ptargetSprite)
+                            ptargetSprite->CallFrameActions(frameNumber);
+                    }
+                    else
+                    {
+                        if (verboseActionErrors)
+                            log.LogScriptError("Error: CallFrame('%s') - unknown frame\n",
+                                               env->Top().ToString(env).ToCStr());
+                    }
+                    env->Drop1();
+                }
+                break;
+            }
+
+            case 0x9F: {
+                UByte playFlag = Buffer[pc + 3];
+                GFxMovie::PlayState state = (playFlag & 1) ? GFxMovie::Playing : GFxMovie::Stopped;
+                int offset = 0;
+                if (playFlag & 2)
+                    offset = Buffer[pc + 4] | (Buffer[pc + 5] << 8);
+
+                GFxASCharacter *ptarget = env->GetTarget();
+                UInt frameNumber = 0;
+                if (ResolveFrameNumber(env, env->Top(), &ptarget, &frameNumber))
+                {
+                    ptarget->GotoFrame(frameNumber + offset);
+                    ptarget->SetPlayState(state);
+                }
+                env->Drop1();
+                break;
+            }
+            }
+        }
+        pc = NextPc;
+        if (verboseAction)
+        {
+            log.LogAction("==== stack top index %d ====\n", env->GetTopIndex());
+        }
+    }
+
+    if (tryBlocksCount > 0)
+    {
+        int i = tryBlocksCount;
+        do
+        {
+            GASUnknown_00934B50 tb = env->PopTryBlock();
+            UInt topIdx = (UInt)env->GetTopIndex();
+            if (topIdx > (UInt)tb.unk8)
+                env->Drop(topIdx - (UInt)tb.unk8);
+
+            const UByte *pdata = tb.unk0;
+            if (pdata[0] & 2)
+            {
+                int finallyPc = tb.unk4;
+                finallyPc += pdata[1] | (pdata[2] << 8);
+                finallyPc += pdata[3] | (pdata[4] << 8);
+                env->unkD4 = 1;
+                Execute(env, finallyPc, pdata[5] | (pdata[6] << 8), retval, WithStack, execType);
+                env->unkD4 = 0;
+            }
+        } while (--i > 0);
+    }
+
+    if (--env->unkD0 == 0)
+    {
+        if (env->unkC0.IsSet())
+        {
+            env->unkC0.SetUnset();
+            env->unkD4 = 0;
+        }
+    }
+
+    if (isOrigTargetValid)
+        env->SetTarget(poriginalTarget);
+    else
+        env->SetInvalidTarget(poriginalTarget);
+
+    if (verboseAction)
+        log.LogAction("\n");
+}
+
 // FUNCTION: 0x00930C50
 void GASEnvironment::SetTarget(GFxASCharacter *targetArg)
 {
@@ -2546,10 +4675,14 @@ static bool GAS_IsRelativePathToken(GASStringContext *scArg, const GASString &at
             scArg->GetBuiltin(GASBuiltin__parent).CompareBuiltIn_CaseCheck(athComponentArg, scArg->IsCaseSensitive()));
 }
 
-bool GASEnvironment::FindVariable(const GASString &athArg, GASValue *resultArg,
-                                  const GTL::garray<GASWithStackEntry> *withStackArg, GFxASCharacter **plastTargetArg,
-                                  GASValue *ownerArg, bool onlyTargetsArg, GASString *varNameArg) const
+// 0x0093D340 (checked as FUN_0093D340 in GASEnvironment.cpp)
+bool GASEnvironment::FindVariable(const GetVarParams *paramsArg, bool onlyTargetsArg, GASString *varNameArg) const
 {
+    const GASString &athArg = *paramsArg->pVarName;
+    GASValue *resultArg = paramsArg->pResult;
+    const GTL::garray<GASWithStackEntry> *withStackArg = paramsArg->pWithStack;
+    GFxASCharacter **plastTargetArg = paramsArg->ppLastTarget;
+    GASValue *ownerArg = paramsArg->pOwner;
     if (athArg.IsEmpty())
     {
         if (resultArg)
@@ -3392,8 +5525,13 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00982910 GASValue::IsPrimitive
 
 // FUNCTION: 0x0091F910 GASString::~GASString
-// FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
 
 // FUNCTION: 0x00910170 GFxLoadProcess::GetStream
 // FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 // FUNCTION: 0x0092FD00 GFxActionLogger::IsVerboseActionErrors
+
+// LocallyDeclaredFuncs is a ghash<GASFunctionObject *, int> (its setter 0x009387C0 writes three-word entries);
+// the pointer set with cached hashes that 0x00972830 searches is instantiated here.
+// FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
+template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunctionObject *>(GASFunctionObject *const &,
+                                                                                             size_t) const;
