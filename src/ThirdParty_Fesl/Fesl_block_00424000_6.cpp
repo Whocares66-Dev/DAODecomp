@@ -1,371 +1,55 @@
 #include <string.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0041CB10.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00422640.h"
+#include "TransactorImpl.h"
 
-void FUN_004226B0();
-typedef void(__thiscall *ReleaseResource)(void *, int);
-
-extern "C" int __cdecl printf(const char *format, ...);
-
-struct FeslLog
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void __cdecl Print(void *p, const char *msg);
-};
-
-extern Fesl::Allocator *DAT_00C1D9E0;
-extern FeslLog *DAT_00C1D9E8;
-
-namespace DirtySDK
-{
-void Base64Encode(unsigned int len, const char *in, char *out);
-}
-
-struct FeslObj
-{
-    void FUN_004248C0(int a, char *buf, unsigned int size);
-    void FUN_004249C0(int a, const char *in, unsigned int len);
-};
-
-// Base64-encodes a buffer into a temporary allocation and passes it on.
-
-struct FeslPart
-{
-    void *unk0;
-    void *unk4;
-    int unk8;
-    char unkC;
-};
-struct FeslObject
-{
-    int unk0, unk4;
-    short unk8, unkA;
-    int unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28;
-    char unk2C;
-    char pad2D[3];
-    FeslPart part;
-    FeslObject &FUN_0041F8D0(const FeslObject &);
-};
-struct FeslList
-{
-    int count, first, last;
-};
-struct FeslOwner
-{
-    char pad0[0x33c4];
-    FeslList list;
-    int FUN_00424F10(const FeslObject &);
-};
-struct FeslData;
-void __fastcall FUN_0041F960(FeslData *);
-void *__fastcall FUN_00420DC0(int *, char, unsigned);
-extern "C" unsigned __cdecl strlen(const char *);
-extern "C" char *__cdecl strncpy(char *, const char *, unsigned);
-
-// Allocates a list object and copies a null-terminated string into it.
-
-struct Node
-{
-    Node *left, *right, *parent;
-    unsigned char color;
-};
-Node *FUN_00421160(Node *, Node *);
-Node *FUN_004211B0(Node *, Node *);
-// Removes a node from a red-black tree and rebalances it.
-
-class TagFieldOwner
-{
-  public:
-    int FUN_0041FC40(const char *key);
-};
-
-namespace DirtySDK
-{
-void __cdecl TagFieldGetString(int field, char *buffer, int size, const char *fallback);
-}
-
-struct FeslEntry
-{
-    int unk0;
-    const char *unk4;
-};
-
-extern FeslEntry *PTR_PTR_00bf1094[];
-
-__forceinline bool ReadTxn(TagFieldOwner *owner, int *buffer)
-{
-    int field = owner->FUN_0041FC40("TXN");
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<char *>(buffer), 32, "");
-        return true;
-    }
-    return false;
-}
-
-// Finds the entry whose name matches the TXN field.
-
-struct ClockVtable
-{
-    void *unk0;
-    void *unk4;
-    unsigned(__thiscall *unk8)(void *);
-};
-
-extern struct
-{
-    ClockVtable *unk0;
-} DAT_00BF1DD4;
-
-namespace DirtySDK
-{
-struct ProtoAriesRef;
-struct ProtoAries;
-
-int ProtoAriesConnect(ProtoAriesRef *, const char *host, unsigned ip, int port);
-void ProtoAriesSecure(ProtoAries *, int enabled);
-} // namespace DirtySDK
-
-static __forceinline int Connect(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *session)
-{
-    return DirtySDK::ProtoAriesConnect(session, "fesl.ea.com", ip, port);
-}
-
-struct FeslAddress
-{
-    int unk0;
-    unsigned ip;
-    unsigned short port;
-};
-
-struct FeslContext
-{
-    int unk0;
-    int unk4;
-    DirtySDK::ProtoAriesRef *proto;
-    unsigned connectTime;
-
-    int FUN_00426B10(FeslAddress *address, bool secure);
-};
-
-// Starts the Aries connection and enables security if requested.
-
-struct Receiver
-{
-    int pad0[6];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-};
-
-extern const char *DAT_00BF185C;
-extern const char DAT_00AE31D8[];
-extern const char DAT_00AE2EF0[];
-extern const char DAT_00AE3AEC[];
-extern const char DAT_00AE3AE4[];
-extern const char DAT_00ADFF52[];
-
-// Forwards a transaction and its reason/message fields to the receiver.
-
-struct Obj
-{
-    int pad[6];
-    int unk18;
-    void FUN_0041fe20();
-    void FUN_00424690(const char *, void *);
-};
-extern void *DAT_00bf1880;
-
-struct FeslTxn
-{
-    int pad[6];
-    int unk18;
-    void FUN_0041fe20();
-    void FUN_00424690(const char *, int);
-};
-extern int DAT_00BF1850;
-
+// The FESL system-transaction handler (vftable 0x00AE3A20, built by 0x00427400).
 struct FUN_00427090
 {
     void Call(void *value);
 };
 
-// Forwards one callback argument to FUN_00427090 on the other.
-
-class FeslLogger
-{
-  public:
-    virtual void f0();
-    virtual char enabled(int, int, int);
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void log(int, const char *, const char *, const char *, const char *);
-};
-extern FeslLogger *PTR_DAT_00bf1dec;
-class FeslAssert
-{
-  public:
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void output(const char *);
-    int unk4;
-    void(__cdecl *unk8)(const char *, const char *, int);
-    int FUN_00427630(const char *, const char *, int);
-};
-class FeslStatic
-{
-  public:
-    virtual ~FeslStatic();
-};
-__forceinline FeslLogger *logger()
-{
-    static FeslStatic s;
-    return PTR_DAT_00bf1dec;
-}
-// Formats and reports an assertion, then invokes the optional callback.
-
-struct ServiceHubImpl;
-struct HostentT;
-struct Entry;
-typedef void(__cdecl *Callback)(Entry *, int, int);
-
-struct CallbackPayload
-{
-    void *context;
-    unsigned char bytes[16];
-
-    __forceinline CallbackPayload() throw()
-    {
-        memset(bytes, 0, sizeof(bytes));
-    }
-};
-struct Callbacks
-{
-    Callback callback;
-    CallbackPayload payload;
-    __forceinline void clear()
-    {
-        callback = 0;
-        payload.context = 0;
-        memset(payload.bytes, 0, sizeof(payload.bytes));
-    }
-};
-struct Entry
-{
-    Callbacks callbacks;
-    int port;
-    HostentT *lookup;
-
-    __forceinline Entry() throw()
-    {
-        callbacks.clear();
-        port = 0;
-        lookup = 0;
-    }
-};
-
-struct Path
-{
-    char components[3][33];
-    void FUN_00422E30(const char *path) throw();
-};
-
-// The two interfaces also appear in the destructor at 0x00428380.
-struct __declspec(novtable) FeslBaseA
-{
-    virtual ~FeslBaseA() throw();
-};
-struct FeslBaseB
-{
-    virtual ~FeslBaseB() throw();
-    virtual void idle(unsigned) = 0;
-};
-
-struct FUN_00427EC0 : FeslBaseA, FeslBaseB
-{
-    virtual ~FUN_00427EC0() throw();
-    virtual void idle(unsigned);
-
-    Entry entries[4];
-    int count;
-    ServiceHubImpl *hub;
-    char host90[64];
-    char hostD0[64];
-    int port110, port114;
-    Path path;
-
-    FUN_00427EC0(ServiceHubImpl *);
-};
-
-// Initializes the hub's four hostname lookup slots, default hosts, ports and
-// path.
-
-// From src/ThirdParty_Fesl/0x00424F10_FUN_00424F10.cpp
 // FUNCTION: 0x00424F10
-int FeslOwner::FUN_00424F10(const FeslObject &other)
+int TransactorImpl::FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other)
 {
-    const char *src = *(const char **)((const char *)&other + 0xc);
-    unsigned length = strlen(src) + 1;
-    FeslObject *result = (FeslObject *)FUN_00420DC0((int *)&list, 0, length + 0x40);
-    result->FUN_0041F8D0(other);
-    char *dest = (char *)result + 0x40;
-    FUN_0041F960((FeslData *)result);
-    *(char **)((char *)result + 0xc) = dest;
-    *(int *)((char *)result + 0x38) = 1;
-    strncpy(dest, *(const char **)((const char *)&other + 0xc), length);
+    unsigned length = strlen(other.GetData()) + 1;
+    Fesl::FeslUnknown_0041F960 *copy =
+        static_cast<Fesl::FeslUnknown_0041F960 *>(list.Append(length + sizeof(Fesl::FeslUnknown_0041F960)));
+    *copy = other;
+    char *text = reinterpret_cast<char *>(copy + 1);
+    copy->AttachBuffer(text);
+    strncpy(text, other.GetData(), length);
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00426F60_FUN_00426F60.cpp
 // FUNCTION: 0x00426F60
-void __fastcall FUN_00426F60(int *p)
+Fesl::FeslUnknown_00422640::~FeslUnknown_00422640()
 {
-    if (p[0x15])
-        ((ReleaseResource)&FUN_004226B0)((void *)p[0x15], 1);
-    p[1] = 0;
-    p[0] = 0;
-    p[0xe] = 0;
-    p[0xf] = 0;
-    p[0x14] = 0;
-    p[0x15] = 0;
-    p[0x13] = 0;
-    p[8] = 0;
-    p[9] = 0;
-    memset(p + 10, 0, 16);
-    p[2] = 0;
-    p[3] = 0;
-    memset(p + 4, 0, 16);
-    p[0x16] = 0;
+    Reset();
 }
 
-// From src/ThirdParty_Fesl/0x00427480_FUN_00427480.cpp
 // FUNCTION: 0x00427480
 void __cdecl FUN_00427480(void *value, FUN_00427090 *context)
 {
     context->Call(value);
 }
 
-// From src/ThirdParty_Fesl/0x00427630_FUN_00427630.cpp
+// Formats and reports an assertion, then invokes the optional callback.
 // FUNCTION: 0x00427630
-int FeslAssert::FUN_00427630(const char *a, const char *b, int c)
+int Fesl::Debug::vf18(const char *expr, const char *file, int line)
 {
     int buffer[96];
-    sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", a, b, (long)c);
-    output((char *)buffer);
-    if (logger()->enabled(6, 0, 0))
+    sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", expr, file, (long)line);
+    Write((char *)buffer);
+    if (FeslUnknown_0041CB10::GetInstance()->vf04(6, 0, 0))
     {
-        logger()->log(c, "", b, a, a);
+        FeslUnknown_0041CB10::GetInstance()->vf18(line, reinterpret_cast<int>(""), reinterpret_cast<int>(file),
+                                                  reinterpret_cast<int>(expr), reinterpret_cast<int>(expr));
     }
-    if (unk8)
-        unk8(a, b, c);
+    if (flushCallback)
+        reinterpret_cast<void(__cdecl *)(const char *, const char *, int)>(flushCallback)(expr, file, line);
     return 0;
 }

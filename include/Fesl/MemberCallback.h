@@ -30,6 +30,13 @@ struct MemberCallback
         storage.plain = callback;
     }
 
+    __forceinline void Clear()
+    {
+        dispatch = 0;
+        receiver = 0;
+        memset(storage.words, 0, sizeof(storage.words));
+    }
+
     __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;
@@ -42,6 +49,12 @@ struct MemberCallback
 
     template <class Receiver, class Context>
     __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    {
+        Init(FUN_00431FA0, owner, &callback, sizeof(callback));
+    }
+
+    template <class Receiver>
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, int))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
