@@ -1469,8 +1469,8 @@ void CSCommandHandler::Initialize()
     int i = 0;
     do
     {
-        *(int *)((char *)startHandlers + i) = 0;
-        *(int *)((char *)endHandlers + i) = 0;
+        *(int *)((int)startHandlers + i) = 0;
+        *(int *)((int)endHandlers + i) = 0;
         i = i + 4;
     } while (i < 0xac);
     startHandlers[1] = &CSCommandHandler::AttackStart;
