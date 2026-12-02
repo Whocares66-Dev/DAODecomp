@@ -3,7 +3,7 @@
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
-double __cdecl __wtof(const wchar_t *s);
+extern "C" double __cdecl _wtof(const wchar_t *s);
 
 int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
 
@@ -19,7 +19,7 @@ void Renderer::FBFloat32Resource::SetAttribute(const wchar_t *name, const wchar_
     const wchar_t *nm = name;
     if (_wcsicmp(nm, L"value") == 0)
     {
-        float v = (float)__wtof(value);
+        float v = (float)_wtof(value);
         this->value = v;
         float d = rangeMin - rangeMax;
         if (fabsf(d) > 9.999999974752427e-07f)

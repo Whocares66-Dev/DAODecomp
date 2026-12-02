@@ -1,7 +1,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 
-int __cdecl __vsnprintf_s(char *dst, size_t size, size_t maxCount, const char *format, va_list args);
+extern "C" int __cdecl _vsnprintf_s(char *dst, size_t size, size_t maxCount, const char *format, va_list args);
 
 // Formatted write into a fixed buffer: vsnprintf_s with the buffer size as the
 // maximum count.
@@ -11,7 +11,7 @@ int FUN_004B5940(char *buf, size_t size, const char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
-    int result = __vsnprintf_s(buf, size, size, fmt, args);
+    int result = _vsnprintf_s(buf, size, size, fmt, args);
     va_end(args);
     return result;
 }
@@ -32,23 +32,23 @@ void TiXmlElement::SetAttribute(const char *name, int value)
     SetAttribute(name, buf);
 }
 
-int __cdecl FUN_008E5652(int);
+extern "C" int __cdecl isalpha(int);
 
 // From src/ThirdParty_TinyXML/0x004B7120_FUN_004B7120.cpp
 // FUNCTION: 0x004B7120
 int __cdecl FUN_004B7120(unsigned char param_1, int param_2)
 {
     if (param_1 < 0x7f)
-        return FUN_008E5652(param_1);
+        return isalpha(param_1);
     return 1;
 }
 
-int __cdecl FUN_008E5930(int);
+extern "C" int __cdecl isalnum(int);
 // From src/ThirdParty_TinyXML/0x004B7140_FUN_004B7140.cpp
 // FUNCTION: 0x004B7140
 int FUN_004B7140(unsigned char param_1, int param_2)
 {
     if (param_1 < 0x7f)
-        return FUN_008E5930(param_1);
+        return isalnum(param_1);
     return 1;
 }

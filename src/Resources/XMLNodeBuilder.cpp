@@ -3,7 +3,7 @@
 
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 #include "ECMemory/ECMemory.h"
 

@@ -8,7 +8,7 @@ extern const unsigned int DAT_00B58DFC;
 
 extern const unsigned int DAT_00B58E08;
 
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 // From src/Network/0x00A42EF0_CNetLayerBufferPage_CNetLayerBufferPage.cpp
 // FUNCTION: 0x00A42EF0

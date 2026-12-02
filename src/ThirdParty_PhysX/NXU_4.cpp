@@ -8,7 +8,7 @@ namespace NXU
 {
 bool StringToEnum(char *name, int *value);
 }
-int _stricmp(const char *a, const char *b);
+extern "C" int _stricmp(const char *a, const char *b);
 
 namespace NXU
 {

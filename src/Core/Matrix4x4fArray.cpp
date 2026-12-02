@@ -5,7 +5,7 @@ namespace Stub
 void NoOp(void *self);
 }
 
-void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void (*dtor)(void *));
+void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
 namespace ECMemory
 {
@@ -30,7 +30,7 @@ void Math::Matrix4x4fArray::Clear()
     if (this->data != 0)
     {
         unsigned int *base = (unsigned int *)((char *)this->data - 4);
-        __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
+        __ehvec_dtor(this->data, 0x40, base[0], (void(__thiscall *)(void *))Stub::NoOp);
         ::operator delete((void *)base);
     }
     this->data = 0;
@@ -56,7 +56,7 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
         if (this->data != 0)
         {
             unsigned int *base = (unsigned int *)((char *)this->data - 4);
-            __ehvec_dtor(this->data, 0x40, base[0], Stub::NoOp);
+            __ehvec_dtor(this->data, 0x40, base[0], (void(__thiscall *)(void *))Stub::NoOp);
             ::operator delete((void *)base);
         }
         this->count = count;

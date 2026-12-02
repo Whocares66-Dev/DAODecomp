@@ -3,7 +3,7 @@
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 
-size_t mbstowcs(wchar_t *dest, const char *src, size_t count);
+extern "C" size_t mbstowcs(wchar_t *dest, const char *src, size_t count);
 
 // From src/World/0x00469470_Renderer_EclipseUmbraServices_error.cpp
 // FUNCTION: 0x00469470
