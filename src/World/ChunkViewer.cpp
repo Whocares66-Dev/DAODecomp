@@ -12,7 +12,7 @@ void EC::ChunkViewer::DecideRoomState(void *layout, void *room, void *outState)
     }
     if (room != 0 && d != 0 && active)
     {
-        d->Decide(static_cast<Layout *>(layout), reinterpret_cast<int>(this), static_cast<Chunk *>(room),
+        d->Decide(static_cast<Layout *>(layout), this, static_cast<Chunk *>(room),
                   static_cast<int *>(outState));
         return;
     }
