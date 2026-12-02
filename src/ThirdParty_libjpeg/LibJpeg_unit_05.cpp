@@ -49,14 +49,6 @@ static void emit_marker_Helper(jpeg_compress_struct *cinfo, int mark)
     emit_byte(cinfo, mark);
 }
 
-// From src/ThirdParty_libjpeg/0x009FC2B0_FUN_009FC2B0.cpp
-// FUNCTION: 0x009FC2B0
-static void emit_2bytes(jpeg_compress_struct *cinfo, int value)
-{
-    emit_byte(cinfo, (value >> 8) & 0xFF);
-    emit_byte(cinfo, value & 0xFF);
-}
-
 void emit_dri_Helper(jpeg_compress_struct *cinfo)
 {
     emit_marker_Helper(cinfo, 0xDD);

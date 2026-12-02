@@ -19,50 +19,6 @@ static int read_buf(z_streamp stream, Bytef *dest, unsigned capacity)
     return count;
 }
 
-// Refills the deflate window, sliding both position tables when it wraps.
-// From src/ThirdParty_zlib/0x0083BF70_FUN_0083BF70.cpp
-// FUNCTION: 0x0083BF70
-static void fill_window(deflate_state *s)
-{
-    unsigned width = s->w_size;
-    do
-    {
-        unsigned available = s->window_size - s->lookahead - s->strstart;
-        if (s->strstart >= width + MAX_DIST(s))
-        {
-            memcpy(s->window, s->window + width, width);
-            s->match_start -= width;
-            s->strstart -= width;
-            s->block_start -= width;
-
-            unsigned count = s->hash_size;
-            Posf *pos = s->head + count;
-            do
-            {
-                unsigned old = *--pos;
-                *pos = static_cast<Pos>(old >= width ? old - width : 0);
-            } while (--count);
-            count = width;
-            pos = s->prev + count;
-            do
-            {
-                unsigned old = *--pos;
-                *pos = static_cast<Pos>(old >= width ? old - width : 0);
-            } while (--count);
-            available += width;
-        }
-        if (!s->strm->avail_in)
-            return;
-
-        s->lookahead += read_buf(s->strm, s->window + s->strstart + s->lookahead, available);
-        if (s->lookahead >= MIN_MATCH)
-        {
-            s->ins_h = s->window[s->strstart];
-            s->ins_h = ((s->ins_h << s->hash_shift) ^ s->window[s->strstart + 1]) & s->hash_mask;
-        }
-    } while (s->lookahead < MIN_LOOKAHEAD && s->strm->avail_in);
-}
-
 void flush_pending(z_streamp stream);
 static __forceinline void flush_stored(deflate_state *s, int final)
 {
@@ -127,28 +83,6 @@ static unsigned bi_reverse(unsigned code, int len)
         code >>= 1, res <<= 1;
     } while (--len > 0);
     return res >> 1;
-}
-
-// From src/ThirdParty_zlib/0x0083F960_gen_codes.cpp
-// FUNCTION: 0x0083F960
-static void gen_codes(ush *tree, int max_code, ush *bl_count)
-{
-    ush next_code[MAX_BITS + 1];
-    ush code = 0;
-    int bits;
-    int n;
-
-    for (bits = 1; bits <= MAX_BITS; bits++)
-    {
-        next_code[bits] = code = (ush)((code + bl_count[bits - 1]) << 1);
-    }
-    for (n = 0; n <= max_code; n++)
-    {
-        int len = tree[n * 2 + 1];
-        if (len == 0)
-            continue;
-        tree[n * 2] = (ush)bi_reverse(next_code[len]++, len);
-    }
 }
 
 void build_tree_caller(ush *tree, int max_code, ush *bl_count)

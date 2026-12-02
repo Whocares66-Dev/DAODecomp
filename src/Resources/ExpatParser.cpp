@@ -5,13 +5,15 @@
 #include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-int __cdecl XML_Parse(void *parser, const char *s, int len, int isFinal);
-int __cdecl XML_GetErrorCode(void *parser);
-int __cdecl XML_GetCurrentLineNumber(void *parser);
-const wchar_t *__cdecl XML_ErrorString(int code);
-__declspec(nothrow) void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
-
-void __cdecl XML_ParserFree(void *parser);
+extern "C"
+{
+    int __cdecl XML_Parse(void *parser, const char *s, int len, int isFinal);
+    int __cdecl XML_GetErrorCode(void *parser);
+    int __cdecl XML_GetCurrentLineNumber(void *parser);
+    const wchar_t *__cdecl XML_ErrorString(int code);
+    __declspec(nothrow) void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
+    void __cdecl XML_ParserFree(void *parser);
+}
 
 template <> __forceinline ECBase::ECDynArray<XMLParser3000::XMLNodeBuilder *>::~ECDynArray()
 {

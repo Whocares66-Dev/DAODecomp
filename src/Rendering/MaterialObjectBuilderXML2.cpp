@@ -8,10 +8,13 @@
 #include "Graphics/MaterialObject.h"
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-void __cdecl XML_SetUserData(void *, void *);
-void __cdecl XML_SetElementHandler(void *, void *, void *);
-void __cdecl XML_SetCharacterDataHandler(void *, void *);
-bool __cdecl XML_ParserReset(void *, void *);
+extern "C"
+{
+    void __cdecl XML_SetUserData(void *, void *);
+    void __cdecl XML_SetElementHandler(void *, void *, void *);
+    void __cdecl XML_SetCharacterDataHandler(void *, void *);
+    bool __cdecl XML_ParserReset(void *, void *);
+}
 namespace Core
 {
 class WideIostream

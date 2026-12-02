@@ -32,15 +32,3 @@ TiXmlDocument::~TiXmlDocument() throw()
 {
 }
 
-// From src/ThirdParty_TinyXML/0x004B6460_FUN_004B6460.cpp
-// FUNCTION: 0x004B6460
-NXU::TiXmlDocument *NXU::TiXmlDocument::Clone()
-{
-    NXU::TiXmlDocument *clone = new NXU::TiXmlDocument();
-    if (!clone)
-    {
-        return 0;
-    }
-    this->CopyTo(clone);
-    return clone;
-}
