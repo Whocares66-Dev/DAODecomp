@@ -205,6 +205,13 @@ bool LockerManager::WriteChunk(void *transfer, int count)
     return false;
 }
 
+struct LockerTransferCounters
+{
+    char pad0[0x28cc];
+    int received;
+    int total;
+};
+
 // FUNCTION: 0x00491A40
 void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned char show)
 {
@@ -216,7 +223,8 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
             GUI::GUICommunityFeatures *obj = static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38));
             if (obj != 0)
             {
-                float v = (float)*(int *)((char *)transfer + 0x28cc) / (float)*(int *)((char *)transfer + 0x28d0);
+                float v = (float)static_cast<LockerTransferCounters *>(transfer)->received /
+                          (float)static_cast<LockerTransferCounters *>(transfer)->total;
                 obj->attr144.Set(v);
             }
         }
