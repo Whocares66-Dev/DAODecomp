@@ -7,26 +7,6 @@
 #include "CCArea.h"
 #include "CCModule.h"
 
-// FUNCTION: 0x007C4A10
-float __cdecl GameModes::DistanceToFocus2D(void *position)
-{
-    float result = 0.0f;
-    if (g_clientExoApp != 0)
-    {
-        GameModeController *gm = g_clientExoApp->gameModeController;
-        if (gm != 0)
-        {
-            CameraControllerExplore *cam = gm->cameraController;
-            if (cam != 0)
-            {
-                result = Math::Vector4f::Distance2D(static_cast<const Math::Vector4f *>(position),
-                                                    &reinterpret_cast<const Math::Vector4f &>(cam->GetFocus()));
-            }
-        }
-    }
-    return result;
-}
-
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template <> void std::vector<void *>::_Tidy() throw();
 

@@ -224,21 +224,6 @@ void EffectsHolder::RemoveSyncEffects()
     RemoveMatchingEffects(&filter, false);
 }
 
-// From src/Game/0x007C4A60_EffectsHolder_ShouldStartEffectVisual.cpp
-// FUNCTION: 0x007C4A60
-unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(void *effect, void *target)
-{
-    if (((EffectObject *)effect)->state == 1)
-    {
-        int r = ((EffectTarget *)target)->GetTargetState();
-        if (r > 2)
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 // From src/Game/0x00A64630_EffectsHolder_HasEffectListField.cpp
 // FUNCTION: 0x00A64630
 bool EffectsHolder::HasEffectListField(void *saveStruct)
