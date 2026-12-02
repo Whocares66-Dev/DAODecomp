@@ -287,6 +287,9 @@ GASObject::GASObject(GASEnvironment *penv) : pWatchpoints(0), ArePropertiesSet(f
 
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
 
+// FUNCTION: 0x0099C960 GASStringHash<GASObject::Watchpoint>::find_CaseInsensitive
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseInsensitive(const GASString &);
+
 // Sets a raw member property on GASObject, handling special __proto__,
 // __resolve, and _listeners properties.
 // FUNCTION: 0x0099D040

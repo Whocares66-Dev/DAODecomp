@@ -137,6 +137,37 @@ void GASObjectProto::ValueOf(const GASFnCall &fn)
     fn.Result->SetAsObjectInterface(fn.ThisPtr);
 }
 
+// FUNCTION: 0x0099CDA0
+void GASObjectProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        const GASValue &arg = fn.Arg(0);
+        GASValue result;
+        if (arg.IsNumber())
+            result = GASValue(arg.ToNumber(fn.Env));
+        else if (arg.IsBoolean())
+            result = GASValue(arg.ToBool(fn.Env));
+        else if (arg.IsString())
+            result = GASValue(arg.ToString(fn.Env));
+        else if (arg.IsObject() || arg.IsCharacter())
+            result = arg;
+        if (!result.IsUndefined())
+        {
+            *fn.Result = result;
+            return;
+        }
+    }
+    GPtr<GASObject> obj;
+    if (fn.ThisPtr)
+        obj = static_cast<GASObject *>(fn.ThisPtr);
+    else
+        obj = *new GASObject(fn.Env);
+    GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Object);
+    obj->Set_constructor(fn.Env->GetSC(), ctor);
+    fn.Result->SetAsObject(obj);
+}
+
 // FUNCTION: 0x0099DD30
 GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASObject>(sc, prototype, constructor)
