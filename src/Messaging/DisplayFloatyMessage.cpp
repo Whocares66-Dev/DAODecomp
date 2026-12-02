@@ -1,18 +1,5 @@
 #include "DisplayFloatyMessage.h"
-
-class Stream
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7(void *p);
-    virtual void Slot8(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From
 // src/Messaging/0x0064F5D0_DisplayFloatyMessage_DisplayFloatyMessage_FromArgs.cpp
@@ -71,12 +58,12 @@ void DisplayFloatyMessage::InitType()
 // FUNCTION: 0x0064F6F0
 void DisplayFloatyMessage::Read(void *stream)
 {
-    Stream *s = (Stream *)stream;
-    s->Slot8(&this->objectId);
-    s->Slot5(&this->text);
-    s->Slot8(&this->style);
-    s->Slot8(&this->colour);
-    s->Slot7(&this->duration);
+    Messages::DataStream *s = static_cast<Messages::DataStream *>(stream);
+    s->ReadUInt32(&this->objectId);
+    s->ReadString(&this->text);
+    s->ReadUInt32(&this->style);
+    s->ReadUInt32(&this->colour);
+    s->ReadFloat(&this->duration);
 }
 
 // From

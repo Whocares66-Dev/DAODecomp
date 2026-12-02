@@ -46,7 +46,7 @@ void GFxValueDataStream::ReadBool(void *out)
 {
     if (index < count)
     {
-        *(unsigned char *)out = *(unsigned char *)(values + index * 0x10 + 8);
+        *(unsigned char *)out = *(unsigned char *)&entries[index].value;
         index = index + 1;
     }
 }
@@ -59,7 +59,7 @@ void Messages::GFxValueDataStream::ReadUInt8(void *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        double v = *(double *)((char *)this->entries + i * 16 + 8);
+        double v = this->entries[i].value;
         *(unsigned char *)out = (unsigned char)(int)v;
         this->index = this->index + 1;
     }
@@ -120,7 +120,7 @@ void GFxValueDataStream::ReadFloat(void *out)
     unsigned int i = index;
     if (i < count)
     {
-        *(float *)out = (float)*(double *)((char *)values + i * 16 + 8);
+        *(float *)out = (float)entries[i].value;
         index = index + 1;
     }
 }

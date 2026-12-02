@@ -9,10 +9,10 @@ template <> void std::vector<Messages::Observer *>::_Tidy() throw();
 
 namespace Core
 {
-struct Vector : std::vector<Messages::Observer *>
+struct ObserverVector : std::vector<Messages::Observer *>
 {
-    Vector(unsigned int count);
-    Vector(const Vector &source);
+    ObserverVector(unsigned int count);
+    ObserverVector(const ObserverVector &source);
     template <class T> void VectorRemoveValue(T *value);
     template <class T> int VectorIndexOf(T *value);
     template <class T> void push_back(T *value);
@@ -51,11 +51,11 @@ struct Vector : std::vector<Messages::Observer *>
 // FUNCTION: 0x004C4E40
 Messages::Observable::~Observable()
 {
-    Core::Vector *&observers = (Core::Vector *&)this->observers;
+    Core::ObserverVector *&observers = (Core::ObserverVector *&)this->observers;
     if (observers != 0)
     {
         unsigned int i = 0;
-        Core::Vector *v;
+        Core::ObserverVector *v;
         for (;;)
         {
             v = observers;
@@ -73,7 +73,7 @@ Messages::Observable::~Observable()
 // FUNCTION: 0x004C4F10
 void Messages::Observable::RemoveObserver(void *observer)
 {
-    Core::Vector *v = (Core::Vector *)this->observers;
+    Core::ObserverVector *v = (Core::ObserverVector *)this->observers;
     if (v != 0)
     {
         v->VectorRemoveValue<void *>(&observer);
@@ -84,10 +84,10 @@ void Messages::Observable::RemoveObserver(void *observer)
 // FUNCTION: 0x004C4F30
 void Messages::Observable::NotifyObservers(void *arg)
 {
-    Core::Vector *observers = (Core::Vector *)this->observers;
+    Core::ObserverVector *observers = (Core::ObserverVector *)this->observers;
     if (observers != 0)
     {
-        Core::Vector list(*observers);
+        Core::ObserverVector list(*observers);
         for (unsigned int i = 0; i != list.count(); ++i)
         {
             list.atOrDefault(i)->OnNotify(arg);
@@ -101,12 +101,12 @@ void Messages::Observable::AddObserver(void *observer)
 {
     if (observer != 0)
     {
-        Core::Vector *&observers = (Core::Vector *&)this->observers;
+        Core::ObserverVector *&observers = (Core::ObserverVector *&)this->observers;
         if (observers == 0)
         {
-            observers = new Core::Vector(0);
+            observers = new Core::ObserverVector(0);
         }
-        Core::Vector *v = (Core::Vector *)this->observers;
+        Core::ObserverVector *v = (Core::ObserverVector *)this->observers;
         if (v->VectorIndexOf<void *>(&observer) == -1)
         {
             v->push_back<void *>(&observer);
