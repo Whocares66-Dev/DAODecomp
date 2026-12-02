@@ -1,9 +1,14 @@
 #pragma once
 
+#include "Fesl/Allocator.h"
 #include "Fesl/DomainPartition.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/FeslUnknown_004231A0.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace DirtySDK
 {
@@ -36,7 +41,18 @@ class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_004
     virtual int GetOverridePort() const;                          // 0x00423E40
     virtual DomainPartition *GetDomainPartition();                // 0x00428190
     virtual void SetDomainPartition(const DomainPartition &path); // 0x004281A0
-    virtual void vf04(int value);
+    virtual void vf04(int value);                                 // 0x00428290: finishes completed lookups
+
+    // The scalar deleting destructor (0x00428380) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
 
   private:
     struct Entry

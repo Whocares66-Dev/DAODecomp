@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR-
 
 #include "Fesl/FeslUnknown_00427EC0.h"
 #include "Fesl/Allocator.h"
@@ -126,8 +126,16 @@ int FeslUnknown_00427EC0::Lookup(const char *host, int port, const Callbacks &ca
     return -1;
 }
 
-// Unregisters the listener base from the hub while lookups are outstanding;
-// inlined into the deleting destructor 0x00428380.
+__forceinline FeslUnknown_004231A0::~FeslUnknown_004231A0()
+{
+}
+
+__forceinline FeslUnknown_0041D440::~FeslUnknown_0041D440()
+{
+}
+
+// Unregisters the listener base from the hub while lookups are outstanding.
+// FUNCTION: 0x00428380 Fesl::FeslUnknown_00427EC0::`scalar deleting destructor'
 FeslUnknown_00427EC0::~FeslUnknown_00427EC0()
 {
     if (count > 0)
