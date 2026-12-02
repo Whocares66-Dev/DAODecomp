@@ -1,3 +1,4 @@
+// TOOLCHAIN: rtm
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #define WINSOCK_API_LINKAGE
 #include <winsock2.h>

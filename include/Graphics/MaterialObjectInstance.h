@@ -25,7 +25,9 @@ class MaterialObject;
 class MaterialSemantic;
 class MaterialParameterBlock;
 class MaterialPass;
-class ParameterRequest;
+class MaterialParam;
+// ResolveParameters creates requests with the MaterialParam factories.
+typedef MaterialParam ParameterRequest;
 class MaterialObjectInstance : public IMemoryFootprint
 {
   public:

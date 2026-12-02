@@ -20,6 +20,10 @@
 #include "OnlineFeatures.h"
 #include "SmartData/Attribute.h"
 #include "World.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ICamera.h"
+#include "Graphics/ISceneInstance.h"
+#include <Math/Plane.h>
 
 #include <math.h>
 #include <windows.h>
@@ -37,6 +41,13 @@ template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::v
 
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+// Inline here: the ground plane below is destroyed with no call; only the unwind
+// funclet reaches the out-of-line copy 0x00451CA0.
+inline Math::Plane::~Plane()
+{
+}
 
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
@@ -795,6 +806,117 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
         }
     }
     return false;
+}
+
+static __forceinline void ClearXYZ(Math::Vector4f &value)
+{
+    value.x = 0.0f;
+    value.y = 0.0f;
+    value.z = 0.0f;
+}
+
+static __forceinline void ScaleXYZ(Math::Vector4f &to, const Math::Vector4f &from, float s)
+{
+    to.x = from.x * s;
+    to.y = from.y * s;
+    to.z = from.z * s;
+}
+
+static __forceinline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
+{
+    dst->v = _mm_add_ps(delta, dst->v);
+}
+
+// The candidate offset is a temporary bound to this reference. A named local
+// passed by address cannot share the mouse-hit slot (it follows the plane's EH
+// region); the temporary can, which gives the original frame.
+static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCObject *target,
+                                        CameraControllerExplore::PartyMembers *party, const Math::Vector4f &offset)
+{
+    return controller->PartyInView(target, party, const_cast<Math::Vector4f *>(&offset)) &&
+           controller->PanClearsLevel(&offset);
+}
+
+// FUNCTION: 0x007703F0
+void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *target, PartyMembers *party)
+{
+    static float s_arrowPanSpeed = 20.0f;
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    if (camera == 0)
+        return;
+
+    Math::Vector4f drag;
+    Math::Vector4f pan;
+    drag.x = dragPanOffset.x;
+    drag.y = dragPanOffset.y;
+    drag.z = dragPanOffset.z;
+    pan.x = panOffset.x;
+    pan.y = panOffset.y;
+    pan.z = panOffset.z;
+
+    if (input->x != 0 || input->y != 0)
+    {
+        if (input->directional)
+        {
+            double speed = s_arrowPanSpeed * dt;
+            Math::Vector4f right;
+            ScaleXYZ(right, flatRight, (float)(speed * input->x));
+            Math::Vector4f forward;
+            ScaleXYZ(forward, flatForward, (float)(speed * input->y));
+            pan.v = _mm_add_ps(_mm_add_ps(right.v, forward.v), pan.v);
+        }
+        else
+        {
+            int mouse[2];
+            Input::Get()->AxisPair(mouse, 0x2b);
+            Math::Vector4f mouseNear;
+            Math::Vector4f mouseFar;
+            Math::Vector4f anchorNear;
+            Math::Vector4f anchorFar;
+            ClearXYZ(mouseNear);
+            ClearXYZ(mouseFar);
+            camera->UnprojectScreenPoint(mouse[0], mouse[1], &mouseNear, &mouseFar);
+            int coordinate = panDragAnchor.x;
+            if (coordinate == s_noPanDragPoint.x && (coordinate = panDragAnchor.y) == s_noPanDragPoint.y)
+            {
+                panDragAnchor.x = mouse[0] - input->x;
+                panDragAnchor.y = mouse[1] - input->y;
+            }
+            ClearXYZ(anchorNear);
+            ClearXYZ(anchorFar);
+            camera->UnprojectScreenPoint(panDragAnchor.x, panDragAnchor.y, &anchorNear, &anchorFar);
+            Math::Vector4f mouseHit(0.0f, 0.0f, 0.0f);
+            Math::Vector4f anchorHit(0.0f, 0.0f, 0.0f);
+            Math::Plane ground(reinterpret_cast<const Math::Vector3 *>(&focus),
+                               reinterpret_cast<const Math::Vector3 *>(Vector3::UnitZ()));
+            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&mouseNear),
+                                    reinterpret_cast<const Math::Vector3 *>(&mouseFar),
+                                    reinterpret_cast<Math::Vector3 *>(&mouseHit), false);
+            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&anchorNear),
+                                    reinterpret_cast<const Math::Vector3 *>(&anchorFar),
+                                    reinterpret_cast<Math::Vector3 *>(&anchorHit), false);
+            drag.v = _mm_sub_ps(anchorHit.v, mouseHit.v);
+        }
+    }
+
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(targetLastPosition.v, target->position.v);
+    delta.z = 0.0f;
+    pan.v = _mm_add_ps(delta.v, pan.v);
+    if (PanOffsetFits(this, target, party, Math::Vector4f(_mm_add_ps(drag.v, pan.v))))
+    {
+        dragPanOffset.v = drag.v;
+        panOffset.v = pan.v;
+    }
+    else
+    {
+        int mouse[2];
+        Input::Get()->AxisPair(mouse, 0x2b);
+        panDragAnchor.x = mouse[0];
+        panDragAnchor.y = mouse[1];
+        AddToVector4f(&panOffset, dragPanOffset.v);
+        ClearXYZ(dragPanOffset);
+    }
 }
 
 // FUNCTION: 0x007709B0

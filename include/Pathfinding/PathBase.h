@@ -20,7 +20,7 @@ class PathBase
     int abstractRouteIndex;                  // +0x2C
     int smoothedThroughIndex;                // +0x30
     int collapseEndIndex;                    // +0x34
-    volatile float tailLength;               // +0x38
+    float tailLength;                        // +0x38
     int cornersCutThroughIndex;              // +0x3C
     int cornerPassCount;                     // +0x40
     int smoothingStartIndex;                 // +0x44

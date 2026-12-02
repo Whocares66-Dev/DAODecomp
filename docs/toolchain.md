@@ -32,6 +32,11 @@ Unpacking:
 
 About the game: the GOG and Steam executables strip the Rich header, but the EA executable preserves it (`linker 8.0`; `904` `Utc1400_CPP` + `295` `Utc1400_C` + `66` VS2005 + `20` MASM 8.0 objects at build `50727`, plus `1` VC7.1 C / `3` MASM 7.1 / `27` Implib 7.1 at build `4035` from the DirectX 9 SDK and `3` VS2005 pre-RTM objects at `50327`; zero VC6, VC9, or LTCG entries). Our default engine flags are `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`. No unit was compiled `/GL` (see section 5). Why each flag: `CLAUDE.md`, "Toolchain".
 
+### 1a. The RTM compiler (14.00.50727.42) for prebuilt middleware
+
+DirtySDK and AMDMultiGPU were compiled with VC8 RTM, not SP1. Setup, the evidence, and the `// TOOLCHAIN: rtm` per-file
+line are in `BUILD.md` §2.1a; the per-library compiler is in `BUILD.md` §3.
+
 ## 2. The C/C++ runtime: VC 2005 SP1 plus the ATL security update (KB971090)
 
 The game's static runtime (`libcmt.lib`, `libcpmt.lib`) is not the one that shipped with SP1. It is the one from the

@@ -13,7 +13,6 @@
 namespace Graphics
 {
 class MaterialParameterBlock;
-class ParameterRequest;
 class MaterialArtParameter;
 class MaterialParam;
 class MaterialState;
@@ -99,7 +98,7 @@ class MaterialPass : public IMemoryFootprint
     // +0x98: the parameter requests MaterialObjectInstance::ApplyPassParameters
     // 0x004F3340 walks (ECDynArray::GetRange 0x005D2480 on pass+0x98, each
     // element handed to ProvideParameter)
-    ECBase::ECDynArray<ParameterRequest *> parameterRequests;
+    ECBase::ECDynArray<MaterialParam *> parameterRequests;
     ECBase::ECDynArray<MaterialParam *> fieldA8; // +0xA8
     ECBase::ECDynArray<MaterialParam *> fieldB8; // +0xB8
     ECBase::ECDynArray<MaterialParam *> fieldC8; // +0xC8

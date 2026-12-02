@@ -11,6 +11,23 @@
 #include "ItemFilterBuybackSellback.h"
 #include "ItemFilterCrafting.h"
 #include <new>
+#include "CClientOptions.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCParty.h"
+#include "Inventory.h"
+#include "ItemIteratorHandle.h"
+#include <algorithm>
+
+template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
+template __declspec(noinline) void std::vector<CCItem *>::_Tidy();
+extern CClientOptions *g_ClientOptions;
+
+template <class T, template <class> class L, template <class> class S, class N>
+inline __declspec(noinline) T SmartData::Attribute<T, L, S, N>::Get() throw()
+{
+    return this->value;
+}
 
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
 typedef Map<int, ItemFilter *>::Tree FilterEntries;
@@ -229,6 +246,89 @@ FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &
 FilteredGroupedItemView::~FilteredGroupedItemView()
 {
     filters.entries.clear();
+}
+
+static __forceinline bool IsKnownRecipe(CCItem *item)
+{
+    if (item && item->baseItemId.Get() == 108 && g_clientExoApp->GetParty() && g_clientExoApp->GetParty()->inventory)
+    {
+        Inventory *inventory = g_clientExoApp->GetParty()->inventory;
+        return inventory->craftingRecipes.GetValueAddress()->Contains(item->recipeId);
+    }
+    return false;
+}
+
+// FUNCTION: 0x007FB570
+void FilteredGroupedItemView::Refresh(ItemLocation *loc)
+{
+    if (!loc)
+        loc = itemSource;
+    entries.Clear(false);
+    entries.ReserveIfAboveSize(loc->ItemLocation::GetItemCount());
+    bool disableGrouping = g_ClientOptions->debugOptions.disableItemGrouping.Get();
+    unsigned int previousGroup = 0;
+    CCCreatureStats *stats = 0;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (creature)
+        stats = creature->GetStats();
+    ECBase::ECDynArray<CCItem *> items(0);
+    items.ReserveIfAboveSize(loc->ItemLocation::GetItemCount());
+    for (ItemIteratorHandle it(loc); it.IsValid();)
+    {
+        CCItem *current = it.handle ? it.handle->Current() : 0;
+        if ((!activeFilter || activeFilter->Accept(current)) && !IsKnownRecipe(current))
+        {
+            items.push_back(it.handle ? it.handle->Current() : 0);
+        }
+        if (it.handle)
+            it.handle->Next();
+    }
+    for (unsigned i = 0; i < items.size(); ++i)
+    {
+        unsigned int index = items.size() - i - 1;
+        CCItem *item = items[index];
+        unsigned int group = item->stackingGroupId.Get();
+        do
+        {
+            if (group != 0 && group == previousGroup && !disableGrouping)
+            {
+                Entry &entry = entries[entries.InlineSize() - 1];
+                entry.groupSize += 1;
+                if (item->newlyAcquired.Get())
+                {
+                    Entry &groupedEntry = entries[entries.InlineSize() - 1];
+                    CCItem *other = g_clientExoApp->GetItemById(groupedEntry.item.Get());
+                    if (other)
+                        other->newlyAcquired.Set(true);
+                }
+                break;
+            }
+            unsigned int id = item->CGameObject_data.Get();
+            entries.push_back(Entry(id, 1));
+            previousGroup = group;
+        } while (false);
+        if (stats)
+        {
+            SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
+                entries[entries.InlineSize() - 1].unk78;
+            int ability = item->abilityId.Get();
+            destination.Set(static_cast<AbilityInstance *>(
+                stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
+        }
+        else
+        {
+            entries[entries.InlineSize() - 1].unk78.Set(0);
+        }
+    }
+    switch (loc->GetSortMode())
+    {
+    case 0:
+        std::sort(std::_Checked_base(entries.begin()), std::_Checked_base(entries.end()), EntryOrder());
+        break;
+    case 1:
+        std::sort(std::_Checked_base(entries.begin()), std::_Checked_base(entries.end()), EntryNameLess());
+        break;
+    }
 }
 
 // FUNCTION: 0x007FBB20

@@ -734,7 +734,7 @@ template <> void FxArray<FxLinkFn *>::Reserve(unsigned length)
     ReserveWordArray(*this, length);
 }
 
-template <> void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
 }

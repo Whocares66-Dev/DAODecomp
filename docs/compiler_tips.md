@@ -190,4 +190,24 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
   - At `0x10B10930`, call-crossing live ranges subtract `3` for named locals (`SYM_AUTO`, `kind` `3..6`) vs **`6`** for compiler temporaries (`$T`, e.g., ternary initializer lists like `: data(!n ? 0 : FxAlloc(...))`), deferring `$T` below `t` on the coloring stack (`0x00A08E60` `63 -> 0`).
   - `SplitWebRegion` (`0x10B15D50`) is hard-gated on `fgBlockCount >= 100` (`0x64`), and `0x10B19ED0` (`BiteWeb`) only splits single-definition (`defs == 1`) webs.
 - **Post-RA cross-jumping (`0x10B307E0` / `0x10B30D90`) & `regasg.c` modulo-3 scratch cursor** (`CVirtualMachine::RunScriptChunk` 0x00A301B0): `c2.dll` walks incoming branch lists bottom-to-top, requiring `> 20` B for partial-block merges and matching 1-instruction merges; a separate `case` block (`> 20` B) stays present during register allocation (advancing `regasg.c`'s function-wide modulo-3 `{EAX,ECX,EDX}` cursor at `[0x10D0F854]`) before post-RA cross-jumping merges it completely (`0x00A301B0` `3,196 -> 0` diff bytes).
-- **Pre-VC8-SP1 (`14.00.50727.42` RTM) vendor static libraries** (`DirtySDK` & `AMDMultiGPU` `AtiMultiGPU.lib`): `c2.dll` SP1 `P2\x86\mdmisc.c!0x10C57820` rewrites `mov reg, imm` into 3B `lea reg, [known_reg + disp8]` whenever `/Og` knows a live register's constant value; neither `dirty.lib` nor `AtiMultiGPU.lib` in `DAOrigins.exe` has this SP1 peephole.
+- **Pre-VC8-SP1 (`14.00.50727.42` RTM) vendor static libraries** (`DirtySDK` & `AMDMultiGPU` `AtiMultiGPU.lib`, now built with `// TOOLCHAIN: rtm`, see `BUILD.md` §2.1a): `c2.dll` SP1 `P2\x86\mdmisc.c!0x10C57820` rewrites `mov reg, imm` into 3B `lea reg, [known_reg + disp8]` whenever `/Og` knows a live register's constant value; neither `dirty.lib` nor `AtiMultiGPU.lib` in `DAOrigins.exe` has this SP1 peephole.
+
+## Allocator and ordering rules decoded from c2.dll (2026-12-01)
+
+Details and per-function examples: `dev/2026-12-01-fable-wave.md`.
+
+- **Commutative operand order** (x87 and integer): the canonicaliser (`0x10B26860`) sorts operands by key
+  `SU<<24 | count<<16 | hash16`; a named symbol hashes as index*32 mod 2048, a temp as n mod 1024; `[ptr]` keeps the
+  pointer index mod 8 (named) / mod 4 (temp); `[ptr+const]` has SU 1. The larger key is loaded first. Indices come
+  in blocks of 32 per record kind from one per-function counter; inline params/locals reuse a LIFO free list. A struct
+  member used as a scalar is a separate "piece": early when accessed directly (or offset 0 through an inlined
+  reference), late otherwise. Levers: which access path reads a member, declaration order, case order in a switch.
+- **Live-range splitting**: pressure markers (live regs + candidate + temps + max(defs,uses), call = 3 defs, >= 7 or 6
+  with an ebp frame); per-candidate mode under 3 candidates or 100 blocks, else group mode, where a block joins its
+  first predecessor's group if that leaves a free register. Lever: nested ifs vs `&&` reorder predecessors without
+  changing instructions. The register pick penalises registers a neighbour prefers (copy and add/lea tuples).
+- **Stack packing**: size, then IL reference count (taken before scheduling/tail merge); ties by who reaches its count
+  first; buckets joined newest-first. A named address-taken local after an EH region never shares a slot with
+  earlier ones, a compiler temporary (const-ref argument, `&T(expr)`) can.
+- **Code deleted after colouring still counts**: a repeated range test in a checked accessor or a duplicated loop latch
+  adds priority/references without bytes. Declaring a loop counter in its `for` raises its priority.

@@ -39,6 +39,9 @@ namespace Graphics
 {
 class Material;
 class MaterialArtParameter;
+class MaterialParam;
+// ResolveParameters creates requests with the MaterialParam factories.
+typedef MaterialParam ParameterRequest;
 class Texture;
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint
 {
@@ -82,7 +85,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter *> &params);        // 0x005028C0
     bool ApplyMaterialDefaults();                                                       // 0x00502BB0
     void SetVector4ArrayParameter(void *name, void *array);                             // 0x00502770
-    void ProvideParameter(class ParameterRequest *request,
+    void ProvideParameter(ParameterRequest *request,
                           void *passBlock); // 0x004FF7A0
                                             // (MaterialObjectInstance::ApplyPassParameters
                                             // 0x004F33AF)

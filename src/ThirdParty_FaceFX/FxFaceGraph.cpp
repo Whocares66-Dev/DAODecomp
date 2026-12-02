@@ -88,7 +88,7 @@ void FxFaceGraphNodeGroup::Clear()
     nodes.capacity = 0;
 }
 
-template <> void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
 {
     FxPushBackPointer(*this, value);
 }

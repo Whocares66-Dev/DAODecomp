@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxClass.h"
 #include <intrin.h>
 #include "OC3Ent/Face/FxArchive.h"
@@ -18,6 +19,67 @@ namespace OC3Ent
 {
 namespace Face
 {
+
+template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template <class T> static __forceinline void ReserveWordArray(FxArray<T> &array, unsigned length)
+{
+    if (length > array.capacity)
+    {
+        struct
+        {
+            T *storage;
+            unsigned copied;
+        } copy;
+        T *&storage = copy.storage;
+        if (!length)
+            storage = 0;
+        else
+            storage = static_cast<T *>(FxAlloc(length * sizeof(*storage)));
+        unsigned &i = copy.copied;
+        i = 0;
+        for (; i < array.count; ++i)
+        {
+            T *destination = storage + i;
+            if (destination)
+                *destination = array.data[i];
+        }
+        T *oldData = array.data;
+        array.data = storage;
+        unsigned oldCapacity = array.capacity;
+        array.capacity = length;
+        _ReadWriteBarrier();
+        array.count = i;
+        FxFree(oldData, oldCapacity * sizeof(*storage));
+    }
+}
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
+{
+    FxPushBackPointer(*this, value);
+}
+
+extern FxClass *DAT_00C4BDB0;
+FxClass *CreateFxFaceGraphNodeClass();
+static __forceinline FxClass *GetNodeClass()
+{
+    if (!DAT_00C4BDB0)
+        DAT_00C4BDB0 = CreateFxFaceGraphNodeClass();
+    return DAT_00C4BDB0;
+}
+
+extern void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *);
+extern void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *);
 
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
@@ -315,8 +377,7 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode &
 // FUNCTION: 0x00A1B7E0
 FxCompiledFaceGraphNode::FxCompiledFaceGraphNode()
     : nodeType(-1), name(FxName::NullName), nodeMin(0.0f), oneOverNodeMin(0.0f), nodeMax(0.0f), oneOverNodeMax(0.0f),
-      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(),
-      properties(0)
+      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(), properties(0)
 {
 }
 
@@ -337,7 +398,7 @@ FxArchive &FUN_00A1B870(FxArchive &archive, FxCompiledFaceGraphNode &node)
 }
 
 // FUNCTION: 0x00A1B900
-FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash()
+inline FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash()
 {
     FUN_00A1B690();
 }
@@ -418,6 +479,112 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *own
         unsigned index = ~0u;
         static_cast<FxCompiledFaceGraph *>(owner)->hash.FUN_00A1A920(n.GetCString(), index);
         links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
+    }
+}
+
+static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
+{
+    return obj->name.GetAsString();
+}
+
+// Compiles a face graph into topologically ordered compiled nodes and a name hash table.
+// FUNCTION: 0x00A1BE80
+void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
+{
+    PTR_NoOp_00C1C084(this, graph);
+    hash.FUN_00A1B690();
+    {
+        FxArray<FxCompiledFaceGraphNode> old;
+        FxSwap(old.data, nodes.data);
+        FxSwap(old.capacity, nodes.capacity);
+        FxSwap(old.count, nodes.count);
+    }
+    {
+        unsigned int numNodes = graph->nodes.count;
+        FxArray<FxFaceGraphNode *> roots;
+        roots.Reserve(numNodes);
+
+        FxClass *beginKey = GetNodeClass();
+        FxFaceGraphNode **begin;
+        if (beginKey != GetNodeClass())
+        {
+            int idx = graph->FUN_00A15690(beginKey);
+            if (idx != -1)
+                begin = graph->entries.data[idx].nodes.data;
+            else
+                begin = graph->nodes.data + graph->nodes.count;
+        }
+        else
+        {
+            begin = graph->nodes.data;
+        }
+
+        FxClass *endKey = GetNodeClass();
+        FxFaceGraphNode **end;
+        if (endKey != GetNodeClass())
+        {
+            int idx = graph->FUN_00A15690(endKey);
+            if (idx != -1)
+            {
+                FxArray<FxFaceGraphNode *> &groupNodes = graph->entries.data[idx].nodes;
+                end = groupNodes.data + groupNodes.count;
+            }
+            else
+            {
+                end = graph->nodes.data + graph->nodes.count;
+            }
+        }
+        else
+        {
+            end = graph->nodes.data + graph->nodes.count;
+        }
+
+        for (; begin != end; ++begin)
+        {
+            if ((*begin)->nodes.count == 0)
+            {
+                FxFaceGraphNode *node = *begin;
+                roots.PushBack(node);
+            }
+        }
+
+        nodes.Reserve(numNodes);
+
+        for (unsigned int i = 0; i < roots.count; ++i)
+        {
+            if (roots.data[i]->links.count == 0)
+            {
+                nodes.PushBack(FxCompiledFaceGraphNode(roots.data[i], this));
+                unsigned index;
+                const unsigned found = ~0u;
+                index = nodes.Length() + found;
+                FxFaceGraphNode *entry = roots.data[i];
+                hash.FUN_00A16010(entry->name.GetAsString().c_str(), index);
+            }
+        }
+
+        for (numNodes = 0; numNodes < roots.count; ++numNodes)
+        {
+            FxArray<FxFaceGraphNode *> ordered;
+            FxCompiledFaceGraphHash seen;
+            FUN_00A1B540(roots.data[numNodes], &ordered, &seen);
+            unsigned int orderedCount = ordered.count;
+            for (unsigned int j = 0; j < orderedCount; ++j)
+            {
+                FxName &name = ordered[j]->name;
+                unsigned index = ~0u;
+                hash.FUN_00A1A920(name.GetCString(), index);
+                const unsigned found = index;
+                if (found == static_cast<unsigned int>(-1))
+                {
+                    nodes.PushBack(FxCompiledFaceGraphNode(ordered.data[j], this));
+                    index = nodes.Length() + found;
+                    hash.FUN_00A16010(NodeGetNameAsString(ordered[j]).c_str(), index);
+                }
+            }
+        }
+
+        PTR_NoOp_00C1C088(this, graph);
     }
 }
 

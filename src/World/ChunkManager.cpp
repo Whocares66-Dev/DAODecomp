@@ -10,6 +10,7 @@
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
+#include "ECBase/ECStaticArray.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "Stub.h"
@@ -896,6 +897,62 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     }
     liveAtmosphere.unk84 = 1;
     areaAtmosphere.operator=(&liveAtmosphere);
+}
+
+// FUNCTION: 0x005D0950
+void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
+{
+    typedef ECBase::ECStaticArray<unsigned int> Subset;
+    Gff4::ListReader list;
+    {
+        Gff4::TemplateView view;
+        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0xed8));
+    }
+    if (!list.first)
+        return;
+    const unsigned int subsetCount = *list.first;
+    if (!subsetCount)
+        return;
+
+    unsigned int indexCount;
+    {
+        unsigned int fallback = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xeda);
+        indexCount = reader->ReadDword(field, &fallback);
+    }
+    // The subset table and all its light indices share one allocation.
+    const unsigned int bytes = subsetCount * sizeof(Subset) + indexCount * sizeof(unsigned int);
+    // VC8 reuses the incoming pointer slot for the allocation after the last root read.
+    reader = static_cast<Gff4::StructReader *>(::operator new(bytes));
+    Subset *subsets = reinterpret_cast<Subset *>(reader);
+    unsigned int *nextIndex = reinterpret_cast<unsigned int *>(subsets + subsetCount);
+    for (unsigned int i = 0; i < subsetCount; ++i)
+    {
+        Gff4::StructReader element = list.GetStructElement(i);
+        Gff4::TemplateView view;
+        Gff4::StructReader::ListPointer listRef;
+        element.MakeListReader(&listRef, element.GetTemplateView(&view)->FindFieldById(0xed9));
+        const char *base = listRef.data;
+        const unsigned int offset = listRef.offset;
+        const unsigned int count =
+            base && offset != 0xffffffffu ? *reinterpret_cast<const unsigned int *>(offset + base) : 0;
+        Subset &subset = subsets[i];
+        subset.count = count;
+        if (count == 0)
+        {
+            subset.data = 0;
+            continue;
+        }
+        subset.data = nextIndex;
+        // The values follow the list's own count word.
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            *nextIndex++ = Gff4::ReadDwordAt(listRef.data, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
+        }
+    }
+    p4a0 = reader;
+    p4a4 = subsetCount;
 }
 
 // FUNCTION: 0x005D0C80

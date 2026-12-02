@@ -1,3 +1,4 @@
+// TOOLCHAIN: rtm
 #include <winsock2.h>
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoUpnp.h"
@@ -211,6 +212,26 @@ static void ProtoUpnpResetRequest(ProtoUpnpRef *ref)
     }
 }
 
+// FUNCTION: 0x0044A690
+static int ProtoUpnpPollResponse(ProtoUpnpRef *ref)
+{
+    ProtoHttpUpdate(ref->http);
+    int res = ProtoHttpRecvAll(ref->http, ref->recvBuf, sizeof(ref->recvBuf));
+    if (res > 0)
+    {
+        ref->idle = 0;
+        ref->reqState = 0;
+        return 1;
+    }
+    if (res < 0)
+    {
+        ref->idle = 0;
+        ref->reqState = 0;
+        return -1;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0044A6E0
 static void ProtoUpnpBeginSoapRequest(ProtoUpnpRef *ref, const char *action)
 {
@@ -259,25 +280,6 @@ static void ProtoUpnpSendSoapRequest(ProtoUpnpRef *ref)
     }
     ProtoUpnpResetRequest(ref);
     ProtoHttpPost(ref->http, ref->services[ref->serviceIdx].controlUrl, ref->bodyBuf, ref->bodyLen, 0);
-}
-
-static int ProtoUpnpPollResponse(ProtoUpnpRef *ref)
-{
-    ProtoHttpUpdate(ref->http);
-    int res = ProtoHttpRecvAll(ref->http, ref->recvBuf, sizeof(ref->recvBuf));
-    if (res > 0)
-    {
-        ref->idle = 0;
-        ref->reqState = 0;
-        return 1;
-    }
-    if (res < 0)
-    {
-        ref->idle = 0;
-        ref->reqState = 0;
-        return -1;
-    }
-    return 0;
 }
 
 // FUNCTION: 0x0044A840

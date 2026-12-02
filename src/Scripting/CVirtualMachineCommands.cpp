@@ -1814,3 +1814,350 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int
     ECBase::ECString ret(tmp);
     return ret;
 }
+
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+
+#include "CVirtualMachineCommands.h"
+#include "CGameObject.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CDataArrays.h"
+#include "CScriptLocation.h"
+#include "CScriptEvent.h"
+#include "CGameEffect.h"
+#include "Command.h"
+#include "LocString.h"
+#undef GetObject
+
+using ECBase::ECString;
+
+static __forceinline void DescribeName(ECString *out, CGameObject *object)
+{
+    if (object->AsObject())
+    {
+        *out = reinterpret_cast<CCObject *>(object->AsObject())->tagText;
+    }
+    else if (object->objectType == 4)
+    {
+        *out = reinterpret_cast<CCArea *>(object->AsArea())->tag;
+    }
+    else if (object->objectType == 3)
+    {
+        *out = reinterpret_cast<CCModule *>(object->AsModule())->tag;
+    }
+}
+static __forceinline Vector3f GetPosition(const CScriptLocation &location)
+{
+    return location.position;
+}
+
+static __forceinline const float &Component(const Vector3f &position, unsigned index)
+{
+    return position.simd.m128_f32[index];
+}
+
+static __forceinline int EventType(const CScriptEvent &source)
+{
+    return source.type;
+}
+static __forceinline unsigned Creator(const CScriptEvent &source)
+{
+    return source.creator;
+}
+static __forceinline int AreaId(const CScriptLocation &source)
+{
+    return source.area;
+}
+static __forceinline CDataArrays *Parameters(const Command &source)
+{
+    return source.data;
+}
+static __forceinline int EffectType(const CGameEffect &source)
+{
+    return source.effectType;
+}
+static __forceinline int Duration(const CGameEffect &source)
+{
+    return source.duration;
+}
+
+// The object id of a game effect by index. The out-of-range side repeats the
+// range test before it falls back to the default slot (the repeat emits no
+// code, but the compiler only keeps the loop index in ebx with it present).
+static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned> &objects, unsigned index)
+{
+    if (index < objects.InlineSize())
+        return objects.CheckedAt(index);
+    if (index < objects.InlineSize())
+        _invalid_parameter_noinfo();
+    return ECBase::ECDynArray<unsigned>::s_default;
+}
+
+template <class T>
+static __forceinline void DescribeNumericFields(ECBase::ECDynArray<T> *fields, const wchar_t *labelFormat,
+                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+{
+    for (unsigned index = 0; index < fields->size(); ++index)
+    {
+        ECString *label = new ECString;
+        ECString *value = new ECString;
+        ECString::Format(label, labelFormat, index);
+        ECString::Format(value, valueFormat, (*fields)[index]);
+        labels[*count] = label;
+        values[*count] = value;
+        ++*count;
+    }
+}
+
+static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, void **labels,
+                                               void **values)
+{
+    for (unsigned index = 0; index < fields->size(); ++index)
+    {
+        ECString *label = new ECString;
+        ECString *value = new ECString;
+        ECString::Format(label, L"String %d", index);
+        *value = (*fields)[index];
+        labels[*count] = label;
+        values[*count] = value;
+        ++*count;
+    }
+}
+// FUNCTION: 0x00666F10
+void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, void **outLabel,
+                                                           void **outValue)
+{
+    ECString *label;
+    ECString *value;
+    unsigned i;
+    if (!structure)
+    {
+        *status = 0;
+        return;
+    }
+    if (type == 0)
+    {
+        CScriptEvent *data = static_cast<CScriptEvent *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Event Type");
+        ECString::Format(value, L"%d", EventType(*data));
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        CGameObject *creator = g_clientExoApp->GetGameObjectById(Creator(*data));
+        if (creator)
+            DescribeName(value, creator);
+        else
+            value->Assign(L"OBJECT_INVALID");
+        ECString::Format(label, L"Creator");
+        outLabel[1] = label;
+        outValue[1] = value;
+        *status = 2;
+        for (i = 0; i < data->integers->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Integer %d", i);
+            ECString::Format(value, L"%d", data->GetInteger(i));
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->floats->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Float %d", i);
+            ECString::Format(value, L"%f", (double)data->GetFloat(i));
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->strings->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"String %d", i);
+            *value = *data->GetString(i);
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->objects->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Object %d", i);
+            CClientExoApp *app = g_clientExoApp;
+            unsigned objectId = data->GetObject(i);
+            CGameObject *object = app->GetGameObjectById(objectId);
+            if (object)
+                DescribeName(value, object);
+            else
+                *value = "OBJECT_INVALID";
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+    }
+    else if (type == 1)
+    {
+        CScriptLocation *location = static_cast<CScriptLocation *>(structure);
+        *status = 2;
+        value = new ECString;
+        label = new ECString;
+        ECString::Format(label, L"Area");
+        CCArea *area = g_clientExoApp->GetAreaById(AreaId(*location));
+        if (area)
+            *value = *area->areaName.GetText();
+        else
+            ECString::Format(value, L"OBJECT_INVALID");
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Position");
+        ECString::Format(value, L"{%f,%f,%f}", Component(GetPosition(*location), 0),
+                         Component(GetPosition(*location), 1), Component(GetPosition(*location), 2));
+        outLabel[1] = label;
+        outValue[1] = value;
+    }
+    else if (type == 2)
+    {
+        Command *command = static_cast<Command *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Command Id");
+        ECString::Format(value, L"%d", static_cast<unsigned>(command->type));
+        *outLabel = label;
+        *outValue = value;
+        *status = 1;
+        if (Parameters(*command) && Parameters(*command)->integers)
+            DescribeNumericFields(Parameters(*command)->integers, L"Integer %d", L"%d", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->floats)
+            DescribeNumericFields(Parameters(*command)->floats, L"Float %d", L"%f", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->flags)
+            DescribeNumericFields(Parameters(*command)->flags, L"Bool %d", L"%d", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->strings)
+            DescribeStringFields(Parameters(*command)->strings, status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->objects)
+        {
+            ECBase::ECDynArray<unsigned> *array = Parameters(*command)->objects;
+            for (i = 0; i < array->size(); ++i)
+            {
+                label = new ECString;
+                value = new ECString;
+                ECString::Format(label, L"Object %d", i);
+                CGameObject *object = g_clientExoApp->GetGameObjectById((*array)[i]);
+                if (object)
+                    DescribeName(value, object);
+                else
+                    *value = "OBJECT_INVALID";
+                outLabel[*status] = label;
+                outValue[*status] = value;
+                ++*status;
+            }
+        }
+    }
+    else if (type == 3)
+    {
+        CGameEffect *data = static_cast<CGameEffect *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Type");
+        ECString::Format(value, L"%d", EffectType(*data));
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Duration Type");
+        int durationType = data->durationType;
+        switch (durationType)
+        {
+        case 1:
+            ECString::Format(value, L"DURATION_TYPE_INSTANT");
+            break;
+        case 2:
+            ECString::Format(value, L"DURATION_TYPE_TEMPORARY");
+            break;
+        case 3:
+            ECString::Format(value, L"DURATION_TYPE_PERMANENT");
+            break;
+        case 4:
+            ECString::Format(value, L"DURATION_TYPE_EQUIPPED");
+            break;
+        case 5:
+            ECString::Format(value, L"DURATION_TYPE_INNATE");
+            break;
+        default:
+            ECString::Format(value, L"%d", durationType);
+            break;
+        }
+        outLabel[1] = label;
+        outValue[1] = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Subtype");
+        ECString::Format(value, L"SUBTYPE_INVALID");
+        outLabel[2] = label;
+        outValue[2] = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Duration Time");
+        ECString::Format(value, L"%d", Duration(*data));
+        outLabel[3] = label;
+        outValue[3] = value;
+        *status = 4;
+        if (data->integers)
+            DescribeNumericFields(data->integers, L"Integer %d", L"%d", status, outLabel, outValue);
+        if (data->floats)
+            DescribeNumericFields(data->floats, L"Float %d", L"%f", status, outLabel, outValue);
+        if (data->CDataArrays::flags)
+            DescribeNumericFields(data->CDataArrays::flags, L"Bool %d", L"%d", status, outLabel, outValue);
+        if (data->strings)
+            DescribeStringFields(data->strings, status, outLabel, outValue);
+        if (data->objects)
+        {
+            ECBase::ECDynArray<unsigned> *array = data->objects;
+            for (i = 0; i < array->size(); ++i)
+            {
+                label = new ECString;
+                value = new ECString;
+                ECString::Format(label, L"Object %d", i);
+                CGameObject *object = g_clientExoApp->GetGameObjectById(EffectObjectId(*array, i));
+                if (object)
+                    DescribeName(value, object);
+                else
+                    *value = "OBJECT_INVALID";
+                outLabel[*status] = label;
+                outValue[*status] = value;
+                ++*status;
+            }
+        }
+    }
+    else if (type == 4)
+    {
+        *status = 1;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Item Property!");
+        ECString::Format(value, L"To Be Defined");
+        *outLabel = label;
+        *outValue = value;
+    }
+    else if (type == 5)
+    {
+        *status = 1;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Player Number");
+        ECString::Format(value, L"%d", reinterpret_cast<int>(structure));
+        *outLabel = label;
+        *outValue = value;
+    }
+}

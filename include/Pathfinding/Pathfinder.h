@@ -18,8 +18,10 @@ class Pathfinder
     Pathfinder();  // 0x00A4E3A0
     ~Pathfinder(); // 0x00A4E120
     int ShouldCollapseTail(Path *pathSearch,
-                           Path **pathSearchHolder); // 0x00A4BA70
-    bool IsObtuseTurn(float *a, float *b, float *c); // 0x00A4BB00
+                           Path **pathSearchHolder);                   // 0x00A4BA70
+    bool IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3); // 0x00A4BAA0
+    int IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);  // 0x00A4C140
+    int IsObtuseTurn(float *a, float *b, float *c);                    // 0x00A4BB00
     bool CanWalkStraight(const float *from, const float *to, char flagA,
                          char ignoreCounter); // 0x00A4BB80
     bool CanWalkStraight(void *, void *, char, char);
@@ -31,7 +33,7 @@ class Pathfinder
     bool NeedsSmoothing(Path *state, Path **holder);                 // 0x00A4C520
     int CanCornerPass(Path *state, Path **holder);                   // 0x00A4C580
     int CollapseTail(Path *state, Path **holder);                    // 0x00A4C5E0
-    void AppendCellPath(Path *state, Path *path, ECBase::ECDynArray<unsigned int> &cells, int cut,
+    void AppendCellPath(Path *state, Path *path, std::vector<unsigned int> &cells, int cut,
                         bool firstLeg);              // 0x00A4C630
     int Smooth(Path *path, int first, int last);     // 0x00A4C790
     void ComputeTailLength(Path *state, Path *path); // 0x00A4C8A0

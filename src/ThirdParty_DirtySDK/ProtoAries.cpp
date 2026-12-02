@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
+// TOOLCHAIN: rtm
+#include <winsock2.h>
 #include "DirtySDK/ProtoAries.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoAriesSecure.h"
@@ -23,16 +26,16 @@ struct ProtoAriesRef
     int lprt;
     char name[64];
     int state;
-    int unk64;
+    unsigned int unk64;
     int recvMax;
     int sendLen;
     int sendOff;
     int sendMax;
     unsigned char *sendBuf;
-    unsigned int recvLen;
+    int recvLen;
     int received;
     unsigned char *recvBuf;
-    char pad88[12];
+    unsigned char recvHdr[12];
     short secure;
     short sendTicket;
     unsigned int key[21];
@@ -153,6 +156,225 @@ int ProtoAriesClose(ProtoAriesRef *param)
 void ProtoAriesSecure(ProtoAriesRef *proto, int value)
 {
     proto->secure = value == 1;
+}
+
+static __forceinline void WriteBE32(unsigned char *p, unsigned int v)
+{
+    p[3] = (unsigned char)v;
+    p[2] = (unsigned char)(v >> 8);
+    p[1] = (unsigned char)(v >> 16);
+    p[0] = (unsigned char)(v >> 24);
+}
+
+static __forceinline void WriteHeader12(unsigned char *p, unsigned int type, unsigned int stat)
+{
+    const unsigned char statusLow = (unsigned char)stat;
+    const unsigned char statusHigh = (unsigned char)(stat >> 24);
+    const unsigned char statusMidHigh = (unsigned char)(stat >> 16);
+    const unsigned char statusMidLow = (unsigned char)(stat >> 8);
+    WriteBE32(p, type);
+    p[7] = statusLow;
+    p[6] = statusMidLow;
+    p[5] = statusMidHigh;
+    p[4] = statusHigh;
+    p[10] = 0;
+    p[9] = 0;
+    p[8] = 0;
+    p[11] = 12;
+}
+
+// FUNCTION: 0x00446280
+void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
+{
+    int res;
+    unsigned int storage[sizeof(sockaddr_in) / sizeof(unsigned int)];
+    sockaddr_in &addr = reinterpret_cast<sockaddr_in &>(storage);
+
+    if (ref->state == 3 && ref->ssl == 0)
+    {
+        unsigned char *p = ref->recvBuf;
+        ref->recvLen = 12;
+        ref->received = 12;
+        WriteHeader12(p, 0xffffffff, 0xfefefefe);
+        ref->state = 4;
+    }
+
+    if (ref->state == 4 && ref->sendLen > 0)
+    {
+        ref->state = 2;
+        ref->unk64 = 0;
+    }
+
+    if (ref->state == 1)
+    {
+        res = sizeof(addr);
+        ProtoSSLRef *ssl = ProtoSSLAccept(ref->ssl, 0, &addr, &res);
+        if (ssl == 0)
+        {
+            return;
+        }
+        ProtoSSLDestroy(ref->ssl);
+        ref->ssl = ssl;
+        ref->state = 3;
+        ref->sendOff = 0;
+        ref->recvLen = 12;
+        ref->received = 12;
+        unsigned char *p = ref->recvBuf;
+        WriteHeader12(p, 0xffffffff, 0xffffffff);
+    }
+
+    if (ref->state == 2)
+    {
+        if (NetTick() > ref->unk64)
+        {
+            if (ref->ssl != 0)
+            {
+                ProtoSSLDestroy(ref->ssl);
+            }
+            DirtyMemGroupEnter(ref->memGroup);
+            ref->ssl = ProtoSSLCreate();
+            DirtyMemGroupLeave();
+            if (ref->ssl == 0)
+            {
+                return;
+            }
+            if ((int)ProtoSSLConnect(ref->ssl, ref->secure != 0, ref->name, SocketNtohl(ref->addr),
+                                     SocketNtohs(ref->port)) < 0)
+            {
+                return;
+            }
+            ref->unk64 = NetTick() + 30000;
+            ProtoAriesSecureInit(&ref->secureState, 0);
+        }
+
+        if (ref->ssl == 0)
+        {
+            return;
+        }
+
+        ProtoSSLUpdate(ref->ssl);
+        int stat = ProtoSSLStat(ref->ssl, 'stat', 0, 0);
+        if (stat < 0)
+        {
+            ProtoAriesClose(ref);
+            return;
+        }
+        if (stat == 0)
+        {
+            return;
+        }
+
+        if (ref->addr == 0)
+        {
+            ProtoSSLStat(ref->ssl, 'peer', &ref->family, sizeof(addr));
+        }
+        if (ProtoSSLStat(ref->ssl, 'bind', &addr, sizeof(addr)) == 0)
+        {
+            ref->ladr = SocketNtohl(addr.sin_addr.s_addr);
+            ref->lprt = SocketNtohs(addr.sin_port);
+        }
+
+        ref->state = 3;
+        ref->sendOff = 0;
+        ref->recvLen = 12;
+        ref->received = 12;
+        unsigned char *p = ref->recvBuf;
+        WriteHeader12(p, 0xffffffff, 0xffffffff);
+    }
+
+    if (ref->ssl == 0)
+    {
+        return;
+    }
+
+    ProtoSSLUpdate(ref->ssl);
+
+    if (ref->sendLen > 0 && ref->sendOff != ref->sendLen)
+    {
+        res = ProtoSSLSend(ref->ssl, (const char *)ref->sendBuf + ref->sendOff, ref->sendLen - ref->sendOff);
+        if (res < 0)
+        {
+            ProtoSSLDestroy(ref->ssl);
+            ref->ssl = 0;
+            return;
+        }
+        if (res > 0)
+        {
+            ref->sendOff += res;
+        }
+        if (ref->sendOff == ref->sendLen)
+        {
+            ref->sendLen = 0;
+            ref->sendOff = 0;
+        }
+    }
+
+    if (ref->recvLen == 0)
+    {
+        res = ProtoSSLRecv(ref->ssl, (char *)(ref->recvHdr + ref->received), 12 - ref->received);
+        if (res < 0)
+        {
+            ProtoSSLDestroy(ref->ssl);
+            ref->ssl = 0;
+            return;
+        }
+        if (res > 0)
+        {
+            ref->received += res;
+        }
+        if (ref->received == 12)
+        {
+            unsigned char *hdr = ref->recvHdr;
+            ProtoAriesSecureDecrypt(&ref->secureState, hdr, 12);
+            int len = (((((hdr[8] << 8) | hdr[9]) << 8) | hdr[10]) << 8) | hdr[11];
+            ref->recvLen = len;
+            if (len < 12 || len > ref->recvMax)
+            {
+                ProtoSSLDestroy(ref->ssl);
+                ref->ssl = 0;
+                return;
+            }
+            memcpy(ref->recvBuf, hdr, ref->received);
+            if (ref->received == ref->recvLen && ref->sendLen > 0 && ref->sendOff == ref->sendLen)
+            {
+                ref->sendOff = 0;
+                ref->sendLen = 0;
+            }
+        }
+    }
+
+    if (ref->recvLen > 0 && ref->received < ref->recvLen)
+    {
+        res = ProtoSSLRecv(ref->ssl, (char *)(ref->recvBuf + ref->received), ref->recvLen - ref->received);
+        if (res < 0)
+        {
+            ProtoSSLDestroy(ref->ssl);
+            ref->ssl = 0;
+            return;
+        }
+        if (res > 0)
+        {
+            ref->received += res;
+        }
+        if (ref->received == ref->recvLen)
+        {
+            ProtoAriesSecureDecrypt(&ref->secureState, ref->recvBuf + 12, ref->received - 12);
+            if (ProtoAriesSecureVerify(&ref->secureState, ref->recvBuf, ref->recvLen) < 0)
+            {
+                ProtoSSLDestroy(ref->ssl);
+                ref->ssl = 0;
+                return;
+            }
+            int stripped = ProtoAriesSecureStrip(&ref->secureState, ref->recvLen);
+            ref->received = stripped;
+            ref->recvLen = stripped;
+        }
+        if (ref->received == ref->recvLen && ref->sendLen > 0 && ref->sendOff == ref->sendLen)
+        {
+            ref->sendOff = 0;
+            ref->sendLen = 0;
+        }
+    }
 }
 
 // FUNCTION: 0x00446710

@@ -40,7 +40,4 @@ Math::Vector4f *NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f 
                                       const Math::Vector4f *p); // 0x004EED50
 bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1,
                            float *out); // 0x0074BBC0
-float __stdcall AngleToSphereEdgeDegrees(const Math::Vector4f *start, const Math::Vector4f *end,
-                                         const Math::Vector4f *point,
-                                         float distance); // 0x008220D0
 } // namespace Geometry

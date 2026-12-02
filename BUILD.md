@@ -13,6 +13,7 @@ Nothing in `C:\toolchains\` or `third_party/` is committed to git. All commands 
 | Target game binary (`DAOrigins.exe`, GOG 1.05.13263.0) | Configured in `tools/daodb.py` | `DAO_EXE` |
 | Sibling repo `DAOAddressLibrary` | `C:\project\DAOAddressLibrary` | `DAO_ADDRLIB` |
 | Visual C++ 2005 SP1 (`cl` 14.00.50727.762) + Vista SDK | `C:\toolchains\msvc8` | `DAO_MSVC8_ROOT` |
+| Visual C++ 2005 RTM (`cl` 14.00.50727.42), for RTM-built middleware (§2.1a) | `C:\toolchains\msvc8-rtm` | `DAO_MSVC8_RTM_ROOT` |
 | VC++ 2005 SP1 ATL Security Update CRT (KB971090) | `C:\toolchains\msvc8-kb971090` | `DAO_CRT_ROOT` |
 | NVIDIA PhysX SDK 2.8.1 | `C:\toolchains\physx281` | — |
 | DirectX SDK (November 2007) | `C:\toolchains\dxsdk-nov2007` | `DAO_DXSDK_ROOT` |
@@ -45,6 +46,37 @@ None of these packages need to be installed; unpack them into `C:\toolchains\` u
   3. Copy `WinSDKCompiler-x86.msi\VC` → `C:\toolchains\msvc8\VC`.
   4. Copy `Include` and `Lib` from `WinSDKBuild-x86.msi` → `C:\toolchains\msvc8\SDK\`.
   5. Verify: `C:\toolchains\msvc8\VC\Bin\cl.exe` reports `Version 14.00.50727.762 for 80x86`.
+
+### 2.1a Visual C++ 2005 RTM Compiler (for RTM-built middleware)
+
+Some prebuilt middleware libraries were compiled with VC8 **RTM** (`14.00.50727.42`), not SP1: **DirtySDK**
+(`dirty.lib`) and **AMDMultiGPU** (`AtiMultiGPU.lib`); see the table in §3. Rich headers cannot tell RTM from SP1, since
+both are build `50727`, but the code can. SP1's `c2.dll` rewrites `mov reg, imm` into `lea reg, [known_reg + disp]`
+when a register's constant value is known, and these libraries never have that form. Source tuned under SP1 to dodge the
+peephole (swapped branches, extra temporaries, `(char)` casts, `prev + 1` forms) is wrong under RTM; the plain source
+matches.
+
+A unit built this way carries a `// TOOLCHAIN: rtm` line, like `// FLAGS:`. `tools/daocheck.py` (and so
+`job_daocheck.py` and the link build) then compiles it with `C:\toolchains\msvc8-rtm`. Headers, libraries and the
+PDB/linker DLLs are SP1's; only the compiler binaries differ.
+
+- **Source:** Microsoft's offline Visual C++ 2005 Express ISO (no longer on the Download Center), archived at
+  `https://archive.org/download/vs-express-2005/VC.iso`
+  - Size: `485,089,280` bytes
+  - SHA-1: `1ae44e4eaf8c61c3a39e573fd6efd9889e940529`
+- **Unpack (no install):**
+  1. `7z e VC.iso Ixpvc.exe`, then `7z x Ixpvc.exe` → `vcsetup.msi` + `vcsetup1.cab`.
+  2. Copy `C:\toolchains\msvc8` → `C:\toolchains\msvc8-rtm`.
+  3. From `vcsetup1.cab`, extract these files over `C:\toolchains\msvc8-rtm\VC\Bin\`:
+
+     | Cab file | Install as |
+     |---|---|
+     | `FL_cl_exe_____X86.*` | `cl.exe` |
+     | `FL_c1_dll_____X86.*` | `c1.dll` |
+     | `FL_c1xx_dll_67102_____X86.*` | `c1xx.dll` |
+     | `FL_c2_dll_____X86.*` | `c2.dll` |
+     | `FL_clui_dll_95594_ENU_X86.*` | `1033\clui.dll` |
+  4. Verify: all four binaries report file version `14.00.50727.42 (RTM.050727-4200)`.
 
 ### 2.2 Static CRT Libraries — VC++ 2005 SP1 ATL Security Update (KB971090)
 
@@ -87,15 +119,18 @@ The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers matc
 
 **No unit in `DAOrigins.exe` was compiled with `/GL` (LTCG).** All custom register conventions and callee register-preservation effects are intra-TU (per-file VC8 optimizations).
 
-| Scope | Flags | Notes |
-|---|---|---|
-| **Default Engine** (`Game`, `Rendering`, `GUI`, `Core`, etc.) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | `/Ob1` is critical — `/O2` alone over-inlines static helpers |
-| **CRT** (`ThirdParty:CRT`) | `/O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Set via `// FLAGS:` in CRT units |
-| **Scaleform GFx** (`ThirdParty:Scaleform`) | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` | No `/EHsc` |
-| **FESL** (`ThirdParty:Fesl`) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-` | No `/EHsc`, `/GS-`, `/GR-` |
-| **DirtySDK** (`ThirdParty:DirtySDK`) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` | Pure C, `/GS-`, no `/EHsc` |
+| Scope | Compiler | Flags | Notes |
+|---|---|---|---|
+| **Default Engine** (`Game`, `Rendering`, `GUI`, `Core`, etc.) | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | `/Ob1` is critical — `/O2` alone over-inlines static helpers |
+| **CRT** (`ThirdParty:CRT`) | SP1 | `/O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Set via `// FLAGS:` in CRT units |
+| **Scaleform GFx** (`ThirdParty:Scaleform`) | SP1 | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` | No `/EHsc` |
+| **FESL** (`ThirdParty:Fesl`) | SP1 | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-` | No `/EHsc`, `/GS-`, `/GR-`; SP1, not RTM: the exe has SP1-only peepholes at 0x0041DD20, 0x0043E780, 0x0043E900 |
+| **DirtySDK** (`ThirdParty:DirtySDK`) | **RTM** (§2.1a) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` | Pure C, `/GS-`, no `/EHsc`; `// TOOLCHAIN: rtm` |
+| **AMDMultiGPU** (`ThirdParty:AMDMultiGPU`, `AtiMultiGPU.lib`) | **RTM** (§2.1a) | engine default | All 5 functions match under RTM; `// TOOLCHAIN: rtm` |
 
-Per-file overrides live on a `// FLAGS: ...` comment line inside a `.cpp` file.
+Per-file overrides live on comment lines inside a `.cpp` file: `// FLAGS: ...` for switches, `// TOOLCHAIN: rtm` for
+the RTM compiler. Their SP1 matches still match under RTM; a function that only matches under RTM needs the line
+(`lea reg, [reg+imm]` in our build where the exe has `mov reg, imm` is the sign).
 
 ---
 

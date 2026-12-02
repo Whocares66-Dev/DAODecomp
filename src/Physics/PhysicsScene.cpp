@@ -104,18 +104,18 @@ NxVec3 __cdecl ToNxVec3(const ::Vector3 &src);
 NxVec3 __cdecl ToNxVec3(const float *src);
 float *__cdecl ToNxVec3(float *dst, const float *src);
 NxVec3 __cdecl ToNxVec3(const AlignedVec3 &src);
-AlignedVec3 __cdecl ToNxVec3(const NxVec3 &src);
+Vector3f __cdecl ToNxVec3(const NxVec3 &src);
 NxVec3 __cdecl ToNxVec3(const StaticVec3 &src);
 NxQuat __cdecl ToNxQuat(const Quaternion &q);
 } // namespace Physics
 
-static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
+static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->point = *(const NxVec3 *)&v;
     out->writtenFields |= 1;
 }
 
-static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
+static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     *(NxVec3 *)&out->normal = *(const NxVec3 *)&v;
     out->writtenFields |= 2;
@@ -475,6 +475,32 @@ Physics::RaycastReportAll::RaycastReportAll(void *hits, float distance, unsigned
     ray.orig = segmentRay->orig;
     ray.dir = segmentRay->dir;
     computeEdgeAngle = edgeAngle;
+}
+
+// FUNCTION: 0x008220D0
+float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *start, const Math::Vector4f *end,
+                                                          const Math::Vector4f *point, float distance)
+{
+    Math::Vector4f dir;
+    const __m128 &vs = *(const __m128 *)start;
+    _mm_store_ps(&dir.x, _mm_sub_ps(_mm_load_ps(&end->x), vs));
+    double den = (double)dir.x * dir.x + (double)dir.y * dir.y + (double)dir.z * (double)dir.z;
+    double num = (point->y - start->y) * dir.y + (point->x - start->x) * dir.x + (point->z - start->z) * dir.z;
+    float t = (float)(num / den);
+    Math::Vector4f v;
+    v.x = t * dir.x;
+    v.y = t * dir.y;
+    v.z = t * dir.z;
+    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(vs, *(__m128 *)&v), *(const __m128 *)point);
+    Math::Vector4f n;
+    Vector3 *nn = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
+    __m128 pv = _mm_load_ps(&point->x);
+    v.x = nn->x * distance;
+    v.y = nn->y * distance;
+    v.z = nn->z * distance;
+    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
+    Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
+    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
 }
 
 // FUNCTION: 0x00822210
@@ -928,6 +954,213 @@ void Physics::PhysicsScene::RecordLoadedTriangleMesh(NxTriangleMesh *mesh)
             loadedMeshes.push_back(mesh);
         }
     }
+}
+
+static __forceinline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.writtenFields |= 1;
+    out.point.x = v.x;
+    out.point.y = v.y;
+    out.point.z = v.z;
+}
+
+static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.normal.x = v.x;
+    out.normal.y = v.y;
+    out.normal.z = v.z;
+    out.writtenFields |= 2;
+}
+
+// FUNCTION: 0x00828400
+bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
+{
+    if (hit.distance < maxDistance && (hit.shape->getGroupsMask().bits0 & includeMask) &&
+        !(hit.shape->getGroupsMask().bits0 & excludeMask) && hit.shape->userData)
+    {
+        Math::CollisionOutputParameter storage;
+        Math::CollisionOutputParameter *record = &storage;
+        NxActor *actor = &hit.shape->getActor();
+        PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+        hitOwner = owner;
+        if (owner)
+        {
+            record->physicsActor = reinterpret_cast<int>(owner);
+            record->ownerSimulatable = owner->GetOwnerSimulatable();
+            record->writtenFields = 8;
+        }
+
+        SetHitPoint(*record, ToNxVec3(hit.worldImpact));
+        SetHitNormal(*record, ToNxVec3(hit.worldNormal));
+
+        record->collisionMask = hit.shape->getGroupsMask().bits0;
+        record->writtenFields |= 4;
+
+        record->objectId = GetActorObjectId(actor);
+        record->writtenFields |= 0x10;
+
+        record->roomId = GetActorRoomId(actor);
+        record->soundMaterial = GetActorSoundMaterial(actor);
+
+        if (computeEdgeAngle)
+        {
+            switch (hit.shape->getType())
+            {
+            case NX_SHAPE_BOX: {
+                const unsigned int adjacentCorners[24] = {1, 3, 7, 0, 2, 6, 1, 3, 5, 0, 2, 4,
+                                                          3, 5, 7, 2, 4, 6, 1, 5, 7, 0, 4, 6};
+                NxBoxShape *box = static_cast<NxBoxShape *>(hit.shape);
+                NxVec3 dim = box->getDimensions();
+                NxVec3 pos = box->getGlobalPosition();
+                NxMat33 rot = box->getGlobalOrientation();
+
+                // Local corners follow the adjacency table above.
+                NxVec3 localCorners[8] = {NxVec3(dim.x, -dim.y, dim.z),   NxVec3(dim.x, -dim.y, -dim.z),
+                                          NxVec3(dim.x, dim.y, -dim.z),   NxVec3(dim.x, dim.y, dim.z),
+                                          NxVec3(-dim.x, dim.y, dim.z),   NxVec3(-dim.x, dim.y, -dim.z),
+                                          NxVec3(-dim.x, -dim.y, -dim.z), NxVec3(-dim.x, -dim.y, dim.z)};
+                NxVec3 corners[8];
+                corners[0] = rot * localCorners[0] + pos;
+                corners[1] = rot * localCorners[1] + pos;
+                corners[2] = rot * localCorners[2] + pos;
+                corners[3] = rot * localCorners[3] + pos;
+                corners[4] = rot * localCorners[4] + pos;
+                corners[5] = rot * localCorners[5] + pos;
+                corners[6] = rot * localCorners[6] + pos;
+                corners[7] = rot * localCorners[7] + pos;
+
+                NxVec3 rayStart = ray.orig;
+                NxVec3 rayEnd = ray.orig + ray.dir * maxDistance;
+                NxVec3 rayDir = rayEnd - rayStart;
+                rayDir.normalize();
+
+                float t = ((pos.x - rayStart.x) * rayDir.x + (pos.y - rayStart.y) * rayDir.y +
+                           (pos.z - rayStart.z) * rayDir.z) /
+                          (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
+                NxVec3 projCenter = NxVec3(rayStart) + rayDir * t;
+                NxVec3 perp = pos - projCenter;
+                perp.normalize();
+
+                // Score each corner by its projection along the ray and the side of the centerline it occupies.
+                float dots[8];
+                for (unsigned int i = 0; i < 8; ++i)
+                {
+                    NxVec3 rel = corners[i] - projCenter;
+                    float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
+                    rel = corners[i] - rayStart;
+                    Vector3f v1 = ToNxVec3(rel);
+                    dots[i] = ToNxVec3(rayEnd - rayStart).Dot(v1) * sign;
+                }
+
+                float maxVal = 0.0f;
+                float minVal = 0.0f;
+                unsigned int maxIdx = 0;
+                unsigned int minIdx = 0;
+                for (unsigned int i = 0; i < 8; ++i)
+                {
+                    float d = dots[i];
+                    if (d > maxVal)
+                    {
+                        maxVal = d;
+                        maxIdx = i;
+                    }
+                    if (d < minVal)
+                    {
+                        minVal = d;
+                        minIdx = i;
+                    }
+                }
+
+                unsigned int bestIdx = (-minVal < maxVal) ? minIdx : maxIdx;
+
+                NxVec3 bestCorner = corners[bestIdx];
+                float bestAngle = 45.0f;
+
+                // Test the three edges incident to the selected corner.
+                Vector3f hitDirNorm = Vector3::Normalized(ToNxVec3(hit.worldImpact - rayStart));
+
+                unsigned int startIdx = bestIdx * 3;
+                unsigned int endIdx = startIdx + 3;
+                for (unsigned int i = startIdx; i < endIdx; ++i)
+                {
+                    unsigned int cornerIdx = adjacentCorners[i];
+                    NxVec3 other = corners[cornerIdx];
+                    NxVec3 edge = other - bestCorner;
+                    float u =
+                        ((hit.worldImpact.x - bestCorner.x) * edge.x + (hit.worldImpact.y - bestCorner.y) * edge.y +
+                         (hit.worldImpact.z - bestCorner.z) * edge.z) /
+                        (edge.x * edge.x + edge.y * edge.y + edge.z * edge.z);
+                    if (u >= 0.0f && u <= 1.0f)
+                    {
+                        NxVec3 edgePt = bestCorner + edge * u;
+                        maxVal = Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(ToNxVec3(edgePt - rayStart)),
+                                                                  &hitDirNorm);
+                        if (maxVal < bestAngle)
+                            bestAngle = maxVal;
+                    }
+                }
+
+                record->f30 = bestAngle;
+                record->writtenFields |= 0x40;
+                break;
+            }
+            case NX_SHAPE_CAPSULE: {
+                NxCapsuleShape *capsule = static_cast<NxCapsuleShape *>(hit.shape);
+                Vector3f rayStart = Physics::ToNxVec3(ray.orig);
+                Vector3f rayEnd = Physics::ToNxVec3(maxDistance * ray.dir + ray.orig);
+                Vector3f rayDir = rayEnd - rayStart;
+                Vector3f center = Physics::ToNxVec3(capsule->getGlobalPosition());
+
+                NxVec3 worldAxis = capsule->getGlobalOrientation() * NxVec3(0.0f, 1.0f, 0.0f);
+                Vector3f axis = Physics::ToNxVec3(worldAxis);
+                float height = capsule->getHeight();
+                float radius = capsule->getRadius();
+
+                Vector3f origin = rayStart;
+                float t = ((center.x - origin.x) * rayDir.x + (center.y - origin.y) * rayDir.y +
+                           (center.z - origin.z) * rayDir.z) /
+                          (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
+                Vector3f closestOnRay = Vector3f(rayDir) * t + rayStart;
+
+                Vector3f axisSeg = (center + Vector3f(axis)) - center;
+                const Vector3f &endPt = rayEnd;
+                Vector3f base = center;
+                t = ((closestOnRay.y - base.y) * axisSeg.y + (closestOnRay.x - base.x) * axisSeg.x +
+                     (closestOnRay.z - base.z) * axisSeg.z) /
+                    ((endPt.x - base.x) * axisSeg.x + (endPt.y - base.y) * axisSeg.y + (endPt.z - base.z) * axisSeg.z);
+                if (!(t < height))
+                    t = height;
+                float lo = -height;
+                if (!(lo < t))
+                    t = lo;
+
+                center = axis.ScaledDirection(t) + center;
+                record->f30 = AngleToSphereEdgeDegrees(reinterpret_cast<const Math::Vector4f *>(&rayStart),
+                                                       reinterpret_cast<const Math::Vector4f *>(&rayEnd),
+                                                       reinterpret_cast<const Math::Vector4f *>(&center), radius);
+                record->writtenFields |= 0x40;
+                break;
+            }
+            case NX_SHAPE_SPHERE: {
+                NxSphereShape *sphere = static_cast<NxSphereShape *>(hit.shape);
+                const float radius = sphere->getRadius();
+                Vector3f center = ToNxVec3(sphere->getGlobalPosition());
+                Vector3f rayStart = ToNxVec3(ray.orig);
+                Vector3f rayEnd = ToNxVec3(maxDistance * ray.dir + ray.orig);
+                record->f30 = AngleToSphereEdgeDegrees(reinterpret_cast<const Math::Vector4f *>(&rayStart),
+                                                       reinterpret_cast<const Math::Vector4f *>(&rayEnd),
+                                                       reinterpret_cast<const Math::Vector4f *>(&center), radius);
+                record->writtenFields |= 0x40;
+                break;
+            }
+            default:
+                break;
+            }
+        }
+
+        results->push_back(*record);
+    }
+    return true;
 }
 
 // FUNCTION: 0x00829B30

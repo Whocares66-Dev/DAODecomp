@@ -24,8 +24,6 @@ struct PathVec
 };
 } // namespace Pathfinding
 
-extern float DAT_00AE2E00;
-
 #include <stddef.h>
 namespace
 {
@@ -58,17 +56,10 @@ Pathfinding::PathBase::~PathBase()
 
 // From src/AI/0x00A48220_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A48220
-Pathfinding::PathBase::PathBase()
+Pathfinding::PathBase::PathBase() : startPosition(0.0f, 0.0f, 0.0f), goalPosition(0.0f, 0.0f, 0.0f)
 {
-    startPosition.x = 0.0f;
-    startPosition.y = 0.0f;
-    startPosition.z = 0.0f;
-    goalPosition.x = 0.0f;
-    goalPosition.y = 0.0f;
-    goalPosition.z = 0.0f;
-    double value = DAT_00AE2E00;
+    tailLength = -1.0f;
     hasValidSearch = false;
-    tailLength = (float)value;
     routeSearchDone = false;
     smoothedThroughIndex = 0;
     collapseEndIndex = 0;

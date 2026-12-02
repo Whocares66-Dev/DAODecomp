@@ -39,6 +39,10 @@ import daodb  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
+# A file may name another build of the compiler (`// TOOLCHAIN: rtm`): some of the game's prebuilt libraries (DirtySDK,
+# AtiMultiGPU) were compiled with VC8 RTM 14.00.50727.42, before SP1's peepholes (docs/toolchain.md).
+TOOLCHAINS = {'rtm': Path(os.environ.get('DAO_MSVC8_RTM_ROOT', r'C:\toolchains\msvc8-rtm'))}
+TOOLCHAIN = re.compile(r'^[ \t]*//[ \t]*TOOLCHAIN:[ \t]*(\w+)[ \t]*$', re.M)
 # NVIDIA PhysX SDK 2.8.1, the version the game was built with (docs/toolchain.md): its headers, so a function can use
 # NxActor*, NxScene* ... by their real declarations (#include <NxPhysics.h>); used only where it is installed
 PHYSX = Path(os.environ.get('DAO_PHYSX_ROOT', r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1'))
@@ -61,8 +65,20 @@ LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 HDRSTOP = re.compile(r'^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b[^\r\n]*', re.M)
 
 
+def unit_toolchain(text):
+    """The compiler root for a unit: the default, or the one its `// TOOLCHAIN: <name>` line names."""
+    m = TOOLCHAIN.search(text)
+    if not m:
+        return MSVC
+    if m.group(1).lower() not in TOOLCHAINS:
+        raise SystemExit('unknown // TOOLCHAIN: %s (known: %s)' % (m.group(1), ', '.join(sorted(TOOLCHAINS))))
+    return TOOLCHAINS[m.group(1).lower()]
+
+
 def compile_unit(src, flags, workdir):
     obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
+    text = Path(src).read_text(encoding='utf-8', errors='replace')
+    MSVC = unit_toolchain(text)
     env = os.environ.copy()
     env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
                                  + PHYSX_INCLUDE + FMOD_INCLUDE),
@@ -72,7 +88,6 @@ def compile_unit(src, flags, workdir):
                TMP=str(workdir), TEMP=str(workdir))
     cl = str(MSVC / 'VC' / 'Bin' / 'cl.exe')
     low = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
-    text = Path(src).read_text(encoding='utf-8', errors='replace')
     hm = HDRSTOP.search(text)
     pch_args = []
     if hm and '/GL' not in flags:
