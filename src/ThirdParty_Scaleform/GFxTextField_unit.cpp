@@ -603,3 +603,6 @@ UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, G
 // FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
 
 // FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
+
+// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
+// FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=

@@ -1191,3 +1191,9 @@ GFxTextLineBuffer::~GFxTextLineBuffer()
 
 // FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 // FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
+
+// FUNCTION: 0x009AF220 GFxTextLineBuffer::LineYOffsetComparator::Compare
+// FUNCTION: 0x009AF3F0 std::find_lower_bound<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+// FUNCTION: 0x009AF480 std::find_lower_bound<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
+// FUNCTION: 0x009AF820 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+// FUNCTION: 0x009AF850 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>

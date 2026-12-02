@@ -137,59 +137,6 @@ struct State
 };
 // Releases the objects in the indexed range and resets the limit.
 
-// From src/ThirdParty_Scaleform/0x00946FD0_FUN_00946FD0.cpp
-// FUNCTION: 0x00946FD0
-void GFxArrayData::FUN_00946FD0(unsigned n)
-{
-    unsigned flags = capacity >> 30;
-    if (flags)
-    {
-        if ((unsigned char)(flags >> 1) & 1)
-        {
-            if (n < (capacity & 0x3fffffff))
-                return;
-        }
-        if ((flags & 1) && !n)
-            return;
-    }
-    capacity = (capacity & 0xc0000000) | n;
-    if (!n)
-    {
-        if (data)
-            GMemory::Free(data);
-        data = 0;
-    }
-    else if (data)
-        data = GMemory::Realloc(data, n * 24);
-    else
-    {
-        unsigned size = n * 24;
-        data = GMemory::Alloc(size);
-        memset(data, 0, size);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00947070_FUN_00947070.cpp
-// FUNCTION: 0x00947070
-void __fastcall FUN_00947070(ArrayData *self, void *, unsigned index)
-{
-    if (index >= self->unk8)
-    {
-        unsigned n = self->unk10 + self->unk8;
-        void **p = (void **)GMemory::Alloc(n * sizeof(void *));
-        if (self->unkC)
-        {
-            memcpy(p, self->unkC, self->unk4 * 4);
-            if (self->unkC)
-                GMemory::Free(self->unkC);
-        }
-        self->unk8 += self->unk10;
-        self->unkC = p;
-    }
-    self->unkC[index] = GMemory::Alloc(0x800);
-    ++self->unk4;
-}
-
 // From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp
 // FUNCTION: 0x009471D0
 void __fastcall FUN_009471D0(State *state)

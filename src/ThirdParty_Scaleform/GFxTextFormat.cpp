@@ -353,3 +353,5 @@ void GFxTextFormat::InitByDefaultValues()
     ClearLetterSpacing();
     ClearUrl();
 }
+
+// FUNCTION: 0x00AD9120 `GFxTextFormat::GetFontList'::`2'::`dynamic atexit destructor for 'empty''

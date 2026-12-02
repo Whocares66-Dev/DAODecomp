@@ -174,52 +174,6 @@ void GJPEGOutputImpl_jpeglib::WriteScanline(unsigned char *prgbData)
     jpeg_write_scanlines(&CInfo, &prgbData, 1);
 }
 
-// From src/ThirdParty_Scaleform/0x0090B110_FUN_0090B110.cpp
-// FUNCTION: 0x0090B110
-bool __fastcall FUN_0090B110(EntryValue *self, void *, int *arg)
-{
-    if (!self->flag)
-    {
-        Pair local;
-        Pair *pair = self->source->Get(&local);
-        bool result;
-        if (pair->object && *arg)
-            result = pair->object->f5(pair->value, arg);
-        else
-            result = false;
-        if (local.object)
-            local.object->Release(local.value);
-        return result;
-    }
-    Pair *pair = &self->source->pair;
-    if (pair->object && *arg)
-        return pair->object->f5(pair->value, arg);
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x0090B2B0_FUN_0090B2B0.cpp
-// FUNCTION: 0x0090B2B0
-unsigned HashSet::FindIndex(const unsigned *key, unsigned hash) const
-{
-    const HashTable *t = table;
-    const HashEntry *e = &t->entries[hash];
-    unsigned idx = hash;
-    if (e->next != 0xFFFFFFFE && ((e->key >> 6 ^ e->key) & t->mask) == hash)
-    {
-        for (;;)
-        {
-            unsigned k = e->key;
-            if (((k >> 6 ^ k) & t->mask) == hash && k == *key)
-                return idx;
-            idx = e->next;
-            if (idx == 0xFFFFFFFF)
-                break;
-            e = &t->entries[idx];
-        }
-    }
-    return 0xFFFFFFFF;
-}
-
 // From src/ThirdParty_Scaleform/0x0090B7F0_FUN_0090B7F0.cpp
 // FUNCTION: 0x0090B7F0
 bool __fastcall FUN_0090B7F0(long *p)
@@ -233,27 +187,4 @@ bool __fastcall FUN_0090B7F0(long *p)
         value = *count;
     }
     return false;
-}
-
-// From src/ThirdParty_Scaleform/0x0090B8C0_FUN_0090B8C0.cpp
-// FUNCTION: 0x0090B8C0
-void RangeOwner::Get(PairOut *out)
-{
-    unsigned count = 0;
-    unsigned *p = data;
-    if (p == 0)
-    {
-        out->first = 0;
-        out->second = 0;
-        return;
-    }
-    unsigned limit = p[1];
-    p += 2;
-    while (count <= limit && *p == 0xfffffffe)
-    {
-        p += 2;
-        ++count;
-    }
-    out->first = this;
-    out->second = count;
 }

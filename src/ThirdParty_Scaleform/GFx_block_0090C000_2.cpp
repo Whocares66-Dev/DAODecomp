@@ -310,15 +310,6 @@ void *FUN_0090C680(File *file, int type, int mode, Log *log, JPEG *jpeg, PNG *pn
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x0090CDB0_FUN_0090CDB0.cpp
-// FUNCTION: 0x0090CDB0
-void FUN_0090CDB0(Stub *object, int value, int extra)
-{
-    Stub *target = object->GetDword_0x4();
-    if (target)
-        target->invoke(16, value, &extra);
-}
-
 // From src/ThirdParty_Scaleform/0x0090D3B0_FUN_0090D3B0.cpp
 // FUNCTION: 0x0090D3B0
 void GFxObject::FUN_0090D3B0(GFxUnknown *p)
@@ -335,11 +326,4 @@ void GFxObject::FUN_0090D3B0(GFxUnknown *p)
             p->add(&unk10);
         Assign(unk14, p);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0090DA20_FUN_0090DA20.cpp
-// FUNCTION: 0x0090DA20
-bool FUN_0090DA20_Type::Compare(const Key &other) const
-{
-    return strcmp(value + 12, other.value + 12) == 0;
 }

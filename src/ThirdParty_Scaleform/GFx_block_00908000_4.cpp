@@ -25,12 +25,3 @@ void GJPEGOutputImpl_jpeglib::CopyCriticalParams(void *pSrcDecompressInfo)
 {
     jpeg_copy_critical_parameters(pSrcDecompressInfo, &CInfo);
 }
-
-// From src/ThirdParty_Scaleform/0x0090B310_FUN_0090B310.cpp
-// FUNCTION: 0x0090B310
-void RefPtr::Release()
-{
-    RefObj *obj = p;
-    if (InterlockedExchangeAdd(&obj->refCount, -1) - 1 == 0)
-        GMemory::Free(obj);
-}
