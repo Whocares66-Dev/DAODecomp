@@ -115,7 +115,7 @@ class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
     UInt FontMetricsPos;                          // +0x94
 
     GFxFontCompactor(ContainerType *container);                                                           // 0x009D8730
-    ~GFxFontCompactor();                                                                                  // 0x009D87C0
+    ~GFxFontCompactor() throw();                                                                                // 0x009D87C0
     void StartFont(const char *name, UInt flags, UInt nominalSize, int ascent, int descent, int leading); // 0x009DA6E0
     void StartGlyph();                                                                                    // 0x009D7590
     void MoveTo(SInt16 x, SInt16 y);                                                                      // 0x009D9E80
