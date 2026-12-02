@@ -34,3 +34,20 @@ void GASLoadVarsObject::NotifyOnLoad(GASEnvironment *penv, bool success)
     GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoad"), 1, penv->GetTopIndex());
     penv->Drop1();
 }
+
+// FUNCTION: 0x009BCD60 GASLoadVarsObject::GASLoadVarsObject
+GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_LoadVars));
+    GASAsBroadcaster::Initialize(penv->GetSC(), this);
+
+    CommonInit();
+
+    GASAsBroadcaster::AddListener(penv, this, this);
+
+    GASObject::SetMemberRaw(penv->GetSC(), penv->CreateConstString("contentType"),
+                            penv->CreateConstString("application/x-www-form-urlencoded"),
+                            GASPropFlags::PropFlag_DontEnum);
+    GASObject::SetMemberRaw(penv->GetSC(), penv->CreateConstString("loaded"), GASValue(GASValue::UNDEFINED),
+                            GASPropFlags::PropFlag_DontEnum);
+}

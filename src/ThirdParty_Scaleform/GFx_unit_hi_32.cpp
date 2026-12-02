@@ -41,59 +41,6 @@ __forceinline HashInput GetInput(Ref *r)
     result.text = r->text;
     return result;
 }
-// Resizes a table and rehashes occupied entries.
-// From src/ThirdParty_Scaleform/0x009BB290_FUN_009BB290.cpp
-// FUNCTION: 0x009BB290
-void __fastcall FUN_009BB290(TableData **self, void *, unsigned size)
-{
-    if (size <= 0)
-    {
-        FUN_009AEAE0(self);
-        return;
-    }
-    unsigned capacity;
-    if (size < 8)
-        capacity = 8;
-    else
-    {
-        float value = (float)log((float)(size - 1));
-        value = (float)(value / 0.6931471824645996);
-        value = (float)(value + 1.0);
-        capacity = 1u << (unsigned)value;
-    }
-    TableData *table = 0;
-    table = (TableData *)GMemory::Alloc(capacity * 16 + 8);
-    table->unk0 = 0;
-    table->unk4 = capacity - 1;
-    for (unsigned i = 0; i < capacity; ++i)
-        table->entries[i].unk0 = -2;
-    if (*self)
-    {
-        unsigned count = (*self)->unk4 + 1;
-        unsigned offset = 0;
-        do
-        {
-            Entry *entry = (Entry *)((char *)(*self)->entries + offset);
-            if (entry->unk0 != -2)
-            {
-                Ref **ref = &entry->unk4;
-                Ref *current = *ref;
-                HashInput input = GetInput(current);
-                unsigned hash = FUN_0090F100(input.text, input.length, 0x1505);
-                ((Table *)&table)->FUN_009BB700(ref, hash);
-                Ref *p = *ref;
-                if (InterlockedExchangeAdd(&p->unk8, -1) - 1 == 0)
-                    GMemory::Free(p);
-                entry->unk0 = -2;
-            }
-            offset += 16;
-        } while (--count);
-        GMemory::Free(*self);
-    }
-    *self = table;
-    table = 0;
-    FUN_009AEAE0(&table);
-}
 
 #include <string.h>
 class TextRef

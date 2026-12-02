@@ -8,6 +8,13 @@ void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext *, c
 
 extern const GASNameFunction DAT_00B52328[];
 
+// FUNCTION: 0x009BAD80 GASMovieClipLoader::commonInit
+void GASMovieClipLoader::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_MovieClipLoader));
+    GASAsBroadcaster::Initialize(penv->GetSC(), this);
+}
+
 // FUNCTION: 0x009BADD0
 void GASMovieClipLoaderProto::LoadClip(const GASFnCall &fn)
 {
@@ -145,3 +152,5 @@ template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStrin
 // FUNCTION: 0x009BB700 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor> >
 // FUNCTION: 0x009BBA90 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_ref>
 // FUNCTION: 0x009BBC70 std::ghash<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::add
+
+// FUNCTION: 0x009BB290 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity

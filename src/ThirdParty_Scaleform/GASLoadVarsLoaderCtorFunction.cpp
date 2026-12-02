@@ -2,10 +2,9 @@
 #include "gfx/GASLoadVarsLoaderCtorFunction.h"
 #include "gfx/GFxLoadVars.h"
 
-void FUN_009BC410(const GASFnCall &fn);
-
 // FUNCTION: 0x009BC8C0
-GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction(GASStringContext *) : GASCFunctionObject(FUN_009BC410)
+GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction(GASStringContext *)
+    : GASCFunctionObject(GASLoadVarsProto::GlobalCtor)
 {
 }
 

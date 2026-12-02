@@ -1,5 +1,20 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxMovieClipLoader.h"
+#include "gfx/GFxAsBroadcaster.h"
+
+// FUNCTION: 0x009BAD10 GASMovieClipLoaderCtorFunction::GlobalCtor
+void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_MovieClipLoader &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GASMovieClipLoader *ab = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+        GASAsBroadcaster::AddListener(fn.Env, ab, ab);
+        fn.Result->SetAsObject(ab);
+    }
+    else
+        fn.Result->SetNull();
+}
 
 // FUNCTION: 0x009BB0F0
 GASMovieClipLoaderCtorFunction::GASMovieClipLoaderCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)

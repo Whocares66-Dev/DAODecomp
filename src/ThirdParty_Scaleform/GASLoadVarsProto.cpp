@@ -7,6 +7,15 @@ template <> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext *, GA
 template <>
 void GASPrototype<GASLoadVarsObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
+// FUNCTION: 0x009BC410 GASLoadVarsProto::GlobalCtor
+void GASLoadVarsProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_LoadVars && !fn.ThisPtr->IsBuiltinPrototype())
+        fn.Result->SetAsObject(static_cast<GASLoadVarsObject *>(fn.ThisPtr));
+    else
+        fn.Result->SetNull();
+}
+
 // FUNCTION: 0x009BC250
 void GASLoadVarsProto::getBytesLoaded(const GASFnCall &fn)
 {
@@ -45,6 +54,48 @@ void GASLoadVarsProto::load(const GASFnCall &fn)
     object->BytesLoadedCurrent = 0.0;
     fn.Env->GetMovieRoot()->AddVarLoadQueueEntry(object, url.ToCStr());
     fn.Result->SetBool(true);
+}
+
+// FUNCTION: 0x009BC620 GASLoadVarsProto::LoadVariables
+bool GASLoadVarsProto::LoadVariables(GASEnvironment *penv, GASObjectInterface *pchar, const GFxString &data)
+{
+    GFxString name, value;
+
+    if (data.GetSize() == 0)
+        return false;
+
+    bool parseName = true;
+
+    const char *pstr;
+    UInt32 c = data.GetFirstCharAt(0, &pstr);
+    while (c)
+    {
+        if ((UInt32)'\r' == c)
+        {
+            c = '\n';
+        }
+        if ((UInt32)'&' == c)
+        {
+            pchar->SetMember(penv, penv->CreateString(name), penv->CreateString(value));
+            name.Clear();
+            value.Clear();
+            parseName = true;
+        }
+        else if (parseName)
+        {
+            if ((UInt32)'=' == c)
+                parseName = false;
+            else
+                name.AppendChar(c);
+        }
+        else
+            value.AppendChar(c);
+        c = data.GetNextChar(&pstr);
+    }
+
+    if (name.GetLength() > 0)
+        pchar->SetMember(penv, penv->CreateString(name), penv->CreateString(value));
+    return true;
 }
 
 // FUNCTION: 0x009BC8E0

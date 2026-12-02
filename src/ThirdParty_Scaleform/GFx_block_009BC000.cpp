@@ -127,22 +127,6 @@ Mgr *__fastcall FUN_00930D10(char *object);
 // Looks up entries relative to the state's position and passes them on to the
 // manager.
 
-// From src/ThirdParty_Scaleform/0x009BC410_FUN_009BC410.cpp
-// FUNCTION: 0x009BC410
-void FUN_009BC410(ScaleformArgs *args)
-{
-    if (args->unk8 && args->unk8->vf08() == 27 && !args->unk8->vf48())
-    {
-        args->unk4->FUN_00984200(args->unk8 ? (char *)args->unk8 - 16 : 0);
-    }
-    else
-    {
-        ScaleformTarget *target = args->unk4;
-        target->FUN_00983360();
-        target->unk0 = 1;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009BE3E0_FUN_009BE3E0.cpp
 // FUNCTION: 0x009BE3E0
 void FUN_009BE3E0(State *param_1)

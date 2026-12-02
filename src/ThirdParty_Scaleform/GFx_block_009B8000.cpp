@@ -152,24 +152,3 @@ void Target::FUN_009B93E0(Arg *arg)
     if (n)
         n->owner->release(n, 0);
 }
-
-// From src/ThirdParty_Scaleform/0x009BAD10_FUN_009BAD10.cpp
-// FUNCTION: 0x009BAD10
-void FUN_009BAD10(Args *a)
-{
-    if (a->unk8 && a->unk8->v2() == 0x19 && !a->unk8->v18())
-    {
-        Object *p = a->unk8;
-        char *base = p ? (char *)p - 0x10 : 0;
-        Object *q = base ? (Object *)(base + 0x10) : 0;
-        Object *r = base ? (Object *)(base + 0x10) : 0;
-        FUN_009A42A0(a->unk18, r, q);
-        a->unk4->FUN_00984200(base);
-    }
-    else
-    {
-        State *s = a->unk4;
-        s->FUN_00983360();
-        s->flag = 1;
-    }
-}
