@@ -4,13 +4,6 @@
 Messages::ClassInfo FilterScreenshotListMessage::s_classInfo = {-1, 0};
 unsigned int FilterScreenshotListMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620E30_FilterScreenshotListMessage_Create.cpp
-// FUNCTION: 0x00620E30
-void *FilterScreenshotListMessage::Create()
-{
-    return new FilterScreenshotListMessage();
-}
-
 // From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x00621B40
 void *FilterScreenshotListMessage::GetType()

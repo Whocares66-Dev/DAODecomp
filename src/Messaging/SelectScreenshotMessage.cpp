@@ -23,13 +23,6 @@ class Archive
     virtual void Slot13(void *p);
 };
 
-// From src/Messaging/0x00620B90_SelectScreenshotMessage_Create.cpp
-// FUNCTION: 0x00620B90
-void *SelectScreenshotMessage::Create()
-{
-    return new SelectScreenshotMessage();
-}
-
 // From src/Messaging/0x006213F0_SelectScreenshotMessage_GetType.cpp
 // FUNCTION: 0x006213F0
 void *SelectScreenshotMessage::GetType()

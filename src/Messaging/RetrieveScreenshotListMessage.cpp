@@ -4,13 +4,6 @@
 Messages::ClassInfo RetrieveScreenshotListMessage::s_classInfo = {-1, 0};
 unsigned int RetrieveScreenshotListMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620B30_RetrieveScreenshotListMessage_Create.cpp
-// FUNCTION: 0x00620B30
-void *RetrieveScreenshotListMessage::Create()
-{
-    return new RetrieveScreenshotListMessage();
-}
-
 // From src/Messaging/0x006212C0_RetrieveScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x006212C0
 void *RetrieveScreenshotListMessage::GetType()

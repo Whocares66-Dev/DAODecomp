@@ -4,13 +4,6 @@
 Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo = {-1, 0};
 unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620EB0_LoadScreenshotInfoMessage_Create.cpp
-// FUNCTION: 0x00620EB0
-void *LoadScreenshotInfoMessage::Create()
-{
-    return new LoadScreenshotInfoMessage();
-}
-
 // From src/Messaging/0x00621C70_LoadScreenshotInfoMessage_GetType.cpp
 // FUNCTION: 0x00621C70
 void *LoadScreenshotInfoMessage::GetType()

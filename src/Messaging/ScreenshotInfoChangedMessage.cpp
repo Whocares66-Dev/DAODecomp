@@ -4,13 +4,6 @@
 Messages::ClassInfo ScreenshotInfoChangedMessage::s_classInfo = {-1, 0};
 unsigned int ScreenshotInfoChangedMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620D30_ScreenshotInfoChangedMessage_Create.cpp
-// FUNCTION: 0x00620D30
-void *ScreenshotInfoChangedMessage::Create()
-{
-    return new ScreenshotInfoChangedMessage();
-}
-
 // From src/Messaging/0x006218E0_ScreenshotInfoChangedMessage_GetType.cpp
 // FUNCTION: 0x006218E0
 void *ScreenshotInfoChangedMessage::GetType()
