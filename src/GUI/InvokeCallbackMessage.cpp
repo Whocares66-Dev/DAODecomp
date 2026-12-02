@@ -1,7 +1,21 @@
-#include "GUI/InvokeCallbackMessage.h"
+// The original translation unit of the object 0x00607FF0..0x00608320 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
-Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
-unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
+#include "GUI/ForceInventoryRefreshMessage.h"
+#include "ECBase/ECString.h"
+
+namespace Messages
+{
+extern int s_classInfo[1];
+
+}
+
+struct ClassInfoStub
+{
+    void *parent;
+};
+
+#include "GUI/InvokeCallbackMessage.h"
 
 class Archive
 {
@@ -13,6 +27,13 @@ class Archive
     virtual void Slot4();
     virtual void Slot5(void *p);
 };
+
+// From src/GUI/0x00607FF0_GUI_ForceInventoryRefreshMessage_CreateDefault.cpp
+// FUNCTION: 0x00607FF0
+void *GUI::ForceInventoryRefreshMessage::Create()
+{
+    return new GUI::ForceInventoryRefreshMessage();
+}
 
 // From src/GUI/0x00608050_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00608050
@@ -84,33 +105,12 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage(const InvokeCallbackMessage &o
 {
 }
 
-// From src/GUI/0x0060C380_GUI_InvokeCallbackMessage_Create.cpp
-// FUNCTION: 0x0060C380
-void *GUI::InvokeCallbackMessage::Create()
-{
-    InvokeCallbackMessage *p = new InvokeCallbackMessage();
-    return p;
-}
-
-// From src/GUI/0x0060C4A0_GUI_InvokeCallbackMessage_Clone.cpp
-// FUNCTION: 0x0060C4A0
-void *GUI::InvokeCallbackMessage::Clone()
-{
-    return new InvokeCallbackMessage(*this);
-}
-
-// From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
-// FUNCTION: 0x00652570
-GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
-                                                  const ECBase::ECString &argument)
-    : Messages::GameMessage(), movieName(movie), functionName(function), argument(argument)
-{
-}
-
 // The original destructor omits the derived vftable store.
+
 namespace GUI
 {
 class __declspec(novtable) InvokeCallbackMessage;
+
 }
 
 // From src/GUI/0x006082A0_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp

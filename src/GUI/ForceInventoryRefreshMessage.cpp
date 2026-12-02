@@ -38,13 +38,6 @@ void GUI::ForceInventoryRefreshMessage::InitType()
     }
 }
 
-// From src/GUI/0x00607FF0_GUI_ForceInventoryRefreshMessage_CreateDefault.cpp
-// FUNCTION: 0x00607FF0
-void *GUI::ForceInventoryRefreshMessage::Create()
-{
-    return new GUI::ForceInventoryRefreshMessage();
-}
-
 // From src/GUI/0x0060BF40_GUI_ForceInventoryRefreshMessage_Clone.cpp
 // FUNCTION: 0x0060BF40
 void *GUI::ForceInventoryRefreshMessage::Clone()
