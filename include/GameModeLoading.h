@@ -43,7 +43,10 @@ class GameModeLoading : public GameMode
     virtual unsigned short GetLoadKind();          // override slot 13, 0x006C58D0
     virtual bool SetLoadKind(unsigned short kind); // override slot 14, 0x006C63F0
     virtual bool ShouldUpdateLod();                // override slot 17, 0x006C58E0
-    virtual void vf48();                           // override slot 18, 0x005C5E80
+    virtual bool RunsWorld() // override slot 18, Stub::ReturnFalse 0x005C5E80
+    {
+        return false;
+    }
     virtual bool UpdatesModule();                  // override slot 20, 0x005C5E80
     virtual void SetLodBandEdges();                // override slot 26, 0x0070AB10
     // virtual ~GameModeLoading();  // override slot 2 of the table at +8,

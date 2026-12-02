@@ -537,6 +537,10 @@ def measure_objects(a):
                         off - lo, tname(t), ev or 0, (en[0] if en else lib or '?'),
                         '%08X' % exp if exp is not None else '?', how))
                 it['first'] = '; '.join(first)
+                it['bad'] = ['+%d -> %s: exe 0x%08X (%s), ours 0x%s (%s)' % (
+                    o2 - lo, tname(t2), ev2 or 0, (rev.get(ev2, [None])[0] if ev2 is not None and rev.get(ev2) else
+                                                   tab.get(ev2, {}).get('name') if ev2 is not None else None) or '?',
+                    '%08X' % exp2 if exp2 is not None else '?', how2) for o2, _, how2, ev2, exp2, t2 in bad]
             elif unres:
                 it['status'] = 'unresolved'
                 it['first'] = 'reloc +%d -> %s: %s' % (unres[0][0] - lo, tname(unres[0][5]), unres[0][1])

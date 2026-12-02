@@ -26,9 +26,10 @@ class CProjectile : public CCObject
   public:
     CProjectile();          // 0x007E8410
     virtual ~CProjectile(); // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
-    // slot 8 is overridden too (folded with Stub::ReturnThis 0x0079AF30), but
-    // CGameObject.h's placeholder name for it, vf20, collides with
-    // SmartData::Attribute's own vf20 (another base), so it is not declared yet.
+    virtual int AsProjectile() // CGameObject slot 8: Stub::ReturnThis 0x0079AF30
+    {
+        return (int)this;
+    }
     virtual void RestoreState(); // slot 86: folded with Stub::NoOp 0x005BDCF0
     // slot 112 is declared before the Update overrides: VC8 gives a new overload
     // the slot after its name's first declaration in the class

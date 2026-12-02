@@ -26,6 +26,10 @@ class CCSoundObject : public CCObject
     virtual void RemoveFromArea();                 // slot 63, 0x007C2710
     virtual void SetActive(unsigned char inWorld); // slot 80, 0x007C2090 (sets inWorld)
     virtual void RestoreState();                   // slot 86, folded Stub::NoOp 0x005BDCF0
+    virtual CCSoundObject *AsSoundObject() // CGameObject slot 16: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual void Update();                         // slot 87, folded Stub::NoOp 0x005BDCF0
     virtual void AIUpdate(float dt);               // slot 88, 0x007C2150
     // its own slot

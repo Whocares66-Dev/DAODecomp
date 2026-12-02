@@ -17,6 +17,14 @@ class MeshChunk;
 class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsCloth() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeClothBlueprint *GetClothBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     ObjectNodeClothBlueprint();          // 0x005B35C0
     virtual ~ObjectNodeClothBlueprint(); // 0x005B3A00 (scalar deleting
                                          // 0x005B3AD0)

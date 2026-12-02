@@ -13,6 +13,18 @@ class PerspectiveCamera : public ICameraInternal
     PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection,
                       int queueType); // 0x00A25B30
     virtual ~PerspectiveCamera();     // slot 0, 0x00A25BE0 (body 0x00A259E0)
+    virtual int vf68() // slot 26: returns 0
+    {
+        return 0;
+    }
+    virtual bool IsPerspective() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual PerspectiveCamera *AsPerspectiveCamera() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual void SetViewport(int x, int y, int width,
                              int height);           // slot 2, 0x00A25A10
     virtual void SetFieldOfView(float fieldOfView); // slot 3, 0x00A25A50

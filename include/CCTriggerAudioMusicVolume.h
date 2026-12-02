@@ -17,6 +17,14 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     virtual int Load(void *gff, void *gffStruct,
                      int mode);            // slot 112, 0x0079A480 (jmp CCTrigger::Load)
     virtual int GetDataClass();            // slot 114, 0x0079B4A0
+    virtual int GetTriggerKind() // slot 115: returns 5 (folded with the other constant-returning stubs)
+    {
+        return 5;
+    }
+    virtual CCTriggerAudioMusicVolume *AsTriggerAudioMusicVolume() // slot: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual void OnEnter(bool controlled); // slot 121, 0x00799380
     virtual void OnExit(bool controlled);  // slot 122, 0x00799A80
     void SetEnterState(int enterState);    // 0x00799350

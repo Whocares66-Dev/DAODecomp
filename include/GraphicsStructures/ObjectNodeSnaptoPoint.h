@@ -12,6 +12,10 @@ class ObjectNodeSnaptoPoint : public ObjectNode
         : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint))
     {
     }
+    virtual int GetKind() // returns 16 (0x005B0570)
+    {
+        return 16;
+    }
     virtual void GetMemoryFootprint(int *size, int *shared);
     static void *Create(void *where, void *owner, void *blueprint);
 };

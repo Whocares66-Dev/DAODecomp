@@ -29,7 +29,10 @@ class IGUISystem : public SmartData::SmartObject
     } // slot 4, 0x00401E20 (inline: GUISystem's destructor
       // 0x00524880 has its body in place)
     virtual bool Initialize(void *arg); // slot 5
-    virtual bool vf18();                // slot 6 (InitializeGUISounds 0x005D44F0 returns it)
+    virtual bool vf18() // slot 6 (InitializeGUISounds 0x005D44F0 returns it): Stub::ReturnFalse 0x005C5E80
+    {
+        return false;
+    }
     virtual void Shutdown();            // slot 7
     virtual void Update(float a, float b,
                         bool paused);                        // slot 8 (GUISystem 0x00523B80 passes it unchanged to

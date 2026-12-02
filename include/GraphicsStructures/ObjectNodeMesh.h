@@ -41,6 +41,10 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual bool SetColor(void *);                                                                // 0x00559E10
     virtual void ReplaceMesh(void *name);                                                         // 0x0055BC10
     virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration); // 0x0055B680
+    virtual Graphics::IRenderableNode *vf2C() // Stub::GetThisPlus_0x180_OrNull 0x0055B420
+    {
+        return this;
+    }
     virtual void *GetName();              // both bases' slot (thunk 0x005B2480 in the +0x180 table)
     virtual int GetPrimitiveCount();      // 0x00559FA0
     virtual int GetVertexCount();         // 0x00563790
