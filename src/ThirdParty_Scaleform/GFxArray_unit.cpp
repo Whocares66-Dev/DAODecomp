@@ -255,3 +255,23 @@ void GASArrayObject::PushBack()
 {
     Elements.push_back(0);
 }
+
+// FUNCTION: 0x009B6D50
+bool GASArrayObject::SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    if (name.IsNumber())
+    {
+        int index = (int)name.ToNumber(penv);
+        if (index >= 0)
+        {
+            if (index >= GetSize())
+                Resize(index + 1);
+            if (!Elements[index])
+                Elements[index] = new GASValue;
+            *Elements[index] = val;
+            return true;
+        }
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}

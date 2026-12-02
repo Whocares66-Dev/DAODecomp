@@ -733,3 +733,16 @@ void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
     if (psrcObj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), &prototype))
         Set__proto__(psc, prototype.ToObject(NULL));
 }
+
+// FUNCTION: 0x0097F7A0
+GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)
+    : GFxCharacter(pparent, id), pDefImpl(pbindingDefImpl), TabIndex(0), pGeomData(0)
+{
+    unk8E = 0;
+    RollOverCnt = 0;
+    pDisplayCallback = 0;
+    DisplayCallbackUserPtr = 0;
+    BlendMode = GRenderer::Blend_None;
+    CreateFrame = 0;
+    Flags = 0x5011;
+}

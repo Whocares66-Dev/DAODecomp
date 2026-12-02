@@ -31,3 +31,41 @@ bool GFxIMEManager::FUN_009AF210()
 }
 
 // FUNCTION: 0x009AE9F0 GFxMovieRoot::GetFocusedCharacter
+
+// FUNCTION: 0x009AE890
+GFxASCharacter *GFxIMEManager::HandleFocus(GFxMovieView *pmovie, GFxASCharacter *poldFocusedItem,
+                                           GFxASCharacter *pnewFocusingItem, GFxASCharacter *ptopMostItem)
+{
+    if (IsMovieActive(pmovie))
+    {
+        if (poldFocusedItem && poldFocusedItem->GetObjectType() == GASObjectInterface::Object_TextField)
+        {
+            if (!pnewFocusingItem)
+            {
+                // Nothing takes the focus: a click on one of the IME movies keeps it on the text field.
+                if (ptopMostItem)
+                {
+                    GFxString path;
+                    ptopMostItem->GetAbsolutePath(&path);
+                    if (IsCandidateList(path))
+                        return poldFocusedItem;
+                    if (IsStatusWindow(path))
+                        return poldFocusedItem;
+                    if (IsLangBar(path))
+                        return poldFocusedItem;
+                }
+                DoFinalize();
+            }
+            else
+            {
+                if (pnewFocusingItem->GetObjectType() == GASObjectInterface::Object_TextField)
+                {
+                }
+                DoFinalize();
+            }
+        }
+        EnableIME(pnewFocusingItem && pnewFocusingItem->GetObjectType() == GASObjectInterface::Object_TextField &&
+                  static_cast<GASTextField *>(pnewFocusingItem)->IsIMEEnabled());
+    }
+    return pnewFocusingItem;
+}
