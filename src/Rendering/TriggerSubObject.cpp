@@ -2,7 +2,6 @@
 #include <string.h>
 #include "GraphicsStructures/TriggerSubObject.h"
 
-
 inline Math::CollisionObject::~CollisionObject()
 {
 }
@@ -28,15 +27,13 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const void *srcPoints, co
     {
         Math::Vector4f v;
         LoadVector3(v, &((const Math::Vector4f *)srcCorners)[i]);
-        *reinterpret_cast<__m128 *>(&triangleCorners[i]) =
-            *reinterpret_cast<const __m128 *>(&v);
+        *reinterpret_cast<__m128 *>(&triangleCorners[i]) = *reinterpret_cast<const __m128 *>(&v);
     }
     for (int i = 0; i < (int)pointCount; ++i)
     {
         Math::Vector4f v;
         LoadVector3(v, &((const Math::Vector4f *)srcPoints)[i]);
-        *reinterpret_cast<__m128 *>(&points[i]) =
-            *reinterpret_cast<const __m128 *>(&v);
+        *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
     }
     collision.SetFromPoints(const_cast<void *>(srcPoints), 0x10, pointCount);
 }
