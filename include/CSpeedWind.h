@@ -15,7 +15,7 @@ class CSpeedWind
     bool GetRustleAngles(float *out) const;                                                      // 0x0090A452
     float GetFinalStrength();                                                                    // 0x0090A44C
     float *GetWindMatrix(unsigned int index) const;                                              // 0x0090A45E
-    void Load(const char *data, unsigned len);
+    bool Load(char *data, unsigned len);
     void SetWindStrengthAndDirection(float a, float b, float c, float d);
     void SetGusting(float a, float b, float c, float d, float e);
 

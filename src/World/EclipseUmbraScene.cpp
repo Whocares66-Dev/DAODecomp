@@ -388,7 +388,7 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
                 UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
                 if (binding != 0 && binding->enabled)
                 {
-                    binding->object->set(8, !(node->flags & 1) && !(node->flags & 0x10));
+                    binding->object->set(static_cast<Umbra::Object::Property>(8), !(node->flags & 1) && !(node->flags & 0x10));
                 }
             }
         }

@@ -9,12 +9,12 @@ namespace Face
 class FxArchiveStore : public FxUseAllocator
 {
   public:
-    virtual bool vfunction1();
-    virtual unsigned char vfunction2();
+    virtual bool vfunction1() = 0;
+    virtual unsigned char vfunction2() = 0;
     virtual void vf08();
     virtual void vf0C();
-    virtual bool vfunction5(void *, unsigned int);
-    virtual bool vf14(const void *, unsigned int);
+    virtual bool vfunction5(void *, unsigned int) = 0;
+    virtual bool vf14(const void *, unsigned int) = 0;
     virtual void vf18();
     virtual void vf1C();
     virtual int vf20();

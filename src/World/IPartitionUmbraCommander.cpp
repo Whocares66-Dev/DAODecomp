@@ -270,8 +270,8 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
     switch (command)
     {
     case 0x30: {
-        Umbra::Commander::Instance *inst = cmd->getInstance();
-        UserPointer *up = inst->getUserPointer();
+        const Umbra::Commander::Instance *inst = getInstance();
+        UserPointer *up = static_cast<UserPointer *>(inst->getUserPointer());
         if (up->object != 0)
         {
             unsigned flags = up->object->GetFlags();
@@ -303,7 +303,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         return;
     }
     case 0x60: {
-        const char *src = cmd->getTextMessage();
+        const char *src = getTextMessage();
         wchar_t buf[254];
         mbstowcs(buf, src, 0xff);
         return;
@@ -315,7 +315,8 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         v4.y = 0.0f;
         v4.z = 0.0f;
         v4.w = 0.0f;
-        cmd->getLine3D((Vector3 *)pts, (Vector3 *)(pts + 1), &v4);
+        getLine3D(*reinterpret_cast<Umbra::Vector3 *>(pts), *reinterpret_cast<Umbra::Vector3 *>(pts + 1),
+                  *reinterpret_cast<Umbra::Vector4 *>(&v4));
         void *r = g_pUmbraRenderer;
         void **vt = *(void ***)r;
         ((void(__thiscall *)(void *, Vector3f *, Vector3f *, Vector4 *))vt[10])(r, pts, pts + 1, &v4);

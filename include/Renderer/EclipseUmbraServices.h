@@ -16,6 +16,14 @@ class Services
   public:
     Services(); // 0x00A1C6C6 (imported)
     virtual ~Services();
+    virtual void error(char *message) = 0;
+    virtual void *allocateMemory(unsigned int size) = 0;
+    virtual void deallocateMemory(void *block) = 0;
+    virtual void vf10() = 0;
+    virtual void vf14() = 0;
+    virtual float getTime();   // slot 6, imported (UMBRA.DLL) thunk 0x00A1C6CC
+    virtual void enterMutex(); // slot 7, imported thunk 0x00A1C6D2
+    virtual void leaveMutex(); // slot 8, imported thunk 0x00A1C6D8
 };
 } // namespace LibraryDefs
 } // namespace Umbra
@@ -36,14 +44,6 @@ class EclipseUmbraServices : public Umbra::LibraryDefs::Services
     virtual void deallocateMemory(void *block);                                // new slot 3, matched, 0x004694E0
     virtual void vf10();                                                       /* new slot 4, not yet matched */
     virtual void vf14();                                                       /* new slot 5, not yet matched */
-    virtual /*?*/ void getTime(/* signature not read: see the disassembly */); /* new slot 6, not
-                                                                                  yet matched */
-    virtual /*?*/ void enterMutex(
-        /* signature not read: see the disassembly */); /* new slot 7, not yet
-                                                           matched */
-    virtual /*?*/ void leaveMutex(
-        /* signature not read: see the disassembly */); /* new slot 8, not yet
-                                                           matched */
     IUmbraRenderer *renderer;
 };
 } // namespace Renderer

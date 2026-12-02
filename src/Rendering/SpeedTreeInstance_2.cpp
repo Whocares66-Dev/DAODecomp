@@ -160,7 +160,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             Physics::RigidBodyPrototype proto;
             V4 p;
             float dim[3];
-            int type;
+            CSpeedTreeRT::ECollisionObjectType type;
             V3 dims;
             float pos[3];
             float rot[3];
@@ -174,7 +174,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             proto.collisionGroup = 5;
             for (int i = 0; i < n; i++)
             {
-                model->GetCollisionObject(i, &type, pos, dim, rot);
+                model->GetCollisionObject(i, type, pos, dim, rot);
                 switch (type)
                 {
                 case 2: {

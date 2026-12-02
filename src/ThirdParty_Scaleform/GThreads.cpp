@@ -180,6 +180,32 @@ GAcquireInterface *GWaitable::GetAcquireInterface()
     return GDefaultAcquireInterface::GetDefaultAcquireInterface();
 }
 
+// The exe serves these four and GWaitable::IsSignaled with one function (Stub::ReturnTrue 0x004137C0, folded).
+bool GWaitable::IsSignaled() const
+{
+    return true;
+}
+
+bool GAcquireInterface::CanAcquire()
+{
+    return true;
+}
+
+bool GAcquireInterface::TryAcquire()
+{
+    return true;
+}
+
+bool GAcquireInterface::TryAcquireCommit()
+{
+    return true;
+}
+
+bool GAcquireInterface::TryAcquireCancel()
+{
+    return true;
+}
+
 // *** Acquire interfaces
 
 // FUNCTION: 0x00417290

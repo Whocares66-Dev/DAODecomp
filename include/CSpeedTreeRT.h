@@ -106,9 +106,8 @@ class CSpeedTreeRT
         const char **billboardMaps; // +0x18, BuildBillboards reads the diffuse and normal map paths.
         char *shadow;               // +0x1C
     };
-    class SLodValues
+    struct SLodValues
     {
-      public:
         int branchLod;
         float kindAlpha0;
         int frondLod;
@@ -121,18 +120,23 @@ class CSpeedTreeRT
     void GetMapBank(SMapBank &maps) const;                    // 0x0090A476
     EWindMethod GetBranchWindMethod() const;                  // 0x0090A4B8
     ELightingMethod GetBranchLightingMethod() const;          // 0x0090A4BE
-    unsigned int GetNumLeafLodLevels() const;                 // 0x0090A404 (speedtreert.dll import; the dll's
-                                                              // mangled names are ...QBE: const)
+    int GetNumLeafLodLevels() const;                          // 0x0090A404 (speedtreert.dll import)
     int GetNumBranchLodLevels() const;                        // 0x0090A55A
     int GetNumFrondLodLevels() const;                         // 0x0090A560
     void DeleteBranchGeometry();                              // 0x0090A416
     void DeleteFrondGeometry();                               // 0x0090A410
     void DeleteLeafGeometry();                                // 0x0090A40A
-    void GetLodValues(SLodValues *, float);
-    void GetBoundingBox(float *);
+    void GetLodValues(SLodValues &, float);
+    void GetBoundingBox(float *) const;
     int GetNumCollisionObjects();
-    void GetCollisionObject(int, int *, float *, float *, float *);
-    bool LoadTree(void *data, int size);
+    enum ECollisionObjectType
+    {
+        CO_SPHERE,
+        CO_CAPSULE,
+        CO_BOX
+    };
+    void GetCollisionObject(unsigned int, ECollisionObjectType &, float *, float *, float *);
+    bool LoadTree(const unsigned char *data, unsigned int size);
     static const char *GetCurrentError();
     static void SetNumWindMatrices(int n);
     void SetBranchLightingMethod(ELightingMethod m);

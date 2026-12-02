@@ -214,7 +214,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
     do
     {
         CSpeedWind *wind = &winds[i];
-        wind->Load(ss.str().c_str(), len);
+        wind->Load(const_cast<char *>(ss.str().c_str()), len);
         windMatrices[i].resize(0x1c);
         rustleAngles[i].resize(0x14);
         rockAngles[i].resize(0x14);
@@ -229,7 +229,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
         ++i;
     } while (i != 5);
     {
-        extraWind.Load(ss.str().c_str(), len);
+        extraWind.Load(const_cast<char *>(ss.str().c_str()), len);
     }
     extraWind.SetGusting(0.5f, 0.8f, 0.8f, 0.3f, 0.6f);
     extraWind.SetWindStrengthAndDirection(0.8f, 1.0f, 0.0f, 0.0f);

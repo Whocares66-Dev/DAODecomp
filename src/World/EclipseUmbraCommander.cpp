@@ -87,7 +87,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         return;
     case 0x90: {
-        UserPointer *p = getInstance()->getUserPointer();
+        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
         if (!g_umbraSkippedForMultiGpu || g_depthPassColorWrite)
         {
             if (p->node)
@@ -159,10 +159,10 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         FlushQueries();
         return;
     case 0x20: {
-        Umbra::Commander::Viewer *viewer = getViewer();
+        const Umbra::Commander::Viewer *viewer = getViewer();
         Umbra::Matrix4x4 projection, cellToCamera;
-        viewer->getProjectionMatrix(&projection, 2);
-        viewer->getCellToCameraMatrix(&cellToCamera);
+        viewer->getProjectionMatrix(projection, (Umbra::Commander::Viewer::Handedness)2);
+        viewer->getCellToCameraMatrix(cellToCamera);
         Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;
@@ -184,7 +184,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0x30: {
-        UserPointer *p = getInstance()->getUserPointer();
+        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
         if (p->node)
         {
             if (p->node->flags & 0x400)
@@ -230,7 +230,8 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         color.y = 0.0f;
         color.z = 0.0f;
         color.w = 0.0f;
-        getLine3D((Vector3 *)points, (Vector3 *)(points + 1), (Vector4 *)&color);
+        getLine3D(*reinterpret_cast<Umbra::Vector3 *>(points), *reinterpret_cast<Umbra::Vector3 *>(points + 1),
+                  *reinterpret_cast<Umbra::Vector4 *>(&color));
         g_pUmbraRenderer->DrawLine(points, points + 1, &color);
     }
         return;

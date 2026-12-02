@@ -65,7 +65,7 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
     unk1C0 = width;
     unk1C4 = height;
     bool failed = false;
-    if (CSpeedTreeRT::LoadTree(res.Data(), res.Size()))
+    if (CSpeedTreeRT::LoadTree(static_cast<const unsigned char *>(res.Data()), res.Size()))
     {
         failed = !SetupMaterials();
     }

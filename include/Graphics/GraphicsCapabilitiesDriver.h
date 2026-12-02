@@ -7,7 +7,7 @@ class GraphicsCapabilitiesDriver
   public:
     // Force standalone emission for the owner unit's destructor and vftable
     // checks.
-    __declspec(dllexport) GraphicsCapabilitiesDriver()
+    GraphicsCapabilitiesDriver()
     {
         maxVolumeExtent = 0x1000;
         maxTextureHeight = 0x1000;

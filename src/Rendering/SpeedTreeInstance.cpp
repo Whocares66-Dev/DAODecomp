@@ -115,7 +115,7 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
         return;
     }
     CSpeedTreeRT::SLodValues s;
-    model->GetLodValues(&s, lod);
+    model->GetLodValues(s, lod);
     kindAlpha[0] = s.kindAlpha0;
     kindAlpha[1] = s.kindAlpha1;
     branchLod = s.branchLod;

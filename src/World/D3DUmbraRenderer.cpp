@@ -10,7 +10,7 @@ void __cdecl _invalid_parameter_noinfo();
 inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 {
 }
-void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
+extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
 extern IDirect3DVertexShader9 *g_umbraSavedVertexShader;
 extern IDirect3DPixelShader9 *g_umbraSavedPixelShader;
 struct QIter
@@ -126,8 +126,8 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(void *q)
 {
     Umbra::Commander::OcclusionQuery *query = (Umbra::Commander::OcclusionQuery *)q;
     D3DDeviceStateCache *sc = &this->driver->stateCache;
-    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), query->getTriangles(), 0x66,
-                               query->getVertices(), 0xc);
+    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(), 0x66,
+                               (void *)query->getVertices(), 0xc);
 }
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp
