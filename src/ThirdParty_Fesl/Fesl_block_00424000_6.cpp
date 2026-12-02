@@ -4,13 +4,8 @@
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/FeslUnknown_00427090.h"
 #include "TransactorImpl.h"
-
-// The FESL system-transaction handler (vftable 0x00AE3A20, built by 0x00427400).
-struct FUN_00427090
-{
-    void Call(void *value);
-};
 
 // FUNCTION: 0x00424F10
 int TransactorImpl::FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other)
@@ -32,9 +27,9 @@ Fesl::FeslUnknown_00422640::~FeslUnknown_00422640()
 }
 
 // FUNCTION: 0x00427480
-void __cdecl FUN_00427480(void *value, FUN_00427090 *context)
+void __cdecl FUN_00427480(void *value, Fesl::FeslUnknown_00427090 *context)
 {
-    context->Call(value);
+    context->FUN_00427090(value);
 }
 
 // Formats and reports an assertion, then invokes the optional callback.

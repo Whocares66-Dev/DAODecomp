@@ -100,6 +100,10 @@ class FeslUnknown_0041F960
     {
         unk1C = flags;
     }
+    __forceinline int GetStatusValue() const
+    {
+        return status;
+    }
     __forceinline void SetStatus(int value)
     {
         status = value;
