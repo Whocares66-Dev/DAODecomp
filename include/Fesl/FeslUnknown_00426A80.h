@@ -5,11 +5,15 @@
 
 namespace Fesl
 {
-// 0x00426A80 and 0x00426B80 call this listener at slots 1 through 4.
+// 0x00426A80 and 0x00426B80 call this listener at slots 1 through 4. Slot 0 is the destructor (TransactorImpl's
+// +4 table 0x00AE4834 has the adjustor thunk 0x0042F060); TransactorImpl's destructor 0x0042EFF0 restores the
+// folded abstract table 0x00AE1C00.
 class FeslAriesConnectionListener
 {
   public:
-    virtual void vf00() = 0;
+    virtual __forceinline ~FeslAriesConnectionListener()
+    {
+    }
     virtual void OnConnected() = 0;
     virtual void OnClosed() = 0;
     virtual void OnError(int error) = 0;

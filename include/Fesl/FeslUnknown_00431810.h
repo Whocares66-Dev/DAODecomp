@@ -3,28 +3,32 @@
 #include "Fesl/FeslAlloc.h"
 #include "Fesl/FeslUnknown_00433210.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004311A0.h"
 
 namespace Fesl
 {
 class ConnectionListener;
 class FeslUnknown_00431AA0;
 class FeslUnknown_0041CC70;
+class FeslUnknown_00432220;
 
 // Base table 0x00AE52F0. The constructor at 0x00433970 initializes
 // two listener lists and two date-time values.
 #pragma pack(push, 4)
-class FeslUnknown_00431810
+class FeslUnknown_00431810 : public FeslUnknown_004311A0
 {
   public:
+    // 0x00433970; 0x00435AA0 passes the new dispatcher.
+    explicit FeslUnknown_00431810(FeslUnknown_00431AA0 *dispatcher = 0);
     virtual void AddConnectionListener(ConnectionListener *);    // 0x00436290
     virtual void RemoveConnectionListener(ConnectionListener *); // 0x004332E0
     virtual int GetConnectionState() const;                      // 0x00431820
-    virtual void vf03();
+    virtual int vf03();                                          // 0x00431830: the dispatcher's +0x78
     virtual void vf04();
-    virtual void vf05();
+    virtual unsigned vf05(); // 0x00431810: the dispatcher's +0x130
     virtual void vf06();
     virtual void vf07();
-    virtual void vf08();
+    virtual void vf08(); // 0x00432490: the active handler's slot 7
     virtual void vf09();
     virtual void vf10();
     virtual void vf11();
@@ -40,16 +44,16 @@ class FeslUnknown_00431810
     virtual void vf21();
     virtual void vf22(const char *value); // 0x004325E0: forwards to the dispatcher's active handler (slot 16)
     virtual void vf23();
-    virtual void vf24();
+    virtual void vf24(int category, const char *message); // 0x00433E10: reports through the dispatcher
     virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
+    virtual char *vf26();                  // 0x00431840: the dispatcher's text at +0x84
+    virtual char *vf27();                  // 0x00431870: the dispatcher's text at +0x134
     virtual FeslDateTime *GetServerTime(); // 0x00431880: now plus serverTimeOffset, into serverTime
     // 0x004318B0: like GetServerTime but through _gmtime64/_mktime64 (local
     // zone, plus an hour under DST), into localServerTime.
     virtual FeslDateTime *GetLocalServerTime();
-    virtual void vf30();
-    virtual void vf31();
+    virtual __int64 vf30(); // 0x004339E0: serverTimeOffset
+    virtual char *vf31();   // 0x00431A10: the session settings' locale
     virtual ~FeslUnknown_00431810();
     virtual void vf33() = 0;
     // 0x004319A0: serverTimeOffset = the given UTC time - now.
@@ -64,13 +68,22 @@ class FeslUnknown_00431810
 
     // Clears listener from stateListeners (+0x48); called by ~FeslUnknown_0041E4B0.
     void FUN_00433310(FeslUnknown_0041CC70 *listener); // 0x00433310
+    void FUN_004362B0(FeslUnknown_0041CC70 *listener); // 0x004362B0: adds listener to stateListeners (+0x48)
+    // The registered state listeners (+0x48); 0x004340E0 and 0x00434B90 walk them.
+    __forceinline FeslUnknown_00433210 *GetStateListeners()
+    {
+        return &stateListeners;
+    }
+    FeslUnknown_00432220 *FUN_00431850();              // 0x00431850: the session settings (+0x10 of the session)
+    // 0x00433E30: FeslUnknown_00431AA0::FUN_00433B10 when a dispatcher is set.
+    void FUN_00433E30(int error, int severity, int category, const char *message);
 
     static void operator delete(void *p, unsigned int size)
     {
         FESL::Free(p, size);
     }
 
-  private:
+  protected:
     FeslUnknown_00431AA0 *dispatcher;
     FeslUnknown_00433210 listeners;
     FeslUnknown_00433210 stateListeners;

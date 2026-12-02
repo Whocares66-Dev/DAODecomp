@@ -88,6 +88,10 @@ class FeslUnknown_0041F960
     {
         unk28 = value;
     }
+    __forceinline int GetUnk28() const
+    {
+        return unk28;
+    }
     __forceinline int GetMessageType() const
     {
         return messageType;

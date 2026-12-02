@@ -27,7 +27,8 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
                        public Fesl::FeslUnknown_0041D440
 {
   public:
-    virtual ~TransactorImpl(); // 0x0042FB40 (scalar deleting)
+    explicit TransactorImpl(ServiceHubImpl *hub); // 0x0042FA30
+    virtual ~TransactorImpl();                    // 0x0042FB40 (scalar deleting)
     virtual void FUN_00430430(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_0041F960 *response,
                               unsigned timeout); // 0x00430430
     virtual void FUN_004305B0(Fesl::FeslUnknown_0041F960 *request, const Fesl::MemberCallback &callback, void *context,
@@ -82,6 +83,11 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     int FUN_00429C00(Fesl::FeslUnknown_0041F960 *input);                        // 0x00429C00
     void FUN_0042A010(unsigned now);                                            // 0x0042A010
     void FUN_004209F0(Fesl::FeslUnknown_00422640 *transaction, unsigned delay); // 0x004209F0
+    Fesl::FeslUnknown_00422640 *FUN_0042FC80(); // 0x0042FC80: a free transaction with a new id
+    bool FUN_00424CE0(Fesl::FeslUnknown_0041F960 *packet, Fesl::FeslUnknown_00422640 *transaction); // 0x00424CE0
+    int FUN_0042FB90(Fesl::FeslUnknown_0041F960 *request, const char *direction); // 0x0042FB90: send failed
+    // 0x004303C0: an unsolicited reply for id (or the active transaction, or a new one).
+    bool FUN_004303C0(Fesl::FeslUnknown_0041F960 *packet, int id);
 
     unsigned lastIdentifier;                          // +0x0C
     int activeTransaction;                            // +0x10 (cleared by 0x00425060)

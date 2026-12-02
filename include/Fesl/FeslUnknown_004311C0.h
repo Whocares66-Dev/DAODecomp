@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Fesl/FeslAlloc.h"
+
 namespace Fesl
 {
 
@@ -13,6 +15,12 @@ class FeslUnknown_004311C0
     virtual ~FeslUnknown_004311C0(); // 0x004311C0 (scalar deleting)
     virtual void OnActivate(int arg) = 0;
     virtual void OnDeactivate(unsigned nextKey) = 0;
+
+    // Every handler's scalar deleting destructor frees through FESL::Free with the object size.
+    static void operator delete(void *p, unsigned int size)
+    {
+        FESL::Free(p, size);
+    }
 
     FeslUnknown_0042C430 *dispatcher;
     unsigned key;
