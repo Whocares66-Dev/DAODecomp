@@ -6,27 +6,37 @@ unsigned int __cdecl Crc32Wide(void *data, int length);
 
 namespace ECBase
 {
-// Copying the parameters copies nothing (<unsigned int>): the _Hash copy
-// constructor 0x0040D6E0 and _Hash::_Copy 0x0040ABF0 copy no comparator byte
-// (the implicit copies would move hash_compare's comp byte).
-template <class K> class ECHashParams : public stdext::hash_compare<K>
+// The engine's hash traits: an empty class (copying it copies nothing: the
+// _Hash copy constructor 0x0040D6E0 and _Hash::_Copy 0x0040ABF0 copy no
+// comparator byte). An integer or pointer key is its own hash: the unsigned-key
+// inserts (0x0040D830, 0x005CAE50) mask the key itself, where hash_compare's
+// ldiv scramble would divide.
+template <class K> class ECHashParams
 {
   public:
-    ECHashParams()
+    enum
     {
+        bucket_size = 4,
+        min_buckets = 8
+    };
+    size_t operator()(const K &key) const
+    {
+        return (size_t)key;
     }
-    ECHashParams(const ECHashParams &)
+    bool operator()(const K &left, const K &right) const
     {
-    }
-    ECHashParams &operator=(const ECHashParams &)
-    {
-        return *this;
+        return left < right;
     }
 };
 
-template <> class ECHashParams<const wchar_t *> : public stdext::hash_compare<const wchar_t *>
+template <> class ECHashParams<const wchar_t *>
 {
   public:
+    enum
+    {
+        bucket_size = 4,
+        min_buckets = 8
+    };
     size_t operator()(const wchar_t *key) const
     {
         return Crc32Wide(const_cast<wchar_t *>(key), wcslen(key));

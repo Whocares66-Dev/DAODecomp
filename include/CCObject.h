@@ -254,7 +254,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     EventListenerEntry *FindEventEntry(int eventType); // 0x00697350
     int FindNearestByTag(ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
                          unsigned char *found);                  // 0x006973B0
-    void ForScript_ClearAllCommands(int param_1, int param_2);   // 0x0073C930
     int ForScript_IsDead();                                      // 0x00695300
     void ForScript_RemoveCommand(short commandId);               // 0x0073C9E0
     void ForScript_RemoveCommandByIndex(unsigned short param_1); // 0x0073CA90

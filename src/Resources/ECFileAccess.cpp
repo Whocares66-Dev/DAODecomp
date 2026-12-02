@@ -16,7 +16,6 @@ template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() 
 template <> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 template <> void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry &);
-template <> void std::list<ECFileAccess::DirectoryEntry>::sort();
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {
