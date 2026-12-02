@@ -17,7 +17,6 @@
 #include "CNetLayerWindow.h"
 #include "ECBase/ECString.h"
 #include "INetLayer.h"
-#include "Stub.h"
 #include "ZStream.h"
 
 extern const unsigned int DAT_00B58DF4;
@@ -167,7 +166,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     if (len < DAT_00B58E10)
         return 0;
     if ((((unsigned char *)frame)[7] & 4) == 0)
-        return reinterpret_cast<Stub *>(owner)->ReturnOne_16(sender, (unsigned char *)frame + DAT_00B58E10,
+        return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10,
                                                              length - DAT_00B58E10, 0);
     if (length < DAT_00B58E10 + 4)
         return 0;
@@ -260,7 +259,7 @@ decoded:
         return 0;
     }
 deliver:
-    result = reinterpret_cast<Stub *>(owner)->ReturnOne_16(sender, out, decodedLength, 0);
+    result = owner->DeliverFrame(sender, out, decodedLength, 0);
     if (size >= 0x20000)
         ::operator delete(out);
     return result;
@@ -1073,7 +1072,7 @@ void *CNetLayer::GetLocalHostAddressString()
 // FUNCTION: 0x00A345E0
 int *CNetLayer::GetUdpSocket()
 {
-    return reinterpret_cast<int *>(reinterpret_cast<Stub *>(internal)->GetDword_0x10());
+    return reinterpret_cast<int *>(internal->GetUdpSocket());
 }
 
 // FUNCTION: 0x00A345F0
@@ -1195,7 +1194,7 @@ int CNetLayer::CloseUdpSocketsIfInitialized(int kind)
 // FUNCTION: 0x00A347D0
 int CNetLayer::DeliverUnconnectedDatagram(unsigned int endpointId, void *data, unsigned int size)
 {
-    return reinterpret_cast<Stub *>(owner)->ReturnOne_16(endpointId, data, size, 1);
+    return owner->DeliverFrame(endpointId, data, size, 1);
 }
 
 // FUNCTION: 0x00A347F0
