@@ -2,8 +2,12 @@
 
 #include "Fesl/FeslUnknown_00421660.h"
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
+
+class FeslUnknown_0041D1C0;
 
 // The lobby service factory at 0x004297C0 allocates 0xC bytes and
 // installs 0x00AE3DF0 at +0 and 0x00AE3DDC at +4.
@@ -29,6 +33,9 @@ class FeslUnknown_00428B40 : public FeslUnknown_00431180, public FeslUnknown_004
         const char *value;
     };
 
+    explicit FeslUnknown_00428B40(::ServiceHubImpl *hub);
+    void FUN_004238B0(); // 0x004238B0, fills the lobby command table
+
     virtual int vf00();                                        // 0x00428B40
     virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields); // 0x00428B60
     virtual __forceinline ~FeslUnknown_00428B40()
@@ -39,8 +46,8 @@ class FeslUnknown_00428B40 : public FeslUnknown_00431180, public FeslUnknown_004
     virtual void FUN_00428CE0(FeslUnknown_0041F960 *fields, const char *a, const char *b, const char *c, const char *d,
                               const char *e);                // 0x00428CE0
     virtual void FUN_00428BC0(FeslUnknown_0041F960 *packet); // 0x00428BC0
-    virtual void FUN_00428D60(FeslUnknown_0041F960 *, char, char, char, char, unsigned, void *, const char *,
-                              const char *, const char *, const char *); // 0x00428D60
+    virtual void FUN_00428D60(FeslUnknown_0041F960 *, char, char, char, char, unsigned, FeslUnknown_0041D1C0 *,
+                              const char *, const char *, const char *, const char *); // 0x00428D60
     virtual void FUN_0042D4B0(FeslUnknown_0041F960 *, unsigned, int, bool, bool, bool, bool, unsigned, void *,
                               const char *, const char *, int, unsigned, const char *,
                               const char *); // 0x0042D4B0
@@ -55,11 +62,11 @@ class FeslUnknown_00428B40 : public FeslUnknown_00431180, public FeslUnknown_004
                               unsigned); // 0x0042D700
     virtual void FUN_00428EF0(FeslUnknown_0041F960 *, int, int, int, const LobbyLimits *,
                               const ObserverCounts *); // 0x00428EF0
-    virtual void FUN_00428F80(FeslUnknown_0041F960 *, unsigned, unsigned, const char *, void *, int,
+    virtual void FUN_00428F80(FeslUnknown_0041F960 *, unsigned, unsigned, const char *, FeslUnknown_0041D1C0 *, int,
                               const char *); // 0x00428F80
     virtual void FUN_00429020(FeslUnknown_0041F960 *, int, int,
-                              void *); // 0x00429020
-    virtual void FUN_00429080(FeslUnknown_0041F960 *, int, int, int, void *,
+                              FeslUnknown_0041D1C0 *); // 0x00429020
+    virtual void FUN_00429080(FeslUnknown_0041F960 *, int, int, int, FeslUnknown_0041D1C0 *,
                               int);                                                                      // 0x00429080
     virtual void FUN_00429100(FeslUnknown_0041F960 *message, int param2, int param3, char param4);       // 0x00429100
     virtual void FUN_0042DE80(FeslUnknown_0041F960 *, int, int, int, int, int, int, int, int, int, int); // 0x0042DE80

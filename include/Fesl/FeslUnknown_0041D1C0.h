@@ -50,7 +50,8 @@ class FeslUnknown_0041D1C0 : public FeslUnknown_0041D1B0
                               unsigned size); // 0x0041D2C0
     virtual int FUN_0041D1F0(int value);      // 0x0041D1F0
     virtual void vf54(int first, int second, int third, int fourth);
-    virtual void vf58(int first, int second, int third);
+    virtual void vf58(FeslUnknown_0041F960 *fields, const char *prefix,
+                      const char *suffix); // no-op here (0x0048D0A0); derived selectors write their attributes
 
     void FUN_0041D200(FeslUnknown_0041F960 *fields, const char *prefix,
                       const char *suffix); // 0x0041D200
