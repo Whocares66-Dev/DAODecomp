@@ -1,4 +1,5 @@
-// Canonical declaration of LocString (sizeof == 0x28).
+// Canonical declaration of LocString (sizeof == 0x28; +0x01..+0x03 and +0x27 are
+// compiler padding: the implicit assignment 0x00401E90 copies the six members only).
 #ifndef LOCSTRING_H
 #define LOCSTRING_H
 
@@ -19,9 +20,7 @@ class LocString
 #ifdef LOCSTRING_COPY_CTOR
     LocString(const LocString &other); // 0x005D40D0 (out of line)
 #else
-    // Inline member-wise copy (as 0x006F8320 wrote it). The implicit one would
-    // also copy pad0/pad27 and the compiler then emits different code for callers
-    // that inline the copy (e.g. 0x006B23B0).
+    // Inline member-wise copy (as 0x006F8320 wrote it).
     LocString(const LocString &o)
         : resolved(o.resolved), stringId(o.stringId), text(o.text), tlkFlag(o.tlkFlag), hasText(o.hasText),
           isLiteral(o.isLiteral)
@@ -53,16 +52,12 @@ class LocString
 #endif
     int HasText(); // 0x004D1ED0
 
-    unsigned char resolved;
-    unsigned char pad1; // Keep the three padding bytes separate to preserve VC8 /GS behavior.
-    unsigned char pad2;
-    unsigned char pad3;
-    unsigned int stringId;
-    ECBase::ECString text;
-    unsigned char tlkFlag;
-    unsigned char hasText;
-    unsigned char isLiteral;
-    char pad27;
+    unsigned char resolved;  // +0x00
+    unsigned int stringId;   // +0x04
+    ECBase::ECString text;   // +0x08
+    unsigned char tlkFlag;   // +0x24
+    unsigned char hasText;   // +0x25
+    unsigned char isLiteral; // +0x26
 
     // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined
     // member-wise copy.
