@@ -1508,6 +1508,21 @@ void GASGlobalContext::InitStandardMembers()
     FUN_0097F310(reinterpret_cast<char *>(this));
 }
 
+// A movie clip object made by `new MovieClip()`: no sprite, the MovieClip prototype.
+// FUNCTION: 0x00939DF0
+GASMovieClipObject::GASMovieClipObject(GASEnvironment *penv) : GASObject()
+{
+    commonInit();
+    GPtr<GASObject> proto = penv->GetGC()->GetPrototype(GASBuiltin_MovieClip);
+    Set__proto__(penv->GetSC(), proto);
+}
+
+// FUNCTION: 0x00939ED0
+GASObject *GASMovieClipCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASMovieClipObject(penv);
+}
+
 bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,
                                      const GASFunctionRef &ctorFunctionArg)
 {
