@@ -212,28 +212,3 @@ GFxDisplayTransform *GFxCharacterX::FUN_0092C6C0(GFxDisplayTransform *out, bool 
     }
     return out;
 }
-
-// From src/ThirdParty_Scaleform/0x0092D800_FUN_0092D800.cpp
-// FUNCTION: 0x0092D800
-void GFxEditTextCharacter::OnEventLoad()
-{
-    Params p;
-    p.a = 1;
-    p.b = 0;
-    p.c = 0;
-    p.d = 0;
-    p.e = -1;
-    p.f = 0;
-    p.g = 0;
-    v27(&p);
-    if (!unk84)
-    {
-        Bounds b;
-        b.e = 0.0;
-        b.d = 100.0;
-        b.c = 100.0;
-        b.b = 0;
-        b.a = 0;
-        FUN_0092C6C0(&b, true);
-    }
-}

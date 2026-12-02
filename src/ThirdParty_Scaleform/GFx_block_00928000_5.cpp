@@ -470,33 +470,6 @@ afterSelection:
     flags |= 0x2000;
 }
 
-// From src/ThirdParty_Scaleform/0x0092AB50_FUN_0092AB50.cpp
-// FUNCTION: 0x0092AB50
-void __fastcall FUN_0092AB50(FUN_0092AB50_Data *param_1)
-{
-    FUN_00915B20((float)param_1->value);
-}
-
-// From src/ThirdParty_Scaleform/0x0092AB70_FUN_0092AB70.cpp
-// FUNCTION: 0x0092AB70
-FUN_0092AB70_Object &FUN_0092AB70_Object::Copy(const FUN_0092AB70_Data &other)
-{
-    byte10 = other.byte10;
-    byte11 = other.byte11;
-    byte12 = other.byte12;
-    byte13 = other.byte13;
-    byte14 = other.byte14;
-    byte15 = other.byte15;
-    byte16 = other.byte16;
-    byte17 = other.byte17;
-    word18 = other.word18;
-    word1A = other.word1A;
-    word1C = other.word1C;
-    word1E = other.word1E;
-    dword20 = other.dword20;
-    return *this;
-}
-
 // From src/ThirdParty_Scaleform/0x0092AC10_FUN_0092AC10.cpp
 // FUNCTION: 0x0092AC10
 void __fastcall FUN_0092AC10(unsigned char *p)

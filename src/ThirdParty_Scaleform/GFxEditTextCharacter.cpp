@@ -33,6 +33,7 @@ void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::
 void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
 
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
+Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
 
 extern const UInt16 DAT_00B4F58C[];
 
@@ -1178,6 +1179,17 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
     pDocument->PostDisplay(context, world, color, focused);
 }
 
+// FUNCTION: 0x0092D800
+void GFxEditTextCharacter::OnEventLoad()
+{
+    GFxASCharacter::OnEventLoad();
+    if (!pGeomData)
+    {
+        GeomDataType geomData;
+        UpdateAndGetGeomData(geomData, true);
+    }
+}
+
 // FUNCTION: 0x0092DDB0
 GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
     : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))
@@ -1768,7 +1780,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                 else if (strVar == "center")
                     pDocument->SetVAlignment(GFxTextDocView::VAlign_Center);
             }
-            SetVerticalAutoSizeFlag();
+            SetNeedUpdateGeomData();
             SetDirtyFlag();
             return true;
         }
@@ -1951,3 +1963,5 @@ template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKe
 
 // FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
 // FUNCTION: 0x00927410 GASEnvironment::Drop1
+// FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
+// FUNCTION: 0x0092AB70 GFxTextFilter::operator=

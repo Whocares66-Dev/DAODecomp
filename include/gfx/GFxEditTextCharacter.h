@@ -50,7 +50,7 @@ class GFxEditTextCharacter : public GASTextField
         Flags_AlwaysShowSelection = 0x200,
         Flags_NoAutoSelection = 0x400,
         Flags_IMEDisabled = 0x800,
-        Flags_VerticalAutoSizeSet = 0x2000
+        Flags_NeedUpdateGeomData = 0x2000 // set by UpdateAutosizeSettings, cleared by UpdateAndGetGeomData
     };
 
     GFxEditTextCharacterDef *pDef;                // +0x98 constructor argument; its +0x4C/+0x50/+0x54 are read in
@@ -270,9 +270,9 @@ class GFxEditTextCharacter : public GASTextField
     {
         (v) ? Flags |= Flags_IMEDisabled : Flags &= (~Flags_IMEDisabled);
     }
-    void SetVerticalAutoSizeFlag(bool v = true)
+    void SetNeedUpdateGeomData(bool v = true)
     {
-        (v) ? Flags |= Flags_VerticalAutoSizeSet : Flags &= (~Flags_VerticalAutoSizeSet);
+        (v) ? Flags |= Flags_NeedUpdateGeomData : Flags &= (~Flags_NeedUpdateGeomData);
     }
     void SetSelectable(bool v = true)
     {
@@ -297,7 +297,7 @@ class GFxEditTextCharacter : public GASTextField
             pDocument->SetAutoSizeY();
         else
             pDocument->ClearAutoSizeY();
-        SetVerticalAutoSizeFlag(); // 0x0092AC80 sets 0x2000 on both paths
+        SetNeedUpdateGeomData(); // 0x0092AC80 sets 0x2000 on both paths
     }
     void SetDirtyFlag() // emitted out of line at 0x0091FE10 where the caller is
                         // too big to inline it
@@ -395,6 +395,8 @@ class GFxEditTextCharacter : public GASTextField
     virtual GASObject *GetASObject();                // 0x0092AC70
     virtual GASObject *GetASObject() const;          // 0x0092AC70
 
+    // Refreshes the geometry data's X/Y from the view rectangle's top-left corner through the matrix.
+    GeomDataType &UpdateAndGetGeomData(GeomDataType &geomData, bool force = false); // 0x0092C6C0 (body still in GFx_block_0092C000.cpp)
     virtual void OnEventLoad();                                                                  // 0x0092D800
     virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                                 // 0x0092DDF0
     virtual bool OnCharEvent(UInt32 wcharCode);                                                  // 0x0092DF90
