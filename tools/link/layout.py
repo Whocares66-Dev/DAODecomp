@@ -322,6 +322,38 @@ def refute(lists, known, cls):
     return {n for n, (good, bad) in score.items() if bad > good}
 
 
+def known_by_name(lists, known, cls, ex, skip=()):
+    """Proven addresses for COMDATs nothing calls (exported default constructor closures, functions reached from data
+    only): the address library's function of the same name (last two components, linklib.alias_table; an overload or
+    template instance among several: the candidates) whose bytes equal ours outside the relocations, the one such
+    candidate, every reference we can check reaching its target's proven address, and no other function proven there.
+    Returns {name: address}."""
+    t0, text = _exe_text_bytes()
+    taken = {a for a in known.values()}
+    bodies = {}
+    for rank, comdats in enumerate(lists):
+        if rank in skip:
+            continue
+        for name, external, (_s, _al, _dg, rels), body in comdats:
+            if external and name not in known and not name.startswith('__') and name not in bodies:
+                bodies[name] = (body, rels)
+    at, _how = L.alias_table(set(bodies), {})
+    out = {}
+    for name, r in at.items():
+        cands = [int(r['address'], 16)] if r['address'] else [int(a, 16) for a in r.get('candidates', ())]
+        body, rels = bodies[name]
+        good = []
+        for a in cands:
+            if not ex['lo'] <= a < ex['text_x'] or a in taken:
+                continue
+            tg = _targets(body, rels, a, t0, text)
+            if tg is not None and all(known.get(t, d) == d for t, d in tg):
+                good.append(a)
+        if len(good) == 1:
+            out[name] = good[0]
+    return out
+
+
 def known_from_code(lists, known, cls, ex):
     """More proven addresses, from code that is not annotated: a COMDAT of ours whose exe address is known (its name,
     or a COMDAT it folds with) and whose bytes equal the exe's there outside its relocations proves the targets of its
@@ -408,8 +440,13 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=())
     for n in refuted:
         known.pop(n, None)
     stats['proven address refuted by the code at it'] = len(refuted)
-    more = known_from_code(lists, {**known, **{n: int(n[6:], 16) for c in lists for n, *_ in c
-                                               if n.startswith('__dao_')}}, cls, exe_text())
+    ex = exe_text()
+    dao = {n: int(n[6:], 16) for c in lists for n, *_ in c if n.startswith('__dao_')}
+    named = known_by_name(lists, {**known, **dao}, cls, ex,
+                          skip={r for r, o in enumerate(ordered) if o in members})
+    stats['other external, at the address of its name whose bytes are ours'] = len(named)
+    known.update(named)
+    more = known_from_code(lists, {**known, **dao}, cls, ex)
     stats['other external, at an address proven by matching code that is not annotated'] = len(more)
     known.update(more)
     for row in rows:
