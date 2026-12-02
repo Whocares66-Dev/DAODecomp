@@ -5,14 +5,6 @@ Messages::ClassInfo UpdatePaperDollFromSeededCharacterMessage::s_classInfo = {-1
 unsigned int UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard;
 
 // From
-// src/Messaging/0x007FBC70_UpdatePaperDollFromSeededCharacterMessage_Create.cpp
-// FUNCTION: 0x007FBC70
-void *UpdatePaperDollFromSeededCharacterMessage::Create()
-{
-    return new UpdatePaperDollFromSeededCharacterMessage();
-}
-
-// From
 // src/Messaging/0x007FBE40_UpdatePaperDollFromSeededCharacterMessage_GetType.cpp
 // FUNCTION: 0x007FBE40
 void *UpdatePaperDollFromSeededCharacterMessage::GetType()
