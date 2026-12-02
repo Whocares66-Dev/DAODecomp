@@ -518,21 +518,11 @@ bool SoundEventInstance::Stop(bool immediate)
         }
         OnStop();
         typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
-        struct
+        ECBase::ECString category;
+        GetCategoryName(category);
+        if (category.size() != 0)
         {
-            __declspec(align(4)) unsigned char searchStorage[sizeof(CategoryMap::FindResult)];
-            ECBase::ECString category;
-        } locals;
-        GetCategoryName(locals.category);
-        if (locals.category.size() != 0)
-        {
-            // VC8 returns the address of the caller's result slot in EAX.
-            typedef CategoryMap::FindResult *(CategoryMap::*FindInto)(CategoryMap::FindResult *,
-                                                                      const ECBase::ECString &);
-            const FindInto findInto = reinterpret_cast<FindInto>(&CategoryMap::Find);
-            CategoryMap::FindResult *storage = reinterpret_cast<CategoryMap::FindResult *>(locals.searchStorage);
-            const CategoryMap::FindResult *found =
-                (SoundManager::Get()->categoryDuckingEvents.*findInto)(storage, locals.category);
+            const CategoryMap::FindResult *found = &(const CategoryMap::FindResult &)SoundManager::Get()->categoryDuckingEvents.Find(category);
             const CategoryMap::Map::iterator position = found->it;
             CategoryMap::FindResult entry(position, found->found);
             if (entry.found)
