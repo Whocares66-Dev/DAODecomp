@@ -137,16 +137,12 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
 
 #include "Vec4Vector.h"
 
-namespace std
-{
-template __declspec(noinline)
-void _Tree<_Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
+template __declspec(noinline) void std::_Tree<std::_Tmap_traits<
+    int, AnimClip *, std::less<int>, std::allocator<std::pair<const int, AnimClip *> >, false> >::clear();
 
-template <>
-void _Tree<_Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>,
-                        allocator<pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
-
-} // namespace std
+template <> void std::_Tree<std::_Tmap_traits<
+    int, AnimBase::ClipEventsEntry *, std::less<int>,
+    std::allocator<std::pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
 
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
