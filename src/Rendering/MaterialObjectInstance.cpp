@@ -88,10 +88,6 @@ template <> void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <class T> Graphics::MaterialObjectInstance::IParameterValueProvider<T>::~IParameterValueProvider()
-{
-}
-
 // FUNCTION: 0x0046F6D0
 void *Graphics::MaterialObjectInstance::ResolveShader()
 {

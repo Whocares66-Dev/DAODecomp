@@ -5,7 +5,9 @@ namespace Physics
 class ISimulatableNode
 {
   public:
-    virtual ~ISimulatableNode();
+    virtual ~ISimulatableNode()
+    {
+    }
     virtual void GetWorldMatrix(void *outMatrix) = 0;
     virtual int GetPhysicsActor() = 0;
     virtual void *GetOwnerSimulatable() = 0;
