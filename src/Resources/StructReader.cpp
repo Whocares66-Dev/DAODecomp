@@ -8,11 +8,6 @@
 #include <xmmintrin.h>
 typedef std::wstring WideString;
 
-static __forceinline char *GffBytesAt(void *base, int offset)
-{
-    return (char *)base + offset;
-}
-
 namespace Gff4
 {
 __declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
@@ -21,7 +16,7 @@ __declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
 }
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)GffBytesAt(base, fieldOffset);
+    return *(float *)((char *)base + fieldOffset);
 }
 } // namespace Gff4
 

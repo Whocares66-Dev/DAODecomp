@@ -275,11 +275,6 @@ void ECFileAccess::JPGFileAccess::ParseScreenshotInfo(ECBase::ECString *text)
     }
 }
 
-static __forceinline unsigned short *ByteBufferWord(void *buffer, unsigned int byteOffset)
-{
-    return (unsigned short *)((char *)buffer + byteOffset);
-}
-
 // FUNCTION: 0x004E34C0
 bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(void *p, unsigned int a, unsigned int b)
 {
@@ -287,10 +282,10 @@ bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(void *p, unsigned int a, uns
     if (strcmp(src, "UNICODE") != 0)
         return false;
     unsigned int offset = a + b;
-    unsigned short saved = *ByteBufferWord(p, offset);
-    *ByteBufferWord(p, offset) = 0;
+    unsigned short saved = *(unsigned short *)((char *)p + offset);
+    *(unsigned short *)((char *)p + offset) = 0;
     ECBase::ECString s((wchar_t *)(src + 8));
-    *ByteBufferWord(p, offset) = saved;
+    *(unsigned short *)((char *)p + offset) = saved;
     ParseScreenshotInfo(&s);
     return true;
 }

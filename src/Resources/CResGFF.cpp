@@ -24,17 +24,6 @@ struct CResGFFEntry
     int b;
 };
 
-// A word in one of the GFF's byte-addressed blocks (the list indices, the field indices).
-static __forceinline unsigned int *BlockWord(int *block, unsigned int byteOffset)
-{
-    return (unsigned int *)((char *)block + byteOffset);
-}
-
-static __forceinline CResGFFEntry *EntryAtByte(int *table, unsigned int byteOffset)
-{
-    return (CResGFFEntry *)((char *)table + byteOffset);
-}
-
 __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {
     if (handle)
@@ -277,9 +266,9 @@ unsigned int CResGFF::AddStruct(unsigned int type)
         }
         header[3] = count + 1;
         unsigned int off = count * 12;
-        EntryAtByte(structs, off)->type = type;
-        EntryAtByte(structs, off)->a = -1;
-        EntryAtByte(structs, off)->b = 0;
+        *(unsigned int *)((char *)structs + off) = type;
+        *(int *)((char *)structs + off + 4) = -1;
+        *(int *)((char *)structs + off + 8) = 0;
         return count;
     }
     return 0xffffffff;
@@ -468,7 +457,7 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
                 int *tbl = fieldIndices;
                 if (tbl != 0 && off + 4 <= (unsigned int)header[0xb])
                 {
-                    unsigned int idx = *BlockWord(tbl, off);
+                    unsigned int idx = *(unsigned int *)((char *)tbl + off);
                     if (header != 0 && idx < (unsigned int)header[5])
                     {
                         return (char *)base + idx * 12;
@@ -518,7 +507,7 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
         int *p = header;
         if ((unsigned int)(entry[1] + 4 + index * 4) <= (unsigned int)p[0xb])
         {
-            unsigned int v = *BlockWord(fieldIndices, index * 4 + entry[1]);
+            unsigned int v = *(unsigned int *)((char *)fieldIndices + index * 4 + entry[1]);
             if (header != 0 && v < (unsigned int)header[5])
             {
                 return (char *)base + v * 12;
@@ -621,10 +610,10 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     entry[2] = ebx + 1;
     int lbl = AddLabel(label);
     unsigned int off = count * 12;
-    EntryAtByte(fields, off)->a = lbl;
-    EntryAtByte(fields, off)->type = type;
-    EntryAtByte(fields, off)->b = -1;
-    return EntryAtByte(fields, off);
+    *(int *)((char *)fields + off + 4) = lbl;
+    *(unsigned int *)((char *)fields + off) = type;
+    *(int *)((char *)fields + off + 8) = -1;
+    return (char *)fields + off;
 }
 
 // From src/Resources/0x00A36CB0_CResGFF_GetFieldType.cpp
