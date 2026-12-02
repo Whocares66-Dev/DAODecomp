@@ -348,85 +348,9 @@ typedef struct
 // Initializes the text and paragraph format members and clears the leading
 // fields.
 
-// From src/ThirdParty_Scaleform/0x009885E0_FUN_009885E0.cpp
-// FUNCTION: 0x009885E0
-ScaleformValue &ScaleformValue::FUN_009885E0(const ScaleformValue &other)
-{
-    if (other.unk0)
-        other.unk0->unk8->addRef(other.unk0);
-    if (unk0)
-        unk0->unk8->release(unk0, 0);
-    unk0 = other.unk0;
-    unk4 = other.unk4;
-    unk8 = other.unk8;
-    unkC = other.unkC;
-    unk10 = other.unk10;
-    unk14 = other.unk14;
-    unk18 = other.unk18;
-    unk1C = other.unk1C;
-    return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x00988640_FUN_00988640.cpp
-// FUNCTION: 0x00988640
-void Array::FUN_00988640(const Array &other)
-{
-    FUN_00986B80(other.unk4);
-    for (unsigned i = 0; i < unk4; ++i)
-    {
-        Entry *src = &other.unk0[i];
-        Entry *dst = &unk0[i];
-        dst->unk0 = src->unk0;
-        dst->unk4 = src->unk4;
-        Ref *incoming = src->unk8;
-        if (incoming)
-            incoming->unk8->AddRef(incoming);
-        Ref *outgoing = dst->unk8;
-        if (outgoing)
-            outgoing->unk8->Release(outgoing, 0);
-        dst->unk8 = src->unk8;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00989720_FUN_00989720.cpp
-// FUNCTION: 0x00989720
-void ElemArray::FUN_00989720(int index)
-{
-    if (size == 1)
-    {
-        FUN_00986B80(0);
-        return;
-    }
-    Node **slot = &data[index].node;
-    if (*slot)
-        (*slot)->ops->release(*slot, 0);
-    memmove(&data[index], &data[index + 1], (size - index - 1) * sizeof(Elem));
-    size--;
-}
-
-// From src/ThirdParty_Scaleform/0x009898A0_FUN_009898A0.cpp
-// FUNCTION: 0x009898A0
-Target_009898A0 *Owner_009898A0::FUN_009898A0(Target_009898A0 *param_1, int param_2)
-{
-    param_1->FUN_009876B0((char *)this + 0x10, this, param_2);
-    return param_1;
-}
-
 // From src/ThirdParty_Scaleform/0x00989AE0_FUN_00989AE0.cpp
 // FUNCTION: 0x00989AE0
 void Holder::FUN_00989AE0(void *p)
 {
     target->FUN_00989790(val, p);
-}
-
-// From src/ThirdParty_Scaleform/0x00989B40_FUN_00989B40.cpp
-// FUNCTION: 0x00989B40
-Layout *__fastcall FUN_00989B40(Layout *p)
-{
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->text.GFxTextFormat::GFxTextFormat();
-    p->paragraph.GFxTextParagraphFormat::GFxTextParagraphFormat();
-    return p;
 }

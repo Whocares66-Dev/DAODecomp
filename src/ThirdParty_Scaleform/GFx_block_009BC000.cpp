@@ -143,31 +143,6 @@ void FUN_009BC410(ScaleformArgs *args)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009BC4E0_FUN_009BC4E0.cpp
-// FUNCTION: 0x009BC4E0
-Graphics::ISceneSubManager::ISceneSubManager(int type, void *scene)
-{
-    *reinterpret_cast<void *const **>(this) = DAT_00B5263C;
-    ISceneSubManager_data.kind = type;
-    ISceneSubManager_data.scene = (ISceneInstance *)scene;
-}
-
-// From src/ThirdParty_Scaleform/0x009BD2B0_FUN_009BD2B0.cpp
-// FUNCTION: 0x009BD2B0
-bool Wrapper::FUN_009BD2B0(Node **other, const char *text)
-{
-    Node *node = lookup(root->unk10, text);
-    ++node->unkC;
-    if (!node->unk8)
-        node->FUN_009808A0();
-    if (!(*other)->unk8)
-        (*other)->FUN_009808A0();
-    bool result = node->unk8 == (*other)->unk8;
-    if (--node->unkC == 0)
-        node->FUN_009802B0();
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x009BE3E0_FUN_009BE3E0.cpp
 // FUNCTION: 0x009BE3E0
 void FUN_009BE3E0(State *param_1)

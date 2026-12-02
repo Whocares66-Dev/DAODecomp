@@ -273,25 +273,3 @@ void *Pool::Get()
     count = 1;
     return p;
 }
-
-// From src/ThirdParty_Scaleform/0x009737B0_FUN_009737B0.cpp
-// FUNCTION: 0x009737B0
-unsigned int HashOwner::FUN_009737B0(const HashKey *key, unsigned int index)
-{
-    unsigned int cur = index;
-    HashTable *t = table;
-    HashEntry *e = t->At(index);
-    if (e->next != 0xFFFFFFFE && (e->key.Hash() & t->mask) == index)
-    {
-        for (;;)
-        {
-            if ((e->key.Hash() & t->mask) == index && e->key == *key)
-                return cur;
-            cur = e->next;
-            if (cur == 0xFFFFFFFF)
-                break;
-            e = t->At(cur);
-        }
-    }
-    return 0xFFFFFFFF;
-}

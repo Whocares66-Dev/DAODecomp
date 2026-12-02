@@ -274,19 +274,3 @@ void UnknownObject::FUN_0097FC40(Data *data, int arg)
         bit *= 2;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0097FF40_FUN_0097FF40.cpp
-// FUNCTION: 0x0097FF40
-void FreeListOwner::FUN_0097FF40(FreeListBlock *entry)
-{
-    if (entry->block != 0)
-    {
-        if ((entry->flags & 0x40000000) == 0)
-        {
-            FUN_0097FE50(entry->block, entry->size);
-        }
-        entry->block = 0;
-    }
-    entry->next = head;
-    head = entry;
-}

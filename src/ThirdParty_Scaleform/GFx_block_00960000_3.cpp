@@ -89,25 +89,6 @@ template <> float GFxCompactedFont<Data>::FUN_009607E0(unsigned index) const
     return float(int(r.x2) - int(r.x1));
 }
 
-// From src/ThirdParty_Scaleform/0x00960910_FUN_00960910.cpp
-// FUNCTION: 0x00960910
-GFxResource *SlotOwner::FUN_00960910(int *param)
-{
-    GFxResource *result;
-    if (*param)
-    {
-        result = (GFxResource *)param[1];
-        ResourceResult local = {0, 0};
-        FUN_0090D660(&local, (unsigned)result);
-        result = local.resource;
-        if (result)
-            result->Release();
-    }
-    else
-        result = (GFxResource *)param[1];
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x00960CE0_FUN_00960CE0.cpp
 // FUNCTION: 0x00960CE0
 void HashTable::FUN_00960CE0(unsigned size)

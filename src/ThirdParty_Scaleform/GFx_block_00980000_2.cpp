@@ -247,20 +247,6 @@ int __fastcall FUN_00981120(void *p)
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00982850_FUN_00982850.cpp
-// FUNCTION: 0x00982850
-GASCFunctionObject *__stdcall FUN_00982850(int)
-{
-    GASCFunctionObject *p = (GASCFunctionObject *)GMemory::Alloc(0x34);
-    if (p != 0)
-    {
-        ((unsigned int *)p)[1] = 0x56471e89;
-        ((unsigned int *)p)[2] = 0x9fe1234a;
-        return new (p) GASCFunctionObject(0);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00982CD0_FUN_00982CD0.cpp
 // FUNCTION: 0x00982CD0
 ScaleformObject *ScaleformObject::FUN_00982CD0(ScaleformObject *param)
@@ -270,13 +256,6 @@ ScaleformObject *ScaleformObject::FUN_00982CD0(ScaleformObject *param)
     else
         param->FUN_00980BA0(0, 0);
     return param;
-}
-
-// From src/ThirdParty_Scaleform/0x00982E00_FUN_00982E00.cpp
-// FUNCTION: 0x00982E00
-void FUN_00982E00_type::Forward()
-{
-    holder->Forward();
 }
 
 // From src/ThirdParty_Scaleform/0x00983020_FUN_00983020.cpp
