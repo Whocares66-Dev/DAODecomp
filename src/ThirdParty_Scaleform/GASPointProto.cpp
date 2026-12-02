@@ -5,8 +5,6 @@
 
 extern const GASValue DAT_00C3FC0C[GFxPoint_NumProperties];
 
-template <> GASPrototype<GASPointObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-
 // FUNCTION: 0x009C6BC0
 void GASPointProto::equals(const GASFnCall &fn)
 {
@@ -174,6 +172,7 @@ setResult:
         result->Release();
 }
 
+// FUNCTION: 0x009C7770 GASPrototype<GASPointObject,GASEnvironment>::GASPrototype
 // FUNCTION: 0x009C79E0
 GASPointProto::GASPointProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASPointObject>(psc, prototype, constructor)
@@ -189,3 +188,6 @@ GASPointProto::GASPointProto(GASStringContext *psc, GASObject *prototype, const 
 
 // FUNCTION: 0x009C7950 GASPrototype<GASPointObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASPointObject, GASEnvironment>::~GASPrototype();
+
+template GASPrototype<GASPointObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                    const GASFunctionRef &);

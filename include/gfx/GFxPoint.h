@@ -31,6 +31,10 @@ class GASPointObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASPointObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASPointObject(GASEnvironment *penv); // 0x009C7060

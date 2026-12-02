@@ -23,6 +23,10 @@ class GASExternalInterface : public GASObject
     GASExternalInterface(GASStringContext *)
     {
     }
+    GASExternalInterface(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASExternalInterface(GASEnvironment *penv);
