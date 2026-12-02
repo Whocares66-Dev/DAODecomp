@@ -355,6 +355,50 @@ def known_by_name(lists, known, cls, ex, skip=(), held=None):
     return out
 
 
+def known_by_bytes(lists, known, cls, ex, skip=(), held=None):
+    """Proven addresses for COMDATs no name or caller places: /OPT:ICF leaves one copy of any code, so a COMDAT whose
+    every reference has a proven address and whose bytes, references included, equal exactly one exe function (padding
+    after it only) is that function (a list node's destructor, add ecx,0Ch; jmp ~ECString, that only funclets and
+    atexit destructors call). Returns {name: address}."""
+    t0, text = _exe_text_bytes()
+    starts = [a for a in ex['fns'] if a < ex['text_x']]
+    nxt = dict(zip(starts, starts[1:] + [ex['text_x']]))
+    lens = (8, 6, 4, 3)
+    index = {n: collections.defaultdict(list) for n in lens}
+    for a in starts:
+        o = a - t0
+        for n in lens:
+            index[n][text[o:o + n]].append(a)
+    taken = set(known.values())
+    out, seen = {}, set()
+    for rank, comdats in enumerate(lists):
+        if rank in skip:
+            continue
+        for name, external, (size, _al, _dg, rels), body in comdats:
+            if not external or name in known or name in seen or name.startswith('__') or size < 4:
+                continue
+            if any(not isinstance(t, str) or t not in known for _v, _y, t in rels):
+                continue  # a reference we cannot check: the bytes alone do not tell (another copy may do)
+            seen.add(name)
+            first = min([va for va, *_ in rels] + [size])
+            n = next((n for n in lens if n <= first), None)
+            if n is None:
+                continue
+            good = []
+            for a in index[n].get(body[:n], ()):
+                if a in taken or nxt[a] - a < size or text[a - t0 + size:nxt[a] - t0].strip(b'\xcc\x90'):
+                    continue
+                tg = _targets(body, rels, a, t0, text)
+                if tg is not None and all(known[t] == d for t, d in tg):
+                    good.append(a)
+                    if len(good) > 1:
+                        break
+            c = cls.get(name, name)
+            if len(good) == 1 and (held or {}).get(good[0], c) == c:
+                out[name] = good[0]
+    return out
+
+
 def known_from_code(lists, known, cls, ex, held=None):
     """More proven addresses, from code that is not annotated: a COMDAT of ours whose exe address is known (its name,
     or a COMDAT it folds with) and whose bytes equal the exe's there outside its relocations proves the targets of its
@@ -453,6 +497,13 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=())
     known.update(named)
     more = known_from_code(lists, {**known, **dao}, cls, ex, held=dao_at)
     stats['other external, at an address proven by matching code that is not annotated'] = len(more)
+    known.update(more)
+    same = known_by_bytes(lists, {**known, **dao}, cls, ex, skip={r for r, o in enumerate(ordered) if o in members},
+                          held=dao_at)
+    stats['other external, at the one exe function with its bytes and references'] = len(same)
+    known.update(same)
+    more = known_from_code(lists, {**known, **dao}, cls, ex, held=dao_at)
+    stats['other external, at an address proven by matching code that is not annotated'] += len(more)
     known.update(more)
     for row in rows:
         if not row[3].startswith('__dao_'):
