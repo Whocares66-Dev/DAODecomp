@@ -124,7 +124,24 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
 
     IDirect3DDevice9 *device;                            // +0x04
     IDirect3DVertexDeclaration9 *vertexDeclaration;      // +0x08
-    typedef ECBase::ECHashMap<int, IDirect3DQuery9 *, stdext::hash_compare<int, std::less<int> > > QueryMap;
+    // The query map's hash parameters: the key is its own hash, ordered as a signed int.
+    struct QueryHashCompare
+    {
+        enum
+        {
+            bucket_size = 4,
+            min_buckets = 8
+        };
+        size_t operator()(int key) const
+        {
+            return key;
+        }
+        bool operator()(int a, int b) const
+        {
+            return a < b;
+        }
+    };
+    typedef ECBase::ECHashMap<int, IDirect3DQuery9 *, QueryHashCompare> QueryMap;
     QueryMap queries;                                    // +0x0c
     ECBase::ECDynArray<DebugLine> debugLines;             // +0x3c
     D3DGraphicsDriver *driver;                           // +0x4c
