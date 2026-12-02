@@ -73,7 +73,7 @@ struct GFxMorphCharacterDef
 };
 // Builds mesh geometry from the morph character's paths.
 
-extern const unsigned char DAT_00B4CC8C[];
+extern const unsigned char DAT_00B4CC8C[16];
 
 struct FUN_0095E070_Data
 {

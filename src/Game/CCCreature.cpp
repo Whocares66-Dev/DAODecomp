@@ -433,8 +433,8 @@ static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&even
 }
 
 extern int g_timeBeforeDecay;
-extern int DAT_00C35530;
-extern int DAT_00C35534;
+int DAT_00C35530;
+int DAT_00C35534;
 
 class CreaturePool;
 
@@ -7249,9 +7249,8 @@ typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
 template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
 template <> SoundSetList::~list();
-template __declspec(noinline)
-void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
-                                        const SoundSetBucketVector::value_type &value);
+template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
+                                                                      const SoundSetBucketVector::value_type &value);
 
 // The address library names the enclosing hash_map. The two-argument
 // constructor reached by hash_map() is its VC8 _Hash base constructor.

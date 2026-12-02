@@ -136,7 +136,7 @@ template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const st
 template <> std::pair<unsigned int, float>::pair();
 template <> void std::vector<Resources>::resize(size_type, Resources);
 template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
-extern unsigned int DAT_00c33ae4;
+unsigned int DAT_00c33ae4;
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);

@@ -49,7 +49,7 @@ template <> __forceinline FxArray<FxLinkFn *>::~FxArray()
 
 typedef OC3Ent::Face::FxArray<FxLinkFn *> FxLinkFnArray;
 
-extern FxLinkFnArray *DAT_00C4BD70;
+FxLinkFnArray *DAT_00C4BD70;
 
 template <class T> __forceinline void FxSwapVal(T &a, T &b)
 {
@@ -78,7 +78,7 @@ template <class T> __forceinline void FxDestroy(T *p)
 extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
 
-extern FxClass *DAT_00C4BD6C;
+FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
 
 template <> FxArray<FxLinkFn::Param>::~FxArray();

@@ -8,7 +8,7 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD50;
+FxClass *DAT_00C4BD50;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 

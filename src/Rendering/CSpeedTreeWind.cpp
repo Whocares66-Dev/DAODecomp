@@ -41,7 +41,7 @@ __forceinline Graphics::IWindInstanceContainer::~IWindInstanceContainer()
 {
 }
 typedef ECBase::ECDynArray<GraphicsStructures::CSpeedTreeWind::WindInstance *> WArr;
-extern char DAT_00C4C0E4;
+char DAT_00C4C0E4;
 extern const unsigned int DAT_00AF046C;
 void *operator new(unsigned);
 void operator delete(void *) throw();

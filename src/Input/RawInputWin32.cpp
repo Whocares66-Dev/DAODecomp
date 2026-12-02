@@ -40,11 +40,11 @@ struct Entry20
 extern "C" int __stdcall DirectInput8Create(void *hinst, unsigned int dwVersion, const void *riidltf, void **ppvOut,
                                             void *punkOuter);
 
-extern int DAT_00B47EA4;
-extern int DAT_00B47E44;
-extern int DAT_00B47E2C;
-extern int DAT_00B47E54;
-extern int DAT_00B47C24;
+extern const int DAT_00B47EA4;
+extern const int DAT_00B47E44;
+extern const int DAT_00B47E2C;
+extern const int DAT_00B47E54;
+extern const int DAT_00B47C24;
 
 __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {

@@ -36,7 +36,7 @@ void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditText
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
 Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
 
-extern const UInt16 DAT_00B4F58C[];
+extern const unsigned short DAT_00B4F58C[6];
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
@@ -2060,7 +2060,8 @@ GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *p
 // FUNCTION: 0x0092A680 GFxASCharacter::SetHitTestDisableFlag
 // FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
 
-template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange(SPInt, UPInt, const GFxEditTextCharacter::CSSHolder::UrlZone &);
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange(
+    SPInt, UPInt, const GFxEditTextCharacter::CSSHolder::UrlZone &);
 // FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
 // FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
 // FUNCTION: 0x00922E00 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::FindNearestRangeIndex

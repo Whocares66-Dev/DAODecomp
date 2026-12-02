@@ -51,7 +51,7 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
 #include "Pathfinding/MapAbstraction.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern float DAT_00C4C0D0;
+float DAT_00C4C0D0;
 
 #include <deque>
 

@@ -145,7 +145,7 @@ struct BadAllocConstructor
 {
     void FUN_00401040(int);
 };
-extern int DAT_00B93078;
+int DAT_00B93078;
 __declspec(noreturn) void __stdcall _CxxThrowException(void *, void *);
 // Allocates storage for four-byte elements, checking for overflow.
 // From src/ThirdParty_LogitechLCD/0x00898B90_FUN_00898B90.cpp

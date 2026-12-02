@@ -36,7 +36,7 @@ unsigned int FUN_00A09F80();
 FxString FUN_00A09F90();
 FxString FUN_00A09FC0();
 
-extern FxArray<FxArchive *> *DAT_00C4BD64;
+FxArray<FxArchive *> *DAT_00C4BD64;
 
 static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
 {

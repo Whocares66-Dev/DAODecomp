@@ -6,7 +6,7 @@
 #include "AddInRecord.h"
 
 // Next unique content identifier (PRCContent::s_nextId in the executable).
-extern int DAT_00C2B2E4;
+int DAT_00C2B2E4;
 
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"

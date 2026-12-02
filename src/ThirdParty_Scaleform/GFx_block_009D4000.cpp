@@ -1,4 +1,4 @@
-extern unsigned char DAT_00B55070[];
+extern const unsigned char DAT_00B55070[16];
 struct Matrix
 {
     float a, b, c, d, e, f;

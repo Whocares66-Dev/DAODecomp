@@ -103,8 +103,8 @@ int __fastcall ControlledCreatureId(CCParty *party);
 
 extern CRules *g_rules;
 extern const float DAT_00B21168;
-extern float DAT_00c0f6bc;
-extern float DAT_00c0f6c0;
+float DAT_00c0f6bc = 4.0f;
+float DAT_00c0f6c0 = 1.5f;
 
 inline CSubActionController::~CSubActionController()
 {

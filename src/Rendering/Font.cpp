@@ -21,9 +21,9 @@ namespace XMLParser2
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 }
 
-extern wchar_t *DAT_00C3190C;
+wchar_t *DAT_00C3190C;
 
-extern unsigned DAT_00C31920;
+unsigned DAT_00C31920;
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp

@@ -18,7 +18,7 @@ static const char s_requestNames[4][6] = {"HEAD", "GET", "POST", "PUT"};
 
 unsigned char *TagFieldReserve(unsigned int, unsigned int, unsigned int, unsigned int);
 
-extern unsigned char DAT_00ae5b40[];
+extern const unsigned char DAT_00AE5B40[16];
 
 extern int g_tagFieldSeparatorEnabled;
 

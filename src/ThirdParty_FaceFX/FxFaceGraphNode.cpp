@@ -53,7 +53,7 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
 extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
 
-extern FxClass *DAT_00C4BDB0;
+FxClass *DAT_00C4BDB0;
 FxClass *CreateFxFaceGraphNodeClass();
 
 // Serializes a node pointer using its archive index and type name.

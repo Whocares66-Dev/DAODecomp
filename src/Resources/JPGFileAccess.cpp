@@ -59,21 +59,21 @@ static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, Imag
     }
 }
 
-extern unsigned char DAT_00bf4a84;
+unsigned char DAT_00bf4a84;
 
-extern unsigned char DAT_00bf4a85;
+unsigned char DAT_00bf4a85;
 
-extern int DAT_00bf4a9a;
+int DAT_00bf4a9a;
 
-extern int DAT_00bf4aaa;
+int DAT_00bf4aaa;
 
-extern int DAT_00bf4ab8;
+int DAT_00bf4ab8;
 
-extern int DAT_00bf4abc;
+int DAT_00bf4abc;
 
 extern const unsigned char DAT_00AF0460;
 
-extern unsigned char DAT_00bf4ab2;
+unsigned char DAT_00bf4ab2 = 1;
 
 namespace ECResMan
 {

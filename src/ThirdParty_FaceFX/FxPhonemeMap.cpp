@@ -53,7 +53,7 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
 extern FxClass *DAT_00C4BDA0;
 FxClass *CreateFxObjectClass();
 
-extern FxClass *DAT_00C4BDCC;
+FxClass *DAT_00C4BDCC;
 FxClass *CreateFxPhonemeMapClass();
 
 // FUNCTION: 0x00A17300

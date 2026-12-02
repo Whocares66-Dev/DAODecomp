@@ -14,7 +14,7 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxList<FxRefString *> *DAT_00C3FD28;
+FxList<FxRefString *> *DAT_00C3FD28;
 extern FxUnknown_00A09060 DAT_00C3FD30;
 
 static __forceinline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,

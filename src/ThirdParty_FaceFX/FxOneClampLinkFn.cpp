@@ -14,7 +14,7 @@ namespace Face
 extern FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
 
-extern FxClass *DAT_00C4BD90;
+FxClass *DAT_00C4BD90;
 FxClass *CreateFxOneClampLinkFnClass();
 
 // FUNCTION: 0x00A10640

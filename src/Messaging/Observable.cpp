@@ -3,7 +3,7 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 // The game's std::vector<Messages::Observer*>::s_default.
-extern Messages::Observer *DAT_00C2BE20;
+Messages::Observer *DAT_00C2BE20;
 
 template <> void std::vector<Messages::Observer *>::_Tidy() throw();
 

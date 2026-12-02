@@ -5,7 +5,7 @@
 #include "SmartData/TokenStringReplacer.h"
 #include "ECBase/ECDynArray.h"
 
-extern unsigned char DAT_00bf9b51;
+unsigned char DAT_00bf9b51 = 1;
 
 template <> void std::vector<void *>::push_back(void *const &);
 // Removing a pointer element does not throw. VC8 keeps only the base's unwind

@@ -13,7 +13,7 @@ extern char DAT_00AE5EE5[];
 
 int __cdecl FUN_008E5E6E(char *buffer, size_t count, const char *format, va_list args);
 
-extern int DAT_00ae6858[2][12];
+extern const int DAT_00ae6858[2][12];
 } // namespace DirtySDK
 
 namespace DirtySDK

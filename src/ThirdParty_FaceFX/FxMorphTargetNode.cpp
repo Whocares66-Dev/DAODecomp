@@ -11,7 +11,7 @@ extern FxClass *DAT_00C4BDC0;
 FxClass *CreateFxGenericTargetNodeClass();
 FxObject *FUN_00A17F60();
 
-extern FxClass *DAT_00C4BDD8;
+FxClass *DAT_00C4BDD8;
 FxClass *CreateFxMorphTargetNodeClass();
 
 // FUNCTION: 0x00A17DB0

@@ -17,7 +17,7 @@ union SocketWord {
 
 namespace DirtySDK
 {
-extern char DAT_00C1E608;
+char DAT_00C1E608;
 
 template <bool last> __forceinline void format(char *&p, int n)
 {

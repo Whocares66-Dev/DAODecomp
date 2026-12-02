@@ -17,7 +17,7 @@ struct LcdFunctions
 };
 } // namespace
 
-extern int DAT_00C3FAD4;
+int DAT_00C3FAD4;
 extern LcdFunctions *DAT_00C4DAE4;
 
 // Returns an error when uninitialized, otherwise forwards the request through

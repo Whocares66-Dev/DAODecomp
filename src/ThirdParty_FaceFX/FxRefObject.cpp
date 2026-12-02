@@ -10,7 +10,7 @@ extern FxClass *DAT_00C4BDA0;
 FxClass *CreateFxObjectClass();
 FxObject *CreateFxRefObject();
 
-extern FxClass *DAT_00C4BDD4;
+FxClass *DAT_00C4BDD4;
 FxClass *CreateFxRefObjectClass();
 
 // FUNCTION: 0x00A17C00

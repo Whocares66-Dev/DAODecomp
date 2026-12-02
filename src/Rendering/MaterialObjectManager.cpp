@@ -16,7 +16,7 @@ typedef WStringMap<Handle> MaterialMap;
 // the map's operations the exe calls out of line
 template <> Handle &std::map<ECBase::ECString, Handle>::operator[](const ECBase::ECString &key);
 
-extern int DAT_00c3092c;
+int DAT_00c3092c;
 
 extern const unsigned int DAT_00AF046C;
 

@@ -74,9 +74,9 @@ class CookedStream
     virtual ~CookedStream();
 };
 
-extern int DAT_00B57F90;
+extern const int DAT_00B57F90;
 
-extern int DAT_00B57FA0;
+extern const int DAT_00B57FA0;
 
 extern void *DAT_00bf9384;
 

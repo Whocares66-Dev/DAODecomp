@@ -11,7 +11,7 @@ extern FxClass *DAT_00C4BDC0;
 FxClass *CreateFxGenericTargetNodeClass();
 FxObject *FUN_00A18390();
 
-extern FxClass *DAT_00C4BDDC;
+FxClass *DAT_00C4BDDC;
 FxClass *CreateFxEmotionsWeightNodeClass();
 
 // FUNCTION: 0x00A180B0

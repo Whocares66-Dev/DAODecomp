@@ -13,7 +13,7 @@ extern FxClass *DAT_00C4BDB0;
 FxClass *CreateFxFaceGraphNodeClass();
 FxObject *FUN_00A15080();
 
-extern FxClass *DAT_00C4BDB8;
+FxClass *DAT_00C4BDB8;
 FxClass *CreateFxBonePoseNodeClass();
 
 // FUNCTION: 0x00A14EC0

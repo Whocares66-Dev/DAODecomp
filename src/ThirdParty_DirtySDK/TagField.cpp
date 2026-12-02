@@ -4,17 +4,18 @@
 
 namespace DirtySDK
 {
-extern unsigned char DAT_00AE5C50[];
+extern const unsigned char DAT_00AE5C50[256];
 
 extern unsigned char DAT_00ADFF52[];
 
 int g_tagFieldSeparatorEnabled = 1;
 
-extern unsigned char DAT_00AE5B50[];
+extern const unsigned char DAT_00AE5B50[256];
 
-extern unsigned char DAT_00AE5A40[], DAT_00AE5B40[];
+extern const unsigned char DAT_00AE5B40[16];
+extern const unsigned char DAT_00AE5A40[256];
 
-extern unsigned char DAT_00AE5B40[];
+extern const unsigned char DAT_00AE5B40[16];
 
 char g_tagFieldSeparator = '\n';
 
