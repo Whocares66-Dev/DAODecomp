@@ -4839,3 +4839,11 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
 
 CursorTarget GameModeExplore::g_abilityTargeting;
 ECBase::ECDynArray<unsigned int> GameModeExplore::s_dragSelection(0);
+
+int GameModeExplore::g_aimRing = -1;
+float GameModeExplore::s_postCutsceneInputFilterTimer;
+bool GameModeExplore::g_aimRemake;
+bool GameModeExplore::s_dragSelecting;
+bool GameModeExplore::s_dragBoxMoved;
+bool GameModeExplore::s_movePressed;
+bool GameModeExplore::s_steeringReset;

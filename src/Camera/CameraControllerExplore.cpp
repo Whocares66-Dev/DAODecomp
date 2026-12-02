@@ -1341,3 +1341,15 @@ void CameraControllerBase::vf40()
 {
 
 }
+
+float CameraControllerExplore::s_closeViewZoom = 0.5f;
+float CameraControllerExplore::s_closeFieldOfView = 60.0f;
+float CameraControllerExplore::s_tacticalFieldOfView = 42.5f;
+float CameraControllerExplore::s_wheelStepScale = 0.05f;
+float CameraControllerExplore::g_farDistance = 20.0f;
+float CameraControllerExplore::g_closeDistance = 3.0f;
+float CameraControllerExplore::s_tacticalPitchDegrees = 45.0f;
+float CameraControllerExplore::s_closeViewPitchDegrees = 85.0f;
+float CameraControllerExplore::s_roofFadeSeconds = 0.2f;
+float CameraControllerExplore::s_focusEaseMaxDistance = 15.0f;
+float CameraControllerExplore::s_sidewaysFocusFactor;

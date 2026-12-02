@@ -896,3 +896,6 @@ void LookAt::Update(float dt)
     SetTargetPosition(found, &target);
     Apply(dt, false);
 }
+
+unsigned char LookAt::s_configsLoaded;
+unsigned char LookAt::s_degreeTuningEnabled;

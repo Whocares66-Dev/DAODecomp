@@ -418,7 +418,7 @@ class Object : public Graphics::IAnimatable,
     // 0x00548000, BuildExportValues 0x00549E30)
     static ExportValue s_nullExportValue;
     static ECBase::ECString s_rootBoneName; // 0x00C31A50 (L"Root"; RegisterBoneNode 0x00546D74)
-    static float s_triggerSegmentTolerance; // 0x00AF80AC (0.5;
+    static const float s_triggerSegmentTolerance; // 0x00AF80AC (0.5;
                                             // IntersectTriggerSegment 0x00546108)
 
     ECBase::ECString modelName; // +0x14 (Object::Object 0x0054F990 copies its
