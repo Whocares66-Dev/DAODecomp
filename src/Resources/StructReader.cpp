@@ -1,10 +1,17 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
 #include <string>
 #include <intrin.h>
 #include <xmmintrin.h>
 typedef std::wstring WideString;
+
+static __forceinline char *GffBytesAt(void *base, int offset)
+{
+    return (char *)base + offset;
+}
 
 namespace Gff4
 {
@@ -14,7 +21,7 @@ __declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
 }
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)((char *)base + fieldOffset);
+    return *(float *)GffBytesAt(base, fieldOffset);
 }
 } // namespace Gff4
 
@@ -71,23 +78,25 @@ void *Gff4::StructReader::ReadList(void *field, void *valueRef)
 {
     if (valueRef != 0)
     {
-        int idx = *(int *)((char *)dataPtr + *(int *)((char *)valueRef + 8));
+        int idx = *(int *)(dataPtr + ((ValueRef *)valueRef)->offset);
         if (idx != -1)
         {
-            unsigned int count = *(unsigned short *)((char *)valueRef + 4);
+            unsigned int count = (unsigned short)((ValueRef *)valueRef)->unk4;
             unsigned int *img = (unsigned int *)(unsigned int)image;
             unsigned int size = imageSize;
-            *(int *)field = (int)img + idx + *(int *)((char *)img + 0x18);
-            *(unsigned int *)((char *)field + 0xc) = count;
-            *(unsigned int **)((char *)field + 4) = img;
-            *(unsigned int *)((char *)field + 8) = size;
+            ListReader *lr = (ListReader *)field;
+            lr->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
+            lr->elementType = count;
+            lr->imageAddress = (unsigned int)img;
+            lr->imageSize = size;
             return field;
         }
     }
-    *(int *)field = 0;
-    *(int *)((char *)field + 4) = 0;
-    *(int *)((char *)field + 8) = 0;
-    *(int *)((char *)field + 0xc) = -1;
+    ListReader *lr = (ListReader *)field;
+    lr->listAddress = 0;
+    lr->imageAddress = 0;
+    lr->imageSize = 0;
+    lr->elementType = -1;
     return field;
 }
 
@@ -213,8 +222,8 @@ void *Gff4::StructReader::ReadWString(void *out, void *field, void *defaultText)
     {
         int *p = (int *)GetQword_0x0(&local[0]);
         int *q = (int *)*p;
-        char *base = (char *)q + *(int *)((char *)q + 0x18);
-        int off = *(int *)((char *)field + 8) + *(int *)((char *)this + 0xC) - (int)base;
+        char *base = (char *)q + ((ImageHeader *)q)->dataBase;
+        int off = ((Field *)field)->unk08 + (int)dataPtr - (int)base;
         Gff4::ReadWString(out, base, off);
         return out;
     }
@@ -233,8 +242,8 @@ float Gff4::StructReader::ReadFloat(void *field, float *defaultValue)
     {
         unsigned int local[2];
         int obj = *(int *)GetQword_0x0(local);
-        int base = *(int *)(obj + 0x18) + obj;
-        int off = (int)dataPtr + *(int *)((char *)field + 8) - base;
+        int base = ((ImageHeader *)obj)->dataBase + obj;
+        int off = (int)dataPtr + ((Field *)field)->unk08 - base;
         return Gff4::ReadFloat((void *)base, off);
     }
     return *defaultValue;
@@ -372,7 +381,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *default
         unsigned int *p = GetQword_0x0(buf);
         char *base = *(char **)p;
         void *data = base + *(int *)(base + 0x18);
-        int offset = *(int *)((char *)field + 8) + (int)dataPtr - (int)data;
+        int offset = ((Field *)field)->unk08 + (int)dataPtr - (int)data;
         ReadFloatVector4At(out, data, offset);
         return out;
     }
@@ -406,7 +415,7 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
     if (f != 0)
     {
-        char *p = *(char **)((char *)f + 8);
+        char *p = (char *)f->unk08;
         int idx = *(int *)(p + (int)dataPtr);
         if (idx != -1)
         {
@@ -436,7 +445,7 @@ void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue
         unsigned int local[2];
         int *r = (int *)GetQword_0x0(local);
         unsigned char *base = (unsigned char *)(*r + *(int *)(*r + 0x18));
-        int offset = *(int *)((char *)field + 8) + (int)dataPtr - (int)base;
+        int offset = ((Field *)field)->unk08 + (int)dataPtr - (int)base;
         ReadMatrix4At(out, base, offset);
         return out;
     }
@@ -493,8 +502,8 @@ void *Gff4::StructReader::ReadLocalisedString(void *out, const void *descriptor,
     {
         unsigned int *pp = (unsigned int *)GetQword_0x0(local);
         unsigned int *obj = (unsigned int *)*pp;
-        char *base = (char *)obj + *(int *)((char *)obj + 0x18);
-        int offset = *(int *)((const char *)descriptor + 8) + (int)dataPtr - (int)base;
+        char *base = (char *)obj + ((ImageHeader *)obj)->dataBase;
+        int offset = ((const Field *)descriptor)->unk08 + (int)dataPtr - (int)base;
         LocalisedString::ReadGFF4(out, base, offset);
         return out;
     }
@@ -560,7 +569,7 @@ void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
     unsigned int local_8[2];
     if (result != 0)
     {
-        unsigned int idx = *(unsigned int *)((char *)*(void **)((char *)result + 8) + (unsigned int)dataPtr);
+        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->unk08 + (unsigned int)dataPtr);
         if (idx != 0xffffffff)
         {
             char *base = *(char **)GetQword_0x0(local_8);
