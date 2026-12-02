@@ -1,243 +1,21 @@
 #include "ECBase/ECString.h"
 #include "CSAreaList.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "CCModule.h"
+#include "CVirtualMachine.h"
+#include "SaveGame.h"
+#include "Gff4/Block.h"
+#include "Gff4/BlockRef.h"
+#include "M2DA.h"
+#include "ECResMan/NameList.h"
+#include "ECResMan/ResMan.h"
 #include <string.h>
 
 // Keep the engine string vector destructor as an out-of-line call.
 template <> std::vector<ECBase::ECString>::~vector();
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    int Get();
-};
-} // namespace SmartData
-class CCArea
-{
-  public:
-    virtual ~CCArea();
-    SmartData::Attribute attr;
-    char pad5[0x7b];
-    ResRef resRef;
-    char padC1[0x180 - 0xc1];
-    ECBase::ECString name;
-    char pad19C[0x6e8 - 0x19c];
-    CCArea(ResRef, int, unsigned);
-    int Load();
-    void WriteToSave();
-    void RestoreStateOnObjects();
-    int UpdateTimerAndEffects();
-    void DestroyContents();
-    __forceinline ResRef GetResRef() const
-    {
-        return resRef;
-    }
-};
-namespace Gff4
-{
-class Block
-{
-  public:
-    bool FindChild(unsigned, Block **);
-};
 
-struct Handle;
-class BlockRef
-{
-  public:
-    Block *block;
-    unsigned blockOffset;
-    __forceinline BlockRef()
-    {
-    }
-    __declspec(noalias) unsigned GetRawDword(unsigned, unsigned *);
-    Handle GetGenericListField(unsigned);
-    Handle GetStructListField(unsigned);
-    BlockRef GetGenericListElement(unsigned);
-    Handle GetStructListElement(unsigned);
-    unsigned GetListCount();
-    unsigned *ReadDword(unsigned *);
-    const wchar_t *GetWideStringPointer(unsigned, const wchar_t *const &);
-    void RemoveListElement(unsigned);
-    void ResizeList(unsigned);
-    void NewStructBlock(unsigned);
-    Handle ResolveStruct();
-    void SetWideString(int, const wchar_t *const &);
-
-    __forceinline void ResolveGeneric(Handle &result);
-};
-
-struct Handle : BlockRef
-{
-    unsigned offset;
-    __forceinline Handle &operator=(const Handle &source)
-    {
-        Block *sourceBlock = source.block;
-        unsigned sourceOffset = source.blockOffset;
-        unsigned sourceType = source.offset;
-        block = sourceBlock;
-        blockOffset = sourceOffset;
-        offset = sourceType;
-        return *this;
-    }
-};
-
-__forceinline void BlockRef::ResolveGeneric(Handle &result)
-{
-    Block *child = 0;
-    unsigned flags, value;
-    if (block->FindChild(blockOffset + 4, &child) && (static_cast<unsigned char>(*ReadDword(&flags) >> 30) & 1))
-    {
-        unsigned fieldType = (*ReadDword(&value) &= 0xbfffffff);
-        result.block = child;
-        result.offset = fieldType;
-    }
-    else
-    {
-        result.block = 0;
-        result.offset = 0;
-    }
-}
-} // namespace Gff4
-
-class SaveGame
-{
-  public:
-    static unsigned s_areaTemplate;
-    Gff4::Handle GetRootStruct();
-    Gff4::Handle GetAreaStruct(const ECBase::ECString &, bool);
-    void GetAreaStruct(Gff4::BlockRef *, ECBase::ECString *, char);
-};
-class CCModule
-{
-  public:
-    ECBase::ECString ForScript_GetName();
-};
-class CClientExoApp
-{
-  public:
-    char pad0[0x14c];
-    SaveGame *saveGame;
-    int GetControlledCreatureId();
-    CCArea *GetAreaById(unsigned);
-    CCModule *GetModule();
-    ECBase::ECString BuildModuleFolder(const ECBase::ECString &, int);
-};
-extern CClientExoApp *g_clientExoApp;
-class CVirtualMachine
-{
-  public:
-    void RunScript(const ECBase::ECString &, int, int, int);
-};
-extern CVirtualMachine *g_pVirtualMachine;
 extern ECBase::ECString g_emptyString;
-namespace ECBase
-{
-template <class T> T ECDynArray<T>::s_default;
-template <class T> class ECList;
-} // namespace ECBase
-namespace Gff4
-{
-class StructReader
-{
-  public:
-    int f[4];
-};
-} // namespace Gff4
-class C2DASource
-{
-  public:
-    virtual ~C2DASource()
-    {
-    }
-    virtual bool IsLoaded() = 0;
-    virtual bool Load() = 0;
-    virtual bool Reset() = 0;
-    virtual unsigned int GetColumnCount() = 0;
-    virtual int vf14() = 0;
-    virtual int FindColumn(unsigned int columnHash) = 0;
-    virtual int FindRow(int rowId) = 0;
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash, void *out) = 0;
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash, float *out) = 0;
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash, int *out) = 0;
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out) = 0;
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex, void *out) = 0;
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex, float *out) = 0;
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex, int *out) = 0;
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out) = 0;
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out) = 0;
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out) = 0;
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out) = 0;
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out) = 0;
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash, void *out) = 0;
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int *out) = 0;
-    bool FindRowAndColumn(unsigned int rowId, unsigned int columnHash, int *rowIndex, int *columnIndex);
-};
-
-class G2DA;
-class M2DA : public C2DASource
-{
-  public:
-    virtual ~M2DA();         // slot 0, 0x004ECC70
-    virtual bool IsLoaded(); /* override slot 1, not yet matched, named after G2DA::IsLoaded */
-    virtual bool Load();     /* override slot 2, not yet matched, named after G2DA::Load */
-    virtual bool Reset();    // override slot 3, matched, 0x004EC900
-    virtual unsigned int GetColumnCount();
-    virtual int vf14();
-    virtual int FindColumn(unsigned int columnHash); // override slot 6, matched, 0x004EC0E0
-    virtual int FindRow(int rowId);                  // override slot 7, matched, 0x004EC130
-    virtual bool GetStringByRowId(int rowId, unsigned int columnHash,
-                                  void *outWString); // override slot 8, matched, 0x004EBD80
-    virtual bool GetFloatByRowId(int rowId, unsigned int columnHash,
-                                 float *out); // override slot 9, matched, 0x004EBDD0
-    virtual bool GetIntByRowId(int rowId, unsigned int columnHash,
-                               int *out); // override slot 10, matched, 0x004EBE20
-    virtual bool GetBoolByRowId(int rowId, unsigned int columnHash,
-                                unsigned char *out); // override slot 11, matched, 0x004EBE70
-    virtual bool GetStringByIndices(int rowIndex, int columnIndex,
-                                    void *outWString); // override slot 12, matched, 0x004EC250
-    virtual bool GetFloatByIndices(int rowIndex, int columnIndex,
-                                   float *out); // override slot 13, matched, 0x004EC370
-    virtual bool GetIntByIndices(int rowIndex, int columnIndex,
-                                 int *out); // override slot 14, matched, 0x004EC420
-    virtual bool GetBoolByIndices(int rowIndex, int columnIndex,
-                                  unsigned char *out); // override slot 15, matched, 0x004EC4D0
-    virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash,
-                                     void *out); // override slot 16, matched, 0x004EBB70
-    virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash,
-                                    void *out); // override slot 17, matched, 0x004EBBB0
-    virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash,
-                                  int *out); // override slot 18, matched, 0x004ECD50
-    virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash,
-                                   unsigned char *out); // override slot 19, matched, 0x004ECD90
-    virtual bool GetCellTypeByRowId(unsigned int rowId, unsigned int columnHash,
-                                    void *out); // override slot 20, matched, 0x004EBC50
-    virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex,
-                                      int *out); // override slot 21, matched, 0x004EC580
-    void ClearCounts();
-    M2DA(void *name);
-    M2DA(const ECBase::ECString &nameWString);
-    void Clear();
-    int InsertRowForId(int rowId);
-    bool MergePart(G2DA *g2da);
-    bool AddPart(void *g2da, bool reserveRows);
-    bool AddPartFromResource(void *resource, bool reserveRows);
-    bool AddOwnedPart(G2DA *part, bool reserveRows);
-    bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
-    int AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool reserveRows);
-    ECBase::ECString unk4;                 // +0x4 own, 6 files; also: ECBase::ECString unk4 (own,
-                                           // 2 files), ? unk4 (own, 1 files)
-    std::vector<Gff4::StructReader> unk20; // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1
-                                           // files), ? unk20 (own, 2 files); overlapped by weaker: int unk40
-                                           // +0x2C
-    std::vector<G2DA *> unk30;             // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2
-                                           // files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1
-                                           // files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by
-                                           // weaker: unsigned char unk48 +0x34
-    int unk40;                             // +0x40 own, 10 files
-    int unk44;                             // +0x44 own, 10 files; also: int unk40 (own, 1 files)
-    unsigned char unk48;                   // +0x48 own, 10 files; also: int unk44 (own, 1 files)
-};
 
 struct WideString : ECBase::ECString
 {
@@ -259,35 +37,6 @@ struct StackString : ECBase::ECString
     }
     using ECBase::ECString::operator=;
 };
-namespace Core
-{
-template <class T> class ListQueue
-{
-  public:
-    int unk0, unk4, count;
-    T PopFront();
-};
-} // namespace Core
-namespace ECResMan
-{
-class NameList : public Core::ListQueue<ECBase::ECString>
-{
-  public:
-    StackString defaultValue;
-    NameList(ECBase::ECString);
-    ~NameList();
-    ECBase::ECList<ECBase::ECString> &List()
-    {
-        return *(ECBase::ECList<ECBase::ECString> *)this;
-    }
-};
-class ResMan
-{
-  public:
-    bool ListNames(void *, ECBase::ECString *, void *, void *, ECBase::ECString *);
-};
-ResMan *Manager();
-} // namespace ECResMan
 template <class T> struct VectorAccess : std::vector<T>
 {
     static __forceinline bool HasEntries(std::vector<T> &v)
@@ -318,7 +67,7 @@ void CSAreaList::RunPRCScripts()
         {
             s = &ECBase::ECDynArray<ECBase::ECString>::s_default;
         }
-        g_pVirtualMachine->RunScript(*s, controlled, 1, 0x50);
+        g_pVirtualMachine->RunScript(s, controlled, 1, 0x50);
     }
 }
 
@@ -338,7 +87,7 @@ int CSAreaList::WriteNextAreaToSave()
         {
             e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
         }
-        CCArea *area = (CCArea *)g_clientExoApp->GetAreaById(e->id);
+        CCArea *area = g_clientExoApp->GetAreaById(e->id);
         buildCursor = buildCursor + 1;
         if (area != 0)
         {
@@ -366,7 +115,7 @@ void CSAreaList::RestoreStateOnAreas()
         {
             e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
         }
-        CCArea *area = (CCArea *)g_clientExoApp->GetAreaById(e->id);
+        CCArea *area = g_clientExoApp->GetAreaById(e->id);
         if (area != 0)
         {
             area->RestoreStateOnObjects();
@@ -464,7 +213,7 @@ unsigned CSAreaList::FindArea(ECBase::ECString *param)
         if (area)
         {
             CCArea *found = (CCArea *)area;
-            ECBase::ECString *source = &found->name;
+            ECBase::ECString *source = &found->tag;
             ((ECBase::ECString &)name).operator=(*source);
             if (((ECBase::ECString &)name.ToUpperAscii()) == (const ECBase::ECString &)key)
                 return area;
@@ -497,7 +246,6 @@ int CSAreaList::LoadAreas()
     {
         return 1;
     }
-    Gff4::Handle block;
     ECBase::ECDynArray<Entry> &arr = entries;
     unsigned idx = cursor;
     Entry *e = idx < (unsigned)entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
@@ -508,10 +256,10 @@ int CSAreaList::LoadAreas()
     e = idx < (unsigned)entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
     ECBase::ECString name(e->ref.ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
-    save->GetAreaStruct(&block, &name, 0);
+    Gff4::BlockRef block = save->GetAreaStruct(name, false);
     if (block.block != 0)
     {
-        id = block.GetRawDword(0x17, &defaultId);
+        id = block.GetRawDword(0x17, defaultId);
     }
     CCArea *area = (CCArea *)g_clientExoApp->GetAreaById(id);
     if (area != 0)
@@ -520,7 +268,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(((Entry *)entries.At(buildCursor))->ref, 0, id);
+    area = new CCArea(reinterpret_cast<CResRef &>(((Entry *)entries.At(buildCursor))->ref), 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -528,25 +276,60 @@ int CSAreaList::LoadAreas()
         delete area;
         return 0x12;
     }
-    int v = area->attr.Get();
+    int v = area->CGameObject_data.Get();
     *(int *)reinterpret_cast<ECBase::ECDynArray<Entry> &>(entries).At(buildCursor) = v;
     ++buildCursor;
     return 0;
 }
 
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
+// A generic list element resolved to the struct it references, as
+// BlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
+static __forceinline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &result)
+{
+    Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(generic);
+    Gff4::Block *child = 0;
+    unsigned int flags, value;
+    if (element.block->FindChild(element.blockOffset + 4, &child) &&
+        (static_cast<unsigned char>(*element.ReadDword(&flags) >> 30) & 1))
+    {
+        unsigned int type = (*element.ReadDword(&value) &= 0xbfffffff);
+        result.block = child;
+        result.offset = type;
+    }
+    else
+    {
+        result.block = 0;
+        result.offset = 0;
+    }
+}
+
+// The three words of a struct reference (a resolved Handle or a list element
+// written through its out pointer), copied into a BlockRef.
+static __forceinline void CopyRef(Gff4::BlockRef &to, const void *from)
+{
+    const Gff4::BlockRef &source = *static_cast<const Gff4::BlockRef *>(from);
+    Gff4::Block *block = source.block;
+    unsigned int blockOffset = source.blockOffset;
+    unsigned int offset = source.offset;
+    to.block = block;
+    to.blockOffset = blockOffset;
+    to.offset = offset;
+}
+
 #pragma inline_depth(255)
 // FUNCTION: 0x006FB3A0
 void CSAreaList::PrepareSaveStructs()
 {
     using ECBase::ECString;
     using Gff4::BlockRef;
-    using Gff4::Handle;
     buildCursor = 0;
     SaveGame *saveGame = g_clientExoApp->saveGame;
-    Handle root = saveGame->GetRootStruct();
-    Handle genericList = root.GetGenericListField(0x3e81);
-    Handle structList = root.GetStructListField(0x3e81);
+    BlockRef root = saveGame->GetRootStruct();
+    BlockRef genericList;
+    root.GetGenericListField(&genericList, 0x3e81);
+    BlockRef structList;
+    root.GetStructListField(&structList, 0x3e81);
     ECBase::ECDynArray<ECString> saved(0);
     ECBase::ECDynArray<ECString> added(0);
     for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry))
@@ -576,13 +359,13 @@ void CSAreaList::PrepareSaveStructs()
             unsigned j = 0;
             if (j < genericList.GetListCount())
             {
-                Handle record;
+                BlockRef record;
                 record.blockOffset = 0;
                 do
                 {
-                    BlockRef element = genericList.GetGenericListElement(j);
-                    element.ResolveGeneric(record);
-                    if (record.block && name == record.GetWideStringPointer(1, 0))
+                    Gff4::RefOut element = genericList.GetGenericListElement(j);
+                    ResolveListElement(element, record);
+                    if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
                         genericList.RemoveListElement(j);
                         --j;
@@ -594,8 +377,9 @@ void CSAreaList::PrepareSaveStructs()
         {
             for (unsigned j = 0; j < structList.GetListCount(); ++j)
             {
-                Handle record = structList.GetStructListElement(j);
-                if (record.block && name == record.GetWideStringPointer(1, 0))
+                BlockRef record;
+                structList.GetStructListElement(&record, j);
+                if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                 {
                     structList.RemoveListElement(j);
                     --j;
@@ -623,22 +407,23 @@ void CSAreaList::PrepareSaveStructs()
         CCArea *area = g_clientExoApp->GetAreaById(entry->id);
         if (area)
         {
-            Handle record;
-            record.block = 0;
-            record.blockOffset = 0;
-            record.offset = 0;
+            BlockRef record(0, 0, 0);
             if (genericList.block)
             {
-                BlockRef element = genericList.GetGenericListElement(start + i);
-                element.NewStructBlock(SaveGame::s_areaTemplate);
-                record = element.ResolveStruct();
+                Gff4::RefOut generic = genericList.GetGenericListElement(start + i);
+                BlockRef &element = reinterpret_cast<BlockRef &>(generic);
+                element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
+                Gff4::Handle handle;
+                CopyRef(record, element.ResolveStruct(&handle));
             }
             else if (structList.block)
             {
-                record = structList.GetStructListElement(start + i);
+                BlockRef listed;
+                CopyRef(record, structList.GetStructListElement(&listed, start + i));
             }
             ECString name(area->GetResRef().ToCString());
-            record.SetWideString(1, name.c_str());
+            const wchar_t *text = name.c_str();
+            record.SetWideString(1, &text);
         }
     }
 }
@@ -648,18 +433,18 @@ void CSAreaList::PrepareSaveStructs()
 int CSAreaList::CollectPRCScripts()
 {
     ECResMan::NameList names((ECBase::ECString()));
-    M2DA parts((void *)L"PRCSCR_");
+    M2DA parts(L"PRCSCR_");
     {
         ECBase::ECString gda(L"GDA");
         ECBase::ECString empty(L"");
         ECResMan::Manager()->ListNames(&names, &empty, &gda, 0, &g_emptyString);
     }
 
-    int added = parts.AddMatchingParts(&names.List(), false);
+    int added = parts.AddMatchingParts(&names, false);
     if (added == 0)
         goto finished;
     {
-        int count = parts.unk44;
+        int count = parts.rowCount;
         int col1 = parts.M2DA::FindColumn(0xf41e4134);
         int col2 = parts.M2DA::FindColumn(0xf333fe09);
         ECBase::ECString module;
@@ -711,7 +496,6 @@ CSAreaList::~CSAreaList()
 }
 
 // From src/World/0x006FBFF0_CSAreaList_ReadAreas.cpp
-#pragma inline_depth(0)
 // FUNCTION: 0x006FBFF0
 int CSAreaList::ReadAreas(void *)
 {
@@ -757,12 +541,12 @@ int CSAreaList::ReadAreas(void *)
         ECResMan::NameList names((ECBase::ECString()));
         ECResMan::Manager()->ListNames(&names, &g_clientExoApp->BuildModuleFolder(WideString(L"OVERRIDE"), 0),
                                        &WideString(L"are"), 0, &g_emptyString);
-        if (!names.count)
+        if (!names.size())
             return 0;
 
         entry.id = -1;
         StackString name;
-        while (names.count)
+        while (names.size())
         {
             name = names.PopFront();
             name = name.CheckedSubstring(0u, name.rfind(L'.'));
@@ -775,6 +559,3 @@ int CSAreaList::ReadAreas(void *)
     buildCursor = 0;
     return 1;
 }
-
-// Restore inlining for STL template code emitted after ReadAreas.
-#pragma inline_depth(255)
