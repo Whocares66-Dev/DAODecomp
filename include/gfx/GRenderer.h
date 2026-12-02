@@ -484,11 +484,12 @@ class GRenderer : public GRefCountBase<GRenderer>
     virtual void PopBlendMode() = 0;
 
     // The game's renderer has two more slots here (0x30, 0x34), with default
-    // bodies.
-    virtual void vf30()
+    // bodies: a movie clip brackets its display list with them when it carries
+    // user data (rendererString / rendererFloat).
+    virtual void PushUserData(const UserData *)
     {
     }
-    virtual void vf34()
+    virtual void PopUserData()
     {
     }
 

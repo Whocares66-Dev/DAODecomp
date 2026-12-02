@@ -321,6 +321,11 @@ GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFo
 {
 }
 
+// FUNCTION: 0x00961010
+GFxFontDataCompactedGfx::GFxFontDataCompactedGfx() : CompactedFont(Container)
+{
+}
+
 // FUNCTION: 0x009613D0
 template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos)
 {

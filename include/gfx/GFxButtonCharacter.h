@@ -42,6 +42,7 @@ class GFxButtonCharacter : public GFxASCharacter
     virtual bool SetStandardMember(StandardMember member, const GASValue &value, bool opcode); // 0x00970A70
     virtual void PropagateScale9GridExists();                                                  // 0x009704E0
     virtual GFxCharacterDef *GetCharacterDef() const;
+    virtual void SetStateChangeFlags(UInt8 flags); // 0x00970C10 (GFxCharacter slot 39)
     virtual void Restart();                                    // 0x00970540
     virtual void AdvanceFrame(bool nextFrame, Float framePos); // 0x009705A0
     virtual bool IsTabable() const;
