@@ -213,7 +213,10 @@ def final_library_order(libs, syslibs):
 def libraries():
     """(library paths, system library names found in the library folders, system names missing)."""
     tp = third_party_dir()
-    libs = [CRT_LIB / 'libcmt.lib', CRT_LIB / 'libcpmt.lib'] + [tp / n for n in THIRD_PARTY_LIBS if (tp / n).exists()]
+    missing = [str(tp / n) for n in THIRD_PARTY_LIBS if not (tp / n).exists()]
+    if missing:
+        raise SystemExit('missing third-party libraries (rebuild them per BUILD.md section 4):\n  ' + '\n  '.join(missing))
+    libs = [CRT_LIB / 'libcmt.lib', CRT_LIB / 'libcpmt.lib'] + [tp / n for n in THIRD_PARTY_LIBS]
     libs += import_libs()
     found = [l for l in SYSLIBS if any((d / l).exists() for d in lib_dirs())]
     return libs, found, [l for l in SYSLIBS if l not in found]
