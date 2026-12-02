@@ -22,6 +22,14 @@ struct MemberCallback
     {
     }
 
+    // A plain-function callback: the descriptor is cleared, then the function
+    // goes in the first storage word (0x00424EC0, 0x00424F80).
+    __forceinline explicit MemberCallback(PlainCallback callback) : dispatch(0), receiver(0)
+    {
+        memset(storage.words, 0, sizeof(storage.words));
+        storage.plain = callback;
+    }
+
     __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;

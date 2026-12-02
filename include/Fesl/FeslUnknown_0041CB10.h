@@ -22,6 +22,18 @@ class FeslUnknown_0041CB10
     virtual int vf2C();
     virtual int vf30();
     virtual void vf34();
+
+    // The logger behind PTR_DAT_00BF1DEC; the fallback instance is constructed on
+    // first use (out-of-line copy at 0x00425C00).
+    static __forceinline FeslUnknown_0041CB10 *GetInstance();
 };
 
 } // namespace Fesl
+
+extern Fesl::FeslUnknown_0041CB10 *PTR_DAT_00BF1DEC;
+
+__forceinline Fesl::FeslUnknown_0041CB10 *Fesl::FeslUnknown_0041CB10::GetInstance()
+{
+    static FeslUnknown_0041CB10 fallback;
+    return PTR_DAT_00BF1DEC;
+}
