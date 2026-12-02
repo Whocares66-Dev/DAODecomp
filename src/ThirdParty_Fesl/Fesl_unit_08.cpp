@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/FeslDateTime.h"
 #include <intrin.h>
 
 struct FeslNode;
@@ -171,20 +173,6 @@ struct FeslU08MemoryReadStream
     void *FUN_0041CE80(unsigned, int) throw();
 };
 } // namespace Physics
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    virtual void f00();
-    virtual void Set(const char *);
-    unsigned char day, month;
-    unsigned short year;
-    unsigned char hour, minute, second;
-    FeslDateTime() throw();
-    FeslDateTime &operator=(const FeslDateTime &) throw();
-};
-} // namespace Fesl
 struct FeslDateTimeData
 {
     union {
