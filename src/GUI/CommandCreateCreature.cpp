@@ -41,27 +41,6 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
     m->SetPlaceXYZ(&pos.x);
 }
 
-// From src/GUI/0x007B1680_GUI_GUIPaperdoll_CommandCreateCreature_Finish.cpp
-// FUNCTION: 0x007B1680
-void GUI::GUIPaperdoll::CommandCreateCreature::Finish()
-{
-    if (busy)
-    {
-        AnimBase *a = pendingCreature->GetAnimation();
-        if (a->HasAnyLodSlot())
-        {
-            do
-            {
-                Sleep(10);
-                g_lodManager.Update(0.0f);
-                a = pendingCreature->GetAnimation();
-            } while (a->HasAnyLodSlot());
-        }
-        Execute();
-        busy = false;
-    }
-}
-
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
 // FUNCTION: 0x007B2070

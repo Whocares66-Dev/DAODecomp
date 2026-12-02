@@ -375,12 +375,6 @@ static __forceinline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> 
     characters.push_back(character);
 }
 
-// FUNCTION: 0x007B1720
-void GUI::GUIPaperdoll::RefreshTokens()
-{
-    tokenObserver.Refresh();
-}
-
 // FUNCTION: 0x007B21B0
 void GUI::GUIPaperdoll::UnregisterToken()
 {
