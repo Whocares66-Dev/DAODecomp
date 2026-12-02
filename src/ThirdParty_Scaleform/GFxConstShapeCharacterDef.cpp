@@ -82,7 +82,7 @@ void GFxConstShapeCharacterDef::vfunction13(int param, float value)
 // FUNCTION: 0x0094C510
 void GFxConstShapeCharacterDef::vfunction11(float param_1, GFxRenderConfig *param_2)
 {
-    shape.FUN_0094AA90(param_1, param_2, DAT_00AE752C);
+    shape.FUN_0094AA90(param_1, param_2, 100.0f);
 }
 
 // From src/ThirdParty_Scaleform/0x00918370_FUN_00918370.cpp
