@@ -15,10 +15,15 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
 
     void InitFunctionMembers(GASStringContext *psc, const GASNameFunction *funcTable)
     {
-        for (int i = 0; funcTable[i].Name; i++)
+        int i = 0;
+        if (funcTable[i].Name)
         {
-            BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name), funcTable[i].Function,
-                                    GASPropFlags::PropFlag_DontEnum);
+            GASPropFlags flags(GASPropFlags::PropFlag_DontEnum);
+            do
+            {
+                BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name), funcTable[i].Function, flags);
+                i++;
+            } while (funcTable[i].Name);
         }
     }
 

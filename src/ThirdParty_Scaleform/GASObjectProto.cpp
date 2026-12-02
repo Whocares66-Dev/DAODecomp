@@ -8,7 +8,6 @@ template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject 
 template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *);
 template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, const GASFunctionRef &);
 template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *);
 
 extern const GASNameFunction DAT_00B4F618[];
 extern const GASNameFunction DAT_00B4EB80[];
@@ -379,3 +378,5 @@ void GASFunctionProto::Apply(const GASFnCall &fn)
 
     *fn.Result = result;
 }
+
+// FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
