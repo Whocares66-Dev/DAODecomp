@@ -10,6 +10,10 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, i
     return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
+template <> GASPrototype<GASStyleSheetObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
+template <>
+void GASPrototype<GASStyleSheetObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
+extern const GASNameFunction DAT_00B508E0[];
 extern const char DAT_00B50920[];
 
 // FUNCTION: 0x009AC310
@@ -342,4 +346,11 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
     GFREE(pData);
     pData = 0;
     pstyle->NotifyOnLoad(penv, ret);
+}
+
+// FUNCTION: 0x009AE500
+GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASStyleSheetObject>(psc, pprototype, constructor)
+{
+    InitFunctionMembers(psc, DAT_00B508E0, pprototype);
 }
