@@ -10,17 +10,82 @@ extern "C"
         const unsigned char *next_input_byte;
         size_t bytes_in_buffer;
         void (*init_source)(void *cinfo);
-        int (*fill_input_buffer)(void *cinfo);
+        unsigned char (*fill_input_buffer)(void *cinfo); // boolean
         void (*skip_input_data)(void *cinfo, long num_bytes);
-        int (*resync_to_restart)(void *cinfo, int desired);
+        unsigned char (*resync_to_restart)(void *cinfo, int desired);
         void (*term_source)(void *cinfo);
     };
+    // libjpeg's data destination manager
+    struct jpeg_destination_mgr
+    {
+        unsigned char *next_output_byte;
+        size_t free_in_buffer;
+        void (*init_destination)(void *cinfo);
+        unsigned char (*empty_output_buffer)(void *cinfo);
+        void (*term_destination)(void *cinfo);
+    };
     void *jpeg_std_error(void *err);
+    unsigned char jpeg_resync_to_restart(void *cinfo, int desired);
+    void jpeg_CreateCompress(GJPEGCompressStruct *, int, size_t);
+    void jpeg_set_defaults(GJPEGCompressStruct *);
+    void jpeg_set_quality(GJPEGCompressStruct *, int quality, int force_baseline);
+    void jpeg_start_compress(GJPEGCompressStruct *, int write_all_tables);
+    unsigned jpeg_write_scanlines(GJPEGCompressStruct *, unsigned char **, unsigned);
+    void jpeg_write_coefficients(GJPEGCompressStruct *, const void *coef_arrays);
+    void jpeg_copy_critical_parameters(void *srcinfo, GJPEGCompressStruct *dstinfo);
 }
 
-void FUN_0090A640(void *context);
-int FUN_0090A5F0(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image);
-void FUN_0090ABF0(GJPEGDecompressStruct *cinfo, GFile *input);
+enum
+{
+    JPEG_BufferSize = 4096
+};
+
+// A jpeglib source manager reading from a GFile (or a memory buffer: pInStream 0).
+struct GJPEGRwSource : public GNewOverrideBase
+{
+    jpeg_source_mgr pub;
+    GPtr<GFile> pInStream;
+    bool StartOfFile;
+    UByte Buffer[JPEG_BufferSize];
+
+    GJPEGRwSource(GFile *pin) throw(); // 0x0090AB80
+    GJPEGRwSource(const jpeg_source_mgr &src)
+    {
+        pInStream = 0;
+        StartOfFile = true;
+        pub = src;
+    }
+};
+
+// A jpeglib destination manager writing to a GFile.
+struct GJPEGRwDest : public GNewOverrideBase
+{
+    jpeg_destination_mgr pub;
+    GPtr<GFile> pOutStream;
+    UByte Buffer[JPEG_BufferSize];
+
+    GJPEGRwDest(GFile *pout) throw(); // 0x0090AE50
+};
+
+static void error_exit(void *cinfo);
+int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image);
+void setup_rw_source(GJPEGDecompressStruct *cinfo, GFile *pin);
+void setup_rw_dest(GJPEGCompressStruct *cinfo, GFile *pout);
+void skip_input_data(void *cinfo, long num_bytes); // 0x0090A7D0
+
+// FUNCTION: 0x0090A570
+static void init_source(void *cinfo)
+{
+    static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src)->StartOfFile = true;
+}
+
+// FUNCTION: 0x0090A580
+static void init_destination(void *cinfo)
+{
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
+    pdest->pub.next_output_byte = pdest->Buffer;
+    pdest->pub.free_in_buffer = JPEG_BufferSize;
+}
 
 extern "C" int __cdecl _setjmp3(void *, int, ...);
 extern "C" void jpeg_destroy(GJPEGDecompressStruct *);
@@ -34,7 +99,7 @@ extern "C" void *jpeg_read_coefficients(GJPEGDecompressStruct *);
 // Initialize the decompressor under libjpeg's error handler.
 #pragma optimize("y", off)
 // FUNCTION: 0x0090A5A0
-__declspec(noinline) int FUN_0090A5A0(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr)
+__declspec(noinline) int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr)
 {
     if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
     {
@@ -44,31 +109,38 @@ __declspec(noinline) int FUN_0090A5A0(GJPEGDecompressStruct *cinfo, GJPEGErrorMg
     jpeg_CreateDecompress(cinfo, 62, sizeof(*cinfo));
     return 1;
 }
+
+// FUNCTION: 0x0090A5F0
+__declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image)
+{
+    if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
+    {
+        jpeg_destroy(cinfo);
+        return 0;
+    }
+    jpeg_read_header(cinfo, require_image);
+    return 1;
+}
 #pragma optimize("y", on)
+
+// Called when jpeglib has a fatal error: keeps the message and returns to the setjmp point.
+// FUNCTION: 0x0090A640
+static void error_exit(void *cinfo)
+{
+    GJPEGErrorMgr *myerr = static_cast<GJPEGErrorMgr *>(static_cast<GJPEGDecompressStruct *>(cinfo)->err);
+    char buffer[200];
+    myerr->format_message(cinfo, buffer);
+    strcpy_s(myerr->errorMessage, sizeof(myerr->errorMessage), buffer);
+    longjmp(*myerr->pjmp_buf, 1);
+}
 
 // FUNCTION: 0x0090A6A0
 static __declspec(noinline) void *setup_jpeg_err(GJPEGErrorMgr *jerr)
 {
     void *err = jpeg_std_error(jerr);
-    jerr->error_exit = FUN_0090A640;
+    jerr->error_exit = error_exit;
     return err;
 }
-
-// Memory source: the source manager plus the stream and a read buffer.
-struct rw_source_memory : public GNewOverrideBase
-{
-    jpeg_source_mgr pub;
-    GPtr<GFile> pInStream;
-    bool StartOfFile;
-    UByte Buffer[4096];
-
-    rw_source_memory(const jpeg_source_mgr &src)
-    {
-        pInStream = 0;
-        StartOfFile = true;
-        pub = src;
-    }
-};
 
 // FUNCTION: 0x0090A6B0
 int GJPEGInputImpl_jpeglib::StartImage()
@@ -93,21 +165,60 @@ int GJPEGInputImpl_jpeglib::StartImage()
 }
 
 // Opens a decompressor over an in-memory buffer.
+// Reads the next block from the stream; inserts a fake EOI at the end, and swaps the SWF-style FFD9FFD8 start.
+// FUNCTION: 0x0090A760
+static unsigned char fill_input_buffer(void *cinfo)
+{
+    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src);
+    UByte *buffer = psrc->Buffer;
+    UInt bytesRead = psrc->pInStream->Read(buffer, JPEG_BufferSize);
+    if (bytesRead <= 0)
+    {
+        if (psrc->StartOfFile)
+            return false;
+        buffer[0] = 0xff;
+        psrc->Buffer[1] = 0xd9;
+        bytesRead = 2;
+    }
+    if (psrc->StartOfFile && bytesRead >= 4 && buffer[0] == 0xff && psrc->Buffer[1] == 0xd9 &&
+        psrc->Buffer[2] == 0xff && psrc->Buffer[3] == 0xd8)
+    {
+        psrc->Buffer[1] = 0xd8;
+        psrc->Buffer[3] = 0xd9;
+    }
+    psrc->pub.next_input_byte = buffer;
+    psrc->pub.bytes_in_buffer = bytesRead;
+    psrc->StartOfFile = 0;
+    return true;
+}
+
+// Writes the whole buffer to the stream.
+// FUNCTION: 0x0090A810
+static unsigned char empty_output_buffer(void *cinfo)
+{
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
+    if (pdest->pOutStream->Write(pdest->Buffer, JPEG_BufferSize) != JPEG_BufferSize)
+        return false;
+    pdest->pub.next_output_byte = pdest->Buffer;
+    pdest->pub.free_in_buffer = JPEG_BufferSize;
+    return true;
+}
+
 // FUNCTION: 0x0090A850
-GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, int pbuffer, int bufSize) throw()
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize) throw()
 {
     jpeg_source_mgr src;
     memset(&src, 0, sizeof(src));
-    src.bytes_in_buffer = (size_t)bufSize;
-    src.next_input_byte = (const unsigned char *)pbuffer;
+    src.bytes_in_buffer = bufSize;
+    src.next_input_byte = pbuffer;
     ErrorOccurred = false;
     CompressorOpened = false;
 
     CInfo.err = setup_jpeg_err(&JErr);
-    if (FUN_0090A5A0(&CInfo, &JErr))
+    if (JpegCreateDecompress(&CInfo, &JErr))
     {
-        CInfo.src = (jpeg_source_mgr *)new rw_source_memory(src);
-        FUN_0090A5F0(&CInfo, &JErr, 0);
+        CInfo.src = (jpeg_source_mgr *)new GJPEGRwSource(src);
+        JpegReadHeader(&CInfo, &JErr, 0);
     }
 }
 
@@ -221,6 +332,31 @@ int GJPEGInputImpl_jpeglib::ReadRawData(void **out)
     return 0;
 }
 
+// Nothing to release (the reader owns the source manager).
+static void term_source(void *)
+{
+}
+
+// FUNCTION: 0x0090AB80
+GJPEGRwSource::GJPEGRwSource(GFile *pin) throw()
+{
+    pInStream = pin;
+    StartOfFile = true;
+    pub.init_source = init_source;
+    pub.fill_input_buffer = fill_input_buffer;
+    pub.skip_input_data = skip_input_data;
+    pub.resync_to_restart = jpeg_resync_to_restart;
+    pub.term_source = term_source;
+    pub.bytes_in_buffer = 0;
+    pub.next_input_byte = 0;
+}
+
+// FUNCTION: 0x0090ABF0
+void setup_rw_source(GJPEGDecompressStruct *cinfo, GFile *pin)
+{
+    cinfo->src = new GJPEGRwSource(pin);
+}
+
 // FUNCTION: 0x0090AC20
 GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile *pin) throw()
 {
@@ -228,9 +364,9 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile *pin) throw()
     CompressorOpened = false;
 
     CInfo.err = setup_jpeg_err(&JErr);
-    if (FUN_0090A5A0(&CInfo, &JErr))
+    if (JpegCreateDecompress(&CInfo, &JErr))
     {
-        FUN_0090ABF0(&CInfo, pin);
+        setup_rw_source(&CInfo, pin);
         StartImage();
     }
 }
@@ -242,21 +378,97 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile *pin) throw()
     CompressorOpened = false;
 
     CInfo.err = setup_jpeg_err(&JErr);
-    if (FUN_0090A5A0(&CInfo, &JErr))
+    if (JpegCreateDecompress(&CInfo, &JErr))
     {
-        FUN_0090ABF0(&CInfo, pin);
-        FUN_0090A5F0(&CInfo, &JErr, 0);
+        setup_rw_source(&CInfo, pin);
+        JpegReadHeader(&CInfo, &JErr, 0);
     }
+}
+
+// Writes what is left and frees the destination manager.
+// FUNCTION: 0x0090AD80
+static void term_destination(void *cinfo)
+{
+    GJPEGRwDest *pdest = static_cast<GJPEGRwDest *>(static_cast<GJPEGCompressStruct *>(cinfo)->dest);
+    SPInt datacount = JPEG_BufferSize - pdest->pub.free_in_buffer;
+    if (datacount > 0)
+    {
+        if (pdest->pOutStream->Write(pdest->Buffer, SInt(datacount)) != datacount)
+            return;
+    }
+    delete pdest;
+    static_cast<GJPEGCompressStruct *>(cinfo)->dest = 0;
 }
 
 // FUNCTION: 0x0090ADD0
 GJPEGInputImpl_jpeglib::~GJPEGInputImpl_jpeglib()
 {
     GJPEGInputImpl_jpeglib::FinishImage();
-    delete static_cast<rw_source_memory *>(CInfo.src);
+    delete static_cast<GJPEGRwSource *>(CInfo.src);
     CInfo.src = 0;
     jpeg_destroy(&CInfo);
     GMemory::FreeAligned(JErr.pjmp_buf);
 }
 
 // FUNCTION: 0x0090AE30 GJPEGInputImpl_jpeglib::`scalar deleting destructor'
+
+// FUNCTION: 0x0090AE50
+GJPEGRwDest::GJPEGRwDest(GFile *pout) throw()
+{
+    pOutStream = pout;
+    pub.init_destination = init_destination;
+    pub.empty_output_buffer = empty_output_buffer;
+    pub.term_destination = term_destination;
+    pub.next_output_byte = Buffer;
+    pub.free_in_buffer = JPEG_BufferSize;
+}
+
+// FUNCTION: 0x0090AEB0
+void setup_rw_dest(GJPEGCompressStruct *cinfo, GFile *pout)
+{
+    cinfo->dest = new GJPEGRwDest(pout);
+}
+
+// FUNCTION: 0x0090AEE0
+GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality) throw()
+{
+    CInfo.err = jpeg_std_error(&JErr);
+    jpeg_CreateCompress(&CInfo, 62, sizeof(CInfo));
+    setup_rw_dest(&CInfo, pout);
+    CInfo.image_width = width;
+    CInfo.image_height = height;
+    CInfo.input_components = 3;
+    CInfo.in_color_space = 2;
+    jpeg_set_defaults(&CInfo);
+    jpeg_set_quality(&CInfo, quality, 1);
+    jpeg_start_compress(&CInfo, 1);
+}
+
+// FUNCTION: 0x0090AF60
+void GJPEGOutputImpl_jpeglib::WriteScanline(unsigned char *prgbData)
+{
+    jpeg_write_scanlines(&CInfo, &prgbData, 1);
+}
+
+// FUNCTION: 0x0090AF80
+void GJPEGOutputImpl_jpeglib::WriteRawData(const void *prawData)
+{
+    jpeg_write_coefficients(&CInfo, prawData);
+}
+
+// FUNCTION: 0x0090AFA0
+void GJPEGOutputImpl_jpeglib::CopyCriticalParams(void *pSrcDecompressInfo)
+{
+    jpeg_copy_critical_parameters(pSrcDecompressInfo, &CInfo);
+}
+
+// FUNCTION: 0x0090AFC0 GJPEGOutputImpl_jpeglib::`scalar deleting destructor'
+
+// A compressor for raw (coefficient) output: no image parameters.
+// FUNCTION: 0x0090B000
+GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout) throw()
+{
+    CInfo.err = jpeg_std_error(&JErr);
+    jpeg_CreateCompress(&CInfo, 62, sizeof(CInfo));
+    setup_rw_dest(&CInfo, pout);
+}

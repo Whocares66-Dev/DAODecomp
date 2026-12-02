@@ -60,3 +60,5 @@ GFxSharedState *GFxLoader::GetSharedImpl() const
 {
     return pImpl;
 }
+
+// FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader

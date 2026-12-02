@@ -140,19 +140,6 @@ struct Sink
 // Forwards a printf-style call (a, b, ...) to virtual slot 1 with the variadic
 // arguments as a va_list.
 
-// From src/ThirdParty_Scaleform/0x009100F0_FUN_009100F0.cpp
-// FUNCTION: 0x009100F0
-void Holder::FUN_009100F0(float *p)
-{
-    if (!unk30)
-        unk30 = (float *)GMemory::Alloc(0x10);
-    float *dst = unk30;
-    dst[0] = p[0];
-    dst[1] = p[1];
-    dst[2] = p[2] - p[0];
-    dst[3] = p[3] - p[1];
-}
-
 // From src/ThirdParty_Scaleform/0x009131F0_FUN_009131F0.cpp
 // FUNCTION: 0x009131F0
 void FUN_009131F0(Sink *s, int a, int b, ...)

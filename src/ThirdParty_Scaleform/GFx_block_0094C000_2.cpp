@@ -182,16 +182,6 @@ void FUN_0094D0E0(GArrayDataBase<void *> **array)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0094D2A0_FUN_0094D2A0.cpp
-// FUNCTION: 0x0094D2A0
-void Unknown94D2A0::FUN_0094D2A0(bool value)
-{
-    if (value)
-        unk8C |= 4;
-    else
-        unk8C &= 0xfffb;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp
 // FUNCTION: 0x0094D400
 int ScaleformOwner::FUN_0094D400(void *p)

@@ -23,3 +23,18 @@ void ConstructGFxResource(GFxResource *p)
 {
     ::new (p) GFxResource;
 }
+
+// Increments the count unless it already dropped to 0 (the weak library uses this while locked).
+// FUNCTION: 0x0090B7F0
+bool GFxResource::AddRef_NotZero()
+{
+    while (1)
+    {
+        SInt32 refCount = RefCount;
+        if (refCount == 0)
+            return 0;
+        if (RefCount.CompareAndSet_NoSync(refCount, refCount + 1))
+            break;
+    }
+    return 1;
+}

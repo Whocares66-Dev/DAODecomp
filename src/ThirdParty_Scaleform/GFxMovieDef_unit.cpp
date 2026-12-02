@@ -867,7 +867,7 @@ bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
            pImageCreator == otherArg.pImageCreator && pImportVisitor == otherArg.pImportVisitor &&
 
            pGradientParams == otherArg.pGradientParams && pFontPackParams == otherArg.pFontPackParams &&
-           state1E == otherArg.state1E && pPreprocessParams == otherArg.pPreprocessParams;
+           pPreprocessParams == otherArg.pPreprocessParams && state1E == otherArg.state1E;
 }
 
 class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey>
@@ -1012,3 +1012,8 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bi
 // FUNCTION: 0x00918730 std::garray<GPtr<GFxMovieDefImpl> >::resize_impl
 // FUNCTION: 0x0091A770 GFxMovieDataDef::TranslateFrameString
 // FUNCTION: 0x0091B6B0 GFxMovieDataDef::DefBindingData::~DefBindingData
+
+// FUNCTION: 0x00917DE0 GFxMovieDefBindStates::GetHashCode
+// FUNCTION: 0x00918270 GFxLoadProcess::ReportProgress
+
+// FUNCTION: 0x00917E00 GFxMovieDefBindStates::operator==

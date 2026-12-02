@@ -95,19 +95,6 @@ struct ListNode
 };
 // Inserts an allocated node into the object's linked list under its lock.
 
-// From src/ThirdParty_Scaleform/0x00910130_FUN_00910130.cpp
-// FUNCTION: 0x00910130
-void Holder::FUN_00910130(float *p)
-{
-    if (!rect)
-        rect = (float *)GMemory::Alloc(0x10);
-    float *dst = rect;
-    dst[0] = p[0];
-    dst[1] = p[1];
-    dst[2] = p[2] - p[0];
-    dst[3] = p[3] - p[1];
-}
-
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
 // FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
 #pragma inline_depth(1)

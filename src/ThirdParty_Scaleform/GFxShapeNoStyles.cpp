@@ -198,3 +198,5 @@ GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
 {
     return new GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>(this);
 }
+// FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
+// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip

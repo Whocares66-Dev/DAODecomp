@@ -233,15 +233,3 @@ GASMovieClipObject *GASMovieClipCtorFunction::vfunction13(int arg)
     }
     return 0;
 }
-
-// From src/ThirdParty_Scaleform/0x0093BD70_FUN_0093BD70.cpp
-// FUNCTION: 0x0093BD70
-GFxMovieDataDef *GFxMovieDataDef::vfunction1(unsigned char flags)
-{
-    this->GFxMovieDataDef::~GFxMovieDataDef();
-    if (flags & 1)
-    {
-        GMemory::Free(this);
-    }
-    return this;
-}

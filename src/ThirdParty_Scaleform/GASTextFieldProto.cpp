@@ -15,6 +15,7 @@ template <> double TwipsToPixels(double);
 #include <new>
 
 #include "gfx/GFxArray.h"
+#include "gfx/GASTextFieldCtorFunction.h"
 
 class GASStyleSheetObject;
 
@@ -791,3 +792,9 @@ GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *proto
 // FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
 
 // FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
+
+// FUNCTION: 0x00929B40
+GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFieldObject(penv);
+}
