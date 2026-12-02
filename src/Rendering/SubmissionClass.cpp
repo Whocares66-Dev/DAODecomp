@@ -8,15 +8,7 @@ template <> bool vector<void *>::empty() const;
 }
 
 #include "ECBase/ECDynArray.h"
-
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    void *Get();
-};
-} // namespace SmartData
+#include "SmartData/Attribute.h"
 
 class ObjBase
 {
@@ -110,7 +102,7 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
         void *m = o->unk18();
         if (m != 0)
         {
-            void *r = ((SmartData::Attribute *)m)->Get();
+            void *r = ((SmartData::Attribute<void *> *)m)->Get();
             *out = r;
             return r != 0;
         }
