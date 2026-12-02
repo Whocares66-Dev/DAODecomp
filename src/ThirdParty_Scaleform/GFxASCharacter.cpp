@@ -541,7 +541,7 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
         return true;
     case M_focusrect:
         SetFocusRectFlag(value.ToBool(GetASEnvironment()));
-        FUN_0097B020();
+        SetDirtyFlag();
         return true;
     case M_highquality:
     case M_soundbuftime:

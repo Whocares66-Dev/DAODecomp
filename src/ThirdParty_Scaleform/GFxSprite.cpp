@@ -87,6 +87,7 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
     return false;
 }
 
+// FUNCTION: 0x0096CE50
 GFxSprite::~GFxSprite()
 {
 
@@ -108,6 +109,9 @@ GFxSprite::~GFxSprite()
 
     ClearDisplayList();
     delete pScale9Grid;
+    delete pUserDataHolder;
+    if (pHitArea)
+        pHitArea->Release();
 }
 
 // FUNCTION: 0x0096B200
@@ -125,7 +129,24 @@ void GFxSprite::ForceShutdown()
 
 // FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
 
+// FUNCTION: 0x00964DC0
+GFxSprite::UserDataHolder::UserDataHolder(GASStringContext *psc)
+    : UserDataString(psc->pContext->CreateString((const char *)0)), UserDataFloat(0)
+{
+}
+
 // FUNCTION: 0x00964E00 GFxSprite::SetLockRoot
+
+// rendererFloat: keeps the value and points the renderer data at it.
+// FUNCTION: 0x00964E30
+void GFxSprite::SetRendererFloat(Float value)
+{
+    if (!pUserDataHolder)
+        pUserDataHolder = new UserDataHolder(ASEnvironment.GetSC());
+    pUserDataHolder->UserDataFloat = value;
+    pUserDataHolder->RenUserData.Flags |= GRenderer::UserData::Data_Float;
+    pUserDataHolder->RenUserData.pFloat = &pUserDataHolder->UserDataFloat;
+}
 
 // FUNCTION: 0x00964E90
 void GFxSprite::SetDirtyFlag()
@@ -1457,7 +1478,7 @@ void GFxSprite::Clear()
     {
         pDrawingAPI->Clear();
     }
-    GFxCharacter::SetDirtyFlag();
+    InvalidatePointTestCache();
     SetDirtyFlag();
 }
 
@@ -1467,7 +1488,7 @@ void GFxSprite::LineTo(Float xArg, Float yArg)
     if (!pDrawingAPI)
         pDrawingAPI = *new GFxDrawingContext;
     pDrawingAPI->LineTo(PixelsToTwips(xArg), PixelsToTwips(yArg));
-    GFxCharacter::SetDirtyFlag();
+    InvalidatePointTestCache();
 }
 
 // FUNCTION: 0x00966A80
@@ -1476,7 +1497,7 @@ void GFxSprite::CurveTo(Float cxArg, Float cyArg, Float axArg, Float ayArg)
     if (!pDrawingAPI)
         pDrawingAPI = *new GFxDrawingContext;
     pDrawingAPI->CurveTo(PixelsToTwips(cxArg), PixelsToTwips(cyArg), PixelsToTwips(axArg), PixelsToTwips(ayArg));
-    GFxCharacter::SetDirtyFlag();
+    InvalidatePointTestCache();
 }
 
 // FUNCTION: 0x00966B30
@@ -1485,7 +1506,7 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
     if (!pDrawingAPI)
         pDrawingAPI = *new GFxDrawingContext;
     SetDirtyFlag();
-    GFxCharacter::SetDirtyFlag();
+    InvalidatePointTestCache();
     return pDrawingAPI->AcquirePath(newShapeFlagArg);
 }
 
@@ -2404,7 +2425,7 @@ void GFxSprite::MoveTo(Float xArg, Float yArg)
 {
     AcquirePath(false);
     pDrawingAPI->MoveTo(PixelsToTwips(xArg), PixelsToTwips(yArg));
-    GFxCharacter::SetDirtyFlag();
+    InvalidatePointTestCache();
 }
 
 // FUNCTION: 0x009692A0
@@ -3229,7 +3250,7 @@ void GFxSprite::OnEventLoad()
 GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMovieRoot *prArg,
                      GFxASCharacter *parentArg, GFxResourceId idArg, bool loadedSeparatelyArg)
     : GFxASCharacter(defImplArg, parentArg, idArg), pDef(defArg), pRoot(prArg), pScale9Grid(0),
-      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), unk1C0(0), unk1C4(0),
+      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), unk1C0(0), pUserDataHolder(0),
       Flags(0), MouseStatePriv(UP)
 {
     pMaskCharacter = NULL;
