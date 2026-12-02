@@ -561,3 +561,8 @@ Renderer::SubmissionStage::~SubmissionStage()
 {
     DestroyContents();
 }
+
+void Renderer::SubmissionStage::SetRenderMode(int mode)
+{
+    renderMode = mode;
+}

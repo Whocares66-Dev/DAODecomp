@@ -147,3 +147,8 @@ int __stdcall SubAction::RemainingMs(SubAction *self)
     }
     return 0;
 }
+
+void SubAction::SetStartDelayMs(int value)
+{
+    startDelayMs = value;
+}

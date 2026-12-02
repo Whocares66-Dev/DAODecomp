@@ -27,6 +27,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include <d3d9.h>
 #include <intrin.h>
+#include "Graphics/ISceneInstance.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -112,8 +113,7 @@ unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
 {
-    // ISceneInstance::GetObjects is folded with this address accessor.
-    return reinterpret_cast<SceneObjectList *>(reinterpret_cast<Stub *>(scene)->GetAddress_0x90());
+    return reinterpret_cast<SceneObjectList *>(scene->GetObjects());
 }
 
 static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)

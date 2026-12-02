@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_004384C0.h"
 #include <intrin.h>
@@ -160,12 +161,6 @@ void FeslState::FUN_0042E1F0(int a, int b, int c, int d, int e)
 
 #include <string.h>
 
-class FeslTagOwner
-{
-  public:
-    bool IsDwordSet_0x20();
-    unsigned GetDword_0x20();
-};
 namespace Physics
 {
 struct FeslU08MemoryReadStream
@@ -187,10 +182,10 @@ struct FeslDateTimeData
 };
 struct FeslChunkFlag
 {
-    FeslTagOwner *owner;
+    Fesl::FeslUnknown_0041F960 *owner;
     int index;
     bool nextChunk;
-    FeslChunkFlag(FeslTagOwner *) throw();
+    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *) throw();
     bool FUN_004263A0(FeslDateTimeData *);
 };
 struct List
@@ -294,14 +289,14 @@ struct FeslU08OnlineFeatures
     int padA4[15];
     FeslU08Entry *begin;
     FeslU08Entry *end;
-    void FUN_0043BBD0(FeslTagOwner *, int);
+    void FUN_0043BBD0(Fesl::FeslUnknown_0041F960 *, int);
 };
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
-void FeslU08OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
+void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::FeslUnknown_0041F960 *owner, int unused)
 {
-    if (!owner->IsDwordSet_0x20())
+    if (!owner->HasError())
     {
         FeslChunkFlag iterator(owner);
         FeslDateTimeData achievement;
@@ -349,7 +344,7 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(FeslTagOwner *owner, int unused)
     }
     else
     {
-        int code = owner->GetDword_0x20();
+        int code = owner->GetStatus();
         Errors *errors = DAT_00C1D9E4->GetErrors();
         callbacks.FUN_00438090((Callback)FUN_00431FE0, errors->FUN_00437650(code));
     }

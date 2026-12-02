@@ -84,7 +84,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
         return Multithreading::SynchSafePointer<Graphics::Texture>(0);
     }
     TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-    ((Stub *)tex)->SetDword_0xC(tm->submitResource);
+    tex->SetNativeTexture(tm->submitResource);
     tex->ownsNative = false;
     Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
     if (map.size() >= 0x400)

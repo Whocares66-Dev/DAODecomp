@@ -29,6 +29,7 @@ class CItem
     bool IsHeavyOneHanded();
     int *GetInventorySize(int *out);
     void SetVariation(unsigned char variation);
+    void SetOwnerId(unsigned int id); // folded setter of +0x8 (0x0041CD70)
     __forceinline unsigned short GetBaseItem() const
     {
         return baseItemRow;

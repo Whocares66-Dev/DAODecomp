@@ -17,7 +17,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsActor.h"
-#include "Stub.h"
+#include "Physics/PhysicsParticleActor.h"
 
 namespace GraphicsStructures
 {
@@ -120,13 +120,13 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
                 if (contacts[i].ownerA && static_cast<Physics::PhysicsActor *>(contacts[i].ownerA)->GetUnk48() == 6)
                 {
                     p = static_cast<GraphicsStructures::PhysicsSpriteParticle *>(
-                        reinterpret_cast<Stub *>(contacts[i].ownerA)->GetDword_0x14());
+                        static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerA)->GetOwner());
                 }
                 else if (contacts[i].ownerB &&
                          static_cast<Physics::PhysicsActor *>(contacts[i].ownerB)->GetUnk48() == 6)
                 {
                     p = static_cast<GraphicsStructures::PhysicsSpriteParticle *>(
-                        reinterpret_cast<Stub *>(contacts[i].ownerB)->GetDword_0x14());
+                        static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerB)->GetOwner());
                 }
                 else
                 {

@@ -544,7 +544,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                     Gff4::GenericRef &gref = reinterpret_cast<Gff4::GenericRef &>(ref);
                     unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
                     ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
-                    key.ScriptVariableKey_wstring(reinterpret_cast<Stub *>(this)->GetDword_0xD0(), &name, 1);
+                    key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
@@ -700,7 +700,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
             unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
             ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
-            key.ScriptVariableKey_wstring(reinterpret_cast<Stub *>(this)->GetDword_0xD0(), &name, 1);
+            key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
             switch (type)
             {
             case 1: {

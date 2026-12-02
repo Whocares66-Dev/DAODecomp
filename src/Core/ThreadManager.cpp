@@ -3,7 +3,6 @@
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 #include "Multithreading/TaskQueue.h"
-#include "Stub.h"
 #undef Yield
 
 // These VC8 instantiations are called out of line by the executable.
@@ -243,9 +242,9 @@ bool Multithreading::ThreadManager::QueueTask(Task *waiter, Task *task)
         return true;
     }
     slot->mutex.Lock(-1);
-    Stub keyExtractor;
+    TaskKeyOf keyExtractor;
     memset(&keyExtractor, 0, sizeof(keyExtractor));
-    unsigned int key = keyExtractor.GetDword_0x4_OfArg(arg);
+    unsigned int key = keyExtractor(arg);
     std::deque<Task *> *q = &slot->queues[key];
     q->push_back(waiter);
     slot->mutex.Unlock();

@@ -7,7 +7,7 @@ namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 }
-#include "Stub.h"
+#include "IntLimits.h"
 void _invalid_parameter_noinfo();
 typedef AnimModelLod::Entry Entry;
 #define first _Myfirst
@@ -115,7 +115,7 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, in
     }
     *slot = entry;
     constructTask = new GraphicsStructures::ConstructObjectTask(
-        (void *)&taskFinishedEvent, (void *)&name, (void *)d, (int)Stub::ReturnMaxInt(),
+        (void *)&taskFinishedEvent, (void *)&name, (void *)d, (int)GetMaxInt(),
         (int)ECMemory::GetCurrentPoolId(), a, (void *)b, (void *)c, (int)&g_emptyString, (int)&g_emptyString);
 }
 
@@ -137,14 +137,14 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     if (morph.target == 0)
     {
         constructTask = new GraphicsStructures::ConstructMergeObjectTask(
-            &taskFinishedEvent, *models, *(const ECBase::ECString *)p8, Stub::ReturnMaxInt(),
+            &taskFinishedEvent, *models, *(const ECBase::ECString *)p8, GetMaxInt(),
             ECMemory::GetCurrentPoolId(), p5, p6, p7);
     }
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
             &taskFinishedEvent, models, morph,
-            (unsigned char)p4, *(const ECBase::ECString *)p8, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), p5,
+            (unsigned char)p4, *(const ECBase::ECString *)p8, GetMaxInt(), ECMemory::GetCurrentPoolId(), p5,
             p6, p7);
     }
 }

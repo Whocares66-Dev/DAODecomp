@@ -1,17 +1,14 @@
-struct TagField
-{
-    unsigned GetDword_0x20();
-};
+#include "Fesl/FeslUnknown_0041F960.h"
 struct FeslItem
 {
     int data[36];
 };
 struct FeslCountryList
 {
-    TagField *field;
+    Fesl::FeslUnknown_0041F960 *field;
     int unk4;
     int number;
-    FeslCountryList *FUN_00421930(TagField *);
+    FeslCountryList *FUN_00421930(Fesl::FeslUnknown_0041F960 *);
 };
 struct FeslObject
 {
@@ -54,7 +51,7 @@ struct Fn
 {
     int unk0;
     Target *target;
-    void FUN_00435EC0(TagField *, int);
+    void FUN_00435EC0(Fesl::FeslUnknown_0041F960 *, int);
 };
 
 struct Object2
@@ -134,10 +131,10 @@ void EmitWrapper(int a, int b, int c, int d)
 // From src/ThirdParty_Fesl/0x00435EC0_FUN_00435EC0.cpp
 // Collects country records and dispatches the result or error.
 // FUNCTION: 0x00435EC0
-void Fn::FUN_00435EC0(TagField *field, int unused)
+void Fn::FUN_00435EC0(Fesl::FeslUnknown_0041F960 *field, int unused)
 {
 
-    if (!field->GetDword_0x20())
+    if (!field->GetStatus())
     {
         FeslCountryList list;
         FeslItem item;
@@ -156,7 +153,7 @@ void Fn::FUN_00435EC0(TagField *field, int unused)
     else
     {
         Target *t = target;
-        unsigned error = field->GetDword_0x20();
+        unsigned error = field->GetStatus();
         if (error == 0xa0 || error == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, error);
         ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(t->other ? t->other : &t->list,

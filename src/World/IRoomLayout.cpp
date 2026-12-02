@@ -16,6 +16,14 @@
 #include <string.h>
 #include <xmmintrin.h>
 
+float *IRoomLayout::GetLayoutBoundsCenter(float *out)
+{
+    out[0] = layoutBoundsCenter.x;
+    out[1] = layoutBoundsCenter.y;
+    out[2] = layoutBoundsCenter.z;
+    return out;
+}
+
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()
 {

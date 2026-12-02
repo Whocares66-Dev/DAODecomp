@@ -1,4 +1,5 @@
 #include "GameMode.h"
+#include "TutorialControl.h"
 #include "GameModeData.h"
 #include "GameModeFlyCam.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -303,7 +304,7 @@ void GameMode::OnPausedChanged(bool paused)
         {
             if (g_clientExoApp->GetModule()->field_0x498 != 0)
             {
-                ((Stub *)g_clientExoApp->GetModule()->field_0x498)->ClearByte_0x84();
+                g_clientExoApp->GetModule()->field_0x498->ClearPendingFlag();
             }
         }
     }

@@ -91,6 +91,7 @@ class IRoomLayout
     virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
     virtual int *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
+    float *GetLayoutBoundsCenter(float *out); // 0x006C5280 (copies +0xF0, folded getter)
     virtual void *GetName();                               // slot 12, 0x00423E70
     virtual float GetFogMaxDistance();                     // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();                     // slot 14, 0x005CE300

@@ -17,9 +17,6 @@ template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Rende
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 template <> Multithreading::SynchSafePointer<int> &SharedTargetMap::operator[](const ECBase::ECString &name);
 
-template <>
-void std::_Sort<Renderer::FrameBufferEffect **, int, int>(Renderer::FrameBufferEffect **,
-                                                          Renderer::FrameBufferEffect **, int, int);
 #include "Graphics/MaterialObjectInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
@@ -319,6 +316,10 @@ void FrameBufferEffects::RemoveAutoClearTarget(void *target)
 
 } // namespace Renderer
 
+// FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
+template void std::_Sort(::Renderer::FrameBufferEffect **, ::Renderer::FrameBufferEffect **, int,
+                         std::less< ::Renderer::FrameBufferEffect *>);
+
 // From src/Rendering/0x00457250_Renderer_FrameBufferEffects_Sort.cpp
 // FUNCTION: 0x00457250
 void ::Renderer::FrameBufferEffects::Sort()
@@ -338,7 +339,8 @@ void ::Renderer::FrameBufferEffects::Sort()
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(firstp, lastp, (int)(lastp - firstp), flag.i);
+    std::_Sort(firstp, lastp, (int)(lastp - firstp),
+                reinterpret_cast<std::less< ::Renderer::FrameBufferEffect *> &>(flag));
 }
 
 // From

@@ -2,7 +2,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/ThreadManager.h"
 #include "ECBase/ECString.h"
-#include "Stub.h"
+#include "IntLimits.h"
 
 namespace ECMemory
 {
@@ -21,13 +21,13 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *nam
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
         s_task.SetParameters(&s_doneEvent, *static_cast<const ECBase::ECString *>(name),
-                             *static_cast<const ECBase::ECString *>(name2), target, Stub::ReturnMaxInt(),
+                             *static_cast<const ECBase::ECString *>(name2), target, GetMaxInt(),
                              ECMemory::GetCurrentPoolId(), a4, a5, a6);
         static_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.unk18;
     }
-    return CreateCrustObjectDirect(name, name2, target, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+    return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
 }
 
 #include "Gff4/StructReader.h"

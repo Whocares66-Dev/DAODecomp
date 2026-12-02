@@ -334,7 +334,7 @@ void *Resources::FindNoWait(void *out, void *name, unsigned int mode)
     {
         value = ECResMan::Manager()->FindResource(name, (void *)mode, 0, false);
     }
-    ((Stub *)out)->SetDword_0x0((unsigned int)value);
+    static_cast<Resources *>(out)->Resources::Resources(static_cast<Resource *>(value));
     return out;
 }
 
@@ -350,7 +350,7 @@ void *Resources::FindFast(void *out, void *name)
         ECResMan::ResMan *mgr = ECResMan::Manager(name, type, 0, 1);
         result = mgr->FindResource();
     }
-    ((Stub *)out)->SetDword_0x0((unsigned int)result);
+    static_cast<Resources *>(out)->Resources::Resources(static_cast<Resource *>(result));
     return out;
 }
 

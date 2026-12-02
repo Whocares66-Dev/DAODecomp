@@ -54,6 +54,7 @@ class Resources
     static void *FindFast(void *out, void *name);
     ~Resources();
     Resources(const Resources &other); // 0x004D58E0
+    explicit Resources(Resource *raw); // folded: stores the pointer (0x008C9290)
     Resources();
     static Resources FindNoWait(void *name, unsigned int mode);
     static Resources FindNoWait(const ECBase::ECString &name, unsigned int mode); // 0x004D5A50

@@ -1,11 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
-struct FeslTagOwner
-{
-    bool IsDwordSet_0x20();
-    unsigned GetDword_0x20();
-};
 
 struct FeslRecord
 {
@@ -15,7 +11,7 @@ struct FeslRecord
 struct FeslChunkFlag
 {
     int data[3];
-    FeslChunkFlag(FeslTagOwner *owner);
+    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *owner);
     bool FUN_00426520(FeslRecord *record);
 };
 
@@ -51,7 +47,7 @@ struct FeslValue
 {
     int pad0[26];
     HistoryList history;
-    void FUN_00439050(FeslTagOwner *owner, int unused);
+    void FUN_00439050(Fesl::FeslUnknown_0041F960 *owner, int unused);
 };
 
 struct FeslObject
@@ -102,7 +98,6 @@ int __fastcall FUN_00437650(int *self, int, int status);
 typedef void *(__thiscall *Allocate)(void *, unsigned, int);
 typedef int(__thiscall *MapStatus)(ManagerResult *, int);
 
-#include "Stub.h"
 #include "dao_vc8_intrin.h"
 
 struct FeslBaseObj
@@ -161,9 +156,9 @@ class FeslTimedMap : public FeslBaseObj
 // Appends the response's history entries and notifies listeners of the mapped
 // status.
 // FUNCTION: 0x00439050
-void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
+void FeslValue::FUN_00439050(Fesl::FeslUnknown_0041F960 *owner, int unused)
 {
-    if (!owner->IsDwordSet_0x20())
+    if (!owner->HasError())
     {
         FeslChunkFlag flag(owner);
         FeslRecord record;
@@ -195,7 +190,7 @@ void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
     }
     else
     {
-        int status = owner->GetDword_0x20();
+        int status = owner->GetStatus();
         ManagerResult *result = DAT_00C1D9E4->f15();
         status = reinterpret_cast<MapStatus>(FUN_00437650)(result, status);
         result = DAT_00C1D9E4->f15();

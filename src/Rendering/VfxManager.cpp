@@ -728,7 +728,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                 }
                                 __forceinline ~ScopedParams()
                                 {
-                                    reinterpret_cast<Stub *>(&value)->FreeBuffer_0xC();
+                                    value.ReleaseTint();
                                 }
                             } params;
                             CCVisualEffect *effect = *static_cast<CCVisualEffect **>(effects.At(index));

@@ -1,6 +1,6 @@
 #include "Multithreading/TaskQueue.h"
 #include "Multithreading/ThreadManager.h"
-#include "Stub.h"
+#include "Multithreading/Task.h"
 
 // FUNCTION: 0x004BC080
 bool Multithreading::TaskPriorityMap::IsEmpty()
@@ -71,8 +71,8 @@ Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
 // FUNCTION: 0x004BCC80
 bool Multithreading::TaskPriorityMap::Remove(Task *&task)
 {
-    Stub s = {};
-    unsigned int key = s.GetDword_0x4_OfArg(task);
+    TaskKeyOf keyOf = {};
+    unsigned int key = keyOf(task);
     const_iterator it = find(key);
     if (it != end())
     {

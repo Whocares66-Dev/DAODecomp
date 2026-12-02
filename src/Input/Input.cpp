@@ -561,7 +561,7 @@ void Input::Bind(int *key, int input)
         p = &bindings[idx];
     else
         p = &ECBase::ECDynArray<Binding>::s_default;
-    int *value = ((Stub *)&key)->CopyDword(input);
+    unsigned int *value = reinterpret_cast<InputWord *>(&key)->CopyDword(reinterpret_cast<const InputWord *>(input));
     *p = *(Binding *)&InputBinding(*value);
 }
 

@@ -1,4 +1,5 @@
 #include "LockerManager.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "DirectoryEntry.h"
 #include "LockerEntry.h"
 #include "ECFileAccess/Aliases.h"
@@ -20,15 +21,6 @@
 #include "LocString.h"
 
 void FUN_00A1DD60(int a, int b);
-
-class OnlineDownload
-{
-  public:
-    char pad0[0x40];
-    OnlineDownload();
-    void FUN_0041FE20();
-    void FUN_004244C0();
-};
 
 void FUN_00A1D850(int p);
 
@@ -440,7 +432,7 @@ static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<Lock
 bool LockerManager::QueueUpload(LockerUploadRequest req)
 {
     unsigned count = 0;
-    if (EclipseGame::Get() != 0 && ((Stub *)EclipseGame::Get())->GetByte_0x270())
+    if (EclipseGame::Get() != 0 && EclipseGame::Get()->IsConsoleEnabled())
         return true;
 
     {
@@ -1198,8 +1190,8 @@ LockerManager::LockerManager()
       unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
       uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
 {
-    download2924 = new OnlineDownload();
-    download2928 = new OnlineDownload();
+    download2924 = new Fesl::FeslUnknown_0041F960();
+    download2928 = new Fesl::FeslUnknown_0041F960();
     lockerApi = 0;
     transferFile = 0;
     uploadBuffer = 0;
@@ -1217,17 +1209,17 @@ LockerManager::LockerManager()
 LockerManager::~LockerManager()
 {
     Disconnect();
-    OnlineDownload *p = download2924;
+    Fesl::FeslUnknown_0041F960 *p = download2924;
     if (p != 0)
     {
-        p->FUN_004244C0();
+        p->~FeslUnknown_0041F960();
         ::operator delete(p);
         download2924 = 0;
     }
     p = download2928;
     if (p != 0)
     {
-        p->FUN_004244C0();
+        p->~FeslUnknown_0041F960();
         ::operator delete(p);
         download2928 = 0;
     }

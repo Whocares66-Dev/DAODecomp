@@ -241,7 +241,7 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void *message_)
     const ::OpenConsoleMessage &message = *(const ::OpenConsoleMessage *)message_;
     if (EclipseGame::Get() != 0)
     {
-        if (reinterpret_cast<Stub *>(EclipseGame::Get())->GetByte_0x270() == false)
+        if (EclipseGame::Get()->IsConsoleEnabled() == false)
         {
             return true;
         }
@@ -1139,7 +1139,7 @@ int GameModeController::Initialize(int startMode)
     RegisterClass();
     RegisterControllerToken(L"GameModeController", this);
     RegisterControllerMember(*this, L"CurrentGameMode", &currentModeAttribute);
-    reinterpret_cast<Stub *>(InputMapper::Get())->SetDword_0x0(reinterpret_cast<unsigned int>(this));
+    InputMapper::Get()->SetReceiver(reinterpret_cast<Messages::MessageReceiver *>(this));
     return 1;
 }
 

@@ -1,15 +1,13 @@
 #include <string.h>
 #include "Fesl/FeslDate.h"
-#include "Stub.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <stdlib.h>
 #include <intrin.h>
 #include <stddef.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/Allocator.h"
 
-struct FUN_0041FDE0_context : Stub
-{
-};
+typedef Fesl::FeslUnknown_0041F960 FUN_0041FDE0_context;
 struct FUN_00431280_context
 {
     FUN_0041FDE0_context *unk0;
@@ -792,7 +790,7 @@ struct Fn
     char pad4B5[3];
     int unk4B8;
     bool Run(unsigned);
-    void FUN_00433F90(Stub *);
+    void FUN_00433F90(Fesl::FeslUnknown_0041F960 *);
     void FUN_004341F0(FUN_0041FDE0_context *, int);
 };
 // Handles the result of a login request and forwards status notifications.
@@ -1104,7 +1102,7 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
     } work;
     unk4B8 = 0;
     int *state = &target->inner->state;
-    if (input->GetDword_0x20() == 0)
+    if (input->GetStatus() == 0)
     {
         FUN_00431280_context &msg = *(FUN_00431280_context *)&work;
         msg.FUN_00431280_context::FUN_00431280_context(input);
@@ -1146,14 +1144,14 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
         target->Send(12, 0);
         return;
     }
-    if (input->GetDword_0x20() == 120)
+    if (input->GetStatus() == 120)
     {
         Outer &out = *(Outer *)&work;
         out.FUN_00432150((int)unk14, (int)unk94, (int)unkB4, unk4B4);
         target->Send(8, &out);
         return;
     }
-    if (input->GetDword_0x20() == 260)
+    if (input->GetStatus() == 260)
     {
         Outer &out = *(Outer *)&work;
         ((void *(__thiscall *)(char *, int, const char *, unsigned char, int))FUN_004321C0)((char *)&out, 0,
@@ -1161,15 +1159,15 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
         target->Send(10, &out);
         return;
     }
-    if (!Run(input->GetDword_0x20()))
+    if (!Run(input->GetStatus()))
     {
-        if (input->GetDword_0x20() == 21)
+        if (input->GetStatus() == 21)
         {
             FUN_00433F90(input);
             return;
         }
         Target *t = target;
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
         int *p = t->GetCallbacks();

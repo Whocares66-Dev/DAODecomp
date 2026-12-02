@@ -61,6 +61,7 @@ class CNetLayerInternal
     void BeginResolveHost(const ECBase::ECString &host);
     int ConnectTcpSocket(unsigned int index, void *host, int port);
     void SetResolvedHost(void *hostent);
+    unsigned int GetUdpSocket(); // folded getter of +0x10 (0x0041F050)
     int winsockStarted;                  // +0x0 own, 4 files [type?]; also: ? winsockStarted (own,
                                          // 3 files), int winsockStarted (structs.csv, 1 files)
     unsigned int sockets[8];             // +0x4 own, 3 files; also: int unk4 (own, 2 files),

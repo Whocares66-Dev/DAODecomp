@@ -259,13 +259,9 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
     {
         ECBase::ECString &name = v874[group][i];
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
-        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
-                                       reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name)))
-                                       ->GetText();
+        ECBase::ECString current = curTab->FindMemberByName(name)->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
-        ECBase::ECString saved = static_cast<SmartData::IAttribute *>(
-                                     reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name)))
-                                     ->GetText();
+        ECBase::ECString saved = savedTab->FindMemberByName(name)->GetText();
         if (current != &saved)
         {
             ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
@@ -305,10 +301,7 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     if ((unsigned char)tabAttr->HasMember(tabAttr->GetMemberId(name)) != 0)
     {
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(tab));
-        // This call uses the executable's shared slot-zero thunk out of line.
-        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
-                                       reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name)))
-                                       ->GetText();
+        ECBase::ECString current = curTab->FindMemberByName(*name)->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(tab));
         ECBase::ECString saved = FindOptionMember(savedTab, savedTab->GetMemberId(name))->GetText();
         if (current != &saved)

@@ -1,3 +1,4 @@
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <stdio.h>
 struct FeslBuf
 {
@@ -200,8 +201,7 @@ void FeslU03ClassA::FUN_00436920(FeslU03Input *input)
     ((FeslU03Class *)&fields)->Init();
 }
 
-#include "Stub.h"
-struct FeslTagOwner;
+struct Fesl::FeslUnknown_0041F960;
 struct Source
 {
     int data[34];
@@ -228,7 +228,7 @@ FeslRecord *__fastcall FUN_004221B0(FeslRecord *);
 struct FeslChunkFlag
 {
     int data[3];
-    FeslChunkFlag(Stub *);
+    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
     bool FUN_00426790(FeslRecord *);
 };
 struct Allocator
@@ -293,15 +293,15 @@ struct FeslHandler
     virtual void v3();
     char pad[0x20];
     Table table;
-    void FUN_00439160(Stub *, int);
+    void FUN_00439160(Fesl::FeslUnknown_0041F960 *, int);
 };
 // Processes records and schedules the resulting callback.
 // From src/ThirdParty_Fesl/0x00439160_FUN_00439160.cpp
 // FUNCTION: 0x00439160
-void FeslHandler::FUN_00439160(Stub *owner, int unused)
+void FeslHandler::FUN_00439160(Fesl::FeslUnknown_0041F960 *owner, int unused)
 {
     int result;
-    if (!owner->IsDwordSet_0x20())
+    if (!owner->HasError())
     {
         v3();
         FeslChunkFlag flag(owner);
@@ -329,7 +329,7 @@ void FeslHandler::FUN_00439160(Stub *owner, int unused)
     }
     else
     {
-        int code = owner->GetDword_0x20();
+        int code = owner->GetStatus();
         Manager *manager = DAT_00C1D9E4->v15();
         result = manager->FUN_00437650(code);
     }
