@@ -14,6 +14,10 @@
 
 namespace Console
 {
+// 0x00844970: the console singleton's PrintAt (slot 12) of text in row
+// `channel`, counted from the top, for `seconds`
+void Print(const ECBase::ECString &text, int channel, float seconds);
+
 // AddMessage (0x008434C0) allocates eight bytes and stores x and y in order.
 struct MessagePosition
 {
