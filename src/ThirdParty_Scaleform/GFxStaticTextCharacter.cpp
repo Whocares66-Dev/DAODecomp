@@ -3,6 +3,7 @@
 #include "gfx/GFxText.h"
 #include "gfx/GFxMovieDef.h"
 
+// NONMATCHING: 9 bytes differ; two independent loads (ebp, esi) after the font release swap order
 // FUNCTION: 0x00943490
 GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, GFxMovieDefImpl *pbindingDefImpl,
                                                GFxASCharacter *pparent, GFxResourceId id)
