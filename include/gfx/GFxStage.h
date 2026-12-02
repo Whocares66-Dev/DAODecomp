@@ -54,6 +54,7 @@ class GASStageCtorFunction : public GASCFunctionObject
 
     bool GetMemberRaw(GASStringContext *psc, const GASString &name,
                       GASValue *val); // 0x009BD560
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val); // 0x009BD890 (slot 6)
     bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags);
     bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val, const GASPropFlags &flags);
 

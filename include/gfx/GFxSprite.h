@@ -31,8 +31,10 @@ class GFxSpriteDef : public GFxTimelineIODef
 
     GFxScale9Grid *pScale9Grid;
     // +0x30: zeroed in GFxSpriteDef::GFxSpriteDef (0x0096C670); GFx_SpriteLoader
-    // (0x00910C80) allocates 0x34 bytes.
-    bool unk30;
+    // (0x00910C80) allocates 0x34 bytes. AddFrameName (0x0096C980) sets bit 1, 2
+    // or 4 for a "_up", "_down" or "_over" frame label; GFxSprite::OnEvent
+    // (0x00967C90) tests them.
+    UByte ButtonFrameFlags;
 
   public:
     GFxSpriteDef(GFxMovieDataDef *pmd);
@@ -127,6 +129,10 @@ class GFxSpriteDef : public GFxTimelineIODef
         *pScale9Grid = rArg;
     }
 
+    UByte GetButtonFrameFlags() const
+    {
+        return ButtonFrameFlags;
+    }
     const GFxScale9Grid *GetScale9Grid() const
     {
         return pScale9Grid;

@@ -1,4 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GRefCount.h"
+class GFxASCharacter;
+// HACK(0x00967C90): GWeakPtr::operator GPtr is inline in the exe (IsFocused 0x0092B830 has it expanded);
+template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); // HACK(0x00967C90)
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxAction.h"
@@ -14,6 +18,14 @@
 #include "gfx/GFxStream.h"
 #include "gfx/GFxStyles.h"
 #include "gfx/GFxDlist.h"
+
+// HACK(0x00967C90): definition of the inline conversion declared above; without it
+// IsFocused is small enough to be inlined into OnEvent, which the exe never does.
+template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() // HACK(0x00967C90)
+{
+    CheckProxy();                         // HACK(0x00967C90)
+    return GPtr<GFxASCharacter>(pObject); // HACK(0x00967C90)
+}
 
 #include "gfx/GFxPlayer.h"
 
@@ -481,61 +493,6 @@ void GFxSprite::OnEventUnload()
 
     DisplayList.Clear();
     GFxASCharacter::OnEventUnload();
-}
-
-bool GFxSprite::OnEvent(const GFxEventId &idArg)
-{
-
-    GASValue methodVar;
-
-    do
-    {
-
-        if (HasEventHandler(idArg))
-        {
-
-            continue;
-        }
-
-        GASStringContext *scVar = GetASEnvironment()->GetSC();
-        GASString methodNameVar(idArg.GetFunctionName(scVar));
-        if (!methodNameVar.IsEmpty())
-        {
-
-            bool hasMethodVar = false;
-
-            if (ASMovieClipObj && ASMovieClipObj->GetMemberRaw(ASEnvironment.GetSC(), methodNameVar, &methodVar))
-                hasMethodVar = true;
-
-            if (idArg.Id == GFxEventId::Event_KeyDown || idArg.Id == GFxEventId::Event_KeyUp)
-            {
-
-                if (ASEnvironment.GetVersion() >= 6)
-                {
-
-                    if (!GetMovieRoot()->IsKeyboardFocused(this))
-                        hasMethodVar = false;
-                }
-                else
-                {
-
-                    hasMethodVar = false;
-                }
-            }
-
-            if (hasMethodVar)
-                continue;
-        }
-
-        if (idArg.Id == GFxEventId::Event_Unload)
-            SetUnloaded(true);
-        return false;
-    } while (0);
-
-    GFxMovieRoot::ActionEntry *peVar = GetMovieRoot()->InsertEmptyAction();
-    if (peVar)
-        peVar->SetAction(this, idArg);
-    return true;
 }
 
 void GFxSprite::OnEventIntervalTimer()
@@ -1989,6 +1946,68 @@ bool GFxSprite::OnKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
     }
     else
         return OnEvent(idArg);
+}
+
+// FUNCTION: 0x00967C90
+bool GFxSprite::OnEvent(const GFxEventId &idArg)
+{
+    GFxSpriteDef *spriteDefVar = (Flags & 0x40) ? static_cast<GFxSpriteDef *>(pDef.GetPtr()) : 0;
+    if (spriteDefVar && (spriteDefVar->GetButtonFrameFlags() & 7))
+    {
+        UByte frameFlagsVar = spriteDefVar->GetButtonFrameFlags();
+        switch (idArg.Id)
+        {
+        case GFxEventId::Event_ReleaseOutside:
+        case GFxEventId::Event_RollOut:
+            if (frameFlagsVar & 1)
+                GotoLabeledFrame("_up");
+            break;
+        case GFxEventId::Event_Press:
+            if (frameFlagsVar & 2)
+                GotoLabeledFrame("_down");
+            break;
+        case GFxEventId::Event_Release:
+        case GFxEventId::Event_RollOver:
+        case GFxEventId::Event_DragOut:
+            if (frameFlagsVar & 4)
+                GotoLabeledFrame("_over");
+            break;
+        }
+    }
+
+    do
+    {
+        if (HasEventHandler(idArg))
+            continue;
+
+        GASStringContext *scVar = GetASEnvironment()->GetSC();
+        GASString methodNameVar(idArg.GetFunctionName(scVar));
+        if (!methodNameVar.IsEmpty())
+        {
+            bool hasMethodVar = false;
+            GASValue methodVar;
+
+            GASObject *objVar = ASMovieClipObj ? ASMovieClipObj.GetPtr() : Get__proto__();
+            if (objVar && objVar->GetMemberRaw(ASEnvironment.GetSC(), methodNameVar, &methodVar))
+                hasMethodVar = true;
+
+            if ((idArg.Id != GFxEventId::Event_KeyDown && idArg.Id != GFxEventId::Event_KeyUp) ||
+                (ASEnvironment.GetVersion() >= 6 && GetMovieRoot()->IsKeyboardFocused(this)))
+            {
+                if (hasMethodVar)
+                    continue;
+            }
+        }
+
+        if (idArg.Id == GFxEventId::Event_Unload)
+            SetUnloaded(true);
+        return false;
+    } while (0);
+
+    GFxMovieRoot::ActionEntry *peVar = GetMovieRoot()->InsertEmptyAction();
+    if (peVar)
+        peVar->SetAction(this, idArg);
+    return true;
 }
 
 // FUNCTION: 0x00967F10
