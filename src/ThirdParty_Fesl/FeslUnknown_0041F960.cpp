@@ -283,6 +283,12 @@ unsigned char FeslUnknown_0041F960::FUN_0041FC90(unsigned char *key)
     return node && node->RemoveFromChain(this, key);
 }
 
+// FUNCTION: 0x0041FCE0
+bool FeslUnknown_0041F960::HasError() const
+{
+    return status != 0;
+}
+
 // FUNCTION: 0x0041FCF0
 void FeslUnknown_0041F960::FUN_0041FCF0(const void *source, unsigned size)
 {

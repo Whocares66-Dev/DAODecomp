@@ -64,8 +64,7 @@ GASCFunctionObject::GASCFunctionObject(GASCFunctionPtr func) : GASFunctionObject
 {
 }
 
-// At 0x00981950 (bytes identical; not annotated: the address library names its callee 0x00981810
-// GASObject::~GASObject, which is GASFunctionObject::~GASFunctionObject, see dev/proposed-names.tsv).
+// FUNCTION: 0x00981950
 GASCFunctionObject::~GASCFunctionObject()
 {
 }

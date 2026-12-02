@@ -13,6 +13,22 @@ namespace Fesl
 
 // FUNCTION: 0x0041CC10 Fesl::FeslUnknown_0041CC10::`scalar deleting destructor'
 
+// FUNCTION: 0x0041F050
+unsigned ClubManagerParameters::GetClubMemberAttributeCount() const
+{
+    return clubMemberAttributeCount;
+}
+
+int ClubManagerParameters::GetMaxMyClubCount() const
+{
+    return maxMyClubCount;
+}
+
+void ClubManagerParameters::SetMaxMyClubCount(int count)
+{
+    maxMyClubCount = count;
+}
+
 // FUNCTION: 0x0041ED50
 void ClubManagerParameters::SetClubAttributes(const char **strings, unsigned count)
 {

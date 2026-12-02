@@ -96,3 +96,9 @@ bool Physics::RigidBodyPrototype::SplitByShape(std::vector<RigidBodyPrototype *>
 // The compiler's scalar deleting destructor, emitted with the vftable in this
 // file.
 // FUNCTION: 0x0081C450 Physics::RigidBodyPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x00439020
+const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
+{
+    return name;
+}

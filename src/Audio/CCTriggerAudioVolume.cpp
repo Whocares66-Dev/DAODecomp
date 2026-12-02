@@ -149,6 +149,12 @@ CCTriggerAudioVolume::CCTriggerAudioVolume() : unk530(0.0f), sounds(0)
     unk534 = 4.0f;
 }
 
+// FUNCTION: 0x00A11120
+int CCTriggerAudioVolume::GetTriggerKind()
+{
+    return 4;
+}
+
 // FUNCTION: 0x0079B5F0
 int CCTriggerAudioVolume::GetDataClass()
 {
