@@ -271,54 +271,6 @@ void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &valu
     ResourceLock.Unlock();
 }
 
-// From src/ThirdParty_Scaleform/0x0091DC20_FUN_0091DC20.cpp
-// FUNCTION: 0x0091DC20
-void __fastcall FUN_0091DC20(GRefCountBaseImpl *self)
-{
-    RefEntry **p = (RefEntry **)((char *)self + 0x10);
-    {
-        RefEntry *entry = p[7];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[6];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[5];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[4];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[3];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[2];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[1];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    {
-        RefEntry *entry = p[0];
-        if (entry)
-            entry->unk8->release(entry, 0);
-    }
-    self->GRefCountBaseImpl::~GRefCountBaseImpl();
-}
-
 // From src/ThirdParty_Scaleform/0x0091DCE0_FUN_0091DCE0.cpp
 // FUNCTION: 0x0091DCE0
 void Outer::FUN_0091DCE0(Arg *arg)
