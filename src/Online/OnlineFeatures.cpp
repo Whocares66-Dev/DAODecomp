@@ -96,22 +96,17 @@ void __cdecl FormatDate(unsigned __int64 time, void *outString);
 template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
 template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
 template <> void *ECBase::ECDynArray<AddInRecord>::At(unsigned int n);
-template <> void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);
 namespace std
 {
 template <> void vector<unsigned int>::push_back(const unsigned int &value);
 template <> void vector<int>::push_back(const int &value);
-template <> void vector<OnlineRec84>::push_back(const OnlineRec84 &value);
 template <> void vector<OnlineFeatures::Achievement *>::push_back(OnlineFeatures::Achievement *const &value);
 template <> void vector<unsigned int>::_Tidy();
 template <> void vector<int>::_Tidy() throw();
 template <> void vector<ECResMan::ErfSource *>::_Tidy() throw();
-template <> void vector<OnlineRec84>::_Tidy() throw();
 template <> void vector<DADM::ContentEntry *>::_Tidy();
 template <> void vector<DADM::MessageEntry *>::_Tidy();
 template <> void vector<DADM::OfferEntry *>::_Tidy();
-template <> vector<Online::DatedRecord>::~vector();
-template <> vector<OnlineFeatures::Achievement>::~vector();
 template <> deque<unsigned int>::~deque();
 } // namespace std
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
@@ -139,6 +134,17 @@ template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray
 template <> ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDynArray<Online::DatedRecord> &);
 template <>
 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
+
+// The container members the original kept out of line (their callers call them).
+// FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize
+template __declspec(noinline) void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);
+// FUNCTION: 0x00484970 std::vector<OnlineRec84>::resize
+template __declspec(noinline) void std::vector<OnlineRec84>::resize(unsigned int);
+// FUNCTION: 0x004849C0 std::vector<OnlineRec84>::push_back
+template __declspec(noinline) void std::vector<OnlineRec84>::push_back(const OnlineRec84 &);
+template __declspec(noinline) void std::vector<OnlineRec84>::_Tidy();
+template __declspec(noinline) std::vector<Online::DatedRecord>::~vector();
+template __declspec(noinline) std::vector<OnlineFeatures::Achievement>::~vector();
 
 namespace
 {
@@ -4961,3 +4967,97 @@ bool OnlineFeatures::Initialize(void *locale)
     dadm.Initialize(autoDownload, true, downloadOld, true, installPrompt);
     return result;
 }
+
+// The standard-library instances this object emitted for its containers.
+namespace
+{
+typedef OnlineFeatures::Achievement AchievementT;
+typedef std::random_access_iterator_tag RandomTag;
+typedef std::forward_iterator_tag ForwardTag;
+typedef std::_Nonscalar_ptr_iterator_tag NonscalarTag;
+typedef std::_Range_checked_iterator_tag CheckedTag;
+} // namespace
+
+// FUNCTION: 0x004752A0 std::_Allocate<OnlineRec84>
+template OnlineRec84 *std::_Allocate<OnlineRec84>(unsigned int, OnlineRec84 *);
+// FUNCTION: 0x00475360 std::_Allocate<OnlineFeatures::Achievement>
+template AchievementT *std::_Allocate<AchievementT>(unsigned int, AchievementT *);
+// FUNCTION: 0x00475570 std::_Copy_opt<OnlineRec84*,OnlineRec84*,std::forward_iterator_tag>
+template OnlineRec84 *std::_Copy_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x004785F0 std::_Copy_opt<OnlineRec84*,OnlineRec84*>
+template OnlineRec84 *std::_Copy_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *, RandomTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00479B90 std::copy<OnlineRec84*,OnlineRec84*>
+template OnlineRec84 *std::copy<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *);
+// FUNCTION: 0x004755C0 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*,std::forward_iterator_tag>
+template AchievementT *std::_Copy_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00478650 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+template AchievementT *std::_Copy_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *, RandomTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00479BC0 std::copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+template AchievementT *std::copy<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *);
+
+// FUNCTION: 0x00475300 std::_Allocate<Online::DatedRecord>
+template Online::DatedRecord *std::_Allocate<Online::DatedRecord>(unsigned int, Online::DatedRecord *);
+// FUNCTION: 0x004756E0 std::_Copy_backward_opt<Online::HttpRecord*,Online::HttpRecord*>
+template Online::HttpRecord *std::_Copy_backward_opt<Online::HttpRecord *, Online::HttpRecord *>(Online::HttpRecord *, Online::HttpRecord *, Online::HttpRecord *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00475730 std::_Copy_backward_opt<OnlineRec24*,OnlineRec24*>
+template OnlineRec24 *std::_Copy_backward_opt<OnlineRec24 *, OnlineRec24 *>(OnlineRec24 *, OnlineRec24 *, OnlineRec24 *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00475780 std::_Copy_backward_opt<PrereqItem*,PrereqItem*>
+template PrereqItem *std::_Copy_backward_opt<PrereqItem *, PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x004757D0 std::_Copy_backward_opt<OnlineRec84*,OnlineRec84*>
+template OnlineRec84 *std::_Copy_backward_opt<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00475820 std::_Copy_backward_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+template AchievementT *std::_Copy_backward_opt<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *, ForwardTag, NonscalarTag, CheckedTag);
+// FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
+template OnlineRec84 *std::_Uninit_copy<OnlineRec84 *, OnlineRec84 *>(OnlineRec84 *, OnlineRec84 *, OnlineRec84 *, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00479D10 std::fill<OnlineFeatures::Achievement*,OnlineFeatures::Achievement>
+template void std::fill<AchievementT *, AchievementT>(AchievementT *, AchievementT *, const AchievementT &);
+// FUNCTION: 0x00479D40 std::_Uninit_fill_n<OnlineRec84*,unsigned int,OnlineRec84>
+template void std::_Uninit_fill_n<OnlineRec84 *, unsigned int, OnlineRec84>(OnlineRec84 *, unsigned int, const OnlineRec84 &, NonscalarTag, CheckedTag);
+// FUNCTION: 0x00479D80 std::_Uninit_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+template AchievementT *std::_Uninit_copy<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *, NonscalarTag, CheckedTag);
+// FUNCTION: 0x0047A110 std::_Uninit_copy<PrereqItem*,PrereqItem*>
+template PrereqItem *std::_Uninit_copy<PrereqItem *, PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *, NonscalarTag, CheckedTag);
+// FUNCTION: 0x0047A1B0 std::_Uninit_copy<PRCItem*,PRCItem*>
+template PRCItem *std::_Uninit_copy<PRCItem *, PRCItem *>(PRCItem *, PRCItem *, PRCItem *, NonscalarTag, CheckedTag);
+// FUNCTION: 0x0047FDE0 std::vector<OnlineRec84>::_Ufill
+template OnlineRec84 *std::vector<OnlineRec84>::_Ufill(OnlineRec84 *, unsigned int, const OnlineRec84 &);
+// FUNCTION: 0x0047FE20 std::vector<OnlineRec84>::erase
+template std::vector<OnlineRec84>::iterator std::vector<OnlineRec84>::erase(std::vector<OnlineRec84>::iterator);
+// FUNCTION: 0x00480C90 std::vector<OnlineFeatures::Achievement>::_Destroy
+template void std::vector<AchievementT>::_Destroy(AchievementT *, AchievementT *);
+// FUNCTION: 0x00480CC0 std::vector<OnlineFeatures::Achievement>::_Tidy
+template void std::vector<AchievementT>::_Tidy();
+// FUNCTION: 0x00480D50 std::vector<OnlineFeatures::Achievement>::erase
+template std::vector<AchievementT>::iterator std::vector<AchievementT>::erase(std::vector<AchievementT>::iterator);
+// FUNCTION: 0x00480DD0 std::vector<Online::HttpRecord>::_Ufill
+template Online::HttpRecord *std::vector<Online::HttpRecord>::_Ufill(Online::HttpRecord *, unsigned int, const Online::HttpRecord &);
+// FUNCTION: 0x00480E50 std::vector<PrereqItem>::_Ufill
+template PrereqItem *std::vector<PrereqItem>::_Ufill(PrereqItem *, unsigned int, const PrereqItem &);
+// FUNCTION: 0x00480E90 std::vector<PRCItem>::_Ufill
+template PRCItem *std::vector<PRCItem>::_Ufill(PRCItem *, unsigned int, const PRCItem &);
+// FUNCTION: 0x00480ED0 std::vector<OnlineFeatures::Achievement>::_Ufill
+template AchievementT *std::vector<AchievementT>::_Ufill(AchievementT *, unsigned int, const AchievementT &);
+// FUNCTION: 0x00480F10 std::vector<Online::HttpRecord>::_Ucopy
+template Online::HttpRecord *std::vector<Online::HttpRecord>::_Ucopy<Online::HttpRecord *>(Online::HttpRecord *, Online::HttpRecord *, Online::HttpRecord *);
+// FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Ucopy
+template OnlineRec24 *std::vector<OnlineRec24>::_Ucopy<OnlineRec24 *>(OnlineRec24 *, OnlineRec24 *, OnlineRec24 *);
+// FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Ucopy
+template PrereqItem *std::vector<PrereqItem>::_Ucopy<PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *);
+// FUNCTION: 0x004824E0 std::vector<OnlineRec84>::_Buy
+template bool std::vector<OnlineRec84>::_Buy(unsigned int);
+// FUNCTION: 0x00482530 std::vector<Online::DatedRecord>::_Buy
+template bool std::vector<Online::DatedRecord>::_Buy(unsigned int);
+// FUNCTION: 0x00482580 std::vector<OnlineFeatures::Achievement>::_Buy
+template bool std::vector<AchievementT>::_Buy(unsigned int);
+// FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
+template std::vector<OnlineRec84>::iterator std::vector<OnlineRec84>::insert(std::vector<OnlineRec84>::iterator, const OnlineRec84 &);
+// FUNCTION: 0x00484280 std::vector<OnlineFeatures::Achievement>::resize
+template void std::vector<AchievementT>::resize(unsigned int, AchievementT);
+// FUNCTION: 0x004895E0 std::copy<Online::DatedRecord*,Online::DatedRecord*>
+template Online::DatedRecord *std::copy<Online::DatedRecord *, Online::DatedRecord *>(Online::DatedRecord *, Online::DatedRecord *, Online::DatedRecord *);
+// FUNCTION: 0x0048C870 std::vector<Online::DatedRecord>::_Tidy
+template void std::vector<Online::DatedRecord>::_Tidy();
+// FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear
+template void std::vector<OnlineRec84>::clear();
+// FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
+template void std::vector<Online::DatedRecord>::clear();

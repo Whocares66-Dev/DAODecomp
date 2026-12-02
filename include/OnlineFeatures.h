@@ -40,6 +40,11 @@ class OnlineRecPart
   public:
     OnlineRecPart();
     void Set(void *value);
+    OnlineRecPart &operator=(const OnlineRecPart &other)
+    {
+        Set((void *)&other);
+        return *this;
+    }
     char d[0x40];
 };
 
