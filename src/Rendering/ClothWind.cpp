@@ -43,11 +43,9 @@ extern bool g_lowEndHardwareMode;
 
 extern int g_graphicsDetailLevel;
 
-extern float g_emitterLodDistance0;
+extern float g_emitterLodDistance0[3];
 
-extern float g_emitterLodDistance1;
 
-extern float g_emitterLodDistance2;
 
 extern float g_treeLodFactor;
 

@@ -479,7 +479,7 @@ EclipseUmbraScene::~EclipseUmbraScene()
 
 extern "C" unsigned long __stdcall GetTickCount();
 
-extern float g_emitterLodDistance0[];
+extern float g_emitterLodDistance0[3];
 
 static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
 {
