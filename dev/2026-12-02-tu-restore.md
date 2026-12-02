@@ -140,3 +140,14 @@ the big objects are the ones with private copies.
    the majority file's name.
 5. Template code stays in the template files; its placement is the /ORDER file's job (section 4's data-proven names
    extend it), and the STL instances an object emitted come with the restored object's real container use.
+
+## 7. Scale run (2026-12-02, Claude Sonnet 5.5)
+
+Trial's 328 clean objects restored in address order, one commit each (`restore --check --revert-on-fail`, script
+scratch driver), 25 per batch with lint --strict after each; build_objs + measure_link + final_link tu_map+comdat +
+layout after 100, 200 and all. Findings: (1) `T x(0);` globals were not recognised as external definitions, so units
+carried a second definition of globals their kept files define (33 LNK4006): tu_restore now makes them `extern`.
+(2) Gate by the link: Morph, ModelHierarchyReader, GUICommunityFeatures, ObjectNodeClothBlueprint restores lose
+template-instance emission (unresolved/duplicate COMDATs) and were reverted. (3) Data-order gate (per-object
+in-order count of the data the unit defines must not drop): 8 objects reverted. Results are in the report that came
+with the merge.
