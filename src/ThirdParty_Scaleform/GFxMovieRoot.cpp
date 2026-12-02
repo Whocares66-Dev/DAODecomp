@@ -2239,3 +2239,7 @@ bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *
     return root.IsKeyboardFocused(character);
 }
 #pragma inline_depth()
+
+// FUNCTION: 0x0094F160 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf>
+// FUNCTION: 0x00956050 GASIntervalTimer::~GASIntervalTimer
+// FUNCTION: 0x0097C0A0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString>

@@ -877,3 +877,5 @@ GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bp
 #endif
     return bpArg;
 }
+
+// FUNCTION: 0x009737B0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf> >::find_index_core<GFxBatchPackageData::BatchInfoKey>

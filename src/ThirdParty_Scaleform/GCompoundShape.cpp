@@ -48,3 +48,5 @@ void GCompoundShape::BeginPath(int left, int right, int line, GCoordType x, GCoo
     Vertices.push_back(GPointType(x, y));
     ++CurrPath->NumVertices;
 }
+
+// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock

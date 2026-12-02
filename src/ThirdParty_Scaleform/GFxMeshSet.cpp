@@ -749,3 +749,12 @@ GFxMeshSet::~GFxMeshSet()
 }
 
 // FUNCTION: 0x009D4280 GFxMeshSet::`scalar deleting destructor'
+
+// FUNCTION: 0x00946FD0 std::garray_base<GMatrix2D,std::garray<GMatrix2D> >::reserve
+// FUNCTION: 0x009D0D60 std::garray_base<GFxCachedStroke,std::garray<GFxCachedStroke> >::reserve
+// FUNCTION: 0x009D0E80 GStrokerAA::GStrokerAA
+// FUNCTION: 0x009D0F00 GTessellator::GTessellator
+// FUNCTION: 0x009D11F0 GTessellator::~GTessellator
+// FUNCTION: 0x009D1820 std::garray<unsigned short>::resize_impl
+// FUNCTION: 0x009D1890 std::garray<GFxMeshSet::MeshSubShape>::resize_impl
+// FUNCTION: 0x009D38E0 std::garray<GFxMesh>::resize_impl

@@ -400,3 +400,13 @@ void GASObject::SetValue(GASEnvironment *, const GASValue &)
 }
 
 // FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
+
+// FUNCTION: 0x00938E40 GASStringHash<GASMember>::find_CaseCheck
+// FUNCTION: 0x0099B6D0 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>
+// FUNCTION: 0x0099B750 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
+// FUNCTION: 0x0099BAE0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
+// FUNCTION: 0x0099BB80 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
+// FUNCTION: 0x0099C120 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor> >
+// FUNCTION: 0x0099C240 std::ghash<GASString,GASMember,GASStringHashFunctor,std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghashset_entry<GASString,GASStringHashFunctor> >::get
+// FUNCTION: 0x0099C2F0 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_ref>
+// FUNCTION: 0x0099C900 GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive

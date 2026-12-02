@@ -49,3 +49,7 @@ GFxTextFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateTextFormat)(const GF
 // FUNCTION: 0x0098B850 GFxTextAllocator::AllocateParagraphFormat
 GFxTextParagraphFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateParagraphFormat)(const GFxTextParagraphFormat &) =
     &GFxTextAllocator::AllocateParagraphFormat;
+
+// FUNCTION: 0x00985930 GFxFontHandle::operator==
+// FUNCTION: 0x00986D30 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::find_index<GFxTextFormat const *>
+// FUNCTION: 0x0098B1F0 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::add<GFxTextFormat *>

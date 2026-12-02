@@ -88,3 +88,5 @@ bool GFxFontMap::MapFont(const char *fontName, const char *newFontName, MapFontF
     pImpl->Fonts.set(key, value);
     return true;
 }
+
+// FUNCTION: 0x0090DA20 GFxString::operator==

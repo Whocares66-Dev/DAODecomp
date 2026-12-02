@@ -86,3 +86,5 @@ void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
     else
         Flags &= ~2;
 }
+
+// FUNCTION: 0x009431C0 GFxTextLineBuffer::GlyphEntry::SetAdvance

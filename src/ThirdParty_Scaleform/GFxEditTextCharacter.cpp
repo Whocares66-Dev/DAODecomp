@@ -2001,3 +2001,5 @@ template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKe
 // FUNCTION: 0x00927410 GASEnvironment::Drop1
 // FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
 // FUNCTION: 0x0092AB70 GFxTextFilter::operator=
+
+// FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet

@@ -3721,3 +3721,8 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
 {
     fnArg.Result->SetAsObject(GPtr<GASObject>(*new GASMovieClipObject()));
 }
+
+// FUNCTION: 0x00964D90 GFxASCharacter::SetFocusRectFlag
+// FUNCTION: 0x00966170 GFxCharPosInfo::GFxCharPosInfo
+// FUNCTION: 0x0096B1B0 std::garray_base<GPtr<GFxASCharacter>,std::garray<GPtr<GFxASCharacter> > >::push_back
+// FUNCTION: 0x0096B3E0 std::ghash<GFxString,unsigned int,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::get

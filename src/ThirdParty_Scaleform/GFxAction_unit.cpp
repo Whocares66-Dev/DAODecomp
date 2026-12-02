@@ -5603,3 +5603,40 @@ template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunct
 
 // FUNCTION: 0x0092F9F0 GASValue::TypesMatch
 // FUNCTION: 0x0092FCD0 GFxDisasm::Log
+
+// FUNCTION: 0x00930010 GAS_Math_acos
+// FUNCTION: 0x00930060 GAS_Math_asin
+// FUNCTION: 0x009300B0 GAS_Math_atan
+// FUNCTION: 0x00930150 GAS_Math_cos
+// FUNCTION: 0x00930AD0 GASGlobalContext::Escape
+// FUNCTION: 0x00930C30 `GASActionBuffer::Execute'::`334'::EnumerateOpVisitor::EnumerateOpVisitor
+// FUNCTION: 0x00930D20 GASEnvironment::IsPath
+// FUNCTION: 0x00931880 GFxSprite::GetFrameCount
+// FUNCTION: 0x00931FF0 `GAS_GlobalASSetPropFlags'::`27'::MemberVisitor::MemberVisitor
+// FUNCTION: 0x00933270 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::MemberVisitor
+// FUNCTION: 0x009332A0 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::Visit
+// FUNCTION: 0x00933330 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933370 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933C10 GFxLogBase<GFxActionLogger>::LogAction
+// FUNCTION: 0x00933D90 GASEnvironment::Top
+// FUNCTION: 0x00933E20 GASSuperObject::SetAltProto
+// FUNCTION: 0x00934200 GASKeyAsObject::IsKeyDown
+// FUNCTION: 0x00934280 GASKeyAsObject::IsKeyToggled
+// FUNCTION: 0x00934A90 std::garray_cc<GASString>::resize_impl
+// FUNCTION: 0x00934CD0 std::garray_cc<GASAsFunctionObject::ArgSpec>::resize_impl
+// FUNCTION: 0x00934E40 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString::NoCaseKey>
+// FUNCTION: 0x00935150 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
+// FUNCTION: 0x00935810 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
+// FUNCTION: 0x00935940 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::set_raw_capacity
+// FUNCTION: 0x009361D0 std::garray_base<GASWithStackEntry,std::garray<GASWithStackEntry> >::push_back
+// FUNCTION: 0x009367C0 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> > >
+// FUNCTION: 0x00936D10 std::garray<GASWithStackEntry>::~garray<GASWithStackEntry>
+// FUNCTION: 0x00936FC0 GASEnvironment::Push<GASObject *>
+// FUNCTION: 0x00936FF0 GASEnvironment::Push<float>
+// FUNCTION: 0x00937030 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
+// FUNCTION: 0x00937ED0 GASDoAction::Read
+// FUNCTION: 0x009386A0 GASStringHash<GASFunctionRef>::get_CaseInsensitive
+// FUNCTION: 0x00938EC0 GASStringHash<GASFunctionRef>::find_CaseCheck
+// FUNCTION: 0x00939120 GASGlobalContext::FindRegisteredClass
+// FUNCTION: 0x0096B440 GASPagedStack<GASValue,32>::GASPagedStack<GASValue,32>
+// FUNCTION: 0x0096BCD0 GASPagedStack<GPtr<GASFunctionObject>,32>::~GASPagedStack<GPtr<GASFunctionObject>,32>

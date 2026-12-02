@@ -222,3 +222,5 @@ void GASString::operator=(const char *strArg)
     GASStringNode *made = GetManager()->CreateStringNode(strArg, len);
     AssignNode(made);
 }
+
+// FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode

@@ -384,3 +384,6 @@ GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprotot
 {
     InitFunctionMembers(psc, DAT_00B508E0, pprototype);
 }
+
+// FUNCTION: 0x009AC2F0 GFxTextParagraphFormat::IsLeftAlignment
+// FUNCTION: 0x009ADD30 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::begin
