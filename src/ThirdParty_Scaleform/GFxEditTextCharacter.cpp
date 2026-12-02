@@ -15,6 +15,7 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
+#include "gfx/GASStyleSheetCtorFunction.h"
 #include <math.h>
 #include <string.h>
 
@@ -517,6 +518,14 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
 void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
 {
     delete p;
+}
+
+// FUNCTION: 0x00928B10
+void GASGlobalContext::FUN_00928B10(GASStringContext *sc, GASObject *package)
+{
+    LazyClasses.add(GetBuiltin(GASBuiltin_StyleSheet), GASLazyClassFactory(GASStyleSheetCtorFunction::Register));
+    package->SetMemberRaw(sc, GetBuiltin(GASBuiltin_StyleSheet),
+                          GASValue(GetBuiltin(GASBuiltin_StyleSheet), GASValue::FUNCTION_11));
 }
 
 // FUNCTION: 0x00928FD0
@@ -1908,3 +1917,8 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
 // FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
 // FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
 // FUNCTION: 0x0092E1E0 GFxEditTextCharacter::CSSHolderPtr::operator=
+// FUNCTION: 0x00922DC0 std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::ghashset_entry
+// FUNCTION: 0x00924890 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::clear
+// FUNCTION: 0x009248F0 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+// FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+// FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity

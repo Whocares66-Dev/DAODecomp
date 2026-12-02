@@ -164,45 +164,6 @@ class SlotOwner
 };
 // Constructs a resource reference from a tagged source.
 
-// From src/ThirdParty_Scaleform/0x00920600_FUN_00920600.cpp
-// FUNCTION: 0x00920600
-Unk920600 *__fastcall FUN_00920600(Unk920600 *p)
-{
-    p->unk0 = 0;
-    FUN_0090F280((int **)&p->ref4);
-    FUN_0090F280((int **)&p->ref8);
-    p->unkC = 0;
-    p->unk10 = 0;
-    p->unk14 = 0;
-    p->unk18 = 0;
-    p->flag20 = false;
-    p->unk1C = -1;
-    return p;
-}
-
-// From src/ThirdParty_Scaleform/0x00920660_FUN_00920660.cpp
-// FUNCTION: 0x00920660
-void Owner::FUN_00920660(unsigned start, unsigned end)
-{
-    unsigned n;
-    if (end >= start)
-        n = end - start;
-    else
-        n = 0;
-    stream->FUN_0098D690(start, n);
-}
-
-// From src/ThirdParty_Scaleform/0x009223C0_FUN_009223C0.cpp
-// FUNCTION: 0x009223C0
-FUN_009223C0_Data &FUN_009223C0_Data::operator=(const FUN_009223C0_Data &other)
-{
-    value0 = other.value0;
-    value4 = other.value4;
-    value8 = other.value8;
-    valueC = other.valueC;
-    return *this;
-}
-
 // From src/ThirdParty_Scaleform/0x00922D90_FUN_00922D90.cpp
 // FUNCTION: 0x00922D90
 bool FUN_00922D90_Object::Equals(const FUN_00922D90_Fields &other) const

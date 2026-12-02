@@ -268,29 +268,6 @@ struct Array
 };
 // Forwards a valid stored index to the array object's element operation.
 
-// From src/ThirdParty_Scaleform/0x00924890_FUN_00924890.cpp
-// FUNCTION: 0x00924890
-void __fastcall FUN_00924890(Holder *h)
-{
-    if (h->table != 0)
-    {
-        unsigned n = h->table->count;
-        for (unsigned i = 0; i <= n; i++)
-        {
-            Entry *e = &h->table->entries[i];
-            if (e->key != -2)
-            {
-                if (e->obj != 0)
-                    e->obj->vt->release(e->obj, 0);
-                e->node->Release();
-                e->key = -2;
-            }
-        }
-        Free(h->table);
-        h->table = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
 // FUNCTION: 0x00925E10
 void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pair) throw()

@@ -3183,3 +3183,5 @@ GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *f
     SetDefaultShadow();
     TextWidth = TextHeight = 0;
 }
+
+// FUNCTION: 0x00920660 GFxTextDocView::RemoveText

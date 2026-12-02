@@ -200,20 +200,6 @@ struct Value
 };
 // Copies the fields and retains the referenced object.
 
-// From src/ThirdParty_Scaleform/0x00922AE0_FUN_00922AE0.cpp
-// FUNCTION: 0x00922AE0
-void __fastcall FUN_00922AE0(Context *self)
-{
-    Ref *p = self->unk8;
-    if (!(InterlockedExchangeAdd(&p->count, -1) - 1))
-        GMemory::Free(p);
-    p = self->unk4;
-    if (!(InterlockedExchangeAdd(&p->count, -1) - 1))
-        GMemory::Free(p);
-    if (self->unk0)
-        self->unk0->unk8->invoke(self->unk0, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x00922D00_FUN_00922D00.cpp
 // FUNCTION: 0x00922D00
 Value *__fastcall FUN_00922D00(Value *self, void *, const Value *other)

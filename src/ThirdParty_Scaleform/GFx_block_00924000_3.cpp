@@ -259,26 +259,6 @@ int __cdecl FUN_0091F8A0(const wchar_t *);
 extern const wchar_t DAT_00ADEF14[];
 // Inserts text into the edit text character and updates its selection.
 
-// From src/ThirdParty_Scaleform/0x009248F0_FUN_009248F0.cpp
-// FUNCTION: 0x009248F0
-Value &Value::FUN_009248F0(const Value &other)
-{
-    Ref *p = other.ref;
-    ++p->count;
-    Ref *old = ref;
-    if (--old->count == 0)
-        old->FUN_009802B0();
-    ref = p;
-    unk4 = other.unk4;
-    Object *incoming = other.object;
-    if (incoming)
-        incoming->methods->add(incoming);
-    if (object)
-        object->methods->release(object, 0);
-    object = other.object;
-    return *this;
-}
-
 // From src/ThirdParty_Scaleform/0x00925440_FUN_00925440.cpp
 // FUNCTION: 0x00925440
 void ScaleformThing::FUN_00925440(int value, int amount)
@@ -296,24 +276,6 @@ void ScaleformThing::FUN_00925440(int value, int amount)
         for (it++; it.Valid(); it++)
             it->start += amount;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00925590_FUN_00925590.cpp
-// FUNCTION: 0x00925590
-void Holder::Assign(Src *src)
-{
-    Shared *s = *src->shared;
-    s->refCount++;
-    shared->Release();
-    shared = s;
-    Inner *in = src->inner;
-    v = in->v;
-    Obj *o = in->obj;
-    if (o)
-        o->vt->addRef(o);
-    if (obj)
-        obj->vt->release(obj, 0);
-    obj = in->obj;
 }
 
 // From src/ThirdParty_Scaleform/0x009275F0_FUN_009275F0.cpp

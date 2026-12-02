@@ -1188,3 +1188,6 @@ GFxTextLineBuffer::~GFxTextLineBuffer()
         pCacheManager->ReleaseBatchPackage(pBatchPackage);
     ClearLines();
 }
+
+// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
+// FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor

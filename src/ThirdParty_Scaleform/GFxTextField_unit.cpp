@@ -600,3 +600,5 @@ UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, G
 // FUNCTION: 0x00922390 GASTextFieldObject::GetIMECompositionStringStyles
 // FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
 // FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
+
+// FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
