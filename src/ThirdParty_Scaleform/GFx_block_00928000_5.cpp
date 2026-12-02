@@ -470,20 +470,6 @@ afterSelection:
     flags |= 0x2000;
 }
 
-// From src/ThirdParty_Scaleform/0x00929B40_FUN_00929B40.cpp
-// FUNCTION: 0x00929B40
-GASTextFieldObject *GASTextFieldCtorFunction::vfunction13(int arg)
-{
-    GASTextFieldObject *p = (GASTextFieldObject *)GMemory::Alloc(0x3c);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASTextFieldObject(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0092AB50_FUN_0092AB50.cpp
 // FUNCTION: 0x0092AB50
 void __fastcall FUN_0092AB50(FUN_0092AB50_Data *param_1)
@@ -509,26 +495,6 @@ FUN_0092AB70_Object &FUN_0092AB70_Object::Copy(const FUN_0092AB70_Data &other)
     word1E = other.word1E;
     dword20 = other.dword20;
     return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x0092ABE0_FUN_0092ABE0.cpp
-// FUNCTION: 0x0092ABE0
-unsigned char Root::FUN_0092ABE0()
-{
-    StateA *a = stateA;
-    ChildA *child = a->child;
-    int value = (int)child;
-    if (value != 0)
-    {
-        unsigned char result = child->flags;
-        result >>= 1;
-        result &= 1;
-        return result;
-    }
-    unsigned char result = stateB->flags;
-    result >>= 5;
-    result &= 1;
-    return result;
 }
 
 // From src/ThirdParty_Scaleform/0x0092AC10_FUN_0092AC10.cpp

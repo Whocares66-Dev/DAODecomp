@@ -302,19 +302,6 @@ struct Owner
     void FUN_00927410();
 };
 
-// From src/ThirdParty_Scaleform/0x00924650_FUN_00924650.cpp
-// FUNCTION: 0x00924650
-Value::Value(const Value &other)
-{
-    unk0 = other.unk0;
-    unk4 = other.unk4;
-    InterlockedExchangeAdd(&unk4->unk8, 1);
-    Callback *p = other.unk8;
-    if (p)
-        p->unk8->addRef(p);
-    unk8 = other.unk8;
-}
-
 // From src/ThirdParty_Scaleform/0x00924770_FUN_00924770.cpp
 // FUNCTION: 0x00924770
 IndexResult ScaleformThing::FUN_00924770(int value)

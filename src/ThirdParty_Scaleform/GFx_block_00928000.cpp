@@ -139,57 +139,10 @@ void Context::FUN_009282A0(int a, int b, Value *value)
         args.value.ref->unk8->release(args.value.ref, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x009284E0_FUN_009284E0.cpp
-// FUNCTION: 0x009284E0
-unsigned int *GFxObj::FUN_009284E0()
-{
-    if (field_0x20 == 0)
-    {
-        unsigned int *p = (unsigned int *)GMemory::Alloc(12);
-        if (p != 0)
-        {
-            p[0] = 0;
-            p[1] = 0;
-            p[2] = 0;
-        }
-        else
-        {
-            p = 0;
-        }
-        field_0x20 = p;
-    }
-    return field_0x20;
-}
-
 // From src/ThirdParty_Scaleform/0x00928700_FUN_00928700.cpp
 // FUNCTION: 0x00928700
 void Obj::FUN_00928700(int a, int b, int *c)
 {
     FUN_00925440(a, b);
     FUN_009282A0(a, b, c);
-}
-
-// From src/ThirdParty_Scaleform/0x009287C0_FUN_009287C0.cpp
-// FUNCTION: 0x009287C0
-void Owner::FUN_009287C0()
-{
-    Payload *p = unk20;
-    if (p != 0)
-    {
-        p->FUN_009244B0(0);
-        if (p->value != 0)
-            GMemory::Free(p->value);
-        GMemory::Free(p);
-    }
-    unk20 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0092A680_FUN_0092A680.cpp
-// FUNCTION: 0x0092A680
-void FUN_0092A680_Target::FUN_0092A680(char value)
-{
-    if (value)
-        flags |= 0x800;
-    else
-        flags &= 0xf7ff;
 }

@@ -1922,3 +1922,9 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
 // FUNCTION: 0x009248F0 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
 // FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
 // FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
+
+// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
+// FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
+// FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
+// FUNCTION: 0x0092A680 GFxASCharacter::SetHitTestDisableFlag
+// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
