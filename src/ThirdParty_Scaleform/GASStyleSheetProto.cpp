@@ -164,6 +164,83 @@ void GASStyleSheetProto::load(const GASFnCall &fn)
     fn.Result->SetBool(true);
 }
 
+// FUNCTION: 0x009AD710
+void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByte flags)
+{
+    GUNUSED(flags);
+    GASString valStr = val.ToString(pEnv);
+    const char *pstr = valStr.ToCStr();
+    char *pendptr = 0;
+    UPInt len = valStr.GetSize();
+    if (name == "color")
+    {
+        pTextFormatObj->TextFormat.SetColor32(strtol(pstr + 1, &pendptr, 16));
+    }
+    else if (name == "display")
+    {
+    }
+    else if (name == "fontFamily")
+        pTextFormatObj->TextFormat.SetFontList(pstr, len);
+    else if (name == "fontSize")
+        pTextFormatObj->TextFormat.SetFontSize((Float)strtod(pstr, &pendptr));
+    else if (name == "fontStyle")
+    {
+        if (!strncmp("normal", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetItalic(false);
+        else if (!strncmp("italic", pstr, len < 9 ? len : 9))
+            pTextFormatObj->TextFormat.SetItalic(true);
+    }
+    else if (name == "fontWeight")
+    {
+        if (!strncmp("normal", pstr, len < 6 ? len : 6))
+            pTextFormatObj->TextFormat.SetBold(false);
+        else if (!strncmp("bold", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetBold(true);
+    }
+    else if (name == "kerning")
+    {
+        if (!strncmp("true", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetKerning(false);
+        else if (!strncmp("false", pstr, len < 5 ? len : 5))
+            pTextFormatObj->TextFormat.SetKerning(true);
+    }
+    else if (name == "letterSpacing")
+        pTextFormatObj->TextFormat.SetLetterSpacing((Float)strtod(pstr, &pendptr));
+    else if (name == "marginLeft")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetLeftMargin((UInt)val);
+    }
+    else if (name == "marginRight")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetRightMargin((UInt)val);
+    }
+    else if (name == "textAlign")
+    {
+        if (!strncmp("left", pstr, len < 4 ? len : 4))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Left);
+        else if (!strncmp("center", pstr, len < 6 ? len : 6))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Center);
+        else if (!strncmp("right", pstr, len < 5 ? len : 5))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Right);
+        else if (!strncmp("justify", pstr, len < 7 ? len : 7))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Justify);
+    }
+    else if (name == "textDecoration")
+    {
+        if (!strncmp("none", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetUnderline(false);
+        else if (!strncmp("underline", pstr, len < 9 ? len : 9))
+            pTextFormatObj->TextFormat.SetUnderline(true);
+    }
+    else if (name == "textIndent")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetIndent((SInt)val);
+    }
+}
+
 // FUNCTION: 0x009ADC30
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
