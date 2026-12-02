@@ -233,6 +233,10 @@ template <class T> class ECDynArray : public std::vector<T>
     T *DataOrNull();
 };
 
+// Each instance's out-of-range element: every unit that reads one instantiates it (a COMDAT the link keeps once).
+template <class T> T ECDynArray<T>::s_default;
+template <class T> T ECDynArray<T>::s_default2;
+
 template <class T> bool ECDynArray<T>::operator==(const ECDynArray &other)
 {
     return static_cast<const std::vector<T> &>(*this) == static_cast<const std::vector<T> &>(other);

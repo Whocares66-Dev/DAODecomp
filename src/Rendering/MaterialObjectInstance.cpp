@@ -63,6 +63,10 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 } // namespace Graphics
 
 template <> bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
+// The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
+// unit defines under its name): instantiated where that destructor is defined.
+extern template Graphics::MaterialTextureDeclaration
+    ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
 extern ECBase::ECString DAT_00c303a4;
 

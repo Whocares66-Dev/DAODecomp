@@ -30,7 +30,8 @@ class ModelAnimationTree : public IModelAnimationTree
     class Entry : public Multithreading::SynchSafePointer<int>
     {
       public:
-        Entry(bool flag, float time);                           // 0x0054E7E0
+        // 0x0054E7E0; the default is the array's out-of-range element (initializer 0x00ACF740: false, 1.0f)
+        Entry(bool flag = false, float time = 1.0f);
         Entry(const Entry &other);                              // 0x00811F00
         ~Entry();                                               // 0x00811E30
         Entry &operator=(const Entry &other);                   // 0x00811E90

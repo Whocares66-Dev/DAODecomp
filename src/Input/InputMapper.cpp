@@ -178,6 +178,10 @@ unsigned int InputMapper::AddEntry(unsigned int *word, unsigned int *state, ECBa
     return count;
 }
 
+// The exe never constructs these arrays' out-of-range elements (no initializer), so no unit instantiates them.
+extern template InputMapper::Entry ECBase::ECDynArray<InputMapper::Entry>::s_default;
+extern template ECInput::Event ECBase::ECDynArray<ECInput::Event>::s_default;
+
 static __forceinline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
                                                           const unsigned &index)
 {
@@ -652,4 +656,3 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3034, 34, L"Gamepad::ThumbRX");
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
-

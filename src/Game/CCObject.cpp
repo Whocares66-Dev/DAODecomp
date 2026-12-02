@@ -132,11 +132,6 @@ class ScopedVisualEffectParams : public VisualEffectParams
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase
-{
-template <class T> T ECDynArray<T>::s_default;
-}
-
 namespace Lod
 {
 unsigned char __cdecl IsModelLevelAtMost2(void *object);

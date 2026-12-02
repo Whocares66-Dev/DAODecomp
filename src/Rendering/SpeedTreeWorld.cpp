@@ -17,9 +17,6 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
     return storage;
 }
 
-extern template GraphicsStructures::SpeedTreeWorld::WindProxy
-    *ECBase::ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *>::s_default;
-
 // out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for
 // <unsigned int>)
 namespace std
