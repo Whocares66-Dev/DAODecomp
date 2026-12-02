@@ -324,6 +324,16 @@ def defined_name(unit):
     return None
 
 
+def ctor_variable(code):
+    """`T x(1, 0);` / `T C::s(12);`: a variable defined by a constructor call with literal arguments (a function
+    declaration's parameters are types)."""
+    mm = re.match(r'[\w:<>,\s\*&]+?[\s\*&>]([\w:]+)\s*\(([^()]+)\)\s*;$', code)
+    if not mm or re.match(r'(return|typedef|using|friend|extern|static)', code):
+        return False
+    args = [a.strip() for a in mm.group(2).split(',')]
+    return all(re.match(r'(-?\d[\w.]*|L?"[^"]*"|true|false|nullptr|NULL)$', a) for a in args)
+
+
 def external_definition(unit):
     """'variable' or 'function' when a glue unit defines something with external linkage (a namespace-scope variable
     that is not static/extern/const, a function body that is not static/inline/a template), else None."""
@@ -334,6 +344,8 @@ def external_definition(unit):
     if re.search(r'\b(inline|__forceinline|static)\b', code.split('(')[0]):
         return None
     head = code.split('=')[0]
+    if ctor_variable(code):
+        return 'variable'
     if code.endswith(';') and '(' not in head and '{' not in head:
         if re.match(r'const\b', code) and '*' not in head:
             return None  # a namespace-scope const: internal linkage
@@ -350,6 +362,8 @@ def as_extern(unit):
     body = unit[lead:]
     mb = mask(body)
     eq = mb.find('=')
+    if eq < 0 and ctor_variable(' '.join(mb.split())):
+        eq = mb.find('(')
     semi = mb.rfind(';')
     decl = body[:eq if eq >= 0 else semi].rstrip()
     if '::' in decl.split()[-1]:

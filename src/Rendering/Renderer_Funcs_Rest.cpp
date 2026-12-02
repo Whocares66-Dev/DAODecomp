@@ -147,11 +147,11 @@ namespace Graphics
 {
 void *__cdecl GetCurrentDriver();
 }
-Multithreading::Mutex g_renderTargetMutex(1, 0);
+extern Multithreading::Mutex g_renderTargetMutex;
 
 namespace Renderer
 {
-FixedArray<unsigned int> s_boundTargets(0); // 0x00C1E8D0: the target bound in each of the 5 slots
+extern FixedArray<unsigned int> s_boundTargets; // 0x00C1E8D0: the target bound in each of the 5 slots
 void SetRenderTarget(void *view, unsigned int slot);
 
 static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)

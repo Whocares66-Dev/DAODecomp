@@ -60,7 +60,7 @@ extern GFxValue DAT_00C313D0;
 
 #include "Multithreading/ScopedLock.h"
 
-Multithreading::Mutex g_observerMutex(1, 0);
+extern Multithreading::Mutex g_observerMutex;
 
 // From src/GUI/0x00510F40_GUI_ScaleformDebugMemoryAllocator_Free.cpp
 // FUNCTION: 0x00510F40
@@ -121,4 +121,3 @@ static inline int ScreenHeight(const GUI::ScreenRect &rect)
     return rect.bottom;
 }
 
-const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";

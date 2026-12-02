@@ -45,4 +45,3 @@ bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
     return true;
 }
 
-ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");
