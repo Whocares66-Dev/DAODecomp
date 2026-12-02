@@ -4,19 +4,6 @@
 Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
 unsigned int AddInStatusMessage::GetType::s_guard;
 
-// From src/Messaging/0x007229D0_AddInStatusMessage_AddInStatusMessage.cpp
-// FUNCTION: 0x007229D0
-AddInStatusMessage::AddInStatusMessage()
-{
-}
-
-// From
-// src/Messaging/0x00722A30_AddInStatusMessage_AddInStatusMessage_constAddInStatusMessage.cpp
-// FUNCTION: 0x00722A30
-AddInStatusMessage::AddInStatusMessage(const AddInStatusMessage &other) : Messages::Message(other), name(other.name)
-{
-}
-
 // From src/Messaging/0x00722C80_AddInStatusMessage_Create.cpp
 // FUNCTION: 0x00722C80
 void *AddInStatusMessage::Create()
