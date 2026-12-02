@@ -232,20 +232,3 @@ void Unnamed::FUN_009585D0(Object *object, int arg)
         value = object->unk30;
     FUN_009575E0(value, arg, object->unk28->unk28);
 }
-
-// From src/ThirdParty_Scaleform/0x0095BA00_FUN_0095BA00.cpp
-// FUNCTION: 0x0095BA00
-void __fastcall FUN_0095BA00(Array *array)
-{
-    unsigned i = 0;
-    if (i < array->count)
-    {
-        do
-        {
-            array->items[i]->Destroy(0);
-            ++i;
-        } while (i < array->count);
-    }
-    array->items = 0;
-    array->count = 0;
-}

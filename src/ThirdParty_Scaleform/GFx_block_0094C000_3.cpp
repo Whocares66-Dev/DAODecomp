@@ -314,20 +314,3 @@ void __fastcall FUN_0094D540(State *s)
         }
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0094DAD0_FUN_0094DAD0.cpp
-// FUNCTION: 0x0094DAD0
-void __fastcall FUN_0094DAD0(Result *self, void *, Input *input, int type)
-{
-    if (type == 5)
-    {
-        Stream *s = input->unk310;
-        if (!s)
-            s = &input->unk30;
-        self->unk8 = ReadWord(s);
-    }
-    Stream *s = input->unk310;
-    if (!s)
-        s = &input->unk30;
-    self->unk4 = ReadWord(s);
-}
