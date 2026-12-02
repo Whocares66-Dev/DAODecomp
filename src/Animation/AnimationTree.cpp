@@ -237,7 +237,7 @@ void Animation::AnimationTree::Load(void *gff)
     {
         do
         {
-            nodeIndex.map[(const wchar_t *)GetNodeName(i)] = i;
+            nodeIndex[(const wchar_t *)GetNodeName(i)] = i;
             const wchar_t *clip = (const wchar_t *)GetNodeClipName(i);
             if (clip != 0)
             {
