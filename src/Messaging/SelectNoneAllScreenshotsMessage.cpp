@@ -4,13 +4,6 @@
 Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int SelectNoneAllScreenshotsMessage::GetType::s_guard;
 
-// From src/Messaging/0x007208E0_SelectNoneAllScreenshotsMessage_Create.cpp
-// FUNCTION: 0x007208E0
-void *SelectNoneAllScreenshotsMessage::Create()
-{
-    return new SelectNoneAllScreenshotsMessage();
-}
-
 // From src/Messaging/0x00720BA0_SelectNoneAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720BA0
 void *SelectNoneAllScreenshotsMessage::GetType()
