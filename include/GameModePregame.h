@@ -33,7 +33,7 @@ class GameModePregame : public GameMode
     virtual void Leave(int arg);                   // override slot 7, 0x0064CF30
     virtual void Update(float dt);                 // override slot 8, 0x0064CD20
     virtual bool TakesData();                      // override slot 9, 0x004137C0
-    virtual int IsInterruptible();                 // override slot 12, 0x004137C0
+    virtual bool IsInterruptible();                 // override slot 12, 0x004137C0
     GameModePregame(const GameModePregame &other); // 0x0064D450
     GameModePregame(GameModeController *controller,
                     CameraRig *camera);                                                         // 0x0064D520

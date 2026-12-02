@@ -1,17 +1,9 @@
 #include <new>
 #include "ECInput/RawInputWin32.h"
-class Stub
-{
-  public:
-    void *CopyDword(const unsigned int *src);
-    char GetByte_0xC();
-    int unk0;
-};
-struct CClientOptions
-{
-    char pad[0x350];
-    Stub opt;
-};
+#include "CClientOptions.h"
+#include "Eclipse/PlatformWin32.h"
+#include "EclipseGame.h"
+#include "Stub.h"
 extern CClientOptions *g_ClientOptions;
 struct AxisTemps
 {
@@ -54,29 +46,10 @@ extern int DAT_00b47e2c;
 extern int DAT_00b47e54;
 extern int DAT_00b47c24;
 
-class Window
+__forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
-  public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void *GetHWND() const = 0;
-    char pad4[0x40];
-    void *hInstance;
-};
-
-class EclipseGame
-{
-  public:
-    static EclipseGame *Get();
-    Window *GetWindow() const
-    {
-        return unkC8;
-    }
-    char pad0[0xc8];
-    Window *unkC8;
-};
+    return game->platform;
+}
 
 // FUNCTION: 0x00413840
 void ECInput::RawInputWin32::SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
@@ -245,12 +218,12 @@ void ECInput::RawInputWin32::QueryMouseState(unsigned int *word, void *out)
         a->SetInt(mouseY);
     }
     unsigned int c1 = w->GetCode();
-    if (c1 == (g_ClientOptions->opt.GetByte_0xC() != 0) + 0xc)
+    if (c1 == (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc)
     {
         BTN(0)
     }
     unsigned int c2 = w->GetCode();
-    if (c2 == (g_ClientOptions->opt.GetByte_0xC() ? 0xc : 0xd))
+    if (c2 == (g_ClientOptions->swapMouseButtons.Get() ? 0xc : 0xd))
     {
         BTN(1)
     }
@@ -352,7 +325,7 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
     if (mouseButtons[0] & 0x80)
     {
         events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
-        char c = ((Stub *)((char *)g_ClientOptions + 0x350))->GetByte_0xC();
+        char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c != 0) + 0xc;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
                                       InputWord().SetMouse((const unsigned int *)&events), 0, 0));
@@ -361,7 +334,7 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
     if (mouseButtons[1] & 0x80)
     {
         events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
-        char c = ((Stub *)((char *)g_ClientOptions + 0x350))->GetByte_0xC();
+        char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c == 0) + 0xc;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
                                       InputWord().SetMouse((const unsigned int *)&events), 0, 0));
@@ -474,14 +447,14 @@ void ECInput::RawInputWin32::EmitMouseButtonReleases(unsigned int param_1, ECBas
     if (mouseButtons[0] & 0x80)
     {
         param_2 = (ECBase::ECDynArray<Event> *)0x10000;
-        unsigned int local_1c = (((Stub *)((char *)(char *)g_ClientOptions + 0x350))->GetByte_0xC() != 0) + 0xc;
+        unsigned int local_1c = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
         AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse((unsigned int *)&param_2), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
         param_2 = (ECBase::ECDynArray<Event> *)0x10000;
-        unsigned int local_1c = 0xc + (((Stub *)((char *)(char *)g_ClientOptions + 0x350))->GetByte_0xC() == 0);
+        unsigned int local_1c = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
         AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
     }
@@ -536,14 +509,14 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int param_1, ECBase
     if (mouseButtons[0] & 0x80)
     {
         param_2 = (ECBase::ECDynArray<Event> *)0x20000;
-        unsigned int local_1c = (((Stub *)((char *)(char *)g_ClientOptions + 0x350))->GetByte_0xC() != 0) + 0xc;
+        unsigned int local_1c = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
         AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse((unsigned int *)&param_2), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
         param_2 = (ECBase::ECDynArray<Event> *)0x20000;
-        unsigned int local_1c = 0xc + (((Stub *)((char *)(char *)g_ClientOptions + 0x350))->GetByte_0xC() == 0);
+        unsigned int local_1c = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
         AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
     }
@@ -593,9 +566,9 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int param_1, ECBase
 
 // FUNCTION: 0x0087F890
 ECInput::RawInputWin32::RawInputWin32()
-    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false),
-      pendingEvent(), keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(),
-      previousMouseModifiers(0), cursorInside(true), mouseOk(false)
+    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false), pendingEvent(),
+      keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(), previousMouseModifiers(0), cursorInside(true),
+      mouseOk(false)
 {
     typedCharacters.reserve(0x14);
     windowKeyEvents.ReserveIfAboveSize(0x14);
@@ -605,7 +578,7 @@ ECInput::RawInputWin32::RawInputWin32()
     mouse = 0;
     directInput = 0;
 
-    void *hInst = EclipseGame::Get()->unkC8->hInstance;
+    void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->unk44;
     if (DirectInput8Create(hInst, 0x800, &DAT_00b47ea4, (void **)&directInput, 0) < 0)
     {
         directInputInitialized = false;
@@ -635,7 +608,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        void *hwnd = EclipseGame::Get()->GetWindow()->GetHWND();
+        void *hwnd = GameWindow(EclipseGame::Get())->vf10();
         if (keyboard->SetCooperativeLevel(hwnd, 6) < 0)
         {
             directInputInitialized = false;
@@ -655,7 +628,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        void *hwnd = EclipseGame::Get()->GetWindow()->GetHWND();
+        void *hwnd = GameWindow(EclipseGame::Get())->vf10();
         if (mouse->SetCooperativeLevel(hwnd, 6) < 0)
         {
             directInputInitialized = false;
@@ -883,7 +856,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                         else
                         {
                             unsigned buttonCode = record.dwOfs;
-                            if (g_ClientOptions->opt.GetByte_0xC())
+                            if (g_ClientOptions->swapMouseButtons.Get())
                             {
                                 if (buttonCode == 12)
                                     buttonCode = 13;

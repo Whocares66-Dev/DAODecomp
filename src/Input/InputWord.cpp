@@ -4,6 +4,7 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include "InputMapper.h"
+#include "InputNames.h"
 #include "CClientOptions.h"
 
 namespace InputCode
@@ -31,15 +32,6 @@ bool IsGamepadButton(unsigned int code)
     return code <= 31;
 }
 } // namespace InputCode
-
-class InputNames
-{
-  public:
-    static InputNames *Get();
-    bool HasName(const ECBase::ECString &name);
-    InputWord WordOf(const ECBase::ECString &name);
-    ECBase::ECString NameOf(unsigned int *word);
-};
 
 namespace
 {
@@ -261,7 +253,8 @@ unsigned int *InputWord::Parse(ECBase::ECString *text)
         ECBase::ECString last = parts.Back().Trim(L" \t");
         if (InputNames::Get()->HasName(last))
         {
-            value = InputNames::Get()->WordOf(last).value | flags;
+            unsigned int named;
+            value = *InputNames::Get()->WordOf(&named, last) | flags;
         }
     }
     return &value;

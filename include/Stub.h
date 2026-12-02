@@ -198,6 +198,7 @@ class Stub
     // 0x00A12A40: mov eax, ecx; mov ecx, dword ptr [esp + 4]; mov edx, dword ptr
     // [ecx]; mov dword ptr [eax],
     int *CopyDword(int);
+    void *CopyDword(const unsigned int *);
     // 0x00A222A0: mov eax, dword ptr [ecx + 4]; ret
     void *GetDword_0x4();
     // 0x00A2CFF0: mov eax, ecx; xor ecx, ecx; mov dword ptr [eax], ecx; mov dword

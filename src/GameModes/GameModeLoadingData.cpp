@@ -1,48 +1,5 @@
-#include "ECBase/ECString.h"
-#include "GameModeData.h"
-
-// The loading-data constructors and ArrivalPoint constructor both call
-// ECString::ECString (0x004C0D90) for their string members.
-class ArrivalPoint
-{
-  public:
-    int areaResRef[0x44 / 4];
-    ECBase::ECString areaTag;
-    ECBase::ECString waypointTag;
-    int flags7C;
-    int pad80[4];
-    int pad90[4];
-    ArrivalPoint();
-    ~ArrivalPoint();
-    void *operator=(void *src);
-};
-
-class GameModeLoadingData : public GameModeData
-{
-  public:
-    virtual ~GameModeLoadingData();
-    virtual int vf14();
-    void InitDefaults();
-    GameModeLoadingData(int kind, unsigned char flag, void *name);
-    GameModeLoadingData(int kind, void *request);
-    GameModeLoadingData(int kind, int a, int b, void *name, void *desc);
-    union {
-        int baseData[2];
-        struct
-        {
-            int kind4;
-            unsigned char flag8;
-            char pad9[3];
-        };
-    };
-    ECBase::ECString moduleName;
-    int pad28[2];
-    ArrivalPoint arrivalPoint;
-    int saveSlot;
-    int saveKind;
-    ECBase::ECString copyToPath;
-    ECBase::ECString saveName;
-};
+#include "GameModeLoadingData.h"
+#include "GameModeLoading.h"
 
 // From src/GameModes/0x006C5110_GameModeLoadingData_InitDefaults.cpp
 // FUNCTION: 0x006C5110
@@ -103,15 +60,8 @@ GameModeLoadingData::~GameModeLoadingData()
 }
 
 // From src/GameModes/0x006C58C0_GameModeLoading_IsInterruptible.cpp
-class GameModeLoading
-{
-  public:
-    char pad0[0x148];
-    bool unk148;
-    bool IsInterruptible();
-};
 // FUNCTION: 0x006C58C0
 bool GameModeLoading::IsInterruptible()
 {
-    return unk148;
+    return interruptible;
 }
