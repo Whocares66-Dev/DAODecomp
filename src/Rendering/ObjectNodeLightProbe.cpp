@@ -5,11 +5,6 @@ namespace Math
 float __cdecl FastSqrt(float x);
 }
 
-struct __declspec(align(16)) Vec4f
-{
-    float x, y, z, w;
-};
-
 // From
 // src/Rendering/0x0053C8E0_GraphicsStructures_ObjectNodeLightProbe_GetEnvMapHandle.cpp
 // FUNCTION: 0x0053C8E0
@@ -94,8 +89,8 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
             return;
         }
     }
-    Vec4f d;
-    Vec4f v;
+    Math::Vector4f d;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;

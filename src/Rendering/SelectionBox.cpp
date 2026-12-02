@@ -1,4 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
 #define _interlockedbittestandset sdk_interlockedbittestandset
@@ -6,11 +7,6 @@
 #include "GraphicsStructures/SelectionBox.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
 
 class SubmitDriver
 {
@@ -137,23 +133,6 @@ class D3DDevice
     virtual void *LockVB(void *vb, unsigned offset, unsigned size, unsigned flags);
     virtual void UnlockVB(void *vb);
 };
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual D3DDevice *GetDevice();
-};
-} // namespace D3DDriver
 
 class MaterialInstance
 {
@@ -299,7 +278,7 @@ void GraphicsStructures::SelectionBox::Execute()
         return;
     }
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    D3DDevice *dev = mgr->GetDevice();
+    D3DDevice *dev = (D3DDevice *)mgr->GetCurrentDriver();
     void *locked = dev->LockVB(this->vertexBuffer, 0, 0, 1);
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockVB(this->vertexBuffer);
@@ -385,7 +364,7 @@ bool SelectionBox::CreateGraphics()
                 ptr[10] = 0;
                 ptr[12] = -1;
                 D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
-                D3DDevice *dev = m->GetDevice();
+                D3DDevice *dev = (D3DDevice *)m->GetCurrentDriver();
                 if (dev != 0)
                 {
                     this->vertexBuffer = dev->CreateVB(this->vertices, 100, 3, 1, 0, 0);

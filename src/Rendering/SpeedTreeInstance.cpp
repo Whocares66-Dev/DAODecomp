@@ -7,12 +7,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
-
-class CSpeedWind
-{
-  public:
-    ~CSpeedWind();
-};
+#include "CSpeedWind.h"
 
 extern float g_treeLodDistances;
 

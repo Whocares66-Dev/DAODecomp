@@ -1224,11 +1224,11 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     node->splat.name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
         Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, ECBase::ECString());
     {
-        struct Vec4
+        struct ColourMultiplierDefault
         {
             float x, y, z, w;
         };
-        Vec4 one = {1.0f, 1.0f, 1.0f, 1.0f};
+        ColourMultiplierDefault one = {1.0f, 1.0f, 1.0f, 1.0f};
         Gff4::TemplateView ref;
         unsigned *v =
             (unsigned *)reader->ReadVector4ById(&ref, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one);

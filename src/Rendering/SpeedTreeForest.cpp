@@ -335,7 +335,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
         if (GetModelGroupCount() > 0)
         {
             unsigned short *puVar6 = (unsigned short *)indices;
-            void *out = vertices;
+            BillboardVertex *out = (BillboardVertex *)vertices;
             do
             {
                 ModelGroup *g = GetModelGroupAt(local8);
@@ -355,14 +355,14 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                             *puVar6++ = id;
                             *puVar6++ = uVar5;
                             *puVar6++ = uVar5 + 1;
-                            *(float *)((char *)out + 0x1c) = 1.0f;
-                            *(float *)((char *)out + 0x6c) = 1.0f;
-                            *(float *)((char *)out + 0xbc) = 1.0f;
-                            *(float *)((char *)out + 0x10c) = 1.0f;
+                            out[0].attributes[1].w = 1.0f;
+                            out[1].attributes[1].w = 1.0f;
+                            out[2].attributes[1].w = 1.0f;
+                            out[3].attributes[1].w = 1.0f;
                             staticBillboardCount = staticBillboardCount + 1;
                             indices = (char *)indices + 4;
                             id = id + 4;
-                            out = (char *)out + 0x140;
+                            out += 4;
                         } while ((char *)indices < (char *)vertices);
                     }
                 }

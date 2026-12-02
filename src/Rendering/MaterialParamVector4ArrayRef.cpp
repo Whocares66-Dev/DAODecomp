@@ -1,13 +1,5 @@
 #include "Graphics/MaterialParamVector4ArrayRef.h"
-
-namespace Graphics
-{
-class MaterialParameterBlock
-{
-  public:
-    void WriteParameter(void *param, void *src, unsigned int bytes);
-};
-} // namespace Graphics
+#include "Graphics/MaterialParameterBlock.h"
 
 // From
 // src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp

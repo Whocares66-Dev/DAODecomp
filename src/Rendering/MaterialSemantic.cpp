@@ -1,28 +1,6 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void *unk0();
-    virtual void *unk4();
-    virtual void *unk8();
-    virtual void *unkC();
-    virtual void *unk10();
-    virtual void *unk14();
-    virtual void *unk18();
-    virtual void *GetDevice();
-};
-} // namespace D3DDriver
-
-class GEvent
-{
-  public:
-    bool IsSignaled() const;
-};
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Graphics
 {
@@ -55,7 +33,7 @@ void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
 // FUNCTION: 0x004F6AB0
 void Graphics::MaterialSemantic::SelectTechnique()
 {
-    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetDevice();
+    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     selectedTechnique = static_cast<MaterialTechnique *>(techniqueTree->SelectTechnique(dev));
 }
 
@@ -115,7 +93,7 @@ bool Graphics::MaterialSemantic::Validate()
     bool result = false;
     if (*(unsigned int *)((char *)&name + 20) == 0)
         isValid = false;
-    if (techniqueTree == 0 || !reinterpret_cast<GEvent *>(techniqueTree)->IsSignaled())
+    if (techniqueTree == 0 || !techniqueTree->Validate())
         isValid = false;
     if (selectedTechnique == 0)
         isValid = result;

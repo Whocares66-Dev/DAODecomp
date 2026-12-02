@@ -153,6 +153,7 @@ class CSpeedTreeRT
     static void SetAllocator(CSpeedTreeAllocator *allocator);                 // 0x0090A3F8
     float GetLeafLightingAdjustment() const;                                  // 0x0090A482
     static void GetCamera(float *position, float *direction);                 // 0x0090A440
+    static void GetCameraAngles(float &azimuth, float &pitch);                // 0x0090A434
     static void SetCamera(const float *position, const float *direction);     // 0x0090A446
     static void UpdateBillboardLighting(SGeometry::S360Billboard &billboard); // 0x0090A488
     void DeleteTransientData();                                               // 0x0090A4A0
