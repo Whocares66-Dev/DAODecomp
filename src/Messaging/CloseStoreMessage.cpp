@@ -42,10 +42,3 @@ void *CloseStoreMessage::GetName()
     static ECBase::ECString s_name(L"CloseStoreMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x007EB060_CloseStoreMessage_Create.cpp
-// FUNCTION: 0x007EB060
-void *CloseStoreMessage::Create()
-{
-    return new CloseStoreMessage();
-}

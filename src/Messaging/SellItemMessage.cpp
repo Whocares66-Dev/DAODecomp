@@ -4,13 +4,6 @@
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 unsigned int SellItemMessage::GetType::s_guard;
 
-// From src/Messaging/0x007EAFE0_SellItemMessage_Create.cpp
-// FUNCTION: 0x007EAFE0
-void *SellItemMessage::Create()
-{
-    return new SellItemMessage();
-}
-
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
 void *SellItemMessage::GetType()
