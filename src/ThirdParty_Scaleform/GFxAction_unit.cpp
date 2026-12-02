@@ -89,6 +89,7 @@
 // FUNCTION: 0x00932410 GAS_GlobalUnescapeSpecialHTML
 // FUNCTION: 0x00932C80 GAS_GetIMECandidateListStyle
 // FUNCTION: 0x009339B0 StringTokenizer::NextToken
+// FUNCTION: 0x009352B0 GAS_GlobalTrace
 // FUNCTION: 0x009357B0 std::ghash_set<GASFunctionRef>::clear
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
 // FUNCTION: 0x00939080 GASGlobalContext::UnregisterClassA
@@ -617,39 +618,37 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
 // Not file-static: Execute (0x0093DF70) pushes its argument.
 void GAS_GlobalTrace(const GASFnCall &fnArg)
 {
-    GASSERT(fnArg.NArgs >= 1);
-
-    GASObjectInterface *iobjVar = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
-    if (iobjVar)
+    // An object with a toString method is traced through it.
+    GASObjectInterface *pobj = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
+    if (pobj)
     {
-        GASValue methodVar;
-        if (iobjVar->GetMemberRaw(fnArg.Env->GetSC(), fnArg.Env->GetBuiltin(GASBuiltin_toString), &methodVar) &&
-            methodVar.IsFunction())
+        GASValue method;
+        if (pobj->GetMemberRaw(fnArg.Env->GetSC(), fnArg.Env->GetBuiltin(GASBuiltin_toString), &method) &&
+            method.IsFunction())
         {
-            GASValue resultVar;
-            GAS_Invoke0(methodVar, &resultVar, iobjVar, fnArg.Env);
-
-            GASString traceStrVar(resultVar.ToString(fnArg.Env));
-            fnArg.LogScriptMessage("%s\n", traceStrVar.ToCStr());
+            GASValue result;
+            GAS_Invoke0(method, &result, pobj, fnArg.Env);
+            GASString text = result.ToString(fnArg.Env);
+            fnArg.LogScriptMessage("%s\n", text.ToCStr());
             return;
         }
     }
 
-    GASString arg0Var = fnArg.Arg(0).ToString(fnArg.Env);
-    char buffStrVar[2048];
-    if (arg0Var.GetSize() < sizeof(buffStrVar))
+    // Otherwise the string value, carriage returns turned into new lines and cut at 2000 bytes.
+    char buffer[2000];
+    GASString text = fnArg.Arg(0).ToString(fnArg.Env);
+    UPInt length = (text.GetSize() < sizeof(buffer)) ? text.GetSize() : sizeof(buffer) - 1;
+    strncpy_s(buffer, sizeof(buffer), text.ToCStr(), length);
+    buffer[length] = 0;
+    for (char *p = buffer; *p; ++p)
     {
-
-        gfc_strncpy(buffStrVar, sizeof(buffStrVar), arg0Var.ToCStr(), arg0Var.GetSize() + 1);
-        for (char *pVar = buffStrVar; *pVar != 0; ++pVar)
-        {
-            if (*pVar == '\r')
-                *pVar = '\n';
-        }
-        fnArg.LogScriptMessage("%s\n", buffStrVar);
+        if (*p == '\r')
+            *p = '\n';
     }
+    if (text.GetSize() < sizeof(buffer))
+        fnArg.LogScriptMessage("%s\n", buffer);
     else
-        fnArg.LogScriptMessage("%s\n", arg0Var.ToCStr());
+        fnArg.LogScriptMessage("%s ...<truncated>\n", buffer);
 }
 
 static void GAS_GlobalParseInt(const GASFnCall &fnArg)
