@@ -112,10 +112,16 @@ void GFxASCharacter::DoDisplayCallback()
 
 // FUNCTION: 0x0091FD90 GFxASCharacter::GetMemberRaw
 
-// FUNCTION: 0x0091FDD0
-UInt8 GFxASCharacter::vfA0()
+// FUNCTION: 0x0091FDC0
+void GFxASCharacter::SetStateChangeFlags(UInt8 flags)
 {
-    return unk8E;
+    StateChangeFlags = flags;
+}
+
+// FUNCTION: 0x0091FDD0
+UInt8 GFxASCharacter::GetStateChangeFlags()
+{
+    return StateChangeFlags;
 }
 
 // FUNCTION: 0x0092A650 GFxASCharacter::GeomDataType::GeomDataType
@@ -738,7 +744,7 @@ void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
 GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)
     : GFxCharacter(pparent, id), pDefImpl(pbindingDefImpl), TabIndex(0), pGeomData(0)
 {
-    unk8E = 0;
+    StateChangeFlags = 0;
     RollOverCnt = 0;
     pDisplayCallback = 0;
     DisplayCallbackUserPtr = 0;

@@ -1773,7 +1773,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     if (fontChanges)
     {
         for (UInt movieIndex = 0; movieIndex < (UInt)MovieLevels.size(); movieIndex++)
-            MovieLevels[movieIndex].pSprite->vf9C(fontChanges);
+            MovieLevels[movieIndex].pSprite->SetStateChangeFlags(fontChanges);
     }
 
     if (pLevel0Movie->GetLoadingFrame() == 0)

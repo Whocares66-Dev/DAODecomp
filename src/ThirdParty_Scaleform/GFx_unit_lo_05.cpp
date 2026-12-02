@@ -288,13 +288,6 @@ class GFxASCharacter
     void vfunction40(unsigned char v);
 };
 
-// From src/ThirdParty_Scaleform/0x0091FDC0_FUN_0091FDC0.cpp
-// FUNCTION: 0x0091FDC0
-void GFxASCharacter::vfunction40(unsigned char v)
-{
-    unk8E = v;
-}
-
 typedef void(__thiscall *RefFunc)(void *);
 typedef struct
 {
