@@ -21,7 +21,7 @@ struct ResultHolder
 };
 // Allocates and constructs the object stored at +0x18.
 
-void jpeg_write_coefficients(void *cinfo, const void *coefArrays);
+extern "C" void jpeg_write_coefficients(void *cinfo, const void *coefArrays);
 
 struct Object
 {

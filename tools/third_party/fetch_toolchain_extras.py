@@ -2,7 +2,7 @@
 """Fetch and unpack what the game was built with beyond the VC8 SP1 compiler: the VC8 SP1 security updates' runtime
 libraries and the NVIDIA PhysX SDK 2.8.1. Nothing is installed; everything lands outside the repo, under C:\\toolchains.
 
-usage: python tools/third_party/fetch_toolchain_extras.py [--only kb971090|kb2538218|physx281]
+usage: python tools/third_party/fetch_toolchain_extras.py [--only kb971090|kb2538218|physx281|psdk2003sp1]
 
 Each download is checked against the sha256 recorded here (docs/third_party_builds.md has the same table and what
 each item was shown to do). Needs curl and 7z on PATH; the PhysX MSI is unpacked with `msiexec /a` (an administrative
@@ -29,6 +29,13 @@ ITEMS = {
         url='https://download.microsoft.com/download/6/e/d/6ed5f16d-2584-43b0-98c5-b9ecb66dcf23/VS80sp1-KB2538218-v2-X86-INTL.exe',
         sha256='353c714bd36976afac1bfe6327c525bb2a9ce4ac9d5f3421b24ea841ad2d1ead',
         out=ROOT / 'msvc8-kb2538218' / 'VC' / 'LIB'),
+    # Windows Server 2003 SP1 Platform SDK 5.2.3790.1830: its import libraries (kernel32, user32, gdi32, advapi32, shell32,
+    # winmm, version, netapi32, psapi, ole32) carry the hints the exe's import tables have (kernel32
+    # QueryPerformanceCounter 675); the Vista SDK's do not (852). Only Lib\*.lib is taken, from a data image.
+    'psdk2003sp1': dict(
+        url='https://download.microsoft.com/download/7/5/e/75ec7f04-4c8c-4f38-b582-966e76602643/5.2.3790.1830.15.PlatformSDK_Svr2003SP1_rtm.img',
+        sha256='7ef138b07a8ed2e008371d8602900eb68e86ac2a832d16b53f462a9e64f24d53',
+        out=ROOT / 'psdk-2003sp1' / 'Lib'),
     # the game passes NX_PHYSICS_SDK_VERSION 0x02080100; NxuStream2 (the NXU:: classes) is in Tools\
     'physx281': dict(
         url='https://developer.download.nvidia.com/PhysX/2.8.1/PhysX_2.8.1_SDK_Core.msi',
@@ -89,6 +96,21 @@ def update_libs(name, it):
         print('%s: %s.lib -> %s' % (name, lib, it['out']))
 
 
+def psdk(name, it):
+    img = fetch(name, it)
+    x = DL / name / 'x'
+    shutil.rmtree(x, ignore_errors=True)
+    x.mkdir()
+    cab = 'PSDK-SDK_Core_BLD-common.1.cab'
+    subprocess.run(['7z', 'e', '-y', '-o' + str(x), str(img), 'Setup\\' + cab], check=True, capture_output=True)
+    subprocess.run(['7z', 'e', '-y', '-o' + str(x / 'libs'), str(x / cab), '*_Lib.*', '*_lib.*'], check=True,
+                   capture_output=True)
+    it['out'].mkdir(parents=True, exist_ok=True)
+    for p in (x / 'libs').iterdir():  # Kernel32_Lib.<guid> -> Kernel32.lib
+        shutil.copyfile(p, it['out'] / (p.name.lower().split('_lib.')[0] + '.lib'))
+    print('%s -> %s' % (name, it['out']))
+
+
 def physx(name, it):
     msi = fetch(name, it)
     sig = subprocess.run(['powershell', '-NoProfile', '-Command',
@@ -108,7 +130,7 @@ def main():
     for name, it in ITEMS.items():
         if a.only and name != a.only:
             continue
-        (physx if name == 'physx281' else update_libs)(name, it)
+        {'physx281': physx, 'psdk2003sp1': psdk}.get(name, update_libs)(name, it)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,7 @@ Nothing in `C:\toolchains\` or `third_party/` is committed to git. All commands 
 | Visual C++ 2005 RTM (`cl` 14.00.50727.42), for RTM-built middleware (§2.1a) | `C:\toolchains\msvc8-rtm` | `DAO_MSVC8_RTM_ROOT` |
 | VC++ 2005 SP1 ATL Security Update CRT (KB971090) | `C:\toolchains\msvc8-kb971090` | `DAO_CRT_ROOT` |
 | NVIDIA PhysX SDK 2.8.1 | `C:\toolchains\physx281` | — |
+| Windows Server 2003 SP1 Platform SDK import libraries (import hints), §2.3a | `C:\toolchains\psdk-2003sp1\Lib` | — |
 | DirectX SDK (November 2007) | `C:\toolchains\dxsdk-nov2007` | `DAO_DXSDK_ROOT` |
 | FMOD Ex 4.24.16 headers | `C:\toolchains\fmod-4.24.16` | `DAO_FMOD_ROOT` |
 | Python 3.11+ (`pefile`, `capstone`) | System `PATH` | — |
@@ -96,6 +97,15 @@ The game calls `NxCreatePhysicsSDK(0x02080100)` (`NX_PHYSICS_SDK_VERSION` for 2.
 - **SHA-256:** `d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501`
 - **Target:** `C:\toolchains\physx281` (`msiexec /a PhysX_2.8.1_SDK_Core.msi /qn TARGETDIR=C:\toolchains\physx281`, or `python tools/third_party/fetch_toolchain_extras.py --only physx281`)
 - Provides `<NxPhysics.h>` headers, import libs (`PhysXLoader.lib`, `NxCooking.lib`, `NxCharacter.lib`), and `Tools\NxuStream2\` source.
+
+### 2.3a Windows Server 2003 SP1 Platform SDK import libraries (import hints)
+
+The exe's import tables carry the hints of the Windows Server 2003 SP1 Platform SDK (5.2.3790.1830) import libraries, not the Vista SDK's (kernel32 `QueryPerformanceCounter` 675 vs 852; `CloseHandle` 52 vs 67). Measured: all 152 kernel32, 51 user32, 21 gdi32, 10 advapi32, and the shell32, winmm, version, netapi32, psapi, ole32 name imports match this SDK's libraries; ws2_32 and oleaut32 are imported by ordinal (no hint).
+
+- **Source:** `https://download.microsoft.com/download/7/5/e/75ec7f04-4c8c-4f38-b582-966e76602643/5.2.3790.1830.15.PlatformSDK_Svr2003SP1_rtm.img` (414 MB data image)
+- **SHA-256:** `7ef138b07a8ed2e008371d8602900eb68e86ac2a832d16b53f462a9e64f24d53`
+- **Target:** `C:\toolchains\psdk-2003sp1\Lib` (only the 119 `.lib` files of `Setup\PSDK-SDK_Core_BLD-common.1.cab`; headers are not used). Automated: `python tools/third_party/fetch_toolchain_extras.py --only psdk2003sp1` (needs `7z`; nothing is installed).
+- **Use in the link:** put this directory first in `LIB` (before `C:\toolchains\msvc8\SDK\Lib`) so kernel32/user32/gdi32/advapi32/shell32/winmm/version/netapi32/psapi/ole32 resolve to its import libraries; compile headers stay the Vista SDK's.
 
 ### 2.4 DirectX SDK (November 2007)
 
@@ -178,6 +188,13 @@ All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /
 | `ezlcd-g15ping-O2Ob1.lib` | Logitech G-series monochrome EZ LCD SDK | `https://github.com/jakubsuchybio/Util-G15-ping/archive/e11eff0a057989bc3ee0ddfe314a39168582eb64.zip` | Commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` | Place `include/SDK` → `third_party/dl/ezlcd-g15ping/include` and `src/SDK` → `third_party/dl/ezlcd-g15ping/src`, then run `python tools/third_party/build_ezlcd.py g15ping` (`/DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE`; excludes `LCDOutput.cpp` which is decompiled in `src/ThirdParty_LogitechLCD/CLCDOutput.cpp`) |
 
 > **Note:** `third_party/src/tinyxml-2.4.3/` (SHA-256 `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`) is also extracted for header reference where `NXU` units include TinyXML 2.4.3 headers.
+
+> **Versions the exe embeds (measured against the exe's functions with the game's flags):**
+> - zlib 1.2.3 and libjpeg 6b: identical (the exe's `zcalloc` is the game's own). Sources declaring their functions must use C linkage (`extern "C"`), or the C++-mangled names bind to exe addresses and the library members are never pulled.
+> - TinyXML is 2.5.x (every 2.5.3 error string is in the exe; 2.4.x and 2.6.x are worse fits) built with `/DNDEBUG` (without it `assert(cfile)` code is emitted in the `Print` functions); the 2.5.3 recipe above lacks `/DNDEBUG`. NXU's copy (2.4.3 inside `namespace NXU`) is likewise built without it (+3 functions with it).
+> - expat is 1.95.7 (1.95.5/6/8, 2.0.x are worse); `doContent` first differs at instruction 518 of 1132 and `doProlog` at 32 for every flag set tried (`/O1 /O2 /Os /Ox`, `/Ob0-2`, with and without `/GS /Oy /Gy /DNDEBUG`, DTD and NS defines), so it is source-level, not flags.
+> - EZ LCD: the exe's wrapper (`lgLcdConnectContextExW`, `CEzLcdPage : CLCDManager`, virtual `CEzLcd`) is the Logitech G-series LCD SDK 3.x one (EX API); the g15ping fork is the older 1.x wrapper (no Ex API). No archive of the 3.x wrapper could be obtained (Logitech removed the LGS downloads), so the 4 differing functions stay.
+> - CRT: `libcmt` of KB971090 (identical to KB2538218's code; the SP1/RTM `libcmt` differs in 62 objects, and the exe agrees with KB971090 in 68 of 84 functions there against 26). The remaining differing names are mostly pairing noise (`_invoke_watson` exists twice in `invarg.obj`, the exe address is paired to both) plus `output.obj`/`open.obj` internals.
 
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
