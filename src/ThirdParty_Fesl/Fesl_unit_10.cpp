@@ -101,7 +101,7 @@ TransactorImpl::~TransactorImpl() throw()
     FUN_00420D60(&list);
 }
 
-#include "Fesl/FeslDate.h"
+#include "Fesl/FeslDateTime.h"
 #include "dao_vc8_intrin.h"
 
 // The four unnamed base/derived pairs have no RTTI names. Their deleting
@@ -126,7 +126,7 @@ struct Links
     Links *prev;
 };
 
-template <class Value> struct Node : Links
+template <class Value> struct FeslListNode : Links
 {
     Value value;
 };
@@ -140,19 +140,6 @@ class FeslContext
 };
 
 void __stdcall FUN_0041CEC0(void *p, int size);
-
-namespace Fesl
-{
-
-class FeslDateTime : public FeslDate
-{
-  public:
-    __forceinline ~FeslDateTime() throw()
-    {
-    }
-    unsigned char unk8, unk9, unkA;
-};
-} // namespace Fesl
 
 typedef FeslContext *(__thiscall *ContextGetter)(void *);
 typedef void *(__thiscall *ServiceGetter)(void *);
@@ -188,7 +175,7 @@ template <class Value> struct List
         Links *it = head.next;
         while (it != &head)
         {
-            Node<Value> *node = static_cast<Node<Value> *>(it);
+            FeslListNode<Value> *node = static_cast<FeslListNode<Value> *>(it);
             it = it->next;
             node->value.Value::~Value();
             Deallocate(&allocator, node, sizeof(*node));
