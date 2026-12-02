@@ -1,13 +1,5 @@
 #include "EclipseGFxImageLoader.h"
-
-namespace GUI
-{
-class ScaleformManager
-{
-  public:
-    GImageInfoBase *LoadImage(const char *purl);
-};
-} // namespace GUI
+#include "GUI/ScaleformManager.h"
 
 extern GUI::ScaleformManager *g_scaleformManager;
 

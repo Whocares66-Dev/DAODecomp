@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
 
 namespace Messages
 {
@@ -47,4 +48,12 @@ class GFxValueDataStream : public Messages::DataStream
         unsigned int unk0C;
     };
 };
+} // namespace Messages
+
+namespace Messages
+{
+class Message;
+// 0x00524D40: the message named name (the "Message" suffix added when missing), read from the
+// count GFxValues at values
+Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count);
 } // namespace Messages

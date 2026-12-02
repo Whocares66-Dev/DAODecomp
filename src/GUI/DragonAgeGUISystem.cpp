@@ -742,12 +742,10 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideCraftingGUIMessage(const ::HideC
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToGuiWithFollowerMessage(
     const ::GUI::GoToGuiWithFollowerMessage &message_)
 {
-    void *message = (void *)&message_;
-    int *m = (int *)message;
-    if (g_clientExoApp->GetParty()->IsInPartyPool(m[8]))
+    if (g_clientExoApp->GetParty()->IsInPartyPool(message_.unk20))
     {
-        SetFollowerForGui(m[8]);
-        Messages::Send(&SetFullScreenGUIMessage(*(ECBase::ECString *)((char *)message + 4)), this);
+        SetFollowerForGui(message_.unk20);
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
     }
     return true;
 }

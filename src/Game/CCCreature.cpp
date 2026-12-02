@@ -810,8 +810,8 @@ bool CCCreature::OnAttachPointEvent(void *event)
     static int s_syncAlignAttachPointEnabled = 1;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
     {
-        bool flag = *(int *)event == 0x25;
-        const wchar_t *str = *(const wchar_t **)((char *)event + 0x1c);
+        bool flag = static_cast<AnimEvent *>(event)->type == 0x25;
+        const wchar_t *str = static_cast<AnimEvent *>(event)->value;
         ECBase::ECString s(str);
         float f = ((ECBase::ECString *)&s)->WideToFloat();
         float zero = 0.0f;
@@ -2377,13 +2377,13 @@ int CCCreature::HasRangedWeapon()
     if (ForScript_IsHumanoid())
     {
         void *eq = equipment.Get();
-        void *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
+        CCItem *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
         if (item != 0)
         {
             int rank = result;
             if (g_rules != 0)
             {
-                g_rules->GetInt(6, *(unsigned short *)((char *)item + 0x464), 0x12a02374, &rank);
+                g_rules->GetInt(6, item->baseItemRow, 0x12a02374, &rank);
                 if (rank == 6)
                     result = result + 1;
                 else if (rank == 5)
@@ -3001,12 +3001,12 @@ bool CCCreature::CanCorpseDecay()
 // FUNCTION: 0x006A3B90
 void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
 {
-    if (*(unsigned int *)((char *)effect + 0x44) != 0)
+    if (static_cast<CGameEffect *>(effect)->abilityId != 0)
     {
         CastRecord *record = GetCastRecord();
         if (record != 0)
         {
-            record->ability = *(int *)((char *)effect + 0x44);
+            record->ability = static_cast<CGameEffect *>(effect)->abilityId;
             record->targetId = (unsigned int)effect->GetObject(1);
         }
     }
@@ -3836,20 +3836,21 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
 // FUNCTION: 0x006A6080
 void CCCreature::RaiseAttackImpact(void *swing, void *impact)
 {
-    if (swing == 0 || impact == 0 || *(int *)impact == 0)
+    AttackRecord *rec = static_cast<AttackRecord *>(impact);
+    if (swing == 0 || impact == 0 || rec->result == 0)
         return;
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
     ev->type = ScriptConst::EVENT_TYPE_ATTACK_IMPACT;
     ev->creator = id;
     ev->SetObject(0, id);
-    ev->SetObject(1, *(int *)((char *)impact + 4));
-    ev->target = *(unsigned int *)((char *)impact + 4);
-    ev->SetInteger(0, *(int *)impact);
-    ev->SetInteger(1, *(int *)((char *)impact + 8));
+    ev->SetObject(1, rec->targetId);
+    ev->target = rec->targetId;
+    ev->SetInteger(0, rec->result);
+    ev->SetInteger(1, rec->effectId);
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
                                                 (int)ev);
-    if (*(int *)impact == 0 || *(int *)impact == 3)
+    if (rec->result == 0 || rec->result == 3)
         return;
     Equipment *eq = equipment.Get();
     CCItem *pc = eq->slots.ItemIn(0xd);
@@ -3861,13 +3862,13 @@ void CCCreature::RaiseAttackImpact(void *swing, void *impact)
     }
     if (pc != 0)
         pc->QueueOnHitEvents((unsigned int)impact, CGameObject_data.Get());
-    CCCreature *other = g_clientExoApp->GetCreatureById(*(unsigned int *)((char *)impact + 4));
+    CCCreature *other = g_clientExoApp->GetCreatureById(rec->targetId);
     if (other != 0)
     {
         Equipment *oq = other->equipment.Get();
         CCItem *pc2 = oq->slots.ItemIn(4);
         if (pc2 != 0)
-            pc2->QueueOnHitEvents((unsigned int)impact, *(unsigned int *)((char *)impact + 4));
+            pc2->QueueOnHitEvents((unsigned int)impact, rec->targetId);
     }
 }
 
@@ -4588,14 +4589,14 @@ float CCCreature::GetWeaponCombatRating(int hand)
     void *mainHand;
     void *offHand;
     GetHandItems(&mainHand, &offHand);
-    void *pItem;
+    CCItem *pItem;
     if (hand == 1)
         pItem = g_clientExoApp->GetItemById((unsigned int)mainHand);
     else
         pItem = g_clientExoApp->GetItemById((unsigned int)offHand);
     if (pItem != 0)
     {
-        g_rules->GetFloat(6, (unsigned int)*(unsigned short *)((char *)pItem + 0x464), 0xa2ce7725, &rating);
+        g_rules->GetFloat(6, (unsigned int)pItem->baseItemRow, 0xa2ce7725, &rating);
     }
     return rating;
 }
@@ -4608,7 +4609,7 @@ int CCCreature::GetWeaponBaseDamage(int hand)
     void *mainHand;
     void *offHand;
     GetHandItems(&mainHand, &offHand);
-    void *pvVar2;
+    CCItem *pvVar2;
     if (hand == 1)
     {
         pvVar2 = g_clientExoApp->GetItemById((unsigned int)mainHand);
@@ -4619,7 +4620,7 @@ int CCCreature::GetWeaponBaseDamage(int hand)
     }
     if (pvVar2 != 0)
     {
-        unsigned short row = *(unsigned short *)((char *)pvVar2 + 0x464);
+        unsigned short row = pvVar2->baseItemRow;
         bool bVar1 = g_rules->GetInt(6, row, 0x3f1a84f6, &result);
         if (!bVar1)
         {
@@ -4664,7 +4665,7 @@ float CCCreature::GetHandWeaponArmourPenetration(void *target, int hand)
     void *offHand;
     void *mainHand;
     GetHandItems(&mainHand, &offHand);
-    void *item;
+    CCItem *item;
     if (hand == 1)
     {
         item = g_clientExoApp->GetItemById((unsigned int)mainHand);
@@ -4676,7 +4677,7 @@ float CCCreature::GetHandWeaponArmourPenetration(void *target, int hand)
     if (item != 0)
     {
         float v = 0.0f;
-        g_rules->GetFloat(6, *(unsigned short *)((char *)item + 0x464), 0x16731bcd, &v);
+        g_rules->GetFloat(6, item->baseItemRow, 0x16731bcd, &v);
         double d = (double)v + 0.0;
         result = (float)d;
     }
@@ -5434,7 +5435,7 @@ bool CCCreature::BuildFootDownSoundKey(void *event, void *key)
     int st = movementController.state;
     soundMovementState = (unsigned char)st;
     int found = 0;
-    wchar_t *text = *(wchar_t **)((char *)event + 0x1c);
+    wchar_t *text = (wchar_t *)static_cast<AnimEvent *>(event)->value;
     ECBase::ECString s(text);
     if (s.Find(L"|Scuff", 0) != -1)
         found = 1;
@@ -5989,7 +5990,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             result = LoadTemplate(&templateRes, false, 0);
             if (result != 0)
             {
-                if (CResRef(*(CResRef *)((char *)templateReader + 0x68)).IsNotEqual(&templateRes) != 0)
+                if (CResRef(*(CResRef *)&templateReader->ref68).IsNotEqual(&templateRes) != 0)
                     result = ReadFields(templateReader, arg2, 2);
             }
         }
@@ -8293,7 +8294,7 @@ void CCCreature::OnPositionChanged(void *oldPos, int flag)
     {
         if (room != 0)
         {
-            state.placed = (*(int *)((char *)room + 0x100) == 1);
+            state.placed = (room->seenState == 1);
         }
         state.creatureId = CGameObject_data.Get();
         if (g_clientExoApp->GetControlledCreatureId() == state.creatureId && area->exploredMap != 0)

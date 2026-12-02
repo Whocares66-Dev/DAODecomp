@@ -1,6 +1,6 @@
 #include "MinimapRefreshOperation.h"
 
-__declspec(align(16)) struct Vec4f
+__declspec(align(16)) struct MinimapClipVec
 {
     float x;
     float y;
@@ -50,7 +50,7 @@ inline __declspec(noinline) bool ExploredAreaMap::IsCellExplored(const int *cell
 void MinimapRefreshOperation::Execute()
 {
     int cell[2];
-    Vec4f clip;
+    MinimapClipVec clip;
 
     guiMap->SetBrushScale(brushScale);
     guiMap->BeginMaskRender(true);
