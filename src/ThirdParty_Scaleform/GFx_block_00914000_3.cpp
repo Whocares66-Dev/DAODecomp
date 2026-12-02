@@ -319,16 +319,6 @@ GFxMovieRoot *GFxMovieDefImpl::CreateInstance(bool advance)
     return root;
 }
 
-// From src/ThirdParty_Scaleform/0x00917DE0_FUN_00917DE0.cpp
-// FUNCTION: 0x00917DE0
-unsigned __fastcall FUN_00917DE0(unsigned char *p)
-{
-    unsigned value = *(unsigned *)(p + 0x2c) ^ *(unsigned *)(p + 0x28) ^ *(unsigned *)(p + 0x24) ^
-                     *(unsigned *)(p + 0x20) ^ *(unsigned *)(p + 0x1c) ^ *(unsigned *)(p + 0x18) ^
-                     *(unsigned *)(p + 0x14) ^ *(unsigned *)(p + 0x10);
-    return (value >> 7) ^ value;
-}
-
 // From src/ThirdParty_Scaleform/0x00917E00_FUN_00917E00.cpp
 // FUNCTION: 0x00917E00
 int Unnamed_00917E00::FUN_00917E00(const Unnamed_00917E00 &other)

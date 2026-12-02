@@ -5640,3 +5640,7 @@ template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunct
 // FUNCTION: 0x00939120 GASGlobalContext::FindRegisteredClass
 // FUNCTION: 0x0096B440 GASPagedStack<GASValue,32>::GASPagedStack<GASValue,32>
 // FUNCTION: 0x0096BCD0 GASPagedStack<GPtr<GASFunctionObject>,32>::~GASPagedStack<GPtr<GASFunctionObject>,32>
+
+// FUNCTION: 0x00922D40 std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::operator=
+// FUNCTION: 0x00930AF0 GASGlobalContext::EscapePath
+// FUNCTION: 0x00939190 GASGlobalContext::UnregisterAllClasses

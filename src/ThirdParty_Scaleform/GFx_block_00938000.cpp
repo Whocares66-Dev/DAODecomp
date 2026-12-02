@@ -151,16 +151,6 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
 // FUNCTION: 0x00938700 GASStringHash<GASMember>::find_CaseInsensitive
 template GASStringHash<GASMember>::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &);
 
-// From src/ThirdParty_Scaleform/0x00939190_FUN_00939190.cpp
-// FUNCTION: 0x00939190
-void UnknownOwner::FUN_00939190()
-{
-    unsigned *p = value;
-    if (p != 0 && *p > 0)
-        return;
-    reinterpret_cast<UnknownOwner *>(reinterpret_cast<char *>(this) + 0x274)->FUN_00936340(0);
-}
-
 // From src/ThirdParty_Scaleform/0x0093BD20_FUN_0093BD20.cpp
 // FUNCTION: 0x0093BD20
 void Scaleform930::FUN_0093BD20(int a, int b, int c)

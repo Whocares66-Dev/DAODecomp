@@ -94,3 +94,5 @@ GFxResourceLib::~GFxResourceLib()
         pWeakLib->Release();
     }
 }
+
+// FUNCTION: 0x0090B3D0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::clear

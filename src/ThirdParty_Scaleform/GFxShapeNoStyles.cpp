@@ -191,3 +191,6 @@ const UByte *GFxShapeNoStyles::vf16() const
 GFxShapeNoStyles::~GFxShapeNoStyles()
 {
 }
+
+// FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
+// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip

@@ -30,22 +30,3 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(void *param)
     jpeg_CreateCompress(&CInfo, 0x3e, 0x168);
     FUN_0090AEB0(&CInfo, param);
 }
-
-// From src/ThirdParty_Scaleform/0x0090B3D0_FUN_0090B3D0.cpp
-// FUNCTION: 0x0090B3D0
-void __fastcall FUN_0090B3D0(Table **self)
-{
-    if (*self != 0)
-    {
-        unsigned i = 0;
-        unsigned n = (*self)->count;
-        do
-        {
-            if ((*self)->entries[i].key != -2)
-                (*self)->entries[i].key = -2;
-            i = i + 1;
-        } while (i <= n);
-        GMemory::Free(*self);
-        *self = 0;
-    }
-}

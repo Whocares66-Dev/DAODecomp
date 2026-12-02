@@ -209,3 +209,5 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 
     return false;
 }
+
+// FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag

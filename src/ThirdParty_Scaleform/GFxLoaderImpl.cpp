@@ -514,3 +514,5 @@ GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
         pSharedState->SetTextKeyMap(GPtr<GFxTextKeyMap>(*(new GFxTextKeyMap)->InitWindowsKeyMap()));
     }
 }
+
+// FUNCTION: 0x009131C0 GFxResourceLib::BindHandle::~BindHandle

@@ -1005,3 +1005,6 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bi
 // FUNCTION: 0x00918730 std::garray<GPtr<GFxMovieDefImpl> >::resize_impl
 // FUNCTION: 0x0091A770 GFxMovieDataDef::TranslateFrameString
 // FUNCTION: 0x0091B6B0 GFxMovieDataDef::DefBindingData::~DefBindingData
+
+// FUNCTION: 0x00917DE0 GFxMovieDefBindStates::GetHashCode
+// FUNCTION: 0x00918270 GFxLoadProcess::ReportProgress
