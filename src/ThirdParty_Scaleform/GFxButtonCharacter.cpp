@@ -5,6 +5,7 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxMovieDef.h"
+#include "gfx/GFxRectangle.h"
 
 // Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53,
 // GetASObject). Returns pDef at +0x98
@@ -119,6 +120,20 @@ UInt32 GFxButtonCharacter::GetStandardMemberBitMask() const
                   (1 << M_enabled) | (1 << M_trackAsMenu) | (1 << M_tabEnabled) | (1 << M_tabIndex) |
                   (1 << M_useHandCursor) | (1 << M_quality) | (1 << M_highquality) | (1 << M_soundbuftime) |
                   (1 << M_xmouse) | (1 << M_ymouse));
+}
+
+// The hand cursor while the button is enabled and its useHandCursor is true.
+// FUNCTION: 0x00970420
+UInt GFxButtonCharacter::GetCursorType() const
+{
+    const GASEnvironment *penv = GetASEnvironment();
+    GASValue useHand;
+    if (penv && GetEnabled() &&
+        const_cast<GFxButtonCharacter *>(this)->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_useHandCursor),
+                                                             &useHand) &&
+        useHand.ToBool(penv))
+        return GFxMouseCursorEvent::HAND;
+    return GFxMouseCursorEvent::ARROW;
 }
 
 // FUNCTION: 0x009704E0
@@ -318,6 +333,82 @@ bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) co
             if (ch->PointTestLocal(a, hitTestMask))
                 return true;
         }
+    }
+    return false;
+}
+
+// The rectangle bounds of one record's character in the given space; empty
+// when the record has no character.
+// FUNCTION: 0x00970E90
+GRectF GFxButtonCharacter::GetRectBoundsOfRecord(const Matrix &transform, UInt recordIndex) const
+{
+    GRectF bounds(0);
+    Matrix m;
+    if (RecordCharacter[recordIndex])
+    {
+        m = transform;
+        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
+        bounds = RecordCharacter[recordIndex]->GetRectBounds(m);
+    }
+    return bounds;
+}
+
+// The focus rectangle: the bounds of the first non-empty state, from the
+// hit-test shape down to up, else the whole button.
+// FUNCTION: 0x00970F40
+GRectF GFxButtonCharacter::GetFocusRect() const
+{
+    Matrix m;
+    GRectF rect;
+    rect = vf74(m, 3);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 2);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 1);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 0);
+    if (!rect.IsNull())
+        return rect;
+    return GetBounds(m);
+}
+
+// FUNCTION: 0x00971140
+bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValue *val, bool opcode) const
+{
+    if (GFxASCharacter::GetStandardMember(member, val, opcode))
+        return true;
+
+    switch (member)
+    {
+    case M_hitTestDisable:
+        if (GetASEnvironment()->CheckExtensions())
+        {
+            val->SetBool(IsHitTestDisableFlagSet());
+            return true;
+        }
+        break;
+
+    case M_scale9Grid:
+        if (GetASEnvironment()->GetVersion() >= 8)
+        {
+            if (pScale9Grid)
+            {
+                GASEnvironment *env = const_cast<GASEnvironment *>(GetASEnvironment());
+                GPtr<GASRectangleObject> rect = *new GASRectangleObject(env);
+                GASRect r(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
+                          TwipsToPixels(pScale9Grid->x + pScale9Grid->w),
+                          TwipsToPixels(pScale9Grid->y + pScale9Grid->h));
+                rect->SetProperties(env, r);
+                val->SetAsObject(rect);
+            }
+            else
+                val->SetUndefined();
+            return true;
+        }
+        break;
     }
     return false;
 }

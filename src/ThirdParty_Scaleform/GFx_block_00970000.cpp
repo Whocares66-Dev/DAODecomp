@@ -362,31 +362,3 @@ void GFxButtonCharacter::SwitchState(int mode2)
     next:;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00970E90_FUN_00970E90.cpp
-// FUNCTION: 0x00970E90
-Rect *__fastcall FUN_00970E90(Context *self, void *, Rect *out, const GMatrix2D *input, int index)
-{
-    out->a = 0.0f;
-    out->b = 0.0f;
-    out->c = 0.0f;
-    out->d = 0.0f;
-    GMatrix2D matrix;
-    if (self->nodes[index])
-    {
-        matrix.M_[0][0] = input->M_[0][0];
-        matrix.M_[0][1] = input->M_[0][1];
-        matrix.M_[0][2] = input->M_[0][2];
-        matrix.M_[1][0] = input->M_[1][0];
-        matrix.M_[1][1] = input->M_[1][1];
-        matrix.M_[1][2] = input->M_[1][2];
-        matrix.Prepend(self->nodes[index]->matrix);
-        Rect result;
-        Rect *bounds = self->nodes[index]->GetBounds(&result, matrix);
-        out->a = bounds->a;
-        out->b = bounds->b;
-        out->c = bounds->c;
-        out->d = bounds->d;
-    }
-    return out;
-}
