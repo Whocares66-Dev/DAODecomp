@@ -88,11 +88,16 @@ class GASArrayObject : public GASObject
 
     friend class GASRecursionGuard;
 
-    GASArrayObject(GASEnvironment *penv);
-    GASArrayObject(GASStringContext *psc);
-    ~GASArrayObject();
+    GASArrayObject(GASEnvironment *penv);                       // 0x009B8570
+    GASArrayObject(GASStringContext *psc);                      // 0x009B8600
+    GASArrayObject(GASStringContext *psc, GASObject *pprototype); // 0x009B8670
+    ~GASArrayObject(); // 0x009B86C0
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags());
+    virtual bool SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
+                           const GASPropFlags &flags = GASPropFlags());          // 0x009B6D50
+    virtual bool GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val); // 0x009B61B0
+    using GASObject::GetMember;
     virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val);
     virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
     virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const;
