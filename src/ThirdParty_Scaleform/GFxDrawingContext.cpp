@@ -90,3 +90,21 @@ void GFxDrawingContext::Display(GFxDisplayContext &context, const Matrix &matrix
         Shapes->Display(params, edgeAADisabled, NULL);
     }
 }
+
+// FUNCTION: 0x009DB870
+bool GFxDrawingContext::SameLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
+                                      GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins,
+                                      Float miterLimit) const
+{
+    if (Shapes->LineStyles.size() == 0)
+        return false;
+    if (PathPacker.GetLine() == 0)
+        return false;
+    GFxLineStyle &style = Shapes->LineStyles[Shapes->LineStyles.size() - 1];
+    if (style.HasComplexFill())
+        return false;
+    return style.GetColor().Raw == rgba && style.GetWidth() == UInt(lineWidth) && style.GetStrokeHinting() == hinting &&
+           (style.GetStyle() & GFxLineStyle::LineScaling_Mask) == UInt(scaling) &&
+           (style.GetStyle() & GFxLineStyle::LineCap_Mask) == UInt(caps) &&
+           (style.GetStyle() & GFxLineStyle::LineJoin_Mask) == UInt(joins) && style.GetMiterSize() == miterLimit;
+}
