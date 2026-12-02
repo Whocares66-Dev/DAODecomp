@@ -68,7 +68,7 @@ gives the same pattern as a function declaration.
 
 A complete restoration of GFxAction.cpp would still not make the constructor robust. The outcome depends on the
 absolute declaration count, modulo 64, at the constructor, and that count includes every declaration in every
-header. The original SDK headers declare much that ours do not, so our count matches theirs only by chance. It
+header. The original headers declared things ours do not, so our count matches theirs only by chance. It
 would be robust only if all headers were the original ones exactly, and that cannot be checked. Padding to land
 in a window is a stand-in (docs/compiler_tips.md) and would itself flip with the next header edit.
 
