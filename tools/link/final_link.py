@@ -126,6 +126,8 @@ def main():
                     help="object order: the link's own (none), the exe's object order (tu_map), plus /ORDER (tu_map+comdat)")
     ap.add_argument('--no-members', action='store_true',
                     help='keep the library members in their libraries (pulled after all our objects)')
+    ap.add_argument('--no-include', action='store_true',
+                    help='no /INCLUDE for the annotated functions (/OPT:REF drops those nothing refers to)')
     a = ap.parse_args()
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -137,9 +139,15 @@ def main():
     ctx = M.prepare(a, OUT, only_exports=set(facts['exports']), exe_vftables=False)
     export_flags, added = added_exports(ctx, facts['exports'])
     libs = L.final_library_order(ctx['libs'], ctx['syslibs'])
+    keep = []
+    if not a.no_include:
+        # the annotated functions /OPT:REF would drop: nothing of ours refers to them (the exe reaches them from
+        # vftables and data defined nowhere in our objects, or from callers not decompiled): keep them by name
+        keep = ['/INCLUDE:' + L.dao('0x%08X' % addr) for addr in sorted({f[1] for f in ctx['funcs']})
+                if L.dao('0x%08X' % addr) in ctx['defined_dao']]
     layout = LY.plan(ctx, a.order, a.jobs, OUT, None if a.no_members else libs)
     ctx['objects'] = layout['objects']
-    flags = exe_flags(facts, a.force) + ctx['alt'] + export_flags + layout['flags']
+    flags = exe_flags(facts, a.force) + keep + ctx['alt'] + export_flags + layout['flags']
     rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
     summary, unres, dups = L.link_summary(log)
     image = OUT / (NAME + '.exe')
