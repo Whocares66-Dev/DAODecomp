@@ -333,15 +333,6 @@ namespace GUI
 
 } // namespace GUI
 
-// FUNCTION: 0x007B1880
-void CharGen::ReleaseRims()
-{
-    for (unsigned i = 0; i < s_rimCount; ++i)
-    {
-        ECResMan::Manager()->ReleaseRim(static_cast<const ECBase::ECString &>(s_rimNames[i]));
-    }
-}
-
 // FUNCTION: 0x007C9C40
 void *GetFullMapScene(void)
 {
