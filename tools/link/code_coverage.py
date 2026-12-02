@@ -17,7 +17,9 @@ Where a pair's exe address comes from (all of them tried):
     as in daocheck's aux rule); our template vftables pair their slots with the exe's;
   - adjacency: a piece that runs on into the next one with no padding (assembler CRT, funclet runs) pairs the next;
   - references: an exe function with no counterpart yet whose absolute operands and call targets are exactly ours,
-    mapped to the exe (paired code and data, learned data names, the exe addresses the link bound ours to).
+    mapped to the exe (paired code and data, learned data names, the exe addresses the link bound ours to);
+  - dynamic initializers: the initializer and the atexit stub it registers pair as one unit (both identical), the
+    string literals it pushes compared by content, candidates indexed by size and operands and capped.
 A pair is identical when the instruction listings agree (Comparer.compare_at, our size: up to our next symbol, int3
 padding trimmed) and the exe's function ends there too (padding, or a known function start, follows). For a pair that
 differs, every object of ours that defines the same function is checked: does another object's copy have the exe's
@@ -372,6 +374,102 @@ class Coverage:
                                        how={'same references, one each (exe function with no counterpart)'})
         return new
 
+    # ---- dynamic initializers, paired with the atexit stub each registers ------------------------------------------
+    INIT_CAP = 8
+
+    def init_key(self, pe, img, a, size, code_map, learned):
+        """For a dynamic initializer (it ends `push <its atexit stub>; call atexit; pop ecx; ret`): (key, stub) or None.
+        The key is the size and the operands in order: the stub's own address is a marker (it pairs once the
+        initializer does), a pushed .rdata literal is its content (a string constant has no mapping, only its
+        bytes), any other operand is as in fingerprint_pass (None for a value not mapped yet: a wildcard)."""
+        ins = list(self.md.disasm(self.cmp._read(pe, a, size), a))
+        if len(ins) < 4 or [i.mnemonic for i in ins[-4:]] != ['push', 'call', 'pop', 'ret']:
+            return None
+        if not re.fullmatch(r'0x[0-9a-f]+', ins[-4].op_str):
+            return None
+        stub = int(ins[-4].op_str, 16)
+        if not img.in_text(stub):
+            return None
+        rd = img.secs.get('.rdata', (0, 0))
+        key = [size]
+        for k, i in enumerate(ins):
+            for x in re.findall(r'0x[0-9a-f]+', i.op_str):
+                x = int(x, 16)
+                if x < 0x10000 or a <= x < a + size:
+                    continue
+                if k == len(ins) - 4:
+                    key.append('stub')
+                elif i.mnemonic == 'push' and rd[0] <= x < rd[1]:
+                    key.append(('lit', self.literal(img, x)))
+                elif pe is self.cmp.exe:
+                    key.append(x)
+                else:
+                    key.append(self.to_exe(x, code_map, learned))
+        return tuple(key), stub
+
+    @staticmethod
+    def literal(img, a):
+        """The string constant at a: wide up to its 0000 terminator, else narrow up to its 00."""
+        try:
+            b = img.pe.get_data(a - img.base, 512)
+        except Exception:  # noqa: BLE001
+            return None
+        if len(b) > 1 and b[0] and not b[1]:
+            n = next((j for j in range(0, len(b) - 1, 2) if b[j:j + 2] == b'\x00\x00'), len(b))
+            return b[:n]
+        n = b.find(b'\x00')
+        return b[:n if n >= 0 else len(b)]
+
+    def initializer_pass(self, ann_at, results, learned, status_of, queue):
+        """Pair the initializers fingerprint_pass cannot (its atexit stub address and string literals have no mapping)
+        by size, the operands as in init_key and the stub's identical bytes: the initializer and the stub it
+        registers are one unit. Candidates per key are capped, and a key with unmapped operands must be unique."""
+        code_map = {}
+        for (u, v), r in results.items():
+            if r['status'] == 'identical':
+                code_map[u] = v if code_map.get(u, v) == v else None
+        code_map.update(ann_at)
+        done_exe = {v for (u, v), r in results.items() if r['status'] == 'identical'} | {
+            v for v, st in status_of.items() if st == 'identical'}
+        paired = {u for (u, v), r in results.items() if r['status'] == 'identical'} | set(ann_at)
+        index = defaultdict(list)
+        for a in self.exe_ranges:
+            if a in done_exe or not self.exe.in_text(a):
+                continue
+            n = daodb.extent(a)
+            if n and n <= 512:
+                got = self.init_key(self.cmp.exe, self.exe, a, n, code_map, learned)
+                if got:
+                    index[got[0]].append((a, got[1]))
+        new = 0
+        for u in self.starts:
+            if u in paired or not any(x.startswith(('??__E', '_$E', '$E')) for x in self.names[u]):
+                continue
+            size = self.our_size(u)
+            got = self.init_key(self.cmp.ours, self.ours, u, size, code_map, learned) if 0 < size <= 512 else None
+            if not got:
+                continue
+            key, stub = got
+            cands = index.get(key, [])
+            if not cands or len(cands) > self.INIT_CAP:
+                continue
+            ssize = self.our_size(stub)
+            hits = []
+            for v, vstub in cands:
+                if (u, v) in results:
+                    continue
+                st, det = self.cmp.compare_at(u, v, size)
+                if st != 'identical' or not self.exe_ends(v, size):
+                    continue
+                st, det = self.cmp.compare_at(stub, vstub, ssize) if ssize else ('differs', '')
+                if st == 'identical' and self.exe_ends(vstub, ssize):
+                    hits.append(v)
+            if len(hits) == 1 or (hits and None not in key):
+                for v in hits:
+                    queue.append((u, v, 'dynamic initializer and its atexit stub'))
+                    new += 1
+        return new
+
     # ---- the run ----------------------------------------------------------------------------------------------
     def run(self, link_dir, manifest):
         t0 = time.time()
@@ -478,6 +576,8 @@ class Coverage:
         found = 0
         for rnd in range(4):
             new = self.fingerprint_pass(ann_at, results, learned, annotated, status_of, queue)
+            drain()
+            new += self.initializer_pass(ann_at, results, learned, status_of, queue)
             drain()
             found += new
             if not new:
