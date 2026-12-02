@@ -2,7 +2,7 @@
 
 typedef int(__thiscall *VirtualValue)(void *);
 
-struct FUN_00982E40
+struct GASFnCallObj
 {
     int pad0[6];
     int unk18;
@@ -57,7 +57,7 @@ bool __fastcall FUN_00982E20(void *self, void *, int value)
 
 // From src/ThirdParty_Scaleform/0x00982E40_FUN_00982E40.cpp
 // FUNCTION: 0x00982E40
-void FUN_00982E40::Run(int arg1, int arg2, int arg3)
+void GASFnCallObj::Run(int arg1, int arg2, int arg3)
 {
     FUN_009333D0(unk18, "Error: Null or invalid 'this' is used for a method of %s class.\n", arg1);
 }

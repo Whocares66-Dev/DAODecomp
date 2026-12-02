@@ -1,6 +1,6 @@
 #include "GASGlobalContext.h"
 
-struct Object;
+struct GASGlobalContextObject;
 
 struct Log
 {
@@ -8,58 +8,58 @@ struct Log
     int unk78;
 };
 
-struct Ref
+struct GASGlobalContextRef
 {
     char pad0[0x0c];
     int refs;
 };
 
-struct State
+struct GASGlobalContextState
 {
-    Object *unk0;
-    Object *unk4;
+    GASGlobalContextObject *unk0;
+    GASGlobalContextObject *unk4;
     unsigned char unk8;
 };
 
-void __fastcall FUN_00980BF0(State *);
+void __fastcall FUN_00980BF0(GASGlobalContextState *);
 
-struct Value
+struct GASGlobalContextValue
 {
     unsigned char tag;
     int data[3];
 
-    State *FUN_00983020(State *, Log *);
-    Object *FUN_00983120(Log *);
+    GASGlobalContextState *FUN_00983020(GASGlobalContextState *, Log *);
+    GASGlobalContextObject *FUN_00983120(Log *);
     void FUN_00983360();
 };
 
 struct X
 {
-    Ref *ref;
-    Ref **FUN_00980830(Ref **, const char *);
+    GASGlobalContextRef *ref;
+    GASGlobalContextRef **FUN_00980830(GASGlobalContextRef **, const char *);
 };
 
-struct Entry
+struct GASGlobalContextEntry
 {
     int next;
     X key;
-    Value value;
+    GASGlobalContextValue value;
 };
 
 struct Table
 {
     unsigned count;
     unsigned mask;
-    Entry entries[1];
+    GASGlobalContextEntry entries[1];
 };
 
 struct Hash
 {
     Table *table;
 
-    __forceinline Entry *GetEntry(unsigned index) const
+    __forceinline GASGlobalContextEntry *GetEntry(unsigned index) const
     {
-        return (Entry *)((char *)table + index * sizeof(Entry));
+        return (GASGlobalContextEntry *)((char *)table + index * sizeof(GASGlobalContextEntry));
     }
 };
 
@@ -72,7 +72,7 @@ struct Iterator
     {
     }
 
-    __forceinline Entry *GetEntry() const
+    __forceinline GASGlobalContextEntry *GetEntry() const
     {
         return hash->GetEntry(index);
     }
@@ -98,7 +98,7 @@ __forceinline Iterator Begin(Hash *hash)
 
     unsigned mask = table->mask;
     unsigned index = 0;
-    Entry *entry = table->entries;
+    GASGlobalContextEntry *entry = table->entries;
     do
     {
         if (entry->next != -2)
@@ -109,7 +109,7 @@ __forceinline Iterator Begin(Hash *hash)
     return Iterator(hash, index);
 }
 
-struct Context
+struct GASGlobalContextContext
 {
     char pad0[0x18];
     Hash hash;
@@ -130,25 +130,25 @@ struct VirtualObject
     virtual void vf28();
     virtual void vf2C();
     virtual void vf30();
-    virtual bool GetMember(int *, int *, Value *);
+    virtual bool GetMember(int *, int *, GASGlobalContextValue *);
 };
 
-struct Object
+struct GASGlobalContextObject
 {
     char pad0[0x10];
     VirtualObject base;
 };
 
-struct Owner
+struct GASGlobalContextOwner
 {
     char pad0[0xa4];
-    Ref *fallback;
+    GASGlobalContextRef *fallback;
     char padA8[0x74];
     int unk11C;
     char pad120[0x170];
-    Context *context;
+    GASGlobalContextContext *context;
 
-    Ref **FindClassName(Ref **, Log *, VirtualObject *);
+    GASGlobalContextRef **FindClassName(GASGlobalContextRef **, Log *, VirtualObject *);
 };
 
 // Finds the key for an object, appending ".prototype" when its prototype
@@ -182,12 +182,12 @@ GASGlobalContext::~GASGlobalContext() throw()
 
 // From src/ThirdParty_Scaleform/0x00935D10_FUN_00935D10.cpp
 // FUNCTION: 0x00935D10
-Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
+GASGlobalContextRef **GASGlobalContextOwner::FindClassName(GASGlobalContextRef **out, Log *log, VirtualObject *input)
 {
     unsigned flags = 0;
     if (input)
     {
-        Object *object;
+        GASGlobalContextObject *object;
         int type = input->GetType();
         switch (type)
         {
@@ -197,11 +197,11 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
         case 5: {
             VirtualObject *base = (VirtualObject *)((char *)input - 0x6c);
             typedef void *(__thiscall * GetObject)(VirtualObject *);
-            object = (Object *)((GetObject)(*(void ***)base)[0x36])(base);
+            object = (GASGlobalContextObject *)((GetObject)(*(void ***)base)[0x36])(base);
             break;
         }
         default:
-            object = (Object *)((char *)input - 0x10);
+            object = (GASGlobalContextObject *)((char *)input - 0x10);
         }
 
         Iterator first = Begin(&context->hash);
@@ -209,11 +209,11 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
         while (!it.IsEnd())
         {
             X *key = (X *)((char *)it.GetEntry() + 0x0c);
-            Value *value = (Value *)((char *)it.GetEntry() + 0x10);
+            GASGlobalContextValue *value = (GASGlobalContextValue *)((char *)it.GetEntry() + 0x10);
             int objectType = object->base.GetType();
             if (objectType == 0x17)
             {
-                State state;
+                GASGlobalContextState state;
                 bool equal = (value->tag == 8 || value->tag == 11) &&
                              (flags |= 1, value->FUN_00983020(&state, log)->unk0 == object);
                 if (flags & 1)
@@ -223,7 +223,7 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
                 }
                 if (equal)
                 {
-                    Ref *ref = key->ref;
+                    GASGlobalContextRef *ref = key->ref;
                     *out = ref;
                     ++ref->refs;
                     return out;
@@ -233,7 +233,7 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
             {
                 if (value->tag == 6 && value->FUN_00983120(log) == object)
                 {
-                    Ref *ref = key->ref;
+                    GASGlobalContextRef *ref = key->ref;
                     *out = ref;
                     ++ref->refs;
                     return out;
@@ -241,9 +241,9 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
 
                 if ((value->tag == 8 || value->tag == 11))
                 {
-                    State state;
+                    GASGlobalContextState state;
                     value->FUN_00983020(&state, log);
-                    Value result;
+                    GASGlobalContextValue result;
                     result.tag = 0;
                     VirtualObject *base = (VirtualObject *)((char *)state.unk0 + 0x10);
                     bool found = base->GetMember(&log->unk78, &unk11C, &result);
@@ -263,7 +263,7 @@ Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
             it.FUN_00933AC0();
         }
     }
-    Ref *ref = fallback;
+    GASGlobalContextRef *ref = fallback;
     *out = ref;
     ++ref->refs;
     return out;

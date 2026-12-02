@@ -21,7 +21,7 @@ bool __cdecl FUN_0094EFC0(int, void *, void *);
 
 typedef GFxLoadVarsTask::Ref Ref;
 typedef GFxLoadVarsTask::Owner Owner;
-struct Holder
+struct GFxLoadVarsTaskHolder
 {
     Ref *p;
 };
@@ -67,7 +67,7 @@ void GFxLoadVarsTask::Execute()
     InterlockedExchangeAdd(&args.a->count, 1);
     args.b = unk1C;
     InterlockedExchangeAdd(&args.b->count, 1);
-    Holder c;
+    GFxLoadVarsTaskHolder c;
     FUN_0090F280((int **)&c.p);
     reinterpret_cast<LoadStateContext *>(unk18)->FUN_0091DDC0(&c, &args.flags);
     const char *filename = c.p->data;

@@ -21,7 +21,7 @@ struct Key
     char *value;
 };
 
-struct FUN_0090DA20_Type
+struct GFxImageFileKeyInterfaceType
 {
     char *value;
     bool Compare(const Key &other) const;
@@ -30,7 +30,8 @@ struct FUN_0090DA20_Type
 __forceinline int CompareKeys(int a, int *b)
 {
     if (*(int *)(a + 0x10) == *(int *)((char *)b + 0x10) && *(int *)(a + 0x14) == *(int *)((char *)b + 0x14) &&
-        ((FUN_0090DA20_Type *)(*(int *)(a + 0x18) + 0x18))->Compare(*(Key *)(*(int *)((char *)b + 0x18) + 0x18)))
+        ((GFxImageFileKeyInterfaceType *)(*(int *)(a + 0x18) + 0x18))
+            ->Compare(*(Key *)(*(int *)((char *)b + 0x18) + 0x18)))
         return 1;
     return 0;
 }

@@ -1,5 +1,5 @@
 
-struct RefObj
+struct GASArrayObjectRefObj
 {
     char pad[12];
     int refs;
@@ -7,7 +7,7 @@ struct RefObj
 };
 struct Text
 {
-    RefObj *ref;
+    GASArrayObjectRefObj *ref;
 };
 struct GASValue
 {
@@ -18,7 +18,7 @@ struct GASValue
     void FUN_00983360();
     Text *FUN_00983980(Text *, void *, int, GASValue *);
 };
-struct State
+struct GASArrayObjectState
 {
     char pad[0x18];
     void *context;
@@ -35,40 +35,40 @@ struct Interface
 };
 // Converts each argument to a reference and passes it to the interface.
 
-class Ref
+class GASArrayObjectRef
 {
   public:
     unsigned char type;
     double FUN_00983A20(int *);
     void FUN_00983360();
-    void FUN_00983480(Ref *);
+    void FUN_00983480(GASArrayObjectRef *);
 };
 class GASObject
 {
   public:
-    bool FUN_0099AE60(int, GASObject *, Ref *);
+    bool FUN_0099AE60(int, GASObject *, GASArrayObjectRef *);
     char pad0[0x10];
     Interface iface;
     char pad14[0x10];
-    Ref **unk24;
+    GASArrayObjectRef **unk24;
     int unk28;
 };
 class GASArrayObject : public GASObject
 {
   public:
-    void InitArray(State *args);
-    bool FUN_009B61B0(int, Ref *, Ref *);
+    void InitArray(GASArrayObjectState *args);
+    bool FUN_009B61B0(int, GASArrayObjectRef *, GASArrayObjectRef *);
 };
 // Reads an indexed array value or delegates to the base object.
 
 // From src/ThirdParty_Scaleform/0x009B5E20_FUN_009B5E20.cpp
 // FUNCTION: 0x009B5E20
-void GASArrayObject::InitArray(State *args)
+void GASArrayObject::InitArray(GASArrayObjectState *args)
 {
     GASValue value;
     value.type = 0;
     Text text;
-    State *state = args;
+    GASArrayObjectState *state = args;
     bool flag;
     for (int i = 0; i < state->count; ++i)
     {
@@ -78,7 +78,7 @@ void GASArrayObject::InitArray(State *args)
         value.unk4 = i;
         flag = false;
         iface.f4(state->context, value.FUN_00983980(&text, state->context, -1, state->FUN_00983430(i)), &flag);
-        RefObj *ref = text.ref;
+        GASArrayObjectRefObj *ref = text.ref;
         ref->refs += -1;
         if (ref->refs == 0)
             ref->FUN_009802B0();
@@ -89,7 +89,7 @@ void GASArrayObject::InitArray(State *args)
 
 // From src/ThirdParty_Scaleform/0x009B61B0_FUN_009B61B0.cpp
 // FUNCTION: 0x009B61B0
-bool GASArrayObject::FUN_009B61B0(int context, Ref *key, Ref *out)
+bool GASArrayObject::FUN_009B61B0(int context, GASArrayObjectRef *key, GASArrayObjectRef *out)
 {
     if (key->type == 3 || key->type == 4)
     {

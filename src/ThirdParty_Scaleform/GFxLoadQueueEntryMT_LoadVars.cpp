@@ -2,16 +2,16 @@
 #include "GRefCountAlloc.h"
 #include "GFxLoadQueueEntryMT_LoadVars.h"
 
-struct RCPtr
+struct GFxLoadQueueEntryMTLoadVarsRCPtr
 {
     int *p;
 };
 
 int **__fastcall FUN_0090F280(int **);
 
-struct ScaleformObject
+struct GFxLoadQueueEntryMTLoadVarsScaleformObject
 {
-    bool FUN_0094F7C0(RCPtr *, int *, unsigned char *);
+    bool FUN_0094F7C0(GFxLoadQueueEntryMTLoadVarsRCPtr *, int *, unsigned char *);
 };
 
 void FUN_00955E30();
@@ -65,11 +65,11 @@ GFxLoadQueueEntryMT_LoadVars *GFxLoadQueueEntryMT_LoadVars::vfunction1(unsigned 
 // FUNCTION: 0x00956590
 bool GFxLoadQueueEntryMT_LoadVars::Run()
 {
-    RCPtr source;
+    GFxLoadQueueEntryMTLoadVarsRCPtr source;
     int value;
     unsigned char flag;
     FUN_0090F280(&source.p);
-    ScaleformObject *object = (ScaleformObject *)task.p;
+    GFxLoadQueueEntryMTLoadVarsScaleformObject *object = (GFxLoadQueueEntryMTLoadVarsScaleformObject *)task.p;
     if (!object->FUN_0094F7C0(&source, &value, &flag))
     {
         int *p = source.p;
@@ -79,7 +79,8 @@ bool GFxLoadQueueEntryMT_LoadVars::Run()
     }
     if (!flag && ((GASValue *)((char *)request + 0x2c))->type == 6)
         ((GASValue *)((char *)request + 0x2c))->FUN_00983360();
-    ((void(__thiscall *)(void *, void *, void *, RCPtr *, int))FUN_00955E30)(root, request, states.p, &source, value);
+    ((void(__thiscall *)(void *, void *, void *, GFxLoadQueueEntryMTLoadVarsRCPtr *, int))FUN_00955E30)(
+        root, request, states.p, &source, value);
     int *p = source.p;
     if (!(InterlockedExchangeAdd((LONG *)(p + 2), -1) - 1))
         GMemory::Free(p);
