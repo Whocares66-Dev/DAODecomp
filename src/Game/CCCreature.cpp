@@ -398,12 +398,6 @@ struct ScopedVisualEffectParams
     }
 };
 
-// inline here, as in the exe (out of line copy 0x0069F740 for the callers that
-// call it)
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 __forceinline float TiltAbs(float v)
 {
     return fabsf(v);

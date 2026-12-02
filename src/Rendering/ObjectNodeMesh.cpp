@@ -31,10 +31,6 @@
 #include <new>
 #include <xmmintrin.h>
 
-inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh()
-{
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_emptyString;

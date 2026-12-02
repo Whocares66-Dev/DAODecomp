@@ -1,6 +1,7 @@
 #include "Math/CollisionOutputParameter.h"
 
 // From src/Core/0x00538140_Math_CollisionOutputParameter_operator.cpp
+// FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
 // FUNCTION: 0x00538140
 void *Math::CollisionOutputParameter::operator=(void *src)
 {
@@ -68,9 +69,3 @@ Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     physicsActor = s->physicsActor;
 }
 
-// From
-// src/Core/0x0069F740_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
-// FUNCTION: 0x0069F740
-Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}

@@ -27,11 +27,6 @@ __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-// The constructor and destructor are inline in the exe's callers.
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
 {
     pointX = 0.0f;

@@ -68,6 +68,10 @@
 #include <math.h>
 #include <intrin.h>
 
+// FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
+// FUNCTION: 0x00542C60 Graphics::IRenderable::~IRenderable
+// FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
+// FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
 // FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
 template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
 
@@ -437,20 +441,6 @@ static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
 }
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-inline GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor()
-{
-}
-
-inline Graphics::IAnimatable::~IAnimatable()
-{
-}
-inline Graphics::IRenderable::~IRenderable()
-{
-}
-inline FacialAnimation::IFaceAnimatable::~IFaceAnimatable()
-{
-}
 
 // From
 // src/Rendering/0x00542660_GraphicsStructures_Object_FindMaterialInstanceFromRoot.cpp

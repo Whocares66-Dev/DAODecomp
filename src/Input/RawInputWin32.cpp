@@ -51,6 +51,7 @@ __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
     return game->platform;
 }
 
+// FUNCTION: 0x0087DD90 ECInput::IRawInput::~IRawInput
 // FUNCTION: 0x00413840
 void ECInput::RawInputWin32::SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
 {

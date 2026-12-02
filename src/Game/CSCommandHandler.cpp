@@ -90,6 +90,7 @@ void Command::SetSequence(unsigned short s)
     sequence = s;
 }
 
+// FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 // FUNCTION: 0x00742190
 int CSCommandHandler::End(void *object, void *command, int result, int extra)
 {

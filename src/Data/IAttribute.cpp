@@ -42,12 +42,6 @@ extern int g_nullAttribute;
 }
 
 
-// From src/Data/0x00401D80_SmartData_IAttribute_IAttribute.cpp
-// FUNCTION: 0x00401D80
-SmartData::IAttribute::~IAttribute()
-{
-}
-
 // From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
 // FUNCTION: 0x00403500
 void *SmartData::IAttribute::GetMemberName(unsigned int key)

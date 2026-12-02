@@ -63,10 +63,6 @@ struct ParserFactory
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
-inline Graphics::IAnimatableNode::~IAnimatableNode()
-{
-}
-
 template <> std::wstring &std::wstring::operator=(const std::wstring &);
 
 template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);

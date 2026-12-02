@@ -211,13 +211,6 @@ template <> std::list<unsigned int>::~list() throw();
 template <> __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
 template <> __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
 template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-inline EffectsHolder::~EffectsHolder()
-{
-}
-inline SEffectsHolder::~SEffectsHolder()
-{
-}
-
 template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
