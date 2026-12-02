@@ -167,6 +167,22 @@ void GASMouseCtorFunction::RemoveListener(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009C0160 GASMouseCtorFunction::GASMouseCtorFunction
+GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot)
+    : GASCFunctionObject(GASMouseProto::GlobalCtor), SetCursorTypeFunc(0)
+{
+    proot->pASMouseListener = this;
+    for (unsigned i = 0; StaticFunctionTable[i].Name; ++i)
+    {
+        SetConstMemberRaw(psc, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function),
+                          GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum |
+                              GASPropFlags::PropFlag_ReadOnly);
+    }
+    SetCursorTypeFunc = GASValue(&GASMouseCtorFunction::SetCursorType).ToFunction(0);
+}
+
+// FUNCTION: 0x009C0290 GASMouseCtorFunction::IsEmpty
+
 // Dispatches mouse listener callbacks (onMouseMove, onMouseDown, onMouseUp,
 // onMouseWheel).
 // FUNCTION: 0x009C0300
@@ -264,6 +280,50 @@ void GASMouseCtorFunction::NotifyListeners(GASEnvironment *penv, UInt mouseIndex
             }
         }
     }
+}
+
+// FUNCTION: 0x009C06A0 GASMouseCtorFunction::OnMouseMove
+void GASMouseCtorFunction::OnMouseMove(GASEnvironment *penv, UInt mouseIndex) const
+{
+    NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseMove);
+}
+
+// FUNCTION: 0x009C06C0 GASMouseCtorFunction::OnMouseDown
+void GASMouseCtorFunction::OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UInt button,
+                                       GFxASCharacter *ptarget) const
+{
+    if (ptarget)
+    {
+        GASString stringVal = ptarget->GetCharacterHandle()->GetNamePath();
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseDown, &stringVal, button);
+    }
+    else
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseDown, NULL, button);
+}
+
+// FUNCTION: 0x009C0730 GASMouseCtorFunction::OnMouseUp
+void GASMouseCtorFunction::OnMouseUp(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const
+{
+    if (ptarget)
+    {
+        GASString stringVal = ptarget->GetCharacterHandle()->GetNamePath();
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseUp, &stringVal, button);
+    }
+    else
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseUp, NULL, button);
+}
+
+// FUNCTION: 0x009C07A0 GASMouseCtorFunction::OnMouseWheel
+void GASMouseCtorFunction::OnMouseWheel(GASEnvironment *penv, UInt mouseIndex, int sdelta,
+                                        GFxASCharacter *ptarget) const
+{
+    if (ptarget)
+    {
+        GASString stringVal = ptarget->GetCharacterHandle()->GetNamePath();
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseWheel, &stringVal, 0, sdelta);
+    }
+    else
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseWheel, 0, 0, sdelta);
 }
 
 // FUNCTION: 0x00920130 TwipsToPixels<double>

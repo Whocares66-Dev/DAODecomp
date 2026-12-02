@@ -6,6 +6,7 @@ template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
 
 #include "gfx/GFxMouse.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxPoint.h"
 #include "GFxUserEventHandler.h"
 
 // The exe calls the twips conversion of a Double out of line (x * 20.0).
@@ -135,6 +136,22 @@ bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, U
     return false;
 }
 
+// FUNCTION: 0x009BF730 GASMouseCtorFunction::SetCursorType
+void GASMouseCtorFunction::SetCursorType(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    GFxMovieRoot *root = fn.Env->GetMovieRoot();
+    unsigned cursorType = 0;
+    if (fn.NArgs > 0)
+        cursorType = static_cast<unsigned>(fn.Arg(0).ToNumber(fn.Env));
+    unsigned mouseIndex = 0;
+    if (fn.NArgs >= 2)
+        mouseIndex = static_cast<unsigned>(fn.Arg(1).ToNumber(fn.Env));
+    if (!SetCursorType(root, mouseIndex, cursorType))
+        fn.Env->LogScriptWarning("Warning: no user event handler interface is "
+                                 "installed; Mouse.setCursorType failed.\n");
+}
+
 // Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y
 // [, testAll]).
 // FUNCTION: 0x009BF800
@@ -185,6 +202,25 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
     GFxASCharacter *ptopCh = proot->GetTopMostEntity(mousePos, testAll);
     if (ptopCh)
         fn.Result->SetAsCharacter(ptopCh);
+}
+
+// FUNCTION: 0x009BFA00 GASMouseCtorFunction::GetPosition
+void GASMouseCtorFunction::GetPosition(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    UInt mouseIndex = 0;
+    if (fn.NArgs > 0)
+        mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+    if (mouseIndex < proot->GetMouseCursorCount())
+    {
+        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
+        GPointF mousePos = pms->GetLastPosition();
+        GPtr<GASPointObject> pptObj = *new GASPointObject(fn.Env);
+        GASPoint pt(TwipsToPixels(floor(mousePos.x + 0.5)), TwipsToPixels(floor(mousePos.y + 0.5)));
+        pptObj->SetProperties(fn.Env, pt);
+        fn.Result->SetAsObject(pptObj.GetPtr());
+    }
 }
 
 // FUNCTION: 0x009BFD20

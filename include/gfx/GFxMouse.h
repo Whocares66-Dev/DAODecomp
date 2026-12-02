@@ -76,6 +76,7 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
     static void SetCursorType(const GASFnCall &fn);
 
     static void GetTopMostEntity(const GASFnCall &fn);
+    static void GetPosition(const GASFnCall &fn); // 0x009BFA00 (Mouse.getPosition)
 
   public:
     GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot);
