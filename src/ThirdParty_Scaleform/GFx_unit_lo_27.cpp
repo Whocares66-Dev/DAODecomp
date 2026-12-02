@@ -1,9 +1,7 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <windows.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 void __cdecl FUN_0094D0E0(void *);
 struct ArrayA
 {
@@ -63,10 +61,6 @@ GFxShapeWithStyles::~GFxShapeWithStyles() throw()
     FUN_0094D0E0(&unk4C);
 }
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Ref
 {
     int a, b;
@@ -181,41 +175,6 @@ void Owner::FUN_0094E2A0(Object *obj, Data *data, Ref **input)
     }
 }
 
-template <class T> class GPoint
-{
-  public:
-    T x, y;
-    GPoint()
-    {
-    }
-    GPoint(T a, T b) : x(a), y(b)
-    {
-    }
-};
-class GMatrix2D
-{
-  public:
-    float M00, unk4, unk8, M10, unk10, unk14;
-    void SetIdentity();
-    GMatrix2D()
-    {
-    }
-    GMatrix2D(const GMatrix2D &o)
-    {
-        *this = o;
-    }
-    GMatrix2D &operator=(const GMatrix2D &o)
-    {
-        M00 = o.M00;
-        unk4 = o.unk4;
-        unk8 = o.unk8;
-        M10 = o.M10;
-        unk10 = o.unk10;
-        unk14 = o.unk14;
-        return *this;
-    }
-    void TransformByInverse(GPoint<float> *out, const GPoint<float> &v) const;
-};
 struct Viewport
 {
     char pad[0x918];
@@ -268,13 +227,11 @@ void Holder::FUN_0094FAA0(bool b)
     if (!b)
     {
         GMatrix2D m;
-        m.SetIdentity();
         NodeReal *n = node;
         AnonymousThis *par = n->parent;
         if (par)
         {
             GMatrix2D t;
-            t.SetIdentity();
             par->FUN_0097B040(&t);
             m = t;
         }
@@ -283,7 +240,7 @@ void Holder::FUN_0094FAA0(bool b)
         GPoint<float> in(pos.x, pos.y), out;
         m.TransformByInverse(&out, in);
         GMatrix2D local(n->matrix);
-        dx = local.unk8 - out.x;
-        dy = local.unk14 - out.y;
+        dx = local.M_[0][2] - out.x;
+        dy = local.M_[1][2] - out.y;
     }
 }

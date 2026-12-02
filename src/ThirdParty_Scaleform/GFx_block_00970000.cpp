@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <math.h>
 
 class GASButtonObject
@@ -5,14 +8,6 @@ class GASButtonObject
   public:
     GASButtonObject(int arg);
 };
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 class GASButtonCtorFunction
 {
   public:
@@ -178,12 +173,6 @@ struct Target
 };
 // Updates targets whose flags differ between the current and requested modes.
 
-struct GMatrix2D
-{
-    float a, b, c, d, e, f;
-    void SetIdentity();
-    GMatrix2D &Prepend(const GMatrix2D &);
-};
 struct Rect
 {
     float a, b, c, d;
@@ -271,11 +260,6 @@ struct FUN_009728A0
     void Init(float);
 };
 // Sets the angle and builds a shear matrix from its tangent.
-
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 
 struct Pool
 {
@@ -388,15 +372,14 @@ Rect *__fastcall FUN_00970E90(Context *self, void *, Rect *out, const GMatrix2D 
     out->c = 0.0f;
     out->d = 0.0f;
     GMatrix2D matrix;
-    matrix.SetIdentity();
     if (self->nodes[index])
     {
-        matrix.a = input->a;
-        matrix.b = input->b;
-        matrix.c = input->c;
-        matrix.d = input->d;
-        matrix.e = input->e;
-        matrix.f = input->f;
+        matrix.M_[0][0] = input->M_[0][0];
+        matrix.M_[0][1] = input->M_[0][1];
+        matrix.M_[0][2] = input->M_[0][2];
+        matrix.M_[1][0] = input->M_[1][0];
+        matrix.M_[1][1] = input->M_[1][1];
+        matrix.M_[1][2] = input->M_[1][2];
         matrix.Prepend(self->nodes[index]->matrix);
         Rect result;
         Rect *bounds = self->nodes[index]->GetBounds(&result, matrix);

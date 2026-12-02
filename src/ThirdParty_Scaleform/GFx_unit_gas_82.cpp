@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include <intrin.h>
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include "gfx/GRefCount.h"
@@ -44,12 +45,6 @@ struct Input
     int pad0[30];
     Source *unk78;
 };
-class GMatrix2D
-{
-  public:
-    float data[6];
-    void SetIdentity();
-};
 class GASMatrixObject : public GASObject
 {
   public:
@@ -70,6 +65,5 @@ GASMatrixObject::GASMatrixObject(Input *volatile input) throw() : GASObject(0)
     if (ref)
         ref->unk8->unk4(ref, 0);
     GMatrix2D matrix;
-    matrix.SetIdentity();
     FUN_009C4DF0(original, &matrix);
 }

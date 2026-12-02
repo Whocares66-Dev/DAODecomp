@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 
 class GFxEditTextCharacter
 {
@@ -45,10 +47,6 @@ class GFxObj
     unsigned int *field_0x20;
     unsigned int *FUN_009284E0();
 };
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 
 // Lazily allocates and returns the zeroed 12-byte state at +0x20.
 
@@ -59,10 +57,6 @@ struct Obj
     void FUN_00928700(int, int, int *);
 };
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Payload
 {
     void FUN_009244B0(int);
@@ -84,17 +78,9 @@ struct ScaleformThing
 };
 
 void __fastcall FUN_00926310(void *object);
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 
 // Releases the object stored at +0xf0 and clears the field.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GUnknown;
 struct GUnknownVtable
 {
@@ -142,12 +128,6 @@ struct FUN_0092A5A0
 };
 
 // Stores the supplied value and marks the object as state 4.
-
-class GMatrix2D
-{
-  public:
-    void SetIdentity();
-};
 
 struct InitData
 {

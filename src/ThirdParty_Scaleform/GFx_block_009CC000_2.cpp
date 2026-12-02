@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include "GFxResourceData/DataInterface.h" // verified class header (tools/adopt.py)
 #include "GFxResource.h"                   // verified class header (tools/adopt.py)
 
@@ -23,10 +24,6 @@ struct Data
 };
 // Releases the callback and resource held by the record when applicable.
 
-struct GMatrix2D
-{
-    void SetIdentity();
-};
 struct Arg
 {
     unsigned char *p;

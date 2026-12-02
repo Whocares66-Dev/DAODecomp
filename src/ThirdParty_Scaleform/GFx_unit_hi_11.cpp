@@ -60,6 +60,7 @@ void __stdcall FUN_009AA4E0(Array *objects, Entries *entries)
     }
 }
 
+#include "gfx/GArray.h"
 #include <windows.h>
 #include <string.h>
 #include "gfx/Text/GFxStyleSheet.h"
@@ -231,13 +232,6 @@ bool FUN_009AF0B0_t::FUN_009AF0B0()
 }
 
 #include <string.h>
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Clear();
-};
 class GTextureImplNode
 {
     char pad[0x14];
@@ -258,34 +252,34 @@ void GTextureImplNode::FUN_00A277B0(void *p)
 {
     if (unk14)
     {
-        for (unsigned i = 0; i < array->size; ++i)
+        for (unsigned i = 0; i < array->Size; ++i)
         {
             GArrayDataBase<void *> *a = array;
-            if (array->data[i] == p)
+            if (array->Data[i] == p)
             {
-                if (a->size == 1)
+                if (a->Size == 1)
                 {
-                    unsigned cap = a->capacity;
-                    a->size = 0;
+                    unsigned cap = a->Capacity;
+                    a->Size = 0;
                     unsigned flags = cap >> 30;
                     if (!(flags ? (((unsigned char)(flags >> 1) & 1) && ((cap & 0x3fffffff) > 0) || (flags & 1))
                                 : false))
                     {
-                        a->capacity = cap & 0xc0000000;
-                        if (a->data)
-                            GMemory::Free(a->data);
-                        a->data = 0;
+                        a->Capacity = cap & 0xc0000000;
+                        if (a->Data)
+                            GMemory::Free(a->Data);
+                        a->Data = 0;
                     }
                 }
                 else
                 {
-                    memmove(a->data + i, a->data + i + 1, (a->size - i - 1) * sizeof(void *));
-                    --a->size;
+                    memmove(a->Data + i, a->Data + i + 1, (a->Size - i - 1) * sizeof(void *));
+                    --a->Size;
                 }
                 a = array;
-                if (a->size == 1)
+                if (a->Size == 1)
                 {
-                    void *one = a->data[0];
+                    void *one = a->Data[0];
                     if (array)
                     {
                         a->Clear();

@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "GFxRemoveObject2.h"
 
 class FUN_00917220
@@ -8,15 +9,6 @@ class FUN_00917220
 };
 
 void *__fastcall FUN_00917640(FUN_00917220 *, unsigned, unsigned);
-
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned);
-};
 
 struct Context
 {
@@ -93,9 +85,9 @@ void __stdcall GFxRemoveObject2::FUN_00911B20(Context *ctx, int *input)
     obj->FUN_0094DAD0(ctx, *input);
     FUN_009105E0(ctx->log, "  RemoveObject2(%d)\n", obj->unk4);
     GArrayDataBase<GFxRemoveObject2 *> *arr = &ctx->arrays[ctx->index];
-    unsigned n = arr->size + 1;
+    unsigned n = arr->Size + 1;
     arr->Resize(n);
-    arr->data[n - 1] = obj;
+    arr->Data[n - 1] = obj;
 }
 
 // From src/ThirdParty_Scaleform/0x0094DB70_FUN_0094DB70.cpp

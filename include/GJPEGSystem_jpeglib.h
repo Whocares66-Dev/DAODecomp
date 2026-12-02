@@ -61,18 +61,48 @@ class GJPEGInputImpl_jpeglib : public GJPEGInput
 };
 typedef char GJPEGInputImpl_jpeglib_size_check[sizeof(GJPEGInputImpl_jpeglib) == 0x310 ? 1 : -1];
 
-class GJPEGOutputImpl_jpeglib
+// libjpeg's compressor state (jpeg_CreateCompress is passed size 0x168); 8-aligned like the decompressor's.
+struct __declspec(align(8)) GJPEGCompressStruct
 {
-    int pad[0x1f8 / 4];
+    void *err;
+    char pad4[0x14];
+    void *dest;           // +0x18
+    UInt image_width;     // +0x1C
+    UInt image_height;    // +0x20
+    int input_components; // +0x24
+    int in_color_space;   // +0x28
+    char pad2C[0x13C];
+};
 
+// libjpeg's error manager for the compressor (0x84 bytes).
+struct GJPEGCompressErrorMgr
+{
+    void (*error_exit)(void *);
+    char pad4[0x80];
+};
+
+class GJPEGOutputImpl_jpeglib : public GJPEGOutput
+{
   public:
+    GJPEGCompressStruct CInfo;  // +0x08 (0x168)
+    GJPEGCompressErrorMgr JErr; // +0x170 (0x84)
+
+    GJPEGOutputImpl_jpeglib(int, int, int, int) throw(); // 0x0090AEE0
+    GJPEGOutputImpl_jpeglib(void *) throw();             // 0x0090B000
+
     __forceinline void *operator new(unsigned int size)
     {
         return GMemory::Alloc(size);
     }
-    GJPEGOutputImpl_jpeglib(int, int, int, int) throw();
-    GJPEGOutputImpl_jpeglib(void *) throw();
+
+    virtual ~GJPEGOutputImpl_jpeglib();                        // inlined into the scalar deleting destructor 0x0090AFC0
+    virtual void WriteScanline(unsigned char *prgbData);       // 0x0090AF60
+    virtual void WriteRawData(const void *prawData);           // 0x0090AF80
+    virtual void CopyCriticalParams(void *pSrcDecompressInfo); // 0x0090AFA0
+    virtual void *GetCInfo();
 };
+typedef char GJPEGOutputImpl_jpeglib_size_check[sizeof(GJPEGOutputImpl_jpeglib) == 0x1F8 ? 1 : -1];
+
 class GJPEGSystem_jpeglib : public GJPEGSystem
 {
   public:

@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -6,10 +8,6 @@ struct Bits
     unsigned a : 1;
     unsigned b : 1;
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 void __fastcall FUN_00985F50(unsigned *, void *, unsigned);
 // Resizes the allocation when its requested size leaves the permitted range.
 
@@ -89,24 +87,6 @@ struct Holder
 // Inserts a key and value, relocating an occupied entry and repairing its
 // collision chain.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    GArrayDataBase() : data(0), size(0), capacity(0)
-    {
-    }
-    void *operator new(unsigned n)
-    {
-        return GMemory::Alloc(n);
-    }
-    void Resize(unsigned);
-};
 typedef struct
 {
     char pad0[0x20];
@@ -269,15 +249,15 @@ void ScaleformObject::FUN_00963930(void *item)
             unk24 = a;
             if (!a)
                 return;
-            unsigned n = a->size + 1;
+            unsigned n = a->Size + 1;
             a->Resize(n);
-            a->data[n - 1] = old;
+            a->Data[n - 1] = old;
             unk20 = true;
         }
         GArrayDataBase<void *> *a = (GArrayDataBase<void *> *)unk24;
-        unsigned n = a->size + 1;
+        unsigned n = a->Size + 1;
         a->Resize(n);
-        a->data[n - 1] = item;
+        a->Data[n - 1] = item;
     }
     else
         unk24 = item;

@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <new>
 #include <string.h>
@@ -29,36 +30,6 @@ struct Entry
     {
         if (node)
             node->ops->release(node, 0);
-    }
-};
-
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned packedCapacity;
-
-    void FUN_00985F50(unsigned requested);
-    void FUN_00934BF0(unsigned count);
-
-    __forceinline void ReserveZero(unsigned requested)
-    {
-        unsigned mode = packedCapacity >> 30;
-        if (mode)
-        {
-            if ((unsigned char)(mode >> 1) & 1)
-            {
-                if (requested < (packedCapacity & 0x3fffffff))
-                    return;
-            }
-            if (mode & 1)
-                return;
-        }
-        static_cast<volatile unsigned &>(packedCapacity) = packedCapacity & 0xc0000000;
-        T *ptr = static_cast<T *volatile &>(data);
-        if (ptr)
-            GMemory::Free(ptr);
-        data = 0;
     }
 };
 
@@ -176,33 +147,8 @@ struct ActionOwner
 // Allocates and initializes action buffer data, replacing the previous buffer.
 
 // From src/ThirdParty_Scaleform/0x00934BF0_FUN_00934BF0.cpp
-// FUNCTION: 0x00934BF0
-template <class T> void GArrayDataBase<T>::FUN_00934BF0(unsigned count)
-{
-    unsigned oldSize = size;
-    size = count;
-    for (unsigned i = count; i < oldSize; ++i)
-    {
-        data[i].~T();
-    }
-
-    unsigned packed = packedCapacity;
-    unsigned capacity = packed & 0x3fffffff;
-    if (!count)
-    {
-        ReserveZero(count);
-    }
-    else if (size > capacity || size <= (capacity >> 1))
-    {
-        FUN_00985F50((size >> 2) + size);
-    }
-
-    for (unsigned i = oldSize; i < count; ++i)
-    {
-        new (data + i) T;
-    }
-}
-template void GArrayDataBase<Entry>::FUN_00934BF0(unsigned);
+// FUNCTION: 0x00934BF0 GArrayDataBase<Entry>::Resize
+template void GArrayDataBase<Entry>::Resize(UPInt);
 
 // From src/ThirdParty_Scaleform/0x009352B0_FUN_009352B0.cpp
 // FUNCTION: 0x009352B0

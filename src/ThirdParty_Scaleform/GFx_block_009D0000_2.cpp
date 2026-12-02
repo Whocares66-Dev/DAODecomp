@@ -1,10 +1,8 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <string.h>
 #include <intrin.h>
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
 struct State
 {
     char pad[0x58];
@@ -13,12 +11,6 @@ struct State
 };
 // Allocates a buffer if needed and copies 19 words into it.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void *__stdcall Realloc(void *, unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 __forceinline bool HasFlag(unsigned v, unsigned bit)
 {
     return ((v >> bit) & 1) ? true : false;
@@ -47,10 +39,6 @@ struct Record
 };
 // Initializes a 0x6C-byte Scaleform data record.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 class FUN_009D0C90
 {
   public:
@@ -58,17 +46,9 @@ class FUN_009D0C90
 };
 // Releases the embedded containers and their allocated buffers.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 void __fastcall FUN_009D0CD0(unsigned *, void *, unsigned);
 // Resizes the allocation when its requested size leaves the permitted range.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 void __fastcall FUN_00922A50(unsigned *, void *, unsigned);
 __forceinline void ReserveZero(unsigned *self)
 {
@@ -91,10 +71,6 @@ __forceinline void ReserveZero(unsigned *self)
 }
 // Resizes the array and zero-initializes newly added elements.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 void __fastcall FUN_009D0DF0(unsigned *, void *, unsigned);
 // Updates the count and adjusts or frees the backing allocation.
 
@@ -143,11 +119,6 @@ struct FUN_009D1C70_type
     FUN_009D1C70_type *FUN_009D1C70();
 };
 
-struct GArrayDataBase
-{
-    int a, b, c;
-    void Clear();
-};
 struct Res
 {
     virtual void v0();
@@ -183,21 +154,17 @@ __forceinline void Rel(Ref &r, int m)
 struct Inner
 {
     char pad0[0x14];
-    GArrayDataBase arr;
+    GArrayDataBase<void *> arr;
     Ref ref;
 };
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 void __fastcall FUN_009E33D0(void *param_1);
 
 struct Holder
 {
     char pad0[4];
-    GArrayDataBase arr4;
+    GArrayDataBase<void *> arr4;
     Ref ref10;
-    GArrayDataBase arr18;
+    GArrayDataBase<void *> arr18;
     Inner *inner;
     char pad28[0x3c - 0x28];
     char sub3c[0x10];
@@ -205,10 +172,6 @@ struct Holder
     void Destroy();
 };
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct FUN_009D1C40_Data
 {
     int unk00, unk04, unk08, unk0C, unk10;

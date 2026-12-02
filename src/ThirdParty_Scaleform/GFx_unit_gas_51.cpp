@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
 #include "GASGlobalContext.h"
 #include "GASObjectInterface.h"
 #include "GRefCountBaseImpl.h"
@@ -37,17 +38,6 @@ struct GASStringContext
 };
 
 struct GASValue;
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-
-    __forceinline GArrayDataBase() throw() : data(0), size(0), capacity(0)
-    {
-    }
-};
 
 class GFxHolder
 {

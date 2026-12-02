@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include "gfx/GRefCount.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 #include <math.h>
@@ -63,12 +64,6 @@ void FUN_009105E0(char *, const char *, ...);
 // esi,ecx; lea ecx,[esi+4]; call; mov eax,esi; pop esi; ret). Its owning class
 // is unknown (stand-in GFxStandIn with unk0 and GMatrix2D matrix at +4; the
 // name FUN_00944410 is unproposed). Best candidate in best.cpp.
-
-class GMatrix2D
-{
-  public:
-    void SetIdentity();
-};
 
 class GFxStandIn
 {

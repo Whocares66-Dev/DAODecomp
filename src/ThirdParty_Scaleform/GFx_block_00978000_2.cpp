@@ -1,9 +1,7 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GFxArrayData
 {
     void *data;
@@ -166,10 +164,6 @@ struct ScaleformObject
     void SetFlag(char enabled);
 };
 
-struct GMatrix2D
-{
-    void Prepend(const GMatrix2D &);
-};
 typedef struct
 {
     int pad[9];

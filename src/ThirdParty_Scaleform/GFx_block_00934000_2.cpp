@@ -1,8 +1,6 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Ref
 {
     int count;
@@ -58,19 +56,6 @@ struct Value
 };
 // Forwards a parsed key argument into a key toggle check and records the
 // result.
-
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
-template <class T> struct GArrayDataBase;
-void __fastcall FUN_00985E80(void *, void *, unsigned);
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, capacity;
-    void Resize(unsigned);
-};
 
 struct Node
 {
@@ -139,10 +124,6 @@ class ScaleformContext
 void __cdecl FUN_009333D0(ScaleformContext *, const char *);
 // Resolves a movie clip path from an object or a string.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Item
 {
     int *ref;
@@ -163,17 +144,9 @@ struct FUN_009362F0_State
     unsigned int unk8;
     void Clear();
 };
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 
 // Clears the buffer when its packed state permits release.
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Owner936D10
 {
     void FUN_00934BF0(int value);
@@ -255,29 +228,8 @@ bool FUN_00934200Class::FUN_00934200(unsigned index)
 }
 
 // From src/ThirdParty_Scaleform/0x00934DA0_GArrayDataBase_Resize.cpp
-// FUNCTION: 0x00934DA0
-template <class T> void GArrayDataBase<T>::Resize(unsigned count)
-{
-    unsigned flags = ((volatile unsigned *)this)[2];
-    unsigned cap = flags & 0x3fffffff;
-    size = count;
-    if (!count)
-    {
-        unsigned mode = flags >> 30;
-        if (!mode || ((((unsigned char)(mode >> 1) & 1) == 0) || cap <= count) && !(mode & 1))
-        {
-            capacity = flags & 0xc0000000;
-            if (data)
-                GMemory::Free(data);
-            data = 0;
-        }
-    }
-    else if (count > cap || count <= (cap >>= 1))
-    {
-        FUN_00985E80(this, (void *)cap, count + (count >> 2));
-    }
-}
-template struct GArrayDataBase<int>;
+// FUNCTION: 0x00934DA0 GArrayDataBase<int>::Resize
+template void GArrayDataBase<int>::Resize(UPInt);
 
 // From src/ThirdParty_Scaleform/0x00935150_FUN_00935150.cpp
 // FUNCTION: 0x00935150

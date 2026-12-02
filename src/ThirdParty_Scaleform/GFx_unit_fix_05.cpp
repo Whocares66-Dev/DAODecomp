@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <string.h>
 #include <intrin.h>
@@ -698,12 +700,6 @@ __forceinline GFxSprite *GetSprite(Outer_97ED80 *p)
 {
     return p->inner.ToSprite();
 }
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, capacity;
-    void Clear();
-};
 struct FUN_0097ED80_Object;
 struct ReleaseVtbl
 {
@@ -775,13 +771,12 @@ void *FUN_0097ED80_Object::FUN_0097ED80(int a, unsigned b, int c)
     GFxSprite *sprite = GetSprite(unk24);
     if (sprite && b <= 0x7efffffd)
     {
-        GArrayDataBase<int> array = {0, 0, 0};
+        GArrayDataBase<int> array;
         PositionInfo pos;
         pos.FUN_009175B0(unk14, b, 1, GetCxform(), 1, GetMatrix(), GetRatio(), GetClipDepth(), 0);
         void *result = FUN_0097B210(sprite->AddDisplayObject(&pos, a, &array, c, 1, -1, 0, 0, this));
         if (pos.ref)
             pos.ref->vtable->release(pos.ref, 0);
-        array.Clear();
         return result;
     }
     return 0;

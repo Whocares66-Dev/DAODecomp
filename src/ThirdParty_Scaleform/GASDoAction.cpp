@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include "GASDoAction.h"
 
@@ -45,14 +46,6 @@ struct FUN_00917220
     unsigned remaining;
 };
 void *__fastcall FUN_00917640(FUN_00917220 *, unsigned, unsigned);
-
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    void Resize(unsigned);
-};
 
 struct Context
 {
@@ -152,7 +145,7 @@ void __stdcall GASDoAction::FUN_009380D0(Loader *loader, int *tag)
         p = (char *)loader + 0x30;
     action->FUN_00937ED0(p);
     GArrayDataBase<GASDoAction *> *array = &loader->unk2EC[loader->unk2E4];
-    unsigned n = array->size + 1;
+    unsigned n = array->Size + 1;
     array->Resize(n);
-    array->data[n - 1] = action;
+    array->Data[n - 1] = action;
 }

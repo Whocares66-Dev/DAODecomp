@@ -1,9 +1,7 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <intrin.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Target;
 struct Ops
 {
@@ -111,15 +109,6 @@ struct ScaleformEntryList
 
 // Copies the current 12-byte entry, then removes it from the entry list.
 
-struct GArrayDataBase
-{
-    unsigned int *data;
-    unsigned int size;
-    unsigned int capacity;
-    void Resize(unsigned int newSize);
-    GArrayDataBase *CopyFrom(const GArrayDataBase *other);
-};
-
 struct Cursor
 {
     unsigned char *current;
@@ -168,11 +157,6 @@ struct HashPair
     GASAsFunctionObject *const &key;
     const unsigned &value;
 };
-
-__forceinline void *operator new(unsigned, void *address) throw()
-{
-    return address;
-}
 
 struct HashObject
 {
@@ -279,17 +263,8 @@ void __fastcall FUN_00934E40(Table **self, void *, Key **key)
 }
 
 // From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
-// FUNCTION: 0x009362A0
-GArrayDataBase *GArrayDataBase::CopyFrom(const GArrayDataBase *other)
-{
-    data = 0;
-    size = 0;
-    capacity = 0;
-    Resize(other->size);
-    for (unsigned int i = 0; i < size; ++i)
-        data[i] = other->data[i];
-    return this;
-}
+// FUNCTION: 0x009362A0 GArrayDataBase<unsigned int>::GArrayDataBase
+template GArrayDataBase<unsigned int>::GArrayDataBase(const GArrayDataBase<unsigned int> &);
 
 // From src/ThirdParty_Scaleform/0x00937030_FUN_00937030.cpp
 // FUNCTION: 0x00937030

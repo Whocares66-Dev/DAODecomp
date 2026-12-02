@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <math.h>
 
 struct FUN_009CC770_this
@@ -9,11 +11,6 @@ struct FUN_009CC770_this
     int FUN_009CC770(float *point);
 };
 
-struct GMatrix2D
-{
-    void SetIdentity();
-};
-
 struct Data
 {
     int pad[3];
@@ -23,11 +20,6 @@ struct FUN_009CF450
     FUN_009CF450 *Init(unsigned char *param);
 };
 void __fastcall FUN_009CEB60(Data *p);
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 struct Owner
 {
     int pad[3];

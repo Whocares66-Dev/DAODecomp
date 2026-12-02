@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include "gfx/GRefCount.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
@@ -143,17 +144,6 @@ int FUN_00985740(const char *, const char *, int);
 
 // Parses a text/CSS style string with a TextStyleParserHandler and returns the
 // parser's result.
-template <class T> struct GArrayDataBase
-{
-    T *Data;
-    int Size;
-    int Policy;
-    void Clear() throw();
-    ~GArrayDataBase() throw()
-    {
-        Clear();
-    }
-};
 
 template <class C> struct TextStyleParserHandler : CSSHandler<C>
 {
@@ -375,7 +365,7 @@ char Owner::FUN_009ABEF0(int a, int b)
     GArrayDataBase<GFxTextFormat *> arr;
     arr.Data = 0;
     arr.Size = 0;
-    arr.Policy = 0;
+    arr.Capacity = 0;
     TextStyleParserHandler<char> handler(self);
     char r = p.FUN_009AAFA0(a, b, &handler, &arr);
     return r;

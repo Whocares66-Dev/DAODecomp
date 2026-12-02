@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMatrix2D.h"
 #include "gfx/GMemory.h"
 #include <new>
 
@@ -11,30 +13,8 @@ struct Item
     }
 };
 
-struct ArrayData
-{
-    Item *data;
-    unsigned size;
-    unsigned capacity;
-
-    void __fastcall FUN_00943320(void *unused, unsigned n);
-};
-
-void __fastcall FUN_00933B10(ArrayData *, void *, volatile unsigned);
-
 // Resizes an array and constructs each newly added element in place.
 
-struct GRect
-{
-    float x1, y1, x2, y2;
-};
-struct GMatrix2D
-{
-    float m[6];
-    void SetIdentity();
-    void EncloseTransform(GRect *, const GRect *);
-    GMatrix2D &Prepend(const GMatrix2D &);
-};
 namespace GRenderer
 {
 struct Cxform
@@ -84,7 +64,7 @@ struct Obj943A50
 struct TextDef
 {
     char pad[0x10];
-    GRect rect;
+    GRectF rect;
     GMatrix2D matrix;
     char pad38[12];
     unsigned char flags;
@@ -101,7 +81,7 @@ struct DisplayContext
 struct View
 {
     char pad[0x88];
-    GRect rect;
+    GRectF rect;
 };
 struct TextData
 {
@@ -150,45 +130,18 @@ struct Data
     unsigned short unk24;
     Data *Init();
 };
-struct GArrayDataBase
+// The text record list (an array of 0x28-byte records); AddRecord allocates, initializes and appends one.
+struct GFxStaticTextRecordList
 {
-    Data **data;
-    unsigned int size;
-    void Resize(unsigned int newSize);
-    Data *FUN_00943D70();
+    GArrayDataBase<Data *> Records;
+    Data *AddRecord();
 };
-void *__stdcall GMemory_Alloc(unsigned int size);
 
 // Allocates and initializes an object, then appends it to the array.
 
 // From src/ThirdParty_Scaleform/0x00943320_FUN_00943320.cpp
-// FUNCTION: 0x00943320
-void __fastcall ArrayData::FUN_00943320(void *unused, unsigned n)
-{
-    unsigned packed = capacity;
-    unsigned old = size;
-    unsigned count = packed & 0x3fffffff;
-    size = n;
-    if (n == 0)
-    {
-        unsigned flags = packed >> 30;
-        if (!flags || ((!((unsigned char)(packed >> 31) & 1) || count <= n) && !(flags & 1)))
-        {
-            capacity &= 0xc0000000;
-            if (data)
-                GMemory::Free(data);
-            data = 0;
-        }
-    }
-    else if (size > (packed & 0x3fffffff) || size <= (count >>= 1))
-    {
-        FUN_00933B10(this, unused, (size >> 2) + size);
-    }
-    for (unsigned i = old; i < n; ++i)
-    {
-        new (data + i) Item;
-    }
-}
+// FUNCTION: 0x00943320 GArrayDataBase<Item>::Resize
+template void GArrayDataBase<Item>::Resize(UPInt);
 
 // From src/ThirdParty_Scaleform/0x00943B80_FUN_00943B80.cpp
 // FUNCTION: 0x00943B80
@@ -197,14 +150,14 @@ void GFxStaticTextCharacter::Display(DisplayContext *ctx)
     TextDef *d = def;
     Obj943A50 obj;
     GMatrix2D mat;
-    mat.SetIdentity();
     FUN_0097B040(&mat);
     bool visible;
     {
-        GRect bounds;
-        mat.EncloseTransform(&bounds, &d->rect);
-        GRect *clip = &v16()->rect;
-        visible = clip->y2 >= bounds.y1 && bounds.y2 >= clip->y1 && bounds.x2 >= clip->x1 && clip->x2 >= bounds.x1;
+        GRectF bounds;
+        mat.EncloseTransform(&bounds, d->rect);
+        GRectF *clip = &v16()->rect;
+        visible = clip->Bottom >= bounds.Top && bounds.Bottom >= clip->Top && bounds.Right >= clip->Left &&
+                  clip->Right >= bounds.Left;
     }
     if (visible || (ctx->context->flags & 0x100))
     {
@@ -225,18 +178,14 @@ void GFxStaticTextCharacter::Display(DisplayContext *ctx)
 
 // From src/ThirdParty_Scaleform/0x00943D70_FUN_00943D70.cpp
 // FUNCTION: 0x00943D70
-Data *GArrayDataBase::FUN_00943D70()
+Data *GFxStaticTextRecordList::AddRecord()
 {
-    Data *p = (Data *)GMemory_Alloc(0x28);
+    Data *p = (Data *)GMemory::Alloc(0x28);
     if (p)
     {
         p = p->Init();
         if (p)
-        {
-            unsigned n = size + 1;
-            Resize(n);
-            data[n - 1] = p;
-        }
+            Records.PushBack(p);
     }
     else
     {

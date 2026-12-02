@@ -1,4 +1,5 @@
 // From src/ThirdParty_Scaleform/0x009B8600_FUN_009B8600.cpp
+#include "gfx/GArray.h"
 #include "GRefCountBase.h"
 namespace GlobalContextTypes
 {
@@ -50,17 +51,6 @@ struct GASStringContext
 };
 
 struct GASValue;
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-
-    __forceinline GArrayDataBase() throw() : data(0), size(0), capacity(0)
-    {
-    }
-};
 
 class GASArrayObject : public GASObject
 {
