@@ -39,6 +39,7 @@ namespace StandaloneHeader
 #define WIN32
 #endif
 #include <NxUserContactReport.h>
+#include "Physics/PhysicsTriggerReport.h"
 #include <new>
 namespace Physics
 {
@@ -76,17 +77,11 @@ class TriggerShape
     virtual void vf00();
     virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
 };
-class PhysicsTriggerReport : public NxUserTriggerReport
-{
-  public:
-    virtual void onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags);
-    TriggerShape *unk4;
-};
 } // namespace Physics
 // FUNCTION: 0x00838EB0
 void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)
 {
-    if (unk4)
+    if (handler)
     {
         LocalTriggerEvent aStorage, bStorage;
         TriggerEventObjImp &evA = aStorage.get();
@@ -94,6 +89,6 @@ void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerF
         evA.shape = reinterpret_cast<PhysicsObjectStandIn *>(&a);
         evB.shape = reinterpret_cast<PhysicsObjectStandIn *>(&b);
         unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
-        unk4->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
+        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
     }
 }
