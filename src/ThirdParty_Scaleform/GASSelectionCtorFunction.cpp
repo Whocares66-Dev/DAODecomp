@@ -2,6 +2,7 @@
 #include "gfx/GFxSelection.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxEditTextCharacter.h"
+#include "gfx/GFxSprite.h"
 
 void FUN_009BE430(const GASFnCall &fn);
 
@@ -86,4 +87,44 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
         if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
             fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetEndIndex());
     }
+}
+
+// FUNCTION: 0x009BE260
+bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                         const GASPropFlags &flags)
+{
+    if (penv->CheckExtensions())
+    {
+        GFxMovieRoot *proot = penv->GetMovieRoot();
+        if (name == "disableFocusAutoRelease")
+        {
+            proot->DisableFocusAutoRelease = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "alwaysEnableArrowKeys")
+        {
+            proot->AlwaysEnableFocusArrowKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusRolloverEvent")
+        {
+            proot->DisableFocusRolloverEvent = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusKeys")
+        {
+            proot->DisableFocusKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "modalClip")
+        {
+            GFxASCharacter *pch = val.ToASCharacter(penv);
+            if (pch && pch->GetObjectType() == Object_Sprite)
+                proot->SetModalClip(static_cast<GFxSprite *>(pch));
+            else
+                proot->SetModalClip(NULL);
+            return true;
+        }
+    }
+    return GASObject::SetMember(penv, name, val, flags);
 }

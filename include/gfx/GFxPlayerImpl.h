@@ -1069,6 +1069,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     }
 
     void SetFocusTo(GFxASCharacter *);
+    void SetModalClip(GFxSprite *pmovie); // 0x00950D30 (Selection.modalClip)
 
     void ResetFocus()
     {

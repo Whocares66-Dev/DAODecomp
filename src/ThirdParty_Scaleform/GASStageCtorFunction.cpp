@@ -12,6 +12,16 @@ template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
     return GPtr<GFxMovieRoot>(pObject);
 }
 
+// FUNCTION: 0x009BD320
+bool GASStageCtorFunction::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                                        const GASPropFlags &flags)
+{
+    if (psc->GetBuiltin(GASBuiltin_width).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()) ||
+        psc->GetBuiltin(GASBuiltin_height).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()))
+        return true;
+    return GASObject::SetMemberRaw(psc, name, val, flags);
+}
+
 // FUNCTION: 0x009BD3C0
 GASStageCtorFunction::GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot *movieRoot)
     : GASCFunctionObject(FUN_009BE430), MovieRoot(movieRoot)
@@ -96,4 +106,67 @@ bool GASStageCtorFunction::GetMemberRaw(GASStringContext *psc, const GASString &
         return true;
     }
     return GASObject::GetMemberRaw(psc, name, val);
+}
+
+// Stage.align: "T", "B", "L", "R" and their two-letter corners, either order.
+static GINLINE GFxMovieView::AlignType ParseAlign(const GASString &align)
+{
+    UInt32 c1 = 0;
+    UInt len = align.GetLength();
+    if (len >= 1)
+    {
+        UInt32 c0 = align.GetCharAt(0);
+        if (len >= 2)
+            c1 = align.GetCharAt(1);
+        if ((c0 == 'T' && c1 == 'L') || (c0 == 'L' && c1 == 'T'))
+            return GFxMovieView::Align_TopLeft;
+        if ((c0 == 'T' && c1 == 'R') || (c0 == 'R' && c1 == 'T'))
+            return GFxMovieView::Align_TopRight;
+        if ((c0 == 'B' && c1 == 'L') || (c0 == 'L' && c1 == 'B'))
+            return GFxMovieView::Align_BottomLeft;
+        if ((c0 == 'B' && c1 == 'R') || (c0 == 'R' && c1 == 'B'))
+            return GFxMovieView::Align_BottomRight;
+        if (c0 == 'T')
+            return GFxMovieView::Align_TopCenter;
+        if (c0 == 'B')
+            return GFxMovieView::Align_BottomCenter;
+        if (c0 == 'L')
+            return GFxMovieView::Align_CenterLeft;
+        if (c0 == 'R')
+            return GFxMovieView::Align_CenterRight;
+    }
+    return GFxMovieView::Align_Center;
+}
+
+// FUNCTION: 0x009BDC20
+bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                     const GASPropFlags &flags)
+{
+    GPtr<GFxMovieRoot> proot = MovieRoot;
+    GASStringContext *psc = penv->GetSC();
+    if (psc->CompareConstString_CaseCheck(name, "scaleMode"))
+    {
+        GASString scaleMode = val.ToString(penv);
+        GFxMovieView::ScaleModeType oldScaleMode = proot->GetViewScaleMode();
+        GFxMovieView::ScaleModeType scaleModeValue;
+        if (psc->CompareConstString_CaseInsensitive(scaleMode, "noScale"))
+            scaleModeValue = GFxMovieView::SM_NoScale;
+        else if (psc->CompareConstString_CaseInsensitive(scaleMode, "exactFit"))
+            scaleModeValue = GFxMovieView::SM_ExactFit;
+        else if (psc->CompareConstString_CaseInsensitive(scaleMode, "noBorder"))
+            scaleModeValue = GFxMovieView::SM_NoBorder;
+        else
+            scaleModeValue = GFxMovieView::SM_ShowAll;
+        proot->SetViewScaleMode(scaleModeValue);
+        if (oldScaleMode != scaleModeValue && scaleModeValue == GFxMovieView::SM_NoScale)
+            NotifyOnResize(penv);
+        return true;
+    }
+    else if (psc->CompareConstString_CaseCheck(name, "align"))
+    {
+        GASString align = val.ToString(penv).ToUpper();
+        proot->SetViewAlignment(ParseAlign(align));
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
 }
