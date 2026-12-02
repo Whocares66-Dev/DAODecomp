@@ -59,14 +59,6 @@ class RunScriptMessage;
 class SetCursorMessage;
 } // namespace GUI
 
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString &name);
-
 namespace GUI
 {
 
@@ -89,7 +81,7 @@ static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect 
     return static_cast<GraphicsStructures::Object *>(
         static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
 }
-template <> void std::vector<CCVisualEffect *>::resize(unsigned int);
+template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
 
 // FUNCTION: 0x007B8950
 void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, GraphicsStructures::Object *prev,

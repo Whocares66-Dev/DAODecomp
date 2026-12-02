@@ -4,14 +4,6 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-template <> std::basic_string<wchar_t>::basic_string();
-
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
-
-template <> std::basic_string<wchar_t>::~basic_string();
-
-template <> std::basic_string<wchar_t> &std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t> &);
-
 // From src/Online/0x00497360_Offer_Offer.cpp
 // FUNCTION: 0x00497360
 Offer::Offer()

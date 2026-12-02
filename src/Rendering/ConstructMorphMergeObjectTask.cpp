@@ -3,7 +3,6 @@
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 
-template <> std::vector<ECBase::ECString>::~vector();
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }

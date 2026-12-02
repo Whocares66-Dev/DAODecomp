@@ -1,8 +1,6 @@
 #include "MapNoteList.h"
 #include "SmartData/TokenManager.h"
 
-template <> void ECBase::ECDynArray<CCWayPoint *>::Clear(bool);
-
 // FUNCTION: 0x007C3F90
 MapNoteList::MapNoteList() : mapNotes(ECBase::ECDynArray<CCWayPoint *>(0))
 {

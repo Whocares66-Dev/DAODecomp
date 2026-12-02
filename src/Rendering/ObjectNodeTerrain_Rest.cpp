@@ -180,7 +180,6 @@ void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void *visit
 #pragma inline_depth(0)
 #pragma inline_depth()
 
-template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }

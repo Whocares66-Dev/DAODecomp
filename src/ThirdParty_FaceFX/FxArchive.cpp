@@ -74,8 +74,6 @@ FxArchive &FUN_00A0DF50(FxArchive &archive, unsigned short &value);
 FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
 FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
 
-template <> FxArray<FxArchive::ClassVersion>::FxArray();
-
 __forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
 {
 }

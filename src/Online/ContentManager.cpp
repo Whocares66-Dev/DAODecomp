@@ -20,10 +20,7 @@
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
-template <> std::vector<unsigned int>::vector(size_type);
 template <> void std::vector<unsigned int>::_Tidy() throw();
-template <>
-std::vector<PRCOffer *>::iterator std::vector<PRCOffer *>::insert(std::vector<PRCOffer *>::iterator, PRCOffer *const &);
 
 extern ECBase::ECString g_emptyString;
 extern ECBase::ECString DAT_00C2B26C;

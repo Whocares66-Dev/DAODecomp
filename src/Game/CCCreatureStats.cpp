@@ -44,21 +44,17 @@
 #undef GetObject
 #endif
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-
-template <> void std::vector<unsigned short>::push_back(const unsigned short &value);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
-template <> void std::vector<CGameEffect *>::_Tidy();
+template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
 {
 }
 
 template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
 
-template <> std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template <>
 stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<

@@ -74,7 +74,7 @@ bool RIMTreeManager::IsLoading(unsigned int treeId)
 
 // FindNode calls empty() out of line (0x0086BEE0, folded with
 // std::vector<void*>::empty).
-template <> bool std::vector<RIMTree *>::empty() const;
+template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
 
 // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30

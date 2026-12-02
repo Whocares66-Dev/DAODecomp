@@ -9,11 +9,7 @@ typedef Map<unsigned int, CCItem *> SlotMap;
 typedef SlotMap::Tree SlotEntries;
 typedef SlotEntries::_Mybase SlotTree;
 
-// The original calls these VC8 tree operations out of line.
-template <> SlotTree::iterator SlotTree::find(const unsigned int &);
-template <> SlotTree::_Pairib SlotTree::insert(const SlotTree::value_type &);
-template <> CCItem *&SlotEntries::operator[](const unsigned int &);
-template <> void SlotTree::clear();
+template __declspec(noinline) void SlotTree::clear();
 template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
 struct SlotSearch

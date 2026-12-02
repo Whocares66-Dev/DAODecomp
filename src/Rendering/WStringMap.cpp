@@ -16,8 +16,6 @@ struct FlatRefMapKeyAccess : FlatRefTree
 // FUNCTION: 0x00599C90 std::_Tree::_Lbound
 template __declspec(noinline) FlatRefTree::_Nodeptr FlatRefTree::_Lbound(const FlatRefTree::key_type &) const;
 
-template <> FlatRefTree::iterator FlatRefTree::insert(iterator, const value_type &);
-
 // FUNCTION: 0x0059D180
 template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
 {

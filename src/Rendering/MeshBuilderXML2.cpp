@@ -1,7 +1,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
 
-template <> void std::vector<Gff4::Field>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Gff4::Field>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 {
 }
@@ -18,15 +18,13 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 
 int g_meshChunkTemplate;
 
-template <> std::vector<void *>::vector(size_type count);
-template <> std::vector<void *>::iterator std::vector<void *>::begin();
-template <> void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<GraphicsStructures::XMLBuilder *>::_Tidy() throw();
+template __declspec(noinline) std::vector<void *>::vector(size_type count);
+template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<GraphicsStructures::XMLBuilder *>::_Tidy() throw();
 
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::~ECDynArray()
 {
 }
-template <> void *ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::At(unsigned int index);
 
 int g_meshVertexDeclaratorTemplate;
 int g_meshChunkBoundsTemplate;

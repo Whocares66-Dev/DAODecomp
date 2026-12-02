@@ -59,10 +59,6 @@ float __cdecl ReciprocalNR(float x);
 #include <ostream>
 #include <dao_x87.h>
 
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
-template <> std::wostream &std::wostream::operator<<(float);
-
 extern const wchar_t DAT_00af0c94[];
 
 extern const wchar_t DAT_00af0ca0[];

@@ -16,12 +16,6 @@
 
 // out of line in the exe: the template array's assignment
 // (RootedFile::CommitRootBlock 0x004DEB60 calls it)
-namespace std
-{
-template <>
-vector<Gff4::Template> &vector<Gff4::Template>::operator=(const vector<Gff4::Template> &other); // 0x004DDC80
-}
-
 namespace Gff4
 {
 class TemplateView;

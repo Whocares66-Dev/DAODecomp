@@ -87,7 +87,7 @@ GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNo
     flag240 = 0;
 }
 
-template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
 
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {

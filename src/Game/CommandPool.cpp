@@ -1,11 +1,9 @@
 #include "CommandPool.h"
 #include "CClientExoApp.h"
-// Called out of line in the exe: the pointer vector's push_back 0x006F1340.
-template <> void std::vector<void *>::push_back(void *const &value);
-template <> void std::vector<Command *>::resize(size_type n); // 0x0063D330
+template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 // ~CommandPool reads the blocks' count through the unsigned vector's size
 // 0x0067D390 (one body for every element type).
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 struct PoolOwner
 {

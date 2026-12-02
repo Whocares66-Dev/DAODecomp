@@ -1,9 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxStage.h"
 
-template <> GASPrototype<GASStageObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASStageObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B52914[];
 
 // Same code as GASSelectionProto::GlobalCtor; the exe keeps one copy (0x009BE430).

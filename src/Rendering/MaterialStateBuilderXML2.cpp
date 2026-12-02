@@ -16,7 +16,7 @@
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
 // wchar_t*) (0x004C2630).
-template <>
+template __declspec(noinline) 
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const wchar_t *);
 

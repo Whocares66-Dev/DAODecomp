@@ -15,9 +15,6 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
 #include <ctype.h>
 #include "WideStringStream.h"
 
-// out of line in the exe (0x004D29A0)
-template <> std::wistream &std::wistream::get(wchar_t &ch);
-
 #include <stddef.h>
 
 namespace
@@ -70,15 +67,9 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
-template <> ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::ECDynArray(unsigned int);
-
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {
 }
-
-template <> void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -107,11 +98,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
     return *static_cast<void **>(fallback);
 }
 
-template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int);
-
-template <> void std::vector<Math::VectorUA4f>::push_back(const Math::VectorUA4f &);
-
-template <> __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
 
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {

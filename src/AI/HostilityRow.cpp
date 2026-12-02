@@ -6,9 +6,6 @@ void operator delete(void *p) throw();
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Template.h"
 
-// out of line in the exe
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
 HostilityRow::HostilityRow()

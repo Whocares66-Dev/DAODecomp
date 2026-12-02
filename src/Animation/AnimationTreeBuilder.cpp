@@ -9,12 +9,10 @@
 template __declspec(noinline)
 void std::vector<Animation::AnimationTreeBuilder::Node>::resize(unsigned int, Animation::AnimationTreeBuilder::Node);
 template __declspec(noinline) std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
-template <> void std::vector<unsigned int>::resize(unsigned int);
+template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
 // NodeVector::PushBack inlines the VC8 implementation.
 template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(
     const Animation::AnimationTreeBuilder::Node &);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 namespace Animation
 {

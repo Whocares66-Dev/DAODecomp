@@ -2,7 +2,7 @@
 namespace std
 {
 // out of line in the exe (0x004C3F90)
-template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+template __declspec(noinline) void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 } // namespace std
 
 double g_minTurnAngleDegrees = 0.999999f;

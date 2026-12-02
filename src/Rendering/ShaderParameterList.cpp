@@ -1,8 +1,6 @@
 #include "Renderer/ShaderParameterList.h"
 
 typedef std::vector<Renderer::ShaderParameter> Parameters;
-template <> Parameters::iterator Parameters::erase(iterator first, iterator last);
-template <> void Parameters::resize(size_type count);
 // FUNCTION: 0x00459E20 std::vector<Renderer::ShaderParameter>::_Tidy
 template __declspec(noinline) void Parameters::_Tidy();
 

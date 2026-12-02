@@ -1,7 +1,6 @@
 #include "ECBase/ECDynArray.h"
-template <> ECBase::ECDynArray<unsigned>::ECDynArray(unsigned);
-template <> void std::vector<unsigned>::_Tidy() throw();
-template <> void std::vector<int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned>::_Tidy() throw();
+template __declspec(noinline) void std::vector<int>::_Tidy() throw();
 template <> __forceinline std::vector<unsigned>::~vector() throw()
 {
     _Tidy();
@@ -12,13 +11,11 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
 {
 }
-template <> void *ECBase::ECDynArray<unsigned>::At(unsigned);
 template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
 {
     return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
 }
 
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned);
 #include "SaveGame.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
@@ -216,7 +213,7 @@ extern unsigned int g_scriptVarTemplateSVO1;
 extern unsigned int g_scriptVarTemplateSVR1;
 
 // the cursor of ECList::front is built by a call (0x005389F0)
-template <> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 extern "C" __int64 __cdecl _time64(__int64 *timer);
 
@@ -230,9 +227,6 @@ static __forceinline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, 
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-template <> void std::vector<int *>::_Tidy() throw();
-template <> void std::vector<SaveGame::AddInNames>::resize(size_type count);
-
 static __forceinline void Field(Gff4::Template &t, unsigned int id)
 {
     t.AddField(id, Gff4::FieldType(0xe));
@@ -242,9 +236,9 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0
 {
 }
 
-template <> ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
+template __declspec(noinline) ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
 
-template <> void std::list<ECFileAccess::DirectoryEntry>::clear();
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 namespace Gff4
 {
@@ -1729,7 +1723,7 @@ extern const int DAT_00AF0454;
 template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
 {
 }
-template <> void std::vector<unsigned char>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
 
 // FUNCTION: 0x00646280
 void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)

@@ -4,12 +4,6 @@
 typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
 typedef AStarNodeMap::Base::_Mybase AStarHash;
 
-// These VC8 container members are called out of line in the executable.
-template <> void std::vector<unsigned>::resize(size_type, unsigned);
-template <> std::vector<unsigned>::iterator std::vector<unsigned>::insert(iterator, const unsigned &);
-template <> void AStarHash::clear();
-template <> Pathfinding::AStarSearch::Node &AStarNodeMap::Base::operator[](const unsigned &);
-template <> Pathfinding::AStarSearch::Node *AStarNodeMap::Find(const unsigned &);
 typedef AStarNodeMap::Base AStarNodeTable;
 template __declspec(noinline) AStarNodeTable::hash_map(const key_compare &, const allocator_type &);
 
@@ -227,11 +221,6 @@ struct EdgeRef
 typedef std::vector<Block> EntryVec;
 } // namespace Pathfinding
 
-namespace std
-{
-template <> void vector<Pathfinding::EdgeRef>::push_back(const Pathfinding::EdgeRef &);
-template <> void vector<int>::resize(unsigned int, int);
-} // namespace std
 template __declspec(noinline) unsigned int std::vector<Pathfinding::EdgeRef>::size() const;
 namespace Pathfinding
 {

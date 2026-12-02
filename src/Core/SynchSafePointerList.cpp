@@ -24,7 +24,7 @@ class ObjectBlueprint;
 } // namespace GraphicsStructures
 
 // the exe calls empty out of line (0x0086BEE0, one folded body)
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
 // From
 // src/Core/0x004FA600_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp

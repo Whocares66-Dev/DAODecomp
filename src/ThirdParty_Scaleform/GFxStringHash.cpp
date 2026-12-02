@@ -3,8 +3,6 @@
 #include "gfx/GFxStringHash.h"
 #include "gfx/GFxResourceHandle.h"
 
-template <> template <> void GTL::ghash_set<GFxString, GFxString::HashFunctor>::add<GFxString>(const GFxString &);
-
 typedef GFxStringHash<bool>::container NameFlagSet;
 typedef GTL::ghash_node<GFxString, bool, GFxString::NoCaseHashFunctor> NameFlagNode;
 typedef GFxStringHash<GFxResourceHandle>::container ResourceNameSet;

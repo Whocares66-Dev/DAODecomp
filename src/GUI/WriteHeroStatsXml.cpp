@@ -1,9 +1,6 @@
 #include <vector>
 #include "ECBase/ECDynArray.h"
 
-template <> void std::vector<int>::_Tidy() throw();
-template <> void std::vector<unsigned int>::_Tidy() throw();
-
 #include "CAppearance.h"
 #include "CCArea.h"
 #include "CCCreature.h"

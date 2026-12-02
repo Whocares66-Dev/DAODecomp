@@ -10,9 +10,6 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
     PushBack(&rule);
 }
 
-// The loop uses the out-of-line vector size and inline ECDynArray indexing.
-template <> std::vector<EffectMatcher>::size_type std::vector<EffectMatcher>::size() const;
-
 // FUNCTION: 0x00A64770
 bool EffectMatcherVector::MatchesAll(CGameEffect *effect)
 {

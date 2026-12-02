@@ -7,8 +7,7 @@
 #include "CCArea.h"
 #include "CCModule.h"
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace
 {

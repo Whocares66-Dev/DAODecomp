@@ -5,11 +5,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-// push_back is out of line in the exe (0x0049D170, one folded body for 4-byte
-// elements)
-template <>
-void std::vector<Renderer::FrameBufferInstruction *>::push_back(Renderer::FrameBufferInstruction *const &value);
-
 // From
 // src/Rendering/0x0045D110_Renderer_FrameBufferFilter_GetFloatParameter.cpp
 // FUNCTION: 0x0045D110

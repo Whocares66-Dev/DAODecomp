@@ -81,8 +81,6 @@ template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int leng
 
 void ConstructAtFxAnim(FxAnim *animation);
 
-template <> inline FxArray<FxAnim>::~FxArray();
-
 void ConstructAtFxAnimGroup(FxAnimGroup *);
 
 void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry);
@@ -104,12 +102,8 @@ template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int
     count = 0;
 }
 
-template <> FxArray<FxCompiledFaceGraphNode>::~FxArray();
-
 void ConstructAtFxBone(FxBone *);
 template <> inline FxArray<FxAnimGroup>::~FxArray();
-template <> inline FxArray<FxAnim::NamedValue>::~FxArray();
-template <> FxArray<FxBone>::~FxArray();
 
 FxArchive &FUN_00A11620(FxArchive &, FxFaceGraphNode *&);
 

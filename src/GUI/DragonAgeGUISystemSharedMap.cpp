@@ -12,7 +12,7 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 
-template <> void std::vector<float>::resize(unsigned int);
+template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
 namespace GUI
 {

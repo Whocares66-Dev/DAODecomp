@@ -9,8 +9,6 @@
 #include "Renderer/ShaderParameter.h"
 #include <vector>
 
-template <> std::vector<Renderer::ShaderParameter>::~vector();
-
 namespace Renderer
 {
 class ShaderParameterList : public std::vector<ShaderParameter>

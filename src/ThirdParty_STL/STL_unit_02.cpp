@@ -6,7 +6,6 @@ typedef std::wstring *Key;
 typedef stdext::hash_map<Key, int> Map;
 typedef Map::_Mybase Hash;
 typedef std::pair<Map::iterator, bool> Result;
-template <> Hash::iterator Hash::erase(Hash::iterator);
 // Engine iterator wrapper: the cursor pairs a checked STL iterator with
 // validity.
 // From src/ThirdParty_STL/0x004D0B30_stdext_hash_map_erase_iterator.cpp
@@ -14,8 +13,7 @@ template <> Hash::iterator Hash::erase(Hash::iterator);
 template Result ECBase::ECHashMap<Key, int, ECBase::ECHashParams<Key> >::erase(Result *);
 
 #include "ECBase/ECList.h"
-template <> std::pair<std::list<void *>::iterator, bool>::pair();
-template <> std::list<void *>::iterator std::list<void *>::erase(iterator);
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 // Erases the stored iterator and reports whether its successor is not the end.
 // From src/ThirdParty_STL/0x0062ABC0_std_map_erase.cpp
 // FUNCTION: 0x0062ABC0 ECBase::ECList<void*>::erase

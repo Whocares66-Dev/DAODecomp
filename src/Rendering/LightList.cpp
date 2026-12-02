@@ -9,7 +9,6 @@
 #include "ECBase/ECStaticArray.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
-template <> void std::vector<LightPointer>::push_back(const LightPointer &);
 
 namespace Renderer
 {

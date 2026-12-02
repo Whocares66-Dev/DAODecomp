@@ -14,16 +14,9 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <> void ECBase::ECDynArray<Graphics::IRenderableNode *>::Clear(bool);
-template <> void std::vector<Renderer::ISubmissionOperation *>::push_back(Renderer::ISubmissionOperation *const &);
-
-template <> ECBase::ECDynArray<Renderer::IAffinityDirective *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<Graphics::IRenderableNode *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<Renderer::ISubmissionOperation *>::ECDynArray(unsigned int);
-
-template <> void std::vector<Renderer::IAffinityDirective *>::_Tidy() throw();
-template <> void std::vector<Graphics::IRenderableNode *>::_Tidy() throw();
-template <> void std::vector<Renderer::ISubmissionOperation *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::IAffinityDirective *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::ISubmissionOperation *>::_Tidy() throw();
 
 template <> inline ECBase::ECDynArray<Renderer::IAffinityDirective *>::~ECDynArray()
 {

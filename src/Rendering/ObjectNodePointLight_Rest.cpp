@@ -4,9 +4,6 @@
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
 
-// The exe calls the 4-byte element's At out of line here (0x005B74E0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"

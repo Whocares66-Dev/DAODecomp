@@ -108,10 +108,6 @@ bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<Directory
 
 void FUN_0042EBD0();
 
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
-
-template <> std::vector<ECBase::ECString>::~vector();
-
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {
 }
@@ -130,8 +126,6 @@ void __cdecl DestroyGraphics();
 void *__cdecl CreateGraphics();
 
 } // namespace Eclipse
-
-template <> void std::list<void *>::push_back(void *const &value);
 
 static __forceinline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
 {
@@ -201,8 +195,6 @@ static __forceinline void SetGameLogFile(const ECBase::ECString &name)
 extern unsigned char DAT_00C1D078;
 
 extern unsigned char g_removeQueuedSceneObjectsEnabled;
-
-template <> std::pair<std::list<void *>::iterator, bool>::pair();
 
 namespace Console
 {

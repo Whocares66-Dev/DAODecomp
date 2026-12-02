@@ -26,10 +26,6 @@
 #include "SoundEventInstance.h"
 #include "TlkString.h"
 
-template <> void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &value);
-
 template <class T, template <class> class L> static __forceinline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
 {
     if (a.Get())
@@ -47,9 +43,6 @@ static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const E
 // the object type the creature constructors pass to CCObject
 extern const unsigned char DAT_00B593FC;
 
-// LockedQueue uses the 8-byte pool specialization. Keeping its destructor here
-// lets the checker resolve the destructor call from CCCreature's lifecycle code.
-template <> void ChunkPool<8>::ReleaseAll();
 // FUNCTION: 0x006AF790
 template <> inline __declspec(noinline) ChunkPool<8>::~ChunkPool()
 {

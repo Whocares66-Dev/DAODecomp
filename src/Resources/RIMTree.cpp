@@ -2,10 +2,6 @@
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ResMan.h"
 
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int);
-
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
@@ -283,7 +279,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
 }
 
 // The executable calls the out-of-line resize at 0x00616F20.
-template <> void std::vector<ECBase::ECString>::resize(unsigned int);
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
 
 static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, const Gff4::Field *field)
 {

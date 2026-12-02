@@ -11,7 +11,7 @@
 #include "gfx/GFxShapeCharacterDef.h"
 #include <new>
 
-template <>
+template __declspec(noinline) 
 void GTL::garray_base<GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(
     UPInt, GFxTextLineBuffer::Line *const &);
 

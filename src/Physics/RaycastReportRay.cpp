@@ -10,9 +10,6 @@ inline Math::CollisionOutputParameter::~CollisionOutputParameter()
 {
 }
 
-template <>
-void std::vector<Math::CollisionOutputParameter>::push_back(const Math::CollisionOutputParameter &); // 0x00539F50
-
 namespace Physics
 {
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);   // 0x0081C4C0

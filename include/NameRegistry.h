@@ -12,7 +12,6 @@ template <> std::basic_string<wchar_t>::~basic_string();
 typedef std::basic_string<wchar_t> NameRegistryString;
 
 template <> void std::vector<void *>::_Tidy() throw();
-template <> std::vector<NameRegistryString>::~vector();
 struct Item
 {
     int pad[47];

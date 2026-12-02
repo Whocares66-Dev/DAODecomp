@@ -19,13 +19,8 @@ extern const unsigned int DAT_00AF0458;
 
 int g_one = 1;
 extern const unsigned char DAT_00AF0460;
-template <> void ECBase::ECDynArray<Resource>::Clear(bool);
-template <>
-ECResMan::ResourceMap::Cursor ECBase::ECHashMap<ECBase::ECString *, Resource *>::erase(ECResMan::ResourceMap::Cursor *);
-template <> bool std::vector<Resource>::empty() const;
-template <> ECBase::ECDynArray<Resource>::ECDynArray(unsigned int);
+template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
-template <> void std::vector<Resource>::resize(unsigned int n);
 // FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
 template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
 

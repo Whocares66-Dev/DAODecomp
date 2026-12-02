@@ -49,9 +49,6 @@ enum EffectType
 
 template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
 
-template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(const ECBase::ECDynArray<CGameEffect *> &other);
-
 template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
 {
 }

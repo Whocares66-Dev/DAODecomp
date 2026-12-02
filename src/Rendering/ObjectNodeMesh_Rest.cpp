@@ -749,7 +749,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/VertexStreamList.h"
 
-template <> __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
 template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }

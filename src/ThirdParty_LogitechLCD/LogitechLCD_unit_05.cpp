@@ -53,8 +53,6 @@ template class std::list<CLCDBase *>;
 class CLCDBase;
 typedef std::list<CLCDBase *> LCD_OBJECT_LIST;
 
-template <> void std::allocator<CLCDBase *>::construct(CLCDBase **, CLCDBase *const &);
-
 // Allocates a list node and constructs its links and its LCD object pointer.
 // From src/ThirdParty_LogitechLCD/0x008998E0_FUN_008998E0.cpp
 // FUNCTION: 0x008998E0 std::list<CLCDBase*>::_Buynode

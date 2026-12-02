@@ -2,8 +2,7 @@
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 namespace std
 {
-template <> unsigned int vector<unsigned int>::size() const;
-template <> void vector<unsigned int>::resize(unsigned int, unsigned int);
+template __declspec(noinline) unsigned int vector<unsigned int>::size() const;
 } // namespace std
 namespace Pathfinding
 {

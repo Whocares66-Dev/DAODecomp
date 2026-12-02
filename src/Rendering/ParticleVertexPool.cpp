@@ -30,22 +30,6 @@ inline Physics::ISimulatableNode::~ISimulatableNode()
 {
 }
 
-template <> std::wstring &std::wstring::operator=(const std::wstring &);
-
-template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &);
-
-template <> std::vector<Math::Float4>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
-
 class OwnerSub
 {
   public:
@@ -468,18 +452,6 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 
 } // namespace GraphicsStructures
 
-template <> void std::vector<unsigned __int64>::resize(size_type newSize);
-
-template <> void std::vector<void *>::resize(size_type newSize);
-
-template <> void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
-
-template <> void std::vector<Animation::BlendNode>::resize(size_type newSize);
-
-template <> void std::vector<Animation::ClipContribution>::resize(size_type newSize);
-
-template <> void std::vector<Animation::ModelAnimationTree *>::push_back(Animation::ModelAnimationTree *const &);
-
 static __forceinline bool HasAnimationTree(GraphicsStructures::Object *object, const wchar_t *name)
 {
     return object->FindAnimationTree(name) != 0;
@@ -496,22 +468,6 @@ namespace GraphicsStructures
 class ILight;
 
 }
-
-namespace std
-{
-template <> void vector<GraphicsStructures::ILight *>::push_back(GraphicsStructures::ILight *const &value);
-
-}
-
-template <> void std::vector<GraphicsStructures::ObjectNode *>::push_back(GraphicsStructures::ObjectNode *const &);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-
-template <> void std::list<unsigned int>::push_back(const unsigned int &);
-
-template <> unsigned std::vector<unsigned>::size() const;
-
-template <> unsigned std::vector<Animation::ModelAnimationTree *>::size() const;
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray()
 {
@@ -536,12 +492,6 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
 
-namespace std
-{
-template <> void list<GraphicsStructures::ObjectNode *>::push_back(GraphicsStructures::ObjectNode *const &value);
-
-}
-
 namespace
 {
 // the children's element range through the vector's own checked iterators
@@ -561,12 +511,6 @@ template <class T> __forceinline T *ChildrenEnd(ECBase::ECDynArray<T> &children)
 
 } // namespace
 
-namespace std
-{
-template <> void list<GraphicsStructures::ObjectNode *>::clear();
-
-}
-
 using namespace GraphicsStructures;
 
 namespace Graphics
@@ -574,16 +518,6 @@ namespace Graphics
 class ISceneInstance;
 
 }
-
-template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int count);
-
-template <> ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int count);
-
-template <> ECBase::ECDynArray<Animation::BlendNode>::ECDynArray(unsigned int count);
-
-template <> ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray(unsigned int count);
-
-template <> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::_Tidy();
 
 static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
                                                            unsigned int i)
@@ -599,8 +533,6 @@ __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IR
         return nodes.CheckedAt(i);
     return ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
-
-template <> bool std::vector<GraphicsStructures::LightmapRecord>::empty() const; // out of line (0x00543F80)
 
 template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy()
 {
@@ -630,17 +562,6 @@ static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst
     }
 }
 
-namespace std
-{
-template <> vector<GraphicsStructures::Object *>::vector(const vector &);
-
-template <> void vector<Animation::ModelAnimationTree *>::resize(size_type);
-
-template <> void vector<GraphicsStructures::Object *>::_Tidy() throw();
-
-template <> void vector<unsigned int>::_Tidy() throw();
-
-} // namespace std
 
 namespace
 {

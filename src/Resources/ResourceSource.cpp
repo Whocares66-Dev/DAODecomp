@@ -2,7 +2,7 @@
 #include "ECResMan/NameList.h"
 #include "Stub.h"
 
-template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

@@ -33,8 +33,6 @@ template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array,
     return &VectorAtOrEmpty<T>::s_empty;
 }
 
-template <> bool ECBase::ECDynArray<MapLocation *>::VectorContains(MapLocation *const &);
-template <> void ECBase::ECDynArray<MapLocation *>::Clear(bool);
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 template void ECBase::ECDynArray<MapTrail>::Clear(bool);
 
@@ -662,7 +660,7 @@ void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, void *st
 }
 
 // From src/World/0x007C63C0_MapObject_RegisterObjects.cpp
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // FUNCTION: 0x007C63C0
 void MapObject::RegisterObjects()
 {

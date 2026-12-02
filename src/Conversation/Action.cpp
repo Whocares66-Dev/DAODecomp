@@ -17,7 +17,7 @@ class CurveListReader : public Gff4::ListReader
 };
 } // namespace
 
-template <> void CurveVector::resize(size_type);
+template __declspec(noinline) void CurveVector::resize(size_type);
 
 // From src/Conversation/0x007D9040_EC_Cutscene_Actor_Action_Action.cpp
 // FUNCTION: 0x007D9040

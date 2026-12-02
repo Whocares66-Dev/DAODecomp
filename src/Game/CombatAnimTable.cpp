@@ -4,8 +4,6 @@
 #include "CombatAnimPicker.h"
 #include "C2DASource.h"
 
-template <> std::vector<int>::size_type std::vector<int>::size() const;
-
 namespace Core
 {
 template <class T> void __fastcall ClearMapOfOwnedVectors(T *map);

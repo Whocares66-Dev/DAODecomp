@@ -40,10 +40,10 @@ extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls empty out of line (0x0086BEE0, folded across pointer element types).
-template <> bool std::vector<MapObject *>::empty() const;
+template __declspec(noinline) bool std::vector<MapObject *>::empty() const;
 // the name list's cursor is built by a call (0x005389F0); none of the cursor
 // calls lets the cursor's address escape
-template <> __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
 template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 

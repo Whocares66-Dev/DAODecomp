@@ -97,31 +97,17 @@ template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 {
 }
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-template <> bool std::vector<unsigned int>::empty() const;
-template <> bool std::vector<CCCreature *>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
-template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
-
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
-
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> void std::vector<CCCreature *>::_Tidy() throw();
-template <> void std::vector<PartyPickerEntry *>::_Tidy() throw();
-template <> void std::vector<SmartData::Attribute<bool> >::_Tidy() throw();
-template <> void std::vector<unsigned int>::resize(unsigned int);
-
-template <> void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 // Keep the call out of line and let VC8 see that push_back does not modify the ID.
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<CCCreature *>::push_back(CCCreature *const &);
-
-template <> void std::vector<int>::push_back(const int &);
-
-template <> __declspec(noalias) void std::vector<PartyPickerEntry *>::push_back(PartyPickerEntry *const &);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -3133,7 +3119,7 @@ int CCParty::RegisterClass()
 
 extern CRules *g_rules;
 
-template <> void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+template __declspec(noinline) void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 // FUNCTION: 0x00631F30
 void CCParty::UpdateSurvival()

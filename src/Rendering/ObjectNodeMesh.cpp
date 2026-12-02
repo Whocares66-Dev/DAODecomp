@@ -107,8 +107,6 @@ void *GraphicsStructures::ObjectNodeMesh::Construct(void *where, void *owner, vo
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/VertexStreamList.h"
 
-template <> __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
-
 template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }

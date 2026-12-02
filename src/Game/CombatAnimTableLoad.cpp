@@ -5,11 +5,10 @@
 
 extern CRules *g_rules;
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
 template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 template <class M> __forceinline ECBase::ECDynArray<unsigned int> *const &LookupRef(M &m, const unsigned int &k)
 {

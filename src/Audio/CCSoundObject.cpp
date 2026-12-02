@@ -27,11 +27,6 @@
 #include "CResGFF.h"
 #include "CCModule.h"
 
-namespace std
-{
-template <> basic_string<wchar_t>::~basic_string();
-}
-
 extern const unsigned char DAT_00B59404;
 extern ECBase::ECString DAT_00C38BE8;
 

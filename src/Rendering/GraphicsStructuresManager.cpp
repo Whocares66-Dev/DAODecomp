@@ -6,8 +6,6 @@
 #define Core FrameBufferCore
 #include "ECBase/ECDynArray.h"
 
-template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
-
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
 }
@@ -77,20 +75,6 @@ class ScopedPoolId
 };
 
 } // namespace
-
-template <> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::_Tidy();
-
-template <> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::_Tidy();
-
-template <> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::_Tidy();
-
-template <> void std::vector<GraphicsStructures::Object *>::_Tidy() throw();
-
-template <> void std::vector<unsigned int>::resize(size_type);
-
-template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
-
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
 namespace GraphicsStructures
 {
@@ -204,15 +188,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-namespace std
-{
-template <> vector<Math::Float4>::vector(size_type count);
-
-template <> vector<Math::Float4>::~vector();
-
-template <> void vector<Math::Float4>::resize(size_type count);
-
-} // namespace std
 
 struct VectorStorage
 {
@@ -306,11 +281,6 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
     dependencies.Load(&file);
 }
 
-// The executable emits DependencyList's composite destructor out of line.
-template <> void std::vector<Resources>::_Tidy();
-
-template <> void std::list<std::pair<const wchar_t *const, DependencyEntry> >::_Tidy() throw();
-
 __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
@@ -322,10 +292,6 @@ struct __declspec(align(16)) MatrixStorage
 {
     Math::Float4 row0, row1, row2, row3;
 };
-
-// Out of line in the exe for this element (0x004F8DC0), defined after
-// ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n);
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId

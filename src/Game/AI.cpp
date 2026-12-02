@@ -19,21 +19,9 @@
 #include "CGameEffect.h"
 #include "Stub.h"
 
-template <> std::vector<unsigned>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
-
-template <> std::vector<void *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
-
-template <> bool std::vector<void *>::empty() const;
-
-template <> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
 
 class EffectIndices : public std::vector<unsigned>
 {
@@ -177,10 +165,6 @@ float __cdecl GameModes::DistanceToFocus2D(void *position)
     }
     return result;
 }
-
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-template <> void std::vector<void *>::_Tidy() throw();
 
 namespace
 {

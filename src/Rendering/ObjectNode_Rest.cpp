@@ -15,15 +15,9 @@ inline Graphics::IAnimatableNode::~IAnimatableNode()
 inline Physics::ISimulatableNode::~ISimulatableNode()
 {
 }
-template <> std::wstring &std::wstring::operator=(const std::wstring &);
-template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
 template <>
 __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &);
-template <> std::vector<Math::Float4>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
 class OwnerSub
 {
   public:

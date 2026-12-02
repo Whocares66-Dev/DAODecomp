@@ -12,8 +12,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::_Tidy();
-template <> void std::vector<GraphicsStructures::ModelExport>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
 }
@@ -194,8 +193,7 @@ namespace GraphicsStructures
 {
 void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
 }
-template <> void std::vector<GraphicsStructures::Object::ExportCopy>::reserve(unsigned int);
-template <> void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
+template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
 
 // FUNCTION: 0x00571E20
 void __stdcall GraphicsStructures::AddExportBinding(Object *owner, void *source, void *destination, unsigned char size)

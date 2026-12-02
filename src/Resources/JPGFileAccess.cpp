@@ -13,8 +13,6 @@
 #include "LocString.h"
 #include "OnlineFeatures.h"
 
-template <> std::vector<ECBase::ECString>::~vector();
-
 #pragma intrinsic(memcmp)
 
 struct ImageTextIterator
@@ -176,46 +174,6 @@ void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 }
 
-// Explicit out-of-line specializations proven in the exe.
-template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<AddInRecord>::At(unsigned int n);
-
-template <> void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);
-
-namespace std
-{
-template <> void vector<unsigned int>::push_back(const unsigned int &value);
-
-template <> void vector<int>::push_back(const int &value);
-
-template <> void vector<OnlineRec84>::push_back(const OnlineRec84 &value);
-
-template <> void vector<OnlineFeatures::Achievement *>::push_back(OnlineFeatures::Achievement *const &value);
-
-template <> void vector<unsigned int>::_Tidy();
-
-template <> void vector<int>::_Tidy() throw();
-
-template <> void vector<ECResMan::ErfSource *>::_Tidy() throw();
-
-template <> void vector<OnlineRec84>::_Tidy() throw();
-
-template <> void vector<DADM::ContentEntry *>::_Tidy();
-
-template <> void vector<DADM::MessageEntry *>::_Tidy();
-
-template <> void vector<DADM::OfferEntry *>::_Tidy();
-
-template <> vector<Online::DatedRecord>::~vector();
-
-template <> vector<OnlineFeatures::Achievement>::~vector();
-
-template <> deque<unsigned int>::~deque();
-
-} // namespace std
 
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
 {
@@ -240,19 +198,6 @@ template <> inline ECBase::ECDynArray<DADM::MessageEntry *>::~ECDynArray()
 template <> inline ECBase::ECDynArray<DADM::OfferEntry *>::~ECDynArray()
 {
 }
-
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &);
-
-template <> ECBase::ECDynArray<int>::ECDynArray(const ECBase::ECDynArray<int> &);
-
-template <> ECBase::ECDynArray<ECResMan::ErfSource *>::ECDynArray(const ECBase::ECDynArray<ECResMan::ErfSource *> &);
-
-template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray<OnlineRec84> &);
-
-template <> ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDynArray<Online::DatedRecord> &);
-
-template <>
-ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
 
 namespace
 {
@@ -1222,8 +1167,6 @@ static void IgnoreFlush()
 {
 }
 
-template <> void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECString &);
-
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(ECString())
 {
@@ -1316,8 +1259,6 @@ void ECFileAccess::JPGFileAccess::WriteExifIfAny(ImageTextInfo *arg)
 typedef WStringMap<ECBase::ECString> ImageTextMap;
 
 typedef ImageTextMap::Map::_Mybase ImageTextTree;
-
-template <> ImageTextTree::_Nodeptr ImageTextTree::_Lbound(const key_type &key) const;
 
 // FUNCTION: 0x004E2F50 std::_Tree<ECBase::ECString>::find
 template ImageTextTree::iterator ImageTextTree::find(const key_type &key);

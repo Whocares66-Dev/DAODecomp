@@ -18,23 +18,6 @@
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 
-template <> void MessageFactoryRegistry::RegisterText<CharGenStartMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<ResetMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<CharGenEndMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<CharGenAssignAttributeMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<CharGenAssignAbilityMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<AutoLevelUpMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<LoadSeededCharactersMessage>(const ECBase::ECString &);
-
-template <>
-void MessageFactoryRegistry::RegisterText<UpdatePaperDollFromSeededCharacterMessage>(const ECBase::ECString &);
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

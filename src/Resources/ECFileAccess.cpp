@@ -13,10 +13,8 @@ template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() 
 #include "ECFileAccess/Aliases.h"
 #include "EngineServices.h"
 
-template <> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-template <> void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry &);
-template <> void std::list<ECFileAccess::DirectoryEntry>::sort();
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry &);
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {

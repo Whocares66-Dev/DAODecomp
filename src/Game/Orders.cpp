@@ -10,8 +10,6 @@
 
 extern CRules *g_rules;
 
-template <> bool ECBase::ECDynArray<int>::VectorContains(const int &value);
-
 // FUNCTION: 0x007F6370
 void Orders::OrderReceived(CCObject *param_1, unsigned param_2)
 {

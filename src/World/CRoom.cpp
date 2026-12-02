@@ -32,14 +32,7 @@ extern const float DAT_00B58750;
 
 extern CClientExoApp *g_clientExoApp;
 
-template <> void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::Clear(bool);
-template <>
-void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::GetRange(
-    GraphicsStructures::ConstructObjectTask ***, GraphicsStructures::ConstructObjectTask ***);
-
-template <> bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
-template <>
-std::vector<GraphicsStructures::Object *>::size_type std::vector<GraphicsStructures::Object *>::size() const;
+template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
 
 struct RoomModelUse
 {
@@ -62,7 +55,6 @@ struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 };
 
 typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
-template <> int &RoomModelCounts::operator[](const RoomModelUse &);
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
@@ -670,9 +662,9 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls these out of line.
-template <> void std::vector<unsigned int>::resize(size_type);                 // 0x0063D330
-template <> void std::vector<int>::resize(size_type);                          // 0x005AE960
-template <> void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);                 // 0x0063D330
+template __declspec(noinline) void std::vector<int>::resize(size_type);                          // 0x005AE960
+template __declspec(noinline) void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
 
 namespace Gff4
 {

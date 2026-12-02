@@ -18,9 +18,9 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
 
-template <> ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int index);
-template <> void std::vector<ECBase::ECString>::resize(size_type count);
-template <> void std::vector<void *>::resize(size_type count);
+template __declspec(noinline) ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int index);
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+template __declspec(noinline) void std::vector<void *>::resize(size_type count);
 
 // From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
 // FUNCTION: 0x0069BAA0
@@ -262,10 +262,6 @@ CScriptEvent &CScriptEvent::operator=(const CScriptEvent &source)
     attachedPointers = source.attachedPointers;
     return *this;
 }
-
-// From src/Scripting/0x0069CB10_CScriptEvent_CScriptEvent_constCScriptEvent.cpp
-// out of line in the exe (0x0069CAB0)
-template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &other);
 
 // FUNCTION: 0x0069CB10
 CScriptEvent::CScriptEvent(const CScriptEvent &other)

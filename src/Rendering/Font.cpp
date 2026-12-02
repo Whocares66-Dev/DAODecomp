@@ -6,7 +6,6 @@
 #include <new>
 #include "VC8StringOperations.h"
 #include "XMLParser2/IXMLParser.h"
-template <> std::wstring &std::wstring::append(const wchar_t *);
 #undef DrawText
 
 extern const unsigned int DAT_00AF046C;

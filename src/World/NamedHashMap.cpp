@@ -1,7 +1,7 @@
 #include "NamedHashMap.h"
 
-template <> void NamedHashMap::Map::_Mylist::clear();
-template <>
+template __declspec(noinline) void NamedHashMap::Map::_Mylist::clear();
+template __declspec(noinline) 
 void NamedHashMap::Map::_Myvec::_Assign_n(NamedHashMap::Map::_Myvec::size_type,
                                           const NamedHashMap::Map::_Myvec_value_type &);
 

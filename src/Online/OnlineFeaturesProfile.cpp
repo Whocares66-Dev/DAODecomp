@@ -13,13 +13,10 @@ extern const int DAT_00AF0454;
 extern const unsigned int DAT_00AF0458;
 ServiceHubImpl *FUN_0041E250();
 
-template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
 {
 }
-template <> void std::vector<unsigned char>::_Tidy() throw();
-template <> unsigned char *ECBase::ECDynArray<unsigned char>::DataOrNull();
-template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int);
+template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
 
 static __forceinline Fesl::FeslUnknown_00437600 *GetProfileAchievementManager()
 {

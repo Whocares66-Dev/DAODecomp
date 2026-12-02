@@ -15,7 +15,6 @@ inline size_t hash_value(const ECString &value)
 
 using ECBase::ECString;
 using GraphicsStructures::Morph;
-template <> std::vector<ECString>::size_type std::vector<ECString>::size() const;
 
 void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void *block);
 void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, TintBlock *tintBlock);

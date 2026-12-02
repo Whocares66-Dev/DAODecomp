@@ -7,8 +7,6 @@
 #include "EffectsManager.h"
 #include "CCArea.h"
 
-template <> std::vector<void *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 struct VisualEffectMatchers
 {
     EffectMatcherVector matchers;

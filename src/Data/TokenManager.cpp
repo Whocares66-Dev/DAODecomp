@@ -12,11 +12,7 @@ ECBase::ECString SmartData::TokenManager::s_name(L"TokenManager");
 
 SmartData::TokenManager *g_tokenManager;
 
-template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
-
-template <> ECBase::PoolString &ECBase::PoolString::append(const ECBase::PoolString &);
-
-template <> void std::vector<SmartData::TokenPath>::push_back(const SmartData::TokenPath &);
+template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
 // From src/Data/0x00455BF0_SmartData_TokenManager_Get.cpp
 // FUNCTION: 0x00455BF0

@@ -22,10 +22,6 @@ Graphics::TextureInternal *CreateTextureFromTGA(const void *header, Graphics::Gr
 typedef TexManager::TextureManager::TexturePtr SSP;
 typedef TexManager::TextureManager::TextureMap TextureMap;
 
-// The executable calls these template instantiations out of line.
-template <> ECBase::ECDynArray<SSP>::ECDynArray(unsigned int);
-template <> void std::vector<SSP>::_Tidy();
-template <> SSP &std::map<ECBase::ECString, SSP>::operator[](const ECBase::ECString &);
 template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::_Inc()
 {
     _SCL_SECURE_VALIDATE(this->_Mycont != NULL);

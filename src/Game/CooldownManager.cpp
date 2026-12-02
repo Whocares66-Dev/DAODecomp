@@ -4,7 +4,6 @@
 typedef std::list<CooldownEntry *>::iterator EntryIterator;
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
 
-template <> void Core::ListQueue<CooldownEntry *>::ListRemoveValue(CooldownEntry *const *value);
 template <> void std::list<CooldownEntry *>::push_back(CooldownEntry *const &value);
 
 extern const double DAT_00ADE210;
@@ -46,7 +45,6 @@ template <> inline __declspec(noinline) CooldownEntry **ECBase::ECList<CooldownE
 }
 
 template <> __declspec(noalias) CooldownEntry **ECBase::ECList<CooldownEntry *>::GetNext_0xC(Cursor *cursor);
-template <> EntryIterator std::list<CooldownEntry *>::erase(iterator position);
 
 template <> inline __declspec(noinline) ListCursor ECBase::ECList<CooldownEntry *>::erase(Cursor *position)
 {
@@ -215,7 +213,6 @@ void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float dura
 // From src/Game/0x0071D6D0_CooldownManager_FindOrCreate.cpp
 #include "CooldownManager.h"
 
-template <> __declspec(noalias) bool ECBase::ECList<CooldownEntry *>::Contains(void *);
 template <> __declspec(noalias) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &);
 
 // FUNCTION: 0x0071D6D0

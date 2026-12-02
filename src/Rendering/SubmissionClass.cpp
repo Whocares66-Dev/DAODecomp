@@ -4,7 +4,7 @@
 
 namespace std
 {
-template <> bool vector<void *>::empty() const;
+template __declspec(noinline) bool vector<void *>::empty() const;
 }
 
 #include "ECBase/ECDynArray.h"

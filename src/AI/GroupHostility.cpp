@@ -24,12 +24,9 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
     return storage;
 }
 
-// These template members are called out of line in the executable.
-template <> void std::vector<HostilityRow *>::push_back(HostilityRow *const &value);
-template <> void std::vector<HostilityRow *>::resize(size_type count);
+template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
 // FUNCTION: 0x0064B580 ECBase::ECDynArray<HostilityRow *>::operator[]
 template __declspec(noinline) HostilityRow *const &ECBase::ECDynArray<HostilityRow *>::operator[](unsigned int index) const;
-template <> ECBase::ECDynArray<HostilityRow *>::~ECDynArray();
 
 static __forceinline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
 {

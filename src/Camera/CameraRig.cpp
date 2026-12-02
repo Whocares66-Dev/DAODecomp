@@ -36,12 +36,6 @@ float __cdecl SineEaseLookup(float t);
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
-template <> NearFadeEntries::iterator NearFadeEntries::_Mybase::find(const unsigned int &id);
-
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
-
-template <> __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::RemoveAt(unsigned int index);
-
 template <>
 __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::InsertAt(CameraRigBehaviour *const &value,
                                                                             unsigned int index);

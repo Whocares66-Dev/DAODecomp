@@ -98,12 +98,6 @@ void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase:
 
 } // namespace Renderer
 
-namespace std
-{
-template <> void vector<void *>::push_back(void *const &value);
-
-}
-
 namespace Renderer
 {
 void AddClearedResource(void *effect);

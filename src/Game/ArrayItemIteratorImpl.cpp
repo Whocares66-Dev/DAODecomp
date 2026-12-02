@@ -45,8 +45,6 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 
 } // namespace
 
-template <> void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Inc();
-
 template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
 
 #include "Math/Vector3.h"
@@ -57,10 +55,6 @@ template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 #include <dao_x87.h>
 #include <xmmintrin.h>
-
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
-template <> std::wostream &std::wostream::operator<<(float);
 
 static __forceinline float Len2(Vector3 v)
 {

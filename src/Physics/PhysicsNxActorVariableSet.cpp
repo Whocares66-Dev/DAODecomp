@@ -50,10 +50,6 @@ template <> bool PhysicsNxActorVariableSet<NxMat34>::IsActorPoseSet()
     return true;
 }
 
-template <> void PhysicsNxActorVariableSet<NxVec3>::Apply();
-template <> void PhysicsNxActorVariableSet<NxQuat>::Apply();
-template <> void PhysicsNxActorVariableSet<NxMat34>::Apply();
-
 // Emit all three vftables and their RTTI.
 template PhysicsNxActorVariableSet<NxVec3>::PhysicsNxActorVariableSet();
 template PhysicsNxActorVariableSet<NxQuat>::PhysicsNxActorVariableSet();

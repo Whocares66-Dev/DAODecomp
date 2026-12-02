@@ -34,14 +34,10 @@ template <class T> Graphics::MaterialObjectInstance::IParameterValueProvider<T>:
 
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
-// the exe calls these out of line (one folded body each for the 0x10-byte
-// elements)
-template <> ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::ECDynArray(unsigned int);
 template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
 {
 }
-template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
-template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
 // From
 // src/Rendering/0x004F25D0_Graphics_MaterialObjectInstance_IParameterValueProvider_IParameterValueProvider.cpp

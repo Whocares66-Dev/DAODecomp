@@ -1,10 +1,6 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-// Out-of-line vector/ECDynArray operations for D3DUmbraRenderer::DebugLine.
-template <>
-std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::vector(
-    std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::size_type);
 template __declspec(noinline)
 void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(const D3DDriver::D3DUmbraRenderer::DebugLine &);
 template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
@@ -27,8 +23,6 @@ struct QIter
     QNode *ptr;
 };
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator, const unsigned int &);
 template <> __forceinline void std::vector<unsigned int>::push_back(const unsigned int &key)
 {
     if (size() < capacity())

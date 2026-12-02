@@ -70,10 +70,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &other);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template <>
 __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
@@ -1043,9 +1040,7 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 }
 
-template <> ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList();
-template <> ECBase::ECList<ECFileAccess::DirectoryEntry>::~ECList();
-template <> std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
+template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
 
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()

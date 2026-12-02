@@ -1,5 +1,4 @@
 #include <xlocale>
-template <> const std::ctype<wchar_t> &std::use_facet<std::ctype<wchar_t> >(const std::locale &);
 #include "ECBase/ECString.h"
 
 #include <windows.h>

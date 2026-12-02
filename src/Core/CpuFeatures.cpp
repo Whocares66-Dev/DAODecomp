@@ -12,8 +12,6 @@
 #include "CpuFeatures.h"
 #include "WideStringStream.h"
 
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
 // FUNCTION: 0x004D2480
 bool CpuFeatures::DetectSSE()
 {

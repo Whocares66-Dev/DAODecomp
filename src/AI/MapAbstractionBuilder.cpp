@@ -37,13 +37,9 @@ template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
     return this->size();
 }
 
-template <> void std::vector<int>::resize(unsigned, int);
-template <> void std::vector<Block>::resize(unsigned int, Block);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> std::vector<unsigned int>::vector(unsigned int, const unsigned int &);
-template <> void std::vector<int>::resize(unsigned);
-template <> void std::vector<EdgeRecord>::push_back(const EdgeRecord &);
-template <> std::vector<int>::vector(unsigned int);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
+template __declspec(noinline) std::vector<unsigned int>::vector(unsigned int, const unsigned int &);
+template __declspec(noinline) void std::vector<int>::resize(unsigned);
 template __declspec(noinline) void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
 template __declspec(noinline) void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
 

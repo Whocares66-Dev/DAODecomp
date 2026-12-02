@@ -17,7 +17,6 @@
 #include "dao_vc8_intrin.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
-template <> void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int *);
 
 extern CRules *g_rules;
 extern InputMapper::KeyRecordMap g_keyboardKeyTexts;
@@ -32,19 +31,12 @@ LocString g_unknownKeyText;
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
-template <> void std::list<unsigned int>::push_back(const unsigned int &);
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECInput::Event>::ECDynArray(unsigned int);
-template <> Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
-template <>
-Map<InputMapper::KeyWord, InputMapper::MappingList>::Tree::mapped_type &std::map<
-    InputMapper::KeyWord, InputMapper::MappingList>::operator[](const InputMapper::KeyWord &);
-template <> void std::vector<Messages::Message *>::_Tidy() throw();
-template <>
-std::vector<Messages::Message *>::iterator std::vector<Messages::Message *>::insert(iterator,
-                                                                                    Messages::Message *const &);
-template <> __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
+template __declspec(noinline) void std::vector<Messages::Message *>::_Tidy() throw();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
@@ -52,7 +44,7 @@ namespace Messages
 {
 Message *__cdecl FromBindingText(const ECBase::ECString &text);
 }
-template <> void std::vector<ECInput::Event>::_Tidy() throw();
+template __declspec(noinline) void std::vector<ECInput::Event>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<Messages::Message *>::~ECDynArray()
 {
 }

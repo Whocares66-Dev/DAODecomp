@@ -39,15 +39,6 @@ __forceinline MaterialInstance::ParameterAccessByValue<Vector4Array>::ParameterA
 {
 }
 
-template <>
-__declspec(noinline) MaterialInstance::ParameterValueProvider<
-    Math::VectorUA4f, MaterialInstance::ParameterAccessByValue<Math::VectorUA4f> >::ParameterValueProvider(const void
-                                                                                                               *src);
-
-template <>
-__declspec(noinline) MaterialInstance::ParameterValueProvider<
-    Vector4Array, MaterialInstance::ParameterAccessByValue<Vector4Array> >::ParameterValueProvider(const void *src);
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Graphics
@@ -62,7 +53,7 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 }
 } // namespace Graphics
 
-template <> bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
+template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
 // The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
 // unit defines under its name): instantiated where that destructor is defined.
 extern template Graphics::MaterialTextureDeclaration
@@ -70,21 +61,15 @@ extern template Graphics::MaterialTextureDeclaration
 
 extern ECBase::ECString DAT_00c303a4;
 
-template <> void Map<unsigned int, void *>::Tree::_Mybase::clear();
+template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
 
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
 
-template <> __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock *>::_Tidy();
 
 template <> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock *>::~ECDynArray()
 {
 }
-
-template <> __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock::Range>::_Tidy();
-
-template <> std::vector<Graphics::MaterialPass *>::iterator std::vector<Graphics::MaterialPass *>::begin();
-
-template <> void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

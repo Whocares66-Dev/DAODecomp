@@ -495,7 +495,7 @@ struct KeyCodeComparator
 // The original calls this instantiation out of line (0x009261F0, instantiated in GFxEditTextCharacter.cpp);
 // garray_base::insert is GINLINE for
 // GFxButtonCharacterDef::Read (0x0096FAC0), which inlines it.
-template <>
+template __declspec(noinline) 
 void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
     UPInt, const GFxTextKeyMap::KeyMapEntry &);
 

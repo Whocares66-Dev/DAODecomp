@@ -2,8 +2,6 @@
 #include "gfx/GFxExternalInterface.h"
 #include "gfx/GFxPlayerImpl.h"
 
-template <>
-void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B54C48[];
 
 // FUNCTION: 0x009CB7B0

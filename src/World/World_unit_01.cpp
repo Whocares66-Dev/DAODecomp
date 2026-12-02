@@ -8,8 +8,7 @@
 #include "Renderer/NodePositionDistanceLess.h"
 #include "Math/Vector4f.h"
 
-template <> bool std::vector<unsigned int>::empty() const;
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 namespace Renderer
 {

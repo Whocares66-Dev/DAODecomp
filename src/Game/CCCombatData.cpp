@@ -10,9 +10,6 @@
 #include "StringPairEntry.h"
 #include "ThreatEntry.h"
 
-template <> void std::vector<CGameEffect *>::push_back(CGameEffect *const &effect);
-template <> void *ECBase::ECDynArray<CGameEffect *>::At(unsigned int index);
-
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
 {
@@ -172,8 +169,6 @@ CGameEffect *CCCombatData::FindImpactEffect(unsigned int id)
     }
     return result;
 }
-
-template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x007C37A0
 CCCombatData::CCCombatData() : impactEffects(0)

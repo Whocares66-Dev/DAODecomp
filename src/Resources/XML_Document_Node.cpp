@@ -1,7 +1,6 @@
 #include <new>
 #include "XML_Document_Node.h"
 
-
 void _invalid_parameter_noinfo();
 
 void __cdecl _invalid_parameter_noinfo();
@@ -95,12 +94,6 @@ ECBase::ECString XML_Document_Node::GetText()
 {
     return text;
 }
-
-// The exe has the pool string's (pointer, count) constructor out of line
-// (0x004C2540).
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const wchar_t *text, ECBase::PoolString::size_type count);
 
 // From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
 // The original appends the separator through an inline helper taking const

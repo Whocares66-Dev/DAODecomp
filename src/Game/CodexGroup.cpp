@@ -1,7 +1,7 @@
 #include "CodexGroup.h"
 #include "CodexEntry.h"
 
-template <> std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
+template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
 
 // FUNCTION: 0x006EC7D0
 void *CodexGroup::FindEntry(void *resRef)

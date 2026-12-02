@@ -10,8 +10,6 @@ ListWithDefault::~ListWithDefault()
 {
 }
 
-template <> std::list<ListDefault>::iterator std::list<ListDefault>::erase(iterator);
-
 // FUNCTION: 0x004E2830
 ListDefault Core::ListQueue<ListDefault>::PopFront()
 {

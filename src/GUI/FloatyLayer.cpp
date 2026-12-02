@@ -80,14 +80,7 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-// The executable calls these map operations out of line.
-template <> Floaty *&FloatyMap::FindValue(const unsigned int &);
-
 template <> FloatyTree::iterator FloatyTree::find(const key_type &);
-
-template <> FloatyTree::size_type FloatyTree::erase(const key_type &);
-
-template <> std::pair<FloatyTree::iterator, bool> FloatyTree::insert(const value_type &);
 
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {

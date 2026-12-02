@@ -3,12 +3,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 
-// the exe calls push_back out of line (0x0049D170: one folded body for 4-byte
-// elements)
-template <>
-void std::vector<Multithreading::SynchSafePointer<void> *>::push_back(
-    Multithreading::SynchSafePointer<void> *const &value);
-
 // From
 // src/Core/0x004D7220_Multithreading_SynchSafePointerListBase_RemoveHolder.cpp
 // FUNCTION: 0x004D7220

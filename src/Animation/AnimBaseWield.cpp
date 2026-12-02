@@ -5,8 +5,7 @@
 #include "ECBase/ECDynArray.h"
 
 // The executable calls the vector's resize and cleanup out of line.
-template <> void std::vector<unsigned int>::resize(size_type);
-template <> __declspec(noinline) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }

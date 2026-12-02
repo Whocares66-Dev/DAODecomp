@@ -19,11 +19,7 @@
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
-template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
-template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
 ECBase::ECString g_morphNameAttribute(L"Name");

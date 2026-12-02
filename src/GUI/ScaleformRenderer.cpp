@@ -20,7 +20,7 @@
 
 extern bool DAT_00C4BDE4;
 
-template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
+template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
 
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680

@@ -25,16 +25,11 @@ void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::
 #include "gfx/Text/GFxTextEditorKit.h"
 
 #include "gfx/GFxFontManager.h"
-template <>
+template __declspec(noinline) 
 void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
     GTL::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert(UPInt,
                                                                      const GFxTextDocView::ImageSubstitutor::Element &);
-template <>
-template <>
-void GFxTextDocView::FontCache::container::add<
-    GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > >(
-    const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> > &);
 
 #define GFX_BULLET_CHAR_CODE 0x25CF
 #define GFX_BULLET_CHAR_ADVANCE 15

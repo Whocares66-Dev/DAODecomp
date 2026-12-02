@@ -72,17 +72,8 @@ __forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 
 extern CClientExoApp *g_clientExoApp;
 
-
-
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
-template <> std::deque<unsigned int>::deque(const std::deque<unsigned int> &other);
-template <> std::deque<unsigned int>::~deque() throw();
 template __declspec(noinline) void std::vector<DADM::ContentEntry *>::_Tidy();
-template <> void std::vector<DADM::MessageEntry *>::_Tidy() throw();
 template __declspec(noinline) void std::vector<DADM::OfferEntry *>::_Tidy();
-template <> ECBase::ECDynArray<DADM::ContentEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::ContentEntry *> &other);
-template <> ECBase::ECDynArray<DADM::MessageEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::MessageEntry *> &other);
-template <> ECBase::ECDynArray<DADM::OfferEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::OfferEntry *> &other);
 
 // FUNCTION: 0x0048E840
 DADM::DADM(const DADM &other)

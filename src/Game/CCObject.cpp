@@ -94,9 +94,6 @@ extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> void std::vector<void *>::push_back(void *const &value);
-
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "World.h"
 #include "WideStringStream.h"
@@ -106,8 +103,6 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "Gff4/FieldIds.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
-// Out of line in the exe (CCObject::StepCommands calls both).
-template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
 template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
@@ -141,12 +136,10 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-template <> CommandCursor::pair();
-
 namespace std
 {
 template __declspec(noinline) SubAction *&list<SubAction *>::front();
-template <> list<unsigned int>::size_type list<unsigned int>::size() const;
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
 template __declspec(noinline) unsigned int &list<unsigned int>::front();
 template __declspec(noinline) void list<unsigned int>::pop_front();
 } // namespace std
@@ -161,13 +154,11 @@ class Commands
 namespace std
 {
 template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-template <> void list<Command *>::push_front(Command *const &);
 } // namespace std
 
 namespace std
 {
-template <> void list<SubAction *>::push_back(SubAction *const &);
-template <> void list<Command *>::push_back(Command *const &);
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
 } // namespace std
 
 void *operator new(unsigned int size);
@@ -182,13 +173,13 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 extern ECBase::ECString g_emptyString;
 
-template <> __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
 
-template <> std::list<Command *>::size_type std::list<Command *>::size() const;
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -207,10 +198,6 @@ void *CCObject::GetNameText()
     return nameAttribute.GetValueAddress()->GetText();
 }
 
-template <> std::list<unsigned int>::~list() throw();
-template <> __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 inline EffectsHolder::~EffectsHolder()
 {
 }
@@ -251,7 +238,7 @@ __forceinline int MaxInt(int a, int b)
     return a < b ? b : a;
 }
 
-template <> std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
@@ -2841,7 +2828,6 @@ template <> inline ECBase::ECDynArray<Graphics::IBaseObject *>::~ECDynArray()
 template <> inline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 {
 }
-template <> void std::vector<Graphics::IBaseObject *>::push_back(Graphics::IBaseObject *const &);
 
 // FUNCTION: 0x0069A7A0
 void CCObject::ApplyShownInRoomFlag()
@@ -3152,7 +3138,7 @@ void CCObject::RemoveInteractiveEffect()
     RemoveMatchingEffects(&v, true);
 }
 
-template <> bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 class MatcherPattern : public EffectMatcherVector
 {

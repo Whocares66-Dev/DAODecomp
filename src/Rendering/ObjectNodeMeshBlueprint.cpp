@@ -26,12 +26,9 @@
 #include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
-template <> void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 namespace GraphicsStructures
 {

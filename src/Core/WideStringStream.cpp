@@ -1,7 +1,5 @@
 #include "WideStringStream.h"
 
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
 // FUNCTION: 0x00454F20
 WideStringStream *WideStringStream::WideIostreamClearAndWrite(const wchar_t *text)
 {

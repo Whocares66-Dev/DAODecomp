@@ -42,7 +42,7 @@ template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort
     std::sort(this->begin(), this->end(), pred);
 }
 
-template <> void std::vector<Graphics::MaterialParam *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Graphics::MaterialParam *>::_Tidy() throw();
 
 template <> inline ECBase::ECDynArray<Graphics::MaterialParam *>::~ECDynArray()
 {
@@ -74,21 +74,13 @@ unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
 
 ECBase::ECDynArray<void *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
-template <> void std::vector<void *>::push_back(void *const &_Val);
-
-template <> bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
 
-template <> ECBase::ECDynArray<Renderer::FrameBufferStage *>::ECDynArray(unsigned int);
-
-template <> void ECBase::ECDynArray<Renderer::FrameBufferStage *>::Clear(bool);
-
-template <> void std::vector<Renderer::FrameBufferStage *>::push_back(Renderer::FrameBufferStage *const &);
-
-template <> __declspec(nothrow) void std::vector<Renderer::FrameBufferStage *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::FrameBufferStage *>::_Tidy();
 
 template <> inline ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
 {
@@ -115,9 +107,6 @@ static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsig
     }
     return 0;
 }
-
-template <>
-void std::vector<Graphics::MaterialParameterBlock::Range>::push_back(const Graphics::MaterialParameterBlock::Range &);
 
 // FUNCTION: 0x00503950
 ResourceHandle *Graphics::MaterialPass::GetStateBlockRef()

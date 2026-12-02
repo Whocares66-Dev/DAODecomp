@@ -98,8 +98,6 @@ void EnableAsyncLoading();
 void EnableTexturePool();
 } // namespace TexManager
 
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-
 static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {

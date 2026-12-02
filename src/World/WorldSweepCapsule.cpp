@@ -31,7 +31,6 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
     f30 = 0.0f;
 }
 
-template <> std::vector<Math::CollisionOutputParameter>::~vector();
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
 }

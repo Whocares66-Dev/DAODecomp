@@ -68,9 +68,7 @@ static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
     return const_cast<float *>(&position.x);
 }
 
-template <> bool std::vector<Math::CollisionOutputParameter>::empty() const;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> std::vector<Math::CollisionOutputParameter>::~vector();
+template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
 }

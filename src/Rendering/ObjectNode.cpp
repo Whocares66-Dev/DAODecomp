@@ -36,9 +36,6 @@ typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
 
-// The exe calls the 4-byte element's At out of line here (0x005B74E0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
 #include "IRoomLayout.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
@@ -58,22 +55,6 @@ inline Graphics::IAnimatableNode::~IAnimatableNode()
 inline Physics::ISimulatableNode::~ISimulatableNode()
 {
 }
-
-template <> std::wstring &std::wstring::operator=(const std::wstring &);
-
-template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &);
-
-template <> std::vector<Math::Float4>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
 
 class OwnerSub
 {

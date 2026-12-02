@@ -14,12 +14,6 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> Bl
 typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
-template <> TargetMap::Map::iterator TargetMap::Map::_Mybase::lower_bound(const ECBase::ECString &);
-
-template <>
-GraphicsStructures::Morph::NodeMap::Map::iterator GraphicsStructures::Morph::NodeMap::Map::_Mybase::lower_bound(
-    const ECBase::ECString &);
-
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
 {
     Cursor r;

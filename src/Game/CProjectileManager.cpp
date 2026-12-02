@@ -19,9 +19,9 @@ unsigned int g_graphicsThreadId;
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 namespace std
 {
-template <> ActiveCursor::pair();                                           // 0x005389F0
-template <> list<unsigned int>::size_type list<unsigned int>::size() const; // 0x007B51E0
-template <> void list<unsigned int>::push_back(const unsigned int &value);  // 0x00698C30
+template __declspec(noinline) ActiveCursor::pair();                                           // 0x005389F0
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const; // 0x007B51E0
+template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value);  // 0x00698C30
 } // namespace std
 
 #include <stddef.h>

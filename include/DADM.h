@@ -16,19 +16,8 @@
 // 0x00481CF0.
 #include <string.h>
 #include "ECBase/ECString.h"
-// The exe has the pool string's (pointer, count) constructor out of line
-// (0x004C2540).
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const wchar_t *text, ECBase::PoolString::size_type count);
 #include "ECBase/ECDeque.h"
 // The exe calls the queue's push_back and the engine's PopFront out of line.
-namespace std
-{
-template <> void deque<unsigned int>::push_back(const unsigned int &);
-}
-template <> unsigned int ECBase::ECDeque<unsigned int>::PopFront();
-
 #include <windows.h> // SOCKET, sockaddr and the socket calls (winsock.h)
 #ifndef _WINSOCKAPI_
 #include <winsock.h>

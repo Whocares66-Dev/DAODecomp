@@ -220,11 +220,9 @@ __forceinline FullScreenHandler *ConstructHandler(
 
 #pragma warning(disable : 4716)
 
-template <> bool std::vector<int>::empty() const;
+template __declspec(noinline) bool std::vector<int>::empty() const;
 
-template <> bool std::vector<unsigned int>::empty() const;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> bool std::vector<GuiMovie *>::empty() const;
+template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 

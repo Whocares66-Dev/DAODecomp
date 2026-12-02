@@ -8,10 +8,6 @@
 
 typedef std::vector<float *> NoiseVector;
 
-template <> NoiseVector::vector(size_type);
-
-template <> void NoiseVector::resize(size_type);
-
 template __declspec(noinline) void NoiseVector::_Tidy();
 
 void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
@@ -77,8 +73,6 @@ float *__cdecl SampleRotationKeys(float *out, void *keys, unsigned int count, fl
 extern ECBase::ECString g_emptyWString;
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
-
-template <> void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
 struct __declspec(align(16)) Quad
 {

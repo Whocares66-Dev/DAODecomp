@@ -41,12 +41,10 @@ unsigned ParticleRandomSeedSpawn;
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 
-template <> ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::ECDynArray(unsigned int);
 template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
 {
 }
-template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
-template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
 // FUNCTION: 0x00550040
 template <>
@@ -818,7 +816,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialObjectManager.h"
 
-template <> std::vector<Graphics::MaterialPass *>::vector(const std::vector<Graphics::MaterialPass *> &);
 template <> void std::vector<Graphics::MaterialPass *>::_Tidy() throw();
 
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,

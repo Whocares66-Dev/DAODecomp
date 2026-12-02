@@ -23,10 +23,6 @@ static __forceinline void PlayMovieDuckCue(const ECBase::ECString &cue)
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// The executable calls these vector members out of line.
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &name);
-template <> std::vector<ECBase::ECString>::~vector();
-
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;

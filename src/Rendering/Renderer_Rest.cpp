@@ -49,9 +49,6 @@ namespace SpeedTree
 void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
 }
 
-template <> std::vector<Renderer::ShaderParameter>::vector(size_type);
-template <> std::vector<Renderer::ShaderParameter>::~vector();
-
 namespace Renderer
 {
 void ReleaseRenderTargets(unsigned char release);
@@ -890,8 +887,6 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
         } while (!found);
     }
 }
-
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace Renderer
 {

@@ -99,8 +99,6 @@ static bool SetEventReverbInstance(FMOD::Event *event, int instance)
     return res == FMOD_OK;
 }
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int positionMs);
 
 static __forceinline void LogMusicWarning(const ECBase::ECString &)

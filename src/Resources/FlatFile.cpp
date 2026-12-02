@@ -308,9 +308,6 @@ namespace Gff4
 {
 void __cdecl SwapImageEndian(void *image, unsigned int size);
 }
-template <> void std::vector<unsigned char>::resize(size_type, unsigned char);
-
-template <> void std::vector<unsigned char>::clear();
 
 // FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
 template void ECBase::ECDynArray<unsigned char>::Clear(bool);

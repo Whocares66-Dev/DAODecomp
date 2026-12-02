@@ -1,7 +1,7 @@
 #include "Console/Console.h"
 #include "GraphicsStructures/Font.h"
 
-template <> bool std::vector<Console::ConsoleString *>::empty() const;
+template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
 static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
 {

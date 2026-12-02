@@ -10,7 +10,6 @@
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
-template <> void std::vector<Math::VectorUA4f>::_Tidy();
 
 // FUNCTION: 0x0069EC70
 TintBlock::TintBlock(const TintBlock &src) : name(src.name)
@@ -172,8 +171,6 @@ void __thiscall TintBlock::CopyOtherColors(void *, TintBlock *d, TintBlock *s)
     d->Colour(5).Math::VectorUA4f::VectorUA4f(s->Colour(5));
     d->Colour(9).Math::VectorUA4f::VectorUA4f(s->Colour(9));
 }
-
-template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
 // FUNCTION: 0x007494D0
 void CAppearance::ApplySkinTintToParts(TintBlock tint, ECBase::ECDynArray<TintBlock> *parts)

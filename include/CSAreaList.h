@@ -64,9 +64,6 @@ class CSAreaList : public CResLST
     ECBase::ECDynArray<ECBase::ECString> prcScripts; // +0xCC, count constructor 0x0040D670
     unsigned char prcScriptsRan;                     // +0xDC
 };
-// out of line in the exe (0x005FE590): the checked element pointer, or the
-// static default
-template <> void *ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int n);
 // the entry vector's resize(n) (0x006FBE10) is a call; its destructor is
 // ECDynArray.h's out-of-line one, which folds with vector<void*>::_Tidy
 // 0x0046C760

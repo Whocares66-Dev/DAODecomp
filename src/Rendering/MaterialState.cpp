@@ -8,8 +8,6 @@
 #include "G2DA.h"
 #include <vector>
 
-template <> void std::vector<Graphics::DeviceStatePair>::push_back(const Graphics::DeviceStatePair &value);
-
 #include "Graphics/MaterialStateEntry.h"
 
 // FUNCTION: 0x004FA270
@@ -28,11 +26,6 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
 }
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-
-template <>
-ECBase::PoolCharString &ECBase::PoolCharString::assign(const ECBase::PoolCharString &other,
-                                                       ECBase::PoolCharString::size_type offset,
-                                                       ECBase::PoolCharString::size_type count);
 
 static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
                                                                       const Graphics::MaterialStateMap &source)

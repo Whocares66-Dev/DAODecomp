@@ -156,42 +156,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-
-template <> void std::vector<GUI::GUIPaperdoll::Command *>::push_back(GUI::GUIPaperdoll::Command *const &value);
-
-template <> void std::vector<GUI::HeadPreset::ModelWeight>::push_back(const GUI::HeadPreset::ModelWeight &value);
-
-template <> void std::vector<GUI::HeadPreset::MaterialValue>::push_back(const GUI::HeadPreset::MaterialValue &value);
-
-template <> void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &value);
-
-template <> void std::vector<GUI::HeadPreset::Texture>::push_back(const GUI::HeadPreset::Texture &value);
-
-template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(const GUI::GUIPaperdoll::TattooEntry &value);
-
-template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
-
-template <> void std::vector<ECBase::ECString>::resize(unsigned int n);
-
-template <> std::vector<ECBase::ECString>::~vector();
-
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
-
-template <> void std::vector<unsigned int>::_Tidy() throw();
-
-template <> void std::vector<GUI::HeadPreset::ModelWeight>::_Tidy();
-
-template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::_Tidy();
-
-template <>
-ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
-
-template <> void *ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int n);
-
-template <>
-__declspec(noalias) Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Map<
-    unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::FindValue(const unsigned int &);
 
 // Helper for RegisterHandler_* message handler construction.
 template <class Msg, bool (GUI::GUIPaperdoll::*Handler)(const Msg &), class MemberFn, MemberFn Callback>
@@ -344,8 +309,6 @@ static __forceinline CCCreature *&PaperdollCreatureAt(unsigned int i)
     return ECBase::ECDynArray<CCCreature *>::s_default;
 }
 
-template <> CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
-
 // Explicit construction keeps the temporary's address independent of the
 // constructor return value.
 class ScopedPathString
@@ -420,10 +383,6 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
     }
     return cursor->second ? &*cursor->first : &unkC;
 }
-
-template <> std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
-
-template <> void std::vector<GUI::GUIPaperdoll::CharData *>::push_back(GUI::GUIPaperdoll::CharData *const &);
 
 namespace ECFileAccess
 {
@@ -751,8 +710,6 @@ static __forceinline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GU
     return (config->*colors).size();
 }
 
-template <> void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &);
-
 static __forceinline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector> &materials,
                                                    const GUI::HeadPreset::MaterialVector &entry)
 {
@@ -868,10 +825,6 @@ namespace GUI
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
 }
-
-template <> void std::vector<Gff4::Field>::_Tidy() throw();
-
-template <> void std::vector<float>::_Tidy() throw();
 
 // Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
 // prove stack-local string/scalar pointers passed by address do not escape.

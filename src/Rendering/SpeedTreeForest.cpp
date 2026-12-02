@@ -27,14 +27,14 @@
 #include "Math/VectorUA4f.h"
 
 // The forest destructor inlines the array destructor and calls vector::_Tidy.
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
 {
 }
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
-template <> bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
+template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_cutoffFade;
@@ -75,8 +75,6 @@ __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool
     flags &= ~2u;
 }
 
-template <>
-void std::vector<GraphicsStructures::SpeedTreeInstance *>::push_back(GraphicsStructures::SpeedTreeInstance *const &);
 Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 unsigned char g_captureMovie;

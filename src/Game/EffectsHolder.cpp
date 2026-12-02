@@ -6,16 +6,12 @@
 #include "CGameEffect.h"
 #include "Stub.h"
 #include "EffectMatcherVector.h"
-template <> std::vector<unsigned>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 
-template <> std::vector<void *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
-template <> bool std::vector<void *>::empty() const;
-template <> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
 
 class EffectIndices : public std::vector<unsigned>
 {

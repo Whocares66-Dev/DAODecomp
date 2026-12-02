@@ -593,10 +593,6 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
     }
 }
 
-// The nested array's vector releases its elements through an out-of-line _Tidy.
-template <> void std::vector<ECBase::ECDynArray<ECBase::ECString> >::_Tidy();
-template <> __declspec(nothrow) void std::vector<std::pair<int, int> >::_Tidy();
-
 static __forceinline void ClearOptionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
@@ -835,11 +831,6 @@ bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessa
     CopyToSaved(false);
     return true;
 }
-
-// The resolution array copy constructs an empty vector, then calls its assignment operator.
-template <>
-std::vector<std::pair<int, int> > &std::vector<std::pair<int, int> >::operator=(
-    const std::vector<std::pair<int, int> > &);
 
 // FUNCTION: 0x005E7440
 CClientOptions::CClientOptions(const CClientOptions &other)

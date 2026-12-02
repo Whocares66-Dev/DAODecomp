@@ -57,8 +57,6 @@ namespace GraphicsStructures
 bool GetVertexElementMasks(void *elements, unsigned int *usage, unsigned int *texcoords, unsigned char *colors);
 }
 
-template <> void std::vector<D3DDriver::D3DResetable *>::push_back(D3DDriver::D3DResetable *const &);
-
 struct _D3DXIMAGE_INFO;
 
 extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(IDirect3DDevice9 *dev, LPCVOID data, UINT dataSize,

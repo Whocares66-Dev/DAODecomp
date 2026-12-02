@@ -4,9 +4,6 @@
 #include "OfferManager.h"
 #include "AddInItem.h"
 
-template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
-template <> unsigned int ECBase::ECDynArray<AddInItem>::GetCount();
-
 // FUNCTION: 0x004AAAB0
 void ContentManager::RefreshPurchaseOffer()
 {

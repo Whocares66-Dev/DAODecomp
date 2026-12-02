@@ -10,9 +10,6 @@ static __forceinline float StoreCost(volatile float *out, float value)
 #include "LodManager.h"
 #include <algorithm>
 
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
-
 #include "AnimBase.h"
 #include "CAppearance.h"
 #include "CCArea.h"

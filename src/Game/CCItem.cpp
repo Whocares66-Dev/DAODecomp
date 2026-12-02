@@ -118,18 +118,7 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
     return &this->value;
 }
 
-template <> ECBase::ECDynArray<SmartData::Attribute<int> >::ECDynArray(unsigned int);
-
-template <> void ECBase::ECDynArray<int>::Clear(bool release);
-
-template <> void ECBase::ECDynArray<SmartData::Attribute<int> >::Clear(bool release);
-
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &value);
-
-template <> int ECBase::ECDynArray<SmartData::Attribute<int> >::IndexOf(const SmartData::Attribute<int> &value);
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> void std::vector<int>::push_back(const int &value);
 
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
@@ -146,16 +135,6 @@ template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CC
     CCItem *saved = value;
     this->insert(this->end(), saved);
 }
-
-template <> void std::vector<SmartData::Attribute<int> >::push_back(const SmartData::Attribute<int> &value);
-
-template <> std::vector<SmartData::Attribute<int> >::size_type std::vector<SmartData::Attribute<int> >::size() const;
-
-template <> std::vector<CGameEffect *>::size_type std::vector<CGameEffect *>::size() const;
-
-template <>
-ECBase::ECDynArray<SmartData::Attribute<int> > &ECBase::ECDynArray<SmartData::Attribute<int> >::operator=(
-    const ECBase::ECDynArray<SmartData::Attribute<int> > &other);
 
 namespace
 {
@@ -288,12 +267,6 @@ struct PropertyArrayReserve : PropertyArray
 {
     void FUN_00756510(unsigned int count);
 };
-
-template <> void std::vector<unsigned int>::resize(unsigned int count, unsigned int value);
-
-template <> void ECBase::ECDynArray<int>::ReserveIfAboveSize(unsigned int count);
-
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int index);
 
 __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
 {
@@ -1506,8 +1479,6 @@ void CCItem::RemoveProperty(int propertyId)
         vf64();
     }
 }
-
-template <> void std::vector<unsigned int>::resize(size_type count, unsigned int value);
 
 // FUNCTION: 0x00756540
 void CCItem::SetMaterialType(int type)

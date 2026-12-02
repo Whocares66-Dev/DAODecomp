@@ -21,7 +21,6 @@ extern "C" void _ReadWriteBarrier();
 #include "LocString.h"
 #include "ECBase/ECString.h"
 
-template <> std::list<unsigned int>::~list();
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
 {
 }
@@ -31,9 +30,9 @@ template <> __forceinline ECBase::ECDynArray<AnimationRequest *>::~ECDynArray()
 template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 inline EffectsHolder::~EffectsHolder()
 {
 }

@@ -11,89 +11,64 @@ void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 void __cdecl Free(void *p);
 
-template <> std::vector<int>::size_type std::vector<int>::size() const;
-
-template <> std::vector<float>::size_type std::vector<float>::size() const;
-
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-template <> std::vector<ECBase::PoolString *>::size_type std::vector<ECBase::PoolString *>::size() const;
-
-template <> std::vector<ECBase::ECString *>::size_type std::vector<ECBase::ECString *>::size() const;
-
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
-
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<float>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<ECBase::PoolString *>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<void *>::At(unsigned int n);
-
-
 namespace std
 {
-template <> vector<int>::size_type vector<int>::size() const;
+template __declspec(noinline) vector<int>::size_type vector<int>::size() const;
 }
 
 namespace std
 {
-template <> void vector<int>::resize(size_type);
+template __declspec(noinline) void vector<int>::resize(size_type);
 }
 
 namespace std
 {
-template <> vector<float>::size_type vector<float>::size() const;
+template __declspec(noinline) vector<float>::size_type vector<float>::size() const;
 }
 
 namespace std
 {
-template <> void vector<float>::resize(size_type);
+template __declspec(noinline) void vector<float>::resize(size_type);
 }
 
 namespace std
 {
-template <> vector<unsigned int>::size_type vector<unsigned int>::size() const;
+template __declspec(noinline) vector<unsigned int>::size_type vector<unsigned int>::size() const;
 }
 
 namespace std
 {
-template <> void vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void vector<unsigned int>::resize(size_type);
 }
 
 namespace std
 {
-template <> vector<ECBase::PoolString *>::size_type vector<ECBase::PoolString *>::size() const;
+template __declspec(noinline) vector<ECBase::PoolString *>::size_type vector<ECBase::PoolString *>::size() const;
 }
 
 namespace std
 {
-template <> void vector<ECBase::PoolString *>::resize(size_type);
+template __declspec(noinline) void vector<ECBase::PoolString *>::resize(size_type);
 }
 
 namespace std
 {
-template <> vector<ECBase::ECString *>::size_type vector<ECBase::ECString *>::size() const;
+template __declspec(noinline) vector<ECBase::ECString *>::size_type vector<ECBase::ECString *>::size() const;
 }
 
 namespace std
 {
-template <> void vector<ECBase::ECString *>::resize(size_type);
+template __declspec(noinline) void vector<ECBase::ECString *>::resize(size_type);
 }
 
 namespace std
 {
-template <> vector<void *>::size_type vector<void *>::size() const;
+template __declspec(noinline) vector<void *>::size_type vector<void *>::size() const;
 }
 
 namespace std
 {
-template <> void vector<void *>::resize(size_type);
+template __declspec(noinline) void vector<void *>::resize(size_type);
 }
 
 template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)

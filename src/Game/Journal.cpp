@@ -62,24 +62,8 @@ extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
 // Out-of-line STL/container instantiations present in DAOrigins.exe.
-template <> std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
-template <> std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
-template <> std::vector<JournalEntry *>::size_type std::vector<JournalEntry *>::size() const;
-template <> __declspec(noalias) void std::vector<JournalEntry *>::push_back(JournalEntry *const &);
-template <>
-std::vector<JournalEntry *>::iterator std::vector<JournalEntry *>::insert(std::vector<JournalEntry *>::iterator,
-                                                                          JournalEntry *const &);
-template <> void std::vector<CCObject *>::push_back(CCObject *const &);
-template <> void std::vector<ConversationLine *>::push_back(ConversationLine *const &);
-template <>
-std::vector<CodexEntry *>::iterator std::vector<CodexEntry *>::insert(std::vector<CodexEntry *>::iterator,
-                                                                      CodexEntry *const &);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<PlotGroup *>::_Tidy() throw();
-template <> void std::vector<JournalEntry *>::_Tidy() throw();
-template <> ECBase::ECDynArray<JournalEntry *>::ECDynArray(unsigned int count);
-template <> void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
+template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
 {
     return this->value;

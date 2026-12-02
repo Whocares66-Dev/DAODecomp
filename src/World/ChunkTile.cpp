@@ -596,7 +596,7 @@ EC::ChunkTile::ChunkTile(void *owner)
 }
 
 extern const unsigned int DAT_00AF046C;
-template <> bool std::vector<EC::ChunkTile *>::empty() const;
+template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
 static __forceinline int ReadListOffset(unsigned int offset, char *data)
 {

@@ -2,10 +2,6 @@
 #include "gfx/GASImeProto.h"
 #include "gfx/GASImeCtorFunction.h"
 
-template <> GASPrototype<GASIme, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASIme, GASEnvironment>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
-                                                               GASObject *);
 extern const GASNameFunction DAT_00B54960[];
 
 // FUNCTION: 0x009CB120

@@ -1,7 +1,5 @@
 #include "CEzLcd.h"
 #include "Stub.h"
-// This unit calls the game's out-of-line VC8 wide-string destructor.
-template <> std::basic_string<wchar_t>::~basic_string();
 #include "CreatureProperty.h"
 #include "CreatureProperties.h"
 #include "CCCreature.h"

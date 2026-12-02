@@ -46,8 +46,6 @@ int FUN_00A1DF70(int v);
 
 LockerUploadRequest g_defaultLockerUploadRequest;
 
-template <> ECBase::ECString &std::map<ECBase::ECString, ECBase::ECString>::operator[](const ECBase::ECString &key);
-
 static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.size())
@@ -71,11 +69,6 @@ static __forceinline bool NotEqualString(ECBase::ECString &lhs, const ECBase::EC
 {
     return lhs != (ECBase::ECString *)&rhs;
 }
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> void std::vector<LockerUploadRequest>::push_back(const LockerUploadRequest &);
-template <> void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int) throw();
-template <> void *ECBase::ECDynArray<LockerDownloadRequest>::At(unsigned int);
 
 // FUNCTION: 0x004916B0
 void LockerManager::DeleteFileById(int id)

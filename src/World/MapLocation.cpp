@@ -5,9 +5,8 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/StructReader.h"
 
-template <> ECBase::ECDynArray<MapLocationConnection>::ECDynArray(unsigned int);
 template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
-template <> MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](unsigned int);
+template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](unsigned int);
 template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
 
 inline MapLocationConnection::~MapLocationConnection()

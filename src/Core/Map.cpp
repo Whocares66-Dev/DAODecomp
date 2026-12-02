@@ -12,13 +12,7 @@ typedef Map<int, ECBase::ECDynArray<int> *> SoundSetMap;
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 typedef SoundSetMap::Tree::_Mybase SoundSetTree;
 
-template <> void std::vector<int>::_Tidy();
-template <> void std::vector<void *>::_Tidy();
-template <> void SoundSetTree::_Erase(_Nodeptr);
-
-template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(const FloatArray &);
-template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int);
-template <> FloatArray &ECBase::ECDynArray<Math::Float4>::operator=(const FloatArray &);
+template __declspec(noinline) void SoundSetTree::_Erase(_Nodeptr);
 
 // Keep hinted insert out of line under the real tree specialization.
 // FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::Float4>>>::insert
@@ -129,7 +123,7 @@ template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key)
 
 #include "GUI/ScaleformTokenObserver.h"
 typedef Map<unsigned int, void *>::Tree ObserverMap;
-template <> void ObserverMap::_Mybase::_Erase(_Nodeptr);
+template __declspec(noinline) void ObserverMap::_Mybase::_Erase(_Nodeptr);
 
 // FUNCTION: 0x00519230
 template <> void Map<unsigned int, void *>::DeleteValues()
@@ -139,18 +133,11 @@ template <> void Map<unsigned int, void *>::DeleteValues()
     entries.clear();
 }
 
-template <>
-HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(HandleMap::Tree::iterator,
-                                                                   HandleMap::Tree::iterator);
-
 // FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
 template void std::_Destroy<HandleMap>(HandleMap *);
 
 typedef ECBase::ECDynArray<unsigned int> RoomDoorIds;
-// The tree and array calls in this constructor are out of line.
-template <> RoomDoorIds::ECDynArray(unsigned int);
-template <> RoomDoorIds &RoomDoorIds::operator=(const RoomDoorIds &);
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template <> inline RoomDoorIds::~ECDynArray()
 {
 }
@@ -158,8 +145,6 @@ template <> inline RoomDoorIds::~ECDynArray()
 #include "RoomDoorMap.h"
 typedef RoomDoorMap::Base RoomDoorMapStorage;
 typedef RoomDoorMapStorage::Tree::_Mybase RoomDoorTree;
-template <> RoomDoorTree::_Nodeptr RoomDoorTree::_Buynode();
-template <> void RoomDoorTree::_Tidy();
 
 // The room-door map leaves the default key untouched.
 // FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map

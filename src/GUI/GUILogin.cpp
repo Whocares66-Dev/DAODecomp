@@ -58,7 +58,7 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-template <>
+template __declspec(noinline) 
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
     size_type count);
 
@@ -743,8 +743,6 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
 {
     return new GUIScene(*this);
 }
-
-template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
 
 // FUNCTION: 0x0061CBE0
 GUI::GUILogin::GUILogin(const GUILogin &other)

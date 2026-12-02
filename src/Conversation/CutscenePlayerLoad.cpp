@@ -13,7 +13,7 @@
 #include "Math/VectorUA4f.h"
 #include "Resources.h"
 
-template <> void std::vector<EC::Cutscene::Curve *>::resize(unsigned int);
+template __declspec(noinline) void std::vector<EC::Cutscene::Curve *>::resize(unsigned int);
 
 extern const unsigned int DAT_00AF0468;
 float g_shadowRangeOverrideSq = -1.0f;

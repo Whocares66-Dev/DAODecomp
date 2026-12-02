@@ -34,7 +34,6 @@ namespace Camera
 void *GetCurrentAreaChunkManager();
 }
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // The executable calls this VC8 vector member out of line.
 template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::vector<ActivePartyMember *>::size()
     const;

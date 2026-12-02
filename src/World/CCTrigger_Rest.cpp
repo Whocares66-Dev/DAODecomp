@@ -31,11 +31,6 @@ __forceinline float Abs(float v)
     return (float)fabs(v);
 }
 
-// the exe calls these out of line
-template <> std::basic_string<wchar_t>::basic_string();
-template <> std::basic_string<wchar_t>::~basic_string();
-template <> void std::vector<void *>::_Tidy() throw();
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *arg);

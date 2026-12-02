@@ -5,9 +5,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 
-template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
-template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }

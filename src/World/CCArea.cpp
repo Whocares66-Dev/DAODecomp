@@ -10,44 +10,32 @@
 // destructor declarations.
 template <> std::vector<void *>::~vector() throw();
 template <> std::vector<unsigned int>::~vector() throw();
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> std::vector<int>::size_type std::vector<int>::size() const;
-template <> void std::vector<unsigned char>::push_back(const unsigned char &value);
-template <> bool std::vector<void *>::empty() const;
-template <> std::vector<unsigned int>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
+template __declspec(noinline) std::vector<int>::size_type std::vector<int>::size() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
 template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
-template <> ECBase::ECDynArray<unsigned int *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<unsigned int *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<unsigned int *>::_Tidy();
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<int>::_Tidy();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
-template <> void std::vector<ECBase::ECString>::_Tidy();
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
+template __declspec(noinline) void std::vector<ECBase::ECString>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-template <> ECBase::ECDynArray<float>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<float>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<float>::_Tidy();
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<float>::_Tidy();
 
 // The creature-pool constructor folds with another StringMap instantiation.
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
@@ -55,8 +43,6 @@ typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
 typedef PoolStringMap::Map::_Mybase PoolHash;
 typedef PoolHash::_Mylist PoolHashList;
 typedef PoolHash::_Myvec PoolHashBuckets;
-template <> PoolHashList::_Nodeptr PoolHashList::_Buynode();
-template <> PoolHashList::~list();
 template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 
 typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
@@ -73,9 +59,6 @@ template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultV
 {
 }
 
-template <> std::vector<ScriptVariable> &std::vector<ScriptVariable>::operator=(const std::vector<ScriptVariable> &);
-template <> __declspec(nothrow) void std::vector<ScriptVariable>::_Tidy();
-
 // The script bucket array takes this constructor by address.
 // FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
 template <>
@@ -86,7 +69,6 @@ inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
 }
 
 class CCCreature;
-template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 #include "CCArea.h"
 
@@ -249,8 +231,6 @@ template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::v
 {
     return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
 }
-template <> ECBase::ECDynArray<GroundHit>::ECDynArray(unsigned int);
-template <> std::vector<GroundHit>::~vector();
 template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
@@ -274,50 +254,39 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
     return (static_cast<unsigned char>(mask >> bit) & 1) != 0;
 }
 
-// Remaining out-of-line STL / ECDynArray specializations for CCArea types.
-template <> void std::vector<IKDNode *>::push_back(IKDNode *const &value);
-template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
+template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
 template <>
 CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString &key) const;
-template <> ECBase::ECDynArray<EventListenerEntry *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template <> inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &);
-template <> ECBase::ECDynArray<KDCreatureNode *>::ECDynArray(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<KDCreatureNode *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
-template <> ECBase::ECDynArray<CreatureTreeEntry>::ECDynArray(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
 template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
-template <> ECBase::ECDynArray<IKDNode *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<IKDNode *>::~ECDynArray()
 {
 }
 template __declspec(noinline) __declspec(nothrow) void std::vector<IKDNode *>::_Tidy();
-template <> ECBase::ECDynArray<CGameObject *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<CGameObject *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<CGameObject *>::_Tidy();
-template <> ECBase::ECDynArray<CCPlaceable *>::ECDynArray(unsigned int);
+template __declspec(noinline) __declspec(nothrow) void std::vector<CGameObject *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<CCPlaceable *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
-template <> bool std::vector<CCPlaceable *>::empty() const;
-template <> ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(unsigned int);
-template <> std::vector<CCArea::StageEntry>::~vector();
+template __declspec(noinline) __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
+template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
+template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
 template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
-template <> void std::vector<CCArea::StageEntry>::_Tidy();
 template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
 template __declspec(noinline) std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
 template <>
@@ -337,16 +306,10 @@ inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
     std::vector<CCArea::StageEntry>::operator=(other);
 }
 
-template <> ECBase::ECDynArray<PooledVfx>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<PooledVfx>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<PooledVfx>::_Tidy();
-template <>
-Map<std::pair<unsigned int, unsigned int>, ECBase::ECDynArray<unsigned int> >::Map(ECBase::ECDynArray<unsigned int>);
-template <>
-ECBase::ECDynArray<unsigned int> &std::map<std::pair<unsigned int, unsigned int>, ECBase::ECDynArray<unsigned int> >::
-operator[](const std::pair<unsigned int, unsigned int> &);
+template __declspec(noinline) __declspec(nothrow) void std::vector<PooledVfx>::_Tidy();
 
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
@@ -4829,7 +4792,6 @@ int CCArea::ResortObjectByX(CGameObject *object)
 
 typedef WStringMap<float> PresetWeights;
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
 
 static __forceinline bool NeedsPreset(const PresetWeights &weights, const ECBase::ECDynArray<ECBase::ECString> &presets)
@@ -5098,8 +5060,6 @@ NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
 }
 
 typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
-template <> RoomDoorTree::_Nodeptr RoomDoorTree::_Buynode();
-template <> AreaIdList &AreaIdList::operator=(const AreaIdList &);
 
 // Folded with 0x006889D0 (annotated in src/Core/Map.cpp).
 RoomDoorMap::RoomDoorMap(AreaIdList ids)

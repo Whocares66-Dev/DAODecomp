@@ -21,8 +21,6 @@ typedef ScriptVariableNames NameTable;
 
 typedef NameTable::Entry NameEntry;
 
-template <> void std::vector<NameEntry *>::push_back(NameEntry *const &);
-
 extern unsigned char DAT_00C2C108;
 
 __forceinline unsigned StringCRC(ECBase::ECString *str, int n)

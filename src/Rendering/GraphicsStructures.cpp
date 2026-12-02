@@ -45,11 +45,6 @@ inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
 extern float DAT_00BF8468[24];
 extern unsigned short DAT_00BF84C8[36];
 
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <>
-void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
-
 extern Math::VectorUA4f g_primitiveColor;
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
@@ -66,8 +61,7 @@ extern int DAT_00c31aa8;
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
 
-template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
-template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
 {
 }
@@ -165,7 +159,7 @@ template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
     return 0;
 }
 
-template <> void std::vector<unsigned>::resize(unsigned);
+template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
@@ -1345,7 +1339,7 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/LightmapRecord.h"
-template <> bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
+template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
 
 namespace GraphicsStructures
 {

@@ -1,15 +1,5 @@
 #include <xlocale>
-namespace std
-{
-template <> const ctype<wchar_t> &use_facet<ctype<wchar_t> >(const locale &);
-}
 #include "ECBase/ECString.h"
-namespace std
-{
-template <>
-istreambuf_iterator<wchar_t> num_get<wchar_t>::do_get(istreambuf_iterator<wchar_t>, istreambuf_iterator<wchar_t>,
-                                                      ios_base &, ios_base::iostate &, bool &) const;
-}
 #include "Messages/InputStringDataStream.h"
 extern template class std::basic_istream<wchar_t>;
 
@@ -24,13 +14,6 @@ void StreamReadInt2(void *stream, void *out);
 void StreamReadInt4(void *stream, void *out);
 void StreamReadFloat4(void *stream, void *out);
 } // namespace Messages
-
-namespace std
-{
-template <>
-basic_istream<wchar_t, char_traits<wchar_t> > &__cdecl operator>>(basic_istream<wchar_t, char_traits<wchar_t> > &,
-                                                                  wchar_t &);
-}
 
 extern unsigned int __security_cookie;
 

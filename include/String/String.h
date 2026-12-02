@@ -1,13 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include <sstream>
-template <>
-std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_stringstream(
-    ios_base::openmode);
-template <>
-std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_stringstream();
-template <>
-std::wstring std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::str() const;
 
 namespace String
 {

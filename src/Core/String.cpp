@@ -2,17 +2,6 @@
 #include <sstream>
 #include "String/String.h"
 
-template <>
-std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_stringstream(
-    ios_base::openmode);
-template <>
-std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_stringstream();
-template <>
-std::wstring std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::str() const;
-template <>
-std::basic_ostream<wchar_t, std::char_traits<wchar_t> > &std::basic_ostream<
-    wchar_t, std::char_traits<wchar_t> >::operator<<(long);
-
 static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), (int)s.size());

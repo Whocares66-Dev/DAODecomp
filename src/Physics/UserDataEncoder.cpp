@@ -13,7 +13,6 @@
 
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
-template <> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator, const unsigned int &);
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
@@ -33,7 +32,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRec
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) ECBase::ECDynArray<unsigned int>::~ECDynArray();
 template <> void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int index) throw();
 
 // FUNCTION: 0x00826740

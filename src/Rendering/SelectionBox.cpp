@@ -177,10 +177,8 @@ struct VertexElemEntry
 };
 } // namespace GraphicsStructures
 
-template <> std::vector<GraphicsStructures::VertexElemEntry>::vector(size_type);
 template <>
 void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &);
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::VertexElemEntry>::_Tidy();
 
 // Integer backing storage retains the original function's non-GS stack frame.
 struct LiteralWString

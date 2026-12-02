@@ -19,9 +19,6 @@
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
-
 extern ECBase::ECString g_mmhExtension;
 extern const unsigned int DAT_00AF046C;
 

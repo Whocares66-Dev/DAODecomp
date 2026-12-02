@@ -3,7 +3,7 @@
 #include "ECBase/ECString.h"
 
 class CCCreature;
-template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
+template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 #include <math.h>
 #include <new>

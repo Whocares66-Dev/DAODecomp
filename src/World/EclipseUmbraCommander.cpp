@@ -29,12 +29,6 @@ namespace Graphics
 void SelectRenderThreadDriver(bool threaded);
 }
 
-template <> __declspec(noalias) void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
-template <>
-__declspec(noalias) void ECBase::ECDynArray<Graphics::IRenderableNode *>::GetRange(Graphics::IRenderableNode ***first,
-                                                                                   Graphics::IRenderableNode ***last);
-
 // FUNCTION: 0x0045C6C0
 Renderer::EclipseUmbraCommander::EclipseUmbraCommander(void *owner)
     : Umbra::Commander(), owner((EclipseUmbraScene *)owner), v1(0), v2(0), v3(0)
@@ -237,8 +231,6 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         return;
     }
 }
-
-template <> __declspec(noalias) void ECBase::ECDynArray<unsigned int>::GetRange(unsigned int **, unsigned int **);
 
 // FUNCTION: 0x0045BDB0
 void Renderer::EclipseUmbraCommander::DrawVisible()

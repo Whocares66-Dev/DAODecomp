@@ -2,7 +2,6 @@
 #include "Math/Vector3f.h"
 #define NOMINMAX
 #include "EffectVectorStorage.h"
-template <> void std::vector<void *>::push_back(void *const &);
 #include <list>
 template __declspec(noinline) std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "Graphics/IRenderableNode.h"
@@ -178,8 +177,8 @@ template __declspec(noinline) std::list<unsigned int>::reference std::list<unsig
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
 
-template <> void std::vector<int>::push_back(const int &);
-template <> std::list<void *>::size_type std::list<void *>::size() const;
+template __declspec(noinline) void std::vector<int>::push_back(const int &);
+template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -227,10 +226,10 @@ extern CRules *g_rules; // 0x00C1D090 (no header declares it)
 class CCItem;
 class CCCreature;
 class CreatureProperties;
-template <> std::pair<std::list<Command *>::iterator, bool>::pair();
-template <> std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::list<Command *>::reference std::list<Command *>::front();
-template <> void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+template __declspec(noinline) void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 class CCCreature;
 
@@ -413,14 +412,13 @@ __forceinline float TiltAbs(float v)
 
 #include "SoundEventInstance.h"
 
-template <> bool std::vector<CCItem *>::empty() const;
+template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
 template <>
 std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::insert(
     const CCCreature::SoundSetMap::value_type &);
 
-template <> void std::vector<unsigned int>::_Tidy();
-template <> void std::vector<Math::VectorUA4f>::_Tidy();
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy();
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
@@ -583,12 +581,6 @@ __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, Smart
     }
     return 0.0f;
 }
-
-template <> void std::list<unsigned int>::push_back(unsigned int const &);
-template <> void std::vector<SmartData::Attribute<unsigned int> >::_Tidy();
-template <>
-std::vector<CCreatureAttribute *>::iterator std::vector<CCreatureAttribute *>::insert(iterator where,
-                                                                                      CCreatureAttribute *const &value);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 unsigned char EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
@@ -4395,7 +4387,7 @@ int CCCreature::PathBlocker()
 extern AppearanceCache g_appearanceCache;
 extern CRules *g_rules;
 using ECBase::ECString;
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 static __forceinline void Replay(CCCreature *creature, int clip)
 {
@@ -7247,8 +7239,6 @@ typedef CCCreature::SoundSetMap SoundSetMap;
 typedef std::list<SoundSetMap::value_type> SoundSetList;
 typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
-template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
-template <> SoundSetList::~list();
 template __declspec(noinline)
 void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                         const SoundSetBucketVector::value_type &value);
@@ -10681,7 +10671,7 @@ int CCCreature::GetDeathblowAttackAnimationId()
 
 // From src/Game/0x006BC7F0_CCCreature_Equip.cpp
 // The exe calls the displaced list's empty out of line (0x0086BEE0).
-template <> bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 // FUNCTION: 0x006BC7F0
 unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
@@ -10886,10 +10876,10 @@ bool CCCreature::ApplySpawnDead()
 }
 
 // From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
-template <> std::vector<CGameEffect *>::vector(size_type);
+template __declspec(noinline) std::vector<CGameEffect *>::vector(size_type);
 // Keep the typed matcher vector cleanup out of line in this translation unit.
-template <> __declspec(nothrow) void std::vector<EffectMatcher>::_Tidy();
-template <> __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<EffectMatcher>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
 
 // File-local scope helpers: the effect list and the matcher list are built and
 // torn down explicitly so the unwind states come out as the exe's.
@@ -11751,8 +11741,6 @@ __forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiu
     center.z = xyz[2];
     radius = *static_cast<const float *>(radiusValue);
 }
-
-template <> void std::set<int>::_Mybase::clear();
 
 static __forceinline bool CanTrack(CCCreature *other, CCParty::Survival *party)
 {

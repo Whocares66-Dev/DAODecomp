@@ -1,14 +1,10 @@
 #include "M2DA.h"
 
-template <> std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 #include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-
-// 0x00641220 (ECDynArray<GameModeRequest>::InsertAt, one folded body for
-// 16-byte elements): called out of line.
-template <> void ECBase::ECDynArray<Gff4::StructReader>::InsertAt(const Gff4::StructReader &value, unsigned int index);
 
 // 0x004EC6B0: the header body emitted here differs only in the else branch
 // (resize(0), 244 vs 237 bytes), so it is not claimed.

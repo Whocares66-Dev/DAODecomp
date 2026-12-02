@@ -4,10 +4,6 @@
 #include "ECBase/ECStringHashParams.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-template <>
-ECBase::ECString &stdext::hash_map<ECBase::ECString, ECBase::ECString,
-                                   ECBase::ECHashParams<ECBase::ECString> >::operator[](const ECBase::ECString &key);
-
 namespace GraphicsStructures
 {
 class MorphPartXMLBuilder : public XMLParser3000::XMLNodeBuilder

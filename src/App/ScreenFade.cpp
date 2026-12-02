@@ -18,9 +18,7 @@ class FrameBufferResource;
 #include "Renderer/FBEclipseResource.h"
 #include "Math/VectorUA4f.h"
 #undef FindResource
-template <> bool std::vector<Renderer::FrameBufferEffect *>::empty() const;
-template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
-template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
+template __declspec(noinline) bool std::vector<Renderer::FrameBufferEffect *>::empty() const;
 
 // From src/App/0x0064C3F0_ScreenFade_ScreenFade.cpp
 // FUNCTION: 0x0064C3F0

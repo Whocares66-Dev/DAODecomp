@@ -13,10 +13,6 @@
 #pragma comment(linker, "/alternatename:?Release@?$SynchSafePointer@H@Multithreading@@QAEXXZ="                         \
                         "?Release@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXXZ")
 
-template <>
-void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
-
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
 // FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
 template <>

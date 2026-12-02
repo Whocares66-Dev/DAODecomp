@@ -8,8 +8,8 @@
 #include <list>
 
 // The executable calls these out of line.
-template <> std::pair<std::list<unsigned int>::iterator, bool>::pair();
-template <> void std::list<unsigned int>::push_back(const unsigned int &value);
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
 static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb *t)
 {

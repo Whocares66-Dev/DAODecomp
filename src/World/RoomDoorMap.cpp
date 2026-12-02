@@ -2,7 +2,6 @@
 
 typedef ECBase::ECDynArray<unsigned int> RoomIds;
 typedef Map<RoomDoorKey, RoomIds> DoorMap;
-template <> RoomIds::ECDynArray(const RoomIds &);
 
 // The underlying std::map copy is out of line at 0x0068A750.
 #pragma inline_depth(0)

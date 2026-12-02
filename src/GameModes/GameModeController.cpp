@@ -81,8 +81,8 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
 // Out of line in the exe: the queue's sized constructor (the constructor) and
 // its release (the destructor).
-template <> std::vector<GameModeRequest>::vector(size_type count);
-template <> void std::vector<GameModeRequest>::_Tidy() throw();
+template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
+template __declspec(noinline) void std::vector<GameModeRequest>::_Tidy() throw();
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 

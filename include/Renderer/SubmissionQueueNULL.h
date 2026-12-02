@@ -12,12 +12,6 @@ namespace PtrVector_AtOrDefault
 {
 extern Graphics::RenderObject *s_default;
 }
-namespace std
-{
-template <> vector<Graphics::RenderObject *>::vector(size_type);
-template <> void vector<Graphics::RenderObject *>::_Tidy() throw();
-template <> void vector<unsigned>::push_back(const unsigned &);
-} // namespace std
 namespace Renderer
 {
 class SubmissionQueueNULL : public SubmissionQueue

@@ -50,8 +50,6 @@ template <class T> inline MessageCreator CreatorOf()
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> MessageFactoryEntries;
 typedef std::map<unsigned int, Messages::MessageFactoryEntry> BindingTextEntries;
-// The executable calls the binding-text subscript out of line.
-template <> Messages::MessageFactoryEntry &BindingTextEntries::operator[](const unsigned int &);
 
 class MessageFactoryRegistry
 {

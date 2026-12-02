@@ -32,12 +32,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-template <> void std::vector<GUI::HighlightInfo *>::_Tidy() throw();
-template <> ECBase::ECDynArray<GUI::HighlightInfo *>::ECDynArray(unsigned int);
-template <>
-ECBase::ECDynArray<GUI::HighlightInfo *> &ECBase::ECDynArray<GUI::HighlightInfo *>::operator=(
-    const ECBase::ECDynArray<GUI::HighlightInfo *> &);
-
 namespace CharGen
 {
 extern wchar_t *s_rimNames[2];

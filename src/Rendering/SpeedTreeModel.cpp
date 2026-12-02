@@ -53,8 +53,7 @@ __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src
     dst->Math::VectorUA4f::VectorUA4f(&src);
 }
 
-template <> void std::vector<Math::Float4>::resize(size_type);
-template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int count);
+template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type);
 
 namespace GraphicsStructures
 {

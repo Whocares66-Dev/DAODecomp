@@ -30,12 +30,7 @@ struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
     typedef _Nodeptr NodePointer;
 };
 
-template <> void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
-
-template <> std::pair<GuiMovieSet::Set::iterator, bool> GuiMovieSet::Set::_Mybase::insert(GuiMovie *const &);
-
-template <>
-GuiMovieSet::Set::iterator GuiMovieSet::Set::_Mybase::erase(GuiMovieSet::Set::iterator, GuiMovieSet::Set::iterator);
+template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
 
 static __forceinline void CheckSame(void *c, void *self)
 {

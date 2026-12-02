@@ -462,10 +462,6 @@ inline size_t hash_value(const ECString &value)
 
 } // namespace ECBase
 
-template <> unsigned int &PreloadedMap::operator[](const ECBase::ECString &);
-
-template <> PreloadedMap::size_type PreloadedMap::erase(const ECBase::ECString &);
-
 static __forceinline float PixelExtent(int pixels)
 {
     return static_cast<float>(static_cast<unsigned>(pixels));

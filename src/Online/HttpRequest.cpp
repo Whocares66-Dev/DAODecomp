@@ -88,9 +88,6 @@ extern CClientOptions *g_ClientOptions;
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
 template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<AddInRecord>::At(unsigned int n);
-template <> float SmartData::Attribute<float>::Get() throw();
 
 // FUNCTION: 0x004896D0
 void OnlineFeatures::Update()

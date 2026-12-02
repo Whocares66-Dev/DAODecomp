@@ -95,14 +95,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <> bool std::vector<GuiMovie *>::empty() const;
-template <> GuiMovie *&ECBase::ECDynArray<GuiMovie *>::Back();
-template <> std::vector<ECBase::ECString>::~vector();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-template <>
-void std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::push_back(
-    const Multithreading::SynchSafePointer<Graphics::Texture> &);
+template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear
 template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
 

@@ -97,11 +97,8 @@ void _invalid_parameter_noinfo();
 
 #include "ECBase/ECStringHashParams.h"
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > XMLAttributeMap;
-// out of line in the exe: the attribute map's operator[] 0x004889D0
-template <> ECBase::ECString &XMLAttributeMap::operator[](const ECBase::ECString &key);
 // and its lower_bound 0x00A28B50 (a member of the hash table base)
 typedef XMLAttributeMap::_Mybase XMLAttributeHash;
-template <> XMLAttributeHash::iterator XMLAttributeHash::lower_bound(const ECBase::ECString &key);
 namespace GraphicsStructures
 {
 typedef XMLAttributeMap AttributeMap;

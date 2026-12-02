@@ -123,22 +123,8 @@ typedef std::pair<ECString, ECString> StringPair;
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 typedef GraphicsStructures::ExportValue ExportValue;
 
-// The executable calls these VC8 vector members out of line.
-template <> std::vector<ECString>::~vector();
-template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
-template <>
-std::vector<Graphics::MaterialTextureDeclaration> &std::vector<Graphics::MaterialTextureDeclaration>::operator=(
-    const std::vector<Graphics::MaterialTextureDeclaration> &other);
-template <>
-std::vector<Attribute<TlkString> > &std::vector<Attribute<TlkString> >::operator=(
-    const std::vector<Attribute<TlkString> > &other);
-template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const std::vector<PrereqItem> &other);
-template <> std::pair<unsigned int, float>::pair();
-template <> void std::vector<Resources>::resize(size_type, Resources);
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+template __declspec(noinline) std::pair<unsigned int, float>::pair();
 extern unsigned int DAT_00c33ae4;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
 template <> bool std::operator==(const std::vector<Attribute<int> > &, const std::vector<Attribute<int> > &);
 template <> bool std::operator==(const std::vector<Attribute<bool> > &, const std::vector<Attribute<bool> > &);
@@ -221,19 +207,6 @@ template <class T> void ECBase::ECDynArray<T>::Resize(unsigned int count)
 {
     this->resize(count);
 }
-
-template <> ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA4f>::operator=(const ECDynArray &other);
-template <> void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int count);
-template <> void ECBase::ECDynArray<Attribute<TlkString> >::Resize(unsigned int count);
-template <> ECBase::ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA4f>::Assign(const ECDynArray &other);
-
-template <> void std::vector<AttachmentShape>::resize(size_type, AttachmentShape);
-// These vector destructors share the executable body at 0x0046C760.
-template <> __declspec(nothrow) std::vector<AttachmentShape>::~vector();
-template <> __declspec(nothrow) std::vector<void *>::~vector();
-template <> ECDynArray<void *>::~ECDynArray();
-template <> void ECDynArray<void *>::DeleteAll(bool);
-template <> void ECDynArray<Multithreading::Thread *>::DeleteAllVirtual(unsigned char);
 
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 template Multithreading::Thread *&ECBase::ECDynArray<Multithreading::Thread *>::Back();

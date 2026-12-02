@@ -4,11 +4,6 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxArray.h"
 
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *);
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, const GASFunctionRef &);
-template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-
 extern const GASNameFunction DAT_00B4F618[];
 extern const GASNameFunction DAT_00B4EB80[];
 

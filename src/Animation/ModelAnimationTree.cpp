@@ -24,10 +24,6 @@
 
 using namespace Animation;
 
-template <> std::vector<Animation::ModelAnimationTree::Entry>::~vector();
-template <> __declspec(noinline) void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
 
 static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
@@ -705,13 +701,10 @@ done:
     }
 }
 
-template <> void std::vector<Animation::ClipContribution>::resize(unsigned);
-template <> void std::vector<Animation::BlendNode>::resize(unsigned);
-template <> void std::vector<unsigned>::resize(unsigned);
+template __declspec(noinline) void std::vector<Animation::ClipContribution>::resize(unsigned);
+template __declspec(noinline) void std::vector<Animation::BlendNode>::resize(unsigned);
+template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
-template <> Animation::BlendNode &ECBase::ECDynArray<Animation::BlendNode>::Back();
-template <> void *ECBase::ECDynArray<Animation::BlendNode>::At(unsigned);
-template <> void *ECBase::ECDynArray<unsigned>::At(unsigned);
 
 namespace Animation
 {

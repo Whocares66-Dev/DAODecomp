@@ -4,8 +4,6 @@
 #include "WStringArray.h"
 #include "ECBase/ECDynArray.h"
 
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-
 void __stdcall __ehvec_ctor(void *ptr, unsigned int size, int count, void(__thiscall *ctor)(void *),
                             void(__thiscall *dtor)(void *));
 

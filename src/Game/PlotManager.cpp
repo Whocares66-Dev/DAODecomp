@@ -93,12 +93,6 @@ static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module)
     return module->field_0x498;
 }
 
-namespace std
-{
-template <> void vector<unsigned int>::_Tidy() throw();
-
-}
-
 struct VectorCleanup : std::vector<unsigned int>
 {
     using std::vector<unsigned int>::_Tidy;
@@ -139,7 +133,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <> std::vector<ECBase::ECString>::~vector();
+template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
 template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {

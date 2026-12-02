@@ -3,10 +3,6 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
-// Declared before the headers below, whose inline code would otherwise instantiate them.
-template <> std::vector<ECBase::ECString>::~vector();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int count);
-
 #include "Stage.h"
 #include "EC/Cutscene/Actor/ActionJumpToCamera.h"
 #include "EC/Cutscene/Actor/ActionJumpToPlace.h"
@@ -621,8 +617,6 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
 }
 
 #include <intrin.h>
-
-template <> void *ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::At(unsigned int);
 
 static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamera *self)
 {

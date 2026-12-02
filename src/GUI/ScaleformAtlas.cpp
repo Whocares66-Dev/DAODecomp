@@ -97,15 +97,6 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-// The executable calls these map operations out of line.
-template <> Floaty *&FloatyMap::FindValue(const unsigned int &);
-
-template <> FloatyTree::iterator FloatyTree::find(const key_type &);
-
-template <> FloatyTree::size_type FloatyTree::erase(const key_type &);
-
-template <> std::pair<FloatyTree::iterator, bool> FloatyTree::insert(const value_type &);
-
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {
     return size() == 0;
@@ -181,10 +172,6 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
     }
 }
 
-// Out of line in the exe (0x004072E0: std::vector<std::wstring>::~vector /
-// _Tidy).
-template <> void std::vector<ECBase::ECString>::_Tidy();
-
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
 bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
@@ -257,9 +244,3 @@ FloatyLayer *FloatyLayer::Get()
     }
     return s_instance;
 }
-
-
-
-
-
-

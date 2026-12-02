@@ -66,10 +66,6 @@ __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned in
 #undef _interlockedbittestandset
 // StructReader carries older declarations of these shared types.
 
-// out of line in the exe (0x00A2DAB0, 0x005C1770)
-template <> void *ECBase::ECDynArray<ECBase::PoolString *>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
-
 extern CVirtualMachine *g_pVirtualMachine;
 extern CClientExoApp *g_clientExoApp;
 extern const unsigned int DAT_00AF046C;

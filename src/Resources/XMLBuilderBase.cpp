@@ -1,9 +1,4 @@
 #include "ECBase/ECString.h"
-// The exe has the pool string's (pointer, count) constructor out of line
-// (0x004C2540).
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const wchar_t *text, ECBase::PoolString::size_type count);
 #include "XMLParser2/XMLBuilderBase.h"
 #include "XMLParser2/XMLAttributes.h"
 #include "WideStringStream.h"

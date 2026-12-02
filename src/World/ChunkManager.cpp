@@ -52,8 +52,7 @@ template <> inline __declspec(noinline) void std::vector<EC::ChunkViewer *>::pus
     this->insert(this->end(), val);
 }
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> bool std::vector<unsigned int>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                           const ECBase::ECString &objectName)
@@ -450,7 +449,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     flag510 = true;
 }
 
-template <> bool std::vector<EC::ChunkViewer *>::empty() const;
+template __declspec(noinline) bool std::vector<EC::ChunkViewer *>::empty() const;
 
 // FUNCTION: 0x005C97F0
 void EC::ChunkManager::SetViewer(ChunkViewer *viewer)

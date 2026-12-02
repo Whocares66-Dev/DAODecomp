@@ -13,7 +13,7 @@
 extern GUI::ScaleformManager *g_scaleformManager;
 
 // out of line in the exe (0x004C3F90)
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 // FUNCTION: 0x00516A20
 GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)

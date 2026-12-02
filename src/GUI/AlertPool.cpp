@@ -3,10 +3,8 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
 
-// Called out of line in the exe, as for SubActionPool.
-template <> void std::vector<void *>::push_back(void *const &value);
-template <> void std::vector<Alert *>::resize(size_type n);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // the element's slot at a byte offset, or the static default (inline in the
 // exe's pool growth)

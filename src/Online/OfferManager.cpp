@@ -42,27 +42,17 @@ __forceinline TiXmlDocument::~TiXmlDocument()
 {
 }
 
-template <> void std::vector<OfferTag>::push_back(const OfferTag &value);
-template <> void std::vector<OfferTag>::_Tidy();
+template __declspec(noinline) void std::vector<OfferTag>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<OfferTag>::~ECDynArray()
 {
 }
-template <> std::vector<OfferTag>::vector(unsigned int count);
 template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int count) : std::vector<OfferTag>(count)
 {
 }
-template <> void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index);
 
 extern AddInsManager g_addInsManager;
 extern CClientOptions *g_ClientOptions;
 extern CTlkTable *g_tlkTable;
-
-template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
-template <> void std::vector<Offer>::push_back(const Offer &);
-
-template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
-
-template <> void std::vector<AddInItem>::push_back(const AddInItem &value);
 
 // From src/Online/0x0049B310_OfferManager_Update.cpp
 
@@ -89,8 +79,6 @@ __forceinline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *
 }
 
 // From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
-
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
@@ -168,7 +156,7 @@ ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
 }
 
 // out of line in the exe (0x004C3F90)
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 // the character's address, clamped to the terminator past the end
 // (std::wstring's checked element access)

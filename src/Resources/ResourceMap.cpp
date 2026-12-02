@@ -1,8 +1,5 @@
 #include "ECResMan/ResourceSource.h"
 
-template <>
-ECResMan::ResourceMap::Cursor ECResMan::ResourceMap::Base::insert(const ECResMan::ResourceMap::Base::value_type &);
-
 // From src/Resources/0x004CEF10_ECResMan_ResourceMap_Find.cpp
 // FUNCTION: 0x004CEF10
 Resource **ECResMan::ResourceMap::Find(ECBase::ECString *const &key)

@@ -9,14 +9,12 @@ typedef stdext::_Hash<stdext::_Hmap_traits<unsigned int, EntryPtr, ECBase::ECHas
 // The exe calls these list and hash members out of line.
 namespace std
 {
-template <> list<EntryPtr>::size_type list<EntryPtr>::size() const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
+template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size() const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
 template __declspec(noinline) EntryPtr &list<EntryPtr>::front();                      // 0x00697BF0
-template <> void list<EntryPtr>::push_back(const EntryPtr &value);  // 0x00698C30
+template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value);  // 0x00698C30
 } // namespace std
 namespace stdext
 {
-template <> std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value); // 0x004E0050
-template <> EntryHash::size_type EntryHash::erase(const unsigned int &key);                             // 0x004E07B0
 } // namespace stdext
 
 void TwoDimArrayCache::Entry::Reset()

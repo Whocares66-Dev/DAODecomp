@@ -252,11 +252,6 @@ void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, con
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-namespace std
-{
-template <> void vector<void *>::push_back(void *const &value);
-}
-
 namespace Renderer
 {
 void AddClearedResource(void *effect);

@@ -9,8 +9,6 @@ __forceinline Math::Sphere::~Sphere()
 #include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
 
-// out of line in the exe (the library: std::vector<unsigned int>::push_back)
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 // not <new>'s placement operator (throw()): the original's construction is
 // under exception handling
 inline void *operator new(unsigned int, void *p, int)
@@ -58,7 +56,6 @@ namespace ShadowMaps
 void __cdecl GetFrameStamp(int *out);
 }
 } // namespace Renderer
-
 
 extern "C" void _ReadWriteBarrier();
 

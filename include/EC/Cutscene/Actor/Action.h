@@ -39,8 +39,6 @@ class Actor::Action
 } // namespace EC
 
 typedef std::vector<EC::Cutscene::Curve *> CurveVector;
-template <> CurveVector::vector(size_type);
-template <> void CurveVector::_Tidy() throw();
 
 // VC8 uses the visible constructor body when allocating registers in
 // ActionSound. The executable calls this constructor out of line.

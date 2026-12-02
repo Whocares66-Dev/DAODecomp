@@ -13,11 +13,6 @@ Graphics::MaterialStateEntry::MaterialStateEntry(const MaterialStateEntry &src)
 {
 }
 
-template <>
-ECBase::PoolCharString &ECBase::PoolCharString::assign(const ECBase::PoolCharString &other,
-                                                       ECBase::PoolCharString::size_type offset,
-                                                       ECBase::PoolCharString::size_type count);
-
 static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
                                                                       const Graphics::MaterialStateMap &source)
 {

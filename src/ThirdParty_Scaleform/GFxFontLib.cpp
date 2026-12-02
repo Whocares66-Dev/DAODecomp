@@ -5,7 +5,6 @@
 #include "gfx/GFxFontResource.h"
 
 typedef GTL::garray_base<GPtr<GFxMovieDataDef>, GTL::garray<GPtr<GFxMovieDataDef> > > GFxMovieDataDefPtrArrayBase;
-template <> void GFxMovieDataDefPtrArrayBase::resize(UPInt);
 
 class GFxFontLibImpl : public GNewOverrideBase
 {

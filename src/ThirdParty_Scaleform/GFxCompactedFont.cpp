@@ -170,8 +170,6 @@ Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt 
 
 template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
-template <> inline void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start);
-
 // FUNCTION: 0x0095F370
 template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadGlyph(UInt start)
 {

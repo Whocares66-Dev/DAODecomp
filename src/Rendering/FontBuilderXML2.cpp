@@ -8,9 +8,8 @@
 
 namespace std
 {
-template <> wistream &wistream::operator>>(float &);
 
-template <> wistream &wistream::get(wchar_t &);
+template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
 
@@ -70,22 +69,6 @@ inline Graphics::IAnimatableNode::~IAnimatableNode()
 inline Physics::ISimulatableNode::~ISimulatableNode()
 {
 }
-
-template <> std::wstring &std::wstring::operator=(const std::wstring &);
-
-template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &);
-
-template <> std::vector<Math::Float4>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
 
 class OwnerSub
 {

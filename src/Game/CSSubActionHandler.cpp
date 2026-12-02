@@ -86,16 +86,10 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <>
+template __declspec(noinline) 
 CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int); // out of line in the exe (0x0062F560)
-template <> std::vector<unsigned int>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <>
-std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int &value);
-template <> std::vector<int>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<int>::_Tidy();
-template <> void std::vector<int>::push_back(const int &value);
+template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 int __cdecl RandomSymmetric(int n);
 unsigned int __cdecl RandomBelow(unsigned int param_1);
@@ -3126,7 +3120,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
 template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
 
 // v *= s, through three named products
 static __forceinline void ScaleInPlace(AlignedVec4 &v, float s)

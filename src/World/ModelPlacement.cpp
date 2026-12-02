@@ -1,15 +1,9 @@
 #include "ECMemory/StringAllocator.h"
 #include <string>
-// Preserve the executable's out-of-line pool-string operations.
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
-template <>
+template __declspec(noinline) 
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
-    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::operator=(
-        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
 #include "ECBase/ECString.h"
 #include <vector>
 #include "EC/ModelPlacement.h"
@@ -21,9 +15,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 __forceinline Math::VectorUA4f::VectorUA4f()
 {
 }
-template <> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas &);
-// out of line (0x00A299B0)
-template <> Math::VectorUA4f &EC::ModelPlacementOverrides::ParametersMap::operator[](const ECBase::ECString &);
 #define unkC4 objectParams.name.size()
 #define unkCC objectParams.name2
 #define unkE8 objectParams.unk38

@@ -8,10 +8,6 @@
 #include <intrin.h>
 
 #pragma intrinsic(_ReadBarrier)
-template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
-template <>
-void std::vector<GraphicsStructures::EmitterPhysicsBindRule>::push_back(
-    const GraphicsStructures::EmitterPhysicsBindRule &val);
 
 static __forceinline unsigned int ReadEntryDword(Gff4::StructReader *reader, unsigned int id,
                                                  const unsigned int &fallback)

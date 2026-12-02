@@ -129,11 +129,7 @@ template <> __forceinline std::vector<unsigned int>::~vector() throw()
     _Tidy();
 }
 
-template <> GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int);
-
-// The way-point lists' push_back out of line (one folded body in the exe,
-// 0x006F1340).
-template <> void std::vector<CCWayPoint *>::push_back(CCWayPoint *const &);
+template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int);
 
 static __forceinline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
 {

@@ -43,8 +43,6 @@ class CurveListReader : public Gff4::ListReader
 
 } // namespace
 
-template <> void CurveVector::resize(size_type);
-
 #include "EC/Cutscene/Actor/ActionSound.h"
 
 // VC8 passes the result string in the first, hidden stack argument.

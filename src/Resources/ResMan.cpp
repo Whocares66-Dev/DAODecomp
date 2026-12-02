@@ -28,11 +28,10 @@ void Yield();
 
 extern unsigned int g_streamingThreadId;
 
-template <> std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
 typedef Map<unsigned int, void *>::Tree MakerMap;
 typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
     MakerTree;
-template <> MakerTree::_Nodeptr MakerTree::_Buynode();
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
@@ -523,9 +522,6 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FU
     return r;
 }
 
-template <>
-ECResMan::RimEntry &stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>::operator[](const ECBase::ECString &);
-
 // From src/Resources/0x004C7A10_ECResMan_ResMan_ReleaseSourceRef.cpp
 // FUNCTION: 0x004C7880
 ECResMan::ResMan::ResMan()
@@ -608,7 +604,6 @@ typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
 typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
 
 template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
-template <> IndexedSourceList *&SourceTypeMap::Map::operator[](const ECBase::ECString &);
 
 template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value, const Cursor &position)
 {

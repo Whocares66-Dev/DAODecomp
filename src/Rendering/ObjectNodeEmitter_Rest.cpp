@@ -54,9 +54,6 @@ float __cdecl RandomSignedUnitFloat();
 unsigned int g_randomState;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <> std::vector<GraphicsStructures::Dependency *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::Dependency *>::_Tidy();
-
 typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
 
 namespace GraphicsStructures

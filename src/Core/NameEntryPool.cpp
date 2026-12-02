@@ -3,8 +3,6 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/ScopedLock.h"
 
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
-
 // FUNCTION: 0x004E79D0
 void NameEntryPool::ReleaseAllEntries()
 {

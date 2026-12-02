@@ -13,8 +13,6 @@
 
 namespace stdext
 {
-template <> Resource *&hash_map<ECBase::ECString *, Resource *>::operator[](ECBase::ECString *const &);
-template <> unsigned int hash_map<ECBase::ECString *, Resource *>::erase(ECBase::ECString *const &);
 } // namespace stdext
 
 extern const unsigned char DAT_00AF0460;

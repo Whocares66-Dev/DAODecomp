@@ -29,9 +29,8 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
-template <> void std::vector<unsigned int>::resize(size_type newSize);
-template <> void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 class ScopedVisualEffectParams : public VisualEffectParams
 {

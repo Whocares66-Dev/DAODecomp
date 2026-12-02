@@ -1,10 +1,5 @@
 #include "Pathfinding/PathFollower.h"
 
-template <> std::vector<float>::vector(size_type);
-template <> std::vector<void *>::vector(size_type);
-template <> void std::vector<float>::_Tidy() throw();
-template <> void std::vector<void *>::_Tidy() throw();
-
 // From src/AI/0x00A474A0_Pathfinding_PathFollower_Reset.cpp
 // FUNCTION: 0x00A474A0
 void Pathfinding::PathFollower::Reset()

@@ -27,10 +27,6 @@
 #include "Stub.h"
 #include <new>
 
-// These string-array operations are out of line in the executable.
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-
 extern const wchar_t *g_voiceCategoryNames[4];
 extern ECBase::ECString g_allLinesListName;
 
@@ -49,7 +45,6 @@ struct __declspec(align(16)) Work
 };
 
 extern CRules *g_rules;
-
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -1442,7 +1437,6 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 typedef ECBase::ECDynArray<ProjectPair> ProjectList;
 template __forceinline ProjectPair::pair(const ECBase::ECString &, const ECBase::ECString &);
 template __forceinline ProjectPair::~pair();
-template <> void std::vector<ProjectPair>::push_back(const ProjectPair &);
 
 static __forceinline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
 {

@@ -19,7 +19,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 template <> ECBase::PoolString &std::vector<ECBase::PoolString>::back();
 template <> void std::vector<ECBase::PoolString>::_Tidy() throw();
 template <> void std::vector<ECBase::PoolString>::pop_back();
-template <> void std::vector<ECBase::PoolString>::push_back(const ECBase::PoolString &);
 template <> bool std::vector<ECBase::PoolString>::empty() const;
 
 namespace Graphics

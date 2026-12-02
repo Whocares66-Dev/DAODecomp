@@ -14,15 +14,10 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-template <>
-void std::vector<Graphics::MaterialTextureDeclaration>::_Tidy(); // 0x004FFE60,
                                                                  // out of line
 template <> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray()
 {
 } // the vector base calls its out-of-line _Tidy
-template <>
-ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray(unsigned int);     // 0x00500BB0, out of line
-template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool); // out of line
 
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
@@ -32,8 +27,6 @@ template <> Map<unsigned int, Math::Float4>::Map(Math::Float4);
 template <>
 Map<unsigned int, ECBase::ECDynArray<Math::Float4> > &Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::operator=(
     const Map<unsigned int, ECBase::ECDynArray<Math::Float4> > &);
-template <>
-Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(const Map<unsigned int, Math::Float4> &);
 
 namespace Graphics
 {

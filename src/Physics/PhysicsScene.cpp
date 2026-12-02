@@ -224,9 +224,6 @@ inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor *>::const_i
     : first(), second()
 {
 }
-template <> void std::vector<Physics::IPhysicsVariableSet *>::push_back(Physics::IPhysicsVariableSet *const &value);
-template <> void std::vector<NxMaterial *>::push_back(NxMaterial *const &value);
-template <> unsigned int &std::map<ECBase::ECString, unsigned int>::operator[](const ECBase::ECString &key);
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(const ECBase::ECString &key);
 template <>
 Physics::MaterialPrototype *&stdext::hash_map<unsigned int, Physics::MaterialPrototype *,
@@ -239,10 +236,6 @@ template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const Nx
 template __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back();
 template __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back();
 template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
-template <> std::vector<Physics::Contact>::vector(const std::vector<Physics::Contact> &other);
-template <>
-std::vector<Physics::Contact> &std::vector<Physics::Contact>::operator=(const std::vector<Physics::Contact> &other);
-template <> void std::vector<Physics::Contact>::push_back(const Physics::Contact &value);
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
 template <>
 inline ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &other) : std::vector<Physics::Contact>(other)
@@ -251,13 +244,10 @@ inline ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &other)
 template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 {
 }
-template <>
-__declspec(noalias) void std::vector<Math::CollisionOutputParameter>::push_back(
-    const Math::CollisionOutputParameter &value);
 
-template <> __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
+template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
-template <> __declspec(nothrow) void std::vector<NxShapeDesc *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<NxShapeDesc *>::_Tidy();
 
 template <> inline ECBase::ECDynArray<NxShapeDesc *>::~ECDynArray()
 {

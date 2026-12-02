@@ -3,8 +3,6 @@
 #include "Animation/AnimSceneManagerDefault.h"
 #undef DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 
-template <> void std::vector<Multithreading::Task *>::push_back(Multithreading::Task *const &);
-
 namespace Core
 {
 class VectorU32

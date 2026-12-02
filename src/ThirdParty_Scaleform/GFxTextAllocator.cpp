@@ -1,10 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/Text/GFxTextCore.h"
 
-template <> void GTL::ghash_set<GFxTextParagraphFormatPtr, GFxTextParagraphFormatPtr::HashFunctor>::clear();
-
-template <> void GTL::ghash_set<GFxTextFormatPtr, GFxTextFormatPtr::HashFunctor>::clear();
-
 // From src/ThirdParty_Scaleform/0x00989BD0_FUN_00989BD0.cpp
 
 // FUNCTION: 0x00986D90 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextFormat>,GFxTextFormatPtrWrapper<GFxTextFormat>::HashFunctor> >::find_index_core<GFxTextFormat const *>

@@ -5,20 +5,14 @@
 
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int count);
-template <> void std::vector<unsigned char>::_Tidy() throw();
-template <> void std::vector<D3DDriver::ShaderMember>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
+template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<unsigned char>::~ECDynArray()
 {
 }
 template <> inline ECBase::ECDynArray<D3DDriver::ShaderMember>::~ECDynArray()
 {
 }
-
-template <> std::vector<unsigned char> &std::vector<unsigned char>::operator=(const std::vector<unsigned char> &);
-template <>
-std::vector<D3DDriver::ShaderMember> &std::vector<D3DDriver::ShaderMember>::operator=(
-    const std::vector<D3DDriver::ShaderMember> &);
-template <> std::string &std::string::assign(const std::string &, std::string::size_type, std::string::size_type);
 
 static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned column)
 {

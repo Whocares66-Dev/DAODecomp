@@ -15,20 +15,12 @@ typedef Map<unsigned int, C2DASource *> TableMap;
 
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
 
-template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
-
-template <> void std::list<ECBase::ECString>::clear();
-
-template <> void std::list<ECBase::ECString>::sort();
-
 template <>
 inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
 {
 }
 
 template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsigned int &);
-
-template <> M2DA *&IndexedTableTree::operator[](const unsigned int &);
 
 template __declspec(noinline) IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
@@ -139,8 +131,6 @@ void GdaStore::DeleteIndexedTables()
     nameMap.entries.clear();
 }
 
-template <> std::list<ECBase::ECString>::_Nodeptr std::list<ECBase::ECString>::_Buynode();
-
 // FUNCTION: 0x004DFA60
 ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECString>(CopyFallback(), fallback)
 {
@@ -164,8 +154,6 @@ __forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, con
 ECResMan::NameList::~NameList()
 {
 }
-
-template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::find(const unsigned int &);
 
 // FUNCTION: 0x004E0590
 C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)

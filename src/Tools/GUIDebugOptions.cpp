@@ -17,10 +17,6 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo GUI::GUIDebugOptions::s_classInfo = {-1, 0};
 
-template <> void MessageFactoryRegistry::RegisterText<TestMessage>(const ECBase::ECString &name);
-template <> ECBase::ECDynArray<CCCreature *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

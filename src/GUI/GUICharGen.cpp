@@ -1547,7 +1547,6 @@ int GUI::GUICharGen::RegisterClass()
     }
 }
 
-template <> void std::vector<GUI::AppearanceSliderGroup *>::push_back(GUI::AppearanceSliderGroup *const &);
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
 {
 }

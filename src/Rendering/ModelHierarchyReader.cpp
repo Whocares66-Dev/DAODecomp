@@ -52,11 +52,7 @@
 // ReadWStringById exposes the hidden ECString result pointer in the shared
 // header.
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString &);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
-// out of line in the exe (0x0058E170)
-template <>
-void std::vector<GraphicsStructures::ClothAttachment>::push_back(const GraphicsStructures::ClothAttachment &val);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &val);
 extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00576060
@@ -287,22 +283,16 @@ bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
 
 #pragma intrinsic(_ReadBarrier)
 
-// ReadWStringById exposes the hidden ECString result pointer in the shared header.
-template <>
-void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &val);
-// out of line in the exe (0x0087B6B0 size, 0x0058E370 resize, 0x0058D1E0 back)
-template <> unsigned int std::vector<GraphicsStructures::ModelExport>::size() const;
-template <> void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
+template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
 template <> __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back()
 {
     return this->Count() ? this->back() : s_default;
 }
 // out of line in the exe (0x0058E340)
-template <> void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
+template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
 // out of line in the exe (0x0058E290)
-template <> void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
+template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
 
 // FUNCTION: 0x0058C850
 bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
@@ -481,9 +471,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *st
 using ECBase::ECString;
 extern ECString g_emptyString;
 extern ECString g_mmhExtension;
-template <> void std::vector<unsigned>::push_back(const unsigned &);
-template <> void std::vector<ECString>::push_back(const ECString &);
-template <> void ECBase::PoolString::resize(unsigned);
+template __declspec(noinline) void ECBase::PoolString::resize(unsigned);
 
 typedef ECString (Gff4::ListReader::*ListElementReader)(unsigned);
 typedef ECString (Gff4::StructReader::*FieldWStringReader)(Gff4::Field *, const ECString &);

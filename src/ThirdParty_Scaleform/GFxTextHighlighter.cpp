@@ -3,7 +3,7 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GContainers.h"
 
-template <>
+template __declspec(noinline) 
 void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(UPInt,
                                                                                         const GFxTextHighlightDesc &);
 

@@ -11,11 +11,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
 
-template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
-template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
-template <> Multithreading::SynchSafePointer<int> &SharedTargetMap::operator[](const ECBase::ECString &name);
 
 template <>
 void std::_Sort<Renderer::FrameBufferEffect **, int, int>(Renderer::FrameBufferEffect **,

@@ -7,21 +7,13 @@
 
 extern unsigned char DAT_00bf9b51;
 
-template <> void std::vector<void *>::push_back(void *const &);
 // Removing a pointer element does not throw. VC8 keeps only the base's unwind
 // state in the destructor.
 template <> void __declspec(nothrow) ECBase::ECDynArray<void *>::RemoveValue(void *const &);
 
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
-template <> AttributePointers::vector(unsigned);
-template <> void AttributePointers::_Tidy() throw();
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
-template <> TokenPaths::vector(unsigned);
-template <> TokenPaths::~vector();
-
-template <> ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray();
 
 static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
 {

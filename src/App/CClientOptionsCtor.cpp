@@ -17,15 +17,8 @@ namespace ECFileAccess
 bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 }
 
-template <> ECBase::ECDynArray<SmartData::SmartObject *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<std::pair<int, int> >::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<SmartData::Attribute<int> >::ECDynArray(unsigned int count);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &val);
-template <> void std::vector<SmartData::SmartObject *>::resize(size_type n);
-template <> void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
+template __declspec(noinline) void std::vector<SmartData::SmartObject *>::resize(size_type n);
+template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
 template <class T, class V>
 static __forceinline void RegisterOption(CClientOptions *options, unsigned int group, SmartData::Attribute<T> &option,

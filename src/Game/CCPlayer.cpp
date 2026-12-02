@@ -1,8 +1,5 @@
 #include "ECBase/ECDynArray.h"
 
-// The exe calls the array destructor out of line, folded with vector cleanup.
-template <> ECBase::ECDynArray<unsigned int>::~ECDynArray();
-
 #include "CCPlayer.h"
 
 #include "AIMaster.h"

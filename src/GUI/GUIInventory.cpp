@@ -39,7 +39,7 @@
 #undef GetObject
 
 Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace GUI
 {

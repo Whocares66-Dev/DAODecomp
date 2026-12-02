@@ -25,10 +25,6 @@ static __declspec(noinline) bool __fastcall IsLeapYear(int year)
     return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
 }
 
-template <> GASPrototype<GASDate>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-
-template <> void GASPrototype<GASDate>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-
 // FUNCTION: 0x009C0F50
 void GASDateProto::getTimezoneOffset(const GASFnCall &fn)
 {

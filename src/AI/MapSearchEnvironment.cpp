@@ -4,13 +4,6 @@
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 
-namespace std
-{
-template <> unsigned int vector<unsigned int>::size() const;
-
-template <> void vector<unsigned int>::resize(unsigned int, unsigned int);
-
-} // namespace std
 
 namespace Pathfinding
 {
