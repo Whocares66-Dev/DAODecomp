@@ -2167,7 +2167,7 @@ void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
 }
 
 // FUNCTION: 0x005D5080
-int CClientExoApp::LoadModuleResources(int /*unused*/)
+int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
 {
     if (this->graphicsDriver == 0)
     {
