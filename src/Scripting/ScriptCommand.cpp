@@ -59,6 +59,7 @@
 #include "EffectList.h"
 #include "CCWayPoint.h"
 #include "CCPlaceable.h"
+#include "CCAreaOfEffectObject.h"
 #include "SaveGameMessage.h"
 #include "MessageRegistry.h"
 #include "GUI/GUIInventory.h"
@@ -3978,12 +3979,12 @@ int ScriptCommand::PLAYSOUND(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return Scripting::VMError::StackUnderflow;
-    int *obj = (int *)g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        pos.x = *(float *)((char *)obj + 0x120);
-        pos.y = *(float *)((char *)obj + 0x124);
-        pos.z = *(float *)((char *)obj + 0x128);
+        pos.x = obj->position.x;
+        pos.y = obj->position.y;
+        pos.z = obj->position.z;
         ((SoundManager *)SoundManager::Get())->PlayOneShot(&name, &pos, false, 0);
     }
     return 0;
@@ -4007,8 +4008,8 @@ int ScriptCommand::MUSIC_SETINTENSITY(int, int)
     int state;
     if (g_pVirtualMachine->StackPopInteger(&state) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *sm = SoundManager::Get();
-    MusicController *mc = *(MusicController **)((char *)sm + 0x120);
+    SoundManager *sm = SoundManager::Get();
+    MusicController *mc = sm->music;
     if (mc != 0)
         mc->SetIntensity((float)state, 0.0f);
     return 0;
@@ -4120,16 +4121,16 @@ int ScriptCommand::ADDITEMVFX(int, int)
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
         if (obj != 0)
         {
-            void *item = ((void *(__thiscall *)(CCObject *))(*(void ***)obj)[5])(obj);
+            CCItem *item = (CCItem *)obj->vf14();
             if (item != 0)
             {
-                if (*(int *)((char *)item + 0x4a8) != -1)
+                if (item->wearerId != -1)
                 {
                     ((SEffectsHolder *)((char *)obj + 0x70))->AddEffect(effect);
                 }
                 else
                 {
-                    EffectList *list = *(EffectList **)((char *)item + 0x158);
+                    EffectList *list = item->effectList;
                     list->AddEffect(effect);
                 }
                 return 0;
@@ -4216,9 +4217,9 @@ int ScriptCommand::GETITEMHERALDRY(int, int)
     if (ok == 0)
         return Scripting::VMError::StackUnderflow;
     unsigned int value = 0;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        value = *(unsigned char *)((char *)item + 0x46c);
+        value = item->heraldry;
     ok = g_pVirtualMachine->StackPushInteger(value);
     return ok ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -4420,9 +4421,9 @@ int ScriptCommand::GETITEMATTACKRATING(int, int)
     float value = 0.0f;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        g_rules->GetFloat(6, *(unsigned short *)((char *)item + 0x464), 0xa2ce7725, &value);
+        g_rules->GetFloat(6, item->baseItemRow, 0xa2ce7725, &value);
     int r = g_pVirtualMachine->StackPushFloat(value);
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -4435,9 +4436,9 @@ int ScriptCommand::GETBASEITEMTYPE(int, int)
     int result = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        result = *(unsigned short *)((char *)item + 0x464);
+        result = item->baseItemRow;
     int ok = g_pVirtualMachine->StackPushInteger(result);
     return ok ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -4970,9 +4971,9 @@ int ScriptCommand::GETCREATUREBODYBAG(int, int)
     int body = -1;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *creature = g_clientExoApp->GetCreatureById(objectId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature != 0)
-        body = *(int *)((char *)creature + 0x790);
+        body = creature->bodyBagId;
     if (g_pVirtualMachine->StackPushObject(body) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
@@ -5828,9 +5829,9 @@ int ScriptCommand::GETTACTICCOMMANDITEM(int, int)
     if (g_pVirtualMachine->StackPopInteger(&row) == 0)
         return Scripting::VMError::StackUnderflow;
     row = row - 1;
-    void *e = PartyTactics::EntryOf(obj, row);
+    PartyTacticEntry *e = (PartyTacticEntry *)PartyTactics::EntryOf(obj, row);
     if (e != 0)
-        s = *(ECBase::ECString *)((char *)e + 0x128);
+        s = e->itemTag;
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
@@ -8168,7 +8169,7 @@ slot14:
     }
     p = (void *)obj->AsAreaOfEffectObject();
     if (p != 0 && propertyId == 0x14e)
-        result = *(int *)((char *)p + 0x4dc);
+        result = ((CCAreaOfEffectObject *)p)->flags;
 push:
     int pushed = g_pVirtualMachine->StackPushInteger(result);
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -9522,7 +9523,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
         void *p = (void *)obj->AsAreaOfEffectObject();
         if (p != 0 && param_1 == 0x14f)
         {
-            *(int *)((char *)p + 0x4dc) = local_10;
+            ((CCAreaOfEffectObject *)p)->flags = local_10;
             return 0;
         }
         p = obj->AsPlaceable();
@@ -9903,12 +9904,12 @@ int ScriptCommand::SETNUMTACTICS(int, int argc)
     PartyTactics *t = PartyTactics::Of(obj);
     if (t != 0)
     {
-        void *v = t->tacticsList.GetValueAddress();
+        ECBase::ECDynArray<PartyTacticEntry *> *v = t->tacticsList.GetValueAddress();
         int old;
-        if (*(int *)((char *)v + 4) == 0)
+        if (v->RawFirst() == 0)
             old = 0;
         else
-            old = (*(int *)((char *)v + 8) - *(int *)((char *)v + 4)) >> 2;
+            old = v->RawLast() - v->RawFirst();
         int diff = (int)count - old;
         t->SetNumTactics(count);
         if (diff > 0 && extra != 0)
