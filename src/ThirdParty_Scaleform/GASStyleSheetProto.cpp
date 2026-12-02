@@ -1,6 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/GFxTextFormat.h"
+#include "GFxFileOpener.h"
+#include "gfx/GFile.h"
+#include "gfx/GFxPlayerImpl.h"
 
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
 {
@@ -143,6 +146,24 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
     fn.Result->SetAsObject(pobj);
 }
 
+// FUNCTION: 0x009AD2E0
+void GASStyleSheetProto::load(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    if (!pthis)
+        return;
+    if (fn.NArgs == 0)
+    {
+        fn.Result->SetBool(false);
+        return;
+    }
+    GASString urlStr = fn.Arg(0).ToString(fn.Env);
+    GPtr<GFxASCSSFileLoader> pcssloader = *new GFxCSSFileLoaderAndParserImpl();
+    fn.Env->GetMovieRoot()->AddCssLoadQueueEntry(pthis, pcssloader, urlStr.ToCStr());
+    fn.Result->SetBool(true);
+}
+
 // FUNCTION: 0x009ADC30
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
@@ -163,4 +184,85 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
     CSSTextFormatLoader loader(fn.Env, static_cast<GASTextFormatObject *>(ptf.GetPtr()));
     pobj->VisitMembers(fn.Env->GetSC(), &loader, 0);
     fn.Result->SetAsObject(ptf);
+}
+
+// FUNCTION: 0x009AC5E0
+GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() : Encoding(UTF8), pData(0), FileSize(0)
+{
+}
+
+// FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
+
+// FUNCTION: 0x009AC610
+GFxCSSFileLoaderAndParserImpl::~GFxCSSFileLoaderAndParserImpl()
+{
+    if (pData)
+        GFREE(pData);
+}
+
+// FUNCTION: 0x009AC640
+void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pfo)
+{
+    GPtr<GFile> pfile = *pfo->OpenFile(filename);
+    if (pfile)
+    {
+        if (pfile->IsValid())
+        {
+            FileSize = pfile->GetLength();
+            if (FileSize)
+            {
+                pData = (UByte *)GALLOC(FileSize);
+                pfile->Read(pData, FileSize);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x009ADFE0
+void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarget)
+{
+    GASStyleSheetObject *pstyle = static_cast<GASStyleSheetObject *>(ptarget);
+    if (!pData)
+    {
+        pstyle->NotifyOnLoad(penv, false);
+        return;
+    }
+    int len = FileSize;
+    const void *pbuff = pData;
+    UInt16 *pwide = (UInt16 *)pData;
+    if (pwide[0] == 0xFEFF)
+    {
+        pwide++;
+        pbuff = pwide;
+        len = len / 2 - 1;
+        Encoding = UTF16;
+        for (int i = 0; i < len; i++)
+            pwide[i] = GByteUtil::LEToSystem(pwide[i]);
+    }
+    else if (pwide[0] == 0xFFFE)
+    {
+        pwide++;
+        len = len / 2 - 1;
+        pbuff = pwide;
+        Encoding = UTF16;
+        for (int i = 0; i < len; i++)
+            pwide[i] = GByteUtil::BEToSystem(pwide[i]);
+    }
+    else if (len > 2 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
+    {
+        pbuff = (const UByte *)pbuff + 3;
+        len -= 3;
+    }
+    bool ret;
+    switch (Encoding)
+    {
+    case UTF16:
+        ret = pstyle->GetTextStyleManager()->ParseCSS((const wchar_t *)pbuff, len);
+        break;
+    default:
+        ret = pstyle->GetTextStyleManager()->ParseCSS((const char *)pbuff, len);
+    }
+    GFREE(pData);
+    pData = 0;
+    pstyle->NotifyOnLoad(penv, ret);
 }
