@@ -262,10 +262,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
     }
 }
 
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 namespace GraphicsStructures
 {
 template <> Array<Vector3>::~Array() throw();

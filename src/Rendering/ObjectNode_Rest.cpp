@@ -9,9 +9,6 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
-inline Graphics::IAnimatableNode::~IAnimatableNode()
-{
-}
 template <> std::wstring &std::wstring::operator=(const std::wstring &);
 template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
 template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
@@ -153,6 +150,7 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
 }
 
+// FUNCTION: 0x0055DD10 Graphics::IAnimatableNode::~IAnimatableNode
 // FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 // FUNCTION: 0x0055DAE0
 void GraphicsStructures::ObjectNode::GetWorldRotation(float *quat4)

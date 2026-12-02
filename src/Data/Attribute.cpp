@@ -216,6 +216,7 @@ static __forceinline void *MakeIterator(void *view)
     return result;
 }
 
+// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
 // FUNCTION: 0x00403280
 template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(ECBase::ECString const &value)

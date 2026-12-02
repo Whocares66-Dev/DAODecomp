@@ -28,10 +28,6 @@ static __forceinline float InitScale(int &level, int value)
     level = value;
     return 1.0f;
 }
-// inline here, as in the exe (see CCCreature.cpp)
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
 static __forceinline const ::Vector3 *AsVector3(const Math::Vector4f &v)
 {
     return (const ::Vector3 *)&v;

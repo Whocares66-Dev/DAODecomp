@@ -3,6 +3,7 @@
 void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
+// FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
 // FUNCTION: 0x00838DE0
 Physics::PhysicsTrigger::PhysicsTrigger(int p)
 {

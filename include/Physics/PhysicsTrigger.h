@@ -1,10 +1,6 @@
 #pragma once
 #include "Physics/IPhysicsTrigger.h"
 
-inline Physics::IPhysicsTrigger::~IPhysicsTrigger()
-{
-}
-
 namespace Physics
 {
 class PhysicsTrigger : public Physics::IPhysicsTrigger

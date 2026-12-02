@@ -12,6 +12,7 @@ static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
 }
 
 // From src/World/0x005CBA70_ILayoutPolicy_Create.cpp
+// FUNCTION: 0x005D3F70 ILayoutPolicy::~ILayoutPolicy
 // FUNCTION: 0x005CBA70
 void *__cdecl ILayoutPolicy::Create(int kind, ...)
 {
@@ -54,8 +55,3 @@ void *__cdecl ILayoutPolicy::Create(int kind, ...)
     return result;
 }
 
-// From src/World/0x005D3F70_ILayoutPolicy_ILayoutPolicy.cpp
-// FUNCTION: 0x005D3F70
-ILayoutPolicy::~ILayoutPolicy()
-{
-}

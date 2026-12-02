@@ -1,10 +1,6 @@
 #pragma once
 
 #include "CCommandController.h"
-inline CCommandController::~CCommandController()
-{
-}
-
 #include "CommandPool.h"
 #include "ECBase/ECDynArray.h"
 #include <windows.h>

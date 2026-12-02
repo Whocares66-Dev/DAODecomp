@@ -60,7 +60,7 @@ class SEffectsHolder : public EffectsHolder
                                                                       CCCreature::SEffectsHolder_SetAbilityUpkeepCost */
     virtual void ReadFromSave(void *a, void *b,
                               void *c); // new slot 33, matched, 0x0079F220
-    virtual ~SEffectsHolder();
+    virtual ~SEffectsHolder() {}
 
     void WriteToSave(void *saveStruct);
     SEffectsHolder();
