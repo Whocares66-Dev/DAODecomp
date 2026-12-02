@@ -1958,6 +1958,15 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     }
 }
 
+typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                             SmartData::ObserverNotification>
+    PaperCreatureAttribute;
+// The exe sets the paper creature through the attribute's vftable.
+static __declspec(noinline) void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
+{
+    attribute.Set(creature);
+}
+
 // NONMATCHING: 988 bytes differ; stack slot packing (head/new/creature temps share one slot in the exe), paperCreature.Set is a direct call here (virtual in the exe), gender widened with movzx
 // FUNCTION: 0x007C0480
 void ForScript_PreloadCharGen()
@@ -2028,14 +2037,14 @@ void ForScript_PreloadCharGen()
             if (morphs[index].target == 0 || shared)
             {
                 ECBase::ECString preset = GUI::CharGenMorphConfig::Get()->headPresets[index][0];
-                paperdoll.paperCreature.Set(creature);
+                SetPaperCreature(paperdoll.paperCreature, creature);
                 paperdoll.sourceCreature = creature;
                 paperdoll.ResetMorphEditor();
                 paperdoll.LoadHeadPresetByName(&preset);
                 paperdoll.ReadSlidersFromRecipe();
                 paperdoll.KeepNonSliderTargets();
                 paperdoll.BuildAndApplyHeadMorph(1);
-                paperdoll.paperCreature.Set(0);
+                SetPaperCreature(paperdoll.paperCreature, 0);
                 paperdoll.sourceCreature = 0;
                 if (creature->CCObject::GetCurrentModel() != 0 && !shared)
                 {
