@@ -139,6 +139,24 @@ void GASArrayProto::unshift(const GASFnCall &fn)
     fn.Result->SetUInt(array->GetSize());
 }
 
+// FUNCTION: 0x009B6FD0
+void GASArrayProto::concat(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Array, "Array");
+    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    if (result)
+    {
+        {
+            GASValue thisValue(array);
+            result->Concat(fn.Env, thisValue);
+        }
+        for (int i = 0; i < fn.NArgs; ++i)
+            result->Concat(fn.Env, fn.Arg(i));
+    }
+    fn.Result->SetAsObject(result);
+}
+
 // FUNCTION: 0x009B70B0
 void GASArrayProto::push(const GASFnCall &fn)
 {

@@ -128,6 +128,7 @@ class GASArrayObject : public GASObject
     void InsertEmpty(int start, int count);
     const char *JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const;
     void Concat(const GASValue &val);
+    void Concat(GASEnvironment *penv, const GASValue &val); // 0x009B6E70
     void ShallowCopyFrom(const GASArrayObject &ao);
     void MakeDeepCopy();
     void DetachAll();
@@ -173,6 +174,7 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
 
     static void GlobalCtor(const GASFnCall &fn); // 0x009B8860
     static void DeclareArray(const GASFnCall &fn);
+    static void concat(const GASFnCall &fn);   // 0x009B6FD0
     static void join(const GASFnCall &fn);     // 0x009B6080
     static void pop(const GASFnCall &fn);      // 0x009B6AC0
     static void reverse(const GASFnCall &fn);  // 0x009B6160
