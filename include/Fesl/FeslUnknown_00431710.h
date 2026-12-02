@@ -19,6 +19,12 @@ class FeslUnknown_00431710
     }
 
     FeslUnknown_00431710(const char *name, bool flag, const char **strings, int count); // 0x00432360
+    // The inline copy construction in 0x00433760.
+    __forceinline explicit FeslUnknown_00431710(const FeslUnknown_00431710 *source)
+        : strings(0), stringCount(0), flag(0)
+    {
+        CopyFrom(source);
+    }
     ~FeslUnknown_00431710(); // 0x004323B0: FUN_00431710(0, 0)
 
     // Frees the current strings, then copies up to four of the given ones.

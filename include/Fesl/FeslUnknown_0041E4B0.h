@@ -64,3 +64,5 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
 typedef char FeslUnknown_0041E4B0_size[sizeof(FeslUnknown_0041E4B0) == 0x1C ? 1 : -1];
 
 } // namespace Fesl
+
+int FUN_0041E7E0(int type, int key, int value); // 0x0041E7E0: reports a telemetry event
