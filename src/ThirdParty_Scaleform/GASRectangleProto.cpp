@@ -457,3 +457,14 @@ GASObject *GASRectangleCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
     return new GASRectangleObject(penv);
 }
+
+// FUNCTION: 0x009A8930
+GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASRectangleCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASRectangleProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Rectangle, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
+    return ctor;
+}

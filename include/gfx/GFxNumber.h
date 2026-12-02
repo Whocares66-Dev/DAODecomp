@@ -162,6 +162,7 @@ class GASNumberCtorFunction : public GASCFunctionObject
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B3810
 
     static void GlobalCtor(const GASFnCall &fn);
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B3880
 };
 
 #endif

@@ -635,45 +635,6 @@ struct Locals
     Pair pair;
     GASValue temp;
 };
-// Initializes the number constructor and prototype in the context.
-// FUNCTION: 0x009B3880
-Unknown980BD0 *FUN_009B3880(Unknown980BD0 *volatile out, Context *volatile context)
-{
-    Ptr retained;
-    Locals locals;
-    Context *c = context;
-    locals.storage.init.ctx.p = c;
-    locals.storage.init.ctx.kind = 8;
-    GASNumberCtorFunction *ctor = new GASNumberCtorFunction(&locals.storage.init.ctx);
-    Unknown980BD0 *saved = out;
-    saved->FUN_00980BD0((int)ctor, 0);
-    GASNumberProto *proto = new GASNumberProto((int *)&locals.storage.init.ctx, (int)TempPtr().Fetch(c, 1), (int)saved);
-    if (proto)
-        proto->ops->add(proto);
-    retained.p = proto;
-    int key = 0x4;
-    locals.pair.key = &key;
-    locals.pair.value = &retained;
-    c->table.FUN_00928250(&locals.pair);
-    if (retained.p)
-        retained.p->ops->release(retained.p, 0);
-    unsigned char *flag = (unsigned char *)&context;
-    typedef void(__thiscall * Call)(void *, Value *, void *, void *, unsigned char *);
-    Handler *global = c->handler;
-    __assume(global);
-    GASObjectInterface *h = global;
-    *flag = 0;
-
-    Call *slot = (Call *)((char *)*(void **)h + 0x30);
-    (*slot)(h, (Value *)&locals.storage.init.ctx, &c->unk64,
-            &locals.temp.GASValue::GASValue(*reinterpret_cast<const GASFunctionRef *>((int *)out)), flag);
-    if (locals.temp.type >= 5)
-        ((Value *)&locals.temp)->FUN_00983360();
-    if (proto)
-        proto->ops->release(proto, 0);
-
-    return out;
-}
 
 // From src/ThirdParty_Scaleform/0x009D3840_FUN_009D3840.cpp
 void *__stdcall FUN_00419220(unsigned size);
