@@ -991,3 +991,9 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
 }
 
 float GraphicsStructures::ObjectNodeEmitter::s_infinity;
+
+// FUNCTION: 0x0053DCA0
+const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const
+{
+    return *(const std::wstring *)&text;
+}

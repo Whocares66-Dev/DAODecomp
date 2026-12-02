@@ -328,3 +328,9 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
         attachedObjects.push_back(object);
     return 2;
 }
+
+// FUNCTION: 0x0054F7B0
+float GraphicsStructures::Object::GetScale()
+{
+    return scale;
+}

@@ -278,3 +278,9 @@ D3DDriver::D3DBatchIndex::D3DBatchIndex(int typeTag, unsigned primitiveCount, un
     this->startIndex = startIndex;
     this->vertexCount = vertexCount;
 }
+
+// FUNCTION: 0x006C5100
+void D3DDriver::D3DBatchIndex::SetStartIndex(unsigned int index)
+{
+    startIndex = index;
+}

@@ -1016,3 +1016,9 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     object->SetRoom(parent);
     AddObject(object, true);
 }
+
+// FUNCTION: 0x0086E0F0
+void *Graphics::ISceneInstance::GetCamera()
+{
+    return camera;
+}

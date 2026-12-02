@@ -1,5 +1,6 @@
 #include "CharGenSelectBackgroundMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenSelectBackgroundMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
@@ -68,4 +69,14 @@ void *CharGenSelectBackgroundMessage::Create()
 {
     CharGenSelectBackgroundMessage *p = new CharGenSelectBackgroundMessage();
     return p;
+}
+
+// FUNCTION: 0x00734D50
+void CharGenSelectBackgroundMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&backgroundId);
+    input->ReadUInt32(&rebuildPaperdoll);
 }

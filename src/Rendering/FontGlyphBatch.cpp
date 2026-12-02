@@ -179,3 +179,15 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     // The driver interface declares the vertex-element argument as a 32-bit word.
     batch = this->driver->CreateBatchWithPrimitive(&streams, 0x6000, 0, 0, 0, reinterpret_cast<int>(elems), 0);
 }
+
+// FUNCTION: 0x0055CBD0
+Graphics::Batch *GraphicsStructures::FontGlyphBatch::GetBatch() const
+{
+    return batch;
+}
+
+// FUNCTION: 0x0055CBE0
+unsigned int GraphicsStructures::FontGlyphBatch::GetLineHeight() const
+{
+    return unk848;
+}

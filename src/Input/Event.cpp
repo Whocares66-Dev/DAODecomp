@@ -7,3 +7,9 @@ ECInput::Event::Event(unsigned int *word, unsigned int *state, unsigned int time
     this->timestamp = timestamp;
     this->sequence = sequence;
 }
+
+// FUNCTION: 0x00880550
+InputMapper::KeyWord ECInput::Event::GetKeyWord() const
+{
+    return key;
+}

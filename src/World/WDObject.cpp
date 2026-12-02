@@ -110,3 +110,9 @@ bool EC::WDObject::IsIdLessThan(void *other)
     unsigned myKey = GetId();
     return myKey < otherKey;
 }
+
+// FUNCTION: 0x00837BF0
+void EC::WDObject::SetId(unsigned int id)
+{
+    objectId = id;
+}

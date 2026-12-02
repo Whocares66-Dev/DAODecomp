@@ -904,3 +904,15 @@ void SpeedTreeForest::BuildBillboards(bool all)
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x00533030
+float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
+{
+    return (float *)&matA;
+}
+
+// FUNCTION: 0x00571510
+float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
+{
+    return (float *)&matB;
+}

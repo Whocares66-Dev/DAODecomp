@@ -180,3 +180,9 @@ void Graphics::MaterialLogicBlock::SetTechnique(void *technique)
         technique14 = (MaterialTechnique *)technique;
     }
 }
+
+// FUNCTION: 0x0050FC90
+ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
+{
+    return &passes;
+}

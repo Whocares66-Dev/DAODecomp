@@ -4118,3 +4118,9 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
         gff->ReadFieldCResRef(handle, "Conversation", &success, reinterpret_cast<const CResRef &>(resRef))));
     return result;
 }
+
+// FUNCTION: 0x00560070
+int CCObject::IsImmortal()
+{
+    return immortal;
+}

@@ -308,3 +308,9 @@ void RimUnloadedMessage::vf28()
 {
 
 }
+
+// FUNCTION: 0x00A58300
+ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
+{
+    return &rimNames;
+}

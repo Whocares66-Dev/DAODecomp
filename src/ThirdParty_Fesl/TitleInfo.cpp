@@ -125,3 +125,9 @@ void TitleInfo::Dump() const
 }
 
 } // namespace Fesl
+
+// FUNCTION: 0x00423DA0
+const char *Fesl::TitleInfo::GetPS3CommunicationId() const
+{
+    return ps3CommunicationId;
+}

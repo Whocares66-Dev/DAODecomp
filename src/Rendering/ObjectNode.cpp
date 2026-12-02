@@ -405,3 +405,9 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
 {
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
+
+// FUNCTION: 0x0086B4D0
+int GraphicsStructures::ObjectNode::GetAssignedRoomId()
+{
+    return roomId;
+}

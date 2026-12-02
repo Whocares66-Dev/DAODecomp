@@ -439,3 +439,17 @@ void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
     channels[2].Advance(dt, channelResponse, channelRateLimit);
     channels[3].Advance(dt, channelResponse, channelRateLimit);
 }
+
+// FUNCTION: 0x00586420
+void GraphicsStructures::ClothWind::SetGustStrengthRange(float minimum, float maximum)
+{
+    gustStrengthMin = minimum;
+    gustStrengthMax = maximum;
+}
+
+// FUNCTION: 0x00A55D20
+void GraphicsStructures::ClothWind::SetGustDurationRange(float minimum, float maximum)
+{
+    gustDurationMin = minimum;
+    gustDurationMax = maximum;
+}

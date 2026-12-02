@@ -6,6 +6,7 @@
 #include "VC8StringOperations.h"
 
 #include "SetForwardingIdMessage.h"
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
@@ -34,4 +35,12 @@ SetForwardingIdMessage::SetForwardingIdMessage() : Messages::Message()
 SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &other)
     : Messages::Message(other), name(other.name)
 {
+}
+
+// FUNCTION: 0x0061A920
+void ErrorResultMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&field_0x4);
+    input->ReadString(&text);
 }

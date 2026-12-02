@@ -87,3 +87,9 @@ void Animation::ModelAnimationNode::GetMemoryFootprint(unsigned int *bytes, unsi
     *bytes = *bytes + 0x20;
     *bytes = *bytes + wcslen(name) * 2;
 }
+
+// FUNCTION: 0x00818630
+void *Animation::ModelAnimationNode::GetKeys()
+{
+    return &keyTrack;
+}

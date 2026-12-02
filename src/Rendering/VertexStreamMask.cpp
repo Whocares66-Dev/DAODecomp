@@ -48,3 +48,9 @@ bool Graphics::VertexStreamMask::HasUsage(int usage) const
 
 const unsigned int Graphics::VertexStreamMask::s_usageBit[14] = {1,   2,   4,   8,    16,   32,   64,
                                                                  128, 256, 512, 1024, 2048, 4096, 8192};
+
+// FUNCTION: 0x00867F40
+void Graphics::VertexStreamMask::SetUsage(unsigned int value)
+{
+    usage = value;
+}
