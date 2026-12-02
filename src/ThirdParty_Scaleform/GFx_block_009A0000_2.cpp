@@ -233,20 +233,6 @@ class GASTextFormatProto : public GASPrototype<GASTextFormatObject, GASEnvironme
     void FUN_009AC430(int *, int *, int);
 };
 
-// From src/ThirdParty_Scaleform/0x009A04B0_FUN_009A04B0.cpp
-// FUNCTION: 0x009A04B0
-int GFxTextFormat::FUN_009A04B0(const GFxTextFormat &other) const
-{
-    if (!hasName() || !other.hasName() || compareNames(unk10, other.unk10.data))
-    {
-        if (!hasHandle() || !other.hasHandle() || unk1C != other.unk1C)
-            return 0;
-    }
-    if (flag0 != other.flag0 || flag1 != other.flag1)
-        return 0;
-    return 1;
-}
-
 // From src/ThirdParty_Scaleform/0x009A3F00_FUN_009A3F00.cpp
 // FUNCTION: 0x009A3F00
 GASTextFormatProto::GASTextFormatProto(int *a, int b, int c)
