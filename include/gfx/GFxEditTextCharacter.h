@@ -82,6 +82,11 @@ class GFxEditTextCharacter : public GASTextField
             UrlZone() : unk04(0), unk08(0)
             {
             }
+            // GRangeData<UrlZone>::IsDataEqual (0x00922D90) compares all three fields.
+            bool operator==(const UrlZone &other) const
+            {
+                return SavedFmt == other.SavedFmt && unk04 == other.unk04 && unk08 == other.unk08;
+            }
         };
         GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00
         GRangeDataArray<UrlZone> UrlZones;       // +0x04..+0x0F zeroed on construction

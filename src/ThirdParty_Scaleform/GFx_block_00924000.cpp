@@ -461,12 +461,3 @@ void Wrapper::Forward(void *p)
 {
     unk0->FUN_009265F0(unk4 + 1, p);
 }
-
-// From src/ThirdParty_Scaleform/0x00927130_FUN_00927130.cpp
-// FUNCTION: 0x00927130
-void __fastcall FUN_00927130(ArrayOwner *self)
-{
-    int index = self->index;
-    if (index >= 0 && (unsigned)index < (unsigned)((Array *)self->unk0)->count)
-        ((Array *)self->unk0)->FUN_00926580(index);
-}

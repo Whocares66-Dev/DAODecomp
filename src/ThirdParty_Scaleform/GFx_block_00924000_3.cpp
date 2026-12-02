@@ -259,25 +259,6 @@ int __cdecl FUN_0091F8A0(const wchar_t *);
 extern const wchar_t DAT_00ADEF14[];
 // Inserts text into the edit text character and updates its selection.
 
-// From src/ThirdParty_Scaleform/0x00925440_FUN_00925440.cpp
-// FUNCTION: 0x00925440
-void ScaleformThing::FUN_00925440(int value, int amount)
-{
-    if (count > 0)
-    {
-        IndexResult it = FUN_00924770(value);
-        if ((int)it.index < (int)it.owner->count)
-        {
-            IndexEntry *entry = &it.owner->entries[it.index];
-            if (entry && (entry->Contains(value) || entry->AtEnd(value)))
-                entry->length += amount;
-        }
-
-        for (it++; it.Valid(); it++)
-            it->start += amount;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009275F0_FUN_009275F0.cpp
 // FUNCTION: 0x009275F0
 void GFxEditTextCharacter::FUN_009275F0(const wchar_t *text, int count)

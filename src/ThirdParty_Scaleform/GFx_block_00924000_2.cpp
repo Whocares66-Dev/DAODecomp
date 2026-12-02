@@ -302,65 +302,6 @@ struct Owner
     void FUN_00927410();
 };
 
-// From src/ThirdParty_Scaleform/0x00924770_FUN_00924770.cpp
-// FUNCTION: 0x00924770
-IndexResult ScaleformThing::FUN_00924770(int value)
-{
-    int index = FUN_00922E00(value);
-    IndexResult result;
-    result.owner = this;
-    result.index = 0;
-    if (index < 0)
-        result.index = 0;
-    else if ((unsigned)index >= unk04)
-        result.index = unk04 - 1;
-    else
-        result.index = index;
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00926580_FUN_00926580.cpp
-// FUNCTION: 0x00926580
-void ElemArray::FUN_00926580(int index)
-{
-    if (size == 1)
-    {
-        FUN_00925040(0);
-        return;
-    }
-    Node **slot = &data[index].node;
-    if (*slot)
-        (*slot)->ops->release(*slot, 0);
-    memmove(&data[index], &data[index + 1], (size - index - 1) * sizeof(Elem));
-    size--;
-}
-
-// From src/ThirdParty_Scaleform/0x009265F0_FUN_009265F0.cpp
-// FUNCTION: 0x009265F0
-void Elem20Array::InsertAt(unsigned index, const Elem20 &v)
-{
-    FUN_00925040(size + 1);
-    if (index < size - 1)
-        memmove(&data[index + 1], &data[index], (size - index - 1) * sizeof(Elem20));
-    Elem20 *p = &data[index];
-    if (p)
-    {
-        int b = v.ab.b;
-        p->ab.a = v.ab.a;
-        p->ab.b = b;
-        RefObj *r = v.ref;
-        if (r)
-        {
-            RefOps *o = r->ops;
-            void(__thiscall * f)(RefObj *) = o->fn;
-            f(r);
-        }
-        p->ref = v.ref;
-        p->d = v.d;
-        p->e = v.e;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009270F0_FUN_009270F0.cpp
 // FUNCTION: 0x009270F0
 void Holder::FUN_009270F0(void *p)
