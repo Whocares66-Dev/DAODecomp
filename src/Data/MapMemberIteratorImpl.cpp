@@ -17,7 +17,7 @@ template <class T> unsigned int SmartData::MapMemberIteratorImpl<T>::GetKey()
         __assume(p != 0);
         return r;
     }
-    return *(unsigned int *)((char *)m + 0x28);
+    return m->defaultKey;
 }
 
 // FUNCTION: 0x00406840
@@ -39,7 +39,7 @@ template <class T> void *SmartData::MapMemberIteratorImpl<T>::GetValue()
         __assume(p != 0);
         return r;
     }
-    return *(IAttribute **)((char *)m + 0x2c);
+    return m->defaultValue;
 }
 
 template class SmartData::MapMemberIteratorImpl<
