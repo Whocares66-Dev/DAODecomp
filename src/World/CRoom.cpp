@@ -1,3 +1,4 @@
+#include "IntLimits.h"
 #include "CRoom.h"
 #include "Math/Vector3f.h"
 #include "EC/ModelPlacementArray.h"
@@ -328,7 +329,7 @@ void CRoom::QueueObjectTasks()
             if (i == n - 1)
                 ev = &pendingEvent;
             GraphicsStructures::ConstructObjectTask *task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, Stub::ReturnMaxInt(),
+            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, GetMaxInt(),
                                                                ECMemory::GetCurrentPoolId());
             Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             vec->push_back(task);

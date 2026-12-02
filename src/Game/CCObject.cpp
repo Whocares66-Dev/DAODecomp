@@ -126,7 +126,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
     }
     ~ScopedVisualEffectParams()
     {
-        ((Stub *)this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 
@@ -3550,7 +3550,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                     t = elapsed;
                 elapsed = t;
                 int d = delay - dt;
-                ((Stub *)sa)->SetDword_0x18(MaxInt(d, 0));
+                sa->SetStartDelayMs(MaxInt(d, 0));
             }
             if (elapsed < dt && sa->startDelayMs == 0)
             {

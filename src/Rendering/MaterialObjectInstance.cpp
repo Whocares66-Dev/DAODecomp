@@ -636,7 +636,7 @@ Graphics::MaterialObjectInstance::MaterialObjectInstance(const void *material_ob
       textureParameters(Multithreading::SynchSafePointer<int>(0))
 {
     SetMaterialObject((void *)material_object);
-    ((::Stub *)&stateOverride)->SetDword_0x18(this);
+    stateOverride.SetInstance(this);
     s_constructDestructCount = s_constructDestructCount + 1;
     memset(unk14, 0, sizeof(unk14));
 }

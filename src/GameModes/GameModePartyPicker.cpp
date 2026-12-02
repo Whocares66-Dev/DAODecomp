@@ -30,7 +30,7 @@ class StagePlaceArgs : public VisualEffectParams
     }
     ~StagePlaceArgs()
     {
-        reinterpret_cast<Stub *>(this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 

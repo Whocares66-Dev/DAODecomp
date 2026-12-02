@@ -33,7 +33,7 @@ int TexManager::TextureLoadTask::Execute(float unused)
             local.Get()->ownsNative = false;
             texture.Get()->LockMutex();
             int v = ((SmartData::Attribute<int> *)local.Get())->Get();
-            ((Stub *)texture.Get())->SetDword_0xC(v);
+            texture.Get()->SetNativeTexture(reinterpret_cast<Graphics::TextureInternal *>(v));
             texture.Get()->ownsNative = true;
             texture.Get()->UnlockMutex();
         }

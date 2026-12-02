@@ -1022,3 +1022,9 @@ void *Graphics::ISceneInstance::GetCamera()
 {
     return camera;
 }
+
+// FUNCTION: 0x00537D70
+ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjects()
+{
+    return reinterpret_cast<ECBase::ECList<GraphicsStructures::Object *> *>(&objects);
+}

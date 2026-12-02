@@ -192,3 +192,8 @@ bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
     }
     return false;
 }
+
+void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
+{
+    instance = owner;
+}

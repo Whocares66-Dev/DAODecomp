@@ -1,3 +1,4 @@
+#include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
 
 #include "CClientExoApp.h"
@@ -271,7 +272,7 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void *name, void *a2, 
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            name, a2, (Graphics::IBaseObject *)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+            name, a2, (Graphics::IBaseObject *)a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
     }
     else
     {
@@ -282,7 +283,7 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void *name, void *a2, 
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            (void *)&(*(const ECBase::ECString *)name + L".mmh"), a2, (Graphics::IBaseObject *)a3, Stub::ReturnMaxInt(),
+            (void *)&(*(const ECBase::ECString *)name + L".mmh"), a2, (Graphics::IBaseObject *)a3, GetMaxInt(),
             ECMemory::GetCurrentPoolId(), a4, a5, a6);
     }
     else
@@ -603,7 +604,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
                 GraphicsStructures::GraphicsStructuresManager *, const ECBase::ECString *, const ECBase::ECString *,
                 int, unsigned int, int, int, int, const ECBase::ECString *, const ECBase::ECString *, void *);
             CreateDirect *slot = *reinterpret_cast<CreateDirect **>(manager) + 4;
-            return (*slot)(manager, &model, &name, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5,
+            return (*slot)(manager, &model, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5,
                            &g_emptyString, &g_emptyString, 0);
         }
     }
@@ -698,7 +699,7 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
         result =
-            mgr->CreateMergeObjectDirect(names, a2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
+            mgr->CreateMergeObjectDirect(names, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
     }
     else
     {

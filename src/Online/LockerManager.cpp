@@ -440,7 +440,7 @@ static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<Lock
 bool LockerManager::QueueUpload(LockerUploadRequest req)
 {
     unsigned count = 0;
-    if (EclipseGame::Get() != 0 && ((Stub *)EclipseGame::Get())->GetByte_0x270())
+    if (EclipseGame::Get() != 0 && EclipseGame::Get()->IsConsoleEnabled())
         return true;
 
     {

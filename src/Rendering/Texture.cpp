@@ -174,3 +174,14 @@ Graphics::Texture::~Texture()
 {
     ReleaseNative();
 }
+
+// FUNCTION: 0x00423ED0
+void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
+{
+    nativeTexture = reinterpret_cast<NativeTexture *>(tex);
+}
+
+void Graphics::Texture::SetOverrideTexture(void *tex)
+{
+    overrideTexture = tex;
+}

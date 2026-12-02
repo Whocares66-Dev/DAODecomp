@@ -27,4 +27,10 @@ class Task
     };
     int unk10[2];
 };
+
+// 0x004C4E10: the queue-key extractor (reads its argument's unk4, ignores its this).
+struct TaskKeyOf
+{
+    unsigned int operator()(const Task *task) const;
+};
 } // namespace Multithreading

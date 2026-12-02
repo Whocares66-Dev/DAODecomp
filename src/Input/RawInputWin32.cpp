@@ -8,12 +8,12 @@ extern CClientOptions *g_ClientOptions;
 struct AxisTemps
 {
     InputWord w;
-    Stub s;
+    InputWord s;
 };
 __forceinline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
 {
     t.w.MakeAxis(&axis);
-    return (const unsigned int *)t.s.CopyDword(&t.w.value);
+    return (const unsigned int *)t.s.CopyDword(&t.w);
 }
 #define BTN(n)                                                                                                         \
     if ((mouseButtons[n] & 0x80) && w->GetModifiers() == mask)                                                         \
