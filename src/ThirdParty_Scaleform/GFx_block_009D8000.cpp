@@ -307,20 +307,3 @@ void GFxHashNode::FUN_009D83A0(const unsigned short *text)
     } while ((unsigned)i > 0);
     FUN_009D8080(text, hash);
 }
-
-// From src/ThirdParty_Scaleform/0x009D83D0_FUN_009D83D0.cpp
-// FUNCTION: 0x009D83D0
-int DAOHashOwner::FUN_009D83D0(const unsigned char *key)
-{
-    DAOHashTable *t = table;
-    if (t == 0)
-        return -1;
-    unsigned i = 2;
-    unsigned h = 0x1505;
-    do
-    {
-        --i;
-        h = h * 0x1003f + key[i];
-    } while (i > 0);
-    return FUN_009D8190(key, t->mask & h);
-}

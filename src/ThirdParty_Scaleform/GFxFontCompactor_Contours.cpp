@@ -17,6 +17,22 @@ static __forceinline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY,
 
 // The bounding box of the glyph being built: its on-curve points, plus the
 // extrema of each quadratic segment (an odd x marks a control point).
+// FUNCTION: 0x009D7A10 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::UpdateUInt32Fixlen
+template <class ContainerType> void GFxPathDataEncoder<ContainerType>::UpdateUInt32Fixlen(UInt pos, UInt32 v)
+{
+    (*Data)[pos] = UByte(v);
+    (*Data)[pos + 1] = UByte(v >> 8);
+    (*Data)[pos + 2] = UByte(v >> 16);
+    (*Data)[pos + 3] = UByte(v >> 24);
+}
+
+// FUNCTION: 0x009D7AA0 GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType,6>,bool (__cdecl*)(GFxFontCompactor::KerningPairType const &,GFxFontCompactor::KerningPairType const &)>
+template void GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType, 6>,
+                              bool (*)(const GFxFontCompactor::KerningPairType &,
+                                       const GFxFontCompactor::KerningPairType &)>(
+    GPodBVector<GFxFontCompactor::KerningPairType, 6> &,
+    bool (*)(const GFxFontCompactor::KerningPairType &, const GFxFontCompactor::KerningPairType &), int);
+
 // FUNCTION: 0x009D7140
 void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
 {
@@ -210,6 +226,38 @@ void GFxFontCompactor::normalizeLastContour()
 
 // Appends a quadratic Bezier segment to the current glyph contour, collapsing
 // nearly collinear curves to LineTo.
+// FUNCTION: 0x009D9E80
+void GFxFontCompactor::MoveTo(SInt16 x, SInt16 y)
+{
+    if (TmpContours.size())
+        normalizeLastContour();
+
+    ContourType c;
+    c.DataStart = TmpVertices.size();
+    c.DataSize = 1;
+    TmpContours.add(c);
+
+    VertexType v;
+    v.x = x << 1;
+    v.y = y;
+    TmpVertices.add(v);
+}
+
+// FUNCTION: 0x009D83D0 std::ghash_set<unsigned short>::find_index<unsigned short>
+
+// FUNCTION: 0x009DA170
+void GFxFontCompactor::AddKerningPair(UInt char1, UInt char2, int adjustment)
+{
+    if (GlyphCodes.get(UInt16(char1)) && GlyphCodes.get(UInt16(char2)))
+    {
+        KerningPairType kp;
+        kp.Char1 = UInt16(char1);
+        kp.Char2 = UInt16(char2);
+        kp.Adjustment = adjustment;
+        KerningTable.add(kp);
+    }
+}
+
 // FUNCTION: 0x009D9F10
 void GFxFontCompactor::LineTo(SInt16 x, SInt16 y)
 {
