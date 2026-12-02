@@ -1,14 +1,21 @@
+// The original translation unit of the object 0x00503140..0x00503950 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
+
 // The verified empty destructor is inline at this call site in the executable.
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
+
 namespace std
 {
 template <> void vector<Graphics::MaterialSemantic *>::push_back(Graphics::MaterialSemantic *const &value);
+
 }
 
 __forceinline bool validateMaterial(Graphics::Material *m)
@@ -34,15 +41,6 @@ __forceinline bool validateMaterial(Graphics::Material *m)
         return r;
     }
     return *(volatile bool *)&m->isValid;
-}
-
-int Graphics::Material::s_nextSerial;
-
-// FUNCTION: 0x00503110
-bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
-{
-    defaultSemantic = semantic;
-    return true;
 }
 
 // FUNCTION: 0x00503140
