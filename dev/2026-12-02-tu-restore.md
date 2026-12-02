@@ -1,0 +1,142 @@
+# Restoring the original translation units: pilot (2026-12-02)
+
+Claude Opus 5.5, branch claude/other-exe-tu-pilot (on claude/other-exe-integ 3745747898). Goal: one src file per
+original object (tools/tu_map.py), its functions in exe address order, so the compiler emits the object's
+COMDATs and data in the original order and the link places them as the exe does. Engine code only.
+
+## 1. Method: tools/tu_restore.py
+
+- `plan [0xSTART ...|--all]`: per tu_map object, the src files and annotated functions that make it up, which move
+  and which stay. Template code stays in its template file (`template ...` instantiations and specialisations, members
+  of class templates, name-only annotations of templates: 1,522 blocks): the original emitted them from headers in
+  each user, and the /ORDER file places them.
+- `trial [--late]`: merges every object into a temporary file next to its target, compiles it with daocheck and
+  compares each moved function with build/link/plain/manifest.json; writes nothing else (563 objects, 14 jobs: 9 min).
+- `restore 0xSTART [--end 0xEND] [--name F] [--late] --check --revert-on-fail`: writes the unit, takes the moved
+  functions out of their files (a file left without annotations is deleted), daochecks the unit and every file that
+  lost functions, and puts all back if a function that matched no longer does. dev/nonmatching.tsv and
+  dev/hack-matches.tsv rows follow their functions.
+
+The merge: each file is cut into scope-tagged pieces (glue: includes, declarations, file-local helpers; definitions:
+the comment run above `// FUNCTION:` to the end of the body; namespace and extern "C" blocks reopened around them).
+The preamble is every file's glue before its first function, files in the order of their first function, each
+declaration once (same scope and text without comments; #include lines by the header they resolve to); the glue
+between two functions goes with the next one; functions sorted by address. Rules found in the pilot:
+- `// FLAGS:` / `// TOOLCHAIN:` must agree, else refused. Differing #define/#undef/#pragma switches are noted, not
+  refused (the check decides); #define-only switch groups go first.
+- The unit takes the name and folder of the file holding most of its functions. If that file also holds functions of
+  other objects they move to `<stem>_Rest.cpp` until their own objects are restored.
+- A namespace-scope global defined in a file that keeps functions stays defined there; the unit gets `extern`
+  (a static data member's definition is dropped). A non-inline helper function in such glue is refused.
+- Known original names win: the object 0x007EED30 is `src/Conversation/CConversation.cpp` (the exe logs
+  `.\CConversation.cpp` from it). 16 objects have such a string (scratch survey; names in section 6).
+
+## 2. The pilot: 20 objects, 721 functions, all still MATCH
+
+| object | unit | files merged | functions | shape |
+|---|---|---:|---:|---|
+| 0x00401000..0x00401BD0 | Core/DAThreadManager.cpp | 2 | 5 | first object; tu_map cut it in three (`--end`) |
+| 0x0045D4E0 | Rendering/FBIAssignEclipseParameter.cpp | 2 | 4 | two whole files |
+| 0x004E9B20 | Resources/ReadRequestTask.cpp | 2 | 14 | two whole files |
+| 0x0072DFD0 | GUI/GUIMap.cpp | 8 | 59 | eight GUI screens (see section 3: probably wrong) |
+| 0x00A1ECB0 | Rendering/RenderCommandProcessorTask.cpp | 2 | 5 | late engine library |
+| 0x00A5C7F0 | Animation/AnimBase.cpp | 3 | 115 | big class, file spans objects (_Rest) |
+| 0x007EED30 | Conversation/CConversation.cpp | 5 | 79 | original name from the exe (_Rest) |
+| 0x00765360 | GameModes/GameModePartyPicker.cpp | 15 | 59 | 13 message files split; globals -> extern |
+| 0x006C21C0 | Camera/CameraRig.cpp | 4 | 57 | |
+| 0x00A36130 | Resources/CResGFF.cpp | 2 | 43 | one class over two files (_Rest) |
+| 0x004B93D0 | Core/Pool.cpp | 3 | 37 | |
+| 0x00468250 | Video/MoviePlayerInternal.cpp | 2 | 24 | one stray function to _Rest |
+| 0x0075CB30 | Game/PlotManager.cpp | 2 | 22 | one class, helpers in both |
+| 0x00870850 | Rendering/D3DBatch.cpp | 3 | 22 | three whole files |
+| 0x004CB340 | Core/Quaternion.cpp | 6 | 23 | six math files split, define switches |
+| 0x006073C0 | GUI/ShowContainerGUIMessage.cpp | 15 | 15 | 15 message files split |
+| 0x0061AC20 | GUI/GUILogin.cpp | 10 | 50 | pragma/undef switches differ |
+| 0x00A48E30 | AI/Grid.cpp | 3 | 28 | switches differ |
+| 0x007E9860 | Rendering/CCVisualEffect.cpp | 4 | 32 | |
+| 0x006FC3C0 | Game/ArmyControl.cpp | 8 | 28 | |
+
+28 files deleted, 7 `_Rest` files, lint --strict clean. Not restored (tried, reverted, by cause): conflicting
+private declarations (FBICopy*: `void *` vs `GraphicsDriver *GetCurrentDriver()`, C2556; CCModule), per-file
+template-specialisation tricks that the other file's functions see (CombatAnimTable: `__forceinline`
+~ECDynArray<unsigned>, push_back declared out of line: SplitKey loses its match; CProjectile: C2908), a function
+defined in two files (MeleeRing::ArcLength, ItemFilter::ItemFilter in a file and a header, Math::Sphere: C2084), and
+functions left behind in a `_Rest` file that lose their match without the moved functions' bodies in the same unit
+(GUIPaperdoll 120, PhysicsManager 2, ECMemory 3, TexManager 3: those need their own objects restored together).
+
+## 3. Effect on the link
+
+measure_link: 24,598 identical / 5 equivalent / 1 differs before and after, 0 duplicate symbols (the final link's 2
+duplicates, LNK4006 operator new/__freea, are on the integration tip too).
+
+| final link, tu_map+comdat | integration tip | + 20 restored units | + /ORDER fix (section 4) |
+|---|---:|---:|---:|
+| annotated functions at their exe address | 3 | 3 | **4** |
+| in exe order | 24,201 | 24,208 | 24,213 |
+| in runs of one displacement >= 16 | 17,334 | 17,311 | 17,364 |
+| tu_map objects with one displacement | 1,129 | 1,137 | |
+| vftables / wide strings / floats in exe order | 1,634 / 2,393 / 218 | 1,644 / 2,395 / 220 | |
+| first divergence | 0x004010C0 (-32) | 0x004010C0 (-96) | 0x00401740 (-912) |
+
+The 20 objects' own functions were already in order under /ORDER (779/780). Their data (the 632 items the units
+define, measured in both links, scratch/tu_restore/compare.py): 477 -> 479 in exe order, 235 -> 229 runs. Per object
+it says whether the grouping is right: D3DBatch 17 -> 25 of 25, ArmyControl 22 -> 34 of 38, GUILogin 88 -> 93 of 168,
+CConversation 8 -> 9 of 11 (one original object: confirmed); GUIMap 126 -> 104 of 128 and AnimBase 18 -> 16 of 25 got
+worse: the eight GUI screens were most likely eight .cpp files (tu_map's medium-confidence same-namespace merge), and
+the data order is the test to split them again. Use it as the gate for every batch.
+
+## 4. The exe's first object
+
+tu_map cut it in three (0x00401000 DAThreadManager, 0x004010C0 ThreadManager::Create, 0x00401130..0x00401BD0); it is
+one object, DAThreadManager.cpp: Create news a DAThreadManager (calls its constructor out of line), the object's
+Initialize (0x004017D0) logs `.\DAThreadManager.cpp`, and its STL instances run on to 0x00401BD0. Restored with
+`--end 0x00401BD0` (Create moves from ThreadManager.cpp). That alone does not move the divergence: the exe's four
+`std::bad_alloc` COMDATs (0x00401040 ctor, 0x00401060 dtor, 0x00401070 scalar deleting dtor, 0x004010A0 copy ctor)
+come from a `throw bad_alloc` the original compiled (VC8's `_Allocate`, here in vector<12-byte T>::_Buy 0x00401B40);
+our objects emit them, but /ORDER knew only the constructor's address (matched code calls it). Fixed in the link:
+data_compare now writes the function addresses only the data proves (`inferred_names.json`: the throw info's copy
+constructor and destructor) and layout.known_addresses takes them; and our proven addresses win over a library
+member's copy of the same name (libcpmt has its own bad_alloc members). Result: 0x00401000..0x00401130 exact (4
+annotated + the bad_alloc four + DAThreadManager's deleting destructor); next divergence 0x00401740
+`ECDynArray<Thread*>::Back` at -912: the STL instances the original emitted between (std::string _Tidy/erase/_Copy/
+_Grow/assign, logic_error/length_error, vector<12-byte>::erase/_Buy, copy/_Uninit_fill_n) are emitted by our other
+objects and land elsewhere. They need the original's container use in DAThreadManager.cpp, or their addresses in
+/ORDER the same way (most are called from our matched code elsewhere at other ICF-folded addresses).
+
+## 5. Rate (trial over all multi-file engine objects)
+
+563 objects (tu_map objects with annotated functions in two or more engine files), 11,637 functions moving:
+
+| result | objects | functions |
+|---|---:|---:|
+| merges and every function still matches | 328 | 3,145 |
+| some functions stop matching (same-unit effects, per-file tricks) | 49 | 923 (96 lose) |
+| compile error | 171 | 6,971 |
+| refused (FLAGS differ 11; parse limits 4) | 15 | 598 |
+
+Compile errors by cause: C2084 a function defined in two files (41 objects, 1,629 functions; header-inline
+functions copied into files, `inline` bodies in a header and a file); C2371/C2040/C2556/C2373 the same name declared
+differently (31, 1,085; private prototypes and `DAT_` declarations); C2011/C2039/C2027/C2757/C2065 private class
+copies and forward stand-ins that disagree (56, 2,169); C2908 per-file template specialisations (13, 427); C1189 a
+header's #error guard (8, 345); syntax and others (22, 1,316). 58% of the objects but 27% of the functions merge by script:
+the big objects are the ones with private copies.
+
+## 6. Plan for the ~629 multi-file objects
+
+1. Script, in address order, one object at a time (files overlap): `restore --check --revert-on-fail` on the trial's
+   328, then re-trial (each restore changes the files the next one reads). After each batch: build_objs,
+   data_compare, final_link --order tu_map+comdat, scratch/tu_restore/compare.py; an object whose data order gets
+   worse is split back along its files (tu_map grouping wrong), not kept.
+2. Objects sharing `_Rest` files go together: restore the neighbour objects in one pass (the GUIPaperdoll and
+   PhysicsManager losses are functions whose own object is not restored yet).
+3. Residue for agents, grouped by cause, one fork per chain: (a) C2084 duplicates: the function goes inline in its
+   header once (41 objects); (b) conflicting declarations: one declaration from the real header, callers adapted (31);
+   (c) private class copies: the header-completion work already planned (56); (d) per-file specialisation tricks and
+   the 49 `lost` objects: find one form that matches in the shared unit (often the original had no trick); (e) FLAGS
+   that differ (11): check which flag is right for the object.
+4. Names: the exe's `.\X.cpp` log strings name 16 objects (DAThreadManager, ECWinApp x2, OfferManager, DADM,
+   ..\FMOD\FMODInterface, cexoapp, AddInsManager, svmachinecommands, GameModeDialog, GameModeLoading,
+   cvirtualmachinecommands, cambientdialogmanager, ccutscene, CConversation, D3DGraphicsCapabilities); the rest take
+   the majority file's name.
+5. Template code stays in the template files; its placement is the /ORDER file's job (section 4's data-proven names
+   extend it), and the STL instances an object emitted come with the restored object's real container use.
