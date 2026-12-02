@@ -2875,3 +2875,39 @@ void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value,
     }
     }
 }
+
+// Nothing is drawn unless some level is visible; the log is cached for the
+// duration of the frame.
+// FUNCTION: 0x009525C0
+void GFxMovieRoot::Display()
+{
+    if (!pLevel0Movie)
+        return;
+    bool visible = false;
+    UInt i;
+    for (i = 0; i < MovieLevels.size(); ++i)
+    {
+        if (MovieLevels[i].pSprite->GetVisible())
+        {
+            visible = true;
+            break;
+        }
+    }
+    if (!visible)
+        return;
+
+    GFxDisplayContext context(pSharedState, pLevel0Def->GetWeakLib(), &pLevel0Def->GetResourceBinding(),
+                              GetPixelScale(), ViewportMatrix);
+    if (!context.GetRenderConfig() || !context.GetRenderer())
+        return;
+    CachedLogFlag = true;
+    pCachedLog = context.pLog;
+    context.GetRenderer()->BeginDisplay(BackgroundColor, Viewport, VisibleFrameRect.Left, VisibleFrameRect.Right,
+                                        VisibleFrameRect.Top, VisibleFrameRect.Bottom);
+    for (i = 0; i < MovieLevels.size(); ++i)
+        MovieLevels[i].pSprite->Display(context);
+    DisplayTopmostLevelCharacters(context);
+    DisplayFocusRect(context);
+    context.GetRenderer()->EndDisplay();
+    CachedLogFlag = false;
+}
