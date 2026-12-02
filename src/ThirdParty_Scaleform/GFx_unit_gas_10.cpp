@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include "GFxKeyboardState.h"
 #include <new>
@@ -42,10 +43,6 @@ struct AllocationHeader
     }
 };
 
-struct GMatrix2D
-{
-    void SetIdentity();
-};
 struct StateBlock
 {
     StateBlock();

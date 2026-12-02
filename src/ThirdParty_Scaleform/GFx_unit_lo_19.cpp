@@ -24,6 +24,7 @@ void Owner::FUN_00936C90(const Entry &value)
     *dst = value;
 }
 
+#include "gfx/GMatrix2D.h"
 #include "gfx/GMemory.h"
 #include "dao_vc8_intrin.h"
 
@@ -211,11 +212,6 @@ GASValue *FUN_0093CC80_Context::FUN_0093CC80(GASValue *out, unsigned index)
 #include "gfx/GRefCount.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 
-struct GMatrix2D
-{
-    float a, b, c, d, e, f;
-    void SetIdentity();
-};
 struct GFxResource;
 struct State
 {
@@ -326,8 +322,7 @@ struct ShapeImageHelper
         int h = image ? image->height() : 0;
         array.FUN_009478A0(1);
         GMatrix2D matrix;
-        matrix.SetIdentity();
-        array.data->FUN_009CEE50(mode ? 0x41 : 0x43, resource, &matrix.a);
+        array.data->FUN_009CEE50(mode ? 0x41 : 0x43, resource, &matrix.M_[0][0]);
         SetRect(&rect, w, h);
         flags |= 0x10;
         unk74 = 0.0;

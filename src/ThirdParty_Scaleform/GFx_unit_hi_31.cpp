@@ -1,16 +1,11 @@
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 class GASColorObject
 {
   public:
     GASColorObject(int value, int zero);
 };
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
 class GASColorCtorFunction
 {
   public:
@@ -73,12 +68,6 @@ void __fastcall FUN_009C6770(Context *self, void *, Argument *arg, char *data)
     self->interface.f30(arg, &arg->object->unk1DC, data + 0x10, &flag2);
 }
 
-struct GMatrix2D
-{
-    float a, b, c, d, e, f;
-    void SetIdentity();
-    void SetInverse(const GMatrix2D &);
-};
 struct Input
 {
     char pad[0x38];
@@ -112,8 +101,8 @@ struct Rect
 __forceinline void apply(GMatrix2D *m, float *x, float *y)
 {
     float a = *x, b = *y;
-    *x = b * m->b + a * m->a + m->c;
-    *y = b * m->e + m->d * a + m->f;
+    *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
+    *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
 }
 __forceinline float minimum(const float &a, const float &b)
 {
@@ -175,7 +164,6 @@ static struct
         count = 0;
         float x = clip->x, y = clip->y, sx = 1.0f / float(clip->z - clip->x), sy = 1.0f / float(clip->w - clip->y);
         GMatrix2D m;
-        m.SetIdentity();
         m.SetInverse(p->matrix);
         for (int i = 0; i < 9; i++)
         {

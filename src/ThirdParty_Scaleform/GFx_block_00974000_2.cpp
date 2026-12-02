@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include <intrin.h>
 
 struct Key
@@ -76,13 +77,6 @@ class ScaleformObject
 };
 
 // Forwards six arguments to FUN_00975610 while holding the object's lock.
-
-class GMatrix2D
-{
-  public:
-    float M[2][3];
-    void SetIdentity();
-};
 
 // From src/ThirdParty_Scaleform/0x00974450_FUN_00974450.cpp
 // FUNCTION: 0x00974450

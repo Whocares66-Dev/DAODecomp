@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 
 class GFxFont : public GRefCountBaseImpl
@@ -62,11 +63,6 @@ GFxFontDataCompactedGfx::GFxFontDataCompactedGfx() : unk20(0), unk30(&unk24)
 {
 }
 
-struct GMatrix2D
-{
-    float v[6];
-    void SetIdentity();
-};
 namespace GRenderer
 {
 struct Cxform
@@ -201,7 +197,6 @@ void GFxSprite::Display(int *p)
         if (unk1B4)
         {
             GMatrix2D m;
-            m.SetIdentity();
             FUN_0097B040(&m);
             GRenderer::Cxform c;
             FUN_0097B100(&c);
@@ -326,9 +321,10 @@ struct GFxASCharacter
     SLOT(08)
     SLOT(0C)
     SLOT(10)
-    SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30) SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44)
-        SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58) SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74)
-            SLOT(78) SLOT(7C) SLOT(80) SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4)
+    SLOT(14)
+    SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30) SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44) SLOT(48)
+        SLOT(4C) SLOT(50) SLOT(54) SLOT(58) SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74) SLOT(78)
+            SLOT(7C) SLOT(80) SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4)
 #undef SLOT
                 virtual GASGlobalContext *FUN_0097BA10();
     int FUN_0097ED00(const ScaleformStringRef &key);

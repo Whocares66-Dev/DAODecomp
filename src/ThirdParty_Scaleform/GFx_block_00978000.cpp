@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <math.h>
 #include <string.h>
 
@@ -14,25 +16,10 @@ void __fastcall FUN_009E1720(void *, int, unsigned, int, int);
 typedef void *(__thiscall *GetImage)(void *, int, int);
 typedef void(__thiscall *Setup)(void *, void *, float);
 
-template <class T> struct GPoint
-{
-    T x, y;
-};
-template <class T> struct GRect
-{
-    T x1, y1, x2, y2;
-};
-class GMatrix2D
-{
-  public:
-    float M00, unk4, unk8, M10, unk10, unk14;
-    void Transform(GPoint<float> *, const GPoint<float> &) const;
-    void EncloseTransform(GRect<float> *, const GRect<float> &) const;
-};
 __declspec(noinline) void GMatrix2D::Transform(GPoint<float> *out, const GPoint<float> &v) const
 {
-    out->x = v.x * M00 + unk4 * v.y + unk8;
-    out->y = M10 * v.x + unk10 * v.y + unk14;
+    out->x = v.x * M_[0][0] + M_[0][1] * v.y + M_[0][2];
+    out->y = M_[1][0] * v.x + M_[1][1] * v.y + M_[1][2];
 }
 template <class T> __forceinline T minval(T a, T b)
 {
@@ -74,12 +61,6 @@ struct FourValues
 };
 // Function uses a four-value record, defaulting its first value to 0x30.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void *__stdcall Realloc(void *, unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 struct GFxArrayData
 {
     void *data;
@@ -97,11 +78,6 @@ struct VecLike
 };
 // Copies ten components from another value.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-void __stdcall Free(void *);
-} // namespace GMemory
 typedef struct
 {
     int unk0;
@@ -138,11 +114,6 @@ __forceinline unsigned Hash(unsigned *p)
 {
     return (p[0] >> 6) ^ p[2] ^ p[0];
 }
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
 void __fastcall FUN_009D78F0(Holder *);
 // Resizes the table and reinserts its occupied entries.
 

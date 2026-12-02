@@ -1,8 +1,5 @@
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 struct PageTable
 {
     unsigned size;
@@ -88,10 +85,6 @@ unsigned Data::FUN_00961180(unsigned pos)
     return unk1c * 6 - pos + v;
 }
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 float FUN_00915B20(float);
 float FUN_00920110(float);
 struct State;
@@ -116,10 +109,6 @@ struct GFxDrawingContext : Object
     GFxDrawingContext() throw();
     void FUN_009DB990(float, int, bool, unsigned, unsigned, unsigned, float);
 };
-inline void *operator new(unsigned, void *p) throw()
-{
-    return p;
-}
 struct GFxSprite
 {
     char pad[0x1b4];
@@ -168,12 +157,6 @@ void GFxSprite::FUN_009690A0(float width, int color, bool hint, unsigned scale, 
     }
 }
 
-struct GMatrix2D
-{
-    float a, b, c, d, e, f;
-    void SetIdentity();
-    GMatrix2D &Prepend(const GMatrix2D &);
-};
 struct Rect
 {
     float x1, y1, x2, y2;
@@ -208,15 +191,14 @@ Rect *GFxButtonCharacter::FUN_00970DE0(Rect *out, const GMatrix2D &m, int index)
     out->x2 = 0.0f;
     out->y2 = 0.0f;
     GMatrix2D local;
-    local.SetIdentity();
     if (unkA0[index])
     {
-        local.a = m.a;
-        local.b = m.b;
-        local.c = m.c;
-        local.d = m.d;
-        local.e = m.e;
-        local.f = m.f;
+        local.M_[0][0] = m.M_[0][0];
+        local.M_[0][1] = m.M_[0][1];
+        local.M_[0][2] = m.M_[0][2];
+        local.M_[1][0] = m.M_[1][0];
+        local.M_[1][1] = m.M_[1][1];
+        local.M_[1][2] = m.M_[1][2];
         local.Prepend(unkA0[index]->matrix);
         Rect tmp;
         Rect *r = unkA0[index]->GetBounds(&tmp, local);

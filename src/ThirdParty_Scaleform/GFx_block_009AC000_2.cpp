@@ -1,3 +1,5 @@
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 #include <windows.h>
 #include <math.h>
 #include <new>
@@ -45,10 +47,6 @@ typedef struct
 } Object;
 // Calls the virtual method and clears the referenced slot.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Ref
 {
     int count;
@@ -73,10 +71,6 @@ struct Context
 };
 // Clears an expired reference and returns its associated object.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GValue
 {
     int type;
@@ -227,10 +221,6 @@ struct DataInit
 
 // Initializes the Scaleform data block, including its -1.0f field at +0x48.
 
-template <class T> struct GPoint
-{
-    T x, y;
-};
 __forceinline float Round(float v)
 {
     return (float)floor((float)(v + 0.5));
@@ -239,15 +229,6 @@ __forceinline void Snap(GPoint<float> &p)
 {
     p.x = Round(p.x);
     p.y = Round(p.y);
-}
-class GMatrix2D
-{
-  public:
-    void Transform(GPoint<float> *, const GPoint<float> &) const;
-};
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
 }
 class GFxDrawingContext
 {

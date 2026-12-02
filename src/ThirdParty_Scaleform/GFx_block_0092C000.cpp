@@ -1,3 +1,4 @@
+#include "gfx/GMatrix2D.h"
 #include <string.h>
 
 struct GFxDisplayTransform
@@ -24,11 +25,6 @@ struct GFxCharacterX
 };
 // Updates the display transform using the transformed point when dirty.
 
-struct GMatrix2D
-{
-    float m[6];
-    void SetIdentity();
-};
 struct Params
 {
     int a, b;
@@ -233,7 +229,6 @@ void GFxEditTextCharacter::OnEventLoad()
     if (!unk84)
     {
         Bounds b;
-        b.matrix.SetIdentity();
         b.e = 0.0;
         b.d = 100.0;
         b.c = 100.0;
