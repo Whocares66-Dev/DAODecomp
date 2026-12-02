@@ -4,10 +4,6 @@
 Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
 unsigned int SelectNextCharacterMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C33200;
-
 // From src/Messaging/0x00773D10_SelectNextCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773D10
 void *SelectNextCharacterMessage::GetType()
@@ -16,9 +12,9 @@ void *SelectNextCharacterMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *SelectNextCharacterMessage::GetType()
 // FUNCTION: 0x00773D50
 void SelectNextCharacterMessage::InitType()
 {
-    if ((DAT_00C33200 & 1) == 0)
+    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C33200 = DAT_00C33200 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        SelectNextCharacterMessage::GetType::s_guard = SelectNextCharacterMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

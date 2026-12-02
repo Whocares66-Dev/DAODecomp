@@ -1274,7 +1274,6 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
 
 // From
 // src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
-extern int DAT_00c1d264;
 
 // FUNCTION: 0x006D14B0
 void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
@@ -1297,9 +1296,9 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
     if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
     {
         RefreshHeroesForImportMessage::GetType::s_guard |= 1;
-        if ((DAT_00c1d264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00c1d264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         RefreshHeroesForImportMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

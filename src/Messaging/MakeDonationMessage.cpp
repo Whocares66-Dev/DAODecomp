@@ -3,10 +3,6 @@
 
 Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C37A98;
-
 // From src/Messaging/0x007744B0_MakeDonationMessage_GetType.cpp
 // FUNCTION: 0x007744B0
 void *MakeDonationMessage::GetType()
@@ -15,9 +11,9 @@ void *MakeDonationMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +25,19 @@ void *MakeDonationMessage::GetType()
 // FUNCTION: 0x007744F0
 void MakeDonationMessage::InitType()
 {
-    if ((DAT_00C37A98 & 1) == 0)
+    if ((MakeDonationMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C37A98 = DAT_00C37A98 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        MakeDonationMessage::GetType::s_guard = MakeDonationMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

@@ -4,20 +4,16 @@
 Messages::ClassInfo ApplyPartyPickerChangesMessage::s_classInfo = {-1, 0};
 unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C341B4;
-
 // From src/Messaging/0x00774410_ApplyPartyPickerChangesMessage_GetType.cpp
 // FUNCTION: 0x00774410
 void *ApplyPartyPickerChangesMessage::GetType()
 {
-    if ((DAT_00C341B4 & 1) == 0)
+    if ((ApplyPartyPickerChangesMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C341B4 = DAT_00C341B4 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        ApplyPartyPickerChangesMessage::GetType::s_guard = ApplyPartyPickerChangesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
