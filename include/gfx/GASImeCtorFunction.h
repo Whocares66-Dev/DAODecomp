@@ -28,6 +28,9 @@ class GASImeCtorFunction : public GASCFunctionObject
     static void setConversionMode(const GASFnCall &fn);    // 0x009CADE0
     static void setEnabled(const GASFnCall &fn);           // 0x009CAE90
     static void getEnabled(const GASFnCall &fn);           // 0x009CAF10
+
+    static const GASNameFunction StaticFunctionTable[]; // 0x00B549F0
+    static const GASNameNumber ConversionModes[];       // 0x00B549A8
 };
 
 typedef char GASImeCtorFunction_size_check[sizeof(GASImeCtorFunction) == 0x34 ? 1 : -1];
