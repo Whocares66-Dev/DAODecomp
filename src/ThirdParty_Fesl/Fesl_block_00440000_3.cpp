@@ -42,21 +42,20 @@ class List
     void FUN_0043A8C0();
     void FUN_0043F110();
 };
-class FeslDate
+// Two node lists (sentinel links, allocator); their destructors 0x00438530
+// and 0x0043A900 free the nodes.
+class FeslDateTimeList
 {
   public:
     int pad[3];
-    ~FeslDate() throw();
+    ~FeslDateTimeList() throw();
 };
-namespace Fesl
-{
-class FeslDate
+class FeslGroupList
 {
   public:
     int pad[3];
-    ~FeslDate() throw();
+    ~FeslGroupList() throw();
 };
-} // namespace Fesl
 struct FeslAllocator
 {
     int unk0;
@@ -128,7 +127,7 @@ template <> struct ReceiverForVtable<DAT_00AE5720> : ListBase<DAT_00AE5720>
     virtual void *vf08(const char *);
     virtual void *vf0C(int);
     virtual void vf10(void *);
-    Fesl::FeslDate list;
+    FeslGroupList list;
 };
 template <> struct ReceiverForVtable<DAT_00AE5760> : ListBase<DAT_00AE5760>
 {
@@ -195,7 +194,7 @@ class ReceiverForVtable<DAT_00AE57B0> : public ReceiverForVtable<DAT_00AE55F0>,
     FeslBuffer bufferA0;
     FeslVector vectorE0;
     int unkF0;
-    FeslDate listF4;
+    FeslDateTimeList listF4;
     FeslList list100;
     virtual ~ReceiverForVtable() throw();
 };
