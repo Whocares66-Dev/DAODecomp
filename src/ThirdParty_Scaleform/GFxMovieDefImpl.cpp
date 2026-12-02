@@ -5,6 +5,7 @@
 typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
 
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxText.h"
 
 #include "gfx/GFxFontManager.h"
@@ -263,6 +264,28 @@ UInt GFxMovieDataDef::LoadTaskData::GetInitActionListSize() const
 {
     GLock::Locker lockVar(&PlaylistLock);
     return (UInt)InitActionList.size();
+}
+
+// A movie instance: a new root with this definition's sprite as level 0.
+// FUNCTION: 0x00917C70
+GFxMovieView *GFxMovieDefImpl::CreateInstance(bool initFirstFrame)
+{
+    GFxMovieRoot *proot = new GFxMovieRoot;
+    if (!proot)
+        return 0;
+    GPtr<GFxSprite> prootMovie = *new GFxSprite(GetDataDef(), this, proot, 0,
+                                                GFxResourceId());
+    if (!prootMovie)
+    {
+        proot->Release();
+        return 0;
+    }
+    prootMovie->SetLevel(0);
+    proot->SetLevelMovie(0, prootMovie);
+    proot->FUN_0094E020();
+    if (initFirstFrame)
+        proot->Advance(0.0f, 0);
+    return proot;
 }
 
 // FUNCTION: 0x00917D40

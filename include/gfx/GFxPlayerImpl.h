@@ -840,6 +840,10 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void DoActions(); // 0x009569D0
 
+    // 0x0094E020: CreateInstance calls it once the level-0 sprite is set: hands the global
+    // context and a version-8 string context to state 0x1B when one is installed.
+    void FUN_0094E020();
+
     // 0x00958050: called by Advance for each mouse after its entity is known;
     // calls the keyboard-focus helper 0x00956C00.
     void FUN_00958050(UInt mouseIndex, GFxASCharacter *ptopMouseCharacter);
