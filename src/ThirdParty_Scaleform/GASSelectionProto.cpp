@@ -15,3 +15,14 @@ GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype,
 
 // FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
 template GASPrototype<GASSelection, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BF360
+GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASSelectionCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASSelectionProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Selection, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Selection), GASValue(ctor));
+    return ctor;
+}

@@ -3676,6 +3676,7 @@ static const GASNameFunction MovieClipFunctionTable[] = {{"play", &GFx_SpritePla
 
                                                          {0, 0}};
 
+// FUNCTION: 0x0096D660
 GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
                                      const GASFunctionRef &constructorArg)
     : GASPrototype<GASMovieClipObject>(scArg, rototypeArg, constructorArg)

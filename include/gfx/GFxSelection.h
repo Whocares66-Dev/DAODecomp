@@ -58,6 +58,8 @@ class GASSelectionCtorFunction : public GASCFunctionObject
   public:
     GASSelectionCtorFunction(GASStringContext *psc); // 0x009BE450
 
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009BF360
+
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval);
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags());
