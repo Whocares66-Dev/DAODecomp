@@ -1,18 +1,7 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsManager.h"
 
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    static PhysicsManager *Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void Lock(int);
-    virtual void Unlock();
-};
-} // namespace Physics
 namespace Physics
 {
 struct Vec3
