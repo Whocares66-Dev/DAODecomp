@@ -38,6 +38,20 @@ class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
                        UByte flags); // 0x009AD710
 };
 
+// Prints an object's members as CSS declarations (vftable 0x00B509D4).
+class CSSStringBuilder : public GASObjectInterface::MemberVisitor
+{
+  public:
+    GASEnvironment *pEnv;
+    GFxString *pDest;
+
+    CSSStringBuilder(GASEnvironment *penv, GFxString *pdest) : pEnv(penv), pDest(pdest)
+    {
+    }
+
+    virtual void Visit(const GASString &name, const GASValue &val, UByte flags); // 0x009AD3E0
+};
+
 class GASStyleSheetObject : public GASObject
 {
   public:
