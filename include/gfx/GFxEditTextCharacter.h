@@ -85,6 +85,22 @@ class GFxEditTextCharacter : public GASTextField
         CSSHolderPtr() : pObject(NULL), Owner(true)
         {
         }
+        // Inlined into ~GFxEditTextCharacter (0x0092E220); the holder is deleted
+        // out of line.
+        ~CSSHolderPtr()
+        {
+            if (pObject)
+            {
+                if (Owner)
+                {
+                    Owner = false;
+                    Delete(pObject);
+                }
+                pObject = NULL;
+            }
+            Owner = false;
+        }
+        static void Delete(CSSHolder *p); // 0x00928AD0
         CSSHolderPtr &operator=(CSSHolder *p)
         {
             if (pObject != p)
