@@ -23,6 +23,13 @@ WideStringStream::WideStringStream()
 {
 }
 
+// FUNCTION: 0x004D2A30
+WideStringStream *WideStringStream::GetLine(ECBase::ECString &line)
+{
+    std::getline(stream, line.textref(), stream.widen('\n'));
+    return this;
+}
+
 // FUNCTION: 0x0050F440
 WideStringStream *WideStringStream::ResetWideStringStream(ECBase::ECString text)
 {

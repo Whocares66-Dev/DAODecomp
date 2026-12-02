@@ -29,7 +29,13 @@ namespace ATL
 {
 typedef UINT(WINAPI *ACPFunction)();
 extern ACPFunction g_pfnGetConversionACP;
-UINT WINAPI FUN_00908E4D();
+// The NT variant of the code-page getter: the thread's ANSI code page is
+// requested by passing CP_THREAD_ACP on.
+// FUNCTION: 0x00908E4D
+UINT WINAPI FUN_00908E4D()
+{
+    return CP_THREAD_ACP;
+}
 UINT WINAPI _AtlGetThreadACPFake();
 #pragma optimize("y", off)
 #pragma optimize("s", on)

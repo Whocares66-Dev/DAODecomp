@@ -2,6 +2,7 @@
 #include "gfx/GImage.h"
 #include "gfx/GFile.h"
 #include "gfx/GStd.h"
+#include "gfx/GJPEGUtil.h"
 
 #include <string.h>
 
@@ -809,6 +810,37 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
     }
     pimage->AddRef();
     return pimage;
+}
+
+// FUNCTION: 0x0041A5B0
+GImage *GSTDCALL GImage::ReadJpeg(GFile *in)
+{
+    GJPEGInput *jpeg = GJPEGInput::Create(in);
+    if (!jpeg)
+        return 0;
+    GImage *image;
+    if (!jpeg->IsErrorOccurred())
+    {
+        image = Create(Image_RGB_888, jpeg->GetWidth(), jpeg->GetHeight());
+        if (image)
+        {
+            for (UInt y = 0; y < image->Height; y++)
+            {
+                if (!jpeg->ReadScanline(image->GetScanline(y)))
+                {
+                    image->Release();
+                    image = 0;
+                    break;
+                }
+            }
+        }
+    }
+    else
+    {
+        image = 0;
+    }
+    delete jpeg;
+    return image;
 }
 
 // FUNCTION: 0x0041A660
