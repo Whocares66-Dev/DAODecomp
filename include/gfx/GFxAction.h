@@ -725,6 +725,10 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     void FUN_0093BB40(GASStringContext *sc, GASObject *package); // 0x0093BB40
     void FUN_0093BBE0(GASStringContext *sc, GASObject *package); // 0x0093BBE0
     void FUN_0093BC80(GASStringContext *sc, GASObject *package); // 0x0093BC80
+  public:
+    // Registers StyleSheet as a class created on first use (LazyClasses) and
+    // names it in package.
+    void FUN_00928B10(GASStringContext *sc, GASObject *package); // 0x00928B10
 };
 
 inline const GASString &GASEnvironment::GetBuiltin(GASBuiltinType btypeArg) const

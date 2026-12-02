@@ -16,6 +16,8 @@ class GASStyleSheetCtorFunction : public GASCFunctionObject
   public:
     explicit GASStyleSheetCtorFunction(GASStringContext *context); // 0x009AE540
     virtual GASObject *CreateNewObject(GASStringContext *) const;  // slot 12, 0x009AE560
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009AE590
 };
 
 typedef char GASStyleSheetCtorFunction_size_check[sizeof(GASStyleSheetCtorFunction) == 0x34 ? 1 : -1];

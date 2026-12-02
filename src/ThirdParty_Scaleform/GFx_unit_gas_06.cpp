@@ -10,3 +10,5 @@ GFxEditTextCharacter::~GFxEditTextCharacter()
     pDocument->Close();
     delete pShadow;
 }
+
+// FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue

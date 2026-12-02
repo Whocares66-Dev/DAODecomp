@@ -107,6 +107,14 @@ class GASValue
         V.pStringNode = strArg.GetNode();
         V.pStringNode->AddRef();
     }
+    // A value of the given type holding a string (0x00928B10 stores a lazily
+    // registered class name as type FUNCTION_11).
+    GASValue(const GASString &strArg, type typeArg)
+    {
+        T.Type = (UByte)typeArg;
+        V.pStringNode = strArg.GetNode();
+        V.pStringNode->AddRef();
+    }
     GASValue(bool valArg)
     {
         T.Type = BOOLEAN;
