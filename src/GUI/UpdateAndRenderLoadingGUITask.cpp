@@ -16,11 +16,6 @@ namespace Multithreading
 void __cdecl Sleep(unsigned int ms);
 }
 
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-}
-
 #include "Eclipse/IGraphicsInternal.h"
 #undef Yield
 

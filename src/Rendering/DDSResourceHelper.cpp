@@ -31,13 +31,8 @@ template <> struct SynchSafePointer<int> : public ResourceHandle
 };
 } // namespace Multithreading
 
-struct GraphicsObj
-{
-    char pad[0xc8];
-    unsigned char flag;
-};
-
-extern GraphicsObj *g_graphics;
+#include "Eclipse/IGraphicsInternal.h"
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/Rendering/0x008455E0_TexManager_DDSResourceHelper_FreeResource.cpp
 // FUNCTION: 0x008455E0
@@ -55,7 +50,7 @@ void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned a, unsig
 bool __stdcall TexManager::DDSResourceHelper::LoadResource(void *ddsBytes, unsigned size, void **outObject,
                                                            unsigned *outObjectSize)
 {
-    unsigned char bl = g_graphics->flag;
+    unsigned char bl = g_graphics->f_c8;
     Multithreading::SynchSafePointer<int> *h = new Multithreading::SynchSafePointer<int>(0);
     h->ResourceHandle::operator=(TexManager::TextureManager::Get()->MakeTextureHandle(this, (int)ddsBytes, 0, bl == 0));
     if (h->target != 0)
@@ -188,5 +183,4 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void TexManager::DDSResourceHelper::vf0C()
 {
-
 }

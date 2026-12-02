@@ -2,11 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/Mesh.h"
+#include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/MeshChunk.h"
 
 namespace Graphics
 {
-void *GetSubmitDriver();
 
 class ISubmitDriver
 {

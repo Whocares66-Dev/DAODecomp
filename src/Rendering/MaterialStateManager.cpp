@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x004FBB30..0x004FCBE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <vector>
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
-
 #include <utility>
 #include "Stub.h"
 #include "Console/ConsoleString.h"
@@ -18,20 +20,11 @@ extern int DAT_00C31024;
 
 extern int DAT_00C31040;
 
-namespace Graphics
-{
-GraphicsDriver *__cdecl GetCurrentDriver();
-}
-
 struct EightByteElement
 {
     int state;
     int value;
 };
-
-namespace Graphics
-{
-}
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
@@ -305,6 +298,61 @@ void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<G
     IMemoryFootprint_data.Back().MakeWeak();
 }
 
+namespace Graphics
+{
+bool __cdecl IsValidResourceName(const ECBase::ECString &name);
+
+}
+
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+
+} // namespace XMLParser2
+
+extern unsigned int DAT_00AF046C;
+
+static const ECBase::ECString s_fileExtension(L".xml");
+
+// FUNCTION: 0x004FC720
+Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,
+                                                                                               GraphicsDriver *device)
+{
+    ECBase::ECString fileName(*name);
+    fileName.append(s_fileExtension);
+    if (fileName.length() > 32)
+    {
+        fileName = s_defaultStateName + s_fileExtension;
+    }
+    else if (!IsValidResourceName(fileName))
+    {
+        fileName = s_defaultStateName + s_fileExtension;
+    }
+
+    Multithreading::SynchSafePointer<MaterialState> result(0);
+    Resources resource = Resources::Find(fileName, DAT_00AF046C);
+    if (resource.resource)
+    {
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
+        MaterialStateBuilderXML2 *builder = new MaterialStateBuilderXML2(parser, device);
+        bool parsed = parser->Parse();
+        if (parsed == true)
+            result = builder->TakeResult();
+        XMLParser2::DestroyXMLParser(parser);
+        delete builder;
+    }
+
+    if (result.IsValid())
+    {
+        if (*result.Get()->GetName() != name)
+            result.Get()->SetName(*name);
+        Register(result);
+    }
+    return result;
+}
+
 // From src/Rendering/0x004FC960_Graphics_MaterialStateManager_FindOrLoad.cpp
 // FUNCTION: 0x004FC960
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::FindOrLoad(
@@ -350,57 +398,6 @@ Graphics::MaterialStateManager *Graphics::MaterialStateManager::Get()
 {
     static MaterialStateManager s_instance;
     return &s_instance;
-}
-
-namespace Graphics
-{
-bool __cdecl IsValidResourceName(const ECBase::ECString &name);
-}
-
-namespace XMLParser2
-{
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-void __cdecl DestroyXMLParser(IXMLParser *parser);
-} // namespace XMLParser2
-
-extern unsigned int DAT_00AF046C;
-static const ECBase::ECString s_fileExtension(L".xml");
-
-// FUNCTION: 0x004FC720
-Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,
-                                                                                               GraphicsDriver *device)
-{
-    ECBase::ECString fileName(*name);
-    fileName.append(s_fileExtension);
-    if (fileName.length() > 32)
-    {
-        fileName = s_defaultStateName + s_fileExtension;
-    }
-    else if (!IsValidResourceName(fileName))
-    {
-        fileName = s_defaultStateName + s_fileExtension;
-    }
-
-    Multithreading::SynchSafePointer<MaterialState> result(0);
-    Resources resource = Resources::Find(fileName, DAT_00AF046C);
-    if (resource.resource)
-    {
-        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
-        MaterialStateBuilderXML2 *builder = new MaterialStateBuilderXML2(parser, device);
-        bool parsed = parser->Parse();
-        if (parsed == true)
-            result = builder->TakeResult();
-        XMLParser2::DestroyXMLParser(parser);
-        delete builder;
-    }
-
-    if (result.IsValid())
-    {
-        if (*result.Get()->GetName() != name)
-            result.Get()->SetName(*name);
-        Register(result);
-    }
-    return result;
 }
 
 ECBase::ECString Graphics::MaterialStateManager::s_defaultStateName(L"DefaultState.sta");

@@ -1,4 +1,5 @@
 #include "GraphicsStructures/Object.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Animation/BlendNode.h"
 #include "Animation/ClipContribution.h"
 #include "Animation/KeyTrack.h"

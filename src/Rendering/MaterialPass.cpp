@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00503950..0x005067A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialPass.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialArtParameter.h"
@@ -40,6 +43,7 @@ template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort
 }
 
 template <> void std::vector<Graphics::MaterialParam *>::_Tidy() throw();
+
 template <> inline ECBase::ECDynArray<Graphics::MaterialParam *>::~ECDynArray()
 {
 }
@@ -47,25 +51,73 @@ template <> inline ECBase::ECDynArray<Graphics::MaterialParam *>::~ECDynArray()
 namespace Renderer
 {
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
+
 void *__cdecl GetPreallocatedResource(int index);
+
 } // namespace Renderer
 
 namespace Graphics
 {
-GraphicsDriver *__cdecl GetCurrentDriver();
 bool __cdecl ProvideShaderParameter(MaterialParam *param, void *context, void *block);
-} // namespace Graphics
+
+}
 
 extern unsigned int g_materialApplyGeneration;
+
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
 int Graphics::MaterialPass::s_frameStat;
+
 void *Graphics::MaterialPass::s_parameterPoolBlock;
+
 unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
+
 ECBase::ECDynArray<void *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
 template <> void std::vector<void *>::push_back(void *const &_Val);
+
 template <> bool std::vector<void *>::empty() const;
+
+#include "Graphics/MaterialEffectPass.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FrameBufferStage.h"
+
+template <> ECBase::ECDynArray<Renderer::FrameBufferStage *>::ECDynArray(unsigned int);
+
+template <> void ECBase::ECDynArray<Renderer::FrameBufferStage *>::Clear(bool);
+
+template <> void std::vector<Renderer::FrameBufferStage *>::push_back(Renderer::FrameBufferStage *const &);
+
+template <> __declspec(nothrow) void std::vector<Renderer::FrameBufferStage *>::_Tidy();
+
+template <> inline ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
+{
+}
+
+typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
+
+// The vector's size and checked start as the exe's inline code computes them.
+static __forceinline unsigned StageCount(StageArray &v)
+{
+    return v.RawFirst() == 0 ? 0 : v.RawLast() - v.RawFirst();
+}
+
+static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
+{
+    Renderer::FrameBufferStage **begin = v.RawFirst();
+    if (begin != 0 && i < StageCount(v))
+    {
+        if (begin > v.RawLast())
+            _invalid_parameter_noinfo();
+        if (begin >= v.RawLast())
+            _invalid_parameter_noinfo();
+        return begin;
+    }
+    return 0;
+}
+
+template <>
+void std::vector<Graphics::MaterialParameterBlock::Range>::push_back(const Graphics::MaterialParameterBlock::Range &);
 
 // FUNCTION: 0x00503950
 ResourceHandle *Graphics::MaterialPass::GetStateBlockRef()
@@ -77,6 +129,12 @@ ResourceHandle *Graphics::MaterialPass::GetStateBlockRef()
 Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
 {
     return &vertexStreamMask;
+}
+
+// FUNCTION: 0x00503970
+bool Graphics::MaterialEffectPass::Validate()
+{
+    return valid;
 }
 
 // FUNCTION: 0x00503980
@@ -101,6 +159,85 @@ bool Graphics::MaterialPass::HasVertexStream(int usage)
 void __cdecl Graphics::MaterialPass::ResetFrameStat()
 {
     s_frameStat = 0;
+}
+
+// FUNCTION: 0x005039C0
+bool Graphics::MaterialPassParameterLess::operator()(MaterialParam *a, MaterialParam *b) const
+{
+    bool aOn;
+    bool bOn;
+    if (stage)
+    {
+        aOn = a->vertexShaderHandle != 0;
+    }
+    else
+    {
+        aOn = a->pixelShaderHandle != 0;
+    }
+    if (stage)
+    {
+        bOn = b->vertexShaderHandle != 0;
+    }
+    else
+    {
+        bOn = b->pixelShaderHandle != 0;
+    }
+    if (aOn != bOn)
+    {
+        return aOn;
+    }
+    if (!aOn)
+    {
+        goto fallback;
+    }
+    int ka = a->GetType();
+    int kb = b->GetType();
+    bool a6 = ka == 6;
+    bool b6 = kb == 6;
+    bool x;
+    if (a6 || ka != 1 && ka != 2 && ka != 3 && ka != 4 && ka != 5)
+    {
+        x = false;
+    }
+    else
+    {
+        x = true;
+    }
+    bool y;
+    if (b6 || kb != 1 && kb != 2 && kb != 3 && kb != 4 && kb != 5)
+    {
+        y = false;
+    }
+    else
+    {
+        y = true;
+    }
+    bool p = a6 || y;
+    bool q = b6 || y;
+    if (x != y)
+    {
+        return x;
+    }
+    if (p != q)
+    {
+        return p;
+    }
+    if (p)
+    {
+        unsigned aw;
+        if (stage)
+            aw = a->vertexRegister;
+        else
+            aw = a->pixelRegister;
+        unsigned bw;
+        if (stage)
+            bw = b->vertexRegister;
+        else
+            bw = b->pixelRegister;
+        return aw < bw;
+    }
+fallback:
+    return (int)a < (int)b;
 }
 
 // FUNCTION: 0x00503B50
@@ -382,6 +519,26 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
     }
 }
 
+// FUNCTION: 0x00504470
+void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *device)
+{
+    const unsigned int count = ranges.InlineSize();
+    unsigned int i = 0;
+    if (count > i)
+    {
+        do
+        {
+            Range *range = ranges.GetOrDefault(i);
+            device->SetShaderConstants(
+                range->startRegister,
+                reinterpret_cast<void *>(range->slotOffset * 16 + parameterOffset +
+                                         reinterpret_cast<unsigned int>(MaterialPass::s_parameterPoolBlock)),
+                range->count, range->vertexStage, range->floatFlag);
+            i++;
+        } while (i < count);
+    }
+}
+
 namespace Graphics
 {
 // FUNCTION: 0x00504660 FindParameterRecord
@@ -442,6 +599,25 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
     }
 }
 
+// FUNCTION: 0x00504AE0
+bool Graphics::MaterialEffectPass::Apply(void *, void *, void *, MaterialParameterBlock *, unsigned int)
+{
+    unsigned count = StageCount(stages);
+    Renderer::FrameBufferStage **base = StageData(stages, 0);
+    for (unsigned i = 0; i < count; ++i)
+        base[i]->RunOwnEvent();
+    return true;
+}
+
+// FUNCTION: 0x00504C40
+Graphics::MaterialPass::~MaterialPass()
+{
+    artParameters.DeleteAll(false);
+    field78.DeleteAll(false);
+    field88.DeleteAll(false);
+    parameterRequests.DeleteAll(false);
+}
+
 // FUNCTION: 0x00504D80
 void Graphics::MaterialPass::AddParameter(MaterialArtParameter *parameter)
 {
@@ -456,6 +632,53 @@ void Graphics::MaterialPass::AddBinding(MaterialParam *parameter)
 {
     ECBase::ECDynArray<MaterialParam *> *target = parameter->usage < 0x20 ? &field88 : &field78;
     target->push_back(parameter);
+}
+
+// FUNCTION: 0x00504DD0
+void Graphics::MaterialParameterBlock::AddRange(unsigned int slotOffset, unsigned int startRegister, unsigned int count,
+                                                unsigned char floatFlag, unsigned char vertexStage)
+{
+    Range range;
+    range.slotOffset = slotOffset;
+    range.startRegister = startRegister;
+    range.count = count;
+    // Callers pass the two Boolean representations as bytes.
+    memcpy(&range.vertexStage, &vertexStage, sizeof(range.vertexStage));
+    memcpy(&range.floatFlag, &floatFlag, sizeof(range.floatFlag));
+    ranges.push_back(range);
+}
+
+// FUNCTION: 0x00504E10
+void Graphics::MaterialParameterBlock::Reset()
+{
+    parameterOffset = -1;
+    ranges.Clear(false);
+    owner = 0;
+}
+
+// FUNCTION: 0x00504E30
+Graphics::MaterialEffectPass::~MaterialEffectPass()
+{
+    if (effect != 0)
+    {
+        delete effect;
+        effect = 0;
+    }
+}
+
+// FUNCTION: 0x00504EB0
+bool Graphics::MaterialEffectPass::AddStage(const ECBase::ECString &name)
+{
+    if (effect != 0)
+    {
+        Renderer::FrameBufferStage *stage = effect->FindStage(name);
+        if (stage != 0)
+        {
+            stages.push_back(stage);
+            return true;
+        }
+    }
+    return false;
 }
 
 static inline bool IsTextureType(int type)
@@ -910,12 +1133,96 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
     }
 }
 
+// FUNCTION: 0x00505D40
+bool Graphics::MaterialEffectPass::LoadFrameBufferEffect(const ECBase::ECString &effectName)
+{
+    Renderer::FrameBufferEffects local(1);
+    if (local.LoadAndAdd(const_cast<ECBase::ECString *>(&effectName), true) >= 1)
+    {
+        Renderer::FrameBufferEffect *found = local.Find(const_cast<ECBase::ECString *>(&effectName));
+        if (found != 0)
+        {
+            Renderer::FrameBufferEffect *value = found;
+            local.effects.RemoveValue(value);
+            if (effect != 0)
+            {
+                delete effect;
+                stages.Clear(false);
+            }
+            effect = found;
+            found->BroadcastEvent(0);
+            unsigned int count = effect->GetStageCount();
+            stages.ReserveIfAboveSize(count);
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00505E50
+bool Graphics::MaterialEffectPass::AddAllStages()
+{
+    if (effect != 0)
+    {
+        stages.Clear(false);
+        unsigned int count = effect->GetStageCount();
+        unsigned int index = 0;
+        if (count > 0)
+        {
+            do
+            {
+                Renderer::FrameBufferStage *stage = effect->GetStage(index);
+                stages.push_back(stage);
+                ++index;
+            } while (index < count);
+        }
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00505EC0
+bool Graphics::MaterialEffectPass::Load()
+{
+    return valid = AddAllStages();
+}
+
 // FUNCTION: 0x00505ED0
 void Graphics::MaterialPass::Rebind()
 {
     unk4C = reinterpret_cast<Stub *>(vertexShader.Get())->GetDword_0x34();
     unk50 = reinterpret_cast<Stub *>(pixelShader.Get())->GetDword_0x34();
     ResolveParameters();
+}
+
+// FUNCTION: 0x00505F00
+void Graphics::MaterialParameterBlock::Allocate(unsigned int registers)
+{
+    parameterOffset = MaterialPass::AllocParameterBytes(registers << 4);
+}
+
+namespace
+{
+__forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
+                             const unsigned short &count, const void *data, unsigned int bytes)
+{
+    memcpy(reinterpret_cast<void *>((offset << 4) + block->parameterOffset +
+                                    reinterpret_cast<unsigned int>(Graphics::MaterialPass::s_parameterPoolBlock)),
+           data, bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
+}
+
+} // namespace
+
+// FUNCTION: 0x00505F20
+Graphics::MaterialPass::MaterialPass() : registers(0)
+{
+    vertexShader = 0;
+    pixelShader = 0;
+    state = 0;
+    unk4C = 0;
+    unk50 = 0;
+    unkEC = 0;
+    valid = true;
 }
 
 // FUNCTION: 0x005060B0
@@ -1025,6 +1332,12 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     }
 }
 
+// FUNCTION: 0x005064B0
+Graphics::MaterialEffectPass::MaterialEffectPass() : effect(0)
+{
+    valid = false;
+}
+
 // FUNCTION: 0x00506520
 bool Graphics::MaterialPass::Load()
 {
@@ -1085,25 +1398,4 @@ done:
     block->UploadConstantRanges(device);
     device->DrawBatch(static_cast<Graphics::Batch *>(batch), reinterpret_cast<int>(drawArg), 0xffffffff, 0, 0);
     return true;
-}
-
-// FUNCTION: 0x00505F20
-Graphics::MaterialPass::MaterialPass() : registers(0)
-{
-    vertexShader = 0;
-    pixelShader = 0;
-    state = 0;
-    unk4C = 0;
-    unk50 = 0;
-    unkEC = 0;
-    valid = true;
-}
-
-// FUNCTION: 0x00504C40
-Graphics::MaterialPass::~MaterialPass()
-{
-    artParameters.DeleteAll(false);
-    field78.DeleteAll(false);
-    field88.DeleteAll(false);
-    parameterRequests.DeleteAll(false);
 }

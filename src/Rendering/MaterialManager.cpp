@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x004F7B20..0x004F85D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialManager.h"
+#include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECString.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialStateManager.h"
@@ -120,12 +124,15 @@ void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 namespace Graphics
 {
 bool __cdecl IsValidResourceName(const ECBase::ECString &name);
+
 }
 
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
 void __cdecl DestroyXMLParser(IXMLParser *parser);
+
 } // namespace XMLParser2
 
 extern unsigned int DAT_00AF046C;

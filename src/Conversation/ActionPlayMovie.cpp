@@ -1,6 +1,8 @@
 #include "EC/Cutscene/Actor/ActionPlayMovie.h"
 
 #include "SoundManager.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/IMoviePlayer.h"
 
 // The sound calls take a pointer to a string the caller built.
 static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
@@ -8,77 +10,7 @@ static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &va
     return const_cast<ECBase::ECString *>(&value);
 }
 
-class MovieSubsystem
-{
-  public:
-    virtual void vf0(void *path);
-    virtual void vf4(void *p, bool b);
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24(float t);
-    virtual void vf28();
-};
-
-class GraphicsDevice
-{
-  public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual MovieSubsystem *GetMovieSubsystem();
-};
-
-extern GraphicsDevice *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECResMan
 {
@@ -110,13 +42,13 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
         {
             if (tLocal < 0.001 && tLocal - dt <= 0.0)
             {
-                MovieSubsystem *m = g_graphics->GetMovieSubsystem();
-                m->vf4(&path, false);
+                Graphics::IMoviePlayer *m = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+                m->Play(path, false);
                 SoundManager::Get()->PlayOneShot(StringArgument(L"audio_categories/ducking/OnMovie"), 0, false, 0);
                 unk44 = 1;
             }
-            MovieSubsystem *m2 = g_graphics->GetMovieSubsystem();
-            m2->vf24(tLocal);
+            Graphics::IMoviePlayer *m2 = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+            m2->SetElapsedTime(tLocal);
         }
         else
         {
@@ -126,8 +58,8 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
                 Stop();
                 return;
             }
-            MovieSubsystem *m3 = g_graphics->GetMovieSubsystem();
-            m3->vf24(tLocal);
+            Graphics::IMoviePlayer *m3 = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+            m3->SetElapsedTime(tLocal);
         }
     }
 }
@@ -138,8 +70,8 @@ void EC::Cutscene::Actor::ActionPlayMovie::Stop()
 {
     if (actor->player->state != 5)
     {
-        MovieSubsystem *m = g_graphics->GetMovieSubsystem();
-        m->vf18();
+        Graphics::IMoviePlayer *m = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+        m->Stop();
         SoundManager::Get()->StopByPath(StringArgument(L"audio_categories/ducking/OnMovie"));
         unk44 = 0;
     }
@@ -152,8 +84,8 @@ void EC::Cutscene::Actor::ActionPlayMovie::Reset()
     if (actor->player->state != 5)
     {
         Stop();
-        MovieSubsystem *m = g_graphics->GetMovieSubsystem();
-        m->vf28();
+        Graphics::IMoviePlayer *m = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+        m->ClearPreloaded();
     }
 }
 
@@ -181,8 +113,8 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void *reader, void *actorA
     }
     if (actor->player->state != 5)
     {
-        MovieSubsystem *m = g_graphics->GetMovieSubsystem();
-        m->vf0(&path);
+        Graphics::IMoviePlayer *m = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+        m->Preload(&path);
     }
     unk44 = 0;
 }

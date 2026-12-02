@@ -215,5 +215,7 @@ inline GraphicsDriver::~GraphicsDriver()
 }
 #endif
 
+GraphicsDriver *GetDirectDriver();  // 0x005278B0
+GraphicsDriver *GetCurrentDriver(); // 0x005278C0
 GraphicsDriver *GetSubmitDriver(); // the driver the submit side draws through
 } // namespace Graphics

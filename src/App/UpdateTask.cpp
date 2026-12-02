@@ -1,4 +1,5 @@
 #include "Eclipse/UpdateTask.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 
 namespace Eclipse
@@ -54,21 +55,7 @@ Eclipse::UpdateTask *CreateUpdateTaskForVtable()
 #include "EclipseGame.h"
 class ISceneInstance;
 
-class GraphicsDevice
-{
-  public:
-    virtual void unk0();
-    virtual void unk4();
-    virtual void unk8();
-    virtual void unkC();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void SetScene(ISceneInstance *scene);
-};
-
-extern GraphicsDevice *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 #include "Stub.h"
 
@@ -109,5 +96,5 @@ void EclipseGame::CreateScenes()
     void *g = ((Stub *)mainScene)->GetDword_0xC0();
     guiScene = ((GuiObject *)g)->GetScene();
     ((Stub *)guiScene)->NoOp_4(L"GUIScene");
-    g_graphics->SetScene((ISceneInstance *)(mainScene));
+    g_graphics->SetCurrentScene(mainScene);
 }

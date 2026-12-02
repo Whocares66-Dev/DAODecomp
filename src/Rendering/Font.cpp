@@ -1,4 +1,5 @@
 #include "GraphicsStructures/Font.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Graphics/Batch.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
@@ -7,11 +8,6 @@
 #include "XMLParser2/IXMLParser.h"
 template <> std::wstring &std::wstring::append(const wchar_t *);
 #undef DrawText
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
 
 extern int DAT_00af046c;
 

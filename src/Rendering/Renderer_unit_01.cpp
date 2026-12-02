@@ -16,10 +16,6 @@ extern "C" void _ReadWriteBarrier();
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
 #include "Renderer/FBBackbufferResource.h"
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-} // namespace Graphics
 namespace Renderer
 {
 void *__cdecl GetPreallocatedResource(int);

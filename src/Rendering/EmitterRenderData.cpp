@@ -1,9 +1,5 @@
 #include "GraphicsStructures/EmitterRenderData.h"
-
-namespace Graphics
-{
-void *__cdecl GetSubmitDriver();
-}
+#include "Graphics/GraphicsDriver.h"
 
 class SubmitDriver
 {

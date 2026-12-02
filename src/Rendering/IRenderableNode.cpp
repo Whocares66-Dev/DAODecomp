@@ -186,24 +186,6 @@ void *ObjectNodeMesh::GetMaterialInstance()
     return materialInstance;
 }
 
-// FUNCTION: 0x00563790
-int ObjectNodeMesh::GetVertexCount()
-{
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
-    int count = 0;
-    if (batch != 0)
-    {
-        count = batch->GetVertexCount();
-    }
-    return count;
-}
-
-// FUNCTION: 0x00564950
-int ObjectNodeMesh::GetRoomId()
-{
-    return GetAssignedRoomId();
-}
-
 // FUNCTION: 0x005B2260
 bool ObjectNodeCloth::SetTextureParameter(void *name, void *texture)
 {

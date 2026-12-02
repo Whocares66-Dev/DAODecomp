@@ -1,7 +1,11 @@
 // The original translation unit of the object 0x00554430..0x00554D70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00554430..0x00554D70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/LockedRect.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureCubeMap.h"
@@ -11,12 +15,6 @@
 #include <new>
 
 int Graphics::TextureInternal::s_totalTextureBytes;
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-
-}
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 

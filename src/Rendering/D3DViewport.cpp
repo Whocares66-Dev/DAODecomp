@@ -1,4 +1,5 @@
 #include "D3DDriver/D3DViewport.h"
+#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 

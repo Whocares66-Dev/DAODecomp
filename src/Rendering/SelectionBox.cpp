@@ -1,4 +1,6 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
@@ -155,72 +157,7 @@ struct VertexBlock
 };
 } // namespace GraphicsStructures
 
-class GraphicsDevice
-{
-  public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void vfunc2();
-    virtual void vfunc3();
-    virtual void vfunc4();
-    virtual void vfunc5();
-    virtual void vfunc6();
-    virtual void vfunc7();
-    virtual void vfunc8();
-    virtual void vfunc9();
-    virtual void vfunc10();
-    virtual void vfunc11();
-    virtual void vfunc12();
-    virtual void vfunc13();
-    virtual void vfunc14();
-    virtual int GetHeight();
-    virtual int GetWidth();
-    virtual void vfunc17();
-    virtual void vfunc18();
-    virtual void vfunc19();
-    virtual void vfunc20();
-    virtual void vfunc21();
-    virtual void vfunc22();
-    virtual void vfunc23();
-    virtual void vfunc24();
-    virtual void vfunc25();
-    virtual void vfunc26();
-    virtual void vfunc27();
-    virtual void vfunc28();
-    virtual void vfunc29();
-    virtual void vfunc30();
-    virtual void vfunc31();
-    virtual void vfunc32();
-    virtual void vfunc33();
-    virtual void vfunc34();
-    virtual void vfunc35();
-    virtual void vfunc36();
-    virtual void vfunc37();
-    virtual void vfunc38();
-    virtual void vfunc39();
-    virtual void vfunc40();
-    virtual void vfunc41();
-    virtual void vfunc42();
-    virtual void vfunc43();
-    virtual void vfunc44();
-    virtual void vfunc45();
-    virtual void vfunc46();
-    virtual void vfunc47();
-    virtual void vfunc48();
-    virtual void vfunc49();
-    virtual void vfunc50();
-    virtual void vfunc51();
-    virtual void vfunc52();
-    virtual void vfunc53();
-    virtual void vfunc54();
-    virtual void vfunc55();
-    virtual void vfunc56();
-    virtual void vfunc57();
-    virtual void RegisterOperation(void *op);
-    virtual void ReleaseObject(void *obj);
-};
-
-extern GraphicsDevice *g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 #include <vector>
 
@@ -292,7 +229,7 @@ void GraphicsStructures::SelectionBox::Execute()
 // FUNCTION: 0x00554E10
 GraphicsStructures::SelectionBox::~SelectionBox()
 {
-    g_graphics->ReleaseObject(this);
+    g_graphics->RemoveEndFrameTask(this);
     this->ReleaseGraphics();
 }
 
@@ -302,17 +239,17 @@ void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight
 {
     int x0 = *topLeft;
     double a0 = (double)x0 + (double)x0;
-    float fVar1 = (float)(a0 / (float)(unsigned)g_graphics->GetWidth() - 1.0);
-    GraphicsDevice *dev0 = g_graphics;
+    float fVar1 = (float)(a0 / (float)(unsigned)g_graphics->vf40() - 1.0);
+    Eclipse::IGraphicsInternal *dev0 = g_graphics;
     int y0 = *(topLeft + 1);
-    float fVar2 = (float)-(((double)y0 + (double)y0) / (float)(unsigned)dev0->GetHeight() - 1.0);
+    float fVar2 = (float)-(((double)y0 + (double)y0) / (float)(unsigned)dev0->GetFrequency() - 1.0);
     int x1 = bottomRight[0];
     double a2 = (double)x1 + (double)x1;
-    float fVar3 = (float)(a2 / (float)(unsigned)g_graphics->GetWidth() - 1.0);
-    GraphicsDevice *dev1 = g_graphics;
+    float fVar3 = (float)(a2 / (float)(unsigned)g_graphics->vf40() - 1.0);
+    Eclipse::IGraphicsInternal *dev1 = g_graphics;
     int y1 = bottomRight[1];
     double a3 = (double)y1 + (double)y1;
-    float fVar4 = (float)-(a3 / (float)(unsigned)dev1->GetHeight() - 1.0);
+    float fVar4 = (float)-(a3 / (float)(unsigned)dev1->GetFrequency() - 1.0);
 
     SelectionBoxVertex *src = this->vertices;
     SelectionBoxVertex *dst = &this->vertices[4];
@@ -402,7 +339,7 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
     this->vertexBuffer = 0;
     this->visible = false;
     this->pending = true;
-    g_graphics->RegisterOperation(this);
+    g_graphics->AddEndFrameTask(this);
     unsigned char *p = (unsigned char *)&this->vertices[0] + 0x10;
     int i = 5;
     do

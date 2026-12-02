@@ -103,14 +103,6 @@ static __forceinline float RsqrtEstimate(float x)
     return r;
 }
 
-// FUNCTION: 0x0053CA20
-float __cdecl Math::FastSqrtNoRefine(float x)
-{
-    float zero = 0.0f;
-    float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
-    return result;
-}
-
 #include "Math/SineFade.h"
 
 // From src/Core/0x005CBC90_Math_SineEase.cpp

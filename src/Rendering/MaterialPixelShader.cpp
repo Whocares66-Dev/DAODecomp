@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x004FCBE0..0x004FD030 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialPixelShader.h"
+#include "Graphics/GraphicsDriver.h"
 
 namespace Graphics
 {
@@ -20,10 +24,7 @@ class ShaderParameterSet
     virtual void vf10();
     virtual void ApplyParameters(void *visitor);
 };
-} // namespace Graphics
 
-namespace Graphics
-{
 class Driver
 {
   public:
@@ -66,17 +67,13 @@ class Driver
     virtual void vf36(void *handle);
     virtual void SetStateValue(ShaderParameterSet *value);
 };
+
 } // namespace Graphics
 
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
+#include "Graphics/MaterialShader.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
-namespace Graphics
-{
-void *__cdecl GetCurrentDriver();
-}
+// From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
 // FUNCTION: 0x004FCBE0
@@ -122,6 +119,17 @@ void Graphics::MaterialPixelShader::ApplyParameters(void *visitor)
     }
 }
 
+namespace Graphics
+{
+// FUNCTION: 0x004FCCE0
+MaterialShader::~MaterialShader()
+{
+}
+
+} // namespace Graphics
+
+int Graphics::MaterialShader::s_nextSerial;
+
 // From
 // src/Rendering/0x004FCE20_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
 // FUNCTION: 0x004FCE20
@@ -142,18 +150,4 @@ Graphics::MaterialPixelShader::~MaterialPixelShader()
 Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name) : MaterialShader(name, 2)
 {
     deviceShader = 0;
-}
-
-// From
-// src/Rendering/0x004FD110_Graphics_MaterialPixelShader_GetMemoryFootprint.cpp
-// FUNCTION: 0x004FD110
-void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
-{
-    *total = 0;
-    *video = 0;
-    *total += GetListByteSize() + sizeof(MaterialPixelShader);
-    unsigned int t = *total + name.size() * 2;
-    *total = t;
-    *total = byteSize + t;
-    *video += byteSize;
 }

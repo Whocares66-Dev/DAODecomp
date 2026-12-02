@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GUI/GUIPaperdoll.h"
+#include "Graphics/GraphicsDriver.h"
 #include "CCCreature.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -144,12 +145,6 @@ extern ECBase::ECDynArray<CCCreature *> g_paperdollCreatures;
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
 
 extern unsigned int DAT_00AF046C;
-
-namespace Graphics
-{
-GraphicsDriver *__cdecl GetDirectDriver();
-
-}
 
 namespace CharGen
 {

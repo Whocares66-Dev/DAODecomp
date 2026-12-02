@@ -1,8 +1,12 @@
 // The original translation unit of the object 0x005B2470..0x005B2F80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x005B2470..0x005B2F80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <new>
 #include "TexManager/TextureManager.h"
+#include "Graphics/GraphicsDriver.h"
 
 extern int g_terrainMaskTextureCounter;
 
