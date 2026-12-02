@@ -484,3 +484,5 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
     }
     return false;
 }
+
+Math::Vector4f ECBase::ECStaticArray<Math::Vector4f>::s_default;

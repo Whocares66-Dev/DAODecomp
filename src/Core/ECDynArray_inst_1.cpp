@@ -93,10 +93,6 @@ template unsigned int ECBase::ECDynArray<unsigned char>::GetCount();
 
 // From src/Core/0x004780F0_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase
-{
-template <class T> T ECDynArray<T>::s_default;
-}
 // FUNCTION: 0x004780F0
 template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index)
 {
@@ -307,6 +303,7 @@ void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int index)
     }
     return &s_default;
 }
+void *ECBase::ECDynArray<DADM::MessageEntry *>::s_default;
 
 // From src/Core/0x004A62E0_ECBase_ECDynArray_RemoveAt.cpp
 // ECDynArray<unsigned int>::RemoveAt: erases the element at index when the

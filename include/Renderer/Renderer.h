@@ -128,4 +128,5 @@ template <class T> class VectorAtOrEmpty : public std::vector<T>
     T *AtOrEmpty(unsigned int index);
     static T s_default;
 };
+template <class T> T VectorAtOrEmpty<T>::s_default;
 } // namespace Renderer

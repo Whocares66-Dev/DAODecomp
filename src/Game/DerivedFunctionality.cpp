@@ -6,8 +6,6 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-template <> CreatureProperty *ECBase::ECDynArray<CreatureProperty *>::s_default = 0;
-
 // the element or the static default, the range test then the checked access
 // (the ECDynArray<T*> lookup as the exe expands it here) the exe treats the
 // default element of this array type as the constant 0 here (the null test

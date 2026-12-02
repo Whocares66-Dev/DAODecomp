@@ -36,8 +36,6 @@ void DecodeRotation64(unsigned __int64, float *);
 #include <vector>
 #include <algorithm>
 
-template <> void *ECBase::ECDynArray<void *>::s_default = 0;
-
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<void *>::GetAt(unsigned int index)
 {

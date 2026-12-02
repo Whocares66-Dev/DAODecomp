@@ -139,7 +139,6 @@ float g_lineOfSightEyeHeight = 1.8f;
 
 CCCreature *GetControlledCreature();
 
-template <class T> T ECBase::ECDynArray<T>::s_default;
 template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int &value);
 template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int index);
 template <> void std::vector<unsigned int>::resize(size_type size);

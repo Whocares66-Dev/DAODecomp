@@ -21,10 +21,6 @@ static __forceinline unsigned char ReadByteId(StructReader &reader, unsigned id,
     return reader.ReadByte(field, value);
 }
 } // namespace Gff4
-namespace ECBase
-{
-template <class T> T ECDynArray<T>::s_default;
-}
 
 inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
 {

@@ -19,6 +19,10 @@ namespace Renderer
 class ShaderParameter
 {
   public:
+    // inline: the out-of-range element's initializer 0x00ACE6E0 (empty name, -1 at +0x3C)
+    ShaderParameter() : name(L""), crop(), imageFormat(0), captureMode(0), unk3C(-1)
+    {
+    }
     struct Vec4I
     {
         int x, y, z, w;

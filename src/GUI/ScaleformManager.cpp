@@ -1891,6 +1891,9 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
+// The exe never constructs the event array's out-of-range element (no initializer), so no unit instantiates it.
+extern template ECInput::Event ECBase::ECDynArray<ECInput::Event>::s_default;
+
 Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
 
 static __forceinline ECInput::RawInputWin32 *GetKeyboard()

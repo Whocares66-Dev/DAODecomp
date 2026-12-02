@@ -38,22 +38,17 @@ address	name	reason
 0x00BF2300	g_depthPassColorWrite	deferred: users declare it with another type (mangled name differs); unify the users first
 0x00BF45A0	TiXmlBase::entity	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00BF4694	g_streamingThreadId	deferred: users declare it with another type (mangled name differs); unify the users first
-0x00BF4CF0	ECBase::ECStaticArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00BF4D84	CameraControllerExplore::s_noPanDragPoint	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00BF59E8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00BF6158	GUI::g_scaleformAllocator	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF615C	GUI::g_scaleformDebugAllocator	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF6F7C	GUI::ScaleformResourceFile::s_path	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF73C0	Eclipse::IGraphicsInternal::s_nullMixGuiMovie	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF7410	g_treeColorLevelTint	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF7460	g_speedTreeAllocator	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00BF7B68	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00BF7D78	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00BF8510	GraphicsStructures::s_frameStamp	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF99E0	SmartData::g_nullAttribute	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BF9CB0	g_collisionOutputParameter	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00BFF9E4	AbilityChains::s_outOfRangeEntry	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C0136C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C021C8	CCCreature::s_corpseFadeMs	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C021CC	CCCreature::s_corpseDecayStepMs	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C063EC	FormPackage::s_slots	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
@@ -72,7 +67,6 @@ address	name	reason
 0x00C0E04C	CameraControllerExplore::s_focusEaseMaxDistance	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C111CC	MeleeRing::s_claimMarginPlaces	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C111D8	MeleeRing::s_standPointMinStep	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C117B8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C11840	CProjectile::s_gravity	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C11850	g_projectileCache	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C11978	g_visualEffectCache	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
@@ -82,7 +76,6 @@ address	name	reason
 0x00C138EC	XMLParser3000::ExpatParser::s_memorySuite2	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00C139B0	encodings	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00C139CC	encodingsNS	skipped: excluded library (expat/TinyXML/NXU/ATL)
-0x00C140FC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C14D78	TiXmlBase::condenseWhiteSpace	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00C14F20	NXU::TiXmlBase::entity	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00C16A80	ATL::g_pfnGetConversionACP	skipped: excluded library (expat/TinyXML/NXU/ATL)
@@ -91,10 +84,8 @@ address	name	reason
 0x00C1CDEC	GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1CEF8	ItemLocation::s_invalidLocation	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1CFAC	MovementAnimController::s_startStopEnabled	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1D050	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1D260	Input::DeviceStates::s_nextDeviceIndex	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1D26C	Input::DeviceStates::s_rawInputDeviceIndex	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1D294	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1DA14	eastl::gEmptyString	skipped: Scaleform/Fesl-owned
 0x00C1E750	Renderer::ShadowMaps::s_shaderBuffer	deferred: users declare it with another type (mangled name differs); unify the users first
 0x00C1E7EC	Renderer::ShadowMaps::s_partitionCount	deferred: users declare it with another type (mangled name differs); unify the users first
@@ -104,216 +95,49 @@ address	name	reason
 0x00C1EA80	Renderer::s_sharedTargets	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1EB18	Renderer::g_areaColorCurveTexture	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1EB20	Renderer::g_defaultColorCurveTexture	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1EB2C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EB30	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EBB0	Renderer::VectorAtOrEmpty<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1EC00	g_viewState	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1EEB0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EEB4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EEB8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1EEF0	Math::?A0x913ac298::Vector4f::UnitW::s_vector	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1EF28	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EF30	Renderer::VectorAtOrEmpty<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1EF40	Vector3::Zero::s_vector	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1EF60	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1EF64	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1F3C0	g_lightStateVec4Array13	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C1F490	g_lightStateVec4Array14	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C1F544	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C1F548	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C1F570	Renderer::SODistanceSort::s_eyePosition	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C2A8D4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2A8D8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2AC38	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2AD60	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2AF70	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B23C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B24C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B25C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B26C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B28C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B2B0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B2B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B2B8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B330	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B334	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2B3A0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C2B574	TiXmlString::nullrep_	skipped: excluded library (expat/TinyXML/NXU/ATL)
 0x00C2B590	g_graphicsThreadId	deferred: users declare it with another type (mangled name differs); unify the users first
-0x00C2B594	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C2BDF8	g_services	deferred: users declare it with another type (mangled name differs); unify the users first
-0x00C2BE1C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2BE2C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2BF08	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C2C070	g_binkNoAlphaPixelShader	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C2C078	g_binkAlphaPixelShader	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C2C080	g_binkVertexShader	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C2C088	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2C098	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C2C0A4	MessageRegistry::s_defaultRow	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C2C0B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C2C0D0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C2C0DC	Resource::s_processors	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C301BC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C301F8	ECResMan::ReadRequestTask::s_taskPool	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C3023C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C30240	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C303C0	Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C303E4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C303E8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C3042C	Graphics::MaterialStateOverride::s_defaultEntry	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C30438	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C30448	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
+0x00C30448	ECBase::ECDynArray<>::s_default	deferred: ECDynArray<MaterialTextureDeclaration>::s_default: its atexit destructor is ~MaterialTextureDeclaration, folded into 0x00491460 and defined in no unit under its own name; extern template in MaterialObjectInstance.cpp until it is
 0x00C30890	Graphics::MaterialSemantic::s_idsByName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C3096C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C309B0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C309C0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31008	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C310E0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C310E4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31140	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31150	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31160	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3124C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31250	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31254	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31258	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3125C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C313A0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C313A4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C313C0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C313C4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3164C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
+0x00C313A4	ECBase::ECDynArray<>::s_default	deferred: ECDynArray<ECInput::Event>::s_default: the exe has no initializer for it although Event() is out of line (0x00880520); extern template in InputMapper.cpp and ScaleformManager.cpp
 0x00C31660	GraphicsStructures::SpeedTreeModel::s_instanceCount	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C31708	SpeedTree::CameraAngles	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C31718	SpeedTree::LightDirection	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C31728	SpeedTree::LightDiffuse	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C31740	SpeedTree::s_lightProbeIrradiance	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3180C	GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C31810	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31854	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31858	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3185C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31864	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C31898	Graphics::ISceneInstance::s_backgroundCategories	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C318A0	Graphics::ISceneInstance::s_terrainCategory	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C318D0	ECBase::ECDynArray<>::s_default2	deferred: template static member (needs the template definition in a wide header)
-0x00C318D4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3199C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319A0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319A4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319A8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319AC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319B0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C319D8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31A08	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31A14	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31A1C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31A98	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C31AE4	g_primitiveColor	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C31AF4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31BC4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31BE4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31BEC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31BF4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31C1C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31C78	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31C7C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31C90	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31CE8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31D38	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31D78	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31E1C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C31FBC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32058	ECBase::ECStaticArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3222C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32358	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C323E4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C323E8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C323EC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C32510	g_fmodUp	deferred: users declare it with another type (mangled name differs); unify the users first
 0x00C3251C	g_audioCategoryTable	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C32568	SmartData::NamedMemberLookup<>::s_memberNames	deferred: template static member (needs the template definition in a wide header)
-0x00C32608	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C326F0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C32710	GdaTables::s_animNameById	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C32760	GdaTables::s_animIdByName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C327AC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C327F4	CClientExoApp::s_objectsRoot	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C328BC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32900	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32A30	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32AA8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32AB4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32ABC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32ACC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C32AF8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C330E4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C330E8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C330F8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C33128	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C337A4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C33828	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C33838	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C33AE4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C33B08	LodManager::s_defaultEntry	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C33E90	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34068	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3406C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34070	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C340B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C340DC	g_guiAbilityRecords	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C340F0	AbilityChains::s_skillRoot	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C34104	AbilityChains::s_spellRoot	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C34118	AbilityChains::s_talentRoot	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C3412C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34130	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34154	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C341C4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3422C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34230	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34234	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34654	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34658	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3465C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34660	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34664	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34668	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C348A4	DirtyFlaggable::s_registry	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C34B84	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34B8C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D30	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D34	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D38	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D3C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D40	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D44	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D48	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34D4C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C34D50	CCArea::s_emptyPooledVfx	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C34D60	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C34DB8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3503C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C355B0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C355B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C35794	LookAt::s_modelEyeRotation	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C357C4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C357C8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35810	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C35A30	Input::s_actionsRegistered	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C35B4C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B50	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B54	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B58	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B5C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B60	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B64	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B68	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35B6C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35CD4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35D90	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C35DB0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C35DC4	g_rimRefCounts	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C35DF0	KeyedEntryList::s_entries	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C35E74	GameModeExplore::g_aimRemake	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
@@ -332,16 +156,6 @@ address	name	reason
 0x00C36078	GameModeExplore::s_cameraOrientationY	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C36088	GameModeExplore::s_cameraPivotPositionX	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C36098	GameModeExplore::s_cameraPivotPositionY	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C366C0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C366C4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36800	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36828	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36850	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36B6C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36B70	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36C0C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36C58	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C36EB4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C371B8	GameModeExplore::s_steeringReset	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C372D4	g_floatyBatchCreateIDs	deferred: users declare it with another type (mangled name differs); unify the users first
 0x00C372E4	g_floatyBatchCreateSymbolIDs	deferred: users declare it with another type (mangled name differs); unify the users first
@@ -358,98 +172,33 @@ address	name	reason
 0x00C37424	g_floatyBatchUpdateOffscreenYs	deferred: users declare it with another type (mangled name differs); unify the users first
 0x00C374B0	g_partyPickerMouseOverTint	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3759C	GameModePartyPicker::s_mouseOverTint	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C375A8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C379A0	CameraControllerExplore::s_sidewaysFocusFactor	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C37A84	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3897C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C389CC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C389F8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38ADC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C38AEC	GUI::GUIPaperdoll::s_cameraBlendExtraSeconds	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C38B0C	g_paperdollHeadMorphByCreature	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C38B9C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38BA0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C38C40	CCCombatData::s_weaponSetOW	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C38C7C	CCCombatData::s_weaponSetWS	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C38CF4	CCCombatData::s_weaponSetDW	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C38D54	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38D58	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38DA0	VectorAtOrEmpty<>::s_empty	deferred: template static member (needs the template definition in a wide header)
 0x00C38DF8	MeleeRings::s_emptyEdgeKey	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C38E00	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38E80	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38E84	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38E8C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C38E90	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C38ED4	EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C38EEC	EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C39098	LookAt::s_configsLoaded	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C39099	LookAt::s_degreeTuningEnabled	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3909C	LookAt::s_limitsRadians	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C390E8	LookAt::s_partConfigs	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C39184	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39198	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3955C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3957C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39764	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39898	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3989C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398A4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398A8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398AC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398B0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398B4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C398B8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A54	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A5C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A60	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A64	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A68	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A6C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A70	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39A8C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39AA8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39AE8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39AF0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39AF4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39AF8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39CB8	Console::TemplateConsoleFunc<>::s_result	deferred: template static member (needs the template definition in a wide header)
-0x00C39EB0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39EB8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39ED0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C39F28	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C3A000	XMLParser3000::ExpatParser::s_active	skipped: excluded library (expat/TinyXML/NXU/ATL)
-0x00C3A004	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A008	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A010	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A014	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A018	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A0CC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A0DC	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A0E0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A18C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3A19C	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C3A1A0	D3DDriver::g_scratchTextureCache	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C3B1C8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3B314	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
+0x00C3B314	ECBase::ECDynArray<>::s_default	deferred: ECDynArray<InputMapper::Entry>::s_default: the exe has no initializer although Entry holds an ECString at +8; extern template in InputMapper.cpp
 0x00C3B654	g_keyboardKeyTexts	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3B68C	g_mouseKeyTexts	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3B6C4	g_axisTexts	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3B6FC	g_triggerTexts	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C3B7D4	InputMapper::s_keyCodesByName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C3B9C8	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3BAC0	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C3BAE4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C3FB38	GMatrix2D::Identity	skipped: Scaleform/Fesl-owned
 0x00C3FB50	GRenderer::Cxform::Identity	skipped: Scaleform/Fesl-owned
 0x00C3FD2C	OC3Ent::Face::FxName::NullName	skipped: Scaleform/Fesl-owned
-0x00C4BE44	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C4BE98	g_messageNamesById	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C4BEE0	g_messageIdsByName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C4C0C4	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
-0x00C4C128	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C4C21C	AnimBase::s_treesByName	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
-0x00C4C534	ECBase::ECDynArray<>::s_default	deferred: template static member (needs the template definition in a wide header)
 0x00C4C570	AnimTbi::s_cache	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C4C8BC	MovementAnimController::s_leafNamesNonCombat	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
 0x00C4C8CC	MovementAnimController::s_leafNamesCombat	deferred: class type with a constructor or other dynamic initializer the simple pattern does not cover, or the type/owner is unknown
