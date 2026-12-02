@@ -48,14 +48,6 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
         return ElementAt(0);
     return ECBase::ECDynArray<TaskQueue *>::s_default;
 }
-// From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
-// FUNCTION: 0x004010C0
-Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
-{
-    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
-    g_threadManager = local;
-    return local;
-}
 
 // From src/Core/0x004BBD50_Multithreading_ThreadManager_ResetEvent.cpp
 // FUNCTION: 0x004BBD50

@@ -636,6 +636,10 @@ def restore(args, objects, idx):
     if not hit:
         sys.exit('no tu_map object starts at %s' % args.start)
     s, e, obj = hit[0]
+    if args.end:
+        # one original object that tu_map cut in several (evidence in the caller's notes): its objects up to END
+        e = int(args.end, 16)
+        obj = dict(obj, keys=[k for o in objects if s <= o[0] < e for k in o[2].get('keys', [])])
     plan = plan_object(s, e, idx, obj)
     if not plan['move']:
         sys.exit('nothing to move: %s' % plan['problems'])
@@ -782,6 +786,7 @@ def main():
     r = sub.add_parser('restore')
     r.add_argument('start')
     r.add_argument('--name', help='repo-relative path of the restored file')
+    r.add_argument('--end', help="the object's end, when tu_map cut one original object in several")
     r.add_argument('--check', action='store_true')
     r.add_argument('--revert-on-fail', action='store_true')
     r.add_argument('--dry', action='store_true')
