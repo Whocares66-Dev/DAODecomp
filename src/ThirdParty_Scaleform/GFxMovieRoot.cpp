@@ -1119,6 +1119,21 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t);
 
+// FUNCTION: 0x0094DDD0 GFxCharacter::GetLevelMatrix
+
+// FUNCTION: 0x0094E570
+GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::FindEntry(Priority prio, const ActionEntry &entry)
+{
+    ActionEntry *pentry = Entries[prio].pActionRoot;
+    while (pentry)
+    {
+        if (*pentry == entry)
+            return pentry;
+        pentry = pentry->pNextEntry;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00955F90
 GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
 {
