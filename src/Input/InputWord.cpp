@@ -167,7 +167,7 @@ ECBase::ECString InputWord::ToDisplayText() const
     {
     case 0x10000000: {
         int code = value & 0xFFFF;
-        text = *((LocString *)g_keyboardKeyTexts.Get(&code))->GetText();
+        text = *g_keyboardKeyTexts.Get(&code)->GetText();
         break;
     }
     case 0x20000000:
@@ -176,29 +176,29 @@ ECBase::ECString InputWord::ToDisplayText() const
             if (const_cast<InputWord *>(this)->GetCode() == 13)
             {
                 int code = 12;
-                text = *((LocString *)g_mouseKeyTexts.Get(&code))->GetText();
+                text = *g_mouseKeyTexts.Get(&code)->GetText();
                 break;
             }
             if (const_cast<InputWord *>(this)->GetCode() == 12)
             {
                 int code = 13;
-                text = *((LocString *)g_mouseKeyTexts.Get(&code))->GetText();
+                text = *g_mouseKeyTexts.Get(&code)->GetText();
                 break;
             }
         }
         {
             int code = const_cast<InputWord *>(this)->GetCode();
-            text = *((LocString *)g_mouseKeyTexts.Get(&code))->GetText();
+            text = *g_mouseKeyTexts.Get(&code)->GetText();
         }
         break;
     case 0x30000000: {
         int code = value & 0xFFFF;
-        text = *((LocString *)g_axisTexts.Get(&code))->GetText();
+        text = *g_axisTexts.Get(&code)->GetText();
         break;
     }
     case 0x40000000: {
         int code = value & 0xFFFF;
-        text = *((LocString *)g_triggerTexts.Get(&code))->GetText();
+        text = *g_triggerTexts.Get(&code)->GetText();
         break;
     }
     }

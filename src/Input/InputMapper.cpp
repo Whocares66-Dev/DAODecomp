@@ -370,7 +370,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
 }
 
 // FUNCTION: 0x00880FF0
-InputMapper::KeyRecord *InputMapper::KeyRecordMap::Get(const int *code)
+LocString *InputMapper::KeyRecordMap::Get(const int *code)
 {
     Tree::iterator found;
     found = entries.find(*code);
@@ -401,17 +401,11 @@ unsigned int *InputWord::MakeGamepad(const unsigned int &code)
     return &word;
 }
 // FUNCTION: 0x00881C70
-bool InputMapper::KeyRecordMap::Add(const int &code, const KeyRecord &record)
+bool InputMapper::KeyRecordMap::Add(const int &code, const LocString &text)
 {
-    return entries.insert(std::pair<const int, KeyRecord>(code, record)).second;
+    return entries.insert(std::pair<const int, LocString>(code, text)).second;
 }
 
-// A key text is stored as its LocString: KeyRecord is the same 0x28 bytes,
-// field for field.
-static __forceinline const InputMapper::KeyRecord &AsKeyRecord(const LocString &text)
-{
-    return reinterpret_cast<const InputMapper::KeyRecord &>(text);
-}
 template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
 {
     return map.insert(typename Map::value_type(key, value)).second;
@@ -420,35 +414,35 @@ template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const
 #define ADD_KEY_KB(row, code, name)                                                                                    \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_keyboardKeyTexts.Add(code, AsKeyRecord(text));                                                                   \
+    g_keyboardKeyTexts.Add(code, text);                                                                                \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeKeyboard((unsigned int)(code), 0u), name)
 
 #define ADD_KEY_MOUSE(row, code, name)                                                                                 \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_mouseKeyTexts.Add(code, AsKeyRecord(text));                                                                      \
+    g_mouseKeyTexts.Add(code, text);                                                                                   \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeMouse((unsigned int)(code), 0u), name)
 
 #define ADD_KEY_AXIS(row, code, name)                                                                                  \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_axisTexts.Add(code, AsKeyRecord(text));                                                                          \
+    g_axisTexts.Add(code, text);                                                                                       \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeAxis((unsigned int)(code)), name)
 
 #define ADD_KEY_GAMEPAD(row, code, name)                                                                               \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_triggerTexts.Add(code, AsKeyRecord(text));                                                                       \
+    g_triggerTexts.Add(code, text);                                                                                    \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeGamepad((unsigned int)(code)), name)
 
 #define ADD_KEY_GAMEPAD_NOOK(row, code, name)                                                                          \
     table->GetIntByRowId(row, col, &strref);                                                                           \
     text.SetStringId(strref);                                                                                          \
-    g_triggerTexts.Add(code, AsKeyRecord(text));                                                                       \
+    g_triggerTexts.Add(code, text);                                                                                    \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeGamepad((unsigned int)(code)), name)
 
@@ -603,7 +597,7 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_KB(136, 21, L"Keyboard::Button_Y");
     ADD_KEY_KB(137, 125, L"Keyboard::Button_Yen");
     ADD_KEY_KB(138, 44, L"Keyboard::Button_Z");
-    g_keyboardKeyTexts.Add(0, AsKeyRecord(LocString(L"")));
+    g_keyboardKeyTexts.Add(0, LocString(L""));
     s_keyCodesByName.Insert(L"Keyboard::BUTTON_NONE", 0);
     ADD_KEY_MOUSE(1000, 12, L"Mouse::LeftClick");
     ADD_KEY_MOUSE(1001, 13, L"Mouse::RightClick");

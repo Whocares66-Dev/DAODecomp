@@ -4,11 +4,11 @@
 #include <vector>
 #include <map>
 #include "ECBase/ECString.h"
+#include "LocString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "Core/ListQueue.h"
 
-class LocString;
 namespace Messages
 {
 class Message;
@@ -55,36 +55,16 @@ class InputMapper
         ECBase::ECString text;
         bool ignoreModifiers;
     };
-    // The value of the key table: 0x28 bytes, no virtual functions. Add
-    // 0x00881C70 copies a byte at +0, a dword at +4, the string at +8
-    // (0x004C2510) and the bytes at +0x24..+0x26 into a map node (the node's pair
-    // is key at +0xC, this value at +0x10: Get returns node+0x10; the node's
-    // isNil byte is at +0x39).
-    struct KeyRecord
-    {
-        unsigned char resolved;  // +0x00
-        unsigned int stringId;   // +0x04
-        ECBase::ECString name;   // +0x08
-        unsigned char tlkFlag;   // +0x24
-        unsigned char hasText;   // +0x25
-        unsigned char isLiteral; // +0x26
-                                 // +0x27: padding
-    };
-    // The engine's Map<int, KeyRecord> (Map.h; the library names its tree's find
-    // std::map<int,InputMapper::KeyRecord>::find 0x00880F10): Get returns the
-    // default at +0x10 when the code is absent, and the four tables are 0x38
-    // bytes apart. Instances are statics filled by one long initialiser
-    // (0x00882780..0x0088E471 calls Add ~200 times with ecx = 0x00C3B654); the
-    // globals 0x00C3B654, 0x00C3B6C4, 0x00C3B6FC, 0x00C3B7AC are its callers'
-    // tables.
-    class KeyRecordMap : public Map<int, KeyRecord>
+    // A key text table: the engine's Map<int, LocString> (Map.h; the library
+    // names its tree's find std::map<int,InputMapper::KeyRecord>::find
+    // 0x00880F10). Get is the map's find(key)'s value or the default, Add its
+    // insert; the four tables (0x00C3B654, +0x38, +0x70, +0xA8) are built by
+    // Map<int, LocString>'s constructor 0x00411280 and filled by BuildKeyNames.
+    class KeyRecordMap : public Map<int, LocString>
     {
       public:
-        KeyRecord *Get(const int *code); // 0x00880FF0, ret 4: find(*code)'s value
-                                         // or the default
-        bool Add(const int &code,
-                 const KeyRecord &record); // 0x00881C70, ret 8: insert(pair(code,
-                                           // record)).second
+        LocString *Get(const int *code);                  // 0x00880FF0, ret 4
+        bool Add(const int &code, const LocString &text); // 0x00881C70, ret 8
     };
     typedef Core::ListQueue<unsigned int> MappingList;
     typedef Map<KeyWord, MappingList> BindingMap;
