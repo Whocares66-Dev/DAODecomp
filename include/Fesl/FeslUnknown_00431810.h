@@ -33,12 +33,12 @@ class FeslUnknown_00431810
     virtual void vf14();
     virtual void vf15();
     virtual void vf16();
-    virtual void vf17();
+    virtual void vf17(bool value); // 0x00432550: forwards to the dispatcher's active handler (slot 11)
     virtual void vf18();
     virtual void vf19();
     virtual void vf20();
     virtual void vf21();
-    virtual void vf22();
+    virtual void vf22(const char *value); // 0x004325E0: forwards to the dispatcher's active handler (slot 16)
     virtual void vf23();
     virtual void vf24();
     virtual void vf25();

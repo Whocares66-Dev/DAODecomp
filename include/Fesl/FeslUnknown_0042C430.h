@@ -6,6 +6,7 @@ namespace Fesl
 {
 
 class FeslUnknown_004311C0;
+class FeslUnknown_0041D430;
 
 // The executable installs vftable 0x00AE4580. The constructor at
 // 0x00435190 initializes its next base at +0x2C.
@@ -30,9 +31,11 @@ class FeslUnknown_0042C430
             free(p);
     }
 
-  private:
+  protected:
     FeslUnknown_0042A150 table;
-    FeslUnknown_004311C0 *activeHandler; // +0x24
+
+  public:
+    FeslUnknown_0041D430 *activeHandler; // +0x24
     int unk28;
 };
 

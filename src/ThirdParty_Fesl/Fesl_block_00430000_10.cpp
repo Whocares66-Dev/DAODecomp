@@ -1,3 +1,6 @@
+#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/FeslUnknown_0041D430.h"
 struct InterfaceA
 {
     virtual void f00();
@@ -51,37 +54,6 @@ struct FeslObject
     int unk0;
     InterfaceB *unk4;
     void FUN_00431D30();
-};
-
-struct FeslTarget
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void Forward(int arg);
-};
-
-struct FeslInner
-{
-    char pad[0x24];
-    FeslTarget *target;
-};
-
-struct FeslHolder
-{
-    int unk0;
-    FeslInner *inner;
-    // Forwards the argument to virtual slot 11 of the inner object's target, if
-    // any.
-    void FUN_00432550(int arg);
 };
 
 #include <string.h>
@@ -197,11 +169,11 @@ void FeslObject::FUN_00431D30()
 
 // From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
 // FUNCTION: 0x00432550
-void FeslHolder::FUN_00432550(int arg)
+void Fesl::FeslUnknown_00431810::vf17(bool value)
 {
-    FeslInner *i = inner;
-    if (i != 0)
-        i->target->Forward(arg);
+    FeslUnknown_00431AA0 *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf2C(value);
 }
 
 // From src/ThirdParty_Fesl/0x00433B10_FUN_00433B10.cpp

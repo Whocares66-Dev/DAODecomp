@@ -17,7 +17,7 @@ class FeslUnknown_00431AA0 : public FeslUnknown_0042C430, public ConnectionState
   public:
     virtual ~FeslUnknown_00431AA0();                                               // 0x00435250
     virtual void FUN_0042C430(unsigned key, int arg);                              // 0x00431AA0
-    virtual void OnStateChange(int state, int connection, int *error);             // 0x00433C50 (slot 1 of 0x00AE54A4)
+    virtual void OnStateChange(int state, TransactorImpl *connection, int *error); // 0x00433C50 (slot 1 of 0x00AE54A4)
     void FUN_00433B10(int error, int severity, int category, const char *message); // 0x00433B10
     FeslUnknown_00433210 listeners;
     FeslUnknown_00433210 *overrideListeners;

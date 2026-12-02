@@ -1,5 +1,7 @@
 #pragma once
 
+class TransactorImpl;
+
 namespace Fesl
 {
 
@@ -13,7 +15,7 @@ class ConnectionStateListener
     virtual ~ConnectionStateListener()
     {
     }
-    virtual void OnStateChange(int state, int connection, int *error) = 0; // slot 1
+    virtual void OnStateChange(int state, TransactorImpl *connection, int *error) = 0; // slot 1
 };
 
 typedef char ConnectionStateListener_size[sizeof(ConnectionStateListener) == 4 ? 1 : -1];
