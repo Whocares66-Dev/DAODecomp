@@ -57,10 +57,3 @@ void *CharGenSelectNameMessage::Create()
 {
     return new CharGenSelectNameMessage();
 }
-
-// From src/Messaging/0x00736530_CharGenSelectNameMessage_Clone.cpp
-// FUNCTION: 0x00736530
-void *CharGenSelectNameMessage::Clone()
-{
-    return new CharGenSelectNameMessage(*this);
-}

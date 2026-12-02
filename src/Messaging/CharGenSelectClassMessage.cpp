@@ -64,10 +64,3 @@ void *CharGenSelectClassMessage::Create()
 {
     return new CharGenSelectClassMessage();
 }
-
-// From src/Messaging/0x007362B0_CharGenSelectClassMessage_Clone.cpp
-// FUNCTION: 0x007362B0
-void *CharGenSelectClassMessage::Clone()
-{
-    return new CharGenSelectClassMessage(*this);
-}

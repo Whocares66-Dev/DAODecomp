@@ -60,10 +60,3 @@ void *CharGenStartAppearanceSceneMessage::Create(void)
 {
     return new CharGenStartAppearanceSceneMessage();
 }
-
-// From src/Messaging/0x00736430_CharGenStartAppearanceSceneMessage_Clone.cpp
-// FUNCTION: 0x00736430
-void *CharGenStartAppearanceSceneMessage::Clone()
-{
-    return new CharGenStartAppearanceSceneMessage(*this);
-}

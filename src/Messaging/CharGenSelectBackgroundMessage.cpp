@@ -69,10 +69,3 @@ void *CharGenSelectBackgroundMessage::Create()
     CharGenSelectBackgroundMessage *p = new CharGenSelectBackgroundMessage();
     return p;
 }
-
-// From src/Messaging/0x007363B0_CharGenSelectBackgroundMessage_Clone.cpp
-// FUNCTION: 0x007363B0
-void *CharGenSelectBackgroundMessage::Clone()
-{
-    return new CharGenSelectBackgroundMessage(*this);
-}

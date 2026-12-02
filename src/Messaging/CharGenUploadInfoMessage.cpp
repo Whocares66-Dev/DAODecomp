@@ -57,10 +57,3 @@ Messages::Message *CharGenUploadInfoMessage::Create()
 {
     return new CharGenUploadInfoMessage();
 }
-
-// From src/Messaging/0x007365A0_CharGenUploadInfoMessage_Clone.cpp
-// FUNCTION: 0x007365A0
-void *CharGenUploadInfoMessage::Clone()
-{
-    return new CharGenUploadInfoMessage(*this);
-}

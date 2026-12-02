@@ -57,10 +57,3 @@ void *CharGenSelectSpecializationMessage::Create()
 {
     return new CharGenSelectSpecializationMessage();
 }
-
-// From src/Messaging/0x00736330_CharGenSelectSpecializationMessage_Clone.cpp
-// FUNCTION: 0x00736330
-void *CharGenSelectSpecializationMessage::Clone()
-{
-    return new CharGenSelectSpecializationMessage(*this);
-}
