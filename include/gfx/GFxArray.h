@@ -72,6 +72,7 @@ class GASArraySortOnFunctor
 class GASArrayObject : public GASObject
 {
     friend class GASArrayProto;
+    friend class GASArrayCtorFunction;
 
   protected:
     void InitArray(const GASFnCall &fn);

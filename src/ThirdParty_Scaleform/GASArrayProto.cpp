@@ -416,6 +416,26 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009B8740
+void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASArrayObject> ao;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Array &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+        ao = static_cast<GASArrayObject *>(fn.ThisPtr);
+    else
+        ao = *new GASArrayObject(fn.Env);
+    ao->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
+    if (fn.NArgs != 0)
+    {
+        if (fn.NArgs == 1 && fn.Arg(0).IsNumber())
+            ao->Resize((int)fn.Arg(0).ToNumber(fn.Env));
+        else
+            ao->InitArray(fn);
+    }
+    fn.Result->SetAsObject(ao.GetPtr());
+}
+
 // FUNCTION: 0x009B8860
 void GASArrayProto::GlobalCtor(const GASFnCall &fn)
 {

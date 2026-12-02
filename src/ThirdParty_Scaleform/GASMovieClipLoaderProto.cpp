@@ -130,6 +130,8 @@ void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharact
     penv->Drop3();
 }
 
+// FUNCTION: 0x009BB230 std::ghash<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::get
+
 // FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
 
 // FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype
