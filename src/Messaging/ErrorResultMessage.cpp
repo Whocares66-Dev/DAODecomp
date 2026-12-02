@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x006191A0..0x00619340 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ErrorResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
-Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
-unsigned int ErrorResultMessage::GetType::s_guard;
+#include "SetForwardingIdMessage.h"
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
@@ -19,47 +21,17 @@ ErrorResultMessage::ErrorResultMessage(const ErrorResultMessage &other)
 {
 }
 
-// From src/Messaging/0x00619670_ErrorResultMessage_Create.cpp
-// FUNCTION: 0x00619670
-void *ErrorResultMessage::Create()
+// From
+// src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp
+// FUNCTION: 0x00619270
+SetForwardingIdMessage::SetForwardingIdMessage() : Messages::Message()
 {
-    return new ErrorResultMessage();
 }
 
-// From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
-// FUNCTION: 0x0061A860
-void *ErrorResultMessage::GetType()
+// From
+// src/Messaging/0x006192D0_SetForwardingIdMessage_SetForwardingIdMessage_constSetForwardingIdMessage.cpp
+// FUNCTION: 0x006192D0
+SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &other)
+    : Messages::Message(other), name(other.name)
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
-// From src/Messaging/0x0061A890_ErrorResultMessage_Clone.cpp
-// FUNCTION: 0x0061A890
-void *ErrorResultMessage::Clone()
-{
-    return new ErrorResultMessage(*this);
-}
-
-// From src/Messaging/0x0061A900_ErrorResultMessage_InitType.cpp
-// FUNCTION: 0x0061A900
-void ErrorResultMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
-// From src/Messaging/0x0061A950_ErrorResultMessage_GetName.cpp
-// FUNCTION: 0x0061A950
-void *ErrorResultMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ErrorResultMessage");
-    return &s_name;
 }
