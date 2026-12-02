@@ -95,6 +95,8 @@ GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
     pDelegateKeyListener = *new KeyListener(this);
 }
 
+// FUNCTION: 0x00939FD0 GASKeyAsObject::~GASKeyAsObject
+
 // FUNCTION: 0x0093A060
 GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot *rootArg)
 {
