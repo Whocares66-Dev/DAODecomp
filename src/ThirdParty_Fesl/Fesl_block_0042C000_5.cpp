@@ -6,6 +6,7 @@
 #include <new>
 #include <intrin.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_00426A80.h"
 
 extern char *DAT_00BF1988;
 class FeslBuf
@@ -238,7 +239,7 @@ FeslUnknown_00429940::FeslUnknown_00429940()
 
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070
-void FUN_0042F070(int *msg, const char *prefix)
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 {
     if (!DAT_00C1D9E8 || !DAT_00C1D9E8->enabled())
         return;
@@ -258,14 +259,15 @@ void FUN_0042F070(int *msg, const char *prefix)
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
-    if ((unsigned)msg[1] & 0x80000000)
+    if (packet->subtype & 0x80000000)
     {
-        if (msg[1] & 0x40000000)
+        if (packet->subtype & 0x40000000)
             local.w.FUN_0042ECE0("req ");
         else
             local.w.FUN_0042ECE0("res ");
     }
-    char a = (char)(msg[0] >> 24), c = (char)(msg[0] >> 16), d = (char)(msg[0] >> 8), e = (char)msg[0];
+    char a = (char)((int)packet->type >> 24), c = (char)((int)packet->type >> 16), d = (char)((int)packet->type >> 8),
+         e = (char)packet->type;
     if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
     {
         sprintf(((char *)local.b.tempData), "%c%c%c%c ", a, c, d, e);
@@ -277,14 +279,14 @@ void FUN_0042F070(int *msg, const char *prefix)
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
-    if (msg[1])
+    if (packet->subtype)
     {
-        sprintf(((char *)local.b.tempData), "0x%08x ", msg[1]);
+        sprintf(((char *)local.b.tempData), "0x%08x ", packet->subtype);
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
     ((Append)FUN_0042E6E0)(&local.w, "{", "{" + 1);
-    unsigned char *p = (unsigned char *)msg[2];
+    unsigned char *p = (unsigned char *)packet->payload;
     unsigned char *value = (unsigned char *)(((char *)local.b.tempData) + 256);
     bool first = true;
     int n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");

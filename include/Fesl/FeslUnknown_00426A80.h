@@ -64,3 +64,6 @@ class FeslUnknown_00426A80
 
 typedef char FeslUnknown_00426A80Size[sizeof(FeslUnknown_00426A80) == 0x1C ? 1 : -1];
 } // namespace Fesl
+
+// 0x0042F070: logs a packet with a direction tag ("->N", "<-U", ...) when the debug log is on.
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction);
