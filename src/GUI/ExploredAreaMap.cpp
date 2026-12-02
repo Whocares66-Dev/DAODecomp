@@ -159,6 +159,20 @@ void ExploredAreaMap::CellToClip(const int *cell, float *clip)
     clip[1] = clip[1] * 2.0 - 1.0;
 }
 
+#define DMAX(a, b) (((a) > (b)) ? (a) : (b))
+#define DMIN(a, b) (((a) < (b)) ? (a) : (b))
+
+// FUNCTION: 0x007C9740
+void ExploredAreaMap::WorldToCell(const float *worldXY, int *cell)
+{
+    float fx = (worldXY[0] - left) / (right - left);
+    float fy = (worldXY[1] - bottom) / (top - bottom);
+    cell[0] = DMIN(DMAX((int)((float)width * fx + 0.5), 0), width);
+    cell[1] = DMIN(DMAX((int)((float)height * fy + 0.5), 0), height);
+}
+#undef DMAX
+#undef DMIN
+
 // FUNCTION: 0x007C9800
 void ExploredAreaMap::CellToWorld(const int *cell, float *outXY)
 {

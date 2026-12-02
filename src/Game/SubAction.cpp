@@ -96,6 +96,31 @@ void SubAction::Write(Gff4::BlockRef *structRef)
     }
 }
 
+// FUNCTION: 0x00744FC0
+int SubAction::Read(Gff4::BlockRef *gffStruct)
+{
+    unsigned int word = type;
+    type = gffStruct->GetRawDword(0x415b, &word);
+    unsigned char b = uninterruptible;
+    uninterruptible = gffStruct->GetUInt8(0x415c, &b) != 0;
+    b = (unsigned char)savedField415D;
+    savedField415D = gffStruct->GetUInt8(0x415d, &b);
+    elapsedMs = gffStruct->GetRawDword(0x415e, (unsigned int *)&elapsedMs);
+    savedField415F = gffStruct->GetRawDword(0x415f, (unsigned int *)&savedField415F);
+    durationMs = gffStruct->GetRawDword(0x4160, (unsigned int *)&durationMs);
+    startDelayMs = gffStruct->GetRawDword(0x4161, (unsigned int *)&startDelayMs);
+    Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
+    if (buf.block != 0)
+    {
+        if (data == 0)
+        {
+            data = new CDataArrays();
+        }
+        data->ReadFromSave(0, 0, &buf);
+    }
+    return true;
+}
+
 // From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746620
 int __cdecl SubAction::BuildSaveTemplate(void *builder)

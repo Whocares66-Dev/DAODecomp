@@ -537,6 +537,7 @@ ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned co
 
 // The replacement at 0x004C2F70 reads the replacement text through its
 // terminator.
+// FUNCTION: 0x004C2F70
 ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count, const ECString &value)
 {
     return BaseString::replace(offset, count, value.c_str());
@@ -605,6 +606,41 @@ ECBase::ECString ECBase::operator+(const wchar_t *text, const ECBase::ECString &
         text = ECString::s_emptyChars;
     ECString result;
     result.assign(text + static_cast<const ECString::BaseString &>(s), 0, ECString::npos);
+    return result;
+}
+
+// FUNCTION: 0x004C3700
+ECBase::ECString &ECBase::ECString::append(long value)
+{
+    ECString text(value, 0);
+    return append(text);
+}
+
+// FUNCTION: 0x004C3780
+ECBase::ECString &ECBase::ECString::append(unsigned long value)
+{
+    ECString text(value, 0);
+    return append(text);
+}
+
+// FUNCTION: 0x004C3BC0
+ECBase::ECString ECBase::ECString::ToIdentifier() const
+{
+    ECString result;
+    wchar_t buffer[64];
+    int count = 0;
+    unsigned n = size();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        if (iswalnum((*this)[i]) || (*this)[i] == L'_')
+        {
+            buffer[count++] = (*this)[i];
+            if (count > 62)
+                break;
+        }
+    }
+    buffer[count] = 0;
+    result.Assign(buffer);
     return result;
 }
 
