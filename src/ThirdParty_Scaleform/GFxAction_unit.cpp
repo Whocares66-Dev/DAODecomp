@@ -1657,6 +1657,8 @@ const GASAsFunctionObject::ArgSpec &GASAsFunctionObject::AddArg(int reg, const G
     return arg;
 }
 
+// FUNCTION: 0x00934CD0 std::garray_cc<GASAsFunctionObject::ArgSpec>::resize_impl
+
 // FUNCTION: 0x00939640
 GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
 {
