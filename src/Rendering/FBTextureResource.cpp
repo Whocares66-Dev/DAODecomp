@@ -19,19 +19,3 @@ FBTextureResource::~FBTextureResource()
 {
 }
 } // namespace Renderer
-
-// From src/Rendering/0x00461E10_Renderer_FBTextureResource_Create.cpp
-// FUNCTION: 0x00461E10
-bool Renderer::FBTextureResource::Create()
-{
-    if (text.size() != 0)
-    {
-        sp = TexManager::TextureManager::Get()->Load(text, 1, 0);
-        if (sp.target != 0)
-        {
-            this->dirty = 1;
-            return true;
-        }
-    }
-    return false;
-}
