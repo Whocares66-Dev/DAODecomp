@@ -1,4 +1,7 @@
 #include "GraphicsStructures/ConstructObjectTask.h"
+#include "Multithreading/Event.h"
+#include "ECMemory/Pools.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
 
@@ -13,39 +16,6 @@ template <class T> class vector
     void _Tidy(unsigned char);
 };
 } // namespace ConstructObjectTaskTypes
-
-namespace Multithreading
-{
-class Event
-{
-  public:
-    bool Set();
-};
-} // namespace Multithreading
-
-namespace ECMemory
-{
-void __cdecl PushPoolId(unsigned int id);
-}
-
-namespace ECMemory
-{
-void __cdecl PopPoolId(unsigned int id) throw();
-}
-
-namespace GraphicsStructures
-{
-class GraphicsStructuresManager
-{
-  public:
-    static GraphicsStructuresManager *Get();
-    virtual ~GraphicsStructuresManager();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual int vf10(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, void *a7, void *a8, void *a9);
-};
-} // namespace GraphicsStructures
 
 namespace GraphicsStructures
 {
@@ -74,9 +44,8 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    char *self = (char *)this;
-    unk18 = (void *)mgr->vf10(&unk20, self + 0x3C, *(int *)(self + 0xAC), unkB0, *(int *)(self + 0x58),
-                              *(int *)(self + 0x5C), unk20.groupsMask, self + 0x64, self + 0x80, self + 0x9C);
+    unk18 = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.unk38, unk20.unk3C, unk20.groupsMask,
+                                    &unk20.word, &unk20.pool, &unk20.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
     if (unk1C != 0)

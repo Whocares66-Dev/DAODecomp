@@ -1,33 +1,10 @@
 #include "Renderer/FBIBindBackBuffer.h"
-
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsDriver.h"
 namespace Graphics
 {
 void *__cdecl GetCurrentDriver();
 }
-
-namespace Graphics
-{
-class GraphicsDriver
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual float Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual Renderer::ViewDevice *Slot15();
-};
-} // namespace Graphics
 
 namespace Renderer
 {
@@ -175,23 +152,6 @@ class ViewDevice
 };
 } // namespace Renderer
 
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual Renderer::ViewDevice *Slot7();
-    static D3DGraphicsDriverManager *Get();
-};
-} // namespace D3DDriver
-
 // From
 // src/Rendering/0x0045E820_Renderer_FBIBindBackBuffer_FBIBindBackBuffer.cpp
 // FUNCTION: 0x0045E820
@@ -202,7 +162,7 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
     if (viewportMode == 1 || viewportMode == 2)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        this->field_0x10 = drv->Slot15();
+        this->field_0x10 = (Renderer::ViewDevice *)drv->CreateViewport();
         float fVar8 = g_mainRenderTarget->inner->Slot8();
         float fVar9 = g_mainRenderTarget->inner->Slot7();
         float fVar3 = Renderer::FrameBufferEffects::s_viewportScaleY;
@@ -239,8 +199,8 @@ void Renderer::FBIBindBackBuffer::Execute()
     }
     if (this->field_0x10 != 0)
     {
-        Renderer::ViewDevice *p = D3DDriver::D3DGraphicsDriverManager::Get()->Slot7();
-        p->Slot68(this->field_0x10);
+        Graphics::GraphicsDriver *p = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        p->ApplyViewport(this->field_0x10);
     }
 }
 
