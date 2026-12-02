@@ -606,7 +606,7 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
 
 // From src/Game/0x00748120_CAppearance_EquipmentPartName.cpp
 // FUNCTION: 0x00748120
-void __stdcall CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
+void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
 {
     static unsigned char s_equipmentPartNames[7 * sizeof(ECBase::ECString)];
     if (part < 7)
