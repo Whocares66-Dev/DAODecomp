@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <setjmp.h>
 
 struct jpeg_decompress_struct;
@@ -37,11 +38,6 @@ class GJPEGOutputImpl_jpeglib
         int unk170;
     } data;
     GJPEGOutputImpl_jpeglib(void *param);
-};
-
-struct GMemory
-{
-    static void __stdcall Free(void *ptr);
 };
 
 struct TableEntry

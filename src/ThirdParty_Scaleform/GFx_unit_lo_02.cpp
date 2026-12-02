@@ -1,81 +1,7 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 #include "GASObjectInterface.h"
-
-struct FUN_00417030_Type
-{
-    int GetDifference();
-};
-
-class GSemaphoreWaitableIncrement
-{
-  public:
-    char pad0[0x18];
-    FUN_00417030_Type *acquire;
-    int unk1C;
-
-    bool vfunction2_for_GWaitable();
-};
-
-// Returns whether the wrapped acquire interface has reached the stored
-// From src/ThirdParty_Scaleform/0x00417260_FUN_00417260.cpp
-// difference threshold.\n// FUNCTION: 0x00417260
-bool GSemaphoreWaitableIncrement::vfunction2_for_GWaitable()
-{
-    if (acquire == 0)
-        return false;
-    return acquire->GetDifference() >= unk1C;
-}
-
-class GMutex
-{
-  public:
-    void Lock();
-    void Unlock();
-    char pad[0x1c];
-};
-class GWaitCondition
-{
-  public:
-    void Notify();
-};
-class GThread
-{
-  public:
-    char pad[0x2c];
-    DWORD_PTR unk2C;
-    int FUN_00418BA0();
-};
-void __fastcall FUN_00418B40(GThread *);
-class State
-{
-  public:
-    int *unk0;
-    GMutex mutex;
-    GWaitCondition condition;
-    void FUN_00972C50(GThread **);
-};
-extern State *DAT_00C1D3E4;
-// Runs a thread, removes it from the thread list, and notifies waiters when
-// empty.
-// From src/ThirdParty_Scaleform/0x00418D50_FUN_00418D50.cpp
-// FUNCTION: 0x00418D50
-DWORD WINAPI FUN_00418D50(GThread *thread)
-{
-    GThread *current = thread;
-    if (current->unk2C != (DWORD_PTR)-1)
-        SetThreadAffinityMask(GetCurrentThread(), current->unk2C);
-    int result = current->FUN_00418BA0();
-    FUN_00418B40(current);
-    thread = current;
-    State *list = DAT_00C1D3E4;
-    list->mutex.Lock();
-    list->FUN_00972C50(&thread);
-    if (!list->unk0 || !*list->unk0)
-        list->condition.Notify();
-    list->mutex.Unlock();
-    return result;
-}
 
 struct Value
 {
@@ -177,12 +103,6 @@ struct GFxASCharacter : GFxCharacter, GASObjectInterface
     FUN_0097F960_Type events;
 
     void FUN_0097FB10(const EventKey *key, const Value *handler);
-};
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
 };
 
 // Appends an event handler, creating the handler array on the first

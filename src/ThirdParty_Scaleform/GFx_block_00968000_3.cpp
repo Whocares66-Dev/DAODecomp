@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -81,11 +82,6 @@ struct Array
 // Appends a reference, acquiring the incoming object and releasing the replaced
 // object.
 
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned int size);
-    static void *__stdcall Realloc(void *ptr, unsigned int newSize);
-};
 __forceinline bool Policy(unsigned f)
 {
     return (f >> 1) & 1;

@@ -1,10 +1,7 @@
+#include "gfx/GMemory.h"
+#include "gfx/GRefCount.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include "CSSHandler.h"         // verified class header (tools/adopt.py)
-
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 
 struct Input
 {
@@ -16,15 +13,6 @@ struct RefVTable
 {
     void(__thiscall *addRef)(void *);
     void(__fastcall *release)(void *, int);
-};
-
-template <class T> class GRefCountBase
-{
-  public:
-    virtual ~GRefCountBase() throw();
-    int unk4;
-    RefVTable *unk8;
-    int unkC;
 };
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
@@ -155,10 +143,6 @@ int FUN_00985740(const char *, const char *, int);
 
 // Parses a text/CSS style string with a TextStyleParserHandler and returns the
 // parser's result.
-namespace GMemory
-{
-void __stdcall Free(void *ptr) throw();
-}
 template <class T> struct GArrayDataBase
 {
     T *Data;
@@ -213,11 +197,6 @@ struct StyleParser
     }
     char FUN_009AAFA0(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr) throw();
-}
 
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
 // FUNCTION: 0x009A8DB0

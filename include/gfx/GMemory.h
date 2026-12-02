@@ -52,20 +52,20 @@ class GMemory;
 class GMemory
 {
   public:
-    GKERNEL_EXPORT static void GSTDCALL SetAllocator(GAllocator *pallocator);
-    GKERNEL_EXPORT static GAllocator *GSTDCALL GetAllocator();
+    GKERNEL_EXPORT static void GSTDCALL SetAllocator(GAllocator *pallocator); // 0x004191A0
+    GKERNEL_EXPORT static GAllocator *GSTDCALL GetAllocator();                // 0x004191C0
 
     GINLINE static const GAllocatorStats *GetAllocatorStats()
     {
         return GetAllocator()->GetStats();
     }
 
-    GKERNEL_EXPORT static void GSTDCALL SetDebugAllocator(GDebugAllocator *pallocator);
+    GKERNEL_EXPORT static void GSTDCALL SetDebugAllocator(GDebugAllocator *pallocator); // 0x004191D0
     GKERNEL_EXPORT static GDebugAllocator *GSTDCALL GetDebugAllocator();
 
     GKERNEL_EXPORT static void GSTDCALL SetSystemAllocator(GAllocator *pallocator); // 0x004191F0
     GKERNEL_EXPORT static void GSTDCALL SetBlockAllocator(GAllocator *pallocator);
-    GKERNEL_EXPORT static GAllocator *GSTDCALL GetBlockAllocator();
+    GKERNEL_EXPORT static GAllocator *GSTDCALL GetBlockAllocator(); // 0x00419210
 
     GKERNEL_EXPORT static void *GSTDCALL Alloc(UPInt size); // 0x00419220
 
@@ -74,8 +74,8 @@ class GMemory
 
     GKERNEL_EXPORT static void GSTDCALL Free(void *pmemBlock); // 0x00419240
 
-    GKERNEL_EXPORT static void *GSTDCALL AllocAligned(UPInt size, UPInt align = 0, UPInt extra = 0);
-    GKERNEL_EXPORT static void GSTDCALL FreeAligned(void *pmemBlock);
+    GKERNEL_EXPORT static void *GSTDCALL AllocAligned(UPInt size, UPInt align = 0, UPInt extra = 0); // 0x00419250
+    GKERNEL_EXPORT static void GSTDCALL FreeAligned(void *pmemBlock);                                // 0x00419260
 
 #if defined(GFC_BUILD_DEBUG)
 
@@ -248,7 +248,7 @@ GINLINE void operator delete(void *ptr, void *ptr2)
 class GNewOverrideBase
 {
   public:
-    GFC_MEMORY_REDEFINE_NEW(GNewOverrideBase)
+    GFC_MEMORY_REDEFINE_NEW(GNewOverrideBase) // operator delete(void *) 0x00416D70
 };
 
 #if defined(GFC_BUILD_DEFINE_NEW) && defined(GFC_DEFINE_NEW)

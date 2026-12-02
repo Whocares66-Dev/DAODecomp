@@ -1,10 +1,6 @@
 #include <new>
 #include "GDebugAllocator.h"
-struct GLock
-{
-    void Lock();
-    void Unlock();
-};
+#include "gfx/GAtomic.h"
 struct GDebugTracker
 {
     void FUN_0041B280(void *, int);

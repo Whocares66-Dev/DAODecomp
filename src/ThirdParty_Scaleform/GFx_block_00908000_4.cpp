@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <setjmp.h>
 #include <windows.h>
 
@@ -25,11 +26,6 @@ struct GJPEGOutputImpl_jpeglib
 };
 
 extern void __cdecl jpeg_copy_critical_parameters(void *, void *);
-
-struct GMemory
-{
-    static void __stdcall Free(void *ptr);
-};
 
 struct RefObj
 {

@@ -1,10 +1,5 @@
+#include "gfx/GMemory.h"
 #include <string.h>
-
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned int size);
-    static void __stdcall Free(void *ptr);
-};
 
 // Copy-assigns a growable array of 4-byte elements: {size, capacity, data}.
 struct GArrayU32

@@ -1,5 +1,6 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GThreads.h"
 #include "GZLibFile.h"
-#include <intrin.h>
 #include <string.h>
 
 struct Value
@@ -73,19 +74,6 @@ struct FUN_009171F0_Class
     void Clear();
 };
 
-class GMutex
-{
-  public:
-    int opaque;
-    void Lock();
-    void Unlock();
-};
-class GWaitCondition
-{
-  public:
-    int opaque;
-    void NotifyAll();
-};
 class Waiter
 {
   public:
@@ -102,13 +90,6 @@ class Waiter
 
 // Scaleform: returns the object at +0x14 if the test FUN_0090B7F0 accepts it,
 // else NULL; the object's lock at +0x4C is held around the test.
-
-class GLock
-{
-  public:
-    void Lock();
-    void Unlock();
-};
 
 bool __fastcall FUN_0090B7F0(long *p);
 

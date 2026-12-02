@@ -1,11 +1,8 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory
-{
-void __stdcall Free(void *) throw();
-}
 int **__fastcall FUN_0090F280(int **) throw();
 struct StringData
 {
@@ -117,10 +114,6 @@ template <> void TextStyleParserHandler<wchar_t>::FUN_009AAC10(Input *input, Arg
 }
 
 #include <windows.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct RefData
 {
     int a, b;
@@ -204,10 +197,6 @@ void _anon_2DF6E4B4::StatusWindowLoader::FUN_009AECB0(int a, int b, const char *
     data->message.FUN_0090F970(text);
 }
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Handler;
 struct HandlerVTable
 {
@@ -256,9 +245,6 @@ void __fastcall FUN_009D1AE0(State *p)
     p->unkC = -1;
 }
 
-class GNewOverrideBase
-{
-};
 struct GRendererNode
 {
     GRendererNode *unk0;
@@ -288,10 +274,6 @@ template <class T> class GArrayDataBase
   public:
     void Clear();
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 class GTextureImplNode : public GTexture
 {
   public:

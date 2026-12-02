@@ -1,12 +1,10 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
 #include <string.h>
 #include <ctype.h>
 
 extern void *PTR_DAT_00C1A930[];
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct RefThing
 {
     int *FUN_00419080();
@@ -119,10 +117,6 @@ struct Outer
 };
 // Cleans up the embedded object at +0x22C, then this object, and returns this.
 
-struct GLock
-{
-    ~GLock();
-};
 struct FUN_0091DA20
 {
     int unk0[2];

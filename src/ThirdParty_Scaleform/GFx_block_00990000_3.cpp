@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <intrin.h>
 
 struct Wrapped
@@ -175,11 +176,6 @@ struct Data
 };
 // Copies the fields and updates reference counts.
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 void __fastcall FUN_00924950(void *);
 struct Record
 {

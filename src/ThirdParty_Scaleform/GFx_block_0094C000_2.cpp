@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 
 class GFxConstShapeNoStyles
 {
@@ -44,11 +45,6 @@ struct GFxShapeCharacterDef
     void vfunction13(int value, float amount);
 };
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 template <class T> class GArrayDataBase
 {
   public:

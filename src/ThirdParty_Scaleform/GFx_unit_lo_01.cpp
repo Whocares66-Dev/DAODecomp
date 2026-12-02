@@ -1,26 +1,3 @@
-class GSemaphore
-{
-  public:
-    bool ObtainSemaphore(int value, int timeout);
-};
-class GSemaphoreWaitableIncrement
-{
-  public:
-    int unk0;
-    GSemaphore *semaphore;
-    int increment;
-    bool vfunction3_for_GAcquireInterface();
-};
-
-// From src/ThirdParty_Scaleform/0x00417230_FUN_00417230.cpp
-// FUNCTION: 0x00417230
-bool GSemaphoreWaitableIncrement::vfunction3_for_GAcquireInterface()
-{
-    if (semaphore == 0)
-        return false;
-    return semaphore->ObtainSemaphore(increment, 0);
-}
-
 #include <intrin.h>
 
 #pragma intrinsic(_ReadWriteBarrier)

@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "gfx/GAtomic.h"
 
 struct HashText
 {
@@ -67,12 +67,6 @@ __forceinline unsigned Hash(HashInput input)
 }
 // Updates an existing value or inserts a key and value into the table.
 
-class GLock
-{
-  public:
-    void Lock();
-    void Unlock();
-};
 typedef struct
 {
     void FUN_0091D0D0(int *, int *);

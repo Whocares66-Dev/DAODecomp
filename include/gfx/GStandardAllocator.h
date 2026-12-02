@@ -162,28 +162,28 @@ class GStandardAllocator : public GAllocator
 
     GLock Lock;
 
-    void InitBlockTable();
+    void InitBlockTable(); // 0x0041AAB0
 
-    void FreeBlock(Node *pnode);
-    bool AllocBlock(UInt index);
+    void FreeBlock(Node *pnode); // 0x0041ABA0
+    bool AllocBlock(UInt index); // 0x0041AB20
 
-    void *SystemAlloc(size_t size, size_t align, size_t extra);
-    void SystemFree(void *pmem, bool aligned);
+    void *SystemAlloc(size_t size, size_t align, size_t extra); // 0x0041ABC0
+    void SystemFree(void *pmem, bool aligned);                  // 0x0041AC30
 
-    void *AllocImpl(UPInt size, UPInt align, UPInt extra);
-    void FreeImpl(void *pmem, bool aligned);
+    void *AllocImpl(UPInt size, UPInt align, UPInt extra); // 0x0041AC60
+    void FreeImpl(void *pmem, bool aligned);               // 0x0041AED0
 
   public:
-    GStandardAllocator();
+    GStandardAllocator(); // 0x0041B310
 
-    void *Alloc(UPInt size);
-    void *Realloc(void *pmem, UPInt size);
-    void Free(void *pmem);
+    void *Alloc(UPInt size);               // 0x0041B150
+    void *Realloc(void *pmem, UPInt size); // 0x0041B010
+    void Free(void *pmem);                 // 0x0041B170
 
-    void *AllocAligned(UPInt size, UPInt align, UPInt extra);
-    void FreeAligned(void *pmem);
+    void *AllocAligned(UPInt size, UPInt align, UPInt extra); // 0x0041B180
+    void FreeAligned(void *pmem);                             // 0x0041B1A0
 
-    const GAllocatorStats *GetStats() const
+    const GAllocatorStats *GetStats() const // 0x0041B360
     {
         return &Stats;
     }
@@ -192,11 +192,11 @@ class GStandardAllocator : public GAllocator
 class GStandardBlockAllocator : public GAllocator
 {
   public:
-    GStandardBlockAllocator();
+    GStandardBlockAllocator(); // 0x0041B2F0
 
-    void Free(void *pmem);
-    void *Alloc(UPInt size);
-    void *Realloc(void *pmem, UPInt size);
+    void Free(void *pmem);                 // 0x0041AA50
+    void *Alloc(UPInt size);               // 0x0041AA70
+    void *Realloc(void *pmem, UPInt size); // 0x0041AA90
 
     GAllocatorStats Stats;
     const GAllocatorStats *GetStats() const

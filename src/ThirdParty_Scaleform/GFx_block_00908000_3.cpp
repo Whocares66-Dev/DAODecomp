@@ -1,3 +1,6 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
+#include "gfx/GThreads.h"
 #include <setjmp.h>
 
 void FUN_0090A580();
@@ -24,10 +27,6 @@ class GJPEGInputImpl_jpeglib
 };
 // Reads the JPEG header and handles a JPEG error.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 struct AllocatedObject
 {
     int FUN_0090AE50(int arg);
@@ -106,16 +105,6 @@ struct HashTable
 };
 // Inserts a pair into the hash table, relocating a displaced entry when
 // necessary.
-
-struct GLock
-{
-    void Lock();
-    void Unlock();
-};
-struct GEvent
-{
-    void SetEvent();
-};
 
 struct Inner24
 {
