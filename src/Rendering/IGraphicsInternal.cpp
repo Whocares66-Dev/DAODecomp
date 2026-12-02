@@ -53,7 +53,7 @@ bool g_fullscreen;
 
 namespace Multithreading
 {
-DWORD GetCurrentThreadId();
+unsigned int GetCurrentThreadId();
 }
 
 namespace Renderer
