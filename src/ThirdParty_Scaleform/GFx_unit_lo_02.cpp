@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 #include "GASObjectInterface.h"
@@ -102,12 +103,6 @@ struct GFxASCharacter : GFxCharacter, GASObjectInterface
     FUN_0097F960_Type events;
 
     void FUN_0097FB10(const EventKey *key, const Value *handler);
-};
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
 };
 
 // Appends an event handler, creating the handler array on the first

@@ -1,5 +1,9 @@
+#include "gfx/GThreads.h"
 #include "GZLibFile.h"
-#include <intrin.h>
+// The barrier intrinsics; <intrin.h> itself clashes with <windows.h> in VC8.
+extern "C" void _ReadWriteBarrier(void);
+extern "C" void _ReadBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier, _ReadBarrier)
 
 struct Image
 {
@@ -73,15 +77,6 @@ struct HashTable
 };
 
 // Walks a hash chain and returns the matching entry index.
-
-class GThread
-{
-  public:
-    char pad0[0xc];
-    unsigned int unk18;
-
-    bool GetExitFlag() const;
-};
 
 class ScaleformState
 {

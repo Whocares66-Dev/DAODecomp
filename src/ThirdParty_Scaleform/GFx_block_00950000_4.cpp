@@ -1,10 +1,5 @@
+#include "gfx/GMemory.h"
 #include <intrin.h>
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
 
 struct ItemObject;
 

@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 
 struct Control
 {
@@ -61,12 +62,6 @@ struct FUN_009B6DE0
 struct GASValue;
 struct GASEnvironment;
 struct Entry;
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr) throw();
-};
 
 struct Collection
 {

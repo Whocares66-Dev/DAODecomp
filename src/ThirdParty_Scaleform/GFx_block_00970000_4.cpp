@@ -1,5 +1,6 @@
+#include "gfx/GAtomic.h"
+#include "gfx/GMemory.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
-#include <intrin.h>
 
 struct GFxCharacter
 {
@@ -145,24 +146,11 @@ struct GFxButtonCharacter
 };
 // Displays active button characters using the context.
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
-
 class GFxButtonCharacterDef
 {
   public:
     ~GFxButtonCharacterDef();
     GFxButtonCharacterDef *vfunction1(unsigned char flags);
-};
-
-struct GLock
-{
-    char dummy[4];
-    void Lock();
-    void Unlock();
 };
 
 void __fastcall FUN_009DCFB0(void *param_1);

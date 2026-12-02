@@ -1,12 +1,8 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 #include <math.h>
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 struct GStringData
 {
     unsigned length;

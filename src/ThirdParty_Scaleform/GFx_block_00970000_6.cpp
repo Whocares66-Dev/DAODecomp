@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include <intrin.h>
 #include <new>
@@ -60,10 +61,6 @@ class GFxButtonCharacter
 // Checks tabEnabled when the character's state requires it.
 
 // Scaleform GMemory: static Free (stdcall, one pointer argument).
-struct GMemory
-{
-    static void __stdcall Free(void *ptr);
-};
 
 // Frees the chain of blocks linked through +0x9ec, starting at self[0], then
 // resets the four words. (Owner class unknown: the function takes its object in

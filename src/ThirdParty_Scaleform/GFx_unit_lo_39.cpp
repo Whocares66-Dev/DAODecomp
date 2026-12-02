@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 struct Rect
 {
     float x1, y1, x2, y2;
@@ -167,11 +168,6 @@ Rect *GFxButtonCharacter::GetBounds(Rect *__restrict out, void *matrix)
     }
     return out;
 }
-
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned size);
-};
 
 struct GRefCountedObject
 {
