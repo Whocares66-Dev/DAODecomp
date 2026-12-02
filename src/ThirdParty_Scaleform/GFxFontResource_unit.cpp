@@ -738,13 +738,14 @@ GFxFontResource::~GFxFontResource()
     }
 }
 
+// FUNCTION: 0x00963930
 void GFxFontResource::AddDisposeHandler(DisposeHandler *handlerArg)
 {
     if (pHandler)
     {
         if (!HandlerArrayFlag)
         {
-            DisposeHandler *oldHandlerVar = handlerArg;
+            DisposeHandler *oldHandlerVar = pHandler;
             if ((pHandlerArray = new GTL::garray<DisposeHandler *>) != 0)
             {
                 pHandlerArray->push_back(oldHandlerVar);

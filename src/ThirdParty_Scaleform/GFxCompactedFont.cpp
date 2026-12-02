@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GFxFontResource.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxStream.h"
 
 static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
 {
@@ -214,6 +216,50 @@ template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt 
     reader.GetBounds(prect);
 }
 
+// Decodes the next edge of the current contour into absolute coordinates:
+// horizontal (0) and vertical (1) lines become lines (2); a quadratic curve (3)
+// carries its control point then its anchor.
+// FUNCTION: 0x00960C10
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadEdge(SInt *edge)
+{
+    edgePos += PathDecoder.ReadEdge(edgePos, edge);
+    switch (edge[0])
+    {
+    case 0:
+        x += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 1:
+        y += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 2:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 3:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        x += edge[3];
+        y += edge[4];
+        edge[3] = x;
+        edge[4] = y;
+        break;
+    }
+    if (edges)
+        --edges;
+    if (!edges && inlineEdges)
+        pos = edgePos;
+}
+
 // FUNCTION: 0x00960ED0
 GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFont(Container), GlyphCount(0)
 {
@@ -251,4 +297,52 @@ template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos
     pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
     KerningTablePos = pos;
     return pos + NumKerningPairs * 6 - startPos;
+}
+
+enum
+{
+    GFx_CompactedFontBufSize = 4096
+};
+
+// Reads size bytes of the stream into data through the buffer buf.
+static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
+{
+    data.capacity(size);
+    int total = 0;
+    do
+    {
+        int count = (int)(size - total) > GFx_CompactedFontBufSize ? GFx_CompactedFontBufSize : size - total;
+        int read = in->ReadToBuffer(buf, count);
+        total += read;
+        if (read > 0)
+        {
+            const UByte *pend = buf + GFx_CompactedFontBufSize; // HACK(0x00961A10)
+            for (int i = 0; i < read; ++i)
+                data.push_back(pend[i - GFx_CompactedFontBufSize]); // HACK(0x00961A10)
+        }
+        if (read != count)
+        {
+            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
+            break;
+        }
+    } while (total < (int)size);
+}
+
+// Reads the DefineCompactedFont payload and copies its metrics into the font.
+// FUNCTION: 0x00961A10
+void GFxFontDataCompactedGfx::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
+{
+    GFxStream *in = load->GetStream();
+    in->LogParse("reading DefineCompactedFont:\n");
+
+    UInt dataSize = tag.TagLength - 2;
+    UByte *buf = (UByte *)GALLOC(GFx_CompactedFontBufSize);
+    GFx_ReadCompactedFontData(Container, in, dataSize, buf);
+
+    CompactedFont.AcquireFont(0);
+    SetFontMetrics(CompactedFont.GetLeading(), CompactedFont.GetAscent(), CompactedFont.GetDescent());
+    in->LogParse("read font \"%s\"\n", GetName());
+    Flags = CompactedFont.GetFontFlags();
+    if (buf)
+        GFREE(buf);
 }
