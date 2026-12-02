@@ -295,7 +295,8 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
     return dict(t0=t0, srcs=srcs, funcs=funcs, objs2=objs2, libs=libs, syslibs=syslibs, libsyms=libsyms, syms=syms,
                 all_def=all_def, aliases=aliases, own_addr=own_addr, annotated_by_src=annotated_by_src,
                 data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path,
-                objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir)
+                objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir,
+                learned=learned)
 
 
 def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):
