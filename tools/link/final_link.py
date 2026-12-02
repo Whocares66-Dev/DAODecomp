@@ -124,6 +124,8 @@ def main():
     ap.add_argument('--no-post', action='store_true', help='skip the resources and the load configuration step')
     ap.add_argument('--order', choices=['none', 'tu_map', 'tu_map+comdat'], default='none',
                     help="object order: the link's own (none), the exe's object order (tu_map), plus /ORDER (tu_map+comdat)")
+    ap.add_argument('--no-members', action='store_true',
+                    help='keep the library members in their libraries (pulled after all our objects)')
     a = ap.parse_args()
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -135,7 +137,7 @@ def main():
     ctx = M.prepare(a, OUT, only_exports=set(facts['exports']), exe_vftables=False)
     export_flags, added = added_exports(ctx, facts['exports'])
     libs = L.final_library_order(ctx['libs'], ctx['syslibs'])
-    layout = LY.plan(ctx, a.order, a.jobs, OUT)
+    layout = LY.plan(ctx, a.order, a.jobs, OUT, None if a.no_members else libs)
     ctx['objects'] = layout['objects']
     flags = exe_flags(facts, a.force) + ctx['alt'] + export_flags + layout['flags']
     rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
