@@ -777,7 +777,10 @@ def main(*, record_attempt=False):
             for r in results:
                 # bytes identical: every reference's address is proven by them, even where a name check failed
                 # (a stand-in's name at the right address); the link binds by address
-                if r['match'] or r.get('byte_diffs') == 0:
+                # a registered NONMATCHING function with no reference problems: its calls and globals were checked
+                # equal to the original's (dev/nonmatching.tsv equivalence), so its references bind the same way
+                equiv_refs = r.get('nonmatching') and not [e for e in r['errors'] if not e.startswith('size:')]
+                if r['match'] or r.get('byte_diffs') == 0 or equiv_refs:
                     r['learned'] = {k: '0x%08x' % v for k, v in ck.learned.items()
                                     if not k.startswith(skip) and k not in disputed
                                     and r['symbol'] in ck.learned_by.get(k, ())}
