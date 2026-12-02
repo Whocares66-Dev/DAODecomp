@@ -262,11 +262,11 @@ bool LockerManager::Connect()
     void *pv;
     if (wname4.capacity() >= 8)
     {
-        pv = *(void **)(reinterpret_cast<char *>(&wname4) + 4);
+        pv = *(void **)((char *)&wname4 + 4);
     }
     else
     {
-        pv = reinterpret_cast<char *>(&wname4) + 4;
+        pv = (char *)&wname4 + 4;
     }
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
     int h = FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);

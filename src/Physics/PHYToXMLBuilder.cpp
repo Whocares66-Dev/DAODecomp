@@ -865,9 +865,9 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float *a, float *b)
                              (double)b[0], (double)b[1], (double)b[2]);
     void *volatile s;
     if (str->capacity() >= 8)
-        s = *(void **)(reinterpret_cast<char *>(str) + 4);
+        s = *(void **)((char *)str + 4);
     else
-        s = reinterpret_cast<char *>(str) + 4;
+        s = (char *)str + 4;
     unsigned last = ((NodeVec *)&nodes8)->f8;
     NodeVec *vec = (NodeVec *)&nodes8;
     if (vec->f4 > last)
