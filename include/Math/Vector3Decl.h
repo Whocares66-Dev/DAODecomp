@@ -67,6 +67,8 @@ struct Vector3
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
     static bool Equals(const Vector3 *a,
                        const Vector3 *b); // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
+    // The same on 16-aligned Vector3f, returning int: Geometry::NearestPointOnSegment 0x004EED76 tests eax.
+    static int __cdecl Equals(const Vector3f *a, const Vector3f *b); // 0x004D4EB0
     static Vector3 *NormalizedOrXAxis(Vector3 *out,
                                       const Vector3 *in); // 0x004EDE50
     static float ToAngle(const Vector3 &v);               // 0x004EE570
