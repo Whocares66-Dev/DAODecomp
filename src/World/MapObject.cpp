@@ -24,6 +24,7 @@ template <class T> class VectorAtOrEmpty
   public:
     static T s_empty;
 };
+template <class T> T VectorAtOrEmpty<T>::s_empty;
 
 template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
 {

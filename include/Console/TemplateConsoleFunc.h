@@ -21,4 +21,5 @@ template <class T> class TemplateConsoleFunc : public ConsoleFunc
     T function; // +0x20
     bool flag;  // +0x24
 };
+template <class T> ECBase::ECString TemplateConsoleFunc<T>::s_result;
 } // namespace Console
