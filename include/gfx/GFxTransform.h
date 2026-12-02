@@ -46,7 +46,7 @@ class GASTransformObject : public GASObject
     }
 
   public:
-    GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter);
+    GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter); // 0x009C4250
 
     virtual ObjectType GetObjectType() const
     {
