@@ -68,6 +68,24 @@ void __stdcall FUN_0041CEC0(void *p, int size)
     Fesl::FeslUnknown_0041CE70::deallocate(p, size);
 }
 
+Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *)
+{
+}
+
+Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &)
+{
+}
+
+Fesl::FeslUnknown_0041CE70 &Fesl::FeslUnknown_0041CE70::operator=(const FeslUnknown_0041CE70 &)
+{
+    return *this;
+}
+
+void Fesl::FeslUnknown_0041CE70::Free(void *memory, unsigned bytes)
+{
+    deallocate(memory, bytes);
+}
+
 // FESL's allocation callback only takes a size. Honor an alignment request
 // when the callback's result meets it and release the block otherwise.
 void *eastl::allocator::allocate(size_t size, size_t alignment, size_t offset, int flags)
