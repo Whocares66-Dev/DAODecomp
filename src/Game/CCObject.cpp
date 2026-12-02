@@ -143,13 +143,10 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 template <> CommandCursor::pair();
 
-namespace std
-{
-template __declspec(noinline) SubAction *&list<SubAction *>::front();
-template <> list<unsigned int>::size_type list<unsigned int>::size() const;
-template __declspec(noinline) unsigned int &list<unsigned int>::front();
-template __declspec(noinline) void list<unsigned int>::pop_front();
-} // namespace std
+template __declspec(noinline) SubAction *&std::list<SubAction *>::front();
+template <> std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
+template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
+template __declspec(noinline) void std::list<unsigned int>::pop_front();
 
 class Commands
 {
@@ -158,17 +155,11 @@ class Commands
     void End(CCObject *obj, Command *cmd, int p1, int p2); // 0x0064A510
 };
 
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-template <> void list<Command *>::push_front(Command *const &);
-} // namespace std
+template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
+template <> void std::list<Command *>::push_front(Command *const &);
 
-namespace std
-{
-template <> void list<SubAction *>::push_back(SubAction *const &);
-template <> void list<Command *>::push_back(Command *const &);
-} // namespace std
+template <> void std::list<SubAction *>::push_back(SubAction *const &);
+template <> void std::list<Command *>::push_back(Command *const &);
 
 void *operator new(unsigned int size);
 
