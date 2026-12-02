@@ -270,20 +270,6 @@ bool GFxSprite::FUN_009680C0()
     return unk1C9 == 1;
 }
 
-// From src/ThirdParty_Scaleform/0x0096A1D0_FUN_0096A1D0.cpp
-// FUNCTION: 0x0096A1D0
-void GASMovieClipObject::FUN_0096A1D0(GASStringContext *context, GASObject *object)
-{
-    ((GASObject *)this)->GASObject::vfunction16(context, object);
-    if (object && object->iface.f8() != 11)
-    {
-        MemberVisitor visitor(context, (GASObject *)((char *)this - 16));
-        unk4->iface.f28(context, &visitor, 5);
-        if (visitor.object)
-            ((RefObject *)visitor.object)->vtable->release(visitor.object, 0);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0096B5A0_FUN_0096B5A0.cpp
 // FUNCTION: 0x0096B5A0
 void Data::FUN_0096B5A0(unsigned index)

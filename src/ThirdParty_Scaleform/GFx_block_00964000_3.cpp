@@ -435,39 +435,6 @@ void ScaleformObject::FUN_00965C90(Ref *p)
         p->FUN_009802B0();
 }
 
-// From src/ThirdParty_Scaleform/0x00965D60_FUN_00965D60.cpp
-// FUNCTION: 0x00965D60
-void __fastcall FUN_00965D60(ObjectLayout *self)
-{
-    ++self->unkb4;
-    unsigned a = FUN_00965D30(self);
-    unsigned b = self->unk98->f9();
-    if (a < b && self->unkb4 >= a)
-    {
-        self->unkb4 = a > 0 ? a - 1 : 0;
-    }
-    else if (self->unkb4 >= b)
-    {
-        self->unk1c8 |= 2;
-        self->unkb4 = 0;
-        if (b > 1)
-        {
-            FUN_009DAE20((Container *)self->unka4);
-            FUN_00964E90((Outer *)self);
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00966DB0_FUN_00966DB0.cpp
-// FUNCTION: 0x00966DB0
-MemberVisitor::MemberVisitor(void *context, GASObject *object)
-{
-    if (object)
-        object->unk8->AddRef(object);
-    unk4 = object;
-    unk8 = context;
-}
-
 // From src/ThirdParty_Scaleform/0x00966FD0_FUN_00966FD0.cpp
 // FUNCTION: 0x00966FD0
 void FUN_00965DE0_Context::FUN_00966FD0(unsigned index, bool mode, bool filter, int value)
@@ -497,21 +464,4 @@ void FUN_00965DE0_Context::FUN_00966FD0(unsigned index, bool mode, bool filter, 
         }
         hooks->end(this, 0);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00967F80_FUN_00967F80.cpp
-// FUNCTION: 0x00967F80
-bool ScaleformThing::FUN_00967F80()
-{
-    if (unk1A8 < 0)
-    {
-        unsigned char b = flags8C >> 4;
-        if (b & 1)
-        {
-            ScaleformThing *p = unk1B0 ? unk1B0 : unk70;
-            if (p)
-                return p->FUN_00966E00();
-        }
-    }
-    return false;
 }

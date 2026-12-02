@@ -103,9 +103,3 @@ class GFxSprite : public GFxASCharacter
   public:
     bool vfunction9(int, int);
 };
-// From src/ThirdParty_Scaleform/0x00965400_FUN_00965400.cpp
-// FUNCTION: 0x00965400
-bool GFxSprite::vfunction9(int a, int b)
-{
-    return GFxASCharacter::vfunction9(a, b);
-}

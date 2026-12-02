@@ -51,7 +51,9 @@
 #define GFX_FLASH_VERSION "GFX 8,0,0,0"
 #endif
 
-GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *mdArg) : pMovieDef(mdArg), FrameCount(0), LoadingFrame(0), pScale9Grid(0)
+// FUNCTION: 0x0096C670
+GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *mdArg)
+    : pMovieDef(mdArg), FrameCount(0), LoadingFrame(0), pScale9Grid(0), ButtonFrameFlags(0)
 {
     GASSERT(pMovieDef);
 }
@@ -175,6 +177,7 @@ void GFxSprite::OnIntervalTimer(void *timerArg)
     GUNUSED(timerArg);
 }
 
+// FUNCTION: 0x00965D60
 void GFxSprite::IncrementFrameAndCheckForLoop()
 {
     CurrentFrame++;
@@ -193,9 +196,11 @@ void GFxSprite::IncrementFrameAndCheckForLoop()
         CurrentFrame = 0;
         SetHasLoopedPriv(true);
         if (frameCountVar > 1)
+        {
             DisplayList.MarkAllEntriesForRemoval();
+            SetDirtyFlag();
+        }
     }
-    SetDirtyFlag();
 }
 
 void GFxSprite::ExecuteFrameTags(UInt frameArg, bool stateOnlyArg, bool noRemoveArg, GFxActionPriority::Priority rioArg)
@@ -492,18 +497,25 @@ void GFxSprite::OnEventIntervalTimer()
 {
 }
 
+// FUNCTION: 0x00967F80
 bool GFxSprite::ActsAsButton() const
 {
     if (IsLevelsMovie() || !IsEnabledFlagSet())
         return false;
-    if (ASMovieClipObj)
-        return ASMovieClipObj->ActsAsButton();
+    // before the clip object exists its prototype decides
+    GASMovieClipObject *pobj =
+        ASMovieClipObj ? ASMovieClipObj.GetPtr() : static_cast<GASMovieClipObject *>(pProto.GetPtr());
+    if (pobj)
+        return pobj->ActsAsButton();
     return false;
 }
 
+// FUNCTION: 0x00965400
 bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
 {
-    return GFxASCharacter::DeleteMember(scArg, nameArg);
+    if (GFxASCharacter::DeleteMember(scArg, nameArg))
+        return true;
+    return false;
 }
 
 bool GFxSprite::IsTabable() const
@@ -1522,10 +1534,11 @@ static void GFx_SpriteCurveTo(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x0096A1D0
 void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg)
 {
     GASObject::Set__proto__(scArg, rotoObjArg);
-    if (rotoObjArg->GetObjectType() != Object_MovieClipObject)
+    if (rotoObjArg && rotoObjArg->GetObjectType() != Object_MovieClipObject)
     {
 
         struct MemberVisitor : GASObjectInterface::MemberVisitor
@@ -2288,8 +2301,14 @@ static void GFx_SpriteHitTest(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00969000
 void GFxSprite::SetNoLine()
 {
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    // nothing to do while the current line style is already none
+    if (pDrawingAPI->HasNoLine())
+        return;
     AcquirePath(false);
     pDrawingAPI->SetNoLine();
 }
@@ -3715,9 +3734,14 @@ GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototyp
                  GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
 
+// MovieClip() called as a function: answers the clip itself, else undefined.
+// FUNCTION: 0x00965C20
 void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
 {
-    fnArg.Result->SetAsObject(GPtr<GASObject>(*new GASMovieClipObject()));
+    if (fnArg.ThisPtr && fnArg.ThisPtr->GetObjectType() == GASObjectInterface::Object_MovieClipObject)
+        fnArg.Result->SetAsObject(static_cast<GASObject *>(fnArg.ThisPtr));
+    else
+        fnArg.Result->SetUndefined();
 }
 
 // FUNCTION: 0x00964D90 GFxASCharacter::SetFocusRectFlag
@@ -3726,3 +3750,4 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
 // FUNCTION: 0x0096B3E0 std::ghash<GFxString,unsigned int,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::get
 
 // FUNCTION: 0x0096A440 GASPrototype<GASMovieClipObject,GASEnvironment>::SetConstructor
+// FUNCTION: 0x00966DB0 `GASMovieClipObject::Set__proto__'::`5'::MemberVisitor::MemberVisitor

@@ -261,20 +261,3 @@ bool GFxSprite::SetStandardMember(int id, Value *value, int flags)
     }
     return false;
 }
-
-// From src/ThirdParty_Scaleform/0x0096C670_FUN_0096C670.cpp
-// FUNCTION: 0x0096C670
-GFxSpriteDef::GFxSpriteDef(int parameter) : resource()
-{
-    unkC = 0x40000;
-    *(volatile int *)this = (int)&GFxSpriteDef::vftable;
-    unk10 = parameter;
-    unk14 = 0;
-    unk18 = 0;
-    unk1C = 0;
-    unk20 = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2C = 0;
-    unk30 = 0;
-}

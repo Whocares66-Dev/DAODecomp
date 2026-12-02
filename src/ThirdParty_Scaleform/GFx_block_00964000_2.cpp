@@ -267,19 +267,3 @@ void FUN_00964E30_this::FUN_00964E30(float value)
     *((unsigned char *)result + 0x10) |= 2;
     *(void **)((char *)result + 0xc) = (char *)result + 4;
 }
-
-// From src/ThirdParty_Scaleform/0x00965C20_FUN_00965C20.cpp
-// FUNCTION: 0x00965C20
-void FUN_00965C20(ScaleformArgs *args)
-{
-    if (args->unk8 && args->unk8->vf08() == 11)
-    {
-        args->unk4->FUN_00984200(args->unk8 ? (char *)args->unk8 - 16 : 0);
-    }
-    else
-    {
-        ScaleformTarget *target = args->unk4;
-        target->FUN_00983360();
-        target->unk0 = 0;
-    }
-}
