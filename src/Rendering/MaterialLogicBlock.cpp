@@ -75,7 +75,7 @@ bool Graphics::MaterialLogicBlock::Validate()
     {
         if (children.size())
             flag18 = false;
-        if (!((Stub *)technique14)->GetByte_0x20())
+        if (!technique14->IsValid())
             flag18 = false;
     }
     if (flag18)

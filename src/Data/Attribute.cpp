@@ -1148,7 +1148,8 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Find
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        return ((Stub *)&static_cast<SmartData::IAttribute &>(*object))->CallVirtualSlot0(token);
+        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
+        return (static_cast<SmartData::IAttribute &>(*object).*find)(token);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -1702,7 +1703,8 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
     int *p = (int *)((Stub *)this)->GetAddress_0xC();
     if (*p != 0)
     {
-        return ((Stub *)(*p + 0x34))->CallVirtualSlot0(token);
+        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
+        return (reinterpret_cast<SmartData::IAttribute *>(*p + 0x34)->*find)(token);
     }
     return &g_nullAttribute;
 }
@@ -2156,7 +2158,8 @@ void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::F
     int *p = (int *)((Stub *)this)->GetAddress_0xC();
     if (*p != 0)
     {
-        return ((Stub *)(*p + 0x1c))->CallVirtualSlot0(token);
+        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
+        return (reinterpret_cast<SmartData::IAttribute *>(*p + 0x1c)->*find)(token);
     }
     return &g_nullAttribute;
 }

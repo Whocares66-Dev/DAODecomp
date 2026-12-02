@@ -280,3 +280,10 @@ ECBase::ECString InputWord::ToIniText() const
     text.append(InputNames::Get()->NameOf(word));
     return text;
 }
+
+// FUNCTION: 0x00A12A40
+unsigned int *InputWord::CopyDword(const InputWord *src)
+{
+    value = src->value;
+    return &value;
+}

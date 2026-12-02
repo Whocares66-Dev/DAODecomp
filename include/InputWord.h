@@ -28,7 +28,7 @@ class InputWord
     unsigned int *SetKeyboard(const unsigned int *code);
     unsigned int *SetMouse(const unsigned int *code);
     unsigned int GetState() const;
-    void CopyDword(const InputWord *src);
+    unsigned int *CopyDword(const InputWord *src); // 0x00A12A40: value = src->value; returns this
     static InputWord *__cdecl Validated(InputWord *out, unsigned int unused, InputWord *word);
     unsigned int *Parse(ECBase::ECString *text);
     ECBase::ECString ToIniText() const;

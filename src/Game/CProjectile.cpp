@@ -43,7 +43,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
     }
     __forceinline ~ScopedVisualEffectParams()
     {
-        reinterpret_cast<Stub *>(this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 

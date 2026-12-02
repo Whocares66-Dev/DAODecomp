@@ -15,6 +15,12 @@ Multithreading::Task::Task(int kind)
     unk10[1] = GetMaxInt();
 }
 
+// FUNCTION: 0x004C4E10
+unsigned int Multithreading::TaskKeyOf::operator()(const Task *task) const
+{
+    return task->unk4;
+}
+
 // FUNCTION: 0x004C4E20
 Multithreading::Task *Multithreading::Task::RemoveFromQueue(void *owner)
 {

@@ -1,5 +1,6 @@
 #include "Renderer/LightManagerDefault.h"
 #include "SmartData/Attribute.h"
+#include "CProjectileManager.h"
 #include "Stub.h"
 #include "CutscenePlayer.h"
 #include <vector>
@@ -1163,7 +1164,7 @@ bool CutscenePlayer::Update(float dt)
                 state = 5;
             else
             {
-                reinterpret_cast<Stub *>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
+                g_clientExoApp->projectileManager->ClearProjectiles();
                 for (unsigned int i = 0; i < bindRecords.size(); ++i)
                 {
                     CCObject *object = g_clientExoApp->GetObjectById(GetBindRecord(i).objectId);

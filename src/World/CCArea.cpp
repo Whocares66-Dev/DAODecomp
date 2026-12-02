@@ -393,7 +393,7 @@ struct ScopedVisualEffectParams : VisualEffectParams
     }
     ~ScopedVisualEffectParams()
     {
-        ((Stub *)this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 
