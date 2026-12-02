@@ -36,6 +36,7 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
             free(p);
     }
 
+    void FUN_00428900();                                     // 0x00428900, runs and clears the deferred calls at +0x104
     void Idle();                                             // 0x0042D310
     void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E2D0, out-of-line AddListener
 
@@ -90,7 +91,7 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
     Fesl::FeslUnknown_00427EC0 *unk04;         // +0x004
     Fesl::FeslUnknown_0041D440 *listeners[16]; // +0x008, idled by Idle; cleared by RemoveListener
     char macAddress[0x20];                     // +0x048
-    int unk68;                                 // +0x068
+    unsigned unk68;                            // +0x068, GetTickCount() of the last Idle
     void *services[19];                        // +0x06C..+0x0B7
     void *managers[9];                         // +0x0B8..+0x0DB
     Fesl::FeslUnknown_00426A80 *unkDC;         // +0x0DC
@@ -113,9 +114,16 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
     int unkF0;                        // +0x0F0
     TransactorImpl *unkF4;            // +0x0F4 (its +0x33C0 member is used by 0x00431E50 and 0x00434AF0)
     Fesl::FeslUnknown_0041CD10 unkF8; // +0x0F8
-    // +0x104: begin/end/capacity, overflow allocator, pool begin, then 0x280 bytes of inline storage; the buffer
-    // carries no alignment slack, so the element type is byte-aligned. Only the constructor and destructor touch it.
-    eastl::fixed_vector<char, 0x280, true, Fesl::FeslUnknown_0041CE70> unk104;
+    // 0x50-byte deferred call record: 0x00428900 points data at payload and calls callback with the record.
+    struct DeferredCall
+    {
+        unsigned unk00[6];
+        void *data;                              // +0x18
+        unsigned payload[12];                    // +0x1C
+        void(__cdecl *callback)(DeferredCall *); // +0x4C
+    };
+    // +0x104: begin/end/capacity, overflow allocator, pool begin, then eight inline records.
+    eastl::fixed_vector<DeferredCall, 8, true, Fesl::FeslUnknown_0041CE70> unk104;
     Registrations registrations; // +0x398, with its sentinel at +0x39C
     int unk760;
 };
