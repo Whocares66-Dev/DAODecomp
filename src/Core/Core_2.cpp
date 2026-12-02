@@ -1,26 +1,8 @@
 #include <vector>
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
-
-namespace Physics
-{
-struct Contact
-{
-    int unk[8];
-    Contact(const Contact &)
-    {
-    }
-    Contact()
-    {
-    }
-};
-} // namespace Physics
-
-class Core
-{
-  public:
-    template <class T> void VectorClear(bool release);
-};
+#include "Physics/Contact.h"
+#include "SwapRemoveList.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

@@ -6,6 +6,7 @@ extern unsigned int DAT_00c355f8;
 struct Core
 {
     template <class T> unsigned int VectorIndexOf(T *value);
+    template <class T> void VectorClear(bool release); // 0x0046DBD0 (<Physics::Contact>)
     int unk0;
     unsigned int *first;
     unsigned int *last;

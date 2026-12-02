@@ -13,6 +13,14 @@ class Contact
     void *ownerB;                    // +0x04
     float pointX, pointY, pointZ;    // +0x08
     float normalX, normalY, normalZ; // +0x14
+    Contact()
+    {
+    }
+    Contact(const Contact &o)
+        : ownerA(o.ownerA), ownerB(o.ownerB), pointX(o.pointX), pointY(o.pointY), pointZ(o.pointZ),
+          normalX(o.normalX), normalY(o.normalY), normalZ(o.normalZ)
+    {
+    }
     static Contact s_empty;
 };
 } // namespace Physics
