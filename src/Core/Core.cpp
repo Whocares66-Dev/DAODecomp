@@ -90,7 +90,7 @@ template void ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt(unsigned 
 
 #include "Core/PointerArray.h"
 
-class Owner
+class PointerArrayHolder
 {
   public:
     int unk0;
@@ -99,7 +99,7 @@ class Owner
 };
 
 // FUNCTION: 0x00A56370
-void Owner::Forward()
+void PointerArrayHolder::Forward()
 {
     arr.Free();
 }
