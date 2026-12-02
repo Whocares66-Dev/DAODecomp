@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 
-extern void *PTR_DAT_00C1A930[];
+extern const char *PTR_DAT_00C1A930[139];
 
 struct RefThing
 {
@@ -164,7 +164,7 @@ class GASValue
 
 // From src/ThirdParty_Scaleform/0x009B5C70_FUN_009B5C70.cpp
 // FUNCTION: 0x009B5C70
-void *FUN_009B5C70(int index)
+const char *FUN_009B5C70(int index)
 {
     return PTR_DAT_00C1A930[index];
 }

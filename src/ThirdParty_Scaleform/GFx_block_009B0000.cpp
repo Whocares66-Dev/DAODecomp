@@ -6,9 +6,6 @@
 #include <string.h>
 #include <stddef.h>
 
-extern double DAT_00B50E7C;
-extern const double DAT_00B50E74;
-
 class ScaleformWrapper
 {
   public:
@@ -80,5 +77,3 @@ int FUN_009B2E20(double value, int param1, int param2);
 template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
 
 extern GFxRandom::Generator DAT_00C3FBE4;
-
-double DAT_00B50E7C;

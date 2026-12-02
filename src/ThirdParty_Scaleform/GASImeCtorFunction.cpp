@@ -102,3 +102,13 @@ const GASNameFunction GASImeCtorFunction::StaticFunctionTable[] = {
     {"setConversionMode", &GASImeCtorFunction::setConversionMode},
     {"setEnabled", &GASImeCtorFunction::setEnabled},
     {0, 0}};
+
+const GASNameNumber GASImeCtorFunction::ConversionModes[] = {{"ALPHANUMERIC_FULL", 0},
+                                                             {"ALPHANUMERIC_HALF", 1},
+                                                             {"CHINESE", 2},
+                                                             {"JAPANESE_HIRAGANA", 4},
+                                                             {"JAPANESE_KATAKANA_FULL", 8},
+                                                             {"JAPANESE_KATAKANA_HALF", 22},
+                                                             {"KOREAN", 50},
+                                                             {"UNKNOWN", 100},
+                                                             {0, 0}};

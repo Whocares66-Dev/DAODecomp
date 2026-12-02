@@ -564,3 +564,6 @@ const GASNameFunction DAT_00B518D0[] = {{"concat", &GASArrayProto::concat},     
                                         {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
                                         {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
                                         {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
+
+const GASNameNumber DAT_00B518A0[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
+                                      {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};
