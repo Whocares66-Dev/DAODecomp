@@ -1144,6 +1144,24 @@ bool GFxEditTextCharacter::OnButtonEvent(const GFxEventId &id)
     return false;
 }
 
+// FUNCTION: 0x0092C6C0
+GFxASCharacter::GeomDataType &GFxEditTextCharacter::UpdateAndGetGeomData(GeomDataType &geomData, bool force)
+{
+    GetGeomData(geomData);
+    if (force || (Flags & Flags_NeedUpdateGeomData))
+    {
+        GRectF viewRect = pDocument->GetViewRect();
+        Matrix m = GetMatrix();
+        Double x = m.M_[0][1] * viewRect.Top + m.M_[0][0] * viewRect.Left + m.M_[0][2];
+        Double y = m.M_[1][1] * viewRect.Top + m.M_[1][0] * viewRect.Left + m.M_[1][2];
+        geomData.X = int((x > 0) ? x + 0.5 : x - 0.5);
+        geomData.Y = int((y > 0) ? y + 0.5 : y - 0.5);
+        SetGeomData(geomData);
+        Flags &= ~Flags_NeedUpdateGeomData;
+    }
+    return geomData;
+}
+
 // FUNCTION: 0x0092C050
 GRectF GFxEditTextCharacter::GetBounds(const Matrix &t) const
 {
