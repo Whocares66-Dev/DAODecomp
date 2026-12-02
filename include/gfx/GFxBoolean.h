@@ -50,10 +50,7 @@ class GASBooleanCtorFunction : public GASCFunctionObject
   public:
     GASBooleanCtorFunction(GASStringContext *psc);
 
-    virtual GASObject *CreateNewObject(GASStringContext *) const
-    {
-        return new GASBooleanObject();
-    }
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B9800
 
     static void GlobalCtor(const GASFnCall &fn);
     static GASFunctionRef Register(GASGlobalContext *gc);

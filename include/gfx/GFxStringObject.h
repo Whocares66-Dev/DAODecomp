@@ -87,7 +87,7 @@ class GASStringCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B5AB0
     GASStringCtorFunction(GASStringContext *psc);
 
-    virtual GASObject *CreateNewObject(GASStringContext *psc) const;
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B5700
 
     static void GlobalCtor(const GASFnCall &fn);
 };

@@ -113,20 +113,6 @@ struct GASBitmapData;
 struct GASEnvironment;
 // Searches the prototype's entries for a matching object.
 
-// From src/ThirdParty_Scaleform/0x009A4CD0_FUN_009A4CD0.cpp
-// FUNCTION: 0x009A4CD0
-GASAsBroadcaster *GASAsBroadcasterCtorFunction::vfunction13(int arg)
-{
-    GASAsBroadcaster *p = (GASAsBroadcaster *)GMemory::Alloc(0x3c);
-    if (p != 0)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASAsBroadcaster(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009A54E0_FUN_009A54E0.cpp
 // FUNCTION: 0x009A54E0
 template <> bool GASPrototype<GASBitmapData, GASEnvironment>::FUN_009A54E0(void *a, GASPrototype *b)

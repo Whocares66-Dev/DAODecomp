@@ -21,3 +21,9 @@ GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *context) : GASCFu
         object->SetMemberRaw(context, context->CreateConstString(DAT_00B50E9C[i].Name), value, flags);
     }
 }
+
+// FUNCTION: 0x009B3810
+GASObject *GASNumberCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASNumberObject(penv);
+}

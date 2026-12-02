@@ -471,3 +471,9 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009B6690 std::garray<GASArraySortFunctor>::resize_impl
 // FUNCTION: 0x009B6DE0 std::garray_base<GASString,std::garray_cc<GASString> >::push_back
+
+// FUNCTION: 0x009B8F80
+GASObject *GASArrayCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASArrayObject(penv);
+}

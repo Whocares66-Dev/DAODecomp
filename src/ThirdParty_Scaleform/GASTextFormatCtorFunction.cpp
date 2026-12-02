@@ -5,3 +5,9 @@
 GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
 {
 }
+
+// FUNCTION: 0x009A3F70
+GASObject *GASTextFormatCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFormatObject(penv);
+}

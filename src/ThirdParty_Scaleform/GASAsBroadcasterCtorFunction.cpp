@@ -13,3 +13,9 @@ GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *con
         object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
     }
 }
+
+// FUNCTION: 0x009A4CD0
+GASObject *GASAsBroadcasterCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASAsBroadcaster(penv);
+}

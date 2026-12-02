@@ -40,3 +40,9 @@ GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Boolean), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009B9800
+GASObject *GASBooleanCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASBooleanObject(penv);
+}

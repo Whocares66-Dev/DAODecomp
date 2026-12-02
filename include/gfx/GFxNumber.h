@@ -159,10 +159,7 @@ class GASNumberCtorFunction : public GASCFunctionObject
   public:
     GASNumberCtorFunction(GASStringContext *psc);
 
-    virtual GASObject *CreateNewObject(GASStringContext *) const
-    {
-        return new GASNumberObject();
-    }
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B3810
 
     static void GlobalCtor(const GASFnCall &fn);
 };

@@ -198,6 +198,8 @@ class GASArrayCtorFunction : public GASCFunctionObject
     static void GlobalCtor(const GASFnCall &fn); // 0x009B8740
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009B8FB0
+
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B8F80
 };
 
 #endif

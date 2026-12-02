@@ -145,20 +145,6 @@ int FUN_00985740(const char *, const char *, int);
 // Applies none or underline styling to each object according to the supplied
 // entry.
 
-// From src/ThirdParty_Scaleform/0x009A8440_FUN_009A8440.cpp
-// FUNCTION: 0x009A8440
-GASRectangleObject *GASRectangleCtorFunction::vfunction13(int arg)
-{
-    GASRectangleObject *p = (GASRectangleObject *)GMemory::Alloc(0x30);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASRectangleObject(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009A8AC0_FUN_009A8AC0.cpp
 // FUNCTION: 0x009A8AC0
 Token *__fastcall FUN_009A8AC0(State *s, void *, Token *__restrict out)

@@ -60,19 +60,6 @@ struct GASTextFormatObject
     GASTextFormatObject(int arg) throw();
 };
 
-// FUNCTION: 0x009A3F70
-void *GASTextFormatCtorFunction::vfunction13(int arg)
-{
-    GASTextFormatObject *p = (GASTextFormatObject *)GMemory::Alloc(0x88);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASTextFormatObject(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009A5DC0_FUN_009A5DC0.cpp
 struct Obj;
 struct Ops
@@ -330,19 +317,6 @@ struct GASStyleSheetCtorFunction
     GASStyleSheetCtorFunction(int) throw();
     GASStyleSheetObject *vfunction13(int value);
 };
-
-// FUNCTION: 0x009AE560
-GASStyleSheetObject *GASStyleSheetCtorFunction::vfunction13(int value)
-{
-    GASStyleSheetObject *p = (GASStyleSheetObject *)GMemory::Alloc(0x34);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASStyleSheetObject(value);
-    }
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x009AE590_FUN_009AE590.cpp
 struct Object_9AE590;

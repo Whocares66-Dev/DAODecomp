@@ -13,3 +13,11 @@ GASStringCtorFunction::GASStringCtorFunction(GASStringContext *context) : GASCFu
         object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
     }
 }
+
+// FUNCTION: 0x009B5700
+GASObject *GASStringCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    GASStringObject *pobj = new GASStringObject(penv);
+    pobj->SetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_length), GASValue(GASValue::UNSET));
+    return pobj;
+}

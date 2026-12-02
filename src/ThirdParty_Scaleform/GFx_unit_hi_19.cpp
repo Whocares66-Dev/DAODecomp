@@ -123,19 +123,6 @@ struct GASArrayCtorFunction
 {
     GASArrayObject *vfunction13(int value);
 };
-// From src/ThirdParty_Scaleform/0x009B8F80_FUN_009B8F80.cpp
-// FUNCTION: 0x009B8F80
-GASArrayObject *GASArrayCtorFunction::vfunction13(int value)
-{
-    GASArrayObject *p = (GASArrayObject *)GMemory::Alloc(0x48);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASArrayObject(value);
-    }
-    return 0;
-}
 
 #include <new>
 struct GASBooleanObject
@@ -149,19 +136,6 @@ struct GASBooleanCtorFunction
 {
     GASBooleanObject *vfunction13(int arg);
 };
-// From src/ThirdParty_Scaleform/0x009B9800_FUN_009B9800.cpp
-// FUNCTION: 0x009B9800
-GASBooleanObject *GASBooleanCtorFunction::vfunction13(int arg)
-{
-    GASBooleanObject *p = (GASBooleanObject *)GMemory::Alloc(0x34);
-    if (p != 0)
-    {
-        p->unk04 = 0x56471e89;
-        p->unk08 = 0x9fe1234a;
-        return new (p) GASBooleanObject(arg);
-    }
-    return 0;
-}
 
 #include <math.h>
 __forceinline float Extremum(float start, float control, float end)
