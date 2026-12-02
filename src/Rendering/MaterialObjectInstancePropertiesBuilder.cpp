@@ -1,21 +1,8 @@
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 
-namespace Graphics
-{
-class MaterialObject
-{
-  public:
-    MaterialObject(void *resource_context, int most_derived);
-    int pad[0x158 / 4];
-};
-} // namespace Graphics
+#include "Graphics/MaterialObject.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-namespace Graphics
-{
-class MaterialObject;
-}
 
 namespace GraphicsStructures
 {
@@ -52,7 +39,7 @@ static __forceinline void *MakeMaterial(void *p)
     if (p == 0)
         materialObject = 0;
     else
-        materialObject = new Graphics::MaterialObject(p, 1);
+        materialObject = new Graphics::MaterialObject(p);
     return materialObject;
 }
 // From
