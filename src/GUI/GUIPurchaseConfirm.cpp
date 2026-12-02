@@ -20,11 +20,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 Messages::ClassInfo GUI::GUIPurchaseConfirm::s_classInfo = {-1, 0};
 
-// FUNCTION: 0x00724610
-GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
-{
-}
-
 // FUNCTION: 0x00724980
 Messages::ClassInfo *GUI::GUIPurchaseConfirm::GetClassInfo()
 {

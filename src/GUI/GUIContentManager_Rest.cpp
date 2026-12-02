@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00723540..0x00724630 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUIContentManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
@@ -23,11 +26,10 @@
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
 
-Messages::ClassInfo GUI::GUIContentManager::s_classInfo = {-1, 0};
-
 namespace Messages
 {
 bool Send(void *message, void *receiver);
+
 }
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -36,27 +38,21 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
 
-// FUNCTION: 0x004A9570
-bool GUI::GUIContentManager::OpenRedeemCodePage()
-{
-    ECBase::ECString url(*LocString(0x5b996).GetText());
-    ECBase::ECString token(L"");
-    if (EclipseGame::Get())
-    {
-        token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
-    }
-    if (token.size() != 0)
-    {
-        url.append(ECBase::ECString(L"?token=") + token);
-    }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
-    return true;
-}
+#include "GUI/GUIPurchaseConfirm.h"
+#include "CancelPurchaseMessage.h"
+#include "ConfirmPurchaseMessage.h"
+#include "IGUISystem.h"
+#include "OfferManager.h"
+#include <string.h>
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
+
 class PRCInstalledContent;
+
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
+
 static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
 {
     if (!(n < a->InlineSize()))
@@ -65,6 +61,7 @@ static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n
     _ReadWriteBarrier();
     return *slot;
 }
+
 static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
 {
     if (!(n < a->InlineSize()))
@@ -72,21 +69,6 @@ static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigne
     if (n < a->InlineSize())
         return ContentAt(a, n);
     return ContentArray::s_default;
-}
-
-// FUNCTION: 0x004AAA40
-unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
-{
-    unsigned result = 0;
-    ContentArray *a = (ContentArray *)((Stub *)((char *)this + 0x88))->GetAddress_0xC();
-    if (index < a->InlineSize())
-    {
-        if (index < a->InlineSize())
-            result = (unsigned)ContentIndex(a, index);
-        else
-            result = (unsigned)ContentArray::s_default;
-    }
-    return result;
 }
 
 // FUNCTION: 0x00723540
@@ -433,6 +415,7 @@ void GUI::GUIContentManager::RegisterMessageHandlers()
 }
 
 #pragma warning(disable : 4716)
+
 // FUNCTION: 0x00723EF0
 int GUI::GUIContentManager::RegisterClass()
 {
@@ -456,4 +439,39 @@ GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"P
     MessageFactoryRegistry::Get()->RegisterText<AddInStatusMessage>(L"AddInStatusMessage");
     MessageFactoryRegistry::Get()->RegisterText<GoToRedeemCodeMessage>(L"GoToRedeemCodeMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUIPRCDialogResultMessage>(L"GUIPRCDialogResultMessage");
+}
+
+// FUNCTION: 0x00724610
+GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
+{
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, ConfirmPurchaseMessage,
+                                                        &GUI::GUIPurchaseConfirm::HandleMessage>
+    ConfirmPurchaseHandler;
+
+template <> inline ConfirmPurchaseHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const ConfirmPurchaseMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage,
+                                                        &GUI::GUIPurchaseConfirm::HandleMessage>
+    CancelPurchaseHandler;
+
+template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const CancelPurchaseMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage;
+}
+
+// The executable leaves eax as is when already registered and otherwise
+// tail-calls the handlers.
+#pragma warning(push)
+#pragma warning(pop)
+
+static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
+{
+    SmartData::TokenManager::Get()->RegisterToken(name, scene);
 }
