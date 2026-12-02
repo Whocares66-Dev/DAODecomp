@@ -8,6 +8,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
+ECBase::ECString SmartData::TokenManager::s_name(L"TokenManager");
+
 SmartData::TokenManager *g_tokenManager;
 
 template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);

@@ -4838,4 +4838,14 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
 }
 
 CursorTarget GameModeExplore::g_abilityTargeting;
+SmartData::Attribute<int> GameModeExplore::s_guiTargetedPlayer(0);
+SmartData::Attribute<float> GameModeExplore::s_targetRadius(40.0f);
 ECBase::ECDynArray<unsigned int> GameModeExplore::s_dragSelection(0);
+SmartData::Attribute<int> GameModeExplore::s_crossHairPosX(-90);
+SmartData::Attribute<int> GameModeExplore::s_crossHairPosY(-90);
+SmartData::Attribute<int> GameModeExplore::s_pendingTargetId(-1);
+SmartData::Attribute<float> GameModeExplore::s_cameraPositionX(0.0f);
+SmartData::Attribute<float> GameModeExplore::s_cameraPositionY(0.0f);
+SmartData::Attribute<float> GameModeExplore::s_cameraOrientationY(0.0f);
+SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionX(0.0f);
+SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionY(0.0f);
