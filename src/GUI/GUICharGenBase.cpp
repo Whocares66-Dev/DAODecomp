@@ -43,19 +43,19 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, Cha
 template <> inline ResetHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUICharGenBase::*Callback)(const ResetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage_ResetMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
 
 template <> inline CharGenEndHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUICharGenBase::*Callback)(const CharGenEndMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage_CharGenEndMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
 
 template <> inline AbilityHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUICharGenBase::*Callback)(const CharGenAssignAbilityMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
 
 template <class MessageType, class Guard> static __forceinline void LinkGameMessageClass(Guard &guard)
@@ -111,14 +111,14 @@ SmartData::SmartObject *GUICharGenBase::Clone()
 }
 
 // FUNCTION: 0x007FC540
-bool GUICharGenBase::HandleMessage_ResetMessage(const ResetMessage &)
+bool GUICharGenBase::HandleMessage(const ResetMessage &)
 {
     g_clientExoApp->NewSaveGame();
     return true;
 }
 
 // FUNCTION: 0x007FCD90
-bool GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage &message)
+bool GUICharGenBase::HandleMessage(const CharGenAssignAttributeMessage &message)
 {
     CCModule *module = g_clientExoApp->GetModule();
     ObjectId creator = module->CGameObject_data.Get();
@@ -133,7 +133,7 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage(const CharGenAs
 }
 
 // FUNCTION: 0x007FCE60
-bool GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage(const CharGenAssignAbilityMessage &message)
+bool GUICharGenBase::HandleMessage(const CharGenAssignAbilityMessage &message)
 {
     if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
     {
@@ -152,7 +152,7 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage(const CharGenAssi
 }
 
 // FUNCTION: 0x007FCF60
-bool GUICharGenBase::HandleMessage_AutoLevelUpMessage(const AutoLevelUpMessage &message)
+bool GUICharGenBase::HandleMessage(const AutoLevelUpMessage &message)
 {
     CCModule *module = g_clientExoApp->GetModule();
     ObjectId creator = module->CGameObject_data.Get();
@@ -244,7 +244,7 @@ static __forceinline void ClearCreature(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x007FCA90
-bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessage &message)
+bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
 {
     CCModule *mod = g_clientExoApp->GetModule();
     if (mod != 0)

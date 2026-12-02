@@ -13,8 +13,13 @@ template <class A> class IndexedPointerMemberLookup
     int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
 };
 
-// A pointer-valued attribute delegates lookup to the pointed-to collection.
-template <class A> class IndexedPointerMemberLookup<A *> : public IndexedPointerMemberLookup<A>
+// A pointer-valued attribute (Attribute<Backpack *, IndexedPointerMemberLookup>):
+// the same lookup over the pointed-to collection. Its own class, no base: the
+// exe's RTTI has IndexedPointerMemberLookup<Backpack *> and no
+// IndexedPointerMemberLookup<Backpack> (0x0073F870 GetMemberName).
+template <class A> class IndexedPointerMemberLookup<A *>
 {
+  public:
+    void *GetMemberName(A *object, unsigned int index);
 };
 } // namespace SmartData

@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <math.h>
 
-extern ECSpeedTreeAllocator g_speedTreeAllocator;
+ECSpeedTreeAllocator g_speedTreeAllocator;
 extern Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 extern unsigned char g_captureMovie;

@@ -32,7 +32,7 @@ class AbilityInstance : public SmartData::SmartObject
     SmartData::Attribute<unsigned int> error;                                        // +0x88
     SmartData::Attribute<int> isWarning;                                             // +0x98
     SmartData::Attribute<unsigned int> warning;                                      // +0xA8
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> sourceItem;  // +0xB8
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> sourceItem;             // +0xB8
     SmartData::Attribute<ECBase::ECString> sourceItemTag;                            // +0xC8
     SmartData::Attribute<ECBase::ECString> sourceItemName;                           // +0xF0
     SmartData::Attribute<ECBase::ECString> refTemplate;                              // +0x118

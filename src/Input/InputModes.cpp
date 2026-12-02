@@ -44,10 +44,11 @@ int InputModeGroup::BarsInput(unsigned int *key)
 // InputModes::GroupAt).
 // FUNCTION: 0x0088ECA0 std::_Tree<std::_Tmap_traits<ECBase::ECString,InputModeGroup>>::find
 // FUNCTION: 0x008909D0 std::map<ECBase::ECString,InputModeGroup>::operator[]
-template class std::map<ECBase::ECString, InputModeGroup>;
-template class std::_Tree<
-    std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
-                      std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >;
+typedef std::_Tree<std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
+                                     std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >
+    GroupTree;
+template GroupTree::iterator GroupTree::find(const ECBase::ECString &);
+template InputModeGroup &std::map<ECBase::ECString, InputModeGroup>::operator[](const ECBase::ECString &);
 
 // From src/Input/0x0088EDE0_InputModes_AllowsInput.cpp
 // FUNCTION: 0x0088EDE0

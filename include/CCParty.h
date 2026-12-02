@@ -225,28 +225,28 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                          SmartData::IndexedMemberLookup>
         summonSelected; // +0x11C
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
-                         ObjectIDArrayMemberLookup> unk138;                           // +0x138
-    SmartData::Attribute<int> selectableMemberCount;                                  // +0x154
-    SmartData::Attribute<int> selectedCount;                                          // +0x164
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> selectedChar; // +0x174
-    ECBase::ECDynArray<unsigned int> selectedIds;                                     // +0x184
+                         ObjectIDArrayMemberLookup> unk138;                // +0x138
+    SmartData::Attribute<int> selectableMemberCount;                       // +0x154
+    SmartData::Attribute<int> selectedCount;                               // +0x164
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> selectedChar; // +0x174
+    ECBase::ECDynArray<unsigned int> selectedIds;                          // +0x184
     SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
                          SmartData::IndexedPointerMemberLookup>
-        selectedCreatures;                                                      // +0x194
-    SmartData::Attribute<unsigned int> maxMembers;                              // +0x1B0
-    SmartData::Attribute<int> survivalSkill;                                    // +0x1C0
-    SmartData::Attribute<bool> capturedOnDeath;                                 // +0x1D0
-    int owningPlayerId;                                                         // +0x1E0
-    int joinGroupId;                                                            // +0x1E4
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> leader; // +0x1E8
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> hero;   // +0x1F8
-    unsigned int controlledIdAcrossLoad;                                        // +0x208
-    Inventory *inventory;                                                       // +0x20C
-    PlotManager *plotManager;                                                   // +0x210
-    ECBase::ECDynArray<PartyMemberRecord *> memberRecords;                      // +0x214
-    float followAccumulator;                                                    // +0x224
-    float sideFlipTimer;                                                        // +0x228
-    PartyFollow *partyFollow;                                                   // +0x22C
+        selectedCreatures;                                           // +0x194
+    SmartData::Attribute<unsigned int> maxMembers;                   // +0x1B0
+    SmartData::Attribute<int> survivalSkill;                         // +0x1C0
+    SmartData::Attribute<bool> capturedOnDeath;                      // +0x1D0
+    int owningPlayerId;                                              // +0x1E0
+    int joinGroupId;                                                 // +0x1E4
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> leader; // +0x1E8
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> hero;   // +0x1F8
+    unsigned int controlledIdAcrossLoad;                             // +0x208
+    Inventory *inventory;                                            // +0x20C
+    PlotManager *plotManager;                                        // +0x210
+    ECBase::ECDynArray<PartyMemberRecord *> memberRecords;           // +0x214
+    float followAccumulator;                                         // +0x224
+    float sideFlipTimer;                                             // +0x228
+    PartyFollow *partyFollow;                                        // +0x22C
     unsigned char unk230[0x4];
     ECBase::ECDynArray<unsigned int> activePartyIds; // +0x234
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,

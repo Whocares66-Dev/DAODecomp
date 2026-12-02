@@ -112,7 +112,7 @@ __forceinline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
     return sb->ForScript_GetLocalInt((const ScriptVariableKey *)key);
 }
 
-__forceinline SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
+__forceinline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
 {
     return &party->leader;
 }

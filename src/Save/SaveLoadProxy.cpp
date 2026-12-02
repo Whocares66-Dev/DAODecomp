@@ -154,7 +154,7 @@ unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
 
 // From src/Save/0x006CB370_SaveLoadProxy_HandleMessage_SaveKeyFrameMessage.cpp
 // FUNCTION: 0x006CB370
-bool SaveLoadProxy::HandleMessage_SaveKeyFrameMessage(const SaveKeyFrameMessage &)
+bool SaveLoadProxy::HandleMessage(const SaveKeyFrameMessage &)
 {
     keyFrameSeconds = 0;
     return true;
@@ -268,7 +268,7 @@ void SaveLoadProxy::SetFlag_0x170(bool value)
 // From
 // src/Save/0x006CBAC0_SaveLoadProxy_HandleMessage_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x006CBAC0
-bool SaveLoadProxy::HandleMessage_LoadExternalSaveMessage(const LoadExternalSaveMessage &message)
+bool SaveLoadProxy::HandleMessage(const LoadExternalSaveMessage &message)
 {
     if (CanSaveOrLoad())
     {
@@ -286,7 +286,7 @@ bool SaveLoadProxy::HandleMessage_LoadExternalSaveMessage(const LoadExternalSave
 void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage,
-                                                            &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage>
+                                                            &SaveLoadProxy::HandleMessage>
         Handler;
     Handler *h = (Handler *)::operator new(0x10);
     if (h != 0)
@@ -297,8 +297,7 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
             void *fn;
             int adj;
         } v;
-        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage &) =
-            &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
+        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage &) = &SaveLoadProxy::HandleMessage;
         v.fn = *(void **)&pm;
         v.adj = 0;
         *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
@@ -1006,7 +1005,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
 // From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
-bool SaveLoadProxy::HandleMessage_RefreshHeroesMessage(const RefreshHeroesMessage &)
+bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
 {
     RefreshHeroes(false);
     return true;
@@ -1015,7 +1014,7 @@ bool SaveLoadProxy::HandleMessage_RefreshHeroesMessage(const RefreshHeroesMessag
 // From
 // src/Save/0x006D08A0_SaveLoadProxy_HandleMessage_RefreshHeroesForImportMessage.cpp
 // FUNCTION: 0x006D08A0
-bool SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage(const RefreshHeroesForImportMessage &message)
+bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
 {
     RefreshHeroes(true);
     ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
@@ -1038,7 +1037,7 @@ __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 
 // From src/Save/0x006D0900_SaveLoadProxy_HandleMessage_DeleteHeroMessage.cpp
 // FUNCTION: 0x006D0900
-bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage &message)
+bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
 {
     ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
     if (message.field_0x4 < (int)list->InlineSize())
@@ -1279,14 +1278,14 @@ extern int DAT_00c1d264;
 void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage,
-                                                            &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage>
+                                                            &SaveLoadProxy::HandleMessage>
         Handler_0x006D14B0;
     Handler_0x006D14B0 *h = (Handler_0x006D14B0 *)::operator new(0x10);
     if (h != 0)
     {
         h->Handler_0x006D14B0::MemberFunctionMessageHandler();
         typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesForImportMessage &);
-        Method pm = &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage;
+        Method pm = &SaveLoadProxy::HandleMessage;
         *reinterpret_cast<Method *>(&h->handlerFn) = pm;
     }
     else
@@ -1314,7 +1313,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHer
 typedef bool (SaveLoadProxy::*DeleteHeroMethod)(const DeleteHeroMessage &);
 template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
 {
-    DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage_DeleteHeroMessage;
+    DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage;
     *reinterpret_cast<DeleteHeroMethod *>(&handlerFn) = fn;
 }
 
@@ -1347,7 +1346,7 @@ void SaveLoadProxy::ChooseHeroAndRefreshSaves()
 
 // From src/Save/0x006D15E0_SaveLoadProxy_HandleMessage_ResumeGameMessage.cpp
 // FUNCTION: 0x006D15E0
-bool SaveLoadProxy::HandleMessage_ResumeGameMessage(const ResumeGameMessage &message)
+bool SaveLoadProxy::HandleMessage(const ResumeGameMessage &message)
 {
     if (CanSaveOrLoad())
     {
@@ -1371,7 +1370,7 @@ bool SaveLoadProxy::HandleMessage_ResumeGameMessage(const ResumeGameMessage &mes
 // From
 // src/Save/0x006D16B0_SaveLoadProxy_HandleMessage_DeleteSaveGameMessage.cpp
 // FUNCTION: 0x006D16B0
-bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMessage &message)
+bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
 {
     if (message.field4 >= 0)
     {
@@ -1389,7 +1388,7 @@ bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMess
 
 // From src/Save/0x006D1790_SaveLoadProxy_HandleMessage_SelectHeroMessage.cpp
 // FUNCTION: 0x006D1790
-bool SaveLoadProxy::HandleMessage_SelectHeroMessage(const SelectHeroMessage &msg)
+bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
 {
     int idx = msg.heroIndex;
     if (idx >= 0)
@@ -1501,7 +1500,7 @@ void SaveLoadProxy::SetMode(int value)
 void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, ResumeGameMessage,
-                                                            &SaveLoadProxy::HandleMessage_ResumeGameMessage>
+                                                            &SaveLoadProxy::HandleMessage>
         Handler_0x006D1AC0;
     Handler_0x006D1AC0 *h = (Handler_0x006D1AC0 *)::operator new(0x10);
     if (h != 0)
@@ -1512,7 +1511,7 @@ void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
             void *fn;
             int adj;
         } v;
-        bool (SaveLoadProxy::*pm)(const ResumeGameMessage &) = &SaveLoadProxy::HandleMessage_ResumeGameMessage;
+        bool (SaveLoadProxy::*pm)(const ResumeGameMessage &) = &SaveLoadProxy::HandleMessage;
         v.fn = *(void **)&pm;
         v.adj = 0;
         *reinterpret_cast<Target *>(&h->handlerFn) = v;
@@ -1549,7 +1548,7 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
     {
         h->Handler_0x006D1B40::MemberFunctionMessageHandler();
         typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage &);
-        Method pm = &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage;
+        Method pm = &SaveLoadProxy::HandleMessage;
         *reinterpret_cast<Method *>(&h->handlerFn) = pm;
     }
     else
@@ -1576,7 +1575,7 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
 void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage,
-                                                            &SaveLoadProxy::HandleMessage_SelectHeroMessage>
+                                                            &SaveLoadProxy::HandleMessage>
         Handler_0x006D1BC0;
     Handler_0x006D1BC0 *h = (Handler_0x006D1BC0 *)::operator new(0x10);
     if (h != 0)
@@ -1587,7 +1586,7 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
             void *fn;
             int adj;
         } v;
-        bool (SaveLoadProxy::*pm)(const SelectHeroMessage &) = &SaveLoadProxy::HandleMessage_SelectHeroMessage;
+        bool (SaveLoadProxy::*pm)(const SelectHeroMessage &) = &SaveLoadProxy::HandleMessage;
         v.fn = *(void **)&pm;
         v.adj = 0;
         *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
@@ -1614,7 +1613,7 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
 // From
 // src/Save/0x006D1C40_SaveLoadProxy_HandleMessage_SetSaveLoadModeMessage.cpp
 // FUNCTION: 0x006D1C40
-bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMessage &message)
+bool SaveLoadProxy::HandleMessage(const SetSaveLoadModeMessage &message)
 {
     SetMode(message.saveLoadMode);
     return true;
@@ -1622,7 +1621,7 @@ bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMe
 
 // From src/Save/0x006D1C60_SaveLoadProxy_HandleMessage_SaveGameMessage.cpp
 // FUNCTION: 0x006D1C60
-bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message)
+bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
 {
     volatile bool done = false;
     int kind = message.saveField8;
@@ -1681,7 +1680,7 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message
 
 // From src/Save/0x006D1E60_SaveLoadProxy_HandleMessage_LoadGameMessage.cpp
 // FUNCTION: 0x006D1E60
-bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message)
+bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
 {
     if (CanSaveOrLoad())
     {
@@ -1696,7 +1695,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
         {
             if (value == -1)
             {
-                HandleMessage_ResumeGameMessage(ResumeGameMessage());
+                HandleMessage(ResumeGameMessage());
                 return true;
             }
             goto type2;
@@ -1756,7 +1755,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
 void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage,
-                                                            &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage>
+                                                            &SaveLoadProxy::HandleMessage>
         Handler_0x006D2000;
     Handler_0x006D2000 *h = (Handler_0x006D2000 *)::operator new(0x10);
     if (h != 0)
@@ -1768,8 +1767,7 @@ void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
             void *fn;
             int adj;
         } v;
-        bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage &) =
-            &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage;
+        bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage &) = &SaveLoadProxy::HandleMessage;
         v.fn = *(void **)&pm;
         v.adj = 0;
         *(TargetValue *)&h->handlerFn = v;
@@ -1804,7 +1802,7 @@ void SaveLoadProxy::RegisterHandler_SaveGameMessage()
     if (h)
     {
         h->Handler::MemberFunctionMessageHandler();
-        bool (SaveLoadProxy::*callback)(const SaveGameMessage &) = &SaveLoadProxy::HandleMessage_SaveGameMessage;
+        bool (SaveLoadProxy::*callback)(const SaveGameMessage &) = &SaveLoadProxy::HandleMessage;
         memcpy(&h->handlerFn, &callback, sizeof(callback));
     }
     else
@@ -1836,7 +1834,7 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage()
     if (h)
     {
         h->Handler::MemberFunctionMessageHandler();
-        bool (SaveLoadProxy::*callback)(const LoadGameMessage &) = &SaveLoadProxy::HandleMessage_LoadGameMessage;
+        bool (SaveLoadProxy::*callback)(const LoadGameMessage &) = &SaveLoadProxy::HandleMessage;
         memcpy(&h->handlerFn, &callback, sizeof(callback));
     }
     else

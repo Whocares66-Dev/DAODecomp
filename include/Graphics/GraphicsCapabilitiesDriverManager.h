@@ -14,8 +14,10 @@ namespace Graphics
 class GraphicsCapabilitiesDriverManager
 {
   public:
-    virtual ~GraphicsCapabilitiesDriverManager(); // slot 0, 0x00865210
-    virtual bool vf04() = 0;                      // slot 1 (the library leaves it unnamed)
+    virtual ~GraphicsCapabilitiesDriverManager() // slot 0: the scalar deleting destructor 0x00865210
+    {
+    }
+    virtual bool vf04() = 0; // slot 1 (the library leaves it unnamed)
 };
 typedef char GraphicsCapabilitiesDriverManager_size[sizeof(GraphicsCapabilitiesDriverManager) == 4 ? 1 : -1];
 } // namespace Graphics

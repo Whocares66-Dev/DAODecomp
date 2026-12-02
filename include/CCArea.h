@@ -247,11 +247,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject *source, int typeMask, int count, ECBase::ECString *tag,
                                                        int type, int filter, int a, int b, int c);
     ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3 *position, int typeMask, int count);
-    // 0x0067A370: fld [msg+4] / fstp [this+0x574]. The message class: the
-    // library's handler
-    // MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,...>
-    // (vftable 0x00B0DA94).
-    bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage *msg);
+    // fld [msg+4] / fstp [this+0x574]; registered as
+    // MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>
+    // (vftable 0x00B0DA94, RTTI)
+    bool HandleMessage(const OnMinimapScaleChangedMessage &msg); // 0x0067A370
     bool ImportanceFilterMatches(int importance, int areaMinImportance,
                                  int mode); // 0x0067A170
     bool IsChunkedLayout();                 // 0x0067B4D0

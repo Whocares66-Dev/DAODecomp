@@ -1191,7 +1191,7 @@ void GUI::GUIPaperdoll::RefreshSourceCreature()
 // FUNCTION: 0x007B8880
 bool GUI::GUIPaperdoll::HandleMessage_EquipmentChangedMessage(void *msg)
 {
-    typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
     int owned = 0;

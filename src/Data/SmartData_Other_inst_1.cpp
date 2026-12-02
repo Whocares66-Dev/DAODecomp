@@ -81,7 +81,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::Ge
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));
 
 // FUNCTION: 0x005D6400
-template <> void *SmartData::ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
+template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     ((ECBase::ECString *)&s_name)->IntToWide(index);
@@ -361,7 +361,8 @@ bool operator==(ShortAttribute &a, ShortAttribute &b)
 class Equipment;
 
 // FUNCTION: 0x006A46A0
-template <> void *SmartData::IndexedPointerMemberLookup<Equipment>::GetMemberName(Equipment *array, unsigned int index)
+template <>
+void *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Equipment *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -373,7 +374,8 @@ template <> void *SmartData::IndexedPointerMemberLookup<Equipment>::GetMemberNam
 class Inventory;
 
 // FUNCTION: 0x006A4770
-template <> void *SmartData::IndexedPointerMemberLookup<Inventory>::GetMemberName(Inventory *array, unsigned int index)
+template <>
+void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventory *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

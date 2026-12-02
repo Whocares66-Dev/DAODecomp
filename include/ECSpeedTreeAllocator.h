@@ -11,13 +11,22 @@
 // Size 4: the one object is the global g_speedTreeAllocator at 0x00BF7460
 // (.data, holds the vftable pointer, a data word the library names), and the
 // next symbol, the typeinfo of CSpeedTreeAllocator, starts at 0x00BF7464; no
-// constructor or member access exists, so no member is declared.
+// constructor or member access exists, so no member is declared. Its atexit
+// destructor (0x00AD5D40) stores the base's vftable. Both methods are inline:
+// the linker folded them into identical bodies (the FMOD allocation callback
+// 0x0052D6C0, ScaleformMemoryAllocator::Free 0x00510F00).
 #include "CSpeedTreeAllocator.h"
 
 class ECSpeedTreeAllocator : public CSpeedTreeAllocator
 {
   public:
-    virtual void *Allocate(unsigned int size, const char *tag); // 0x0052D6C0
-    virtual void Free(void *memory);                            // 0x00510F00
+    virtual void *Allocate(unsigned int size, const char *tag)
+    {
+        return ::operator new(size);
+    }
+    virtual void Free(void *memory)
+    {
+        ::operator delete(memory);
+    }
 };
 typedef char ECSpeedTreeAllocator_size[sizeof(ECSpeedTreeAllocator) == 4 ? 1 : -1];

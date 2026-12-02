@@ -123,38 +123,38 @@ class CCPlaceable : public CCObject, public ItemPossessor
     static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0
     static unsigned int BuildSaveTemplate(void *registry); // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId,
-                                     int failed);                                   // 0x007520E0
-    int BlocksSight();                                                              // 0x0067A670
-    bool IsInventoryEmpty();                                                        // 0x006A4500
-    int InitFromTemplate(void *a, int b, int c);                                    // 0x0074BB30
-    void ReleaseAnimationState();                                                   // 0x0074BB90
-    bool DoorBlocks();                                                              // 0x0074BCC0
-    void SetIsBodyBag(int flag);                                                    // 0x0074BD70
-    void SetRoomSeenState(int *state);                                              // 0x0074BDE0
-    void UpdateTurn(float dt);                                                      // 0x0074CE50
-    bool HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
-    void PlayOpenContainerSound();                                                  // 0x0074C2B0
-    void RefreshActionLabels(bool enabled);                                         // 0x0074C760
-    void CacheBodyBagAppearanceType(void *creature);                                // 0x0074CB30
-    void GetBodyBagModelName(void *out, void *creature);                            // 0x0074CB80
-    float GetBodyBagPersonalSpace(void *creature);                                  // 0x0074CC30
+                                     int failed);              // 0x007520E0
+    int BlocksSight();                                         // 0x0067A670
+    bool IsInventoryEmpty();                                   // 0x006A4500
+    int InitFromTemplate(void *a, int b, int c);               // 0x0074BB30
+    void ReleaseAnimationState();                              // 0x0074BB90
+    bool DoorBlocks();                                         // 0x0074BCC0
+    void SetIsBodyBag(int flag);                               // 0x0074BD70
+    void SetRoomSeenState(int *state);                         // 0x0074BDE0
+    void UpdateTurn(float dt);                                 // 0x0074CE50
+    bool HandleMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
+    void PlayOpenContainerSound();                             // 0x0074C2B0
+    void RefreshActionLabels(bool enabled);                    // 0x0074C760
+    void CacheBodyBagAppearanceType(void *creature);           // 0x0074CB30
+    void GetBodyBagModelName(void *out, void *creature);       // 0x0074CB80
+    float GetBodyBagPersonalSpace(void *creature);             // 0x0074CC30
     int GetPatchUseSpot(const Math::Vector4f *target, Math::Vector4f *out, float radius, Math::Vector4f *first,
-                        Math::Vector4f *second, float *distanceSquared);                // 0x0074DFB0
-    float GetModelTopHeight();                                                          // 0x0074CC80
-    bool IsRemovedWhenDead();                                                           // 0x0074D1B0
-    bool HasLosMask();                                                                  // 0x0074D250
-    bool SetCollisionBlocking(bool blocking);                                           // 0x0074D350
-    void RaisePlaceableCollisionEvent(unsigned int creatureId);                         // 0x0074DAA0
-    void ApplyWalkPatch(unsigned short param_1, int param_2);                           // 0x0074DBA0
-    bool Covers(float *point);                                                          // 0x0074DC40
-    void StampTrapPatch();                                                              // 0x0074E5E0
-    void UnstampTrapPatch();                                                            // 0x0074E640
-    void HandleEmptiedContainer();                                                      // 0x0074E710
-    void UpdateDoorCollision(bool param_1);                                             // 0x0074E850
-    bool HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage &message); // 0x0074E8D0
-    void RegisterHandler_DisplayFloatyMessage();                                        // 0x0074E990
-    void RegisterHandler_InventoryClosedMessage();                                      // 0x0074EA10
-    void InitFields();                                                                  // 0x0074EA90
+                        Math::Vector4f *second, float *distanceSquared); // 0x0074DFB0
+    float GetModelTopHeight();                                           // 0x0074CC80
+    bool IsRemovedWhenDead();                                            // 0x0074D1B0
+    bool HasLosMask();                                                   // 0x0074D250
+    bool SetCollisionBlocking(bool blocking);                            // 0x0074D350
+    void RaisePlaceableCollisionEvent(unsigned int creatureId);          // 0x0074DAA0
+    void ApplyWalkPatch(unsigned short param_1, int param_2);            // 0x0074DBA0
+    bool Covers(float *point);                                           // 0x0074DC40
+    void StampTrapPatch();                                               // 0x0074E5E0
+    void UnstampTrapPatch();                                             // 0x0074E640
+    void HandleEmptiedContainer();                                       // 0x0074E710
+    void UpdateDoorCollision(bool param_1);                              // 0x0074E850
+    bool HandleMessage(const ::InventoryClosedMessage &message);         // 0x0074E8D0
+    void RegisterHandler_DisplayFloatyMessage();                         // 0x0074E990
+    void RegisterHandler_InventoryClosedMessage();                       // 0x0074EA10
+    void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
                                       unsigned int param_4,
                                       int param_5); // 0x0074EFE0
@@ -164,15 +164,15 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void SnapToCurrentState();                                  // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);       // 0x0074FBD0
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2,
-                                            bool param_3); // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
-                                                           // as setne results (0x0065EF35, 0x0065EF3D)
-    bool HandleMessage_AcquireItemMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
-    void RegisterHandler_AcquireItemMessage();                                  // 0x0074FDB0
-    bool LoadWalkPatches(CResGFF *gff, void *ref);                              // 0x007500E0
-    void CollectNodePoints();                                                   // 0x00751EA0
-    void OnModelReady(int failed);                                              // 0x00751FB0
-    int LoadModel(void *param_1, void *param_2);                                // 0x00752600
-    void InitBodyBagFromCreature(void *creature);                               // 0x007526F0
+                                            bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
+                                                             // as setne results (0x0065EF35, 0x0065EF3D)
+    bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
+    void RegisterHandler_AcquireItemMessage();               // 0x0074FDB0
+    bool LoadWalkPatches(CResGFF *gff, void *ref);           // 0x007500E0
+    void CollectNodePoints();                                // 0x00751EA0
+    void OnModelReady(int failed);                           // 0x00751FB0
+    int LoadModel(void *param_1, void *param_2);             // 0x00752600
+    void InitBodyBagFromCreature(void *creature);            // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)
     SmartData::Attribute<bool> isPlaceable;          // +0x444 "IsPlaceable" (InitFields 0x0074EB02)
@@ -261,14 +261,6 @@ class CCPlaceable : public CCObject, public ItemPossessor
     char pad_6E1[0x6E4 - 0x6E1];
     int roomSeenState; // +0x6E4 (SetRoomSeenState 0x0074BDEE)
     char pad_6E8[0x6F0 - 0x6E8];
-
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
-    bool HandleMessage(const ::AcquireItemMessage &message);
-    bool HandleMessage(const ::DisplayFloatyMessage &message);
-    bool HandleMessage(const ::InventoryClosedMessage &message);
 };
 
 typedef char CCPlaceable_ItemPossessor_at_0x440[offsetof(CCPlaceable, isPlaceable) == 0x444 ? 1 : -1];

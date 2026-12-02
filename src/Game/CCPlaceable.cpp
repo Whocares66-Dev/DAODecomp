@@ -437,24 +437,23 @@ __declspec(align(16)) struct Quat4
 
 } // namespace
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage,
-                                                        &CCPlaceable::HandleMessage_DisplayFloatyMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>
     DisplayFloatyHandler;
 
 template <> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCPlaceable::*Callback)(const DisplayFloatyMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage_DisplayFloatyMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
-                                                        &CCPlaceable::HandleMessage_InventoryClosedMessage>
+                                                        &CCPlaceable::HandleMessage>
     InventoryClosedHandler;
 
 template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCPlaceable::*Callback)(const InventoryClosedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage_InventoryClosedMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
 }
 
 // FUNCTION: 0x0067A670
@@ -583,7 +582,7 @@ void CCPlaceable::OnItemAdded(void *item)
 }
 
 // FUNCTION: 0x0074BE30
-bool CCPlaceable::HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage &msg_)
+bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 {
     DisplayFloatyMessage *msg = (DisplayFloatyMessage *)&msg_;
     FloatyLayer::Get()->AddMessageFloaty(this, (char *)msg + 8, 4, msg->colour, msg->duration);
@@ -1291,7 +1290,7 @@ void CCPlaceable::UpdateDoorCollision(bool param_1)
 }
 
 // FUNCTION: 0x0074E8D0
-bool CCPlaceable::HandleMessage_InventoryClosedMessage(const ::InventoryClosedMessage &)
+bool CCPlaceable::HandleMessage(const ::InventoryClosedMessage &)
 {
     HandleEmptiedContainer();
     return true;
@@ -1680,7 +1679,7 @@ void CCPlaceable::OnItemRemoved(void *item)
 }
 
 // FUNCTION: 0x0074FCC0
-bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage &msg)
+bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
 {
     CCItem *item = g_clientExoApp->GetItemById(msg.itemId);
     if (item)

@@ -14,16 +14,16 @@ template <>
 __declspec(noalias) SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::Attribute(
     Ability *const &) throw();
 template <>
-__declspec(noalias) SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::Attribute(
-    const unsigned int &) throw();
+__declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(const unsigned int &) throw();
 
 // FUNCTION: 0x0062A1B0
 void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate), instance->sourceItemName.GetValueAddress(),
-                              instance->itemIcon.GetValueAddress(), &description, &abilityId);
+    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
+                              instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
+                              &description, &abilityId);
 }
 
 // FUNCTION: 0x0062A300

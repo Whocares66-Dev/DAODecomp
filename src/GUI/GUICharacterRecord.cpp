@@ -17,7 +17,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo GUI::GUICharacterRecord::s_classInfo = {-1, 0};
 
-typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
     SelectedCharAttribute;
 

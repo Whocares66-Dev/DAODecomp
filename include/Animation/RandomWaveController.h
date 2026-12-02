@@ -14,7 +14,9 @@ template <class T> class RandomWaveController : public ProceduralController
   public:
     RandomWaveController(T *target, T *base, T variation, T period,
                          T periodDelta); // 0x008155F0
-    virtual ~RandomWaveController();
+    virtual ~RandomWaveController()
+    {
+    }
     virtual void Update(double delta); // 0x008156E0
 
     T *target;     // +0x4
@@ -27,5 +29,6 @@ template <class T> class RandomWaveController : public ProceduralController
     double length; // +0x20
     double time;   // +0x28
 };
+
 } // namespace Animation
 typedef char RandomWaveController_float_size[sizeof(Animation::RandomWaveController<float>) == 0x30 ? 1 : -1];

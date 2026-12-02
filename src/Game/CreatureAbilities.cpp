@@ -177,7 +177,7 @@ bool CreatureAbilities::HasItemAbilitySource(int abilityId, void *itemTag, int i
         abilityId, GetInstanceList(4)->GetValueAddress(), static_cast<ECString *>(itemTag));
     if (ai != 0)
     {
-        SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> *source = &ai->sourceItem;
+        SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *source = &ai->sourceItem;
         if (source->Get() != 0xffffffff)
         {
             int want = itemId;

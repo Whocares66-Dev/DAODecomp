@@ -2670,4 +2670,12 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
 
 // FUNCTION: 0x00821410 Physics::IPhysicsScene::~IPhysicsScene
 
+// The SDK classes' inline virtuals, emitted with the vftables CreateController
+// and the raycasts store.
+// FUNCTION: 0x00820EE0 NxControllerDesc::isValid
+// FUNCTION: 0x00820F70 NxBoxControllerDesc::setToDefault
+// FUNCTION: 0x00821990 NxCapsuleControllerDesc::isValid
+// FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
+// FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
+
 // FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'

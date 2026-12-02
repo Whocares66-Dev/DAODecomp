@@ -23,17 +23,16 @@ class Alert : public SmartData::SmartObject
     // destructor 0x00628570
 
     SmartData::Attribute<unsigned int> type; // "Type", +0x58 (~Attribute<unsigned int> 0x004A9770)
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>
-        objectId;                                       // "ObjectID", +0x68 (~Attribute 0x0060C180)
-    SmartData::Attribute<ECBase::ECString> portrait;    // "Portrait", +0x78
-    SmartData::Attribute<ECBase::ECString> questResRef; // "QuestResRef", +0xA0
-    SmartData::Attribute<ECBase::ECString> questName;   // "QuestName", +0xC8
-    SmartData::Attribute<bool> questCompleted;          // "QuestCompleted", +0xF0
-    SmartData::Attribute<ECBase::ECString> customText;  // "CustomText", +0x100
-    SmartData::Attribute<ECBase::ECString> customIcon;  // "CustomIcon", +0x128
-    SmartData::Attribute<bool> isNew;                   // "New", +0x150
-    SmartData::Attribute<int> integerArg;               // "IntegerArg", +0x160
-    SmartData::Attribute<bool> wasUber;                 // "WasUber", +0x170
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> objectId; // "ObjectID", +0x68 (~Attribute 0x0060C180)
+    SmartData::Attribute<ECBase::ECString> portrait;                   // "Portrait", +0x78
+    SmartData::Attribute<ECBase::ECString> questResRef;                // "QuestResRef", +0xA0
+    SmartData::Attribute<ECBase::ECString> questName;                  // "QuestName", +0xC8
+    SmartData::Attribute<bool> questCompleted;                         // "QuestCompleted", +0xF0
+    SmartData::Attribute<ECBase::ECString> customText;                 // "CustomText", +0x100
+    SmartData::Attribute<ECBase::ECString> customIcon;                 // "CustomIcon", +0x128
+    SmartData::Attribute<bool> isNew;                                  // "New", +0x150
+    SmartData::Attribute<int> integerArg;                              // "IntegerArg", +0x160
+    SmartData::Attribute<bool> wasUber;                                // "WasUber", +0x170
 };
 typedef char Alert_off_objectId[offsetof(Alert, objectId) == 0x68 ? 1 : -1];
 typedef char Alert_off_portrait[offsetof(Alert, portrait) == 0x78 ? 1 : -1];

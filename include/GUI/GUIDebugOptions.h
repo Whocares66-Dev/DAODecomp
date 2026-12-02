@@ -33,11 +33,11 @@ class GUIDebugOptions : public GUI::GUIScene
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> unkF0;  // +0xF0
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> unk100; // +0x100
     SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                         SmartData::IndexedPointerMemberLookup> unk110;         // +0x110
-    SmartData::Attribute<unsigned int> unk12C;                                  // +0x12C
-    SmartData::Attribute<unsigned int> unk13C;                                  // +0x13C
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> unk14C; // +0x14C
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> unk15C; // +0x15C
+                         SmartData::IndexedPointerMemberLookup> unk110; // +0x110
+    SmartData::Attribute<unsigned int> unk12C;                          // +0x12C
+    SmartData::Attribute<unsigned int> unk13C;                          // +0x13C
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> unk14C;    // +0x14C
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> unk15C;    // +0x15C
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                          ObjectIDArrayMemberLookup> unk16C; // +0x16C
 };

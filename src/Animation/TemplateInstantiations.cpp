@@ -81,6 +81,32 @@ int ModelAnimationTree::FindEntryIndex(const void *nameKey)
     return -1;
 }
 
+// FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
+
+// NONMATCHING: 88 bytes differ; instruction scheduling: the seed load, the seed store and the x87 order of the last two
+// values
+// FUNCTION: 0x008155F0
+template <class T>
+Animation::RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T period, T periodDelta)
+{
+    this->base = *base;
+    unsigned int a = Animation::g_randomWaveSeed * 0x343fd + 0x269ec3;
+    this->variation = variation;
+    this->period = period;
+    this->periodDelta = periodDelta;
+    this->time = 0.0;
+    this->target = target;
+    int r = (a >> 16) & 0x7fff;
+    a = a * 0x343fd + 0x269ec3;
+    this->length = (float)((double)r * 6.103701889514923e-05 - 1.0) * periodDelta + period;
+    r = (a >> 16) & 0x7fff;
+    a = a * 0x343fd + 0x269ec3;
+    this->fromValue = variation * this->base * (float)(r * 6.103701889514923e-05 - 1.0) + this->base;
+    Animation::g_randomWaveSeed = a;
+    r = (a >> 16) & 0x7fff;
+    this->toValue = variation * this->base * (float)(6.103701889514923e-05 * r - 1.0) + this->base;
+}
+
 // From src/Animation/0x008156E0_Animation_RandomWaveController_Update.cpp
 // FUNCTION: 0x008156E0
 template <class T> void Animation::RandomWaveController<T>::Update(double delta)
