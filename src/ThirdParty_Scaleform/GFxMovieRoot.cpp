@@ -14,6 +14,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxSelection.h"
 #include "gfx/Text/GFxTextCore.h"
+#include "gfx/GASStyleSheetProto.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -2733,4 +2734,80 @@ void GFxMovieRoot::ActivateFocusCapture()
     ProcessFocusKeyInfo focusInfo;
     ProcessFocusKey(GFxKey::Tab, GFxEvent::KeyDown, GFxSpecialKeysState(0), &focusInfo);
     FinalizeProcessFocusKey(&focusInfo);
+}
+
+// FUNCTION: 0x0094F360 GFxLoadQueueEntry::PConstruct
+// FUNCTION: 0x0094F3D0 GFxLoadQueueEntry::GFxLoadQueueEntry
+// FUNCTION: 0x0094F470 GFxLoadQueueEntry::GFxLoadQueueEntry
+
+// Image URLs (img://, imgps://) and loads without a task manager go through the
+// synchronous queue; everything else is loaded on a task.
+// FUNCTION: 0x00954470
+void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
+{
+    if (!pentry)
+        return;
+    bool imageUrl = false;
+    if (pentry->URL.GetLength() > 0 && (pentry->URL[0] == 'i' || pentry->URL[0] == 'I'))
+    {
+        GFxString lower = pentry->URL.ToLower();
+        if (lower.Substring(0, 6) == "img://" || lower.Substring(0, 8) == "imgps://")
+            imageUrl = true;
+    }
+    if (pentry->URL.GetLength() > 0 && !imageUrl && GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00954760
+void GFxMovieRoot::AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char *purl,
+                                        GFxLoadQueueEntry::LoadMethod method)
+{
+    GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(purl, method, true);
+    if (!pentry)
+        return;
+    pentry->LoadVarsHolder.SetAsObject(ploadVars);
+    if (GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00954820
+void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *pcssfileloader, const char *purl,
+                                        GFxLoadQueueEntry::LoadMethod method)
+{
+    GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(purl, method);
+    if (!pentry)
+        return;
+    pentry->Type = GFxLoadQueueEntry::LoadType(GFxLoadQueueEntry::LTF_CSSFlag);
+    pentry->CSSHolder.ASObj.SetAsObject(pcssobj);
+    pentry->CSSHolder.Loader = pcssfileloader;
+    if (GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00955770
+void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method,
+                                     GASMovieClipLoader *pmovieClipLoader)
+{
+    if (!ptarget)
+        return;
+    GFxLoadQueueEntry *pentry = 0;
+    SInt level = -1;
+    GFxSprite *psprite = ptarget->ToSprite();
+    if (psprite)
+        level = psprite->GetLevel();
+    if (level == -1)
+        pentry = new GFxLoadQueueEntry(ptarget->GetCharacterHandle(), purl, method);
+    else
+        pentry = new GFxLoadQueueEntry(level, purl, method);
+    if (pentry)
+    {
+        pentry->MovieClipLoaderHolder.SetAsObject(pmovieClipLoader);
+        AddMovieLoadQueueEntry(pentry);
+    }
 }

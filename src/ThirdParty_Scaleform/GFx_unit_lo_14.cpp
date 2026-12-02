@@ -161,38 +161,3 @@ __forceinline RCPtr *makeTemp(Object *o, const char *text, int &flag) throw()
     flag |= 1;
     return (RCPtr *)o;
 }
-// Creates a link, assigns its object and adds it to a list selected by an
-// interface.
-// From src/ThirdParty_Scaleform/0x00954820_FUN_00954820.cpp
-// FUNCTION: 0x00954820
-void LinkHolder::FUN_00954820(RefObject *object, RefObject *ref, const char *text, int n)
-{
-    int constructed = 0;
-    Object local;
-    local.data = (Data *)constructed;
-    FUN_0094F3D0_t *p = new (GMemory::Alloc(0x68)) FUN_0094F3D0_t(makeTemp(&local, text, constructed), n, false, 0);
-    if (constructed & 1)
-    {
-        Data *d = local.data;
-        if (InterlockedExchangeAdd(&d->refs, -1) - 1 == 0)
-            GMemory::Free(d);
-    }
-    if (p)
-    {
-        p->unk4 = 0x10;
-        p->unk50.FUN_00984200(object);
-        if (ref)
-            ref->unk8->addref(ref);
-        if (p->unk60)
-            p->unk60->unk8->release(p->unk60, 0);
-        p->unk60 = ref;
-        RefObject *got = iface.get(0x16);
-        if (got)
-        {
-            got->unk8->release(got, 0);
-            FUN_00954080(p);
-        }
-        else
-            FUN_0094D510(p);
-    }
-}

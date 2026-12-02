@@ -300,24 +300,3 @@ __forceinline bool LinkHolder::CanUse(Link *link, bool image) throw()
 {
     return link->text.FUN_0090EEA0() > 0 && !image && Ref().resolve(manager, 0x16);
 }
-// Routes a link according to its image prefix and resource availability.
-// From src/ThirdParty_Scaleform/0x00954470_FUN_00954470.cpp
-// FUNCTION: 0x00954470
-void LinkHolder::FUN_00954470(Link *link)
-{
-    if (!link)
-        return;
-    bool image = false;
-    if (link->text.FUN_0090EEA0() > 0 && (link->text.data->text[0] == 'i' || link->text.data->text[0] == 'I'))
-    {
-        Object lower = link->text.FUN_0090FCC0();
-        if (lower.FUN_0090FB90(&Object(), 0, 6)->FUN_0091F8C0("img://") ||
-            lower.FUN_0090FB90(&Object(), 0, 8)->FUN_0091F8C0("imgps://"))
-            image = true;
-    }
-    bool use = CanUse(link, image);
-    if (use)
-        FUN_00954080(link);
-    else
-        FUN_0094D510((int *)link);
-}

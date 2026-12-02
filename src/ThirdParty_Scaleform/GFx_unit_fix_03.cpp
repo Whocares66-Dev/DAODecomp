@@ -104,27 +104,6 @@ struct FUN_0094F360_t
     unsigned char unk64;
     void FUN_0094F360(int, GFxCharacterHandle *, int, const RCPtr &, int, unsigned char);
 };
-// Updates the stored values and reference-counted pair.
-// FUNCTION: 0x0094F360
-void FUN_0094F360_t::FUN_0094F360(int a, GFxCharacterHandle *b, int c, const RCPtr &d, int e, unsigned char f)
-{
-    unk4 = a;
-    if (b)
-        ++b->refs;
-    GFxCharacterHandle *old = unk14;
-    if (old && --old->refs <= 0)
-    {
-        old->~GFxCharacterHandle();
-        GMemory::Free(old);
-    }
-    unk14 = b;
-    unk8 = e;
-    unk10 = c;
-    unk0 = 0;
-    unkC.Assign(d);
-    unk18 = f;
-    unk64 = 0;
-}
 
 // From src/ThirdParty_Scaleform/0x0094F3D0_FUN_0094F3D0.cpp
 int **__fastcall FUN_0090F280(int **);
@@ -156,33 +135,6 @@ struct FUN_0094F3D0_t
     char unk64;
     FUN_0094F3D0_t(RCPtr_94F3D0 *, int, bool, char);
 };
-// Initializes the object and assigns its reference-counted pointer.
-// FUNCTION: 0x0094F3D0
-FUN_0094F3D0_t::FUN_0094F3D0_t(RCPtr_94F3D0 *volatile a, int b, bool c, char d)
-{
-    FUN_0090F280(&unkC.p);
-    unk14 = 0;
-    unk1C = 0;
-    unk2C = 0;
-    unk3C = 0;
-    unk4C = 0;
-    unk50 = 0;
-    unk60 = 0;
-    unk4 = c ? 4 : !(a->p + 3);
-    GFxCharacterHandle *p = unk14;
-    if (p && --p->refs <= 0)
-    {
-        p->~GFxCharacterHandle();
-        GMemory::Free(p);
-    }
-    unk14 = 0;
-    unk8 = b;
-    unk10 = -1;
-    unk0 = 0;
-    unkC.Assign(*a);
-    unk18 = d;
-    unk64 = 0;
-}
 
 // From src/ThirdParty_Scaleform/0x0094F470_FUN_0094F470.cpp
 int **__fastcall FUN_0090F280(int **);
@@ -209,32 +161,6 @@ struct FUN_0094F470_t
     char unk64;
     FUN_0094F470_t(int, const RCPtr &, int, bool, char);
 };
-// Initializes fields and assigns a reference-counted pointer.
-// FUNCTION: 0x0094F470
-FUN_0094F470_t::FUN_0094F470_t(int a, const RCPtr &b, int c, bool d, char e)
-{
-    unk14 = 0;
-    unk1C = 0;
-    unk2C = 0;
-    unk3C = 0;
-    unk4C = 0;
-    unk50 = 0;
-    unk60 = 0;
-    unk4 = (d ? 4 : !(b.p + 3)) | 2;
-    GFxCharacterHandle *p = unk14;
-    if (p && --p->refs <= 0)
-    {
-        p->~GFxCharacterHandle();
-        GMemory::Free(p);
-    }
-    unk14 = 0;
-    unk8 = c;
-    unk10 = a;
-    unk0 = 0;
-    unkC.Assign(b);
-    unk64 = 0;
-    unk18 = e;
-}
 
 // From src/ThirdParty_Scaleform/0x0094F6F0_FUN_0094F6F0.cpp
 struct Value
