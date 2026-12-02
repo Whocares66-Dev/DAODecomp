@@ -999,3 +999,12 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bi
 // FUNCTION: 0x00917710 GFxMovieDataDef::GetSWFFlags
 // FUNCTION: 0x00917720 GFxMovieDataDef::GetFrameCount
 // FUNCTION: 0x00918B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>>::clear
+// FUNCTION: 0x009178E0 GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData
+// FUNCTION: 0x00917A10 GFxMovieDataDefFileKeyInterface::GetFileURL
+// FUNCTION: 0x00917A80 GFxMovieDataDefFileKeyInterface::GetHashCode
+// FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
+// FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType
+// FUNCTION: 0x00917AE0 GFxMovieDataDef::CreateMovieFileKey
+// FUNCTION: 0x00917E60 GFxMovieDefImplKeyInterface::GetHashCode
+// FUNCTION: 0x00917E80 GFxMovieDefImplKeyInterface::KeyEquals
+// FUNCTION: 0x00917EC0 GFxMovieDefImpl::CreateMovieKey
