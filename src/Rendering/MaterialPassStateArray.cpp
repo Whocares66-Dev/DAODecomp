@@ -31,36 +31,3 @@ Graphics::MaterialPassStateArray::MaterialPassStateArray(unsigned int count)
         this->data = new Graphics::MaterialPassStateArray::PassBinding[count];
     }
 }
-
-// From src/Rendering/0x004F4F70_Graphics_MaterialPassStateArray_Resize.cpp
-// FUNCTION: 0x004F4F70
-void Graphics::MaterialPassStateArray::Resize(unsigned int count)
-{
-    Graphics::MaterialPassStateArray::PassBinding *ptr = 0;
-    if (count > 0)
-    {
-        ptr = new Graphics::MaterialPassStateArray::PassBinding[count];
-        unsigned int n = this->count;
-        if (count < n)
-        {
-            n = count;
-        }
-        for (unsigned int i = 0; i < n; ++i)
-        {
-            Graphics::MaterialPassStateArray::PassBinding *src = this->data;
-            Graphics::MaterialPassStateArray::PassBinding *s = &src[i];
-            ptr[i].pass = s->pass;
-            ptr[i].states = s->states;
-        }
-        if (this->data)
-        {
-            delete[] this->data;
-        }
-        this->count = count;
-        this->data = ptr;
-    }
-    else
-    {
-        this->Clear();
-    }
-}
