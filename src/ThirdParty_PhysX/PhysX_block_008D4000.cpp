@@ -11,7 +11,7 @@ struct Rep
     char str[1];
 };
 extern Rep DAT_00C3EC58;
-struct TiXmlNode
+struct Px8D4TiXmlNode
 {
     int pad[6];
     TiXmlString value;
@@ -29,13 +29,13 @@ class TiXmlBase
     virtual void Parse() = 0;
     virtual void StreamOut() = 0;
 };
-class TiXmlNode : public TiXmlBase
+class Px8D4TiXmlNode : public TiXmlBase
 {
   public:
     char pad0[0x20 - 4];
     char *value;
 };
-class TiXmlComment : public TiXmlNode
+class TiXmlComment : public Px8D4TiXmlNode
 {
   public:
     virtual ~TiXmlComment();
@@ -70,7 +70,7 @@ void NXU::TiXmlString::init(size_type sz, size_type cap)
 
 // From src/ThirdParty_PhysX/0x008D5EE0_FUN_008D5EE0.cpp
 // FUNCTION: 0x008D5EE0
-void TiXmlNode::SetValue(const char *str)
+void Px8D4TiXmlNode::SetValue(const char *str)
 {
     value.assign(str, (unsigned int)strlen(str));
 }

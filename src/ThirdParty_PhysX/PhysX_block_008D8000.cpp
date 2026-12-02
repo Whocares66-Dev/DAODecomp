@@ -1,10 +1,10 @@
 
 // Stores one byte by passing its address and a length of 1 to the buffer's
 // storeBuffer slot.
-class NxStream
+class Px8D8NxStream
 {
   public:
-    virtual ~NxStream()
+    virtual ~Px8D8NxStream()
     {
     }
     virtual void readByte() = 0;
@@ -13,17 +13,17 @@ class NxStream
     virtual void readFloat() = 0;
     virtual void readDouble() = 0;
     virtual void readBuffer() = 0;
-    virtual NxStream &storeByte(unsigned char value) = 0;
+    virtual Px8D8NxStream &storeByte(unsigned char value) = 0;
     virtual void storeWord() = 0;
     virtual void storeDword() = 0;
     virtual void storeFloat() = 0;
     virtual void storeDouble() = 0;
-    virtual NxStream &storeBuffer(const void *buffer, unsigned int size) = 0;
+    virtual Px8D8NxStream &storeBuffer(const void *buffer, unsigned int size) = 0;
 };
 
 namespace NXU
 {
-class MemoryWriteBuffer : public NxStream
+class MemoryWriteBuffer : public Px8D8NxStream
 {
   public:
     virtual ~MemoryWriteBuffer();
@@ -33,12 +33,12 @@ class MemoryWriteBuffer : public NxStream
     virtual void readFloat();
     virtual void readDouble();
     virtual void readBuffer();
-    virtual NxStream &storeByte(unsigned char value);
+    virtual Px8D8NxStream &storeByte(unsigned char value);
     virtual void storeWord();
     virtual void storeDword();
     virtual void storeFloat();
     virtual void storeDouble();
-    virtual NxStream &storeBuffer(const void *buffer, unsigned int size);
+    virtual Px8D8NxStream &storeBuffer(const void *buffer, unsigned int size);
 };
 } // namespace NXU
 
@@ -55,13 +55,13 @@ class ImportMemoryReadBuffer
 
 } // namespace NXU
 
-class Vector3
+class Px8D8Vector3
 {
   public:
     static float Dot3(const float *, const float *);
 };
 // FUNCTION: 0x008D8B60
-float Vector3::Dot3(const float *a, const float *b)
+float Px8D8Vector3::Dot3(const float *a, const float *b)
 {
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
@@ -150,7 +150,7 @@ class ConvexH
 
 // From src/ThirdParty_PhysX/0x008D86A0_FUN_008D86A0.cpp
 // FUNCTION: 0x008D86A0
-NxStream &NXU::MemoryWriteBuffer::storeByte(unsigned char value)
+Px8D8NxStream &NXU::MemoryWriteBuffer::storeByte(unsigned char value)
 {
     storeBuffer(&value, 1);
     return *this;
@@ -178,7 +178,7 @@ int FUN_008DA080(const float *vectors, int count, const float *direction)
         int offset = 3;
         do
         {
-            if (Vector3::Dot3(vectors + offset, direction) > Vector3::Dot3(vectors + bestOffset, direction))
+            if (Px8D8Vector3::Dot3(vectors + offset, direction) > Px8D8Vector3::Dot3(vectors + bestOffset, direction))
             {
                 best = i;
                 bestOffset = offset;
