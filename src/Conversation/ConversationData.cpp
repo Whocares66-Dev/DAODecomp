@@ -11,8 +11,6 @@
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
-extern unsigned int DAT_00C1D264;
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -80,9 +78,9 @@ void ConversationData::RegisterHandler_SelectResponseMessage()
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
     {
         SelectResponseMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

@@ -15,4 +15,9 @@ class UpdateGameMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

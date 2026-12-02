@@ -11,7 +11,6 @@
 #include <xmmintrin.h>
 
 extern CRules *g_rules;
-extern const double DAT_00b596d8;
 extern double g_minTurnAngleDegrees;
 
 namespace Angle
@@ -288,7 +287,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
     if (state == 2 && !combatSpeed)
     {
         float d = groundNormal.y * dir[1] + groundNormal.x * dir[0] + groundNormal.z * dir[2];
-        float fVar1 = -d * DAT_00b596d8;
+        float fVar1 = -d * 0.6499999761581421;
         if (fVar1 > 0.0)
         {
             double t = 1.0f - fVar1;

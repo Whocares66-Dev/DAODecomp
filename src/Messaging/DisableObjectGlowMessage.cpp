@@ -4,10 +4,6 @@
 Messages::ClassInfo DisableObjectGlowMessage::s_classInfo = {-1, 0};
 unsigned int DisableObjectGlowMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C36128;
-
 // From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
 void *DisableObjectGlowMessage::GetType()
@@ -16,9 +12,9 @@ void *DisableObjectGlowMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *DisableObjectGlowMessage::GetType()
 // FUNCTION: 0x0070B0D0
 void DisableObjectGlowMessage::InitType()
 {
-    if ((DAT_00C36128 & 1) == 0)
+    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C36128 = DAT_00C36128 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

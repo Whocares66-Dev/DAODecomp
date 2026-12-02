@@ -442,6 +442,7 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_expo
         elif storage == 3 and sec > 0 and typ == 0x20 and name in annotated:
             new = dao(annotated[name])
             defined_dao.add(new)
+            data[off + 16] = 2  # external: unique per address, so /INCLUDE can keep it (internal symbols cannot be named)
             stats['static definitions renamed'] += 1
         if new:
             pos = len(strtab)

@@ -4,7 +4,6 @@
 #include "Physics/PhysicsScene.h"
 #include <intrin.h>
 
-extern const float DAT_00AF7498;
 
 namespace Physics
 {
@@ -22,7 +21,7 @@ __forceinline SphericalJointPrototype::Limit::Limit(float value, float restituti
 {
 }
 
-__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(DAT_00AF7498)
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
 {
     low.value = 0.0f;
     low.restitution = 0.0f;

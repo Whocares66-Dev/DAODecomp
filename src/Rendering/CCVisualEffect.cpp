@@ -23,7 +23,6 @@ extern VisualEffectCache g_visualEffectCache;
 
 extern ECBase::ECString g_emptyWString;
 
-extern wchar_t DAT_00ADEE0C[];
 
 namespace
 {
@@ -584,7 +583,7 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
             }
         }
     }
-    name = name.Trim(DAT_00ADEE0C);
+    name = name.Trim(L" 	");
     unsigned crustKey = row;
     VisualEffectCacheEntry *crustEntry = static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(crustKey));
     bool crust = crustEntry->crustEffect;

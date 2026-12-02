@@ -4,8 +4,6 @@
 Messages::ClassInfo CharGenSelectClassMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectClassMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
 // From
 // src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
@@ -21,9 +19,9 @@ void *CharGenSelectClassMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;

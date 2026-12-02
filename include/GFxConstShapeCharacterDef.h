@@ -143,4 +143,3 @@ struct Input
     virtual void *f15();
 };
 
-extern float DAT_00AE752C;

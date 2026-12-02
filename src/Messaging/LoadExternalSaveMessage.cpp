@@ -1,4 +1,6 @@
 #include "LoadExternalSaveMessage.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
 
 Messages::ClassInfo LoadExternalSaveMessage::s_classInfo = {-1, 0};
 unsigned int LoadExternalSaveMessage::GetType::s_guard;
@@ -77,4 +79,11 @@ void *LoadExternalSaveMessage::GetName()
 void *LoadExternalSaveMessage::Create()
 {
     return new LoadExternalSaveMessage();
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void LoadExternalSaveMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

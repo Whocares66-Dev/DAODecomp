@@ -147,6 +147,7 @@ def main():
                 if L.dao('0x%08X' % addr) in ctx['defined_dao']]
     layout = LY.plan(ctx, a.order, a.jobs, OUT, None if a.no_members else libs)
     ctx['objects'] = layout['objects']
+    ctx['alias_renamed'] = True
     flags = exe_flags(facts, a.force) + keep + ctx['alt'] + export_flags + layout['flags']
     rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
     summary, unres, dups = L.link_summary(log)

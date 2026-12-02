@@ -832,6 +832,11 @@ EclipsePrivate::CMusicThemeContent_FMOD * EclipsePrivate::CContentRenderer::Crea
     return 0;
 }
 
+int EclipsePrivate::CContentRenderer::GetMemoryStats()
+{
+    return 0;
+}
+
 bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *,float *,float *,float *)
 {
     return false;

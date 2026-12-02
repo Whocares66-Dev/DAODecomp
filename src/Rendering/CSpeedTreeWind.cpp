@@ -1,7 +1,3 @@
-extern float DAT_00AE72F8;
-extern float DAT_00ADEF1C;
-extern float DAT_00AF7498;
-extern float DAT_00AF7614;
 
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
@@ -61,10 +57,10 @@ void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
 // FUNCTION: 0x00A55C80
 GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters()
 {
-    v[0] = DAT_00AE72F8;
-    v[1] = DAT_00ADEF1C;
-    v[2] = DAT_00AF7498;
-    v[3] = DAT_00AF7614;
+    v[0] = 1e+01f;
+    v[1] = 4.0f;
+    v[2] = 0.01f;
+    v[3] = 0.3f;
 }
 
 // From

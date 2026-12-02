@@ -49,11 +49,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 void *__cdecl GetControlledCreature();
 
-extern float DAT_00ae72f8;
 
-extern float DAT_00b0e6b0;
 
-extern float DAT_00b0e6b4;
 
 namespace ECBase
 {
@@ -143,9 +140,9 @@ bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void *m)
 // FUNCTION: 0x00691E70
 void GameModeCutscene::SetLodBandEdges()
 {
-    g_lodManager.SetBandEdge(0, DAT_00b0e6b4, DAT_00ae72f8);
+    g_lodManager.SetBandEdge(0, 19.0f, 1e+01f);
     g_lodManager.SetBandEdge(1, 0.0f, 0.0f);
-    g_lodManager.SetBandEdge(2, DAT_00b0e6b0, DAT_00ae72f8);
+    g_lodManager.SetBandEdge(2, 39.0f, 1e+01f);
     g_lodManager.skipDistanceScale = false;
 }
 

@@ -19,4 +19,8 @@ class IsValidTargetMessage : public Messages::GameMessage
     virtual void Read(void *stream);
     bool isValidTarget;
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

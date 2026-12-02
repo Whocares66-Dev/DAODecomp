@@ -206,12 +206,3 @@ void __fastcall FUN_00985F50(unsigned *self, void *, unsigned count)
         memset(*(void **)self, 0, size);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00986060_FUN_00986060.cpp
-// FUNCTION: 0x00986060
-int __fastcall FUN_00986060(IndexRef *ref)
-{
-    if (ref->index < 0 || (unsigned)ref->index >= (unsigned)ref->collection->count)
-        return 1;
-    return 0;
-}

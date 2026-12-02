@@ -391,6 +391,7 @@ class GFxFontResourceCreator : public GFxResourceData::DataInterface
 {
     typedef GFxResourceData::DataHandle DataHandle;
 
+  public: // as GFxFontResourceCreator.h (the definition's unit): one decorated name
     virtual bool CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const;
 };
 

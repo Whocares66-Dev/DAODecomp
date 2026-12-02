@@ -4,8 +4,6 @@
 Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
 unsigned int SetQuickslotMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
 class Archive
 {
   public:
@@ -34,9 +32,9 @@ void *SetQuickslotMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;

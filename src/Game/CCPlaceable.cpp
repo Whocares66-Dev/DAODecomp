@@ -111,7 +111,6 @@ extern wchar_t DAT_00ADEE0C;
 extern unsigned int DAT_00AF046C;
 extern float DAT_00B0F268;
 extern unsigned char DAT_00B59400;
-extern unsigned int DAT_00C1D264;
 extern int DAT_00C36E90;
 
 namespace ECBase
@@ -1378,9 +1377,9 @@ void CCPlaceable::RegisterHandler_InventoryClosedMessage()
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
         InventoryClosedMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

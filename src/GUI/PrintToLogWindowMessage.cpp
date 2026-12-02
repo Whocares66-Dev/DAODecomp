@@ -5,8 +5,6 @@
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
 unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C313B8;
-
 extern std::wstring g_emptyString;
 
 // From
@@ -46,9 +44,9 @@ void *GUI::PrintToLogWindowMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C313B8 & 1) == 0)
+        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C313B8 = DAT_00C313B8 | 1;
+            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
             GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &GUI::GUIMessage::s_classInfo;

@@ -119,9 +119,13 @@ def duplicate_exports(syms, annotated):
     return skip
 
 
-def library_gaps(log, all_def, libsyms, own_addr, linked_defs):
-    """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address."""
-    lines = [line for line in log.splitlines() if re.match(r'^.*\.lib\([^)]+\)\s*:', line, re.I)]
+def library_gaps(log, all_def, libsyms, own_addr, linked_defs, members=(), everything=False):
+    """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address.
+    members: file names of library members linked as objects of their own (the final link's libobjs).
+    everything: every unresolved reference counts (the final link: an object of ours can name a definition that
+    rewrite() renamed too, e.g. a vftable emitted in another unit than the method)."""
+    lines = [line for line in log.splitlines()
+             if everything or re.match(r'^.*\.lib\([^)]+\)\s*:', line, re.I) or line.split(' : ', 1)[0] in members]
     _, unresolved, _ = L.link_summary('\n'.join(lines))
     missing = {n for n in unresolved - libsyms if not n.startswith('__imp_')}
     absolute, alternates = {}, {}
@@ -308,7 +312,9 @@ def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):
     left_out = {Path(row['object']) for row in dropped}
     linked_defs = {L.dao(addr) for s, defs in ctx['annotated_by_src'].items() if objs2 / (s + '.obj') not in left_out
                    for sym, addr in defs.items() if sym in ctx['syms'][s].defined}
-    absolute, alternates = library_gaps(log, ctx['all_def'], ctx['libsyms'], ctx['own_addr'], linked_defs)
+    members = {Path(p).name for p in objects if 'libobjs' in Path(p).parts}
+    absolute, alternates = library_gaps(log, ctx['all_def'], ctx['libsyms'], ctx['own_addr'], linked_defs, members,
+                                        everything=ctx.get('alias_renamed', False))
     if absolute or alternates:
         if absolute:
             kinds = ctx['kinds']

@@ -60,7 +60,6 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 {
 }
 
-extern unsigned int DAT_00C36A4C;
 extern CRules *g_rules;
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
@@ -795,9 +794,9 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectClassMessage()
 void GUI::GUICharGen::RegisterHandler_CharGenSelectSpecializationMessage()
 {
     CharGenSpecHandler *h = new CharGenSpecHandler;
-    if ((DAT_00C36A4C & 1) == 0)
+    if ((CharGenSelectSpecializationMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C36A4C |= 1;
+        CharGenSelectSpecializationMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;

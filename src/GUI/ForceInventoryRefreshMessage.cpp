@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
 
 namespace Messages
 {
@@ -12,12 +13,6 @@ struct ClassInfoStub
 {
     void *parent;
 };
-
-extern unsigned int DAT_00C33210;
-
-extern ClassInfoStub DAT_00BFB478;
-
-extern ClassInfoStub DAT_00BF0C2C;
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
@@ -36,10 +31,10 @@ void *GUI::ForceInventoryRefreshMessage::GetType()
 // FUNCTION: 0x00606EF0
 void GUI::ForceInventoryRefreshMessage::InitType()
 {
-    if ((DAT_00C33210 & 1) == 0)
+    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C33210 = DAT_00C33210 | 1;
-        DAT_00BFB478.parent = &DAT_00BF0C2C;
+        GUI::ForceInventoryRefreshMessage::GetType::s_guard = GUI::ForceInventoryRefreshMessage::GetType::s_guard | 1;
+        GUI::ForceInventoryRefreshMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

@@ -23,4 +23,8 @@ class ConsumeTutorialMessage : public Messages::GameMessage
     virtual void vf28();
     unsigned char flag4;
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

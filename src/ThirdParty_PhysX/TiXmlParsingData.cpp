@@ -26,9 +26,9 @@ class TiXmlBase
 {
   public:
     virtual ~TiXmlBase();
-    virtual void Print();
-    virtual const char *Parse(const char *, TiXmlParsingData *, int);
-    virtual void StreamOut();
+    virtual void Print() = 0;
+    virtual const char *Parse(const char *, TiXmlParsingData *, int) = 0;
+    virtual void StreamOut() = 0;
     int row, col, unkC;
     TiXmlDocument *document;
     static const char *ReadName(const char *, TiXmlString *, int);
@@ -110,7 +110,6 @@ __forceinline void AssignString(NXU::TiXmlString &a, const NXU::TiXmlString &b)
 }
 extern const int DAT_00B39A68[];
 extern const char *DAT_00c14f60[];
-extern char DAT_00ADFF52[];
 
 namespace NXU
 {
@@ -236,7 +235,7 @@ const char *TiXmlUnknown::Parse(const char *p, TiXmlParsingData *data, int encod
         return 0;
     }
     p++;
-    value.assign(DAT_00ADFF52, 0);
+    value.assign("", 0);
     while (p)
     {
         if (*p == 0)

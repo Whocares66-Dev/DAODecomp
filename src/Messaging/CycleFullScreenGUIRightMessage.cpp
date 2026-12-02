@@ -2,10 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo CycleFullScreenGUIRightMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C331E8;
+unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
 
 // From src/Messaging/0x007730B0_CycleFullScreenGUIRightMessage_GetType.cpp
 // FUNCTION: 0x007730B0
@@ -15,9 +12,9 @@ void *CycleFullScreenGUIRightMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -29,19 +26,19 @@ void *CycleFullScreenGUIRightMessage::GetType()
 // FUNCTION: 0x007730F0
 void CycleFullScreenGUIRightMessage::InitType()
 {
-    if ((DAT_00C331E8 & 1) == 0)
+    if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331E8 = DAT_00C331E8 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        CycleFullScreenGUIRightMessage::GetType::s_guard = CycleFullScreenGUIRightMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

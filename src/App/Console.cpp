@@ -50,7 +50,6 @@ static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsign
 
 extern int DAT_00B190A4;
 extern CVirtualMachine *g_pVirtualMachine;
-extern const wchar_t DAT_00AF029C[];
 
 static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
@@ -805,11 +804,6 @@ void *Console::Console::Get()
     return &s_instance;
 }
 
-extern const wchar_t DAT_00AF0CA4[];
-extern const wchar_t DAT_00B2B224[];
-extern const wchar_t DAT_00B2B22C[];
-extern const wchar_t DAT_00B2B1F0[];
-extern const wchar_t DAT_00B2B1B8[];
 extern int DAT_00AF046C;
 
 typedef const wchar_t *(*WideCommand)(const wchar_t *);
@@ -822,18 +816,18 @@ const wchar_t *ExecuteFile(const wchar_t *args)
     bool quiet;
     ECBase::ECString src(args);
     ECBase::ECDynArray<ECBase::ECString> parts(0);
-    src.Split((void *)DAT_00AF0CA4, &parts);
+    src.Split((void *)L" ", &parts);
     {
         unsigned int n = parts.size();
         if (n != 0)
         {
             ECBase::ECString name(parts[0]);
-            name.append(DAT_00B2B22C);
+            name.append(L".cns");
             quiet = false;
             if (parts.size() > 1)
             {
                 ECBase::ECString arg(*static_cast<ECBase::ECString *>(parts.At(1)));
-                if (arg == DAT_00B2B224)
+                if (arg == L"-q")
                 {
                     quiet = true;
                 }
@@ -845,11 +839,11 @@ const wchar_t *ExecuteFile(const wchar_t *args)
                 WideStringStream ss;
                 ss.ResetWideStringStream(text);
                 static_cast<Console *>(Console::Get())->ExecuteStream(&ss, quiet);
-                return DAT_00B2B1F0;
+                return L"Attempted to execute file";
             }
         }
     }
-    return DAT_00B2B1B8;
+    return L"Couldn't load console file.";
 }
 
 } // namespace Console
@@ -1052,7 +1046,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
     {
         ECBase::ECString cmd(commandLine);
         ECBase::ECString script;
-        unsigned firstSeparator = cmd.find_first_of(DAT_00AF029C, 0);
+        unsigned firstSeparator = cmd.find_first_of(L" \t\n", 0);
         if (firstSeparator != ECBase::ECString::npos)
         {
             script = cmd.CheckedSubstring(0, firstSeparator);
@@ -1067,7 +1061,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
         }
         ECBase::ECString args;
         ECBase::ECString spare;
-        unsigned pos = cmd.find_first_of(DAT_00AF029C, firstSeparator);
+        unsigned pos = cmd.find_first_of(L" \t\n", firstSeparator);
         if (pos != ECBase::ECString::npos)
         {
             script = cmd.CheckedSubstring(0, pos);
@@ -1078,7 +1072,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
             script = cmd;
         }
         unsigned argumentStart;
-        if (pos < cmd.size() && (argumentStart = cmd.find_first_not_of(DAT_00AF029C, pos)) != ECBase::ECString::npos)
+        if (pos < cmd.size() && (argumentStart = cmd.find_first_not_of(L" \t\n", pos)) != ECBase::ECString::npos)
         {
             args = cmd.CheckedSubstring(argumentStart, cmd.size() - argumentStart);
         }

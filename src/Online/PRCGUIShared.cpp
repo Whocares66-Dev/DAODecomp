@@ -63,9 +63,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-extern int DAT_00C2B418;
-extern char DAT_00BF3FB4[];
-
 template <class Handler, class Guard, class Info>
 static __forceinline void RegisterPRCHandler(MessageRegistry *registry, Guard &guard, Info &info)
 {
@@ -301,8 +298,8 @@ template <> inline UpdateGameHandler::MemberFunctionMessageHandler()
 // FUNCTION: 0x004B3E30
 void PRCGUIShared::RegisterHandler_UpdateGameMessage()
 {
-    RegisterPRCHandler<UpdateGameHandler>(reinterpret_cast<MessageRegistry *>(this), DAT_00C2B418,
-                                          *reinterpret_cast<Messages::ClassInfo *>(DAT_00BF3FB4));
+    RegisterPRCHandler<UpdateGameHandler>(reinterpret_cast<MessageRegistry *>(this),
+                                          UpdateGameMessage::GetType::s_guard, UpdateGameMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B3E90

@@ -32,7 +32,6 @@ template <> std::vector<ECBase::ECString>::~vector();
 template <>
 WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(const ECBase::ECString &);
 
-extern wchar_t DAT_00aebf7c[];
 
 extern const wchar_t *g_voiceCategoryNames[4];
 ECBase::ECString g_allLinesListName(L"all_lines_list");
@@ -1024,7 +1023,7 @@ void SoundEventInstance::PinProject(bool pin)
         ECBase::ECString path;
         if (GetEventPath(&path))
         {
-            int n = (int)path.find_first_of(DAT_00aebf7c, 0);
+            int n = (int)path.find_first_of(L"/", 0);
             if (n >= 0)
             {
                 typedef ECBase::ECString &(ECBase::ECString::*CopyAssignment)(const ECBase::ECString &);

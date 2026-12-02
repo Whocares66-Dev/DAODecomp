@@ -27,8 +27,6 @@
 #include <vector>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern double DAT_00AE7118;
-extern float DAT_00AF9B28;
 
 namespace ECMemory
 {
@@ -745,7 +743,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     }
     owner->placeChanged = true;
     owner->transformsPending = true;
-    windDeltaTime = static_cast<float>(g_graphics->field48 * DAT_00AE7118);
+    windDeltaTime = static_cast<float>(g_graphics->field48 * 0.0010000000474974513);
 
     if (!(*physicsCloth->footprint->numIndicesPtr > 0))
     {
@@ -778,7 +776,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.x, 0xc);
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.y, 0xd);
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.z, 0xe);
-    physicsCloth->nxCloth->wakeUp(DAT_00AF9B28);
+    physicsCloth->nxCloth->wakeUp(0.39999998f);
     simulationResultsPending = true;
 }
 

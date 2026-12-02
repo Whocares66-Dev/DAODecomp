@@ -58,10 +58,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-extern unsigned int DAT_00C35034;
-
-extern unsigned int DAT_00C1D264;
-
 typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, ConsumeTutorialMessage,
                                                         &TutorialControl::HandleMessage>
     TutorialHandler;
@@ -284,12 +280,12 @@ bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorial
 void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
 {
     TutorialHandler *handler = new TutorialHandler();
-    if ((DAT_00C35034 & 1) == 0)
+    if ((ConsumeTutorialMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C35034 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        ConsumeTutorialMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         ConsumeTutorialMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;

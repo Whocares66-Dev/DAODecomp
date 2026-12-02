@@ -7,7 +7,6 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 
-extern float DAT_00ae2e00;
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -68,7 +67,7 @@ CreatureProperty::~CreatureProperty()
 // FUNCTION: 0x00795940
 float CreatureProperty::GetCurrent()
 {
-    return DAT_00ae2e00;
+    return (-1.0f);
 }
 
 // From src/Game/0x00796230_CreatureProperty_Create.cpp

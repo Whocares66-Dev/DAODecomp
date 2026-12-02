@@ -12,5 +12,9 @@ class HideJournalGUIMessage : public Messages::Message
     virtual void InitType();
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };
 } // namespace GUI

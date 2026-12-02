@@ -19,4 +19,8 @@ class UpdatePortraitMessage : public Messages::Message
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

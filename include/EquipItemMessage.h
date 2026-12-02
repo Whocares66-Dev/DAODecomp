@@ -26,6 +26,10 @@ class EquipItemMessage : public Messages::GameMessage
     virtual void vf28();
     static void *Create();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     unsigned int itemId;
     int equipSlot;
 };

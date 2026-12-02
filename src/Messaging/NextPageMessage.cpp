@@ -4,10 +4,6 @@
 Messages::ClassInfo NextPageMessage::s_classInfo = {-1, 0};
 unsigned int NextPageMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C35254;
-
 // From src/Messaging/0x00771A40_NextPageMessage_GetType.cpp
 // FUNCTION: 0x00771A40
 void *NextPageMessage::GetType()
@@ -16,9 +12,9 @@ void *NextPageMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *NextPageMessage::GetType()
 // FUNCTION: 0x00771A80
 void NextPageMessage::InitType()
 {
-    if ((DAT_00C35254 & 1) == 0)
+    if ((NextPageMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C35254 = DAT_00C35254 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        NextPageMessage::GetType::s_guard = NextPageMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

@@ -4,10 +4,6 @@
 Messages::ClassInfo ShowAllFloatiesMessage::s_classInfo = {-1, 0};
 int ShowAllFloatiesMessage::GetType::s_guard;
 
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C36118;
-
 // From src/Messaging/0x00775190_ShowAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x00775190
 void *ShowAllFloatiesMessage::GetType()
@@ -16,9 +12,9 @@ void *ShowAllFloatiesMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +26,19 @@ void *ShowAllFloatiesMessage::GetType()
 // FUNCTION: 0x007751D0
 void ShowAllFloatiesMessage::InitType()
 {
-    if ((DAT_00C36118 & 1) == 0)
+    if ((ShowAllFloatiesMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C36118 = DAT_00C36118 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        ShowAllFloatiesMessage::GetType::s_guard = ShowAllFloatiesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
