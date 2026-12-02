@@ -5,13 +5,6 @@
 Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
 unsigned int CraftItemMessage::GetType::s_guard;
 
-// From src/Messaging/0x00725B90_CraftItemMessage_Create.cpp
-// FUNCTION: 0x00725B90
-void *CraftItemMessage::Create()
-{
-    return new CraftItemMessage();
-}
-
 // From src/Messaging/0x00725D40_CraftItemMessage_GetType.cpp
 // FUNCTION: 0x00725D40
 void *CraftItemMessage::GetType()
