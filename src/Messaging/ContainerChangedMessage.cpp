@@ -4,13 +4,6 @@
 Messages::ClassInfo ContainerChangedMessage::s_classInfo = {-1, 0};
 unsigned int ContainerChangedMessage::GetType::s_guard;
 
-// From src/Messaging/0x00730790_ContainerChangedMessage_Create.cpp
-// FUNCTION: 0x00730790
-void *ContainerChangedMessage::Create()
-{
-    return new ContainerChangedMessage();
-}
-
 // From src/Messaging/0x00730B00_ContainerChangedMessage_GetType.cpp
 // FUNCTION: 0x00730B00
 void *ContainerChangedMessage::GetType()

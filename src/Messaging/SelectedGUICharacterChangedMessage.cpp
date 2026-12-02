@@ -4,13 +4,6 @@
 Messages::ClassInfo SelectedGUICharacterChangedMessage::s_classInfo = {-1, 0};
 unsigned int SelectedGUICharacterChangedMessage::GetType::s_guard;
 
-// From src/Messaging/0x007307F0_SelectedGUICharacterChangedMessage_Create.cpp
-// FUNCTION: 0x007307F0
-void *SelectedGUICharacterChangedMessage::Create()
-{
-    return new SelectedGUICharacterChangedMessage();
-}
-
 // From src/Messaging/0x00730E90_SelectedGUICharacterChangedMessage_GetType.cpp
 // FUNCTION: 0x00730E90
 void *SelectedGUICharacterChangedMessage::GetType()
