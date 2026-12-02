@@ -692,26 +692,6 @@ unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int *flags)
     return r;
 }
 
-// FUNCTION: 0x008377D0
-// The two controllers' user ids (the first word of each controller's user
-// data), low word first.
-unsigned long long __cdecl Physics::FromNxControllersHit(const NxControllersHit *hit)
-{
-    int *a = (int *)hit->controller->getUserData();
-    int *b = (int *)hit->other->getUserData();
-    union {
-        unsigned long long v;
-        struct
-        {
-            int lo;
-            int hi;
-        } s;
-    } u;
-    u.s.lo = *a;
-    u.s.hi = *b;
-    return u.v;
-}
-
 // FUNCTION: 0x00837820
 float *Physics::ToNxJointLimitDesc(float *out, const float *in)
 {
