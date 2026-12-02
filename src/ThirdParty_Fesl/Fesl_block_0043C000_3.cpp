@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <intrin.h>
 #include "Stub.h"
 #include "Fesl/Allocator.h"
@@ -42,7 +43,7 @@ struct FeslDerived : FeslBase
 
 struct ExceptionIterator
 {
-    Stub *owner;
+    Fesl::FeslUnknown_0041F960 *owner;
     int index;
     bool FUN_004223B0(char *, int, int *);
 };
@@ -56,9 +57,9 @@ struct Fesl43C3Achievement
 };
 struct FeslIterator
 {
-    Stub *owner;
+    Fesl::FeslUnknown_0041F960 *owner;
     int index;
-    FeslIterator(Stub *);
+    FeslIterator(Fesl::FeslUnknown_0041F960 *);
     bool FUN_004263A0(Fesl43C3Achievement *);
 };
 namespace Fesl
@@ -125,7 +126,7 @@ struct Fesl43C3ContextB
 {
     char pad[0xa0];
     Fesl43C3ContextA callbacks;
-    void FUN_0043C940(Stub *, Handler *);
+    void FUN_0043C940(Fesl::FeslUnknown_0041F960 *, Handler *);
 };
 struct LocalTree
 {
@@ -302,7 +303,7 @@ FeslDerived::FeslDerived()
 
 // From src/ThirdParty_Fesl/0x0043C940_FUN_0043C940.cpp
 // FUNCTION: 0x0043C940
-void Fesl43C3ContextB::FUN_0043C940(Stub *input, Handler *handler)
+void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *handler)
 {
     struct
     {
@@ -311,7 +312,7 @@ void Fesl43C3ContextB::FUN_0043C940(Stub *input, Handler *handler)
     LocalTree *tree = (LocalTree *)&storage;
     tree->LocalTree::LocalTree();
     int status;
-    if (!input->IsDwordSet_0x20())
+    if (!input->HasError())
     {
         ExceptionIterator it;
         it.index = 0;
@@ -337,14 +338,14 @@ void Fesl43C3ContextB::FUN_0043C940(Stub *input, Handler *handler)
         while (iter.FUN_004263A0(&achievement))
             handler->Get((char *)achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         Fesl43C3Context *service = DAT_00C1D9E4->Get();
         status = service->FUN_00437650(code);
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
     }
     else
     {
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         if (code == 0x4a4d)
         {
             Fesl43C3Context *service = DAT_00C1D9E4->Get();
@@ -352,7 +353,7 @@ void Fesl43C3ContextB::FUN_0043C940(Stub *input, Handler *handler)
         }
         else
         {
-            code = input->GetDword_0x20();
+            code = input->GetStatus();
             Fesl43C3Context *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(code);
         }

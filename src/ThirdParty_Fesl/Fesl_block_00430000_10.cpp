@@ -27,7 +27,6 @@ struct Fields
 };
 bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
-#include "Stub.h"
 #include "Fesl/Allocator.h"
 typedef void (*Callback)();
 void FUN_00437BA0();
@@ -106,7 +105,7 @@ void Fesl::FeslUnknown_00431AA0::FUN_00433B10(int error, int severity, int categ
 // From src/ThirdParty_Fesl/0x00433F90_FUN_00433F90.cpp
 // Reads fields, reports a result, and frees the copied field names.
 // FUNCTION: 0x00433F90
-int __fastcall FUN_00433F90(Fesl::FeslUnknown_004311C0 *self, void *, Stub *volatile input)
+int __fastcall FUN_00433F90(Fesl::FeslUnknown_004311C0 *self, void *, Fesl::FeslUnknown_0041F960 *volatile input)
 {
 
     int count;
@@ -143,14 +142,14 @@ int __fastcall FUN_00433F90(Fesl::FeslUnknown_004311C0 *self, void *, Stub *vola
         if (++count >= 32)
             break;
     }
-    unsigned code = input->GetDword_0x20();
+    unsigned code = input->GetStatus();
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::FeslUnknown_00431AA0 *dispatcher = static_cast<Fesl::FeslUnknown_00431AA0 *>(self->dispatcher);
     Fesl::FeslUnknown_00433210 *target =
         dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
     ((void(__thiscall *)(Fesl::FeslUnknown_00433210 *, Callback, int, int, void *))FUN_004380E0)(
-        target, FUN_00437BA0, input->GetDword_0x20(), count, pairs);
+        target, FUN_00437BA0, input->GetStatus(), count, pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;

@@ -37,6 +37,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "SoundManager.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
@@ -1341,7 +1342,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
     char local_24[32];
     if (response != 0)
     {
-        if (((Stub *)response)->GetDword_0x20() == FeslSuccess)
+        if (((Fesl::FeslUnknown_0041F960 *)response)->GetStatus() == FeslSuccess)
         {
             FeslTosResponse *volatile local_28;
             unsigned char cVar2 =
@@ -3251,14 +3252,14 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         args.one = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
         static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
-        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == FeslSuccess)
+        if (((Fesl::FeslUnknown_0041F960 *)p6D0C)->HasError() != 1 && ((Fesl::FeslUnknown_0041F960 *)p6D0C)->GetStatus() == FeslSuccess)
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->FUN_00433700(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
             return true;
         }
-        GetFeslErrorText((int)((Stub *)p6D0C)->GetDword_0x20(), 0, 0);
+        GetFeslErrorText((int)((Fesl::FeslUnknown_0041F960 *)p6D0C)->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -3859,7 +3860,7 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
     OnlineFeatures *self = (OnlineFeatures *)owner;
     if (response != 0)
     {
-        if (!static_cast<Stub *>(response)->IsDwordSet_0x20())
+        if (!static_cast<Fesl::FeslUnknown_0041F960 *>(response)->HasError())
         {
             GameRecordBlob obj;
             obj.FUN_004230A0(response);
@@ -4479,14 +4480,14 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         }
         update.stats = &stat;
         static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
-        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == FeslSuccess)
+        if (((Fesl::FeslUnknown_0041F960 *)p6D0C)->HasError() != 1 && ((Fesl::FeslUnknown_0041F960 *)p6D0C)->GetStatus() == FeslSuccess)
         {
             static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->FUN_00433700(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0, 10000);
             return true;
         }
-        GetFeslErrorText((int)((Stub *)p6D0C)->GetDword_0x20(), 0, 0);
+        GetFeslErrorText((int)((Fesl::FeslUnknown_0041F960 *)p6D0C)->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4513,10 +4514,10 @@ class FeslStatIter
 // FUNCTION: 0x0047FA60
 void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
 {
-    Stub *statResult = (Stub *)result;
-    if (!statResult->IsDwordSet_0x20())
+    Fesl::FeslUnknown_0041F960 *statResult = (Fesl::FeslUnknown_0041F960 *)result;
+    if (!statResult->HasError())
     {
-        ECBase::ECString error = GetFeslErrorText(statResult->GetDword_0x20(), 0, 0);
+        ECBase::ECString error = GetFeslErrorText(statResult->GetStatus(), 0, 0);
         FeslStatIter iterator;
         iterator.FUN_004233C0(result);
 
@@ -4536,7 +4537,7 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
     }
     else
     {
-        ECBase::ECString error = GetFeslErrorText(statResult->GetDword_0x20(), 0, 0);
+        ECBase::ECString error = GetFeslErrorText(statResult->GetStatus(), 0, 0);
     }
 }
 

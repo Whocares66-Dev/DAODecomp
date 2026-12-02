@@ -1,16 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-class FeslTagOwner
-{
-  public:
-    bool IsDwordSet_0x20();
-    unsigned GetDword_0x20();
-};
+#include "Fesl/FeslUnknown_0041F960.h"
 class FeslChunkFlag
 {
     int data[3];
 
   public:
-    FeslChunkFlag(FeslTagOwner *);
+    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
     bool FUN_00426790(void *);
 };
 struct FeslRecord
@@ -78,7 +73,7 @@ class FeslObjectImpl
     Fesl4388Node list;
 
   public:
-    void FUN_00438C30(FeslTagOwner *, int);
+    void FUN_00438C30(Fesl::FeslUnknown_0041F960 *, int);
 };
 
 #include <string.h>
@@ -189,10 +184,10 @@ struct FeslDateTimeObj
 // From src/ThirdParty_Fesl/0x00438C30_FUN_00438C30.cpp
 // Reads records into the list and invokes the registered callback.
 // FUNCTION: 0x00438C30
-void FeslObjectImpl::FUN_00438C30(FeslTagOwner *owner, int unused)
+void FeslObjectImpl::FUN_00438C30(Fesl::FeslUnknown_0041F960 *owner, int unused)
 {
     unsigned code;
-    if (!owner->IsDwordSet_0x20())
+    if (!owner->HasError())
     {
         FeslChunkFlag flag(owner);
         FeslRecord record;
@@ -220,7 +215,7 @@ void FeslObjectImpl::FUN_00438C30(FeslTagOwner *owner, int unused)
     }
     else
     {
-        unsigned v = owner->GetDword_0x20();
+        unsigned v = owner->GetStatus();
         Service *service = DAT_00C1D9E4->get();
         code = service->FUN_00437650(v);
         Service *notify = DAT_00C1D9E4->get();

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDateTime.h"
 #include <EASTL/allocator.h>
@@ -51,13 +52,12 @@ void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04E
 
 #include <string.h>
 #include <new>
-#include "Stub.h"
-class FeslTagOwner;
+class Fesl::FeslUnknown_0041F960;
 class FeslChunkFlag
 {
   public:
     int data[3];
-    FeslChunkFlag(FeslTagOwner *);
+    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
 };
 struct FeslU04Achievement
 {
@@ -166,16 +166,16 @@ class FeslHandler
     Allocator allocator;
     int pad90[4];
     CallbackSlot callback;
-    void FUN_0043B9A0(Stub *, int);
+    void FUN_0043B9A0(Fesl::FeslUnknown_0041F960 *, int);
 };
 // Reads achievements and dispatches the completion callback.
 // From src/ThirdParty_Fesl/0x0043B9A0_FUN_0043B9A0.cpp
 // FUNCTION: 0x0043B9A0
-void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
+void FeslHandler::FUN_0043B9A0(Fesl::FeslUnknown_0041F960 *input, int unused)
 {
-    if (!input->IsDwordSet_0x20())
+    if (!input->HasError())
     {
-        FeslChunkFlag it((FeslTagOwner *)input);
+        FeslChunkFlag it((Fesl::FeslUnknown_0041F960 *)input);
         int storage[24];
         FUN_00421FB0((char *)storage);
         FeslU04Achievement *a = (FeslU04Achievement *)storage;
@@ -214,7 +214,7 @@ void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
     }
     else
     {
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         Service *svc = DAT_00C1D9E4->Get();
         int result = svc->FUN_00437650(code);
         callback.FUN_00438090(FUN_00431FE0, result);

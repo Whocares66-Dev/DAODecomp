@@ -1,4 +1,5 @@
 #include "LockerDownloadRequest.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "LockerManager.h"
 
 // From src/Online/0x00491400_LockerDownloadRequest_LockerDownloadRequest.cpp
@@ -17,7 +18,6 @@ LockerDownloadRequest::~LockerDownloadRequest()
 
 // From src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp
 #include "ECBase/ECString.h"
-class OnlineDownload;
 class IC;
 class IB;
 class IA;
@@ -29,23 +29,17 @@ class DownloadResultText
   public:
     int unk0;
     char text[256];
-    DownloadResultText *FUN_00421E00(OnlineDownload *d);
+    DownloadResultText *FUN_00421E00(Fesl::FeslUnknown_0041F960 *d);
 };
 
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 
-class OnlineDownload
-{
-  public:
-    char FUN_0041FCE0();
-};
-
 class IC
 {
   public:
     virtual void vf00();
-    virtual void vf04(OnlineDownload *a, OnlineDownload *b, int c);
+    virtual void vf04(Fesl::FeslUnknown_0041F960 *a, Fesl::FeslUnknown_0041F960 *b, int c);
 };
 
 class IB
@@ -62,7 +56,7 @@ class IB
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(OnlineDownload *d);
+    virtual void vf2C(Fesl::FeslUnknown_0041F960 *d);
 };
 
 class IA
@@ -86,11 +80,11 @@ bool LockerManager::AcquireLockerUrl()
                 FUN_0041E250()->vf04()->vf2C(download2924);
                 IC *u = FUN_0041E250()->vf04()->vf00();
                 u->vf04(download2924, download2928, 10000);
-                if (download2928->FUN_0041FCE0() == 1 || ((Stub *)download2928)->GetDword_0x20() != 0)
+                if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
                 {
                     ECBase::ECString w130;
                     w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(
-                        ((Stub *)download2928)->GetDword_0x20(), 0, 0);
+                        download2928->GetStatus(), 0, 0);
                     Stub::NoOp(0, "GetStats() Failed to obtain Locker URL!\n");
                 }
                 else
