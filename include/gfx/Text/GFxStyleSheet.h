@@ -30,6 +30,9 @@ class GFxTextStyle : public GNewOverrideBase
   public:
     GFxTextFormat TextFormat;
     GFxTextParagraphFormat ParagraphFormat;
+
+    // Back to the default formats when a selector is redefined (TextStyleParserHandler<wchar_t>::OnSelector).
+    void Reset(); // 0x009AB7B0
 };
 
 class GFxTextStyleManager

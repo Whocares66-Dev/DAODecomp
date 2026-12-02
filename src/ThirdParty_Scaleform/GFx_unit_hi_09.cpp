@@ -403,20 +403,6 @@ class GFxTextParagraphFormat : public GRefCountBaseImpl
         FUN_009A0320();
     }
 };
-// Initializes text and paragraph format values.
-// From src/ThirdParty_Scaleform/0x009AB7B0_FUN_009AB7B0.cpp
-// FUNCTION: 0x009AB7B0
-void __fastcall FUN_009AB7B0(Value *p)
-{
-    {
-        GFxTextFormat f;
-        p->FUN_00925AC0(*(Value *)&f);
-    }
-    {
-        GFxTextParagraphFormat f;
-        ((Obj *)((char *)p + 0x2c))->FUN_009A0710(*(Obj *)&f);
-    }
-}
 
 #include "gfx/GMemory.h"
 struct Item
