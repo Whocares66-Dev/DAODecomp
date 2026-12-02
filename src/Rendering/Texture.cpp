@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0053BF50..0x0053C380 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/Texture.h"
 #include "TexManager/TextureManager.h"
 
@@ -32,6 +35,7 @@ class NativeTexture
     };
     FootprintSubobject footprint;
 };
+
 } // namespace Graphics
 
 class NativeTexture
@@ -60,6 +64,7 @@ class NativeTexture
 namespace Graphics
 {
 class NativeTexture;
+
 }
 
 // From src/Rendering/0x0053BF50_Graphics_Texture_GetType.cpp
