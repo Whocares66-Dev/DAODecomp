@@ -795,6 +795,8 @@ inline bool GASStringContext::CompareConstString_CaseInsensitive(const GASString
 
 bool GAS_InvokeParsed(const char *pmethodName, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                       const char *pmethodArgFmt, va_list args);
+bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
+                      const char *pmethodArgFmt, va_list args, const char *pmethodName); // 0x009376C0
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                 int nargs, int firstArgBottomIndex);

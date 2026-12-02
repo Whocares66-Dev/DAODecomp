@@ -481,6 +481,15 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     GASValue ExternalIntfRetVal;
 
+    // An invoke alias (looked up by 0x009560D0): the 'this' object or character
+    // and the function the Invoke functions call instead of a method name.
+    struct InvokeAliasInfo
+    {
+        GPtr<GASObject> ThisObject;
+        GPtr<GFxCharacterHandle> ThisChar;
+        GASFunctionRef Function;
+    };
+
     // +0x9EC: an object the destructor deletes (0x00955BD0, then freed); the
     // Invoke functions test it first.
     void *unk9EC;
@@ -942,10 +951,11 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool InvokeArgs(const char *pmethodName, GFxValue *presult, const char *pargFmt,
                             va_list args); // 0x009571D0
 
-    void *FUN_009560D0(const char *name); // 0x009560D0
-    bool FUN_00950A90(const char *name, void *alias, GASValue *result,
-                      UInt count);                                                                        // 0x00950A90
-    bool FUN_0094E9A0(const char *name, void *alias, GASValue *result, const char *format, va_list args); // 0x0094E9A0
+    InvokeAliasInfo *FUN_009560D0(const char *name); // 0x009560D0
+    bool FUN_00950A90(const char *name, InvokeAliasInfo *alias, GASValue *result,
+                      UInt count); // 0x00950A90
+    bool InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, const char *pargFmt,
+                     va_list args); // 0x0094E9A0
 
     void GFxValue2ASValue(const GFxValue &gfxVal,
                           GASValue *pdestVal) const; // 0x0094E7A0

@@ -1256,7 +1256,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
         }
     }
 
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
         ok = FUN_00950A90(name, alias, &value, count);
@@ -1282,10 +1282,10 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format
     GASValue value;
     va_list args;
     va_start(args, format);
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-        ok = FUN_0094E9A0(name, alias, &value, format, args);
+        ok = InvokeAlias(name, *alias, &value, format, args);
     else
         ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
     va_end(args);
@@ -1305,10 +1305,10 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
     {
         GFxDoublePrecisionGuard precision;
         GASValue value;
-        void *alias;
+        InvokeAliasInfo *alias;
         bool ok;
         if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-            ok = FUN_0094E9A0(name, alias, &value, format, args);
+            ok = InvokeAlias(name, *alias, &value, format, args);
         else
             ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
 
