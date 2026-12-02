@@ -53,3 +53,9 @@ Backpack::~Backpack()
 Backpack::Backpack(unsigned int owner, unsigned int arg2, unsigned int arg3) : ListItemLocation(owner)
 {
 }
+
+// FUNCTION: 0x0080D1A0
+void Backpack::OnItemAdded(void *)
+{
+    dirty = true;
+}

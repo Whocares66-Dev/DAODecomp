@@ -95,3 +95,9 @@ float Console::s_lineFadeSeconds = 5.0f;
 int Console::ConsoleString::s_nextId = 1;
 int Console::ConsoleString::s_visibleColor[4];
 int Console::ConsoleString::s_fadedColor[4];
+
+// FUNCTION: 0x00870300
+int Console::ConsoleString::GetId()
+{
+    return id;
+}

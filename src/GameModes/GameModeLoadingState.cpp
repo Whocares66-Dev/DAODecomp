@@ -44,3 +44,9 @@ GameModeLoadingState::GameModeLoadingState() : begun(0)
     this->areaStep = 0;
     this->loadedFromSave = 0;
 }
+
+// FUNCTION: 0x00537F80
+void GameModeLoadingState::SetGameLoadStep(int step)
+{
+    gameLoadStep = step;
+}

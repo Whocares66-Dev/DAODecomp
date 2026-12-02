@@ -7,6 +7,7 @@
 #include "GUI/StopDraggingMessage.h"
 
 #include "GUI/DialogBoxClosedMessage.h"
+#include "Messages/DataStream.h"
 
 // From src/GUI/0x00607EA0_GUI_StartDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607EA0
@@ -31,4 +32,12 @@ void *GUI::StopDraggingMessage::Create()
 void *GUI::DialogBoxClosedMessage::Create()
 {
     return new DialogBoxClosedMessage();
+}
+
+// FUNCTION: 0x00605D30
+void GUI::StartDraggingMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadFloat(&unk4);
+    input->ReadFloat(&unk8);
 }

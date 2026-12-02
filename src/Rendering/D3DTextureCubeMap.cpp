@@ -199,3 +199,9 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
         ((void(__stdcall *)(void *, int, unsigned))(*(void ***)deviceTexture)[20])(deviceTexture, face, level);
     }
 }
+
+// FUNCTION: 0x00424060
+int D3DDriver::D3DTextureCubeMap::GetBytesPerPixel()
+{
+    return bytesPerPixel;
+}

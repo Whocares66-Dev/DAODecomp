@@ -203,3 +203,15 @@ GraphicsStructures::ByteBuffer::ByteBuffer(size_t size)
         data = p;
     }
 }
+
+// FUNCTION: 0x0055B460
+unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1C9()
+{
+    return byte1C9;
+}
+
+// FUNCTION: 0x0055B470
+unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1CA()
+{
+    return byte1CA;
+}

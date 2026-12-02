@@ -503,3 +503,9 @@ void Graphics::MaterialSemantic::SetName(const ECBase::ECString &n)
 int Graphics::MaterialSemantic::s_nextInstanceId;
 
 int Graphics::MaterialSemantic::s_nextNameId;
+
+// FUNCTION: 0x004F6A70
+bool Graphics::MaterialSemantic::IsValid()
+{
+    return isValid;
+}

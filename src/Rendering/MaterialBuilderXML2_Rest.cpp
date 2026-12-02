@@ -1764,3 +1764,21 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
 read:
     stack.Back()->ReadAttributes((const wchar_t **)attrs);
 }
+
+// FUNCTION: 0x00571500
+const ECBase::ECString *Graphics::MaterialPassTemp::GetPixelShader()
+{
+    return &pixelShader;
+}
+
+// FUNCTION: 0x0054F890
+const ECBase::ECString *Graphics::MaterialPassTemp::GetState()
+{
+    return &state;
+}
+
+// FUNCTION: 0x0069A0D0
+Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
+{
+    return pass;
+}

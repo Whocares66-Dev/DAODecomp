@@ -1406,3 +1406,9 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
     }
     behaviours[i]->duration = duration;
 }
+
+// FUNCTION: 0x0069F650
+bool CameraRig::IsTrailCountdownRunning()
+{
+    return trailCountdown >= 0.0f;
+}

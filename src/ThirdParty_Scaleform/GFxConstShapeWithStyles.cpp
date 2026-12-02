@@ -92,3 +92,9 @@ GFxConstShapeWithStyles::~GFxConstShapeWithStyles()
 }
 
 // FUNCTION: 0x0094D260 GFxConstShapeWithStyles::`scalar deleting destructor'
+
+// FUNCTION: 0x00A55CB0
+Float GFxConstShapeWithStyles::vf15_00948960() const
+{
+    return MaxStrokeExtent;
+}

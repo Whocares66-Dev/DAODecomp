@@ -1570,3 +1570,9 @@ const D3DFORMAT D3DDriver::D3DGraphicsDriver::s_formatToD3D[42] = {
 const unsigned int D3DDriver::D3DGraphicsDriver::s_formatElementSize[41] = {
     2, 4, 4,  4,  4,  1,  4, 4, 4, 4, 4, 8, 1, 2, 2, 2,  4, 4,  8, 2, 4,
     4, 8, 16, 16, 16, 16, 4, 4, 4, 0, 2, 4, 8, 4, 8, 32, 2, 16, 8, 16};
+
+// FUNCTION: 0x00869960
+void D3DDriver::D3DGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
+{
+    delete batch;
+}

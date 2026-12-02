@@ -224,3 +224,9 @@ Graphics::Material::~Material()
 }
 
 ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");
+
+// FUNCTION: 0x004F6A90
+int Graphics::Material::GetSerial()
+{
+    return serial;
+}

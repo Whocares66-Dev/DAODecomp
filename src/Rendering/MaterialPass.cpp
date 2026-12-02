@@ -1399,3 +1399,9 @@ done:
     device->DrawBatch(static_cast<Graphics::Batch *>(batch), reinterpret_cast<int>(drawArg), 0xffffffff, 0, 0);
     return true;
 }
+
+// FUNCTION: 0x00439320
+ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
+{
+    return &artParameters;
+}

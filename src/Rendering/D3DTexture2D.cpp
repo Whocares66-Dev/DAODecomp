@@ -72,3 +72,15 @@ void D3DDriver::D3DTexture2D::BindToStageIfValid(int stage)
         stateCache->SetTexture(stage, GetBaseTexture(), false);
     }
 }
+
+// FUNCTION: 0x0081F0F0
+int D3DDriver::D3DTexture2D::GetHeight()
+{
+    return height;
+}
+
+// FUNCTION: 0x00874E40
+int D3DDriver::D3DTexture2D::GetPool()
+{
+    return pool;
+}
