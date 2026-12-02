@@ -1,21 +1,5 @@
-#include <vector>
 #include <algorithm>
-#include "SmartData/Attribute.h"
-
-typedef SmartData::Attribute<short> AbilityHeader;
-
-// Out of line in the exe (called by the std::find/std::remove instantiations).
-namespace SmartData
-{
-bool operator==(const Attribute<short> &a, const Attribute<short> &b);
-}
-
-class MinimizedAbilityHeaderList : public std::vector<AbilityHeader>
-{
-  public:
-    int IndexOf(AbilityHeader *entry);
-    void Remove(const AbilityHeader &value);
-};
+#include "MinimizedAbilityHeaderList.h"
 
 // From src/Game/0x006AE450_MinimizedAbilityHeaderList_IndexOf.cpp
 // FUNCTION: 0x006AE450

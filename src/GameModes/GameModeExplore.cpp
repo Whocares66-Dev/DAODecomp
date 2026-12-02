@@ -3427,7 +3427,7 @@ void GameModeExplore::UpdateAim()
         bool remake = true;
         CCVisualEffect *visual = VfxManager::Get()->Find(g_aimRing);
         if (g_aimRing != -1 && !g_aimRemake && visual)
-            remake = effect != *(int *)((char *)visual + 0x44c);
+            remake = effect != visual->row;
         g_aimRemake = false;
         if (remake)
         {

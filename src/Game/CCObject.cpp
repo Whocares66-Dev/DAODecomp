@@ -104,6 +104,8 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "Gff4/Field.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
 // Out of line in the exe (CCObject::StepCommands calls both).
 template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
 template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
@@ -1432,7 +1434,7 @@ fade:
 unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
 {
     static const float s_rampSeconds = 0.1f;
-    ECBase::ECString name(*(const wchar_t **)((char *)eventRecord + 0x1c));
+    ECBase::ECString name(((AnimEvent *)eventRecord)->value);
     float scale = ((ECBase::ECString *)&name)->WideToFloat();
     if (scale > 0.0f)
     {
@@ -1446,7 +1448,7 @@ unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
 // FUNCTION: 0x00696DE0
 unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
 {
-    ECBase::ECString s(*(const wchar_t **)((char *)eventRecord + 0x1c));
+    ECBase::ECString s(((AnimEvent *)eventRecord)->value);
     int value = ((ECBase::ECString *)&s)->WideToLongSigned();
     if (value != 0)
     {
@@ -3649,11 +3651,12 @@ int CCObject::QueueJumpToLocation(void *position, int area, int flag, int a4, in
 int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
 {
     CDataArrays *p = new CDataArrays();
-    p->SetInteger(0, *(int *)block);
-    p->SetInteger(7, *(int *)((char *)block + 4));
-    p->SetInteger(1, *(int *)((char *)block + 8));
-    p->SetFloat(3, *(float *)((char *)block + 0xc));
-    p->SetString(0, reinterpret_cast<ECBase::ECString *>((char *)block + 0x10));
+    CommandParameterBlock *params = (CommandParameterBlock *)block;
+    p->SetInteger(0, params->unk0);
+    p->SetInteger(7, params->unk4);
+    p->SetInteger(1, params->unk8);
+    p->SetFloat(3, params->unkC);
+    p->SetString(0, &params->name);
     QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)p, a2, a3, 0, a4, 1);
     return 1;
 }

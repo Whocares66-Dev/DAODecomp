@@ -12,15 +12,8 @@ template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 template <> std::vector<void *>::vector(size_type);
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 #include "Gff4/TypeWord.h"
-namespace Gff4
-{
-class Template
-{
-  public:
-    void AddField(unsigned int, TypeWord);
-};
-} // namespace Gff4
-
+#include "Gff4/Template.h"
+#include "EffectsManager.h"
 template <> bool std::vector<void *>::empty() const;
 template <> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
 
@@ -48,13 +41,6 @@ class MatcherPattern : public EffectMatcherVector
         m.flag = b;
         PushBack(&m);
     }
-};
-
-class EffectsManager
-{
-  public:
-    static EffectsManager *Get();
-    int EndMatchingEffects(EffectsHolder *holder, EffectMatcherVector *effect);
 };
 
 class EffectTarget
@@ -209,7 +195,7 @@ bool EffectsHolder::HasSimulateDeath(bool param_1)
 // FUNCTION: 0x007A0C90
 void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bool includeProtected)
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -226,7 +212,7 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
             matcherVector->PushBack(EffectMatcher(EffectMatcher::DurationTypeIs, 5, true));
             matcherVector->PushBack(EffectMatcher(EffectMatcher::DurationTypeIs, 4, true));
         }
-        mgr->EndMatchingEffects(this, matcherVector);
+        mgr->EndMatchingEffects((SEffectsHolder *)this, matcherVector);
     }
 }
 
@@ -278,7 +264,7 @@ unsigned int EffectsHolder::GetEffectsFlags()
 void __cdecl EffectsHolder::AddEffectListField(void *unused, void *builder)
 {
     unsigned int v = CGameEffect::DefineSaveStruct(builder);
-    ((Gff4::Template *)unused)->AddField(0x40ef, Gff4::TypeWord(v | 0xc0000000));
+    ((Gff4::Template *)unused)->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));
 }
 
 // From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
