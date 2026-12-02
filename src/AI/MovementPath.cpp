@@ -49,14 +49,6 @@ __forceinline float Half(float v)
     return v * 0.5;
 }
 
-__declspec(align(16)) struct Vec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 namespace Pathfinding
 {
 __declspec(align(16)) struct AlignedVec3
@@ -372,7 +364,7 @@ void MovementPath::HoldAtWaypoint()
     {
         int index = p->nextIndex;
         void *src = p->GetWaypoint(index);
-        Vec4 local;
+        AlignedVec4 local;
         ((::Vector3 *)&local)->CopyXYZ(src);
         *(__m128 *)&heldWaypoint = *(__m128 *)&local;
         holdState = 1;
