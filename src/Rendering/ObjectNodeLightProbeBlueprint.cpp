@@ -1,5 +1,7 @@
-#include "GraphicsStructures/ObjectNodeLightProbe.h"
+// The original translation unit of the object 0x0055F460..0x0055FFE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "Graphics/Texture.h"
 #include "Resources.h"
 #include "TexManager/TextureManager.h"
@@ -12,12 +14,9 @@ extern unsigned int DAT_00AF046C;
 // The executable calls the float extractor out of line at 0x00454300.
 template <> std::wistream &std::wistream::operator>>(float &value);
 
-// FUNCTION: 0x0055F2E0
-void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void *memory, void *owner,
-                                                                               void *blueprint)
-{
-    return new (memory) ObjectNodeLightProbe((Object *)owner, (ObjectNodeBlueprint *)blueprint);
-}
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#include "Animation/RandomWaveController.h"
 
 namespace GraphicsStructures
 {
@@ -26,6 +25,7 @@ static __forceinline float *GetZeroVector4()
     static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
     return &s_zero.x;
 }
+
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0055F460
@@ -70,6 +70,29 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::GetMemoryFootprint(int *
     *outSecondBytes += baseSecondBytes;
 }
 
+// FUNCTION: 0x0055F7E0
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate(
+    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, int *arg6)
+{
+    ObjectNodeAmbientLight *node = static_cast<ObjectNodeAmbientLight *>(ConstructNode(*cursor, owner, this));
+    *cursor += sizeof(ObjectNodeAmbientLight);
+    memcpy(node->color.v, &color.x, sizeof(node->color.v));
+    InitNode(owner, aux, node, arg6);
+    node->instantiated = 1;
+    node->useVariationTint = GetUseVariationTint();
+
+    unsigned count = children.size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ObjectNodeBlueprint *blueprint = children[i];
+        ObjectNode *child = blueprint->Instantiate(cursor, aux, owner, crustTarget, objectBlueprint, arg6);
+        if (child)
+            node->AddChild(child);
+    }
+    owner->AddLightNode(static_cast<ILight *>(node));
+    return node;
+}
+
 // FUNCTION: 0x0055F910
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
     char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, int *readerWord)
@@ -105,6 +128,47 @@ GraphicsStructures::ObjectNodeLightProbeBlueprint::~ObjectNodeLightProbeBlueprin
 unsigned GraphicsStructures::ObjectNodeLightProbeBlueprint::GetNodeSize()
 {
     return sizeof(ObjectNodeLightProbe);
+}
+
+// FUNCTION: 0x0055FAC0
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprint::Instantiate(
+    char **cursor, void *context, Object *volatile object, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    int *readerWord)
+{
+    Object *o = object;
+    ObjectNodePointLight *node = static_cast<ObjectNodePointLight *>(ConstructNode(*cursor, o, this));
+    *cursor = *cursor + sizeof(ObjectNodePointLight);
+    node->SetColor(&color.x);
+    node->radius = radius;
+    node->affectDomain = affectDomain;
+    const int id = mmhId;
+    node->mmhId = id;
+    bool flag = canBeOccluded;
+    node->canBeOccluded = flag;
+    flag = version;
+    node->version = flag;
+    unsigned char tint = GetUseVariationTint();
+    void *aux = context;
+    node->useVariationTint = tint;
+    InitNode(o, aux, node, readerWord);
+    node->instantiated = 1;
+
+    unsigned count = children.size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ObjectNode *child = children[i]->Instantiate(cursor, context, o, crustTarget, objectBlueprint, readerWord);
+        if (child)
+            node->AddChild(child);
+    }
+    if (flicker[0] > 0.0f)
+    {
+        Animation::ProceduralController **controller = new (&readerWord) Animation::ProceduralController *;
+        o->controllers.push_back(*controller = new Animation::RandomWaveController<float>(
+                                     &node->flickerMultiplier, &node->flickerMultiplier, flicker[0], flicker[1],
+                                     flicker[2]));
+    }
+    o->AddLightNode(static_cast<ILight *>(node));
+    return node;
 }
 
 // FUNCTION: 0x0055FCB0
