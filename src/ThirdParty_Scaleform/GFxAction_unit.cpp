@@ -1619,6 +1619,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->VisitMembers(&sc, &visitor, GASObjectInterface::VisitMember_DontEnum);
 }
 
+// FUNCTION: 0x00939530
 GASGlobalContext::~GASGlobalContext()
 {
 }
@@ -1656,6 +1657,49 @@ GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInte
                     if (fVar->GetMemberRaw(scArg, GetBuiltin(GASBuiltin_prototype), &rotoValVar))
                     {
                         if (rotoValVar.IsObject() && rotoValVar.ToObject() == objVar)
+                            return nmVar + ".prototype";
+                    }
+                }
+            }
+        }
+    }
+    return GetBuiltin(GASBuiltin_unknown_);
+}
+
+// FUNCTION: 0x00935D10
+GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterface *iobjArg)
+{
+    if (iobjArg)
+    {
+        GASObject *objVar;
+        if (iobjArg->IsASCharacter())
+            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
+        else
+            objVar = static_cast<GASObject *>(iobjArg);
+
+        GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
+
+        for (; itVar != pGlobal->Members.end(); ++itVar)
+        {
+            const GASString &nmVar = itVar->first;
+            const GASMember &mVar = itVar->second;
+            const GASValue &valVar = mVar.Value;
+            if (objVar->IsFunction())
+            {
+                if (valVar.IsFunction() && valVar.ToFunction(penv).GetObjectPtr() == objVar)
+                    return nmVar;
+            }
+            else
+            {
+                if (valVar.IsObject() && valVar.ToObject(penv) == objVar)
+                    return nmVar;
+                if (valVar.IsFunction())
+                {
+                    GASFunctionRef fVar = valVar.ToFunction(penv);
+                    GASValue rotoValVar;
+                    if (fVar->GetMemberRaw(penv->GetSC(), GetBuiltin(GASBuiltin_prototype), &rotoValVar))
+                    {
+                        if (rotoValVar.IsObject() && rotoValVar.ToObject(penv) == objVar)
                             return nmVar + ".prototype";
                     }
                 }
