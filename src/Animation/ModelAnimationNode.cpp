@@ -3,11 +3,7 @@
 #include <xmmintrin.h>
 
 #include "Animation/KeyTrack.h"
-
-namespace Quaternion
-{
-void *__cdecl Slerp(void *out, void *a, void *b, float t);
-}
+#include "Quaternion.h"
 
 namespace Animation
 {
@@ -76,15 +72,9 @@ void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short ti
         ((float *)out)[3] = local_34[3];
         return out;
     }
-    Quaternion::Slerp(out, local_34, local_34 + 4, local_38);
+    Quaternion::Slerp(static_cast<Quaternion *>(out), reinterpret_cast<Quaternion *>(local_34),
+                      reinterpret_cast<Quaternion *>(local_34 + 4), local_38);
     return out;
-}
-
-// From
-// src/Animation/0x00815860_Animation_ModelAnimationNode_ModelAnimationNode.cpp
-// FUNCTION: 0x00815860
-Animation::ModelAnimationNode::ModelAnimationNode()
-{
 }
 
 // From

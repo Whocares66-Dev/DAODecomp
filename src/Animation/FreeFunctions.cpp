@@ -120,10 +120,10 @@ void __cdecl Animation::DecodeRotation32(unsigned int packed, float *out)
     float v = 1.0f - (l[2] * l[2] + l[1] * l[1] + l[3] * l[3]);
     l[0] = v <= 0.0f ? 0.0f : v * InverseRoot(v);
 
-    out[0] = l[Animation::g_rotationOrder[idx][0]];
-    out[1] = l[Animation::g_rotationOrder[idx][1]];
-    out[2] = l[Animation::g_rotationOrder[idx][2]];
-    out[3] = l[Animation::g_rotationOrder[idx][3]];
+    out[0] = l[::Animation::g_rotationOrder[idx][0]];
+    out[1] = l[::Animation::g_rotationOrder[idx][1]];
+    out[2] = l[::Animation::g_rotationOrder[idx][2]];
+    out[3] = l[::Animation::g_rotationOrder[idx][3]];
 }
 
 // FUNCTION: 0x00811500
