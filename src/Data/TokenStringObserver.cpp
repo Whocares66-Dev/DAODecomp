@@ -158,19 +158,6 @@ void SmartData::TokenStringObserver::Update(float dt)
     dirty = false;
 }
 
-// FUNCTION: 0x0072A0C0
-SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &other)
-    : Messages::Observer(other), text(other.text)
-{
-    resolved = other.resolved;
-    dirty = other.dirty;
-    singlePath = other.singlePath;
-    finalAttribute = other.finalAttribute;
-    unk38 = other.unk38;
-    delay = other.delay;
-    elapsed = other.elapsed;
-}
-
 bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
 ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
