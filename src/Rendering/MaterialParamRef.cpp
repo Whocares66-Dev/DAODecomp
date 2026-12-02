@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0050FF90..0x00510090 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialParamRef.h"
 
 namespace Graphics
@@ -89,52 +92,10 @@ class MaterialDriver
     virtual void vf144();
     virtual void vf148(unsigned short slot, const void *data, unsigned count);
 };
+
 } // namespace Graphics
 
-// From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
-// FUNCTION: 0x0050F910
-bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *driver)
-{
-    if (this->data != 0)
-    {
-        switch (this->usage)
-        {
-        default:
-            if (this->vertexShaderHandle != 0)
-            {
-                ((MaterialDriver *)driver)->vf13C(vs, this->vertexShaderHandle, this->data, this->size);
-            }
-            if (this->pixelShaderHandle != 0)
-            {
-                ((MaterialDriver *)driver)->vf13C(ps, this->pixelShaderHandle, this->data, this->size);
-            }
-            break;
-        case 0x12:
-        case 0x19:
-        case 0x2c:
-        case 0x2d:
-        case 0x2e:
-        case 0x2f:
-            if (this->vertexShaderHandle != 0)
-            {
-                unsigned n = this->size >> 4;
-                unsigned m = this->vertexRegisterCount;
-                n = n < m ? n : m;
-                ((MaterialDriver *)driver)->vf140(this->vertexRegister, this->data, n);
-            }
-            if (this->pixelShaderHandle != 0)
-            {
-                unsigned n = this->size >> 4;
-                unsigned m = this->pixelRegisterCount;
-                n = n < m ? n : m;
-                ((MaterialDriver *)driver)->vf148(this->pixelRegister, this->data, n);
-            }
-            break;
-        }
-        return true;
-    }
-    return false;
-}
+#include "Graphics/MaterialParamVector4Array.h"
 
 // From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
 // FUNCTION: 0x0050FF90
@@ -153,9 +114,10 @@ void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, void 
     this->size = size;
 }
 
-// From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp
-// FUNCTION: 0x00510350
-void *Graphics::MaterialParamRef::Create(const void *name)
+// From
+// src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
+// FUNCTION: 0x00510030
+Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
 {
-    return new Graphics::MaterialParamRef(name);
+    SetName((void *)name);
 }
