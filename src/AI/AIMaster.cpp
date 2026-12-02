@@ -122,7 +122,7 @@ __forceinline AIEventList::~AIEventList()
 {
 }
 
-extern const int DAT_00B06AFC[5];
+namespace World_Update { extern const int s_phaseBudgetsMicroseconds[5]; }
 
 class LevelList
 {
@@ -553,7 +553,7 @@ void AIMaster::UpdateObjects()
     }
     int first;
     int carry = 0;
-    const int *bud = &DAT_00B06AFC[4];
+    const int *bud = &World_Update::s_phaseBudgetsMicroseconds[4];
     LevelList *list = &levelLists[4];
     int done;
     void *firstObj;
@@ -605,7 +605,7 @@ void AIMaster::UpdateObjects()
         carry += (used < 0) ? 0 : used;
         list = list - 1;
         bud = bud - 1;
-    } while ((int)bud >= (int)&DAT_00B06AFC[0]);
+    } while ((int)bud >= (int)&World_Update::s_phaseBudgetsMicroseconds[0]);
     if (g_clientExoApp->GetModule() != 0)
     {
         g_clientExoApp->GetModule()->UpdateAreaList();

@@ -80,7 +80,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
       placementRotation(0.0f, 0.0f, 0.0f, 1.0f), roomId(-1), animBase(0), effectList(0), animationRequestsOnce(0),
       animationRequestsLooping(0), appliedFadeValue(0.0f), fadeScale(1.0f), appliedFadeScale(0.0f), fadeFlag(0),
       appliedFadeFlag(0), visible(0), groundVector(0.0f, 0.0f, 0.0f), visibilityLock(0), shownInRoom(0),
-      notHeldByCutscene(1), unk248(0), unk24C(0.0f), unk250(0), areaId(DAT_00B5940C), animBaseCreated(0),
+      notHeldByCutscene(1), unk248(0), unk24C(0.0f), unusedFlag250(0), areaId(DAT_00B5940C), animBaseCreated(0),
       isPlotDestination(0), isPlotGiver(0), mapNoteVisibleAttribute(false), eventListeners(0), previousCommand(0),
       commandQueue(0), interactionRadius(0.0f)
 {

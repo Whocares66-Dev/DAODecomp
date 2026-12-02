@@ -2749,7 +2749,7 @@ bool AnimBase::RemoveTree(void *tree, unsigned int flags)
             }
             else if ((flags & 0xa) != 0)
             {
-                rec->unkD = true;
+                rec->partlyRemoved = true;
             }
         }
     }

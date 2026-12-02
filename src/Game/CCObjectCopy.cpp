@@ -34,7 +34,7 @@ CCObject::CCObject(const CCObject &o)
       groundHeight((CopyXYZ(groundVector, o.groundVector), o.groundHeight)), groundCacheValid(o.groundCacheValid),
       visibilityLock(o.visibilityLock), wsA(o.wsA), wsB(o.wsB), wsC(o.wsC), wsD(o.wsD), shownInRoom(o.shownInRoom),
       notHeldByCutscene(o.notHeldByCutscene), sceneControlled(o.sceneControlled), lodClass(o.lodClass),
-      unk244(o.unk244), unk248(o.unk248), unk24C(o.unk24C), unk250(o.unk250), areaId(o.areaId),
+      unk244(o.unk244), unk248(o.unk248), unk24C(o.unk24C), unusedFlag250(o.unusedFlag250), areaId(o.areaId),
       animBaseCreated(o.animBaseCreated), isPlotDestination(o.isPlotDestination), isPlotGiver(o.isPlotGiver),
       mapNoteVisibleAttribute(o.mapNoteVisibleAttribute), eventScriptName(o.eventScriptName),
       eventScriptSet(o.eventScriptSet), disabledEvents(o.disabledEvents), eventListeners(o.eventListeners),

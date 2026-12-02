@@ -396,7 +396,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     float unk244;
     int unk248;
     float unk24C;
-    unsigned char unk250; // +0x250 (cleared by slot 69)
+    unsigned char unusedFlag250; // +0x250 (cleared by slot 69)
     unsigned char unk251;
     unsigned char unk252;
     unsigned char unk253;
