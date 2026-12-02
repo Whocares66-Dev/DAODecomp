@@ -45,58 +45,6 @@ void EC::Cutscene::Actor::ActionSound::SetPaused(bool paused)
     }
 }
 
-// From src/Conversation/0x007D3100_EC_Cutscene_Actor_ActionSound_Update.cpp
-// FUNCTION: 0x007D3100
-void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
-{
-    unsigned idx = 0;
-    while (true)
-    {
-        if (idx >= curves.size())
-            break;
-        if (CurveAt(idx)->HasVertices() && unk28)
-        {
-            EclipsePrivate::ParamInfo info;
-            float v = EvalCurve(idx, (volatile float &)tLocal);
-            if (unk28->GetParameterInfoByIndex(idx, &info))
-            {
-                float val = (float)((v + 100.0) / 100.0);
-                if (val > info.rangeMax)
-                    val = info.rangeMax;
-                if (val < info.rangeMin)
-                    val = info.rangeMin;
-                info.value = val;
-                unk28->SetParameterByIndex(idx, &info);
-            }
-        }
-        ++idx;
-    }
-    if (tLocal < 0.001 && tLocal - dt <= 0.0)
-    {
-        if (unk28 && !unk28->IsPlaying(1))
-            unk48 = 0;
-    }
-    if (unk28 && !unk28->IsPlaying(1) && !unk48)
-    {
-        CutscenePlayer *player = actor->player;
-        if (player->state == 5)
-        {
-            if (player->clock < stop && !player->seekMode)
-            {
-                float d = player->clock - start;
-                unk48 = unk28->Start(0, true);
-                float zero = 0.0f;
-                if (d > zero)
-                    unk28->SetPlaybackPositionMs((unsigned long long)(__int64)(d * 1000.0));
-            }
-        }
-        else
-        {
-            unk48 = unk28->Start(0, true);
-        }
-    }
-}
-
 // From
 // src/Conversation/0x007D91A0_EC_Cutscene_Actor_ActionSound_ActionSound.cpp
 // FUNCTION: 0x007D91A0
