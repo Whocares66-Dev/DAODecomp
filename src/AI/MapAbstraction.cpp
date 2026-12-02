@@ -191,18 +191,6 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
     return (size != blockRows * blockColumns) ? 1 : 0;
 }
 
-// From src/AI/0x00A49730_Pathfinding_MapAbstraction_Free.cpp
-// FUNCTION: 0x00A49730
-void Pathfinding::MapAbstraction::Free()
-{
-    ((Block3 *)&Storage(savedSuperPlaces).first)->Tidy();
-    ((Block3 *)&Storage(savedPlaces).first)->Tidy();
-    reinterpret_cast<FloodBits &>(floodVisited).bitCount = 0;
-    ((Block3 *)&Storage(reinterpret_cast<FloodBits &>(floodVisited).words).first)->Tidy();
-    ((Block3 *)&Storage(memory).first)->Tidy();
-    ((Block3 *)&Storage(blocks).first)->Tidy();
-}
-
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
 int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)

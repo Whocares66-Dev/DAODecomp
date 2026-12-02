@@ -13,17 +13,6 @@ int IGUISystem::RegisterClass()
     return (int)p;
 }
 
-// FUNCTION: 0x0061C9B0
-int GUI::GUIScene::RegisterClass()
-{
-    Messages::ClassInfo *info = static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-    if (info->id == -1)
-    {
-        return SmartObject::RegisterClass();
-    }
-    return reinterpret_cast<int>(info);
-}
-
 // FUNCTION: 0x007FB1B0
 int FilteredGroupedItemView::RegisterClass()
 {

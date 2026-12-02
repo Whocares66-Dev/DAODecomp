@@ -1,8 +1,10 @@
+// The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CClientExoApp.h"
 #include "SoundManager.h"
 #include "SoundPlayParams.h"
 #include "CCVisualEffect.h"
-
 #include "AnimBaseVFX.h"
 #include "AnimModelLods.h"
 #include "CRules.h"
@@ -10,7 +12,56 @@
 #include "VisualEffectCache.h"
 
 extern CRules *g_rules;
+
 extern VisualEffectCache g_visualEffectCache;
+
+#include "VisualEffectParams.h"
+#include "AnimBase.h"
+#include "ECBase/ECStaticArray.h"
+#include "Graphics/IBaseObject.h"
+#include "Stub.h"
+
+extern ECBase::ECString g_emptyWString;
+
+extern wchar_t DAT_00ADEE0C[];
+
+namespace
+{
+typedef VisualEffectCache::VisualEffectEntry VisualEffectCacheEntry;
+
+__forceinline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index)
+{
+    if (index >= array.count)
+    {
+        return g_emptyWString;
+    }
+    return array.items[index];
+}
+
+__forceinline float &ArrayElement(FixedArray<float> &array, unsigned index)
+{
+    if (index >= array.count)
+    {
+        return ECBase::ECStaticArray<float>::s_default;
+    }
+    return static_cast<float *>(array.data)[index];
+}
+
+__forceinline const wchar_t *StringChars(const ECBase::ECString &text)
+{
+    return text.c_str();
+}
+
+__forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
+{
+    return anim->modelLods->currentModel;
+}
+
+} // namespace
+
+#include "ECBase/ECDynArray.h"
+
+extern ECBase::ECString g_emptyWString;
 
 // FUNCTION: 0x007E9860
 CCVisualEffect::CCVisualEffect(unsigned int ownerId) : CCObject(0x12, ownerId), owner(ownerId), crustTarget(-1)
@@ -112,6 +163,17 @@ int CCVisualEffect::GetStopMode()
     return 2;
 }
 
+// From src/Game/0x007E9B50_VisualEffectParams_SetTint.cpp
+// FUNCTION: 0x007E9B50
+void VisualEffectParams::SetTint(void *rgba)
+{
+    if (this->tint == 0)
+    {
+        this->tint = (Math::VectorUA4f *)operator new(0x10);
+    }
+    this->tint->Math::VectorUA4f::VectorUA4f(rgba);
+}
+
 // FUNCTION: 0x007E9B80
 void CCVisualEffect::AIUpdate(float dt)
 {
@@ -135,6 +197,35 @@ void CCVisualEffect::UnloadModel()
     if (anim != 0 && anim->modelLods->currentModel != 0)
     {
         anim->Unload();
+    }
+}
+
+// FUNCTION: 0x007E9C40
+void CCVisualEffect::SetScale(float scale)
+{
+    AnimBase *anim = GetAnimation();
+    if (anim != 0)
+    {
+        Graphics::IBaseObject *model = anim->modelLods->currentModel;
+        if (model != 0)
+        {
+            model->SetUniformScale(scale);
+        }
+    }
+}
+
+// FUNCTION: 0x007E9C70
+void CCVisualEffect::SetTint(const Math::VectorUA4f *tint)
+{
+    AnimBase *anim = GetAnimation();
+    if (anim != 0)
+    {
+        Graphics::IBaseObject *model = anim->modelLods->currentModel;
+        if (model != 0)
+        {
+            model->SetVariationTint(tint);
+            return;
+        }
     }
 }
 
@@ -231,6 +322,82 @@ float CCVisualEffect::GetCessationSoundPitch()
     return entry->cessationSoundPitch;
 }
 
+// From src/Rendering/0x007E9E00_VisualEffectCache_VisualEffectEntry_Load.cpp
+// FUNCTION: 0x007E9E00
+void VisualEffectCache::VisualEffectEntry::Load()
+{
+    C2DASource *t = g_rules->gdaStore->FindTable(8);
+    if (t != 0)
+    {
+        int a = 0, b = 0, c = 0;
+        t->GetIntByRowId(key, 0xbb94f826, &a);
+        t->GetIntByRowId(key, 0xb7c35e1b, &b);
+        t->GetIntByRowId(key, 0xadbb18bd, &c);
+        unk0C = (a > 0 || b > 0 || c > 0) ? 1 : 0;
+        t->GetBoolByRowId(key, 0x5c35c9c5, &pauseAnimate);
+        t->GetBoolByRowId(key, 0xbe06f2ef, reinterpret_cast<unsigned char *>(&crustEffect));
+        t->GetBoolByRowId(key, 0x9e459c07, &fixedOrientation);
+        t->GetStringByRowId(key, 0x1109e419, &blendTreeName);
+        t->GetStringByRowId(key, 0xf2692253, &tint);
+        unsigned int k = key;
+        if (t->GetStringByRowId(k, 0x14169941, &impactSound) && !impactSound.empty())
+        {
+            t->GetFloatByRowId(key, 0x4f23f2a0, &impactSoundVolume);
+            t->GetFloatByRowId(key, 0xf068b861, &impactSoundPitch);
+        }
+        unsigned int k2 = key;
+        if (t->GetStringByRowId(k2, 0x17fb7406, &durationSound) && !durationSound.empty())
+        {
+            t->GetFloatByRowId(key, 0x1ce8f87b, &durationSoundVolume);
+            t->GetFloatByRowId(key, 0x6e4ae829, &durationSoundPitch);
+        }
+        unsigned int k3 = key;
+        if (t->GetStringByRowId(k3, 0x896c1d4f, &cessationSound) && !cessationSound.empty())
+        {
+            t->GetFloatByRowId(key, 0xbb9bd79b, &cessationSoundVolume);
+            t->GetFloatByRowId(key, 0x66974335, &cessationSoundPitch);
+        }
+        WStringArray *m = &modelNames;
+        m->Resize(3);
+        FixedArray<float> *s = &sizes;
+        s->Resize(3);
+        ECBase::ECString *w = &g_emptyWString;
+        if (m->count > 0)
+            w = m->items;
+        t->GetStringByRowId(key, 0xe2c28829, w);
+        float *f = &ECBase::ECStaticArray<float>::s_default;
+        if (s->count > 0)
+            f = s->Data();
+        t->GetFloatByRowId(key, 0x514cc359, f);
+        f = &ECBase::ECStaticArray<float>::s_default;
+        if (s->count > 0)
+            f = s->Data();
+        if (*f > 0.0f)
+        {
+            if (m->count <= 1)
+                w = &g_emptyWString;
+            else
+                w = m->items + 1;
+            t->GetStringByRowId(key, 0xc9efdbea, w);
+            if (s->count <= 1)
+                f = &ECBase::ECStaticArray<float>::s_default;
+            else
+                f = s->Data() + 1;
+            t->GetFloatByRowId(key, 0x7a61909a, f);
+            if (m->count <= 2)
+                w = &g_emptyWString;
+            else
+                w = m->items + 2;
+            t->GetStringByRowId(key, 0xd0f4eaab, w);
+            if (s->count <= 2)
+                f = &ECBase::ECStaticArray<float>::s_default;
+            else
+                f = s->Data() + 2;
+            t->GetFloatByRowId(key, 0x637aa1db, f);
+        }
+    }
+}
+
 // FUNCTION: 0x007EA110
 CCVisualEffect::~CCVisualEffect()
 {
@@ -258,7 +425,6 @@ bool CCVisualEffect::LoadModel(const ECBase::ECString &modelName, Graphics::IBas
 
 namespace
 {
-
 struct PhaseAnimation
 {
     unsigned int phase;
@@ -358,6 +524,106 @@ void CCVisualEffect::PlayPhaseSound(int phase)
     }
 }
 
+// FUNCTION: 0x007EA550
+bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBaseObject *crustTarget, float size)
+{
+    const VisualEffectParams *desc = &params;
+    row = desc->f0;
+    Math::VectorUA4f *suppliedTint = desc->tint;
+    Math::VectorUA4f *tint = 0;
+    if (!suppliedTint)
+    {
+        VisualEffectCacheEntry *entry = static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(row));
+        ECBase::ECString &colorString = entry->tint;
+        unsigned color = colorString.WideToLong();
+        if (color)
+        {
+            float a = (float)(color >> 24) / 255.0;
+            float r = (float)((color >> 16) & 255) / 255.0;
+            float g = (float)((color >> 8) & 255) / 255.0;
+            float b = (float)(color & 255) / 255.0;
+            tint = new Math::VectorUA4f(r, g, b, a);
+        }
+    }
+    WStringArray *names = &static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(row))->modelNames;
+    unsigned sizeKey = row;
+    FixedArray<float> *sizes = &static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(sizeKey))->sizes;
+    ECBase::ECString name(ArrayElement(*names, 0));
+    float baseSize = ArrayElement(*sizes, 0);
+    if (size > 0.0f && baseSize > 0.0f)
+    {
+        unsigned count = 0;
+        for (unsigned j = 0; j < names->count && !ArrayElement(*names, j).empty(); ++j)
+            ++count;
+        for (unsigned i = 1; i < count; ++i)
+        {
+            if (!(size > ArrayElement(*sizes, i - 1)))
+                break;
+            if (size <= ArrayElement(*sizes, i))
+            {
+                float &lower = ArrayElement(*sizes, i - 1);
+                float &upper = ArrayElement(*sizes, i);
+                double lowerDistance = size - lower;
+                float upperDistance = upper - size;
+                if (upperDistance >= lowerDistance)
+                {
+                    name = ArrayElement(*names, i - 1);
+                    baseSize = ArrayElement(*sizes, i - 1);
+                }
+                else
+                {
+                    name = ArrayElement(*names, i);
+                    baseSize = ArrayElement(*sizes, i);
+                }
+                break;
+            }
+            if (i + 1 >= count)
+            {
+                name = ArrayElement(*names, i);
+                baseSize = ArrayElement(*sizes, i);
+            }
+        }
+    }
+    name = name.Trim(DAT_00ADEE0C);
+    unsigned crustKey = row;
+    VisualEffectCacheEntry *crustEntry = static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(crustKey));
+    bool crust = crustEntry->crustEffect;
+    if (crust == true && !crustTarget)
+        return false;
+    if (!LoadModel(name, crustTarget, crust))
+        return false;
+    if (Stub::ReturnFalse())
+        vf70(StringChars(name));
+    unsigned flagKey = row;
+    VisualEffectCacheEntry *flagEntry = static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(flagKey));
+    if (flagEntry->pauseAnimate)
+    {
+        Graphics::IBaseObject *obj = CurrentModel(animBase);
+        if (obj)
+            obj->SetFlagBits(0x2000);
+    }
+    if (durationSound)
+    {
+        delete durationSound;
+        durationSound = 0;
+    }
+    float ratio = 1.0f;
+    if (size > 0.0f && baseSize > 0.0f)
+        ratio = size / baseSize;
+    SetScale(desc->scale * ratio);
+    if (desc->tint)
+        SetTint(desc->tint);
+    else if (tint)
+        SetTint(tint);
+    if (tint)
+        delete tint;
+    ECBase::ECString label;
+    ECBase::ECString::Format(&label, L"(%u)%ls", CGameObject_data.Get(), StringChars(name));
+    vf70(StringChars(label));
+    vf64();
+    return true;
+}
+
 // FUNCTION: 0x007EAB50
 bool CCVisualEffect::SetPhase(int phase)
 {
@@ -437,4 +703,21 @@ stage3:
     phase = 5;
 done:
     return phase;
+}
+
+// From
+// src/Rendering/0x007EAD30_VisualEffectCache_VisualEffectEntry_VisualEffectEntry.cpp
+// FUNCTION: 0x007EAD30
+VisualEffectCache::VisualEffectEntry::VisualEffectEntry()
+{
+    durationSoundVolume = 0.0f;
+    unk0C = 0;
+    durationSoundPitch = 0.0f;
+    pauseAnimate = 0;
+    impactSoundVolume = 0.0f;
+    crustEffect = 0;
+    impactSoundPitch = 0.0f;
+    fixedOrientation = 0;
+    cessationSoundVolume = 0.0f;
+    cessationSoundPitch = 0.0f;
 }

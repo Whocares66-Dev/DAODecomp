@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x006FC3C0..0x006FE200 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ArmyControl.h"
 #include <string.h>
 #include <vector>
@@ -24,9 +27,11 @@
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;
+
 extern CRules *g_rules;
 
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 // 0x006FC420: the army list's element access, out of line in the exe
 template <> ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
 
@@ -100,6 +105,44 @@ static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list,
     return ECBase::ECDynArray<ArmyInfo *>::s_default;
 }
 
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include <string>
+
+template <> std::basic_string<wchar_t>::~basic_string();
+
+struct SaveTemplate : Gff4::Template
+{
+    Gff4::Template *get()
+    {
+        return this;
+    }
+    SaveTemplate(unsigned int k) : Gff4::Template(k)
+    {
+    }
+};
+
+struct FieldArgument
+{
+    unsigned int value;
+    FieldArgument(unsigned int v) : value(v)
+    {
+    }
+    FieldArgument(const FieldArgument &o) : value(o.value)
+    {
+    }
+};
+
+__forceinline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
+{
+    Gff4::Template &t = *local.get();
+    typedef void (Gff4::Template::*NativeAddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*CopyAddField)(unsigned int, FieldArgument);
+    (t.*reinterpret_cast<CopyAddField>(static_cast<NativeAddField>(&Gff4::Template::AddField)))(id, FieldArgument(v));
+}
+
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x006FC3C0
@@ -134,6 +177,33 @@ bool ArmyControl::HandleMessage_UsePlotActionMessage(const UsePlotActionMessage 
         }
     }
     return true;
+}
+
+// From src/Game/0x006FC580_ArmyInfo_ArmyInfo.cpp
+// FUNCTION: 0x006FC580
+ArmyInfo::~ArmyInfo()
+{
+}
+
+// From src/Game/0x006FC680_ArmyInfo_WriteToSave.cpp
+// FUNCTION: 0x006FC680
+void ArmyInfo::WriteToSave(void *saveStruct)
+{
+    Gff4::BlockRef *blk = reinterpret_cast<Gff4::BlockRef *>(saveStruct);
+    if (*(int *)saveStruct != 0)
+    {
+        saveStruct = (void *)(unsigned int)(unsigned short)armyId.Get();
+        blk->SetUInt16(0x41cc, (unsigned short *)&saveStruct);
+        saveStruct = (void *)(unsigned int)(unsigned short)state.Get();
+        blk->SetUInt16(0x41cd, (unsigned short *)&saveStruct);
+        saveStruct = (void *)health.Get();
+        blk->SetInt32(0x41ce, &saveStruct);
+        if (blk->HasField(0x41cf))
+        {
+            *(unsigned char *)&saveStruct = reinterpret_cast<Stub *>(&updated)->GetByte_0xC();
+            blk->SetInt8(0x41cf, (char *)&saveStruct);
+        }
+    }
 }
 
 // FUNCTION: 0x006FC730
@@ -238,6 +308,30 @@ void ArmyControl::WriteToSave(void *saveStruct)
     }
 }
 
+unsigned int Crc32Wide(const void *data, int length);
+
+static __forceinline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
+                                                     SmartData::IAttribute *member)
+{
+    unsigned int key = Crc32Wide(name.c_str(), name.size());
+    object->AddMember(key, member);
+    object->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    return key;
+}
+
+// FUNCTION: 0x006FCBD0
+ArmyInfo::ArmyInfo(int armyId_, int actionSet_)
+    : actionSet(actionSet_), armyId(armyId_), state(0), health(-1), updated(false), cooldownTime(0.0f),
+      cooldownPercent(0.0f)
+{
+    actionSet_ = RegisterArmyMember(this, L"ArmyId", &armyId);
+    RegisterArmyMember(this, L"State", &state);
+    RegisterArmyMember(this, L"Health", &health);
+    RegisterArmyMember(this, L"Updated", &updated);
+    RegisterArmyMember(this, L"CooldownTime", &cooldownTime);
+    RegisterArmyMember(this, L"CooldownPercent", &cooldownPercent);
+}
+
 // FUNCTION: 0x006FCF30
 void ArmyControl::RegisterMessageHandlers()
 {
@@ -296,6 +390,28 @@ int ArmyControl::ForScript_GetPlotActionCount(unsigned int id)
         result = info->health.Get();
     }
     return result;
+}
+
+// FUNCTION: 0x006FD0B0
+void ArmyInfo::ReadFromSave(void *saveStruct)
+{
+    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    register int zero = 0;
+    if (block->block != 0)
+    {
+        saveStruct = (void *)zero;
+        unsigned int stateValue = block->GetUInt16(0x41cd, (short *)&saveStruct);
+        int *__restrict statePtr = state.GetValueAddress();
+        *statePtr = stateValue;
+        saveStruct = (void *)zero;
+        unsigned int healthValue = block->GetRawDword(0x41ce, (unsigned int *)&saveStruct);
+        *health.GetValueAddress() = healthValue;
+        if (block->HasField(0x41cf))
+        {
+            *(unsigned char *)&saveStruct = zero;
+            updated.Set(block->GetUInt8(0x41cf, (unsigned char *)&saveStruct) != 0);
+        }
+    }
 }
 
 // FUNCTION: 0x006FD150
@@ -414,6 +530,7 @@ int ArmyControl::RegisterClass()
         ArmyControl::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // FUNCTION: 0x006FD960
@@ -521,6 +638,18 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
         }
         ForScript_SetPlotActionSet(set);
     }
+}
+
+// From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
+// FUNCTION: 0x006FDE00
+void *ArmyInfo::DefineSaveStruct(void *a)
+{
+    SaveTemplate local(0x49415450);
+    AddFieldInline(local, 0x41cc, 2);
+    AddFieldInline(local, 0x41cd, 2);
+    AddFieldInline(local, 0x41ce, 5);
+    AddFieldInline(local, 0x41cf, 1);
+    return (void *)((Gff4::RootedFile *)a)->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60
