@@ -1454,6 +1454,7 @@ GASObject *GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject *pare
     return arentVar;
 }
 
+// FUNCTION: 0x0093A640 GASGlobalObject::GetMember
 inline bool GASGlobalObject::GetMember(GASEnvironment *envArg, const GASString &nameArg, GASValue *valArg)
 {
     if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))

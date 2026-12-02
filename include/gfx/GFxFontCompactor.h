@@ -223,6 +223,7 @@ template <class ContainerType> class GFxCompactedFont
     };
 
     void AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
+    void GetGlyphBounds(UInt glyphIndex, GRectF *prect) const; // 0x00960960 (paged)
 };
 
 class GFxFontDataCompactedSwf : public GFxFont
