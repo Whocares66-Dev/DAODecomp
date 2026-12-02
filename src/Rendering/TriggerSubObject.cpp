@@ -2,18 +2,10 @@
 #include <string.h>
 #include "GraphicsStructures/TriggerSubObject.h"
 
+
 inline Math::CollisionObject::~CollisionObject()
 {
 }
-
-namespace ECBase
-{
-template <class T> class ECDynArray
-{
-  public:
-    T *At(unsigned int index);
-};
-} // namespace ECBase
 
 __forceinline void LoadVector3(Math::Vector4f &v, const void *p)
 {
@@ -36,14 +28,14 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const void *srcPoints, co
     {
         Math::Vector4f v;
         LoadVector3(v, &((const Math::Vector4f *)srcCorners)[i]);
-        *reinterpret_cast<__m128 *>(((ECBase::ECDynArray<Math::Vector4f> *)&triangleCorners)->At(i)) =
+        *reinterpret_cast<__m128 *>(&triangleCorners[i]) =
             *reinterpret_cast<const __m128 *>(&v);
     }
     for (int i = 0; i < (int)pointCount; ++i)
     {
         Math::Vector4f v;
         LoadVector3(v, &((const Math::Vector4f *)srcPoints)[i]);
-        *reinterpret_cast<__m128 *>(((ECBase::ECDynArray<Math::Vector4f> *)&points)->At(i)) =
+        *reinterpret_cast<__m128 *>(&points[i]) =
             *reinterpret_cast<const __m128 *>(&v);
     }
     collision.SetFromPoints(const_cast<void *>(srcPoints), 0x10, pointCount);
