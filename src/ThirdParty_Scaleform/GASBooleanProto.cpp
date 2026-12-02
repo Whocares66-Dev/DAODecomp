@@ -13,3 +13,6 @@ GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, co
 {
     InitFunctionMembers(psc, DAT_00B51B84, prototype);
 }
+
+// FUNCTION: 0x009B9750 GASPrototype<GASBooleanObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASBooleanObject, GASEnvironment>::~GASPrototype();

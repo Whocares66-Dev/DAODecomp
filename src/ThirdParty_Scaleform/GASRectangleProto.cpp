@@ -439,3 +439,6 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
         object->SetProperties(fn.Env->GetSC(), values);
     }
 }
+
+// FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();

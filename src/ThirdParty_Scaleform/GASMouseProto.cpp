@@ -11,3 +11,6 @@ GASMouseProto::GASMouseProto(GASStringContext *sc, GASObject *prototype, const G
 {
     InitFunctionMembers(sc, DAT_00B52F74, prototype);
 }
+
+// FUNCTION: 0x009C0940 GASPrototype<GASMouse,GASEnvironment>::~GASPrototype
+template GASPrototype<GASMouse, GASEnvironment>::~GASPrototype();

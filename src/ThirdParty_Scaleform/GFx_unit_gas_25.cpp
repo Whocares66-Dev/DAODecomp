@@ -2,59 +2,6 @@
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include <new>
 
-// From src/ThirdParty_Scaleform/0x0099CC40_FUN_0099CC40.cpp
-// Candidate for 0x0099CC40 GASObject::GASObject. Check: python
-// tools/daocheck.py <this file>
-
-void __fastcall FUN_00980BA0(char *, void *, void *, unsigned char);
-
-// The GASObject's state record at +0x18: a cleared flag, a 12-byte state set
-// through FUN_00980BA0, two more fields.
-struct GASObjectData
-{
-    __forceinline GASObjectData() throw();
-    int unk18;
-    int unk1C[3];
-    int unk28;
-    unsigned char unk2C;
-};
-
-class GASObject : public GRefCountBaseImpl, public GASObjectInterface
-{
-  public:
-    GASObject(int *a, int b) throw();
-    virtual bool SetMember(GASEnvironment *, const GASValue &, const GASValue &, const GASPropFlags &);
-    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    virtual bool GetMember(GASEnvironment *, const GASValue &, GASValue *);
-    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
-    virtual bool DeleteMember(GASStringContext *, const GASString &);
-    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
-    virtual void VisitMembers(GASStringContext *, MemberVisitor *, unsigned int) const;
-    virtual bool HasMember(GASStringContext *, const GASString &, bool);
-    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    virtual void vf15();
-    void vfunction16(int *a, int b);
-    void FUN_0099ADF0();
-    GASObjectData data;
-};
-
-// FUNCTION: 0x0099CC40
-GASObject::GASObject(int *a, int b) throw()
-{
-    FUN_0099ADF0();
-    ((GASObject *)((char *)this + 0x10))->vfunction16(a, b);
-}
-
-__forceinline GASObjectData::GASObjectData() throw()
-{
-    unk18 = 0;
-    ((void(__thiscall *)(char *, void *, unsigned char))FUN_00980BA0)((char *)unk1C, 0, 0);
-    unk28 = 0;
-    unk2C = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009BD150_FUN_009BD150.cpp
 struct Obj;
 struct Ops

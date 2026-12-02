@@ -66,3 +66,7 @@ template bool GASPrototype<GASColorTransformObject, GASEnvironment>::GetMemberRa
 // FUNCTION: 0x009C8E00 GASPrototype<GASColorTransformObject,GASEnvironment>::AddInterface
 template void GASPrototype<GASColorTransformObject, GASEnvironment>::AddInterface(GASStringContext *, int,
                                                                                   GASFunctionObject *);
+
+// FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
+template void GASPrototype<GASMovieClipObject, GASEnvironment>::AddInterface(GASStringContext *, int,
+                                                                             GASFunctionObject *);

@@ -27,9 +27,9 @@ GASAsFunctionObject::~GASAsFunctionObject() throw()
 
 // From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
 // FUNCTION: 0x00981AA0
-GASObject *GASAsFunctionObject::CreateNewObject(GASStringContext *psc) const throw()
+GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
 {
-    return new GASObject(psc);
+    return new GASObject(penv);
 }
 
 // From src/ThirdParty_Scaleform/0x00981970_FUN_00981970.cpp

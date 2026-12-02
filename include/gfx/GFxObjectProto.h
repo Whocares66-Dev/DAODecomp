@@ -68,7 +68,7 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
     }
     bool SetConstructor(GASStringContext *psc, const GASValue &ctor)
     {
-        Constructor = ctor.ToFunction();
+        Constructor = ctor.ToFunction(NULL);
         BaseClass::SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_constructor), GASValue(GASValue::UNSET),
                                 GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
         return true;
@@ -116,6 +116,11 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
         return BaseClass::GetMemberRaw(psc, name, val);
     }
 
+    virtual bool IsBuiltinPrototype() const
+    {
+        return true;
+    }
+
     void AddInterface(GASStringContext *psc, int index, GASFunctionObject *pinterface)
     {
         if (pInterfaces == 0 && pinterface == 0)
@@ -151,17 +156,17 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
 class GASObjectProto : public GASPrototype<GASObject>
 {
   public:
-    GASObjectProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor);
-    GASObjectProto(GASStringContext *psc, GASObject *pprototype);
-    GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor);
+    GASObjectProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor); // 0x0099DD30
+    GASObjectProto(GASStringContext *psc, GASObject *pprototype);                                    // 0x0099DD80
+    GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor);                        // 0x0099DDC0
 
     static void GlobalCtor(const GASFnCall &fn);
-    static void AddProperty(const GASFnCall &fn);
-    static void HasOwnProperty(const GASFnCall &fn);
-    static void IsPropertyEnumerable(const GASFnCall &fn);
-    static void IsPrototypeOf(const GASFnCall &fn);
-    static void Watch(const GASFnCall &fn);
-    static void Unwatch(const GASFnCall &fn);
+    static void AddProperty(const GASFnCall &fn);          // 0x0099AEB0
+    static void HasOwnProperty(const GASFnCall &fn);       // 0x0099B010
+    static void IsPropertyEnumerable(const GASFnCall &fn); // 0x0099B210
+    static void IsPrototypeOf(const GASFnCall &fn);        // 0x0099B2E0
+    static void Watch(const GASFnCall &fn);                // 0x0099B080
+    static void Unwatch(const GASFnCall &fn);              // 0x0099B190
     static void ToString(const GASFnCall &fn);
     static void ValueOf(const GASFnCall &fn);
 };
@@ -173,8 +178,8 @@ class GASFunctionProto : public GASPrototype<GASObject>
                      bool initFuncs = true);
 
     static void GlobalCtor(const GASFnCall &fn);
-    static void Apply(const GASFnCall &fn);
-    static void Call(const GASFnCall &fn);
+    static void Apply(const GASFnCall &fn); // 0x00981530
+    static void Call(const GASFnCall &fn);  // 0x00981220
     static void ToString(const GASFnCall &fn);
     static void ValueOf(const GASFnCall &fn);
 };
@@ -187,7 +192,7 @@ class GASSuperObject : public GASObject
     GASFunctionRef Constructor;
 
   public:
-    GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_thisArg, const GASFunctionRef &ctorArg);
+    GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_thisArg, const GASFunctionRef &ctorArg); // 0x00939C30
 
     virtual bool SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
                            const GASPropFlags &flagsArg = GASPropFlags())

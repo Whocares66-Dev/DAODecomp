@@ -129,3 +129,6 @@ GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototy
     const GASValue onData(DefaultOnData);
     SetConstMemberRaw(context, "onData", onData, flags);
 }
+
+// FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
