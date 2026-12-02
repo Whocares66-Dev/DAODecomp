@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0073F5C0..0x00740AF0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Inventory.h"
 #include "ItemLocation.h"
 #include "SmartData/Attribute.h"
@@ -23,13 +26,16 @@
 #include "Gff4/FieldIds.h"
 
 typedef SmartData::Attribute<int> RecipeAttr;
+
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
 
 extern CRules *g_rules;
 
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
+
 template <> __declspec(nothrow) bool RecipeArray::Contains(const RecipeAttr &value);
+
 template <>
 inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,
                                                               SmartData::IndexedMemberLookup>::GetValueAddress()
@@ -58,6 +64,7 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 }
 
 template <> std::vector<void *>::vector(size_type);
+
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 
 static __forceinline bool IsPartyInventory(unsigned int owner)
@@ -146,6 +153,31 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
     backpack.Get()->SaveEmpty(saveStruct);
     plotItems.Get()->SaveEmpty(saveStruct);
     money.Get()->SaveEmpty(saveStruct);
+}
+
+// FUNCTION: 0x0073FC70
+void Inventory::Save(Gff4::BlockRef *structure)
+{
+    backpack.Get()->Save(structure);
+    plotItems.Get()->Save(structure);
+    money.Get()->Save(structure);
+    Gff4::BlockRef *blk = structure;
+    if (!blk->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
+        return;
+    Gff4::BlockRef outRef;
+    blk->GetStructFieldRef(&outRef, Gff4::FieldId::SavegameCraftingRecipeList);
+    if (outRef.block == 0)
+        return;
+    RecipeArray *rec = craftingRecipes.GetValueAddress();
+    unsigned int n = rec->size();
+    outRef.ResizeList(n);
+    unsigned int k = 0;
+    while (k < n)
+    {
+        int v = (*rec)[k].Get();
+        outRef.SetListElementDword(k, &v);
+        ++k;
+    }
 }
 
 // FUNCTION: 0x0073FE00
@@ -392,35 +424,4 @@ ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location)
         }
     }
     return result;
-}
-
-// FUNCTION: 0x0080CFB0
-void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
-{
-    ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, Gff4::FieldId::SavegamePlotItems);
-}
-
-// FUNCTION: 0x0073FC70
-void Inventory::Save(Gff4::BlockRef *structure)
-{
-    backpack.Get()->Save(structure);
-    plotItems.Get()->Save(structure);
-    money.Get()->Save(structure);
-    Gff4::BlockRef *blk = structure;
-    if (!blk->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
-        return;
-    Gff4::BlockRef outRef;
-    blk->GetStructFieldRef(&outRef, Gff4::FieldId::SavegameCraftingRecipeList);
-    if (outRef.block == 0)
-        return;
-    RecipeArray *rec = craftingRecipes.GetValueAddress();
-    unsigned int n = rec->size();
-    outRef.ResizeList(n);
-    unsigned int k = 0;
-    while (k < n)
-    {
-        int v = (*rec)[k].Get();
-        outRef.SetListElementDword(k, &v);
-        ++k;
-    }
 }
