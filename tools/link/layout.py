@@ -40,6 +40,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import linklib as L  # noqa: E402
+import libmembers as LM  # noqa: E402
 
 daodb = L.daodb
 TU_MAP = L.ROOT / 'build' / 'tu' / 'map.json'
@@ -183,7 +184,7 @@ def _comdats_job(path):
         return []
 
 
-def order_file(ordered, objs2, jobs, path, known=None):
+def order_file(ordered, objs2, jobs, path, known=None, members=None):
     """Write the /ORDER file: every external .text COMDAT of our objects, sorted by (anchor, object rank, section
     index); an annotated function's anchor is its exe address, a COMDAT whose exe address our matched code proves
     (known) anchors at that address, any other COMDAT takes the anchor of the annotated function before it in its
@@ -191,14 +192,15 @@ def order_file(ordered, objs2, jobs, path, known=None):
     once, with the first object (the copy the link keeps). Returns counts."""
     known = known or {}
     from concurrent.futures import ProcessPoolExecutor
-    paths = [objs2 / (s + '.obj') for s in ordered]
+    members = members or {}  # object path -> member key: a library member written as an object
+    paths = [Path(s) if s in members else objs2 / (s + '.obj') for s in ordered]
     with ProcessPoolExecutor(jobs) as ex:
         lists = list(ex.map(_comdats_job, paths, chunksize=32))
     rows, seen, stats = [], set(), collections.Counter()
     far = 1 << 40
     for rank, comdats in enumerate(lists):
         dao = [int(n[6:], 16) for n, _ in comdats if n.startswith('__dao_')]
-        anchor = min(dao) if dao else far
+        anchor = min(dao) if dao else members.get(ordered[rank], far)
         for idx, (name, external) in enumerate(comdats):
             if name.startswith('__dao_'):
                 anchor = int(name[6:], 16)
@@ -225,19 +227,37 @@ def order_file(ordered, objs2, jobs, path, known=None):
     return dict(stats)
 
 
-def plan(ctx, mode, jobs, outdir):
+def plan(ctx, mode, jobs, outdir, members=None):
     """The object list (and extra flags) for an --order mode. Returns dict(objects, flags, order, info)."""
     if mode == 'none':
         return dict(objects=ctx['objects'], flags=[], order=ctx['srcs'], info={})
     ex = exe_text()
     order, keys = object_order(ctx['srcs'], ctx['funcs'], ex)
-    objects = [ctx['objs2'] / (s + '.obj') for s in order] + [ctx['gap_path']]
+    lib_rows, known_lib = [], {}
+    if members:
+        lib_rows = LM.place(ex, outdir, members)
+        mkeys = {r['path']: r['key'] for r in lib_rows}
+        for r in lib_rows:
+            known_lib.update(r['comdats'])
+        main = [s for s in order if keys[s] is not None and keys[s] < ex['text_x']]
+        rest = order[len(main):]
+        merged, rows = [], sorted(lib_rows, key=lambda r: r['key'])
+        for s in main:
+            while rows and rows[0]['key'] <= keys[s]:
+                merged.append(rows.pop(0)['path'])
+            merged.append(s)
+        order = merged + [r['path'] for r in rows] + rest
+    else:
+        mkeys = {}
+    objects = [Path(s) if s in mkeys else ctx['objs2'] / (s + '.obj') for s in order] + [ctx['gap_path']]
     info = dict(objects=len(order), without_annotated=sum(1 for k in keys.values() if k is None),
-                after_text=sum(1 for k in keys.values() if k is not None and k >= ex['text_x']))
+                after_text=sum(1 for k in keys.values() if k is not None and k >= ex['text_x']),
+                library_members=len(lib_rows))
     flags = []
     if mode == 'tu_map+comdat':
         p = outdir / 'order.txt'
-        info['order_file'] = order_file(order, ctx['objs2'], jobs, p, known_addresses(ctx.get('learned', {}), ex))
+        info['order_file'] = order_file(order, ctx['objs2'], jobs, p, {**known_addresses(ctx.get('learned', {}), ex), **known_lib},
+                                       mkeys)
         flags.append('/ORDER:@' + str(p))
         flags.append('/IGNORE:4037')  # a name the order file lists that a dropped (unreferenced) COMDAT had
     (outdir / 'link-order.txt').write_text('\n'.join(order) + '\n', encoding='utf-8')
