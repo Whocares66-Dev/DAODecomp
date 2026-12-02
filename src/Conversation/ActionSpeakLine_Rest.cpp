@@ -36,49 +36,6 @@ static __forceinline Math::Vector4f *GetActorPosition(EC::Cutscene::Actor *actor
     return (actor->*reinterpret_cast<GetPositionOut>(&EC::Cutscene::Actor::GetPosition))(out);
 }
 
-// From
-// src/Conversation/0x007D9760_EC_Cutscene_Actor_ActionSpeakLine_ActionSpeakLine.cpp
-// FUNCTION: 0x007D9760
-EC::Cutscene::Actor::ActionSpeakLine::~ActionSpeakLine()
-{
-    FacialAnimation::FacialAnimationPlayer *fap = actor->GetFacialAnimationPlayer();
-    if (fap != 0)
-    {
-        fap->StopAnimation(false, actor->player->playedThrough == false);
-        if (actor->player->skipped != false)
-        {
-            fap->CancelFadeOut();
-        }
-    }
-    if (voiceEvent != 0)
-    {
-        if (actor->player->skipped == false)
-        {
-            voiceEvent->PinProject(true);
-            voiceEvent = 0;
-        }
-        else
-        {
-            voiceEvent->FreeEvent();
-            SoundEventInstance *s = voiceEvent;
-            if (s != 0)
-            {
-                delete s;
-                voiceEvent = 0;
-            }
-        }
-    }
-    FacialAnimation::FacialAnimationManager *mgr = FacialAnimation::FacialAnimationManager::Get();
-    mgr->UnloadAnimSet(&facialAnimSetName);
-    if (actor->player->state == 3 && g_clientExoApp != 0)
-    {
-        GameModeController *gmc = g_clientExoApp->gameModeController;
-        ClearCutsceneSubtitle(gmc, text);
-    }
-    isSpeaking = 0;
-    playbackAttempted = 0;
-}
-
 static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
                                                       Gff4::TemplateView &view)
 {

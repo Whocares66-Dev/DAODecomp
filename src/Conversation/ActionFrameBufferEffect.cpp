@@ -146,17 +146,6 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
     addedToScreenList = 0;
 }
 
-// FUNCTION: 0x007D96D0
-EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
-{
-    Renderer::FrameBufferEffect *e = effect;
-    g_screenFrameBufferEffects.effects.RemoveValue(e);
-    if (effect)
-    {
-        delete effect;
-    }
-}
-
 static __forceinline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
 {
     const wchar_t *fallback = 0;
