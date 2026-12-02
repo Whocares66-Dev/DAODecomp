@@ -108,7 +108,7 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "CommandParameterBlock.h"
 // Out of line in the exe (CCObject::StepCommands calls both).
 template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
-template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 
@@ -145,10 +145,10 @@ template <> CommandCursor::pair();
 
 namespace std
 {
-template <> SubAction *&list<SubAction *>::front();
+template __declspec(noinline) SubAction *&list<SubAction *>::front();
 template <> list<unsigned int>::size_type list<unsigned int>::size() const;
-template <> unsigned int &list<unsigned int>::front();
-template <> void list<unsigned int>::pop_front();
+template __declspec(noinline) unsigned int &list<unsigned int>::front();
+template __declspec(noinline) void list<unsigned int>::pop_front();
 } // namespace std
 
 class Commands
@@ -160,7 +160,7 @@ class Commands
 
 namespace std
 {
-template <> void list<SubAction *>::push_front(SubAction *const &);
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
 template <> void list<Command *>::push_front(Command *const &);
 } // namespace std
 

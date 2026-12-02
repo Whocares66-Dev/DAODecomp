@@ -47,7 +47,7 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 
 template <> void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Inc();
 
-template <> void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
+template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
 
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"

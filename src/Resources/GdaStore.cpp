@@ -30,7 +30,7 @@ template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsi
 
 template <> M2DA *&IndexedTableTree::operator[](const unsigned int &);
 
-template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
+template __declspec(noinline) IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
 // VC8 inlined the first erase level when clearing the indexed tables.
 template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);

@@ -14,6 +14,7 @@
 
 // Keep the engine string vector destructor as an out-of-line call.
 template <> std::vector<ECBase::ECString>::~vector();
+template __declspec(noinline) void std::vector<CSAreaList::Entry>::resize(size_type);
 
 extern ECBase::ECString g_emptyString;
 

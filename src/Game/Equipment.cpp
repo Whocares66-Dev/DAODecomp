@@ -492,7 +492,7 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 #include "DirtyFlaggableInline.h"
 #include "Stub.h"
 
-template <> void std::vector<EquipmentSet>::resize(size_type count);
+template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
 static __forceinline void *OwnerIdOf(CCCreature *o)
 {

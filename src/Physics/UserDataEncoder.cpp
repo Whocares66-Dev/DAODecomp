@@ -11,8 +11,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-template <> void std::vector<Physics::ActorUserRecord>::resize(size_type);
-template <> void std::vector<Physics::ShapeUserRecord>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
 template <> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator, const unsigned int &);
 
 // The record arrays use out-of-line destructors that tail-call the vectors'

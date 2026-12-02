@@ -7,7 +7,7 @@
 
 extern const double DAT_00ADE210;
 
-template <> void std::vector<ThreatEntry>::resize(size_type, ThreatEntry);
+template __declspec(noinline) void std::vector<ThreatEntry>::resize(size_type, ThreatEntry);
 template <> __declspec(noinline) std::vector<ThreatEntry>::~vector()
 {
     _Tidy();

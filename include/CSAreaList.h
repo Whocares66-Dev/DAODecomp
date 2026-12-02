@@ -70,9 +70,5 @@ template <> void *ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int n);
 // the entry vector's resize(n) (0x006FBE10) is a call; its destructor is
 // ECDynArray.h's out-of-line one, which folds with vector<void*>::_Tidy
 // 0x0046C760
-namespace std
-{
-template <> void vector<CSAreaList::Entry>::resize(size_type count);
-}
 
 typedef char CSAreaList_size[sizeof(CSAreaList) == 0xe0 ? 1 : -1];

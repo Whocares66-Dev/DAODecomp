@@ -15,7 +15,7 @@ template <> bool std::vector<Resources>::empty() const;
 
 template <> void std::vector<Resources>::push_back(const Resources &value);
 
-template <>
+template __declspec(noinline)
 void std::vector<Multithreading::SynchSafePointer<int> >::push_back(const Multithreading::SynchSafePointer<int> &value);
 
 // From src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp

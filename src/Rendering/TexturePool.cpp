@@ -14,11 +14,11 @@ typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std:
                                      std::allocator<std::pair<const TexManager::TextureShape, PoolEntries> >, false> >
     ShapeTree;
 
-template <> ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
+template __declspec(noinline) ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
 // Keep the VC8 cleanup routines out of line for the vector destructors.
 template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
 template __declspec(noinline) void std::vector<TexManager::PoolEntry>::_Tidy();
-template <>
+template __declspec(noinline)
 std::vector<TexManager::TexturePool::Spec>::size_type std::vector<TexManager::TexturePool::Spec>::size() const;
 template <> void std::vector<TexManager::PoolEntry>::push_back(const TexManager::PoolEntry &value);
 template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type &key)
@@ -26,16 +26,16 @@ template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(cons
     iterator found = lower_bound(key);
     return found == end() || _DEBUG_LT_PRED(this->comp, key, _Key(found._Mynode())) ? end() : found;
 }
-template <> void ShapeTree::_Erase(_Nodeptr);
+template __declspec(noinline) void ShapeTree::_Erase(_Nodeptr);
 template <> ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int count);
 template <> PoolEntries::ECDynArray(unsigned int count);
-template <> void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
+template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
 template <>
 std::vector<TexManager::PoolEntry> &std::vector<TexManager::PoolEntry>::operator=(
     const std::vector<TexManager::PoolEntry> &);
 template <> std::vector<TexManager::PoolEntry>::size_type std::vector<TexManager::PoolEntry>::size() const;
-template <> PoolEntries &ShapeTable::Tree::operator[](const TexManager::TextureShape &);
-template <> ShapeTree::_Nodeptr ShapeTree::_Buynode();
+template __declspec(noinline) PoolEntries &ShapeTable::Tree::operator[](const TexManager::TextureShape &);
+template __declspec(noinline) ShapeTree::_Nodeptr ShapeTree::_Buynode();
 
 namespace TexManager
 {

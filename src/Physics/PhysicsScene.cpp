@@ -227,18 +227,18 @@ inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor *>::const_i
 template <> void std::vector<Physics::IPhysicsVariableSet *>::push_back(Physics::IPhysicsVariableSet *const &value);
 template <> void std::vector<NxMaterial *>::push_back(NxMaterial *const &value);
 template <> unsigned int &std::map<ECBase::ECString, unsigned int>::operator[](const ECBase::ECString &key);
-template <> unsigned int std::map<ECBase::ECString, unsigned int>::erase(const ECBase::ECString &key);
+template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(const ECBase::ECString &key);
 template <>
 Physics::MaterialPrototype *&stdext::hash_map<unsigned int, Physics::MaterialPrototype *,
                                               ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int &key);
-template <> void std::vector<bool>::push_back(bool value);
-template <> void std::vector<bool>::pop_back();
-template <> std::vector<bool>::reference std::vector<bool>::back();
-template <> bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
-template <> void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
-template <> NxGroupsMask &std::vector<NxGroupsMask>::back();
-template <> Physics::FilterOps &std::vector<Physics::FilterOps>::back();
-template <> void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
+template __declspec(noinline) void std::vector<bool>::push_back(bool value);
+template __declspec(noinline) void std::vector<bool>::pop_back();
+template __declspec(noinline) std::vector<bool>::reference std::vector<bool>::back();
+template __declspec(noinline) bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
+template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
+template __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back();
+template __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back();
+template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
 template <> std::vector<Physics::Contact>::vector(const std::vector<Physics::Contact> &other);
 template <>
 std::vector<Physics::Contact> &std::vector<Physics::Contact>::operator=(const std::vector<Physics::Contact> &other);

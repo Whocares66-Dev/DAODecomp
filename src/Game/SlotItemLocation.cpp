@@ -14,7 +14,7 @@ template <> SlotTree::iterator SlotTree::find(const unsigned int &);
 template <> SlotTree::_Pairib SlotTree::insert(const SlotTree::value_type &);
 template <> CCItem *&SlotEntries::operator[](const unsigned int &);
 template <> void SlotTree::clear();
-template <> SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
+template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
 struct SlotSearch
 {
