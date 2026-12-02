@@ -175,6 +175,7 @@ GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &value)
 // FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
 
 // FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
+// FUNCTION: 0x00935070 std::ghash_set<GASValue>::find_index_core<GASString>
 
 // FUNCTION: 0x009382C0
 bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval)
