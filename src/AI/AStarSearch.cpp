@@ -27,8 +27,17 @@ static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfind
     return copy;
 }
 
+// the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
+// default value (operator[] 0x00A52B20) has a zero word
+static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
+{
+    Pathfinding::AStarSearch::Node node;
+    node.heapIndex = 0xfffe;
+    return node;
+}
+
 // FUNCTION: 0x00A53020
-Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(Node()))
+Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(DefaultAStarNode()))
 {
     heap.reserve(0x80);
 }
