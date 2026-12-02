@@ -3,6 +3,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxColorTransform.h"
 
 // GASColorTransformCtorFunction: RTTI bases GASCFunctionObject ->
 // GASFunctionObject -> GASObject (+ the GASObjectInterface-side vftable at
@@ -15,6 +16,10 @@
 class GASColorTransformCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009C95B0
+    GASColorTransformCtorFunction(GASStringContext *) : GASCFunctionObject(GASColorTransformProto::GlobalCtor)
+    {
+    }
     virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009C8FC0
 };
 
