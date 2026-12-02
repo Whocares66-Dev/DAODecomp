@@ -26,3 +26,21 @@ void *ObjectIDArrayIteratorImpl::GetValue()
 ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
 {
 }
+
+// The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
+void ObjectIDArrayIteratorImpl::MoveNext()
+{
+    ++index;
+}
+
+int ObjectIDArrayIteratorImpl::IsValid()
+{
+    if (index >= 0 && index < (int)arr->size())
+        return 1;
+    return 0;
+}
+
+unsigned int ObjectIDArrayIteratorImpl::GetKey()
+{
+    return index;
+}

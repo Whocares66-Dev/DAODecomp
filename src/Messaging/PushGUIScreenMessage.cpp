@@ -1,4 +1,5 @@
 #include "PushGUIScreenMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
@@ -87,4 +88,11 @@ PushGUIScreenMessage::PushGUIScreenMessage()
 void *PushGUIScreenMessage::Create()
 {
     return new PushGUIScreenMessage();
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void PushGUIScreenMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }
