@@ -971,6 +971,7 @@ GASExecuteTag::~GASExecuteTag()
 
 #endif
 
+// FUNCTION: 0x00918700
 void GFxInitImportActions::Execute(GFxSprite *mArg)
 {
 
