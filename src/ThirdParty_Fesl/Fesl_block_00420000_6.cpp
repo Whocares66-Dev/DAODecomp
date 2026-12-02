@@ -1,4 +1,5 @@
 #include "Fesl/MemberCallback.h"
+#include "Fesl/FeslUnknown_00422640.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -77,14 +78,6 @@ __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int conte
         callback->storage.plain(value, context);
 }
 // The callback descriptor at +0x20 and its context word at +0x3C.
-struct FeslCallbackOwner
-{
-    char pad[0x20];
-    Fesl::MemberCallback callback;
-    int unk38;
-    int context;
-};
-// Invokes the registered callback with its context, if present.
 
 // Splits a slash-prefixed path into three fixed-size components.
 
@@ -167,9 +160,9 @@ typedef struct
 
 // From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
 // FUNCTION: 0x00422640
-void __fastcall FUN_00422640(FeslCallbackOwner *self, int, int value)
+void Fesl::FeslUnknown_00422640::Invoke(FeslUnknown_0041F960 *response)
 {
-    Dispatch(&self->callback, value, self->context);
+    Dispatch(&callback, reinterpret_cast<int>(response), reinterpret_cast<int>(context));
 }
 
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
