@@ -3445,7 +3445,7 @@ void CCObject::StartNextCommand()
 
 // From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
 // FUNCTION: 0x0073C930
-void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
+void CCObject::ForScript_ClearAllCommands(bool a, bool b)
 {
     CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
     CommandCursor it;
@@ -3461,7 +3461,7 @@ void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
         }
         item = next;
     }
-    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, param_1, param_2);
+    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, a, b);
 }
 
 // From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
