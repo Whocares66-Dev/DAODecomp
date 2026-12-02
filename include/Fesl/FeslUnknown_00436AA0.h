@@ -32,6 +32,7 @@ class FeslUnknown_00436AA0
     void FUN_00436AC0(unsigned value);                    // 0x00436AC0
     void FUN_00436AE0(unsigned short *out);               // 0x00436AE0
     void FUN_00436B80(unsigned *out);                     // 0x00436B80
+    void FUN_00436C50(int *out);                          // 0x00436C50: a 32-bit value stored with a 0x80000000 bias
     void FUN_00436D30(const char *text, unsigned length); // 0x00436D30
     void FUN_00436DE0(char *out, int size);               // 0x00436DE0
     void FUN_00436E40(const char *text);                  // 0x00436E40

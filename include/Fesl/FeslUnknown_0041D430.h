@@ -68,6 +68,10 @@ class FeslUnknown_0041D430 : public FeslUnknown_004311C0
     virtual void vf50(); // 0x004322B0 (forwards to the dispatcher)
     virtual void vf54(); // 0x004322B0
 
+    // 0x00433F20: on statuses 0/1 of the session settings (and no +0x12A), enters state 16 with the status (1)
+    // or reports error -220; false otherwise. Handler 12 (0x00434950) and the login callback 0x004341F0 call it.
+    bool FUN_00433F20(int status);
+
     int unk0C; // zeroed by every allocation in 0x00432E20
 };
 

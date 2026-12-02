@@ -11,6 +11,7 @@ class FeslUnknown_0041F960;
 struct FeslUnknown_00437A50
 {
     FeslUnknown_00437A50(const FeslUnknown_00437A50 &);
+    FeslUnknown_00437A50 &operator=(const FeslUnknown_00437A50 &); // 0x00437AD0
     AchievementService::Owner owner;
     FeslDateTime date;
     int unk1C;

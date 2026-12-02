@@ -30,7 +30,7 @@ class FeslUnknown_00432B50 : public FeslUnknown_0041D430
     virtual void vf50(); // 0x00432B80: clears the pending text, or enters the error state, or state 7
 
     // 0x00436020: sends the account (copied into the session's account first) with callback 0x00435620.
-    void FUN_00436020(const FeslUnknown_00431350 *account, bool flag);
+    void FUN_00436020(const FeslUnknown_00431350 *account, char flag);
     void FUN_00435620(FeslUnknown_0041F960 *response, int unused); // 0x00435620
     // 0x004346A0: collects the reply's field errors; returns the status to report (0x15 when nothing was reported).
     int FUN_004346A0(FeslUnknown_0041F960 *response);
@@ -39,7 +39,7 @@ class FeslUnknown_00432B50 : public FeslUnknown_0041D430
     int unk14;
     bool clearText;   // +0x18
     bool reportError; // +0x19
-    bool flag1A;      // +0x1A, the flag argument of 0x00436020
+    char flag1A;      // +0x1A, the flag argument of 0x00436020
     int error;        // +0x1C
 };
 

@@ -56,6 +56,20 @@ class FeslUnknown_00433210
         --dispatchDepth;
     }
 
+    // The same folded body (0x00438090) for listener slots that take a pointer.
+    template <class Listener, class Argument>
+    __declspec(noinline) void FUN_00438090(void (Listener::*callback)(Argument *), Argument *argument)
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)(argument);
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)(argument);
+        --dispatchDepth;
+    }
+
     template <class Listener, class A, class B, class C>
     __declspec(noinline) void FUN_004380E0(void (Listener::*callback)(A, B, C), A a, B b, C c)
     {

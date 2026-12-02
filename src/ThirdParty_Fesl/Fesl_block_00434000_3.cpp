@@ -5,101 +5,31 @@
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_00428460.h"
 #include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/FeslUnknown_00421970.h"
+#include "Fesl/FeslUnknown_00432A00.h"
+#include "Fesl/FeslUnknown_00432B50.h"
+#include "Fesl/FeslUnknown_00435070.h"
 #include "Fesl/FeslUnknown_004337B0.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
+#include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/FeslUnknown_00437920.h"
+#include "Fesl/FeslUnknown_004221B0.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
 void operator delete(void *) throw();
-typedef int(__thiscall *CountFn)(void *);
-typedef void *(__thiscall *AtFn)(void *, int);
-typedef void(__thiscall *InvokeFn)(void *);
-typedef const char *(__thiscall *StringMethod)(void *);
-
 extern char DAT_00ADFF52[];
-struct Stub
-{
-    char pad[12];
-    char *text;
-    unsigned GetDword_0x20();
-    bool FUN_0041FDE0(const char *, void *, int);
-};
-struct FeslInner
-{
-    char pad[0x92c];
-    char *unk92C;
-    void *FUN_004326A0(int);
-};
-struct FeslCallbackList
-{
-    int unk0;
-    void FUN_00438090(void (*)(), int);
-    void FUN_004380E0(void (*)(), int, int, int);
-};
-struct FeslContext
-{
-    char pad[0x30];
-    FeslCallbackList unk30;
-    char pad34[0x3c];
-    FeslCallbackList *unk70;
-    char pad74[8];
-    FeslInner *unk7C;
-    char pad80[0x84];
-    char unk104[32];
-    __forceinline FeslCallbackList *GetCallbacks()
-    {
-        return unk70 ? unk70 : &unk30;
-    }
-};
-struct FeslHandler
-{
-    char pad[4];
-    FeslContext *unk4;
-    char pad8[0x4b4];
-    int unk4BC;
-};
-void FUN_00432040();
-void FUN_00431FE0();
-void FUN_00437BA0();
 int FUN_0041E7E0(int, int, int);
-// Handles a Fesl response and dispatches the corresponding callback.
 
-struct Fields
-{
-    int a, b;
-};
-struct Pair
+// One rejected field of a reply (0x004346A0 hands the array to the listeners' slot 9).
+struct FieldError
 {
     char *name;
     int error;
 };
-struct Context
-{
-    char pad0[0x30];
-    int fallback[16];
-    int *target;
-    char pad74[8];
-    struct Info
-    {
-        char pad[12];
-        int value;
-    } *info;
-};
-struct Object
-{
-    int unk0;
-    Context *context;
-    char pad8[16];
-    bool flag;
-};
-bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
-void FUN_00431FC0();
-void FUN_00432020();
-void __fastcall FUN_00438090(int *, int, void (*)(), int);
-void __fastcall FUN_004380E0(int *, void *, void (*)(), int, int, Pair *);
-int FUN_0041E7E0(int, int, int);
-// Parses response fields and dispatches the result.
 
 struct Event
 {
@@ -179,22 +109,6 @@ struct FUN_00434B90_Class
 };
 // Processes connection states and notifies listeners.
 
-struct Source
-{
-    int a, b, c, d;
-    char name[32];
-    char other[32];
-    Fesl::FeslDateTime first, second;
-    int value;
-};
-struct Dest
-{
-    int a, b, c, d;
-    Fesl::FeslDateTime first, second;
-    int value;
-    char other[32], name[32];
-    Dest *FUN_004373D0(const Source *src);
-};
 __forceinline void copyText(char *dst, const char *src)
 {
     if (!src)
@@ -222,57 +136,96 @@ static __forceinline void ReadBigEndian32(Fesl::FeslUnknown_00436A50 *b, __int64
     }
 }
 
+using Fesl::ConnectionListener;
+using Fesl::FeslUnknown_00431AA0;
+using Fesl::FeslUnknown_00433210;
+
+// The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
+extern template void FeslUnknown_00433210::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void FeslUnknown_00433210::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *),
+                                                                                  void *);
+extern template void FeslUnknown_00433210::FUN_004380E0<ConnectionListener, int, int, int>(
+    void (ConnectionListener::*)(int, int, int), int, int, int);
+
+static __forceinline FeslUnknown_00433210 *ListenersOf(FeslUnknown_00431AA0 *owner)
+{
+    return owner->overrideListeners ? owner->overrideListeners : &owner->listeners;
+}
+
+// Defined before the pragma below: ConnectionListener callbacks keep the one-word form, while the
+// handler callbacks after it use two words.
+static __forceinline void NotifyAuthFailed(FeslUnknown_00431AA0 *owner, int code)
+{
+    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnAuthFailed, code, 0, 0);
+}
+static __forceinline void NotifyTermsOfServiceError(FeslUnknown_00431AA0 *owner, int code)
+{
+    ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnTermsOfServiceError, code);
+}
+// Slot 19 takes the account (declared without arguments in ConnectionListener).
+static __forceinline void NotifyAccountNeedsParent(FeslUnknown_00431AA0 *owner, int account)
+{
+    ListenersOf(owner)->FUN_00438090(reinterpret_cast<void (ConnectionListener::*)(int)>(&ConnectionListener::vf4C),
+                                     account);
+}
+static __forceinline void NotifyLoginFailed(FeslUnknown_00431AA0 *owner, int code, int count, void *errors)
+{
+    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnLoginFailed, code, count, reinterpret_cast<int>(errors));
+}
+static __forceinline void NotifyTermsOfServiceReceived(FeslUnknown_00431AA0 *owner, char *text)
+{
+    ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
+}
+
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // From src/ThirdParty_Fesl/0x00434530_FUN_00434530.cpp
 // FUNCTION: 0x00434530
-void __fastcall FUN_00434530(FeslHandler *self, void *, Stub *response, int unused)
+void Fesl::FeslUnknown_00432A00::FUN_00434530(FeslUnknown_0041F960 *response, int unused)
 {
-    if (response->GetDword_0x20() == 0)
+    if (response->GetStatus() == 0)
     {
         struct
         {
-            Stub *volatile saved;
+            FeslUnknown_0041F960 *volatile saved;
             int data[8];
-        } buffer;
-        buffer.saved = response;
-        char *version = (char *)buffer.data;
-        if (!response->FUN_0041FDE0("version", version, 32))
+        } reply;
+        reply.saved = response;
+        char *version = (char *)reply.data;
+        if (!response->FUN_0041FDE0("version", (unsigned char *)version, 32))
             version[0] = 0;
-        int len = strlen(buffer.saved->text);
-        void *p = self->unk4->unk7C->FUN_004326A0(len);
-        if (p)
-            buffer.saved->FUN_0041FDE0("tos", p, len);
-        FeslContext *contextCopy = self->unk4;
-        char *__restrict destination = contextCopy->unk104;
+        int len = strlen(reply.saved->data);
+        FeslUnknown_00435070 *current = static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session;
+        void *text = current->FUN_004326A0(len);
+        if (text)
+            reply.saved->FUN_0041FDE0("tos", (unsigned char *)text, len);
+        FeslUnknown_00431AA0 *ownerCopy = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        char *__restrict destination = ownerCopy->unk104;
         strncpy(destination, version, 32);
-        FeslContext *context = self->unk4;
-        FeslInner *__restrict inner = context->unk7C;
-        char *s = inner->unk92C;
-        if (!s)
-            s = DAT_00ADFF52;
-        FeslCallbackList *cb = context->GetCallbacks();
-        cb->FUN_00438090(FUN_00432040, (int)s);
+        FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        FeslUnknown_00435070 *__restrict session = owner->session;
+        char *terms = session->termsOfService;
+        if (!terms)
+            terms = DAT_00ADFF52;
+        NotifyTermsOfServiceReceived(owner, terms);
     }
     else
-        switch (self->unk4BC)
+        switch (record.mode)
         {
         case 0: {
-            FeslContext *context = self->unk4;
-            unsigned code = response->GetDword_0x20();
+            FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+            unsigned code = response->GetStatus();
             if (code == 0xa0 || code == 0xa3)
                 FUN_0041E7E0(0x41434354, 0x45525252, code);
-            FeslCallbackList *cb = context->GetCallbacks();
-            cb->FUN_004380E0(FUN_00437BA0, code, 0, 0);
+            NotifyAuthFailed(owner, code);
         }
         break;
         case 1: {
-            FeslContext *context = self->unk4;
-            unsigned code = response->GetDword_0x20();
+            FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+            unsigned code = response->GetStatus();
             if (code == 0xa0 || code == 0xa3)
                 FUN_0041E7E0(0x41434354, 0x45525252, code);
-            FeslCallbackList *cb = context->GetCallbacks();
-            cb->FUN_00438090(FUN_00431FE0, code);
+            NotifyTermsOfServiceError(owner, code);
         }
         break;
         }
@@ -280,7 +233,7 @@ void __fastcall FUN_00434530(FeslHandler *self, void *, Stub *response, int unus
 
 // From src/ThirdParty_Fesl/0x004346A0_FUN_004346A0.cpp
 // FUNCTION: 0x004346A0
-int __fastcall FUN_004346A0(Object *self, void *, int input)
+int Fesl::FeslUnknown_00432B50::FUN_004346A0(FeslUnknown_0041F960 *response)
 {
     bool dispatch;
     struct
@@ -288,9 +241,7 @@ int __fastcall FUN_004346A0(Object *self, void *, int input)
         int error;
         int result;
     } status;
-    Fields fields;
-    fields.b = 0;
-    fields.a = input;
+    FeslUnknown_00421970 fields(response);
     int count = 0;
     status.error = 0;
     dispatch = true;
@@ -299,19 +250,19 @@ int __fastcall FUN_004346A0(Object *self, void *, int input)
     {
         int names[32];
         char *allocated[32];
-        Pair pairs[32];
+        FieldError pairs[32];
     } storage;
     char *names = (char *)storage.names;
-    self->flag = false;
-    while (((bool(__thiscall *)(Fields *, char *, int *, int))FUN_00421970)(&fields, names, &status.error, 128))
+    clearText = false;
+    while (fields.FUN_00421970(names, &status.error, 128))
     {
         if (!_stricmp(names, "parentalEmail"))
-            self->flag = true;
+            clearText = true;
         else if (!_stricmp(names, "dob"))
         {
             if (status.error == 15)
             {
-                self->flag = true;
+                clearText = true;
                 dispatch = false;
                 break;
             }
@@ -338,21 +289,18 @@ int __fastcall FUN_004346A0(Object *self, void *, int input)
         if (++count >= 32)
             break;
     }
-    if (self->flag)
+    if (clearText)
     {
-        Context *c = self->context;
-        int value = c->info->value;
-        ((void(__thiscall *)(int *, void (*)(), int))FUN_00438090)(c->target ? c->target : c->fallback, FUN_00431FC0,
-                                                                   value);
+        FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        int account = reinterpret_cast<int>(owner->session->account);
+        NotifyAccountNeedsParent(owner, account);
     }
     if (dispatch)
     {
         int result = status.result;
         if (result == 0xa0 || result == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, result);
-        Context *c = self->context;
-        ((void(__thiscall *)(int *, void (*)(), int, int, Pair *))FUN_004380E0)(
-            c->target ? c->target : c->fallback, FUN_00432020, result, count, storage.pairs);
+        NotifyLoginFailed(static_cast<FeslUnknown_00431AA0 *>(dispatcher), result, count, storage.pairs);
     }
     for (int i = 0; i < count; i++)
         Fesl::Allocator::GetInstance()->vf08_Free(storage.allocated[i], 2);
@@ -497,41 +445,30 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 
 // From src/ThirdParty_Fesl/0x00437150_FUN_00437150.cpp
 // FUNCTION: 0x00437150
-void __fastcall FUN_00437150(void *object)
+void Fesl::FeslUnknown_00437050::vf1C()
 {
-    void *list = (char *)object + 0x24;
-    for (int i = 0; i < ((CountFn)(*(void ***)list)[1])(list); ++i)
-    {
-        void *item = ((AtFn)(*(void ***)list)[3])(list, i);
-        ((InvokeFn)(*(void ***)item)[11])(item);
-    }
+    FeslUnknown_00438280<FeslUnknown_00436F30> *list = &awards;
+    for (int i = 0; i < (int)list->Count(); ++i)
+        list->At(i)->vf2C();
 }
 
 // From src/ThirdParty_Fesl/0x004373A0_FUN_004373A0.cpp
+// Orders two named entries by name, ignoring case (the default comparator of the named lists).
 // FUNCTION: 0x004373A0
-int FUN_004373A0(void *a, void *b)
+int FUN_004373A0(Fesl::FeslUnknown_00437190 *left, Fesl::FeslUnknown_00437190 *right)
 {
-    return _stricmp((*(StringMethod **)a)[1](a), (*(StringMethod **)b)[1](b));
+    return _stricmp(left->GetName(), right->GetName());
 }
 
 // From src/ThirdParty_Fesl/0x004373D0_FUN_004373D0.cpp
 // FUNCTION: 0x004373D0
-Dest *Dest::FUN_004373D0(const Source *src)
+Fesl::FeslUnknown_00437920::FeslUnknown_00437920(const FeslUnknown_004221B0 *record)
 {
-    Dest *self = this;
-    self->a = 0;
-    self->b = 0;
-    self->c = 0;
-    self->first.FeslDateTime::FeslDateTime();
-    self->second.FeslDateTime::FeslDateTime();
-    self->a = src->a;
-    self->b = src->b;
-    self->c = src->c;
-    self->d = src->d;
-    copyText(self->name, src->name);
-    self->first = src->first;
-    copyText(self->other, src->other);
-    self->value = src->value;
-    self->second = src->second;
-    return self;
+    // The record's first four dwords are an owner (its constructor clears them as Owner() does).
+    owner = *reinterpret_cast<const AchievementService::Owner *>(&record->unk00);
+    copyText(group, record->text10);
+    from = record->date50;
+    copyText(name, record->text30);
+    unk28 = record->unk68;
+    to = record->date5C;
 }
