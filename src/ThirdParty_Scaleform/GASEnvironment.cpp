@@ -9,6 +9,10 @@
 #include "gfx/GFxArray.h"
 #include "dao_vc8_intrin.h"
 
+inline GASFnCall::~GASFnCall()
+{
+}
+
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
@@ -171,6 +175,50 @@ GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &value)
 // FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
 
 // FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
+
+// FUNCTION: 0x009382C0
+bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval)
+{
+    bool rv = pobj->GetMember(this, name, pval);
+    if (rv && pval->IsProperty())
+    {
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->GetPropertyValue(this, pch ? pch.GetPtr() : pobj, pval);
+    }
+    else if (pval->IsResolveHandler())
+    {
+        GASFunctionRef resolveHandler = pval->ToResolveHandler();
+        Push(name);
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->SetUndefined();
+        resolveHandler.Invoke(GASFnCall(pval, pch ? pch.GetPtr() : pobj, this, 1, GetTopIndex()));
+        Drop1();
+        rv = true;
+    }
+    return rv;
+}
+
+// FUNCTION: 0x00938450
+bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASValue &name, GASValue *pval)
+{
+    bool rv = pobj->GetMember(this, name, pval);
+    if (rv && pval->IsProperty())
+    {
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->GetPropertyValue(this, pch ? pch.GetPtr() : pobj, pval);
+    }
+    else if (pval->IsResolveHandler())
+    {
+        GASFunctionRef resolveHandler = pval->ToResolveHandler();
+        Push(name);
+        GPtr<GFxASCharacter> pch = pobj->ToASCharacter();
+        pval->SetUndefined();
+        resolveHandler.Invoke(GASFnCall(pval, pch ? pch.GetPtr() : pobj, this, 1, GetTopIndex()));
+        Drop1();
+        rv = true;
+    }
+    return rv;
+}
 
 // FUNCTION: 0x00936650 std::ghash_set<GASValue>::set_raw_capacity
 

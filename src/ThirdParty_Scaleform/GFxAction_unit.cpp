@@ -5585,6 +5585,8 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00910170 GFxLoadProcess::GetStream
 // FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 // FUNCTION: 0x0092FD00 GFxActionLogger::IsVerboseActionErrors
+// FUNCTION: 0x00938760 GASStringHash<>::find_CaseInsensitive
+// FUNCTION: 0x009387C0 std::ghash_set<>::set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
 
 // LocallyDeclaredFuncs is a ghash<GASFunctionObject *, int> (its setter 0x009387C0 writes three-word entries);
 // the pointer set with cached hashes that 0x00972830 searches is instantiated here.

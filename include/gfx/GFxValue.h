@@ -234,6 +234,10 @@ class GASValue
     {
         return T.Type == PROPERTY;
     }
+    bool IsResolveHandler() const
+    {
+        return T.Type == RESOLVEHANDLER;
+    }
     bool IsPrimitive() const
     {
         return IsString() || IsBoolean() || IsNull() || IsNumber();
@@ -256,6 +260,7 @@ class GASValue
     GASObjectInterface *ToObjectInterface(const GASEnvironment *penv) const; // 0x00983240
     GASFunctionRef ToFunction() const;
     GASFunctionRef ToFunction(const GASEnvironment *penv) const; // 0x00983020
+    GASFunctionRef ToResolveHandler() const;                     // 0x00982CD0
 
     enum Hint
     {
