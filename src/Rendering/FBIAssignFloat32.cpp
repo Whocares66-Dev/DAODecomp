@@ -1,6 +1,25 @@
-#include "Renderer/FBIAssignFloat32.h"
+// The original translation unit of the object 0x0045D3C0..0x0045D4E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "Renderer/FBIAssignFloat32ToResource.h"
+#include "Renderer/FBIAssignFloat32.h"
 #include "Renderer/FrameBufferFilter.h"
+
+// From
+// src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp
+// FUNCTION: 0x0045D3C0
+Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resource *resource, float value)
+    : FrameBufferInstruction(3)
+{
+    if (resource->kind != 3)
+    {
+        this->enabled = 0;
+        return;
+    }
+    this->target = resource;
+    this->value = value;
+    this->enabled = 1;
+}
 
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
