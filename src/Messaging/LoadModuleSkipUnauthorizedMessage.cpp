@@ -27,13 +27,6 @@ void LoadModuleSkipUnauthorizedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x005D4B30_LoadModuleSkipUnauthorizedMessage_Create.cpp
-// FUNCTION: 0x005D4B30
-void *LoadModuleSkipUnauthorizedMessage::Create()
-{
-    return new LoadModuleSkipUnauthorizedMessage();
-}
-
 // From src/Messaging/0x005D6210_LoadModuleSkipUnauthorizedMessage_Clone.cpp
 // FUNCTION: 0x005D6210
 void *LoadModuleSkipUnauthorizedMessage::Clone()
