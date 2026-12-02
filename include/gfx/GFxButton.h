@@ -245,6 +245,7 @@ class GASButtonObject : public GASObject
     }
 
   public:
+    GASButtonObject(GASEnvironment *penv); // 0x00970020
     GASButtonObject(GASGlobalContext *gCtxtArg,
                     GFxASCharacter *buttonArg); // 0x0096FF90
 
