@@ -1049,6 +1049,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     void ProcessFocusKey(short keycode, GFxEvent::EventType event, const GFxSpecialKeysState &specialKeysState,
                          ProcessFocusKeyInfo *pfocusInfo);
     void FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo);
+    void FillTabableArray(); // 0x00952740: unkAB8 sorted by tab index or position, once (unkAB5)
 
   public:
     void DisplayFocusRect(const GFxDisplayContext &context);

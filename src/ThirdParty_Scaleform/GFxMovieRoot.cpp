@@ -2623,3 +2623,114 @@ GFxTextAllocator *GFxMovieRoot::GetTextAllocator()
         pTextAllocator = *new GFxTextAllocator();
     return pTextAllocator;
 }
+
+// The two orders FillTabableArray sorts the tab stops in (a static instance of
+// each is passed to GAlg::QuickSort).
+struct GFxTabIndexSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
+    {
+        return p1->GetTabIndex() < p2->GetTabIndex();
+    }
+};
+
+struct GFxAutoTabSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
+};
+
+// Rows that are within 20 twips of each other are ordered left to right, others top to bottom.
+// FUNCTION: 0x00950B90
+bool GFxAutoTabSortFunctor::operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
+{
+    GRenderer::Matrix m1 = p1->GetLevelMatrix();
+    GRenderer::Matrix m2 = p2->GetLevelMatrix();
+    GRectF r1 = m1.EncloseTransform(p1->GetFocusRect());
+    GRectF r2 = m2.EncloseTransform(p2->GetFocusRect());
+    GPointF c1((r1.Left + r1.Right) * 0.5f, (r1.Top + r1.Bottom) * 0.5f);
+    GPointF c2((r2.Left + r2.Right) * 0.5f, (r2.Top + r2.Bottom) * 0.5f);
+    bool sameRow = GTL::gabs(r1.Top - r2.Top) <= 20.0f || GTL::gabs(r1.Bottom - r2.Bottom) <= 20.0f ||
+                   GTL::gabs(c1.y - c2.y) <= 20.0f;
+    if (!sameRow)
+        return c1.y < c2.y;
+    return c1.x < c2.x;
+}
+
+// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
+// FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
+// FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
+static GFxTabIndexSortFunctor TabIndexOrder;
+static GFxAutoTabSortFunctor AutoTabOrder;
+
+// FUNCTION: 0x00952740
+void GFxMovieRoot::FillTabableArray()
+{
+    if (unkAB5)
+        return;
+    bool tabIndexed = false;
+    GFxSprite *pmodal;
+    if (ModalClip && (pmodal = GetModalClip()) != 0)
+        pmodal->FillTabableArray(unkAB8, &tabIndexed);
+    else
+    {
+        for (int i = (int)MovieLevels.size(); i > 0; --i)
+            MovieLevels[i - 1].pSprite->FillTabableArray(unkAB8, &tabIndexed);
+    }
+    if (tabIndexed)
+        GAlg::QuickSort(unkAB8, TabIndexOrder);
+    else
+        GAlg::QuickSort(unkAB8, AutoTabOrder);
+    unkAB5 = true;
+}
+
+// FUNCTION: 0x00952810
+void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
+{
+    if (pfocusInfo->Initialized)
+        return;
+    pfocusInfo->PreviousKey = unkAD0;
+    pfocusInfo->PreviousRect = unkAD4;
+    pfocusInfo->unk1A = 0;
+    FillTabableArray();
+    pfocusInfo->CurFocusIdx = -1;
+    pfocusInfo->CurFocused = LastFocused;
+    if (pfocusInfo->CurFocused)
+    {
+        for (UPInt i = 0; i < unkAB8.size(); ++i)
+        {
+            if (unkAB8[i] == pfocusInfo->CurFocused)
+            {
+                pfocusInfo->CurFocusIdx = (int)i;
+                break;
+            }
+        }
+    }
+    pfocusInfo->Initialized = true;
+}
+
+// FUNCTION: 0x009533A0
+void GFxMovieRoot::FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo)
+{
+    if (pfocusInfo && pfocusInfo->Initialized && unkAB5 && pfocusInfo->CurFocusIdx >= 0 &&
+        pfocusInfo->CurFocusIdx < (int)unkAB8.size())
+    {
+        GFxASCharacter *pnewFocus = unkAB8[pfocusInfo->CurFocusIdx];
+        unkAD0 = pfocusInfo->PreviousKey;
+        unkAD4 = pfocusInfo->PreviousRect;
+        QueueSetFocusTo(pnewFocus, 0, GFx_FocusMovedByKeyboard);
+        // a text field shows its own cursor instead of the focus rectangle
+        if (pnewFocus && pnewFocus->GetObjectType() == GASObjectInterface::Object_TextField)
+            IsShowingRect = false;
+        else
+            IsShowingRect = true;
+        DirtyFlag = true;
+    }
+}
+
+// FUNCTION: 0x00953480
+void GFxMovieRoot::ActivateFocusCapture()
+{
+    ProcessFocusKeyInfo focusInfo;
+    ProcessFocusKey(GFxKey::Tab, GFxEvent::KeyDown, GFxSpecialKeysState(0), &focusInfo);
+    FinalizeProcessFocusKey(&focusInfo);
+}
