@@ -1,8 +1,10 @@
+// The original translation unit of the object 0x00775E90..0x00775F50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo SubmitPartyChangesMessage::s_classInfo = {-1, 0};
-unsigned int SubmitPartyChangesMessage::GetType::s_guard;
+#include "ClearPartyPickerMessage.h"
 
 // From src/Messaging/0x00775E90_SubmitPartyChangesMessage_InitType.cpp
 // FUNCTION: 0x00775E90
@@ -28,24 +30,23 @@ void SubmitPartyChangesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779770_SubmitPartyChangesMessage_Create.cpp
-// FUNCTION: 0x00779770
-Messages::Message *SubmitPartyChangesMessage::Create()
+// From src/Messaging/0x00775EF0_ClearPartyPickerMessage_InitType.cpp
+// FUNCTION: 0x00775EF0
+void ClearPartyPickerMessage::InitType()
 {
-    return new SubmitPartyChangesMessage();
-}
-
-// From src/Messaging/0x0077FE80_SubmitPartyChangesMessage_Clone.cpp
-// FUNCTION: 0x0077FE80
-void *SubmitPartyChangesMessage::Clone()
-{
-    return new SubmitPartyChangesMessage(*this);
-}
-
-// From src/Messaging/0x0077FEF0_SubmitPartyChangesMessage_GetName.cpp
-// FUNCTION: 0x0077FEF0
-void *SubmitPartyChangesMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SubmitPartyChangesMessage");
-    return &s_name;
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
