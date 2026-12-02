@@ -529,57 +529,6 @@ struct GFxTextDefinition
     char pad0[0x50];
     unsigned char unk50a : 3, unk50b : 1, unk50c : 1, unk50d : 1, unk50rest : 2;
 };
-// Updates focus-related text state and forwards the event to the base
-// character.
-// FUNCTION: 0x0092BF00
-void GFxEditTextCharacter::FUN_0092BF00(int a, int b, int c)
-{
-    ScaleformObject *obj = unk9C->unk11C;
-    if ((obj ? obj->unk64b : unk98->unk50d))
-    {
-        if (a == 1)
-        {
-            unsigned char flags = (unsigned char)(unkC4 >> 10);
-            if (!(flags & 1) && c != a)
-            {
-                int value = unk9C->unk10->FUN_009884B0();
-                vfunction74(0, value);
-            }
-            obj = unk9C->unk11C;
-            if (obj)
-            {
-                FUN_00998960(obj);
-                GFxMovieRoot *root = vfunction17();
-                if (root)
-                    root->unk9CA = 1;
-            }
-        }
-        else if (a == 0 && obj)
-        {
-            unsigned char flags = (unsigned char)(unkC4 >> 9);
-            if (!(flags & 1))
-                obj->unk10->FUN_00994170(a, a);
-            FUN_00998980(unk9C->unk11C);
-            GFxMovieRoot *root = vfunction17();
-            if (root)
-                root->unk9CA = 1;
-        }
-    }
-    obj = unk9C->unk11C;
-    if ((obj ? obj->unk64a : unk98->unk50b))
-    {
-        if (!((obj ? obj->unk64b : unk98->unk50d)))
-            return;
-    }
-    if (a == 1 && obj)
-    {
-        obj->FUN_00998740(a, a);
-        GFxMovieRoot *root = vfunction17();
-        if (root)
-            root->unk9CA = 1;
-    }
-    GFxASCharacter::OnFocus(a, b, c);
-}
 
 // From src/ThirdParty_Scaleform/0x0092DDF0_FUN_0092DDF0.cpp
 struct Value_92DDF0
