@@ -54,6 +54,8 @@ class GASExternalInterfaceCtorFunction : public GASCFunctionObject
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CBBF0
 
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // 0x009CBB80
+
     bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
 
     static void AddCallback(const GASFnCall &fn);

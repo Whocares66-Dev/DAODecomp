@@ -21,3 +21,14 @@ GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *context) : GASCFu
         object->SetMemberRaw(context, context->CreateConstString(DAT_00B50E9C[i].Name), value, flags);
     }
 }
+
+// FUNCTION: 0x009B3880
+GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASNumberCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASNumberProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Number, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Number), GASValue(ctor));
+    return ctor;
+}

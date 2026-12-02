@@ -26,6 +26,21 @@ void GASLoadVarsObject::NotifyOnData(GASEnvironment *penv, GASString &source)
     penv->Drop1();
 }
 
+// FUNCTION: 0x009BCD60
+GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
+{
+    GASStringContext *psc = penv->GetSC();
+    Set__proto__(psc, penv->GetPrototype(GASBuiltin_LoadVars));
+    GASAsBroadcaster::Initialize(psc, this);
+    CommonInit();
+    // The object listens to itself so that its own onData/onLoad handlers receive the broadcasts.
+    GASAsBroadcaster::AddListener(penv, this, this);
+    GASObject::SetMemberRaw(psc, penv->CreateConstString("contentType"),
+                            penv->CreateConstString("application/x-www-form-urlencoded"),
+                            GASPropFlags::PropFlag_DontEnum);
+    GASObject::SetMemberRaw(psc, penv->CreateConstString("loaded"), GASValue(), GASPropFlags::PropFlag_DontEnum);
+}
+
 // The same code as GASStyleSheetObject::NotifyOnLoad (0x009ADF20); the
 // linker keeps one copy.
 void GASLoadVarsObject::NotifyOnLoad(GASEnvironment *penv, bool success)

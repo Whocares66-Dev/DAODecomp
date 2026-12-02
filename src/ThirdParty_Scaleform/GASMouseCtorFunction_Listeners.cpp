@@ -265,3 +265,16 @@ void GASMouseCtorFunction::NotifyListeners(GASEnvironment *penv, UInt mouseIndex
         }
     }
 }
+
+// FUNCTION: 0x009C06C0
+void GASMouseCtorFunction::OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UInt button,
+                                       GFxASCharacter *ptarget) const
+{
+    if (ptarget)
+    {
+        GASString stringVal = ptarget->GetCharacterHandle()->GetNamePath();
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseDown, &stringVal, button);
+    }
+    else
+        NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseDown, NULL, button);
+}

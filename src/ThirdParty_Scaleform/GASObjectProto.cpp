@@ -168,6 +168,13 @@ void GASObjectProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(obj);
 }
 
+// FUNCTION: 0x0099DC30
+template <>
+GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype)
+    : GASObject(psc, pprototype), pInterfaces(0)
+{
+}
+
 // FUNCTION: 0x0099DD30
 GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASObject>(sc, prototype, constructor)
