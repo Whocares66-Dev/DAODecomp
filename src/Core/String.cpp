@@ -37,21 +37,6 @@ void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
 // FUNCTION: 0x00458520 String::FromFloat
 extern __declspec(selectany) void(__cdecl *const g_fromFloatEntry)(float *, ECBase::ECString *) = &String::FromFloat;
 
-// FUNCTION: 0x0052BEC0
-void __cdecl String::StripPathAndExtension(ECBase::ECString *s)
-{
-    unsigned int dot = s->rfind(L'.');
-    if ((int)dot > 0)
-    {
-        *s = s->CheckedSubstring(0, dot);
-    }
-    int slash = (int)s->rfind(L'\\') + 1;
-    if (slash > 0)
-    {
-        *s = s->CheckedSubstring((unsigned int)slash, 0xffffffff);
-    }
-}
-
 // FUNCTION: 0x005CC6F0
 unsigned int ECBase::ECString::LowerCaseCrc32()
 {
