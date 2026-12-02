@@ -588,25 +588,33 @@ def merge(plan, target, late=False):
         return r
     # a function defined twice in the unit (an unannotated copy in some file's glue, and the annotated definition):
     # the glue copy goes; the annotated definition is the one the exe has
+    def pkey(params):
+        out = []
+        for q in params.split(','):
+            q = ' '.join(q.split())
+            m2 = re.match(r'(.*?[\s\*&])(\w+)$', q)
+            out.append(m2.group(1).strip() if m2 and m2.group(1).strip() not in ('const', 'unsigned', 'struct') else q)
+        return ','.join(out)
+
     def head_key(code):
         code = ' '.join(cmask(code).split())
         hd = code.split('{')[0]
         hd = re.sub(r'\b(inline|__forceinline|static|__declspec\(noinline\)|extern)\b', '', hd)
         mm = re.search(r'([~\w:<>]+)\s*\(([^)]*)\)\s*(const)?\s*(:|$)', hd.strip())
-        return (mm.group(1), ' '.join(mm.group(2).split()), bool(mm.group(3))) if mm else None
+        return ('::'.join(mm.group(1).split('::')[-2:]), pkey(mm.group(2)), bool(mm.group(3))) if mm else None
     annotated = set()
     for sc, u in items:
         if '// FUNCTION:' in u:
             k = head_key(re.sub(r'(?m)^\s*//.*$', '', u))
             if k:
-                annotated.add((sc, k))
+                annotated.add(k)
 
     def dup_copy(sc, u):
         code = cmask(u)
         if '// FUNCTION:' in u or '{' not in code or code.lstrip().startswith(('#', 'template', 'class', 'struct')):
             return False
         k = head_key(u)
-        return bool(k) and (sc, k) in annotated
+        return bool(k) and k in annotated
     items = [(sc, u) for sc, u in items if not dup_copy(sc, u)]
     # a file-local helper defined after an earlier-sorted function that calls it (its own file had it first): hoist
     # it right before that first caller

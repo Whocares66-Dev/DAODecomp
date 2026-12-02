@@ -1,7 +1,64 @@
-#include "Pathfinding/AreaGridMap.h"
+// The original translation unit of the object 0x00A48870..0x00A48E30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Pathfinding/MapAbstractionBuilder.h"
+#include <vector>
+#include <math.h>
+#include "ECBase/ECDynArray.h"
+#include <stdlib.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
-#include "Pathfinding/MapAbstractionBuilder.h"
+
+using namespace Pathfinding;
+
+void __cdecl _invalid_parameter_noinfo();
+
+struct CellCoordinates
+{
+    int row, column;
+};
+
+static __forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
+{
+    CellCoordinates c;
+    c.column = side * blockColumn + cell % side;
+    c.row = side * blockRow + cell / side;
+    return c;
+}
+
+static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
+{
+    return grid->CellKind(c.row, c.column);
+}
+
+typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
+
+// The template body, as every unit including the original header saw it
+// (EncodeFirstLevel 0x00A4EFB0 calls <unsigned char> 0x00474F20).
+template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
+{
+    return this->size();
+}
+
+template <> void std::vector<int>::resize(unsigned, int);
+
+template <> void std::vector<Block>::resize(unsigned int, Block);
+
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+
+template <> std::vector<unsigned int>::vector(unsigned int, const unsigned int &);
+
+template <> void std::vector<int>::resize(unsigned);
+
+template <> void std::vector<EdgeRecord>::push_back(const EdgeRecord &);
+
+template <> std::vector<int>::vector(unsigned int);
+
+template <> void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
+
+template <> void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
+
+#include "Pathfinding/AreaGridMap.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
@@ -110,18 +167,9 @@ static __forceinline bool ReadArrayById(Gff4::StructReader &reader, unsigned int
     return ListData(list, data, count);
 }
 
-inline __declspec(noinline) Pathfinding::MapAbstractionBuilder::~MapAbstractionBuilder()
+// FUNCTION: 0x00A48870
+MapAbstractionBuilder::~MapAbstractionBuilder()
 {
-}
-
-// FUNCTION: 0x00A48570
-Pathfinding::AreaGridEntry::~AreaGridEntry()
-{
-    if (grid != 0)
-    {
-        delete grid;
-        grid = 0;
-    }
 }
 
 // FUNCTION: 0x00A48900
