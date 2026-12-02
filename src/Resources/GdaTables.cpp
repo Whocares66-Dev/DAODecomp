@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005CA610..0x005CB850 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CRules.h"
 #include "GdaTables.h"
 #include <xmmintrin.h>
@@ -9,18 +12,25 @@
 #include "StringMap.h"
 
 extern CRules *g_rules;
+
 unsigned char g_animNamesLoaded;
+
 extern ECBase::ECString g_emptyString;
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
+
 template <> AnimNameMap::size_type AnimNameMap::count(const unsigned int &) const;
+
 template <> ECBase::ECString *ECBase::ECHashMap<unsigned int, ECBase::ECString>::Find(const unsigned int &);
+
 template <> AnimNameMap::iterator AnimNameMap::lower_bound(const unsigned int &);
 
 namespace GdaTables
 {
 extern IdMap<ECBase::ECString> s_animNameById;
+
 extern StringMap<unsigned int, ECBase::ECString> s_animIdByName;
+
 } // namespace GdaTables
 
 // From src/Resources/0x005CA610_GdaTables_AnimTypeHasFlag.cpp
