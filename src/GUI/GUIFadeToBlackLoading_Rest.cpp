@@ -37,25 +37,6 @@ Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x007287C0
-void GUI::GUIFadeToBlackLoading::RegisterHandler_FadeCompleteMessage()
-{
-    Messages::Private::FadeHandler *handler = new Messages::Private::FadeHandler;
-    if ((FadeCompleteMessage::GetType::s_guard & 1) == 0)
-    {
-        FadeCompleteMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FadeCompleteMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&FadeCompleteMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
-}
-
 // FUNCTION: 0x00728960
 SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
 {
