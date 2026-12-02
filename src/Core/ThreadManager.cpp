@@ -130,6 +130,24 @@ void Multithreading::ThreadManager::RequestShutdown()
     }
 }
 
+// FUNCTION: 0x004BC450
+Multithreading::Task *Multithreading::ThreadManager::GetNextTask(unsigned int threadIndex)
+{
+    TaskQueue *queue = *workerQueues.GetOrDefault(threadIndex);
+    queue->mutex.Lock(-1);
+    if (queue->queues.IsEmpty() && !IsShuttingDown())
+    {
+        queue->mutex.Unlock();
+        queue->sem.Wait(-1);
+        queue->mutex.Lock(-1);
+    }
+    Task *task = queue->queues.Front();
+    if (task)
+        task = task->RemoveFromQueue(queue);
+    queue->mutex.Unlock();
+    return task;
+}
+
 // From src/Core/0x004BC6A0_Multithreading_ThreadManager_ClearAllQueues.cpp
 // FUNCTION: 0x004BC6A0
 bool Multithreading::ThreadManager::ClearAllQueues()

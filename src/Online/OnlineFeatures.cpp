@@ -416,6 +416,42 @@ static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
     return h;
 }
 
+// FUNCTION: 0x00474290
+OnlineFeatures::Achievement::Achievement()
+{
+    unk3C = -1;
+    unk120 = 0;
+    unk11C = 0;
+    unk114 = 0;
+    unk44 = 0;
+    unk40 = 0;
+    unk110 = 1;
+    unk118 = 0;
+    unk10F = 0;
+    unk10E = 0;
+    unk10D = 0;
+    unk10C = 0;
+    unk38 = 0;
+}
+
+// FUNCTION: 0x004743A0
+OnlineFeatures::Achievement::~Achievement()
+{
+    unk120 = 0;
+    unk11C = 0;
+    unk114 = 0;
+    unk44 = 0;
+    unk40 = 0;
+    unk3C = 0;
+    unk110 = 1;
+    unk118 = 0;
+    unk10F = 0;
+    unk10E = 0;
+    unk10D = 0;
+    unk10C = 0;
+    unk38 = 0;
+}
+
 // FUNCTION: 0x00474500
 DAO_IMPLEMENT_CLASS_INFO(OnlineFeatures, SmartData::SmartObject::StaticClassInfo())
 
@@ -591,6 +627,34 @@ OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
       strF0(src.strF0), unk10C(src.unk10C), unk10D(src.unk10D), unk10E(src.unk10E), unk10F(src.unk10F),
       unk110(src.unk110), unk114(src.unk114), unk118(src.unk118), unk11C(src.unk11C), unk120(src.unk120)
 {
+}
+
+// FUNCTION: 0x00475410
+OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const OnlineFeatures::Achievement &src)
+{
+    str00 = src.str00;
+    str1C = src.str1C;
+    unk38 = src.unk38;
+    unk3C = src.unk3C;
+    unk40 = src.unk40;
+    unk44 = src.unk44;
+    str48 = src.str48;
+    str64 = src.str64;
+    str80 = src.str80;
+    str9C = src.str9C;
+    strB8 = src.strB8;
+    strD4 = src.strD4;
+    strF0 = src.strF0;
+    unk10C = src.unk10C;
+    unk10D = src.unk10D;
+    unk10E = src.unk10E;
+    unk10F = src.unk10F;
+    unk110 = src.unk110;
+    unk114 = src.unk114;
+    unk118 = src.unk118;
+    unk11C = src.unk11C;
+    unk120 = src.unk120;
+    return *this;
 }
 
 // FUNCTION: 0x00474C10
