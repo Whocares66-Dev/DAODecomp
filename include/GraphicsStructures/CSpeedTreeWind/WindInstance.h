@@ -11,13 +11,6 @@
 #include "ECBase/ECStaticArray.h"
 #include "FixedArray.h"
 #include "GraphicsStructures/CSpeedTreeWind.h"
-struct S1
-{
-    float a;
-    S1() : a(0.0f)
-    {
-    }
-};
 namespace GraphicsStructures
 {
 class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
@@ -31,7 +24,15 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     struct Oscillation
     {
         float phase;
-        ECBase::ECStaticArray<float> values;
+        FixedArray<unsigned> angles;
+        inline ~Oscillation();
+        Oscillation() : phase(0.0f), angles(0)
+        {
+        }
+        ECBase::ECStaticArray<float> &Values()
+        {
+            return *(ECBase::ECStaticArray<float> *)&angles;
+        }
         void Fill(void *, float, float);
     };
     WindInstance(void *owner);
@@ -51,14 +52,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     static float s_phaseRate;
     CSpeedTreeWind *owner;
     float lastUpdateTime, gustStrength, gustEndTime;
-    S1 s14;
-    FixedArray<unsigned> branchOscillationXAngles;
-    float branchOscillationYPhase;
-    FixedArray<unsigned> branchOscillationYAngles;
-    float leafRockPhase;
-    FixedArray<unsigned> rockAngles;
-    float leafRustlePhase;
-    FixedArray<unsigned> rustleAngles;
+    Oscillation branchOscillationX, branchOscillationY, leafRock, leafRustle;
     Math::VectorUA4f v44, v54, v64, v74;
     float bendAngle;
     Math::Matrix4x4fArray windMatrices, leafAngleMatrices;
