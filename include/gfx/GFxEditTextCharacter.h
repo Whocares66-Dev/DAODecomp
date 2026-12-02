@@ -28,6 +28,7 @@ class GFxEditTextCharacter : public GASTextField
         TextDocumentListener(); // 0x00920870
 
         void FUN_00927F90(GFxTextDocView &view);                    // 0x00927F90
+        void UpdateLineFormatHandler();                             // 0x0092AC10
         virtual bool View_OnLineFormat(GFxTextDocView &view,
                                        GFxTextDocView::LineFormatDesc &desc); // 0x009208F0 slot 1
         virtual GFxString GetCharacterPath();                                  // 0x00920A10 slot 9
@@ -53,6 +54,7 @@ class GFxEditTextCharacter : public GASTextField
         Flags_AlwaysShowSelection = 0x200,
         Flags_NoAutoSelection = 0x400,
         Flags_IMEDisabled = 0x800,
+        Flags_OriginalIsHtml = 0x1000,    // set by SetTextValue when the stored text is HTML
         Flags_NeedUpdateGeomData = 0x2000 // set by UpdateAutosizeSettings, cleared by UpdateAndGetGeomData
     };
 
@@ -327,6 +329,7 @@ class GFxEditTextCharacter : public GASTextField
     void UpdateVariable();                                     // 0x00920A60
     bool UpdateTextFromVariable();                             // 0x00929B70
     void NotifyChanged();                                      // 0x00927440
+    void FUN_009287F0();                                       // 0x009287F0 (groups the text's link ranges into the style sheet holder)
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0
 

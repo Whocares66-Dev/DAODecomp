@@ -16,6 +16,8 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 #include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
@@ -722,6 +724,106 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
         pDocument->SetCompleteReformatReq();
         SetDirtyFlag();
     }
+}
+
+// FUNCTION: 0x00928BB0
+void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
+{
+    if (pCSS && pCSS->pASStyleSheet)
+        html = true;
+    unkC8 = pnewText;
+    if (html)
+        Flags |= Flags_OriginalIsHtml;
+    else
+        Flags &= ~Flags_OriginalIsHtml;
+    const char *ptext = unkC8.ToCStr();
+    bool translated = false;
+    bool changed = false;
+    if (!IsNoTranslate())
+    {
+        GPtr<GFxTranslator> ptrans = GetMovieRoot()->GetTranslator();
+        if (ptrans)
+        {
+            GFxWStringBuffer::Reserve<512> reserveOut, reserveIn;
+            GFxWStringBuffer outBuf(reserveOut), inBuf(reserveIn);
+            if (html && !ptrans->CanReceiveHtml())
+            {
+                SetInitialFormatsAsDefault();
+                pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), 0,
+                                     pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                GFxWStringBuffer tmpBuf;
+                pDocument->GetStyledText()->GetText(&tmpBuf);
+                if (ptrans->NeedStripNewLines())
+                    tmpBuf.StripTrailingNewLines();
+                translated = ptrans->Translate(&outBuf, tmpBuf.ToWStr());
+            }
+            else
+            {
+                inBuf.Resize(GUTF8Util::GetLength(ptext) + 1);
+                GUTF8Util::DecodeString(inBuf.GetBuffer(), ptext);
+                translated = ptrans->Translate(&outBuf, inBuf.ToWStr());
+            }
+            if (translated)
+            {
+                if (ptrans->CanReturnHtml())
+                {
+                    SetInitialFormatsAsDefault();
+                    GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+                    pDocument->ParseHtml(outBuf.ToWStr(), GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                                         pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                    if (imageInfoArray.size() > 0)
+                        ProcessImageTags(imageInfoArray);
+                }
+                else
+                    pDocument->SetText(outBuf.ToWStr());
+                changed = true;
+            }
+        }
+    }
+    if (translated)
+        goto done;
+    if (html)
+    {
+        SetInitialFormatsAsDefault();
+        GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+        pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                             pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+        if (imageInfoArray.size() > 0)
+            ProcessImageTags(imageInfoArray);
+    }
+    else
+        pDocument->SetText(ptext);
+done:
+    GFxTextDocView *current = pDocument;
+    if (current->GetEditorKit())
+    {
+        bool readOnly = current->GetEditorKit()->IsReadOnly();
+        _ReadWriteBarrier();
+        if (!readOnly)
+        {
+            UPInt length = current->GetStyledText()->GetLength();
+            if (pDocument->GetEditorKit()->GetCursorPos() > length)
+                pDocument->GetEditorKit()->SetCursorPos(length, false);
+        }
+    }
+    if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
+        FUN_009287F0();
+    if (changed)
+        NotifyChanged();
+    SetNeedUpdateGeomData();
+}
+
+// Re-reads the translator's wrapping capability into the listener's handler mask.
+// FUNCTION: 0x0092AC10
+void GFxEditTextCharacter::TextDocumentListener::UpdateLineFormatHandler()
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
+    if (translator && translator->HandlesCustomWordWrapping())
+        HandlersMask |= Mask_OnLineFormat;
+    else
+        HandlersMask &= ~Mask_OnLineFormat;
 }
 
 // FUNCTION: 0x00929B70
@@ -2489,6 +2591,37 @@ GFxEditTextCharacter::~GFxEditTextCharacter()
     pImageDescAssoc = 0;
     pDocument->Close();
     delete pShadow;
+}
+
+// FUNCTION: 0x0092E0F0
+void GFxEditTextCharacter::AdvanceFrame(bool nextFrame, Float framePos)
+{
+    UInt8 stateFlags = GetStateChangeFlags();
+    if ((stateFlags & 3) && pDocument)
+    {
+        pDocument->SetCompleteReformatReq();
+        TextDocListener.UpdateLineFormatHandler();
+        SetTextValue(unkC8.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
+    }
+    SetStateChangeFlags(stateFlags & ~3);
+    if (nextFrame)
+    {
+        UpdateTextFromVariable();
+        Flags |= Flags_NextFrame;
+    }
+    else
+        Flags &= ~Flags_NextFrame;
+    if (pDocument->GetEditorKit())
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        GFxTextEditorKit *pkit = pDocument->GetEditorKit();
+        if (proot->IsFocused(this) || pkit->IsMouseCaptured())
+        {
+            pkit->Advance(proot->TimeElapsed);
+            if (pkit->HasCursor())
+                proot->SetDirtyFlag();
+        }
+    }
 }
 
 // FUNCTION: 0x00929F30
