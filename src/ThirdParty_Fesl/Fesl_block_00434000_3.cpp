@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include <string.h>
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDateTime.h"
@@ -10,6 +10,9 @@
 #include "Fesl/FeslUnknown_00421970.h"
 #include "Fesl/FeslUnknown_00432A00.h"
 #include "Fesl/FeslUnknown_00432B50.h"
+#include "Fesl/FeslUnknown_00433580.h"
+#include "Fesl/FeslUnknown_0041CC70.h"
+#include "Fesl/FeslUnknown_0041E810.h"
 #include "Fesl/FeslUnknown_00435070.h"
 #include "Fesl/FeslUnknown_004337B0.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
@@ -23,6 +26,8 @@
 void operator delete(void *) throw();
 extern char DAT_00ADFF52[];
 int FUN_0041E7E0(int, int, int);
+extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+Fesl::FeslUnknown_0041E810 *FUN_0041E850(); // 0x0041E850
 
 // One rejected field of a reply (0x004346A0 hands the array to the listeners' slot 9).
 struct FieldError
@@ -30,84 +35,6 @@ struct FieldError
     char *name;
     int error;
 };
-
-struct Event
-{
-    int text[256];
-    int name[16];
-};
-struct Listener
-{
-    void FUN_00442700(Event *);
-};
-struct List
-{
-    int unk0;
-    Listener **first;
-    Listener **last;
-    char padC[0x2c];
-    Listener *single;
-    int depth;
-};
-struct Data
-{
-    char pad0[0x46c];
-    char text[1024];
-    char name[64];
-};
-struct Manager
-{
-    virtual void v0();
-    virtual void v1(int, int);
-    char pad4[0x2c];
-    List list;
-    List *alternate;
-    int state;
-    int unk78;
-    Data *data;
-    void FUN_00433B10(int, int, int, char *);
-};
-struct Item
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8(int);
-    virtual int v9();
-    virtual void v10();
-    virtual int v11();
-};
-struct Collection
-{
-    int unk0;
-    Item **items;
-    unsigned FUN_00433250();
-};
-struct Global
-{
-    char pad[0x48];
-    Collection collection;
-};
-extern Global *DAT_00C1DA20;
-struct Service
-{
-    virtual void v0();
-    virtual void v1();
-    virtual int v2();
-};
-Service *FUN_0041E850();
-struct FUN_00434B90_Class
-{
-    int unk0;
-    Manager *manager;
-    void FUN_00434B90();
-};
-// Processes connection states and notifies listeners.
 
 __forceinline void copyText(char *dst, const char *src)
 {
@@ -175,6 +102,28 @@ static __forceinline void NotifyLoginFailed(FeslUnknown_00431AA0 *owner, int cod
 static __forceinline void NotifyTermsOfServiceReceived(FeslUnknown_00431AA0 *owner, char *text)
 {
     ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
+}
+
+// The login notice handed to the listeners' slot 1 (0x00434B90 fills it from the session).
+struct LoginNotice
+{
+    char text[1024];
+    char name[64];
+};
+
+// The login dispatch is expanded inline here (the slot-1 vcall thunk 0x00442700 called per entry).
+static __forceinline void NotifyLoginSuccess(FeslUnknown_00433210 *l, void *notice)
+{
+    void (ConnectionListener::*callback)(void *) = &ConnectionListener::OnLoginSuccess;
+    void **p = l->entries.first;
+    void **end = l->entries.last;
+    ++l->dispatchDepth;
+    for (; p != end; ++p)
+        if (*p)
+            (static_cast<ConnectionListener *>(*p)->*callback)(notice);
+    if (l->extraEntry)
+        (static_cast<ConnectionListener *>(l->extraEntry)->*callback)(notice);
+    --l->dispatchDepth;
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -309,74 +258,52 @@ int Fesl::FeslUnknown_00432B50::FUN_004346A0(FeslUnknown_0041F960 *response)
 
 // From src/ThirdParty_Fesl/0x00434B90_FUN_00434B90.cpp
 // FUNCTION: 0x00434B90
-void FUN_00434B90_Class::FUN_00434B90()
+void Fesl::FeslUnknown_00433580::vf0C()
 {
     bool ok = true;
-    Collection *c = &DAT_00C1DA20->collection;
+    FeslUnknown_00433210 *c = DAT_00C1DA20->GetStateListeners();
     unsigned i = 0;
     while (ok && i < c->FUN_00433250())
     {
-        Item *item = c->items[i];
-        int state = item->v9();
+        FeslUnknown_0041CC70 *item = static_cast<FeslUnknown_0041CC70 *>(c->entries.first[i]);
+        int state = item->vf24();
         if (state == 5)
         {
-            Manager *m = manager;
-            int x = item->v11();
+            FeslUnknown_00431AA0 *m = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+            int x = item->vf2C();
             m->FUN_00433B10(x, 2, 5, "");
             return;
         }
         ok = state == 3 || state == 4;
         if (!ok)
-            item->v8(FUN_0041E850()->v2());
+            item->vf20(reinterpret_cast<void *>(FUN_0041E850()->GetTickCount()));
         ++i;
     }
     if (!ok)
         return;
-    manager->state = 5;
-    manager->v1(17, 0);
-    char *src = manager->data->text;
+    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk74 = 5;
+    dispatcher->FUN_0042C430(17, 0);
+    char *src = static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session->text46C;
     if (*src)
     {
-        Event e;
-        char *name = manager->data->name;
-        strncpy((char *)e.text, src, 1024);
+        LoginNotice e;
+        char *name = static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session->name86C;
+        strncpy(e.text, src, 1024);
         if (name)
-            strncpy((char *)e.name, name, 64);
+            strncpy(e.name, name, 64);
         else
-            ((char *)e.name)[0] = 0;
-        Manager *m = manager;
-        List *l;
-        if (m->alternate)
-            l = m->alternate;
-        else
-            l = &m->list;
-        Listener **p = l->first;
-        Listener **end = l->last;
-        ++l->depth;
-        for (; p != end; ++p)
-            if (*p)
-                (*p)->FUN_00442700(&e);
-        if (l->single)
-            l->single->FUN_00442700(&e);
-        --l->depth;
+            e.name[0] = 0;
+        FeslUnknown_00431AA0 *m = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        NotifyLoginSuccess(m->overrideListeners ? m->overrideListeners : &m->listeners, &e);
     }
     else
     {
-        List *l = manager->alternate;
+        FeslUnknown_00433210 *l = static_cast<FeslUnknown_00431AA0 *>(dispatcher)->overrideListeners;
         if (!l)
-            l = &manager->list;
-        Listener **p = l->first;
-        Listener **end = l->last;
-        ++l->depth;
-        for (; p != end; ++p)
-            if (*p)
-                (*p)->FUN_00442700(0);
-        if (l->single)
-            l->single->FUN_00442700(0);
-        --l->depth;
+            l = &static_cast<FeslUnknown_00431AA0 *>(dispatcher)->listeners;
+        NotifyLoginSuccess(l, 0);
     }
 }
-
 // From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
 // FUNCTION: 0x00435840
 void Fesl::FeslUnknown_004337B0::FUN_00435840(const char *text)
