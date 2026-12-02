@@ -194,6 +194,7 @@ GFxMovieDataDef::LoadTaskData::LoadTaskData(GFxMovieDataDef *dataDefArg, const c
     AddResource(GFxResourceId(GFxCharacterDef::CharId_EmptyTextField), textDefVar);
 }
 
+// FUNCTION: 0x0091D370 GFxMovieDataDef::LoadTaskData::Read
 void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProcess *bpArg)
 {
     GASSERT(LoadState == LS_LoadingFrames);
