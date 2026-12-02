@@ -10,26 +10,26 @@ class MinimapRefreshOperation;
 class ExploredAreaMap
 {
   public:
-    ExploredAreaMap();                                                                // 0x007C9890
-    ~ExploredAreaMap();                                                               // 0x007C9940
-    void Init(float p1, float p2, float p3, float p4);                                // 0x007C9580
-    void SetBits(void *data, unsigned int size);                                      // 0x007C9620
-    void OrBits(void *data, unsigned int size);                                       // 0x007C9640
-    void *GetBits(unsigned int *outSize);                                             // 0x007C9680
-    int IsCellInGrid(const int *cell);                                                // 0x007C9690
-    void CellToBit(const int *cell, int *outByte, int *outBit);                       // 0x007C96C0
-    void CellToClip(const int *cell, float *clip);                                    // 0x007C9700
-    void WorldToCell(const float *worldXY, int *cell); // 0x007C9740
-    void CellToWorld(const int *cell, float *outXY);                                  // 0x007C9800
-    void MarkCell(const int *cell);                                                   // 0x007C99C0
-    bool IsCellExplored(const int *cell);                                             // 0x007C9A00
-    bool NoExploredCellNear(const float *position);                                   // 0x007C9A50
-    void UpdateMapNoteVisible(unsigned int objectId);                                 // 0x007C9BF0
-    void MarkPosition(const float *position);                                         // 0x007C9D20
-    void RequestMaskRepaint();                                                        // 0x007C9D70
-    void MakeCurrent();                                                               // 0x007C9DE0
-    void SetAllExplored(unsigned char explored);                                      // 0x007C9E00
-    void UpdateMapNoteVisibility();                                                   // 0x007C9E30
+    ExploredAreaMap();                                          // 0x007C9890
+    ~ExploredAreaMap();                                         // 0x007C9940
+    void Init(float p1, float p2, float p3, float p4);          // 0x007C9580
+    void SetBits(void *data, unsigned int size);                // 0x007C9620
+    void OrBits(void *data, unsigned int size);                 // 0x007C9640
+    void *GetBits(unsigned int *outSize);                       // 0x007C9680
+    int IsCellInGrid(const int *cell);                          // 0x007C9690
+    void CellToBit(const int *cell, int *outByte, int *outBit); // 0x007C96C0
+    void CellToClip(const int *cell, float *clip);              // 0x007C9700
+    void WorldToCell(const float *worldXY, int *cell);          // 0x007C9740
+    void CellToWorld(const int *cell, float *outXY);            // 0x007C9800
+    void MarkCell(const int *cell);                             // 0x007C99C0
+    bool IsCellExplored(const int *cell);                       // 0x007C9A00
+    bool NoExploredCellNear(const float *position);             // 0x007C9A50
+    void UpdateMapNoteVisible(unsigned int objectId);           // 0x007C9BF0
+    void MarkPosition(const float *position);                   // 0x007C9D20
+    void RequestMaskRepaint();                                  // 0x007C9D70
+    void MakeCurrent();                                         // 0x007C9DE0
+    void SetAllExplored(unsigned char explored);                // 0x007C9E00
+    void UpdateMapNoteVisibility();                             // 0x007C9E30
 
     static ExploredAreaMap *s_current;   // 0x00C38DEC
     static float s_noExploredCellRadius; // 0x00C38DF4
