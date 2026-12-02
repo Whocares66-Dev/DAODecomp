@@ -14,6 +14,8 @@
 #include "CCCreature.h"
 #include "CCParty.h"
 #include "ArmyControl.h"
+#include "WorldMap.h"
+#include "CCItem.h"
 
 // The verified declaration omits the existing default constructor entry point.
 #pragma warning(disable : 4483)
@@ -67,22 +69,6 @@ __declspec(align(16)) struct Vec4Out
     float y;
     float z;
     float w;
-};
-
-class WorldMap
-{
-  public:
-    void StartTravelling(ECBase::ECString *area, ECBase::ECString *waypoint, void *startPin);
-};
-
-class CCItem
-{
-  public:
-    char pad0[0x5f0];
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        stackSize;
-    bool IsStackable();
-    int GetMaxStackSize();
 };
 
 extern CClientExoApp *g_clientExoApp;
@@ -219,7 +205,7 @@ int ScriptCommand::WORLDMAPSTARTTRAVELLING(int, int argc)
     void *startPin = g_clientExoApp->GetMapLocationById(obj);
     WorldMap *map = g_clientExoApp->GetWorldMap();
     if (map != 0)
-        map->StartTravelling(&a, &b, startPin);
+        map->StartTravelling(a, b, startPin);
     return 0;
 }
 

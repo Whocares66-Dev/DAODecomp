@@ -18,6 +18,7 @@
 #include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
+#include "GameModeExplore.h"
 #include <windows.h>
 #include "ScriptVariableKey.h" // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
@@ -54,12 +55,6 @@ struct __declspec(align(16)) VectorStorage
 template <> std::basic_string<wchar_t>::basic_string();
 template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
 template <> std::basic_string<wchar_t>::~basic_string();
-
-class GameModeExplore
-{
-  public:
-    void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5, std::wstring a6);
-};
 
 extern bool DAT_00B59409;
 extern int DAT_00B5940C;
@@ -260,10 +255,10 @@ int ScriptCommand::REQUESTTARGET(int, int argc)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&a5) == 0)
         return VMError::StackUnderflow;
-    std::wstring s;
+    ECBase::ECString s;
     if (argc >= 5)
     {
-        if (g_pVirtualMachine->StackPopString((ECBase::ECString *)&s) == 0)
+        if (g_pVirtualMachine->StackPopString(&s) == 0)
             return VMError::StackUnderflow;
     }
     int gm = g_clientExoApp->gameModeController->GetGameMode();

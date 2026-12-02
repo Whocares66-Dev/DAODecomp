@@ -2,21 +2,21 @@ struct TagField
 {
     unsigned GetDword_0x20();
 };
-struct Item
+struct FeslItem
 {
     int data[36];
 };
-struct CountryList
+struct FeslCountryList
 {
     TagField *field;
     int unk4;
     int number;
-    CountryList *FUN_00421930(TagField *);
+    FeslCountryList *FUN_00421930(TagField *);
 };
 struct FeslObject
 {
     int unk0, unk4;
-    char FUN_00425C30(Item *);
+    char FUN_00425C30(FeslItem *);
 };
 struct Vec;
 struct FeslVectorData;
@@ -25,7 +25,7 @@ struct VectorRef
     int unk0;
 };
 void __fastcall FUN_00435990(VectorRef *, void *, int);
-void __fastcall FUN_004359F0(VectorRef *, void *, Item *);
+void __fastcall FUN_004359F0(VectorRef *, void *, FeslItem *);
 
 typedef void(__thiscall *Callback)(void *, int);
 struct Scheduler
@@ -36,7 +36,7 @@ void __fastcall FUN_00438090(Scheduler *, void *, Callback, int);
 void __fastcall FUN_00432000(void *, void *, int);
 void __fastcall FUN_00431FE0(void *, void *, int);
 int FUN_0041E7E0(int, int, int);
-struct Record
+struct FeslRecordRec
 {
     int unk0;
     VectorRef vec;
@@ -48,7 +48,7 @@ struct Target
     char pad34[60];
     Scheduler *other;
     char pad74[8];
-    Record **inner;
+    FeslRecordRec **inner;
 };
 struct Fn
 {
@@ -107,7 +107,7 @@ struct Object18
 };
 extern Object18 *DAT_00C1D9E4;
 extern Object2 *__cdecl FUN_0041E260();
-struct Context
+struct FeslContext
 {
     char pad[0x68];
     __int64 value;
@@ -139,17 +139,17 @@ void Fn::FUN_00435EC0(TagField *field, int unused)
 
     if (!field->GetDword_0x20())
     {
-        CountryList list;
-        Item item;
+        FeslCountryList list;
+        FeslItem item;
         list.FUN_00421930(field);
         int count = 0;
         while (((FeslObject *)&list)->FUN_00425C30(&item))
             ++count;
-        Record *record = *target->inner;
+        FeslRecordRec *record = *target->inner;
         ((void(__thiscall *)(VectorRef *, int))FUN_00435990)(&record->vec, count);
         list.unk4 = 0;
         while (((FeslObject *)&list)->FUN_00425C30(&item))
-            ((void(__thiscall *)(VectorRef *, Item *))FUN_004359F0)(&record->vec, &item);
+            ((void(__thiscall *)(VectorRef *, FeslItem *))FUN_004359F0)(&record->vec, &item);
         ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(target->other ? target->other : &target->list,
                                                                        (Callback)FUN_00432000, (int)record);
     }
@@ -168,7 +168,7 @@ void Fn::FUN_00435EC0(TagField *field, int unused)
 // Checks the current service state and compares its identifier with the stored
 // identifier.
 // FUNCTION: 0x004371B0
-int __fastcall FUN_004371B0(Context *self)
+int __fastcall FUN_004371B0(FeslContext *self)
 {
     if (FUN_0041E260() && (FUN_0041E260()->get() == 5 || FUN_0041E260()->get() == 4))
     {

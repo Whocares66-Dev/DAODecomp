@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include "Fesl/Allocator.h"
 
-struct Pair
+struct FeslPair
 {
     const char *key;
     const char *value;
@@ -22,10 +22,10 @@ class FeslObject : public FeslBuf
   public:
     void FUN_00424580(const char *, unsigned);
     void FUN_00424690(const char *, const char *);
-    void FUN_0042C620(FeslObject *, const char *, struct Data *, unsigned *);
-    void FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, Pair *, unsigned);
+    void FUN_0042C620(FeslObject *, const char *, struct LocalData *, unsigned *);
+    void FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, FeslPair *, unsigned);
 };
-struct Data
+struct LocalData
 {
     __int64 user;
     __int64 clan;
@@ -36,7 +36,7 @@ struct Data
 };
 extern const char *DAT_00BF1958;
 extern const char *DAT_00BF12AC;
-void __stdcall FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, Pair *, unsigned);
+void __stdcall FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, FeslPair *, unsigned);
 // Serializes match details and attributes into a Fesl object.
 
 // Sets a tag and two named values on an object (the LID and GID slots).
@@ -46,7 +46,7 @@ struct Param
     int unk00;
     char pad04[0x58];
 };
-struct Owner
+struct FeslOwner
 {
     char pad0[0x2c];
     Param *first;
@@ -80,15 +80,15 @@ struct Pair12
     int b;
     Pair12 *next;
 };
-struct Result
+struct FeslResultRec
 {
     Pair12 *node;
     Pair12 **bucket;
     bool inserted;
-    Result()
+    FeslResultRec()
     {
     }
-    Result(Pair12 *n, Pair12 **b, bool i)
+    FeslResultRec(Pair12 *n, Pair12 **b, bool i)
     {
         node = n;
         inserted = i;
@@ -113,7 +113,7 @@ struct Table
     Policy policy;
     Pair12 *FUN_00425990(const Pair12 *);
     void FUN_004259F0(unsigned);
-    Result FUN_0042E620(const Pair12 *, int);
+    FeslResultRec FUN_0042E620(const Pair12 *, int);
 };
 
 // Inserts a node if its key is absent and returns the node and bucket.
@@ -139,16 +139,16 @@ struct Quad
 {
     int a, b, c, d;
 };
-struct Block
+struct FeslBlock
 {
     int a;
     int b;
     void *c;
 };
-struct Item
+struct FeslItem
 {
     int x[21];
-    Block *block;
+    FeslBlock *block;
     int last;
 };
 // Clears a range of Fesl records and releases their allocated buffers.
@@ -401,13 +401,13 @@ FeslRecord **__cdecl FUN_00425BC0(FeslRecord **, FeslRecord *, FeslRecord *, Fes
 
 // From src/ThirdParty_Fesl/0x0042C620_FUN_0042C620.cpp
 // FUNCTION: 0x0042C620
-void FeslObject::FUN_0042C620(FeslObject *obj, const char *session, Data *data, unsigned *attributes)
+void FeslObject::FUN_0042C620(FeslObject *obj, const char *session, LocalData *data, unsigned *attributes)
 {
     int storage[8];
     int storage2[8];
     char *buf = (char *)storage;
     char *time = (char *)storage2;
-    Pair pair;
+    FeslPair pair;
     const char *txn = DAT_00BF1958;
     obj->Reset();
     obj->type = 0x6773756d;
@@ -435,7 +435,7 @@ void FeslObject::FUN_0042C620(FeslObject *obj, const char *session, Data *data, 
 
 // From src/ThirdParty_Fesl/0x0042E340_FUN_0042E340.cpp
 // FUNCTION: 0x0042E340
-void Owner::FUN_0042E340(int value)
+void FeslOwner::FUN_0042E340(int value)
 {
     FUN_00429F00(Find(value), -0x68);
 }
@@ -478,14 +478,14 @@ char **__fastcall FUN_0042E6E0(char **self, void *, const char *first, const cha
 
 // From src/ThirdParty_Fesl/0x0042E7F0_FUN_0042E7F0.cpp
 // FUNCTION: 0x0042E7F0
-void __stdcall FUN_0042E7F0(Item *first, Item *end)
+void __stdcall FUN_0042E7F0(FeslItem *first, FeslItem *end)
 {
     if (first < end)
     {
         int *p = &first->x[10];
         do
         {
-            Block *b = *(Block **)(p + 11);
+            FeslBlock *b = *(FeslBlock **)(p + 11);
             if (b)
             {
                 if (!DAT_00C1D9E0)
@@ -506,7 +506,7 @@ void __stdcall FUN_0042E7F0(Item *first, Item *end)
             p[4] = 0;
             p[5] = 0;
             p[10] = 0;
-            *(Block **)(p + 11) = 0;
+            *(FeslBlock **)(p + 11) = 0;
             p[9] = 0;
             p[-2] = 0;
             p[-1] = 0;

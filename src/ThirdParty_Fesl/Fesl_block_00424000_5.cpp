@@ -32,12 +32,12 @@ namespace DirtySDK
 void TagFieldGetString(int, char *, unsigned, const char *);
 void Base64Decode(unsigned, const char *, void *);
 } // namespace DirtySDK
-struct Buffer
+struct FeslBuffer
 {
     unsigned size;
     unsigned used;
     char *data;
-    Buffer()
+    FeslBuffer()
     {
         used = 0;
         size = 0;
@@ -47,7 +47,7 @@ struct Buffer
 struct Request
 {
     char pad[0x54];
-    Buffer *buffer;
+    FeslBuffer *buffer;
 };
 struct Handler
 {
@@ -71,7 +71,7 @@ struct Source
     virtual unsigned GetSize(TagFieldOwner *);
 };
 extern int DAT_00AE19D0;
-struct Result
+struct FeslResultRec
 {
     int a, b;
     char *data;
@@ -118,13 +118,13 @@ class FeslObject
 // FUNCTION: 0x00424CE0
 bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
 {
-    Buffer *b = req->buffer;
+    FeslBuffer *b = req->buffer;
     if (!b)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         void *p = DAT_00C1D9E0 ? DAT_00C1D9E0->Alloc(12, 0) : malloc(12);
-        b = p ? new (p) Buffer : 0;
+        b = p ? new (p) FeslBuffer : 0;
         req->buffer = b;
         b->size = source->GetSize(msg);
         if (!DAT_00C1D9E0)
@@ -149,7 +149,7 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     DAT_00C1D9E0->Free(text, 0);
     if (b->used < b->size)
         return false;
-    Result result;
+    FeslResultRec result;
     result.a = msg->unk18;
     result.b = msg->unk1C & 0xdfffffff;
     result.data = 0;
