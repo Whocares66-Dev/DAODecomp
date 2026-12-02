@@ -238,6 +238,11 @@ class GASValue
     {
         return T.Type == RESOLVEHANDLER;
     }
+    // A function's name (type 11), resolved through ResolveFunctionName (0x00982D40 tests the type).
+    bool IsFunctionName() const
+    {
+        return T.Type == FUNCTION_11;
+    }
     bool IsPrimitive() const
     {
         return IsString() || IsBoolean() || IsNull() || IsNumber();
@@ -261,6 +266,8 @@ class GASValue
     GASFunctionRef ToFunction() const;
     GASFunctionRef ToFunction(const GASEnvironment *penv) const; // 0x00983020
     GASFunctionRef ToResolveHandler() const;                     // 0x00982CD0
+    // A FUNCTION_11 value holds a function's name: this looks the function up through penv's context.
+    GASFunctionRef ResolveFunctionName(const GASEnvironment *penv) const; // 0x00982D40
 
     enum Hint
     {
