@@ -58,6 +58,7 @@ enum GFxTagType
     GFxTag_FontTextureInfo = 1002,
     GFxTag_DefineExternalGradient = 1003,
     GFxTag_DefineGradientMap = 1004,
+    GFxTag_DefineCompactedFont = 1005,
 
     GFxTag_GFX_TagTableEnd,
     GFxTag_GFX_TagTableBegin = 1000,

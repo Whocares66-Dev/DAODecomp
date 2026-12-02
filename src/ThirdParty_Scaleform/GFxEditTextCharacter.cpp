@@ -18,6 +18,7 @@
 #include "gfx/GASStyleSheetCtorFunction.h"
 #include <math.h>
 #include <string.h>
+#include "gfx/GASTextFieldCtorFunction.h"
 
 void (GFxEditTextCharacter::*EmitTextFieldSetHtml)(bool) = &GFxEditTextCharacter::SetHtml;
 void (GFxEditTextCharacter::*EmitTextFieldSetPassword)(bool) = &GFxEditTextCharacter::SetPassword;
@@ -548,14 +549,6 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
 void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
 {
     delete p;
-}
-
-// FUNCTION: 0x00928B10
-void GASGlobalContext::FUN_00928B10(GASStringContext *sc, GASObject *package)
-{
-    LazyClasses.add(GetBuiltin(GASBuiltin_StyleSheet), GASLazyClassFactory(GASStyleSheetCtorFunction::Register));
-    package->SetMemberRaw(sc, GetBuiltin(GASBuiltin_StyleSheet),
-                          GASValue(GetBuiltin(GASBuiltin_StyleSheet), GASValue::FUNCTION_11));
 }
 
 // FUNCTION: 0x00928FD0
@@ -2012,3 +2005,19 @@ GFxEditTextCharacter::~GFxEditTextCharacter()
     pDocument->Close();
     delete pShadow;
 }
+
+// FUNCTION: 0x00929F30
+GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASTextFieldCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTextFieldProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_TextField, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_TextField), GASValue(ctor));
+    pgc->AddBuiltinClassRegistry<GASBuiltin_StyleSheet, GASStyleSheetCtorFunction>(&sc, ctor.GetObjectPtr());
+    return ctor;
+}
+
+// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
+
+// FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue

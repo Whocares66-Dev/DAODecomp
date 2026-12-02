@@ -15,25 +15,6 @@ class GASObjectInterface_00931810 : public object_interface_header::GASObjectInt
     GASValue *FUN_00931810(GASValue *, GASEnvironment *);
 };
 
-// Retrieves a value through the object interface and converts it to the output.
-// From src/ThirdParty_Scaleform/0x00931810_FUN_00931810.cpp
-// FUNCTION: 0x00931810
-GASValue *GASObjectInterface_00931810::FUN_00931810(GASValue *out, GASEnvironment *env)
-{
-    GASValue value;
-    char *name = *reinterpret_cast<char **>(env) + 0x124;
-    value.type = 0;
-    if (GetMemberRaw(reinterpret_cast<object_interface_header::GASStringContext *>(
-                         reinterpret_cast<object_interface_header::GASEnvironment *>(env)),
-                     *reinterpret_cast<const object_interface_header::GASString *>(name), &value))
-        value.FUN_00983020(out, 0);
-    else
-        out->FUN_00980BA0(0, 0);
-    if (value.type >= 5)
-        value.FUN_00983360();
-    return out;
-}
-
 #include "gfx/GFxShapeWithStyles.h"
 #include "gfx/GRefCount.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)

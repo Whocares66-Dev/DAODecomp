@@ -314,7 +314,7 @@ class GASObjectInterface
     {
         GASValue valVar;
         if (GetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_constructor), &valVar))
-            return valVar.ToFunction();
+            return valVar.ToFunction(0);
         return 0;
     }
 

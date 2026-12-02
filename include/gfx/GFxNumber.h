@@ -165,6 +165,7 @@ class GASNumberCtorFunction : public GASCFunctionObject
     }
 
     static void GlobalCtor(const GASFnCall &fn);
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009B3880
 };
 
 #endif

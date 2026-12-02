@@ -62,6 +62,7 @@ class GASBitmapDataCtorFunction : public GASCFunctionObject
 
     static void GlobalCtor(const GASFnCall &fn);
     static void LoadBitmap(const GASFnCall &fn);
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009A5DC0
 };
 
 #endif
