@@ -10,7 +10,6 @@
 template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
 template <> std::wostream &std::wostream::operator<<(float);
 
-
 static __forceinline float Len2(Vector3 v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
@@ -262,61 +261,6 @@ float *Vector3::FromAngle(float *out, float angle)
     out[1] = c;
     out[2] = 0.0f;
     return out;
-}
-
-// FUNCTION: 0x004EDE20 Vector3::UnitY
-extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;
-
-// From src/Core/0x004EDE50_Vector3_NormalizedOrXAxis.cpp
-// FUNCTION: 0x004EDE50
-Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
-{
-    const Vector3 *v = (const Vector3 *)in;
-    Vector3 *o = (Vector3 *)out;
-    float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (len2 <= 1e-06f)
-    {
-        const Vector3 *u = UnitX();
-        o->x = u->x;
-        o->y = u->y;
-        o->z = u->z;
-    }
-    else
-    {
-        float r;
-        _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
-        float f = (3.0 - r * r * len2) * 0.5 * r;
-        float fy = f * v->y;
-        float fz;
-        Multiply(fz, v->z, f);
-        o->x = f * v->x;
-        o->y = fy;
-        o->z = fz;
-    }
-    return out;
-}
-
-// From src/Core/0x004EE570_Vector3_ToAngle.cpp
-// FUNCTION: 0x004EE570
-float Vector3::ToAngle(const Vector3 &v)
-{
-    float a = (float)atan2(-v.x, v.y);
-    return (float)(a * 57.29582595825195);
-}
-
-// From src/Core/0x004EE5A0_Vector3_Elevation.cpp
-// FUNCTION: 0x004EE5A0
-float __cdecl Vector3::Elevation(const Vector3 *v)
-{
-    float x = v->x;
-    float y = v->y;
-    double z = v->z;
-    float xx = x * x;
-    float yy = y * y;
-    float s = yy + xx;
-    float r = (float)sqrt((double)s);
-    float a = (float)atan2(z, (double)r);
-    return (float)(a * 57.29582595825195);
 }
 
 // From src/Core/0x0053DFA0_Vector3_RotateAboutAxis.cpp
