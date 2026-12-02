@@ -565,6 +565,14 @@ def measure_objects(a):
         if n not in defined_any and n not in libsyms and not n.startswith('__imp_') and                 pe.section_of(ad) in ('.rdata', '.data'):
             undefined.setdefault(ad, n)
     meta['referenced_globals_defined_nowhere'] = len(undefined)
+    # names whose exe address only the data proves (a vftable slot, a throw info's copy constructor and destructor):
+    # tools/link/layout.py orders those functions at their exe address
+    inferred = {n: v[0] for n, v in sp.name.items() if v[1] == 'inferred'}
+    for n, (key, value) in sp.defsite.items():
+        b = sp.base.get(key)
+        if b and b[1] == 'inferred' and sp.seckind.get(key) == 'code':
+            inferred.setdefault(n, b[0] + value)
+    meta['_inferred_names'] = {n: '0x%08X' % a for n, a in inferred.items()}
     return items, placed, meta, undefined
 
 
@@ -986,7 +994,9 @@ def main():
     items, placed, meta, undefined = measure_objects(a)
     inv = inventory(placed, undefined)
     OUT.mkdir(parents=True, exist_ok=True)
+    inferred = meta.pop('_inferred_names')
     rows = report(items, meta, inv, a.list)
+    (OUT / 'inferred_names.json').write_text(json.dumps(inferred, indent=0), encoding='utf-8')
     (OUT / 'items.json').write_text(json.dumps(items, indent=0), encoding='utf-8')
     (OUT / 'inventory.json').write_text(json.dumps(inv, indent=1), encoding='utf-8')
     (OUT / 'defined_nowhere.json').write_text(json.dumps({'0x%08X' % k: v for k, v in sorted(undefined.items())},

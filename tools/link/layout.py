@@ -131,6 +131,11 @@ def known_addresses(learned, ex):
     """name -> exe .text address for the functions our objects' matched code proves (the checker's learned bindings,
     every object agreeing), annotated or not: the template instances and compiler-made functions too."""
     out, bad = {}, set()
+    # and the functions only our data proves (tools/link/data_compare.py: a vftable's deleting destructor, a throw
+    # info's copy constructor and destructor), as one more voter
+    data_names = L.LINK / 'data' / 'inferred_names.json'
+    if data_names.exists():
+        learned = dict(learned, **{'<data>': json.loads(data_names.read_text(encoding='utf-8'))})
     for binds in learned.values():
         for n, a in binds.items():
             a = int(a, 16)
@@ -256,7 +261,9 @@ def plan(ctx, mode, jobs, outdir, members=None):
     flags = []
     if mode == 'tu_map+comdat':
         p = outdir / 'order.txt'
-        info['order_file'] = order_file(order, ctx['objs2'], jobs, p, {**known_addresses(ctx.get('learned', {}), ex), **known_lib},
+        # what our own code and data prove wins over a library member's copy of the same name: the link keeps the
+        # first object's COMDAT, an engine object's (the exe's first object has std::bad_alloc's, its C runtime too)
+        info['order_file'] = order_file(order, ctx['objs2'], jobs, p, {**known_lib, **known_addresses(ctx.get('learned', {}), ex)},
                                        mkeys)
         flags.append('/ORDER:@' + str(p))
         flags.append('/IGNORE:4037')  # a name the order file lists that a dropped (unreferenced) COMDAT had
