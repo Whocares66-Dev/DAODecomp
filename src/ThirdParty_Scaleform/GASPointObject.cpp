@@ -28,3 +28,13 @@ bool GASPointObject::GetMember(GASEnvironment *penv, const GASString &name, GASV
     }
     return GASObject::GetMember(penv, name, val);
 }
+
+// x = 0, y = 0: what a new Point starts with (0x00C1B470)
+static const GASValue GASPointDefaults[GFxPoint_NumProperties] = {GASValue(0), GASValue(0)};
+
+// FUNCTION: 0x009C7060
+GASPointObject::GASPointObject(GASEnvironment *penv) : GASObject()
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Point));
+    SetProperties(penv->GetSC(), GASPointDefaults);
+}

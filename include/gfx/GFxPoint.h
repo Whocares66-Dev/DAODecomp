@@ -33,7 +33,7 @@ class GASPointObject : public GASObject
     }
 
   public:
-    GASPointObject(GASEnvironment *penv);
+    GASPointObject(GASEnvironment *penv); // 0x009C7060
     GASPointObject(GASEnvironment *penv, GASPointObject *po);
 
     virtual ObjectType GetObjectType() const
@@ -42,7 +42,7 @@ class GASPointObject : public GASObject
     }
 
     void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]);
-    void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]);
+    void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]); // 0x009C6770
     void GetProperties(GASEnvironment *penv, GASPoint &pt);
     void SetProperties(GASEnvironment *penv, const GASPoint &pt);
 
