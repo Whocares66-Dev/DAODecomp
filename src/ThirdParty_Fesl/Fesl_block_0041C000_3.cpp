@@ -9,11 +9,9 @@
 
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
 // FUNCTION: 0x0041D480
-int Fesl::FeslUnknown_00422640::HasStatusCallback() const
+bool Fesl::FeslUnknown_00422640::HasStatusCallback() const
 {
-    if (statusCallback.dispatch == 0 && statusCallback.storage.words[0] == 0)
-        return 0;
-    return 1;
+    return statusCallback.dispatch != 0 || statusCallback.storage.words[0] != 0;
 }
 
 // From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
