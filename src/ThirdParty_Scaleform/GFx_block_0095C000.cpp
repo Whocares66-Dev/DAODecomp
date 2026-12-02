@@ -275,3 +275,17 @@ Obj *__fastcall FUN_0095D1F0(Obj *self)
     self->FUN_0095D190(0.0f, 0.0f, 0, 0, 0);
     return self;
 }
+
+// From src/ThirdParty_Scaleform/0x0095E300_FUN_0095E300.cpp
+// FUNCTION: 0x0095E300
+ResourceHandle &ResourceHandle::operator=(const ResourceHandle &other)
+{
+    target = other.target;
+    if (*reinterpret_cast<const int *>(&other.weak) == 0 && reinterpret_cast<GFxResource *const *>(&other)[2] != 0)
+        ((GFxResource *)reinterpret_cast<GFxResource *const *>(&other)[2])->AddRef();
+    if (*reinterpret_cast<const int *>(&weak) == 0 && reinterpret_cast<GFxResource **>(this)[2] != 0)
+        reinterpret_cast<GFxResource **>(this)[2]->Release();
+    *reinterpret_cast<int *>(&weak) = *reinterpret_cast<const int *>(&other.weak);
+    reinterpret_cast<GFxResource **>(this)[2] = reinterpret_cast<GFxResource *const *>(&other)[2];
+    return *this;
+}

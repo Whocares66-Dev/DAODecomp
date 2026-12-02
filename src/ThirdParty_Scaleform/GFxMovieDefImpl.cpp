@@ -1044,5 +1044,4 @@ void GFxMovieDefImpl::VisitImportedMovies(GFxMovieDefImpl::ImportVisitor *visito
 // FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
 // FUNCTION: 0x0091A950 GFxMovieDataDef::LoadTaskData::GetLabeledFrame
 // FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
-// FUNCTION: 0x0095E300 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
 // FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
