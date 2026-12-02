@@ -28,12 +28,14 @@ extern unsigned short DAT_00B58EA8;
 extern ECBase::ECString g_emptyString;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
+extern "C" {
 int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
                        unsigned long sourceLen);
 int __cdecl inflate(ZStream *strm, int flush);
 int __cdecl deflate(ZStream *strm, int flush);
 int __cdecl compress2(unsigned char *dest, unsigned long *destLen, const unsigned char *source, unsigned long sourceLen,
                       int level);
+}
 
 __forceinline INetLayer::~INetLayer()
 {
