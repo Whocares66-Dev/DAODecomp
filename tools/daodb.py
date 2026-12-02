@@ -315,8 +315,12 @@ def demangle(sym):
             if code == '_':
                 code = sym[2:4]
                 i = 4
-            if code == '$':
-                return None
+            if code == '$':  # a function template instance: ??$Name@<arguments>@<scope>@@
+                j = sym.index('@', 3)
+                if sym[3] == '?':
+                    return None  # an operator or constructor template: not read
+                scope, _ = _names(sym, _skip_targs(sym, j + 1), back)
+                return '::'.join(list(reversed(scope)) + [sym[3:j] + '<>'])
             scope, _ = _names(sym, i, back)
             cls = scope[0].rstrip('<>') if scope else ''
             if code == '0':
@@ -386,7 +390,7 @@ def overload_suffix(symbol, demangled, library):
 def names_agree(symbol, address):
     """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
     Compares the last two components of the qualified name, template arguments dropped."""
-    d = demangle(symbol)
+    d = None if symbol.startswith('??$') else demangle(symbol)  # function templates: not compared (as before)
     if d is None or re.search(r'\$S\d+$', d) or re.search(r'\?\$S\d+@', symbol):
         return None  # unreadable, or compiler-made (a static-init guard ?$S1@ has no name in any source; a template whose
         # name starts with S, like ?$SynchSafePointer, is not one)
