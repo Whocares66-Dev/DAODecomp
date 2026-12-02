@@ -882,3 +882,11 @@ wchar_t ECBase::ECString::s_emptyChars[2];
 
 // The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
 // FUNCTION: 0x00413800 wmemcmp
+
+// FUNCTION: 0x00414600
+bool ECBase::ECString::operator<(const ECString &other)
+{
+    unsigned n = other._Mysize;
+    const wchar_t *s = other.c_str();
+    return compare(0, _Mysize, s, n) < 0;
+}

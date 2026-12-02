@@ -20,7 +20,8 @@ typedef std::vector<SmartData::TokenPath> TokenPaths;
 template <> TokenPaths::vector(unsigned);
 template <> TokenPaths::~vector();
 
-template <> ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
+// FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray
+template ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray();
 
 static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)

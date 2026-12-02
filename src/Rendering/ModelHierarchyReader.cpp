@@ -294,7 +294,11 @@ void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::p
 // out of line in the exe (0x0087B6B0 size, 0x0058E370 resize, 0x0058D1E0 back)
 template <> unsigned int std::vector<GraphicsStructures::ModelExport>::size() const;
 template <> void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
-template <> GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back();
+// FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
+template <> __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back()
+{
+    return this->Count() ? this->back() : s_default;
+}
 // out of line in the exe (0x0058E340)
 template <> void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
 // out of line in the exe (0x0058E290)

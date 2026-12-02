@@ -103,7 +103,8 @@ template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECStrin
 template <>
 void std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::push_back(
     const Multithreading::SynchSafePointer<Graphics::Texture> &);
-template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
+// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear
+template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
 
 template <>
 inline __declspec(noinline) std::pair<std::set<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
