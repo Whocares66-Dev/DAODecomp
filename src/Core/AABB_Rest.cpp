@@ -1,0 +1,26 @@
+#include "Math/Vector3.h"
+#include "Math/AABB.h"
+
+// From src/Core/0x00451C10_Math_AABB_AABB.cpp
+// Emit the shared inline constructor for independent byte verification.
+// FUNCTION: 0x00451C10 Math::AABB::AABB
+#pragma inline_depth(0)
+void ConstructAABB(Math::AABB *out)
+{
+    out->Math::AABB::AABB();
+}
+#pragma inline_depth()
+
+// From src/Core/0x00452F40_Math_AABB_operator.cpp
+// FUNCTION: 0x00452F40
+void *Math::AABB::operator=(void *source)
+{
+    Math::AABB *s = (Math::AABB *)source;
+    CollisionObject::operator=(source);
+    *(__m128 *)&min = *(__m128 *)&s->min;
+    *(__m128 *)&max = *(__m128 *)&s->max;
+    *(__m128 *)&center = *(__m128 *)&s->center;
+    return this;
+}
+
+float Math::AABB::s_infinity;

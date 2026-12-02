@@ -1,27 +1,74 @@
-#include "Math/Vector3.h"
+// The original translation unit of the object 0x004D2A60..0x004D3360 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
 
-// From src/Core/0x00451C10_Math_AABB_AABB.cpp
-// Emit the shared inline constructor for independent byte verification.
-// FUNCTION: 0x00451C10 Math::AABB::AABB
-#pragma inline_depth(0)
-void ConstructAABB(Math::AABB *out)
+namespace Math
 {
-    out->Math::AABB::AABB();
+struct __declspec(align(16)) Matrix4x4fOut
+{
+    float f[16];
+};
+
+struct Vec4
+{
+    float x, y, z, w;
+};
+
+} // namespace Math
+
+namespace Geometry
+{
+bool __cdecl ClipSegmentToAABB(float *a, float *b, float *mn, float *mx, void *hit, int unk);
+
 }
+
+#include "Math/Vector3.h"
+
+// From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
+
+namespace Math
+{
+// FUNCTION: 0x004D2A60
+void CollisionObject::SetMatrixA(void *matrix)
+{
+    Matrix4x4f *src = (Matrix4x4f *)matrix;
+    Matrix4x4f *d = (Matrix4x4f *)matrices;
+    Matrix4x4f &inv = ((Matrix4x4f *)matrices)[1];
+    d->row[0] = src->row[0];
+    d->row[1] = src->row[1];
+    d->row[2] = src->row[2];
+    d->row[3] = src->row[3];
+    int buf[16];
+    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
+    inv.row[0] = p->row[0];
+    inv.row[1] = p->row[1];
+    inv.row[2] = p->row[2];
+    inv.row[3] = p->row[3];
+}
+
+// FUNCTION: 0x004D2AD0
+void CollisionObject::SetMatrixB(void *matrix)
+{
+    Matrix4x4f *src = (Matrix4x4f *)matrix;
+    Matrix4x4f *d = ((Matrix4x4f *)matrices) + 2;
+    Matrix4x4f &invB = ((Matrix4x4f *)matrices)[3];
+    d->row[0] = src->row[0];
+    d->row[1] = src->row[1];
+    d->row[2] = src->row[2];
+    d->row[3] = src->row[3];
+    int buf[16];
+    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
+    invB.row[0] = p->row[0];
+    invB.row[1] = p->row[1];
+    invB.row[2] = p->row[2];
+    invB.row[3] = p->row[3];
+}
+
+} // namespace Math
+
 #pragma inline_depth()
-
-// From src/Core/0x00452F40_Math_AABB_operator.cpp
-// FUNCTION: 0x00452F40
-void *Math::AABB::operator=(void *source)
-{
-    Math::AABB *s = (Math::AABB *)source;
-    CollisionObject::operator=(source);
-    *(__m128 *)&min = *(__m128 *)&s->min;
-    *(__m128 *)&max = *(__m128 *)&s->max;
-    *(__m128 *)&center = *(__m128 *)&s->center;
-    return this;
-}
 
 // From src/Core/0x004D2B40_Math_AABB_UpdateCenter.cpp
 // FUNCTION: 0x004D2B40
@@ -61,6 +108,7 @@ Math::AABB::AABB(void *points, unsigned int count) throw()
     }
     UpdateCenter();
 }
+
 // From src/Core/0x004D2D30_Math_AABB_DistanceSquared.cpp
 // FUNCTION: 0x004D2D30
 float Math::AABB::DistanceSquared(const Vector4f *p)
@@ -255,4 +303,57 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     UpdateCenter();
 }
 
-float Math::AABB::s_infinity;
+namespace Math
+{
+// FUNCTION: 0x004D31C0
+bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void *p5)
+{
+    struct
+    {
+        Vec4 b, a, q, c;
+    } v;
+    Vector4f p;
+    p.x = ((float *)from)[0];
+    p.y = ((float *)from)[1];
+    p.z = ((float *)from)[2];
+    p.w = 1.0f;
+
+    Matrix4x4f::MultiplyVector4(&v.a.x, (float *)&matrices[16], &p.x);
+    p.x = ((float *)to)[0];
+    p.y = ((float *)to)[1];
+    p.z = ((float *)to)[2];
+    p.w = 1.0f;
+
+    Matrix4x4f::MultiplyVector4(&v.b.x, (float *)&matrices[16], &p.x);
+    float invB = (v.b.w != 0.0f) ? 1.0f / v.b.w : 1.0f;
+
+    v.q.x = v.b.x * invB;
+    v.q.y = v.b.y * invB;
+    v.q.z = v.b.z * invB;
+    float invA = (v.a.w != 0.0f) ? 1.0f / v.a.w : 1.0f;
+    p.x = v.a.x * invA;
+    p.y = v.a.y * invA;
+    p.z = v.a.z * invA;
+    bool ok = Geometry::ClipSegmentToAABB(&p.x, &v.q.x, &min.x, &max.x, hit, 0);
+    if (ok)
+    {
+        v.q.x = ((float *)hit)[0];
+        v.q.y = ((float *)hit)[1];
+        v.q.z = ((float *)hit)[2];
+        v.q.w = 1.0f;
+
+        float *result = Matrix4x4f::MultiplyVector4(&v.c.x, (float *)matrices, &v.q.x);
+        p.x = result[0];
+        p.y = result[1];
+        p.z = result[2];
+        p.w = result[3];
+        p.NormalizeW();
+        *(__m128 *)hit = *(__m128 *)&p;
+        if (params == 0 || ((char *)params)[6] != 1)
+        {
+            *(__m128 *)to = *(__m128 *)&p;
+        }
+    }
+    return ok;
+}
+} // namespace Math
