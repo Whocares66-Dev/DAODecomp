@@ -1,17 +1,20 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include <EASTL/string.h>
+#include "Fesl/FeslUnknown_0041F960.h"
 struct FeslPacketCopy
 {
     FeslPacketCopy *copy(const FeslPacketCopy &);
 };
-struct Node
+struct FeslPacketNode
 {
-    Node *next;
-    Node *prev;
+    FeslPacketNode *next;
+    FeslPacketNode *prev;
     FeslPacketCopy value;
 };
 struct Iterator
 {
-    Node *node;
-    Iterator(Node *p) : node(p)
+    FeslPacketNode *node;
+    Iterator(FeslPacketNode *p) : node(p)
     {
     }
     Iterator(const Iterator &p) : node(p.node)
@@ -22,29 +25,21 @@ struct Iterator
 class FeslPacketList
 {
   public:
-    Node *next;
-    void FUN_004386F0(Node **, Iterator, Iterator);
-    void FUN_00438740(Node *, Node *, Node *, int);
+    FeslPacketNode *next;
+    void FUN_004386F0(FeslPacketNode **, Iterator, Iterator);
+    void FUN_00438740(FeslPacketNode *, FeslPacketNode *, FeslPacketNode *, int);
     FeslPacketList *FUN_00438DF0(FeslPacketList *);
 };
 
 #include <string.h>
-struct State
+struct FeslConnectionState
 {
     virtual void f0();
     virtual void f1();
     virtual int status();
 };
-State *FUN_0041E260();
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-};
-struct FUN_004244C0_Class
-{
-    void Init();
-};
+FeslConnectionState *FUN_0041E260();
+typedef Fesl::FeslUnknown_0041F960 FeslFields;
 struct FeslObject
 {
     void invoke(int, int);
@@ -183,21 +178,13 @@ struct Id
     int flag;
 };
 
-namespace Physics
-{
-struct MemoryReadStream
-{
-    const char *vfunction8(const char *);
-};
-} // namespace Physics
-
 struct Span
 {
     char *first;
     char *last;
 };
 
-struct Record
+struct FeslGroupRecord
 {
     char *first;
     char *last;
@@ -205,30 +192,24 @@ struct Record
 };
 
 void __stdcall FUN_0041CEC0(void *, int);
-bool FUN_00438210(const Span *, const Record *);
-Record *FUN_00438970(Record *, Record *, Span *, unsigned char);
+bool FUN_00438210(const Span *, const FeslGroupRecord *);
+FeslGroupRecord *FUN_00438970(FeslGroupRecord *, FeslGroupRecord *, Span *, unsigned char);
 
-struct FeslBuffer
-{
-    char *first;
-    char *last;
-    char *end;
-    Physics::MemoryReadStream alloc;
-    void FUN_00433270(const char *, const char *);
-};
+template <> void eastl::string::RangeInitialize(const char *, const char *);
 
 struct RecordRange
 {
-    Record *first;
-    Record *second;
-    __forceinline RecordRange(Record *a, Record *b) : first(a), second(b)
+    FeslGroupRecord *first;
+    FeslGroupRecord *second;
+    __forceinline RecordRange(FeslGroupRecord *a, FeslGroupRecord *b) : first(a), second(b)
     {
     }
 };
 
-__forceinline Record *FindRange(Record *const &first, Record *end, Span *const &key, const unsigned char &flag)
+__forceinline FeslGroupRecord *FindRange(FeslGroupRecord *const &first, FeslGroupRecord *end, Span *const &key,
+                                         const unsigned char &flag)
 {
-    Record *it = FUN_00438970(first, end, key, flag);
+    FeslGroupRecord *it = FUN_00438970(first, end, key, flag);
     RecordRange range(it, it);
     if (it != end && !FUN_00438210(key, it))
         range.second = it + 1;
@@ -238,8 +219,8 @@ __forceinline Record *FindRange(Record *const &first, Record *end, Span *const &
 struct FeslLookup
 {
     int pad[56];
-    Record *first;
-    Record *end;
+    FeslGroupRecord *first;
+    FeslGroupRecord *end;
     int unkE8[2];
     unsigned char flag;
     void *FUN_00439C00(const char *);
@@ -254,22 +235,22 @@ FeslPacketList *FeslPacketList::FUN_00438DF0(FeslPacketList *src)
     FeslPacketList *other = *(FeslPacketList *volatile *)&src;
     if (this != other)
     {
-        Node *i = next;
-        Node *j = other->next;
-        while (i != (Node *)this && j != (Node *)other)
+        FeslPacketNode *i = next;
+        FeslPacketNode *j = other->next;
+        while (i != (FeslPacketNode *)this && j != (FeslPacketNode *)other)
         {
             i->value.copy(j->value);
             i = i->next;
             j = j->next;
         }
-        if (j == (Node *)other)
+        if (j == (FeslPacketNode *)other)
         {
-            Iterator a(i), b((Node *)this);
-            FUN_004386F0((Node **)&src, a, b);
+            Iterator a(i), b((FeslPacketNode *)this);
+            FUN_004386F0((FeslPacketNode **)&src, a, b);
         }
         else
         {
-            FUN_00438740((Node *)this, j, (Node *)other, (int)*(FeslPacketList *volatile *)&src);
+            FUN_00438740((FeslPacketNode *)this, j, (FeslPacketNode *)other, (int)*(FeslPacketList *volatile *)&src);
         }
     }
     return this;
@@ -298,8 +279,7 @@ void FUN_004397C0_Class::FUN_004397C0(int arg)
         return;
     }
     int buffer[64];
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)buffer, 256);
+    FeslFields fields((unsigned char *)buffer, 256);
     void *p = &unk4;
     Id id = {0, 0};
     id.value = DAT_00C1D9E4->accounts()->account()->get();
@@ -307,7 +287,6 @@ void FUN_004397C0_Class::FUN_004397C0(int arg)
     DAT_00C1D9E4->service()->build(&fields, &id, &p, 1, arg, 0);
     Request *request = DAT_00C1D9E4->service()->request();
     request->submit(&fields, &CallbackData(this, &FUN_004397C0_Class::FUN_00439160), 0, 10000);
-    ((FUN_004244C0_Class *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x00439C00_FUN_00439C00.cpp
@@ -316,27 +295,9 @@ void FUN_004397C0_Class::FUN_004397C0(int arg)
 // FUNCTION: 0x00439C00
 void *FeslLookup::FUN_00439C00(const char *key)
 {
-    Physics::MemoryReadStream alloc;
-    const char *name = alloc.vfunction8("EASTL basic_string");
-    FeslBuffer str;
-    str.first = 0;
-    str.last = 0;
-    str.end = 0;
-    str.alloc.vfunction8(name);
-    str.FUN_00433270(key, key + strlen(key));
-
-    Record *result = FindRange(first, end, (Span *)&str, flag);
+    eastl::string text(key);
+    FeslGroupRecord *result = FindRange(first, end, (Span *)&text, flag);
     if (result == end)
-    {
-        if (str.end - str.first > 1 && str.first)
-            ((void(__thiscall *)(Physics::MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
-                                                                                         str.end - str.first);
         return 0;
-    }
-
-    void *ret = (char *)result + 0x10;
-    if (str.end - str.first > 1 && str.first)
-        ((void(__thiscall *)(Physics::MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
-                                                                                     str.end - str.first);
-    return ret;
+    return (char *)result + 0x10;
 }
