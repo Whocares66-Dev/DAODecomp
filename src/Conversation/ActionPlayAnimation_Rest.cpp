@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007DAD20..0x007DBA50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // EC::Cutscene::Actor::ActionPlayAnimation: plays a clip on the actor's model
 // and applies its root motion (GAD).
 #include "EC/Cutscene/Actor/ActionPlayAnimation.h"
@@ -16,12 +19,15 @@
 namespace AnimClip
 {
 float *__cdecl SampleVectorKeys(float *out, void *keys, unsigned int count, float time);
+
 float *__cdecl SampleRotationKeys(float *out, void *keys, unsigned int count, float time);
+
 } // namespace AnimClip
 
 extern ECBase::ECString g_emptyWString;
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
+
 template <> void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
 struct __declspec(align(16)) Quad
@@ -35,40 +41,134 @@ struct __declspec(align(16)) QuatPair
     float y[4];
 };
 
-// FUNCTION: 0x007D10B0
-void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
+#include "EC/Cutscene/Actor/ActionLinkToActor.h"
+
+namespace std
 {
-    if (appliesGad != 0 && blendsGad == 0 && extendsGadAtEnd == 0)
-    {
-        Quad local30;
-        Quad local40;
-        float *pfVar1 = actor->GetStageLocalPosition((float *)&local30);
-        *(__m128 *)&local40 = _mm_sub_ps(*(__m128 *)pfVar1, gad.v);
-        actor->SetStagePlace((const Math::Vector4f *)&local40, 0);
-        Quaternion product;
-        actor->SetStageLocalOrientation(
-            *Quaternion::Multiply(&product, *(Quaternion *)actor->GetStageLocalOrientation((float *)&local40),
-                                  *appliedGadRotation.Conjugate((Quaternion *)&local30)),
-            false);
-        ResetAppliedGad();
-    }
+template <> void list<void *>::push_back(void *const &);
+
 }
 
-// FUNCTION: 0x007D3C80
-void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void *vec)
+// Proven Actor fields used by this action; the shared owner is still partial.
+struct ActorLinkFields
 {
-    QuatPair b;
-    Actor *a = actor;
-    if (a->player->henchmanActor == a)
-    {
-        Vector3 *r = Quaternion::RotateVector((Vector3 *)b.y, (const Quaternion *)a->GetStageLocalOrientation(b.x),
-                                              (const Vector3 *)vec);
-        *(__m128 *)vec = *(__m128 *)r;
-    }
-    Vector3 *r2 = Quaternion::RotateVector((Vector3 *)b.x, (const Quaternion *)actor->GetExtendedGadOrientation(b.y),
-                                           (const Vector3 *)vec);
-    *(__m128 *)vec = *(__m128 *)r2;
+    int pad0[0xe0 / 4];
+    Math::Vector4f originPos;
+    Quaternion originOri;
+    int unk100[8];
+    unsigned char flag120;
+    unsigned char pad121[15];
+    Math::Vector4f clipTravelPosition;
+    Quaternion clipTravelOrientation;
+};
+
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
 }
+
+extern CRules *g_rules;
+
+#include "GraphicsStructures/CrustHookMap.h"
+
+typedef std::vector<void *> HookList;
+
+template <> HookList::const_iterator HookList::begin() const;
+
+template <> HookList::const_reference HookList::const_iterator::operator*() const;
+
+namespace EC
+{
+namespace Cutscene
+{
+class Actor::HookItem
+{
+  public:
+    virtual void v00();
+    virtual void v04();
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual ECBase::ECString *GetName();
+};
+
+class Actor::ModelHandle
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual int vf10(void *a);
+    virtual void vf14(void *a);
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual int vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual ModelHandle *vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual int vf68();
+    virtual void *vf6C();
+    virtual void vf70();
+    virtual void vf74();
+    virtual void vf78();
+    virtual void vf7C();
+    virtual void vf80();
+    virtual void vf84();
+    virtual void vf88();
+    virtual void vf8C();
+    virtual void vf90();
+    virtual void vf94();
+    virtual void vf98();
+    virtual void vf9C();
+    virtual void vfA0();
+    virtual void vfA4();
+    virtual void vfA8();
+    virtual void vfAC();
+    virtual void vfB0();
+    virtual void vfB4();
+    virtual void vfB8();
+    virtual void vfBC();
+    virtual void vfC0();
+    virtual void vfC4();
+    virtual void vfC8();
+    virtual void vfCC();
+    virtual void vfD0();
+    virtual void vfD4();
+    virtual void vfD8();
+    virtual void vfDC();
+    virtual void vfE0();
+    virtual void vfE4();
+    virtual void vfE8();
+    virtual void vfEC();
+    virtual void vfF0(ModelHandle *b, ModelHandle *c, int x, const Math::Vector4f *position,
+                      const Quaternion *orientation);
+    virtual void vfF4();
+    virtual void vfF8(void *h);
+};
+
+} // namespace Cutscene
+
+} // namespace EC
 
 static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
@@ -330,4 +430,24 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
             }
         }
     }
+}
+
+// FUNCTION: 0x007DB900
+EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
+{
+    int buf[4];
+    Gff4::StructReader *reader = gffStruct;
+    actor = 0;
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15fe);
+    actorId = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
+    actor = 0;
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15ff);
+    field4C = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
+    *(unsigned char *)&actor = 0;
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1604);
+    flag49 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
+    *(unsigned char *)&actor = 0;
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1605);
+    flag48 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
 }
