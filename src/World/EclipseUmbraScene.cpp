@@ -167,6 +167,9 @@ void EclipseUmbraScene::BuildSceneDatabase()
     camera->resolveVisibility(&commander, 1, 0.0f);
 }
 
+// The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
+// FUNCTION: 0x004662A0 NullCommander::~NullCommander
+
 // FUNCTION: 0x00466930
 bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
 {

@@ -224,3 +224,6 @@ static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructRea
     item.typeIndex = element.typeIndex;
     item.dataPtr = element.dataPtr;
 }
+
+// The string array's destructor (a jump to Clear), emitted out of line.
+// FUNCTION: 0x007CEFB0 WStringArray::~WStringArray

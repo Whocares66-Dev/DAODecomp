@@ -44,6 +44,9 @@ struct ScriptDebuggerResumeRecord
     ScriptDebugger *dbg;
 };
 
+// The handle's implicit destructor, out of line (the debugger's destructor jumps to it).
+// FUNCTION: 0x00A3D210 ScriptSourceHandle::~ScriptSourceHandle
+
 // FUNCTION: 0x00A3D220
 void ScriptDebugger::EndSession()
 {
