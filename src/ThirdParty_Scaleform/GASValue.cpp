@@ -872,3 +872,31 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
         resultVar = (val1Var < val2Var);
     return GASValue(resultVar);
 }
+
+// FUNCTION: 0x00983FA0
+GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
+{
+    GUNUSED(hint);
+    if (T.Type != OBJECT && T.Type != CHARACTER && T.Type != FUNCTION)
+        return *this;
+    GASValue method;
+    GASObjectInterface *pobj = ToObjectInterface(penv);
+    if (penv && pobj && pobj->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_valueOf), &method))
+    {
+        GASValue result;
+        GAS_Invoke(method, &result, pobj, penv, 0, 0, NULL);
+        return result;
+    }
+    else
+    {
+        GASValue result;
+        const char *ptext;
+        if (T.Type == CHARACTER && V.pCharHandle)
+            result.SetString(GetCharacterNamePath(penv));
+        else if (T.Type == OBJECT && V.pObjectValue && (ptext = V.pObjectValue->GetTextValue(penv)) != 0)
+            result.SetString(penv->CreateString(ptext));
+        else
+            result.SetString(ToString(penv));
+        return result;
+    }
+}
