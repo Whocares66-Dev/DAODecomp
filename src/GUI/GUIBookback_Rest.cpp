@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00717090..0x00717BA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUIBookback.h"
 #include "MessageRegistry.h"
 #include "CClientExoApp.h"
@@ -15,8 +18,11 @@
 Messages::ClassInfo GUI::GUIBookback::s_classInfo = {-1, 0};
 
 template <> void MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>(const ECBase::ECString &);
+
 template <> void MessageFactoryRegistry::RegisterText<ShowBookFrontMessage>(const ECBase::ECString &);
+
 template <> void MessageFactoryRegistry::RegisterText<HideBookFrontMessage>(const ECBase::ECString &);
+
 template <> void MessageFactoryRegistry::RegisterText<HideBookBackMessage>(const ECBase::ECString &);
 
 // FUNCTION: 0x00717090
@@ -76,9 +82,11 @@ GUI::GUIBookback::GUIBookback(const GUIBookback &other)
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookBackMessage,
                                                         &GUI::GUIBookback::HandleMessage>
     BookBackHandler;
+
 template <> inline BookBackHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIBookback::*Callback)(const HideBookBackMessage &);
@@ -88,6 +96,7 @@ template <> inline BookBackHandler::MemberFunctionMessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
                                                         &GUI::GUIBookback::HandleMessage>
     ShowBookContentsMessageHandler;
+
 template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIBookback::*Callback)(const ShowBookContentsMessage &);
@@ -111,6 +120,7 @@ void GUI::GUIBookback::RegisterHandler_ShowBookContentsMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
                                                         &GUI::GUIBookback::HandleMessage>
     ShowBookFrontMessageHandler;
+
 template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIBookback::*Callback)(const ShowBookFrontMessage &);
@@ -134,6 +144,7 @@ void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
                                                         &GUI::GUIBookback::HandleMessage>
     HideBookFrontMessageHandler;
+
 template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIBookback::*Callback)(const HideBookFrontMessage &);
@@ -189,6 +200,7 @@ void GUI::GUIBookback::RegisterMessageHandlers()
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
+
 // FUNCTION: 0x00717560
 int GUI::GUIBookback::RegisterClass()
 {
@@ -201,6 +213,7 @@ int GUI::GUIBookback::RegisterClass()
         GUIBookback::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // FUNCTION: 0x007178B0
