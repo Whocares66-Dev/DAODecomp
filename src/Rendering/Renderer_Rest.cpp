@@ -66,7 +66,7 @@ namespace Graphics
 {
 class MaterialPass;
 } // namespace Graphics
-extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
+extern Graphics::MaterialPass * g_lastAppliedMaterialPass;
 unsigned char g_rendererSceneEnabled = 1;
 
 extern unsigned int g_multisampleRequest;

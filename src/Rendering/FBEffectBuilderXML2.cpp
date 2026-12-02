@@ -30,7 +30,7 @@ namespace Renderer
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 bool __stdcall StripHashComment(wchar_t *text);
 bool __cdecl FBParseFilterLine(void *effect, void *filter, wchar_t *line);
-char g_readCinematicsElements;
+unsigned char g_readCinematicsElements;
 int __cdecl ParseFBEffectEvent(const wchar_t *eventName);
 void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
                                   const ECBase::ECString &effect);

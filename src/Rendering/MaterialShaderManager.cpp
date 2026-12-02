@@ -255,7 +255,7 @@ void Graphics::MaterialShaderManager::ReloadVertexShaders()
     }
 }
 
-extern unsigned char g_forceSimplePixelShader;
+extern bool g_forceSimplePixelShader;
 
 // FUNCTION: 0x004FE680
 ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const ECBase::ECString &name)

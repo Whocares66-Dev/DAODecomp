@@ -1,7 +1,8 @@
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
 
-extern void *g_services;
+class EngineServices;
+extern EngineServices *g_services;
 
 unsigned __int64 g_FileReadBytes;
 

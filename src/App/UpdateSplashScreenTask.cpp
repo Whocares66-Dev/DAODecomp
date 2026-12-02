@@ -1,7 +1,7 @@
 #include "UpdateSplashScreenTask.h"
 #include "Multithreading/ThreadManager.h"
 
-extern unsigned char g_splashScreenActive;
+extern bool g_splashScreenActive;
 
 // From src/App/0x00401ED0_UpdateSplashScreenTask_Execute.cpp
 // FUNCTION: 0x00401ED0

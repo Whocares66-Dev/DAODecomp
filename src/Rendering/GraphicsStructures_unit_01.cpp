@@ -111,7 +111,7 @@ void *__cdecl CreateFrameBufferResource(const wchar_t *, int);
 namespace ShadowMaps
 {
 extern Partition *s_partitions;
-extern unsigned s_partitionCount;
+extern int s_partitionCount;
 extern FrameBufferEffect *s_effect;
 FBRenderTargetResource *s_temporaryTarget;
 extern int s_mapSize;

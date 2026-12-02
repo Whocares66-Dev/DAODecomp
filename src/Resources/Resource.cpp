@@ -18,7 +18,7 @@ namespace ECResMan
 ECBase::ECString GetFileExtension(ECBase::ECString *path);
 }
 
-extern int g_streamingThreadId;
+extern unsigned int g_streamingThreadId;
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)

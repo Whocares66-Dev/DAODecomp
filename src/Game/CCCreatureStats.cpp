@@ -81,7 +81,7 @@ inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *,
 
 extern CRules *g_rules;
 
-extern char g_quickbarFieldIds[];
+extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
@@ -260,7 +260,7 @@ void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::Rooted
     unsigned int off = 0;
     do
     {
-        AddFieldInline(*templateDef, *(unsigned int *)(g_quickbarFieldIds + off), ref);
+        AddFieldInline(*templateDef, *(const unsigned int *)((const char *)g_quickbarFieldIds + off), ref);
         off += 4;
     } while (off < 0x14);
     AddFieldInline(*templateDef, 0x3fbd, 4);

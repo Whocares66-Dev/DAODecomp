@@ -69,7 +69,7 @@ inline unsigned int FlatListRef::GetCount()
 }
 } // namespace Gff4
 
-extern unsigned int g_meshVertexDeclaratorTemplate;
+extern int g_meshVertexDeclaratorTemplate;
 
 namespace GraphicsStructures
 {

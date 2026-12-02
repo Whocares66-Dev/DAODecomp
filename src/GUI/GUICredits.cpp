@@ -22,7 +22,7 @@ template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wch
 template <> std::basic_string<wchar_t>::basic_string();
 
 extern CClientOptions *g_ClientOptions;
-extern int g_resourceType;
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x0071F620
 void GUI::GUICredits::Close()
@@ -118,7 +118,7 @@ void GUI::GUICredits::OnShow()
     {
         text = *g_ClientOptions->attr118.GetValueAddress();
     }
-    Resources res = Resources::Find(&credits, g_resourceType);
+    Resources res = Resources::Find(&credits, DAT_00AF046C);
     if (res.resource != 0)
     {
         unsigned short *data;

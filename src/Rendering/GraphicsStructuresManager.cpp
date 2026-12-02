@@ -120,7 +120,7 @@ extern ECBase::ECString g_xmlExtension;
 
 extern const unsigned int DAT_00AF046C;
 
-extern bool g_vfxModelLoadInProgress;
+extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {

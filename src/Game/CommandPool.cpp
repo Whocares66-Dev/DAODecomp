@@ -1,4 +1,5 @@
 #include "CommandPool.h"
+#include "CClientExoApp.h"
 // Called out of line in the exe: the pointer vector's push_back 0x006F1340.
 template <> void std::vector<void *>::push_back(void *const &value);
 template <> void std::vector<Command *>::resize(size_type n); // 0x0063D330
@@ -18,13 +19,7 @@ struct ServiceHolder
     PoolOwner *owner;
 };
 
-struct ClientExoApp
-{
-    char pad0[0x1ac];
-    ServiceHolder *holder;
-};
-
-extern ClientExoApp *g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 
 struct ListQueue
 {
@@ -62,7 +57,7 @@ void CommandPool::ReleaseCommand(void *command)
 {
     if (*(int *)command != 0)
     {
-        ServiceHolder *h = g_clientExoApp->holder;
+        ServiceHolder *h = (ServiceHolder *)g_clientExoApp->aiMaster;
         h->owner->pool.Release(command);
         return;
     }

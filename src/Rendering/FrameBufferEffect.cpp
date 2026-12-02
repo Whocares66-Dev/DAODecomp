@@ -8,7 +8,7 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
 
-extern unsigned int g_graphicsDetailLevel;
+extern int g_graphicsDetailLevel;
 extern void *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;

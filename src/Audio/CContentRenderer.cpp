@@ -50,7 +50,7 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buffer, unsigned
 FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata);
 extern FMOD::EventSystem *g_fmodEventSystem;
 FMOD::System *g_fmodSystem;
-extern bool g_fmodUp;
+extern unsigned char g_fmodUp;
 void *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int, void *, bool);
 #define LOG(line, message)                                                                                             \
     if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
