@@ -3,8 +3,7 @@
 #include "GFxStream.h" // verified class header (tools/adopt.py)
 #include "gfx/GRefCount.h"
 #include <stddef.h>
-#include "GFxVirtualPathIterator.h" // verified class header (tools/adopt.py)
-#include "GRefCountBaseImpl.h"      // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 
 struct Ref
 {
@@ -256,54 +255,6 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
     FUN_00910540(stream, "end text records\n");
     if (!current.tag && current.resource)
         current.resource->Release();
-}
-
-class GFxShapeNoStyles;
-class GFxPathData;
-
-class GFxShapeNoStyles
-{
-  public:
-    GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData> *vfunction20();
-};
-// From src/ThirdParty_Scaleform/0x00948CA0_FUN_00948CA0.cpp
-// FUNCTION: 0x00948CA0
-GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData> *GFxShapeNoStyles::vfunction20()
-{
-    GFxShapeNoStyles *shape = this;
-    GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData> *p =
-        (GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData> *)GMemory::Alloc(0x74);
-    if (p != 0)
-    {
-        ((unsigned int *)p)[1] = 0x56471e89;
-        ((unsigned int *)p)[2] = 0x9fe1234a;
-        return ::new (p) GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>(reinterpret_cast<PathSource *>(shape));
-    }
-    return 0;
-}
-
-class GFxConstShapeNoStyles;
-class GFxSwfPathData;
-
-class GFxConstShapeNoStyles
-{
-  public:
-    GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData> *vfunction20();
-};
-// From src/ThirdParty_Scaleform/0x0094A1E0_FUN_0094A1E0.cpp
-// FUNCTION: 0x0094A1E0
-GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData> *GFxConstShapeNoStyles::vfunction20()
-{
-    GFxConstShapeNoStyles *shape = this;
-    GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData> *p =
-        (GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData> *)GMemory::Alloc(0xa4);
-    if (p != 0)
-    {
-        ((unsigned int *)p)[1] = 0x56471e89;
-        ((unsigned int *)p)[2] = 0x9fe1234a;
-        return ::new (p) GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>((int)shape);
-    }
-    return 0;
 }
 
 struct RefOps
