@@ -382,18 +382,19 @@ class GASFnCall : public GFxLogBase<GASFnCall>
     int FirstArgBottomIndex;
 
     GASFnCall(GASValue *resInArg, GASObjectInterface *thisInArg, GASEnvironment *envInArg, int nargsInArg,
-              int firstInArg)
+              int firstInArg) // 0x00931680
         : Result(resInArg), ThisPtr(thisInArg), Env(envInArg), NArgs(nargsInArg), FirstArgBottomIndex(firstInArg)
     {
     }
 
-    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg, int firstInArg)
+    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg,
+              int firstInArg) // 0x009316C0
         : Result(resInArg), ThisPtr(thisInArg.ToObjectInterface(envInArg)), Env(envInArg), NArgs(nargsInArg),
           FirstArgBottomIndex(firstInArg)
     {
         GASSERT(!thisInArg.IsPrimitive());
         if (thisInArg.IsFunction())
-            ThisFunctionRef = thisInArg.ToFunction();
+            ThisFunctionRef = thisInArg.ToFunction(envInArg);
     }
 
     virtual ~GASFnCall(); // 0x00931740
@@ -402,7 +403,7 @@ class GASFnCall : public GFxLogBase<GASFnCall>
 
     GFxLog *GetLog() const;
     bool IsVerboseAction() const;
-    bool IsVerboseActionErrors() const;
+    virtual bool IsVerboseActionErrors() const; // 0x00982E10 (vftable 0x00B4A824 slot 1)
 
     bool CheckThisPtr(UInt type) const;                                             // 0x00982E20
     void ThisPtrError(const char *className, const char *psrcfile, int line) const; // 0x00982E40
