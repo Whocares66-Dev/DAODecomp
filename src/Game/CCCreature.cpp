@@ -2377,13 +2377,13 @@ int CCCreature::HasRangedWeapon()
     if (ForScript_IsHumanoid())
     {
         void *eq = equipment.Get();
-        void *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
+        CCItem *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
         if (item != 0)
         {
             int rank = result;
             if (g_rules != 0)
             {
-                g_rules->GetInt(6, *(unsigned short *)((char *)item + 0x464), 0x12a02374, &rank);
+                g_rules->GetInt(6, item->baseItemRow, 0x12a02374, &rank);
                 if (rank == 6)
                     result = result + 1;
                 else if (rank == 5)
@@ -4588,14 +4588,14 @@ float CCCreature::GetWeaponCombatRating(int hand)
     void *mainHand;
     void *offHand;
     GetHandItems(&mainHand, &offHand);
-    void *pItem;
+    CCItem *pItem;
     if (hand == 1)
         pItem = g_clientExoApp->GetItemById((unsigned int)mainHand);
     else
         pItem = g_clientExoApp->GetItemById((unsigned int)offHand);
     if (pItem != 0)
     {
-        g_rules->GetFloat(6, (unsigned int)*(unsigned short *)((char *)pItem + 0x464), 0xa2ce7725, &rating);
+        g_rules->GetFloat(6, (unsigned int)pItem->baseItemRow, 0xa2ce7725, &rating);
     }
     return rating;
 }
@@ -4608,7 +4608,7 @@ int CCCreature::GetWeaponBaseDamage(int hand)
     void *mainHand;
     void *offHand;
     GetHandItems(&mainHand, &offHand);
-    void *pvVar2;
+    CCItem *pvVar2;
     if (hand == 1)
     {
         pvVar2 = g_clientExoApp->GetItemById((unsigned int)mainHand);
@@ -4619,7 +4619,7 @@ int CCCreature::GetWeaponBaseDamage(int hand)
     }
     if (pvVar2 != 0)
     {
-        unsigned short row = *(unsigned short *)((char *)pvVar2 + 0x464);
+        unsigned short row = pvVar2->baseItemRow;
         bool bVar1 = g_rules->GetInt(6, row, 0x3f1a84f6, &result);
         if (!bVar1)
         {
@@ -4664,7 +4664,7 @@ float CCCreature::GetHandWeaponArmourPenetration(void *target, int hand)
     void *offHand;
     void *mainHand;
     GetHandItems(&mainHand, &offHand);
-    void *item;
+    CCItem *item;
     if (hand == 1)
     {
         item = g_clientExoApp->GetItemById((unsigned int)mainHand);
@@ -4676,7 +4676,7 @@ float CCCreature::GetHandWeaponArmourPenetration(void *target, int hand)
     if (item != 0)
     {
         float v = 0.0f;
-        g_rules->GetFloat(6, *(unsigned short *)((char *)item + 0x464), 0x16731bcd, &v);
+        g_rules->GetFloat(6, item->baseItemRow, 0x16731bcd, &v);
         double d = (double)v + 0.0;
         result = (float)d;
     }
@@ -5989,7 +5989,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             result = LoadTemplate(&templateRes, false, 0);
             if (result != 0)
             {
-                if (CResRef(*(CResRef *)((char *)templateReader + 0x68)).IsNotEqual(&templateRes) != 0)
+                if (CResRef(*(CResRef *)&templateReader->ref68).IsNotEqual(&templateRes) != 0)
                     result = ReadFields(templateReader, arg2, 2);
             }
         }
@@ -8293,7 +8293,7 @@ void CCCreature::OnPositionChanged(void *oldPos, int flag)
     {
         if (room != 0)
         {
-            state.placed = (*(int *)((char *)room + 0x100) == 1);
+            state.placed = (room->seenState == 1);
         }
         state.creatureId = CGameObject_data.Get();
         if (g_clientExoApp->GetControlledCreatureId() == state.creatureId && area->exploredMap != 0)
