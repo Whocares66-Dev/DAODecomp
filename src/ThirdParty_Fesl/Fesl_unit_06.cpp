@@ -104,29 +104,29 @@ class FeslDate
 };
 } // namespace Fesl
 void __stdcall FUN_0041CEC0(void *, int);
-struct Node
+struct FeslU06Node
 {
     void FUN_0041CEC0(void *, int);
-    Node *next;
+    FeslU06Node *next;
     int unk4;
     int *vtable;
     char pad[0x78];
     int *innerVtable;
-    Node *innerNext;
+    FeslU06Node *innerNext;
     int unk8c;
 };
 // Destroys the nodes in a Fesl list and their nested date nodes.
 // From src/ThirdParty_Fesl/0x0043A900_FUN_0043A900.cpp
 // FUNCTION: 0x0043A900
-void __fastcall FUN_0043A900(Node *head)
+void __fastcall FUN_0043A900(FeslU06Node *head)
 {
-    Node *cursor = head->next;
+    FeslU06Node *cursor = head->next;
     if (cursor == head)
         return;
-    Node *end;
+    FeslU06Node *end;
     do
     {
-        Node *node = cursor;
+        FeslU06Node *node = cursor;
         cursor = node->next;
         int **obj = &node->vtable;
         node->vtable = &DAT_00AE56C0;
@@ -138,22 +138,22 @@ void __fastcall FUN_0043A900(Node *head)
             context->FUN_0042E390((int)obj);
         }
         *(int **)((char *)obj + 0x7c) = &DAT_00AE5674;
-        Node *innerHead = (Node *)((char *)obj + 0x80);
-        Node *inner = innerHead->next;
+        FeslU06Node *innerHead = (FeslU06Node *)((char *)obj + 0x80);
+        FeslU06Node *inner = innerHead->next;
         if (inner != innerHead)
         {
-            Node *allocator = (Node *)((char *)innerHead + 8);
+            FeslU06Node *allocator = (FeslU06Node *)((char *)innerHead + 8);
             do
             {
-                Node *dying = inner;
+                FeslU06Node *dying = inner;
                 inner = inner->next;
                 ((Fesl::FeslDate *)((char *)dying + 0x18))->Fesl::FeslDate::~FeslDate();
                 allocator->FUN_0041CEC0(dying, 0x68);
             } while (inner != innerHead);
         }
-        end = *(Node *volatile *)&head;
+        end = *(FeslU06Node *volatile *)&head;
         *(int *volatile *)((char *)obj + 0x7c) = &DAT_00AE1A0C;
         *(int *volatile *)obj = &DAT_00AE55A0;
-        ((Node *)((char *)end + 8))->FUN_0041CEC0(node, 0x98);
+        ((FeslU06Node *)((char *)end + 8))->FUN_0041CEC0(node, 0x98);
     } while (cursor != end);
 }

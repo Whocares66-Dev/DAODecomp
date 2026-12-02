@@ -1,25 +1,25 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 
-struct Node;
+struct Fesl4386Node;
 struct FeslAllocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
 namespace Fesl
 {
-class FeslDateTime
+class Fesl4386FeslDateTime
 {
   public:
     void *FUN_00437920(const void *);
-    void FUN_00438740(Node *, Node *, Node *, int);
+    void FUN_00438740(Fesl4386Node *, Fesl4386Node *, Fesl4386Node *, int);
 };
 } // namespace Fesl
-struct Node
+struct Fesl4386Node
 {
-    Node *next;
-    Node *prev;
-    Fesl::FeslDateTime value;
+    Fesl4386Node *next;
+    Fesl4386Node *prev;
+    Fesl::Fesl4386FeslDateTime value;
 };
 // Copies a range of linked records before the given position.
 
@@ -50,14 +50,14 @@ struct FeslFields
     int data[16];
     void *FUN_00424460(unsigned char *, int);
 };
-struct FUN_004244C0_Class
+struct Fesl4386Class
 {
     void Init();
 };
 void FUN_00437B40();
-struct FUN_00439350_Class;
-typedef void (FUN_00439350_Class::*Method)(int, int);
-struct FUN_00439350_Class
+struct Fesl4386ClassA;
+typedef void (Fesl4386ClassA::*Method)(int, int);
+struct Fesl4386ClassA
 {
     void FUN_00438C30(int, int);
 };
@@ -71,12 +71,12 @@ struct MethodStorage
         memcpy(data, &m, sizeof(m));
     }
 };
-struct Callback
+struct Fesl4386Callback
 {
     void (*fn)();
     void *obj;
     int data[4];
-    Callback(void *p, Method m)
+    Fesl4386Callback(void *p, Method m)
     {
         MethodStorage storage(m);
         memcpy(data, storage.data, sizeof(data));
@@ -88,7 +88,7 @@ struct Service2
 {
     virtual void f0();
     virtual void f4();
-    virtual void f8(void *, Callback *, int, int);
+    virtual void f8(void *, Fesl4386Callback *, int, int);
 };
 struct Service
 {
@@ -137,7 +137,7 @@ extern Manager *DAT_00C1D9E4;
 extern char DAT_00AE5504[];
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl4386MemoryReadStream
 {
     int unk0;
     void vfunction8(const char *);
@@ -146,7 +146,7 @@ struct MemoryReadStream
 struct FixedPool
 {
     int mpHead;
-    Physics::MemoryReadStream stream;
+    Physics::Fesl4386MemoryReadStream stream;
     char *mpBufferBegin;
     char *mpBufferEnd;
     int nodeSize;
@@ -156,12 +156,12 @@ struct Params
 {
     FixedPool pool;
 };
-struct Obj
+struct Fesl4386Obj
 {
     char pad0[0x2c];
     char buffer[0x4b0];
-    Obj(Params *);
-    Obj *FUN_00439420();
+    Fesl4386Obj(Params *);
+    Fesl4386Obj *FUN_00439420();
 };
 // Initializes the object using a fixed pool backed by its internal buffer.
 
@@ -185,10 +185,10 @@ struct FeslObject
 namespace Fesl
 {
 
-class FeslUnknown_00422490
+class Fesl4386Fesl
 {
   public:
-    virtual ~FeslUnknown_00422490()
+    virtual ~Fesl4386Fesl()
     {
     }
     virtual int vf04() = 0;
@@ -196,34 +196,34 @@ class FeslUnknown_00422490
     virtual void vf0C(void *) = 0;
 };
 
-class FeslUnknown_004384C0
+class Fesl4386FeslA
 {
   public:
-    ~FeslUnknown_004384C0();
+    ~Fesl4386FeslA();
 };
 
-class FeslUnknown_00438F80 : public FeslUnknown_00422490
+class Fesl4386FeslB : public Fesl4386Fesl
 {
   public:
-    FeslUnknown_00438F80();
-    virtual ~FeslUnknown_00438F80()
+    Fesl4386FeslB();
+    virtual ~Fesl4386FeslB()
     {
     }
     virtual int vf04();
     virtual void *vf08(int);
     virtual void vf0C(void *);
 
-    FeslUnknown_004384C0 unk4;
+    Fesl4386FeslA unk4;
 };
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
 // FUNCTION: 0x00438740
-void Fesl::FeslDateTime::FUN_00438740(Node *pos, Node *first, Node *last, int unused)
+void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *first, Fesl4386Node *last, int unused)
 {
     for (; first != last; first = first->next)
     {
-        Node *node = (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x78, 0);
+        Fesl4386Node *node = (Fesl4386Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x78, 0);
         if (&node->value)
             node->value.FUN_00437920(&first->value);
         node->next = pos;
@@ -234,12 +234,12 @@ void Fesl::FeslDateTime::FUN_00438740(Node *pos, Node *first, Node *last, int un
 }
 
 // From src/ThirdParty_Fesl/0x00438F80_FUN_00438F80.cpp
-// Scalar deleting destructor of FeslUnknown_00438F80 (vftable 0x00AE5664, base
+// Scalar deleting destructor of Fesl4386FeslB (vftable 0x00AE5664, base
 // 0x00AE1A0C).
-// FUNCTION: 0x00438F80 Fesl::FeslUnknown_00438F80::`scalar deleting destructor'
+// FUNCTION: 0x00438F80 Fesl::Fesl4386FeslB::`scalar deleting destructor'
 namespace Fesl
 {
-FeslUnknown_00438F80::FeslUnknown_00438F80()
+Fesl4386FeslB::Fesl4386FeslB()
 {
 }
 
@@ -269,13 +269,13 @@ void __fastcall FUN_00439350(char *self, void *, int arg)
     void *p = self + 4;
     DAT_00C1D9E4->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
     Service2 *service = DAT_00C1D9E4->Get()->Get();
-    service->f8(&fields, &Callback(self, &FUN_00439350_Class::FUN_00438C30), 0, 10000);
-    ((FUN_004244C0_Class *)&fields)->Init();
+    service->f8(&fields, &Fesl4386Callback(self, &Fesl4386ClassA::FUN_00438C30), 0, 10000);
+    ((Fesl4386Class *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x00439420_FUN_00439420.cpp
 // FUNCTION: 0x00439420
-Obj *Obj::FUN_00439420()
+Fesl4386Obj *Fesl4386Obj::FUN_00439420()
 {
     char *base = buffer;
     Params p;
@@ -285,7 +285,7 @@ Obj *Obj::FUN_00439420()
     p.pool.mpBufferBegin = base;
     p.pool.mpBufferEnd = base + 0x4b0;
     p.pool.nodeSize = 0x18;
-    this->Obj::Obj(&p);
+    this->Fesl4386Obj::Fesl4386Obj(&p);
     return this;
 }
 

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl43C5MemoryReadStream
 {
     void vfunction8(const char *data);
 };
@@ -9,10 +9,10 @@ struct MemoryReadStream
 
 namespace Fesl
 {
-struct FeslDateTime
+struct Fesl43C5FeslDateTime
 {
     int data[3];
-    FeslDateTime(const FeslDateTime &other);
+    Fesl43C5FeslDateTime(const Fesl43C5FeslDateTime &other);
 };
 } // namespace Fesl
 
@@ -24,11 +24,11 @@ struct FeslBuffer
     void FUN_00433270(const char *first, const char *last);
 };
 
-struct FUN_0043CB30_Obj : FeslBuffer
+struct Fesl43C5Obj : FeslBuffer
 {
-    Physics::MemoryReadStream stream;
-    Fesl::FeslDateTime dateTime;
-    FUN_0043CB30_Obj *FUN_0043CB30(const FUN_0043CB30_Obj &other);
+    Physics::Fesl43C5MemoryReadStream stream;
+    Fesl::Fesl43C5FeslDateTime dateTime;
+    Fesl43C5Obj *FUN_0043CB30(const Fesl43C5Obj &other);
 };
 
 #include <intrin.h>
@@ -351,14 +351,14 @@ struct FeslIterator
 // From src/ThirdParty_Fesl/0x0043CB30_FUN_0043CB30.cpp
 // Initializes a buffer, stream and date-time from another FESL record.
 // FUNCTION: 0x0043CB30
-FUN_0043CB30_Obj *FUN_0043CB30_Obj::FUN_0043CB30(const FUN_0043CB30_Obj &other)
+Fesl43C5Obj *Fesl43C5Obj::FUN_0043CB30(const Fesl43C5Obj &other)
 {
     begin = 0;
     current = 0;
     end = 0;
     stream.vfunction8((const char *)&other.stream);
     FUN_00433270(other.begin, other.current);
-    dateTime.FeslDateTime::FeslDateTime(other.dateTime);
+    dateTime.Fesl43C5FeslDateTime::Fesl43C5FeslDateTime(other.dateTime);
     return this;
 }
 

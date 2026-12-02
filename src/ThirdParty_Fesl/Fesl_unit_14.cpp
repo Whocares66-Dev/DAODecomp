@@ -42,18 +42,18 @@ struct FeslValue
     int unk0, unk4;
     __int64 unk8, unk10;
 };
-struct Node;
-struct Result
+struct FeslU14Node;
+struct FeslU14Result
 {
-    Node *node;
+    FeslU14Node *node;
     bool inserted;
 };
 struct FeslTree
 {
     int unk0;
-    Node *head;
-    Node **FUN_00442250(Node **, FeslValue *);
-    Result *FUN_00442400(Result *, FeslValue *, int);
+    FeslU14Node *head;
+    FeslU14Node **FUN_00442250(FeslU14Node **, FeslValue *);
+    FeslU14Result *FUN_00442400(FeslU14Result *, FeslValue *, int);
 };
 struct FeslBufferOwner
 {
@@ -64,16 +64,16 @@ struct FeslBufferOwner
     FeslTree tree;
     void Set(const char *, __int64);
 };
-struct Node
+struct FeslU14Node
 {
     virtual void f0();
     virtual FeslBufferOwner *f1();
-    Node *next;
+    FeslU14Node *next;
 };
 struct List
 {
     int pad[5];
-    Node *head;
+    FeslU14Node *head;
     int FUN_00442C20(int, int);
 };
 typedef void(__thiscall *Callback)(void *, int, int, int);
@@ -89,11 +89,11 @@ FeslBufferOwner *__fastcall FUN_00443630(char *self, void *, FeslValue *value, _
         return 0;
 
     bool inserted = false;
-    Node *head = *(Node **)(self + 0x18);
+    FeslU14Node *head = *(FeslU14Node **)(self + 0x18);
     FeslBufferOwner *entry;
     if (head)
     {
-        Node *node = head;
+        FeslU14Node *node = head;
         do
         {
             entry = 0;
@@ -111,11 +111,11 @@ FeslBufferOwner *__fastcall FUN_00443630(char *self, void *, FeslValue *value, _
     entry = (FeslBufferOwner *)((List *)(self + 4))->FUN_00442C20(-1, 0);
 found:
     entry->Set(name, id);
-    entry->tree.FUN_00442250((Node **)&name, value);
-    if ((Node *)name == (Node *)&entry->tree.head)
+    entry->tree.FUN_00442250((FeslU14Node **)&name, value);
+    if ((FeslU14Node *)name == (FeslU14Node *)&entry->tree.head)
     {
         *(bool *)&name = false;
-        Result result;
+        FeslU14Result result;
         entry->tree.FUN_00442400(&result, value, (int)name);
         inserted = true;
     }

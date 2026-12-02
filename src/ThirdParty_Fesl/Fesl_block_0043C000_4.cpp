@@ -8,31 +8,31 @@
 // Pleas)
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl43C4MemoryReadStream
 {
-    MemoryReadStream *vfunction8(const char *);
+    Fesl43C4MemoryReadStream *vfunction8(const char *);
     void *FUN_0041CE80(unsigned, int);
     void FUN_0041CEC0(void *, int);
 };
 } // namespace Physics
 extern char DAT_00C1DA14[];
-struct Entry
+struct Fesl43C4Entry
 {
     char *first;
     char *last;
     char *end;
-    Physics::MemoryReadStream allocator;
+    Physics::Fesl43C4MemoryReadStream allocator;
 };
 struct Vector
 {
-    Entry *first;
-    Entry *last;
-    Entry *end;
-    Physics::MemoryReadStream allocator;
-    void FUN_0043A9E0(Entry *, Entry *);
-    void FUN_00438650(Entry *, Entry *);
+    Fesl43C4Entry *first;
+    Fesl43C4Entry *last;
+    Fesl43C4Entry *end;
+    Physics::Fesl43C4MemoryReadStream allocator;
+    void FUN_0043A9E0(Fesl43C4Entry *, Fesl43C4Entry *);
+    void FUN_00438650(Fesl43C4Entry *, Fesl43C4Entry *);
 };
-struct Item
+struct Fesl43C4Item
 {
     char pad[0x4c];
     char name[40];
@@ -44,11 +44,11 @@ struct Item
 struct Group
 {
     char pad[0x50];
-    Item *first;
-    Item *last;
+    Fesl43C4Item *first;
+    Fesl43C4Item *last;
     char tail[12];
 };
-struct Node
+struct Fesl43C4Node
 {
     virtual void f0();
     virtual int f1();
@@ -57,9 +57,9 @@ struct List
 {
     virtual void f0();
     virtual void f1();
-    virtual Node *find(const char *);
+    virtual Fesl43C4Node *find(const char *);
 };
-struct State
+struct Fesl43C4State
 {
     char pad[0x50];
     List list;
@@ -68,7 +68,7 @@ struct State
     Group *last;
     void FUN_0043C480(int **, int *);
 };
-void __fastcall FUN_0043B390(State *);
+void __fastcall FUN_0043B390(Fesl43C4State *);
 // Collects enabled item names and resolves their values.
 
 struct FeslAllocator
@@ -78,10 +78,10 @@ struct FeslAllocator
 };
 namespace Fesl
 {
-class FeslDateTime
+class Fesl43C4FeslDateTime
 {
   public:
-    FeslDateTime *FUN_0043C3A0(const FeslDateTime &);
+    Fesl43C4FeslDateTime *FUN_0043C3A0(const Fesl43C4FeslDateTime &);
     char data[0x78];
 };
 } // namespace Fesl
@@ -96,7 +96,7 @@ struct FeslBuffer
 struct FeslStringElem
 {
     FeslBuffer buf;
-    Fesl::FeslDateTime date;
+    Fesl::Fesl43C4FeslDateTime date;
 };
 
 // Uninitialized copy of a range of string+date elements (0x88 bytes each) to
@@ -137,7 +137,7 @@ typedef struct
 
 // From src/ThirdParty_Fesl/0x0043C480_FUN_0043C480.cpp
 // FUNCTION: 0x0043C480
-void State::FUN_0043C480(int **out, int *count)
+void Fesl43C4State::FUN_0043C480(int **out, int *count)
 {
     Vector v;
     v.first = 0;
@@ -145,12 +145,12 @@ void State::FUN_0043C480(int **out, int *count)
     v.end = 0;
     v.allocator.vfunction8("EASTL vector");
     for (Group *g = first; g != last; ++g)
-        for (Item *i = g->first; i != g->last; ++i)
+        for (Fesl43C4Item *i = g->first; i != g->last; ++i)
             if (i->value > 0 && i->enabled)
             {
-                Physics::MemoryReadStream a;
-                Entry s;
-                Physics::MemoryReadStream *t = a.vfunction8("EASTL basic_string");
+                Physics::Fesl43C4MemoryReadStream a;
+                Fesl43C4Entry s;
+                Physics::Fesl43C4MemoryReadStream *t = a.vfunction8("EASTL basic_string");
                 s.first = 0;
                 s.last = 0;
                 s.end = 0;
@@ -175,7 +175,7 @@ void State::FUN_0043C480(int **out, int *count)
                 *s.last = 0;
                 if (v.last < v.end)
                 {
-                    Entry *p = v.last++;
+                    Fesl43C4Entry *p = v.last++;
                     if (p)
                     {
                         p->first = 0;
@@ -215,20 +215,20 @@ void State::FUN_0043C480(int **out, int *count)
         Fesl::Allocator *alloc = Fesl::Allocator::GetInstance();
         unsigned num = v.last - v.first;
         int *result = (int *)alloc->vf07_Allocate(num * sizeof(int), 2);
-        Entry *e = v.first;
+        Fesl43C4Entry *e = v.first;
         FUN_0043B390(this);
         int idx = 0;
         for (; e != v.last; ++e, ++idx)
         {
             const char *name = e->first;
-            Node *node = list.find(name);
+            Fesl43C4Node *node = list.find(name);
             result[idx] = node->f1();
         }
         *out = result;
     }
     v.FUN_00438650(v.first, v.last);
     if (v.first != 0)
-        v.allocator.FUN_0041CEC0(v.first, (v.end - v.first) * sizeof(Entry));
+        v.allocator.FUN_0041CEC0(v.first, (v.end - v.first) * sizeof(Fesl43C4Entry));
 }
 
 // From src/ThirdParty_Fesl/0x0043CB70_FUN_0043CB70.cpp
