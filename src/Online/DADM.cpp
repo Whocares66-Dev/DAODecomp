@@ -72,9 +72,7 @@ __forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 
 extern CClientExoApp *g_clientExoApp;
 
-extern wchar_t DAT_00AEE7CC[];
 
-extern wchar_t DAT_00AEB32C[];
 
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
 template <> std::deque<unsigned int>::deque(const std::deque<unsigned int> &other);
@@ -1720,9 +1718,9 @@ void DADM::ShowDownloadFailedPopup()
     popup.first.SetStringId(0x61484);
     *(volatile char *)&popup.pad138 = 0;
     popup.locs28[0].SetStringId(0x4f76b);
-    ((ECBase::ECString &)popup.slots[0]).Assign(DAT_00AEE7CC);
+    ((ECBase::ECString &)popup.slots[0]).Assign(L"PRCGUIShared.OpenTechnicalHelp");
     popup.locs28[1].SetStringId(0x4f76c);
-    ((ECBase::ECString &)popup.slots[1]).Assign(DAT_00AEB32C);
+    ((ECBase::ECString &)popup.slots[1]).Assign(L"GUI.DialogBoxClosed");
     if (g_clientExoApp != 0)
     {
         GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);

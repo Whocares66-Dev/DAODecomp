@@ -93,7 +93,6 @@ void __cdecl _invalid_parameter_noinfo();
 extern unsigned char DAT_00B593FA;
 extern unsigned char DAT_00B59402;
 extern bool DAT_00B59409;
-extern const wchar_t DAT_00ade368[];
 extern int DAT_00AF0468;
 extern unsigned int g_timeBeforeDecay;
 extern ECBase::ECString g_emptyString;
@@ -393,7 +392,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
             Gff4::StructReader buf;
             ((Gff4::ImageView *)&v)->GetRootStructReader(&buf);
             ECBase::ECString name = cifs.GetOrDefault(i)->GetSourceName();
-            name = name.CheckedSubstring(0, name.Find(DAT_00ade368, 0));
+            name = name.CheckedSubstring(0, name.Find(L"\\", 0));
             mrm->ReadTree(&buf, &name);
         }
     }
@@ -1454,13 +1453,14 @@ void CCModule::ReadCifAreaLists()
                             // temporary at [esp+0x30], as in the exe.
                             p[4] = names.imageSize;   // HACK(0x006048B0): dead block, names references
                             p[5] = names.elementType; // HACK(0x006048B0): dead block, names references
-                            goto listsDone;                      // HACK(0x006048B0): dead block
+                            goto listsDone;           // HACK(0x006048B0): dead block
                         }
                         break;
                     }
                     Gff4::StructReader entry = names.GetStructElement(k);
                     if (entry.dataPtr)
-                        areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()), j);
+                        areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()),
+                                            j);
                 }
             }
         }
@@ -1580,12 +1580,12 @@ int CGameObject::AsArea()
     return 0;
 }
 
-CCAreaOfEffectObject * CGameObject::AsAreaOfEffectObject()
+CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
 {
     return 0;
 }
 
-void * CGameObject::AsEffectsHolder()
+void *CGameObject::AsEffectsHolder()
 {
     return 0;
 }
@@ -1615,7 +1615,7 @@ int CGameObject::AsObject()
     return 0;
 }
 
-CCPlaceable * CGameObject::AsPlaceable()
+CCPlaceable *CGameObject::AsPlaceable()
 {
     return 0;
 }
@@ -1625,22 +1625,22 @@ int CGameObject::AsProjectile()
     return 0;
 }
 
-CCSoundObject * CGameObject::AsSoundObject()
+CCSoundObject *CGameObject::AsSoundObject()
 {
     return 0;
 }
 
-CCSoundObjectPannable * CGameObject::AsSoundObjectPannable()
+CCSoundObjectPannable *CGameObject::AsSoundObjectPannable()
 {
     return 0;
 }
 
-Store * CGameObject::AsStore()
+Store *CGameObject::AsStore()
 {
     return 0;
 }
 
-CCTrigger * CGameObject::AsTrigger()
+CCTrigger *CGameObject::AsTrigger()
 {
     return 0;
 }
@@ -1650,52 +1650,46 @@ int CGameObject::AsVisualEffect()
     return 0;
 }
 
-CCWayPoint * CGameObject::AsWayPoint()
+CCWayPoint *CGameObject::AsWayPoint()
 {
     return 0;
 }
 
-CCCreature * CGameObject::GetCreature()
+CCCreature *CGameObject::GetCreature()
 {
     return 0;
 }
 
-void * CGameObject::GetItemContainer()
+void *CGameObject::GetItemContainer()
 {
     return 0;
 }
 
-unsigned char CGameObject::LoadPlacementFromStruct(void *,int)
+unsigned char CGameObject::LoadPlacementFromStruct(void *, int)
 {
     return true;
 }
 
 void CGameObject::SetId(int)
 {
-
 }
 
 void CGameObject::vf38()
 {
-
 }
 
 void CGameObject::vf64()
 {
-
 }
 
 void CGameObject::vf68()
 {
-
 }
 
 void CGameObject::vf6C()
 {
-
 }
 
 void CGameObject::vf70(wchar_t const *)
 {
-
 }

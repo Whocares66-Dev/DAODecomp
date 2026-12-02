@@ -180,7 +180,6 @@ bool Send(void *param_1, void *param_2);
 // 0x004796B0: takes OnlineFeatures* in ecx (unused) and 0x1c-byte url by value
 void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
 
-extern const wchar_t DAT_00ADEE0C[];
 
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
 {
@@ -2112,7 +2111,7 @@ void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, ECBase::ECString *funct
         GuiMovie *movie = scaleformManager->FindMovie(*scene->filename.GetValueAddress());
         if (movie != 0)
         {
-            ECBase::ECString a = argument->Trim(DAT_00ADEE0C);
+            ECBase::ECString a = argument->Trim(L" \t");
             GFxValue result;
             GFxValue args[1];
             args[0].SetStringW(a.c_str());
@@ -2129,7 +2128,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
     GuiMovie *movie = scaleformManager->FindMovie(message.movieName);
     if (movie != 0)
     {
-        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(DAT_00ADEE0C);
+        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(L" \t");
         GFxValue result;
         GFxValue args(a.c_str());
         movie->Invoke(const_cast<ECBase::ECString &>(message.functionName).ToNarrow().c_str(), &result, &args, 1);

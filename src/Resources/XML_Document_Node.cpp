@@ -1,7 +1,6 @@
 #include <new>
 #include "XML_Document_Node.h"
 
-extern wchar_t DAT_00AF029C[];
 
 void _invalid_parameter_noinfo();
 
@@ -115,7 +114,7 @@ static __forceinline void AppendSpace(ECBase::ECString &t, const ECBase::ECStrin
 // FUNCTION: 0x005B4F70
 void XML_Document_Node::AppendText(const wchar_t *src, unsigned int len)
 {
-    ECBase::ECString b = ECBase::ECString(src, len).Trim(DAT_00AF029C);
+    ECBase::ECString b = ECBase::ECString(src, len).Trim(L" \t\n");
     if (b.length() > 0)
     {
         if (text.length() != 0)

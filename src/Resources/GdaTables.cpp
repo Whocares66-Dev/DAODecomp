@@ -11,7 +11,6 @@
 extern CRules *g_rules;
 unsigned char g_animNamesLoaded;
 extern ECBase::ECString g_emptyString;
-extern const wchar_t DAT_00adee0c[];
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
 template <> AnimNameMap::size_type AnimNameMap::count(const unsigned int &) const;
@@ -230,8 +229,8 @@ unsigned char GdaTables::LoadAnimNames()
                 {
                     if (table->GetStringByIndices(row, column, &name))
                     {
-                        s_animNameById.Insert(&id, name.Trim(DAT_00adee0c));
-                        s_animIdByName.Insert(name.Trim(DAT_00adee0c).ToLowerAscii(), id);
+                        s_animNameById.Insert(&id, name.Trim(L" \t"));
+                        s_animIdByName.Insert(name.Trim(L" \t").ToLowerAscii(), id);
                     }
                 }
             }

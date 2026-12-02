@@ -3818,8 +3818,6 @@ static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, 
 }
 } // namespace Gff4
 
-extern wchar_t DAT_00AEB520[];
-extern wchar_t DAT_00AEB524[];
 
 namespace
 {
@@ -4022,9 +4020,9 @@ void OnlineFeatures::Login()
         {
             if (strA.size() < 6 || strA.size() > 0x40 || str6BB0.size() == 0)
                 goto fail;
-            if ((int)strA.find_first_of(DAT_00AEB524, 0) < 0)
+            if ((int)strA.find_first_of(L"@", 0) < 0)
                 goto fail;
-            if ((int)strA.find_first_of(DAT_00AEB520, 0) >= 0)
+            if ((int)strA.find_first_of(L".", 0) >= 0)
                 goto success;
         fail: {
             loggingIn.Set(false);

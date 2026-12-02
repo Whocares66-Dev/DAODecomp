@@ -131,7 +131,6 @@ enum ClientCommandId
 extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;
 CVirtualMachine *g_VirtualMachine;
-extern wchar_t DAT_00adee0c[];
 extern bool DAT_00B59409;
 extern unsigned char DAT_00B593FC;
 extern unsigned char DAT_00B59400;
@@ -1089,7 +1088,7 @@ int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
     C2DASource *table = store->FindTable(tableId);
     if (table)
     {
-        unsigned int crc = ((ECBase::ECString *)&name)->Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+        unsigned int crc = ((ECBase::ECString *)&name)->Trim(L" \t").ToLowerAscii().Crc32();
         table->GetStringByRowId(rowId, crc, &result);
     }
     if (!g_VirtualMachine->StackPushResource(&result))
@@ -1117,7 +1116,7 @@ int ClientScriptCommand::GET2DASTRING(int commandId, int argumentCount)
     C2DASource *table = store->FindTable(tableId);
     if (table != 0)
     {
-        table->GetStringByRowId(rowId, popped.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &result);
+        table->GetStringByRowId(rowId, popped.Trim(L" \t").ToLowerAscii().Crc32(), &result);
     }
     if (g_VirtualMachine->StackPushString(&result) == 0)
         return VMError::StackOverflow;
@@ -1144,7 +1143,7 @@ int ClientScriptCommand::GET2DAINT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetIntByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(),
+            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(),
             &value);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
@@ -1170,7 +1169,7 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetFloatByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(DAT_00adee0c))->ToLowerAscii().Crc32(),
+            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(),
             &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
@@ -1767,14 +1766,14 @@ int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount)
     {
     case kGetM2DAString:
         if (src)
-            src->GetStringByRowId(row, name.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &value);
+            src->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &value);
         if (!g_VirtualMachine->StackPushString(&value))
             return VMError::StackOverflow;
         break;
     case kGetM2DAResource:
         if (src)
         {
-            unsigned crc = name.Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+            unsigned crc = name.Trim(L" \t").ToLowerAscii().Crc32();
             src->GetStringByRowId(row, crc, &resource);
         }
         if (!g_VirtualMachine->StackPushResource(&resource))
@@ -1782,13 +1781,13 @@ int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount)
         break;
     case kGetM2DAInt:
         if (src)
-            src->GetIntByRowId(row, name.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &ival);
+            src->GetIntByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &ival);
         if (!g_VirtualMachine->StackPushInteger(ival))
             return VMError::StackOverflow;
         break;
     case kGetM2DAFloat:
         if (src)
-            src->GetFloatByRowId(row, name.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &fval);
+            src->GetFloatByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &fval);
         if (!g_VirtualMachine->StackPushFloat(fval))
             return VMError::StackOverflow;
         break;

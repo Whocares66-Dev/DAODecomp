@@ -59,7 +59,6 @@ OnlineFeatures g_onlineFeatures;
 extern EngineServices *g_services;
 CClientOptions *g_ClientOptions;
 extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
-extern wchar_t DAT_00ADEE0C[];
 extern const double DAT_00ADE210;
 float g_cameraFarClipDistance = 4000.0f;
 float g_framesPerSecond = 100.0f;
@@ -974,7 +973,7 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDi
                             value.append(1, CommandLineCharAt(commandLine, p));
                             ++p;
                         }
-                        __pragma(inline_depth(0)) value = value.Trim(DAT_00ADEE0C);
+                        __pragma(inline_depth(0)) value = value.Trim(L" \t");
                         __pragma(inline_depth(255))
                     }
                     break;

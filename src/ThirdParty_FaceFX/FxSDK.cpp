@@ -66,7 +66,6 @@ void FUN_00A0DD80();
 void FUN_00A0FE40();
 void FUN_00A12960();
 
-extern const char DAT_00B5728C[];
 
 // FUNCTION: 0x00A09D70
 void FxSDKStartup(const FxMemoryAllocationPolicy *p)
@@ -151,7 +150,7 @@ unsigned int __cdecl FUN_00A09F80()
 // FUNCTION: 0x00A09F90
 FxString FUN_00A09F90()
 {
-    return FxString(DAT_00B5728C, -1);
+    return FxString("Bioware Edmonton", -1);
 }
 
 // FUNCTION: 0x00A09FC0

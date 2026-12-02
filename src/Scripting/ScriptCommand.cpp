@@ -177,7 +177,6 @@ extern int g_invalidTeamId;
 
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
-extern const wchar_t DAT_00adee0c[];
 
 __forceinline ScriptVariableTable *TableAt(int base, int offset)
 {
@@ -678,7 +677,7 @@ int ScriptCommand::GETM2DARESOURCE(int, int argc)
     }
     if (table != 0)
     {
-        unsigned int hash = column.Trim(DAT_00adee0c).ToLowerAscii().Crc32();
+        unsigned int hash = column.Trim(L" \t").ToLowerAscii().Crc32();
         table->GetStringByRowId(row, hash, &result);
     }
     if (g_pVirtualMachine->StackPushResource(&result) == 0)

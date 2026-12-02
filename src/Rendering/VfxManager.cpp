@@ -46,7 +46,6 @@ template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() thr
 
 extern VisualEffectCache g_visualEffectCache;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern const wchar_t DAT_00adee0c[];
 extern "C" unsigned long __stdcall GetTickCount();
 
 // The pool header's CCVisualEffect declaration keeps these observed fields in
@@ -292,7 +291,7 @@ void VfxManager::LoadAndPlace(void **effectHolder, VisualEffectParams *descripto
             VisualEffectCache::VisualEffectEntry *entry =
                 static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(fx->row));
             ECBase::ECString name(entry->blendTreeName);
-            name = name.Trim(DAT_00adee0c);
+            name = name.Trim(L" \t");
             if (name.size() != 0)
             {
                 reinterpret_cast<CCObject *>(*effectHolder)->GetAnimation()->AddTree(name + L".anb", 0xf);

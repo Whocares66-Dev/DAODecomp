@@ -74,9 +74,7 @@ class CookedStream
     virtual ~CookedStream();
 };
 
-extern const wchar_t DAT_00ae8078[];
 
-extern const wchar_t DAT_00aecb34[];
 
 extern int DAT_00b57f90;
 
@@ -744,7 +742,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointCollisionEnabled(bool enabled)
 {
     static const wchar_t *s_CollisionEnabled = L"CollisionEnabled";
     wchar_t buf[16];
-    swprintf(buf, enabled ? DAT_00ae8078 : DAT_00aecb34);
+    swprintf(buf, enabled ? L"1" : L"0");
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
     unsigned last = p->f8;
     if (p->f4 > last)

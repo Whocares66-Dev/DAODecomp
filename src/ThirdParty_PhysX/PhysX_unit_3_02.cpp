@@ -38,14 +38,13 @@ static char hex(char nibble)
     return nibble;
 }
 
-extern char DAT_00C3CBE0[];
 
 static const char *filterOutputString(const char *value)
 {
     const char *result = value;
     if (isSep(value) && static_cast<int>(strlen(value)) < 1024)
     {
-        char *out = DAT_00C3CBE0;
+        char *out = "";
         while (*value)
         {
             char ch = *value++;
@@ -61,7 +60,7 @@ static const char *filterOutputString(const char *value)
             }
         }
         *out = 0;
-        result = DAT_00C3CBE0;
+        result = "";
     }
     return result;
 }

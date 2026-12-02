@@ -10,7 +10,6 @@
 
 namespace DirtySDK
 {
-extern char DAT_00AE5EE5[];
 
 int __cdecl FUN_008E5E6E(char *buffer, size_t count, const char *format, va_list args);
 

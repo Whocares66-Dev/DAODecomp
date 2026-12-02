@@ -1045,7 +1045,6 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char **outData, i
 
 // ---- from g5.cpp
 
-extern const wchar_t DAT_00af029c[];
 
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
 {
@@ -1062,7 +1061,7 @@ float __cdecl CapsuleVolume(float length, float radius);
 // FUNCTION: 0x00597170
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    ECBase::ECString trimmed = xmlNode->GetText().Trim(DAT_00af029c);
+    ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
     ParseFloatListText(trimmed, &v05c);
     f9c = true;
 }
@@ -1070,7 +1069,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexData(XML_Document_Node
 // FUNCTION: 0x00597220
 void GraphicsStructures::XMLToGff4Converter::ReadXMLIndexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    ECBase::ECString trimmed = xmlNode->GetText().Trim(DAT_00af029c);
+    ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
     ParseIntListText(trimmed, &v06c);
     f9d = true;
 }
@@ -1232,7 +1231,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLScale(XML_Document_Node *xml
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexMasses(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     ECBase::ECString text;
-    text = xmlNode->GetText().Trim(DAT_00af029c);
+    text = xmlNode->GetText().Trim(L" \t\n");
     if (text.length() > 0)
     {
         ParseFloatListText(text, &clothPoints);
@@ -1243,7 +1242,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexMasses(XML_Document_No
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     ECBase::ECString text;
-    text = xmlNode->GetText().Trim(DAT_00af029c);
+    text = xmlNode->GetText().Trim(L" \t\n");
     if (text.length() > 0)
     {
         ParseIntListText(text, &clothIndices);

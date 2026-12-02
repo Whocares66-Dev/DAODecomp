@@ -22,7 +22,6 @@ namespace RimRefCount
 void __cdecl Release(void *name);
 }
 
-extern char DAT_00c06408[];
 
 // FUNCTION: 0x00706360
 void __cdecl SpellRimSlots::Refresh()
@@ -62,7 +61,7 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
         return;
     }
     unsigned int i = 0;
-    char *p = DAT_00c06408;
+    char *p = "";
     for (; i < 9; ++i)
     {
         if (p[0x1c] != 0 && ((ECBase::ECString *)p)->EqualsNoCase((ECBase::ECString *)name))

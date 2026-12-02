@@ -108,7 +108,6 @@ class TiXmlDeclaration : public TiXmlNode
 };
 extern int DAT_00aeed98[];
 extern const char *DAT_00BF45E0[];
-extern char DAT_00ADFF52[];
 
 // From src/ThirdParty_TinyXML/0x004B7160_TiXmlParsingData_Stamp.cpp
 // FUNCTION: 0x004B7160
@@ -228,7 +227,7 @@ const char *TiXmlUnknown::Parse(const char *p, TiXmlParsingData *data, int encod
         return 0;
     }
     p++;
-    value.assign(DAT_00ADFF52, 0);
+    value.assign("", 0);
     while (p)
     {
         if (*p == 0)
