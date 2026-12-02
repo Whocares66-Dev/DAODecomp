@@ -157,56 +157,23 @@ struct GFxCharRangeLess
     }
 };
 
-template <class ContainerType> class GFxCompactedFont
+// The compacted font: the font header, glyph table and kerning table of a font
+// stored in a byte container (GPodBVector<UByte, 12> for DefineFont2/3 tags
+// compacted at load, GPodVector<UByte> for DefineCompactedFont tags). RTTI:
+// GFxCompactedFont<C> : GRefCountBase<GFxCompactedFont<C> >, vftables
+// 0x00B4CDCC (paged) and 0x00B4CDD8 (contiguous), one slot each: the shared
+// deleting destructor 0x00960550 (frees Name, then ~GRefCountBaseImpl). 0x44
+// bytes, held by value in GFxFontDataCompactedSwf (+0x38) and
+// GFxFontDataCompactedGfx (+0x30), whose constructors (0x00960ED0, 0x00961010)
+// inline the constructor below.
+template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFxCompactedFont<ContainerType> >
 {
   public:
     typedef ContainerType Container;
 
-    char pad00[0x10];
-    union {
-        const ContainerType *pContainer;           // +0x10 (at +0x48 of GFxFontDataCompactedSwf, +0x40 of
-                                                   // GFxFontDataCompactedGfx)
-        GFxPathDataDecoder<ContainerType> Decoder; // +0x10: the same word; the kerning search reads through the
-                                                   // decoder (0x0095EEF0)
-    };
-    UInt NumGlyphs;        // +0x14 (at +0x4C / +0x44)
-    UInt GlyphTableOffset; // +0x18 (at +0x50 / +0x48)
-    UInt NumKerningPairs;  // +0x1C
-    UInt KerningTablePos;  // +0x20
-    char pad24[0x10];
-    UInt NominalSize; // +0x34 (at +0x6C / +0x64)
-    char pad38[0x0C];
-
-    UInt GetNumGlyphs() const
-    {
-        return NumGlyphs;
-    }
-    UInt GetNominalSize() const
-    {
-        return NominalSize;
-    }
-
-    UInt16 ReadUInt16(UInt pos) const
-    {
-        return UInt16((*pContainer)[pos]) | (UInt16((*pContainer)[pos + 1]) << 8);
-    }
-
-    UInt16 GetGlyphCode(UInt glyphIndex) const
-    {
-        return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
-    }
-
-    UInt FUN_00961180(UInt pos);             // 0x00961180
-    SInt GetGlyphIndex(UInt16 code) const;   // 0x0095EE90 (contiguous)
-    Float GetAdvance(UInt glyphIndex) const; // 0x0095ECE0 (paged)
-    Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
-
     struct GlyphReader
     {
-        union {
-            const ContainerType *pContainer;
-            GFxPathDataDecoder<ContainerType> PathDecoder;
-        };
+        GFxPathDataDecoder<ContainerType> PathDecoder;
         UInt pos;
         SInt16 x1, y1, x2, y2;
         SInt x, y;
@@ -215,29 +182,96 @@ template <class ContainerType> class GFxCompactedFont
         UInt edgePos;
         bool inlineEdges;
 
-        GlyphReader(const ContainerType *c);
+        GlyphReader(const ContainerType *c) : PathDecoder(*c)
+        {
+        }
         void ReadEdge(SInt *edge);
         void NextContour();                   // 0x0095E000 (paged), 0x0095E110 (contiguous)
         void ReadBounds(UInt start);          // 0x0095F1A0 (paged), 0x0095F220 (contiguous)
         void GetBounds(GRectF *bounds) const; // 0x0095F310 (contiguous)
     };
 
+    GFxCompactedFont(const ContainerType &fontData) : Decoder(fontData)
+    {
+    }
+
+    // Reads the font header at startPos (name, flags, nominal size, metrics,
+    // glyph and kerning table positions); returns the bytes it spans, 0 when
+    // the container is too short. 0x00961180 (paged), 0x009613D0 (contiguous).
+    UInt AcquireFont(UInt startPos);
+
+    const char *GetName() const
+    {
+        return &Name[0];
+    }
+    UInt GetFontFlags() const
+    {
+        return Flags;
+    }
+    UInt GetNumGlyphs() const
+    {
+        return NumGlyphs;
+    }
+    UInt GetNominalSize() const
+    {
+        return NominalSize;
+    }
+    Float GetAscent() const
+    {
+        return Ascent;
+    }
+    Float GetDescent() const
+    {
+        return Descent;
+    }
+    Float GetLeading() const
+    {
+        return Leading;
+    }
+
+    UInt16 ReadUInt16(UInt pos) const
+    {
+        return UInt16((*Decoder.Data)[pos]) | (UInt16((*Decoder.Data)[pos + 1]) << 8);
+    }
+
+    UInt16 GetGlyphCode(UInt glyphIndex) const
+    {
+        return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
+    }
+
+    SInt GetGlyphIndex(UInt16 code) const;   // 0x0095EC40 (paged), 0x0095EE90 (contiguous)
+    Float GetAdvance(UInt glyphIndex) const; // 0x0095ECE0 (paged)
+    Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
+
     void AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
     void GetGlyphBounds(UInt glyphIndex, GRectF *prect) const; // 0x00960960 (paged)
+
+    GFxPathDataDecoder<ContainerType> Decoder; // +0x10: the font's byte container
+    UInt NumGlyphs;                            // +0x14 (at +0x4C / +0x44 of the Swf / Gfx font)
+    UInt GlyphTableOffset;                     // +0x18
+    UInt NumKerningPairs;                      // +0x1C
+    UInt KerningTablePos;                      // +0x20
+    GPodVector<char> Name;                     // +0x24, its array at +0x2C (GetName slots 0x0090AA60 / 0x00874E40)
+    UInt Flags;                                // +0x30
+    UInt NominalSize;                          // +0x34 (at +0x6C / +0x64)
+    Float Ascent;                              // +0x38
+    Float Descent;                             // +0x3C
+    Float Leading;                             // +0x40
 };
 
+// GFxFont over a DefineFont2/3 tag compacted at load time. 0x80 bytes,
+// vftable 0x00B4CDE4 (17 slots), constructor 0x00960ED0, destructor 0x00960060.
 class GFxFontDataCompactedSwf : public GFxFont
 {
   public:
-    virtual ~GFxFontDataCompactedSwf();
-    virtual GFxTextureGlyphData *GetTextureGlyphData() const
-    {
-        return 0;
-    }
-    virtual int GetGlyphIndex(UInt16) const
-    {
-        return -1;
-    }
+    typedef GPodBVector<UByte, 12> ContainerType;
+
+    GFxFontDataCompactedSwf();          // 0x00960ED0
+    virtual ~GFxFontDataCompactedSwf(); // 0x00960060
+
+    virtual GFxTextureGlyphData *GetTextureGlyphData() const;                 // 0x009601A0
+    virtual void SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData); // 0x00985E50
+    virtual int GetGlyphIndex(UInt16 code);                                   // 0x009600B0
     virtual bool IsHintedVectorGlyph(UInt, UInt) const
     {
         return false;
@@ -251,61 +285,42 @@ class GFxFontDataCompactedSwf : public GFxFont
     {
         return 0;
     }
-    virtual Float GetAdvance(UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetKerningAdjustment(UInt, UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetGlyphWidth(UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetGlyphHeight(UInt) const
-    {
-        return 0;
-    }
-    virtual GRectF &GetGlyphBounds(UInt, GRectF *prect) const
-    {
-        return *prect;
-    }
-    virtual UInt GetGlyphShapeCount() const;
-    virtual const char *GetName() const
-    {
-        return 0;
-    }
-    virtual bool HasVectorOrRasterGlyphs() const
-    {
-        return true;
-    }
-    virtual GFxString GetCharRanges() const;
+    virtual Float GetAdvance(UInt glyphIndex) const;                        // 0x009600C0
+    virtual Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const; // 0x00960110
+    virtual Float GetGlyphWidth(UInt glyphIndex) const;                     // 0x00960F70
+    virtual Float GetGlyphHeight(UInt glyphIndex) const;                    // 0x00960FC0
+    virtual GRectF &GetGlyphBounds(UInt glyphIndex, GRectF *prect) const;   // 0x009619F0
+    virtual UInt GetGlyphShapeCount() const;                                // 0x0042F950
+    virtual const char *GetName() const;                                    // 0x0090AA60
+    virtual bool HasVectorOrRasterGlyphs() const;                           // 0x0095DD90
+    virtual GFxString GetCharRanges() const;                                // 0x009635C0
 
-    UInt pad20;
-    GPodBVector<UByte, 12> Container;
-    GFxCompactedFont<GPodBVector<UByte, 12> > CompactedFont;
-    UInt GlyphCount;                                        // +0x7C
     void Read(GFxLoadProcess *load, const GFxTagInfo &tag); // 0x009629C0
 
     UInt16 GetGlyphCode(UInt glyphIndex) const
     {
         return CompactedFont.GetGlyphCode(glyphIndex);
     }
+
+    GPtr<GFxTextureGlyphData> pTGData;                       // +0x20
+    ContainerType Container;                                 // +0x24 (0x14)
+    GFxCompactedFont<GPodBVector<UByte, 12> > CompactedFont; // +0x38 (0x44)
+    UInt GlyphCount;                                         // +0x7C
 };
 
+// GFxFont over a DefineCompactedFont tag. 0x74 bytes, vftable 0x00B4CE2C (17
+// slots), constructor 0x00961010, destructor 0x00960150.
 class GFxFontDataCompactedGfx : public GFxFont
 {
   public:
-    virtual ~GFxFontDataCompactedGfx();
-    virtual GFxTextureGlyphData *GetTextureGlyphData() const
-    {
-        return 0;
-    }
-    virtual int GetGlyphIndex(UInt16)
-    {
-        return -1;
-    }
+    typedef GPodVector<UByte> ContainerType;
+
+    GFxFontDataCompactedGfx();          // 0x00961010
+    virtual ~GFxFontDataCompactedGfx(); // 0x00960150
+
+    virtual GFxTextureGlyphData *GetTextureGlyphData() const;                 // 0x009601A0
+    virtual void SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData); // 0x00985E50
+    virtual int GetGlyphIndex(UInt16 code);                                   // 0x009601B0
     virtual bool IsHintedVectorGlyph(UInt, UInt) const
     {
         return false;
@@ -319,45 +334,28 @@ class GFxFontDataCompactedGfx : public GFxFont
     {
         return 0;
     }
-    virtual Float GetAdvance(UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetKerningAdjustment(UInt, UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetGlyphWidth(UInt) const
-    {
-        return 0;
-    }
-    virtual Float GetGlyphHeight(UInt) const
-    {
-        return 0;
-    }
-    virtual GRectF &GetGlyphBounds(UInt, GRectF *prect) const
-    {
-        return *prect;
-    }
-    virtual UInt GetGlyphShapeCount() const;
-    virtual const char *GetName() const
-    {
-        return 0;
-    }
-    virtual bool HasVectorOrRasterGlyphs() const
-    {
-        return true;
-    }
-    virtual GFxString GetCharRanges() const; // 0x009635E0
+    virtual Float GetAdvance(UInt glyphIndex) const;                        // 0x009601C0
+    virtual Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const; // 0x00960230
+    virtual Float GetGlyphWidth(UInt glyphIndex) const;                     // 0x009610A0
+    virtual Float GetGlyphHeight(UInt glyphIndex) const;                    // 0x009610F0
+    virtual GRectF &GetGlyphBounds(UInt glyphIndex, GRectF *prect) const;   // 0x00961B70
+    virtual UInt GetGlyphShapeCount() const;                                // 0x00424040
+    virtual const char *GetName() const;                                    // 0x00874E40
+    virtual bool HasVectorOrRasterGlyphs() const;                           // 0x0095E7C0
+    virtual GFxString GetCharRanges() const;                                // 0x009635E0
 
-    UInt pad20;
-    GPodVector<UByte> Container;
-    GFxCompactedFont<GPodVector<UByte> > CompactedFont;
+    // Reads the DefineCompactedFont tag's bytes into Container and the font
+    // header from them. 0x00961A10
+    void Read(GFxLoadProcess *load, const GFxTagInfo &tag);
 
     UInt16 GetGlyphCode(UInt glyphIndex) const
     {
         return CompactedFont.GetGlyphCode(glyphIndex);
     }
+
+    GPtr<GFxTextureGlyphData> pTGData;                  // +0x20
+    ContainerType Container;                            // +0x24 (0x0C)
+    GFxCompactedFont<GPodVector<UByte> > CompactedFont; // +0x30 (0x44)
 };
 
 #endif
