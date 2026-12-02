@@ -6,6 +6,7 @@
 #include "gfx/GFxString.h"
 
 extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties];
+extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties];
 
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,
                                              GASValue params[GFxRectangle_NumProperties])
@@ -442,3 +443,10 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009A7A00
+GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
+    SetProperties(penv->GetSC(), DAT_00C1A410);
+}

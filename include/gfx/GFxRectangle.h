@@ -37,7 +37,7 @@ class GASRectangleObject : public GASObject
     }
 
   public:
-    GASRectangleObject(GASEnvironment *penv);
+    GASRectangleObject(GASEnvironment *penv); // 0x009A7A00
 
     virtual ObjectType GetObjectType() const
     {
