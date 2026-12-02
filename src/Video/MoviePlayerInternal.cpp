@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "BINK.h"
 #include "BinkVideo.h"
 #include "Multithreading/ScopedLock.h"
