@@ -92,6 +92,8 @@ class ScaleformManager : public Messages::MessageReceiver
     GPtr<GFxMovieDef> GetMovieDef(const ECBase::ECString &name);      // 0x005146E0
     GPtr<GFxMovieView> CreateMovieView(const ECBase::ECString &name); // 0x00514940
     void PreloadMovieDef(const ECBase::ECString &name);               // 0x00514AF0
+    void *CreateAtlasImage(ImageCreateInfo &createInfo);              // 0x00511A70
+    GImageInfoBase *LoadImage(const char *purl);                      // 0x00516A20
     void PreloadSharedAtlases();                                      // 0x00518060
     void SetRunning(bool on);                                         // 0x005118C0 (ret 4; writes [ecx+0x15])
     bool MouseOverInterface();                                        // 0x00511420

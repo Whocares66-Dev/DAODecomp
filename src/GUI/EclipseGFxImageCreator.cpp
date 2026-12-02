@@ -1,13 +1,5 @@
 #include "EclipseGFxImageCreator.h"
-
-namespace GUI
-{
-class ScaleformManager
-{
-  public:
-    void *CreateAtlasImage(ImageCreateInfo &createInfo);
-};
-} // namespace GUI
+#include "GUI/ScaleformManager.h"
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
