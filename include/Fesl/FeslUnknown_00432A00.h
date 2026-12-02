@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_0041D430.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/FeslUnknown_00431D70.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -23,14 +23,9 @@ class FeslUnknown_00432A00 : public FeslUnknown_0041D430
     void FUN_00434530(FeslUnknown_0041F960 *response, int unused); // 0x00434530
     void FUN_00435560(const char *code);                           // 0x00435560
 
-    int type;                  // +0x10, 4
-    FeslUnknown_004311F0 data; // +0x14
-    int mode;                  // +0x4BC, selects the failure notification in 0x00434530
-    char countryCode[4];       // +0x4C0, passed to 0x00435560 by slot 19
-    bool unk4C4;               // +0x4C4
-    int unk4C8;                // +0x4C8
+    FeslUnknown_00431D70 record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };
 
-typedef char FeslUnknown_00432A00_off_mode[offsetof(FeslUnknown_00432A00, mode) == 0x4BC ? 1 : -1];
+typedef char FeslUnknown_00432A00_off_record[offsetof(FeslUnknown_00432A00, record) == 0x10 ? 1 : -1];
 typedef char FeslUnknown_00432A00_size[sizeof(FeslUnknown_00432A00) == 0x4CC ? 1 : -1];
 } // namespace Fesl
