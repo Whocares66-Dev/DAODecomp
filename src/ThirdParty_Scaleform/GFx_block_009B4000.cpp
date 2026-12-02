@@ -162,54 +162,6 @@ class GASValue
 };
 // Looks up a numeric key as an array index, otherwise delegates to GASObject.
 
-// From src/ThirdParty_Scaleform/0x009B4790_FUN_009B4790.cpp
-// FUNCTION: 0x009B4790
-int **FUN_009B4790(int **out, ScaleformStringRef *str, int start, int count)
-{
-    if (count == 0)
-    {
-        *out = (int *)((char *)str->unk0[1] + 0x14);
-        ++(*out)[3];
-        return out;
-    }
-    if (start < 0)
-        start = 0;
-    int length = str->GetLengthCached();
-    if (start >= length)
-    {
-        *out = (int *)((char *)str->unk0[1] + 0x14);
-        ++(*out)[3];
-        return out;
-    }
-    if (count < 0 || start + count > length)
-        count = length - start;
-    str->FUN_009806C0(out, start, start + count);
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x009B4810_FUN_009B4810.cpp
-// FUNCTION: 0x009B4810
-int *FUN_009B4810(int **out, Owner *owner, char *text, char *end)
-{
-    int n;
-    if (!end)
-        n = strlen(text);
-    else
-        n = end - text;
-    if (n > 0)
-    {
-        char *base = (char *)*(int *)owner + 0x10;
-        int *result = ((CreateFn)FUN_009803E0)(base + 0x22c, text, n);
-        ++result[3];
-        *out = result;
-        return (int *)out;
-    }
-    int *result = (int *)*(int *)((char *)*(int *)owner + 0x10);
-    ++result[3];
-    *out = result;
-    return (int *)out;
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C70_FUN_009B5C70.cpp
 // FUNCTION: 0x009B5C70
 void *FUN_009B5C70(int index)
