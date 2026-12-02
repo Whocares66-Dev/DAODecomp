@@ -21,3 +21,11 @@ void GFxFontManager::RemoveFontHandle(GFxFontHandle *phandle)
     if (phandle != pEmptyFont)
         CreatedFonts.remove(phandle);
 }
+
+// FUNCTION: 0x0099FD60
+void GFxFontManager::CommonInit()
+{
+    GPtr<GFxFontData> pfontData = *new GFxFontData;
+    GPtr<GFxFontResource> pfont = *new GFxFontResource(pfontData, 0);
+    pEmptyFont = *new GFxFontHandle(0, pfont);
+}
