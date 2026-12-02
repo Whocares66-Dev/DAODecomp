@@ -1,7 +1,15 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::DebugLine>::_Tidy();
+// Out-of-line vector/ECDynArray operations for D3DUmbraRenderer::DebugLine.
+template <>
+std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::vector(
+    std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::size_type);
+template <>
+void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(const D3DDriver::D3DUmbraRenderer::DebugLine &);
+template <> bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::_Tidy();
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
