@@ -31,8 +31,10 @@ class GFxSpriteDef : public GFxTimelineIODef
 
     GFxScale9Grid *pScale9Grid;
     // +0x30: zeroed in GFxSpriteDef::GFxSpriteDef (0x0096C670); GFx_SpriteLoader
-    // (0x00910C80) allocates 0x34 bytes.
-    bool unk30;
+    // (0x00910C80) allocates 0x34 bytes. AddFrameName (0x0096C980) sets bit 1, 2
+    // or 4 for a "_up", "_down" or "_over" frame label; GFxSprite::OnEvent
+    // (0x00967C90) tests them.
+    UByte ButtonFrameFlags;
 
   public:
     GFxSpriteDef(GFxMovieDataDef *pmd);
@@ -127,6 +129,10 @@ class GFxSpriteDef : public GFxTimelineIODef
         *pScale9Grid = rArg;
     }
 
+    UByte GetButtonFrameFlags() const
+    {
+        return ButtonFrameFlags;
+    }
     const GFxScale9Grid *GetScale9Grid() const
     {
         return pScale9Grid;
@@ -543,17 +549,20 @@ class GASMovieClipObject : public GASObject
         GUNUSED(scArg);
         commonInit();
     }
-
-  public:
-    GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
+    // Inlined into GASPrototype<GASMovieClipObject>'s constructor 0x0096D020 (Set__proto__, then commonInit).
+    GASMovieClipObject(GASStringContext *psc, GASObject *pprototype) : GASObject()
     {
+        Set__proto__(psc, pprototype);
         commonInit();
-        GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
-        Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
     }
 
-    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
-                           const GASPropFlags &flags = GASPropFlags());
+  public:
+    GASMovieClipObject(GASEnvironment *penv);                             // 0x00939DF0
+    GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg); // 0x0096C8E0
+
+    // vftable 0x00B4AF2C keeps GASObject::SetMember; the override is SetMemberRaw (slot 12).
+    virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                              const GASPropFlags &flags = GASPropFlags()); // 0x0096A240
 
     virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
 

@@ -183,51 +183,6 @@ __forceinline HashInput GetInput(unsigned *entry)
 }
 // Looks up a record by hashing its string and returns its value.
 
-// From src/ThirdParty_Scaleform/0x009B8740_FUN_009B8740.cpp
-// FUNCTION: 0x009B8740
-void FUN_009B8740(State *state)
-{
-    Object *obj;
-    if (state->object && ((int(__thiscall *)(GASObjectInterface *))(*(void ***)state->object)[2])(state->object) == 7 &&
-        !((bool(__thiscall *)(GASObjectInterface *))(*(void ***)state->object)[18])(state->object))
-    {
-        obj = state->object ? (Object *)((char *)state->object - 0x10) : 0;
-        if (obj)
-            obj->unk8->addref(obj);
-    }
-    else
-    {
-        obj = AllocateArray(state).object;
-    }
-    {
-        bool flag = true;
-        Value value;
-        value.type = 4;
-        value.data = 0;
-        ((void(__thiscall *)(void *, GFxHolder *, void *, Value *, bool *))(*(void ***)obj->iface)[4])(
-            obj->iface, state->holder, state->holder->context + 0x238, &value, &flag);
-        if (value.type >= 5)
-            value.FUN_00983360();
-    }
-    if (state->count)
-    {
-        if (state->count == 1)
-        {
-            char type = *state->FUN_00983430(0);
-            if (type == 3 || type == 4)
-            {
-                obj->FUN_009B67F0((int)((Value *)state->FUN_00983430(0))->FUN_00983A20(state->holder));
-            }
-            else
-                obj->FUN_009B5E20(state);
-        }
-        else
-            obj->FUN_009B5E20(state);
-    }
-    static_cast<ObjectValue *>(state->result)->FUN_00984200(obj);
-    obj->unk8->release(obj, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009B8C20_FUN_009B8C20.cpp
 // FUNCTION: 0x009B8C20
 template <> bool GASPrototype<GASArrayObject, GASEnvironment>::FUN_009B8C20(void *arg, GASPrototype *other)
@@ -264,25 +219,4 @@ template <> bool GASPrototype<GASArrayObject, GASEnvironment>::FUN_009B8C20(void
         }
     }
     return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009BB230_FUN_009BB230.cpp
-// FUNCTION: 0x009BB230
-int Table::FUN_009BB230(void *data)
-{
-    if (unk0 != 0)
-    {
-        unsigned *entry = *(unsigned **)data;
-        HashInput input = GetInput(entry);
-        unsigned hash = FUN_0090F100(input.text, input.length, 0x1505);
-        unsigned mask = unk0->unk4;
-        int index = FUN_009BB150(data, mask & hash);
-        if (index >= 0)
-        {
-            int result = index * 16 + 12 + (int)unk0;
-            if (result != 0)
-                return result + 4;
-        }
-    }
-    return 0;
 }

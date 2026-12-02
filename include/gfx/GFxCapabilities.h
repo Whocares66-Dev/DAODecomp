@@ -6,7 +6,9 @@
 class GASCapabilitiesCtorFunction : public GASCFunctionObject
 {
   public:
-    GASCapabilitiesCtorFunction(GASStringContext *psc);
+    GASCapabilitiesCtorFunction(GASStringContext *psc); // 0x009C9720
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CA9B0
 
     virtual bool SetMemberRaw(GASStringContext *scArg, const GASString &nameArg, const GASValue &valArg,
                               const GASPropFlags &flagsArg = GASPropFlags())

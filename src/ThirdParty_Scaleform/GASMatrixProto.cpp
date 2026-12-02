@@ -264,6 +264,7 @@ void GASMatrixProto::Clone(const GASFnCall &fn)
 
 extern const GASNameFunction DAT_00B53CE8[];
 
+// FUNCTION: 0x009C6350 GASPrototype<GASMatrixObject,GASEnvironment>::GASPrototype
 // FUNCTION: 0x009C6530
 GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASMatrixObject>(psc, prototype, constructor)

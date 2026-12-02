@@ -60,3 +60,11 @@ void GASMatrixObject::SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m)
     SetConstMemberRaw(psc, "tx", GASValue(TwipsToPixels(GASNumber(m.M_[0][2]))));
     SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels(GASNumber(m.M_[1][2]))));
 }
+
+// FUNCTION: 0x009C60B0
+GASMatrixObject::GASMatrixObject(GASEnvironment *penv) : GASObject()
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Matrix));
+    GMatrix2D identity;
+    SetMatrix(penv, identity);
+}

@@ -107,6 +107,14 @@ class GASValue
         V.pStringNode = strArg.GetNode();
         V.pStringNode->AddRef();
     }
+    // A value of the given type holding a string (0x00928B10 stores a lazily
+    // registered class name as type FUNCTION_11).
+    GASValue(const GASString &strArg, type typeArg)
+    {
+        T.Type = (UByte)typeArg;
+        V.pStringNode = strArg.GetNode();
+        V.pStringNode->AddRef();
+    }
     GASValue(bool valArg)
     {
         T.Type = BOOLEAN;
@@ -226,6 +234,10 @@ class GASValue
     {
         return T.Type == PROPERTY;
     }
+    bool IsResolveHandler() const
+    {
+        return T.Type == RESOLVEHANDLER;
+    }
     bool IsPrimitive() const
     {
         return IsString() || IsBoolean() || IsNull() || IsNumber();
@@ -248,6 +260,7 @@ class GASValue
     GASObjectInterface *ToObjectInterface(const GASEnvironment *penv) const; // 0x00983240
     GASFunctionRef ToFunction() const;
     GASFunctionRef ToFunction(const GASEnvironment *penv) const; // 0x00983020
+    GASFunctionRef ToResolveHandler() const;                     // 0x00982CD0
 
     enum Hint
     {
@@ -382,18 +395,19 @@ class GASFnCall : public GFxLogBase<GASFnCall>
     int FirstArgBottomIndex;
 
     GASFnCall(GASValue *resInArg, GASObjectInterface *thisInArg, GASEnvironment *envInArg, int nargsInArg,
-              int firstInArg)
+              int firstInArg) // 0x00931680
         : Result(resInArg), ThisPtr(thisInArg), Env(envInArg), NArgs(nargsInArg), FirstArgBottomIndex(firstInArg)
     {
     }
 
-    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg, int firstInArg)
+    GASFnCall(GASValue *resInArg, const GASValue &thisInArg, GASEnvironment *envInArg, int nargsInArg,
+              int firstInArg) // 0x009316C0
         : Result(resInArg), ThisPtr(thisInArg.ToObjectInterface(envInArg)), Env(envInArg), NArgs(nargsInArg),
           FirstArgBottomIndex(firstInArg)
     {
         GASSERT(!thisInArg.IsPrimitive());
         if (thisInArg.IsFunction())
-            ThisFunctionRef = thisInArg.ToFunction();
+            ThisFunctionRef = thisInArg.ToFunction(envInArg);
     }
 
     virtual ~GASFnCall(); // 0x00931740
@@ -402,7 +416,7 @@ class GASFnCall : public GFxLogBase<GASFnCall>
 
     GFxLog *GetLog() const;
     bool IsVerboseAction() const;
-    bool IsVerboseActionErrors() const;
+    virtual bool IsVerboseActionErrors() const; // 0x00982E10 (vftable 0x00B4A824 slot 1)
 
     bool CheckThisPtr(UInt type) const;                                             // 0x00982E20
     void ThisPtrError(const char *className, const char *psrcfile, int line) const; // 0x00982E40

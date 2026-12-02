@@ -262,3 +262,56 @@ template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(
 
 // FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009A2B70
+GASTextFormatObject::GASTextFormatObject(GASStringContext *psc, GASObject *pprototype)
+{
+    Set__proto__(psc, pprototype);
+}
+
+// FUNCTION: 0x009A2C50 GASTextFormatObject::~GASTextFormatObject
+
+// FUNCTION: 0x009A2CC0
+GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv)
+{
+    GASStringContext *psc = penv->GetSC();
+    Set__proto__(psc, penv->GetPrototype(GASBuiltin_TextFormat));
+    SetConstMemberRaw(psc, "align", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "blockIndent", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "bold", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "bullet", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "color", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "font", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "indent", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "italic", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "leading", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "leftMargin", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "rightMargin", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "size", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "tabStops", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "target", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "underline", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(psc, "url", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    if (penv->GetVersion() >= 8)
+    {
+        SetConstMemberRaw(psc, "kerning", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+        SetConstMemberRaw(psc, "letterSpacing", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+    }
+    if (penv->CheckExtensions())
+        SetConstMemberRaw(psc, "alpha", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
+}
+
+// FUNCTION: 0x009A39E0 GASPrototype<GASTextFormatObject,GASEnvironment>::GASPrototype
+template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                         const GASFunctionRef &);
+
+// FUNCTION: 0x009A3FA0
+GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASTextFormatCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTextFormatProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_TextFormat, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
+    return ctor;
+}

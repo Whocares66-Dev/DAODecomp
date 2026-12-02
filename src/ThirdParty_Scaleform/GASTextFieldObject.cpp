@@ -1,4 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRefCount.h"
+
+class GFxASCharacter;
+template <> __forceinline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
+
 #include "gfx/GFxText.h"
 #include "gfx/Text/GFxTextDocView.h"
 
@@ -18,3 +23,11 @@ GASTextFieldObject::~GASTextFieldObject()
 {
     delete pIMECompositionStringStyles;
 }
+
+template <> __forceinline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
+{
+    CheckProxy();
+    return GPtr<GFxASCharacter>(pObject);
+}
+
+// FUNCTION: 0x00929820 GASTextFieldObject::GetASCharacter

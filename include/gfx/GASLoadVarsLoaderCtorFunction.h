@@ -15,8 +15,9 @@
 class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009BD150
     explicit GASLoadVarsLoaderCtorFunction(GASStringContext *context); // 0x009BC8C0
-    virtual GASObject *CreateNewObject(GASStringContext *) const;      // slot 12, 0x009BD0A0
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const;    // slot 12, 0x009BD0A0
 };
 
 typedef char GASLoadVarsLoaderCtorFunction_size_check[sizeof(GASLoadVarsLoaderCtorFunction) == 0x34 ? 1 : -1];

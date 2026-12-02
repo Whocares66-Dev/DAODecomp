@@ -38,7 +38,11 @@ class GASMovieClipLoader : public GASObject
     {
         GUNUSED(scArg);
     }
-    GASMovieClipLoader(GASEnvironment *penv);
+    GASMovieClipLoader(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
+    GASMovieClipLoader(GASEnvironment *penv); // 0x009BBCD0
 
     ObjectType GetObjectType() const
     {
@@ -68,6 +72,7 @@ class GASMovieClipLoaderProto : public GASPrototype<GASMovieClipLoader>
 class GASMovieClipLoaderCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009BC050
     GASMovieClipLoaderCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

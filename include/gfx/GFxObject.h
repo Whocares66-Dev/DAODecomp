@@ -296,11 +296,11 @@ class GASObjectInterface
     void Set__constructor__(GASStringContext *scArg,
                             const GASFunctionRef &ctorFuncArg); // 0x009317B0
 
-    virtual GASFunctionRef Get__constructor__(GASStringContext *scArg)
+    virtual GASFunctionRef Get__constructor__(GASStringContext *scArg) // 0x009203E0
     {
         GASValue valVar;
         if (GetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin___constructor__), &valVar))
-            return valVar.ToFunction();
+            return valVar.ToFunction(0);
         return 0;
     }
 
@@ -500,6 +500,7 @@ class GASCFunctionObject : public GASFunctionObject
 
   public:
     GASCFunctionObject(GASStringContext *psc = 0);                                                  // 0x00981860
+    GASCFunctionObject(GASEnvironment *penv); // the same code as the GASStringContext one (0x00981860)
     GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw(); // 0x00981890
     GASCFunctionObject(GASCFunctionPtr func);                                                       // 0x00981920
     virtual ~GASCFunctionObject();
@@ -610,6 +611,8 @@ class GASFunctionCtorFunction : public GASCFunctionObject
 {
   public:
     GASFunctionCtorFunction(GASStringContext *psc); // 0x009825B0
+
+    static void GlobalCtor(const GASFnCall &fn); // 0x00982560
 
     virtual GASObject *CreateNewObject(GASEnvironment *) const
     {

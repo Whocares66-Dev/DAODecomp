@@ -1,74 +1,26 @@
 #pragma once
-#include "GRefCountBase.h"
+// The style sheet loading task of the movie root's load queue (StyleSheet.load).
+#include "gfx/GFxTaskManager.h"
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxString.h"
 
-#include <windows.h>
-
-struct GFxString16;
-struct Ref;
-struct Data;
-
-struct GFxRCObj;
-
-struct GFxRCVt
-{
-    void(__thiscall *addref)(GFxRCObj *) throw();
-    void(__fastcall *second)(GFxRCObj *, int) throw();
-};
-
-struct GFxRCObj
-{
-    int unk0, unk4;
-    GFxRCVt *vt;
-};
-
-struct GFxRCInner
-{
-    int unk0, unk4;
-    long refs;
-};
-
-struct GFxString16
-{
-    unsigned char flag;
-    int a, b, c;
-};
-
-class GFxTask : public GRefCountBase<GFxTask>
-{
-  public:
-    volatile int unk10;
-    volatile int unk14;
-    virtual ~GFxTask() throw();
-    virtual void FUN_009524F0() = 0;
-    virtual void vf08();
-    GFxTask() throw() : unk10(0x20001)
-    {
-        unk14 = 0;
-        SetRefCountMode(1);
-    }
-};
+class GFxLoadStates;
 
 class GFxLoadCSSTask : public GFxTask
 {
   public:
-    GFxLoadCSSTask(GFxRCObj *a, GFxRCInner **b, GFxRCInner **c, GFxString16 s, GFxRCObj *volatile d) throw();
-    virtual ~GFxLoadCSSTask() throw();
-    virtual void FUN_009524F0();
-    union {
-        GFxRCObj *p18;
-        Data *unk18;
-    };
-    union {
-        GFxRCInner *p1C;
-        Ref *unk1C;
-    };
-    union {
-        GFxRCInner *p20;
-        Ref *unk20;
-    };
-    union {
-        GFxRCObj *p24;
-        void **unk24;
-    };
-    volatile LONG unk28;
+    GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
+                   GFxLoadQueueEntry::LoadHolder cssHolder); // 0x0094F900
+
+    virtual void Execute(); // 0x009524F0
+
+    bool IsDone() const; // 0x0094FA40 (the same code as GFxLoadXMLTask::IsDone)
+
+  private:
+    // Layout from the constructor 0x0094F900 (0x2C bytes; the destructor is the XML task's, 0x0094F9B0).
+    GPtr<GFxLoadStates> pLoadStates;    // +0x18
+    GFxString Level0Path;               // +0x1C
+    GFxString Url;                      // +0x20
+    GPtr<GRefCountBaseImpl> pCSSLoader; // +0x24, a GFxASCSSFileLoader
+    volatile UInt32 Done;               // +0x28
 };

@@ -130,7 +130,8 @@ Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt 
 template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
 // FUNCTION: 0x0095F1A0
-template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadBounds(UInt start)
+template <>
+inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadBounds(UInt start)
 {
     SInt value;
     pos = start;
@@ -176,4 +177,43 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::GetBounds(GR
     bounds->Top = values[1];
     bounds->Right = values[2];
     bounds->Bottom = values[3];
+}
+
+template <>
+inline __declspec(noinline) GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::GlyphReader(
+    const GPodBVector<UByte, 12> *c)
+    : pContainer(c)
+{
+}
+
+// The same code as the contiguous reader's GetBounds (0x0095F310); the linker
+// keeps one copy.
+template <>
+inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::GetBounds(GRectF *bounds) const
+{
+    Float values[4];
+    values[0] = Float(x1);
+    values[1] = Float(y1);
+    values[2] = Float(x2);
+    values[3] = Float(y2);
+    bounds->Left = values[0];
+    bounds->Top = values[1];
+    bounds->Right = values[2];
+    bounds->Bottom = values[3];
+}
+
+// NONMATCHING: 19 bytes differ; the three zero stores come after the container load and use eax instead of edx
+// FUNCTION: 0x00960960
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
+{
+    GlyphReader reader(pContainer);
+    UInt pos = GlyphTableOffset + glyphIndex * 8;
+    UInt start = Decoder.ReadUInt32fixlen(pos + 4);
+    reader.ReadBounds(start);
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        reader.x1 = reader.y1 = reader.y2 = 0;
+        reader.x2 = ReadUInt16(pos + 2);
+    }
+    reader.GetBounds(prect);
 }

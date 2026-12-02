@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
 template <> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
 template <>
@@ -120,6 +121,21 @@ void GASLoadVarsProto::ToString(const GASFnCall &fn)
     fn.Result->SetString(fn.Env->CreateString(encoded));
 }
 
+// FUNCTION: 0x009BCC40
+void GASLoadVarsProto::DefaultOnData(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    GFxString source = fn.Arg(0).ToString(fn.Env).ToCStr();
+    object->NotifyOnLoad(fn.Env, LoadVariables(fn.Env, object, fn.Arg(0).ToString(fn.Env).ToCStr()));
+}
+
+// FUNCTION: 0x009BD0A0
+GASObject *GASLoadVarsLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASLoadVarsObject(penv);
+}
+
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASLoadVarsObject>(context, prototype, constructor)
@@ -132,3 +148,6 @@ GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototy
 
 // FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BC470 GASPrototype<GASLoadVarsObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

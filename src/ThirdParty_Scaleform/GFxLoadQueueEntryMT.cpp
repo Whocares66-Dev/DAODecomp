@@ -1,35 +1,19 @@
-#include "GFxLoadQueueEntryMT.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxPlayerImpl.h"
 
-// From src/ThirdParty_Scaleform/0x0094D3D0_FUN_0094D3D0.cpp
 // FUNCTION: 0x0094D3D0
-GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(LoadRequest *entry, GFxMovieRoot *movie) throw()
+GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
 {
-    unk4 = 0;
-    unk8 = 0;
-    root = movie;
-    request = entry;
+    pNext = 0;
+    pPrev = 0;
+    pMovieRoot = pmovieRoot;
+    pQueueEntry = pqueueEntry;
 }
 
-// From src/ThirdParty_Scaleform/0x00953A10_FUN_00953A10.cpp
 // FUNCTION: 0x00953A10
-GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT() throw()
+GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT()
 {
-    EntryData *ptr = unk10;
-    if (ptr)
-    {
-        ptr->Cleanup();
-        GMemory::Free(ptr);
-    }
+    delete pQueueEntry;
 }
 
-// From src/ThirdParty_Scaleform/0x009552A0_FUN_009552A0.cpp
-// FUNCTION: 0x009552A0
-GFxLoadQueueEntryMT *GFxLoadQueueEntryMT::vfunction1(unsigned char flags)
-{
-    this->GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT();
-    if (flags & 1)
-    {
-        GMemory::Free(this);
-    }
-    return this;
-}
+// FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'

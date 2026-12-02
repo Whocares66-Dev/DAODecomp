@@ -330,6 +330,7 @@ void ConstructLineBufferGeometry(void *storage)
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x009AF8E0
 bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &contextArg, const GRenderer::Matrix &matArg, const GRectF &rectArg,
                                  GRenderer::SubmitMaskMode maskModeArg)
 {

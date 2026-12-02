@@ -20,6 +20,10 @@ class GASBooleanObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASBooleanObject(GASStringContext *psc, GASObject *pprototype) : GASObject(), Value(0)
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASBooleanObject(GASEnvironment *penv);
     GASBooleanObject(GASEnvironment *penv, bool val);
     virtual const char *GetTextValue(GASEnvironment *penv = 0) const;

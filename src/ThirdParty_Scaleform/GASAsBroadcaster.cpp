@@ -149,6 +149,8 @@ bool GASAsBroadcaster::Initialize(GASStringContext *psc, GASObjectInterface *pob
 
 // FUNCTION: 0x009A4A70 GASAsBroadcaster::GetObjectType
 
+// FUNCTION: 0x009A4A90 GASAsBroadcaster::~GASAsBroadcaster
+
 // FUNCTION: 0x009A4B00
 GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
 {

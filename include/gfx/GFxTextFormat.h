@@ -19,7 +19,8 @@ class GASTextFormatObject : public GASObject
     {
         GUNUSED(scArg);
     }
-    GASTextFormatObject(GASEnvironment *penv);
+    GASTextFormatObject(GASStringContext *psc, GASObject *pprototype); // 0x009A2B70
+    GASTextFormatObject(GASEnvironment *penv);                         // 0x009A2CC0
 
     ObjectType GetObjectType() const
     {
@@ -44,6 +45,7 @@ class GASTextFormatProto : public GASPrototype<GASTextFormatObject>
 class GASTextFormatCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009A3FA0
     GASTextFormatCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

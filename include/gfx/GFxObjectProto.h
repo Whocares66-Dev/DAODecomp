@@ -40,14 +40,14 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
                                   GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
     }
 
+    // The base class constructor takes the prototype (exe: 0x009A39E0 calls GASTextFormatObject(psc, pprototype)
+    // 0x009A2B70, then no Set__proto__).
     GASPrototype(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
-        : BaseClass(psc), pInterfaces(0)
+        : BaseClass(psc, pprototype), pInterfaces(0)
     {
         SetConstructor(psc, constructor);
         Constructor->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), GASValue(this),
                                   GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
-
-        BaseClass::Set__proto__(psc, pprototype);
     }
 
     GASPrototype(GASStringContext *psc, GASObject *pprototype) : BaseClass(psc), pInterfaces(0)
@@ -160,7 +160,7 @@ class GASObjectProto : public GASPrototype<GASObject>
     GASObjectProto(GASStringContext *psc, GASObject *pprototype);                                    // 0x0099DD80
     GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor);                        // 0x0099DDC0
 
-    static void GlobalCtor(const GASFnCall &fn);
+    static void GlobalCtor(const GASFnCall &fn); // 0x0099CDA0
     static void AddProperty(const GASFnCall &fn);          // 0x0099AEB0
     static void HasOwnProperty(const GASFnCall &fn);       // 0x0099B010
     static void IsPropertyEnumerable(const GASFnCall &fn); // 0x0099B210

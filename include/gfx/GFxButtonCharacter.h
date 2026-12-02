@@ -23,6 +23,7 @@ class GFxButtonCharacter : public GFxASCharacter
 
     GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent,
                        GFxResourceId id);                    // 0x009700C0
+    ~GFxButtonCharacter(); // 0x00971A30
     void SetScale9Grid(const GFxScale9Grid *gr);             // 0x0096EBF0
     void SwitchState(GFxButtonRecord::MouseState prevState); // 0x00970900
 

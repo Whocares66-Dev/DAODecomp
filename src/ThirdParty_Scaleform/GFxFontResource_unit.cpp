@@ -16,6 +16,9 @@ GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingA
     return imageResVar ? imageResVar->GetImageInfo() : 0;
 }
 
+// FUNCTION: 0x00AD9090 `GFxTextureGlyphData::GetTextureGlyph'::`5'::`dynamic atexit destructor for 'dummyTextureGlyph''
+// FUNCTION: 0x00911600 std::garray<GFxTextureGlyph>::resize_impl
+// FUNCTION: 0x00960000
 const GFxTextureGlyph &GFxTextureGlyphData::GetTextureGlyph(UInt glyphIndexArg) const
 {
     if (glyphIndexArg >= TextureGlyphs.size())
@@ -90,10 +93,15 @@ void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResource
     }
 }
 
+// FUNCTION: 0x009626C0 GFxFontData::SetTextureGlyphData
+// FUNCTION: 0x009626F0 GFxFontData::HasVectorOrRasterGlyphs
+// FUNCTION: 0x0095E350 GFxFont::GetCharRanges
+// FUNCTION: 0x00962660
 GFxFontData::GFxFontData() : GFxFont(), Name(NULL)
 {
 }
 
+// FUNCTION: 0x00962710
 GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontFlagsArg), Name(NULL)
 {
     Name = (char *)GALLOC(gfc_strlen(nameArg) + 1);
@@ -103,6 +111,7 @@ GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontF
     SetHasLayout(1);
 }
 
+// FUNCTION: 0x009627C0
 GFxFontData::~GFxFontData()
 {
     Glyphs.resize(0);
@@ -459,6 +468,7 @@ void GFxFontData::ReadCodeTable(GFxStream *inArg)
     }
 }
 
+// FUNCTION: 0x00962840
 int GFxFontData::GetGlyphIndex(UInt16 codeArg)
 {
     UInt16 glyphIndexVar;
@@ -469,11 +479,15 @@ int GFxFontData::GetGlyphIndex(UInt16 codeArg)
     return -1;
 }
 
+// FUNCTION: 0x0095E3A0
 GFxShapeBase *GFxFontData::GetGlyphShape(UInt indexArg, UInt)
 {
     if (indexArg < Glyphs.size())
     {
-        return Glyphs[indexArg].GetPtr();
+        GFxShapeBase *shapeVar = Glyphs[indexArg];
+        if (shapeVar)
+            shapeVar->AddRef();
+        return shapeVar;
     }
     else
     {
@@ -514,6 +528,7 @@ Float GFxFontData::GetAdvance(UInt glyphIndexArg) const
     }
 }
 
+// FUNCTION: 0x0095E410
 Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const
 {
     if (glyphIndexArg == (UInt)-1)
@@ -529,6 +544,7 @@ Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const
     return GetAdvance(glyphIndexArg);
 }
 
+// FUNCTION: 0x0095E470
 Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
 {
 
@@ -548,11 +564,8 @@ Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
     }
 }
 
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
-GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
+// FUNCTION: 0x0095E4C0
+GRectF &GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF *rectArg) const
 {
     if (glyphIndexArg == (UInt)-1)
     {
@@ -562,23 +575,22 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
     }
     else if (glyphIndexArg < AdvanceTable.size())
     {
-        GASSERT(glyphIndexArg != (UInt)-1 );
-        const AdvanceEntry& eVar = AdvanceTable[glyphIndexArg];
-        Float wVar = Float(eVar.Width)/20.f;
+        GASSERT(glyphIndexArg != (UInt)-1);
+        const AdvanceEntry &eVar = AdvanceTable[glyphIndexArg];
+        Float wVar = Float(eVar.Width) / 20.f;
         if (wVar == 0)
-        wVar = eVar.Advance;
-        Float hVar = Float(eVar.Height)/20.f;
-        rectArg->Left = Float(eVar.Left)/20.f;
-        rectArg->Top = Float(eVar.Top)/20.f;
+            wVar = eVar.Advance;
+        Float hVar = Float(eVar.Height) / 20.f;
+        rectArg->Left = Float(eVar.Left) / 20.f;
+        rectArg->Top = Float(eVar.Top) / 20.f;
         rectArg->SetWidth(wVar);
         rectArg->SetHeight(hVar);
     }
     else
     {
 
-        GFC_DEBUG_ERROR3((AdvanceTable.size() != 0),
-        "Glyph index %d exceeds advance table (size = %d), font = %s",
-        glyphIndexArg, (int)AdvanceTable.size(), GetName());
+        GFC_DEBUG_ERROR3((AdvanceTable.size() != 0), "Glyph index %d exceeds advance table (size = %d), font = %s",
+                         glyphIndexArg, (int)AdvanceTable.size(), GetName());
 
         rectArg->Left = rectArg->Top = 0;
         rectArg->SetWidth(0);
@@ -586,7 +598,7 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
 
         if (glyphIndexArg < Glyphs.size())
         {
-            GFxShapeCharacterDef* sVar = Glyphs[glyphIndexArg];
+            GFxShapeBase *sVar = Glyphs[glyphIndexArg];
             if (sVar)
             {
                 GRectF boundsVar;
@@ -607,8 +619,8 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
     }
     return *rectArg;
 }
-#endif
 
+// FUNCTION: 0x009638E0
 Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
 {
     Float adjustmentVar;

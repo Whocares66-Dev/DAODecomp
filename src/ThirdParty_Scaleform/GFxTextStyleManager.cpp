@@ -513,10 +513,19 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA820(GTL::garray<GFxT
 // FUNCTION: 0x009AA970 std::ghash_set::clear
 template void GFxTextStyleManager::StyleHash::container::clear();
 
+// FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
+template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
+
 // FUNCTION: 0x009ABC50
 GFxTextStyleManager::~GFxTextStyleManager()
 {
     ClearStyles();
+}
+
+// The same code as every other return-this function; the linker keeps one copy.
+const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
+{
+    return Styles;
 }
 
 // FUNCTION: 0x009AC050

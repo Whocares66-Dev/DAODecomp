@@ -25,6 +25,11 @@ class GASLoadVarsObject : public GASObject
         GUNUSED(scArg);
         CommonInit();
     }
+    GASLoadVarsObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+        CommonInit();
+    }
 
   public:
     GASLoadVarsObject(GASEnvironment *penv);

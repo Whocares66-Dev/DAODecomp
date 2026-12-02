@@ -3,6 +3,7 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 
+// FUNCTION: 0x0099B5D0
 GASObjectInterface::GASObjectInterface()
 {
 }
@@ -240,6 +241,19 @@ bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inc
     return false;
 }
 
+// FUNCTION: 0x0099CD30
+bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    MemberHash::iterator it;
+    it = Members.find_CaseCheck(name, psc->IsCaseSensitive());
+    if (it == Members.end())
+        return false;
+    if (it->second.GetMemberFlags().GetDontDelete())
+        return false;
+    Members.remove(name);
+    return true;
+}
+
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
@@ -272,6 +286,9 @@ GASObject::GASObject(GASEnvironment *penv) : pWatchpoints(0), ArePropertiesSet(f
 }
 
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
+
+// FUNCTION: 0x0099C960 GASStringHash<GASObject::Watchpoint>::find_CaseInsensitive
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseInsensitive(const GASString &);
 
 // Sets a raw member property on GASObject, handling special __proto__,
 // __resolve, and _listeners properties.
@@ -335,6 +352,12 @@ bool GASObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const
         Members.set(name, GASMember(*pval, flags));
     }
     return true;
+}
+
+// FUNCTION: 0x0099D240
+bool GASObject::FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember)
+{
+    return Members.get_CaseCheck(name, pmember, psc->IsCaseSensitive());
 }
 
 // FUNCTION: 0x0099D290

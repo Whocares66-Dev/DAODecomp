@@ -85,6 +85,22 @@ class GFxEditTextCharacter : public GASTextField
         CSSHolderPtr() : pObject(NULL), Owner(true)
         {
         }
+        // Inlined into ~GFxEditTextCharacter (0x0092E220); the holder is deleted
+        // out of line.
+        ~CSSHolderPtr()
+        {
+            if (pObject)
+            {
+                if (Owner)
+                {
+                    Owner = false;
+                    Delete(pObject);
+                }
+                pObject = NULL;
+            }
+            Owner = false;
+        }
+        static void Delete(CSSHolder *p); // 0x00928AD0
         CSSHolderPtr &operator=(CSSHolder *p)
         {
             if (pObject != p)
@@ -358,6 +374,9 @@ class GFxEditTextCharacter : public GASTextField
     virtual void OnEventLoad();                                                                  // 0x0092D800
     virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                                 // 0x0092DDF0
     virtual bool OnCharEvent(UInt32 wcharCode);                                                  // 0x0092DF90
+    // Queued by OnKeyEvent/OnCharEvent; params: 0 key down, 1 key up (then the key code with the
+    // special-key state << 16) or 2 char (then the character).
+    static void KeyProcessing(const GASFnCall &fn); // 0x0092B280
     virtual void PropagateMouseEvent(const GFxEventId &id);                                      // 0x0092D8C0
     virtual bool SetStandardMember(StandardMember member, const GASValue &val, bool opcodeFlag); // 0x0092B910
     using GFxASCharacter::GetMember;

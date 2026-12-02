@@ -313,7 +313,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
 {
     FontKey key(pfontName, matchFontFlags);
     GFxFontHandle *pfontHandle = 0;
-    GFxFontManagerStates *pstates = reinterpret_cast<GFxFontManagerStates *>(pSharedState);
+    GFxFontManagerStates *pstates = pFontStates;
     GFxFontLib *pfontLib = static_cast<GFxFontLib *>(pstates->unk14);
     GFxFontProvider *pfontProvider = static_cast<GFxFontProvider *>(pstates->unk1C);
     GFxFontMap *pfontMap = static_cast<GFxFontMap *>(pstates->unk18);
@@ -323,10 +323,10 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
     GFxMovieDefImpl::SearchInfo *presSearchInfo = 0;
     bool secondLoop = false;
 
-    if (pUnk30 && GFxString::CompareNoCase(static_cast<GFxFontHandle *>(pUnk30)->GetFontName(), pfontName) == 0)
+    if (pUnk30 && GFxString::CompareNoCase(pUnk30->GetFontName(), pfontName) == 0)
     {
-        static_cast<GFxFontHandle *>(pUnk30)->AddRef();
-        return static_cast<GFxFontHandle *>(pUnk30);
+        pUnk30->AddRef();
+        return pUnk30;
     }
 
     for (;;)
@@ -348,8 +348,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         }
 
         GFxFontResource *pfont = pDefImpl ? pDefImpl->GetFontResource(pfontName, matchFontFlags, presSearchInfo) : 0;
-        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags,
-                            reinterpret_cast<GFxFontManagerStates *>(pSharedState)->unk14 != 0, resSearchInfo);
+        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->unk14 != 0, resSearchInfo);
 
         if (pfont && ((((UByte) ~(pfont->GetFont()->GetFontFlags() >> 6)) & 1) != 0))
         {
@@ -420,8 +419,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
             if (!pfontHandle && pfontLib)
             {
                 GFxFontLib::FontResult fr;
-                if (pfontLib->FindFont(&fr, plookupFontName, lookupFlags, pDefImpl,
-                                       reinterpret_cast<GFxFontManagerStates *>(pSharedState)))
+                if (pfontLib->FindFont(&fr, plookupFontName, lookupFlags, pDefImpl, pFontStates))
                 {
                     pfontHandle =
                         new GFxFontHandle(psearchInfo ? 0 : this, fr.GetFontResource(), pfontName, 0, fr.GetMovieDef());
@@ -478,8 +476,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         {
             GFxFontLib::FontResult fr;
             lookupFlags &= ~GFxFont::FF_DeviceFont;
-            if (pfontLib->FindFont(&fr, plookupFontName, lookupFlags, pDefImpl,
-                                   reinterpret_cast<GFxFontManagerStates *>(pSharedState)))
+            if (pfontLib->FindFont(&fr, plookupFontName, lookupFlags, pDefImpl, pFontStates))
             {
                 pfontHandle = new GFxFontHandle(psearchInfo ? 0 : this, fr.GetFontResource(), pfontName,
                                                 GFxFont::FF_DeviceFont, fr.GetMovieDef());

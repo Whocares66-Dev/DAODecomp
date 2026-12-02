@@ -140,6 +140,22 @@ void GFxFontCompactor::normalizeLastContour()
 
 // Appends a quadratic Bezier segment to the current glyph contour, collapsing
 // nearly collinear curves to LineTo.
+// FUNCTION: 0x009D9F10
+void GFxFontCompactor::LineTo(SInt16 x, SInt16 y)
+{
+    VertexType v;
+    if (TmpContours.last().DataSize)
+    {
+        v = TmpVertices.last();
+        if (x == (v.x >> 1) && y == v.y)
+            return;
+    }
+    v.x = SInt16(x << 1);
+    v.y = y;
+    TmpVertices.add(v);
+    TmpContours.last().DataSize++;
+}
+
 // FUNCTION: 0x009D9FD0
 void GFxFontCompactor::QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay)
 {
@@ -165,6 +181,12 @@ void GFxFontCompactor::QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay)
     TmpVertices.add(t);
     TmpContours.last().DataSize += 2;
 }
+
+// The contour and glyph key hashes have the same layout; the linker keeps
+// one add for both.
+// FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
+template void GFxFontCompactor::ContourHashType::add<GFxFontCompactor::ContourKeyType>(
+    const GFxFontCompactor::ContourKeyType &, size_t);
 
 // FUNCTION: 0x009DA7E0
 void GFxFontCompactor::EndGlyph(bool mergeContours)

@@ -9,6 +9,11 @@ template <class Char> struct GFxCSSValue
     int Type;
     const Char *pData;
     UPInt Length;
+
+    // A new token is kind 11 with no text (garray resize 0x009A9BA0).
+    GFxCSSValue() : Type(11), pData(0), Length(0)
+    {
+    }
 };
 
 template <class Char> class GFxTextStyleParserHandler

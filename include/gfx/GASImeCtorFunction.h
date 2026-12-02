@@ -20,6 +20,8 @@ class GASImeCtorFunction : public GASCFunctionObject
   public:
     GASImeCtorFunction(GASStringContext *psc); // 0x009CAB10
 
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CB160
+
     virtual void *vf14_009BD510(void *arg); // slot 14, 0x009BD510
 
     // Natives from the library:
@@ -28,6 +30,9 @@ class GASImeCtorFunction : public GASCFunctionObject
     static void setConversionMode(const GASFnCall &fn);    // 0x009CADE0
     static void setEnabled(const GASFnCall &fn);           // 0x009CAE90
     static void getEnabled(const GASFnCall &fn);           // 0x009CAF10
+
+    static const GASNameFunction StaticFunctionTable[]; // 0x00B549F0
+    static const GASNameNumber ConversionModes[];       // 0x00B549A8
 };
 
 typedef char GASImeCtorFunction_size_check[sizeof(GASImeCtorFunction) == 0x34 ? 1 : -1];

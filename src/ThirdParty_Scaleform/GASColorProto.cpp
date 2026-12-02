@@ -160,3 +160,10 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
         object = *new GASColorObject(fn.Env, target);
     fn.Result->SetAsObject(object);
 }
+
+// FUNCTION: 0x009BA680
+GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
+{
+    pCharacter = character;
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Color));
+}

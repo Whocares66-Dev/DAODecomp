@@ -32,6 +32,9 @@ GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot *pmovieRoot, const GFxStri
         UrlStrGfx = GFx_MakeGfxUrl(Url);
 }
 
+// FUNCTION: 0x0094F640 GFxMoviePreloadTask::~GFxMoviePreloadTask
+// FUNCTION: 0x0094F6C0 GFxMoviePreloadTask::`scalar deleting destructor'
+
 // FUNCTION: 0x0094F6E0
 bool GFxMoviePreloadTask::IsDone() const
 {

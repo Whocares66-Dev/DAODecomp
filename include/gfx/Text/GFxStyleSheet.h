@@ -39,6 +39,7 @@ class GFxTextStyleManager
 
     ~GFxTextStyleManager();
     void ClearStyles();
+    void ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len = GFC_MAX_UPINT); // 0x009ABE90
 
     const GFxTextStyle *GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len = GFC_MAX_UPINT) const;
     const GFxTextStyle *GetStyle(GFxTextStyleKey::KeyType type, const wchar_t *name, UPInt len = GFC_MAX_UPINT) const;
@@ -47,6 +48,8 @@ class GFxTextStyleManager
 
     bool ParseCSS(const char *buffer, UPInt len);    // 0x009AC050
     bool ParseCSS(const wchar_t *buffer, UPInt len); // 0x009AC060
+
+    const StyleHash &GetStyles() const; // out of line: getStyleNames (0x009ADD70) calls it
 
   protected:
     StyleHash Styles;

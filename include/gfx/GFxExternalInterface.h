@@ -23,6 +23,10 @@ class GASExternalInterface : public GASObject
     GASExternalInterface(GASStringContext *)
     {
     }
+    GASExternalInterface(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASExternalInterface(GASEnvironment *penv);
@@ -47,6 +51,8 @@ class GASExternalInterfaceCtorFunction : public GASCFunctionObject
 
   public:
     GASExternalInterfaceCtorFunction(GASStringContext *psc);
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CBBF0
 
     bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
 

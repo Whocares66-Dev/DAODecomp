@@ -21,6 +21,21 @@ GFxGlyphSlotQueue::GFxGlyphSlotQueue()
 {
 }
 
+// FUNCTION: 0x009DFD10
+GFxGlyphRasterCache::GFxGlyphRasterCache()
+    : TextureWidth(0), TextureHeight(0), MaxNumTextures(0), MaxSlotHeight(0), SlotPadding(0), ScaleU(0), ScaleV(0),
+      TexUpdPacker(0, 0), ScanlineFilter(0.5f, 2.0f / 9.0f, 1.0f / 19.0f)
+{
+    for (UInt iVar = 0; iVar < TexturePoolSize; ++iVar)
+    {
+        Textures[iVar].pTexture = 0;
+        Textures[iVar].NumGlyphsToUpdate = 0;
+    }
+}
+
+// FUNCTION: 0x009DCF50 GFxGlyphRasterCache::TextureEventHandler::Recreate
+// FUNCTION: 0x009E0190 GFxGlyphRasterCache::TextureEventHandler::OnChange
+
 // FUNCTION: 0x009DD630
 void GFxGlyphSlotQueue::RemoveAll()
 {
@@ -1382,4 +1397,5 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
 #endif
 
 // FUNCTION: 0x009DDEF0 GFx_RecursiveBlur<GFxImgBlurWrapperX,GPodVector<float>,GPodVector<unsigned char>>
+// FUNCTION: 0x009DE520 GFx_RecursiveBlur<GFxImgBlurWrapperY,GPodVector<float>,GPodVector<unsigned char>>
 // FUNCTION: 0x009DEB40 std::ghash_set<GFxGlyphParam,GFxGlyphNode *>::remove_alt

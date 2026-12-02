@@ -200,6 +200,27 @@ bool GFxASCharacter::FindMember(GASStringContext *psc, const GASString &name, GA
     return false;
 }
 
+// FUNCTION: 0x0097F0C0
+bool GFxASCharacter::HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (member != M_InvalidMember && member <= M_SharedPropertyEnd)
+        {
+            if ((1 << member) & GetStandardMemberBitMask())
+                return true;
+        }
+    }
+    GASObject *object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        return static_cast<GASObjectInterface *>(object)->HasMember(psc, name, inclPrototypes);
+    }
+    return false;
+}
+
 // FUNCTION: 0x0097BCF0
 void GFxASCharacter::Set__proto__(GASStringContext *psc, GASObject *prototype)
 {
@@ -617,4 +638,21 @@ template void EventHandlersHash::container::add<
 bool GFxASCharacter::GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val)
 {
     return GetMember(penv, name.ToString(penv), val);
+}
+
+// FUNCTION: 0x0097F850
+GFxASCharacter::~GFxASCharacter()
+{
+    if (pNameHandle)
+        pNameHandle->ReleaseCharacter();
+    if (pGeomData)
+        delete pGeomData;
+}
+
+// FUNCTION: 0x0097FA10
+void GFxASCharacter::CloneInternalData(const GFxASCharacter *src)
+{
+    if (src->pGeomData)
+        SetGeomData(*src->pGeomData);
+    EventHandlers = src->EventHandlers;
 }

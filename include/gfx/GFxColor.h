@@ -22,6 +22,10 @@ class GASColorObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASColorObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASColorObject(GASEnvironment *env, GFxASCharacter *character); // 0x009BA680

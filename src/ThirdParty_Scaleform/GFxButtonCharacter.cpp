@@ -44,6 +44,7 @@ void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
         PropagateScale9GridExists();
 }
 
+// NONMATCHING: 4 bytes differ; the [esp+0x30] load is scheduled before the [esp+0x28] load (exe: after)
 // FUNCTION: 0x009700C0
 GFxButtonCharacter::GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl,
                                        GFxASCharacter *parent, GFxResourceId id)
@@ -183,6 +184,12 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
     return false;
 }
 
+// FUNCTION: 0x00971A30
+GFxButtonCharacter::~GFxButtonCharacter()
+{
+    delete pScale9Grid;
+}
+
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
 bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
@@ -282,4 +289,36 @@ bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
         }
     }
     return handled;
+}
+
+// FUNCTION: 0x00970C60
+bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) const
+{
+    if (IsHitTestDisableFlagSet())
+        return false;
+    if ((hitTestMask & HitTest_IgnoreInvisible) && !GetVisible())
+        return false;
+    if (!DoesScale9GridExist())
+    {
+        if (!GetBounds(Matrix()).Contains(pt))
+            return false;
+        if (!(hitTestMask & HitTest_TestShape))
+            return true;
+    }
+    for (UPInt i = 0; i < pDef->ButtonRecords.size(); i++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if (rec.CharacterId == GFxResourceId::InvalidId || !(rec.Flags & GFxButtonRecord::Flag_HitTest))
+            continue;
+        GFxCharacter *ch = RecordCharacter[i];
+        if (ch && (!(hitTestMask & HitTest_IgnoreInvisible) || ch->GetVisible()))
+        {
+            Matrix m = ch->GetMatrix();
+            GPointF a;
+            m.TransformByInverse(&a, pt);
+            if (ch->PointTestLocal(a, hitTestMask))
+                return true;
+        }
+    }
+    return false;
 }

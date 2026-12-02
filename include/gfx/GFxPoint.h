@@ -31,9 +31,13 @@ class GASPointObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASPointObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
-    GASPointObject(GASEnvironment *penv);
+    GASPointObject(GASEnvironment *penv); // 0x009C7060
     GASPointObject(GASEnvironment *penv, GASPointObject *po);
 
     virtual ObjectType GetObjectType() const
@@ -41,8 +45,8 @@ class GASPointObject : public GASObject
         return Object_Point;
     }
 
-    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]);
-    void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]);
+    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]); // 0x009C6730
+    void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]); // 0x009C6770
     void GetProperties(GASEnvironment *penv, GASPoint &pt);
     void SetProperties(GASEnvironment *penv, const GASPoint &pt);
 
@@ -79,6 +83,8 @@ class GASPointCtorFunction : public GASCFunctionObject
 
   public:
     GASPointCtorFunction(GASStringContext *psc); // 0x009C7BB0
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C7C90
 };
 
 void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxPoint_NumProperties]);

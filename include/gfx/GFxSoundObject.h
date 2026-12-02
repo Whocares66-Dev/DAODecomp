@@ -13,16 +13,16 @@ class GASSoundObject : public GASObject
     GASSoundObject(GASStringContext *) : SoundId(0)
     {
     }
+    GASSoundObject(GASStringContext *psc, GASObject *pprototype) : SoundId(0)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GFxString Sound;
     int SoundId;
 
-    GASSoundObject(GASEnvironment *envArg) : SoundId(0)
-    {
-        GASStringContext *scVar = envArg->GetSC();
-        Set__proto__(scVar, envArg->GetPrototype(GASBuiltin_Sound));
-    }
+    GASSoundObject(GASEnvironment *penv); // 0x009B9A00; destructor implicit, 0x009B9A70
 };
 
 class GASSoundProto : public GASPrototype<GASSoundObject>

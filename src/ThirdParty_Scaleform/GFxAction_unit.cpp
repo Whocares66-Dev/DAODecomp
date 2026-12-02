@@ -979,6 +979,8 @@ static void GAS_GlobalIsFinite(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
+// FUNCTION: 0x009343E0
 static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 {
     UInt versionVar = fnArg.Env->GetVersion();
@@ -1000,7 +1002,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
     }
     else if (arg1Var.IsObject())
     {
-        GASObject *_propsVar = fnArg.Arg(1).ToObject();
+        GASObject *_propsVar = fnArg.Arg(1).ToObject(fnArg.Env);
         if (_propsVar == NULL)
         {
             GASSERT(fnArg.Arg(1).GetType() == GASValue::NULLTYPE);
@@ -1036,6 +1038,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
             {
             }
 
+            // FUNCTION: 0x00930980
             virtual void Visit(const GASString &nameArg, const GASValue &, UByte flagsArg)
             {
                 GASPropFlags flVar(flagsArg);
@@ -1451,6 +1454,7 @@ GASObject *GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject *pare
     return arentVar;
 }
 
+// FUNCTION: 0x0093A640 GASGlobalObject::GetMember
 inline bool GASGlobalObject::GetMember(GASEnvironment *envArg, const GASString &nameArg, GASValue *valArg)
 {
     if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))
@@ -1466,6 +1470,7 @@ inline bool GASGlobalObject::GetMember(GASEnvironment *envArg, const GASString &
     }
     return GASObject::GetMember(envArg, nameArg, valArg);
 }
+// FUNCTION: 0x0093A6A0 GASGlobalObject::SetMember
 inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
                                        const GASPropFlags &flagsArg)
 {
@@ -1514,7 +1519,6 @@ void FUN_00932500(const GASFnCall &);
 void FUN_00933190(const GASFnCall &);
 void FUN_009330D0(const GASFnCall &);
 void FUN_00933150(const GASFnCall &);
-void FUN_009343E0(const GASFnCall &);
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
@@ -1551,7 +1555,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Function), GASValue(functionCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_MovieClip), GASValue(movieCtor));
-    pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(FUN_009343E0));
+    pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(GAS_GlobalASSetPropFlags));
     pGlobal->SetConstMemberRaw(&sc, "ASnative", GASValue(GAS_GlobalASnative));
     GPtr<GASObject> math = *GFxAction_CreateMathGlobalObject(&sc);
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Math), math.GetPtr());
@@ -1615,6 +1619,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->VisitMembers(&sc, &visitor, GASObjectInterface::VisitMember_DontEnum);
 }
 
+// FUNCTION: 0x00939530
 GASGlobalContext::~GASGlobalContext()
 {
 }
@@ -1652,6 +1657,49 @@ GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInte
                     if (fVar->GetMemberRaw(scArg, GetBuiltin(GASBuiltin_prototype), &rotoValVar))
                     {
                         if (rotoValVar.IsObject() && rotoValVar.ToObject() == objVar)
+                            return nmVar + ".prototype";
+                    }
+                }
+            }
+        }
+    }
+    return GetBuiltin(GASBuiltin_unknown_);
+}
+
+// FUNCTION: 0x00935D10
+GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterface *iobjArg)
+{
+    if (iobjArg)
+    {
+        GASObject *objVar;
+        if (iobjArg->IsASCharacter())
+            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
+        else
+            objVar = static_cast<GASObject *>(iobjArg);
+
+        GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
+
+        for (; itVar != pGlobal->Members.end(); ++itVar)
+        {
+            const GASString &nmVar = itVar->first;
+            const GASMember &mVar = itVar->second;
+            const GASValue &valVar = mVar.Value;
+            if (objVar->IsFunction())
+            {
+                if (valVar.IsFunction() && valVar.ToFunction(penv).GetObjectPtr() == objVar)
+                    return nmVar;
+            }
+            else
+            {
+                if (valVar.IsObject() && valVar.ToObject(penv) == objVar)
+                    return nmVar;
+                if (valVar.IsFunction())
+                {
+                    GASFunctionRef fVar = valVar.ToFunction(penv);
+                    GASValue rotoValVar;
+                    if (fVar->GetMemberRaw(penv->GetSC(), GetBuiltin(GASBuiltin_prototype), &rotoValVar))
+                    {
+                        if (rotoValVar.IsObject() && rotoValVar.ToObject(penv) == objVar)
                             return nmVar + ".prototype";
                     }
                 }
@@ -1766,6 +1814,12 @@ class GASDoInitAction : public GASDoAction
     }
 };
 
+// FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
+// FUNCTION: 0x00937F50 GASDoAction::Execute
+// FUNCTION: 0x00937FD0 GASDoAction::ExecuteWithPriority
+// FUNCTION: 0x00938050 GASDoInitAction::Execute
+
+// FUNCTION: 0x009380D0
 void GSTDCALL GFx_DoActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfoArg)
 {
     pArg->LogParse("tag %d: DoActionLoader\n", tagInfoArg.TagType);
@@ -1779,6 +1833,7 @@ void GSTDCALL GFx_DoActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfo
     pArg->AddExecuteTag(daVar);
 }
 
+// FUNCTION: 0x00938180
 void GSTDCALL GFx_DoInitActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfoArg)
 {
     GASSERT(tagInfoArg.TagType == GFxTag_DoInitAction);
@@ -4324,6 +4379,7 @@ bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resul
     return false;
 }
 
+// FUNCTION: 0x0093DA90
 bool GASEnvironment::SetVariable(const GASString &varnameArg, const GASValue &valArg,
                                  const GTL::garray<GASWithStackEntry> *withStackArg, bool doDisplayErrorsArg)
 {
@@ -5529,6 +5585,10 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00910170 GFxLoadProcess::GetStream
 // FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 // FUNCTION: 0x0092FD00 GFxActionLogger::IsVerboseActionErrors
+// FUNCTION: 0x00934E10 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::clear
+// FUNCTION: 0x009356C0 std::garray_base<GASWithStackEntry,std::garray<GASWithStackEntry> >::operator=
+// FUNCTION: 0x00938760 GASStringHash<>::find_CaseInsensitive
+// FUNCTION: 0x009387C0 std::ghash_set<>::set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
 
 // LocallyDeclaredFuncs is a ghash<GASFunctionObject *, int> (its setter 0x009387C0 writes three-word entries);
 // the pointer set with cached hashes that 0x00972830 searches is instantiated here.

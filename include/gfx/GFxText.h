@@ -386,7 +386,9 @@ class GASTextFieldObject : public GASObject
     GASTextFieldObject(GASStringContext *psc = 0);
 
   public:
-    GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield);
+    GASTextFieldObject(GASStringContext *psc, GASObject *pprototype);        // 0x009297C0
+    GASTextFieldObject(GASEnvironment *penv);                                // 0x00929890
+    GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield); // 0x00929900
     ~GASTextFieldObject();
 
     virtual ObjectType GetObjectType() const

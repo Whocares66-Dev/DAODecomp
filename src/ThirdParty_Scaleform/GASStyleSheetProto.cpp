@@ -1,12 +1,20 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/GFxTextFormat.h"
+#include "GFxFileOpener.h"
+#include "gfx/GFile.h"
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxArray.h"
 
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
 {
     return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
+template <> GASPrototype<GASStyleSheetObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
+template <>
+void GASPrototype<GASStyleSheetObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
+extern const GASNameFunction DAT_00B508E0[];
 extern const char DAT_00B50920[];
 
 // FUNCTION: 0x009AC310
@@ -143,6 +151,101 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
     fn.Result->SetAsObject(pobj);
 }
 
+// FUNCTION: 0x009AD2E0
+void GASStyleSheetProto::load(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    if (!pthis)
+        return;
+    if (fn.NArgs == 0)
+    {
+        fn.Result->SetBool(false);
+        return;
+    }
+    GASString urlStr = fn.Arg(0).ToString(fn.Env);
+    GPtr<GFxASCSSFileLoader> pcssloader = *new GFxCSSFileLoaderAndParserImpl();
+    fn.Env->GetMovieRoot()->AddCssLoadQueueEntry(pthis, pcssloader, urlStr.ToCStr());
+    fn.Result->SetBool(true);
+}
+
+// FUNCTION: 0x009AD710
+void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByte flags)
+{
+    GUNUSED(flags);
+    GASString valStr = val.ToString(pEnv);
+    const char *pstr = valStr.ToCStr();
+    char *pendptr = 0;
+    UPInt len = valStr.GetSize();
+    if (name == "color")
+    {
+        pTextFormatObj->TextFormat.SetColor32(strtol(pstr + 1, &pendptr, 16));
+    }
+    else if (name == "display")
+    {
+    }
+    else if (name == "fontFamily")
+        pTextFormatObj->TextFormat.SetFontList(pstr, len);
+    else if (name == "fontSize")
+        pTextFormatObj->TextFormat.SetFontSize((Float)strtod(pstr, &pendptr));
+    else if (name == "fontStyle")
+    {
+        if (!strncmp("normal", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetItalic(false);
+        else if (!strncmp("italic", pstr, len < 9 ? len : 9))
+            pTextFormatObj->TextFormat.SetItalic(true);
+    }
+    else if (name == "fontWeight")
+    {
+        if (!strncmp("normal", pstr, len < 6 ? len : 6))
+            pTextFormatObj->TextFormat.SetBold(false);
+        else if (!strncmp("bold", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetBold(true);
+    }
+    else if (name == "kerning")
+    {
+        if (!strncmp("true", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetKerning(false);
+        else if (!strncmp("false", pstr, len < 5 ? len : 5))
+            pTextFormatObj->TextFormat.SetKerning(true);
+    }
+    else if (name == "letterSpacing")
+        pTextFormatObj->TextFormat.SetLetterSpacing((Float)strtod(pstr, &pendptr));
+    else if (name == "marginLeft")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetLeftMargin((UInt)val);
+    }
+    else if (name == "marginRight")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetRightMargin((UInt)val);
+    }
+    else if (name == "textAlign")
+    {
+        if (!strncmp("left", pstr, len < 4 ? len : 4))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Left);
+        else if (!strncmp("center", pstr, len < 6 ? len : 6))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Center);
+        else if (!strncmp("right", pstr, len < 5 ? len : 5))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Right);
+        else if (!strncmp("justify", pstr, len < 7 ? len : 7))
+            pTextFormatObj->ParagraphFormat.SetAlignment(GFxTextParagraphFormat::Align_Justify);
+    }
+    else if (name == "textDecoration")
+    {
+        if (!strncmp("none", pstr, len < 4 ? len : 4))
+            pTextFormatObj->TextFormat.SetUnderline(false);
+        else if (!strncmp("underline", pstr, len < 9 ? len : 9))
+            pTextFormatObj->TextFormat.SetUnderline(true);
+    }
+    else if (name == "textIndent")
+    {
+        Float val = (Float)strtod(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetIndent((SInt)val);
+    }
+}
+
 // FUNCTION: 0x009ADC30
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
@@ -163,4 +266,121 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
     CSSTextFormatLoader loader(fn.Env, static_cast<GASTextFormatObject *>(ptf.GetPtr()));
     pobj->VisitMembers(fn.Env->GetSC(), &loader, 0);
     fn.Result->SetAsObject(ptf);
+}
+
+static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
+{
+    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
+}
+
+// FUNCTION: 0x009ADD70
+void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
+    GASStyleSheetObject *pthis = (GASStyleSheetObject *)fn.ThisPtr;
+    if (!pthis)
+        return;
+
+    GPtr<GASArrayObject> parr = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    GASStringContext *psc = fn.Env->GetSC();
+    GFxString keystr;
+    const GFxTextStyleManager::StyleHash &styles = pthis->GetTextStyleManager()->GetStyles();
+    for (GFxTextStyleManager::StyleHash::const_iterator iter = styles.begin();
+         iter != pthis->GetTextStyleManager()->GetStyles().end(); ++iter)
+    {
+        keystr.Clear();
+        if (iter->first.Type == GFxTextStyleKey::CSS_Class)
+            keystr.AppendChar('.');
+        keystr += iter->first.Value;
+        parr->PushBack(psc->CreateString(keystr));
+    }
+    fn.Result->SetAsObject(parr);
+}
+
+// FUNCTION: 0x009AC5E0
+GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() : Encoding(UTF8), pData(0), FileSize(0)
+{
+}
+
+// FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
+
+// FUNCTION: 0x009AC610
+GFxCSSFileLoaderAndParserImpl::~GFxCSSFileLoaderAndParserImpl()
+{
+    if (pData)
+        GFREE(pData);
+}
+
+// FUNCTION: 0x009AC640
+void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pfo)
+{
+    GPtr<GFile> pfile = *pfo->OpenFile(filename);
+    if (pfile)
+    {
+        if (pfile->IsValid())
+        {
+            FileSize = pfile->GetLength();
+            if (FileSize)
+            {
+                pData = (UByte *)GALLOC(FileSize);
+                pfile->Read(pData, FileSize);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x009ADFE0
+void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarget)
+{
+    GASStyleSheetObject *pstyle = static_cast<GASStyleSheetObject *>(ptarget);
+    if (!pData)
+    {
+        pstyle->NotifyOnLoad(penv, false);
+        return;
+    }
+    int len = FileSize;
+    const void *pbuff = pData;
+    UInt16 *pwide = (UInt16 *)pData;
+    if (pwide[0] == 0xFEFF)
+    {
+        pwide++;
+        pbuff = pwide;
+        len = len / 2 - 1;
+        Encoding = UTF16;
+        for (int i = 0; i < len; i++)
+            pwide[i] = GByteUtil::LEToSystem(pwide[i]);
+    }
+    else if (pwide[0] == 0xFFFE)
+    {
+        pwide++;
+        len = len / 2 - 1;
+        pbuff = pwide;
+        Encoding = UTF16;
+        for (int i = 0; i < len; i++)
+            pwide[i] = GByteUtil::BEToSystem(pwide[i]);
+    }
+    else if (len > 2 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
+    {
+        pbuff = (const UByte *)pbuff + 3;
+        len -= 3;
+    }
+    bool ret;
+    switch (Encoding)
+    {
+    case UTF16:
+        ret = pstyle->GetTextStyleManager()->ParseCSS((const wchar_t *)pbuff, len);
+        break;
+    default:
+        ret = pstyle->GetTextStyleManager()->ParseCSS((const char *)pbuff, len);
+    }
+    GFREE(pData);
+    pData = 0;
+    pstyle->NotifyOnLoad(penv, ret);
+}
+
+// FUNCTION: 0x009AE500
+GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASStyleSheetObject>(psc, pprototype, constructor)
+{
+    InitFunctionMembers(psc, DAT_00B508E0, pprototype);
 }

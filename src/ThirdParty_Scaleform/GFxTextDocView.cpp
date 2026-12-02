@@ -117,11 +117,13 @@ struct GFxImageSubstCmp
     };
 };
 
+// FUNCTION: 0x00990A90
 void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &araArg)
 {
     pDocument->OnDocumentParagraphRemoving(araArg);
 }
 
+// FUNCTION: 0x00990AA0
 void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt lengthArg, const wchar_t *textInsertingArg)
 {
     GUNUSED3(startPosArg, lengthArg, textInsertingArg);
@@ -134,6 +136,7 @@ void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt leng
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
+// FUNCTION: 0x00990AB0
 void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
 {
     GUNUSED2(startPosArg, lengthArg);

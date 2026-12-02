@@ -658,6 +658,11 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     GASGlobalContext(GFxMovieRoot *); // 0x0093BF20
     ~GASGlobalContext();              // 0x00939530
 
+    GFxMovieRoot *GetMovieRoot() const
+    {
+        return pMovieRoot;
+    }
+
     GPtr<GASObject> pGlobal;
 
     Bool3W GFxExtensions;
@@ -725,6 +730,10 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     void FUN_0093BB40(GASStringContext *sc, GASObject *package); // 0x0093BB40
     void FUN_0093BBE0(GASStringContext *sc, GASObject *package); // 0x0093BBE0
     void FUN_0093BC80(GASStringContext *sc, GASObject *package); // 0x0093BC80
+  public:
+    // Registers StyleSheet as a class created on first use (LazyClasses) and
+    // names it in package.
+    void FUN_00928B10(GASStringContext *sc, GASObject *package); // 0x00928B10
 };
 
 inline const GASString &GASEnvironment::GetBuiltin(GASBuiltinType btypeArg) const
@@ -795,12 +804,14 @@ inline bool GASStringContext::CompareConstString_CaseInsensitive(const GASString
 
 bool GAS_InvokeParsed(const char *pmethodName, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                       const char *pmethodArgFmt, va_list args);
+bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
+                      const char *pmethodArgFmt, va_list args, const char *pmethodName); // 0x009376C0
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                 int nargs, int firstArgBottomIndex);
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
-                int nargs, int firstArgBottomIndex, const char *pmethodName);
+                int nargs, int firstArgBottomIndex, const char *pmethodName); // 0x00934040
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisPtr, GASEnvironment *penv, int nargs,
                 int firstArgBottomIndex);

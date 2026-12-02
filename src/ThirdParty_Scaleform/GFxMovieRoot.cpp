@@ -11,6 +11,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxIMEManager.h"
+#include "gfx/GFxLoadVars.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -789,9 +790,9 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
         if (pqueueEntry->URL.GetLength())
         {
             pentryMT = new GFxLoadQueueEntryMT_LoadXML(pqueueEntry, this);
-            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ToObject())
+            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject())
             {
-                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ToObject();
+                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ASObj.ToObject();
                 GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
                 while (pcur)
                 {
@@ -806,9 +807,9 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
         if (pqueueEntry->URL.GetLength())
         {
             pentryMT = new GFxLoadQueueEntryMT_LoadCSS(pqueueEntry, this);
-            if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ToObject())
+            if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ASObj.ToObject())
             {
-                GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ToObject();
+                GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ASObj.ToObject();
                 GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
                 while (pcur)
                 {
@@ -1071,6 +1072,38 @@ GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
     return psprite;
 }
 
+// FUNCTION: 0x00955E30
+void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen)
+{
+    if (pentry->LoadVarsHolder.ToObject(NULL))
+    {
+        GASLoadVarsObject *ploadVars = static_cast<GASLoadVarsObject *>(pentry->LoadVarsHolder.ToObject(NULL));
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASString str = penv->CreateString(data);
+        ploadVars->SetLoadedBytes(GASNumber(fileLen));
+        ploadVars->NotifyOnData(penv, str);
+    }
+    else
+    {
+        GPtr<GFxASCharacter> ptarget;
+        if (pentry->Level == -1)
+            ptarget = pentry->pCharacter->ResolveCharacter(this);
+        else
+        {
+            ptarget = GetLevelMovie(pentry->Level);
+            if (!ptarget)
+            {
+                ptarget = *CreateEmptySprite(pls, pentry->Level);
+                if (!ptarget)
+                    return;
+            }
+        }
+        if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
+            ((GASLoadVarsObject *)ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
+        GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
+    }
+}
+
 // FUNCTION: 0x009559F0
 int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
 {
@@ -1085,6 +1118,21 @@ int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t);
+
+// FUNCTION: 0x0094DDD0 GFxCharacter::GetLevelMatrix
+
+// FUNCTION: 0x0094E570
+GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::FindEntry(Priority prio, const ActionEntry &entry)
+{
+    ActionEntry *pentry = Entries[prio].pActionRoot;
+    while (pentry)
+    {
+        if (*pentry == entry)
+            return pentry;
+        pentry = pentry->pNextEntry;
+    }
+    return 0;
+}
 
 // FUNCTION: 0x00955F90
 GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
@@ -1256,7 +1304,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
         }
     }
 
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
         ok = FUN_00950A90(name, alias, &value, count);
@@ -1282,10 +1330,10 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format
     GASValue value;
     va_list args;
     va_start(args, format);
-    void *alias;
+    InvokeAliasInfo *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-        ok = FUN_0094E9A0(name, alias, &value, format, args);
+        ok = InvokeAlias(name, *alias, &value, format, args);
     else
         ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
     va_end(args);
@@ -1305,10 +1353,10 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
     {
         GFxDoublePrecisionGuard precision;
         GASValue value;
-        void *alias;
+        InvokeAliasInfo *alias;
         bool ok;
         if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-            ok = FUN_0094E9A0(name, alias, &value, format, args);
+            ok = InvokeAlias(name, *alias, &value, format, args);
         else
             ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
 

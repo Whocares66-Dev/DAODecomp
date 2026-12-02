@@ -3,6 +3,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxTransform.h"
 
 // GASTransformCtorFunction: RTTI bases GASCFunctionObject -> GASFunctionObject
 // -> GASObject (+ the GASObjectInterface-side vftable at +0x10). Size 0x34: the
@@ -14,6 +15,10 @@
 class GASTransformCtorFunction : public GASCFunctionObject
 {
   public:
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009C49B0
+    GASTransformCtorFunction(GASStringContext *) : GASCFunctionObject(GASTransformProto::GlobalCtor)
+    {
+    }
     virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009C4780
 };
 

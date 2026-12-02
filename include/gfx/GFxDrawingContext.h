@@ -57,6 +57,11 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
 
     void SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
                       GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit);
+    bool SameLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
+                       GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins,
+                       Float miterLimit) const; // 0x009DB870
+    // True when no line style is active (no styles yet, or the current path has none).
+    bool HasNoLine() const; // 0x009DB930
 
     bool IsEmpty() const
     {

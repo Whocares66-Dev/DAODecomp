@@ -141,6 +141,7 @@ void GFxEditTextCharacterDef::InitEmptyTextDef()
     SetAAForReadability();
 }
 
+// FUNCTION: 0x0092BF00
 void GFxEditTextCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType fmt)
 {
     if (IsSelectable())

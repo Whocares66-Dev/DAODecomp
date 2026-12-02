@@ -27,6 +27,10 @@ template bool GASPrototype<GASTextFormatObject, GASEnvironment>::GetMemberRaw(GA
 template void GASPrototype<GASTextFormatObject, GASEnvironment>::AddInterface(GASStringContext *, int,
                                                                               GASFunctionObject *);
 
+// FUNCTION: 0x009AC430 GASPrototype<GASStyleSheetObject,GASEnvironment>::InitFunctionMembers
+template void GASPrototype<GASStyleSheetObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
+                                                                     GASObject *);
+
 // FUNCTION: 0x009AE370 GASPrototype<GASStyleSheetObject,GASEnvironment>::AddInterface
 template void GASPrototype<GASStyleSheetObject, GASEnvironment>::AddInterface(GASStringContext *, int,
                                                                               GASFunctionObject *);

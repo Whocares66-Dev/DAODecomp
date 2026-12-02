@@ -36,6 +36,10 @@ class GASColorTransformObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASColorTransformObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASColorTransformObject(GASEnvironment *penv);

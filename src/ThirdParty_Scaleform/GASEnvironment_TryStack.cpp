@@ -4,6 +4,23 @@
 // FUNCTION: 0x00934B50 std::garray<GASUnknown_00934B50>::resize_impl
 template void GTL::garray<GASUnknown_00934B50>::resize_impl(UPInt);
 
+// FUNCTION: 0x00936110
+void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
+{
+    int n = *ptryBlocksCount;
+    if (n > 0)
+    {
+        for (; unkB4.size() > 0 && n >= 0; --n)
+        {
+            const GASUnknown_00934B50 &tb = unkB4[unkB4.size() - 1];
+            if (pc >= (UInt)tb.unk4 && pc < tb.unk4 + (UInt)(UInt16)(tb.unk0[1] | (tb.unk0[2] << 8)))
+                return;
+            --(*ptryBlocksCount);
+            unkB4.resize(unkB4.size() - 1);
+        }
+    }
+}
+
 // FUNCTION: 0x00936190
 GASUnknown_00934B50 GASEnvironment::PopTryBlock()
 {

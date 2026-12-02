@@ -52,6 +52,24 @@ void GASArrayProto::join(const GASFnCall &fn)
     fn.Result->SetString(fn.Env->CreateString(retVal));
 }
 
+// FUNCTION: 0x009B6050
+void GASArrayObject::Reverse()
+{
+    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
+        GTL::gswap(Elements[lo], Elements[hi]);
+}
+
+// FUNCTION: 0x009B6160
+void GASArrayProto::reverse(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Array, "Array");
+    GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    pThis->Reverse();
+    fn.Result->SetAsObject(pThis);
+}
+
 // FUNCTION: 0x009B6550
 void GASArrayProto::toString(const GASFnCall &fn)
 {
@@ -119,6 +137,24 @@ void GASArrayProto::unshift(const GASFnCall &fn)
             array->SetElement(i, fn.Arg(i));
     }
     fn.Result->SetUInt(array->GetSize());
+}
+
+// FUNCTION: 0x009B6FD0
+void GASArrayProto::concat(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Array, "Array");
+    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    if (result)
+    {
+        {
+            GASValue thisValue(array);
+            result->Concat(fn.Env, thisValue);
+        }
+        for (int i = 0; i < fn.NArgs; ++i)
+            result->Concat(fn.Env, fn.Arg(i));
+    }
+    fn.Result->SetAsObject(result);
 }
 
 // FUNCTION: 0x009B70B0
@@ -380,6 +416,26 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009B8740
+void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASArrayObject> ao;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Array &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+        ao = static_cast<GASArrayObject *>(fn.ThisPtr);
+    else
+        ao = *new GASArrayObject(fn.Env);
+    ao->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
+    if (fn.NArgs != 0)
+    {
+        if (fn.NArgs == 1 && fn.Arg(0).IsNumber())
+            ao->Resize((int)fn.Arg(0).ToNumber(fn.Env));
+        else
+            ao->InitArray(fn);
+    }
+    fn.Result->SetAsObject(ao.GetPtr());
+}
+
 // FUNCTION: 0x009B8860
 void GASArrayProto::GlobalCtor(const GASFnCall &fn)
 {
@@ -401,3 +457,14 @@ GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const 
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009B8FB0
+GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASArrayCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASArrayProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Array, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Array), GASValue(ctor));
+    return ctor;
+}

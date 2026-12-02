@@ -17,6 +17,7 @@ GASTransformProto::GASTransformProto(GASStringContext *psc, GASObject *prototype
     GASObject::SetMemberRaw(psc, psc->CreateConstString("pixelBounds"), undefVal, GASPropFlags::PropFlag_DontDelete);
 }
 
+// FUNCTION: 0x009C4430 GASPrototype<GASTransformObject,GASEnvironment>::GASPrototype
 // FUNCTION: 0x009C4360
 void GASTransformProto::GlobalCtor(const GASFnCall &fn)
 {
