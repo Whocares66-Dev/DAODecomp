@@ -1,15 +1,35 @@
+// The original translation unit of the object 0x005B2F80..0x005B3260 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectNodeCrustBlueprint.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/Dependency.h"
+#include "Math/Matrix4x4f.h"
+
+class AttachDependency
+{
+  public:
+    virtual ~AttachDependency()
+    {
+    }
+};
+
+namespace GraphicsStructures
+{
+class AttachDependency
+{
+  public:
+    virtual ~AttachDependency();
+};
+
+} // namespace GraphicsStructures
 
 // From
-// src/Rendering/0x0058C5C0_GraphicsStructures_ObjectNodeCrustBlueprint_GetHookID.cpp
-// FUNCTION: 0x0058C5C0
-int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
-{
-    return hookId;
-}
+// src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 
 // FUNCTION: 0x005B2F80
 int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(int targetAddress)
@@ -44,6 +64,14 @@ void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size,
     ObjectNodeBlueprint::GetMemoryFootprint((int *)pa, (int *)pb);
     *piVar1 += (int)size;
     *piVar2 += (int)extra;
+}
+
+// From
+// src/Rendering/0x005B3020_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
+// FUNCTION: 0x005B3020
+void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, void *a, void *b)
+{
+    return new (memory) GraphicsStructures::ObjectNodeCrust((Object *)a, (ObjectNodeBlueprint *)b);
 }
 
 // From
