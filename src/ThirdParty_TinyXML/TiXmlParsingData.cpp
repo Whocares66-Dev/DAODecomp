@@ -29,8 +29,8 @@ class TiXmlBase
 {
   public:
     virtual ~TiXmlBase();
-    virtual void Print();
-    virtual const char *Parse(const char *, TiXmlParsingData *, int);
+    virtual void Print() = 0;
+    virtual const char *Parse(const char *, TiXmlParsingData *, int) = 0;
     static const char *SkipWhiteSpace(const char *, int);
     TiXmlCursor location;
     void *userData;

@@ -1,4 +1,5 @@
 #include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/IUmbraRenderer.h"
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 
@@ -24,6 +25,19 @@ void *Renderer::EclipseUmbraServices::allocateMemory(unsigned int size)
 void Renderer::EclipseUmbraServices::deallocateMemory(void *block)
 {
     ECMemory::Free(block);
+}
+
+// Slots 4 and 5 are two-instruction forwarders to the renderer (the exe's stubs 0x004694F0 and 0x00469500).
+// FUNCTION: 0x004694F0
+bool Renderer::EclipseUmbraServices::vf10(unsigned int key)
+{
+    return renderer->CreateQuery(key);
+}
+
+// FUNCTION: 0x00469500
+void Renderer::EclipseUmbraServices::vf14(unsigned int key)
+{
+    renderer->DestroyQuery(key);
 }
 
 Renderer::EclipseUmbraServices *CreateEclipseUmbraServices()

@@ -1,4 +1,5 @@
 #include "RimUnloadedMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
@@ -100,4 +101,11 @@ void *RimUnloadedMessage::GetName()
 // FUNCTION: 0x00A58390
 RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 {
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void RimUnloadedMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(name.storage));
 }

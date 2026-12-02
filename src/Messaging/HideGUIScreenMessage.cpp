@@ -1,4 +1,6 @@
 #include "HideGUIScreenMessage.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
 
 Messages::ClassInfo HideGUIScreenMessage::s_classInfo = {-1, 0};
 unsigned int HideGUIScreenMessage::GetType::s_guard;
@@ -83,4 +85,11 @@ HideGUIScreenMessage::HideGUIScreenMessage()
 void *HideGUIScreenMessage::Create()
 {
     return new HideGUIScreenMessage();
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void HideGUIScreenMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&screenNameStr);
 }

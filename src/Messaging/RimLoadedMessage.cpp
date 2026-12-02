@@ -1,4 +1,5 @@
 #include "RimLoadedMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include <new>
 
@@ -110,4 +111,11 @@ void *RimLoadedMessage::GetName()
 // FUNCTION: 0x00A58330
 RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), unk4(name)
 {
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void RimLoadedMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(unk4.storage));
 }
