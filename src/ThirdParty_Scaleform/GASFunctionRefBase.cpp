@@ -2,6 +2,7 @@
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GFxObjectProto.h"
 
 // FUNCTION: 0x00980BA0
 void GASFunctionRefBase::Init(GASFunctionObject *function, UByte flags)
@@ -129,3 +130,8 @@ void GASFunctionRefBase::Assign(const GASFunctionRefBase &other)
             SetLocalFrame(0, false);
     }
 }
+
+// Calls Init(GASFunctionObject &) above with this unit's knowledge of its registers.
+// FUNCTION: 0x009825D0 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
+template void GASPrototype<GASObject, GASEnvironment>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
+                                                                           GASObject *);
