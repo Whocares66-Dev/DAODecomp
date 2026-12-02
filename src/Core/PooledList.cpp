@@ -4,18 +4,6 @@ namespace ECMemory
 {
 }
 
-// From src/Core/0x00A2CDA0_PooledList_PooledList.cpp
-// FUNCTION: 0x00A2CDA0
-PooledList::~PooledList()
-{
-    PooledList *p = list;
-    if (p != 0)
-    {
-        p->Clear();
-        ::operator delete(p);
-    }
-}
-
 // From src/Core/0x00A37E40_PooledList_GetNodeValue.cpp
 // FUNCTION: 0x00A37E40
 void *PooledList::GetNodeValue(void *node)

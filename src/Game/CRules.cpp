@@ -1,8 +1,13 @@
+// The original translation unit of the object 0x00A2CB60..0x00A2CE80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CRules.h"
 
 extern CRules *g_rules;
 
 void operator delete(void *p) throw();
+
+#include "PooledList.h"
 
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
@@ -116,6 +121,18 @@ float CRules::GetGlobalFloat(unsigned int row, unsigned int columnHash, float de
         table->GetFloatByRowId(row, columnHash, &defaultValue);
     }
     return defaultValue;
+}
+
+// From src/Core/0x00A2CDA0_PooledList_PooledList.cpp
+// FUNCTION: 0x00A2CDA0
+PooledList::~PooledList()
+{
+    PooledList *p = list;
+    if (p != 0)
+    {
+        p->Clear();
+        ::operator delete(p);
+    }
 }
 
 // From src/Game/0x00A2CDC0_CRules_CRules.cpp
