@@ -579,6 +579,28 @@ def merge(plan, target, late=False):
         items += [(sc, adapt(u, ff)) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
         if text:
             items.append((scope, text))
+    # a function defined twice in the unit (an unannotated copy in some file's glue, and the annotated definition):
+    # the glue copy goes; the annotated definition is the one the exe has
+    def head_key(code):
+        code = ' '.join(mask(code).split())
+        hd = code.split('{')[0]
+        hd = re.sub(r'\b(inline|__forceinline|static|__declspec\(noinline\)|extern)\b', '', hd)
+        mm = re.search(r'([~\w:<>]+)\s*\(([^)]*)\)\s*(const)?\s*(:|$)', hd.strip())
+        return (mm.group(1), ' '.join(mm.group(2).split()), bool(mm.group(3))) if mm else None
+    annotated = set()
+    for sc, u in items:
+        if '// FUNCTION:' in u:
+            k = head_key(re.sub(r'(?m)^\s*//.*$', '', u))
+            if k:
+                annotated.add((sc, k))
+
+    def dup_copy(sc, u):
+        code = mask(u)
+        if '// FUNCTION:' in u or '{' not in code or code.lstrip().startswith(('#', 'template', 'class', 'struct')):
+            return False
+        k = head_key(u)
+        return bool(k) and (sc, k) in annotated
+    items = [(sc, u) for sc, u in items if not dup_copy(sc, u)]
     # a file-local helper defined after an earlier-sorted function that calls it (its own file had it first): hoist
     # it right before that first caller
     for _ in range(12):

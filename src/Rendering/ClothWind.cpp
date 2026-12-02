@@ -1,14 +1,92 @@
+// The original translation unit of the object 0x00586270..0x00586B20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
+// Candidate for 0x00458EB0 SetGraphicsDetailLevel.
+
+// MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
+#define _interlockedbittestandset msvc8_interlockedbittestandset
+#define _interlockedbittestandreset msvc8_interlockedbittestandreset
+#include "GraphicsStructures/ClothWindChannel.h"
 #include "GraphicsStructures/ClothWind.h"
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include <xmmintrin.h>
 #include <intrin.h>
-#include "GraphicsStructures/ClothWindChannel.h" // verified class header (tools/adopt.py)
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "CClientExoApp.h"
+#include "Math/Matrix4x4f.h"
+#undef _interlockedbittestandreset
+#undef _interlockedbittestandset
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+void __cdecl SetEnabled(unsigned char enabled);
+
+void SetDetailLevel(int level);
+
+} // namespace ShadowMaps
+
+void *__cdecl GetViewState();
+
+} // namespace Renderer
+
+extern bool g_lowEndHardwareMode;
+
+extern int g_graphicsDetailLevel;
+
+extern float g_emitterLodDistance0;
+
+extern float g_emitterLodDistance1;
+
+extern float g_emitterLodDistance2;
+
+extern float g_treeLodFactor;
+
+extern float g_creatureShowDistance;
+
+// From src/Rendering/0x00586270_GraphicsStructures_ClothWindChannel_Advance.cpp
+// FUNCTION: 0x00586270
+void GraphicsStructures::ClothWindChannel::Advance(float dt, float response, float limit)
+{
+    static const float s_maxTimeStep = 0.05f;
+    if (dt > 0.05000000074505806)
+    {
+        dt = s_maxTimeStep;
+    }
+    float fVar2 = (this->target - this->value) * (dt * response);
+    if (limit != 0.0f)
+    {
+        if (fabsf(fVar2) > fabsf(this->lastStep))
+        {
+            if (dt > 0.0f && this->lastDt > 0.0f)
+            {
+                float q = fVar2 / dt;
+                if (q < -limit)
+                {
+                    q = -limit;
+                }
+                if (q > limit)
+                    q = limit;
+                fVar2 = q * dt;
+            }
+        }
+        this->lastStep = fVar2;
+        this->lastDt = dt;
+    }
+    this->value = fVar2 + this->value;
+}
+
+// From src/Rendering/0x005863E0_GraphicsStructures_ClothWindChannel_Reset.cpp
+// FUNCTION: 0x005863E0
 void GraphicsStructures::ClothWindChannel::Reset(float value)
 {
     this->value = value;
@@ -127,41 +205,6 @@ float *GraphicsStructures::ClothWind::GetWindVector(float *out)
     return out;
 }
 
-struct ClothZeroQuad
-{
-    float x, y, z, w;
-    __declspec(noinline) ClothZeroQuad();
-};
-__declspec(noinline) ClothZeroQuad::ClothZeroQuad()
-{
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 0.0f;
-}
-
-// FUNCTION: 0x005867C0
-GraphicsStructures::ClothWind::ClothWind()
-    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),
-      gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
-      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f)
-{
-    useWorldWindParameters = true;
-    useWorldWindDirection = true;
-    scaleStrengthByWorldWind = true;
-    worldWindSamplePeriod = 1.0f;
-    worldWindTimer = 0.0f;
-    gustDirectionOffset.x = 0.0f;
-    gustDirectionOffset.y = 0.0f;
-    gustDirectionOffset.z = 0.0f;
-    reinterpret_cast<ClothZeroQuad &>(channels[0]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[1]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[2]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[3]).ClothZeroQuad::ClothZeroQuad();
-    worldWindSampler = 0;
-    Reset();
-}
-
 #include "Graphics/IWindInstance.h"
 #include "GraphicsStructures/CSpeedTreeWind.h"
 
@@ -224,12 +267,96 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
     }
 }
 
-#include "Math/Vector3.h"
+// From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
+// Candidate for 0x004D4FF0 TransformPositionInPlace.
 
-extern const double g_randomScale15;
+namespace Homogeneous
+{
+using Math::Vector4f;
+
+}
+
+class PositionedEntity
+{
+  public:
+    char pad0[0x10];
+    __declspec(align(16)) Math::Vector4f position;
+    void TransformPositionInPlace(float *matrix);
+};
+
+// From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
+// Candidate for 0x0053DF30 RandomSignedUnitFloat.
+
+extern unsigned int g_randomState; // 0x00C31994
+
 namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
+
+}
+
+// FUNCTION: 0x00586770
+float __stdcall RandomFloatInRange(float lo, float hi)
+{
+    GraphicsStructures::ClothWindRandomSeed = GraphicsStructures::ClothWindRandomSeed * 0x343fd + 0x269ec3;
+    unsigned int r = (GraphicsStructures::ClothWindRandomSeed >> 0x10) & 0x7fff;
+    float f = (float)(int)r * 3.0518509447574615e-05;
+    return (hi - lo) * f + lo;
+}
+
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
+
+namespace GraphicsStructures
+{
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
+
+}
+
+struct ClothZeroQuad
+{
+    float x, y, z, w;
+    __declspec(noinline) ClothZeroQuad();
+};
+
+__declspec(noinline) ClothZeroQuad::ClothZeroQuad()
+{
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    w = 0.0f;
+}
+
+// FUNCTION: 0x005867C0
+GraphicsStructures::ClothWind::ClothWind()
+    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),
+      gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
+      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f)
+{
+    useWorldWindParameters = true;
+    useWorldWindDirection = true;
+    scaleStrengthByWorldWind = true;
+    worldWindSamplePeriod = 1.0f;
+    worldWindTimer = 0.0f;
+    gustDirectionOffset.x = 0.0f;
+    gustDirectionOffset.y = 0.0f;
+    gustDirectionOffset.z = 0.0f;
+    reinterpret_cast<ClothZeroQuad &>(channels[0]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[1]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[2]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[3]).ClothZeroQuad::ClothZeroQuad();
+    worldWindSampler = 0;
+    Reset();
+}
+
+#include "Math/Vector3.h"
+
+extern const double g_randomScale15;
+
+namespace GraphicsStructures
+{
+extern unsigned int ClothWindRandomSeed;
+
 }
 
 float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *wind, float lo, float hi);

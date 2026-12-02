@@ -333,12 +333,6 @@ namespace GUI
 
 } // namespace GUI
 
-// FUNCTION: 0x007C9C40
-void *GetFullMapScene(void)
-{
-    return g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP);
-}
-
 // From src/GUI/0x00A27970_SoftwareResample.cpp
 // Candidate for 0x00A27970 SoftwareResample.
 

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007C9580..0x007C9F50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ExploredAreaMap.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
@@ -10,7 +13,6 @@
 #include "MapNoteList.h"
 #include "CCWayPoint.h"
 #include "ECBase/ECDynArray.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -18,7 +20,63 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 void *__cdecl GetFullMapScene();
 
 template <> std::vector<CCWayPoint *>::size_type std::vector<CCWayPoint *>::size() const;
+
 extern CClientOptions *g_ClientOptions;
+
+#include "MinimapRenderOperation.h"
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "LocString.h"
+#include "CCParty.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "CRules.h" // verified class header (tools/adopt.py)
+#include "GUI/GUISystem.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+
+// From src/GUI/0x004CA960_Crc32.cpp
+// Candidate for 0x004CA960 Crc32.
+
+extern unsigned int g_crc32Table[256];
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+template <> void std::vector<GUI::HighlightInfo *>::_Tidy() throw();
+
+template <> ECBase::ECDynArray<GUI::HighlightInfo *>::ECDynArray(unsigned int);
+
+template <>
+ECBase::ECDynArray<GUI::HighlightInfo *> &ECBase::ECDynArray<GUI::HighlightInfo *>::operator=(
+    const ECBase::ECDynArray<GUI::HighlightInfo *> &);
+
+namespace CharGen
+{
+extern wchar_t *s_rimNames[2];
+
+extern unsigned s_rimCount;
+
+void ReleaseRims();
+
+} // namespace CharGen
+
+__declspec(align(16)) struct MinimapClipVec
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
 
 // FUNCTION: 0x007C9580
 void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
@@ -110,6 +168,24 @@ void ExploredAreaMap::CellToWorld(const int *cell, float *outXY)
     outXY[1] = (top - bottom) * y + bottom;
 }
 
+// From src/GUI/0x007C9840_MinimapRenderOperation_Execute.cpp
+// FUNCTION: 0x007C9840
+void MinimapRenderOperation::Execute()
+{
+    if (this->guiMap != 0)
+    {
+        this->guiMap->BeginMaskRender(false);
+        this->guiMap->StampBrush(this->unk10);
+        this->guiMap->EndMaskRender();
+    }
+    this->pending = 0;
+}
+
+MinimapRenderOperation *CreateMinimapRenderOperationForVtable()
+{
+    return new MinimapRenderOperation;
+}
+
 // FUNCTION: 0x007C9890
 ExploredAreaMap::ExploredAreaMap()
 {
@@ -185,6 +261,60 @@ bool ExploredAreaMap::IsCellExplored(const int *cell)
     return explored;
 }
 
+#include <xmmintrin.h>
+
+// FUNCTION: 0x007C9A50
+bool ExploredAreaMap::NoExploredCellNear(const float *position)
+{
+    __declspec(align(16)) float low[4], high[4];
+    low[2] = 0.0f;
+    high[2] = 0.0f;
+    low[0] = position[0] - s_noExploredCellRadius;
+    low[1] = position[1] - s_noExploredCellRadius;
+    bool noneExplored = true;
+    int maxCell[2], minCell[2], cell[2];
+    minCell[0] = 0;
+    minCell[1] = 0;
+    maxCell[0] = 0;
+    maxCell[1] = 0;
+    cell[1] = 0;
+    high[0] = position[0] + s_noExploredCellRadius;
+    high[1] = s_noExploredCellRadius + position[1];
+
+    WorldToCell(low, minCell);
+    WorldToCell(high, maxCell);
+    if (minCell[0] < 0)
+        minCell[0] = 0;
+    if (minCell[1] < 0)
+        minCell[1] = 0;
+    if (maxCell[0] >= width)
+        maxCell[0] = width - 1;
+    if (maxCell[1] >= height)
+        maxCell[1] = height - 1;
+
+    // Reuse the bound vectors for the cell center and its offset from position.
+    low[0] = 0.0f;
+    low[1] = 0.0f;
+    low[2] = 0.0f;
+    for (cell[0] = minCell[0]; cell[0] <= maxCell[0]; ++cell[0])
+    {
+        for (cell[1] = minCell[1]; cell[1] <= maxCell[1]; ++cell[1])
+        {
+            if (IsCellExplored(cell))
+            {
+                CellToWorld(cell, low);
+                _mm_store_ps(high, _mm_sub_ps(_mm_load_ps(low), _mm_load_ps(position)));
+                float z = 0.0f;
+                float distanceSquared = high[1] * high[1] + high[0] * high[0] + z * z;
+                float radiusSquared = s_noExploredCellRadius * s_noExploredCellRadius;
+                if (distanceSquared < radiusSquared)
+                    noneExplored = false;
+            }
+        }
+    }
+    return noneExplored;
+}
+
 // FUNCTION: 0x007C9BF0
 void ExploredAreaMap::UpdateMapNoteVisible(unsigned int objectId)
 {
@@ -194,6 +324,88 @@ void ExploredAreaMap::UpdateMapNoteVisible(unsigned int objectId)
         unsigned char vis = !NoExploredCellNear(&obj->position.x);
         obj->SetMapNoteVisible(vis);
     }
+}
+
+// From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
+// Candidate for 0x0051C580 Gui_Get2DACellAsString.
+
+// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
+// CRules embeds an abbreviated C2DASource declaration.
+extern "C" void _ReadWriteBarrier();
+
+extern CRules *g_rules;
+
+ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
+
+// Keep the character-search call out of line while inlining the public
+// accessors below.
+#pragma inline_depth(0)
+
+__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
+{
+    return s->find(L'>', i);
+}
+
+#pragma inline_depth(8)
+
+// From src/GUI/0x007C9C40_GetFullMapScene.cpp
+// Candidate for 0x007C9C40 GetFullMapScene. Check: python tools/daocheck.py
+// <this file>
+
+extern CClientExoApp *g_clientExoApp;
+
+// FUNCTION: 0x007C9C40
+void *GetFullMapScene(void)
+{
+    return g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP);
+}
+
+// From src/GUI/0x00A27970_SoftwareResample.cpp
+// Candidate for 0x00A27970 SoftwareResample.
+
+void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
+
+// From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+
+static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// From src/GUI/0x007C9C60_MinimapRefreshOperation_Execute.cpp
+// FUNCTION: 0x007C9C60
+void MinimapRefreshOperation::Execute()
+{
+    int cell[2];
+    MinimapClipVec clip;
+
+    guiMap->SetBrushScale(brushScale);
+    guiMap->BeginMaskRender(true);
+    clip.x = 0.0f;
+    clip.y = 0.0f;
+    clip.z = 0.0f;
+    cell[1] = 0;
+    for (cell[0] = 0; cell[0] < exploredMap->width; ++cell[0])
+    {
+        for (cell[1] = 0; cell[1] < exploredMap->height; ++cell[1])
+        {
+            ExploredAreaMap *map = exploredMap;
+            if (map->IsCellExplored(cell))
+            {
+                map->CellToClip(cell, (float *)&clip);
+                guiMap->StampBrush((float *)&clip);
+            }
+        }
+    }
+    guiMap->EndMaskRender();
+    pending = 0;
 }
 
 // FUNCTION: 0x007C9D20
@@ -226,6 +438,27 @@ void ExploredAreaMap::RequestMaskRepaint()
             refreshOperation->pending = 1;
         }
     }
+}
+
+// From src/GUI/0x007C9DD0_MinimapRefreshOperation_Restore.cpp
+// FUNCTION: 0x007C9DD0
+void MinimapRefreshOperation::Restore()
+{
+    if (exploredMap != 0)
+    {
+        exploredMap->RequestMaskRepaint();
+        return;
+    }
+}
+
+MinimapRefreshOperation *CreateMinimapRefreshOperationForVtable()
+{
+    return new MinimapRefreshOperation;
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void MinimapRenderOperation::Restore()
+{
 }
 
 // FUNCTION: 0x007C9DE0
@@ -304,60 +537,8 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
     }
 }
 
-#include <xmmintrin.h>
-
-// FUNCTION: 0x007C9A50
-bool ExploredAreaMap::NoExploredCellNear(const float *position)
-{
-    __declspec(align(16)) float low[4], high[4];
-    low[2] = 0.0f;
-    high[2] = 0.0f;
-    low[0] = position[0] - s_noExploredCellRadius;
-    low[1] = position[1] - s_noExploredCellRadius;
-    bool noneExplored = true;
-    int maxCell[2], minCell[2], cell[2];
-    minCell[0] = 0;
-    minCell[1] = 0;
-    maxCell[0] = 0;
-    maxCell[1] = 0;
-    cell[1] = 0;
-    high[0] = position[0] + s_noExploredCellRadius;
-    high[1] = s_noExploredCellRadius + position[1];
-
-    WorldToCell(low, minCell);
-    WorldToCell(high, maxCell);
-    if (minCell[0] < 0)
-        minCell[0] = 0;
-    if (minCell[1] < 0)
-        minCell[1] = 0;
-    if (maxCell[0] >= width)
-        maxCell[0] = width - 1;
-    if (maxCell[1] >= height)
-        maxCell[1] = height - 1;
-
-    // Reuse the bound vectors for the cell center and its offset from position.
-    low[0] = 0.0f;
-    low[1] = 0.0f;
-    low[2] = 0.0f;
-    for (cell[0] = minCell[0]; cell[0] <= maxCell[0]; ++cell[0])
-    {
-        for (cell[1] = minCell[1]; cell[1] <= maxCell[1]; ++cell[1])
-        {
-            if (IsCellExplored(cell))
-            {
-                CellToWorld(cell, low);
-                _mm_store_ps(high, _mm_sub_ps(_mm_load_ps(low), _mm_load_ps(position)));
-                float z = 0.0f;
-                float distanceSquared = high[1] * high[1] + high[0] * high[0] + z * z;
-                float radiusSquared = s_noExploredCellRadius * s_noExploredCellRadius;
-                if (distanceSquared < radiusSquared)
-                    noneExplored = false;
-            }
-        }
-    }
-    return noneExplored;
-}
-
 ExploredAreaMap *ExploredAreaMap::s_current;
+
 float ExploredAreaMap::s_exploreRadius;
+
 float ExploredAreaMap::s_noExploredCellRadius;
