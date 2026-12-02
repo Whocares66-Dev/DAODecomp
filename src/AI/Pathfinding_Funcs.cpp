@@ -1,41 +1,19 @@
 #include <xmmintrin.h>
 
 // From src/AI/0x00A455C0_Pathfinding_Grid_CanStep.cpp
-namespace Pathfinding
-{
-struct Grid
-{
-    char pad0[0x20];
-    int columns; // +0x20
-    unsigned char CellKind(unsigned row, unsigned column);
-    float CellHeightDifference(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn);
-    int CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn);
-};
-} // namespace Pathfinding
+#include "Pathfinding/Grid.h"
 
 // FUNCTION: 0x00A455C0
-int Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn)
+bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn)
 {
-    unsigned char kind = CellKind(fromRow, fromColumn);
-    if (kind < 9)
-    {
-        kind = CellKind(toRow, toColumn);
-        if (kind < 8)
-        {
-            float h = CellHeightDifference(fromRow, fromColumn, toRow, toColumn);
-            if (h <= 0.5f)
-            {
-                return 1;
-            }
-        }
-    }
-    return 0;
+    return CellKind(fromRow, fromColumn) < 9 && CellKind(toRow, toColumn) < 8 &&
+           CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= 0.5f;
 }
 
 // From src/AI/0x00A555B0_Pathfinding_FineSearch_Search.cpp
 #include <Pathfinding/SearchEnvironment.h>
-#include "Pathfinding/FineSearchBase.h" // verified class header (tools/adopt.py)
-#include "EC/ITimer.h"                  // verified class header (tools/adopt.py)
+#include "Pathfinding/FineSearch.h"
+#include "EC/ITimer.h" // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -94,29 +72,6 @@ template <class T> struct VectorAccess : std::vector<T>
     {
         return iterator(this->_Mylast, (const std::_Container_base *)this);
     }
-};
-} // namespace Pathfinding
-
-namespace Pathfinding
-{
-class FineSearch : public FineSearchBase
-{
-  public:
-    bool Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
-                EC::ITimer *timer, float timeLimit, int width);
-    unsigned HeapSize();
-    int HeapFront();
-    void HeapPop();
-    void HeapPush(unsigned node, unsigned *value);
-    int NodeState(unsigned node);
-    void RelaxOpenNode(unsigned parent, unsigned node, SearchEnvironment *environment, unsigned goal);
-    void PushOpenNode(unsigned parent, unsigned node, SearchEnvironment *environment, unsigned goal);
-    void BuildPath(SearchEnvironment *environment, unsigned endNode, std::vector<unsigned> *outPath);
-
-    int expansions;
-    unsigned keptNode;
-    float keptH;
-    std::vector<unsigned> successors;
 };
 } // namespace Pathfinding
 
