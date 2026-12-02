@@ -2,26 +2,9 @@
 // From src/Animation/0x0084C7F0_FacialAnimation_CreateFxActor.cpp
 // Candidate for 0x0084C7F0 FacialAnimation::CreateFxActor.
 
-namespace OC3Ent
-{
-namespace Face
-{
-void *__cdecl FxAlloc(unsigned int size);
-void __cdecl FxFree(void *p, unsigned int size);
-
-class FxActor
-{
-  public:
-    int pad0[0x60a4 / 4];
-    __forceinline static void *operator new(unsigned int size)
-    {
-        return FxAlloc(size);
-    }
-    static void operator delete(void *p, unsigned int size);
-    FxActor();
-};
-} // namespace Face
-} // namespace OC3Ent
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxActorInstance.h"
+#include "OC3Ent/Face/FxAnimSet.h"
 
 namespace FacialAnimation
 {
@@ -50,25 +33,6 @@ void *__cdecl CreateFxActor(void)
 // detail. Checks used: 6. Candidate for 0x0084C860
 // FacialAnimation::CreateFxAnimSet.
 
-namespace OC3Ent
-{
-namespace Face
-{
-void *__cdecl FxAlloc(unsigned int size);
-
-class FxAnimSet
-{
-  public:
-    FxAnimSet();
-    static void *operator new(unsigned int size)
-    {
-        return FxAlloc(0x20);
-    }
-    static void operator delete(void *p);
-};
-} // namespace Face
-} // namespace OC3Ent
-
 namespace FacialAnimation
 {
 void *__cdecl CreateFxAnimSet(void);
@@ -81,26 +45,6 @@ void *__cdecl FacialAnimation::CreateFxAnimSet(void)
 }
 
 // From src/Animation/0x0084E7A0_FacialAnimation_CreateFxActorInstance.cpp
-namespace OC3Ent
-{
-namespace Face
-{
-void *__cdecl FxAlloc(unsigned int size);
-
-class FxActorInstance
-{
-  public:
-    int unk0[0x12];
-    __forceinline static void *operator new(unsigned int size)
-    {
-        return FxAlloc(size);
-    }
-    static void operator delete(void *p, unsigned int size);
-    FxActorInstance(void *actor);
-};
-} // namespace Face
-} // namespace OC3Ent
-
 namespace FacialAnimation
 {
 void *__cdecl CreateFxActorInstance(void *actor);
@@ -110,23 +54,4 @@ void *__cdecl CreateFxActorInstance(void *actor);
 void *__cdecl FacialAnimation::CreateFxActorInstance(void *actor)
 {
     return new OC3Ent::Face::FxActorInstance(actor);
-}
-
-// The new-expressions' unwind actions call the class operator delete: one
-// out-of-line copy in the exe (0x0084C650, a jump to FxFree), passing the
-// object's size.
-void OC3Ent::Face::FxActor::operator delete(void *p, unsigned int size)
-{
-    FxFree(p, size);
-}
-
-void OC3Ent::Face::FxActorInstance::operator delete(void *p, unsigned int size)
-{
-    FxFree(p, size);
-}
-
-// FxAnimSet's unwind action passes its size, 0x20.
-void OC3Ent::Face::FxAnimSet::operator delete(void *p)
-{
-    FxFree(p, 0x20);
 }

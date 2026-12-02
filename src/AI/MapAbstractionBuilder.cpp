@@ -293,7 +293,7 @@ void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, v
 
 // FUNCTION: 0x00A4ECA0
 void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets, void *bytes, unsigned int block, int k,
-                                              int unused, unsigned char value)
+                                              int unused, int value)
 {
     MapAbstractionBuilder *self = this;
     unsigned int idx = offsets[block].offset - k - 1;

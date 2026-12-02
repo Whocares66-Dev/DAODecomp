@@ -63,6 +63,9 @@ class CutscenePlayer
                 z = o.z;
             }
         };
+        BindRecord()
+        {
+        }
         BindRecord(const BindRecord *src); // 0x007D7080
         void *operator=(void *src);        // 0x007D7100: assigns from the raw record at
                                            // src (the names last)

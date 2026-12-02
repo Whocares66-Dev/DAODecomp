@@ -1,6 +1,12 @@
 #include <fvec.h>
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+
+// Declared before the headers below, whose inline code would otherwise instantiate them.
+template <> std::vector<ECBase::ECString>::~vector();
+template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int count);
+
 #include "Stage.h"
 #include "EC/Cutscene/Actor/ActionJumpToCamera.h"
 #include "EC/Cutscene/Actor/ActionJumpToPlace.h"
@@ -386,8 +392,6 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
 
 // Merged from src/Conversation/ActionJumpToCamera.cpp (SAMEUNIT with Stage::GetCameraPose
 // so VC8 escape analysis proves &lookType never escapes in PlaceStageCamera 0x007DEAF0).
-template <> std::vector<ECBase::ECString>::~vector();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x007DC450
 EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *actor)
