@@ -145,15 +145,6 @@ struct GASArrayObject
 // Sorts the stored values using a copy of the supplied comparator when
 // nonempty.
 
-// From src/ThirdParty_Scaleform/0x009B6FB0_FUN_009B6FB0.cpp
-// FUNCTION: 0x009B6FB0
-void __fastcall FUN_009B6FB0(ArrayOwner *self)
-{
-    unsigned int newSize = self->array.Size + 1;
-    self->array.Resize(newSize);
-    self->array.Data[newSize - 1] = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009B7EF0_FUN_009B7EF0.cpp
 // FUNCTION: 0x009B7EF0
 void GASArrayObject::FUN_009B7EF0(const Record &comparator)

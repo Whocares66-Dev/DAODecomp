@@ -208,15 +208,3 @@ char *GASArrayObject::vfunction2(int *param)
     FUN_009B5D80(&temporary);
     return result;
 }
-
-// From src/ThirdParty_Scaleform/0x009B6870_FUN_009B6870.cpp
-// FUNCTION: 0x009B6870
-void FUN_009B6870_Class::CopyFrom(const SourceArray &source)
-{
-    FUN_009B6870_Class *self = this;
-    GArrayDataBase<unsigned int> *destination = &self->array;
-    destination->Resize(source.size);
-    unsigned int count = self->array.Size;
-    for (unsigned int i = 0; i < count; ++i)
-        destination->Data[i] = source.data[i];
-}

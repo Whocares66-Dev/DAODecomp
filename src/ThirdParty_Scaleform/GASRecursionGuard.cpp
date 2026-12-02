@@ -6,3 +6,9 @@ GASRecursionGuard::~GASRecursionGuard()
 {
     ThisPtr->CallEpilog();
 }
+
+// FUNCTION: 0x009B5D70
+GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
+{
+    ThisPtr->CallProlog();
+}

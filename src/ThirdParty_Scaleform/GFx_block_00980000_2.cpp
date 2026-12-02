@@ -200,25 +200,6 @@ struct Log
 bool __fastcall FUN_00983070(GASValue *, void *, Log *, int, GASValue *);
 // Resolves a value to its associated object.
 
-// From src/ThirdParty_Scaleform/0x00980750_FUN_00980750.cpp
-// FUNCTION: 0x00980750
-Data **Holder::FUN_00980750(Data **volatile out)
-{
-    Str tmp;
-    Data *up;
-    ((Obj *)tmp.FUN_0090F2A0(inner->name))->FUN_0090FC70(&up);
-    Release(tmp.data);
-    Table *t = inner->table;
-    unsigned len = up->length & 0x7fffffff;
-    const char *text = up->text;
-    Entry *e = t->FUN_009803E0(text, len);
-    Data **dest = out;
-    e->refs++;
-    *dest = (Data *)e;
-    Release(up);
-    return dest;
-}
-
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
 // FUNCTION: 0x00981120
 int __fastcall FUN_00981120(void *p)
@@ -243,80 +224,6 @@ int __fastcall FUN_00981120(void *p)
         int result = (*(ScaleformOwner **)((char *)p + 0x38))->Method(t);
         t->unk8->second(t, 0);
         return result;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00982CD0_FUN_00982CD0.cpp
-// FUNCTION: 0x00982CD0
-ScaleformObject *ScaleformObject::FUN_00982CD0(ScaleformObject *param)
-{
-    if (type == 0x0c)
-        param->FUN_00980E00((char *)this + 4, 0);
-    else
-        param->FUN_00980BA0(0, 0);
-    return param;
-}
-
-// From src/ThirdParty_Scaleform/0x00983020_FUN_00983020.cpp
-// FUNCTION: 0x00983020
-GASValue *GASValue::ToFunction(GASValue *dst, unsigned int flags)
-{
-    unsigned char type = *(unsigned char *)this;
-    if (type != 8 && type != 11)
-    {
-        dst->FUN_00980BA0(0, 0);
-        return dst;
-    }
-    if (type == 11)
-    {
-        this->FUN_00982D40(dst, flags);
-        return dst;
-    }
-    dst->FUN_00980E00((const GASValue *)((char *)this + 4), 0);
-    return dst;
-}
-
-// From src/ThirdParty_Scaleform/0x00983120_FUN_00983120.cpp
-// FUNCTION: 0x00983120
-int GASValue::ToObject(Log *log)
-{
-    switch (*(unsigned char *)&tagword)
-    {
-    case 6:
-        return data;
-    case 8:
-        if (data)
-            return data;
-        break;
-    case 11: {
-        State state = FUN_00982D40(log);
-        int result = state.a;
-        FUN_00980BF0(&state);
-        if (result)
-            return result;
-        break;
-    }
-    case 9:
-        if (*(unsigned char *)&tagword == 9 && log->context)
-        {
-            Context *p = log->context;
-            p->table->acquire(p);
-            GASValue value;
-            *(unsigned char *)&value.tagword = 0;
-            if (FUN_00983070(this, (void *)&p->unk6C, log, (int)&p->unk6C, &value))
-            {
-                int result = value.ToObject(log);
-                if (*(unsigned char *)&value.tagword >= 5)
-                    value.FUN_00983360();
-                p->table->release(p, 0);
-                return result;
-            }
-            if (*(unsigned char *)&value.tagword >= 5)
-                value.FUN_00983360();
-            p->table->release(p, 0);
-        }
-        break;
     }
     return 0;
 }

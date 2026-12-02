@@ -9,6 +9,20 @@ struct NumberConstant
 
 extern const NumberConstant DAT_00B50E9C[];
 
+// FUNCTION: 0x009B2D20
+void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Number && !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GASNumberObject *nobj = static_cast<GASNumberObject *>(fn.ThisPtr);
+        GASValue retVal = (fn.NArgs > 0) ? fn.Arg(0) : GASValue();
+        nobj->SetValue(fn.Env, retVal);
+        *fn.Result = retVal;
+    }
+    else
+        fn.Result->SetNumber((fn.NArgs == 0) ? 0 : fn.Arg(0).ToNumber(fn.Env));
+}
+
 // FUNCTION: 0x009B30F0
 GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {
@@ -20,6 +34,12 @@ GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *context) : GASCFu
         GASValue value(DAT_00B50E9C[i].GetValue());
         object->SetMemberRaw(context, context->CreateConstString(DAT_00B50E9C[i].Name), value, flags);
     }
+}
+
+// FUNCTION: 0x009B3810
+GASObject *GASNumberCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASNumberObject(penv);
 }
 
 // FUNCTION: 0x009B3880

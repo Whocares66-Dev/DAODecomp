@@ -19,7 +19,7 @@ class GASRectangleCtorFunction : public GASCFunctionObject
     GASRectangleCtorFunction(GASStringContext *) : GASCFunctionObject(GASRectangleProto::GlobalCtor)
     {
     }
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009A8440
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009A8440
 };
 
 typedef char GASRectangleCtorFunction_size_check[sizeof(GASRectangleCtorFunction) == 0x34 ? 1 : -1];

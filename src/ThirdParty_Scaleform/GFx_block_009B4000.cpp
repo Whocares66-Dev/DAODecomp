@@ -162,114 +162,11 @@ class GASValue
 };
 // Looks up a numeric key as an array index, otherwise delegates to GASObject.
 
-// From src/ThirdParty_Scaleform/0x009B4050_FUN_009B4050.cpp
-// FUNCTION: 0x009B4050
-void State::FUN_009B4050(RefThing *value)
-{
-    FUN_009B3F90(this);
-    unsigned count = array.count;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        Entry *e = &array.data[i];
-        if (e->value && !*((char *)e->ptr + 4))
-        {
-            int *p = e->ptr;
-            if (p && --*p == 0)
-                GMemory::Free(p);
-            e->ptr = 0;
-            e->value = 0;
-        }
-        if (e->value == value)
-            return;
-    }
-    int *p = value ? value->FUN_00419080() : 0;
-    ArrayData *a = &array;
-    unsigned n = a->count + 1;
-    a->FUN_00924580(n);
-    Entry *e = &a->data[n - 1];
-    if (p)
-        ++*p;
-    int *old = e->ptr;
-    if (old && --*old == 0)
-        GMemory::Free(old);
-    e->ptr = p;
-    e->value = value;
-    if (p && --*p == 0)
-        GMemory::Free(p);
-}
-
-// From src/ThirdParty_Scaleform/0x009B4790_FUN_009B4790.cpp
-// FUNCTION: 0x009B4790
-int **FUN_009B4790(int **out, ScaleformStringRef *str, int start, int count)
-{
-    if (count == 0)
-    {
-        *out = (int *)((char *)str->unk0[1] + 0x14);
-        ++(*out)[3];
-        return out;
-    }
-    if (start < 0)
-        start = 0;
-    int length = str->GetLengthCached();
-    if (start >= length)
-    {
-        *out = (int *)((char *)str->unk0[1] + 0x14);
-        ++(*out)[3];
-        return out;
-    }
-    if (count < 0 || start + count > length)
-        count = length - start;
-    str->FUN_009806C0(out, start, start + count);
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x009B4810_FUN_009B4810.cpp
-// FUNCTION: 0x009B4810
-int *FUN_009B4810(int **out, Owner *owner, char *text, char *end)
-{
-    int n;
-    if (!end)
-        n = strlen(text);
-    else
-        n = end - text;
-    if (n > 0)
-    {
-        char *base = (char *)*(int *)owner + 0x10;
-        int *result = ((CreateFn)FUN_009803E0)(base + 0x22c, text, n);
-        ++result[3];
-        *out = result;
-        return (int *)out;
-    }
-    int *result = (int *)*(int *)((char *)*(int *)owner + 0x10);
-    ++result[3];
-    *out = result;
-    return (int *)out;
-}
-
-// From src/ThirdParty_Scaleform/0x009B4C10_FUN_009B4C10.cpp
-// FUNCTION: 0x009B4C10
-void FUN_009B4C10_Class::FUN_009B4C10(Source *source)
-{
-    Ref *ref;
-    source->value->FUN_00939640(&ref, 3);
-    target.f3c(&source->value, ref);
-    if (ref)
-        ref->vt->release(ref, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C70_FUN_009B5C70.cpp
 // FUNCTION: 0x009B5C70
 void *FUN_009B5C70(int index)
 {
     return PTR_DAT_00C1A930[index];
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D70_FUN_009B5D70.cpp
-// FUNCTION: 0x009B5D70
-FUN_009B5D70::FUN_009B5D70(RefCounted *value)
-{
-    unk0 = value;
-    ++value->refCount;
 }
 
 // From src/ThirdParty_Scaleform/0x009B6310_FUN_009B6310.cpp

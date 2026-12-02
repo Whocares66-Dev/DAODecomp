@@ -50,6 +50,8 @@ class GASTextFormatCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *gc); // 0x009A3FA0
     GASTextFormatCtorFunction(GASStringContext *psc);
 
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009A3F70
+
     static void GlobalCtor(const GASFnCall &fn);
 };
 

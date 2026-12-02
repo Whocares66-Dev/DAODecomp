@@ -13,3 +13,14 @@ GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) 
         object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
     }
 }
+
+// FUNCTION: 0x009A5DC0
+GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASBitmapDataCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASBitmapDataProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_BitmapData, proto);
+    gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
+    return ctor;
+}

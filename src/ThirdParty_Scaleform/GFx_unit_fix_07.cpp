@@ -893,16 +893,6 @@ class FUN_00990ED0_Class
     unsigned char flag : 1;
     void FUN_00990ED0(unsigned short *, int, char, int *, int);
 };
-// Processes text and notifies the object of the change.
-// FUNCTION: 0x00990ED0
-void FUN_00990ED0_Class::FUN_00990ED0(unsigned short *text, int length, char a, int *b, int c)
-{
-    unk10->Clear();
-    if (length == -1)
-        length = FUN_0091F8A0(text);
-    unk10->FUN_009907F0(text, length, b, flag, a, c);
-    vf1(0x106);
-}
 
 // From src/ThirdParty_Scaleform/0x00993F00_FUN_00993F00.cpp
 struct Packed
@@ -1113,48 +1103,4 @@ void __fastcall FUN_0099D700(char *self, void *, Context_99D700 **context, Pair_
             i = next;
         } while (pair->name);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x009A0650_FUN_009A0650.cpp
-// Clears the holder's state flags and releases its held resource.
-// FUNCTION: 0x009A0650
-void GFxTextParagraphFormat::FUN_009A0650()
-{
-    unk20 = 0;
-    unk14 = 0;
-    unk28 = 0;
-    unk16 = 0;
-    unk18 = 0;
-    unk1A = 0;
-    unk1C = 0;
-    flags2A = (flags2A & 0xff41) | 1;
-    FreeTabStops();
-    flags2A &= 0xffbf;
-}
-
-// From src/ThirdParty_Scaleform/0x009A0690_FUN_009A0690.cpp
-// FUNCTION: 0x009A0690
-void GFxTextParagraphFormat::FUN_009A0690(int count)
-{
-    FreeTabStops();
-    int *buffer = (int *)GMemory::Alloc(count * 4 + 4);
-    data = buffer;
-    *buffer = count;
-}
-
-// From src/ThirdParty_Scaleform/0x009A06C0_FUN_009A06C0.cpp
-// FUNCTION: 0x009A06C0
-void GFxTextParagraphFormat::FUN_009A06C0(int *values)
-{
-    if (values != 0)
-    {
-        int count = values[0];
-        if (data == 0 || *data != count)
-        {
-            FUN_009A0690(count);
-        }
-        memcpy(data + 1, values + 1, count * 4);
-        return;
-    }
-    FreeTabStops();
 }

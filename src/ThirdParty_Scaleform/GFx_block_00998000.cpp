@@ -263,19 +263,3 @@ void __fastcall FUN_00998C80(State *self)
     }
     self->unkC8 = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x0099AD70_FUN_0099AD70.cpp
-// FUNCTION: 0x0099AD70
-GFxASCharacter *GASObjectInterface::ToASCharacter()
-{
-    switch (GetObjectType())
-    {
-    case Object_Sprite:
-    case Object_Button:
-    case Object_TextField:
-    case Object_Video:
-        return static_cast<GFxASCharacter *>(this);
-    default:
-        return 0;
-    }
-}
