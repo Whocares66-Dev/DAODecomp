@@ -9,6 +9,13 @@ struct FeslCallback
         int dispatchThunk, callbackObject, callbackFunction, unkC, unk10;
     } prefix;
     int unk14;
+
+    __forceinline void Clear()
+    {
+        prefix.dispatchThunk = 0;
+        prefix.callbackObject = 0;
+        memset(&prefix.callbackFunction, 0, 16);
+    }
 };
 
 struct ErrorCase
@@ -24,6 +31,7 @@ struct ErrorCase
 class ErrorQueue
 {
   public:
+    ErrorQueue(); // 0x0042A0F0
     bool AddNewErrorCase(int code, FeslCallback callback, const void *payload,
                          volatile unsigned size); // 0x00420F30
     bool FUN_00420E70(ErrorCase *out);            // 0x00420E70
