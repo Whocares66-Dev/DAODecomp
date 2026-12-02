@@ -811,7 +811,7 @@ bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *p
                 int nargs, int firstArgBottomIndex);
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
-                int nargs, int firstArgBottomIndex, const char *pmethodName);
+                int nargs, int firstArgBottomIndex, const char *pmethodName); // 0x00934040
 
 bool GAS_Invoke(const GASValue &method, GASValue *presult, const GASValue &thisPtr, GASEnvironment *penv, int nargs,
                 int firstArgBottomIndex);

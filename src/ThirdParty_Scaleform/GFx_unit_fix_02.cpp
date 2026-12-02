@@ -756,32 +756,3 @@ __forceinline GASFnCall::~GASFnCall()
 {
     unk0C.FUN_00980BF0();
 }
-
-// Invokes a function value and reports a non-function invocation.
-// FUNCTION: 0x00934040
-bool GAS_Invoke(GASValue *value, GASValue *result, void *object, GFxHolder *holder, int a, int b, int c)
-{
-    GASValue local;
-    value->FUN_00983020(&local, (unsigned)holder);
-    if (result)
-    {
-        ((ValueOps *)result)->FUN_00983360();
-        *(char *)result = 0;
-    }
-    if (((ValueOps *)&local)->FUN_00980F10(0))
-    {
-        {
-            int storage[9];
-            GASFnCall *call = (GASFnCall *)storage;
-            call->GASFnCall::GASFnCall((int)result, (GASValue *)object, (unsigned)holder, a, b);
-            ((ValueOps *)&local)->FUN_00980CD0(call, c);
-            call->GASFnCall::~GASFnCall();
-        }
-        FUN_00980BF0((State *)&local);
-        return true;
-    }
-    if (holder && holder->test())
-        FUN_009333D0(holder, "Error: Invoked method is not a function\n");
-    FUN_00980BF0((State *)&local);
-    return false;
-}
