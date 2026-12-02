@@ -22,6 +22,28 @@ struct MemberCallback
     {
     }
 
+    // A plain-function callback: the descriptor is cleared, then the function
+    // goes in the first storage word (0x00424EC0, 0x00424F80).
+    __forceinline explicit MemberCallback(PlainCallback callback) : dispatch(0), receiver(0)
+    {
+        memset(storage.words, 0, sizeof(storage.words));
+        storage.plain = callback;
+    }
+
+    __forceinline void Clear()
+    {
+        dispatch = 0;
+        receiver = 0;
+        memset(storage.words, 0, sizeof(storage.words));
+    }
+
+    // Clears the bound receiver and member pointer as one block, then the whole descriptor (the slots of 0x0042FA30).
+    __forceinline void Reset()
+    {
+        memset(&receiver, 0, sizeof(receiver) + sizeof(storage));
+        Clear();
+    }
+
     __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;
@@ -32,8 +54,24 @@ struct MemberCallback
         memcpy(storage.words, temporary.storage.words, sizeof(storage.words));
     }
 
+    // Builds the descriptor in place: cleared words, dispatch thunk, receiver, then the member pointer
+    // (the error-queue callbacks of 0x00439640).
+    __forceinline MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
+    {
+        memset(storage.words, 0, sizeof(storage.words));
+        dispatch = d;
+        receiver = owner;
+        memcpy(storage.words, cb, sz);
+    }
+
     template <class Receiver, class Context>
     __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    {
+        Init(FUN_00431FA0, owner, &callback, sizeof(callback));
+    }
+
+    template <class Receiver>
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, int))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }

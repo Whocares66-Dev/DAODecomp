@@ -6,6 +6,7 @@
 
 namespace Fesl
 {
+class FeslUnknown_0041F960;
 // Handler 8 in 0x00432E20, allocated at 0x00432FAA, table 0x00AE51D0.
 class FeslUnknown_00431E30 : public FeslUnknown_004311C0
 {
@@ -32,6 +33,8 @@ class FeslUnknown_00431E30 : public FeslUnknown_004311C0
     virtual void FUN_00433470();                   // 0x00433470
     virtual void FUN_00431E30();                   // 0x00431E30
     virtual void vf54();                           // 0x004322B0
+
+    void FUN_00434480(FeslUnknown_0041F960 *response, int unused); // 0x00434480
 
     int unk0C;
     int type;

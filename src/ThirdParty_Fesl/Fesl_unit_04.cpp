@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDateTime.h"
 #include <EASTL/allocator.h>

@@ -1,9 +1,8 @@
 #include "Fesl/FeslUnknown_0041F7F0.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00431180.h"
 
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
-Fesl::FeslUnknown_00431180 *FUN_00428870(Fesl::FeslUnknown_0042F830 *hub);
+Fesl::FeslUnknown_00431180 *FUN_00428870(ServiceHubImpl *hub);
 
 namespace Fesl
 {
@@ -25,7 +24,7 @@ const char *FeslUnknown_0041F7F0::Name()
 // FUNCTION: 0x00429B40
 void FeslUnknown_0041F7F0::Initialize()
 {
-    FeslUnknown_0042F830 *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = DAT_00C1D9E4;
     FeslUnknown_00431180 *service = FUN_00428870(DAT_00C1D9E4);
     hub->services[16] = service;
 }

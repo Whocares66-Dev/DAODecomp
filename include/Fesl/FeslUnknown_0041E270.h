@@ -7,7 +7,9 @@ namespace Fesl
 class FeslUnknown_0041E270
 {
   public:
-    virtual ~FeslUnknown_0041E270(); // 0x0041E270 (scalar deleting)
+    virtual ~FeslUnknown_0041E270()
+    {
+    } // scalar deleting 0x0041E270, emitted where the vftable is (no standalone body)
     virtual const char *GetUnk04() const = 0;
     virtual unsigned __int64 GetUnk88() const = 0;
     virtual unsigned GetUnkAC() const = 0;

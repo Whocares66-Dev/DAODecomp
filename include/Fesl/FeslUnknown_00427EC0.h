@@ -1,26 +1,31 @@
 #pragma once
 
+#include "Fesl/Allocator.h"
 #include "Fesl/DomainPartition.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/FeslUnknown_004231A0.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace DirtySDK
 {
 struct SocketLookupRec;
 }
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
-
-class FeslUnknown_0042F830;
 
 // Hostname lookup manager. 0x00428400 allocates 0x17C bytes. Its
 // constructor at 0x00427EC0 initializes the four lookup entries.
 class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_0041D440
 {
   public:
-    explicit FeslUnknown_00427EC0(FeslUnknown_0042F830 *hub); // 0x00427EC0
+    explicit FeslUnknown_00427EC0(::ServiceHubImpl *hub); // 0x00427EC0
     virtual ~FeslUnknown_00427EC0();
     virtual int Lookup(const char *host, int port,
                        const Callbacks &callbacks); // 0x004281D0
@@ -36,7 +41,18 @@ class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_004
     virtual int GetOverridePort() const;                          // 0x00423E40
     virtual DomainPartition *GetDomainPartition();                // 0x00428190
     virtual void SetDomainPartition(const DomainPartition &path); // 0x004281A0
-    virtual void vf04(int value);
+    virtual void Idle(int value);                                 // 0x00428290: finishes completed lookups
+
+    // The scalar deleting destructor (0x00428380) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
 
   private:
     struct Entry
@@ -57,7 +73,7 @@ class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_004
 
     Entry entries[4];
     int count;
-    FeslUnknown_0042F830 *hub;
+    ::ServiceHubImpl *hub;
     char defaultHost[64];
     char overrideHost[64];
     int defaultPort;

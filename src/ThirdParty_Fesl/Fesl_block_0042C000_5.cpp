@@ -6,6 +6,7 @@
 #include <new>
 #include <intrin.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_00426A80.h"
 
 extern char *DAT_00BF1988;
 class FeslBuf
@@ -71,40 +72,6 @@ struct Buffers
     int tempData[96];
 };
 // Formats a FESL message for logging.
-
-#pragma intrinsic(_ReadWriteBarrier)
-struct FeslTransactionSlot
-{
-    int unk0[23];
-    __forceinline FeslTransactionSlot()
-    {
-        memset(unk0 + 4, 0, 16);
-        memset(unk0 + 10, 0, 16);
-        Clear();
-    }
-    __forceinline void Clear()
-    {
-        unk0[1] = 0;
-        unk0[0] = 0;
-        unk0[14] = 0;
-        unk0[15] = 0;
-        unk0[20] = 0;
-        unk0[21] = 0;
-        unk0[19] = 0;
-        unk0[8] = 0;
-        unk0[9] = 0;
-        _ReadWriteBarrier();
-        memset(unk0 + 10, 0, 16);
-        unk0[2] = 0;
-        unk0[3] = 0;
-        memset(unk0 + 4, 0, 16);
-        unk0[22] = 0;
-    }
-};
-void __fastcall FUN_00426F60(int *);
-void FUN_0042EE30();
-typedef void(__thiscall *Insert)(void *, FeslTransactionSlot *, FeslTransactionSlot *);
-// Appends unk0 default-initialized element to the container.
 
 extern "C" int __cdecl printf(const char *, ...);
 struct FeslData
@@ -238,7 +205,7 @@ FeslUnknown_00429940::FeslUnknown_00429940()
 
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070
-void FUN_0042F070(int *msg, const char *prefix)
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 {
     if (!DAT_00C1D9E8 || !DAT_00C1D9E8->enabled())
         return;
@@ -258,14 +225,15 @@ void FUN_0042F070(int *msg, const char *prefix)
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
-    if ((unsigned)msg[1] & 0x80000000)
+    if (packet->subtype & 0x80000000)
     {
-        if (msg[1] & 0x40000000)
+        if (packet->subtype & 0x40000000)
             local.w.FUN_0042ECE0("req ");
         else
             local.w.FUN_0042ECE0("res ");
     }
-    char a = (char)(msg[0] >> 24), c = (char)(msg[0] >> 16), d = (char)(msg[0] >> 8), e = (char)msg[0];
+    char a = (char)((int)packet->type >> 24), c = (char)((int)packet->type >> 16), d = (char)((int)packet->type >> 8),
+         e = (char)packet->type;
     if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
     {
         sprintf(((char *)local.b.tempData), "%c%c%c%c ", a, c, d, e);
@@ -277,14 +245,14 @@ void FUN_0042F070(int *msg, const char *prefix)
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
-    if (msg[1])
+    if (packet->subtype)
     {
-        sprintf(((char *)local.b.tempData), "0x%08x ", msg[1]);
+        sprintf(((char *)local.b.tempData), "0x%08x ", packet->subtype);
         ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
                                ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
     ((Append)FUN_0042E6E0)(&local.w, "{", "{" + 1);
-    unsigned char *p = (unsigned char *)msg[2];
+    unsigned char *p = (unsigned char *)packet->payload;
     unsigned char *value = (unsigned char *)(((char *)local.b.tempData) + 256);
     bool first = true;
     int n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
@@ -328,23 +296,6 @@ void FUN_0042F070(int *msg, const char *prefix)
                 free(allocated);
         }
     }
-}
-
-// From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
-// FUNCTION: 0x0042F740
-void __fastcall FUN_0042F740(FeslTransactionSlot **p)
-{
-    FeslTransactionSlot *end = p[1];
-    if (end < p[2])
-    {
-        p[1] = end + 1;
-        if (end)
-            end->Clear();
-        return;
-    }
-    FeslTransactionSlot value;
-    ((Insert)&FUN_0042EE30)(p, end, &value);
-    FUN_00426F60((int *)&value);
 }
 
 // From src/ThirdParty_Fesl/0x0042FB90_FUN_0042FB90.cpp

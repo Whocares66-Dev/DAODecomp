@@ -1,6 +1,11 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_0041D1B0.h"
+#include "Fesl/Allocator.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace Fesl
 {
@@ -12,15 +17,18 @@ class FeslUnknown_0041F960;
 class FeslUnknown_0041D1C0 : public FeslUnknown_0041D1B0
 {
   public:
-    __forceinline FeslUnknown_0041D1C0() : count(0), owner(0)
+    // Stores in this order in both inlined copies (0x00422100, 0x00426370).
+    __forceinline FeslUnknown_0041D1C0()
     {
         suffix[0] = 0;
         prefix[0] = 0;
+        owner = 0;
+        count = 0;
     }
 
-    virtual ~FeslUnknown_0041D1C0();
-    virtual int vf04(void *output); // 0x0041CF20
-    virtual int vf08(void *input);  // 0x0041D080
+    virtual ~FeslUnknown_0041D1C0(); // scalar deleting 0x004224B0
+    virtual int vf04(void *output);  // 0x0041CF20
+    virtual int vf08(void *input);   // 0x0041D080
     virtual bool vf0C() const;
     virtual unsigned GetCount() const;
     virtual unsigned vf14() const;
@@ -42,13 +50,25 @@ class FeslUnknown_0041D1C0 : public FeslUnknown_0041D1B0
                               unsigned size); // 0x0041D2C0
     virtual int FUN_0041D1F0(int value);      // 0x0041D1F0
     virtual void vf54(int first, int second, int third, int fourth);
-    virtual void vf58(int first, int second, int third);
+    virtual void vf58(FeslUnknown_0041F960 *fields, const char *prefix,
+                      const char *suffix); // no-op here (0x0048D0A0); derived selectors write their attributes
 
     void FUN_0041D200(FeslUnknown_0041F960 *fields, const char *prefix,
                       const char *suffix); // 0x0041D200
     bool FUN_00422500(const char *key, unsigned char *out, int size,
                       bool raw);                                 // 0x00422500
     bool FUN_004225A0(const char *key, char fallback, char raw); // 0x004225A0
+
+    // The scalar deleting destructor (0x004224B0) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
 
   private:
     unsigned count;

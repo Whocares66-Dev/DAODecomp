@@ -7,23 +7,23 @@
 
 extern Fesl::Allocator *DAT_00C1D9E0;
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
-
-class FeslUnknown_0042F830;
 
 // Secondary interface at 0x00AE282C. The factory 0x0042B8B0 stores
 // the service hub at +4 relative to this subobject.
 class FeslUnknown_00421660 : public FeslUnknown_00431180
 {
   public:
-    explicit __forceinline FeslUnknown_00421660(FeslUnknown_0042F830 *owner) : hub(owner)
+    explicit __forceinline FeslUnknown_00421660(::ServiceHubImpl *owner) : hub(owner)
     {
     }
     virtual __forceinline ~FeslUnknown_00421660()
     {
     } // 0x00421660, scalar deleting destructor
-    virtual __forceinline FeslUnknown_0042F830 *GetHub()
+    virtual __forceinline ::ServiceHubImpl *GetHub()
     {
         return hub;
     } // 0x00A222A0, folded getter
@@ -39,7 +39,7 @@ class FeslUnknown_00421660 : public FeslUnknown_00431180
     }
 
   private:
-    FeslUnknown_0042F830 *hub;
+    ::ServiceHubImpl *hub;
 };
 
 typedef char FeslUnknown_00421660_size[sizeof(FeslUnknown_00421660) == 8 ? 1 : -1];

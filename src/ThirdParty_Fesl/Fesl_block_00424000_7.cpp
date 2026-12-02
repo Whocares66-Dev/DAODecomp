@@ -1,3 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00427090.h"
+#include "TransactorImpl.h"
 #include <stdio.h>
 class TagFieldOwner
 {
@@ -48,28 +52,33 @@ struct FeslObject
     char unk40;
     void FUN_0041F960();
 };
-struct FeslReceiver
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5(FeslObject *);
-};
-struct FeslOwner
+}
+
+__forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *buffer, int size)
 {
-    virtual FeslReceiver *f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8(FeslObject *);
-    void FUN_00427090(int);
-};
+    data = reinterpret_cast<char *>(buffer);
+    capacity = size;
+    length = 0;
+    unk24 = 0;
+    status = 0;
+    unk1C = 0;
+    messageType = 0;
+    if (buffer)
+        *buffer = 0;
+    unk28 = 4;
+    unk2C = false;
+    last = 0;
+    first = 0;
+    chunkCount = 1;
+    ownsChunks = false;
+}
+
+__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+{
+    FUN_0041F960();
+}
 
 class FeslWrapper
 {
@@ -86,17 +95,7 @@ int TagFieldGetNumber(int, int);
 #include <stdlib.h>
 #include <new>
 
-extern struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void *allocate(size_t, int);
-} *DAT_00C1D9E0;
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 struct FeslBaseA
 {
@@ -190,30 +189,12 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
 // From src/ThirdParty_Fesl/0x00427090_FUN_00427090.cpp
 // Constructs and dispatches a temporary message.
 // FUNCTION: 0x00427090
-void FeslOwner::FUN_00427090(int)
+void Fesl::FeslUnknown_00427090::FUN_00427090(void *)
 {
-    int buffer[8];
-    FeslObject o;
-    o.unk04 = 0;
-    o.unk08 = 0;
-    o.unk0c = (char *)buffer;
-    o.vtable = &DAT_00AE19D0;
-    o.unk10 = 32;
-    o.unk14 = 0;
-    o.unk24 = 0;
-    o.unk20 = 0;
-    o.unk1c = 0;
-    o.unk18 = 0;
-    *(char *)buffer = 0;
-    o.unk30 = 0;
-    o.unk38 = 0;
-    o.unk34 = 0;
-    o.unk40 = 0;
-    o.unk2c = 4;
-    o.unk3c = 1;
-    f8(&o);
-    f0()->f5(&o);
-    o.FUN_0041F960();
+    unsigned char buffer[32];
+    FeslUnknown_0041F960 fields(buffer, 32);
+    vf20(&fields);
+    reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
 }
 
 // From src/ThirdParty_Fesl/0x00427130_FUN_00427130.cpp
@@ -242,7 +223,7 @@ FeslObj *FUN_00427DB0(int param)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->allocate(12, 0);
+        mem = DAT_00C1D9E0->vf07_Allocate(12, 0);
     else
         mem = malloc(12);
     if (mem)

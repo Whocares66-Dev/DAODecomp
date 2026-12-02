@@ -55,7 +55,7 @@ class FeslUnknown_00437630 : public FeslUnknown_00437600, public FeslUnknown_004
     virtual void PrimarySlot60(int a, int b, int c);                                   // 0x00437870
     virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
 
-    virtual void vf04(int value);     // 0x00455850 (+4 base)
+    virtual void Idle(int value);     // 0x00455850 (+4 base)
     virtual void vf08(void *context); // 0x00455850 (+8 base)
     virtual void vf0C();              // 0x005BDCF0
     virtual void vf10();              // 0x004420E0
@@ -70,8 +70,10 @@ class FeslUnknown_00437630 : public FeslUnknown_00437600, public FeslUnknown_004
     virtual void vf04();              // 0x00441F80 (slot 1 of the +8 base)
     int FUN_004419B0(const FeslUnknown_0041CBD0::OfflineAwardId *ids, unsigned count); // 0x004419B0
     int FUN_00437650(int status);                                                      // 0x00437650
-    void FUN_00441FE0();                                                               // 0x00441FE0
-    void FUN_00442090(FeslUnknown_0041F960 *response, int unused);                     // 0x00442090
+    // 0x00437C20: unless state is 3, resets every group definition's unk60 (-1) and unk64 (0).
+    void FUN_00437C20(int unused);
+    void FUN_00441FE0();                                           // 0x00441FE0
+    void FUN_00442090(FeslUnknown_0041F960 *response, int unused); // 0x00442090
 
     FeslUnknown_0043C330 *FUN_00439C00(const char *group);                  // 0x00439C00
     __declspec(noalias) void FUN_00440600(const char ***names, int *count); // 0x00440600
@@ -83,13 +85,15 @@ class FeslUnknown_00437630 : public FeslUnknown_00437600, public FeslUnknown_004
     void FUN_0043D0E0(FeslUnknown_0041F960 *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(FeslUnknown_0041F960 *response, int unused);     // 0x0043AF50
     void FUN_0043B6F0();                                               // 0x0043B6F0
+    void FUN_0043B390();                                               // 0x0043B390
     void FUN_0043D390(FeslUnknown_0041F960 *, FeslUnknown_0043AED0 *); // 0x0043D390
     void FUN_0043DA00(FeslUnknown_0041F960 *response, int unused);     // 0x0043DA00
 
     char pad0C[4];
     FeslUnknown_0041CCB0 client;
     int lastStatus;
-    char pad3C[12];
+    char pad3C[8];
+    int unk44; // +0x44, PrimarySlot20 (0x00437630) returns unk44 * 0x60 + 0x80
     int state;
     int error;
     FeslUnknown_0043AED0 granted;

@@ -24,9 +24,9 @@ class Debug : public FeslUnknown_0041CAD0
     virtual void Disable();               // slot 3, 0x00422C80 (sets +0x3C = 0)
     virtual void Write(const char *text); // slot 4, 0x0041DDB0 (ret 4)
     virtual void __cdecl Printf(unsigned size, const char *fmt,
-                                ...);       // slot 5, 0x0041DEA0 (variadic)
-    virtual void vf18(int a, int b, int c); // slot 6, 0x00427630 (ret 0xC)
-    virtual void vf1C(int a, int b, int c); // slot 7, 0x00427710 (ret 0xC)
+                                ...);                               // slot 5, 0x0041DEA0 (variadic)
+    virtual int vf18(const char *expr, const char *file, int line); // slot 6, 0x00427630 (assert, ret 0xC)
+    virtual int vf1C(const char *expr, const char *file, int line); // slot 7, 0x00427710 (verify, ret 0xC)
     virtual int vf20(int error, const char *source, const char *file,
                      long line); // slot 8, 0x0041DF00 (ret 0x10)
     // slot 9, ICF-folded at 0x00417250 (cmp dword ptr [ecx+4], 0; setne al; ret)

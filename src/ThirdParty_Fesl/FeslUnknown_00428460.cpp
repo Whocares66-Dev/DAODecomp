@@ -2,7 +2,7 @@
 #include "Fesl/FeslUnknown_00428460.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslDate.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
@@ -63,7 +63,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 // FUNCTION: 0x00428460
 int Fesl::FeslUnknown_00428460::vf00()
 {
-    return GetHub()->unkE0;
+    return reinterpret_cast<int>(GetHub()->unkE0);
 }
 
 // FUNCTION: 0x0042A380
@@ -780,14 +780,14 @@ void Fesl::FeslUnknown_00428460::FUN_0042B6D0(FeslUnknown_0041F960 *fields, __in
     }
 }
 
-__forceinline Fesl::FeslUnknown_00428460::FeslUnknown_00428460(FeslUnknown_0042F830 *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::FeslUnknown_00428460::FeslUnknown_00428460(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
 {
     FUN_004216B0();
 }
 
 // Creates the account service for the shared hub.
 // FUNCTION: 0x0042B8B0
-Fesl::FeslUnknown_00428460 *FUN_0042B8B0(Fesl::FeslUnknown_0042F830 *hub)
+Fesl::FeslUnknown_00428460 *FUN_0042B8B0(ServiceHubImpl *hub)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

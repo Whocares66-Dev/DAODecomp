@@ -169,41 +169,6 @@ struct FeslObject
 // Checks the string and queries the embedded interface, initializing it if
 // necessary.
 
-namespace Fesl
-{
-
-class Fesl4386Fesl
-{
-  public:
-    virtual ~Fesl4386Fesl()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(int) = 0;
-    virtual void vf0C(void *) = 0;
-};
-
-class Fesl4386FeslA
-{
-  public:
-    ~Fesl4386FeslA();
-};
-
-class Fesl4386FeslB : public Fesl4386Fesl
-{
-  public:
-    Fesl4386FeslB();
-    virtual ~Fesl4386FeslB()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(int);
-    virtual void vf0C(void *);
-
-    Fesl4386FeslA unk4;
-};
-} // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
 // FUNCTION: 0x00438740
 void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *first, Fesl4386Node *last, int unused)
@@ -219,18 +184,6 @@ void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *f
         pos->prev = node;
     }
 }
-
-// From src/ThirdParty_Fesl/0x00438F80_FUN_00438F80.cpp
-// Scalar deleting destructor of Fesl4386FeslB (vftable 0x00AE5664, base
-// 0x00AE1A0C).
-// FUNCTION: 0x00438F80 Fesl::Fesl4386FeslB::`scalar deleting destructor'
-namespace Fesl
-{
-Fesl4386FeslB::Fesl4386FeslB()
-{
-}
-
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp
 // FUNCTION: 0x00439030

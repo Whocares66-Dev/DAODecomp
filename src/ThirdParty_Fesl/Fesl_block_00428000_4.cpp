@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -5,47 +6,10 @@
 #include <intrin.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
-
-typedef struct
-{
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, unsigned);
-} FeslContext;
-
-struct FeslRankEntry
-{
-    char unk0[64];
-    unsigned unk40;
-};
-// Writes indexed keys and rank orders and their counts.
-
-class FeslRequest
-{
-  public:
-    int pad0[6];
-    unsigned unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00428480.h"
 
 extern const char *DAT_00BF1AFC;
-
-// Stand-in owner: the function receives its `this` in ecx (edi), and both
-// callees are called with it.
-class FeslHost
-{
-  public:
-    void FUN_00428640(FeslRequest *request, const char *key, int ownerType, int minRank, int maxRank, unsigned periodId,
-                      int periodPast, int rankOrder);
-    void FUN_00428530(FeslRequest *request, const char **values, unsigned count);
-    void FUN_004287A0(FeslRequest *request, const char *key, int ownerType, int minRank, int maxRank, unsigned periodId,
-                      int periodPast, const char **values, unsigned count, int rankOrder);
-};
-
-// Writes the TXN header to the request, then the ranking keys and the indexed
-// values.
-
 extern Fesl::Allocator *DAT_00C1D9E0;
 
 struct FeslBaseA
@@ -322,31 +286,32 @@ void __fastcall FUN_0041ECD0(Params *);
 void __fastcall FUN_0041F250(void *);
 // Prints the configuration sections to the global logger.
 
-// From src/ThirdParty_Fesl/0x004285A0_FUN_004285A0.cpp
+// Writes indexed keys and rank orders and their counts.
 // FUNCTION: 0x004285A0
-void __stdcall FUN_004285A0(FeslContext *object, FeslRankEntry *entries, unsigned count)
+void Fesl::FeslUnknown_00428480::FUN_004285A0(FeslUnknown_0041F960 *request, const RankedKey *keys, unsigned count)
 {
     int storage[8];
     char *buffer = (char *)storage;
-    for (unsigned i = 0; i < count; ++i, ++entries)
+    for (unsigned i = 0; i < count; ++i, ++keys)
     {
         sprintf(buffer, "keys.%d", i);
-        object->FUN_00424690(buffer, entries->unk0);
+        request->FUN_00424690(buffer, keys->key);
         sprintf(buffer, "rankOrders.%d", i);
-        object->FUN_00424580(buffer, entries->unk40);
+        request->FUN_00424580(buffer, keys->rankOrder);
     }
-    object->FUN_00424580("keys.[]", count);
-    object->FUN_00424580("rankOrders.[]", count);
+    request->FUN_00424580("keys.[]", count);
+    request->FUN_00424580("rankOrders.[]", count);
 }
 
-// From src/ThirdParty_Fesl/0x004287A0_FUN_004287A0.cpp
+// Writes the TXN header to the request, then the ranking keys and the indexed values.
 // FUNCTION: 0x004287A0
-void FeslHost::FUN_004287A0(FeslRequest *request, const char *key, int ownerType, int minRank, int maxRank,
-                            unsigned periodId, int periodPast, const char **values, unsigned count, int rankOrder)
+void Fesl::FeslUnknown_00428480::FUN_004287A0(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+                                              int minRank, int maxRank, unsigned periodId, int periodPast,
+                                              const char **values, unsigned count, int rankOrder)
 {
     const char *txn = DAT_00BF1AFC;
     request->FUN_0041FE20();
-    request->unk18 = 0x72616e6b;
+    request->SetMessageType(0x72616e6b);
     request->FUN_00424690("TXN", txn);
     FUN_00428640(request, key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder);
     FUN_00428530(request, values, count);

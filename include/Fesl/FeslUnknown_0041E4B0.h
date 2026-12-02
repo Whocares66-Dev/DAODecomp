@@ -4,7 +4,12 @@
 #include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/Allocator.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <stddef.h>
+
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace Fesl
 {
@@ -19,7 +24,7 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
     virtual void FUN_0041E530(char enabled);                         // 0x0041E530
     virtual int GetState() const;                                    // 0x0096BDF0
 
-    virtual void vf04(int unused);    // 0x0041E520
+    virtual void Idle(int unused);    // 0x0041E520
     virtual void vf04();              // 0x0041E670
     virtual void vf08(void *context); // 0x00455850
     virtual void vf0C();              // 0x005BDCF0
@@ -38,6 +43,17 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
     void FUN_0041E610(int type, int key, float value); // 0x0041E610
     void FUN_00423840();                               // 0x00423840
 
+    // The scalar deleting destructor (0x004236A0) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
+
   private:
     DirtySDK::TelemApiRef *telemetry;
     int unk10;
@@ -48,3 +64,5 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
 typedef char FeslUnknown_0041E4B0_size[sizeof(FeslUnknown_0041E4B0) == 0x1C ? 1 : -1];
 
 } // namespace Fesl
+
+int FUN_0041E7E0(int type, int key, int value); // 0x0041E7E0: reports a telemetry event

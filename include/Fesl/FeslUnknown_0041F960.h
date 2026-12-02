@@ -3,10 +3,13 @@
 #include "Fesl/FeslUnknown_0041CD10.h"
 #include <stddef.h>
 
+class TransactorImpl;
+
 namespace Fesl
 {
 
 struct FeslAriesPacket;
+class FeslUnknown_00432A00;
 
 // 0x00424420 constructs the tag packet and its leading value subobject.
 // 0x00424F10 allocates the 0x40-byte packet plus its text.
@@ -88,6 +91,10 @@ class FeslUnknown_0041F960
     {
         unk28 = value;
     }
+    __forceinline int GetUnk28() const
+    {
+        return unk28;
+    }
     __forceinline int GetMessageType() const
     {
         return messageType;
@@ -99,6 +106,10 @@ class FeslUnknown_0041F960
     __forceinline void SetFlags(unsigned flags)
     {
         unk1C = flags;
+    }
+    __forceinline int GetStatusValue() const
+    {
+        return status;
     }
     __forceinline void SetStatus(int value)
     {
@@ -126,6 +137,8 @@ class FeslUnknown_0041F960
     }
 
   private:
+    friend class ::TransactorImpl;     // 0x00430D70 fills a reply packet's fields directly
+    friend class FeslUnknown_00432A00; // 0x00434530 measures `data` directly (the accessor schedules differently)
     friend unsigned char FUN_004208C0(FeslAriesPacket *out,
                                       FeslUnknown_0041F960 *source); // 0x004208C0
 

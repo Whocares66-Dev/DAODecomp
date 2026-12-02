@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_0041E4B0.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include <windows.h>
 #include <stdio.h>
 
@@ -9,7 +9,6 @@ namespace DirtySDK
 void __cdecl TelemApiUpdate(TelemApiRef *telemetry); // 0x00445900
 }
 
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 const char *FUN_0041E700();
 
 #pragma pack(push, 1)
@@ -27,7 +26,7 @@ namespace Fesl
 
 // Updates the telemetry client from the idle-listener subobject.
 // FUNCTION: 0x0041E520
-void FeslUnknown_0041E4B0::vf04(int)
+void FeslUnknown_0041E4B0::Idle(int)
 {
     DirtySDK::TelemApiUpdate(telemetry);
 }

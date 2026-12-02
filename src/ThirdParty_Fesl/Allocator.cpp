@@ -2,7 +2,7 @@
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParameters.h"
 #include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +14,6 @@ extern Fesl::TitleParameters *DAT_00C1DA08;
 extern const char DAT_00ADFF52;
 
 extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 void FUN_00434FD0();
 

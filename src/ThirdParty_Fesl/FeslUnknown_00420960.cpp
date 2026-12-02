@@ -1,4 +1,5 @@
 #include "Fesl/FeslUnknown_00420960.h"
+#include "TransactorImpl.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -20,16 +21,18 @@ bool FeslUnknown_00420780::FUN_00420780(const FeslUnknown_00420780 &other)
     return strcmp(qualifier, other.qualifier) == 0;
 }
 
+} // namespace Fesl
+
 // FUNCTION: 0x00420960
-FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_00420960()
+TransactorImpl::Slot *TransactorImpl::FUN_00420960()
 {
     for (int i = 0; i < 0x20; ++i)
     {
         if (!slots[i].used)
         {
             slots[i].used = true;
-            if (i + 1 > count)
-                count = i + 1;
+            if (i + 1 > slotCount)
+                slotCount = i + 1;
             return &slots[i];
         }
     }
@@ -37,12 +40,12 @@ FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_00420960()
 }
 
 // FUNCTION: 0x004209A0
-FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_004209A0(FeslUnknown_00420780 *value)
+TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::FeslUnknown_00420780 *value)
 {
     int i = 0;
     if (value)
     {
-        int limit = count;
+        int limit = slotCount;
         Slot *record = slots;
         for (;;)
         {
@@ -59,7 +62,7 @@ FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_004209A0(FeslUnknown_00420
 }
 
 // FUNCTION: 0x00424A80
-FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_00424A80(const char *name)
+TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
 {
     if (!strcmp(name, DAT_00BF17C8.qualifier))
         return FUN_004209A0(&DAT_00BF17C8);
@@ -73,19 +76,12 @@ FeslUnknown_00420960::Slot *FeslUnknown_00420960::FUN_00424A80(const char *name)
 }
 
 // FUNCTION: 0x00424FC0
-void FeslUnknown_00420960::FUN_00424FC0(FeslUnknown_00420780 *key, const int *data, int value)
+void TransactorImpl::FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value)
 {
     Slot *slot = FUN_004209A0(key);
     if (!slot)
         slot = FUN_00420960();
     slot->key = *key;
-    slot->unk10[0] = data[0];
-    slot->unk10[1] = data[1];
-    slot->unk10[2] = data[2];
-    slot->unk10[3] = data[3];
-    slot->unk10[4] = data[4];
-    slot->unk10[5] = data[5];
-    slot->unk10[6] = value;
+    slot->callback = *reinterpret_cast<const Fesl::MemberCallback *>(data);
+    slot->context = value;
 }
-
-} // namespace Fesl

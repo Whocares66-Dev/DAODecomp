@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 
 struct Entry
 {
@@ -130,26 +132,6 @@ struct FeslThing
     void FUN_0042B920(const char *a, int b, int c);
 };
 
-struct FeslField
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void Read(char *, int);
-    int unk4, unk8;
-};
-struct FeslRecord
-{
-    int unk0;
-    FeslField unk4;
-    FeslField unk10;
-};
-struct FeslContext
-{
-    void FUN_00424690(const char *, const char *);
-};
-// Reads two fields and forwards their text to the context.
-
 namespace Fesl
 {
 
@@ -210,14 +192,15 @@ FeslUnknown_0042B840::FeslUnknown_0042B840()
 
 // From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp
 // FUNCTION: 0x0042BA50
-void __stdcall FUN_0042BA50(FeslContext *context, FeslRecord *record, const char *a, const char *b)
+void Fesl::AchievementService::FUN_0042BA50(FeslUnknown_0041F960 *fields, DateRange *range, const char *startKey,
+                                            const char *endKey)
 {
     int storage[7];
     char *buf = (char *)storage;
     buf[0] = 0;
-    record->unk4.Read(buf, 25);
-    context->FUN_00424690(a, buf);
+    range->start.ToString(buf, 25);
+    fields->FUN_00424690(startKey, buf);
     buf[0] = 0;
-    record->unk10.Read(buf, 25);
-    context->FUN_00424690(b, buf);
+    range->end.ToString(buf, 25);
+    fields->FUN_00424690(endKey, buf);
 }

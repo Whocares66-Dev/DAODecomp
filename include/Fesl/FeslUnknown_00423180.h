@@ -4,7 +4,7 @@ namespace Fesl
 {
 
 class FeslUnknown_0041F960;
-class FeslUnknown_00420780;
+struct FeslUnknown_00420780;
 struct MemberCallback;
 struct LegacyCommand;
 
@@ -12,7 +12,10 @@ struct LegacyCommand;
 class FeslUnknown_00423180
 {
   public:
-    virtual ~FeslUnknown_00423180(); // 0x00423180 (scalar deleting)
+    // Inline: only the scalar deleting destructor 0x00423180 and ~TransactorImpl (0x0042EFF0) have its body.
+    virtual ~FeslUnknown_00423180()
+    {
+    }
     virtual void FUN_00430430(FeslUnknown_0041F960 *request, FeslUnknown_0041F960 *response, unsigned timeout) = 0;
     virtual void FUN_004305B0(FeslUnknown_0041F960 *request, const MemberCallback &callback, void *context,
                               unsigned timeout) = 0;

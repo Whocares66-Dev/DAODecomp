@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_0042C430.h"
-#include "Fesl/FeslUnknown_004311C0.h"
+#include "Fesl/FeslUnknown_0041D430.h"
 
 extern float DAT_00AE1998;
 extern Fesl::FeslHandlerNode *DAT_00BF149C;
@@ -17,8 +17,8 @@ void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg)
     unsigned saved = key;
     FeslUnknown_0042A150 *map = &table;
     FeslUnknown_0042A150::Iterator result = map->FUN_0042A1B0(saved);
-    FeslUnknown_004311C0 *handler =
-        result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<FeslUnknown_004311C0 *>(result.entry->value);
+    FeslUnknown_0041D430 *handler =
+        result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<FeslUnknown_0041D430 *>(result.entry->value);
     activeHandler = handler;
     if (handler)
         handler->OnActivate(arg);

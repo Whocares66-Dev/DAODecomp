@@ -1,7 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/FeslUnknown_00428B40.h"
 #include <stdio.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0041E810.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 
 class TagFieldOwner
 {
@@ -86,6 +90,7 @@ struct Log
     virtual void __cdecl f5(int, const char *, ...);
 };
 extern Log *DAT_00C1D9E8;
+extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 struct FeslConnection
 {
     virtual void f0();
@@ -186,44 +191,18 @@ struct FeslTelemetryEntry
 };
 // Serializes a list of entries with indexed keys.
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    void Reset();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
 extern char *DAT_00BF1940;
-void __fastcall FUN_00427C70(void *, void *, FeslBuf *, const char *, unsigned, unsigned, int, int);
+void __fastcall FUN_00427C70(void *, void *, Fesl::FeslUnknown_0041F960 *, const char *, unsigned, unsigned, int, int);
 // Builds a game message and forwards its attributes.
 
 struct FeslOwnerId
 {
     unsigned lo, hi, type;
 };
-struct Message
-{
-    char pad[0x18];
-    int tag;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, unsigned);
-};
 extern char *DAT_00BF197C;
-extern void __cdecl FUN_0042C2E0(Message *, const char *, int, int);
+extern void __cdecl FUN_0042C2E0(Fesl::FeslUnknown_0041F960 *, const char *, int, int);
 extern char DAT_00ADFF52[];
 // Builds a message with session and owner information and sends it.
-
-struct FeslMsg
-{
-    char pad0[0x18];
-    int type;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *key, const char *value);
-    void FUN_00424580(const char *key, int value);
-};
 
 extern char *DAT_00BF19B8;
 
@@ -233,69 +212,18 @@ extern char *DAT_00BF19B8;
 extern char *DAT_00BF1AB4;
 struct TxnObject
 {
-    int pad[6];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, char *);
     void FUN_0042CF20(void *, int, unsigned, int, int, int);
     void FUN_0042CFC0(void *, int, unsigned, int, int, int);
 };
 // Initializes a transaction and forwards it with five parameters.
 
-struct Thing
-{
-    int pad[6];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-};
 struct Thing2
 {
-    void FUN_0042CF20(Thing *, void *, int, unsigned, int, int);
-    void FUN_0042D1D0(Thing *, void *, int, unsigned, int, int);
+    void FUN_0042CF20(Fesl::FeslUnknown_0041F960 *, void *, int, unsigned, int, int);
+    void FUN_0042D1D0(Fesl::FeslUnknown_0041F960 *, void *, int, unsigned, int, int);
 };
 extern char *DAT_00BF1AC0;
 // Initializes a transaction and forwards it with the supplied arguments.
-
-struct ClockVtable
-{
-    void *unk0;
-    void *unk4;
-    unsigned(__thiscall *time)(void *);
-    void(__thiscall *begin)(void *);
-    void *unk10;
-    void(__thiscall *end)(void *);
-};
-struct FeslClock
-{
-    ClockVtable *vtable;
-};
-extern FeslClock PTR_PTR_00bf1dd4;
-struct LoggerVtable
-{
-    void *unk0[5];
-    void(__cdecl *log)(void *, int, const char *, ...);
-};
-struct Logger
-{
-    LoggerVtable *vtable;
-};
-extern Logger *DAT_00c1d9e8;
-struct Service
-{
-    virtual void unk0();
-    virtual void idle(unsigned);
-};
-void __fastcall FUN_00428900(void *);
-class ServiceHubImpl
-{
-  public:
-    char pad0[8];
-    Service *services[16];
-    char pad48[0x20];
-    unsigned unk68;
-    void Idle();
-};
 
 // Sets a tag and adds the USER and TYPE values to the object.
 
@@ -403,11 +331,12 @@ void FUN_0042C2E0(FeslObject *object, const char *prefix, FeslTelemetryEntry *en
 
 // From src/ThirdParty_Fesl/0x0042C4A0_FUN_0042C4A0.cpp
 // FUNCTION: 0x0042C4A0
-void __fastcall FUN_0042C4A0(void *self, void *, FeslBuf *buf, char *session, char *game, unsigned *attributes)
+void __fastcall FUN_0042C4A0(void *self, void *, Fesl::FeslUnknown_0041F960 *buf, char *session, char *game,
+                             unsigned *attributes)
 {
     char *txn = DAT_00BF1940;
-    buf->Reset();
-    buf->unk18 = 0x6773756d;
+    buf->FUN_0041FE20();
+    buf->SetMessageType(0x6773756d);
     buf->FUN_00424690("TXN", txn);
     buf->FUN_00424690("sessionId", session);
     buf->FUN_00424580("ranked", game[0] != 0);
@@ -424,7 +353,7 @@ void __fastcall FUN_0042C4A0(void *self, void *, FeslBuf *buf, char *session, ch
 
 // From src/ThirdParty_Fesl/0x0042C910_FUN_0042C910.cpp
 // FUNCTION: 0x0042C910
-void __stdcall FUN_0042C910(Message *msg, char *session, FeslOwnerId *owner, int a, int b)
+void __stdcall FUN_0042C910(Fesl::FeslUnknown_0041F960 *msg, char *session, FeslOwnerId *owner, int a, int b)
 {
     struct
     {
@@ -432,7 +361,7 @@ void __stdcall FUN_0042C910(Message *msg, char *session, FeslOwnerId *owner, int
     } buffer;
     char *txn = DAT_00BF197C;
     msg->FUN_0041FE20();
-    msg->tag = 0x6773756d;
+    msg->SetMessageType(0x6773756d);
     msg->FUN_00424690("TXN", txn);
     msg->FUN_00424690("sessionId", session);
     msg->FUN_00424580("ownerType", owner->type);
@@ -443,13 +372,13 @@ void __stdcall FUN_0042C910(Message *msg, char *session, FeslOwnerId *owner, int
 
 // From src/ThirdParty_Fesl/0x0042CCB0_FUN_0042CCB0.cpp
 // FUNCTION: 0x0042CCB0
-void __stdcall FUN_0042CCB0(FeslMsg *msg, const char *gameId, __int64 userId, bool includeStats)
+void __stdcall FUN_0042CCB0(Fesl::FeslUnknown_0041F960 *msg, const char *gameId, __int64 userId, bool includeStats)
 {
     int b[8];
     char *buf = (char *)b;
     char *txn = DAT_00BF19B8;
     msg->FUN_0041FE20();
-    msg->type = 0x6773756d;
+    msg->SetMessageType(0x6773756d);
     msg->FUN_00424690("TXN", txn);
     msg->FUN_00424690("gameId", gameId);
     sprintf(buf, "%I64d", userId);
@@ -462,19 +391,20 @@ void __stdcall FUN_0042CCB0(FeslMsg *msg, const char *gameId, __int64 userId, bo
 void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
 {
     char *value = DAT_00BF1AB4;
-    TxnObject *txn = (TxnObject *)a;
+    Fesl::FeslUnknown_0041F960 *txn = (Fesl::FeslUnknown_0041F960 *)a;
     txn->FUN_0041FE20();
-    (txn->unk18 = 0x72616e6b, txn)->FUN_00424690("TXN", value);
+    txn->SetMessageType(0x72616e6b);
+    txn->FUN_00424690("TXN", value);
     FUN_0042CF20(a, b, c, d, e, f);
 }
 
 // From src/ThirdParty_Fesl/0x0042D1D0_FUN_0042D1D0.cpp
 // FUNCTION: 0x0042D1D0
-void Thing2::FUN_0042D1D0(Thing *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
+void Thing2::FUN_0042D1D0(Fesl::FeslUnknown_0041F960 *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
 {
     char *value = DAT_00BF1AC0;
     txn->FUN_0041FE20();
-    txn->unk18 = 0x72616e6b;
+    txn->SetMessageType(0x72616e6b);
     txn->FUN_00424690("TXN", value);
     FUN_0042CF20(txn, arg2, arg3, arg4, arg5, arg6);
 }
@@ -483,38 +413,40 @@ void Thing2::FUN_0042D1D0(Thing *txn, void *arg2, int arg3, unsigned arg4, int a
 // FUNCTION: 0x0042D310
 void ServiceHubImpl::Idle()
 {
-    PTR_PTR_00bf1dd4.vtable->begin(&PTR_PTR_00bf1dd4);
-    unsigned now = PTR_PTR_00bf1dd4.vtable->time(&PTR_PTR_00bf1dd4);
+    Fesl::FeslUnknown_0041E810 &clock = DAT_00BF1DD4;
+    clock.Enter();
+    unsigned now = clock.GetTickCount();
     unsigned elapsed = now - unk68;
     if (elapsed > 10000 && unk68 > 0)
-        DAT_00c1d9e8->vtable->log(DAT_00c1d9e8, 0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
+        DAT_00C1D9E8->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
     unk68 = now;
-    FUN_00428900(this);
-    Service **p = services;
+    FUN_00428900();
+    Fesl::FeslUnknown_0041D440 **p = listeners;
     for (int i = 16; i; ++p, --i)
         if (*p)
         {
-            unsigned t = PTR_PTR_00bf1dd4.vtable->time(&PTR_PTR_00bf1dd4);
-            (*p)->idle(t);
+            unsigned tick = clock.GetTickCount();
+            (*p)->Idle(tick);
         }
-    PTR_PTR_00bf1dd4.vtable->end(&PTR_PTR_00bf1dd4);
+    clock.Leave();
 }
 
 // From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
 // FUNCTION: 0x0042DD20
-void __fastcall FUN_0042DD20(FeslVTable **self, void *, FeslRequest *req, const char *user, int a3, int a4, int type,
-                             int a6, const char *a7, int a8, int a9, int a10, int a11)
+void Fesl::FeslUnknown_00428B40::FUN_0042DD20(FeslUnknown_0041F960 *fields, const char *user, unsigned port,
+                                              unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
+                                              int playerType, __int64 groupId)
 {
-    (*self)->unk9C(self, req, a3, a4, a6, a7, a8, a9, a10, a11);
-    req->FUN_00424690("USER", user);
-    req->FUN_00424690("R-USER", user);
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    fields->FUN_00424690("USER", user);
+    fields->FUN_00424690("R-USER", user);
     switch (type)
     {
     case 0:
-        req->FUN_00424690("TYPE", "G");
+        fields->FUN_00424690("TYPE", "G");
         break;
     case 1:
-        req->FUN_00424690("TYPE", "P");
+        fields->FUN_00424690("TYPE", "P");
         break;
     }
 }

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00420B10.h"
 #include <string.h>
 
@@ -6,7 +7,10 @@ extern int DAT_00C1DA0C;
 namespace Fesl
 {
 
-// Clears the cached state; inlined into the deleting destructor 0x0042A090.
+// Clears the cached state.
+// FUNCTION: 0x0042A090 Fesl::FeslUnknown_00420B10::`scalar deleting destructor'
+// FUNCTION: 0x0041E270 Fesl::FeslUnknown_0041E270::`scalar deleting destructor'
+// FUNCTION: 0x00425580
 FeslUnknown_00420B10::~FeslUnknown_00420B10()
 {
     unk04[0] = 0;

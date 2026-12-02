@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include <stddef.h>
 #include <new>
 extern void *FUN_0041E210(size_t);

@@ -1,5 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_0041D1C0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/GameManagerParameters.h"
+#include "Fesl/TitleParameters.h"
 #include <stdio.h>
 #include <string.h>
 class FeslBuf
@@ -21,143 +26,32 @@ class FeslObject
     void FUN_00424580(unsigned, unsigned);
     void FUN_00424690(const char *, const char *);
 };
-// Unidentified interface: only the observed virtual slots are declared.
-namespace layout_Interface1
-{
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual int f17();
-} Interface1;
-} // namespace layout_Interface1
-using layout_Interface1::Interface1;
-// Unidentified interface: only the observed virtual slots are declared.
-namespace layout_Interface2
-{
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual Interface1 *f13();
-} Interface2;
-} // namespace layout_Interface2
-using layout_Interface2::Interface2;
-// Unidentified interface: only the observed virtual slots are declared.
-namespace layout_Interface3
-{
-typedef struct
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual void f18();
-    virtual void f19();
-    virtual void f20();
-    virtual void f21();
-    virtual void f22(FeslObject *, const char *, const char *);
-} Interface3;
-} // namespace layout_Interface3
-using layout_Interface3::Interface3;
-extern char DAT_00ADFF52;
-extern Interface2 *DAT_00C1DA08;
 extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::TitleParameters *DAT_00C1DA08;
 namespace DirtySDK
 {
 int __cdecl NetConnStatus(int, int, void *, int);
 }
-// Anonymous input record; offsets and field meanings follow the original
-// accesses.
-typedef struct
-{
-    char pad0[4];
-    char version[0x80];
-    unsigned lid, qlen;
-    char reserveHost;
-    char name[0x83];
-    int type;
-    unsigned intPort;
-    char password;
-    char pad119[3];
-    Interface3 *unk11C;
-    __int64 *ids;
-    unsigned count, timeout;
-    char ugid[0x40];
-    char secret[0x80];
-    int sgPort;
-    char sid[0x20];
-    int xlspPort;
-    char xlspName[0x40];
-    char rt[0x80];
-    int join;
-    char pad2D8[8];
-    char hxfr;
-    char pad2E1[3];
-    int httype;
-    unsigned maxPlayers, maxObservers;
-    char disable;
-} Params;
 // Builds game session fields in a FESL object.
 // From src/ThirdParty_Fesl/0x0042D700_FUN_0042D700.cpp
 // FUNCTION: 0x0042D700
-void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
+void Fesl::FeslUnknown_00428B40::FUN_0042D700(FeslUnknown_0041F960 *out, const GameRequest *p, unsigned port)
 {
-    ((FeslBuf *)out)->Reset();
-    out->unk18 = 0x4347414d;
-    out->unk28 = 3;
-    out->FUN_00424580((unsigned)"LID", p->lid);
-    out->FUN_00424580((unsigned)"RESERVE-HOST", p->reserveHost != 0);
+    out->FUN_0041FE20();
+    out->SetMessageType(0x4347414d);
+    out->SetUnk28(3);
+    out->FUN_00424580("LID", p->lid);
+    out->FUN_00424580("RESERVE-HOST", p->reserveHost != 0);
     out->FUN_00424690("NAME", p->name);
-    out->FUN_00424580((unsigned)"PORT", port);
-    switch (DAT_00C1DA08->f13()->f17())
+    out->FUN_00424580("PORT", port);
+    switch (static_cast<GameManagerParameters *>(DAT_00C1DA08->GetGameManagerParameters())->GetDedicatedServerType())
     {
     case 2:
-        out->FUN_00424580((unsigned)"SG-PORT", p->sgPort);
+        out->FUN_00424580("SG-PORT", p->sgPort);
         out->FUN_00424690("SID", p->sid);
         break;
     case 3:
-        out->FUN_00424580((unsigned)"XLSP-PORT", p->xlspPort);
+        out->FUN_00424580("XLSP-PORT", p->xlspPort);
         out->FUN_00424690("XLSP-NAME", p->xlspName);
         break;
     }
@@ -171,9 +65,9 @@ void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
         out->FUN_00424690("TYPE", "P");
         break;
     }
-    out->FUN_00424580((unsigned)"QLEN", p->qlen);
-    out->FUN_00424580((unsigned)"DISABLE-AUTO-DEQUEUE", p->disable != 0);
-    out->FUN_00424580((unsigned)"HXFR", p->hxfr != 0);
+    out->FUN_00424580("QLEN", p->qlen);
+    out->FUN_00424580("DISABLE-AUTO-DEQUEUE", p->disable != 0);
+    out->FUN_00424580("HXFR", p->hxfr != 0);
     unsigned ip = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     int storage[16];
     char *buf = (char *)storage;
@@ -181,20 +75,20 @@ void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
     {
         sprintf(buf, "%hu.%hu.%hu.%hu", ip >> 24, (unsigned char)(ip >> 16), (unsigned char)(ip >> 8),
                 (unsigned char)ip);
-        out->FUN_00424580((unsigned)"INT-PORT", p->intPort);
+        out->FUN_00424580("INT-PORT", p->intPort);
         out->FUN_00424690("INT-IP", buf);
     }
-    out->FUN_00424580((unsigned)"MAX-PLAYERS", p->maxPlayers);
-    out->FUN_00424580((unsigned)"B-maxObservers", p->maxObservers);
-    out->FUN_00424580((unsigned)"B-numObservers", 0);
+    out->FUN_00424580("MAX-PLAYERS", p->maxPlayers);
+    out->FUN_00424580("B-maxObservers", p->maxObservers);
+    out->FUN_00424580("B-numObservers", 0);
     if (p->password)
-        out->FUN_00424580((unsigned)"PASSWORD", 1);
+        out->FUN_00424580("PASSWORD", 1);
     if (p->ugid)
     {
         out->FUN_00424690("UGID", p->ugid);
         out->FUN_00424690("SECRET", p->secret);
     }
-    p->unk11C->f22(out, "B-U-", &DAT_00ADFF52);
+    p->attrs->vf58(out, "B-U-", "");
     out->FUN_00424690("B-version", p->version);
     unsigned count = p->count;
     __int64 *ids = p->ids;
@@ -217,7 +111,7 @@ void __stdcall FUN_0042D700(FeslObject *out, Params *p, unsigned port)
                 strcat(result, ";");
         }
         out->FUN_00424690("RESERVE-IDS", result);
-        out->FUN_00424580((unsigned)"RESERVE-TIMEOUT", p->timeout);
+        out->FUN_00424580("RESERVE-TIMEOUT", p->timeout);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         DAT_00C1D9E0->vf08_Free(result, 0);

@@ -11,14 +11,27 @@ class FeslUnknown_0041F960;
 struct FeslUnknown_00437A50
 {
     FeslUnknown_00437A50(const FeslUnknown_00437A50 &);
+    FeslUnknown_00437A50 &operator=(const FeslUnknown_00437A50 &); // 0x00437AD0
     AchievementService::Owner owner;
     FeslDateTime date;
     int unk1C;
     char name[32], group[32];
 };
 
+// The history's abstract interface; its table folds into 0x00AE1A0C (destructor 0x00422490, three pure slots).
+class FeslUnknown_00439280Base
+{
+  public:
+    virtual ~FeslUnknown_00439280Base()
+    {
+    }
+    virtual unsigned Size() const = 0;
+    virtual FeslUnknown_00437A50 *At(int index) = 0;
+    virtual void Sort(int(__cdecl *)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *)) = 0;
+};
+
 // History list at +0x7C in the award. Its four-entry vftable is 0x00AE5674.
-class FeslUnknown_00439280
+class FeslUnknown_00439280 : public FeslUnknown_00439280Base
 {
   public:
     virtual ~FeslUnknown_00439280();                                                               // 0x00439280

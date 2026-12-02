@@ -1,8 +1,7 @@
 #include "Fesl/FeslUnknown_0041F890.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041CC30.h"
 
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 
 namespace Fesl
 {

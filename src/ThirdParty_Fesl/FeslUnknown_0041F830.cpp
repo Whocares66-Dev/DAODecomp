@@ -1,14 +1,13 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_0041F830.h"
 #include "Fesl/AchievementService.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/FeslUnknown_00431180.h"
 #include <new>
 
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 
-Fesl::FeslUnknown_0041CC30 *FUN_004405D0(Fesl::FeslUnknown_0042F830 *hub);
+Fesl::FeslUnknown_0041CC30 *FUN_004405D0(ServiceHubImpl *hub);
 
 namespace Fesl
 {
@@ -34,14 +33,14 @@ const char *FeslUnknown_0041F830::Name()
 
 } // namespace Fesl
 
-__forceinline Fesl::AchievementService::AchievementService(FeslUnknown_0042F830 *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
 {
     FUN_00421E40();
 }
 
 // Allocates and initializes the achievement service.
 // FUNCTION: 0x00426140
-Fesl::AchievementService *FUN_00426140(Fesl::FeslUnknown_0042F830 *hub)
+Fesl::AchievementService *FUN_00426140(ServiceHubImpl *hub)
 {
     void *memory;
     if (!DAT_00C1D9E0)
@@ -61,7 +60,7 @@ namespace Fesl
 // FUNCTION: 0x00429B60
 void FeslUnknown_0041F830::Initialize()
 {
-    FeslUnknown_0042F830 *hub = DAT_00C1D9E4;
+    ServiceHubImpl *hub = DAT_00C1D9E4;
     AchievementService *service = FUN_00426140(DAT_00C1D9E4);
     hub->services[1] = service;
 

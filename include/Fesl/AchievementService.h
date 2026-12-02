@@ -1,5 +1,8 @@
 #pragma once
+#include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00421660.h"
+
+class ServiceHubImpl;
 
 namespace Fesl
 {
@@ -31,9 +34,15 @@ class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421
         __int64 id;
     };
 
-    struct DateRange;
+    // A date range: start at +4 and end at +0x10, each written through its ToString slot (0x0042BA50).
+    struct DateRange
+    {
+        int unk00;
+        FeslDateTime start;
+        FeslDateTime end;
+    };
 
-    explicit AchievementService(FeslUnknown_0042F830 *hub);
+    explicit AchievementService(::ServiceHubImpl *hub);
     virtual int vf00();                                        // 0x00428460 (folded)
     virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields); // 0x00425EE0
     virtual __forceinline ~AchievementService()

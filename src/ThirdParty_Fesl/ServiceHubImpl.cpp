@@ -1,7 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 
 #include "Fesl/Allocator.h"
+#include "Fesl/Debug.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
 #include "Fesl/FeslUnknown_0041F960.h"
@@ -10,17 +11,17 @@
 #include <stdlib.h>
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x0041E250
-Fesl::FeslUnknown_0042F830 *FUN_0041E250()
+ServiceHubImpl *FUN_0041E250()
 {
     return DAT_00C1D9E4;
 }
 
 // FUNCTION: 0x004252C0
-void *__stdcall FUN_004252C0(const Fesl::FeslUnknown_0042F830 *hub, const Fesl::FeslUnknown_0041F960 *fields)
+void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::FeslUnknown_0041F960 *fields)
 {
     switch (fields->GetMessageType())
     {
@@ -62,73 +63,73 @@ void *__stdcall FUN_004252C0(const Fesl::FeslUnknown_0042F830 *hub, const Fesl::
 }
 
 // FUNCTION: 0x0042F920
-Fesl::TitleParameters *Fesl::FeslUnknown_0042F830::GetTitleParameters()
+Fesl::TitleParameters *ServiceHubImpl::GetTitleParameters()
 {
     return DAT_00C1DA08;
 }
 
 // FUNCTION: 0x0042F940
-void *Fesl::FeslUnknown_0042F830::GetService2()
+void *ServiceHubImpl::GetService2()
 {
     return services[2];
 }
 
 // FUNCTION: 0x0042F960
-void *Fesl::FeslUnknown_0042F830::GetService7()
+void *ServiceHubImpl::GetService7()
 {
     return services[7];
 }
 
 // FUNCTION: 0x0042F970
-void *Fesl::FeslUnknown_0042F830::GetService9()
+void *ServiceHubImpl::GetService9()
 {
     return services[9];
 }
 
 // FUNCTION: 0x0042F9A0
-void *Fesl::FeslUnknown_0042F830::GetService14()
+void *ServiceHubImpl::GetService14()
 {
     return services[14];
 }
 
 // FUNCTION: 0x0042F9B0
-void *Fesl::FeslUnknown_0042F830::GetService17()
+void *ServiceHubImpl::GetService17()
 {
     return services[17];
 }
 
 // FUNCTION: 0x0042F9D0
-void *Fesl::FeslUnknown_0042F830::GetManager1()
+void *ServiceHubImpl::GetManager1()
 {
     return managers[1];
 }
 
 // FUNCTION: 0x0042F9E0
-void *Fesl::FeslUnknown_0042F830::GetManager3()
+void *ServiceHubImpl::GetManager3()
 {
     return managers[3];
 }
 
 // FUNCTION: 0x0042F9F0
-void *Fesl::FeslUnknown_0042F830::GetManager4()
+void *ServiceHubImpl::GetManager4()
 {
     return managers[4];
 }
 
 // FUNCTION: 0x0042FA00
-void *Fesl::FeslUnknown_0042F830::GetManager5()
+void *ServiceHubImpl::GetManager5()
 {
     return managers[5];
 }
 
 // FUNCTION: 0x0042FA10
-void *Fesl::FeslUnknown_0042F830::GetManager8()
+void *ServiceHubImpl::GetManager8()
 {
     return managers[8];
 }
 
 // FUNCTION: 0x00430B10
-Fesl::FeslUnknown_0042F830 *FUN_00430B10()
+ServiceHubImpl *FUN_00430B10()
 {
     if (!DAT_00C1D9E4)
     {
@@ -136,18 +137,37 @@ Fesl::FeslUnknown_0042F830 *FUN_00430B10()
             printf("no FESL allocator defined\n");
         void *memory;
         if (DAT_00C1D9E0)
-            memory = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_0042F830), 0);
+            memory = DAT_00C1D9E0->vf07_Allocate(sizeof(ServiceHubImpl), 0);
         else
-            memory = malloc(sizeof(Fesl::FeslUnknown_0042F830));
+            memory = malloc(sizeof(ServiceHubImpl));
         if (memory)
-            DAT_00C1D9E4 = new (memory) Fesl::FeslUnknown_0042F830;
+            DAT_00C1D9E4 = new (memory) ServiceHubImpl;
         else
             DAT_00C1D9E4 = 0;
     }
     return DAT_00C1D9E4;
 }
 
-typedef Fesl::FeslUnknown_0042F830::Registrations RegistrationMap;
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
+{
+}
+
+// Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
+// the vector's overflow storage.
+// FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
+// FUNCTION: 0x0041CB50 Fesl::FeslUnknown_0041CB50::`scalar deleting destructor'
+// FUNCTION: 0x0042F830
+ServiceHubImpl::~ServiceHubImpl() throw()
+{
+    for (int i = 0; i < 19; ++i)
+        if (services[i])
+            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
+    for (int j = 0; j < 9; ++j)
+        if (managers[j])
+            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
+}
+
+typedef ServiceHubImpl::Registrations RegistrationMap;
 typedef RegistrationMap::iterator RegistrationIterator;
 template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
 template __forceinline RegistrationIterator::rbtree_iterator(const iterator &x);
@@ -158,9 +178,9 @@ template __forceinline RegistrationIterator RegistrationTree::find(const int &);
 
 // Collect the matching keys before erasing their registrations from the tree.
 // FUNCTION: 0x00430B70
-void Fesl::FeslUnknown_0042F830::RemoveRegistrations(int value)
+void ServiceHubImpl::RemoveRegistrations(int value)
 {
-    FeslUnknown_0042A320 keys;
+    Fesl::FeslUnknown_0042A320 keys;
     for (Registrations::iterator it = registrations.begin(); it != registrations.end(); ++it)
     {
         if (it->second.target->value == value)
