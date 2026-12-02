@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include "Fesl/FeslDateTime.h"
 struct FeslIdPair
 {

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include <string.h>
 #include <stdio.h>
 #include "Fesl/Debug.h"

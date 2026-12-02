@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/FeslUnknown_0041CCF0.h"

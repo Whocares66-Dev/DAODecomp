@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00428B40.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include <stdio.h>

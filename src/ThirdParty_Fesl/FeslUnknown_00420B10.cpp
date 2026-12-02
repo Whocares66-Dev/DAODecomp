@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00420B10.h"
 #include <string.h>
 

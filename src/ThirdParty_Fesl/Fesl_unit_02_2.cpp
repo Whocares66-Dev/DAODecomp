@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslU02ClassA;
 typedef void (FeslU02ClassA::*Callback)();

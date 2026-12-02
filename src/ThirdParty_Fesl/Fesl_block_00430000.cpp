@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/Allocator.h"
