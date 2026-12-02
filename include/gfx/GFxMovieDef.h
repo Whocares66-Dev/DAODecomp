@@ -1266,7 +1266,7 @@ class GFxPlaceObject2 : public GASExecuteTag
 
     void InitializeToAdd(const GFxCharPosInfo &posInfo);
 
-    void ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame = GFC_MAX_UINT);
+    void ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame = GFC_MAX_UINT); // 0x0094D950
 
     void Execute(GFxSprite *mArg)
     {
@@ -1292,7 +1292,7 @@ class GFxRemoveObject2 : public GASExecuteTag
         Depth = -1;
     }
 
-    void Read(GFxLoadProcess *p, GFxTagType tagType);
+    void Read(GFxLoadProcess *p, GFxTagType tagType); // 0x0094DAD0
 
     virtual void Execute(GFxSprite *m);
     virtual void ExecuteState(GFxSprite *mArg)
