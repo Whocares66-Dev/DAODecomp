@@ -1,14 +1,14 @@
 #pragma once
-#include "DefaultSet.h"
-
+// Graphics::MemoryFootprintTally: what CollectResourceFootprint adds a resource
+// to (MemoryFootprintTally::Add 0x008707A0). Only the flags word is known:
+// +0x24, read by Add at 0x008707A4 (structs.csv); ObjectNodeMesh 0x0055A900
+// sets bit 0 of it around the node's own resource visit.
 namespace Graphics
 {
 class MemoryFootprintTally
 {
   public:
-    void Add(unsigned int key, int bytes);
-    int counts[5];
-    DefaultSet<unsigned int> seen; // +0x14 (the set at +0x14, its default value pointer at +0x20)
-    unsigned int flags;            // +0x24 own, 1 files
+    char unk00[0x24];   // +0x00
+    unsigned int flags; // +0x24
 };
 } // namespace Graphics

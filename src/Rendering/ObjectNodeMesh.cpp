@@ -9,6 +9,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "Graphics/MemoryFootprintTally.h"
 #include "Stub.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include "Graphics/IMemoryFootprint.h"
@@ -234,7 +235,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(void *sphere, void *aabb)
 // FUNCTION: 0x0055A3B0
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
-    unsigned index = *(unsigned *)((char *)blueprint + 0x154);
+    unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
     void *buf =
         *(void **)((char *)((Stub *)((ObjectBlueprint *)((Stub *)owner->slot43())->GetDword_0x0())->GetMesh(index))
                        ->GetDword_0x0() +
@@ -249,7 +250,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 // FUNCTION: 0x0055A400
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
-    unsigned index = *(unsigned *)((char *)blueprint + 0x154);
+    unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
     int v = *(int *)((char *)((Stub *)((ObjectBlueprint *)((Stub *)owner->slot43())->GetDword_0x0())->GetMesh(index))
                          ->GetDword_0x0() +
                      0x30);
@@ -388,10 +389,11 @@ void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStruct
 // FUNCTION: 0x0055A900
 void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
 {
-    unsigned saved = *(unsigned *)((char *)visitor + 0x24);
+    Graphics::MemoryFootprintTally *tally = (Graphics::MemoryFootprintTally *)visitor;
+    unsigned saved = tally->flags;
     if (baked != 0)
     {
-        *(unsigned *)((char *)visitor + 0x24) = saved | 1;
+        tally->flags = saved | 1;
     }
     ObjectNode::CollectResourceFootprint(visitor);
     if (sp1C0.target != 0)
@@ -403,7 +405,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
     {
         (*(void(__thiscall **)(void *, void *))(*(char **)ptr1B8 + 0x14))(ptr1B8, visitor);
     }
-    *(unsigned *)((char *)visitor + 0x24) = saved;
+    tally->flags = saved;
 }
 
 // From
