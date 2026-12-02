@@ -5,14 +5,6 @@
 template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
 
 // From
-// src/Rendering/0x0053C860_GraphicsStructures_ObjectNodeLight_GetExportValue.cpp
-// FUNCTION: 0x0053C860
-void *GraphicsStructures::ObjectNodeLight::GetExportValue(int id, unsigned char *type)
-{
-    return GraphicsStructures::ObjectNode::GetExportValue(id, type);
-}
-
-// From
 // src/Rendering/0x0053CAF0_GraphicsStructures_ObjectNodeLight_ObjectNodeLight.cpp
 // FUNCTION: 0x0053CAF0
 GraphicsStructures::ObjectNodeLight::ObjectNodeLight(Object *owner, ObjectNodeBlueprint *blueprint)
