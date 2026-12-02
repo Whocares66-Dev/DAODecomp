@@ -1,3 +1,4 @@
+#include "Fesl/Debug.h"
 struct FeslContext;
 struct FeslListener
 {
@@ -71,14 +72,14 @@ namespace DirtySDK
 {
 int NetConnDisconnect();
 }
-struct Context
+struct FeslLoginContext
 {
     void FUN_0041F620();
 };
 struct V1
 {
     void *slots[14];
-    Context *(__thiscall *get)(void *);
+    FeslLoginContext *(__thiscall *get)(void *);
 };
 struct V2
 {
@@ -89,11 +90,6 @@ struct V3
 {
     void *slot0;
     void(__thiscall *f)(void *, int, void *);
-};
-struct V4
-{
-    void *slots[10];
-    void(__thiscall *f)(void *);
 };
 struct Global1
 {
@@ -107,15 +103,7 @@ struct Global2
 };
 extern Global1 *DAT_00C1DA08;
 extern Global2 *DAT_00C1DA20;
-namespace Fesl
-{
-struct Debug
-{
-    V4 *v;
-    static Debug *GetInstance();
-};
-} // namespace Fesl
-struct Data
+struct FeslSession
 {
     virtual void slot0();
     virtual void f(int, void *);
@@ -135,10 +123,10 @@ struct Data
     char unk1b4;
     void FUN_00432700(int, int);
 };
-struct State
+struct FeslLoginState
 {
     int unk0;
-    Data *data;
+    FeslSession *data;
     char pad8[0xc];
     int unk14;
     int unk18;
@@ -147,7 +135,7 @@ struct State
     char pad21[3];
     char unk24;
 };
-struct Result
+struct FeslLoginResult
 {
     int type;
     char value;
@@ -181,7 +169,7 @@ void FeslHolder::FUN_00432530(int arg)
 // From src/ThirdParty_Fesl/0x004335D0_FUN_004335D0.cpp
 // Completes a pending disconnection and reports its result.
 // FUNCTION: 0x004335D0
-void __fastcall FUN_004335D0(State *self)
+void __fastcall FUN_004335D0(FeslLoginState *self)
 {
     if (self->unk24 && self->data->unk124 <= 0)
     {
@@ -210,14 +198,13 @@ void __fastcall FUN_004335D0(State *self)
         }
         self->data->unk104 = 0;
         self->data->unk128 = 0;
-        Fesl::Debug *d = Fesl::Debug::GetInstance();
-        d->v->f(d);
+        Fesl::Debug::GetInstance()->vf28();
         self->unk24 = 0;
         if (self->unk1c == 2)
             self->data->f(2, 0);
         else if (self->unk1c == 1)
         {
-            Result r;
+            FeslLoginResult r;
             r.value = self->unk20;
             r.type = 8;
             self->data->f(1, &r);
