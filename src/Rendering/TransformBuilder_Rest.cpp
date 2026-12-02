@@ -95,21 +95,3 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
         TransformBuilder_data.push_back(v);
     }
 }
-
-// From
-// src/Rendering/0x00589AD0_GraphicsStructures_TransformBuilder_EndElement.cpp
-// FUNCTION: 0x00589AD0
-void GraphicsStructures::TransformBuilder::EndElement(const wchar_t *name)
-{
-    if (_wcsicmp(name, L"Translation") != 0)
-    {
-        if (_wcsicmp(name, L"Rotation") != 0)
-        {
-            if (_wcsicmp(name, L"Scale") != 0)
-            {
-                return;
-            }
-        }
-    }
-    ParseFloatList();
-}
