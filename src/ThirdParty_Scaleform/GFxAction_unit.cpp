@@ -1469,6 +1469,7 @@ inline bool GASGlobalObject::GetMember(GASEnvironment *envArg, const GASString &
     }
     return GASObject::GetMember(envArg, nameArg, valArg);
 }
+// FUNCTION: 0x0093A6A0 GASGlobalObject::SetMember
 inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
                                        const GASPropFlags &flagsArg)
 {
@@ -1862,21 +1863,6 @@ void GASActionBufferData::Read(GFxStream *inArg)
     }
 
     GASSERT(Buffer[Buffer.size() - 1] == 0);
-}
-
-GINLINE bool GASEnvironment::FindVariable(const GASString &path, GASValue *presult,
-                                          const GTL::garray<GASWithStackEntry> *pwithStack,
-                                          GFxASCharacter **pplastTarget, GASValue *powner, bool onlyTargets,
-                                          GASString *varName) const
-{
-    GetVarParams params;
-    params.pVarName = &path;
-    params.pResult = presult;
-    params.pWithStack = pwithStack;
-    params.ppLastTarget = pplastTarget;
-    params.pOwner = powner;
-    params.ExcludeFlags = 0;
-    return FindVariable(&params, onlyTargets, varName);
 }
 
 // FUNCTION: 0x00935CC0
