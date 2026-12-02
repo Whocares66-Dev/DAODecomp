@@ -11,6 +11,112 @@ struct FlatRefLocal
 
 void _invalid_parameter_noinfo();
 
+// From src/Resources/0x00569170_Gff4_FlatRef_SetVector4Field.cpp
+// FUNCTION: 0x00569170
+void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
+{
+    if (field)
+    {
+        __m128 *p = (__m128 *)GetFieldPtr(field);
+        *p = *(const __m128 *)v;
+    }
+}
+
+// From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
+// FUNCTION: 0x005691A0
+void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
+// From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
+// FUNCTION: 0x005691C0
+void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+{
+    if (field != 0)
+    {
+        float *p = (float *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
+// From src/Resources/0x005691E0_Gff4_FlatRef_SetOffsetFieldById.cpp
+// FUNCTION: 0x005691E0
+void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
+{
+    int buf[4];
+    SetOffsetField(((TemplateView *)GetTemplateView(buf))->FindFieldById(fieldId), offset);
+}
+
+// From src/Resources/0x00569220_Gff4_FlatRef_GetStructListElement.cpp
+// FUNCTION: 0x00569220
+void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
+{
+    TemplateView view;
+    unsigned int size = file->GetTemplateView(&view, field8)->GetStructSize();
+    ((FlatRef *)out)->Set(file, field8, size * index + 4 + offset);
+    return out;
+}
+
+// From src/Resources/0x00569450_Gff4_FlatRef_SetVector4FieldById.cpp
+// FUNCTION: 0x00569450
+void Gff4::FlatRef::SetVector4FieldById(unsigned int fieldId, const float *v)
+{
+    int out[4];
+    SetVector4Field(((Gff4::TemplateView *)GetTemplateView(out))->FindFieldById(fieldId), v);
+}
+
+// From src/Resources/0x0056C5F0_Gff4_FlatRef_SetStringElement.cpp
+// FUNCTION: 0x0056C5F0
+void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
+{
+    int s = file->AddString(&text);
+    unsigned int *p = (unsigned int *)&file->data;
+    unsigned int n = p[1];
+    unsigned int off;
+    unsigned int cap;
+    if (n == 0 || (cap = p[2]) - n == 0)
+    {
+        off = 0;
+    }
+    else
+    {
+        if (n > cap)
+        {
+            _invalid_parameter_noinfo();
+        }
+        if (n < p[2])
+        {
+            off = n;
+        }
+        else
+        {
+            _invalid_parameter_noinfo();
+            off = n;
+        }
+    }
+    *(int *)(offset + index * 4 + 4 + off) = s;
+}
+
+// From src/Resources/0x0056CC70_Gff4_FlatRef_SetStringField.cpp
+// FUNCTION: 0x0056CC70
+void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
+{
+    unsigned int buf[4];
+    void *field = ((TemplateView *)GetTemplateView(buf))->FindFieldById(fieldId);
+    void *s;
+    s = (void *)((ECBase::ECString *)text)->c_str();
+    if (field)
+    {
+        unsigned int off = file->AddString(&s);
+        SetOffsetField(field, off);
+    }
+}
+
 // From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
 // FUNCTION: 0x0057F700
 void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
