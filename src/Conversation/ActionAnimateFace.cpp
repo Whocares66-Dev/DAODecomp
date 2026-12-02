@@ -2,24 +2,7 @@
 #include "Gff4/StructReader.h"
 #include "EC/Cutscene/Actor/ActionAnimateFace.h"
 
-namespace FacialAnimation
-{
-class FacialAnimationManager
-{
-  public:
-    virtual ~FacialAnimationManager();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual bool LoadAnimSet(void *);
-    virtual void Slot9(void *);
-    static FacialAnimationManager *Get();
-};
-} // namespace FacialAnimation
+#include "FacialAnimation/FacialAnimationManager.h"
 
 // The numeric formatting entry point constructs an ECString in the supplied
 // storage.
@@ -87,7 +70,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
         if (p->state == 5 && p->seekMode != 0 && field_0x3C != 0 && field_0x58 != 0)
         {
             FacialAnimation::FacialAnimationManager *mgr = FacialAnimation::FacialAnimationManager::Get();
-            void *a = &blk28;
+            ECBase::ECString *a = &blk28;
             if (mgr->LoadAnimSet(a))
             {
                 EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
@@ -105,7 +88,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
         if (field_0x3C != 0 && field_0x58 != 0)
         {
             FacialAnimation::FacialAnimationManager *mgr = FacialAnimation::FacialAnimationManager::Get();
-            void *a = &blk28;
+            ECBase::ECString *a = &blk28;
             if (mgr->LoadAnimSet(a))
             {
                 EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
@@ -147,7 +130,7 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
         }
     }
     FacialAnimation::FacialAnimationManager *m = FacialAnimation::FacialAnimationManager::Get();
-    m->Slot9(&wsA);
+    m->UnloadAnimSet(&wsA);
     field_0x60 = 0;
 }
 
