@@ -91,7 +91,7 @@ class CClientExoApp : public SmartData::SmartObject
     static void *CreateInstance();       // 0x005DCC20
     static void DestroyInstance();       // 0x005D42C0
     // 0x00C327F4: the token root Initialize registers as "Objects" (0x10 bytes)
-    static SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup> s_objectsRoot;
+    static SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> s_objectsRoot;
     void SendLoadExternalSave(void *path); // 0x005D6060
 
     bool Initialize();                       // 0x005DB7F0

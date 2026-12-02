@@ -49,7 +49,7 @@ class FilteredGroupedItemView : public SmartData::SmartObject
 
         // Names from the library's constructor signature (item, groupSize); +0x58
         // is looked up by item id (GetItemById, EntryNameLess).
-        SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+        SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
             item; // +0x58
         SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,

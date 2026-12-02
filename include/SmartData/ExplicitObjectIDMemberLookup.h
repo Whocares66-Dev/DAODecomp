@@ -1,6 +1,4 @@
 #pragma once
-namespace SmartData
-{
 // the member lookup of an attribute holding an object id given explicitly
 // (0x005D6400): GetMemberName is thiscall on the (empty) lookup
 // (Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetMemberName
@@ -11,4 +9,3 @@ template <class T> class ExplicitObjectIDMemberLookup
   public:
     void *GetMemberName(void *array, T index);
 };
-} // namespace SmartData

@@ -68,15 +68,14 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMem
 }
 
 template <>
-__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int,
-                                                              SmartData::ExplicitObjectIDMemberLookup>::Get() throw()
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Get() throw()
 {
     return value;
 }
 
 // From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x00613AB0
-template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup>::GetText()
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
 {
     ECBase::ECString result;
     int value = Get();

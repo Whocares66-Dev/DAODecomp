@@ -77,7 +77,7 @@ typedef SmartData::Attribute<bool> BoolAttribute;
 typedef SmartData::Attribute<TlkString> TlkAttribute;
 template <> TlkAttribute *TlkAttribute::Set(const LocString &);
 typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> CreatureAttribute;
-typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> ObjectIDAttribute;
+typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> ObjectIDAttribute;
 typedef SmartData::Attribute<unsigned int> UnsignedAttribute;
 typedef SmartData::Attribute<float> FloatAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::IndexedMemberLookup>
@@ -160,13 +160,6 @@ class Response;
 class SaveFileInfo;
 class Tutorial;
 
-namespace ECBase
-{
-class PRCOffer;
-class CodexEntry;
-class ConversationLine;
-class SaveFileInfo;
-} // namespace ECBase
 namespace GUI
 {
 class AppearanceSliderGroup;
@@ -358,7 +351,8 @@ typedef AttributeMembers::Base::_Mybase AttributeMemberHash;
 template void AttributeMemberHash::_Copy(const AttributeMemberHash &);
 
 // FUNCTION: 0x004134C0
-void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::MembersFromString(void *, AttributeMembers *out)
+void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::MembersFromString(void *,
+                                                                                             AttributeMembers *out)
 {
     AttributeMembers members;
     // Copy the table contents and preserve the destination map's defaults.
@@ -646,15 +640,15 @@ void *SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPoi
 
 // FUNCTION: 0x004ABCE0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ECBase::PRCOffer *>,
+void *SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,
                            SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
 {
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::PRCOffer *> > Impl;
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> > Impl;
     Impl *p = (Impl *)::operator new(0xc);
     if (p != 0)
     {
         new (p) Impl;
-        p->view = (ECBase::ECDynArray<ECBase::PRCOffer *> *)((char *)this + 0xc);
+        p->view = (ECBase::ECDynArray<PRCOffer *> *)((char *)this + 0xc);
         p->index = 0;
         return p;
     }
@@ -775,14 +769,13 @@ template <> SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMem
 
 // FUNCTION: 0x005D62F0
 template <>
-SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup>::Attribute(
-    unsigned int const &value) throw()
+SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Attribute(unsigned int const &value) throw()
     : InternalStorage<unsigned int>(value)
 {
 }
 
 // FUNCTION: 0x005D6330
-template <> SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup>::~Attribute()
+template <> SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::~Attribute()
 {
 }
 
@@ -1137,13 +1130,13 @@ unsigned int SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLoo
 
 // FUNCTION: 0x0060C110
 template <>
-SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::Attribute(const unsigned int &value) throw()
+SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(const unsigned int &value) throw()
     : InternalStorage<unsigned int>(value)
 {
 }
 
 // FUNCTION: 0x0060C150
-template <> void *SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::FindMember(unsigned int token)
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::FindMember(unsigned int token)
 {
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
@@ -1180,7 +1173,7 @@ template <> void ObjectIDAttribute::AddMember(unsigned int id, void *member)
 }
 
 // FUNCTION: 0x0060C250
-template <> void SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::RemoveMember(unsigned int key)
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::RemoveMember(unsigned int key)
 {
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
@@ -1193,8 +1186,7 @@ template <> void SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLoo
 // From src/Data/0x0060C290_SmartData_Attribute_SetMemberName.cpp
 // FUNCTION: 0x0060C290
 template <>
-unsigned char SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::SetMemberName(void *name,
-                                                                                                 unsigned int key)
+unsigned char SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(void *name, unsigned int key)
 {
     unsigned int id = *GetValueAddress();
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -1206,7 +1198,7 @@ unsigned char SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup
 }
 
 // FUNCTION: 0x0060C2C0
-template <> unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::GetMemberId(void *name)
+template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(void *name)
 {
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
@@ -1218,7 +1210,7 @@ template <> unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDM
 }
 
 // FUNCTION: 0x0060C2F0
-template <> void *SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::GetMemberName(unsigned int key)
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
 {
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
@@ -1230,7 +1222,7 @@ template <> void *SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLo
 }
 
 // FUNCTION: 0x0060C320
-template <> int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::GetMemberCount()
+template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberCount()
 {
     unsigned int id = this->value;
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -1243,7 +1235,7 @@ template <> int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLook
 }
 
 // FUNCTION: 0x0060C340
-template <> void *SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::CreateMemberIterator()
+template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::CreateMemberIterator()
 {
     unsigned int id = this->value;
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -2208,7 +2200,7 @@ template <> SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLoo
 template <>
 void *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
-    return SmartData::IndexedPointerMemberLookup<Equipment>::GetMemberName(Get(), id);
+    return SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x006A4AE0
@@ -2239,7 +2231,7 @@ template <> SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLoo
 template <>
 void *SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
-    return SmartData::IndexedPointerMemberLookup<Inventory>::GetMemberName(Get(), id);
+    return SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x006A4B90
@@ -2805,14 +2797,14 @@ void *SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedP
 
 // FUNCTION: 0x006EF9A0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ECBase::CodexEntry *>,
+void *SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,
                            SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
 {
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::CodexEntry *> > Iterator;
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> > Iterator;
     Iterator *result = (Iterator *)::operator new(sizeof(Iterator));
     if (result)
     {
-        result->view = (ECBase::ECDynArray<ECBase::CodexEntry *> *)((char *)this + 0xc);
+        result->view = (ECBase::ECDynArray<CodexEntry *> *)((char *)this + 0xc);
         Iterator *constructed = new (result) Iterator;
         constructed->index = 0;
         return constructed;
@@ -2836,15 +2828,15 @@ void *SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,
 
 // FUNCTION: 0x006EFB30
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ECBase::ConversationLine *>,
+void *SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,
                            SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
 {
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::ConversationLine *> > Impl;
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> > Impl;
     Impl *p = (Impl *)::operator new(12);
     if (p != 0)
     {
         new (p) Impl;
-        p->view = (ECBase::ECDynArray<ECBase::ConversationLine *> *)((char *)this + 0xc);
+        p->view = (ECBase::ECDynArray<ConversationLine *> *)((char *)this + 0xc);
         p->index = 0;
         return p;
     }
@@ -3877,7 +3869,7 @@ template <> SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLook
 template <>
 void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
-    return SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Get(), id);
+    return SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x0073FAD0
@@ -3889,7 +3881,7 @@ template <> SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLoo
 template <>
 void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
-    return SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(Get(), id);
+    return SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x0073FB50
@@ -3906,7 +3898,7 @@ template <> SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemb
 template <>
 void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
-    return SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(Get(), id);
+    return SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x007510E0

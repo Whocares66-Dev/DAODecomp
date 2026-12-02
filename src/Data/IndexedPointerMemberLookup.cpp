@@ -56,7 +56,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSl
 }
 
 // FUNCTION: 0x0073F870
-template <> void *SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Backpack *, unsigned int index)
+template <> void *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -64,7 +64,7 @@ template <> void *SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName
 }
 
 // FUNCTION: 0x0073F960
-template <> void *SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(PlotItems *, unsigned int index)
+template <> void *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(PlotItems *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -73,7 +73,7 @@ template <> void *SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberNam
 
 // FUNCTION: 0x0074D3F0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(ItemRepository *, unsigned int index)
+void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

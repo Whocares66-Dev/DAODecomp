@@ -339,7 +339,7 @@ class DragonAgeGUISystem : public GUISystem
                          SmartData::ObserverNotification>
         attr148;    // +0x148
     float field158; // +0x158
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         selectedChar; // +0x15C
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,

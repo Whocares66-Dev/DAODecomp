@@ -159,7 +159,7 @@ void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, Sm
 // From src/Data/0x005D7010_SmartData_Attribute_FindMember.cpp
 // FUNCTION: 0x005D7010
 template <>
-void *SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::FindMember(unsigned int id)
 {
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -173,7 +173,7 @@ void *SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup
 // From src/Data/0x005D7040_SmartData_Attribute_HasMember.cpp
 // FUNCTION: 0x005D7040
 template <>
-bool SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                           SmartData::ObserverNotification>::HasMember(unsigned int id)
 {
     return g_clientExoApp->GetObjectById(id) != 0;
@@ -182,7 +182,7 @@ bool SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup,
 // From src/Data/0x005D7060_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x005D7060
 template <>
-void *SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetMemberName(unsigned int id)
 {
     return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);

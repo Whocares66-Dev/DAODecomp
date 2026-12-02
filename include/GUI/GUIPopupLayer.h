@@ -102,7 +102,7 @@ class GUIPopupLayer : public GUI::GUIScene
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         a360; // +0x360
-    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage,
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         a370; // +0x370
 

@@ -208,7 +208,7 @@ inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &init
 
 // Both scalar constructors let VC8 reuse the argument's temporary stack slot.
 template <>
-__declspec(noalias) SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::Attribute(
+__declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(
     const unsigned int &initialValue) throw();
 
 // FUNCTION: 0x00709C30
