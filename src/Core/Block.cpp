@@ -28,7 +28,7 @@ unsigned int ECPrivate::Block::GetFooterTag(void *block)
     void *footer = GetFooter(block);
     if (footer != 0)
     {
-        return *(unsigned int *)((char *)footer + 4);
+        return ((Footer *)footer)->tag;
     }
     return 0;
 }

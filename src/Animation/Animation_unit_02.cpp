@@ -352,7 +352,7 @@ float AnimationController::BlendRotations(void *outValue, void *entries, unsigne
                 ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
                 if (keys != 0)
                 {
-                    float *s = (float *)keys->SampleRotation((void *)&buf, *(unsigned short *)((char *)p + 6),
+                    float *s = (float *)keys->SampleRotation((void *)&buf, ((TrackEntry *)(p - 3))->time,
                                                              (unsigned short *)(track + 1), (int)(p - 3));
                     sample.x = s[0];
                     sample.y = s[1];
