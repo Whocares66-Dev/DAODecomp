@@ -3,6 +3,12 @@
 #include "Math/AABB.h"
 #include "Math/Sphere.h"
 #include "VC8VectorAccess.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 
 void __cdecl _invalid_parameter_noinfo();
 __forceinline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -21,117 +27,6 @@ struct Four
 __forceinline Math::Sphere::~Sphere()
 {
 }
-
-class IObjectStandIn
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual bool vf1C(Math::Vector4f *, float *);
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual unsigned int vfA0();
-    virtual unsigned int vfA4();
-};
-namespace GraphicsStructures
-{
-class SpeedTreeForest
-{
-  public:
-    unsigned int GetModelGroupCount();
-};
-class ObjectNodeCloth
-{
-  public:
-    void *GetBoundingSphere();
-};
-} // namespace GraphicsStructures
-class IObjectNode
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual bool vf84();
-    virtual void vf88(Math::Sphere *s, Math::AABB *box);
-};
-class IRenderable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual float *GetMatrix();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int GetKind();
-};
 
 // The inline destructor of the culling interface: its out-of-line copy is
 // emitted with the ICuller vftable that the IGenericMeshFrustumCuller
@@ -217,7 +112,7 @@ void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal *camera)
 // From
 // src/Rendering/0x00A24490_Renderer_IGenericMeshFrustumCuller_TestObject.cpp
 // FUNCTION: 0x00A24490
-bool Renderer::IGenericMeshFrustumCuller::TestObject(IObjectStandIn *object)
+bool Renderer::IGenericMeshFrustumCuller::TestObject(Graphics::IRenderable *object)
 {
     if (object != 0)
     {
@@ -226,7 +121,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestObject(IObjectStandIn *object)
         center.x = 0.0f;
         center.y = 0.0f;
         center.z = 0.0f;
-        if (object->vf1C(&center, &radius))
+        if (object->GetWorldBoundingSphere(&center, &radius))
         {
             if (!TestSphere((float *)&center, radius))
                 return false;
@@ -278,10 +173,10 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(float *center, float radius
 // From
 // src/Rendering/0x00A247B0_Renderer_IGenericMeshFrustumCuller_MatchesCategory.cpp
 // FUNCTION: 0x00A247B0
-bool Renderer::IGenericMeshFrustumCuller::MatchesCategory(IObjectStandIn *object)
+bool Renderer::IGenericMeshFrustumCuller::MatchesCategory(Graphics::IBaseObject *object)
 {
     unsigned int flags = flagsMask;
-    unsigned int objFlags = object->vfA4();
+    unsigned int objFlags = object->GetFlags();
     if ((flags & 1) && (objFlags & 0x400))
         return true;
     if ((flags & 2) && (objFlags & 0x800))
@@ -291,7 +186,7 @@ bool Renderer::IGenericMeshFrustumCuller::MatchesCategory(IObjectStandIn *object
 
 // From src/Rendering/0x00A24930_Renderer_IGenericMeshFrustumCuller_TestNode.cpp
 // FUNCTION: 0x00A24930
-bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable *const renderableInterface)
+bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *const renderableInterface)
 {
     Math::Vector4f c(0.0f, 0.0f, 0.0f);
     Four v, out;
@@ -301,12 +196,12 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable *const renderable
     int kind = renderableInterface->GetKind();
     if (kind == 1)
     {
-        IRenderable *adjusted = (IRenderable *)((char *)renderableInterface - 0x180);
-        IObjectNode *node = (IObjectNode *)adjusted;
-        if (node->vf84() != 0)
+        GraphicsStructures::ObjectNodeMesh *node =
+            static_cast<GraphicsStructures::ObjectNodeMesh *>(renderableInterface);
+        if (node->GetMeshChunkFlag_0x1D0() != 0)
         {
-            node->vf88(&sphere, &box);
-            float *m = ((IRenderable *)((char *)adjusted + 0x180))->GetMatrix();
+            node->GetBounds(&sphere, &box);
+            float *m = node->GetWorldMatrix();
             *(__m128 *)&rows.a0 = *(__m128 *)(m + 0);
             v.x = sphere.center.x;
             *(__m128 *)&rows.b0 = *(__m128 *)(m + 4);
@@ -324,24 +219,28 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(IRenderable *const renderable
         return true;
     if (kind == 0xb)
     {
-        if (((GraphicsStructures::SpeedTreeForest *)renderableInterface)->GetModelGroupCount() != 0)
+        GraphicsStructures::SpeedTreeForest *forest =
+            static_cast<GraphicsStructures::SpeedTreeForest *>(renderableInterface);
+        if (forest->GetModelGroupCount() != 0)
         {
-            float radius = *(float *)((char *)renderableInterface + 0x130);
-            return TestSphere((float *)((char *)renderableInterface + 0x120), radius);
+            float radius = forest->bounds.radius;
+            return TestSphere(&forest->bounds.center.x, radius);
         }
         return false;
     }
     if (kind == 10)
     {
-        IRenderable *adjusted = (IRenderable *)((char *)renderableInterface - 0x180);
-        char *p = (char *)((GraphicsStructures::ObjectNodeCloth *)adjusted)->GetBoundingSphere();
-        float radius = *(float *)(p + 0x20);
-        if (!TestSphere((float *)(p + 0x10), radius))
+        GraphicsStructures::ObjectNodeCloth *cloth =
+            static_cast<GraphicsStructures::ObjectNodeCloth *>(renderableInterface);
+        const Math::Sphere *bounds =
+            static_cast<const GraphicsStructures::ObjectNodeCloth *>(cloth)->GetBoundingSphere();
+        float radius = bounds->radius;
+        if (!TestSphere((float *)&bounds->center, radius))
         {
-            *((char *)adjusted + 0x446) = 0;
+            cloth->simulateGate = 0;
             return false;
         }
-        *((char *)adjusted + 0x446) = 1;
+        cloth->simulateGate = 1;
         return true;
     }
     return true;
@@ -374,7 +273,7 @@ void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int> 
             }
             for (int i = 0; i < n; ++i, ++p)
             {
-                if (TestNode((IRenderable *)*p))
+                if (TestNode((Graphics::IRenderableNode *)*p))
                     outputList->push_back(*p);
             }
         }
@@ -414,7 +313,7 @@ void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int
     }
     for (; count > 0; --count)
     {
-        if (TestObject((IObjectStandIn *)*p))
+        if (TestObject((Graphics::IRenderable *)*p))
             outputList->push_back(*p);
         ++p;
     }
