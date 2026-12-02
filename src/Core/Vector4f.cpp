@@ -153,36 +153,6 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
     return d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1] + zz * zz;
 }
 
-// From src/Core/0x0053DD30_Math_Vector4f_UnitZW.cpp
-// FUNCTION: 0x0053DD30
-const Math::Vector4f *__cdecl Math::Vector4f::UnitZW()
-{
-    static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
-    return &s_vector;
-}
-
-// From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
-// FUNCTION: 0x0053DD70
-void Math::Vector4f::Saturate()
-{
-    x = MAX(0.0f, MIN(1.0f, x));
-    y = MAX(0.0f, MIN(1.0f, y));
-    z = MAX(0.0f, MIN(1.0f, z));
-    w = MAX(0.0f, MIN(1.0f, w));
-}
-
-// From src/Core/0x0053DEC0_Math_Vector4f_Scaled.cpp
-// FUNCTION: 0x0053DEC0
-Math::Float4 Math::Vector4f::Scaled(float s) const
-{
-    Float4 out;
-    out.x = s * x;
-    out.y = y * s;
-    out.z = z * s;
-    out.w = s * w;
-    return out;
-}
-
 // From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
 // FUNCTION: 0x00568D30
 Math::Vector4f *Math::Vector4f::AddHomogeneous(const Vector4f *other)
