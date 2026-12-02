@@ -1,3 +1,4 @@
+#include "gfx/GContainers.h"
 #include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 
@@ -109,18 +110,6 @@ struct Decoder
 
 // Reads a signed 16-bit value from paged data and converts it to an unsigned
 // float.
-
-template <class T> struct GPodVector
-{
-    unsigned size;
-    unsigned unk04;
-    T *data;
-
-    __forceinline const T &operator[](unsigned index) const
-    {
-        return data[index];
-    }
-};
 
 template <class Buffer> struct GFxCompactedFont
 {
