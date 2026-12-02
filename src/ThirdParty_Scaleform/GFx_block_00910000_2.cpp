@@ -118,15 +118,3 @@ void __fastcall FUN_00913540(char *self, void *, int value)
     head->next = node;
     lock->Unlock();
 }
-
-// From src/ThirdParty_Scaleform/0x00913CB0_FUN_00913CB0.cpp
-// FUNCTION: 0x00913CB0
-void FUN_00913CB0(void *p, int value, int extra)
-{
-    char *object = p ? (char *)p - 0x14 : 0;
-    char *secondary = object + 0x14;
-    char *base = secondary ? secondary - 0x14 : 0;
-    void *iface = base + 0x14;
-    if ((*(TestFn **)iface)[1](iface))
-        (*(InvokeFn **)object)[1](object, 0x21, value, &extra);
-}
