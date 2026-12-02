@@ -189,6 +189,7 @@ template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFx
         void NextContour();                   // 0x0095E000 (paged), 0x0095E110 (contiguous)
         void ReadBounds(UInt start);          // 0x0095F1A0 (paged), 0x0095F220 (contiguous)
         void GetBounds(GRectF *bounds) const; // 0x0095F310 (contiguous)
+        void ReadGlyph(UInt start);           // 0x0095F370 (contiguous): bounds, contour count, first contour
     };
 
     GFxCompactedFont(const ContainerType &fontData) : Decoder(fontData)

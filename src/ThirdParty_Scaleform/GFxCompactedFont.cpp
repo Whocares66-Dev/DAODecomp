@@ -15,6 +15,19 @@ static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt
     return 2;
 }
 
+// The contiguous container reads its 15-bit counts inline.
+template <> inline UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadUInt15(UInt pos, UInt *value) const
+{
+    UInt first = (*Data)[pos];
+    if (!(first & 1))
+    {
+        *value = first >> 1;
+        return 1;
+    }
+    *value = ((*Data)[pos + 1] << 7) | (first >> 1);
+    return 2;
+}
+
 // FUNCTION: 0x0095E000
 template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::NextContour()
 {
@@ -34,6 +47,31 @@ template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::NextCon
         }
         edges >>= 1;
     }
+}
+
+// Binary search of the glyph table (8-byte records sorted by character code).
+// FUNCTION: 0x0095EC40
+template <> SInt GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphIndex(UInt16 code) const
+{
+    SInt high = NumGlyphs - 1;
+    SInt low = 0;
+    if (high >= 0)
+    {
+        UInt table = GlyphTableOffset;
+        do
+        {
+            SInt mid = (high + low) / 2;
+            UInt pos = table + mid * 8;
+            UInt value = ((*Decoder.Data)[pos + 1] << 8) | (*Decoder.Data)[pos];
+            if (code == value)
+                return mid;
+            if (code < value)
+                high = mid - 1;
+            else
+                low = mid + 1;
+        } while (low <= high);
+    }
+    return -1;
 }
 
 // FUNCTION: 0x0095ECE0
@@ -130,6 +168,23 @@ Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt 
 
 template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
+template <> inline void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start);
+
+// FUNCTION: 0x0095F370
+template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadGlyph(UInt start)
+{
+    ReadBounds(start);
+    pos += PathDecoder.ReadUInt15(pos, &contours);
+    NextContour();
+}
+
+// The glyph table's second word is the glyph's offset.
+// FUNCTION: 0x00960BD0
+template <> void GFxCompactedFont<GPodVector<UByte> >::AcquirePath(UInt glyphIndex, GlyphReader *reader) const
+{
+    reader->ReadGlyph(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
+}
+
 // FUNCTION: 0x0095F1A0
 template <>
 inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadBounds(UInt start)
@@ -151,7 +206,8 @@ inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::Glyp
 }
 
 // FUNCTION: 0x0095F220
-template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start)
+template <>
+inline __declspec(noinline) void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start)
 {
     const GPodVector<UByte> &bytes = *PathDecoder.Data;
     pos = start;
