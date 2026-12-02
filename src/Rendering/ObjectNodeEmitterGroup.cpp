@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0053D4E0..0x0053DAB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/Object.h"
 #include "Graphics/MaterialTechnique.h"
@@ -7,6 +10,25 @@
 inline Math::Sphere::~Sphere()
 {
 }
+
+#include "Graphics/IRenderableNode.h"
+#include "ECBase/ECString.h"
+#include "Graphics/Batch.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
+
+extern const wchar_t DAT_00adef14[];
+
+bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 // From
 // src/Rendering/0x0053D4E0_GraphicsStructures_ObjectNodeEmitterGroup_GetMemoryFootprint.cpp
@@ -118,6 +140,18 @@ GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object *owner
       unk210(0.0f, 0.0f, 0.0f, 1.0f), unk220(0.0f, 0.0f, 0.0f), unk230(0.0f, 0.0f, 0.0f), emitters(0)
 {
 }
+
+namespace GraphicsStructures
+{
+using namespace Graphics;
+
+// FUNCTION: 0x0053D9A0
+IRenderable *ObjectNodeMesh::GetOwnerRenderable()
+{
+    return owner;
+}
+
+} // namespace GraphicsStructures
 
 // From
 // src/Rendering/0x0053D9B0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
