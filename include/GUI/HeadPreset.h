@@ -8,8 +8,13 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
-#include "ResourceHandle.h"
+#include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
+
+namespace GraphicsStructures
+{
+class ObjectBlueprint;
+}
 
 namespace GUI
 {
@@ -20,7 +25,7 @@ class HeadPreset
     // 0x007B2780 strides 12).
     struct ModelWeight
     {
-        ResourceHandle handle; // +0x0
+        Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> handle; // +0x0
         float weight;          // +0x8
     };
     // A material float parameter (0x40 bytes: vector<MaterialValue>::push_back

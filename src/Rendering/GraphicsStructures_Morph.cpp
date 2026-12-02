@@ -97,7 +97,7 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
         const GUI::HeadPreset::ModelWeight &entry = headPreset->weights[i];
         if (entry.handle.target != 0)
         {
-            BlueprintHandle &handle = *reinterpret_cast<BlueprintHandle *>(const_cast<ResourceHandle *>(&entry.handle));
+            BlueprintHandle &handle = const_cast<GUI::HeadPreset::ModelWeight &>(entry).handle;
             const ECBase::ECString &key = handle.Get()->name;
             bool exists = targets.HasKey(key);
             if (exists)
@@ -109,7 +109,7 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
                 }
             }
             TargetEntry value;
-            value.first = reinterpret_cast<const BlueprintHandle &>(entry.handle);
+            value.first = entry.handle;
             targets.Insert(handle.Get()->name, value);
         }
     }

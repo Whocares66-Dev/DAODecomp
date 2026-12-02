@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "GraphicsStructures/ObjectNodeVFXMesh.h"
@@ -477,7 +478,7 @@ static __forceinline VertexElement *FindPosition(VertexElement *element)
 }
 static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
 {
-    return static_cast<ObjectBlueprint *>(const_cast<ResourceHandle &>(weight.handle).GetDword_0x0());
+    return static_cast<ObjectBlueprint *>(reinterpret_cast<ResourceHandle &>(const_cast<GUI::HeadPreset::ModelWeight &>(weight).handle).GetDword_0x0());
 }
 static __forceinline unsigned MeshCount(ObjectBlueprint &blueprint)
 {
@@ -490,8 +491,7 @@ static __forceinline bool HasMeshes(const ECBase::ECDynArray<Multithreading::Syn
 static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
     const GUI::HeadPreset::ModelWeight &weight)
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(
-        const_cast<ResourceHandle &>(weight.handle));
+    return const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(weight.handle);
 }
 
 static __forceinline bool EqualComponent(const float &input, const float &previous)
