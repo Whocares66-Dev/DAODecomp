@@ -47,6 +47,13 @@ template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set<
     GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(
     const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref &);
 
+// The prototype table (GASBuiltinType to GPtr<GASObject>): inserts a key and
+// value with their hash.
+// FUNCTION: 0x00927B10 std::ghash_set::add
+template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::add<
+    GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref>(
+    const GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref &, size_t);
+
 // GASObject::MemberHash: steps an iterator to the next occupied entry.
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
 template void GASObject::MemberHash::container::const_iterator::operator++();
