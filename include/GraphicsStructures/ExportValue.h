@@ -42,7 +42,7 @@ class ExportValue
     void Init2(float *source, wchar_t *name);
     void Init(void *source);
     void Init(int *source);
-    bool operator<(void *other);
+    bool operator<(const ExportValue &other) const;
     ExportValue() : valueType(4)
     {
     }

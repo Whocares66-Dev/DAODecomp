@@ -32,23 +32,23 @@ void GraphicsStructures::ExportValue::Init(int *source)
 
 // From src/Rendering/0x00565D60_GraphicsStructures_ExportValue_operator.cpp
 // FUNCTION: 0x00565D60
-bool GraphicsStructures::ExportValue::operator<(void *other)
+bool GraphicsStructures::ExportValue::operator<(const ExportValue &other) const
 {
     const wchar_t *pwVar2;
     const wchar_t *pwVar3;
-    switch (((ExportValue *)other)->valueType)
+    switch (other.valueType)
     {
     case 0:
-        pwVar3 = ((ExportValue *)other)->GetName<0>();
+        pwVar3 = other.GetName<0>();
         break;
     case 1:
-        pwVar3 = ((ExportValue *)other)->GetName<1>();
+        pwVar3 = other.GetName<1>();
         break;
     case 2:
-        pwVar3 = ((ExportValue *)other)->GetName<2>();
+        pwVar3 = other.GetName<2>();
         break;
     case 3:
-        pwVar3 = ((ExportValue *)other)->GetName<3>();
+        pwVar3 = other.GetName<3>();
         break;
     default:
         pwVar3 = L"";

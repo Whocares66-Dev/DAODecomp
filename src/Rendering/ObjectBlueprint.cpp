@@ -268,9 +268,8 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 template <> void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type, GraphicsStructures::ObjectNode *);
 template <> unsigned int std::vector<BlueprintPointer>::size() const;
 template <> BlueprintParts &BlueprintParts::Assign(const BlueprintParts &);
-template <>
-void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
-                std::less<GraphicsStructures::ExportValue>);
+template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
+                                              std::less<GraphicsStructures::ExportValue>);
 
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded
 // pool.
