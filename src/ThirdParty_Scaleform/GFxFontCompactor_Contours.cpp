@@ -377,3 +377,16 @@ void GFxFontCompactor::EndGlyph(bool mergeContours)
 // FUNCTION: 0x009D8420 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::set_raw_capacity
 // FUNCTION: 0x009D86C0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::find_index_core<GFxFontCompactor::ContourKeyType>
 // FUNCTION: 0x009D9A30 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::find_index_core<GFxFontCompactor::GlyphKeyType>
+
+// FUNCTION: 0x009D7A10
+void __fastcall UpdateUInt32fixlen(void *self, void *, unsigned int pos, unsigned int value)
+{
+
+    (*(unsigned char ***)((char *)*(void **)self + 12))[pos >> 12][pos & 0xfff] = (unsigned char)value;
+    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 1) >> 12][(pos + 1) & 0xfff] =
+        (unsigned char)(value >> 8);
+    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 2) >> 12][(pos + 2) & 0xfff] =
+        (unsigned char)(value >> 16);
+    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 3) >> 12][(pos + 3) & 0xfff] =
+        (unsigned char)(value >> 24);
+}

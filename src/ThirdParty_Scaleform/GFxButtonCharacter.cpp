@@ -325,3 +325,20 @@ bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) co
 // FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
 // FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
 // FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
+
+// FUNCTION: 0x00970420
+UInt __fastcall GetCursorType(const GFxButtonCharacter *pthis)
+{
+    const GASEnvironment *penv = pthis->GetASEnvironment();
+    GASValue val;
+    if (penv && pthis->GetEnabled())
+    {
+        if (const_cast<GFxButtonCharacter *>(pthis)->GetMemberRaw(penv->GetSC(),
+                                                                  penv->GetBuiltin(GASBuiltin_useHandCursor), &val))
+        {
+            if (val.ToBool(penv))
+                return GFxMouseCursorEvent::HAND;
+        }
+    }
+    return GFxMouseCursorEvent::ARROW;
+}
