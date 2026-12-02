@@ -7,6 +7,12 @@ const char *GASDate::GetTextValue(GASEnvironment *) const
     return "Date";
 }
 
+// FUNCTION: 0x009C2C90 GASDate::commonInit
+void GASDate::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Date));
+}
+
 // FUNCTION: 0x009C2CE0 GASDate::GetObjectType
 #pragma inline_depth(0)
 GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p)
