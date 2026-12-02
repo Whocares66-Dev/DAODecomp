@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Pathfinding/AreaGridMap.h"
 
 typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
