@@ -36,9 +36,7 @@ class EclipseUmbraServices : public Umbra::LibraryDefs::Services
     explicit EclipseUmbraServices(IUmbraRenderer *driverRenderer = 0) : renderer(driverRenderer)
     {
     }
-    virtual ~EclipseUmbraServices()
-    {
-    } // slot 0, 0x0045B0D0
+    // The destructor is the implicit one (slot 0, 0x0045B0D0)
     virtual void error(char *message);                                         // new slot 1, matched, 0x00469470
     virtual void *allocateMemory(unsigned int size);                           // new slot 2, matched, 0x004694C0
     virtual void deallocateMemory(void *block);                                // new slot 3, matched, 0x004694E0

@@ -187,12 +187,6 @@ const UByte *GFxShapeNoStyles::vf16() const
     return reinterpret_cast<const UByte *>(&Paths);
 }
 
-// Inlined into the deleting destructor 0x0094C3C0: the path allocator, then the
-// shape base.
-GFxShapeNoStyles::~GFxShapeNoStyles()
-{
-}
-
 // FUNCTION: 0x00948CA0
 GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
 {
