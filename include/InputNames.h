@@ -27,6 +27,12 @@ class InputNames
     {
       public:
         NameByWord(ECBase::ECString text); // 0x00882160
+        // This table's keys are words (unsigned); the shared Online::TextTable tree is keyed by int.
+        typedef std::map<unsigned int, ECBase::ECString> WordTree;
+        WordTree &Entries()
+        {
+            return reinterpret_cast<WordTree &>(entries);
+        }
     };
     // The mapped word: 4 bytes, zeroed by its default constructor. The
     // constructor 0x00882200 stores 0 to the default value at +0x28 before

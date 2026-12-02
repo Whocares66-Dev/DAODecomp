@@ -1205,7 +1205,7 @@ void __stdcall Input::AddBindingPair(int *key1, int *key2, int *input)
 
 void Input::InputNameTable::RegisterInputName(const int &key, const ECBase::ECString &name)
 {
-    unsigned int k = (unsigned int)key;
+    int k = key;
     entries.find(k);
     entries[k] = name;
     map.map[name] = (void *)k;
