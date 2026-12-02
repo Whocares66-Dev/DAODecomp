@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GameModePartyPicker.h"
 #include "AnimBase.h"
 #include "CCCreature.h"
@@ -35,9 +38,7 @@ class StagePlaceArgs : public VisualEffectParams
 
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
-
 #include "ExitPartyPickerMessage.h"
-
 #include "UnselectPartyMemberMessage.h"
 
 class MessageStream
@@ -59,7 +60,6 @@ class MessageStream
 };
 
 #include "ClearPartyPickerMessage.h"
-
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
 #include "CCParty.h"
