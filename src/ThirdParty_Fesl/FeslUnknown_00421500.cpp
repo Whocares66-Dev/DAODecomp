@@ -2,8 +2,8 @@
 #include <EASTL/internal/fixed_pool.h>
 #include "Fesl/FeslUnknown_0041CE70.h"
 
-// The container allocator's named constructor stores nothing; the pool constructors below inline it.
-__forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *name)
+// The container allocator's named constructor stores nothing; the pool constructors below inline it (/Ob2).
+Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *name)
 {
 }
 

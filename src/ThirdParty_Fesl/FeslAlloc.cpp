@@ -68,11 +68,8 @@ void __stdcall FUN_0041CEC0(void *p, int size)
     Fesl::FeslUnknown_0041CE70::deallocate(p, size);
 }
 
-Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *)
-{
-}
-
-// The copy constructor (also folded into 0x0041CE70) is emitted by Fesl_block_0042C000_6.cpp, which inlines it.
+// The named constructor (folded into 0x0041CE70) is defined in FeslUnknown_00421500.cpp, whose pool constructors
+// inline it; the copy constructor is emitted by Fesl_block_0042C000_6.cpp, which inlines it.
 
 Fesl::FeslUnknown_0041CE70 &Fesl::FeslUnknown_0041CE70::operator=(const FeslUnknown_0041CE70 &)
 {
