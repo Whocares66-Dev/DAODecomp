@@ -410,7 +410,10 @@ class GASFnCall : public GFxLogBase<GASFnCall>
             ThisFunctionRef = thisInArg.ToFunction(envInArg);
     }
 
-    virtual ~GASFnCall(); // 0x00931740
+    // Inline; its out-of-line copy (0x00931740) is called where a caller does not expand it.
+    virtual ~GASFnCall()
+    {
+    }
 
     GASValue &Arg(int n) const; // 0x00983430
 

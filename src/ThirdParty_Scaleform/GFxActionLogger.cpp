@@ -3,11 +3,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxCharacter.h"
 
-// GAS_Invoke destroys its call frame inline.
-inline GASFnCall::~GASFnCall()
-{
-}
-
 // FUNCTION: 0x00933F40
 GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffixStrArg)
 {

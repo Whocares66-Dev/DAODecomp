@@ -24,10 +24,6 @@ bool GASCFunctionObject::operator==(const GASFunctionObject &f) const
     return f.IsCFunction() && pFunction == static_cast<const GASCFunctionObject &>(f).pFunction;
 }
 
-__forceinline GASFnCall::~GASFnCall()
-{
-}
-
 // From src/ThirdParty_Scaleform/0x00981090_FUN_00981090.cpp
 // FUNCTION: 0x00981090
 void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()

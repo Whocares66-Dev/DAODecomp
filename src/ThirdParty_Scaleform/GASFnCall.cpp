@@ -1,12 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAction.h"
 
-// The two constructors are inline; their out-of-line copies are emitted here.
+// The two constructors and the destructor are inline; their out-of-line copies are emitted here.
 #pragma inline_depth(0)
 void ForceEmit_GASFnCall(GASValue *result, GASObjectInterface *pthis, const GASValue &thisValue, GASEnvironment *penv)
 {
     GASFnCall call1(result, pthis, penv, 0, 0);
     GASFnCall call2(result, thisValue, penv, 0, 0);
+}
+void ForceEmit_GASFnCallDtor(GASFnCall *call)
+{
+    call->GASFnCall::~GASFnCall();
 }
 #pragma inline_depth()
 
@@ -14,10 +18,7 @@ void ForceEmit_GASFnCall(GASValue *result, GASObjectInterface *pthis, const GASV
 
 // FUNCTION: 0x009316C0 GASFnCall::GASFnCall
 
-// FUNCTION: 0x00931740
-GASFnCall::~GASFnCall()
-{
-}
+// FUNCTION: 0x00931740 GASFnCall::~GASFnCall
 
 // FUNCTION: 0x00982E10
 bool GASFnCall::IsVerboseActionErrors() const

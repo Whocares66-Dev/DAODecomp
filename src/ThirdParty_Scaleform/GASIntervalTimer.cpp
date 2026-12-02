@@ -4,10 +4,6 @@
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxNumber.h"
 
-inline GASFnCall::~GASFnCall()
-{
-}
-
 // Invokes a scheduled ActionScript interval/timeout timer and updates its next
 // invoke time.
 // FUNCTION: 0x009CBFE0
