@@ -120,19 +120,6 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
     }
 }
 
-// From src/GUI/0x00523880_FloatyLayer_Get.cpp
-// FUNCTION: 0x00523880
-FloatyLayer *FloatyLayer::Get()
-{
-    static FloatyLayer *s_instance;
-    if (s_instance == 0)
-    {
-        FloatyLayer *p = new FloatyLayer();
-        s_instance = p;
-    }
-    return s_instance;
-}
-
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
 float FloatyLayer::CalcDistanceScale(float distance)
