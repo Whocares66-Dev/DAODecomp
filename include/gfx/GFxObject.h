@@ -495,6 +495,8 @@ class GASFunctionObject : public GASObject
 
 class GASCFunctionObject : public GASFunctionObject
 {
+    friend class GASFunctionRefBase;
+
   protected:
     GASCFunctionPtr pFunction;
 
