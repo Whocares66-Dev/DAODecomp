@@ -1,4 +1,6 @@
 #include "Command.h"
+#include "CCItem.h"
+#include "CClientExoApp.h"
 #include "CResGFF.h"
 #undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
                  // GetObjectA; the member is CDataArrays::GetObject
@@ -12,17 +14,6 @@
 #undef GetObject
 #include "Command.h"
 extern CRules *g_rules;
-class CCItem
-{
-  public:
-    ECBase::ECString GetIconName();
-};
-class CClientExoApp
-{
-  public:
-    CCItem *GetItemById(unsigned int);
-};
-extern CClientExoApp *g_clientExoApp;
 
 // From src/Game/0x00741F10_Command_Command.cpp
 // FUNCTION: 0x00741F10

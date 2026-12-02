@@ -3,17 +3,11 @@
 #include "ItemMove.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
+#include "AIMaster.h"
 #include "Stub.h"
 #include <new>
 
 extern unsigned int g_inventoryFlags;
-
-class AIMaster
-{
-  public:
-    int AddEventDeltaTime(int days, int ms, unsigned int a3, unsigned int a4, int a5, void *a6);
-    void DeliverNow(unsigned int a, unsigned int b, int c, void *d);
-};
 
 #define LOCSTRING_DTOR
 
@@ -81,7 +75,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, (int)ev);
         return;
     }
     ev->SetInteger(0, 1);
@@ -110,7 +104,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, (int)ev);
         return;
     }
     ev->SetInteger(0, 1);
