@@ -265,10 +265,9 @@ unsigned int CResGFF::AddStruct(unsigned int type)
             structs = (int *)dst;
         }
         header[3] = count + 1;
-        unsigned int off = count * 12;
-        *(unsigned int *)((char *)structs + off) = type;
-        *(int *)((char *)structs + off + 4) = -1;
-        *(int *)((char *)structs + off + 8) = 0;
+        ((StructEntry *)structs)[count].type = type;
+        ((StructEntry *)structs)[count].fieldIndexOrOffset = (unsigned int)-1;
+        ((StructEntry *)structs)[count].fieldCount = 0;
         return count;
     }
     return 0xffffffff;
@@ -609,11 +608,10 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     }
     entry[2] = ebx + 1;
     int lbl = AddLabel(label);
-    unsigned int off = count * 12;
-    *(int *)((char *)fields + off + 4) = lbl;
-    *(unsigned int *)((char *)fields + off) = type;
-    *(int *)((char *)fields + off + 8) = -1;
-    return (char *)fields + off;
+    ((FieldEntry *)fields)[count].labelIndex = lbl;
+    ((FieldEntry *)fields)[count].type = type;
+    ((FieldEntry *)fields)[count].dataOrOffset = (unsigned int)-1;
+    return &((FieldEntry *)fields)[count];
 }
 
 // From src/Resources/0x00A36CB0_CResGFF_GetFieldType.cpp

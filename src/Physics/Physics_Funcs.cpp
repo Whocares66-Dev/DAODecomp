@@ -26,6 +26,7 @@
 #include "SmartData/Attribute.h"
 #include "GeodesicSphere.h"
 #include "Physics/PhysicsCloth.h"
+#include "Console/Console.h"
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -974,35 +975,8 @@ void __stdcall PhysicsScene::ReleaseVariableSet(void *variableSet)
 } // namespace Physics
 
 // From src/Physics/0x00844970_Console_Print.cpp
-// Candidate for 0x00844970 Console::Print.
-
-namespace Console
-{
-class Console
-{
-  public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual void vfunction2();
-    virtual void vfunction3();
-    virtual void vfunction4();
-    virtual void vfunction5();
-    virtual void vfunction6();
-    virtual void vfunction7();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void vfunction10();
-    virtual void vfunction11();
-    virtual void vfunction12(void *text, int channel, int flag, float seconds);
-    static void *Get();
-};
-
-void Print(void *text, int channel, float seconds);
-} // namespace Console
-
 // FUNCTION: 0x00844970
-void Console::Print(void *text, int channel, float seconds)
+void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 {
-    ::Console::Console *console = (::Console::Console *)::Console::Console::Get();
-    console->vfunction12(text, channel, 0, seconds);
+    static_cast<Console *>(Console::Get())->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
 }

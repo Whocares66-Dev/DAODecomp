@@ -82,15 +82,6 @@ template <class T> bool ECBase::ECList<T>::Contains(void *value)
     return std::find(this->begin(), this->end(), *(const T *)value) != this->end();
 }
 
-struct Elem8
-{
-    int a;
-    int b;
-    Elem8() : a(0), b(0)
-    {
-    }
-};
-
 // From src/Core/0x00462920_General_SafePointer_Reset.cpp
 // FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
 template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();
@@ -164,8 +155,9 @@ template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
 template bool ECBase::ECList<CooldownEntry *>::Contains(void *);
 
 // From src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x005E3720 ECBase::ECDynArray<Elem8>::Clear
-template void ECBase::ECDynArray<Elem8>::Clear(bool release);
+// The display resolutions (CClientOptions::resolutions; BuildResolutionChoices 0x005E40F0 calls it).
+// FUNCTION: 0x005E3720 ECBase::ECDynArray<std::pair<int,int>>::Clear
+template void ECBase::ECDynArray<std::pair<int, int> >::Clear(bool release);
 
 // From src/Core/0x006AD480_DefaultSet_Begin.cpp
 // FUNCTION: 0x006AD480 DefaultSet::Begin

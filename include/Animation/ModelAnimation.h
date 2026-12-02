@@ -25,6 +25,11 @@ class ModelAnimationNode;
 // keeps the rows in clipKeyCursors): the matching node's key data, or 0, and its key cursor.
 struct TrackCursor
 {
+    // only the key pointer: the array's count constructor 0x0054C810 and resize
+    // 0x0054C880 pass a default row whose second word is left unset
+    TrackCursor() : keys(0)
+    {
+    }
     void *keys;
     unsigned short key;
 };

@@ -329,6 +329,10 @@ template PhysicsNxActorVariableSet<NxQuat> *VariableSetPool<PhysicsNxActorVariab
 // FUNCTION: 0x0082BFE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool(unsigned int capacity);
 
+// From src/Physics/TemplateInstantiations.cpp (0x0082C070 lies between its neighbours here)
+// FUNCTION: 0x0082C070 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::Acquire
+template PhysicsNxActorVariableSet<NxVec3> *VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Acquire();
+
 // FUNCTION: 0x0082C090
 template <>
 VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity)
