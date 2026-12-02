@@ -9,7 +9,16 @@ template <class T> class ECDynArray : public std::vector<T>
   public:
     ECDynArray(unsigned int count = 0);
     ECDynArray(const ECDynArray &other);
-    ECDynArray(const T *items, unsigned int count);
+    // one COMDAT per element type (<ECBase::ECString> 0x00A6CA10, <unsigned int>
+    // 0x00A6CA90: MovementAnimController's static tables): an empty vector, then
+    // the range assignment when there are items
+    ECDynArray(const T *items, unsigned int count)
+    {
+        if (items)
+        {
+            this->assign(items, items + count);
+        }
+    }
     ECDynArray &operator=(const ECDynArray &other);
     void ReserveIfAboveSize(unsigned int n);
     // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity
