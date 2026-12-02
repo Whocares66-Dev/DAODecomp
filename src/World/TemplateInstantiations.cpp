@@ -22,28 +22,6 @@ class GameObject
     virtual unsigned int GetId();
 };
 
-// From src/World/0x004D6840_WorldDatabase_ReleaseObjectRef.cpp
-// FUNCTION: 0x004D6840
-void WorldDatabase::ReleaseObjectRef(GameObject **slot)
-{
-    if (*slot != 0)
-    {
-        unsigned int count = (*slot)->GetRefCount();
-        if (count > 1)
-        {
-            (*slot)->Release();
-            return;
-        }
-        unsigned int id = (*slot)->GetId();
-        this->erase(id);
-        if (*slot != 0)
-        {
-            (*slot)->Delete(1);
-        }
-        *slot = 0;
-    }
-}
-
 // From src/World/0x005C87F0_EC_ChunkManager_BuildRoomMasks.cpp
 // FUNCTION: 0x005C87F0
 void EC::ChunkManager::BuildRoomMasks()
