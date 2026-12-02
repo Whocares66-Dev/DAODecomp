@@ -24,3 +24,5 @@ template void TextFormatRanges::SetRange(SPInt, UPInt, const GPtr<GFxTextFormat>
 // FUNCTION: 0x00986030 GRangeData<GPtr<GFxTextFormat> >::GRangeData<GPtr<GFxTextFormat> >
 
 // FUNCTION: 0x00986060 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::IsFinished
+
+// FUNCTION: 0x00985F50 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::reserve
