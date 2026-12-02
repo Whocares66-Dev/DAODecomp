@@ -833,6 +833,44 @@ bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const
     return EventHandlers.get(HandlerKey(id)) != 0;
 }
 
+// Appends a handler to the event's list, starting the list when there is none.
+// FUNCTION: 0x0097F960 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor> >::set
+// FUNCTION: 0x0097FB10
+void GFxASCharacter::SetSingleEventHandler(const GFxEventId &id, const GASValue &method)
+{
+    EventsArray *handlers = EventHandlers.get(HandlerKey(id));
+    if (!handlers)
+    {
+        EventsArray list;
+        list.push_back(method);
+        EventHandlers.set(id, list);
+    }
+    else
+        handlers->push_back(method);
+}
+
+// One handler for several events: registered for each event bit separately.
+// FUNCTION: 0x0097FC40
+void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &method)
+{
+    UInt count = id.GetEventsCount();
+    if (count == 1)
+    {
+        SetSingleEventHandler(id, method);
+        return;
+    }
+    for (UInt i = 0, mask = 1; i < count; mask <<= 1)
+    {
+        if (id.Id & mask)
+        {
+            ++i;
+            GFxEventId single(id);
+            single.Id = mask;
+            SetSingleEventHandler(single, method);
+        }
+    }
+}
+
 // FUNCTION: 0x0097B5D0
 void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
 {
