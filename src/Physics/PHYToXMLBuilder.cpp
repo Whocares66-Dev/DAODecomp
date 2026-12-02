@@ -1,4 +1,5 @@
 #include "GraphicsStructures/PHYToXMLBuilder.h"
+#include "Physics/PhysicsManager.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -66,21 +67,6 @@ struct NodeVectorView
     unsigned first, second, last;
     void resize(int);
 };
-
-namespace Physics
-{
-class PhysicsManager
-{
-  public:
-    static PhysicsManager *Get();
-    NxConvexMesh *CreateConvexMesh(void *);
-    NxTriangleMesh *CreateTriangleMesh(void *);
-    NxClothMesh *CreateClothMesh(void *);
-    void ReleaseConvexMesh(NxConvexMesh *);
-    void ReleaseTriangleMesh(NxTriangleMesh *);
-    void ReleaseClothMesh(NxClothMesh *);
-};
-} // namespace Physics
 
 class CookedStream
 {

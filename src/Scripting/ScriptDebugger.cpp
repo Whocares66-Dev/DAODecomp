@@ -32,9 +32,9 @@ __forceinline int PreviousFrame(int count)
     return --count;
 }
 
-struct ResumeRecord
+struct ScriptDebuggerResumeRecord
 {
-    __forceinline ResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
+    __forceinline ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
     {
     }
     int flag;
@@ -1287,7 +1287,7 @@ int ScriptDebugger::ResumeExecution(unsigned int mode)
 {
     int flag = (mode != 1);
     const CVirtualMachineScript *f = &owner->scripts[owner->nestingLevel];
-    ResumeRecord *r = new ResumeRecord;
+    ScriptDebuggerResumeRecord *r = new ScriptDebuggerResumeRecord;
     r->flag = flag;
     r->mode = mode;
     r->dbg = this;

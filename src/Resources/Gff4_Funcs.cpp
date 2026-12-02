@@ -74,7 +74,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 // FUNCTION: 0x00456140
 void *Gff4::ReadStringPtrAt(void *base, int offset)
 {
-    int v = *(int *)((char *)base + offset);
+    int v = *(int *)(reinterpret_cast<char *>(base) + offset);
     if (v != -1)
     {
         return (char *)base + v + 4;
@@ -432,7 +432,7 @@ void *ReadStringAt(void *out, void *base, unsigned int offset)
     const wchar_t *s;
     if (offset != 0xffffffff)
     {
-        s = (wchar_t *)((char *)base + offset + 4);
+        s = (wchar_t *)(reinterpret_cast<char *>(base) + offset + 4);
     }
     else
     {
@@ -456,7 +456,7 @@ unsigned int ReadDwordAt(void *base, unsigned int offset);
 // FUNCTION: 0x004EBCF0
 unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
 {
-    return *(unsigned int *)((char *)base + offset);
+    return *(unsigned int *)(reinterpret_cast<char *>(base) + offset);
 }
 
 // From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
@@ -466,7 +466,7 @@ namespace Gff4
 void *__cdecl ReadWString(void *out, void *base, int fieldOffset)
 {
     volatile int zero = 0;
-    ReadStringAt(out, base, *(unsigned int *)((char *)base + fieldOffset));
+    ReadStringAt(out, base, *(unsigned int *)(reinterpret_cast<char *>(base) + fieldOffset));
     return out;
 }
 } // namespace Gff4
@@ -486,7 +486,7 @@ namespace Gff4
 {
 float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)((char *)base + fieldOffset);
+    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 } // namespace Gff4
 
@@ -503,7 +503,7 @@ unsigned char ReadByte(void *base, int fieldOffset);
 // FUNCTION: 0x004EBD40
 unsigned char Gff4::ReadByte(void *base, int fieldOffset)
 {
-    return *(unsigned char *)((char *)base + fieldOffset);
+    return *(unsigned char *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 
 // From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp

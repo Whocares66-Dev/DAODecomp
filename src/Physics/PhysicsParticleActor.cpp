@@ -131,7 +131,7 @@ Physics::PhysicsParticleActor::~PhysicsParticleActor()
             {
                 DestroyActorUserRecord(actor);
             }
-            void *inner = *(void **)((char *)scene + 0x24);
+            void *inner = scene->sceneObject;
             typedef void(__thiscall * Fn)(void *, void *);
             int *vt = *(int **)inner;
             ((Fn)vt[8])(inner, nxActor);

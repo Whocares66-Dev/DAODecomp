@@ -275,11 +275,11 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void
         }
         if (type == 3)
         {
-            return *(int *)((char *)a + 0x20) == *(int *)((char *)b + 0x20);
+            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
         }
         if (type == 4)
         {
-            return *(int *)((char *)a + 0x20) == *(int *)((char *)b + 0x20);
+            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
         }
         if (type == 5)
         {
