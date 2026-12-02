@@ -11,11 +11,6 @@
 
 typedef GTL::ghash_set_uncached<void *, GTL::gidentity_hash<void *> > HashSet8;
 
-template <>
-template <>
-void GTL::ghash_identity<UInt16, UInt16>::container::add<
-    GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> > >(
-    const GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> > &);
 
 template <> void GASStringHash<SByte>::container::clear();
 
@@ -153,3 +148,6 @@ template void GASStringHash<SByte>::container::set_raw_capacity(size_t);
 // FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >
 // FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
 // FUNCTION: 0x0097E300 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::check_expand
+
+// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
+template void GTL::ghash_identity<UInt16, UInt16>::container::set_raw_capacity(size_t);

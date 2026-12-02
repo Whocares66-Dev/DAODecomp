@@ -663,8 +663,11 @@ def main(*, record_attempt=False):
                     return -1
                 sec = coff.sections[d['section']]['data']
                 body = sec[d['value']:]
-                orig = pe.read(addr, min(len(body), extents[addr][1] or len(body)))
-                return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - len(orig))
+                # bytes past Ghidra's extent count too: Ghidra cuts some functions short (a long overload must
+                # not lose to a short one only because the extent is short; 0x00973C70)
+                size = extents[addr][1] or len(body)
+                orig = pe.read(addr, len(body))
+                return sum(x == y for x, y in zip(body, orig)) - abs(len(body) - size)
             best = max(p, key=closeness)
             annotated[k] = (addr, best)
             if not args.json:
