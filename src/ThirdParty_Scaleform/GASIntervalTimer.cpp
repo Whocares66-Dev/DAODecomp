@@ -4,6 +4,63 @@
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxNumber.h"
 
+// FUNCTION: 0x009CBD50 GASIntervalTimer::Start
+void GASIntervalTimer::Start(GFxMovieRoot *proot)
+{
+    Float startTime = proot->GetTimer();
+    InvokeTime = startTime + Interval * 0.001f;
+}
+
+// FUNCTION: 0x009CBD70 GASIntervalTimer::GetNextInterval
+Float GASIntervalTimer::GetNextInterval(Float currentTime, Float frameTime) const
+{
+    int interval;
+    if (Interval < frameTime * 1000 / 10)
+        interval = int(frameTime * 1000.f / 10.f);
+    else
+        interval = Interval;
+    if (interval == 0)
+        return 0;
+    return (int((currentTime - InvokeTime) * 1000.f + interval) / interval) * interval * 0.001f;
+}
+
+// FUNCTION: 0x009CBE00 GASIntervalTimer::ClearInterval
+void GASIntervalTimer::ClearInterval(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GFxMovieRoot *root = fn.Env->GetMovieRoot();
+        GASNumber value = fn.Arg(0).ToNumber(fn.Env);
+        if (!GASNumberUtil::IsNaN(value))
+            root->ClearIntervalTimer(static_cast<int>(value));
+    }
+}
+
+// FUNCTION: 0x009CBE70 GASIntervalTimer::ClearTimeout
+void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
+{
+    GASIntervalTimer::ClearInterval(fn);
+}
+
+// FUNCTION: 0x009CBE80 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(const GASFunctionRef &function, GASStringContext *psc)
+    : Function(function), MethodName(psc->GetBuiltin(GASBuiltin_empty_)), Interval(0), InvokeTime(0), Id(0),
+      Active(true), Timeout(false)
+{
+}
+
+// FUNCTION: 0x009CBEE0 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(GASObject *object, const GASString &methodName)
+    : Object(object), MethodName(methodName), Interval(0), InvokeTime(0), Id(0), Active(true), Timeout(false)
+{
+}
+
+// FUNCTION: 0x009CBF60 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(GFxASCharacter *character, const GASString &methodName)
+    : Character(character), MethodName(methodName), Interval(0), InvokeTime(0), Id(0), Active(true), Timeout(false)
+{
+}
+
 // Invokes a scheduled ActionScript interval/timeout timer and updates its next
 // invoke time.
 // FUNCTION: 0x009CBFE0
@@ -81,24 +138,6 @@ bool GASIntervalTimer::Invoke(GFxMovieRoot *proot, Float frameTime)
     return rv;
 }
 
-// FUNCTION: 0x009CBE00
-void GASIntervalTimer::ClearInterval(const GASFnCall &fn)
-{
-    if (fn.NArgs >= 1)
-    {
-        GFxMovieRoot *root = fn.Env->GetMovieRoot();
-        GASNumber value = fn.Arg(0).ToNumber(fn.Env);
-        if (!GASNumberUtil::IsNaN(value))
-            root->ClearIntervalTimer(static_cast<int>(value));
-    }
-}
-
-// FUNCTION: 0x009CBE70
-void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
-{
-    GASIntervalTimer::ClearInterval(fn);
-}
-
 // FUNCTION: 0x009CC340
 void GASIntervalTimer::SetTimeout(const GASFnCall &fn)
 {
@@ -126,4 +165,46 @@ void GASIntervalTimer::SetTimeout(const GASFnCall &fn)
         fn.Result->SetNumber(static_cast<GASNumber>(id));
         timer->Start(root);
     }
+}
+
+// FUNCTION: 0x009CC4C0 GASIntervalTimer::SetInterval
+void GASIntervalTimer::SetInterval(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    if (fn.NArgs < 2)
+        return;
+    GASIntervalTimer *timer;
+    int nextArg = 1;
+    if (fn.Arg(0).IsFunction())
+    {
+        timer = new GASIntervalTimer(fn.Arg(0).ToFunction(fn.Env), fn.Env->GetSC());
+    }
+    else if (fn.Arg(0).IsObject())
+    {
+        timer = new GASIntervalTimer(fn.Arg(0).ToObject(fn.Env), fn.Arg(1).ToString(fn.Env));
+        ++nextArg;
+    }
+    else if (fn.Arg(0).IsCharacter())
+    {
+        timer = new GASIntervalTimer(fn.Arg(0).ToASCharacter(fn.Env), fn.Arg(1).ToString(fn.Env));
+        ++nextArg;
+    }
+    else
+        return;
+
+    if (fn.NArgs <= nextArg)
+    {
+        delete timer;
+        return;
+    }
+    if (fn.Env->GetTarget())
+        timer->LevelHandle = fn.Env->GetTarget()->GetASRootMovie()->GetCharacterHandle();
+    timer->Interval = int(fn.Arg(nextArg++).ToNumber(fn.Env));
+    for (int i = nextArg; i < fn.NArgs; ++i)
+        timer->Params.push_back(fn.Arg(i));
+
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    int id = proot->AddIntervalTimer(timer);
+    fn.Result->SetNumber((GASNumber)id);
+    timer->Start(proot);
 }

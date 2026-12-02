@@ -2,6 +2,21 @@
 #include "gfx/GFxPoint.h"
 #include <math.h>
 
+// FUNCTION: 0x009C66E0 GFxObject_GetPointProperties
+void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxPoint_NumProperties])
+{
+    GASStringContext *psc = penv->GetSC();
+    pobj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_x), &params[GFxPoint_X]);
+    pobj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_y), &params[GFxPoint_Y]);
+}
+
+// FUNCTION: 0x009C6770 GASPointObject::SetProperties
+void GASPointObject::SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties])
+{
+    SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_x), params[GFxPoint_X]);
+    SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_y), params[GFxPoint_Y]);
+}
+
 // FUNCTION: 0x009C67D0
 void GASPointObject::SetProperties(GASEnvironment *env, const GASPoint &point)
 {
@@ -14,6 +29,26 @@ void GASPointObject::SetProperties(GASEnvironment *env, const GASPoint &point)
         const GASValue value(point.y);
         SetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), value);
     }
+}
+
+// FUNCTION: 0x009C6A80 GFxObject_GetPointProperties
+void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASPoint &pt)
+{
+    GASStringContext *psc = penv->GetSC();
+    GASValue params[GFxPoint_NumProperties];
+    pobj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_x), &(params[GFxPoint_X]));
+    pobj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_y), &(params[GFxPoint_Y]));
+    pt.SetPoint(params[GFxPoint_X].ToNumber(penv), params[GFxPoint_Y].ToNumber(penv));
+}
+
+// FUNCTION: 0x009C6B20 GASPointObject::GetProperties
+void GASPointObject::GetProperties(GASEnvironment *penv, GASPoint &pt)
+{
+    GASStringContext *psc = penv->GetSC();
+    GASValue params[GFxPoint_NumProperties];
+    GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_x), &(params[GFxPoint_X]));
+    GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_y), &(params[GFxPoint_Y]));
+    pt.SetPoint(params[GFxPoint_X].ToNumber(penv), params[GFxPoint_Y].ToNumber(penv));
 }
 
 // FUNCTION: 0x009C6F00

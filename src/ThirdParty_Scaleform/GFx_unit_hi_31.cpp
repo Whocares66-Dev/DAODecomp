@@ -43,16 +43,6 @@ struct Context
     int pad[4];
     Interface interface;
 };
-// Invokes the embedded interface for two adjacent fields.
-// From src/ThirdParty_Scaleform/0x009C6770_FUN_009C6770.cpp
-// FUNCTION: 0x009C6770
-void __fastcall FUN_009C6770(Context *self, void *, Argument *arg, char *data)
-{
-    bool flag = false;
-    self->interface.f30(arg, &arg->object->unk1D8, data, &flag);
-    bool flag2 = false;
-    self->interface.f30(arg, &arg->object->unk1DC, data + 0x10, &flag2);
-}
 
 struct Input
 {

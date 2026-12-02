@@ -471,31 +471,6 @@ struct Holder
     void Run(Ctx *c, double *out);
 };
 
-// FUNCTION: 0x009C6B20
-void Holder::Run(Ctx *c, double *out)
-{
-    GASValue v[2];
-    Obj78 **pp = &c->p78;
-    Sink *s = &sink;
-    v[0].type = 0;
-    v[1].type = 0;
-    s->Get(pp, &(*pp)->pad[0x1d8], &v[0]);
-    s->Get(pp, &(*pp)->pad[0x1dc], &v[1]);
-    double x = v[0].ToNumber(c);
-    double y = v[1].ToNumber(c);
-    out[0] = x;
-    out[1] = y;
-    GASValue *p = v + 2;
-    int i = 1;
-    do
-    {
-        --p;
-        if (p->type >= 5)
-            p->DropRefs();
-        --i;
-    } while (i >= 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009C7C60_FUN_009C7C60.cpp
 namespace GMemory
 {

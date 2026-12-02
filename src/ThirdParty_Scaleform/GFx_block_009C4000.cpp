@@ -224,13 +224,3 @@ MatrixValues *__fastcall FUN_009C4B20(char *self, void *, Argument *arg, MatrixV
     }
     return out;
 }
-
-// From src/ThirdParty_Scaleform/0x009C66E0_FUN_009C66E0.cpp
-// FUNCTION: 0x009C66E0
-void FUN_009C66E0(Input *input, Output *output, char *buffer)
-{
-    Data **data = &input->unk78;
-    Interface *iface = &output->iface;
-    iface->f34(data, &(*data)->unk1D8, buffer);
-    iface->f34(data, &(*data)->unk1DC, buffer + 0x10);
-}

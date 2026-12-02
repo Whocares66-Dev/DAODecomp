@@ -97,11 +97,30 @@ void GASPointCtorFunction::polar(const GASFnCall &fn)
         result->Release();
 }
 
-// Constructs or reuses a point object and assigns its arguments.
-void FUN_009C7660(const GASFnCall &fn);
+// FUNCTION: 0x009C7660 GASPointProto::GlobalCtor
+void GASPointProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASPointObject> ppt;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Point && !fn.ThisPtr->IsBuiltinPrototype())
+        ppt = static_cast<GASPointObject *>(fn.ThisPtr);
+    else
+        ppt = *new GASPointObject(fn.Env);
+    fn.Result->SetAsObject(ppt.GetPtr());
+
+    if (fn.NArgs > 0)
+    {
+        GASValue params[GFxPoint_NumProperties];
+        params[GFxPoint_X] = fn.Arg(0);
+        if (fn.NArgs > 1)
+        {
+            params[GFxPoint_Y] = fn.Arg(1);
+        }
+        ppt->SetProperties(fn.Env->GetSC(), params);
+    }
+}
 
 // FUNCTION: 0x009C7BB0
-GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunctionObject(FUN_009C7660)
+GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASPointProto::GlobalCtor)
 {
     for (unsigned i = 0; StaticFunctionTable[i].Name; ++i)
     {
