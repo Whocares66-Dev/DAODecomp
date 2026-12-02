@@ -1,22 +1,11 @@
 #include <xmmintrin.h>
 
-class CSpeedTreeRT
-{
-  public:
-    static void GetCameraAngles(float *azimuth, float *pitch);
-};
-
-struct Vector4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include "CSpeedTreeRT.h"
+#include "Math/VectorUA4f.h"
 
 namespace SpeedTree
 {
-extern Vector4 CameraAngles;
+extern Math::VectorUA4f CameraAngles; // 0x00C31708
 
 // From src/Rendering/0x0052D810_SpeedTree_UpdateCameraAngles.cpp
 // FUNCTION: 0x0052D810
@@ -24,7 +13,7 @@ void UpdateCameraAngles()
 {
     float azimuth;
     float pitch;
-    CSpeedTreeRT::GetCameraAngles(&azimuth, &pitch);
+    CSpeedTreeRT::GetCameraAngles(azimuth, pitch);
     if (azimuth < 0.0f)
     {
         azimuth = azimuth + 360.0;
