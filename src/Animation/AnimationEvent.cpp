@@ -1,11 +1,7 @@
 #include "AnimationEvent.h"
 #include "ECBase/ECString.h"
 
-class GdaTables
-{
-  public:
-    static int __cdecl GetAnimId(const ECBase::ECString &name);
-};
+#include "GdaTables.h"
 
 // From src/Animation/0x00694C40_AnimationEvent_GetAnimationId.cpp
 // FUNCTION: 0x00694C40
