@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00576060..0x00576B60 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "GraphicsStructures/ModelHierarchyReader.h"
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"
@@ -31,6 +28,7 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/ListPtr.h"
 #include <intrin.h>
 #include "Math/Vector3.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
@@ -51,89 +49,48 @@
 #include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
-
 // ReadWStringById exposes the hidden ECString result pointer in the shared
 // header.
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString &);
-
 template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-
 template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
-
 // out of line in the exe (0x0058E170)
 template <>
 void std::vector<GraphicsStructures::ClothAttachment>::push_back(const GraphicsStructures::ClothAttachment &val);
-
 extern int DAT_00AF046C;
-
-#include "GraphicsStructures/ObjectParams.h"
-
-template <> ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(unsigned int count);
-
-template <> std::vector<MeshLightmapRecord>::~vector();
-
-template <> std::vector<MeshLightmapRecord>::vector(const vector &source);
-
-template <>
-__forceinline ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(const ECDynArray &source)
-    : std::vector<MeshLightmapRecord>(source)
-{
-}
-
-template <> std::vector<MeshLightmapRecord> &std::vector<MeshLightmapRecord>::operator=(const vector &source);
-
-template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
-{
-}
-
-#include "GraphicsStructures/ConstructObjectTask.h"
-#include "Multithreading/Event.h"
-#include "ECMemory/Pools.h"
-#include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-
-// 0x00577310 is an ECDynArray<MeshLightmapRecord>::Clear(bool) that the address
-// library names std::vector<MeshLightmapRecord>::_Tidy (NAME inconsistency, to
-// be reconciled); declared under that name for the checker
-
-namespace ConstructObjectTaskTypes
-{
-template <class T> class vector
-{
-  public:
-    void _Tidy(unsigned char);
-};
-
-} // namespace ConstructObjectTaskTypes
-
-namespace GraphicsStructures
-{
-class PoolScope
-{
-  public:
-    unsigned int id;
-    PoolScope(unsigned int i)
-    {
-        id = i;
-        ECMemory::PushPoolId(i);
-    }
-    ~PoolScope()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
-} // namespace GraphicsStructures
 
 // FUNCTION: 0x00576060
 GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 {
 }
 
+// FUNCTION: 0x0057A510
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::ModelHierarchyReader::
+    GetBlueprint()
+{
+    return blueprint;
+}
+
+// FUNCTION: 0x0058C1A0
+bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(void *node)
+{
+    VisitNodeChildren(static_cast<ObjectNodeBlueprint *>(node));
+    static_cast<ObjectNodeEmitterBlueprint *>(node)->FinishLoading();
+    return true;
+}
+
+// FUNCTION: 0x0058C1C0
+bool GraphicsStructures::ModelHierarchyReader::VisitChildNode(ObjectNodeBlueprint *node)
+{
+    VisitNodeChildren(node);
+    return true;
+}
+
 extern "C" void _ReadWriteBarrier(void);
 
 namespace GraphicsStructures
 {
+
 __forceinline void CopyRows(float *d, const void *s)
 {
     __m128 *o = (__m128 *)d;
@@ -144,7 +101,189 @@ __forceinline void CopyRows(float *d, const void *s)
     o[3] = p[3];
 }
 
+// FUNCTION: 0x0058C320
+void *__cdecl ReadMatrix4x4(float *__restrict dst, const void *base, int offset)
+{
+    if (offset != -1)
+    {
+        Math::Matrix4x4f tmp;
+        _ReadWriteBarrier();
+        memcpy((void *)&tmp, (const char *)base + offset, 64);
+        *(__m128 *)(dst + 0) = *(__m128 *)(tmp.m + 0);
+        *(__m128 *)(dst + 4) = *(__m128 *)(tmp.m + 4);
+        *(__m128 *)(dst + 8) = *(__m128 *)(tmp.m + 8);
+        *(__m128 *)(dst + 12) = *(__m128 *)(tmp.m + 12);
+        return dst;
+    }
+    CopyRows(dst, Math::Matrix4x4f::GetIdentity());
+    return dst;
+}
+
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0058C940
+bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode)
+{
+    VisitNodeChildren(probeNode);
+    if (probeNode->envMapName.length() != 0)
+        probeNode->LoadEnvMap(probeNode->envMapName);
+    return true;
+}
+
+// FUNCTION: 0x0058CB40
+bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructReader *reader,
+                                                                   ObjectNodeBlueprint *node)
+{
+    Math::Vector4f buf;
+    Math::Vector4f out;
+    Math::Vector4f def;
+    def.x = 0.0f;
+    def.y = 0.0f;
+    def.z = 0.0f;
+    def.w = 1.0f;
+    Gff4::StructReader *r = reader;
+    r->ReadFloatVector4(
+        &out, ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(Gff4::FieldId::MMHTranslation), &def);
+    def.x = out.x;
+    def.y = out.y;
+    def.z = out.z;
+    def.w = out.w;
+    def.NormalizeW();
+    node->translation.v = def.v;
+    return true;
+}
+
+// FUNCTION: 0x0058CBD0
+bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBlueprint *volatile node)
+{
+    ObjectNodeBlueprint *self = node;
+    unsigned int count = self->children.size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ObjectNodeBlueprint *child = self->children[i];
+        if (child->IsMesh())
+            VisitMeshNode(child->GetMeshBlueprint());
+        else if (child->IsBone())
+            VisitNodeChildren(child);
+        else if (child->IsPointLight())
+            VisitChildNode(child->GetPointLightBlueprint());
+        else if (child->IsAmbientLight())
+            VisitChildNode(child->GetAmbientLightBlueprint());
+        else if (child->IsLightProbe())
+            VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(child->GetLightProbeBlueprint()));
+        else if (child->IsEmitter())
+            VisitChildNodeAndFinish(child->GetEmitterBlueprint());
+        else if (child->IsEmitterGroup())
+            VisitChildNode(child->GetEmitterGroupBlueprint());
+        else if (child->IsTerrain())
+            VisitChildNode(child->GetTerrainBlueprint());
+        else if (child->IsCloth())
+            VisitChildNode(child->GetClothBlueprint());
+        else if (child->IsCrust())
+            VisitChildNode(child->GetCrustBlueprint());
+        else if (child->IsUsePoint())
+            VisitChildNode(child->GetUsePointBlueprint());
+        else if (child->IsSnaptoPoint())
+            VisitChildNode(child->GetSnaptoPointBlueprint());
+        else if (child->IsEmitterTarget())
+            VisitChildNode(child->GetEmitterTargetBlueprint());
+        else if (child->IsWeapontrail())
+            VisitNodeChildren(child);
+    }
+    return true;
+}
+
+// FUNCTION: 0x0058CF60
+bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
+{
+    Math::Float4 tmp;
+    Math::Float4 buf;
+    Math::VectorUA4f *def = &reinterpret_cast<Math::VectorUA4f *>(&tmp)->Math::VectorUA4f::VectorUA4f(true);
+    float *p = static_cast<float *>(reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, def));
+    node->rotation.x = p[0];
+    node->rotation.y = p[1];
+    node->rotation.z = p[2];
+    node->rotation.w = p[3];
+    return true;
+}
+
+// FUNCTION: 0x0058CFB0
+bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
+{
+    Gff4::StructReader *r = reader;
+    float def = 1.0f;
+    Math::Vector4f s;
+    void *field = r->GetTemplateView(&s.x)->FindFieldById(Gff4::FieldId::MMHScale);
+    float f = r->ReadFloat(field, &def);
+    s.x = f;
+    s.y = f;
+    s.z = f;
+    node->scale.v = s.v;
+    return true;
+}
+
+// FUNCTION: 0x0058E2B0
+namespace GraphicsStructures
+{
+void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
+                                          unsigned int count)
+{
+    if (array != 0)
+    {
+        vec->assign(array, array + count);
+    }
+}
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x0058E5D0
+bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
+                                                                        ObjectNodeLightProbeBlueprint *blueprint)
+{
+    fieldIds.push_back(7);
+    blueprint->envMapName = (structReader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::EnvLightProbeEnvMap, ECBase::ECString());
+    fieldIds.pop_back();
+    return true;
+}
+
+// FUNCTION: 0x00590C80
+GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(unsigned int arg) : unk20(arg)
+{
+}
+
+// FUNCTION: 0x00596820
+bool GraphicsStructures::ModelHierarchyReader::FinishOwnBlueprint()
+{
+    return FinishBlueprint(&blueprint);
+}
+
+// FUNCTION: 0x00596830
+bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void *image, unsigned int size)
+{
+    Gff4::ImageView view(const_cast<void *>(image), size);
+    if (!view.IsValid())
+    {
+        return false;
+    }
+
+    Gff4::StructReader reader = view.GetRootStructReader();
+    blueprint = ReadObjectBlueprint(&reader);
+    if (!blueprint.IsValid())
+    {
+        return false;
+    }
+    return FinishOwnBlueprint();
+}
+
+// FUNCTION: 0x005968B0
+bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
+{
+    bool result = false;
+    Resources resource = Resources::Find(id, DAT_00AF046C);
+    if (resource.resource != 0)
+        result = ReadGff4(resource.Data(), resource.Size());
+    return result;
+}
 
 #pragma intrinsic(_ReadBarrier)
 
@@ -152,19 +291,80 @@ __forceinline void CopyRows(float *d, const void *s)
 template <>
 void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &val);
-
 // out of line in the exe (0x0087B6B0 size, 0x0058E370 resize, 0x0058D1E0 back)
 template <> unsigned int std::vector<GraphicsStructures::ModelExport>::size() const;
-
 template <> void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
-
 template <> GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back();
-
 // out of line in the exe (0x0058E340)
 template <> void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
-
 // out of line in the exe (0x0058E290)
 template <> void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
+
+// FUNCTION: 0x0058C850
+bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
+{
+    ObjectNodeMeshBlueprint *node = static_cast<ObjectNodeMeshBlueprint *>(meshNode);
+    VisitNodeChildren(node);
+    if (node->name2.length() > 0)
+    {
+        unsigned int count = blueprint.Get()->meshes.InlineSize();
+        unsigned int index = node->meshIndex;
+        if (!(count > index && blueprint.Get()->meshes[index].IsValid()))
+            return false;
+    }
+    if (node->name2.length() > 0)
+    {
+        Mesh *mesh = blueprint.Get()->meshes[node->meshIndex].Get();
+        MeshChunk *chunk = mesh->FindChunk(&node->name2);
+        node->boundingShape = chunk;
+        if (chunk == 0)
+            return false;
+        node->vertexCount = chunk->vertexCount;
+    }
+    return true;
+}
+
+// FUNCTION: 0x0058E6B0
+bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4::StructReader *structReader,
+                                                                            ObjectNodeLightProbeBlueprint *blueprint)
+{
+    unsigned int six = 6;
+    Gff4::TemplateView tv;
+    Math::Matrix4x4f m;
+    Math::Matrix4x4f d;
+    ECBase::ECDynArray<unsigned int> *v = &fieldIds;
+    v->push_back(six);
+    if (structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed) != 0)
+    {
+        structReader->ReadMatrix4(
+            &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed), &d);
+        blueprint->irradianceRed.row[0] = m.row[0];
+        blueprint->irradianceRed.row[1] = m.row[1];
+        blueprint->irradianceRed.row[2] = m.row[2];
+        blueprint->irradianceRed.row[3] = m.row[3];
+        structReader->ReadMatrix4(
+            &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceGreen), &d);
+        blueprint->irradianceGreen.row[0] = m.row[0];
+        blueprint->irradianceGreen.row[1] = m.row[1];
+        blueprint->irradianceGreen.row[2] = m.row[2];
+        blueprint->irradianceGreen.row[3] = m.row[3];
+        structReader->ReadMatrix4(
+            &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceBlue), &d);
+        blueprint->irradianceBlue.row[0] = m.row[0];
+        blueprint->irradianceBlue.row[1] = m.row[1];
+        blueprint->irradianceBlue.row[2] = m.row[2];
+        blueprint->irradianceBlue.row[3] = m.row[3];
+    }
+    else
+    {
+        ECBase::ECString path =
+            structReader->ReadWStringById(Gff4::FieldId::MMHLightprobeIrradianceRes, ECBase::ECString());
+        blueprint->LoadIrradianceFile(path);
+    }
+    if (v->InlineSize() != 0)
+        v->RawLastRef() = v->RawLast() - 1;
+    return true;
+}
 
 static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader *reader, unsigned int id,
                                                              const unsigned int &fallback)
@@ -173,13 +373,57 @@ static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader 
     void *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadDword(field, const_cast<unsigned int *>(&fallback));
 }
-
 static __forceinline unsigned char ReadAttachmentByte_58F3E0(Gff4::StructReader *reader, unsigned int id,
                                                              const unsigned char &fallback)
 {
     Gff4::TemplateView view;
     void *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
+// FUNCTION: 0x0058F3E0
+bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructReader *reader,
+                                                                   ObjectNodeClothBlueprint *clothBlueprint)
+{
+    ObjectNodeClothBlueprint *node = clothBlueprint;
+    fieldIds.push_back(15);
+    ClothAttachment att;
+    memset(&att, 0, sizeof(att));
+    att.type = ReadAttachmentDword_58F3E0(reader, Gff4::FieldId::MMHClothAttachmentType, 0);
+    att.flags |= ReadAttachmentByte_58F3E0(reader, Gff4::FieldId::MMHClothAttachmentFlagTwoWayAttachment, 0) != 0;
+    att.flags |= ReadAttachmentByte_58F3E0(reader, Gff4::FieldId::MMHClothAttachmentFlagTearableAttachment, 0) ? 2 : 0;
+    if (att.type == 2 || att.type == 3)
+    {
+        att.shapeName = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+            Gff4::FieldId::MMHClothAttachmentShapeName, ECBase::ECString());
+        if (att.type == 3)
+        {
+            att.vertexId = ReadAttachmentDword_58F3E0(reader, Gff4::FieldId::MMHClothAttachmentVertexID, 0);
+            {
+                Math::Vector4f def;
+                def.x = 0.0f;
+                def.y = 0.0f;
+                def.z = 0.0f;
+                Math::Vector4f v;
+                Gff4::TemplateView view;
+                reader->ReadFloatVector3(
+                    &v, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHClothAttachmentLocalPos),
+                    &def.x);
+                Math::Vector4f pos;
+                pos.x = v.x;
+                pos.y = v.y;
+                pos.z = v.z;
+                pos.w = 1.0f;
+                // the position is copy-constructed in place (VectorUA4f's copy constructor 0x004621A0)
+                reinterpret_cast<Math::VectorUA4f *>(&att.localPos)
+                    ->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<Math::VectorUA4f *>(&pos));
+            }
+        }
+    }
+    ClothDescription *desc = node->clothDesc;
+    desc->attachments.push_back(att);
+    fieldIds.pop_back();
+    return true;
 }
 
 typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int, unsigned int *);
@@ -191,20 +435,53 @@ static __forceinline unsigned int ReadExportDword_58F690(Gff4::StructReader *rea
     return reader->ReadDword(static_cast<unsigned int *>(field), const_cast<unsigned int *>(&zero));
 }
 
+// FUNCTION: 0x0058F690
+bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *structReader, void *nodeBlueprint)
+{
+    Gff4::StructReader *reader = structReader;
+    unsigned int type = ReadExportDword_58F690(reader, Gff4::FieldId::MMHExportTagVariableType, 0);
+    unsigned int zero;
+    if (type != 4 && type != 5)
+    {
+        if (type != 0x21 && type != 0x22 && type != 0x23)
+        {
+            ECBase::ECDynArray<ModelExport> *nb = &static_cast<ObjectNodeBlueprint *>(nodeBlueprint)->exportValues;
+            unsigned int count = nb->size();
+            nb->resize(count + 1);
+            ModelExport *__restrict e = &nb->Back();
+            e->variableType = type;
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+                Gff4::FieldId::MMHExportExportName, ECBase::ECString());
+            e->controllerType = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(
+                Gff4::FieldId::MMHExportControllerType, &(zero = 0));
+            e->valueIndex = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(
+                Gff4::FieldId::MMHExportControllerIndex, &(zero = 0));
+        }
+        else
+        {
+            unsigned int count = blueprint.Get()->exports.InlineSize();
+            blueprint.Get()->exports.resize(count + 1);
+            ModelExport *__restrict e = &blueprint.Get()->exports.Back();
+            e->variableType = type;
+            e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+                Gff4::FieldId::MMHExportExportName, ECBase::ECString());
+            e->controllerType = ReadExportDword_58F690(reader, Gff4::FieldId::MMHExportControllerType, zero = 0);
+            e->valueIndex = ReadExportDword_58F690(reader, Gff4::FieldId::MMHExportControllerIndex, zero = 0);
+        }
+    }
+    return true;
+}
+
+#pragma intrinsic(_ReadBarrier)
+
 using ECBase::ECString;
-
 extern ECString g_emptyString;
-
 extern ECString g_mmhExtension;
-
 template <> void std::vector<unsigned>::push_back(const unsigned &);
-
 template <> void std::vector<ECString>::push_back(const ECString &);
-
 template <> void ECBase::PoolString::resize(unsigned);
 
 typedef ECString (Gff4::ListReader::*ListElementReader)(unsigned);
-
 typedef ECString (Gff4::StructReader::*FieldWStringReader)(Gff4::Field *, const ECString &);
 
 static __forceinline Gff4::Field *FieldById_595E90(Gff4::StructReader *reader, unsigned id)
@@ -271,6 +548,179 @@ static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr 
     return ref;
 }
 
+// FUNCTION: 0x00595E90
+GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::ReadObjectBlueprint(
+    Gff4::StructReader *reader)
+{
+    fieldIds.push_back(0);
+    ObjectBlueprint *object = new ObjectBlueprint;
+    if (!object)
+        return 0;
+    blueprint = object;
+    ECString name = reader->ReadWStringById(Gff4::FieldId::MMHName, g_emptyString);
+    unsigned extensionLength = g_mmhExtension.size();
+    bool hasExtension = name.EndsWithNoCase(g_mmhExtension, extensionLength);
+    if (hasExtension)
+        name.resize(name.size() - extensionLength);
+    object->name = name;
+    ECString mesh = reader->ReadWStringById(Gff4::FieldId::MMHModelHierarchyModelDataName, g_emptyString);
+    if (mesh.size() > 0)
+    {
+        object->meshNames.push_back(mesh);
+        names.push_back(mesh);
+    }
+    {
+        Gff4::StructReader::ListPointer list;
+        reader->MakeListReader(&list, FieldById_595E90(reader, Gff4::FieldId::MMHModelMeshNameList));
+        for (unsigned i = 0; i < StringCount_595E90(list); ++i)
+        {
+            object->meshNames.push_back(
+                (reinterpret_cast<Gff4::ListReader *>(&list)->*reinterpret_cast<ListElementReader>(
+                                                                   &Gff4::ListReader::GetElement))(i));
+            names.push_back((reinterpret_cast<Gff4::ListReader *>(&list)->*reinterpret_cast<ListElementReader>(
+                                                                               &Gff4::ListReader::GetElement))(i));
+        }
+    }
+    object->intArraySize = ReadUnsigned_595E90(reader, Gff4::FieldId::MMHTotalBones, 0);
+    object->sortExportValues = false;
+    object->exportValueCount = ReadUnsigned_595E90(reader, Gff4::FieldId::MMHTotalExports, 0);
+    bool hasMaterial = false;
+    Gff4::Field *field = FieldById_595E90(reader, Gff4::FieldId::MMHRemoteMaterialTint);
+    if (field)
+    {
+        Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
+        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white));
+        object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
+        object->remoteMaterialFresnelFalloff =
+            ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);
+        object->remoteMaterialAlpha = ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialAlpha, 0.0f);
+        unsigned char fallback = 0;
+        object->remoteMaterialInvertFresnel =
+            reader->ReadByte(FieldById_595E90(reader, Gff4::FieldId::MMHRemoteMaterialInvertFresnel), &fallback) != 0;
+        hasMaterial = true;
+    }
+    object->hasRemoteMaterial = hasMaterial;
+    field = FieldById_595E90(reader, Gff4::FieldId::MMHEmitterPresimulateTime);
+    if (field)
+    {
+        float fallback = 0.0f;
+        object->presimulateTime = reader->ReadFloat(field, &fallback);
+    }
+    field = FieldById_595E90(reader, Gff4::FieldId::MMHFacialAnimationBlueprintName);
+    if (field)
+        object->faceFxActorName =
+            (reader->*reinterpret_cast<FieldWStringReader>(&Gff4::StructReader::ReadWString))(field, g_emptyString);
+
+    ObjectNodeBlueprint *node = 0;
+    Gff4::ListPtr children;
+    Gff4::TemplateView view;
+    ReadChildList_595E90(reader, view, &children);
+    unsigned count = children.Count();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        const unsigned *offsetWord = children.list + 2 + 2 * i;
+        Gff4::StructReader child;
+        ObjectChildRef_595E90(children, offsetWord).GetStructReader(reinterpret_cast<unsigned *>(&child));
+        unsigned label = child.GetTemplateView().GetLabel();
+        // GFF stores the four-character labels in little-endian order.
+        switch (label)
+        {
+        case 'edon':
+            node = ReadBoneBlueprint(&child);
+            break;
+        case 'hhsm':
+            node = ReadMeshBlueprint(&child);
+            break;
+        case 'gmen':
+            node = ReadEmitterGroupBlueprint(&child);
+            break;
+        case 'gtme':
+            node = ReadEmitterTargetBlueprint(&child);
+            break;
+        case 'lrtw':
+            node = ReadWeapontrailBlueprint(&child);
+            break;
+        case 'nrtn':
+            node = ReadTerrainBlueprint(&child);
+            break;
+        case 'rpln':
+            node = ReadLightProbeBlueprint(&child);
+            break;
+        case 'tmen':
+            node = ReadEmitterBlueprint(&child);
+            break;
+        case 'tlan':
+            node = ReadAmbientLightBlueprint(&child);
+            break;
+        case 'tlpn':
+            node = ReadPointLightBlueprint(&child);
+            break;
+        case 'tsrc':
+            node = ReadCrustBlueprint(&child);
+            break;
+        case 'trpx':
+            ReadExport(&child, node);
+            break;
+        }
+        if (node)
+        {
+            object->rootNodeBlueprint = node;
+            node = 0;
+        }
+    }
+    fieldIds.pop_back();
+    return object;
+}
+
+// FUNCTION: 0x00596540
+bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
+    Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
+{
+    handle->Get()->readerWord = unk20;
+    for (unsigned int i = 0; i < handle->Get()->meshNames.InlineSize(); ++i)
+    {
+        GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
+        const ECBase::ECString &name = handle->Get()->meshNames[i];
+        Multithreading::SynchSafePointer<Mesh> mesh =
+            manager->FindOrLoadMesh(const_cast<ECBase::ECString *>(&name), unk20);
+        if (mesh.target)
+        {
+            ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &handle->Get()->meshes;
+            meshes->push_back(mesh);
+        }
+    }
+    if (handle->Get()->faceFxActorName.length())
+    {
+        FacialAnimation::FacialAnimationManager *facial = FacialAnimation::FacialAnimationManager::Get();
+        bool create = true;
+        handle->Get()->faceFxActor = facial->GetBlueprint(&handle->Get()->faceFxActorName, create);
+    }
+    ObjectNodeBlueprint *n = handle->Get()->rootNodeBlueprint;
+    if (n->IsMesh())
+        VisitMeshNode(n->GetMeshBlueprint());
+    else if (n->IsBone())
+        VisitNodeChildren(n);
+    else if (n->IsPointLight())
+        VisitChildNode(n->GetPointLightBlueprint());
+    else if (n->IsAmbientLight())
+        VisitChildNode(n->GetAmbientLightBlueprint());
+    else if (n->IsLightProbe())
+        VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(n->GetLightProbeBlueprint()));
+    else if (n->IsEmitter())
+        VisitChildNodeAndFinish(n->GetEmitterBlueprint());
+    else if (n->IsEmitterGroup())
+        VisitChildNode(n->GetEmitterGroupBlueprint());
+    else if (n->IsTerrain())
+        VisitChildNode(n->GetTerrainBlueprint());
+    else if (n->IsCloth())
+        VisitChildNode(n->GetClothBlueprint());
+    else if (n->IsWeapontrail())
+        VisitNodeChildren(n);
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3::Zero());
+    return true;
+}
+
+#pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -282,7 +732,6 @@ struct ChildListPtr
     Block *block;
     unsigned imageSize;
 };
-
 // One element of the list's data: a type word and the offset of the struct.
 struct ChildListEntry
 {
@@ -290,7 +739,6 @@ struct ChildListEntry
     unsigned short pad;
     int offset;
 };
-
 struct ChildRef : Gff4::GenericRef
 {
     __forceinline ChildRef(Block *b, unsigned size, int offset, unsigned type)
@@ -301,14 +749,555 @@ struct ChildRef : Gff4::GenericRef
         unkC = type;
     }
 };
-
 } // namespace GraphicsStructures
-
 using namespace GraphicsStructures;
+
+// FUNCTION: 0x0058FAC0
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 28;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeWeapontrailBlueprint *node = new ObjectNodeWeapontrailBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    node->name2 = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    {
+        float def = 0;
+        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailSegmentLength);
+        node->unk130 = reader->ReadFloat(f, &def);
+    }
+    {
+        float def = 0;
+        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailDuration);
+        node->unk134 = reader->ReadFloat(f, &def);
+    }
+    {
+        unsigned char b = 0;
+        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
+        node->flag170 = reader->ReadByte(f, &b) != 0;
+    }
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
+
+// FUNCTION: 0x0058FF50
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 25;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeSnaptoPointBlueprint *node = new ObjectNodeSnaptoPointBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
+
+// FUNCTION: 0x00590CF0
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 25;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeUsePointBlueprint *node = new ObjectNodeUsePointBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
+
+// FUNCTION: 0x00591070
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 29;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeEmitterGroupBlueprint *node = new ObjectNodeEmitterGroupBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    node->name2 = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
 
 static __forceinline void *FindField_5902D0(Gff4::StructReader *reader, unsigned id)
 {
     return reader->GetTemplateView().FindFieldById(id);
+}
+
+// FUNCTION: 0x005902D0
+bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::StructReader *reader,
+                                                                      ObjectNodeEmitterBlueprint *emitterBlueprint)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 30;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    // One scratch word serves as every field's default value and as the list counter.
+    union Scratch {
+        float f;
+        unsigned d;
+        unsigned char b;
+        unsigned remaining;
+    };
+    Scratch &scratch = *reinterpret_cast<Scratch *>(&emitterBlueprint);
+    ObjectNodeEmitterBlueprint *__restrict node = emitterBlueprint;
+    {
+        void *field;
+        scratch.f = 0.0f;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsWidth);
+        node->splat.width = reader->ReadFloat(field, &scratch.f);
+        scratch.f = 0.0f;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsHeight);
+        node->splat.height = reader->ReadFloat(field, &scratch.f);
+        scratch.d = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesWidth);
+        node->splat.gridColumns = reader->ReadDword((unsigned *)field, &scratch.d);
+        scratch.d = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesHeight);
+        node->splat.gridRows = reader->ReadDword((unsigned *)field, &scratch.d);
+        scratch.f = 0.0f;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsOrientationRange);
+        node->splat.rotationRange = reader->ReadFloat(field, &scratch.f);
+        scratch.f = 0.0f;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsLife);
+        node->splat.lifetime = reader->ReadFloat(field, &scratch.f);
+    }
+    node->splat.name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, ECBase::ECString());
+    {
+        struct ColourMultiplierDefault
+        {
+            float x, y, z, w;
+        };
+        ColourMultiplierDefault one = {1.0f, 1.0f, 1.0f, 1.0f};
+        Gff4::TemplateView ref;
+        unsigned *v =
+            (unsigned *)reader->ReadVector4ById(&ref, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one);
+        ((unsigned *)&node->splat.colourMultiplier.x)[0] = v[0];
+        _ReadWriteBarrier();
+        ((unsigned *)&node->splat.colourMultiplier.x)[1] = v[1];
+        _ReadWriteBarrier();
+        ((unsigned *)&node->splat.colourMultiplier.x)[2] = v[2];
+        _ReadWriteBarrier();
+        ((unsigned *)&node->splat.colourMultiplier.x)[3] = v[3];
+    }
+    {
+        void *field;
+        scratch.b = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
+        node->splat.flip.flag0 = reader->ReadByte(field, &scratch.b);
+        scratch.f = 0.0f;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond);
+        node->splat.flip.unk4 = reader->ReadFloat(field, &scratch.f);
+        scratch.b = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows);
+        node->splat.flip.flag1 = reader->ReadByte(field, &scratch.b);
+        scratch.b = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns);
+        node->splat.flip.flag2 = reader->ReadByte(field, &scratch.b);
+        scratch.b = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame);
+        node->splat.flip.flag3 = reader->ReadByte(field, &scratch.b) != 0;
+        scratch.b = 0;
+        field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame);
+        node->splat.flip.flag8 = reader->ReadByte(field, &scratch.b) != 0;
+        {
+            ChildListPtr list;
+            reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+            unsigned count = list.data ? *list.data : 0;
+            _ReadBarrier();
+            if (count > 0)
+            {
+                unsigned short *e = (unsigned short *)(list.data + 1);
+                scratch.remaining = count;
+                do
+                {
+                    int dataOffset = *(int *)(e + 2);
+                    _ReadBarrier();
+                    Gff4::StructReader sub;
+                    ChildRef(list.block, list.imageSize, dataOffset, *e).GetStructReader((unsigned int *)&sub);
+                    int label = sub.GetTemplateView().GetLabel();
+                    switch (label)
+                    {
+                    case 0x70616d61:
+                        ReadNodeAgeMaps(&sub, node, &node->splat.list);
+                        break;
+                    case 0x74727078:
+                        ReadExport(&sub, node);
+                        break;
+                    }
+                    e += 4;
+                    --scratch.remaining;
+                } while (scratch.remaining);
+            }
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return true;
 }
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier)
@@ -349,6 +1338,534 @@ struct ListPtr_58FAC0
 
 typedef ECBase::ECString (Gff4::StructReader::*StringReader_58FAC0)(unsigned int, const ECBase::ECString &);
 
+// FUNCTION: 0x005927B0
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadTerrainBlueprint(
+    Gff4::StructReader *reader)
+{
+    fieldIds.push_back(12);
+    ObjectNodeTerrainBlueprint *node = new ObjectNodeTerrainBlueprint;
+    if (node == 0)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    node->name0 = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHID, ECBase::ECString());
+    node->name1 = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    node->name2 = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ListPtr_58FAC0 list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned int n = list.Count();
+    _WriteBarrier();
+    if (n > 0)
+    {
+        const unsigned int *p = list.data + 1;
+        unsigned int remaining = n;
+        unsigned int imageSize = list.size;
+        do
+        {
+            Gff4::StructReader sub;
+            list.GetElement(p, imageSize).GetStructReader(reinterpret_cast<unsigned int *>(&sub));
+            unsigned int label = sub.GetTemplateView().GetLabel();
+            switch (label)
+            {
+            case 0x72747461:
+                goto checkChild;
+            case 0x65646f6e:
+                child = ReadBoneBlueprint(&sub);
+                break;
+            case 0x61746f72:
+                ReadNodeRotation(&sub, node);
+                break;
+            case 0x676d656e:
+                child = ReadEmitterGroupBlueprint(&sub);
+                break;
+            case 0x67746d65:
+                child = ReadEmitterTargetBlueprint(&sub);
+                break;
+            case 0x6868736d:
+                child = ReadMeshBlueprint(&sub);
+                break;
+            case 0x6e72746e:
+                child = ReadTerrainBlueprint(&sub);
+                break;
+            case 0x6c737274:
+                ReadNodeTranslation(&sub, node);
+                break;
+            case 0x6c727477:
+                child = ReadWeapontrailBlueprint(&sub);
+                break;
+            case 0x70616e73:
+                child = ReadSnaptoPointBlueprint(&sub);
+                break;
+            case 0x72706c6e:
+                child = ReadLightProbeBlueprint(&sub);
+                break;
+            case 0x70727375:
+                child = ReadUsePointBlueprint(&sub);
+                break;
+            case 0x746c616e:
+                child = ReadAmbientLightBlueprint(&sub);
+                break;
+            case 0x746c636e:
+                child = ReadClothBlueprint(&sub);
+                break;
+            case 0x746c706e:
+                child = ReadPointLightBlueprint(&sub);
+                break;
+            case 0x74737263:
+                child = ReadCrustBlueprint(&sub);
+                break;
+            case 0x74727078:
+                ReadExport(&sub, node);
+                break;
+            case 0x746d656e:
+                child = ReadEmitterBlueprint(&sub);
+                break;
+            }
+        checkChild:
+            if (child != 0)
+            {
+                node->children.push_back(child);
+                child = 0;
+            }
+            p += 2;
+        } while (--remaining != 0);
+    }
+    fieldIds.pop_back();
+    return node;
+}
+
+// FUNCTION: 0x00593F20
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadLightProbeBlueprint(
+    Gff4::StructReader *reader)
+{
+    fieldIds.push_back(5);
+    ObjectNodeLightProbeBlueprint *node = new ObjectNodeLightProbeBlueprint;
+    if (node == 0)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ListPtr_58FAC0 list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned int n = list.Count();
+    _WriteBarrier();
+    if (n > 0)
+    {
+        const unsigned int *p = list.data + 1;
+        unsigned int remaining = n;
+        do
+        {
+            Gff4::StructReader sub;
+            list.GetElement(p).GetStructReader(reinterpret_cast<unsigned int *>(&sub));
+            unsigned int label = sub.GetTemplateView().GetLabel();
+            switch (label)
+            {
+            case 0x6c66726e:
+                ReadLightProbeEnvMapNode(&sub, node);
+                break;
+            case 0x7272696e:
+                ReadLightProbeIrradianceNode(&sub, node);
+                break;
+            case 0x72747461:
+                goto checkChild;
+            case 0x65646f6e:
+                child = ReadBoneBlueprint(&sub);
+                break;
+            case 0x61746f72:
+                ReadNodeRotation(&sub, node);
+                break;
+            case 0x676d656e:
+                child = ReadEmitterGroupBlueprint(&sub);
+                break;
+            case 0x67746d65:
+                child = ReadEmitterTargetBlueprint(&sub);
+                break;
+            case 0x6868736d:
+                child = ReadMeshBlueprint(&sub);
+                break;
+            case 0x6e72746e:
+                child = ReadTerrainBlueprint(&sub);
+                break;
+            case 0x6c737274:
+                ReadNodeTranslation(&sub, node);
+                break;
+            case 0x6c727477:
+                child = ReadWeapontrailBlueprint(&sub);
+                break;
+            case 0x70616e73:
+                child = ReadSnaptoPointBlueprint(&sub);
+                break;
+            case 0x72706c6e:
+                child = ReadLightProbeBlueprint(&sub);
+                break;
+            case 0x70727375:
+                child = ReadUsePointBlueprint(&sub);
+                break;
+            case 0x746c616e:
+                child = ReadAmbientLightBlueprint(&sub);
+                break;
+            case 0x746c636e:
+                child = ReadClothBlueprint(&sub);
+                break;
+            case 0x746c706e:
+                child = ReadPointLightBlueprint(&sub);
+                break;
+            case 0x74737263:
+                child = ReadCrustBlueprint(&sub);
+                break;
+            case 0x74727078:
+                ReadExport(&sub, node);
+                break;
+            case 0x746d656e:
+                child = ReadEmitterBlueprint(&sub);
+                break;
+            }
+        checkChild:
+            if (child != 0)
+            {
+                node->children.push_back(child);
+                child = 0;
+            }
+            p += 2;
+        } while (--remaining != 0);
+    }
+    fieldIds.pop_back();
+    return node;
+}
+
+// FUNCTION: 0x00595A90
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTargetBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 26;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeEmitterTargetBlueprint *node = new ObjectNodeEmitterTargetBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        case 0x786f6262:
+            ReadNodeBoundingBox(&sub, blueprint);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
+
+// FUNCTION: 0x00595610
+ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint(Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 1;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeBoneBlueprint *node = new ObjectNodeBoneBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    if (reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSoundMaterial))
+    {
+        unsigned char zero = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSoundMaterial);
+        node->soundMaterial = reader->ReadByte(field, &zero);
+    }
+    {
+        unsigned def = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoneIndex);
+        node->boneIndex = reader->ReadDword(static_cast<unsigned *>(field), &def);
+    }
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    {
+        ChildListPtr output;
+        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        list = output;
+    }
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+        Gff4::StructReader sub;
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        case 0x786f6262:
+            ReadNodeBoundingBox(&sub, blueprint);
+            break;
+        }
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->RawFirst() != 0)
+    {
+        unsigned *last = path->RawLast();
+        if ((unsigned)(last - path->RawFirst()) > 0)
+            path->RawLastRef() = last - 1;
+    }
+    return node;
+}
+
+// FUNCTION: 0x00591460
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadCrustBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned int> *path;
+    {
+        unsigned int tag = 23;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeCrustBlueprint *node = new ObjectNodeCrustBlueprint;
+    if (node == 0)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringReader_58FAC0>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    {
+        unsigned char def = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeCrustHookID);
+        node->hookId = reader->ReadByte(field, &def);
+    }
+    ObjectNodeBlueprint *child = 0;
+    ListPtr_58FAC0 list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned int remaining;
+    unsigned int n = list.Count();
+    _WriteBarrier();
+    if (n > 0)
+    {
+        const unsigned int *p = list.data + 1;
+        remaining = n;
+        do
+        {
+            Gff4::StructReader sub;
+            list.GetElement(p).GetStructReader(reinterpret_cast<unsigned int *>(&sub));
+            unsigned int label = sub.GetTemplateView().GetLabel();
+            switch (label)
+            {
+            case 0x72747461:
+                goto checkChild;
+            case 0x65646f6e:
+                child = ReadBoneBlueprint(&sub);
+                break;
+            case 0x61746f72:
+                ReadNodeRotation(&sub, node);
+                break;
+            case 0x676d656e:
+                child = ReadEmitterGroupBlueprint(&sub);
+                break;
+            case 0x67746d65:
+                child = ReadEmitterTargetBlueprint(&sub);
+                break;
+            case 0x6868736d:
+                child = ReadMeshBlueprint(&sub);
+                break;
+            case 0x6e72746e:
+                child = ReadTerrainBlueprint(&sub);
+                break;
+            case 0x6c737274:
+                ReadNodeTranslation(&sub, node);
+                break;
+            case 0x6c727477:
+                child = ReadWeapontrailBlueprint(&sub);
+                break;
+            case 0x70616e73:
+                child = ReadSnaptoPointBlueprint(&sub);
+                break;
+            case 0x72706c6e:
+                child = ReadLightProbeBlueprint(&sub);
+                break;
+            case 0x70727375:
+                child = ReadUsePointBlueprint(&sub);
+                break;
+            case 0x746c616e:
+                child = ReadAmbientLightBlueprint(&sub);
+                break;
+            case 0x746c636e:
+                child = ReadClothBlueprint(&sub);
+                break;
+            case 0x746c706e:
+                child = ReadPointLightBlueprint(&sub);
+                break;
+            case 0x74737263:
+                child = ReadCrustBlueprint(&sub);
+                break;
+            case 0x74727078:
+                ReadExport(&sub, node);
+                break;
+            case 0x746d656e:
+                child = ReadEmitterBlueprint(&sub);
+                break;
+            case 0x786f6262:
+                ReadNodeBoundingBox(&sub, blueprint);
+                break;
+            }
+        checkChild:
+            if (child != 0)
+            {
+                node->children.push_back(child);
+                child = 0;
+            }
+            p += 2;
+        } while (--remaining != 0);
+    }
+    unsigned int depth = 0;
+    if (path->RawFirst())
+        depth = path->RawLast() - path->RawFirst();
+    if (depth)
+        path->RawLastRef() = path->RawLast() - 1;
+    return node;
+}
+
 // The list element as ReadPointLightBlueprint builds it: the offset read first.
 struct PointLightChildRef_5946F0 : Gff4::GenericRef
 {
@@ -361,12 +1878,244 @@ struct PointLightChildRef_5946F0 : Gff4::GenericRef
     }
 };
 
+// FUNCTION: 0x005946F0
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadPointLightBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 3;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodePointLightBlueprint *node = new ObjectNodePointLightBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    {
+        Math::Float4 def;
+        def.x = 0.0f;
+        def.y = 0.0f;
+        def.z = 0.0f;
+        def.w = 0.0f;
+        Math::Float4 out;
+        const unsigned *v =
+            static_cast<const unsigned *>(reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def));
+        unsigned *color = reinterpret_cast<unsigned *>(&node->color.x);
+        color[0] = v[0];
+        color[1] = v[1];
+        color[2] = v[2];
+        color[3] = v[3];
+    }
+    {
+        float def = 0.0f;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightRadius);
+        node->radius = reader->ReadFloat(field, &def);
+    }
+    {
+        float def = 0.0f;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityVariation);
+        node->flicker[0] = reader->ReadFloat(field, &def);
+    }
+    {
+        float def = 0.0f;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriod);
+        node->flicker[1] = reader->ReadFloat(field, &def);
+    }
+    {
+        float def = 0.0f;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriodDelta);
+        node->flicker[2] = reader->ReadFloat(field, &def);
+    }
+    {
+        unsigned char b = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIsStatic);
+        node->isStatic = reader->ReadByte(field, &b) != 0;
+    }
+    {
+        unsigned char b = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
+        node->useVariationTint = reader->ReadByte(field, &b) != 0;
+    }
+    {
+        unsigned d = (unsigned)-2;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHID);
+        node->mmhId = reader->ReadDword(static_cast<unsigned *>(field), &d);
+    }
+    {
+        unsigned char b = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightCanBeOccluded);
+        const_cast<bool &>(node->canBeOccluded) = reader->ReadByte(field, &b) != 0;
+    }
+    {
+        unsigned char b = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightVersion);
+        // the byte as read: Instantiate and ObjectNodePointLight test it against 0 and 1
+        reinterpret_cast<unsigned char &>(const_cast<bool &>(node->version)) = reader->ReadByte(field, &b);
+    }
+    {
+        unsigned char b = 0;
+        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightAffectDomain);
+        switch (reader->ReadByte(field, &b))
+        {
+        case 0:
+            node->affectDomain = 0;
+            break;
+        case 1:
+            node->affectDomain = 1;
+            break;
+        case 2:
+            node->affectDomain = 2;
+            break;
+        default:
+            node->affectDomain = 0;
+        }
+    }
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
+        Gff4::StructReader sub;
+        PointLightChildRef_5946F0(list.block, list.imageSize, entry).GetStructReader((unsigned int *)&sub);
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->InlineSize() != 0)
+        path->RawLastRef() = path->RawLast() - 1;
+    return node;
+}
+
+// FUNCTION: 0x0058EB90
+bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReader *reader,
+                                                               ObjectNodeEmitterBlueprint *node, void *ageMapVector)
+{
+    ECBase::ECDynArray<AgeMapKey> *ages = static_cast<ECBase::ECDynArray<AgeMapKey> *>(ageMapVector);
+    unsigned int value = 9;
+    ECBase::ECDynArray<unsigned int> *path = &fieldIds;
+    path->push_back(value);
+
+    value = 0;
+    // one 16-byte buffer serves as the node's template view and then as each element's reader
+    Gff4::StructReader elementReader;
+    unsigned int *field = static_cast<unsigned int *>(
+        static_cast<void *>(reader->GetTemplateView(&elementReader)->FindFieldById(Gff4::FieldId::MMHNodeAgeMapCount)));
+    unsigned int keyCount = reader->ReadDword(field, &value);
+    ages->resize(keyCount);
+
+    ChildListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned int entryCount;
+    if (list.data)
+        static_cast<volatile unsigned int &>(entryCount) = *list.data;
+    else
+        static_cast<volatile unsigned int &>(entryCount) = 0;
+
+    unsigned int i = 0;
+    if (entryCount > 0)
+    {
+        const ChildListEntry *entry = reinterpret_cast<const ChildListEntry *>(list.data + 1);
+        do
+        {
+            int dataOffset = entry->offset;
+            _ReadBarrier();
+            Gff4::GenericRef ref;
+            ref.block = list.block;
+            ref.imageSize = list.imageSize;
+            ref.a = dataOffset;
+            ref.unkC = entry->type;
+
+            ref.GetStructReader(reinterpret_cast<unsigned int *>(&elementReader));
+            Gff4::TemplateView view;
+            if (elementReader.GetTemplateView(&view)->GetLabel() == 'lema')
+            {
+                unsigned int size = ages->InlineSize();
+                AgeMapKey *element;
+                if (i < size)
+                    element = &ages->CheckedAt(i);
+                else
+                    element = &ECBase::ECDynArray<AgeMapKey>::s_default;
+                ReadAgeMapElement(&elementReader, element);
+            }
+            ++entry;
+            ++i;
+        } while (i < entryCount);
+    }
+
+    if (path->InlineSize() != 0)
+        path->RawLastRef() = path->RawLast() - 1;
+    return true;
+}
+
 static __forceinline void *ClothFieldById_5918A0(Gff4::StructReader *reader, unsigned id)
 {
     Gff4::TemplateView view;
     return reader->GetTemplateView(&view)->FindFieldById(id);
 }
-
 static __forceinline void SetClothFlag(unsigned &flags, unsigned mask, bool value)
 {
     if (value)
@@ -374,14 +2123,12 @@ static __forceinline void SetClothFlag(unsigned &flags, unsigned mask, bool valu
     else
         flags &= ~mask;
 }
-
 // Each float default of ReadClothBlueprint takes an 8-byte slot of its own.
 struct FloatDefault_5918A0
 {
     float value;
     int pad4;
 };
-
 // The list element as ReadClothBlueprint builds it: the fields in order.
 struct ClothChildRef_5918A0 : Gff4::GenericRef
 {
@@ -393,11 +2140,391 @@ struct ClothChildRef_5918A0 : Gff4::GenericRef
         unkC = type;
     }
 };
-
 // the vector's four words at once (movaps): the description keeps the fourth as padding
 static __forceinline void StoreVector_5918A0(float *dst, const Math::Vector4f &v)
 {
     *reinterpret_cast<__m128 *>(dst) = v.v;
+}
+
+// FUNCTION: 0x005918A0
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadClothBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 13;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeClothBlueprint *node = new ObjectNodeClothBlueprint;
+    if (!node)
+        return 0;
+
+    ClothDescription *cloth = new ClothDescription;
+    if (!cloth)
+    {
+        delete node;
+        return 0;
+    }
+    node->clothDesc = cloth;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    node->w130 = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHID, ECBase::ECString());
+    node->w14C = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    node->w168 = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
+    unsigned char zeroByte;
+    unsigned char &b = zeroByte;
+    b = 0;
+
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
+        node->b184 = reader->ReadByte(field, &b) != 0;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothThickness);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->thickness = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDensity);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->density = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothBendingStiffness);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->bendingStiffness = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothStretchingStiffness);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->stretchingStiffness = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDampingCoefficient);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->dampingCoefficient = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFriction);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->friction = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothPressure);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->pressure = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothTearFactor);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->tearFactor = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCollisionResponseCoefficient);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->collisionResponseCoefficient = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentResponseCoefficient);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->attachmentResponseCoefficient = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentTearFactor);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->attachmentTearFactor = zero;
+    }
+    {
+        unsigned zero = 0;
+        const_cast<int &>(cloth->solverIterations) = reader->ReadDword(
+            static_cast<unsigned *>(ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSolverIterations)), &zero);
+    }
+    {
+        Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+        Math::Vector4f v;
+        reader->ReadFloatVector3(&v, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothExternalAcceleration),
+                                 &zero.x);
+        StoreVector_5918A0(&cloth->externalAccelerationX, v);
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothWakeUpCounter);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->wakeUpCounter = zero;
+    }
+    {
+        FloatDefault_5918A0 storage;
+        float &zero = storage.value;
+        zero = 0.0f;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSleepLinearVelocity);
+        zero = reader->ReadFloat(field, &zero);
+        cloth->sleepLinearVelocity = zero;
+    }
+    unsigned &clothFlags = reinterpret_cast<unsigned &>(const_cast<int &>(cloth->flags));
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagPressure);
+        SetClothFlag(clothFlags, 0x1, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagStatic);
+        SetClothFlag(clothFlags, 0x2, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDisableCollision);
+        SetClothFlag(clothFlags, 0x4, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagSelfcollision);
+        SetClothFlag(clothFlags, 0x8, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagVisualization);
+        SetClothFlag(clothFlags, 0x10, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagGravity);
+        SetClothFlag(clothFlags, 0x20, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBending);
+        SetClothFlag(clothFlags, 0x40, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBendingOrtho);
+        SetClothFlag(clothFlags, 0x80, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDamping);
+        SetClothFlag(clothFlags, 0x100, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagCollisionTwoway);
+        SetClothFlag(clothFlags, 0x200, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTriangleCollision);
+        SetClothFlag(clothFlags, 0x800, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTearable);
+        SetClothFlag(clothFlags, 0x1000, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagHardware);
+        SetClothFlag(clothFlags, 0x2000, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    {
+        zeroByte = 0;
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagComdamping);
+        SetClothFlag(clothFlags, 0x4000, reader->ReadByte(field, &zeroByte) != 0);
+    }
+    unsigned flags = 0;
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskAll);
+        flags = reader->ReadByte(field, &zeroByte) ? ~0u : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNone);
+        reader->ReadByte(field, &zeroByte);
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskItems);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x1 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskCreatures);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x2 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskPlaceables);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x4 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTriggers);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x8 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x20 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x1000000 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWalkable);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x2000000 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWater);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x100 : 0;
+    }
+    zeroByte = 0;
+    {
+        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall);
+        flags |= reader->ReadByte(field, &zeroByte) ? 0x10000 : 0;
+    }
+    if (flags)
+        flags |= 0x80000000;
+    const_cast<int &>(cloth->groupsMaskBits) = flags;
+    cloth->clothMeshStream = new Physics::MemoryStream;
+    {
+        // the cooked mesh blob: MakeListReader writes the list's data and its offset; the blob is
+        // its byte count followed by the bytes
+        int list[2];
+        reader->MakeListReader(list, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCookedDataStream));
+        Physics::MemoryStream *stream = cloth->clothMeshStream;
+        stream->storeBuffer(list[0] + list[1] + 4,
+                            list[0] && list[1] != -1 ? *reinterpret_cast<const int *>(list[0] + list[1]) : 0);
+    }
+    ObjectNodeBlueprint *child = 0;
+    ChildListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.data ? *list.data : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ChildListEntry *entry = reinterpret_cast<ChildListEntry *>(list.data + 1) + i;
+        int dataOffset = entry->offset;
+        _ReadBarrier();
+
+        Gff4::StructReader sub;
+        ClothChildRef_5918A0(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x6c746163:
+            ReadClothAttachmentList(&sub, node);
+            break;
+        case 0x7267736d:
+            ReadClothMeshGroup(&sub, node);
+            break;
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x65646f6e: // node
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72: // rota
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e: // nemg
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65: // emtg
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d: // mshh
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6e72746e: // ntrn
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x6c737274: // trsl
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477: // wtrl
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x70616e73: // snap
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x72706c6e: // nlpr
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x70727375: // usrp
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x746c616e: // nalt
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e: // nclt
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e: // nplt
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263: // crst
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078: // xprt
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e: // nemt
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    if (path->InlineSize() > 0)
+        path->RawLastRef() = path->RawLast() - 1;
+    return node;
 }
 
 static __forceinline unsigned char ReadSpawnByte(Gff4::StructReader *reader, unsigned id, const unsigned char &fallback)
@@ -405,19 +2532,123 @@ static __forceinline unsigned char ReadSpawnByte(Gff4::StructReader *reader, uns
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
 }
-
 static __forceinline float ReadSpawnFloat(Gff4::StructReader *reader, unsigned id, const float &fallback)
 {
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
     return reader->ReadFloat(field, const_cast<float *>(&fallback));
 }
-
 static __forceinline Math::Vector4f ReadSpawnVector(Gff4::StructReader *reader, unsigned id,
                                                     const Math::Vector4f &fallback)
 {
     Math::Vector4f value;
     reader->ReadFloatVector3(&value, reader->GetTemplateView().FindFieldById(id), &fallback.x);
     return value;
+}
+
+// FUNCTION: 0x00590740
+bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
+                                                               ObjectNodeEmitterBlueprint *emitter)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 11;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    emitter->b130_6 = true;
+    emitter->b130_7 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, 0) != 0;
+    emitter->b131_0 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, 0) != 0;
+    emitter->b131_4 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, 1) != 0;
+    float radius = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeRadius, 1.0f);
+    float height = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength, 1.0f);
+    Math::Vector4f axis, minimum, maximum;
+    axis = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    minimum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMin, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    maximum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMax, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    unsigned char kind = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeType, 0);
+    SpawnVolumeMesh *mesh = 0;
+    SpawnVolume *volume;
+    switch (kind)
+    {
+    case 1:
+        volume = new SpawnVolumeSphere(radius);
+        break;
+    case 2:
+        volume = new SpawnVolumeCylinder(radius, height, axis.x, axis.y, axis.z);
+        break;
+    case 3:
+        volume = new SpawnVolumeBox(minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z);
+        break;
+    default:
+        mesh = new SpawnVolumeMesh;
+        volume = mesh;
+        break;
+    }
+    emitter->spawnVolume = volume;
+
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.list ? *list.list : 0;
+    _ReadBarrier();
+    if (count > 0)
+    {
+        Block *block = list.block;
+        unsigned imageSize = list.imageSize;
+        const unsigned short *element = reinterpret_cast<const unsigned short *>(list.list + 1);
+        unsigned remaining = count;
+        do
+        {
+            int dataOffset = *reinterpret_cast<const int *>(element + 2);
+            _ReadBarrier();
+            Gff4::StructReader child;
+            ChildRef(block, imageSize, dataOffset, *element).GetStructReader(reinterpret_cast<unsigned *>(&child));
+            if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
+                ReadSpawnVolumeMeshData(&child, mesh);
+            element += 4;
+        } while (--remaining);
+    }
+    path->pop_back();
+    return true;
+}
+
+// FUNCTION: 0x00590B90
+bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::StructReader *reader,
+                                                                       ObjectNodeClothBlueprint *cloth)
+{
+    unsigned fieldId = 15;
+    ECBase::ECDynArray<unsigned> *path = &fieldIds;
+    path->push_back(fieldId);
+
+    union {
+        Gff4::ListPtr list;
+        Gff4::GenericRef ref;
+    };
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.Count();
+    _WriteBarrier();
+    if (count > 0)
+    {
+        unsigned imageSize = list.imageSize;
+        Block *block = list.block;
+        const unsigned *__restrict entry = list.list + 1;
+        unsigned remaining = count;
+        do
+        {
+            unsigned type = static_cast<unsigned short>(entry[0]);
+            unsigned offset = static_cast<const volatile unsigned &>(entry[1]);
+            ref.block = block;
+            ref.a = offset;
+            ref.imageSize = imageSize;
+            ref.unkC = type;
+            Gff4::StructReader child;
+            ref.GetStructReader(reinterpret_cast<unsigned *>(&child));
+            if (child.GetTemplateView().GetLabel() == ' tta')
+                ReadClothAttachment(&child, cloth);
+            entry += 2;
+        } while (--remaining);
+    }
+    path->pop_back();
+    return true;
 }
 
 struct AmbientChildRef : Gff4::GenericRef
@@ -432,6 +2663,113 @@ struct AmbientChildRef : Gff4::GenericRef
         unkC = static_cast<unsigned short>(*entry);
     }
 };
+
+// FUNCTION: 0x005942F0
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadAmbientLightBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 4;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeAmbientLightBlueprint *node = new ObjectNodeAmbientLightBlueprint;
+    if (!node)
+        return 0;
+    node->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    {
+        Math::Float4 def;
+        def.x = 0.0f;
+        def.y = 0.0f;
+        def.z = 0.0f;
+        def.w = 0.0f;
+        Math::Float4 out;
+        const void *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def);
+        memcpy(&node->color, color, sizeof(out));
+    }
+    {
+        unsigned char b = 0;
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
+        node->useVariationTint = reader->ReadByte(field, &b) != 0;
+    }
+    ObjectNodeBlueprint *child = 0;
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.Count();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        const unsigned *entry = list.list + 1 + 2 * i;
+        Gff4::StructReader sub;
+        AmbientChildRef(list, entry).GetStructReader(reinterpret_cast<unsigned int *>(&sub));
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    path->pop_back();
+    return node;
+}
 
 extern ECBase::ECString g_emptyString;
 
@@ -454,12 +2792,164 @@ static __forceinline bool ReadMeshFlag(Gff4::StructReader *reader, unsigned id)
     return reader->ReadByte(field, &fallback) != 0;
 }
 
+// FUNCTION: 0x00594D40
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadMeshBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 2;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeMeshBlueprint *node = new ObjectNodeMeshBlueprint;
+    if (!node)
+        return 0;
+
+    node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
+    node->name2 = reader->ReadWStringById(Gff4::FieldId::MMHMeshGroupName, ECBase::ECString());
+    node->meshName = reader->ReadWStringById(Gff4::FieldId::MMHID, ECBase::ECString());
+    node->materialName = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+
+    node->unk1A4 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
+    node->unk1A5 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastBakedShadow);
+    node->unk1A6 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveRuntimeShadow);
+    node->unk1A7 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveBakedShadow);
+    node->unk1A8 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCutAway);
+    node->unk1A9 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshPunchThrough);
+    node->isVFXMesh = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshIsVFXMesh);
+    node->useVariationTint = ReadMeshFlag(reader, Gff4::FieldId::MMHUseVariationTint);
+    node->unk1AB = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
+    if (node->isVFXMesh)
+    {
+        Math::Float4 fallback;
+        fallback.x = 1.0f;
+        fallback.y = 1.0f;
+        fallback.z = 1.0f;
+        fallback.w = 1.0f;
+        Math::Float4 value;
+        const void *color = reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback);
+        memcpy(&node->vfxColor, color, sizeof(value));
+    }
+
+    {
+        Gff4::StructReader::ListPointer indices;
+        reader->MakeListReader(&indices, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed));
+        if (indices.data && indices.offset != ~0u)
+        {
+            unsigned *words = reinterpret_cast<unsigned *>(indices.data + indices.offset);
+            if (*words > 0)
+                AssignUIntVectorFromArray(&node->unk1C0, indices.data, words + 1, *words);
+        }
+    }
+
+    ECBase::ECString material = reader->ReadWStringById(Gff4::FieldId::MMHNodeMeshName, g_emptyString);
+    if (material.length() > 0)
+    {
+        unsigned i = 0;
+        unsigned count = names.size();
+        bool found = false;
+        do
+        {
+            if (i >= count)
+                break;
+            if (material.EqualsNoCase(names[i]) == true)
+            {
+                node->meshIndex = i;
+                found = true;
+            }
+            ++i;
+        } while (!found);
+    }
+
+    ObjectNodeBlueprint *child = 0;
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.Count();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        const unsigned *offsetWord = list.list + 2 + 2 * i;
+        Gff4::StructReader sub;
+        MeshChildRef(list, offsetWord).GetStructReader(reinterpret_cast<unsigned *>(&sub));
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x786f6262: // bbox
+            ReadNodeBoundingBox(&sub, blueprint);
+            break;
+        case 0x6c616373: // scal
+            ReadNodeScale(&sub, node);
+            break;
+        case 0x65646f6e: // node
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x61746f72: // rota
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x676d656e: // nemg
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65: // emtg
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d: // mshh
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6e72746e: // ntrn
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x6c737274: // trsl
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6c727477: // wtrl
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x70616e73: // snap
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x72706c6e: // nlpr
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x70727375: // usrp
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x746c616e: // nalt
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e: // nclt
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e: // nplt
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x74737263: // crst
+            child = ReadCrustBlueprint(&sub);
+            break;
+        case 0x74727078: // xprt
+            ReadExport(&sub, node);
+            break;
+        case 0x746d656e: // nemt
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    path->pop_back();
+    return node;
+}
+
 // Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
 // without a call.
 inline Math::Sphere::~Sphere()
 {
 }
-
 inline Math::CollisionObject::~CollisionObject()
 {
 }
@@ -477,7 +2967,6 @@ inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *fie
     }
     return *value;
 }
-
 inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
 {
     Field *field = static_cast<Field *>(valueRef);
@@ -504,13 +2993,11 @@ static __forceinline Gff4::Field *FindClothField_58ECE0(Gff4::StructReader &read
     Gff4::TemplateView view;
     return reader.GetTemplateView(&view)->FindFieldById(id);
 }
-
 static __forceinline unsigned int ReadClothDword_58ECE0(Gff4::StructReader &reader, unsigned int id,
                                                         const unsigned int &fallback = 0)
 {
     return reader.ReadDword(FindClothField_58ECE0(reader, id), const_cast<unsigned int *>(&fallback));
 }
-
 static __forceinline void ReadClothBoundsVector_58ECE0(Gff4::StructReader &bounds, unsigned int id, Math::Vector4f &dst)
 {
     __declspec(align(16)) Math::Vector4f v;
@@ -528,20 +3015,138 @@ static __forceinline void ReadClothBoundsVector_58ECE0(Gff4::StructReader &bound
     dst.v = v.v;
 }
 
+// FUNCTION: 0x0058ECE0
+bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructReader *reader,
+                                                                  ObjectNodeClothBlueprint *clothBlueprint)
+{
+    fieldIds.push_back(14);
+    ECBase::ECDynArray<unsigned int> *path = &fieldIds;
+    MeshChunk *mesh = new MeshChunk;
+    if (!mesh)
+        return false;
+    clothBlueprint->sim = mesh;
+    mesh->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+        Gff4::FieldId::MMHName, ECBase::ECString());
+    mesh->vertexSize = ReadClothDword_58ECE0(*reader, Gff4::FieldId::MeshChunkVertexSize);
+    mesh->vertexCount = mesh->storedVertexCount = ReadClothDword_58ECE0(*reader, Gff4::FieldId::MeshChunkVertexCount);
+    mesh->indexCount = ReadClothDword_58ECE0(*reader, Gff4::FieldId::MeshChunkIndexCount);
+    mesh->primitiveType = ReadClothDword_58ECE0(*reader, Gff4::FieldId::MeshChunkPrimitiveType);
+    mesh->indexFormat = ReadClothDword_58ECE0(*reader, Gff4::FieldId::MeshChunkIndexFormat);
+    {
+        Gff4::StructReader::ListPointer indices;
+        reader->MakeListReader(&indices, FindClothField_58ECE0(*reader, Gff4::FieldId::MeshVertexData));
+        Gff4::StructReader::ListPointer vertices;
+        reader->MakeListReader(&vertices, FindClothField_58ECE0(*reader, Gff4::FieldId::MeshIndexData));
+        unsigned int size;
+        if (indices.data && indices.offset != -1)
+            size = *reinterpret_cast<unsigned int *>(indices.data + indices.offset);
+        else
+            size = 0;
+        mesh->indexData = ::operator new(size);
+        memcpy(mesh->indexData, indices.data + indices.offset + 4, size);
+        size = vertices.data && vertices.offset != -1
+                   ? *reinterpret_cast<unsigned int *>(vertices.data + vertices.offset)
+                   : 0;
+        mesh->vertexData = ::operator new(size);
+        memcpy(mesh->vertexData, vertices.data + vertices.offset + 4, size);
+    }
+    Gff4::StructReader bounds = reader->GetStructField(FindClothField_58ECE0(*reader, Gff4::FieldId::MeshChunkBounds));
+    Math::AABB box;
+    Math::Sphere sphere;
+    ReadClothBoundsVector_58ECE0(bounds, Gff4::FieldId::MeshBoundsBoxMin, box.min);
+    ReadClothBoundsVector_58ECE0(bounds, Gff4::FieldId::MeshBoundsBoxMax, box.max);
+    {
+        __declspec(align(16)) Math::Vector4f v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        v.w = 1.0f;
+        __declspec(align(16)) Math::Vector4f out;
+        bounds.ReadFloatVector4(&out, FindClothField_58ECE0(bounds, Gff4::FieldId::MeshBoundsSphere), &v.x);
+        sphere.SetCenterRadius(&out);
+    }
+    mesh->SetBounds(&sphere, &box);
+    Gff4::ListReader list;
+    reader->ReadList(&list, FindClothField_58ECE0(*reader, Gff4::FieldId::MeshChunkVertexDeclarator));
+    const unsigned int count = list.first ? *list.first : 0;
+    mesh->vertexElements = new VertexElement[count];
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            VertexElement *element = &mesh->vertexElements[i];
+            Gff4::StructReader item = list.GetStructElement(i);
+            element->stream = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorStream);
+            element->offset = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorOffset);
+            element->type = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorDatatype);
+            element->usage = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorUsage);
+            element->usageIndex = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorUsageIndex);
+            element->method = ReadClothDword_58ECE0(item, Gff4::FieldId::MeshVertexDeclaratorMethod);
+            ++i;
+        } while (i < count);
+    }
+    if (path->InlineSize() != 0)
+        path->RawLastRef() = path->RawLast() - 1;
+    return true;
+}
+
 namespace Gff4
 {
 unsigned short ReadUInt16At(unsigned char *base, int offset); // 0x0058C600
-
 }
 
-// FUNCTION: 0x00576A60
-GraphicsStructures::ObjectParams::~ObjectParams()
+// FUNCTION: 0x0058F8E0
+bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::StructReader *reader,
+                                                                       SpawnVolumeMesh *mesh)
 {
-}
+    Math::Vector4f buf;
+    // aligned scratch for VectorUA4f::SetFromVector3W (no constructor runs)
+    Math::Vector4f homogeneous;
+    Gff4::StructReader::ListPointer list;
 
-// From
-// src/Rendering/0x00576AE0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
-// FUNCTION: 0x00576AE0
-GraphicsStructures::ConstructObjectTask::~ConstructObjectTask()
-{
+    unsigned int count;
+    unsigned char isTriangles;
+    {
+        unsigned int defaultCount = 0;
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MMHDataCount);
+        count = reader->ReadDword(field, &defaultCount);
+    }
+    {
+        unsigned char defaultTriangles = 0;
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MMHDataIsIndexStream);
+        isTriangles = reader->ReadByte(field, &defaultTriangles);
+    }
+    if (isTriangles)
+    {
+        unsigned int triangleCount = count / 3;
+        mesh->tris.resize(triangleCount);
+        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(8));
+        if (triangleCount > 0)
+        {
+            unsigned int i = 0;
+            do
+            {
+                TriangleIndices16 *t = mesh->tris.GetOrDefault(i);
+                unsigned char *data = reinterpret_cast<unsigned char *>(list.data);
+                t->unk0 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 4);
+                t->unk2 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 6);
+                t->unk4 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 8);
+            } while (++i < triangleCount);
+        }
+    }
+    else
+    {
+        Array<Math::Vector4f> *verts = &mesh->verts;
+        mesh->verts.SetSize(count);
+        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(0x10));
+        for (unsigned int i = 0; i < count; i++)
+        {
+            Gff4::CopyFloatVector3(&buf.x, list.data, list.offset + i * 0x10 + 4);
+            reinterpret_cast<Vector3 *>(&(*verts)[i])
+                ->FromVector4Homogeneous(
+                    reinterpret_cast<Math::VectorUA4f *>(&homogeneous)->SetFromVector3W(&buf.x, 0.0f));
+        }
+    }
+    return true;
 }

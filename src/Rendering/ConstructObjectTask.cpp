@@ -56,6 +56,13 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
 }
 
 // From
+// src/Rendering/0x00576AE0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x00576AE0
+GraphicsStructures::ConstructObjectTask::~ConstructObjectTask()
+{
+}
+
+// From
 // src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x005774A0
 GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *params, int word, int pool)
