@@ -7,6 +7,9 @@ class IViewport : public General::Token
 {
   public:
     virtual ~IViewport() = 0;
+    // slot 1 (D3DViewport 0x0086FE50; FBRenderTargetResource::AdoptShared
+    // 0x00461B30 calls it through the render target's viewport)
+    virtual void Set(int x, int y, int width, int height, float minZ, float maxZ) = 0;
 };
 } // namespace Graphics
 
