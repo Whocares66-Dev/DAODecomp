@@ -23,7 +23,7 @@ using ECBase::ECString;
 extern ECString g_emptyString;
 
 extern CRules *g_rules;
-unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
+extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
 
 typedef Map<int, QuickslotEntry *> QuickbarMap;
 typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
@@ -407,7 +407,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     {
         Gff4::BlockRef list;
         saveStruct->GetStructListField(&list,
-                                       *(unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
+                                       *(const unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
         if (list.block != 0)
         {
             unsigned int index = 0;

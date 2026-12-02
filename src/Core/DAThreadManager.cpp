@@ -12,9 +12,9 @@
 #include "Graphics.h"
 #include "Stub.h"
 
-extern int g_renderThreadId;
+extern unsigned int g_renderThreadId;
 
-extern int g_streamingThreadId;
+extern unsigned int g_streamingThreadId;
 
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"

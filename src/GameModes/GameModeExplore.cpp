@@ -4849,3 +4849,11 @@ SmartData::Attribute<float> GameModeExplore::s_cameraPositionY(0.0f);
 SmartData::Attribute<float> GameModeExplore::s_cameraOrientationY(0.0f);
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionX(0.0f);
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionY(0.0f);
+
+int GameModeExplore::g_aimRing = -1;
+float GameModeExplore::s_postCutsceneInputFilterTimer;
+bool GameModeExplore::g_aimRemake;
+bool GameModeExplore::s_dragSelecting;
+bool GameModeExplore::s_dragBoxMoved;
+bool GameModeExplore::s_movePressed;
+bool GameModeExplore::s_steeringReset;

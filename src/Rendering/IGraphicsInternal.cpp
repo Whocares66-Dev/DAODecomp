@@ -45,7 +45,7 @@ void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphic
 unsigned char g_gameRenderingEnabled;
 extern ECBase::ECString g_emptyString;
 unsigned int g_streamingThreadId = 0xffffffff;
-int g_lastAppliedMaterialPass;
+Graphics::MaterialPass * g_lastAppliedMaterialPass;
 double g_aspectRatioSixteenByNine = 1.7777778f;
 GUI::ScaleformManager *g_scaleformManager;
 extern bool g_multiProcessorMode;

@@ -21,7 +21,7 @@
 
 extern unsigned int g_multisampleRequest;
 extern unsigned int g_multisampleLimit;
-extern bool g_finalScenePass;
+extern unsigned char g_finalScenePass;
 extern Renderer::RenderContext g_viewState;
 
 namespace Graphics

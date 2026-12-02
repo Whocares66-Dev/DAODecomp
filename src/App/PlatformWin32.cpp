@@ -19,14 +19,14 @@
 
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern Eclipse::PlatformWin32 *g_platform;
+extern Eclipse::IPlatform *g_platform;
 Eclipse::SplashScreen g_splashScreen;
 
 namespace Eclipse
 {
 HWND g_splashOwner;
-void *g_splashPixels;
-void *g_splashDibBits;
+int *g_splashPixels;
+int *g_splashDibBits;
 HDC g_splashWindowDC;
 HDC g_splashMemoryDC;
 HBITMAP g_splashDibSection;
@@ -309,13 +309,13 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 HDC hdc = GetDC(hwnd);
                 g_splashWindowDC = hdc;
                 g_splashMemoryDC = CreateCompatibleDC(hdc);
-                g_splashDibSection = CreateDIBSection(hdc, &bmi, 0, &g_splashDibBits, 0, 0);
+                g_splashDibSection = CreateDIBSection(hdc, &bmi, 0, (void **)&g_splashDibBits, 0, 0);
                 g_splashWidth = width;
                 g_splashHeight = height;
                 SelectObject(g_splashMemoryDC, g_splashDibSection);
                 g_splashOwner = (HWND)hbm;
                 unsigned int size = height * width * 4;
-                g_splashPixels = ::operator new(size);
+                g_splashPixels = (int *)::operator new(size);
                 memset(g_splashPixels, 0xff, size);
                 unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashPixels, &bmi, 0);
                 if (ok > 0)
@@ -531,7 +531,7 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
 // FUNCTION: 0x00415260
 LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    return OnWindowMessage(g_platform, hwnd, msg, wParam, lParam);
+    return OnWindowMessage(static_cast<Eclipse::PlatformWin32 *>(g_platform), hwnd, msg, wParam, lParam);
 }
 
 // FUNCTION: 0x00415490

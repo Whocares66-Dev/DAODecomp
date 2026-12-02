@@ -12056,3 +12056,6 @@ void CCCreature::SetPlotGiver(bool flag)
         UpdatePlotMarker();
     }
 }
+
+int CCCreature::s_corpseFadeMs = 2000;
+int CCCreature::s_corpseDecayStepMs = 1500;

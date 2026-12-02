@@ -1,4 +1,5 @@
 #include "GUI/GUISaveLoad.h"
+#include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 #include <string>
 #include "Messages/MessageObserver.h"
@@ -31,14 +32,7 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPa
     ObjectAttribute;
 }
 
-class ClientExoApp
-{
-  public:
-    int pad0[0x54];
-    SaveLoadProxy *saveLoadProxy;
-};
-
-extern ClientExoApp *g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 
 // From src/GUI/0x0072DE80_GUI_GUISaveLoad_GUISaveLoad.cpp
 // FUNCTION: 0x0072DE80

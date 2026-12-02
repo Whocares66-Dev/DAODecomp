@@ -10,7 +10,7 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-extern int g_observerMutex;
+extern Multithreading::Mutex g_observerMutex;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

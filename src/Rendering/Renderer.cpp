@@ -79,7 +79,7 @@ class MaterialPass;
 
 }
 
-extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
+extern Graphics::MaterialPass * g_lastAppliedMaterialPass;
 
 extern unsigned char g_rendererSceneEnabled;
 

@@ -40,7 +40,7 @@ namespace Multithreading
 void Yield();
 }
 extern float g_cutoffFade;
-extern bool g_captureMovie;
+extern unsigned char g_captureMovie;
 
 // CountModelUses shares the model-count map used by CRoom::CountModelUses.
 struct ExteriorModelUse

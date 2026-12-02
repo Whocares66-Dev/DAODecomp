@@ -32,7 +32,7 @@ EclipsePrivate::CategoryData *&std::map<ECBase::ECString, EclipsePrivate::Catego
 
 extern FMOD::System *g_fmodSystem;
 FMOD::EventSystem *g_fmodEventSystem;
-extern bool g_fmodUp;
+extern unsigned char g_fmodUp;
 extern const unsigned char DAT_00AF0460;
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;

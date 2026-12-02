@@ -80,9 +80,9 @@ void std::vector<GraphicsStructures::SpeedTreeInstance *>::push_back(GraphicsStr
 Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 unsigned char g_captureMovie;
-extern unsigned char g_inUmbraDepthPass;
+extern bool g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
-extern unsigned char g_shadowPartitionActive;
+extern bool g_shadowPartitionActive;
 
 __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {

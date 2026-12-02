@@ -428,7 +428,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void SetHeadPreset(float value);                             // 0x0080AD80
 
     static Multithreading::SynchSafePointer<GraphicsStructures::Morph> s_pendingHeadMorph;
-    static float s_initialCameraPitch;
+    static const float s_initialCameraPitch;
     static float s_cameraBlendExtraSeconds;
     static const float s_morphWeightThreshold;
 

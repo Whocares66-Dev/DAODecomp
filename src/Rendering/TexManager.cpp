@@ -23,7 +23,7 @@
 template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 
-extern DWORD g_streamingThreadId;
+extern unsigned int g_streamingThreadId;
 
 namespace TexManager
 {

@@ -296,7 +296,7 @@ void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
 // From src/Rendering/0x00458E90_Renderer_SetMultisampleRequest.cpp
 // Candidate for 0x00458E90 Renderer::SetMultisampleRequest.
 
-extern int g_multisampleRequest;
+extern unsigned int g_multisampleRequest;
 
 namespace Renderer
 {
