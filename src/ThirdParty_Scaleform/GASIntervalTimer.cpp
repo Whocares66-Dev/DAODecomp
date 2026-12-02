@@ -127,3 +127,56 @@ void GASIntervalTimer::SetTimeout(const GASFnCall &fn)
         timer->Start(root);
     }
 }
+
+// Registers an interval timer for a function, or for a named method of an object or character, and returns its id.
+// From src/ThirdParty_Scaleform/0x009CC4C0_FUN_009CC4C0.cpp
+// FUNCTION: 0x009CC4C0
+void GASIntervalTimer::SetInterval(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    if (fn.NArgs < 2)
+        return;
+
+    int firstArg = 1;
+    GASIntervalTimer *timer;
+    if (fn.Arg(0).IsFunction())
+        timer = new GASIntervalTimer(fn.Arg(0).ToFunction(fn.Env), fn.Env->GetSC());
+    else if (fn.Arg(0).IsObject())
+    {
+        timer = new GASIntervalTimer(fn.Arg(0).ToObject(fn.Env), fn.Arg(1).ToString(fn.Env));
+        firstArg = 2;
+    }
+    else if (fn.Arg(0).IsCharacter())
+    {
+        timer = new GASIntervalTimer(fn.Arg(0).ToASCharacter(fn.Env), fn.Arg(1).ToString(fn.Env));
+        firstArg = 2;
+    }
+    else
+        return;
+
+    int i = firstArg;
+    if (fn.NArgs <= i)
+    {
+        delete timer;
+        return;
+    }
+    if (GFxASCharacter *target = fn.Env->GetTarget())
+        timer->LevelHandle = target->GetASRootMovie()->GetCharacterHandle();
+
+    const GASValue &interval = fn.Arg(i);
+    timer->Interval = static_cast<int>(interval.ToNumber(fn.Env));
+    ++i;
+    if (i < fn.NArgs)
+    {
+        GASValueArray &args = timer->Params;
+        do
+        {
+            args.push_back(fn.Arg(i));
+            ++i;
+        } while (i < fn.NArgs);
+    }
+    GFxMovieRoot *root = fn.Env->GetMovieRoot();
+    int id = root->AddIntervalTimer(timer);
+    fn.Result->SetNumber(static_cast<GASNumber>(id));
+    timer->Start(root);
+}

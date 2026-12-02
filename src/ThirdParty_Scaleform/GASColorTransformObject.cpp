@@ -2,6 +2,60 @@
 #include "gfx/GFxColorTransform.h"
 #include "gfx/GFxNumber.h"
 
+// FUNCTION: 0x009C7E10
+bool GASColorTransformObject::GetMember(GASEnvironment *env, const GASString &name, GASValue *value)
+{
+    if (name == "redMultiplier")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[0][0]));
+        return true;
+    }
+    if (name == "greenMultiplier")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[1][0]));
+        return true;
+    }
+    if (name == "blueMultiplier")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[2][0]));
+        return true;
+    }
+    if (name == "alphaMultiplier")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[3][0]));
+        return true;
+    }
+    if (name == "redOffset")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[0][1]));
+        return true;
+    }
+    if (name == "greenOffset")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[1][1]));
+        return true;
+    }
+    if (name == "blueOffset")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[2][1]));
+        return true;
+    }
+    if (name == "alphaOffset")
+    {
+        *value = GASValue(GASNumber(ColorTransform.M_[3][1]));
+        return true;
+    }
+    if (name == "rgb")
+    {
+        GASValue red, green, blue;
+        UInt rgb = (UByte(ColorTransform.M_[0][1]) << 16) | (UByte(ColorTransform.M_[1][1]) << 8) |
+                   UByte(ColorTransform.M_[2][1]);
+        *value = GASValue(GASNumber(rgb));
+        return true;
+    }
+    return GASObject::GetMember(env, name, value);
+}
+
 // FUNCTION: 0x009C8060
 bool GASColorTransformObject::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
                                         const GASPropFlags &flags)

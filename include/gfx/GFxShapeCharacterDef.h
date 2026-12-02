@@ -28,7 +28,9 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
     {
     }
 
-    virtual ~GFxShapeCharacterDef() throw(); // slot 0, 0x00918340 (deleting)
+    // slot 0, 0x00918340 (deleting): the destructor is the implicit one. The
+    // deleting destructor and ~GFxMorphCharacterDef (0x0095DC80) inline it
+    // (the shape member's destructor) without storing this class's vftable.
     // slot 1 (0x00910080) is inherited.
     virtual UInt GetResourceTypeCode() const; // slot 2, 0x009106F0
     virtual void Display(GFxDisplayContext &context,

@@ -64,6 +64,47 @@ GFxCharacter *GFxDisplayList::GetCharacterAtDepth(int depthArg)
     return found;
 }
 
+// FUNCTION: 0x009DACB0
+GFxASCharacter *GFxDisplayList::GetCharacterByName(GASStringContext *psc, const GASString &name)
+{
+    if (name.IsEmpty())
+        return NULL;
+
+    GFxCharacter *match = NULL;
+    int total = (int)DisplayObjectArray.size();
+    if (psc->IsCaseSensitive())
+    {
+        for (int pos = 0; pos < total; pos++)
+        {
+            GFxCharacter *candidate = DisplayObjectArray[pos].pCharacter.GetPtr();
+            if (candidate && candidate->GetName() == name)
+            {
+                match = candidate;
+                break;
+            }
+        }
+    }
+    else
+    {
+        // SWF 6 and older compare names without case.
+        name.ResolveLowercase();
+        for (int pos = 0; pos < total; pos++)
+        {
+            GFxCharacter *candidate = DisplayObjectArray[pos].pCharacter.GetPtr();
+            if (candidate)
+            {
+                const GASString &other = candidate->GetName();
+                if (name.Compare_CaseInsensitive_Resolved(other))
+                {
+                    match = candidate;
+                    break;
+                }
+            }
+        }
+    }
+    return static_cast<GFxASCharacter *>(match);
+}
+
 // FUNCTION: 0x009DAC90
 int GFxDisplayList::GetLargestDepthInUse() const
 {
@@ -220,6 +261,21 @@ template void GTL::garray_base<GFxDisplayList::DisplayEntry, GTL::garray<GFxDisp
 template __declspec(noinline) void GTL::garray_base<
     GFxDisplayList::DisplayEntry,
     GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry &);
+
+// FUNCTION: 0x009DB3F0
+void GFxDisplayList::Clear()
+{
+    UPInt count = DisplayObjectArray.size();
+    for (UPInt idx = 0; idx < count; idx++)
+    {
+        DisplayEntry &entry = DisplayObjectArray[idx];
+        if (entry.pCharacter)
+            entry.pCharacter->OnEventUnload();
+        // Children can outlive the list; drop their parent link now.
+        entry.pCharacter->SetParent(NULL);
+    }
+    DisplayObjectArray.clear();
+}
 
 // FUNCTION: 0x009DB440
 void GFxDisplayList::RemoveEntryAtIndex(UInt indexArg)

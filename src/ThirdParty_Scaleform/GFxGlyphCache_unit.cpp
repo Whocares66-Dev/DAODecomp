@@ -628,6 +628,44 @@ void GFxGlyphRasterCache::RemoveAll()
     SlotQueue.RemoveAll();
 }
 
+// FUNCTION: 0x009DEF80
+void GFxGlyphRasterCache::Init(UInt texWidth, UInt texHeight, UInt maxNumTextures, UInt maxSlotHeight, UInt slotPadding,
+                               UInt texUpdWidth, UInt texUpdHeight)
+{
+    RemoveAll();
+
+    // Each texture side becomes the next power of two, never below 64.
+    UInt restW = texWidth < 64 ? 63 : texWidth - 1;
+    UInt restH = texHeight < 64 ? 63 : texHeight - 1;
+    UInt bitsW = 0;
+    UInt bitsH = 0;
+    while (restW)
+    {
+        bitsW++;
+        restW >>= 1;
+    }
+    while (restH)
+    {
+        bitsH++;
+        restH >>= 1;
+    }
+    if (maxNumTextures > TexturePoolSize)
+        maxNumTextures = TexturePoolSize;
+
+    TextureWidth = 1 << bitsW;
+    TextureHeight = 1 << bitsH;
+    MaxNumTextures = maxNumTextures;
+    MaxSlotHeight = maxSlotHeight;
+    SlotPadding = slotPadding;
+    ScaleU = 1.0f / (Float)TextureWidth;
+    ScaleV = 1.0f / (Float)TextureHeight;
+
+    // The update buffer rows are padded to a multiple of four bytes.
+    TexUpdBuffer = *new GImage(GImageBase::Image_A_8, (texUpdWidth + 3) & ~3, texUpdHeight);
+    TexUpdPacker = GFxTextureUpdatePacker(texUpdWidth, texUpdHeight);
+    SlotQueue.Init(0, maxNumTextures, texWidth, texHeight, maxSlotHeight);
+}
+
 // FUNCTION: 0x009DD890
 void GFxGlyphRasterCache::releaseAllTextures()
 {

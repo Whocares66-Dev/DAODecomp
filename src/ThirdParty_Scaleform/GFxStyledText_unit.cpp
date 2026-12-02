@@ -637,6 +637,8 @@ void GFxTextParagraph::CheckIntegrity() const
 }
 #endif
 
+// From src/ThirdParty_Scaleform/0x00986B30_FUN_00986B30.cpp
+// FUNCTION: 0x00986B30
 GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType &fmtsArg,
                                                        const TextBuffer &textHandleArg)
     : pFormatInfo(&fmtsArg), FormatIterator(fmtsArg.Begin()), pText(&textHandleArg), CurTextIndex(0)
@@ -2365,6 +2367,8 @@ struct GFxSGMLElementDesc
             return -GFxSGMLCharIter<Char>::StrCompare(p2.Str, p1.ElemName, p2.Size);
         }
     };
+    // FUNCTION: 0x00986E30 GFxSGMLElementDesc::FindElem<char>
+    // FUNCTION: 0x00986E80 GFxSGMLElementDesc::FindElem<wchar_t>
     template <class Char>
     static const GFxSGMLElementDesc *FindElem(const Char *lookForElemName, UPInt nameSize,
                                               const GFxSGMLElementDesc *ptable, int tableSize)

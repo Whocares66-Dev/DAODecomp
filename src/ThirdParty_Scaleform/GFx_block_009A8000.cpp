@@ -1,94 +1,14 @@
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include "gfx/GRefCount.h"
-#include "GASObjectInterface.h" // verified class header (tools/adopt.py)
-#include "CSSHandler.h"         // verified class header (tools/adopt.py)
-
-struct Input
-{
-    char pad0[0x78];
-    int unk78;
-};
-
-struct RefVTable
-{
-    void(__thiscall *addRef)(void *);
-    void(__fastcall *release)(void *, int);
-};
-
-class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
-{
-  public:
-    virtual bool SetMember(GASEnvironment *, const GASValue &, const GASValue &, const GASPropFlags &);
-    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    virtual bool GetMember(GASEnvironment *, const GASValue &, GASValue *);
-    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
-    virtual bool DeleteMember(GASStringContext *, const GASString &);
-    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
-    virtual void VisitMembers(GASStringContext *, MemberVisitor *, unsigned int) const;
-    virtual bool HasMember(GASStringContext *, const GASString &, bool);
-    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    virtual void vf15();
-    int pad2[6];
-};
-
-class GASRectangleObject : public GASObject
-{
-  public:
-    inline void *operator new(unsigned int size) throw()
-    {
-        void *p = GMemory::Alloc(size);
-        if (p)
-        {
-            ((int *)p)[1] = 0x56471e89;
-            ((int *)p)[2] = 0x9fe1234a;
-        }
-        return p;
-    }
-    GASRectangleObject(Input *input) throw();
-    void FUN_009A6040(void *a, void *b) throw();
-};
-
-struct Value
-{
-    unsigned char type;
-    unsigned char p1, p2, p3;
-    int unk4;
-    int unk8;
-    int unkC;
-    void FUN_00983360() throw();
-    void FUN_00983480(const Value *src) throw();
-};
-
-struct GASValueEx : GASValue
-{
-    void FUN_00984200(GASRectangleObject *obj);
-};
-
-struct State
-{
-    int unk0;
-    GASValueEx *unk4;
-    GASObjectInterface *unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    Input *unk18;
-    int unk1C;
-    Value *FUN_00983430(unsigned int offset) throw();
-};
+#include "gfx/Text/GFxStyleSheet.h"
+#include "CSSHandler.h" // verified class header (tools/adopt.py)
 
 __forceinline unsigned int ReadCharacter(const unsigned short *p)
 {
     return *p;
 }
 extern "C" int __cdecl _iswspace(unsigned int);
-extern "C" int __cdecl iswalpha(unsigned int);
-extern "C" int __cdecl iswalnum(unsigned int);
-extern "C" int __cdecl iswxdigit(unsigned int);
-extern "C" int __cdecl isdigit(int);
 struct Token
 {
     int type;
@@ -118,46 +38,8 @@ struct Lexer
 };
 // Reads the next token from a wide-character stylesheet.
 
-struct Obj
-{
-    void FUN_009A0E80(unsigned char);
-};
-struct List
-{
-    Obj **data;
-    unsigned size;
-};
-struct Entry
-{
-    int type;
-    const char *text;
-    unsigned length;
-};
-struct Entries
-{
-    Entry *data;
-    unsigned size;
-};
-int FUN_00985740(const char *, const char *, int);
-// Applies normal or italic styling to each object according to the supplied
-// entry.
-
 // Parses a text/CSS style string with a TextStyleParserHandler and returns the
 // parser's result.
-
-template <class C> struct TextStyleParserHandler : CSSHandler<C>
-{
-    void *owner;
-    TextStyleParserHandler(void *o) : owner(o)
-    {
-    }
-    virtual ~TextStyleParserHandler() throw()
-    {
-    }
-    virtual void OnSelector(Token *, GArrayDataBase<GFxTextFormat *> *);
-    virtual void OnEndRule(GArrayDataBase<GFxTextFormat *> *);
-    virtual void OnDeclaration(Token *, GArrayDataBase<Token> *, GArrayDataBase<GFxTextFormat *> *);
-};
 
 struct GArrayBuf
 {
@@ -185,7 +67,7 @@ struct StyleParser
     StyleParser() : unk0(11), unk4(0), unk8(0), unkC(11), unk10(0), unk14(0), f0(false), f1(false)
     {
     }
-    char FUN_009AAFA0(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
+    bool FUN_009AAFA0(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
 
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
@@ -315,58 +197,16 @@ Token Lexer::FUN_009A8DB0()
     return current;
 }
 
-// From src/ThirdParty_Scaleform/0x009A9E10_FUN_009A9E10.cpp
-// FUNCTION: 0x009A9E10
-void __stdcall FUN_009A9E10(List *list, Entries *entries)
-{
-    unsigned i = 0;
-    if (entries->data[0].type == 2)
-    {
-        i = 1;
-        if (entries->size < 2)
-            return;
-    }
-    Entry *e = &entries->data[i];
-    if (e->type != 0 && (e->type != 1 || e->length <= 2))
-        return;
-    unsigned length = e->length;
-    const char *text = e->text;
-    if (e->type == 1)
-    {
-        ++text;
-        length -= 2;
-    }
-    unsigned n = length < 6 ? length : 6;
-    if (FUN_00985740(text, "normal", n) == 0)
-    {
-        for (unsigned j = 0; j < list->size; ++j)
-            list->data[j]->FUN_009A0E80(0);
-    }
-    else
-    {
-        if (length >= 6)
-            length = 6;
-        if (FUN_00985740(text, "italic", length) == 0)
-            for (unsigned j = 0; j < list->size; ++j)
-                list->data[j]->FUN_009A0E80(1);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009ABEF0_FUN_009ABEF0.cpp
 // FUNCTION: 0x009ABEF0
-struct Owner
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len)
 {
-    char FUN_009ABEF0(int a, int b);
-};
-char Owner::FUN_009ABEF0(int a, int b)
-{
-    void *self = this;
     StyleParser p;
     GArrayDataBase<GFxTextFormat *> arr;
     arr.Data = 0;
     arr.Size = 0;
     arr.Capacity = 0;
-    TextStyleParserHandler<char> handler(self);
-    char r = p.FUN_009AAFA0(a, b, &handler, &arr);
+    TextStyleParserHandler<char> handler(this);
+    bool r = p.FUN_009AAFA0((int)buffer, (int)len, &handler, &arr);
     return r;
 }

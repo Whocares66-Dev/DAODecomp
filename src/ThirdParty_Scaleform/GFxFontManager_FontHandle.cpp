@@ -216,6 +216,8 @@ template <> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>
     return (pHash == NULL) || (pHash->pTable == NULL) || (Index > pHash->pTable->SizeMask);
 }
 
+// FUNCTION: 0x0099EAD0 std::ghash_set<NodePtr>::find_index_core<FontKey>
+
 // FUNCTION: 0x0099EB90 std::ghash_set<NodePtr>::set_raw_capacity
 
 // Formats and traces the result of a movie-definition font search.

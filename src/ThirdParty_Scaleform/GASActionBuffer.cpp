@@ -1,144 +1,51 @@
-#include "GASActionBuffer.h"
-#include "GASGlobalContext.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include <new>
+#include "gfx/GFxAction.h"
 
-struct GASActionBufferRefObj
+// The constructor is inline; its out-of-line copy is emitted here.
+#pragma inline_depth(0)
+GASActionBuffer *ForceEmit_GASActionBuffer(void *mem, GASStringContext *psc, GASActionBufferData *data)
 {
-    char pad[12];
-    int unkC;
-    void FUN_009802B0();
-};
-struct GASActionBufferDataA
-{
-    GASActionBufferRefObj **data;
-    char pad[12];
-    void FUN_00934A90(unsigned);
-};
-struct GASActionBufferReceiver
-{
-    GASActionBufferRefObj *FUN_009804B0(const char *);
-};
-struct Log
-{
-    virtual void unused();
-    virtual bool enabled();
-};
-void FUN_0092FDD0(char *, const char *, ...);
-__forceinline bool BufferEmpty(unsigned size, char *text)
-{
-    if (size < 1 || *text == 0)
-        return true;
-    return false;
+    return ::new (mem) GASActionBuffer(psc, data);
 }
-struct GASActionBufferBuffer
-{
-    char pad[16];
-    char *text;
-    unsigned size;
-    __forceinline bool IsEmpty() const
-    {
-        if (size < 1 || *text == 0)
-            return true;
-        return false;
-    }
-};
-struct GASActionBufferContext
-{
-    int pad[4];
-    __forceinline char *GetData()
-    {
-        return (char *)this + 0x10;
-    }
-};
-struct ProcessDeclDictReceiver
-{
-    char pad[16];
-    GASActionBufferBuffer *buffer;
-    GASActionBufferDataA data;
-    unsigned offset;
-    void ProcessDeclDict(GASActionBufferContext **context, unsigned start, unsigned length, Log *log);
-};
-// Processes the dictionary in the action buffer.
+#pragma inline_depth()
 
-// From src/ThirdParty_Scaleform/0x00937660_FUN_00937660.cpp
+// FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
 
-// FUNCTION: 0x00937660
-GASActionBuffer::GASActionBuffer(GASStringContext *context, GASActionBufferData *data) throw()
-{
-    if (data)
-        data->pRefCountImpl->pAddRef(data);
-    unk10 = data;
-    GASGlobalContext *global = context->global;
-    const M10 &string = global->m10;
-    unk14 = 0;
-    unk18 = 0;
-    unk1C = 0;
-    GASStringNode *node = string.node;
-    unk20.node = node;
-    ++node->refCount;
-    unk24 = -1;
-}
-
+// Reads the constant pool (ActionConstantPool) at startPc into Dictionary, once per buffer.
 // From src/ThirdParty_Scaleform/0x00935F40_FUN_00935F40.cpp
 // FUNCTION: 0x00935F40
-void ProcessDeclDictReceiver::ProcessDeclDict(GASActionBufferContext **context, unsigned start, unsigned length,
-                                              Log *log)
+void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt stopPc, GFxActionLogger &logger)
 {
-    char *text = BufferEmpty(buffer->size, buffer->text) ? 0 : buffer->text;
-    if (offset == start)
+    const UByte *buffer = GetBufferPtr();
+    if (DeclDictProcessedAt == (int)startPc)
         return;
-    if (offset != (unsigned)-1)
+    if (DeclDictProcessedAt != -1)
     {
-        if (log->enabled())
-            FUN_0092FDD0((char *)log,
-                         "Error: ProcessDeclDict(%d, %d) - DeclDict was already "
-                         "processed at %d\n",
-                         start, length, offset);
+        if (logger.IsVerboseActionErrors())
+            logger.LogScriptError("Error: ProcessDeclDict(%d, %d) - DeclDict was already processed at %d\n", startPc,
+                                  stopPc, DeclDictProcessedAt);
         return;
     }
-    offset = start;
-    unsigned count = ((unsigned char)text[start + 4] << 8) | (unsigned char)text[start + 3];
-    unsigned pos = start + 2;
-    data.FUN_00934A90(count);
-    for (unsigned i = 0; i < count; ++i)
+    DeclDictProcessedAt = startPc;
+    UInt count = buffer[startPc + 3] | (buffer[startPc + 4] << 8);
+    UInt i = startPc + 2;
+    Dictionary.resize(count);
+    for (UInt ct = 0; ct < count; ct++)
     {
-        GASActionBufferRefObj *obj =
-            ((GASActionBufferReceiver *)((*context)->GetData() + 0x22c))->FUN_009804B0(text + pos + 3);
-        ++obj->unkC;
-        GASActionBufferRefObj **slot = &data.data[i];
-        ++obj->unkC;
+        Dictionary[ct] = psc->CreateString((const char *)&buffer[i + 3]);
+        while (buffer[i + 3])
         {
-            GASActionBufferRefObj *old = *slot;
-            if (--old->unkC == 0)
-                old->FUN_009802B0();
-        }
-        *slot = obj;
-        if (--obj->unkC == 0)
-            obj->FUN_009802B0();
-        while (text[pos + 3])
-        {
-            if (pos >= length)
+            if (i >= stopPc)
             {
-                if (log->enabled())
-                    FUN_0092FDD0((char *)log, "Error: Action buffer dict length exceeded\n");
-                for (; i < count; ++i)
-                {
-                    obj = ((GASActionBufferReceiver *)((*context)->GetData() + 0x22c))->FUN_009804B0("<invalid>");
-                    ++obj->unkC;
-                    slot = &data.data[i];
-                    ++obj->unkC;
-                    {
-                        GASActionBufferRefObj *old = *slot;
-                        if (--old->unkC == 0)
-                            old->FUN_009802B0();
-                    }
-                    *slot = obj;
-                    if (--obj->unkC == 0)
-                        obj->FUN_009802B0();
-                }
+                if (logger.IsVerboseActionErrors())
+                    logger.LogScriptError("Error: Action buffer dict length exceeded\n");
+                for (; ct < count; ct++)
+                    Dictionary[ct] = psc->CreateString("<invalid>");
                 return;
             }
-            ++pos;
+            i++;
         }
-        ++pos;
+        i++;
     }
 }

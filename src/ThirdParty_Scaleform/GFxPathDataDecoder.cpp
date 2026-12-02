@@ -3,18 +3,7 @@
 
 extern UByte DAT_00B4CC8C[];
 
-// FUNCTION: 0x0095DDF0
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt32fixlen(UInt pos) const
-{
-    UInt p1 = pos + 1;
-    UInt p2 = pos + 2;
-    UInt p3 = pos + 3;
-    UInt result = Data->valueAt(p3);
-    result = (result << 8) | Data->valueAt(p2);
-    result = (result << 8) | Data->valueAt(p1);
-    return (result << 8) | Data->valueAt(pos);
-}
-
+// FUNCTION: 0x0095DDF0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt32fixlen
 template UInt GFxPathDataDecoder<GPodBVector<UByte, 12> >::ReadUInt32fixlen(UInt) const;
 
 // FUNCTION: 0x0095DE70

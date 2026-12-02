@@ -1,111 +1,52 @@
-#include "gfx/GContainers.h"
-#include "gfx/GRefCount.h"
-#include "GFxFont.h"
-
-struct Tag;
-class GFxLoadProcess;
-
-#define pad60                                                                                                          \
-    pad60;                                                                                                             \
-    void FUN_00961A10(GFxLoadProcess *, const Tag &)
-#include "GFxFontDataCompactedGfx.h"
-#undef pad60
-
-#include "GFxStream.h"
-
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
-#include "GFxLoadProcess.h"
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
-
-// This header supplies the complete GMemory allocation interface.
-#include "GFxFontData.h"
-
-struct Tag
-{
-    unsigned pad0[2];
-    unsigned size;
-};
-
-void FUN_00910540(GFxStream *stream, const char *format, ...);
-void FUN_0090CDB0(GFxStream *stream, const char *format, ...);
-
-template <class Container> struct GFxCompactedFont
-{
-    char pad0[0x30];
-    int unk30;
-    int unk34;
-    float unk38, unk3C, unk40;
-    unsigned FUN_009613D0(unsigned position);
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCompactor.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxStream.h"
 
 enum
 {
-    BufferSize = 4096
+    GFx_CompactedFontBufSize = 4096
 };
 
-__forceinline void ReadBytes(GPodVector<unsigned char> &bytes, GFxStream *stream, unsigned size, unsigned char *buffer)
+// Reads size bytes of the stream into data through the buffer buf.
+static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
 {
-    bytes.capacity(size);
+    data.capacity(size);
     int total = 0;
     do
     {
-        int count = (int)(size - total) > BufferSize ? BufferSize : size - total;
-        int read = stream->ReadToBuffer(buffer, count);
+        int count = (int)(size - total) > GFx_CompactedFontBufSize ? GFx_CompactedFontBufSize : size - total;
+        int read = in->ReadToBuffer(buf, count);
         total += read;
         if (read > 0)
         {
-            // Indexing from the end preserves VC8's base and index register order.
-            const unsigned char *end = buffer + BufferSize;
+            const UByte *pend = buf + GFx_CompactedFontBufSize; // HACK(0x00961A10)
             for (int i = 0; i < read; ++i)
-                bytes.push_back(end[i - BufferSize]);
+                data.push_back(pend[i - GFx_CompactedFontBufSize]); // HACK(0x00961A10)
         }
         if (read != count)
         {
-            FUN_0090CDB0(stream, "Could not read tag DefineCompactedFont. Broken gfx file.\n");
+            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
             break;
         }
     } while (total < (int)size);
 }
 
 // Reads the DefineCompactedFont payload and copies its metrics into the font.
-// From src/ThirdParty_Scaleform/0x00961A10_FUN_00961A10.cpp
 // FUNCTION: 0x00961A10
-void GFxFontDataCompactedGfx::FUN_00961A10(GFxLoadProcess *input, const Tag &tag)
+void GFxFontDataCompactedGfx::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
-    GFxStream *stream =
-        !input->unk310 ? reinterpret_cast<GFxStream *>(&input->stream) : reinterpret_cast<GFxStream *>(input->unk310);
-    FUN_00910540(stream, "reading DefineCompactedFont:\n");
+    GFxStream *in = load->GetStream();
+    in->LogParse("reading DefineCompactedFont:\n");
 
-    unsigned size = tag.size - 2;
-    unsigned char *buffer = static_cast<unsigned char *>(GMemory::Alloc(BufferSize));
-    ReadBytes(*reinterpret_cast<GPodVector<unsigned char> *>(pad24), stream, size, buffer);
+    UInt dataSize = tag.TagLength - 2;
+    UByte *buf = (UByte *)GALLOC(GFx_CompactedFontBufSize);
+    GFx_ReadCompactedFontData(Container, in, dataSize, buf);
 
-    typedef GFxCompactedFont<GPodVector<unsigned char> > CompactedFont;
-    reinterpret_cast<CompactedFont *>(&data)->FUN_009613D0(0);
-    unk18 = *reinterpret_cast<float *>(reinterpret_cast<char *>(this) + 0x70);
-    unk10 = *reinterpret_cast<float *>(reinterpret_cast<char *>(this) + 0x68);
-    unk14 = *reinterpret_cast<float *>(reinterpret_cast<char *>(this) + 0x6c);
-    FUN_00910540(stream, "read font \"%s\"\n", static_cast<const char *>(vf38()));
-    unk1C = *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x60);
-    if (buffer)
-        GMemory::Free(buffer);
-}
-
-class GFxASCharacter
-{
-  public:
-    unsigned char vfunction9(int, int);
-};
-class GFxSprite : public GFxASCharacter
-{
-  public:
-    bool vfunction9(int, int);
-};
-// From src/ThirdParty_Scaleform/0x00965400_FUN_00965400.cpp
-// FUNCTION: 0x00965400
-bool GFxSprite::vfunction9(int a, int b)
-{
-    return GFxASCharacter::vfunction9(a, b);
+    CompactedFont.AcquireFont(0);
+    SetFontMetrics(CompactedFont.GetLeading(), CompactedFont.GetAscent(), CompactedFont.GetDescent());
+    in->LogParse("read font \"%s\"\n", GetName());
+    Flags = CompactedFont.GetFontFlags();
+    if (buf)
+        GFREE(buf);
 }

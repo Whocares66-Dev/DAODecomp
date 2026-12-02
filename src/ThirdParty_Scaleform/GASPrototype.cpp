@@ -15,6 +15,9 @@
 template void GASPrototype<GASMovieClipObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
                                                                     GASObject *);
 
+// FUNCTION: 0x0096A440 GASPrototype<GASMovieClipObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASMovieClipObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
 // FUNCTION: 0x00971FF0 GASPrototype<GASButtonObject,GASEnvironment>::GetMemberRaw
 template bool GASPrototype<GASButtonObject, GASEnvironment>::GetMemberRaw(GASStringContext *, const GASString &,
                                                                           GASValue *);

@@ -412,9 +412,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     virtual void vf9C(UInt8)
     {
     }
-    virtual bool vfA0()
+    virtual UInt8 vfA0()
     {
-        return false;
+        return 0;
     }
     const GFxPointTestCacheProvider *GetPointTestCacheProvider() const
     {
@@ -516,7 +516,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         Mask_UsedAsMask = 0x8000
     };
     UInt16 Flags;
-    bool unk8E;
+    UInt8 unk8E; // set through vf9C (slot 39), read by vfA0 (slot 40)
     UByte RollOverCnt;
 
   public:
@@ -1147,7 +1147,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         return GFxMouseCursorEvent::ARROW;
     }
 
-    virtual bool vfA0(); // 0x0091FDD0
+    virtual UInt8 vfA0(); // 0x0091FDD0
 };
 
 class GFxPointTestCache;

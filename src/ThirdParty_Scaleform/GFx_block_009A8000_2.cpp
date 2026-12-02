@@ -139,25 +139,6 @@ int __cdecl FUN_0091F8A0(const unsigned short *s);
 // Parses a style string with a TextStyleParserHandler; returns the parse
 // result.
 
-struct TextStyleParserHandlerData
-{
-    void *owner;
-    GArrayDataBase<GFxTextFormat *> arr;
-};
-
-struct TextStyleParserHandler : TextStyleParserHandlerData, CSSHandler<wchar_t>
-{
-    virtual void OnSelector(Token *, GArrayDataBase<GFxTextFormat *> *)
-    {
-    }
-    virtual void OnEndRule(GArrayDataBase<GFxTextFormat *> *)
-    {
-    }
-    virtual void OnDeclaration(Token *, GArrayDataBase<Token> *, GArrayDataBase<GFxTextFormat *> *)
-    {
-    }
-};
-
 struct BufHolder
 {
     void *p;
@@ -370,9 +351,12 @@ bool Holder::Run(int p1, int p2)
     StyleParseState st;
     bool r;
     {
-        TextStyleParserHandler h;
-        h.owner = this;
-        r = st.FUN_009AB2F0(p1, p2, &h, &h.arr);
+        GArrayDataBase<GFxTextFormat *> arr;
+        arr.Data = 0;
+        arr.Size = 0;
+        arr.Capacity = 0;
+        TextStyleParserHandler<wchar_t> h(reinterpret_cast< ::GFxTextStyleManager *>(this));
+        r = st.FUN_009AB2F0(p1, p2, &h, &arr);
     }
     st.buf.FUN_009A9BA0(0);
     if (st.buf.p)

@@ -86,9 +86,11 @@ bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
     return Function == other.Function;
 }
 
-bool GASFunctionRefBase::operator==(const GASFunctionRefBase *other) const
+bool GASFunctionRefBase::operator==(const GASCFunctionPtr f) const
 {
-    return other ? *this == *other : IsNull();
+    if (f == NULL)
+        return Function == NULL;
+    return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
 }
 
 bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
@@ -96,9 +98,13 @@ bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
     return Function != other.Function;
 }
 
-bool GASFunctionRefBase::operator!=(const GASFunctionRefBase *other) const
+// From src/ThirdParty_Scaleform/0x00980F10_FUN_00980F10.cpp
+// FUNCTION: 0x00980F10
+bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
 {
-    return !(*this == other);
+    if (f == NULL)
+        return Function != NULL;
+    return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
 }
 
 // FUNCTION: 0x00980E00

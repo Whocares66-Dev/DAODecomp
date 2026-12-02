@@ -88,6 +88,20 @@ void GASArrayProto::valueOf(const GASFnCall &fn)
     toString(fn);
 }
 
+// FUNCTION: 0x009B67F0
+void GASArrayObject::Resize(int newSize)
+{
+    if (newSize < 0)
+        newSize = 0;
+    UPInt oldSize = Elements.size();
+    // Slots past the new end own their values.
+    for (UPInt i = newSize; i < oldSize; ++i)
+        delete Elements[i];
+    Elements.resize(newSize);
+    for (UPInt i = oldSize; i < (UPInt)newSize; ++i)
+        Elements[i] = 0;
+}
+
 // FUNCTION: 0x009B6AC0
 void GASArrayProto::pop(const GASFnCall &fn)
 {
@@ -268,6 +282,10 @@ void GASArrayProto::splice(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009B7790 GASArraySortOnFunctor::GASArraySortOnFunctor
+
+// FUNCTION: 0x009B79E0 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortFunctor>
+template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortFunctor>(GArrayAdaptor<GASValue *> &,
+                                                                              GASArraySortFunctor, int);
 
 // FUNCTION: 0x009B7F60
 void GASArrayProto::sort(const GASFnCall &fn)
@@ -457,6 +475,12 @@ GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const 
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009B8F80
+GASObject *GASArrayCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASArrayObject(penv);
+}
 
 // FUNCTION: 0x009B8FB0
 GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)

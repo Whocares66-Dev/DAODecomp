@@ -1,38 +1,48 @@
-// From src/ThirdParty_Scaleform/0x009AEBC0_FUN_009AEBC0.cpp
-class GASMovieClipLoader
-{
-  public:
-    GASMovieClipLoader(int);
-    virtual ~GASMovieClipLoader();
-    int pad[3];
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxMovieClipLoader.h"
+#include "gfx/GFxIMEManager.h"
+
+class GFxIMEManagerImpl;
+
 namespace
 {
-class __declspec(novtable) GASObject
+// Loads the IME status window movie and reports its state to the movie.
+class StatusWindowLoader : public GASMovieClipLoader
 {
+    GFxIMEManager *pIMEManager;
+    GFxIMEManagerImpl *pImpl;
+
   public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void SetMember();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
+    StatusWindowLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv);
+
+    void NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget); // 0x009AEBF0
+    void NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode,
+                           int status); // 0x009AECB0
 };
-class StatusWindowLoader : public GASMovieClipLoader, public GASObject
-{
-  public:
-    int pad[8];
-    int unk34;
-    int *unk38;
-    StatusWindowLoader(int, int *, int);
-};
+
 // FUNCTION: 0x009AEBC0
-StatusWindowLoader::StatusWindowLoader(int a, int *b, int c) : GASMovieClipLoader(c), GASObject()
+StatusWindowLoader::StatusWindowLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv)
+    : GASMovieClipLoader(penv), pIMEManager(pimeManager), pImpl(pimImpl)
 {
-    unk34 = a;
-    unk38 = b;
+}
+
+// Loads the IME language bar movie and reports its state to the movie.
+class LangBarLoader : public GASMovieClipLoader
+{
+    GFxIMEManager *pIMEManager;
+    GFxIMEManagerImpl *pImpl;
+
+  public:
+    LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv);
+
+    void NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget); // 0x009AEF10
+    void NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode,
+                           int status); // 0x009AEFD0
+};
+
+// FUNCTION: 0x009AEEE0
+LangBarLoader::LangBarLoader(GFxIMEManager *pimeManager, GFxIMEManagerImpl *pimImpl, GASEnvironment *penv)
+    : GASMovieClipLoader(penv), pIMEManager(pimeManager), pImpl(pimImpl)
+{
 }
 } // namespace

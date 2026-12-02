@@ -40,7 +40,20 @@ template <class ContainerType> class GFxPathDataDecoder
   public:
     const ContainerType *Data;
 
-    UInt ReadUInt32fixlen(UInt pos) const;          // 0x0095DDF0 (paged)
+    // Out of line (all instantiations fold to 0x008C9290: store the pointer).
+    GFxPathDataDecoder(const ContainerType &data);
+
+    // 0x0095DDF0 (paged); inlined for the contiguous container (0x009613D0).
+    UInt ReadUInt32fixlen(UInt pos) const
+    {
+        UInt p1 = pos + 1;
+        UInt p2 = pos + 2;
+        UInt p3 = pos + 3;
+        UInt result = (*Data)[p3];
+        result = (result << 8) | (*Data)[p2];
+        result = (result << 8) | (*Data)[p1];
+        return (result << 8) | (*Data)[pos];
+    }
     UInt ReadSInt15(UInt pos, SInt *value) const;   // 0x0095DE70 (paged)
     UInt ReadUInt15(UInt pos, UInt *value) const;   // 0x0095E1D0 (paged)
     UInt ReadRawEdge(UInt pos, UByte *bytes) const; // 0x0095E230 (paged)
@@ -57,5 +70,10 @@ template <class ContainerType> class GFxPathDataDecoder
         return SInt16(ReadUInt16fixlen(pos));
     }
 };
+
+template <class ContainerType>
+GFxPathDataDecoder<ContainerType>::GFxPathDataDecoder(const ContainerType &data) : Data(&data)
+{
+}
 
 #endif

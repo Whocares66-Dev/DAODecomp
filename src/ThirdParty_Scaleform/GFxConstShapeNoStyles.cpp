@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShape.h"
 #include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFile.h"
 #include "gfx/GFxLog.h"
@@ -838,4 +839,10 @@ bool __fastcall FUN_0094CA90(const GFxShapeNoStyles *pthis, void *, const GPoint
 
 GFxConstShapeNoStyles::~GFxConstShapeNoStyles()
 {
+}
+
+// FUNCTION: 0x0094A1E0
+GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
+{
+    return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
 }

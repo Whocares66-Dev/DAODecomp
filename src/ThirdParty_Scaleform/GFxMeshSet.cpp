@@ -510,6 +510,23 @@ void GFxMeshSet::SetImgAdjustMatrices(const GTL::garray<GFxScale9GridInfo::ImgAd
         (*pImgAdjustMatrices)[i] = adjustments[i].Matrix;
 }
 
+// A 9-grid texture gets a sub-shape of its own that refers only to the texture.
+// FUNCTION: 0x009D3840
+void GFxMeshSet::AddTexture9Grid(const GFxTexture9Grid &t9g)
+{
+    if (!pTexture9Grids)
+        pTexture9Grids = new GTL::garray<GFxTexture9Grid>;
+    MeshSubShape shape;
+    shape.MeshCount = 0;
+    shape.StrokeCount = 0;
+    shape.VertexStartIndex = 0;
+    shape.VertexCount = 0;
+    shape.Texture9GridIdx = (UInt)pTexture9Grids->size();
+    pTexture9Grids->push_back(t9g);
+    Shapes.push_back(shape);
+    EdgeAA = !EdgeAADisabled;
+}
+
 // FUNCTION: 0x009D3A40 std::garray<GFxCachedStroke>::resize_impl
 
 // FUNCTION: 0x009D3B10

@@ -19,17 +19,6 @@ struct State
 };
 // Calculates atan of a value and stores it in the context's buffer.
 
-struct MemberVisitor
-{
-    virtual void Visit();
-    void *unk4;
-    void *unk8;
-    MemberVisitor(void *, void *);
-};
-
-// Initializes a visitor and invokes the supplied object's callback when
-// present.
-
 struct GFxLogTarget
 {
     virtual void unk0();
@@ -221,19 +210,6 @@ void FUN_009300B0(State *self)
     }
     *target = 3;
     *(volatile double *)(target + 4) = result;
-}
-
-// From src/ThirdParty_Scaleform/0x00933270_FUN_00933270.cpp
-// FUNCTION: 0x00933270
-MemberVisitor::MemberVisitor(void *a, void *b)
-{
-    if (b)
-    {
-        void **table = *(void ***)((char *)b + 8);
-        ((void(__thiscall *)(void *))table[0])(b);
-    }
-    unk4 = b;
-    unk8 = a;
 }
 
 // From src/ThirdParty_Scaleform/0x00933510_FUN_00933510.cpp

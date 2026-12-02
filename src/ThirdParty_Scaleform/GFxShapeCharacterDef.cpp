@@ -47,8 +47,3 @@ GFxCharacter *GFxShapeCharacterDef::CreateCharacterInstance(GFxASCharacter *pare
 {
     return new GFxGenericCharacter(this, parent, id);
 }
-
-// Inlined into the deleting destructor 0x00918340: the shape member.
-GFxShapeCharacterDef::~GFxShapeCharacterDef() throw()
-{
-}

@@ -120,6 +120,13 @@ void GFxInputEventsQueue::PushKeyUp(UInt16 key, UInt8 ascii, GFxSpecialKeysState
     PushKey(key, ascii, 0, 0, flags);
 }
 
+// From src/ThirdParty_Scaleform/0x0094DEB0_FUN_0094DEB0.cpp
+// FUNCTION: 0x0094DEB0
+void GFxInputEventsQueue::PushCharacter(UInt character)
+{
+    PushKey(0, 0, character, 1, 0);
+}
+
 // FUNCTION: 0x0094F0F0
 GFxInputEventsQueue::GFxInputEventsQueue()
 {

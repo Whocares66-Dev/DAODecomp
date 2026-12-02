@@ -503,19 +503,31 @@ bool GFxSprite::ActsAsButton() const
     return false;
 }
 
+// FUNCTION: 0x00965400
 bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
 {
-    return GFxASCharacter::DeleteMember(scArg, nameArg);
+    if (GFxASCharacter::DeleteMember(scArg, nameArg))
+        return true;
+    return false;
 }
 
+// FUNCTION: 0x00967FC0
 bool GFxSprite::IsTabable() const
 {
     if (!GetVisible())
         return false;
     if (!IsTabEnabledFlagDefined())
+    {
+        GASObject *pproto = pProto;
+        if (pproto)
+        {
+            GASValue val;
+            if (pproto->GetMemberRaw(ASEnvironment.GetSC(), ASEnvironment.CreateConstString("tabEnabled"), &val))
+                return val.ToBool(&ASEnvironment);
+        }
         return (ActsAsButton() || GetTabIndex() > 0);
-    else
-        return IsTabEnabledFlagTrue();
+    }
+    return IsTabEnabledFlagTrue();
 }
 
 bool GFxSprite::IsFocusEnabled() const
@@ -1471,6 +1483,16 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
 }
 
 // Resolves the sprite serving as this instance's hit area.
+// Stores the flag and passes it to every character of the display list.
+// FUNCTION: 0x00966BA0
+void GFxSprite::vf9C(UInt8 flag)
+{
+    int n = DisplayList.GetCharacterCount();
+    unk8E = flag;
+    for (int i = 0; i < n; i++)
+        DisplayList.GetCharacter(i)->vf9C(flag);
+}
+
 // FUNCTION: 0x00966BF0
 GFxSprite *GFxSprite::FUN_00966BF0()
 {
@@ -1535,6 +1557,7 @@ void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoOb
             GPtr<GASMovieClipObject> obj;
             GASStringContext *pStringContext;
 
+            // FUNCTION: 0x00966DB0
             MemberVisitor(GASStringContext *scArg, GASMovieClipObject *_objArg) : obj(_objArg), pStringContext(scArg)
             {
             }
@@ -2290,10 +2313,16 @@ static void GFx_SpriteHitTest(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00969000
 void GFxSprite::SetNoLine()
 {
-    AcquirePath(false);
-    pDrawingAPI->SetNoLine();
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    if (!pDrawingAPI->HasNoLine())
+    {
+        AcquirePath(false);
+        pDrawingAPI->SetNoLine();
+    }
 }
 
 // FUNCTION: 0x009690A0
@@ -3004,6 +3033,9 @@ void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> > &arrayArg, b
         }
     }
 }
+
+// FUNCTION: 0x0096BCD0 GASPagedStack<GPtr<GASFunctionObject>,32>::~GASPagedStack
+template GASPagedStack<GPtr<GASFunctionObject> >::~GASPagedStack();
 
 // FUNCTION: 0x0096B610
 GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)

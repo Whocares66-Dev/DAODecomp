@@ -229,7 +229,7 @@ class GFxIMEManager : public GFxState
     class GFxIMEManagerImpl *pImpl;
 
     GFxASCharacter *HandleFocus(GFxMovieView *pmovie, GFxASCharacter *poldFocusedItem, GFxASCharacter *pnewFocusingItem,
-                                GFxASCharacter *ptopMostItem);
+                                GFxASCharacter *ptopMostItem); // 0x009AE890
 
     void OnMouseDown(GFxMovieView *pmovie, int buttonsState, GFxASCharacter *pitemUnderMousePtr);
     void OnMouseUp(GFxMovieView *pmovie, int buttonsState, GFxASCharacter *pitemUnderMousePtr);
@@ -338,6 +338,18 @@ class GFxIMEManager : public GFxState
     virtual void ClearActiveMovie();
 
     virtual bool IsCandidateList(const char *pathArg)
+    {
+        GUNUSED(pathArg);
+        return false;
+    }
+    // Slots 14 and 15 (+0x38, +0x3C): HandleFocus (0x009AE890) asks them about the clicked item's path right after
+    // IsCandidateList (+0x34), for the IME status window and language bar movies.
+    virtual bool IsStatusWindow(const char *pathArg)
+    {
+        GUNUSED(pathArg);
+        return false;
+    }
+    virtual bool IsLangBar(const char *pathArg)
     {
         GUNUSED(pathArg);
         return false;

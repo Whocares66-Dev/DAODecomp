@@ -161,8 +161,9 @@ void __fastcall FUN_009DD130(Buffer_9DFED0 *);
 void __fastcall FUN_009DD1E0(Buffer_9DFED0 *);
 struct GTexture
 {
-    struct ChangeHandler
+    class ChangeHandler
     {
+      public:
         virtual ~ChangeHandler()
         {
         }
