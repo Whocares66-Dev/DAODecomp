@@ -25,7 +25,7 @@ class CollisionOutputParameter
             z = _z;
         }
     };
-    virtual ~CollisionOutputParameter();
+    virtual inline ~CollisionOutputParameter();
     virtual void Reset();
     void *operator=(void *src);
     CollisionOutputParameter(void *src);

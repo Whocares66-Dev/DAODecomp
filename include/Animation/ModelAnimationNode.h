@@ -9,7 +9,7 @@ namespace Animation
 class ModelAnimationNode : public Graphics::IMemoryFootprint
 {
   public:
-    virtual ~ModelAnimationNode(); // slot 0, 0x00815880
+    virtual inline ~ModelAnimationNode(); // slot 0, 0x00815880
     virtual void GetMemoryFootprint(int *bytes, int *other)
     {
         GetMemoryFootprint(reinterpret_cast<unsigned int *>(bytes), reinterpret_cast<unsigned int *>(other));

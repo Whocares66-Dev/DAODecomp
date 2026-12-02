@@ -40,7 +40,7 @@ class GFxLoader : public GFxSharedState
     GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSupport> &zlibSupport,
               const GPtr<GFxJpegSupport> &jpegSupport);
 
-    virtual ~GFxLoader();
+    virtual inline ~GFxLoader();
 
     void SetResourceLib(GFxResourceLib *plib);
     GFxResourceLib *GetResourceLib() const;

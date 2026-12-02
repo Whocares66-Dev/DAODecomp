@@ -24,7 +24,7 @@ class FxGenericTargetNode : public FxFaceGraphNode
     virtual FxClass *vf00();                       // 0x00A15650
     virtual void vf04();                           // 0x00A15670
     FxGenericTargetNode();                         // 0x00A15460
-    virtual ~FxGenericTargetNode();                // deleting 0x00A15620
+    virtual inline ~FxGenericTargetNode();                // deleting 0x00A15620
 };
 } // namespace Face
 } // namespace OC3Ent

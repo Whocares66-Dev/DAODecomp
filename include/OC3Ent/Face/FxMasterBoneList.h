@@ -13,7 +13,7 @@ class FxFaceGraph;
 class FxMasterBoneList
 {
   public:
-    virtual ~FxMasterBoneList(); // slot 0, 0x00A198D0
+    virtual inline ~FxMasterBoneList(); // slot 0, 0x00A198D0
     FxMasterBoneList();
     void FUN_00A19360(FxFaceGraph *graph,
                       FxCompiledFaceGraph *compiled); // 0x00A19360

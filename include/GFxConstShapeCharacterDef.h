@@ -17,7 +17,7 @@ struct Tag;
 class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
 {
   public:
-    virtual ~GFxConstShapeCharacterDef() throw(); // +0x00
+    virtual inline ~GFxConstShapeCharacterDef() throw(); // +0x00
     // +0x04 is inherited from GFxResource.
     virtual UInt GetResourceTypeCode() const; // +0x08
     virtual void Display(GFxDisplayContext &context,
