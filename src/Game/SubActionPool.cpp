@@ -17,11 +17,6 @@ namespace Multithreading
 {
 }
 
-struct Core
-{
-    template <class T> int VectorIndexOf(T *value);
-};
-
 namespace GUI
 {
 class StatsFloaty;

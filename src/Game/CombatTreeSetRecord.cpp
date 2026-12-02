@@ -1,10 +1,5 @@
 #include "CombatTreeSetRecord.h"
-
-class CCCombatData
-{
-  public:
-    static int s_weaponSetNone;
-};
+#include "CCCombatData.h"
 
 extern ECBase::ECString DAT_00C38C08; // the record's default name and description: string objects
 extern ECBase::ECString DAT_00C38C24;
