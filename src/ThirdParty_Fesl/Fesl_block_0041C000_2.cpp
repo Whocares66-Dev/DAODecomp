@@ -28,9 +28,13 @@ struct FeslObject
 // Copies two fields into the supplied Fesl object and returns its result state.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-struct FESL
+// The connection state words tested by 0x0041D460.
+struct FeslConnectionWords
 {
-    static void Free(void *, unsigned, unsigned);
+    int pad0[8];
+    int unk20;
+    int pad24;
+    int unk28;
 };
 
 struct FeslEnum
@@ -90,9 +94,9 @@ int FeslObject::FUN_0041CD40(FeslObject *arg)
 
 // From src/ThirdParty_Fesl/0x0041D460_FUN_0041D460.cpp
 // FUNCTION: 0x0041D460
-int __fastcall FUN_0041D460(void *self)
+int __fastcall FUN_0041D460(FeslConnectionWords *self)
 {
-    if (*(int *)((char *)self + 0x20) == 0 && *(int *)((char *)self + 0x28) == 0)
+    if (self->unk20 == 0 && self->unk28 == 0)
         return 0;
     return 1;
 }
