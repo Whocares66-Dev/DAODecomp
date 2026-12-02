@@ -179,3 +179,5 @@ FeslObject::FeslObject()
     m20 = -1;
     m24 = 0;
 }
+
+int DAT_00AE19D0 = 4419312;

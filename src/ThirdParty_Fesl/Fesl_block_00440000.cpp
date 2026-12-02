@@ -536,3 +536,8 @@ FeslRBIterator FeslRBTree::FUN_00442370(FeslRBNode *position, FeslValue *value, 
     ++count;
     return FeslRBIterator(node);
 }
+
+int DAT_00AE5720 = 4440272;
+int DAT_00AE5760 = 4456512;
+int DAT_00AE570C = 4440224;
+int DAT_00AE5858 = 4465200;

@@ -187,3 +187,5 @@ __int64 FeslUnknown_0041D1C0::vf38(const char *key, __int64 fallback)
 }
 
 } // namespace Fesl
+
+const char DAT_00AE1A84[] = "%s%s%s";

@@ -448,3 +448,6 @@ template <> RecordVector &RecordVector::FUN_0043FD80(const RecordVector &other)
     }
     return *this;
 }
+
+int DAT_00AE5708 = 4433360;
+int DAT_00AE8988 = 4312832;

@@ -393,3 +393,5 @@ normalProperty:
         result.FUN_00983360();
     return true;
 }
+
+int DAT_00C3FB94;

@@ -197,3 +197,5 @@ void __fastcall FUN_00433890(List **self)
         *self = 0;
     }
 }
+
+int DAT_00AE2DD4 = 4311920;

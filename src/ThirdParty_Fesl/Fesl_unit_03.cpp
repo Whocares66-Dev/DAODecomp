@@ -336,3 +336,5 @@ void FeslHandler::FUN_00439160(Stub *owner, int unused)
     Manager *manager = DAT_00C1D9E4->v15();
     manager->container.FUN_00437E20(FUN_004320B0, (int)this, result);
 }
+
+const char *DAT_00BF1ACC;

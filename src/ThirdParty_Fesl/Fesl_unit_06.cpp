@@ -164,3 +164,6 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
         ((FeslU06Node *)((char *)end + 8))->FUN_0041CEC0(node, 0x98);
     } while (cursor != end);
 }
+
+int DAT_00AE1A0C = 4334736;
+int DAT_00AE55A0 = 4419984;

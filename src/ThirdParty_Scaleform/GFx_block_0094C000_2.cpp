@@ -205,3 +205,5 @@ void LinkHolder::FUN_0094D510(int *link)
         node = (int *)*node;
     *node = (int)link;
 }
+
+float DAT_00AE752C = 100.0f;

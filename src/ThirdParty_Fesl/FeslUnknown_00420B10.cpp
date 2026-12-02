@@ -101,3 +101,5 @@ void FeslUnknown_00420B10::FUN_004255D0(const char *source, int first, int secon
 }
 
 } // namespace Fesl
+
+int DAT_00C1DA0C;

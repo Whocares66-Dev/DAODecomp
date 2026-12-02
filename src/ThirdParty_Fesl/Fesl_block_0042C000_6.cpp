@@ -92,3 +92,5 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     unk33C0 = Fesl::FUN_00423620();
     dispatchDepth = 0;
 }
+
+const char *DAT_00BF1AA8;

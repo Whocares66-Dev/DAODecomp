@@ -642,3 +642,12 @@ GFxFontManagerStates::~GFxFontManagerStates() throw()
 // FUNCTION: 0x0099EE40 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontManager::NodePtr>
 // FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 // FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
+
+const char *DAT_00C1A0D0 = "";
+const char *DAT_00C1A0D4 = "[Bold]";
+const char *DAT_00C1A0D8 = "[Italic]";
+const char *DAT_00C1A0DC = "[Bold,Italic]";
+const char *DAT_00C1A0E0 = "[Device]";
+const char *DAT_00C1A0E4 = "[Bold,Device]";
+const char *DAT_00C1A0E8 = "[Italic,Device]";
+const char *DAT_00C1A0EC = "[Bold,Italic,Device]";

@@ -91,3 +91,6 @@ Rect *GFxFontDataCompactedGfx::vf30(unsigned glyphIndex, Rect *prect)
 {
     return FUN_009615F0(this, glyphIndex, prect);
 }
+
+float DAT_00B4CC84 = 512.0f;
+float DAT_00B4CC88 = 1024.0f;

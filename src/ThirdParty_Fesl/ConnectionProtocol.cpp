@@ -147,3 +147,27 @@ void __stdcall FUN_00427360(Fesl::FeslUnknown_0041F960 *fields)
     fields->SetMessageType(0x66737973);
     fields->FUN_00424690(DAT_00AE31D8, value);
 }
+
+void *DAT_00bf1178 = (void *)"fsys";
+void *DAT_00bf1840 = (void *)"";
+const char *DAT_00bf1844;
+int DAT_00bf1848;
+void *DAT_00bf184c = (void *)"";
+const char *DAT_00bf1850;
+int DAT_00bf1854;
+void *DAT_00bf1858 = (void *)"";
+const char *DAT_00bf185c;
+int DAT_00bf1860;
+void *DAT_00bf1864 = (void *)"";
+const char *DAT_00bf1868;
+int DAT_00bf186c;
+void *DAT_00bf1870 = (void *)"";
+const char *DAT_00bf1874;
+int DAT_00bf1878;
+void *DAT_00bf187c = (void *)"";
+const char *DAT_00bf1880;
+int DAT_00bf1884;
+bool DAT_00c1d9f2;
+const char DAT_00AE3AE4[] = "message";
+const char DAT_00AE2EF0[] = "reason";
+const char DAT_00AE3AEC[] = "GOODBYE_CLIENT_NORMAL";

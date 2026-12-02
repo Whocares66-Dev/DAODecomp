@@ -63,7 +63,7 @@ class FeslBuf
     void FUN_00424580(const char *, unsigned);
     void FUN_00424690(const char *, const char *);
 };
-extern const char *DAT_00BF14A8;
+extern const char *DAT_00bf14a8;
 // Builds an account request with credentials and a MAC address.
 
 extern char *DAT_00BF14D8;
@@ -109,7 +109,7 @@ struct Unnamed
     void FUN_00424690(const char *, const char *);
     void FUN_00424580(const char *, int);
 };
-extern const char *DAT_00BF15B0;
+extern const char *DAT_00bf15b0;
 // Initializes a request with screen-name search parameters.
 
 struct FUN_0042B330_Object

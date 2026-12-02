@@ -892,3 +892,7 @@ void Fesl::FeslUnknown_00428480::FUN_00428640(FeslUnknown_0041F960 *request, con
     request->FUN_00424580("periodPast", periodPast);
     request->FUN_00424580("rankOrder", rankOrder);
 }
+
+char DAT_00bf1482 = 10;
+const char DAT_00AE3BB0[] = "keys.%d";
+const char DAT_00AE3BB8[] = "keys.[]";

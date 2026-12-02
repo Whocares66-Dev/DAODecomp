@@ -705,3 +705,6 @@ void FeslUnknown_00437630::FUN_00441450(FeslUnknown_0041F960 *reply, int)
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
+
+const char *DAT_00BF1E14 = "display_name";
+const char *DAT_00BF1088 = "gclient";

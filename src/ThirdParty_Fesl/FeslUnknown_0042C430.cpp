@@ -51,3 +51,6 @@ void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key, FeslUnknown_004311C0
     table.FUN_0042E620(value, hint);
     handler->key = key;
 }
+
+float DAT_00AE1998 = 2.0f;
+Fesl::FeslHandlerNode *DAT_00BF149C;

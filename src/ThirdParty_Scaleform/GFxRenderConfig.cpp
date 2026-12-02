@@ -35,3 +35,5 @@ void GFxRenderConfig::SetRenderer(GRenderer *r)
         RendererVtxFmts = 0;
     }
 }
+
+float DAT_00AE7540 = 1.2f;

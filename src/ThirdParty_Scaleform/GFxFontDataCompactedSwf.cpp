@@ -107,3 +107,5 @@ Rect *GFxFontDataCompactedSwf::vf30(unsigned glyphIndex, Rect *prect)
 {
     return FUN_00961570(this, glyphIndex, prect);
 }
+
+double DAT_00AEBBF8 = 1024.0;

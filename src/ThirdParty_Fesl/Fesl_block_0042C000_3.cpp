@@ -597,3 +597,6 @@ void FeslArray::FUN_0042ED70(unsigned count)
         end = dest + capacity;
     }
 }
+
+const char *DAT_00BF1958;
+const char *DAT_00BF12AC = "finishTime";

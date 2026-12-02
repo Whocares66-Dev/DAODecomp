@@ -319,3 +319,8 @@ int __stdcall FUN_00425490(const Fesl::FeslUnknown_0041F960 *fields)
     unsigned length = fields->GetLength();
     return parameters->GetPacketFragmentationSize() < length;
 }
+
+unsigned char DAT_00c1da04;
+int DAT_00bf13a8 = 11406484;
+const char *DAT_00BF1484 = "errorCode";
+const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";

@@ -231,3 +231,5 @@ float Fesl::GameManagerParameters::GetUnk50() const
 {
     return unk50;
 }
+
+unsigned short DAT_00BF1480 = 9999;

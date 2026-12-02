@@ -22,3 +22,5 @@ FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(FeslUnknown_0041F960 *f
 }
 
 } // namespace Fesl
+
+const char DAT_00AE2BA0[] = "url";
