@@ -101,27 +101,6 @@ int __fastcall FUN_009D8A20(ChunkedByteBuffer **self, void *, unsigned int value
     return 2;
 }
 
-// From src/ThirdParty_Scaleform/0x009D9A30_FUN_009D9A30.cpp
-// FUNCTION: 0x009D9A30
-int Lookup::FUN_009D9A30(Key *key, int hash)
-{
-    Entry *e = &table->entries[hash];
-    int index = hash;
-    if (e->next != -2 && e->hash == hash)
-    {
-        do
-        {
-            if (e->hash == hash && e->object->FUN_009D8230(e->value, key->a, key->c))
-                return index;
-            index = e->next;
-            if (index == -1)
-                break;
-            e = &table->entries[index];
-        } while (true);
-    }
-    return -1;
-}
-
 // From src/ThirdParty_Scaleform/0x009DBC80_FUN_009DBC80.cpp
 // FUNCTION: 0x009DBC80
 bool Obj::FUN_009DBC80(bool value)

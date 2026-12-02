@@ -290,54 +290,6 @@ struct ScaleformUnknown
     unsigned short ch;
     GFxTextFormat **FUN_00993D90();
 };
-// Retrieves the current character and its text format.
-// From src/ThirdParty_Scaleform/0x00993D90_FUN_00993D90.cpp
-// FUNCTION: 0x00993D90
-GFxTextFormat **ScaleformUnknown::FUN_00993D90()
-{
-    offset = iter.FUN_00987910()->pos;
-    if (source && source->GetSize() > 0)
-    {
-        unsigned p = position->pos + offset;
-        Source *src = source;
-        if (p >= src->GetEnd())
-        {
-            if (p == src->GetEnd() && index < src->GetSize())
-            {
-                Entry *cur = iter.FUN_00987910();
-                unsigned i = index;
-                offset = cur->pos + i;
-                ch = source->GetChar(i);
-                int n = source->GetN(i);
-                GFxTextFormat *f = iter.FUN_00987910()->format;
-                FormatAllocator *alloc = source->allocator;
-                int storage[11];
-                GFxTextFormat *tmp = (GFxTextFormat *)storage;
-                GFxTextFormat *result = alloc->FUN_0098B7D0(f->FUN_009A0EE0(tmp, n));
-                if (format)
-                    format->ops()->Release(format, 0);
-                format = result;
-                tmp->~GFxTextFormat();
-                return &format;
-            }
-            Entry *e = iter.FUN_00987910();
-            unsigned n = source->GetSize();
-            offset = e->pos + n;
-        }
-    }
-    Entry *e = iter.FUN_00987910();
-    GFxTextFormat **out = &format;
-    if (e->format)
-        e->format->ops()->AddRef(e->format);
-    if (*out)
-        (*out)->ops()->Release(*out, 0);
-    *out = e->format;
-    if ((state->flags & 0x10) && iter.FUN_00987910()->ch)
-        ch = '*';
-    else
-        ch = iter.FUN_00987910()->ch;
-    return out;
-}
 
 struct Key
 {

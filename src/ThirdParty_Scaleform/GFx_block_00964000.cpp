@@ -222,61 +222,6 @@ typedef struct
 
 // Returns the field at +0x1b8 if the virtual check is false.
 
-// From src/ThirdParty_Scaleform/0x00964CA0_FUN_00964CA0.cpp
-// FUNCTION: 0x00964CA0
-void GFxOwner::FUN_00964CA0(unsigned int p1, GFxResource *p2)
-{
-    struct Locals
-    {
-        GFxResource *out;
-        GFxResource *res;
-    } L;
-    L.out = 0;
-    L.res = p2;
-    if (p2 != 0)
-    {
-        reinterpret_cast<GFxResource *>(p2)->AddRef();
-    }
-    GFxPair pr;
-    pr.a = &p1;
-    pr.b = &L.out;
-    inner.FUN_00963CF0(&pr);
-    if (L.out == 0 && L.res != 0)
-    {
-        L.res->Release();
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00964D00_FUN_00964D00.cpp
-// FUNCTION: 0x00964D00
-void __fastcall FUN_00964D00(char *self, void *, int key, ResourceRef *ref)
-{
-    ResourceRef local = {0, 0};
-    if (ref->type == 0 && ref->resource)
-    {
-        reinterpret_cast<GFxResource *>(ref->resource)->AddRef();
-        if (local.type == 0 && local.resource)
-            local.resource->Release();
-    }
-    local = *ref;
-    Pair pair = {&key, &local};
-    FUN_00963CF0(self + 0x2c, &key, &pair);
-    if (local.type == 0 && local.resource)
-        local.resource->Release();
-}
-
-// From src/ThirdParty_Scaleform/0x00964D90_FUN_00964D90.cpp
-// FUNCTION: 0x00964D90
-void ScaleformObject::SetFlag(char enabled)
-{
-    if (enabled != 0)
-    {
-        flags |= 0x180;
-        return;
-    }
-    flags = (flags & 0xff7f) | 0x100;
-}
-
 // From src/ThirdParty_Scaleform/0x00964DC0_FUN_00964DC0.cpp
 // FUNCTION: 0x00964DC0
 Result *Result::Init(int **param_1)

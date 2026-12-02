@@ -12,3 +12,5 @@ void GASFunctionCtorFunction::GlobalCtor(const GASFnCall &fn)
     GPtr<GASCFunctionObject> obj = *new GASCFunctionObject(fn.Env);
     fn.Result->SetAsObject(obj);
 }
+
+// FUNCTION: 0x00982850 GASFunctionCtorFunction::CreateNewObject

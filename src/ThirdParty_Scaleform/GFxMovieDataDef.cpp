@@ -59,3 +59,5 @@ template void MovieExportTable::container::add<MovieExportNode::node_ref>(const 
 
 // FUNCTION: 0x0091BAD0 std::ghash_set::set
 template void MovieExportTable::container::set<MovieExportNode::node_ref>(const MovieExportNode::node_ref &);
+
+// FUNCTION: 0x00918150 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>

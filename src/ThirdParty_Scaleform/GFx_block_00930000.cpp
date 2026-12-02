@@ -245,50 +245,9 @@ __forceinline unsigned bitindex(unsigned v)
 }
 // Maps a value to a table index and returns the corresponding code.
 
-// From src/ThirdParty_Scaleform/0x00930010_FUN_00930010.cpp
-// FUNCTION: 0x00930010
-void FUN_00930010(State *param)
-{
-    double r = acos(param->FUN_00983430(0)->FUN_00983A20(param->block));
-    Slot *s = param->slot;
-    if (s->type >= 5)
-        s->FUN_00983360();
-    s->type = 3;
-    s->number = r;
-}
-
-// From src/ThirdParty_Scaleform/0x00930AD0_FUN_00930AD0.cpp
-// FUNCTION: 0x00930AD0
-void FUN_00930AD0(int a, int b, int c)
-{
-    FUN_009309B0(a, b, c, &DAT_00B4A28C);
-}
-
 // From src/ThirdParty_Scaleform/0x00930AF0_FUN_00930AF0.cpp
 // FUNCTION: 0x00930AF0
 void FUN_00930AF0(int a, int b, int c)
 {
     FUN_009309B0(a, b, c, &DAT_00B4A29C);
-}
-
-// From src/ThirdParty_Scaleform/0x00930C30_FUN_00930C30.cpp
-// FUNCTION: 0x00930C30
-EnumerateOpVisitor::EnumerateOpVisitor(void *a, void *b) : first(a), second(b)
-{
-}
-
-// From src/ThirdParty_Scaleform/0x00930D20_FUN_00930D20.cpp
-// FUNCTION: 0x00930D20
-bool FUN_00930D20(PathRef *ref)
-{
-    if (ref->data->flags & 0x4000000)
-        return true;
-    const char *s = ref->data->path;
-    if (strchr(s, ':') || strchr(s, '/') || strchr(s, '.'))
-    {
-        ref->data->flags |= 0x4000000;
-        return true;
-    }
-    ref->data->flags |= 0x6000000;
-    return false;
 }

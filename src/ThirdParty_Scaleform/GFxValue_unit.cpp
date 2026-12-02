@@ -813,3 +813,5 @@ bool GASFnCall::CheckThisPtr(UInt typeArg, const char *classNameArg, const char 
     }
     return true;
 }
+
+// FUNCTION: 0x00982E00 GASFnCall::GetLog

@@ -147,54 +147,9 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009386A0_FUN_009386A0.cpp
-// FUNCTION: 0x009386A0
-void *HashTable::FUN_009386A0(const StringRef *key)
-{
-    const StringRef *k;
-    StringData *obj = key->data;
-    if ((obj->unk08 == 0) ? (k = key, true) : (k = key, false))
-        FUN_009808A0((int *)obj);
-    HashBlock *blk = table;
-    if (blk != 0)
-    {
-        int idx = FUN_00935150(k, blk->MaskHash(key));
-        if (idx >= 0)
-        {
-            HashEntry *e = (HashEntry *)((char *)table + 0xc) + idx;
-            if (e != 0)
-                return &e->value;
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00938700_FUN_00938700.cpp
 // FUNCTION: 0x00938700 GASStringHash<GASMember>::find_CaseInsensitive
 template GASStringHash<GASMember>::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &);
-
-// From src/ThirdParty_Scaleform/0x00938840_FUN_00938840.cpp
-// FUNCTION: 0x00938840
-void FUN_00938840_Class::FUN_00938840(Source **source)
-{
-    Source *value = *source;
-    unsigned key = value->first;
-    Record *records = this->records;
-    if (records)
-    {
-        int index = this->FUN_009358D0(source, records[0].second & key);
-        if (index >= 0)
-        {
-            Record *record = (Record *)((char *)records + index * 16 + 12);
-            record->first = value->first;
-            Source *other = (Source *)source[1];
-            record->second = other->first;
-            record->third = other->second;
-            return;
-        }
-    }
-    this->FUN_00937190(source, key);
-}
 
 // From src/ThirdParty_Scaleform/0x00939190_FUN_00939190.cpp
 // FUNCTION: 0x00939190

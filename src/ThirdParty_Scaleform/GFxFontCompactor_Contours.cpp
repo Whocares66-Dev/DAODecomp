@@ -303,3 +303,7 @@ void GFxFontCompactor::EndGlyph(bool mergeContours)
     Encoder.UpdateUInt32Fixlen(FontMetricsPos + 4, FontTotalGlyphBytes);
     GlyphInfoTable.add(glyphInfo);
 }
+
+// FUNCTION: 0x009D8420 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::set_raw_capacity
+// FUNCTION: 0x009D86C0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::find_index_core<GFxFontCompactor::ContourKeyType>
+// FUNCTION: 0x009D9A30 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::find_index_core<GFxFontCompactor::GlyphKeyType>

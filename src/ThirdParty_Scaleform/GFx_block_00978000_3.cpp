@@ -236,18 +236,6 @@ void GFx_GenerateFontBitmaps(int a, int *b, int c, int d, int e, int f, int g)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097AFF0_FUN_0097AFF0.cpp
-// FUNCTION: 0x0097AFF0
-void ScaleformObject::SetFlag(char enabled)
-{
-    if (enabled != 0)
-    {
-        flags |= 0x600;
-        return;
-    }
-    flags = (flags & 0xfdff) | 0x400;
-}
-
 // From src/ThirdParty_Scaleform/0x0097B170_FUN_0097B170.cpp
 typedef unsigned(__thiscall *VersionGetter)(void *);
 class GFxCharacter

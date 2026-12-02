@@ -271,27 +271,6 @@ struct State
     void Pop(unsigned n);
     void FUN_0096BCD0();
 };
-// Empties the segmented stack and releases its blocks.
-// From src/ThirdParty_Scaleform/0x0096BCD0_FUN_0096BCD0.cpp
-// FUNCTION: 0x0096BCD0
-void State::FUN_0096BCD0()
-{
-    Pop((current - last) + (blocks.Size - 1) * 32);
-    Obj *&top = *current;
-    if (top)
-        top->info->destroy(top, 0);
-    Block *block = blocks.Data[blocks.Size - 1];
-    block->next = freeBlocks;
-    freeBlocks = block;
-    do
-    {
-        Block *old = freeBlocks;
-        Block *next = old->next;
-        GMemory::Free(old);
-        freeBlocks = next;
-    } while (freeBlocks);
-    blocks.Clear();
-}
 
 struct EventKey
 {

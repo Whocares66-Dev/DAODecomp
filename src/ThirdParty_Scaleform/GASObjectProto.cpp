@@ -236,3 +236,5 @@ template GASPrototype<GASObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009CB2C0 GASPrototype<GASObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x00980D20 GASObjectInterface::Set_constructor

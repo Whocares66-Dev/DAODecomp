@@ -129,15 +129,3 @@ class GFxShapeBase
     ~GFxShapeBase();
     GFxShapeBase *vfunction1(unsigned char flags);
 };
-
-// From src/ThirdParty_Scaleform/0x00949710_FUN_00949710.cpp
-// FUNCTION: 0x00949710
-GFxShapeBase *GFxShapeBase::vfunction1(unsigned char flags)
-{
-    this->GFxShapeBase::~GFxShapeBase();
-    if (flags & 1)
-    {
-        GMemory::Free(this);
-    }
-    return this;
-}

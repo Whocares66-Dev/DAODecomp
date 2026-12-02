@@ -854,3 +854,5 @@ GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
     GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
     FUN_00910A50,                          // 1005 DefineCompactedFont
 };
+
+// FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning

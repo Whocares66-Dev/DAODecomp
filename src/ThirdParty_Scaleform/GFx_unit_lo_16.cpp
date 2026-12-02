@@ -52,43 +52,6 @@ struct ArrayData
     void FUN_00933B10(unsigned);
 };
 
-// Resizes the array, releasing removed references and copying the default entry
-// into new slots.
-// From src/ThirdParty_Scaleform/0x00934CD0_FUN_00934CD0.cpp
-// FUNCTION: 0x00934CD0
-void ArrayData::FUN_00934CD0(unsigned n)
-{
-    unsigned old = size;
-    size = n;
-    for (unsigned i = n; i < old; ++i)
-    {
-        RefObj *p = data[i].obj;
-        if (--p->unkC == 0)
-            p->FUN_009802B0();
-    }
-
-    unsigned c = capacity & 0x3fffffff;
-    if (!n)
-    {
-        ReserveZero(n);
-    }
-    else if (size > c || size <= (c >> 1))
-    {
-        FUN_00933B10((size >> 2) + size);
-    }
-
-    for (unsigned i = old; i < n; ++i)
-    {
-        Entry *p = &data[i];
-        if (p)
-        {
-            p->value = initial.value;
-            p->obj = initial.obj;
-            ++p->obj->unkC;
-        }
-    }
-}
-
 #pragma intrinsic(_WriteBarrier)
 
 struct GASGlobalContext;

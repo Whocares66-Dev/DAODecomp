@@ -96,35 +96,6 @@ struct FUN_0095F310_Data
 
 // Reads the glyph bounds and contour count, then initializes the first contour.
 
-// From src/ThirdParty_Scaleform/0x0095D220_FUN_0095D220.cpp
-// FUNCTION: 0x0095D220
-void GArrayData::FUN_0095D220(unsigned n)
-{
-    unsigned old = size;
-    size = n;
-    if (n < old)
-    {
-        for (unsigned i = n; i < old; ++i)
-        {
-            GFxArrayData *p = &data[i].unk14;
-            p->FUN_0095CEE0(0);
-            if (p->data)
-                GMemory::Free(p->data);
-        }
-    }
-    unsigned count = capacity & 0x3fffffff;
-    if (!n)
-        ClearCapacity();
-    else if (size > count || size <= count / 2)
-        FUN_00922BC0(size + size / 4);
-    for (unsigned i = old; i < n; ++i)
-    {
-        Obj *p = data + i;
-        if (p)
-            FUN_0095D1F0(p);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0095F370_FUN_0095F370.cpp
 // FUNCTION: 0x0095F370
 void FUN_0095F310_Data::FUN_0095F370(int start)

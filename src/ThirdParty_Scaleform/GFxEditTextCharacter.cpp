@@ -15,6 +15,7 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
+#include "gfx/GASStyleSheetCtorFunction.h"
 #include <math.h>
 #include <string.h>
 
@@ -32,6 +33,7 @@ void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::
 void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
 
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
+Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
 
 extern const UInt16 DAT_00B4F58C[];
 
@@ -468,6 +470,35 @@ void GFxEditTextCharacter::ReplaceText(const wchar_t *ptext, UPInt beginPos, UPI
     }
 }
 
+// Inserts the composition string (or the given text) at its position, clipped to the
+// maximum length, then clears it and moves the cursor after the inserted text.
+// FUNCTION: 0x009275F0
+void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt len)
+{
+    if (pDocument->HasEditorKit())
+    {
+        GPtr<GFxTextCompositionString> cs = pDocument->GetEditorKit()->GetCompositionString();
+        if (!pstr)
+        {
+            pstr = cs->GetText();
+            len = cs->GetLength();
+        }
+        else if (len == GFC_MAX_UPINT)
+        {
+            len = gfc_wcslen(pstr);
+        }
+        if (pDocument->HasMaxLength() && pDocument->GetLength() + len > pDocument->GetMaxLength())
+            len = pDocument->GetMaxLength() - pDocument->GetLength();
+        pDocument->GetStyledText()->InsertString(pstr, cs->GetPosition(), len, cs->GetDefaultTextFormat(),
+                                                 pDocument->GetDefaultParagraphFormat());
+        cs->SetText(L"");
+        UPInt newCursorPos = cs->GetPosition() + len;
+        cs->SetPosition(newCursorPos);
+        pDocument->GetEditorKit()->SetCursorPos(newCursorPos, false);
+        NotifyChanged();
+    }
+}
+
 // FUNCTION: 0x00927E00 std::ghash_set<GFxString,GPtr<GFxTextImageDesc> >::add
 
 // FUNCTION: 0x00927F90
@@ -517,6 +548,14 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
 void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
 {
     delete p;
+}
+
+// FUNCTION: 0x00928B10
+void GASGlobalContext::FUN_00928B10(GASStringContext *sc, GASObject *package)
+{
+    LazyClasses.add(GetBuiltin(GASBuiltin_StyleSheet), GASLazyClassFactory(GASStyleSheetCtorFunction::Register));
+    package->SetMemberRaw(sc, GetBuiltin(GASBuiltin_StyleSheet),
+                          GASValue(GetBuiltin(GASBuiltin_StyleSheet), GASValue::FUNCTION_11));
 }
 
 // FUNCTION: 0x00928FD0
@@ -1169,6 +1208,17 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
     pDocument->PostDisplay(context, world, color, focused);
 }
 
+// FUNCTION: 0x0092D800
+void GFxEditTextCharacter::OnEventLoad()
+{
+    GFxASCharacter::OnEventLoad();
+    if (!pGeomData)
+    {
+        GeomDataType geomData;
+        UpdateAndGetGeomData(geomData, true);
+    }
+}
+
 // FUNCTION: 0x0092DDB0
 GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
     : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))
@@ -1759,7 +1809,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                 else if (strVar == "center")
                     pDocument->SetVAlignment(GFxTextDocView::VAlign_Center);
             }
-            SetVerticalAutoSizeFlag();
+            SetNeedUpdateGeomData();
             SetDirtyFlag();
             return true;
         }
@@ -1888,4 +1938,68 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     return GFxASCharacter::SetMember(envArg, nameArg, valArg, flagsArg);
 }
 
+// FUNCTION: 0x0092F870
+GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id,
+                                                               GFxMovieDefImpl *pbindingImpl)
+{
+    return new GFxEditTextCharacter(this, pbindingImpl, parent, id);
+}
+
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
+
+// FUNCTION: 0x00920110 PixelsToTwips<float>
+// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
+// FUNCTION: 0x00920240 GASString::operator=
+// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
+// FUNCTION: 0x00920650 GFxTextDocView::DocumentListener::Editor_OnCharacter
+// FUNCTION: 0x00920730 GFxEditTextCharacter::IsReadOnly
+// FUNCTION: 0x00920A40 GFxEditTextCharacter::HasStyleSheet
+// FUNCTION: 0x009229C0 std::garray_base<GASValue,std::garray<GASValue> >::reserve
+// FUNCTION: 0x00922A50 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::reserve
+// FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
+// FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
+// FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
+// FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
+// FUNCTION: 0x00926260 std::garray_base<GASValue,std::garray<GASValue> >::push_back
+// FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
+// FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
+// FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
+// FUNCTION: 0x0092E1E0 GFxEditTextCharacter::CSSHolderPtr::operator=
+// FUNCTION: 0x00922DC0 std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::ghashset_entry
+// FUNCTION: 0x00924890 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::clear
+// FUNCTION: 0x009248F0 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+// FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+// FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
+
+// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
+// FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
+// FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
+// FUNCTION: 0x0092A680 GFxASCharacter::SetHitTestDisableFlag
+// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
+
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange(SPInt, UPInt, const GFxEditTextCharacter::CSSHolder::UrlZone &);
+// FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
+// FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
+// FUNCTION: 0x00922E00 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::FindNearestRangeIndex
+// FUNCTION: 0x00924770 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::GetIteratorByNearestIndex
+// FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
+// FUNCTION: 0x009254D0 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::operator=
+// FUNCTION: 0x00926580 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::remove
+// FUNCTION: 0x009265F0 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::insert
+// FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
+// FUNCTION: 0x00927730 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
+// FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
+// FUNCTION: 0x00928700 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange
+// FUNCTION: 0x00927C90 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_ref>
+
+// GFxTextKeyMap::AddKeyEntry (GFxTextField_unit.cpp) calls this out of line.
+// FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
+template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
+    UPInt, const GFxTextKeyMap::KeyMapEntry &);
+
+// FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
+// FUNCTION: 0x00927410 GASEnvironment::Drop1
+// FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
+// FUNCTION: 0x0092AB70 GFxTextFilter::operator=
+
+// FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet

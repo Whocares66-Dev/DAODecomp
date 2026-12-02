@@ -227,15 +227,3 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(int stream, int width, int heig
     FUN_009F7100(&CInfo, quality, 1);
     jpeg_start_compress(&CInfo, 1);
 }
-
-// From src/ThirdParty_Scaleform/0x0090B0F0_FUN_0090B0F0.cpp
-// FUNCTION: 0x0090B0F0
-void __fastcall FUN_0090B0F0(int *context)
-{
-    if (context[0])
-    {
-        int *object = (int *)context[0];
-        typedef void(__thiscall * Method)(int *, int);
-        ((Method)(*(int **)object)[2])(object, context[1]);
-    }
-}

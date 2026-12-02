@@ -252,29 +252,6 @@ char GFxMorphCharacterDef::FUN_0095C3E0(float *point, bool shape, GFxCharacter *
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0095D130_FUN_0095D130.cpp
-// FUNCTION: 0x0095D130
-void Block16::FUN_0095D130(Block16 *src)
-{
-    FUN_0095CEE0(src->count);
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        int off = 0;
-        do
-        {
-            int *s = (int *)((char *)src->data + off);
-            int *t = (int *)((char *)data + off);
-            t[0] = s[0];
-            t[1] = s[1];
-            t[2] = s[2];
-            i++;
-            t[3] = s[3];
-            off += 16;
-        } while (i < count);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0095D190_FUN_0095D190.cpp
 // FUNCTION: 0x0095D190
 void Object::FUN_0095D190(float a, float b, int c, int d, int e)
@@ -287,15 +264,6 @@ void Object::FUN_0095D190(float a, float b, int c, int d, int e)
     embedded.FUN_0095CEE0(0);
 }
 
-// From src/ThirdParty_Scaleform/0x0095D1C0_FUN_0095D1C0.cpp
-// FUNCTION: 0x0095D1C0
-void Container::FUN_0095D1C0(const void *source)
-{
-    int count = this->count + 1;
-    FUN_009478A0(count);
-    data[count - 1].FUN_009CEDB0(source);
-}
-
 // From src/ThirdParty_Scaleform/0x0095D1F0_FUN_0095D1F0.cpp
 // FUNCTION: 0x0095D1F0
 Obj *__fastcall FUN_0095D1F0(Obj *self)
@@ -306,20 +274,6 @@ Obj *__fastcall FUN_0095D1F0(Obj *self)
     self->unk20 = 0;
     self->FUN_0095D190(0.0f, 0.0f, 0, 0, 0);
     return self;
-}
-
-// From src/ThirdParty_Scaleform/0x0095DDA0_FUN_0095DDA0.cpp
-// FUNCTION: 0x0095DDA0
-void ResourceRef::Assign(const RefInput &other)
-{
-    vtable = *other.base;
-    RefPayload *source = other.payload;
-    if (source->count == 0 && source->object != 0)
-        source->object->AddRef();
-    if (unk4 == 0 && unk8 != 0)
-        unk8->Release();
-    unk4 = source->count;
-    unk8 = (GFxResource *)source->object;
 }
 
 // From src/ThirdParty_Scaleform/0x0095E300_FUN_0095E300.cpp

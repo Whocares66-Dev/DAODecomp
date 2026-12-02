@@ -35,3 +35,5 @@ void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
     ptag->SetImportIndex(pimport->ImportIndex);
     p->AddInitAction(GFxResourceId(), ptag);
 }
+
+// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>

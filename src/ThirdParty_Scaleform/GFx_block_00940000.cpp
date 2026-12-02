@@ -136,22 +136,6 @@ void Resource::FUN_00943160(int arg)
         GMemory::Free(ptr);
 }
 
-// From src/ThirdParty_Scaleform/0x009431C0_FUN_009431C0.cpp
-// FUNCTION: 0x009431C0
-void ScaleformValue::FUN_009431C0(int value)
-{
-    if (value >= 0)
-    {
-        flags &= 0xffbf;
-        this->value = (unsigned short)value;
-    }
-    else
-    {
-        flags |= 0x40;
-        this->value = (unsigned short)-value;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009431F0_FUN_009431F0.cpp
 // FUNCTION: 0x009431F0
 float __fastcall FUN_009431F0(SumHolder *h)

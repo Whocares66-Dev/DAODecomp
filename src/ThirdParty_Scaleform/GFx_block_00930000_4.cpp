@@ -151,19 +151,6 @@ typedef struct
 } UnkString;
 // Initializes action logging flags and selects the displayed filename.
 
-// From src/ThirdParty_Scaleform/0x00930150_FUN_00930150.cpp
-// FUNCTION: 0x00930150
-void FUN_00930150(State *self)
-{
-    typedef char *(__thiscall * Lookup)(State *, unsigned);
-    double result = cos(((State *)((Lookup)FUN_00983430)(self, 0))->FUN_00983A20(self->unk18));
-    State *state = self->state;
-    if (state->type >= 5)
-        state->FUN_00983360();
-    state->type = 3;
-    *(double *)&state->state = result;
-}
-
 // From src/ThirdParty_Scaleform/0x00931990_FUN_00931990.cpp
 // FUNCTION: 0x00931990
 void FUN_00931990(Holder *self)
@@ -175,11 +162,4 @@ void FUN_00931990(Holder *self)
         v->FUN_00983360();
     v->kind = 3;
     v->value = d;
-}
-
-// From src/ThirdParty_Scaleform/0x009332A0_FUN_009332A0.cpp
-// FUNCTION: 0x009332A0
-void MemberVisitor::FUN_009332A0(int a, int b, unsigned char flags)
-{
-    unk4->unk10.v9(unk8, a, flags | 1);
 }

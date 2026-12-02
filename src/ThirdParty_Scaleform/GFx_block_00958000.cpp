@@ -234,16 +234,3 @@ void Vec::FUN_0095BA50(Wrapper *obj)
 {
     obj->FUN_009D63C0(a, b, c, d);
 }
-
-// From src/ThirdParty_Scaleform/0x0095BAC0_FUN_0095BAC0.cpp
-// FUNCTION: 0x0095BAC0
-void *RefHolder::FUN_0095BAC0(GFxResource *value)
-{
-    if (value)
-        value->AddRef();
-    if (unk0 == 0 && unk4 != 0)
-        ((GFxResource *)unk4)->Release();
-    unk4 = value;
-    unk0 = 0;
-    return this;
-}

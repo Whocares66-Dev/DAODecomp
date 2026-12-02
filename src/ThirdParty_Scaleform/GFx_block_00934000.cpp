@@ -224,19 +224,3 @@ void HashTable::FUN_009364A0(const unsigned *key)
     reinterpret_cast<int &>(entry->x) = -2;
     --table->count;
 }
-
-// From src/ThirdParty_Scaleform/0x00936610_FUN_00936610.cpp
-// FUNCTION: 0x00936610
-void Buffer::FUN_00936610()
-{
-    unsigned *p = data;
-    if (p == 0)
-    {
-        FUN_00936340(8);
-        return;
-    }
-    if (p[0] * 5U > p[1] * 4U + 4U)
-    {
-        FUN_00936340(((volatile unsigned *)p)[1] * 2 + 2);
-    }
-}

@@ -20,3 +20,5 @@ template void TextFormatRanges::Iterator::Remove();
 
 // FUNCTION: 0x0098AFE0 GRangeDataArray<GPtr<GFxTextFormat> >::SetRange
 template void TextFormatRanges::SetRange(SPInt, UPInt, const GPtr<GFxTextFormat> &);
+
+// FUNCTION: 0x00986030 GRangeData<GPtr<GFxTextFormat> >::GRangeData<GPtr<GFxTextFormat> >

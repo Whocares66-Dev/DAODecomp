@@ -167,21 +167,3 @@ void Holder::FUN_00989B00(void *p)
 {
     target->FUN_00989790(val + 1, p);
 }
-
-// From src/ThirdParty_Scaleform/0x0098A030_FUN_0098A030.cpp
-// FUNCTION: 0x0098A030
-int Owner_009898A0::FUN_0098A030(int arg)
-{
-    Target_009898A0 tmp;
-    FUN_009898A0(&tmp, arg);
-    int result = 0;
-    if (tmp.unk20 < tmp.unk1C->unk4)
-    {
-        int value = tmp.FUN_00987770()->unkC;
-        if (value)
-            result = value;
-    }
-    if (tmp.unkC)
-        tmp.unkC->unk8->unk4(tmp.unkC, 0);
-    return result;
-}

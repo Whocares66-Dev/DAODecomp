@@ -209,33 +209,6 @@ struct State32
     State32();
 };
 
-// From src/ThirdParty_Scaleform/0x009300B0_FUN_009300B0.cpp
-// FUNCTION: 0x009300B0
-void FUN_009300B0(State *self)
-{
-    double result = atan(((Value *)self->FUN_00983430(0))->FUN_00983A20(self->index));
-    unsigned char *target = self->target;
-    if (*target >= 5)
-    {
-        ((Value *)target)->FUN_00983360();
-    }
-    *target = 3;
-    *(volatile double *)(target + 4) = result;
-}
-
-// From src/ThirdParty_Scaleform/0x00933270_FUN_00933270.cpp
-// FUNCTION: 0x00933270
-MemberVisitor::MemberVisitor(void *a, void *b)
-{
-    if (b)
-    {
-        void **table = *(void ***)((char *)b + 8);
-        ((void(__thiscall *)(void *))table[0])(b);
-    }
-    unk4 = b;
-    unk8 = a;
-}
-
 // From src/ThirdParty_Scaleform/0x00933510_FUN_00933510.cpp
 // FUNCTION: 0x00933510
 void FUN_00933510(GFxHolder *holder, const char *text, ...)
@@ -263,65 +236,4 @@ void FUN_00933510(GFxHolder *holder, const char *text, ...)
     else if (holder->Forward())
         holder->Forward()->Log(0x21, text, args);
     va_end(args);
-}
-
-// From src/ThirdParty_Scaleform/0x00933B10_FUN_00933B10.cpp
-// FUNCTION: 0x00933B10
-void __fastcall FUN_00933B10(ArrayData *self, void *, volatile unsigned requested)
-{
-    const unsigned packed = self->unk8;
-    unsigned count = requested;
-    unsigned flags = packed >> 30;
-    if (flags)
-    {
-        if ((unsigned char)(flags >> 1) & 1)
-        {
-            if (count < (packed & 0x3fffffff))
-                return;
-        }
-        if ((flags & 1) && !count)
-            return;
-    }
-    self->unk8 = (packed & 0xc0000000) | count;
-    if (!count)
-    {
-        if (self->data)
-            GMemory::Free(self->data);
-        self->data = 0;
-    }
-    else if (self->data)
-    {
-        self->data = GMemory::Realloc(self->data, count * 8);
-    }
-    else
-    {
-        unsigned size = count * 8;
-        self->data = GMemory::Alloc(size);
-        memset(self->data, 0, size);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00933D40_FUN_00933D40.cpp
-// FUNCTION: 0x00933D40
-FUN_00933D40_T *FUN_00933D40_T::FUN_00933D40(const int *src)
-{
-    unk0 = src[0];
-    unk4 = (RefCounted *)src[1];
-    ++unk4->refs;
-    ((FUN_00980E00_T *)&unk8)->FUN_00980E00(src + 2, 0);
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x00933D90_FUN_00933D90.cpp
-// FUNCTION: 0x00933D90
-char *FUN_00933D90_Context::FUN_00933D90(unsigned int index)
-{
-    char *result = 0;
-    unsigned int limit = ((unk08 - unk0C) >> 4) + (unk1C - 1) * 32;
-    if (index <= limit)
-    {
-        unsigned int offset = limit - index;
-        result = unk18[offset >> 5] + (offset & 31) * 16;
-    }
-    return result;
 }

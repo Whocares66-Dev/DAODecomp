@@ -71,3 +71,5 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
     pgc->FlashExternalPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_ExternalInterface), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning

@@ -257,17 +257,6 @@ bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
     return true;
 }
 
-// From src/ThirdParty_Scaleform/0x0094F160_FUN_0094F160.cpp
-// FUNCTION: 0x0094F160
-CopyRecord &CopyRecord::operator=(const CopyRecord &other)
-{
-    first = other.first;
-    second = other.second;
-    ++second->refs;
-    third = other.third;
-    return *this;
-}
-
 // From src/ThirdParty_Scaleform/0x0094F180_FUN_0094F180.cpp
 // FUNCTION: 0x0094F180
 void FUN_0094F180(Object **a, Object **b)

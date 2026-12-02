@@ -38,7 +38,8 @@ class GFxDisasm
     {
         va_list argListVar;
         va_start(argListVar, fmtArg);
-        pLog->LogMessageVarg(MsgType, fmtArg, argListVar);
+        if (pLog) // 0x0092FCD0 tests it
+            pLog->LogMessageVarg(MsgType, fmtArg, argListVar);
         va_end(argListVar);
     }
 

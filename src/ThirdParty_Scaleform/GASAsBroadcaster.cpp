@@ -156,3 +156,5 @@ GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
 {
     commonInit(env);
 }
+
+// FUNCTION: 0x009A4940 std::garray<GASAsBroadcaster::ListenerObject>::resize_impl

@@ -120,21 +120,6 @@ void __fastcall FUN_009B69D0(ArrayStorage *self, void *, int index, int count)
         a->Data[index + i] = 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009B6DE0_FUN_009B6DE0.cpp
-// FUNCTION: 0x009B6DE0
-void FUN_009B6DE0::Set(RefObj **value)
-{
-    unsigned newSize = size + 1;
-    FUN_00934A90(newSize);
-    RefObj **slot = data + newSize - 1;
-    RefObj *incoming = *value;
-    ++incoming->refs;
-    RefObj *old = *slot;
-    if (--old->refs == 0)
-        old->FUN_009802B0();
-    *slot = incoming;
-}
-
 // From src/ThirdParty_Scaleform/0x009B7C30_FUN_009B7C30.cpp
 // FUNCTION: 0x009B7C30
 void FUN_009B7C30(Array *a, Context context, int end)

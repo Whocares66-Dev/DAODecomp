@@ -12,3 +12,9 @@ GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
     pgc->FUN_00928B10(&sc, ctor.GetObjectPtr());
     return ctor;
 }
+
+// FUNCTION: 0x00929B40
+GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFieldObject(penv);
+}

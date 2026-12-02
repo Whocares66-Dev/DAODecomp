@@ -136,3 +136,5 @@ GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieR
 
     return keyObjVar;
 }
+
+// FUNCTION: 0x00935740 std::garray_base<GWeakPtr<GRefCountBaseImpl>,std::garray<GWeakPtr<GRefCountBaseImpl> > >::operator=

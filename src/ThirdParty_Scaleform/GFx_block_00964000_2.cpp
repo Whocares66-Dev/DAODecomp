@@ -283,28 +283,3 @@ void FUN_00965C20(ScaleformArgs *args)
         target->unk0 = 0;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00966170_FUN_00966170.cpp
-// FUNCTION: 0x00966170
-void *Data::FUN_00966170(const void *source)
-{
-    const Data *src = (const Data *)source;
-    Data *self = this;
-    self->unk0 = src->unk0;
-    self->unk20 = src->unk20;
-    self->unk24 = src->unk24;
-    self->unk28 = src->unk28;
-    self->unk2c = src->unk2c;
-    self->unk30 = src->unk30;
-    self->unk34 = src->unk34;
-    self->unk38 = src->unk38;
-    self->unk3c = src->unk3c;
-    self->unk40 = src->unk40;
-    self->unk44 = src->unk44;
-    self->unk48 = src->unk48;
-    self->unk4a = src->unk4a;
-    self->unk4b = src->unk4b;
-    retain(src->unk4c);
-    self->unk4c = src->unk4c;
-    return self;
-}

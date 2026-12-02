@@ -34,43 +34,6 @@ class FUN_00986080_Class
     unsigned unk8;
     void FUN_00986080(unsigned);
 };
-// Resizes the allocation in units of 0x68 bytes, subject to its flags.
-// From src/ThirdParty_Scaleform/0x00986080_FUN_00986080.cpp
-// FUNCTION: 0x00986080
-void FUN_00986080_Class::FUN_00986080(unsigned count)
-{
-    unsigned n = count;
-    unsigned flags = unk8 >> 30;
-    if (flags)
-    {
-        if (((unsigned char)(flags >> 1) & 1) != 0)
-        {
-            if (n < (unk8 & 0x3fffffff))
-                return;
-        }
-        if (flags & 1)
-        {
-            if (!n)
-                return;
-        }
-    }
-    unk8 = (unk8 & 0xc0000000) | n;
-    if (!n)
-    {
-        if (data)
-            GMemory::Free(data);
-        data = 0;
-        return;
-    }
-    n *= 0x68;
-    if (data)
-        data = GMemory::Realloc(data, n);
-    else
-    {
-        data = GMemory::Alloc(n);
-        memset(data, 0, count * 0x68);
-    }
-}
 
 struct Buffer;
 struct Ref;
@@ -155,28 +118,3 @@ struct FUN_009876B0
 
     FUN_009876B0(IndexRange *r, Buffer *source, int value);
 };
-
-// Positions a text cursor at the start of the containing range or just past the
-// preceding range.
-// From src/ThirdParty_Scaleform/0x009876B0_FUN_009876B0.cpp
-// FUNCTION: 0x009876B0
-FUN_009876B0::FUN_009876B0(IndexRange *r, Buffer *source, int value)
-    : range(r), result(r->FUN_00986DF0(value)), buffer(source), offset(0)
-{
-    if (result.Valid())
-    {
-        if (!(*result).Contains(value))
-        {
-            if (value > (*result).start)
-            {
-                offset = (*result).start;
-                offset += (*result).count;
-                result.Next();
-            }
-        }
-        else
-        {
-            offset = (*result).start;
-        }
-    }
-}

@@ -185,14 +185,6 @@ void __stdcall FUN_00944330(Loader *loader, int *arg)
         def->Release();
 }
 
-// From src/ThirdParty_Scaleform/0x00944410_FUN_00944410.cpp
-// FUNCTION: 0x00944410
-GFxStandIn *GFxStandIn::FUN_00944410()
-{
-    matrix.SetIdentity();
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x00944420_FUN_00944420.cpp
 // FUNCTION: 0x00944420
 int __fastcall FUN_00944420(const char *value)

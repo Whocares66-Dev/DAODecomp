@@ -275,25 +275,6 @@ typedef struct
 } Unnamed;
 // Decodes a packed set of signed values.
 
-// From src/ThirdParty_Scaleform/0x0095CEE0_FUN_0095CEE0.cpp
-// FUNCTION: 0x0095CEE0
-void GFxArrayData::FUN_0095CEE0(unsigned n)
-{
-    unsigned old = size;
-    unsigned count = capacity & 0x3fffffff;
-    size = n;
-    if (!n)
-        ClearCapacity();
-    else if (n > count || n <= count / 2)
-        FUN_009229C0(n + n / 4);
-    for (unsigned i = old; i < n; ++i)
-    {
-        Math::VectorUA4f *p = data + i;
-        if (p)
-            reinterpret_cast<GFxZeroQuad *>(p)->GFxZeroQuad::GFxZeroQuad();
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0095E110_FUN_0095E110.cpp
 // FUNCTION: 0x0095E110
 void FUN_0095F310_Data::FUN_0095E110()
@@ -314,52 +295,6 @@ void FUN_0095F310_Data::FUN_0095E110()
         }
         edgesLeft >>= 1;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0095E830_FUN_0095E830.cpp
-// FUNCTION: 0x0095E830
-void __fastcall FUN_0095E830(FontState *self, void *, char *log)
-{
-    if (self->font && !self->unk28 && !self->unk2A)
-    {
-        char upper[] = "HEFTUVWXZ";
-        char lower[] = "zxvwy";
-        char *p = upper;
-        while (*p)
-        {
-            unsigned short a = self->FUN_0095E7D0((unsigned char)*p);
-            if (a)
-            {
-                p = lower;
-                while (*p)
-                {
-                    unsigned short b = self->FUN_0095E7D0((unsigned char)*p);
-                    if (b)
-                    {
-                        self->unk2A = a;
-                        self->unk28 = b;
-                        return;
-                    }
-                    ++p;
-                }
-                break;
-            }
-            ++p;
-        }
-    }
-    if (log)
-    {
-        Font *font = self->font;
-        const char *italic = (font->flagsByte & 1) ? " Italic" : "";
-        const char *bold = ((unsigned char)(font->flags >> 1) & 1) ? " Bold" : "";
-
-        FUN_00917490(log + 0x14,
-                     "Warning: Font '%s%s%s': No hinting chars (any of 'HEFTUVWXZ' "
-                     "and 'zxvwy'). Auto-Hinting is disabled\n",
-                     ((const char *(__thiscall *)(Font *))font->vtable[14])(font), bold, italic);
-    }
-    self->unk2A = -1;
-    self->unk28 = -1;
 }
 
 // From src/ThirdParty_Scaleform/0x0095EC40_FUN_0095EC40.cpp
@@ -386,85 +321,4 @@ int __fastcall FUN_0095EC40(int *self, void *, unsigned short key)
         } while (low <= high);
     }
     return -1;
-}
-
-// From src/ThirdParty_Scaleform/0x0095EFC0_FUN_0095EFC0.cpp
-// FUNCTION: 0x0095EFC0
-void FUN_0095EFC0(Array *a, int unused, int end)
-{
-    int stack[80];
-    if (!end)
-        end = a->size;
-    if (end >= 2)
-    {
-        int *top = stack;
-        int start = 0;
-        int left, right;
-        do
-        {
-            if (end - start > 9)
-            {
-                int mid = (end - start) / 2 + start;
-                Swap((*a)[start], (*a)[mid]);
-                right = end - 1;
-                left = start + 1;
-                if ((*a)[right].key < (*a)[left].key)
-                    Swap((*a)[right], (*a)[left]);
-                if ((*a)[start].key < (*a)[left].key)
-                    Swap((*a)[start], (*a)[left]);
-                if ((*a)[right].key < (*a)[start].key)
-                    Swap((*a)[right], (*a)[start]);
-                for (;;)
-                {
-                    do
-                    {
-                        ++left;
-                    } while ((*a)[left].key < (*a)[start].key);
-                    do
-                    {
-                        --right;
-                    } while ((*a)[start].key < (*a)[right].key);
-                    if (left > right)
-                        break;
-                    Swap((*a)[left], (*a)[right]);
-                }
-                Swap((*a)[start], (*a)[right]);
-                if (right - start > end - left)
-                {
-                    top[0] = start;
-                    top[1] = right;
-                    start = left;
-                }
-                else
-                {
-                    top[0] = left;
-                    top[1] = end;
-                    end = right;
-                }
-                top += 2;
-                continue;
-            }
-            left = start + 1;
-            right = start;
-            for (; left < end; right = left, ++left)
-            {
-                Entry *data = a->data;
-                Entry *p = data + right;
-                while (p[1].key < p[0].key)
-                {
-                    Swap(p[1], p[0]);
-                    if (right == start)
-                        break;
-                    --right;
-                    data = a->data;
-                    p = data + right;
-                }
-            }
-            if (top <= stack)
-                break;
-            top -= 2;
-            end = top[1];
-            start = top[0];
-        } while (true);
-    }
 }

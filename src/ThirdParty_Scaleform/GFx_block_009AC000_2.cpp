@@ -272,30 +272,6 @@ void Object::FUN_009AE860()
     *slot = 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009AE9F0_FUN_009AE9F0.cpp
-// FUNCTION: 0x009AE9F0
-Item **__fastcall FUN_00966F30(Context *self, void *, Item **out)
-{
-    if (self->unk34 && !self->unk30->unk4)
-    {
-        Ref *ptr = self->unk30;
-        if (ptr && --ptr->count == 0)
-            GMemory::Free(ptr);
-        self->unk30 = 0;
-        self->unk34 = 0;
-    }
-    Item *item = self->unk34;
-    if (item)
-    {
-        item->unk8->first(item);
-        item->unk8->first(item);
-    }
-    *out = item;
-    if (item)
-        item->unk8->second(item, 0);
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x009AEBF0_FUN_009AEBF0.cpp
 // FUNCTION: 0x009AEBF0
 void _anon_2DF6E4B4::StatusWindowLoader::FUN_009AEBF0(int unused, GInput *input)
@@ -322,40 +298,4 @@ void _anon_2DF6E4B4::StatusWindowLoader::FUN_009AEBF0(int unused, GInput *input)
         v.number = 2.0;
         (*iface)->f2c("_global.gfx_ime_status_window_state", &v, 1);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x009AF3F0_FUN_009AF3F0.cpp
-// FUNCTION: 0x009AF3F0
-int FUN_009AF3F0(Array *a, int *key)
-{
-    int first = 0;
-    int count = a->count;
-    if (count > 0)
-    {
-        int value = *key;
-        Entry **entries = a->entries;
-        do
-        {
-            int half = count >> 1;
-            int mid = first + half;
-            if (Compare(entries[mid], value) < 0)
-            {
-                first = mid + 1;
-                count -= half + 1;
-            }
-            else
-                count = half;
-        } while (count > 0);
-    }
-    return first;
-}
-
-// From src/ThirdParty_Scaleform/0x009AF850_FUN_009AF850.cpp
-// FUNCTION: 0x009AF850
-int FUN_009AF850(Obj *p, int b, int c)
-{
-    int r = FUN_009AF480((int)p, b, c);
-    if (r == p->unk4)
-        return r + (~0);
-    return r;
 }

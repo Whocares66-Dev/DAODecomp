@@ -2467,3 +2467,25 @@ void GTessellator::Monotonize(const GCompoundShape &shapeArg, int addStyleArg)
 }
 
 #endif
+
+// FUNCTION: 0x009D7930 GPodBVector<GTessellator::PendingEndType,6>::allocateBlock
+// FUNCTION: 0x009D79A0 GPodBVector<unsigned int,10>::allocateBlock
+// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
+// FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
+// FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle
+// FUNCTION: 0x009E38B0 GAlg::UpperBound<GPodVector<GTessellator::MonoChainType *>,GTessellator::MonoChainType *,bool (__cdecl*)(GTessellator::MonoChainType const *,GTessellator::MonoChainType const *)>
+// FUNCTION: 0x009E3BF0 GAlg::SwapElements<GTessellator::MonotoneType>
+// FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
+// FUNCTION: 0x009E49F0 GPodVector<GTessellator::ScanChainType>::operator=
+// FUNCTION: 0x009E4A80 GPodBVector<GTessellator::MonoChainType,6>::allocateBlock
+// FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
+// FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
+// FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
+// FUNCTION: 0x009E4ED0 GAlg::QuickSort<GPodBVector<unsigned int,10>,GTessellator::CmpScanbeams>
+// FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
+// FUNCTION: 0x009E5E50 GPodBVector<GPointType,10>::add
+// FUNCTION: 0x009E5E90 GPodBVector<GTessellator::BaseLineType,4>::add
+// FUNCTION: 0x009E5ED0 GPodBVector<GTessellator::PendingEndType,6>::add
+// FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
+// FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
+// FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
