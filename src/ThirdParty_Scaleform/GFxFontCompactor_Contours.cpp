@@ -182,6 +182,12 @@ void GFxFontCompactor::QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay)
     TmpContours.last().DataSize += 2;
 }
 
+// The contour and glyph key hashes have the same layout; the linker keeps
+// one add for both.
+// FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
+template void GFxFontCompactor::ContourHashType::add<GFxFontCompactor::ContourKeyType>(
+    const GFxFontCompactor::ContourKeyType &, size_t);
+
 // FUNCTION: 0x009DA7E0
 void GFxFontCompactor::EndGlyph(bool mergeContours)
 {
