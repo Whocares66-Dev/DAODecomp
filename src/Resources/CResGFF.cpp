@@ -16,6 +16,25 @@ void operator delete(void *p) throw();
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
+// One 12-byte record of the structs table or the fields table.
+struct CResGFFEntry
+{
+    unsigned int type;
+    int a;
+    int b;
+};
+
+// A word in one of the GFF's byte-addressed blocks (the list indices, the field indices).
+static __forceinline unsigned int *BlockWord(int *block, unsigned int byteOffset)
+{
+    return (unsigned int *)((char *)block + byteOffset);
+}
+
+static __forceinline CResGFFEntry *EntryAtByte(int *table, unsigned int byteOffset)
+{
+    return (CResGFFEntry *)((char *)table + byteOffset);
+}
+
 __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {
     if (handle)
@@ -258,9 +277,9 @@ unsigned int CResGFF::AddStruct(unsigned int type)
         }
         header[3] = count + 1;
         unsigned int off = count * 12;
-        *(unsigned int *)((char *)structs + off) = type;
-        *(int *)((char *)structs + off + 4) = -1;
-        *(int *)((char *)structs + off + 8) = 0;
+        EntryAtByte(structs, off)->type = type;
+        EntryAtByte(structs, off)->a = -1;
+        EntryAtByte(structs, off)->b = 0;
         return count;
     }
     return 0xffffffff;
@@ -429,7 +448,7 @@ unsigned int CResGFF::GetStructFieldCount(void *structEntry)
     {
         return 0xffffffff;
     }
-    return *(unsigned int *)((char *)structEntry + 8);
+    return ((CResGFFEntry *)structEntry)->b;
 }
 
 // From src/Resources/0x00A369A0_CResGFF_GetStructField.cpp
@@ -449,7 +468,7 @@ void *CResGFF::GetStructField(void *structRef, unsigned int index)
                 int *tbl = fieldIndices;
                 if (tbl != 0 && off + 4 <= (unsigned int)header[0xb])
                 {
-                    unsigned int idx = *(unsigned int *)((char *)tbl + off);
+                    unsigned int idx = *BlockWord(tbl, off);
                     if (header != 0 && idx < (unsigned int)header[5])
                     {
                         return (char *)base + idx * 12;
@@ -499,7 +518,7 @@ void *CResGFF::GetStructField(unsigned int *structHandle, unsigned int index)
         int *p = header;
         if ((unsigned int)(entry[1] + 4 + index * 4) <= (unsigned int)p[0xb])
         {
-            unsigned int v = *(unsigned int *)((char *)fieldIndices + index * 4 + entry[1]);
+            unsigned int v = *BlockWord(fieldIndices, index * 4 + entry[1]);
             if (header != 0 && v < (unsigned int)header[5])
             {
                 return (char *)base + v * 12;
@@ -530,7 +549,7 @@ unsigned int CResGFF::FindFieldIndex(unsigned int *structHandle, char *label)
         {
             return 0xffffffff;
         }
-        unsigned int fi = *(unsigned int *)((char *)field + 4);
+        unsigned int fi = ((CResGFFEntry *)field)->a;
         if (fi >= (unsigned int)header[7])
         {
             return 0xffffffff;
@@ -602,10 +621,10 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     entry[2] = ebx + 1;
     int lbl = AddLabel(label);
     unsigned int off = count * 12;
-    *(int *)((char *)fields + off + 4) = lbl;
-    *(unsigned int *)((char *)fields + off) = type;
-    *(int *)((char *)fields + off + 8) = -1;
-    return (char *)fields + off;
+    EntryAtByte(fields, off)->a = lbl;
+    EntryAtByte(fields, off)->type = type;
+    EntryAtByte(fields, off)->b = -1;
+    return EntryAtByte(fields, off);
 }
 
 // From src/Resources/0x00A36CB0_CResGFF_GetFieldType.cpp
@@ -950,13 +969,13 @@ int CResGFF::AddList(void *outListRef, void *structRef, char *label)
         unsigned int *puVar2 = 0;
         if (p != 0)
         {
-            puVar2 = (unsigned int *)AllocListIndices(*(int *)((char *)p + 8), 0, 4);
+            puVar2 = (unsigned int *)AllocListIndices(((CResGFFEntry *)p)->b, 0, 4);
         }
         if (puVar2 == 0)
         {
             return 0;
         }
-        *(int *)((char *)p + 8) = (int)puVar2 - (int)listIndices;
+        ((CResGFFEntry *)p)->b = (int)puVar2 - (int)listIndices;
         *puVar2 = 0;
         *(unsigned int *)outListRef = *(unsigned int *)structRef;
         strncpy((char *)outListRef + 4, label, 0x10);
@@ -1062,7 +1081,7 @@ int CResGFF::WriteFieldBYTE(void *structRef, unsigned char value, char *label)
                 return 0;
             }
         }
-        *(unsigned int *)((char *)f + 8) = value;
+        ((CResGFFEntry *)f)->b = value;
         return 1;
     }
     return 0;
@@ -1121,7 +1140,7 @@ int CResGFF::WriteFieldDWORD(void *structRef, unsigned int value, const char *la
         }
         if (p != 0)
         {
-            *(unsigned int *)((char *)p + 8) = value;
+            ((CResGFFEntry *)p)->b = value;
             return 1;
         }
     }
@@ -1181,7 +1200,7 @@ int CResGFF::WriteFieldFLOAT(void *structRef, float value, const char *label)
         }
         if (p != 0)
         {
-            *(int *)((char *)p + 8) = *(int *)&value;
+            ((CResGFFEntry *)p)->b = *(int *)&value;
             return 1;
         }
     }
