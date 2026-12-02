@@ -382,6 +382,17 @@ struct CursorPeek : std::list<ECBase::ECString>::iterator
         return _Ptr;
     }
 };
+struct ListPeek : std::list<ECBase::ECString>
+{
+    static ECBase::ECString &ValueOf(void *node)
+    {
+        return ((_Nodeptr)node)->_Myval;
+    }
+    static void *Head(const std::list<ECBase::ECString> *list)
+    {
+        return ((const ListPeek *)list)->_Myhead;
+    }
+};
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
 static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
@@ -394,9 +405,9 @@ static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECSt
         if (!container)
             _invalid_parameter_noinfo();
         void *node = iter.Node();
-        if (node == *(void *const *)((const char *)container + 4))
+        if (node == ListPeek::Head(container))
             _invalid_parameter_noinfo();
-        return *(ECBase::ECString *)((char *)node + 8);
+        return ListPeek::ValueOf(node);
     }
     return list->unkC;
 }

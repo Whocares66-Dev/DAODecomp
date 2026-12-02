@@ -287,7 +287,7 @@ void *Resources::FindFast(void *out, void *name)
 {
     volatile int slot = 0;
     void *result = 0;
-    if (*(int *)((char *)name + 0x14) != 0)
+    if (((ECBase::ECString *)name)->size() != 0)
     {
         int type = DAT_00AF0464;
         ECResMan::ResMan *mgr = ECResMan::Manager(name, type, 0, 1);

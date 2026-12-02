@@ -109,14 +109,7 @@ void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
     unsigned int buf[4];
     void *field = ((TemplateView *)GetTemplateView(buf))->FindFieldById(fieldId);
     void *s;
-    if (*(unsigned int *)((char *)text + 0x18) >= 8)
-    {
-        s = *(void **)((char *)text + 4);
-    }
-    else
-    {
-        s = (char *)text + 4;
-    }
+    s = (void *)((ECBase::ECString *)text)->c_str();
     if (field)
     {
         unsigned int off = file->AddString(&s);
@@ -268,7 +261,7 @@ void *Gff4::FlatRef::GetDataPtr()
 // FUNCTION: 0x00A2AA10
 void *Gff4::FlatRef::GetFieldPtr(void *field)
 {
-    int off = *(int *)((char *)field + 8);
+    int off = ((Field *)field)->unk08;
     return (char *)GetDataPtr() + off;
 }
 
@@ -278,7 +271,7 @@ void Gff4::FlatRef::SetOffsetField(void *field, unsigned int value)
 {
     if (field)
     {
-        unsigned int flags = *(unsigned int *)((char *)field + 4);
+        unsigned int flags = ((Field *)field)->typeWord;
         bool a = ((flags >> 0x1d) & 1) != 0;
         if (!a)
         {

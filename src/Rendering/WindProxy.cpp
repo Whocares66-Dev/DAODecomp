@@ -1,10 +1,5 @@
 #include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
-
-class Vector3
-{
-  public:
-    static bool NotEquals(const void *a, const void *b);
-};
+#include "Math/Vector3.h"
 
 // From
 // src/Rendering/0x0052D0E0_GraphicsStructures_SpeedTreeWorld_WindProxy_UpdateWind.cpp
@@ -37,7 +32,7 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
 // FUNCTION: 0x0052E680
 void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 {
-    if (Vector3::NotEquals(pos, &position[0]))
+    if (Vector3::NotEquals((const Vector3 *)pos, (const Vector3 *)&position[0]))
     {
         wind = world->GetWindByFraction(pos, fraction);
         *(__m128 *)&position[0] = *(__m128 *)pos;

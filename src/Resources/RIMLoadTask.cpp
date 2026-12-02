@@ -1,18 +1,6 @@
 #include "ECResMan/RIMLoadTask.h"
 
-namespace ECResMan
-{
-class ResMan
-{
-  public:
-    void FinishRimLoad(void *source, int a, int b);
-};
-} // namespace ECResMan
-
-namespace ECResMan
-{
-ResMan *Manager();
-}
+#include "ECResMan/ResMan.h"
 
 // From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
 // FUNCTION: 0x004C5400
