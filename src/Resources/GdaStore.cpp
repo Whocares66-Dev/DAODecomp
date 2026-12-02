@@ -99,6 +99,14 @@ C2DASource *GdaStore::FindTable(unsigned int tableId)
     return tableSlots[row];
 }
 
+template <> TableMap::Tree::iterator TableMap::Tree::_Mybase::find(const unsigned int &);
+
+// FUNCTION: 0x004DF700
+template <> bool TableMap::Contains(const unsigned int &key)
+{
+    return entries.find(key) != entries.end();
+}
+
 // FUNCTION: 0x004DF870
 int GdaStore::DeleteNamedTables()
 {

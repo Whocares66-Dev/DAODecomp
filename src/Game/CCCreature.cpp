@@ -1,3 +1,4 @@
+#include "ECBase/ECStringHashParams.h"
 #include "Gff4/FieldIds.h"
 #include "Math/Vector3f.h"
 #define NOMINMAX
@@ -415,8 +416,8 @@ __forceinline float TiltAbs(float v)
 
 template <> bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
-template <>
-std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::insert(
+// FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
+template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::insert(
     const CCCreature::SoundSetMap::value_type &);
 
 template <> void std::vector<unsigned int>::_Tidy();

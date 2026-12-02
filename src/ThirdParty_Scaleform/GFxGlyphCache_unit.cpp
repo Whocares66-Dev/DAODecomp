@@ -618,6 +618,12 @@ void GFxGlyphSlotQueue::CleanUpFont(const GFxFontResource *fontArg)
     }
 }
 
+// FUNCTION: 0x009E0150
+void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource *fontArg)
+{
+    SlotQueue.CleanUpFont(fontArg);
+}
+
 // FUNCTION: 0x009DEF50
 void GFxGlyphRasterCache::RemoveAll()
 {

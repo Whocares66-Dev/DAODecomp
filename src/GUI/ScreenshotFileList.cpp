@@ -7,3 +7,8 @@ template <unsigned int Count> static void InstantiateScreenshotFileLists()
 }
 
 template void InstantiateScreenshotFileLists<5>();
+
+// Folded with ECList<DirectoryEntry>'s constructor (0x00408280).
+ScreenshotFileList::ScreenshotFileList(ScreenshotFileEntry fallbackEntry) : fallback(fallbackEntry)
+{
+}

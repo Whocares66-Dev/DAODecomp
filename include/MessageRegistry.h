@@ -25,9 +25,8 @@ class MessageRegistry
 
   private:
     class Rows;
-    // The registry owns a VC8 vector here. Keep its implementation header
-    // private so clients of Register need only the messaging declarations.
-    __declspec(align(4)) unsigned char rowStorage[16];
+    // One slot vector per message class id.
+    std::vector<std::vector<RegistryHandler *> > rowVector;
     Rows &rows();
     MessageRegistry(const MessageRegistry &);
     MessageRegistry &operator=(const MessageRegistry &);

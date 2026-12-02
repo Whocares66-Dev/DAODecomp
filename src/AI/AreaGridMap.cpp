@@ -51,6 +51,18 @@ int Pathfinding::AreaGridMap::Find(int key)
     return (int)FindValue(key);
 }
 
+// FUNCTION: 0x00A486B0
+void Pathfinding::AreaGridMap::FUN_00A486B0(int *key)
+{
+    Tree::iterator it;
+    it = entries.find(*key);
+    if (it != entries.end())
+    {
+        delete it->second;
+        entries.erase(it);
+    }
+}
+
 // FUNCTION: 0x00A48730
 bool Pathfinding::AreaGridMap::RemoveAreaGrid(int key)
 {

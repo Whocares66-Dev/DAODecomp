@@ -5063,3 +5063,9 @@ template void std::vector<Online::DatedRecord>::_Tidy();
 template void std::vector<OnlineRec84>::clear();
 // FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
 template void std::vector<Online::DatedRecord>::clear();
+
+// NONMATCHING: 4 bytes differ; the copy of the fallback string pushes its source address before loading the destination into ecx (exe: lea ecx first)
+// FUNCTION: 0x00482350
+template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : unkC(fallback)
+{
+}

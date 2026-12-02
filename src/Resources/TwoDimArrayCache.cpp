@@ -15,8 +15,10 @@ template <> void list<EntryPtr>::push_back(const EntryPtr &value);  // 0x00698C3
 } // namespace std
 namespace stdext
 {
-template <> std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value); // 0x004E0050
-template <> EntryHash::size_type EntryHash::erase(const unsigned int &key);                             // 0x004E07B0
+// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,unsigned int>::insert
+template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value);
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,unsigned int>::erase
+template __declspec(noinline) EntryHash::size_type EntryHash::erase(const unsigned int &key);
 } // namespace stdext
 
 void TwoDimArrayCache::Entry::Reset()

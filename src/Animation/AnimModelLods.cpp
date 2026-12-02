@@ -299,6 +299,20 @@ static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollect
         QueueModel(owner, owner.currentModel);
 }
 
+// FUNCTION: 0x00A67CF0
+void AnimModelLods::FUN_00A67CF0(unsigned int level)
+{
+    ModelMap::Iterator found = mapB.TryFind(reinterpret_cast<const int &>(level));
+    if (found.valid == true)
+    {
+        Queue(found.it->second);
+        mapB.entries.erase(found.it);
+        ILodRecycler *recycler = ILodRecycler::s_instance;
+        if (recycler && currentModel)
+            recycler->ReleaseObject(level, currentModel->slot15());
+    }
+}
+
 // FUNCTION: 0x00A67D80
 void AnimModelLods::ReleaseCurrentModel(bool recycle)
 {

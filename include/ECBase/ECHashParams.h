@@ -24,6 +24,30 @@ template <class K> class ECHashParams : public stdext::hash_compare<K>
     }
 };
 
+// An unsigned key hashes to itself and orders as the signed value.
+template <> class ECHashParams<unsigned int> : public stdext::hash_compare<unsigned int>
+{
+  public:
+    ECHashParams()
+    {
+    }
+    ECHashParams(const ECHashParams &)
+    {
+    }
+    ECHashParams &operator=(const ECHashParams &)
+    {
+        return *this;
+    }
+    size_t operator()(const unsigned int &key) const
+    {
+        return key;
+    }
+    bool operator()(const unsigned int &left, const unsigned int &right) const
+    {
+        return (int)left < (int)right;
+    }
+};
+
 template <> class ECHashParams<const wchar_t *> : public stdext::hash_compare<const wchar_t *>
 {
   public:

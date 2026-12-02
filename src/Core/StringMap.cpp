@@ -1,6 +1,13 @@
 #include "StringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECHashMap.h"
+#include "ECBase/ECStringHashParams.h"
+
+template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+{
+    return ECBase::ECHashParams<ECBase::ECString>()(key);
+}
+
 #include "ECBase/ECDynArray.h"
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Morph.h"
@@ -28,9 +35,12 @@ template __declspec(noinline) stdext::_Hash<UIntStringMapTraits>::_Hash(const UI
 template __declspec(noinline) stdext::_Hash<ResourceSourceMapTraits>::_Hash(
     const ResourceSourceMap::Map::key_compare &, const ResourceSourceMap::Map::allocator_type &);
 
-template <> UIntStringMap::Cursor UIntStringMap::Map::_Mybase::insert(const UIntStringMap::Map::value_type &);
-template <>
-MorphParameterMap::Cursor MorphParameterMap::Map::_Mybase::insert(const MorphParameterMap::Map::value_type &);
+// FUNCTION: 0x004C6A50 stdext::_Hash<ECString,unsigned int>::insert
+template __declspec(noinline) UIntStringMap::Cursor UIntStringMap::Map::_Mybase::insert(
+    const UIntStringMap::Map::value_type &);
+// FUNCTION: 0x0056E2F0 stdext::_Hash<ECString,ECDynArray<VectorUA4f>>::insert
+template __declspec(noinline) MorphParameterMap::Cursor MorphParameterMap::Map::_Mybase::insert(
+    const MorphParameterMap::Map::value_type &);
 template <>
 std::pair<const ECBase::ECString, MorphParameterArray>::pair(const ECBase::ECString &, const MorphParameterArray &);
 template <> void std::vector<Math::VectorUA4f>::_Tidy() throw();

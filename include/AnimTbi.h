@@ -20,7 +20,7 @@ class AnimTbi
         __forceinline BlendKey(const wchar_t *from, const wchar_t *to) : fromClip(from), toClip(to)
         {
         }
-        int operator<(const BlendKey &other) const; // 0x00A68FF0
+        bool operator<(const BlendKey &other) const; // 0x00A68FF0
     };
 
     typedef std::map<BlendKey, void *> BlendMap;

@@ -47,3 +47,9 @@ GFxCharacter *GFxShapeCharacterDef::CreateCharacterInstance(GFxASCharacter *pare
 {
     return new GFxGenericCharacter(this, parent, id);
 }
+
+// FUNCTION: 0x0094D0A0
+void GFxShapeCharacterDef::SetToImage(GFxImageResource *image, bool bilinear)
+{
+    shape.SetToImage(image, bilinear);
+}

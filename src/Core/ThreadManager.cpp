@@ -306,3 +306,13 @@ bool Multithreading::ThreadManager::StopWorkerThreads()
     threads.DeleteAllVirtual(0);
     return result;
 }
+
+// FUNCTION: 0x004BDCF0
+Multithreading::TaskQueue::~TaskQueue()
+{
+}
+
+// FUNCTION: 0x004BDE40
+Multithreading::TaskQueue::TaskQueue() : mutex(true, 8), sem(0, 0x7fffffff)
+{
+}

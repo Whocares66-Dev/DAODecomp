@@ -330,3 +330,10 @@ bool ECFileAccess::Aliases::Add(void *name, void *path)
 done:
     return result;
 }
+
+// ECList's constructor for the directory-entry list: the head node, the
+// fallback entry, the size
+// FUNCTION: 0x00408280
+template <> ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : unkC(fallback)
+{
+}
