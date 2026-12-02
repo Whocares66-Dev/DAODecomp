@@ -33,3 +33,12 @@ GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
     return ActiveEntity;
 }
+
+// FUNCTION: 0x00952150
+void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
+{
+    PrevTopmostEntity = TopmostEntity;
+    unk2C_1 = unk2C_0;
+    TopmostEntity = pent;
+    unk2C_0 = (pent == 0);
+}
