@@ -32,13 +32,6 @@ void RotatePaperdollRightMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607A90_RotatePaperdollRightMessage_Create.cpp
-// FUNCTION: 0x00607A90
-void *RotatePaperdollRightMessage::Create()
-{
-    return new RotatePaperdollRightMessage();
-}
-
 // From src/Messaging/0x0060A3E0_RotatePaperdollRightMessage_Clone.cpp
 // FUNCTION: 0x0060A3E0
 void *RotatePaperdollRightMessage::Clone()

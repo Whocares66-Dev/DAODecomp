@@ -46,14 +46,6 @@ void DetachRuneFromItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607CB0_DetachRuneFromItemMessage_Create.cpp
-// FUNCTION: 0x00607CB0
-void *DetachRuneFromItemMessage::Create()
-{
-    DetachRuneFromItemMessage *p = new DetachRuneFromItemMessage();
-    return p;
-}
-
 // From src/Messaging/0x0060ABC0_DetachRuneFromItemMessage_Clone.cpp
 // FUNCTION: 0x0060ABC0
 void *DetachRuneFromItemMessage::Clone()
