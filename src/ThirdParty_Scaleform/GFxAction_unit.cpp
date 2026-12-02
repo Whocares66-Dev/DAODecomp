@@ -1308,7 +1308,14 @@ void FUN_00965C20(const GASFnCall &);
 void FUN_009352B0(const GASFnCall &);
 void FUN_00933190(const GASFnCall &);
 void FUN_009330D0(const GASFnCall &);
-void FUN_00933150(const GASFnCall &);
+// System.IME.showStatusWindow(): the IME manager loads and shows its status window.
+// FUNCTION: 0x00933150
+static void GAS_ShowStatusWindow(const GASFnCall &fnArg)
+{
+    GPtr<GFxIMEManager> pimeManager = fnArg.Env->GetTarget()->GetMovieRoot()->GetIMEManager();
+    if (pimeManager)
+        pimeManager->FUN_009AF210();
+}
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
@@ -1340,7 +1347,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
     pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(FUN_00933190));
     pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(FUN_009330D0));
-    pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(FUN_00933150));
+    pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(GAS_ShowStatusWindow));
     pGlobal->SetConstMemberRaw(&sc, "getIMECandidateListStyle", GASValue(GAS_GetIMECandidateListStyle));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Function), GASValue(functionCtor));
