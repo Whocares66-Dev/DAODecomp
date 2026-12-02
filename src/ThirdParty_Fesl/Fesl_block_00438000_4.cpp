@@ -92,6 +92,8 @@ template Attribute *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator
 template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
 
+int FUN_004372D0(Fesl::FeslUnknown_00436F10 *left, Fesl::FeslUnknown_00436F10 *right); // 0x004372D0
+
 typedef bool(__cdecl *GrantOrder)(Fesl::FeslUnknown_00436F30, Fesl::FeslUnknown_00436F30);
 template <>
 void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00436F30>::iterator,
@@ -117,6 +119,8 @@ FeslUnknown_00436F30::~FeslUnknown_00436F30()
         Transactions()->FUN_0042E390(this);
 }
 
+// FUNCTION: 0x00439620 Fesl::FeslUnknown_00436F30::`scalar deleting destructor'
+
 // Copies the award's texts, owner, index and history.
 // FUNCTION: 0x00439EF0
 FeslUnknown_004371B0 &FeslUnknown_004371B0::operator=(const FeslUnknown_004371B0 &other)
@@ -134,7 +138,6 @@ FeslUnknown_004371B0 &FeslUnknown_004371B0::operator=(const FeslUnknown_004371B0
 }
 
 bool __cdecl FUN_004395A0(FeslUnknown_00436F30 a, FeslUnknown_00436F30 b);
-int __cdecl FUN_004372D0(const FeslUnknown_00436F30 *a, const FeslUnknown_00436F30 *b);
 extern FeslUnknown_0043AED0::Compare PTR_FUN_00BF1E00;
 
 // Sorts the awards with the given comparator, which the by-value adaptor reads from a global.
@@ -144,7 +147,7 @@ void FeslUnknown_0043AED0::Sort(Compare compare)
     if (compare)
         PTR_FUN_00BF1E00 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_004395A0);
-    PTR_FUN_00BF1E00 = FUN_004372D0;
+    PTR_FUN_00BF1E00 = reinterpret_cast<Compare>(::FUN_004372D0);
 }
 } // namespace Fesl
 

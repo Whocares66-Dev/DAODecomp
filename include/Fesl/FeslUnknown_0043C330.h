@@ -40,12 +40,13 @@ class FeslUnknown_0043C3A0 : public FeslUnknown_00439950
 class FeslUnknown_0043C330 : public FeslUnknown_00439950
 {
   public:
-    FeslUnknown_0043C330();                              // 0x0043C330
-    FeslUnknown_0043C330(const FeslUnknown_0043C330 &);  // 0x00440760
-    virtual ~FeslUnknown_0043C330();                     // 0x0043CE70
-    FeslUnknown_0043C3A0 *FUN_00437BF0(int index);       // 0x00437BF0
-    FeslUnknown_0043C3A0 *FUN_00439AD0(const char *key); // 0x00439AD0
-    void FUN_00440D80(const FeslUnknown_0043C3A0 &);     // 0x00440D80
+    FeslUnknown_0043C330();                                                  // 0x0043C330
+    FeslUnknown_0043C330(const FeslUnknown_0043C330 &);                      // 0x00440760
+    virtual ~FeslUnknown_0043C330();                                         // 0x0043CE70
+    FeslUnknown_0043C3A0 *FUN_00437BF0(int index);                           // 0x00437BF0
+    FeslUnknown_0043C3A0 *FUN_00439AD0(const char *key);                     // 0x00439AD0
+    bool FUN_00439A80(int index, const char *key, char *out, unsigned size); // 0x00439A80
+    void FUN_00440D80(const FeslUnknown_0043C3A0 &);                         // 0x00440D80
     int unk3C;
     eastl::vector_map<eastl::string, FeslUnknown_0043C3A0> entries;
 };

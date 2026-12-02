@@ -83,6 +83,7 @@ class FeslUnknown_00437630 : public FeslUnknown_00437600, public FeslUnknown_004
     void FUN_0043D0E0(FeslUnknown_0041F960 *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(FeslUnknown_0041F960 *response, int unused);     // 0x0043AF50
     void FUN_0043B6F0();                                               // 0x0043B6F0
+    void FUN_0043B390();                                               // 0x0043B390
     void FUN_0043D390(FeslUnknown_0041F960 *, FeslUnknown_0043AED0 *); // 0x0043D390
     void FUN_0043DA00(FeslUnknown_0041F960 *response, int unused);     // 0x0043DA00
 

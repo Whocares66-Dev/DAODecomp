@@ -26,10 +26,13 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     virtual void vf34();
     virtual void vf38();
     FeslUnknown_00436F30();
-    FeslUnknown_00436F30(const FeslUnknown_00436F30 &); // 0x00439DA0
-    bool FUN_00436F30();                                // 0x00436F30
-    void FUN_0043E110(FeslUnknown_0041F960 *, int);     // 0x0043E110
-    void FUN_0043E340(FeslUnknown_0041F960 *, int);     // 0x0043E340
+    FeslUnknown_00436F30(const FeslUnknown_00436F30 &);            // 0x00439DA0
+    FeslUnknown_00436F30 &operator=(const FeslUnknown_00436F30 &); // 0x00439E70
+    bool FUN_00436F30();                                           // 0x00436F30
+    void FUN_0043E110(FeslUnknown_0041F960 *, int);                // 0x0043E110
+    void FUN_0043E340(FeslUnknown_0041F960 *, int);                // 0x0043E340
+    void FUN_0043A0D0();                                           // 0x0043A0D0
+    void FUN_00436EC0(const AchievementService::Owner *owner);     // 0x00436EC0
     char key[32], name[32];
     int count;
     AchievementService::Owner owner;
