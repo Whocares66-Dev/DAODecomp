@@ -3,22 +3,6 @@
 #include <string.h>
 
 // From
-// src/Rendering/0x0053C960_GraphicsStructures_ObjectNodePointLight_GetMemoryFootprint.cpp
-// FUNCTION: 0x0053C960
-void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
-{
-    int *puVar1 = nodeBytes;
-    int *puVar2 = otherBytes;
-    *puVar1 = 0;
-    *puVar2 = 0;
-    *puVar1 = *puVar1 + 0x1c0;
-    ((GraphicsStructures::ObjectNode *)this)
-        ->GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
-}
-
-// From
 // src/Rendering/0x0053CCA0_GraphicsStructures_ObjectNodePointLight_ObjectNodePointLight.cpp
 // FUNCTION: 0x0053CCA0
 GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, ObjectNodeBlueprint *b)
