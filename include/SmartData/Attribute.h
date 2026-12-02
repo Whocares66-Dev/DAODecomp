@@ -205,7 +205,11 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual bool vf20();
     virtual void SetFromText(void *);
     virtual void *GetTextInto(void *);
-    virtual ECBase::ECString GetText();
+    // inline: the table has no text; each user emits it (0x00403260 from EclipseGame's object), ICF folds the copies
+    virtual ECBase::ECString GetText()
+    {
+        return ECBase::ECString();
+    }
     virtual double GetNumber();
     virtual int GetMemberCount();
     virtual void *CreateMemberIterator();
