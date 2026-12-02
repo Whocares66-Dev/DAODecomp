@@ -150,12 +150,3 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
 // From src/ThirdParty_Scaleform/0x00938700_FUN_00938700.cpp
 // FUNCTION: 0x00938700 GASStringHash<GASMember>::find_CaseInsensitive
 template GASStringHash<GASMember>::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &);
-
-// From src/ThirdParty_Scaleform/0x0093BD20_FUN_0093BD20.cpp
-// FUNCTION: 0x0093BD20
-void Scaleform930::FUN_0093BD20(int a, int b, int c)
-{
-    int last = c;
-    int value = unk78->unk290;
-    FUN_0093ACF0(value, a, b, last);
-}

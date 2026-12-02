@@ -183,36 +183,6 @@ struct Data
     void FUN_00951840(unsigned int newSize);
 };
 
-// Resizes the pointer array, releasing removed entries and clearing added
-// entries.
-// From src/ThirdParty_Scaleform/0x00951840_FUN_00951840.cpp
-// FUNCTION: 0x00951840
-void Data::FUN_00951840(unsigned int newSize)
-{
-    unsigned int oldSize = size;
-    size = newSize;
-    for (unsigned int i = newSize; i < oldSize; ++i)
-    {
-        elements[i].~Element();
-    }
-
-    unsigned int value = packedCapacity;
-    unsigned int capacity = value & 0x3fffffff;
-    if (!newSize)
-    {
-        ReserveZero(newSize);
-    }
-    else if (size > capacity || size <= (capacity >> 1))
-    {
-        FUN_00985E80((size >> 2) + size);
-    }
-
-    for (unsigned int i = oldSize; i < newSize; ++i)
-    {
-        new (elements + i) Element;
-    }
-}
-
 struct Ref
 {
     int pad[3];

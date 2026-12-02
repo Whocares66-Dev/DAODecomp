@@ -321,6 +321,11 @@ GFxLoaderImpl::~GFxLoaderImpl()
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
 
 // FUNCTION: 0x009131C0 GFxResourceLib::BindHandle::~BindHandle
+
+// The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
+// FUNCTION: 0x009131F0 GFxLog::LogMessageByType
+extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *, ...) = &GFxLog::LogMessageByType;
+
 // FUNCTION: 0x009145A0
 GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
                                                       const GFxURLBuilder::LocationInfo &location, UInt flags,

@@ -219,17 +219,3 @@ void __fastcall FUN_00938D10(Context *self)
         }
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00939ED0_FUN_00939ED0.cpp
-// FUNCTION: 0x00939ED0
-GASMovieClipObject *GASMovieClipCtorFunction::vfunction13(int arg)
-{
-    GASMovieClipObject *p = (GASMovieClipObject *)GMemory_Alloc(0x3c);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASMovieClipObject(arg);
-    }
-    return 0;
-}

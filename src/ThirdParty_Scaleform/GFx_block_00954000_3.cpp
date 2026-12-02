@@ -332,22 +332,3 @@ void ThisClass::FUN_00954610(Param1 *param_1, const char *param_2, int param_3)
         FUN_0094D510(p);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009560D0_FUN_009560D0.cpp
-// FUNCTION: 0x009560D0
-void *FUN_009560D0Receiver::FUN_009560D0(const char *text)
-{
-    if (object && provider)
-    {
-        Result *r = ((Provider *volatile &)provider)->f5c();
-        Context *c = r->context;
-        Node *node = (Node *)c->receiver.FUN_009804B0(text);
-        ++node->refs;
-        text = (const char *)node;
-        void *result = object->FUN_00955B90(&text);
-        if (--node->refs == 0)
-            node->FUN_009802B0();
-        return result;
-    }
-    return 0;
-}

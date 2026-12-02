@@ -602,36 +602,6 @@ int GFxMovieRoot::FUN_009503F0(Event *e)
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00950B90_FUN_00950B90.cpp
-// FUNCTION: 0x00950B90
-int __stdcall FUN_00950B90(TransformNode *a, TransformNode *b)
-{
-    GMatrix2D m1;
-    a->FUN_0097B090(&m1);
-    GMatrix2D m2;
-    b->FUN_0097B090(&m2);
-    GRect<float> r1, r2;
-    {
-        GRect<float> temp;
-        m1.EncloseTransform(&r1, *a->GetBounds(&temp));
-        m2.EncloseTransform(&r2, *b->GetBounds(&temp));
-    }
-    struct Point
-    {
-        float x, y;
-    };
-    Point c2, c1;
-    c1.x = (r1.Left + r1.Right) * 0.5;
-    c1.y = (r1.Top + r1.Bottom) * 0.5;
-    c2.x = (r2.Left + r2.Right) * 0.5;
-    c2.y = (r2.Top + r2.Bottom) * 0.5;
-    if (!(GAbs(r1.Top - r2.Top) <= 20.0f) && !(GAbs(r1.Bottom - r2.Bottom) <= 20.0f) && !(GAbs(c1.y - c2.y) <= 20.0f))
-    {
-        return c1.y < c2.y;
-    }
-    return c1.x < c2.x;
-}
-
 // From src/ThirdParty_Scaleform/0x00951580_FUN_00951580.cpp
 // FUNCTION: 0x00951580
 Data *__fastcall FUN_00951580(Data *self, void *, const Data *src)
@@ -690,30 +660,4 @@ int HHolder::FindIndex(HKey *const *k, int idx) const
         }
     }
     return -1;
-}
-
-// From src/ThirdParty_Scaleform/0x009533A0_FUN_009533A0.cpp
-// FUNCTION: 0x009533A0
-void FUN_009533A0_class::FUN_009533A0(FUN_009533A0_param *p)
-{
-    if (p && p->unk1B && unkAB5 && p->unk4 >= 0 && p->unk4 < unkABC)
-    {
-        FUN_009533A0_object *obj = unkAB8[p->unk4];
-        unkAD0 = p->unk18;
-        float a = p->unkC, b = p->unk10, c = p->unk14;
-        unkAD4 = p->unk8;
-        unkAD8 = a;
-        unkADC = b;
-        unkAE0 = c;
-        FUN_00951320(obj, 0, 2);
-        if (obj && obj->v94() == 4)
-        {
-            unkAB4 = 0;
-        }
-        else
-        {
-            unkAB4 = 1;
-        }
-        unk9CA = 1;
-    }
 }

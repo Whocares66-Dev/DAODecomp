@@ -143,11 +143,3 @@ void FUN_00960A10_owner::FUN_00960A10(unsigned index, Decoder *decoder)
     decoder->unk04 += decoder->decode(decoder->unk04, out);
     decoder->FUN_0095E000();
 }
-
-// From src/ThirdParty_Scaleform/0x00960BD0_FUN_00960BD0.cpp
-// FUNCTION: 0x00960BD0
-template <>
-void GFxCompactedFont<GPodVector<unsigned char> >::FUN_00960BD0(unsigned index, FUN_0095F310_Data *reader) const
-{
-    reader->FUN_0095F370(decoder.Read32(glyphTableOffset + index * 8 + 4));
-}

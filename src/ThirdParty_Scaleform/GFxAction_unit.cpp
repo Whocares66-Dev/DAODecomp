@@ -89,6 +89,7 @@
 // FUNCTION: 0x00932410 GAS_GlobalUnescapeSpecialHTML
 // FUNCTION: 0x00932C80 GAS_GetIMECandidateListStyle
 // FUNCTION: 0x009339B0 StringTokenizer::NextToken
+// FUNCTION: 0x009352B0 GAS_GlobalTrace
 // FUNCTION: 0x009357B0 std::ghash_set<GASFunctionRef>::clear
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
 // FUNCTION: 0x00939080 GASGlobalContext::UnregisterClassA
@@ -617,39 +618,37 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
 // Not file-static: Execute (0x0093DF70) pushes its argument.
 void GAS_GlobalTrace(const GASFnCall &fnArg)
 {
-    GASSERT(fnArg.NArgs >= 1);
-
-    GASObjectInterface *iobjVar = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
-    if (iobjVar)
+    // An object with a toString method is traced through it.
+    GASObjectInterface *pobj = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
+    if (pobj)
     {
-        GASValue methodVar;
-        if (iobjVar->GetMemberRaw(fnArg.Env->GetSC(), fnArg.Env->GetBuiltin(GASBuiltin_toString), &methodVar) &&
-            methodVar.IsFunction())
+        GASValue method;
+        if (pobj->GetMemberRaw(fnArg.Env->GetSC(), fnArg.Env->GetBuiltin(GASBuiltin_toString), &method) &&
+            method.IsFunction())
         {
-            GASValue resultVar;
-            GAS_Invoke0(methodVar, &resultVar, iobjVar, fnArg.Env);
-
-            GASString traceStrVar(resultVar.ToString(fnArg.Env));
-            fnArg.LogScriptMessage("%s\n", traceStrVar.ToCStr());
+            GASValue result;
+            GAS_Invoke0(method, &result, pobj, fnArg.Env);
+            GASString text = result.ToString(fnArg.Env);
+            fnArg.LogScriptMessage("%s\n", text.ToCStr());
             return;
         }
     }
 
-    GASString arg0Var = fnArg.Arg(0).ToString(fnArg.Env);
-    char buffStrVar[2048];
-    if (arg0Var.GetSize() < sizeof(buffStrVar))
+    // Otherwise the string value, carriage returns turned into new lines and cut at 2000 bytes.
+    char buffer[2000];
+    GASString text = fnArg.Arg(0).ToString(fnArg.Env);
+    UPInt length = (text.GetSize() < sizeof(buffer)) ? text.GetSize() : sizeof(buffer) - 1;
+    strncpy_s(buffer, sizeof(buffer), text.ToCStr(), length);
+    buffer[length] = 0;
+    for (char *p = buffer; *p; ++p)
     {
-
-        gfc_strncpy(buffStrVar, sizeof(buffStrVar), arg0Var.ToCStr(), arg0Var.GetSize() + 1);
-        for (char *pVar = buffStrVar; *pVar != 0; ++pVar)
-        {
-            if (*pVar == '\r')
-                *pVar = '\n';
-        }
-        fnArg.LogScriptMessage("%s\n", buffStrVar);
+        if (*p == '\r')
+            *p = '\n';
     }
+    if (text.GetSize() < sizeof(buffer))
+        fnArg.LogScriptMessage("%s\n", buffer);
     else
-        fnArg.LogScriptMessage("%s\n", arg0Var.ToCStr());
+        fnArg.LogScriptMessage("%s ...<truncated>\n", buffer);
 }
 
 static void GAS_GlobalParseInt(const GASFnCall &fnArg)
@@ -1309,11 +1308,17 @@ void FUN_00965C20(const GASFnCall &);
 void FUN_009352B0(const GASFnCall &);
 void FUN_00933190(const GASFnCall &);
 void FUN_009330D0(const GASFnCall &);
-void FUN_00933150(const GASFnCall &);
+// System.IME.showStatusWindow(): the IME manager loads and shows its status window.
+// FUNCTION: 0x00933150
+static void GAS_ShowStatusWindow(const GASFnCall &fnArg)
+{
+    GPtr<GFxIMEManager> pimeManager = fnArg.Env->GetTarget()->GetMovieRoot()->GetIMEManager();
+    if (pimeManager)
+        pimeManager->ShowStatusWindow();
+}
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
-// NONMATCHING: 46 bytes differ; KEY1/KEY2 refcount constants swap between edi and the immediate (c2 symbol-index tie, dev/2026-12-02-gasglobalcontext.md)
 // FUNCTION: 0x0093BF20
 GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
 {
@@ -1342,7 +1347,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
     pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(FUN_00933190));
     pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(FUN_009330D0));
-    pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(FUN_00933150));
+    pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(GAS_ShowStatusWindow));
     pGlobal->SetConstMemberRaw(&sc, "getIMECandidateListStyle", GASValue(GAS_GetIMECandidateListStyle));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Function), GASValue(functionCtor));
@@ -1508,6 +1513,21 @@ void FUN_0097F310(char *context);
 void GASGlobalContext::InitStandardMembers()
 {
     FUN_0097F310(reinterpret_cast<char *>(this));
+}
+
+// A movie clip object made by `new MovieClip()`: no sprite, the MovieClip prototype.
+// FUNCTION: 0x00939DF0
+GASMovieClipObject::GASMovieClipObject(GASEnvironment *penv) : GASObject()
+{
+    commonInit();
+    GPtr<GASObject> proto = penv->GetGC()->GetPrototype(GASBuiltin_MovieClip);
+    Set__proto__(penv->GetSC(), proto);
+}
+
+// FUNCTION: 0x00939ED0
+GASObject *GASMovieClipCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASMovieClipObject(penv);
 }
 
 bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,
@@ -2294,7 +2314,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x34:
-                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetTimeElapsedMs());
+                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetASTimerMs());
                 break;
 
             case 0x35: {

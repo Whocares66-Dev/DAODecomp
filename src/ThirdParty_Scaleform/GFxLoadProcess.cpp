@@ -19,6 +19,31 @@ GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) cons
     return pimageCreator;
 }
 
+// Without a file opener nothing can be opened; a quiet open neither logs nor
+// passes the log on.
+// FUNCTION: 0x0091DD20
+GFile *GFxLoadStates::OpenFile(const char *pfilename, UInt loadConstants)
+{
+    GFxFileOpener *popener = pBindStates->pFileOpener;
+    if (!popener)
+    {
+        if (pLog && !(loadConstants & GFxLoader::LoadQuietOpen))
+            pLog->LogError("Error: GFxLoader failed to open '%s', GFxFileOpener not installed\n", pfilename);
+        return 0;
+    }
+    return popener->OpenFileEx(pfilename, (loadConstants & GFxLoader::LoadQuietOpen) ? GPtr<GFxLog>() : pLog);
+}
+
+// FUNCTION: 0x0091DDC0
+void GFxLoadStates::BuildURL(GFxString *pdest, const GFxURLBuilder::LocationInfo &loc) const
+{
+    GFxURLBuilder *pbuilder = pBindStates->pURLBulider;
+    if (!pbuilder)
+        GFxURLBuilder::DefaultBuildURL(pdest, loc);
+    else
+        pbuilder->BuildURL(pdest, loc);
+}
+
 GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
 {
     static GFxImageResourceCreator creator;
@@ -29,6 +54,15 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
 
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
 extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
+
+// FUNCTION: 0x0091DE30
+bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
+{
+    if (!ProcessInfo.Initialize(pfile, GetLog(), pLoadStates->GetZlibSupport(), pLoadStates->pParseControl, true))
+        return false;
+    pLoadData->BeginSWFLoading(ProcessInfo.Header);
+    return true;
+}
 
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)

@@ -297,17 +297,3 @@ bool Object::FUN_0091DDF0(int arg)
         return false;
     return p->call(arg) ? true : false;
 }
-
-// From src/ThirdParty_Scaleform/0x0091DE30_FUN_0091DE30.cpp
-// FUNCTION: 0x0091DE30
-bool FUN_0091DE30_Class::FUN_0091DE30(int arg)
-{
-    Data *p = unk18;
-    int z = p->unk18;
-    int y = p->unk30;
-    int x = p->unk14;
-    if (!unk30.FUN_00913F80(arg, x, y, z, 1))
-        return false;
-    unk28->FUN_00918AE0((int)&unk274);
-    return true;
-}

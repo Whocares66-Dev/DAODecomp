@@ -100,6 +100,51 @@ void GFxEditTextCharacter::TextDocumentListener::View_OnChanged(GFxTextDocView &
     owner->SetDirtyFlag();
 }
 
+// The translator wraps lines in pixels: the description is converted from twips
+// (the character widths in place) and the proposed break copied back.
+// FUNCTION: 0x009208F0
+bool GFxEditTextCharacter::TextDocumentListener::View_OnLineFormat(GFxTextDocView &,
+                                                                   GFxTextDocView::LineFormatDesc &desc)
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> ptranslator = owner->GetMovieRoot()->GetTranslator();
+    if (ptranslator)
+    {
+        GFxTranslator::LineFormatDesc tdesc;
+        tdesc.CurrentLineWidth = TwipsToPixels(desc.CurrentLineWidth);
+        tdesc.DashSymbolWidth = TwipsToPixels(desc.DashSymbolWidth);
+        tdesc.LineStartPos = desc.LineStartPos;
+        tdesc.LineWidthBeforeWordWrap = TwipsToPixels(desc.LineWidthBeforeWordWrap);
+        tdesc.NumCharsInLine = desc.NumCharsInLine;
+        tdesc.pWidths = desc.pWidths;
+        tdesc.pParaText = desc.pParaText;
+        tdesc.ParaTextLen = desc.ParaTextLen;
+        tdesc.ProposedWordWrapPoint = desc.ProposedWordWrapPoint;
+        tdesc.VisibleRectWidth = TwipsToPixels(desc.VisibleRectWidth);
+        tdesc.UseHyphenation = desc.UseHyphenation;
+        for (UPInt i = 0; i < tdesc.NumCharsInLine; ++i)
+            desc.pWidths[i] = TwipsToPixels(desc.pWidths[i]);
+        if (ptranslator->OnWordWrapping(&tdesc))
+        {
+            desc.ProposedWordWrapPoint = tdesc.ProposedWordWrapPoint;
+            desc.UseHyphenation = tdesc.UseHyphenation;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00920A10
+GFxString GFxEditTextCharacter::TextDocumentListener::GetCharacterPath()
+{
+    GFxString path;
+    reinterpret_cast<GFxEditTextCharacter *>(reinterpret_cast<char *>(this) -
+                                             offsetof(GFxEditTextCharacter, TextDocListener))
+        ->GetAbsolutePath(&path);
+    return path;
+}
+
 // FUNCTION: 0x00920A60
 void GFxEditTextCharacter::UpdateVariable()
 {
@@ -959,6 +1004,35 @@ UPInt GFxEditTextCharacter::GetEndIndex()
     return 0;
 }
 
+// The queued key action: argument 0 is the kind (0 key down, 1 key up, 2 char),
+// argument 1 the key code with the special-key state in the high word, or the
+// character.
+// FUNCTION: 0x0092B280
+void GFxEditTextCharacter::KeyProcessing(const GASFnCall &fn)
+{
+    GFxEditTextCharacter *ptextField = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+    GFxTextEditorKit *peditor = ptextField->pDocument->GetEditorKit();
+    if (peditor && (!ptextField->IsReadOnly() || ptextField->IsSelectable()))
+    {
+        switch (fn.Arg(0).ToInt32(fn.Env))
+        {
+        case 0: {
+            int code = fn.Arg(1).ToInt32(fn.Env);
+            ptextField->pDocument->GetEditorKit()->OnKeyDown(code & 0xFFFF, GFxSpecialKeysState(UInt8(code >> 16)));
+            break;
+        }
+        case 1: {
+            int code = fn.Arg(1).ToInt32(fn.Env);
+            ptextField->pDocument->GetEditorKit()->OnKeyUp(code & 0xFFFF, GFxSpecialKeysState(UInt8(code >> 16)));
+            break;
+        }
+        case 2:
+            ptextField->pDocument->GetEditorKit()->OnChar(UInt16(fn.Arg(1).ToInt32(fn.Env)));
+            break;
+        }
+    }
+}
+
 // FUNCTION: 0x0092B3A0
 bool GFxEditTextCharacter::OnMouseWheelEvent(int mwDelta)
 {
@@ -1097,6 +1171,24 @@ bool GFxEditTextCharacter::OnButtonEvent(const GFxEventId &id)
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x0092C6C0
+GFxASCharacter::GeomDataType &GFxEditTextCharacter::UpdateAndGetGeomData(GeomDataType &geomData, bool force)
+{
+    GetGeomData(geomData);
+    if (force || (Flags & Flags_NeedUpdateGeomData))
+    {
+        GRectF viewRect = pDocument->GetViewRect();
+        Matrix m = GetMatrix();
+        Double x = m.M_[0][1] * viewRect.Top + m.M_[0][0] * viewRect.Left + m.M_[0][2];
+        Double y = m.M_[1][1] * viewRect.Top + m.M_[1][0] * viewRect.Left + m.M_[1][2];
+        geomData.X = int((x > 0) ? x + 0.5 : x - 0.5);
+        geomData.Y = int((y > 0) ? y + 0.5 : y - 0.5);
+        SetGeomData(geomData);
+        Flags &= ~Flags_NeedUpdateGeomData;
+    }
+    return geomData;
 }
 
 // FUNCTION: 0x0092C050

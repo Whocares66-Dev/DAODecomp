@@ -493,36 +493,3 @@ void __fastcall FUN_0092AC10(unsigned char *p)
     if (object)
         ((ReleaseObject)(*(void ***)((char *)object + 8))[1])(object, 0);
 }
-
-// From src/ThirdParty_Scaleform/0x0092B280_FUN_0092B280.cpp
-// FUNCTION: 0x0092B280
-void FUN_0092B280(State *state)
-{
-    State *s = state;
-    ScaleformOwner *owner = s->unk8 ? (ScaleformOwner *)(s->unk8 - 0x6c) : 0;
-    ScaleformThing *thing = owner->unk9C->unk11C;
-    if (thing && (!thing->Flag0() || thing->Flag1()))
-    {
-        int action = s->FUN_00983430(0)->FUN_00983C00(s->unk18);
-        switch (action)
-        {
-        case 0: {
-            int value = s->FUN_00983430(1)->FUN_00983C00(s->unk18);
-            unsigned char flags = (value >> 16) | 0x80;
-            owner->unk9C->unk11C->FUN_0099A2D0(value & 0xffff, &flags);
-            break;
-        }
-        case 1: {
-            int value = s->FUN_00983430(1)->FUN_00983C00(s->unk18);
-            DispatchOne(owner, value, (value >> 16) | 0x80);
-            break;
-        }
-        case 2: {
-            ScaleformThing *target = owner->unk9C->unk11C;
-            int value = s->FUN_00983430(1)->FUN_00983C00(s->unk18);
-            target->FUN_00999F50((unsigned short)value);
-            break;
-        }
-        }
-    }
-}

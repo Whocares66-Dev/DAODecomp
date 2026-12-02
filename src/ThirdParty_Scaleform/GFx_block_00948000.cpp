@@ -163,21 +163,3 @@ void FUN_0094A5E0_Type::FUN_0094A5E0(ScaleformValue *v, float f)
         it.FUN_0094A210(v);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0094B950_FUN_0094B950.cpp
-// FUNCTION: 0x0094B950
-GFxShapeBase::GFxShapeBase()
-{
-    InterlockedExchange(&unk18, 1);
-    unk20 = 0x80000000;
-    unk24 = 0;
-    unk28 = 0;
-    unk1C = 0x7fffffff;
-    unk04 = 0.0;
-    unk08 = 0.0;
-    unk0C = 0.0;
-    unk10 = 0.0;
-    unk2C = 0;
-    unk2D = 0;
-    unk14 = 0x7fffffff;
-}

@@ -87,6 +87,21 @@ void GASEnvironment::LogScriptError(const char *format, ...) const
     va_end(args);
 }
 
+// FUNCTION: 0x00933510
+void GASEnvironment::LogScriptWarning(const char *format, ...) const
+{
+    va_list args;
+    va_start(args, format);
+    if (pASLogger)
+    {
+        if (pASLogger->GetLog())
+            pASLogger->LogScriptMessageVarg(Log_ScriptWarning, format, args);
+    }
+    else if (GetLog())
+        GetLog()->LogMessageVarg(Log_ScriptWarning, format, args);
+    va_end(args);
+}
+
 // FUNCTION: 0x00933730
 bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *resultArg,
                                        const GTL::garray<GASWithStackEntry> *withStackArg) const
@@ -672,6 +687,14 @@ GASObject *GASEnvironment::OperatorNew(GASObject *package, const GASString &clas
     if (package->GetMember(this, className, &value) && value.IsFunction())
         return OperatorNew(value.ToFunction(this), nargs, argsTopOff);
     return 0;
+}
+
+// OperatorNew on the global object (the header names this overload OperatorNewRaw: an inline
+// GPtr-returning OperatorNew with the same parameters takes the plain name).
+// FUNCTION: 0x0093BD20
+GASObject *GASEnvironment::OperatorNewRaw(const GASString &className, int nargs, int argsTopOff)
+{
+    return OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
 // FUNCTION: 0x0093CC30

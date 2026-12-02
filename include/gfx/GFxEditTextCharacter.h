@@ -28,6 +28,9 @@ class GFxEditTextCharacter : public GASTextField
         TextDocumentListener(); // 0x00920870
 
         void FUN_00927F90(GFxTextDocView &view);                    // 0x00927F90
+        virtual bool View_OnLineFormat(GFxTextDocView &view,
+                                       GFxTextDocView::LineFormatDesc &desc); // 0x009208F0 slot 1
+        virtual GFxString GetCharacterPath();                                  // 0x00920A10 slot 9
         virtual void View_OnMaxScrollChanged(GFxTextDocView &view); // 0x009281F0
         virtual void View_OnChanged(GFxTextDocView &view);          // 0x009208D0
         virtual void View_OnHScroll(GFxTextDocView &view,
@@ -396,7 +399,7 @@ class GFxEditTextCharacter : public GASTextField
     virtual GASObject *GetASObject() const;          // 0x0092AC70
 
     // Refreshes the geometry data's X/Y from the view rectangle's top-left corner through the matrix.
-    GeomDataType &UpdateAndGetGeomData(GeomDataType &geomData, bool force = false); // 0x0092C6C0 (body still in GFx_block_0092C000.cpp)
+    GeomDataType &UpdateAndGetGeomData(GeomDataType &geomData, bool force = false); // 0x0092C6C0
     virtual void OnEventLoad();                                                                  // 0x0092D800
     virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                                 // 0x0092DDF0
     virtual bool OnCharEvent(UInt32 wcharCode);                                                  // 0x0092DF90

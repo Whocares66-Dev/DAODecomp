@@ -43,6 +43,12 @@ GFxLoadQueueEntryMT_LoadMovie::~GFxLoadQueueEntryMT_LoadMovie()
 
 // FUNCTION: 0x009552C0 GFxLoadQueueEntryMT_LoadMovie::`scalar deleting destructor'
 
+// FUNCTION: 0x0094F790
+bool GFxLoadQueueEntryMT_LoadMovie::IsPreloadingFinished()
+{
+    return pPreloadTask->IsDone();
+}
+
 // FUNCTION: 0x00958780
 bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 {

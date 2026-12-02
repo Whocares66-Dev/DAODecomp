@@ -152,7 +152,7 @@ class GFxShapeBase : public GNewOverrideBase
     GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them
                                 // out
     int PreTessellatedScaleKey; // +0x14, ctor stores 0x7FFFFFFF
-    volatile long RefCount;     // +0x18, ctor calls InterlockedExchange(&RefCount, 1); Release
+    GAtomicInt<SInt> RefCount;  // +0x18, the ctor's RefCount(1) stores through InterlockedExchange; Release
                                 // 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the
                                 // virtual deleting destructor
     GPodVectorAdaptiveBounds<GFxMeshSet *> CachedMeshes; // +0x1C..+0x28

@@ -13,6 +13,9 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxIMEManager.h"
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxSelection.h"
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/GASStyleSheetProto.h"
+#include "gfx/GFile.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -557,7 +560,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
             return;
     }
 
-    FUN_00952810(info);
+    InitFocusKeyInfo(info);
     int count = (int)unkAB8.size();
     if (key == GFxKey::Tab)
     {
@@ -1392,8 +1395,8 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
 
     InvokeAliasInfo *alias;
     bool ok;
-    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-        ok = FUN_00950A90(name, alias, &value, count);
+    if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
+        ok = InvokeAlias(name, *alias, &value, count);
     else
         ok = pLevel0Movie->Invoke(name, &value, count);
 
@@ -1418,7 +1421,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format
     va_start(args, format);
     InvokeAliasInfo *alias;
     bool ok;
-    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+    if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
         ok = InvokeAlias(name, *alias, &value, format, args);
     else
         ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
@@ -1441,7 +1444,7 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
         GASValue value;
         InvokeAliasInfo *alias;
         bool ok;
-        if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+        if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
             ok = InvokeAlias(name, *alias, &value, format, args);
         else
             ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
@@ -1770,7 +1773,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     if (fontChanges)
     {
         for (UInt movieIndex = 0; movieIndex < (UInt)MovieLevels.size(); movieIndex++)
-            MovieLevels[movieIndex].pSprite->vf9C(fontChanges);
+            MovieLevels[movieIndex].pSprite->SetStateChangeFlags(fontChanges);
     }
 
     if (pLevel0Movie->GetLoadingFrame() == 0)
@@ -2558,4 +2561,403 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
         return GAS_InvokeParsed(method, presult, pthis, penv, pargFmt, args, pmethodName);
     }
     return false;
+}
+
+// FUNCTION: 0x0094EB40
+void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) const
+{
+    UPInt count = TopmostLevelCharacters.size();
+    for (UPInt i = 0; i < count; ++i)
+        TopmostLevelCharacters[i]->Display(context);
+}
+
+// FUNCTION: 0x0094FAA0
+void GFxMovieRoot::DragState::InitCenterDelta(bool lockCenter)
+{
+    LockCenter = lockCenter;
+    if (!lockCenter)
+    {
+        Matrix parentMatrix;
+        GFxASCharacter *pch = pCharacter;
+        GFxASCharacter *pparent = pch->GetParent();
+        if (pparent)
+            parentMatrix = pparent->GetWorldMatrix();
+        GPointF mouse = pch->GetMovieRoot()->GetMouseState(0)->GetLastPosition();
+        GPointF local;
+        parentMatrix.TransformByInverse(&local, mouse);
+        Matrix own = pch->GetMatrix();
+        CenterDelta.x = own.M_[0][2] - local.x;
+        CenterDelta.y = own.M_[1][2] - local.y;
+    }
+}
+
+// FUNCTION: 0x00950A90
+bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, UInt numArgs)
+{
+    if (pLevel0Movie)
+    {
+        GPtr<GASObject> pthisObj = alias.ThisObject;
+        GPtr<GFxASCharacter> pthisChar;
+        if (alias.ThisChar)
+            pthisChar = alias.ThisChar->ResolveCharacter(this);
+        GASObjectInterface *pthis = pthisObj ? static_cast<GASObjectInterface *>(pthisObj.GetPtr())
+                                             : static_cast<GASObjectInterface *>(pthisChar.GetPtr());
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASValue method(alias.Function);
+        return GAS_Invoke(method, presult, pthis, penv, numArgs, penv->GetTopIndex(), pmethodName);
+    }
+    return false;
+}
+
+// FUNCTION: 0x009560D0
+GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
+{
+    if (!pInvokeAliases || !pLevel0Movie)
+        return 0;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    return pInvokeAliases->get(penv->CreateString(pstr));
+}
+
+// FUNCTION: 0x00956180
+GFxTextAllocator *GFxMovieRoot::GetTextAllocator()
+{
+    if (!pTextAllocator)
+        pTextAllocator = *new GFxTextAllocator();
+    return pTextAllocator;
+}
+
+// The two orders FillTabableArray sorts the tab stops in (a static instance of
+// each is passed to GAlg::QuickSort).
+struct GFxTabIndexSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
+    {
+        return p1->GetTabIndex() < p2->GetTabIndex();
+    }
+};
+
+struct GFxAutoTabSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
+};
+
+// Rows that are within 20 twips of each other are ordered left to right, others top to bottom.
+// FUNCTION: 0x00950B90
+bool GFxAutoTabSortFunctor::operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
+{
+    GRenderer::Matrix m1 = p1->GetLevelMatrix();
+    GRenderer::Matrix m2 = p2->GetLevelMatrix();
+    GRectF r1 = m1.EncloseTransform(p1->GetFocusRect());
+    GRectF r2 = m2.EncloseTransform(p2->GetFocusRect());
+    GPointF c1((r1.Left + r1.Right) * 0.5f, (r1.Top + r1.Bottom) * 0.5f);
+    GPointF c2((r2.Left + r2.Right) * 0.5f, (r2.Top + r2.Bottom) * 0.5f);
+    bool sameRow = GTL::gabs(r1.Top - r2.Top) <= 20.0f || GTL::gabs(r1.Bottom - r2.Bottom) <= 20.0f ||
+                   GTL::gabs(c1.y - c2.y) <= 20.0f;
+    if (!sameRow)
+        return c1.y < c2.y;
+    return c1.x < c2.x;
+}
+
+// FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
+// FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
+// FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
+static GFxTabIndexSortFunctor TabIndexOrder;
+static GFxAutoTabSortFunctor AutoTabOrder;
+
+// FUNCTION: 0x00952740
+void GFxMovieRoot::FillTabableArray()
+{
+    if (unkAB5)
+        return;
+    bool tabIndexed = false;
+    GFxSprite *pmodal;
+    if (ModalClip && (pmodal = GetModalClip()) != 0)
+        pmodal->FillTabableArray(unkAB8, &tabIndexed);
+    else
+    {
+        for (int i = (int)MovieLevels.size(); i > 0; --i)
+            MovieLevels[i - 1].pSprite->FillTabableArray(unkAB8, &tabIndexed);
+    }
+    if (tabIndexed)
+        GAlg::QuickSort(unkAB8, TabIndexOrder);
+    else
+        GAlg::QuickSort(unkAB8, AutoTabOrder);
+    unkAB5 = true;
+}
+
+// FUNCTION: 0x00952810
+void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
+{
+    if (pfocusInfo->Initialized)
+        return;
+    pfocusInfo->PreviousKey = unkAD0;
+    pfocusInfo->PreviousRect = unkAD4;
+    pfocusInfo->unk1A = 0;
+    FillTabableArray();
+    pfocusInfo->CurFocusIdx = -1;
+    pfocusInfo->CurFocused = LastFocused;
+    if (pfocusInfo->CurFocused)
+    {
+        for (UPInt i = 0; i < unkAB8.size(); ++i)
+        {
+            if (unkAB8[i] == pfocusInfo->CurFocused)
+            {
+                pfocusInfo->CurFocusIdx = (int)i;
+                break;
+            }
+        }
+    }
+    pfocusInfo->Initialized = true;
+}
+
+// FUNCTION: 0x009533A0
+void GFxMovieRoot::FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo)
+{
+    if (pfocusInfo && pfocusInfo->Initialized && unkAB5 && pfocusInfo->CurFocusIdx >= 0 &&
+        pfocusInfo->CurFocusIdx < (int)unkAB8.size())
+    {
+        GFxASCharacter *pnewFocus = unkAB8[pfocusInfo->CurFocusIdx];
+        unkAD0 = pfocusInfo->PreviousKey;
+        unkAD4 = pfocusInfo->PreviousRect;
+        QueueSetFocusTo(pnewFocus, 0, GFx_FocusMovedByKeyboard);
+        // a text field shows its own cursor instead of the focus rectangle
+        if (pnewFocus && pnewFocus->GetObjectType() == GASObjectInterface::Object_TextField)
+            IsShowingRect = false;
+        else
+            IsShowingRect = true;
+        DirtyFlag = true;
+    }
+}
+
+// FUNCTION: 0x00953480
+void GFxMovieRoot::ActivateFocusCapture()
+{
+    ProcessFocusKeyInfo focusInfo;
+    ProcessFocusKey(GFxKey::Tab, GFxEvent::KeyDown, GFxSpecialKeysState(0), &focusInfo);
+    FinalizeProcessFocusKey(&focusInfo);
+}
+
+// FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
+// FUNCTION: 0x0094F360 GFxLoadQueueEntry::PConstruct
+// FUNCTION: 0x0094F3D0 GFxLoadQueueEntry::GFxLoadQueueEntry
+// FUNCTION: 0x0094F470 GFxLoadQueueEntry::GFxLoadQueueEntry
+
+// Image URLs (img://, imgps://) and loads without a task manager go through the
+// synchronous queue; everything else is loaded on a task.
+// FUNCTION: 0x00954470
+void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
+{
+    if (!pentry)
+        return;
+    bool imageUrl = false;
+    if (pentry->URL.GetLength() > 0 && (pentry->URL[0] == 'i' || pentry->URL[0] == 'I'))
+    {
+        GFxString lower = pentry->URL.ToLower();
+        if (lower.Substring(0, 6) == "img://" || lower.Substring(0, 8) == "imgps://")
+            imageUrl = true;
+    }
+    if (pentry->URL.GetLength() > 0 && !imageUrl && GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00954760
+void GFxMovieRoot::AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char *purl,
+                                        GFxLoadQueueEntry::LoadMethod method)
+{
+    GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(purl, method, true);
+    if (!pentry)
+        return;
+    pentry->LoadVarsHolder.SetAsObject(ploadVars);
+    if (GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00954820
+void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *pcssfileloader, const char *purl,
+                                        GFxLoadQueueEntry::LoadMethod method)
+{
+    GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(purl, method);
+    if (!pentry)
+        return;
+    pentry->Type = GFxLoadQueueEntry::LoadType(GFxLoadQueueEntry::LTF_CSSFlag);
+    pentry->CSSHolder.ASObj.SetAsObject(pcssobj);
+    pentry->CSSHolder.Loader = pcssfileloader;
+    if (GetTaskManager())
+        AddLoadQueueEntryMT(pentry);
+    else
+        AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00955770
+void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method,
+                                     GASMovieClipLoader *pmovieClipLoader)
+{
+    if (!ptarget)
+        return;
+    GFxLoadQueueEntry *pentry = 0;
+    SInt level = -1;
+    GFxSprite *psprite = ptarget->ToSprite();
+    if (psprite)
+        level = psprite->GetLevel();
+    if (level == -1)
+        pentry = new GFxLoadQueueEntry(ptarget->GetCharacterHandle(), purl, method);
+    else
+        pentry = new GFxLoadQueueEntry(level, purl, method);
+    if (pentry)
+    {
+        pentry->MovieClipLoaderHolder.SetAsObject(pmovieClipLoader);
+        AddMovieLoadQueueEntry(pentry);
+    }
+}
+
+// A destination already typed with the convert bit asks for that type; otherwise
+// the ActionScript value's own type decides. Strings live in pRetValHolder until
+// the next call resets it.
+// FUNCTION: 0x00954910
+void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value, GFxValue *pdestVal) const
+{
+    UInt type = pdestVal->GetType();
+    if (type & GFxValue::VT_ConvertBit)
+        type &= ~GFxValue::VT_ConvertBit;
+    else
+    {
+        switch (value.GetType())
+        {
+        case GASValue::UNDEFINED:
+            type = GFxValue::VT_Undefined;
+            break;
+        case GASValue::BOOLEAN:
+            type = GFxValue::VT_Boolean;
+            break;
+        case GASValue::NULLTYPE:
+            type = GFxValue::VT_Null;
+            break;
+        case GASValue::NUMBER:
+        case GASValue::INTEGER:
+            type = GFxValue::VT_Number;
+            break;
+        default:
+            type = GFxValue::VT_String;
+            break;
+        }
+    }
+    switch (type)
+    {
+    case GFxValue::VT_Undefined:
+        pdestVal->SetUndefined();
+        break;
+    case GFxValue::VT_Boolean:
+        pdestVal->SetBoolean(value.ToBool(penv));
+        break;
+    case GFxValue::VT_Null:
+        pdestVal->SetNull();
+        break;
+    case GFxValue::VT_Number:
+        pdestVal->SetNumber(value.ToNumber(penv));
+        break;
+    case GFxValue::VT_String: {
+        UInt slot = pRetValHolder->StringArrayPos++;
+        if (pRetValHolder->StringArray.size() < pRetValHolder->StringArrayPos)
+            pRetValHolder->ResizeStringArray(pRetValHolder->StringArrayPos);
+        pRetValHolder->StringArray[slot] = value.ToString(penv);
+        pdestVal->SetString(pRetValHolder->StringArray[slot].ToCStr());
+        break;
+    }
+    case GFxValue::VT_StringW: {
+        GASString text = value.ToString(penv);
+        wchar_t *pbuffer = (wchar_t *)pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t));
+        GUTF8Util::DecodeString(pbuffer, text.ToCStr());
+        pdestVal->SetStringW(pbuffer);
+        break;
+    }
+    }
+}
+
+// Nothing is drawn unless some level is visible; the log is cached for the
+// duration of the frame.
+// FUNCTION: 0x009525C0
+void GFxMovieRoot::Display()
+{
+    if (!pLevel0Movie)
+        return;
+    bool visible = false;
+    UInt i;
+    for (i = 0; i < MovieLevels.size(); ++i)
+    {
+        if (MovieLevels[i].pSprite->GetVisible())
+        {
+            visible = true;
+            break;
+        }
+    }
+    if (!visible)
+        return;
+
+    GFxDisplayContext context(pSharedState, pLevel0Def->GetWeakLib(), &pLevel0Def->GetResourceBinding(),
+                              GetPixelScale(), ViewportMatrix);
+    if (!context.GetRenderConfig() || !context.GetRenderer())
+        return;
+    CachedLogFlag = true;
+    pCachedLog = context.pLog;
+    context.GetRenderer()->BeginDisplay(BackgroundColor, Viewport, VisibleFrameRect.Left, VisibleFrameRect.Right,
+                                        VisibleFrameRect.Top, VisibleFrameRect.Bottom);
+    for (i = 0; i < MovieLevels.size(); ++i)
+        MovieLevels[i].pSprite->Display(context);
+    DisplayTopmostLevelCharacters(context);
+    DisplayFocusRect(context);
+    context.GetRenderer()->EndDisplay();
+    CachedLogFlag = false;
+}
+
+// The synchronous queue is drained first; finished task loads are unlinked only
+// once every movie preload is done.
+// FUNCTION: 0x00959390
+void GFxMovieRoot::ProcessLoadQueue()
+{
+    while (pLoadQueueHead)
+    {
+        GFxLoadQueueEntry *pentry = pLoadQueueHead;
+        pLoadQueueHead = pentry->pNext;
+        GPtr<GFxLoadStates> pls = *new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState);
+        GFxString level0Path;
+        GetLevel0Path(&level0Path);
+        if (pentry->Type & GFxLoadQueueEntry::LTF_VarsFlag)
+            ProcessLoadVars(pentry, pls, level0Path);
+        else if (pentry->Type & GFxLoadQueueEntry::LTF_XMLFlag)
+            ProcessLoadXML(pentry, pls, level0Path);
+        else if (pentry->Type & GFxLoadQueueEntry::LTF_CSSFlag)
+            ProcessLoadCSS(pentry, pls, level0Path);
+        else
+            ProcessLoadMovieClip(pentry, pls, level0Path);
+        delete pentry;
+    }
+
+    GFxLoadQueueEntryMT *pentryMT;
+    for (pentryMT = pLoadQueueMTHead; pentryMT; pentryMT = pentryMT->pNext)
+    {
+        if (!pentryMT->IsPreloadingFinished())
+            return;
+    }
+    pentryMT = pLoadQueueMTHead;
+    while (pentryMT)
+    {
+        if (pentryMT->LoadFinished())
+        {
+            GFxLoadQueueEntryMT *pnext = pentryMT->pNext;
+            if (pnext)
+                pnext->pPrev = pentryMT->pPrev;
+            if (pentryMT->pPrev)
+                pentryMT->pPrev->pNext = pnext;
+            if (pLoadQueueMTHead == pentryMT)
+                pLoadQueueMTHead = pnext;
+            delete pentryMT;
+            pentryMT = pnext;
+        }
+        else
+            pentryMT = pentryMT->pNext;
+    }
 }

@@ -12,6 +12,15 @@ void GSTDCALL GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagIn
     p->AddExecuteTag(t);
 }
 
+// The old RemoveObject tag also names the character; RemoveObject2 has only the depth.
+// FUNCTION: 0x0094DAD0
+void GFxRemoveObject2::Read(GFxLoadProcess *p, GFxTagType tagType)
+{
+    if (tagType == GFxTag_RemoveObject)
+        Id = GFxResourceId(p->ReadU16());
+    Depth = p->ReadU16();
+}
+
 // FUNCTION: 0x0094DB70
 void GFxRemoveObject2::Execute(GFxSprite *m)
 {

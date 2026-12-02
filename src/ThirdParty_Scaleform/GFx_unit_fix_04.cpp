@@ -411,28 +411,3 @@ struct Manager
     void FUN_00954470(FUN_0094F470_t *);
     void FUN_00955770(Source *, const char *, int, Object_955770 *);
 };
-// Creates an entry for a source and attaches its object.
-// FUNCTION: 0x00955770
-void Manager::FUN_00955770(Source *source, const char *name, int arg, Object_955770 *object)
-{
-    if (source == NULL)
-    {
-        return;
-    }
-    Outer *outer = source->inner.ToSprite();
-    FUN_0094F470_t *entry;
-    int index = outer ? outer->unk1A8 : -1;
-    if (index == -1)
-    {
-        entry = new FUN_0094F470_t(0, source->FUN_0097DC20(), -1, RCPtr_955770(name), arg, 0);
-    }
-    else
-    {
-        entry = new FUN_0094F470_t(index, RCPtr_955770(name), arg, 0, 0);
-    }
-    if (entry)
-    {
-        entry->unk1C.FUN_00984200(object);
-        FUN_00954470(entry);
-    }
-}

@@ -409,10 +409,10 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     // slots 39 and 40 of the exe's vftable (0x00B4E71C, 41 slots): Stub::NoOp_4
     // 0x00455850 and Stub::ReturnFalse 0x005C5E80; the game's build has no
     // virtual GetPointTestCacheProvider there (that would be a ReturnZero stub)
-    virtual void vf9C(UInt8)
+    virtual void SetStateChangeFlags(UInt8)
     {
     }
-    virtual UInt8 vfA0()
+    virtual UInt8 GetStateChangeFlags()
     {
         return 0;
     }
@@ -516,7 +516,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         Mask_UsedAsMask = 0x8000
     };
     UInt16 Flags;
-    UInt8 unk8E; // set through vf9C (slot 39), read by vfA0 (slot 40)
+    UInt8 StateChangeFlags; // set through SetStateChangeFlags (slot 39), read by GetStateChangeFlags (slot 40)
     UByte RollOverCnt;
 
   public:
@@ -1147,7 +1147,8 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         return GFxMouseCursorEvent::ARROW;
     }
 
-    virtual UInt8 vfA0(); // 0x0091FDD0
+    virtual void SetStateChangeFlags(UInt8 flags); // 0x0091FDC0
+    virtual UInt8 GetStateChangeFlags();           // 0x0091FDD0
 };
 
 class GFxPointTestCache;
