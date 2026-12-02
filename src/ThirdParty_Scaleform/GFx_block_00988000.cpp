@@ -292,8 +292,9 @@ class GIndexHolder
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 int **__fastcall FUN_0090F280(int **) throw();
-struct GFxTextFormat : GRefCountBaseImpl
+class GFxTextFormat : public GRefCountBaseImpl
 {
+  public:
     virtual ~GFxTextFormat() throw();
     int *unk10;
     int *unk14;
@@ -317,8 +318,9 @@ struct GFxTextFormat : GRefCountBaseImpl
         SetRefCountMode(1);
     }
 };
-struct GFxTextParagraphFormat : GRefCountBaseImpl
+class GFxTextParagraphFormat : public GRefCountBaseImpl
 {
+  public:
     virtual ~GFxTextParagraphFormat() throw();
     int unk10;
     short unk14, unk16, unk18, unk1A, unk1C, pad1E;

@@ -564,8 +564,9 @@ __forceinline void ReleaseData(FormatData *p) throw()
         GMemory::Free(p);
     }
 }
-struct GFxTextFormat : GRefCountBaseImpl
+class GFxTextFormat : public GRefCountBaseImpl
 {
+  public:
     GString unk10, unk14;
     RefObject *unk18;
     FormatData *unk1C;
