@@ -6,5 +6,5 @@ Standard: Cpp03
 # Required for VC8: macro guards and declaration-count-sensitive codegen depend on exact include order.
 SortIncludes: Never
 # Required for daocheck.py: prevents 80-column comment reflow from splitting // FUNCTION: or // FLAGS: lines.
-CommentPragmas: '^ *(FUNCTION|FLAGS):'
+CommentPragmas: '^ *(FUNCTION|FLAGS|NONMATCHING|HACK|TOOLCHAIN):'
 ...
