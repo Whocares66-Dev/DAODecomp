@@ -310,13 +310,7 @@ class GASObjectInterface
                      GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
     }
 
-    GASFunctionRef Get_constructor(GASStringContext *scArg)
-    {
-        GASValue valVar;
-        if (GetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_constructor), &valVar))
-            return valVar.ToFunction();
-        return 0;
-    }
+    GASFunctionRef Get_constructor(GASStringContext *scArg); // 0x00931810
 
     virtual bool IsSuper() const
     {
