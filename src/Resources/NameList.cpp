@@ -28,15 +28,4 @@ __forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, con
 {
 }
 
-// From src/Resources/0x004DFAE0_ECResMan_NameList_NameList.cpp
-// FUNCTION: 0x004DFAE0
-ECResMan::NameList::~NameList()
-{
-}
-
 template <> std::list<ECBase::ECString>::_Nodeptr std::list<ECBase::ECString>::_Buynode();
-
-// FUNCTION: 0x004DFA60
-ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECString>(CopyFallback(), fallback)
-{
-}
