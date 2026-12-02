@@ -38,7 +38,9 @@ class MaterialObjectInstance : public IMemoryFootprint
     template <class T> class IParameterValueProvider
     {
       public:
-        virtual ~IParameterValueProvider();
+        virtual ~IParameterValueProvider()
+        {
+        }
         virtual void *Get() = 0;
         virtual void Set(const T *value) = 0;
         // The executable has a third pure virtual method at vftable offset 0x0C

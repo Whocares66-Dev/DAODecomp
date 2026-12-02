@@ -26,10 +26,6 @@ inline Graphics::IAnimatableNode::~IAnimatableNode()
 {
 }
 
-inline Physics::ISimulatableNode::~ISimulatableNode()
-{
-}
-
 template <> std::wstring &std::wstring::operator=(const std::wstring &);
 
 template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);

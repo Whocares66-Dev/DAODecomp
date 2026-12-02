@@ -46,6 +46,7 @@ __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
     p->unk4 = b;
 }
 
+// FUNCTION: 0x0046E400 Renderer::IAffinityDirective::~IAffinityDirective
 // FUNCTION: 0x0046E770
 void *__cdecl CreateAffinityDirective(int type, void *arg)
 {

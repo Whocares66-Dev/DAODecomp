@@ -154,10 +154,7 @@ Renderer::ISubmissionOperation::ISubmissionOperation(void *arg)
 
 // From
 // src/Rendering/0x0046F100_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
-// FUNCTION: 0x0046F100
-inline Renderer::ISubmissionOperation::~ISubmissionOperation()
-{
-}
+// FUNCTION: 0x0046F100 Renderer::ISubmissionOperation::~ISubmissionOperation
 
 // From
 // src/Rendering/0x0046F130_Renderer_SOSemanticOverride_SOSemanticOverride.cpp

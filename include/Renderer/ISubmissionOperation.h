@@ -17,3 +17,7 @@ class ISubmissionOperation
     void *unk8;
 };
 } // namespace Renderer
+
+inline Renderer::ISubmissionOperation::~ISubmissionOperation()
+{
+}
