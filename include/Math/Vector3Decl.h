@@ -90,6 +90,8 @@ struct Vector3
     // Out-of-line members, each with the signature its own file
     // (src/Core/0x..._Vector3_*.cpp) compiles to:
     static float Magnitude(const Vector3 &v); // 0x00451990
+    // The same on a 16-aligned vector's x, y, z (SoundManager::TestOcclusion 0x005B7220)
+    static float Magnitude(const Math::Vector4f &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(void *v);                          // 0x004CB4D0
