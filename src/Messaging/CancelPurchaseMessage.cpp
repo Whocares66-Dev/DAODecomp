@@ -4,13 +4,6 @@
 Messages::ClassInfo CancelPurchaseMessage::s_classInfo = {-1, 0};
 unsigned int CancelPurchaseMessage::GetType::s_guard;
 
-// From src/Messaging/0x00724690_CancelPurchaseMessage_Create.cpp
-// FUNCTION: 0x00724690
-Messages::Message *CancelPurchaseMessage::Create()
-{
-    return new CancelPurchaseMessage();
-}
-
 // From src/Messaging/0x00724850_CancelPurchaseMessage_GetType.cpp
 // FUNCTION: 0x00724850
 void *CancelPurchaseMessage::GetType()
