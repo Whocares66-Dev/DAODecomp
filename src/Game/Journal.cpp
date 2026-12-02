@@ -100,8 +100,14 @@ struct CodexEntryNameLess
     }
     bool operator()(CodexEntry *a, CodexEntry *b) const;
 };
-template <>
-void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int, CodexEntryNameLess);
+__forceinline bool CodexEntryNameLess::operator()(CodexEntry *a, CodexEntry *b) const
+{
+    const ECBase::ECString &x = *a->resRef.GetValueAddress();
+    const ECBase::ECString &y = *b->resRef.GetValueAddress();
+    return x < y;
+}
+template __declspec(noinline) void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int,
+                                                                                      CodexEntryNameLess);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
