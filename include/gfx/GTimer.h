@@ -8,7 +8,7 @@ class GTimer;
 class GTimer
 {
   public:
-    static UInt64 GSTDCALL GetTicks();
+    static UInt64 GSTDCALL GetTicks(); // 0x0041A9D0
     static Double GSTDCALL TicksToSeconds(UInt64 ticks);
 
     static UInt64 GSTDCALL GetProfileTicks();
