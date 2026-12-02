@@ -1034,6 +1034,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
     }
 
     StandardMember GetStandardMemberConstant(const GASString &newname) const;
+    static bool IsStandardMember(const GASString &memberName, GASString *pcaseInsensitiveName = 0); // 0x0097BA20
 
     static void InitStandardMembers(GASGlobalContext *pcontext);
 

@@ -11,6 +11,11 @@ template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *
 extern const GASNameFunction DAT_00B4F618[];
 extern const GASNameFunction DAT_00B4EB80[];
 
+// Function.call destroys its call frame inline.
+inline GASFnCall::~GASFnCall()
+{
+}
+
 // FUNCTION: 0x0099AEB0
 void GASObjectProto::AddProperty(const GASFnCall &fn)
 {
@@ -195,6 +200,40 @@ GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, 
 {
     if (initFuncs)
         InitFunctionMembers(psc, DAT_00B4EB80, prototype);
+}
+
+// FUNCTION: 0x00981220
+void GASFunctionProto::Call(const GASFnCall &fn)
+{
+    GPtr<GASObject> objectHolder;
+    GPtr<GFxASCharacter> charHolder;
+    GASObjectInterface *pthis = NULL;
+    int nArgs = 0;
+    fn.Result->SetUndefined();
+    if (fn.NArgs >= 1)
+    {
+        pthis = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (pthis)
+        {
+            if (pthis->IsASCharacter())
+                charHolder = pthis->ToASCharacter();
+            else
+                objectHolder = static_cast<GASObject *>(pthis);
+        }
+    }
+    if (fn.NArgs >= 2)
+        nArgs = fn.NArgs - 1;
+    GASValue result;
+    if (!fn.ThisFunctionRef.IsNull())
+    {
+        fn.ThisFunctionRef.Invoke(GASFnCall(&result, pthis, fn.Env, nArgs, fn.Env->GetTopIndex() - 4));
+    }
+    else
+    {
+        GPtr<GASFunctionObject> func = static_cast<GASFunctionObject *>(fn.ThisPtr);
+        func->Invoke(GASFnCall(&result, pthis, fn.Env, nArgs, fn.Env->GetTopIndex() - 4), NULL);
+    }
+    *fn.Result = result;
 }
 
 // FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype
