@@ -6,6 +6,10 @@ struct ValueBlock
 {
     int pad0[6];
     int base; // +0x18
+    char *Bytes(int offset)
+    {
+        return (char *)this + base + offset;
+    }
 };
 } // namespace Gff4
 
@@ -20,7 +24,7 @@ namespace Gff4
 {
 float ValueRef::ReadFloat()
 {
-    return *(float *)((char *)block + block->base + offset);
+    return *(float *)block->Bytes(offset);
 }
 } // namespace Gff4
 
@@ -30,7 +34,7 @@ namespace Gff4
 {
 Math::Vector4f ValueRef::ReadVector4()
 {
-    return *(Math::Vector4f *)((char *)block + block->base + offset);
+    return *(Math::Vector4f *)block->Bytes(offset);
 }
 } // namespace Gff4
 
@@ -40,7 +44,7 @@ namespace Gff4
 {
 unsigned int ValueRef::ReadDword()
 {
-    return *(unsigned int *)((char *)block + block->base + offset);
+    return *(unsigned int *)block->Bytes(offset);
 }
 } // namespace Gff4
 
