@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x00870850..0x008711C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00870850..0x008711C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "D3DDriver/D3DBatch.h"
 #include "ECBase/ECDynArray.h"
 #include <d3d9.h>
