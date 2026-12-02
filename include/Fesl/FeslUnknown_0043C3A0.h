@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_00439950.h"
-#include "Online/DatedRecord.h"
+#include "Fesl/FeslDateTime.h"
 
 namespace Fesl
 {

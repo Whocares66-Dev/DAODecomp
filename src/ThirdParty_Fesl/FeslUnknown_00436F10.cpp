@@ -1,5 +1,5 @@
 #include "Fesl/FeslUnknown_00436F10.h"
-#include "Online/DatedRecord.h"
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 
 // Sorts dated entries first, then compares by date or by case-insensitive text.
