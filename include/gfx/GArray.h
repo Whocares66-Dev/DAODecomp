@@ -114,6 +114,22 @@ template <class T> struct GArrayDataBase
         new (Data + index) T(value);
     }
 
+    // Removes the element at index; removing the last one empties the array as Reserve(0) does (inlined in
+    // GTextureImplNode::RemoveChangeHandler 0x00A277B0).
+    GINLINE void RemoveAt(UPInt index)
+    {
+        if (Size == 1)
+        {
+            Size = 0;
+            Reserve(0);
+        }
+        else
+        {
+            memmove(Data + index, Data + index + 1, sizeof(T) * (Size - 1 - index));
+            --Size;
+        }
+    }
+
     T &operator[](UPInt index)
     {
         return Data[index];

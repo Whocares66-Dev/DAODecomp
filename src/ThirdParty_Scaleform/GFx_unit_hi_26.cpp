@@ -181,8 +181,3 @@ class GTextureImplNode : public GTexture
     char unk14;
     void *unk18;
 };
-// From src/ThirdParty_Scaleform/0x00A276F0_GTextureImplNode_GTextureImplNode.cpp
-// FUNCTION: 0x00A276F0
-GTextureImplNode::GTextureImplNode(GRendererNode *list) : GTexture(list), unk10(0), unk14(0), unk18(0)
-{
-}
