@@ -423,7 +423,7 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
     if (paperCreature.Get() != 0)
     {
         CCObject *obj = paperCreature.Get();
-        void *model = obj->CCObject::GetModelObject();
+        void *model = obj->CCObject::GetCurrentModel();
         char *o = model ? (char *)model - 8 : 0;
         ((Graphics::IBaseObject *)(o + 8))->SetOrientation(&creatureOrientation);
     }
@@ -897,7 +897,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
         if (paperCreature.Get() && paperCreature.Get())
         {
             CCObject *o = paperCreature.Get();
-            Graphics::IBaseObject *model = (Graphics::IBaseObject *)o->CCObject::GetModelObject();
+            Graphics::IBaseObject *model = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
             model->ClearMorph();
         }
         ResetMorphEditor();
@@ -1144,7 +1144,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         paperCreature.Get()->ResetVisualState();
 
     GraphicsStructures::Object *previous = static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()));
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()));
     if (previous)
         previous->ClearMorph();
 
@@ -1153,7 +1153,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     paperCreature.Get()->LoadAppearance(reinterpret_cast<int>(appearance), false, false, true);
 
     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()));
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()));
     if (p84)
         model->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
     {
@@ -1179,7 +1179,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         sceneCreature->AddToScene(p84);
     }
     static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()))
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetCurrentModel()))
         ->SetFlagBits(0x2000);
     BuildTattooList(&tattoos);
 }
@@ -1654,7 +1654,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                     RemovePaperCreature();
                     paperCreature.Set(g_paperdollCreatures[i]);
                 }
-                void *obj = paperCreature.Get()->CCObject::GetModelObject();
+                void *obj = paperCreature.Get()->CCObject::GetCurrentModel();
                 GraphicsStructures::Object *model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
                 arg = (int)paperCreature.Get();
                 if (!(g_paperdollHeadMorphByCreature.GetOrDefault(*(unsigned int *)&arg) ==
@@ -1671,7 +1671,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                 }
                 else if (alreadySelected)
                     return;
-                obj = paperCreature.Get()->CCObject::GetModelObject();
+                obj = paperCreature.Get()->CCObject::GetCurrentModel();
                 model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
                 ((Physics::ISimulatable *)((char *)model + 0xC))->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
                 paperCreature.Get()->ResetFade();
@@ -1709,7 +1709,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
         paperCreature.Get()->Play(1, 1.0f, -1.0f, 1);
         if (paperdollMode == 1)
         {
-            void *o = paperCreature.Get()->CCObject::GetModelObject();
+            void *o = paperCreature.Get()->CCObject::GetCurrentModel();
             GraphicsStructures::Object *m = o ? (GraphicsStructures::Object *)((char *)o - 8) : 0;
             ((Graphics::IBaseObject *)((char *)m + 8))->SetPlaceXYZ(&creaturePosition.x);
             ((Graphics::IBaseObject *)((char *)m + 8))->SetOrientation(&creatureOrientation);
@@ -1742,7 +1742,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage(void *msg)
         if (paperCreature.Get() != 0)
         {
             CCObject *obj = paperCreature.Get();
-            void *m = obj->CCObject::GetModelObject();
+            void *m = obj->CCObject::GetCurrentModel();
             GraphicsStructures::Object *edi = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
             CCCreature *c = paperCreature.Get();
             CAppearance *ebx = c->appearance;
@@ -1954,7 +1954,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
             screenshotPaperdoll->p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 0.0f));
         }
         CCObject *o = paperCreature.Get();
-        Graphics::IBaseObject *mo = (Graphics::IBaseObject *)o->CCObject::GetModelObject();
+        Graphics::IBaseObject *mo = (Graphics::IBaseObject *)o->CCObject::GetCurrentModel();
         GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(mo);
         CCCreature *o2 = paperCreature.Get();
         CAppearance *m = o2->appearance;
@@ -3489,7 +3489,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
         } data;
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> &sp = data.sp;
         CCObject *o = paperCreature.Get();
-        void *m = o->CCObject::GetModelObject();
+        void *m = o->CCObject::GetCurrentModel();
         GraphicsStructures::Object *mo = (GraphicsStructures::Object *)(m != 0 ? (char *)m - 8 : 0);
         sp = *mo->GetMorphSafePointer();
         if (sp.target != 0)
@@ -4792,7 +4792,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
 {
     if (!paperCreature.Get())
         return;
-    if (!paperCreature.Get()->CCObject::GetModelObject())
+    if (!paperCreature.Get()->CCObject::GetCurrentModel())
         return;
     if (flagD8)
         return;
@@ -4820,7 +4820,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     if (paperdollMode == 1)
     {
         CCCreature *o4 = paperCreature.Get();
-        Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(o4->CCObject::GetModelObject());
+        Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(o4->CCObject::GetCurrentModel());
         GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(mo);
         x->SetPlaceXYZ(&creaturePosition.x);
         x->SetOrientation(&creatureOrientation);
@@ -5050,7 +5050,7 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
             if (paperCreature.Get() != 0)
             {
                 CCObject *o = paperCreature.Get();
-                Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(o->CCObject::GetModelObject());
+                Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(o->CCObject::GetCurrentModel());
                 m->ClearMorph();
             }
         }

@@ -1345,7 +1345,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)
         {
             pd->sourceCreature->modelBuildAllowed = 0;
             Graphics::IBaseObject *model =
-                static_cast<Graphics::IBaseObject *>(paperdoll110->sourceCreature->CCObject::GetModelObject());
+                static_cast<Graphics::IBaseObject *>(paperdoll110->sourceCreature->CCObject::GetCurrentModel());
             model->ClearMorph();
             CCCreature *creature = paperdoll110->sourceCreature;
             creature->appearance->ResetHead();

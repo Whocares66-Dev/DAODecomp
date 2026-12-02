@@ -38,7 +38,7 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
     }
     if (this->paperdoll->paperdollMode == 1)
     {
-        void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetModelObject();
+        void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetCurrentModel();
         char *base = obj ? (char *)obj - 8 : 0;
         Graphics::IBaseObject *ip = (Graphics::IBaseObject *)(base + 8);
         ip->SetPlaceXYZ(&this->paperdoll->creaturePosition.x);
