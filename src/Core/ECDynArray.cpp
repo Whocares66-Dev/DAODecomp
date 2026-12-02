@@ -1256,12 +1256,6 @@ template <> void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemo
         resize(0);
     }
 }
-
-template <> void ECBase::ECDynArray<unsigned int>::Clear(bool releaseMemory)
-{
-    FUN_005198D0(releaseMemory);
-}
-
 // FUNCTION: 0x005198D0
 template <> void ECBase::ECDynArray<SoundEventInstance *>::FUN_005198D0(bool releaseMemory)
 {
