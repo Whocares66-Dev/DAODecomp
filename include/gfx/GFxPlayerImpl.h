@@ -142,19 +142,7 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     }
 
     GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg = false,
-                      bool queitOpenArg = false)
-    {
-        LoadTypeFlags typeFlagVar;
-        if (loadingVarsArg)
-        {
-            typeFlagVar = LTF_VarsFlag;
-        }
-        else
-        {
-            typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
-        }
-        PConstruct((LoadType)(LTF_LevelFlag | typeFlagVar), 0, levelArg, urlArg, methodArg, queitOpenArg);
-    }
+                      bool queitOpenArg = false); // 0x0094F470
 
     void CancelByNamePath(const GASString &namePathArg)
     {

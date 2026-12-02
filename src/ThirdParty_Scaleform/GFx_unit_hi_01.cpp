@@ -481,34 +481,6 @@ class LangBarLoader
     void FUN_009AEF10(int, GInput *);
 };
 } // namespace _anon_2DF6E4B4
-// Updates the language bar state and notifies the script interface.
-// From src/ThirdParty_Scaleform/0x009AEF10_FUN_009AEF10.cpp
-// FUNCTION: 0x009AEF10
-void _anon_2DF6E4B4::LangBarLoader::FUN_009AEF10(int unused, GInput *input)
-{
-    if (input)
-    {
-        GData *data = input->f48();
-        if (data->owner)
-            data->owner->f08(data);
-        GRef *ref;
-        FUN_0090F280((int **)&ref);
-        input->FUN_0097B3D0(&ref);
-        target->f58(&ref->data);
-        GRef *saved = ref;
-        if (InterlockedExchangeAdd(&saved->refs, -1) - 1 == 0)
-            GMemory::Free(saved);
-    }
-    else
-        target->f58(0);
-    if (*iface)
-    {
-        GValue v;
-        v.type = 3;
-        v.number = 2.0;
-        (*iface)->f2c("_global.gfx_ime_lang_bar_state", &v, 1);
-    }
-}
 
 class GASNumberObject
 {

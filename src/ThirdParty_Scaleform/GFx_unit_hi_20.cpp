@@ -97,49 +97,6 @@ struct StatusWindowLoader
     StatusWindowLoader(int, int *, int);
 };
 } // namespace
-// Checks the status window state and creates its loader when absent.
-// From src/ThirdParty_Scaleform/0x009AED90_FUN_009AED90.cpp
-// FUNCTION: 0x009AED90
-bool FUN_009AED90_t::FUN_009AED90()
-{
-    if (!context->lookup || !context->lookup->FUN_0094E080(0))
-        return false;
-    GASValue state;
-    state.type = 0;
-    if (!context->lookup->Get(&state, "_global.gfx_ime_status_window_state"))
-    {
-        state.number = 0.0;
-        state.type = 3;
-    }
-    if (state.number < 0.0)
-        return false;
-    if (!context->lookup->FUN_0094E080(0x270d))
-    {
-        GASValue value;
-        value.number = 1.0;
-        value.type = 3;
-        context->lookup->Set("_global.gfx_ime_status_window_state", &value, 1);
-        void *mem = GMemory::Alloc(0x68);
-        FUN_0094F470_t *p = mem ? new (mem) FUN_0094F470_t(0x270d, context->ptr, 0, false, 1) : 0;
-        void *loaderMem = GMemory::Alloc(0x3c);
-        StatusWindowLoader *loader;
-        if (loaderMem)
-        {
-            loader = (StatusWindowLoader *)loaderMem;
-            loader->unk4 = 0x56471e89;
-            loader->unk8 = (StatusWindowLoader::Dispatch *)0x9fe1234a;
-            int x = context->lookup->FUN_0094E080(0)->f5c();
-            loader = new (loader) StatusWindowLoader((int)this, (int *)context, x);
-        }
-        else
-            loader = 0;
-        p->value.FUN_00984200((Object *)loader);
-        context->lookup->FUN_00954470(p);
-        if (loader)
-            loader->unk8->release(loader, 0);
-    }
-    return true;
-}
 
 #pragma pack(push, 4)
 struct Value

@@ -231,7 +231,7 @@ class GFxIMEManager : public GFxState
     GFxASCharacter *HandleFocus(GFxMovieView *pmovie, GFxASCharacter *poldFocusedItem, GFxASCharacter *pnewFocusingItem,
                                 GFxASCharacter *ptopMostItem); // 0x009AE890
 
-    void OnMouseDown(GFxMovieView *pmovie, int buttonsState, GFxASCharacter *pitemUnderMousePtr);
+    void OnMouseDown(GFxMovieView *pmovie, int buttonsState, GFxASCharacter *pitemUnderMousePtr); // 0x009AE9C0
     void OnMouseUp(GFxMovieView *pmovie, int buttonsState, GFxASCharacter *pitemUnderMousePtr);
 
   public:
@@ -280,16 +280,19 @@ class GFxIMEManager : public GFxState
     bool GetCandidateListStyle(GFxIMECandidateListStyle *pst) const;
 
     bool AcquireCandidateList();
-    bool FUN_009AED90(); // 0x009AED90
-    bool FUN_009AF210(); // 0x009AF210
+    // The IME status window (level 9997) and language bar (level 9998) movies, loaded like the candidate list.
+    bool AcquireStatusWindow();                     // 0x009AED90
+    bool AcquireLanguageBar();                      // 0x009AF0B0
+    bool ShowLanguageBar(const char *plangBarPath); // 0x009AF200
+    bool ShowStatusWindow();                        // 0x009AF210
 
     bool GetCandidateListErrorMsg(GFxString *pdest);
 
-    void DoFinalize();
+    void DoFinalize(); // 0x009AE860
 
     bool IsTextfieldNull();
 
-    void EnableIME(bool enable);
+    void EnableIME(bool enable); // 0x009AE7B0
 
     // ActionScript System.IME virtuals (slots 1..8, +0x04..+0x20): proven by
     // GASImeCtorFunction (0x009CADE0 slot 1, 0x009CAE90 slot 3, 0x009CAF10 slot
@@ -371,6 +374,17 @@ class GFxIMEManager : public GFxState
     }
 
     virtual void OnCandidateListLoaded(const char *pcandidateListPath);
+
+    // Slots 21 and 22 (+0x54, +0x58): the status window and language bar loaders' NotifyOnLoadInit
+    // (0x009AEBF0, 0x009AEF10) report the loaded movie's path through them.
+    virtual void OnStatusWindowLoaded(const char *pstatusWindowPath)
+    {
+        GUNUSED(pstatusWindowPath);
+    }
+    virtual void OnLangBarLoaded(const char *plangBarPath)
+    {
+        GUNUSED(plangBarPath);
+    }
 
     virtual void OnCandidateListStyleChanged(const GFxIMECandidateListStyle &styleArg)
     {
