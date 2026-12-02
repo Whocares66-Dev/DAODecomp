@@ -87,6 +87,14 @@ static ECBase::ECString s_leafNamesCombatList[7] = {
     MovementAnimController::s_nameWalkForwardRight, MovementAnimController::s_nameWalkBackward,
     MovementAnimController::s_nameWalkBackwardLeft, MovementAnimController::s_nameWalkBackwardRight,
     MovementAnimController::s_nameRunForward};
+// The animation ids OnAnimEvent tests (0x00B59A84, 0x00B59A98).
+static const unsigned int s_runAnimIdList[5] = {70, 71, 72, 66, 65};
+static const unsigned int s_walkAnimIdList[8] = {56, 79, 78, 57, 52, 55, 54, 53};
+// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<unsigned int>::ECDynArray
+
+ECBase::ECDynArray<unsigned int> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
+ECBase::ECDynArray<unsigned int> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
+
 // FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
 
 ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonCombat(s_leafNamesNonCombatList, 5);
@@ -1367,8 +1375,6 @@ void MovementAnimController::EndTransition()
 // FUNCTION: 0x00A6BFA0
 bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {
-    static ECBase::ECDynArray<unsigned int> *s_runAnimIds;
-    static ECBase::ECDynArray<unsigned int> *s_walkAnimIds;
 
     union {
         unsigned int key;
@@ -1411,7 +1417,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     case 25: {
         unsigned int id;
         scratch.key = id = GdaTables::GetAnimId(LocalStringStorage<WideLocalString>(source.event->name));
-        if (((ECBase::ECDynArray<unsigned int> *)&s_runAnimIds)->VectorContains(scratch.key))
+        if (s_runAnimIds.VectorContains(scratch.key))
         {
             if (data.mode != 2)
                 break;
@@ -1422,7 +1428,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
                 break;
             }
         }
-        else if (((ECBase::ECDynArray<unsigned int> *)&s_walkAnimIds)->VectorContains(scratch.key))
+        else if (s_walkAnimIds.VectorContains(scratch.key))
         {
             if (data.mode != 2)
                 break;

@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <hash_map>
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "Math/VectorUA4f.h"
 
 namespace EC
@@ -9,23 +10,10 @@ namespace EC
 class ModelPlacementOverrides
 {
   public:
-    struct ParametersCompare
-    {
-        enum
-        {
-            bucket_size = 4,
-            min_buckets = 8
-        };
-        size_t operator()(unsigned int k) const
-        {
-            return k;
-        }
-        bool operator()(unsigned int a, unsigned int b) const
-        {
-            return a < b;
-        }
-    };
-    typedef stdext::hash_map<unsigned int, ECBase::ECString, ParametersCompare> ParametersMap;
+    // keyed by name: its copy allocates 0x34-byte nodes (_Buynode 0x00546900 from
+    // 0x005CDC80) and ReadModelPlacement 0x00A299B0 finds the value at node+0x24;
+    // the key hashes through Crc32Wide (lower_bound 0x00A28B50)
+    typedef stdext::hash_map<ECBase::ECString, Math::VectorUA4f, ECBase::ECHashParams<ECBase::ECString> > ParametersMap;
 
     ModelPlacementOverrides(Math::VectorUA4f v);                   // 0x0054E770
     ModelPlacementOverrides(const ModelPlacementOverrides &other); // 0x005CED70

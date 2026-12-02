@@ -638,9 +638,8 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=(),
     dao = {n: int(n[6:], 16) for c in lists for n, *_ in c if n.startswith('__dao_')}
     # a proven address whose code is unlike every copy of ours: set aside while the rules below look for the exe
     # function that has our bytes (by name, by the matching code that calls it); kept where none is found.
-    # ModelPlacement's file declares its hash map with another element type and so proves
-    # _Construct<pair<const uint,ECString>> and its _Buynode at that map's copies (0x00544CE0, 0x00548410); the exe
-    # functions with our code are EclipseGame's (0x00403C80, 0x004060B0)
+    # (a file that declared a container with another element type proved that type's functions at the real type's
+    # copies: ModelPlacement's hash map, before its key was ECString)
     aside = {n: known.pop(n) for n in unlike(lists, known, skip={r for r, o in enumerate(ordered) if o in members})
              - set(trusted)}
     named = known_by_name(lists, {**known, **dao}, cls, ex,
