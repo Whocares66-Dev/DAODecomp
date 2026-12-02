@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include <string.h>
 #include <intrin.h>
 #include <stddef.h>
@@ -10,6 +10,11 @@
 #include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/FeslUnknown_00433E60.h"
+#include <new>
+
+// The out-of-line reserve body (0x00434E40, shared by the FESL pointer vectors).
+template <> void Fesl::FeslUnknown_00433890::Strings::reserve(Fesl::FeslUnknown_00433890::Strings::size_type);
 
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslUnknown_0041F960.h"
@@ -40,25 +45,6 @@ static __forceinline void NotifyLoginError(FeslUnknown_00431AA0 *owner, int code
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
-namespace Physics
-{
-struct MemoryReadStream
-{
-    void vfunction8(const char *);
-};
-} // namespace Physics
-struct FeslVector
-{
-    int unk0, unk4, unk8;
-    Physics::MemoryReadStream unkC;
-    void FUN_00434E40(int);
-};
-struct FeslState
-{
-    FeslVector *unk0;
-    void FUN_00433890();
-    void FUN_00436160(int);
-};
 // From src/ThirdParty_Fesl/0x00434950_FUN_00434950.cpp
 // FUNCTION: 0x00434950
 void Fesl::FeslUnknown_004337B0::FUN_00434950(FeslUnknown_0041F960 *response, int unused)
@@ -127,23 +113,18 @@ void Fesl::FeslUnknown_00431D60::FUN_00435360(const char *nuid, const char *pass
 
 // From src/ThirdParty_Fesl/0x00436160_FUN_00436160.cpp
 // FUNCTION: 0x00436160
-void FeslState::FUN_00436160(int n)
+void Fesl::FeslUnknown_00433890::FUN_00436160(int count)
 {
     FUN_00433890();
-    if (!unk0)
+    if (!strings)
     {
-        unk0 = (FeslVector *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
-        FeslVector *p = unk0;
+        strings = (Strings *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Strings), 0);
+        Strings *p = strings;
         if (p)
-        {
-            p->unk0 = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->unkC.vfunction8("EASTL vector");
-        }
+            new (p) Strings;
     }
-    if (n > 0)
-        unk0->FUN_00434E40(n);
+    if (count > 0)
+        strings->reserve(count);
 }
 
 // From src/ThirdParty_Fesl/0x004362B0_FUN_004362B0.cpp

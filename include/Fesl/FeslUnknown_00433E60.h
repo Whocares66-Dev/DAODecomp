@@ -33,7 +33,8 @@ class FeslUnknown_00433890
     {
         FUN_00433890();
     }
-    void FUN_00433890(); // 0x00433890
+    void FUN_00433890();          // 0x00433890
+    void FUN_00436160(int count); // 0x00436160: clears, creates the vector when missing and reserves count
 
     Strings *strings; // +0x04 of the list
 };

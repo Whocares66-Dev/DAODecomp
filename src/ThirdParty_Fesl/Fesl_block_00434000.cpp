@@ -1,5 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
-#include "Stub.h"
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include <stddef.h>
 #include "Fesl/FeslDateTime.h"
 #include <new>
@@ -12,6 +11,9 @@
 #include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/FeslUnknown_00431810.h"
 #include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/FeslUnknown_0041CC70.h"
+#include "Fesl/FeslUnknown_00432DF0.h"
+#include "Fesl/FeslUnknown_004340E0.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00433E60.h"
 #include "Fesl/FeslUnknown_00431E30.h"
@@ -26,12 +28,17 @@
 #include "Fesl/FeslUnknown_00437630.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "ServiceHubImpl.h"
+#include <EASTL/sort.h>
 #include "TransactorImpl.h"
 
 using namespace Fesl;
 
+// The out-of-line reserve body (0x00434E40, shared by the FESL pointer vectors).
+template <> void FeslUnknown_00433800::Entries::reserve(FeslUnknown_00433800::Entries::size_type);
+
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
 extern template void FeslUnknown_00433210::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void FeslUnknown_00433210::FUN_00433210<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
 extern template void FeslUnknown_00433210::FUN_004380E0<ConnectionListener, int, int, int>(
     void (ConnectionListener::*)(int, int, int), int, int, int);
 
@@ -47,94 +54,37 @@ static __forceinline void NotifyLoginFailed(FeslUnknown_00431AA0 *owner, int cod
 {
     ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnLoginFailed, code, 0, 0);
 }
+// The slot-2 notice is expanded inline (the vcall thunk 0x00437B80 called per entry).
+static __forceinline void NotifyConnectionReady(FeslUnknown_00433210 *l)
+{
+    void (ConnectionListener::*callback)() = &ConnectionListener::vf08;
+    void **p = l->entries.first;
+    void **end = l->entries.last;
+    ++l->dispatchDepth;
+    while (p != end)
+    {
+        if (*p)
+            (static_cast<ConnectionListener *>(*p)->*callback)();
+        ++p;
+    }
+    if (l->extraEntry)
+        (static_cast<ConnectionListener *>(l->extraEntry)->*callback)();
+    --l->dispatchDepth;
+}
 // Slot 18 takes the session's account.
 static __forceinline void NotifyAccountCreated(FeslUnknown_00431AA0 *owner, int account)
 {
     ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnAccountCreated, account);
 }
 
-typedef void(__thiscall *Callback)(void *);
-void __fastcall FUN_00437B70(void *, void *);
-void __fastcall FUN_00437B80(void *, void *);
-
-struct Item
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual int v10();
-    virtual void v11();
-    virtual int v12();
-    void FUN_00437B80();
-};
-struct List
-{
-    int unk0;
-    Item **first;
-    Item **last;
-    char pad[0x38 - 12];
-    Item *unk38;
-    int unk3C;
-};
-struct FUN_00433B10_Class
-{
-    virtual void v0();
-    virtual void v1(int, int);
-    char pad[0x30 - 4];
-    List list;
-    List *unk70;
-    int unk74;
-    int unk78;
-    void FUN_00433B10(int, int, int, char *);
-};
-struct Collection
-{
-    int data[16];
-    void FUN_00433210(Callback);
-    unsigned FUN_00433250();
-};
-struct Manager
-{
-    char pad[0x48];
-    Collection list;
-};
-extern Manager *DAT_00C1DA20;
-struct FUN_004340E0_Class
-{
-    int unk0;
-    FUN_00433B10_Class *unk4;
-    void FUN_004340E0(int);
-};
-// Updates the state after checking the pending items.
-
 int FUN_0041E7E0(int, int, int);
-// Handles an error response or constructs and dispatches a request.
+extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
 
+// The exe passes three arguments (include/DirtySDK/NetConn.h declares NetConnConnect without them).
 namespace DirtySDK
 {
 int NetConnConnect(int, int, int);
 }
-struct NetConnection
-{
-    void SendError(int, int, int, const char *);
-};
-
-struct FeslConnection
-{
-    int pad0;
-    NetConnection *connection;
-    int pad8[2];
-    unsigned char connected;
-
-    void Run(int);
-};
 
 extern const char *g_localeCodes[];
 void *FUN_0041E210(size_t);
@@ -173,81 +123,28 @@ struct FeslObject
 };
 // Initializes the object and its buffer and allocates its associated state.
 
-int FUN_0041E7E0(int, int, int);
-unsigned int __fastcall FUN_004346A0(void *, void *, Stub *);
-void FUN_00432020();
-struct Request
-{
-    int type;
-    int first[32];
-    int second[8];
-    int rest[256];
-    int flag;
-};
-// This anonymous interface records only the observed slot layout, not a class
-// name.
-typedef union {
-    int *words;
-    struct
-    {
-        virtual void vf0();
-        virtual void vf4(int, Request *);
-    } *object;
-} DispatchTarget;
-// Handles an account response and dispatches its result.
-
-namespace Physics
-{
-class MemoryReadStream
-{
-  public:
-    void vfunction8(const char *);
-};
-} // namespace Physics
-typedef struct
-{
-    int a, b, c;
-    Physics::MemoryReadStream name;
-    void FUN_00434E40(int);
-} FeslVectorData;
-void __fastcall FUN_00433800(void *);
-// Initializes the vector storage and reserves space when requested.
-
 namespace FESL
 {
 void Free(void *p, int size);
 }
 
-struct FeslPacketCopy
-{
-    int data[28];
-    FeslPacketCopy(const FeslPacketCopy &);
-    FeslPacketCopy *copy(const FeslPacketCopy &);
-};
-struct Node
-{
-    Node *next;
-    Node *prev;
-    FeslPacketCopy value;
-};
-
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
 // FUNCTION: 0x004340E0
-void FUN_004340E0_Class::FUN_004340E0(int unused)
+void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
 {
-    unk4->unk78 = 1;
-    DAT_00C1DA20->list.FUN_00433210((Callback)FUN_00437B70);
-    Collection *list = &DAT_00C1DA20->list;
+    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk78 = 1;
+    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf14);
+    FeslUnknown_00433210 *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
     unsigned i = 0;
     while (ok && i < list->FUN_00433250())
     {
-        Item *p = ((Item **)list->data[1])[i];
-        int state = p->v10();
+        FeslUnknown_0041CC70 *p = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
+        int state = p->vf28();
         if (state == 5)
         {
-            FUN_00433B10_Class *target = unk4;
-            int value = p->v12();
+            FeslUnknown_00431AA0 *target = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+            int value = p->vf30();
             target->FUN_00433B10(value, 3, 5, "");
             return;
         }
@@ -256,25 +153,11 @@ void FUN_004340E0_Class::FUN_004340E0(int unused)
     }
     if (ok)
     {
-        unk4->unk78 = 2;
-        FUN_00433B10_Class *owner = unk4;
-        List *l = owner->unk70 ? owner->unk70 : &owner->list;
-        Item **p = l->first;
-        Item **end = l->last;
-        ++l->unk3C;
-        while (p != end)
-        {
-            if (*p)
-                (*p)->FUN_00437B80();
-            ++p;
-        }
-        if (l->unk38)
-            l->unk38->FUN_00437B80();
-        --l->unk3C;
-        unk4->v1(0x11, 0);
+        static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk78 = 2;
+        NotifyConnectionReady(ListenersOf(static_cast<FeslUnknown_00431AA0 *>(dispatcher)));
+        dispatcher->FUN_0042C430(0x11, 0);
     }
 }
-
 // From src/ThirdParty_Fesl/0x00434480_FUN_00434480.cpp
 // FUNCTION: 0x00434480
 void Fesl::FeslUnknown_00431E30::FUN_00434480(FeslUnknown_0041F960 *response, int unused)
@@ -296,18 +179,17 @@ void Fesl::FeslUnknown_00431E30::FUN_00434480(FeslUnknown_0041F960 *response, in
 
 // From src/ThirdParty_Fesl/0x00434D90_FUN_00434D90.cpp
 // FUNCTION: 0x00434D90
-void FeslConnection::Run(int)
+void Fesl::FeslUnknown_00432DF0::OnActivate(int unused)
 {
-    *(int *)((char *)connection + 0x74) = 1;
+    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk74 = 1;
     bool success = DirtySDK::NetConnConnect(0, 0, 0) >= 0;
     connected = success;
     if (!success)
     {
         connected = success;
-        connection->SendError(0xffffff37, 2, 5, "");
+        static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00433B10(0xffffff37, 2, 5, "");
     }
 }
-
 // From src/ThirdParty_Fesl/0x00435070_FUN_00435070.cpp
 // FUNCTION: 0x00435070
 Fesl::FeslUnknown_00435070::FeslUnknown_00435070() : settings(g_localeCodes[0])
@@ -361,7 +243,6 @@ FeslObject *FeslObject::FUN_00435190(int a, int b)
     unk104 = 0;
     return this;
 }
-
 // From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
 // FUNCTION: 0x00435610
 void Fesl::FeslUnknown_00432A00::vf4C()
@@ -397,23 +278,18 @@ void Fesl::FeslUnknown_00432B50::FUN_00435620(FeslUnknown_0041F960 *response, in
 
 // From src/ThirdParty_Fesl/0x00435990_FUN_00435990.cpp
 // FUNCTION: 0x00435990
-void __fastcall FUN_00435990(FeslVectorData **self, void *, int count)
+void Fesl::FeslUnknown_00433800::FUN_00435990(int count)
 {
-    FUN_00433800(self);
-    if (!*self)
+    FUN_00433800();
+    if (!entries)
     {
-        FeslVectorData *p = (FeslVectorData *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
-        *self = p;
+        Entries *p = (Entries *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entries), 0);
+        entries = p;
         if (p)
-        {
-            p->a = 0;
-            p->b = 0;
-            p->c = 0;
-            p->name.vfunction8("EASTL vector");
-        }
+            new (p) Entries;
     }
     if (count > 0)
-        (*self)->FUN_00434E40(count);
+        entries->reserve(count);
 }
 
 // From src/ThirdParty_Fesl/0x00435C30_FUN_00435C30.cpp
@@ -425,7 +301,6 @@ FeslObject *FeslObject::vfunction3(unsigned char flags)
         FESL::Free(this, 0x1b8);
     return this;
 }
-
 // From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
 // FUNCTION: 0x00436140
 void Fesl::FeslUnknown_004337B0::vf44(const FeslUnknown_00431710 *source)
@@ -565,25 +440,9 @@ void Fesl::FeslUnknown_00437630::FUN_00437C20(int unused)
 
 // From src/ThirdParty_Fesl/0x00437E70_FUN_00437E70.cpp
 // Sorts records in a linked range using the supplied comparison.
-// FUNCTION: 0x00437E70
-void FUN_00437E70(Node *first, Node *last, bool(__cdecl *compare)(FeslPacketCopy, FeslPacketCopy))
-{
-    if (first != last)
-    {
-        for (Node *i = first->next; i != last; i = i->next)
-        {
-            FeslPacketCopy value(i->value);
-            Node *previous = i->prev;
-            Node *current = i;
-            while (current != first)
-            {
-                if (!compare(value, previous->value))
-                    break;
-                current->value.copy(previous->value);
-                current = current->prev;
-                previous = previous->prev;
-            }
-            current->value.copy(value);
-        }
-    }
-}
+typedef eastl::list<Fesl::FeslUnknown_00437920>::iterator HistoryIterator;
+typedef bool(__cdecl *HistoryOrder)(Fesl::FeslUnknown_00437920, Fesl::FeslUnknown_00437920);
+
+// The award history sort (FeslUnknown_004384C0::Sort, 0x004383A0) with the by-value adaptor 0x00437BB0.
+// FUNCTION: 0x00437E70 eastl::insertion_sort
+template void eastl::insertion_sort(HistoryIterator, HistoryIterator, HistoryOrder);

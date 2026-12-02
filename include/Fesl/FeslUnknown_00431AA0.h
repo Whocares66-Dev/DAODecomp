@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Fesl/FeslAlloc.h"
 #include "Fesl/FeslUnknown_0042C430.h"
 #include "Fesl/ConnectionStateListener.h"
 #include "Fesl/FeslUnknown_00433210.h"
@@ -15,6 +16,7 @@ class FeslUnknown_00435070;
 class FeslUnknown_00431AA0 : public FeslUnknown_0042C430, public ConnectionStateListener
 {
   public:
+    FeslUnknown_00431AA0(::ServiceHubImpl *hub, unsigned flags);                   // 0x00435190
     virtual ~FeslUnknown_00431AA0();                                               // 0x00435250
     virtual void FUN_0042C430(unsigned key, int arg);                              // 0x00431AA0
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error); // 0x00433C50 (slot 1 of 0x00AE54A4)
@@ -24,6 +26,13 @@ class FeslUnknown_00431AA0 : public FeslUnknown_0042C430, public ConnectionState
     // 0x00431A30: keeps text at +0x84 and forwards (name, id) to the hub's managers[5].
     void FUN_00431A30(const char *text, const char *name, __int64 id);
     void FUN_00431AB0(); // 0x00431AB0: re-enters state 0x10 or 0x12 from the active handler states 7..15
+
+    // The scalar deleting destructor 0x00435C30 frees 0x1B8 bytes through FESL::Free.
+    static void operator delete(void *p, unsigned int size)
+    {
+        FESL::Free(p, size);
+    }
+
     FeslUnknown_00433210 listeners;
     FeslUnknown_00433210 *overrideListeners;
     int unk74;
