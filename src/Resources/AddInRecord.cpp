@@ -10,11 +10,6 @@
 
 extern CClientOptions *g_ClientOptions;
 
-// FUNCTION: 0x00484600
-AddInRecord::~AddInRecord()
-{
-}
-
 // FUNCTION: 0x00486170
 AddInRecord::AddInRecord()
     : w00(), w1c(), w38(), w54(), w70(), w8c(), wa8(), wc4(), we0(), wfc(), w118(), w134(), b15e(0), b15f(1), b160(0),
