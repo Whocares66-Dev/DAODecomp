@@ -21,3 +21,42 @@ template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
 
 template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                           const GASFunctionRef &);
+
+// FUNCTION: 0x009CB5F0
+void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
+{
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    if (proot->pExtIntfHandler)
+    {
+        GASString methodName = fn.Env->GetBuiltin(GASBuiltin_empty_);
+        UInt nArgs = 0;
+        if (fn.NArgs >= 1)
+        {
+            methodName = fn.Arg(0).ToString(fn.Env);
+            nArgs = fn.NArgs - 1;
+        }
+        UInt32 argStorage[sizeof(GFxValue) * 10 / sizeof(UInt32)];
+        GFxValue *pargArray;
+        if (nArgs > 10)
+            pargArray = (GFxValue *)GALLOC(sizeof(GFxValue) * nArgs);
+        else
+            pargArray = (GFxValue *)argStorage;
+        proot->pRetValHolder->ResetPos();
+        for (UInt i = 0; i < nArgs; ++i)
+        {
+            const GASValue &val = fn.Arg(i + 1);
+            GFxValue *pdestVal = new (pargArray + i) GFxValue;
+            proot->ASValue2GFxValue(fn.Env, val, pdestVal);
+        }
+        proot->ExternalIntfRetVal.SetUndefined();
+        proot->pExtIntfHandler->Callback(proot, methodName.IsEmpty() ? NULL : methodName.ToCStr(), pargArray, nArgs);
+        *fn.Result = proot->ExternalIntfRetVal;
+        if (nArgs > sizeof(argStorage) / sizeof(argStorage[0]))
+            GFREE(pargArray);
+    }
+    else
+    {
+        const_cast<GASFnCall &>(fn).LogScriptWarning("Warning: ExternalInterface.call - handler is not installed.\n");
+        fn.Result->SetUndefined();
+    }
+}
