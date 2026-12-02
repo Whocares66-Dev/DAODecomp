@@ -9,6 +9,9 @@ A unit is rebuilt only when its content hash changes: the flags, the source, and
 transitively (read from its #include lines, resolved as cl does against the including file's folder and include/;
 conservative: a header named under a false #if still counts). The checker itself is hashed too.
 The set keeps build/link/plain/manifest.json: {src: {hash, ok, error, [results]}}.
+Objects are shared between worktrees: a unit compiled anywhere is kept in the main checkout's build/objcache under its
+content hash plus the address library's data (the checker's results depend on it), and taken from there instead of
+compiled again (--no-cache: always compile).
 
 usage: python tools/link/build_objs.py [--set plain] [--jobs 12] [--only REGEX] [--force]
 Every compile runs without a console window at below-normal priority.
@@ -16,6 +19,7 @@ Every compile runs without a console window at below-normal priority.
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -81,6 +85,55 @@ class Deps:
         return h.hexdigest()
 
 
+def cache_dir():
+    """build/objcache of the main checkout (git's common dir), shared by every worktree."""
+    try:
+        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(ROOT), capture_output=True,
+                                text=True, creationflags=NO_WINDOW_LOW).stdout.strip()
+        main = (ROOT / common).resolve().parent if common else ROOT
+    except OSError:
+        main = ROOT
+    d = main / 'build' / 'objcache'
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def library_stamp():
+    """The address library's data files by content: the checker's names and results depend on them."""
+    h = hashlib.sha1()
+    data = daocheck.daodb.ADDRLIB / 'data'
+    for f in sorted(data.glob('*.csv')) if data.is_dir() else []:
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def cache_get(cdir, key, out_obj):
+    """A cached object and its row for this key, copied to out_obj; None when there is none."""
+    meta, obj = cdir / (key + '.json'), cdir / (key + '.obj')
+    if not (meta.exists() and obj.exists()):
+        return None
+    try:
+        row = json.loads(meta.read_text(encoding='utf-8'))
+        out_obj.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(obj, out_obj)
+        return row
+    except (OSError, ValueError):
+        return None
+
+
+def cache_put(cdir, key, out_obj, row):
+    """Keep a successfully built unit (object first, then its row: a reader never sees a row without an object)."""
+    try:
+        tmp = cdir / ('%s.%d.tmp' % (key, os.getpid()))
+        shutil.copyfile(out_obj, tmp)
+        os.replace(tmp, cdir / (key + '.obj'))
+        tmp.write_text(json.dumps({k: v for k, v in row.items() if k != 'hash'}), encoding='utf-8')
+        os.replace(tmp, cdir / (key + '.json'))
+    except OSError:
+        pass
+
+
 def compile_plain(src, rel, out_obj, work):
     """daocheck --json --keep: the unit's object and the checker's results for it."""
     wd = Path(tempfile.mkdtemp(prefix='plain', dir=str(work)))
@@ -105,7 +158,7 @@ def compile_plain(src, rel, out_obj, work):
         shutil.rmtree(wd, ignore_errors=True)
 
 
-def build(kind, jobs, only, force):
+def build(kind, jobs, only, force, use_cache=True):
     base = LINK / kind
     objs, work = base / 'objs', base / 'work'
     work.mkdir(parents=True, exist_ok=True)
@@ -132,18 +185,29 @@ def build(kind, jobs, only, force):
             todo.append((f, rel, h))
     print('[%s] %d units, %d to build (%d jobs)' % (kind, len(files), len(todo), jobs), flush=True)
     fn = compile_plain
-    t0, done, failed = time.time(), 0, 0
+    t0, done, failed, reused = time.time(), 0, 0, 0
+    cdir = cache_dir() if use_cache and not force else None
+    stamp = library_stamp() if cdir else ''
 
     def one(item):
         f, rel, h = item
         out = objs / (rel + '.obj')
         out.unlink(missing_ok=True)
+        key = hashlib.sha1((h + '|' + stamp).encode()).hexdigest() if cdir else None
+        row = cache_get(cdir, key, out) if cdir else None
+        if row is not None:
+            row['hash'] = h
+            row['cached'] = True
+            return rel, row
         row = fn(f, rel, out, work)
         row['hash'] = h
+        if cdir and row.get('ok') and out.exists():
+            cache_put(cdir, key, out, row)
         return rel, row
 
     with ThreadPoolExecutor(jobs) as ex:
         for rel, row in ex.map(one, todo):
+            reused += bool(row.pop('cached', False))
             manifest[rel] = row
             done += 1
             failed += not row['ok']
@@ -152,8 +216,8 @@ def build(kind, jobs, only, force):
                 print('  [%s] %d/%d (%d failed) %.0f s' % (kind, done, len(todo), failed, time.time() - t0), flush=True)
     mpath.write_text(json.dumps(manifest), encoding='utf-8')
     ok = sum(1 for r in manifest.values() if r.get('ok'))
-    print('[%s] built %d (%d failed) in %.0f s; %d of %d units have an object' % (
-        kind, done, failed, time.time() - t0, ok, len(manifest)), flush=True)
+    print('[%s] built %d (%d failed, %d from the shared cache) in %.0f s; %d of %d units have an object' % (
+        kind, done, failed, reused, time.time() - t0, ok, len(manifest)), flush=True)
     return manifest
 
 
@@ -162,9 +226,10 @@ def main():
     ap.add_argument('--set', default='plain', choices=['plain'])
     ap.add_argument('--jobs', type=int, default=18)
     ap.add_argument('--only', help='a regex on src paths: build only those (for trials)')
-    ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged')
+    ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged (no cache)')
+    ap.add_argument('--no-cache', action='store_true', help='compile every unit to build; neither read nor fill the cache')
     a = ap.parse_args()
-    build(a.set, max(1, a.jobs), a.only, a.force)
+    build(a.set, max(1, a.jobs), a.only, a.force, use_cache=not a.no_cache)
 
 
 if __name__ == '__main__':
