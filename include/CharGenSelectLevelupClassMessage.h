@@ -16,6 +16,10 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

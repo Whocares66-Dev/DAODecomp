@@ -3,8 +3,7 @@
 #include "Messages/DataStream.h"
 
 Messages::ClassInfo GUI::ShowInventoryGUIMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C33238;
+unsigned int GUI::ShowInventoryGUIMessage::GetType::s_guard;
 
 // From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00606FA0
@@ -38,9 +37,9 @@ void *GUI::ShowInventoryGUIMessage::Clone()
 // FUNCTION: 0x006083D0
 void GUI::ShowInventoryGUIMessage::InitType()
 {
-    if ((DAT_00C33238 & 1) == 0)
+    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C33238 = DAT_00C33238 | 1;
+        GUI::ShowInventoryGUIMessage::GetType::s_guard = GUI::ShowInventoryGUIMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

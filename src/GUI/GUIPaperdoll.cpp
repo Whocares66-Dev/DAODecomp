@@ -98,8 +98,6 @@ extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
 extern int DAT_00AF046C;
-extern unsigned int DAT_00C331BC;
-extern unsigned int DAT_00C1D264;
 
 namespace Graphics
 {
@@ -1780,9 +1778,9 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
     Messages::Private::MessageHandler *h =
         AllocPaperdollHandler<UpdatePortraitMessage, &GUIPaperdoll::HandleMessage, bool (GUIPaperdoll::*)(void *),
                               &GUIPaperdoll::HandleMessage_UpdatePortraitMessage>();
-    if ((DAT_00C331BC & 1) == 0)
+    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331BC |= 1;
+        UpdatePortraitMessage::GetType::s_guard |= 1;
         UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();

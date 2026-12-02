@@ -23,5 +23,9 @@ class ShowInventoryGUIMessage : public Messages::Message
     int containerId;
     bool canAddItemsToContainer;
     static ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };
 } // namespace GUI

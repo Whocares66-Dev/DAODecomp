@@ -21,6 +21,10 @@ class ShowFloatyMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(void *stream);
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     static Messages::GameMessage *Create();
     int unk4;
 };

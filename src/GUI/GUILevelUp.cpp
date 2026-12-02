@@ -15,7 +15,6 @@ Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
 // CharGenSelectLevelupClassMessage's type-init guard (its GetType/InitType,
 // src/Messaging/CharGenSelectLevelupClassMessage.cpp).
-extern unsigned int DAT_00C36984;
 
 template <> void MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>(const ECBase::ECString &);
 
@@ -118,7 +117,7 @@ void GUILevelUp::RegisterHandler_CharGenStartMessage()
 void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
 {
     SelectClassHandler *handler = new SelectClassHandler;
-    LinkGameMessage(DAT_00C36984, CharGenSelectLevelupClassMessage::s_classInfo);
+    LinkGameMessage(CharGenSelectLevelupClassMessage::GetType::s_guard, CharGenSelectLevelupClassMessage::s_classInfo);
     StaticClassInfo();
     reinterpret_cast<MessageRegistry *>(this)->Register(
         reinterpret_cast<unsigned int *>(&s_classInfo),

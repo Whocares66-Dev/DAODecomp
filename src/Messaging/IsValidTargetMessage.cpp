@@ -3,10 +3,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo IsValidTargetMessage::s_classInfo = {-1, 0};
-
-extern unsigned int DAT_00C1D264;
-
-extern unsigned int DAT_00C37A94;
+unsigned int IsValidTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772760_IsValidTargetMessage_GetType.cpp
 // FUNCTION: 0x00772760
@@ -16,9 +13,9 @@ void *IsValidTargetMessage::GetType()
     if ((s_guard & 1) == 0)
     {
         s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -30,19 +27,19 @@ void *IsValidTargetMessage::GetType()
 // FUNCTION: 0x007727A0
 void IsValidTargetMessage::InitType()
 {
-    if ((DAT_00C37A94 & 1) == 0)
+    if ((IsValidTargetMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C37A94 = DAT_00C37A94 | 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        IsValidTargetMessage::GetType::s_guard = IsValidTargetMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }

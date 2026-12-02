@@ -9,39 +9,26 @@ namespace Messages
 extern int s_classInfo[1];
 }
 
-struct ClassInfoStub
-{
-    void *parent;
-};
-
-extern unsigned int DAT_00C331B4;
-
-extern ClassInfoStub DAT_00BFB214;
-
-extern ClassInfoStub DAT_00BF0C2C;
-
-extern ClassInfoStub DAT_00BFB210;
-
 // From src/Messaging/0x00605C90_RotatePaperdollRightMessage_GetType.cpp
 // FUNCTION: 0x00605C90
 void *RotatePaperdollRightMessage::GetType()
 {
-    if ((DAT_00C331B4 & 1) == 0)
+    if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331B4 = DAT_00C331B4 | 1;
-        DAT_00BFB214.parent = &DAT_00BF0C2C;
+        RotatePaperdollRightMessage::GetType::s_guard = RotatePaperdollRightMessage::GetType::s_guard | 1;
+        RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    return &DAT_00BFB210;
+    return &RotatePaperdollRightMessage::s_classInfo;
 }
 
 // From src/Messaging/0x00605CC0_RotatePaperdollRightMessage_InitType.cpp
 // FUNCTION: 0x00605CC0
 void RotatePaperdollRightMessage::InitType()
 {
-    if ((DAT_00C331B4 & 1) == 0)
+    if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C331B4 = DAT_00C331B4 | 1;
-        DAT_00BFB214.parent = &DAT_00BF0C2C;
+        RotatePaperdollRightMessage::GetType::s_guard = RotatePaperdollRightMessage::GetType::s_guard | 1;
+        RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

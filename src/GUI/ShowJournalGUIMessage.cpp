@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::ShowJournalGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ShowJournalGUIMessage::GetType::s_guard;
 
 namespace Messages
 {
@@ -12,12 +13,6 @@ struct ClassInfoStub
 {
     void *parent;
 };
-
-extern unsigned int DAT_00C33280;
-
-extern ClassInfoStub DAT_00BFB4F0;
-
-extern ClassInfoStub DAT_00BF0C2C;
 
 // From src/GUI/0x00607080_GUI_ShowJournalGUIMessage_Create.cpp
 // FUNCTION: 0x00607080
@@ -50,10 +45,10 @@ void *GUI::ShowJournalGUIMessage::Clone()
 // FUNCTION: 0x00608670
 void GUI::ShowJournalGUIMessage::InitType()
 {
-    if ((DAT_00C33280 & 1) == 0)
+    if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C33280 = DAT_00C33280 | 1;
-        DAT_00BFB4F0.parent = &DAT_00BF0C2C;
+        GUI::ShowJournalGUIMessage::GetType::s_guard = GUI::ShowJournalGUIMessage::GetType::s_guard | 1;
+        GUI::ShowJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
 

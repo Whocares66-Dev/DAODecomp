@@ -427,7 +427,6 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 }
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
-extern unsigned int DAT_00C35548;
 
 static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
 {
@@ -10236,9 +10235,9 @@ template <> inline EquipItemMessageHandler::MemberFunctionMessageHandler()
 void CCCreature::RegisterHandler_EquipItemMessage()
 {
     EquipItemMessageHandler *handler = new EquipItemMessageHandler();
-    if ((DAT_00C35548 & 1) == 0)
+    if ((EquipItemMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C35548 |= 1;
+        EquipItemMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;
@@ -11997,22 +11996,18 @@ void CCCreature::UpdateTerrainTilt()
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void SwitchWeaponSetMessage::vf1C()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf20()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf24()
 {
-
 }
 
 void SwitchWeaponSetMessage::vf28()
 {
-
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);

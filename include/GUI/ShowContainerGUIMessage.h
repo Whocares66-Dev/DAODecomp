@@ -13,6 +13,10 @@ class ShowContainerGUIMessage : public Messages::Message
     ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems);
     static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
     virtual void *GetName();
     virtual void *GetType();
     virtual void *Clone();

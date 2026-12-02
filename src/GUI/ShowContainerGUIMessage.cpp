@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::ShowContainerGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ShowContainerGUIMessage::GetType::s_guard;
 
 // From src/GUI/0x006073C0_GUI_ShowContainerGUIMessage_Create.cpp
 // FUNCTION: 0x006073C0

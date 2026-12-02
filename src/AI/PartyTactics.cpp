@@ -152,8 +152,6 @@ __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArr
 {
 }
 
-extern int DAT_00c389dc;
-
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPresetMessage, &PartyTactics::HandleMessage>
     DirtyPresetMessageHandler;
 template <> inline DirtyPresetMessageHandler::MemberFunctionMessageHandler()
@@ -329,9 +327,9 @@ bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void *message)
 void PartyTactics::RegisterHandler_DirtyPresetMessage()
 {
     DirtyPresetMessageHandler *h = new DirtyPresetMessageHandler;
-    if ((DAT_00c389dc & 1) == 0)
+    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c389dc |= 1;
+        DirtyPresetMessage::GetType::s_guard |= 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard |= 1;

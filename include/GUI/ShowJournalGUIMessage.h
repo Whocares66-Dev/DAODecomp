@@ -19,5 +19,9 @@ class ShowJournalGUIMessage : public Messages::Message
     virtual void Read(void *stream);
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };
 } // namespace GUI
