@@ -266,7 +266,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
                 FxCompiledHashEntry *item = bucket.data;
                 FxCompiledHashEntry *end = item + bucket.count;
                 for (; item != end; ++item)
-                    item->key.FUN_00A08E60(ar)->FUN_00A0E350(item->value);
+                    item->key.Serialize(ar)->FUN_00A0E350(item->value);
             }
         }
     }
@@ -281,7 +281,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
             for (unsigned int j = 0; j < length; ++j)
             {
                 FxCompiledHashEntry entry;
-                entry.key.FUN_00A08E60(ar)->FUN_00A0E350(entry.value);
+                entry.key.Serialize(ar)->FUN_00A0E350(entry.value);
                 // The archive uses the same array append routine for this bucket
                 // layout.
                 reinterpret_cast<FxArray<FxCompiledHashEntry> &>(buckets[index]).PushBack(entry);

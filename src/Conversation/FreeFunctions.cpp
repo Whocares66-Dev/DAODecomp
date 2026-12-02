@@ -192,7 +192,7 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
 // FUNCTION: 0x006903A0
 int ConversationData::RegisterClass()
 {
-    if (StaticMessageReceiverType()->id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();

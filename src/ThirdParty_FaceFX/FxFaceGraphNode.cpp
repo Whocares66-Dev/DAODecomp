@@ -84,7 +84,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
             else
             {
                 FxArray<char> text;
-                text.Serialize(archive);
+                reinterpret_cast<FxString &>(text).Serialize(&archive);
                 char *str = text.data;
                 if (!str)
                 {

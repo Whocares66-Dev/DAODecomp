@@ -645,7 +645,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
         {
             FxArchive::NameEntry *element = data + offset;
             ReadNameVersion(stream, newCapacity);
-            element->text.FUN_00A08E60(archive);
+            element->text.Serialize(archive);
             ++offset;
         }
         return stream;
@@ -662,7 +662,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
             FUN_00A0E6C0(p);
             unsigned version;
             ReadNameVersion(stream, version);
-            p->text.FUN_00A08E60(archive);
+            p->text.Serialize(archive);
             ++itemIndex;
             ++p;
         } while (itemIndex < length);
@@ -815,7 +815,7 @@ FxArchive &FxArchive::ClassVersions::Serialize(FxArchive &originalStream)
                 ClassVersion *end = entry + bucket.count;
                 for (; entry != end; ++entry)
                 {
-                    FxArchive *entryArchive = entry->name.FUN_00A08E60(&originalStream);
+                    FxArchive *entryArchive = entry->name.Serialize(&originalStream);
                     FUN_00A0DF50(*entryArchive, entry->version);
                     if (entryArchive->progressCallback)
                     {
@@ -845,7 +845,7 @@ FxArchive &FxArchive::ClassVersions::Serialize(FxArchive &originalStream)
             for (unsigned j = 0; j < length; ++j)
             {
                 ClassVersion entry;
-                FxArchive *entryArchive = entry.name.FUN_00A08E60(stream);
+                FxArchive *entryArchive = entry.name.Serialize(stream);
                 FUN_00A0DF50(*entryArchive, entry.version);
                 if (entryArchive->progressCallback)
                 {

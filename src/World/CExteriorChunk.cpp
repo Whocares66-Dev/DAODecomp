@@ -1,4 +1,5 @@
 #include "EC/CExteriorChunk.h"
+#include "Math/Vector3f.h"
 #include "EC/ChunkManager.h"
 #include "EC/ChunkTile.h"
 #include "ECResMan/ResMan.h"
@@ -361,7 +362,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
     else
     {
         reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee);
-        const Vector3 *unitZ = Vector3::UnitZ();
+        const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
         defA.x = -unitZ->x;
         defA.y = -unitZ->y;
         defA.z = -unitZ->z;

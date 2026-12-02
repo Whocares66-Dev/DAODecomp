@@ -1070,7 +1070,7 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     Math::Vector4f strike;
     target->GetStrikePoint(&strike, (int)&creature->position);
     Math::Vector4f side;
-    Vector3::Cross((Vector3 *)&side, (const Vector3 *)&creature->orientation, Vector3::UnitZ());
+    Vector3::Cross((Vector3 *)&side, (const Vector3 *)&creature->orientation, (Vector3 *)&Vector3f::UnitZ());
     Math::Vector4f diff;
     diff.v = _mm_sub_ps(strike.v, creature->position.v);
     Math::Vector4f dir;
@@ -1081,12 +1081,12 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     if (dot > 0.0f)
     {
         anim = 0xb3;
-        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&side, Vector3::UnitZ(), (const Vector3 *)&dir));
+        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&side, (Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)&dir));
     }
     else
     {
         anim = 0xb4;
-        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&diff, (const Vector3 *)&dir, Vector3::UnitZ()));
+        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&diff, (const Vector3 *)&dir, (Vector3 *)&Vector3f::UnitZ()));
     }
     CDataArrays *arrays = new CDataArrays();
     arrays->SetInteger(0, anim);
@@ -1361,7 +1361,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 goto StoreLocation;
             }
             float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
-            Vector3::RotateAboutAxis((Vector3 *)&v.d, Vector3::UnitX(), Vector3::UnitZ(), angle);
+            Vector3::RotateAboutAxis((Vector3 *)&v.d, Vector3::UnitX(), (Vector3 *)&Vector3f::UnitZ(), angle);
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
             lhs = *(__m128 *)Vector3::Scale3(&v.scaleCreature, &v.d.x, s);
@@ -2071,7 +2071,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     {
         {
             Vector3f rotated =
-                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), *Vector3::UnitZ(),
+                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()),
                                          (float)((rightAngle + angle) * 0.017453279346227646));
             Math::Vector4f point;
             point.v = (Vector3f(place->v) + rotated * distance).simd;
@@ -2097,7 +2097,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         if (angle > 5)
         {
             Vector3f rotated =
-                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), *Vector3::UnitZ(),
+                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()),
                                          (float)((leftAngle - angle) * 0.017453279346227646));
             Math::Vector4f point;
             point.v = (Vector3f(place->v) + rotated * distance).simd;

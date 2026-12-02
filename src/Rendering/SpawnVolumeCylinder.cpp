@@ -1,4 +1,5 @@
 #include "GraphicsStructures/SpawnVolumeCylinder.h"
+#include "Math/Vector3f.h"
 #include "Quaternion.h"
 #include <new>
 
@@ -35,7 +36,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     g_randomState = state * 0x343fd + 0x269ec3;
     float angleFraction = (float)(int)(g_randomState >> 16 & 0x7fff) * 3.0518509447574615e-05;
     float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
-    const Vector3 &unitZ = *Vector3::UnitZ();
+    const Vector3f &unitZ = Vector3f::UnitZ();
     const Vector3 &cylinderAxis = *reinterpret_cast<const Vector3 *>(&this->axisX);
     VectorStorage cross;
     Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
@@ -77,6 +78,6 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     }
     else
     {
-        *(__m128 *)outNormal = *(__m128 *)Vector3::UnitZ();
+        *(__m128 *)outNormal = Vector3f::UnitZ().simd;
     }
 }

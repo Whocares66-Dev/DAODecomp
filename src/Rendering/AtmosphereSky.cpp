@@ -1,4 +1,5 @@
 #include "AtmosphereSky.h"
+#include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 
 // FUNCTION: 0x0055C910
@@ -225,7 +226,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         directionInput.y = -owner->sunlightDirection.y;
         directionInput.z = -owner->sunlightDirection.z;
         Vector3::Normalized(&dir, &directionInput);
-        Vector3 *z = Vector3::UnitZ();
+        Vector3 *z = (Vector3 *)&Vector3f::UnitZ();
         directionInput.x = z->y * dir.z - z->z * dir.y;
         directionInput.y = dir.x * z->z - z->x * dir.z;
         directionInput.z = dir.y * z->x - z->y * dir.x;

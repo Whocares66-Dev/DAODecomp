@@ -622,7 +622,7 @@ void CProjectile::ScatterMissAim()
         backward.x = -normal.x;
         backward.y = -normal.y;
         backward.z = -normal.z;
-        const Vector3 &up = *Vector3::UnitZ();
+        const Vector3f &up = Vector3f::UnitZ();
         normal.x = up.z * backward.y - up.y * backward.z;
         normal.y = up.x * backward.z - up.z * backward.x;
         normal.z = up.y * backward.x - up.x * backward.y;
