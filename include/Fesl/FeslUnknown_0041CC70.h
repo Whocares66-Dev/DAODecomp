@@ -8,7 +8,10 @@ namespace Fesl
 class FeslUnknown_0041CC70
 {
   public:
-    virtual ~FeslUnknown_0041CC70(); // 0x0041CC70
+    // Inline: the exe has no standalone body, only the scalar deleting destructor 0x0041CC70.
+    virtual ~FeslUnknown_0041CC70()
+    {
+    }
     virtual void vf04() = 0;
     virtual void vf08(void *context) = 0;
     virtual void vf0C() = 0;

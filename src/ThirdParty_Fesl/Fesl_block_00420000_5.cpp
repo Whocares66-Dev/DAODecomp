@@ -16,14 +16,6 @@ __forceinline Fesl::FeslUnknown_0041CC30::~FeslUnknown_0041CC30()
 {
 }
 
-__forceinline Fesl::FeslUnknown_0041D440::~FeslUnknown_0041D440()
-{
-}
-
-__forceinline Fesl::FeslUnknown_0041CC70::~FeslUnknown_0041CC70()
-{
-}
-
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
 }
@@ -105,3 +97,7 @@ Fesl::FeslUnknown_004227E0::FeslUnknown_004227E0(FeslUnknown_0041F960 *fields)
 
 // From src/ThirdParty_Fesl/0x004236A0_FUN_004236A0.cpp
 // FUNCTION: 0x004236A0 Fesl::FeslUnknown_0041E4B0::`scalar deleting destructor'
+
+// Emitted here with the base vftables the destructor above stores.
+// FUNCTION: 0x0041D440 Fesl::FeslUnknown_0041D440::`scalar deleting destructor'
+// FUNCTION: 0x0041CC70 Fesl::FeslUnknown_0041CC70::`scalar deleting destructor'
