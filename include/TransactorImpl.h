@@ -3,9 +3,12 @@
 #include "ErrorQueue.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/FeslUnknown_0041E290.h"
+#include "Fesl/FeslUnknown_00420960.h"
+#include "Fesl/FeslUnknown_00422640.h"
 #include "Fesl/FeslUnknown_00423180.h"
 #include "Fesl/FeslUnknown_00426A80.h"
 #include "Fesl/IntrusiveList.h"
+#include "Fesl/MemberCallback.h"
 
 class ServiceHubImpl;
 
@@ -48,20 +51,46 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     typedef void (Fesl::FeslUnknown_00437630::*DefinitionCallback)(Fesl::FeslUnknown_0041F960 *, int);
     void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_00437630 *receiver,
                       DefinitionCallback method, int flags, int timeout); // 0x00433700
+    // The same 0x00433700 body serves every receiver type (identical instantiations).
+    template <class Receiver>
+    void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Receiver *receiver,
+                      void (Receiver::*method)(Fesl::FeslUnknown_0041F960 *, int), int flags,
+                      int timeout); // 0x00433700
 
-    int FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other); // 0x00424F10
-    void FUN_004250D0();                                       // 0x004250D0
-    int FUN_00429C00(Fesl::FeslUnknown_0041F960 *input);       // 0x00429C00
-    void FUN_0042A010(unsigned now);                           // 0x0042A010
+    // A registered handler: 32 slots at +0x2E40 (0x2C bytes each); 0x00424FC0 fills one.
+    struct Slot
+    {
+        bool used;                      // +0x00
+        Fesl::FeslUnknown_00420780 key; // +0x04
+        Fesl::MemberCallback callback;  // +0x10
+        int context;                    // +0x28
+    };
+
+    Slot *FUN_00420960();                                                       // 0x00420960
+    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                        // 0x004209A0
+    Slot *FUN_00424A80(const char *name);                                       // 0x00424A80
+    bool FUN_00424B90(Fesl::FeslUnknown_0041F960 *fields);                      // 0x00424B90
+    Fesl::FeslUnknown_00422640 *FUN_00425020(int id);                           // 0x00425020
+    void FUN_00425060(Fesl::FeslUnknown_00422640 *transaction);                 // 0x00425060
+    void FUN_00429F00(Fesl::FeslUnknown_00422640 *transaction, int status);     // 0x00429F00
+    int FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other);                  // 0x00424F10
+    void FUN_004250D0();                                                        // 0x004250D0
+    int FUN_00429C00(Fesl::FeslUnknown_0041F960 *input);                        // 0x00429C00
+    void FUN_0042A010(unsigned now);                                            // 0x0042A010
     void FUN_004209F0(Fesl::FeslUnknown_00422640 *transaction, unsigned delay); // 0x004209F0
 
     unsigned lastIdentifier;                          // +0x0C
-    char pad10[0x0C];                                 // +0x10
+    int activeTransaction;                            // +0x10 (cleared by 0x00425060)
+    int slotCount;                                    // +0x14 (slots in use, 0x00420960)
+    int dispatchDepth;                                // +0x18 (0x00424B90)
     unsigned deadline;                                // +0x1C
     unsigned submittedTransactionCount;               // +0x20
     Fesl::FeslUnknown_00426A80 *transport;            // +0x24
     Fesl::FeslUnknown_0041E290 *transactionTransport; // +0x28
-    char pad2C[0x3394];                               // +0x2C
+    Fesl::FeslUnknown_00422640 *transactionsBegin;    // +0x2C (pending-transaction array)
+    Fesl::FeslUnknown_00422640 *transactionsEnd;      // +0x30
+    char pad34[0x2E40 - 0x34];                        // +0x34
+    Slot slots[32];                                   // +0x2E40
     Fesl::FeslUnknown_004235B0 *unk33C0;              // +0x33C0, created by 0x00423620
     Fesl::IntrusiveList list;                         // +0x33C4
     ServiceHubImpl *owner;                            // +0x33D0
@@ -70,6 +99,8 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
 
 typedef char TransactorImpl_off_deadline[offsetof(TransactorImpl, deadline) == 0x1C ? 1 : -1];
 typedef char TransactorImpl_off_transport[offsetof(TransactorImpl, transport) == 0x24 ? 1 : -1];
+typedef char TransactorImpl_Slot_size[sizeof(TransactorImpl::Slot) == 0x2C ? 1 : -1];
+typedef char TransactorImpl_off_slots[offsetof(TransactorImpl, slots) == 0x2E40 ? 1 : -1];
 typedef char TransactorImpl_off_unk33C0[offsetof(TransactorImpl, unk33C0) == 0x33C0 ? 1 : -1];
 typedef char TransactorImpl_off_list[offsetof(TransactorImpl, list) == 0x33C4 ? 1 : -1];
 typedef char TransactorImpl_off_errors[offsetof(TransactorImpl, errors) == 0x33D4 ? 1 : -1];
