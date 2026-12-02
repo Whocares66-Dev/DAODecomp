@@ -350,11 +350,7 @@ __forceinline int GetLocal(ScriptVariableTable *sb)
     return sb->ForScript_GetLocalInt(&key);
 }
 
-namespace SubActions
-{
-bool WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3,
-                float p4); // 0x007A3090 (no header yet; the caller tests al)
-}
+#include "SubActions.h"
 
 extern CClientExoApp *g_clientExoApp;
 
