@@ -513,6 +513,12 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
     pImageDescAssoc = NULL;
 }
 
+// FUNCTION: 0x00928AD0
+void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
+{
+    delete p;
+}
+
 // FUNCTION: 0x00928FD0
 void GFxEditTextCharacter::AddIdImageDescAssoc(const char *id, GFxTextImageDesc *image)
 {

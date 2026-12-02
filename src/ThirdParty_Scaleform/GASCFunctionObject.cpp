@@ -67,3 +67,9 @@ GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprotot
 GASCFunctionObject::GASCFunctionObject(GASCFunctionPtr func) : GASFunctionObject(0), pFunction(func)
 {
 }
+
+// At 0x00981950 (bytes identical; not annotated: the address library names its callee 0x00981810
+// GASObject::~GASObject, which is GASFunctionObject::~GASFunctionObject, see dev/proposed-names.tsv).
+GASCFunctionObject::~GASCFunctionObject()
+{
+}

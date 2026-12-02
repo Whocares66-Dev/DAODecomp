@@ -81,30 +81,6 @@ void __fastcall FUN_00926310(void *object);
 
 // Releases the object stored at +0xf0 and clears the field.
 
-struct GUnknown;
-struct GUnknownVtable
-{
-    void *unk0;
-    void(__fastcall *unk4)(GUnknown *, int);
-};
-struct GUnknown
-{
-    int unk0;
-    int unk4;
-    GUnknownVtable *unk8;
-};
-struct GArray
-{
-    void *unk0;
-    void FUN_00925040(int);
-};
-struct GRecord
-{
-    GUnknown *unk0;
-    GArray unk4;
-};
-// Releases the array, referenced object, and allocation when present.
-
 struct FUN_009808A0_Class
 {
     int unk0, unk4, unk8;
@@ -206,21 +182,6 @@ void Owner::FUN_009287C0()
         GMemory::Free(p);
     }
     unk20 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00928AD0_FUN_00928AD0.cpp
-// FUNCTION: 0x00928AD0
-void FUN_00928AD0(GRecord *p)
-{
-    if (p)
-    {
-        p->unk4.FUN_00925040(0);
-        if (p->unk4.unk0)
-            GMemory::Free(p->unk4.unk0);
-        if (p->unk0)
-            p->unk0->unk8->unk4(p->unk0, 0);
-        GMemory::Free(p);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x0092A680_FUN_0092A680.cpp
