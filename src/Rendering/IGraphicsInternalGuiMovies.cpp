@@ -9,7 +9,8 @@ std::pair<Eclipse::GuiMovieSet::Set::iterator, bool> Eclipse::GuiMovieSet::Set::
 template <> std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 template <> void std::vector<GuiMovieEntry>::_Tidy();
 template <> void std::vector<GuiMovieEntry>::push_back(const GuiMovieEntry &);
-template <> ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
+// FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
+template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
 {
 }
