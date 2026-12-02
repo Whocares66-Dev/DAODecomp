@@ -68,6 +68,7 @@
 #include "ECFileAccess/DirectoryEntry.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
+#include "EclipsePrivate/CContentRenderer.h"
 #include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageFactoryRegistry.h"
 // Capture single-inheritance 4-byte member pointers before
@@ -416,13 +417,13 @@ void CClientExoApp::UpdateSound(float dt)
         if (area != 0)
         {
             SoundManager *sm = (SoundManager *)SoundManager::Get();
-            char *listener = *(char **)((char *)sm + 0x90);
+            EclipsePrivate::CContentRenderer *listener = sm->renderer;
             Math::Vector4f pos;
             if (listener != 0)
             {
-                pos.x = *(float *)(listener + 0x10);
-                pos.y = *(float *)(listener + 0x14);
-                pos.z = *(float *)(listener + 0x18);
+                pos.x = listener->listenerPosition.x;
+                pos.y = listener->listenerPosition.y;
+                pos.z = listener->listenerPosition.z;
             }
             else
             {

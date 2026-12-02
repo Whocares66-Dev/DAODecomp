@@ -39,7 +39,7 @@ void CCameraFixedPolicy::Decide(Layout *param1, int param2, Chunk *param3, int *
     q.v[2] = 0.0f;
     if (param2 != 0)
     {
-        *(__m128 *)&q = *(const __m128 *)((const char *)param2 + 0x10);
+        *(__m128 *)&q = ((const __m128 *)param2)[1];
     }
     float dist = (reinterpret_cast<float(__thiscall *)(CCameraFixedPolicy *, const float *, CCameraFixedPolicy *)>(
         &CCameraFixedPolicy::DistanceXY))((CCameraFixedPolicy *)param1, q.v, (CCameraFixedPolicy *)param3);

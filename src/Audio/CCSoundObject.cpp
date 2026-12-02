@@ -146,8 +146,8 @@ void CCSoundObject::AIUpdate(float dt)
 {
     if (active != 0 && playingAsked == 0 && inWorld != 0)
     {
-        void *sm = SoundManager::Get();
-        if (*(int *)((char *)sm + 0x5c) != 9)
+        SoundManager *sm = SoundManager::Get();
+        if (sm->gameMode != 9)
         {
             Play();
         }
