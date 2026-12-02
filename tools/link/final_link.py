@@ -16,8 +16,13 @@ What is the game's, read off the exe (docs/toolchain.md section 5; dev/2026-12-0
   after      the resources written with UpdateResource (tools/rsrc_extract.py), then ProcessAffinityMask 3 in the load
              configuration (not something link.exe writes: a post-link setting, as by `imagecfg -a`).
 
-Outputs build/final/{DragonAge.exe, DragonAge.map, DragonAge.pdb, link.log, summary.json}.
-usage: python tools/link/final_link.py [--jobs 12] [--force] [--only REGEX] [--no-post]
+  order      --order tu_map links our objects in the exe's object order (tools/link/layout.py: by each object's lowest
+             annotated address); tu_map+comdat adds an /ORDER file that puts every external function COMDAT in exe
+             order (files that share one original object interleave as the exe does). After the link layout.py
+             measures where annotated functions and data landed (build/final/layout.json).
+
+Outputs build/final/{DragonAge.exe, DragonAge.map, DragonAge.pdb, link.log, summary.json, layout.json}.
+usage: python tools/link/final_link.py [--jobs 12] [--force] [--only REGEX] [--no-post] [--order {none,tu_map,tu_map+comdat}]
 """
 import argparse
 import json
@@ -31,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import layout as LY  # noqa: E402
 import linklib as L  # noqa: E402
 import measure_link as M  # noqa: E402
 
@@ -116,10 +122,12 @@ def main():
     ap.add_argument('--only', help='a regex on src paths: link only those objects (for trials)')
     ap.add_argument('--force', action='store_true', help='/FORCE:MULTIPLE /FORCE:UNRESOLVED: an image anyway')
     ap.add_argument('--no-post', action='store_true', help='skip the resources and the load configuration step')
+    ap.add_argument('--order', choices=['none', 'tu_map', 'tu_map+comdat'], default='none',
+                    help="object order: the link's own (none), the exe's object order (tu_map), plus /ORDER (tu_map+comdat)")
     a = ap.parse_args()
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
-    for stale in (OUT / (NAME + '.exe'), OUT / (NAME + '.map')):
+    for stale in (OUT / (NAME + '.exe'), OUT / (NAME + '.map'), OUT / 'layout.json'):
         stale.unlink(missing_ok=True)
     if PSDK.is_dir():
         L.PRIORITY_LIB_DIRS.append(PSDK)
@@ -127,7 +135,9 @@ def main():
     ctx = M.prepare(a, OUT, only_exports=set(facts['exports']), exe_vftables=False)
     export_flags, added = added_exports(ctx, facts['exports'])
     libs = L.final_library_order(ctx['libs'], ctx['syslibs'])
-    flags = exe_flags(facts, a.force) + ctx['alt'] + export_flags
+    layout = LY.plan(ctx, a.order, a.jobs, OUT)
+    ctx['objects'] = layout['objects']
+    flags = exe_flags(facts, a.force) + ctx['alt'] + export_flags + layout['flags']
     rc, log, dropped, absolute, alternates = M.link_with_gaps(ctx, flags, libs, [], name=NAME)
     summary, unres, dups = L.link_summary(log)
     image = OUT / (NAME + '.exe')
@@ -145,9 +155,18 @@ def main():
                    left_out_corrupt=dropped, bindings=dict(ctx['bind_how']), added_exports=added,
                    unresolved_by_cause=dict(causes.most_common()), unresolved=sorted(unres)[:200],
                    duplicates=sorted(dups)[:200], libraries=[str(p) for p in libs],
+                   order=dict(mode=a.order, **layout['info']),
                    flags=[f for f in flags if not f.startswith(('/ALTERNATENAME', '/EXPORT'))])
     print('[final] link exit %d, image %s: %s' % (rc, image.exists(), json.dumps(
         {k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
+    if (OUT / (NAME + '.map')).exists():
+        ex = LY.exe_text()
+        res = LY.measure(OUT / (NAME + '.map'), ctx['funcs'], ex, learned=ctx['learned'])
+        res.update(order=summary['order'], exe_modules=LY.exe_modules(ex), exe_data_order=LY.exe_data_order(ex))
+        (OUT / 'layout.json').write_text(json.dumps(res, indent=1), encoding='utf-8')
+        t = res['text']
+        summary['layout'] = {k: t[k] for k in ('annotated', 'linked', 'exact', 'in_runs_of_16_or_more', 'in_order')}
+        print('[final] layout: %s; first divergence %s' % (summary['layout'], (t['first_divergence'] or {}).get('function')))
     if image.exists() and image.stat().st_size and not a.no_post:
         summary['post'] = post_link(image)
         print('[final] post-link: %s' % summary['post'])
