@@ -14,6 +14,9 @@
 #include "ActionBarFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
 #include "CCObject.h"
+#include "CRoom.h"
+#include "CameraControllerExplore.h"
+#include "GameModeController.h"
 #include "CCCreature.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -64,34 +67,6 @@ extern std::vector<ECBase::ECString> g_floatyBatchUpdateIconNames;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
-
-class CameraControllerExplore
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual bool IsTacticalCamera();
-};
-
-class GameModeController
-{
-  public:
-    char pad0[0x60];
-    CameraControllerExplore *cameraController;
-};
 
 extern std::vector<void *> g_floatyBatchUpdateOffscreenIDs;
 
@@ -291,10 +266,9 @@ void Floaty::Update(float dt)
     }
     else
     {
-        void *obj = targetObject;
-        *(__m128 *)&pos = *(__m128 *)((char *)obj + 0x120);
-        typedef float(__thiscall * VF)(void *, int);
-        pos.z = (float)(((VF *)(*(int *)obj + 0x1b0))[0](obj, 0) + 0.10000000149011612 + pos.z);
+        CCObject *obj = (CCObject *)targetObject;
+        *(__m128 *)&pos = *(__m128 *)&obj->position;
+        pos.z = (float)(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
     Vector3 local40;
     local40.x = 0.0f;
@@ -316,8 +290,8 @@ void Floaty::Update(float dt)
             }
             else
             {
-                int iVar5 = *(int *)((char *)targetObject + 0x41c);
-                if (iVar5 == 0 || *(int *)(iVar5 + 0x100) == 1)
+                CRoom *room = ((CCObject *)targetObject)->room;
+                if (room == 0 || room->seenState == 1)
                 {
                     Math::Vector4f tmp;
                     tmp.x = 0.0f;
@@ -601,7 +575,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
     if (cVar1 != 0)
     {
         a1 = 0;
-        show = gameMode == 1 && g_clientExoApp->gameModeController->cameraController->IsTacticalCamera();
+        show = gameMode == 1 && g_clientExoApp->gameModeController->cameraController->vf3C();
     }
     else
     {
