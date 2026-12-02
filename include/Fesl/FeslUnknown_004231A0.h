@@ -41,7 +41,9 @@ class FeslUnknown_004231A0
         }
     };
 
-    virtual ~FeslUnknown_004231A0(); // 0x004231A0 (scalar deleting)
+    virtual ~FeslUnknown_004231A0()
+    {
+    } // scalar deleting 0x004231A0, emitted where the vftable is (no standalone body)
     virtual int Lookup(const char *host, int port, const Callbacks &callbacks) = 0;
     virtual int FUN_00427F60(const char *name, int unused, const char *suffix, int port,
                              const Callbacks &callbacks) = 0;

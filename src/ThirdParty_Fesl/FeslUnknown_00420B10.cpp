@@ -7,12 +7,9 @@ extern int DAT_00C1DA0C;
 namespace Fesl
 {
 
-__forceinline FeslUnknown_0041E270::~FeslUnknown_0041E270()
-{
-}
-
 // Clears the cached state.
 // FUNCTION: 0x0042A090 Fesl::FeslUnknown_00420B10::`scalar deleting destructor'
+// FUNCTION: 0x0041E270 Fesl::FeslUnknown_0041E270::`scalar deleting destructor'
 // FUNCTION: 0x00425580
 FeslUnknown_00420B10::~FeslUnknown_00420B10()
 {
