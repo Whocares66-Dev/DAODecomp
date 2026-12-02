@@ -108,3 +108,9 @@ bool GFxDrawingContext::SameLineStyle(Float lineWidth, UInt rgba, bool hinting, 
            (style.GetStyle() & GFxLineStyle::LineCap_Mask) == UInt(caps) &&
            (style.GetStyle() & GFxLineStyle::LineJoin_Mask) == UInt(joins) && style.GetMiterSize() == miterLimit;
 }
+
+// FUNCTION: 0x009DB930
+bool GFxDrawingContext::HasNoLine() const
+{
+    return Shapes->LineStyles.size() == 0 || PathPacker.GetLine() == 0;
+}

@@ -2308,12 +2308,29 @@ void GFxSprite::SetNoLine()
     pDrawingAPI->SetNoLine();
 }
 
-void GFxSprite::SetLineStyle(Float lineWidthArg, UInt rgbaArg, bool hintingArg, GFxLineStyle::LineStyle scalingArg,
-                             GFxLineStyle::LineStyle capsArg, GFxLineStyle::LineStyle joinsArg, Float miterLimitArg)
+// FUNCTION: 0x009690A0
+void GFxSprite::SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
+                             GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit)
 {
-    AcquirePath(false);
-    pDrawingAPI->SetLineStyle(PixelsToTwips(lineWidthArg), rgbaArg, hintingArg, scalingArg, capsArg, joinsArg,
-                              miterLimitArg);
+    if (!pDrawingAPI)
+        pDrawingAPI = *new GFxDrawingContext;
+    if (rgba & 0xFF000000)
+    {
+        if (lineWidth <= 0.0f)
+            lineWidth = TwipsToPixels(1.0f);
+        GFxDrawingContext *pdrawing = pDrawingAPI;
+        lineWidth = PixelsToTwips(lineWidth);
+        if (!pdrawing->SameLineStyle(lineWidth, rgba, hinting, scaling, caps, joins, miterLimit))
+        {
+            AcquirePath(false);
+            pDrawingAPI->SetLineStyle(lineWidth, rgba, hinting, scaling, caps, joins, miterLimit);
+        }
+    }
+    else if (!pDrawingAPI->HasNoLine())
+    {
+        AcquirePath(false);
+        pDrawingAPI->SetNoLine();
+    }
 }
 
 // FUNCTION: 0x00969080
