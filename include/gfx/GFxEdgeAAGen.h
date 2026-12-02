@@ -17,6 +17,16 @@ class GFxEdgeAAGenerator
     bool UsingTextures;
     UInt32 DefFactorRGB;
 
+    // The fill's colour with red and blue swapped (GenerateSolidMesh 0x009EC010, 0x009EC160).
+    UInt32 GetProcessedColor(int fillIndex) const
+    {
+        GColor c = pFills[fillIndex].GetColor();
+        GColor nc = c;
+        nc.SetBlue(c.GetRed());
+        nc.SetRed(c.GetBlue());
+        return nc.Raw;
+    }
+
     void AddTrianglesAndUpdateColors(GFxVertexArray *pvertices, GFxMesh *pmesh);
     void UpdateEdgeAATriangleColors(GFxVertexArray *pvertices);
 

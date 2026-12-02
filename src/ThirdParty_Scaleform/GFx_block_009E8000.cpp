@@ -224,53 +224,6 @@ float FUN_009EB050(short *p, short *a, short *b)
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x009EB1E0_FUN_009EB1E0.cpp
-// FUNCTION: 0x009EB1E0
-ScaleformObject *ScaleformObject::FUN_009EB1E0(ScaleformObject *src, Flag *f, int count)
-{
-    FUN_009EB170((unsigned *)this);
-    unk90 = 0;
-    flags = f;
-    flagCount = count;
-    if (f && !count)
-        flags = 0;
-    active = 0;
-    for (unsigned i = 0; i < src->pairCount; ++i)
-        ((FUN_009F3600_this *)this)->FUN_009F3600(&src->pairs[i >> 10][i & 1023]);
-    count = flags ? flagCount : 0;
-    for (unsigned j = 0; j < src->faceCount; ++j)
-    {
-        unsigned id = src->faces[j >> 6][j & 63].id - 1;
-        if ((int)id < count && flags[id].value)
-        {
-            id |= 0x40000000;
-            active = 1;
-        }
-        src->FUN_009E9FE0(j);
-        unsigned n = src->edgeCount;
-        for (unsigned k = 0; k < n; ++k)
-        {
-            Edge *e = &src->edges[k >> 10][k & 1023];
-            FUN_009F3660(e->a, e->b, e->c, id);
-        }
-    }
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009EB350_FUN_009EB350.cpp
-// FUNCTION: 0x009EB350
-void __fastcall FUN_009EB350(FUN_009EB350 *self)
-{
-    self->e.FUN_009D0C90();
-    self->d.FUN_009D0C90();
-    self->c.FUN_009D0C90();
-    if (self->allocation)
-        GMemory::Free(self->allocation);
-    self->b.FUN_009D0C90();
-    self->a.FUN_009D0C90();
-    self->FUN_009D0C90();
-}
-
 // From src/ThirdParty_Scaleform/0x009EB390_FUN_009EB390.cpp
 // FUNCTION: 0x009EB390
 void FUN_009EB390(short *a, short *b, short *c, unsigned x, unsigned y, unsigned z)
@@ -342,34 +295,4 @@ void FUN_009EB820(Vertex *a, Vertex *b, Vertex *c, unsigned x, unsigned y, unsig
     }
     else if (z & 0xc0000000)
         interpolate(c, a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x009EBF50_FUN_009EBF50.cpp
-// FUNCTION: 0x009EBF50
-void Owner::Fill(void *p1, Dest *out)
-{
-    unsigned int i = 0;
-    if (count > i)
-    {
-        U16Vec *v = &out->vec;
-        do
-        {
-            Entry12 *chunk = chunks[i >> 6];
-            Entry12 *e = &chunk[i & 0x3f];
-            unsigned short c = e->c;
-            unsigned short b = e->b;
-            unsigned short a = e->a;
-            unsigned int n = v->size + 1;
-            v->FUN_009D1820(n);
-            v->data[n - 1] = a;
-            n = v->size + 1;
-            v->FUN_009D1820(n);
-            v->data[n - 1] = b;
-            n = v->size + 1;
-            v->FUN_009D1820(n);
-            i = i + 1;
-            v->data[n - 1] = c;
-        } while (i < count);
-    }
-    FUN_009EBDC0(p1);
 }
