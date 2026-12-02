@@ -437,14 +437,11 @@ MATH_WRAP_FUNC2_EXP(min, (arg0Var < arg1Var ? arg0Var : arg1Var));
 // FUNCTION: 0x009304D0
 MATH_WRAP_FUNC2_EXP(pow, (pow(arg0Var, arg1Var)));
 
+// FUNCTION: 0x00931990
 void GAS_Math_random(const GASFnCall &fnArg)
 {
-
-#ifdef GFC_NO_DOUBLE
-    fnArg.Result->SetNumber((GFxRandom::NextRandom() & 0x7FFFFF) / Float(UInt32(0x7FFFFF)));
-#else
-    fnArg.Result->SetNumber(GFxRandom::NextRandom() / double(UInt32(0xFFFFFFFF)));
-#endif
+    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / double(UInt32(0xFFFFFFFF));
+    fnArg.Result->SetNumber(numberVar);
 }
 // FUNCTION: 0x00930540
 void GAS_Math_round(const GASFnCall &fnArg)
