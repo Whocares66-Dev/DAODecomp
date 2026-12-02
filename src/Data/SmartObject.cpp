@@ -1,6 +1,8 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
+
 // From src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 // Inlines StaticClassInfo() and the guarded link in
 // MessageObserver::RegisterClass (0x00402A90).

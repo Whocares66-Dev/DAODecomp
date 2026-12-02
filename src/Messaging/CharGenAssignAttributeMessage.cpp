@@ -1,6 +1,9 @@
 #include "CharGenAssignAttributeMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenAssignAttributeMessage::s_classInfo = {-1, 0};
+unsigned int CharGenAssignAttributeMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007FC1D0_CharGenAssignAttributeMessage_GetType.cpp

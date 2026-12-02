@@ -23,6 +23,8 @@
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
 
+Messages::ClassInfo GUI::GUIContentManager::s_classInfo = {-1, 0};
+
 namespace Messages
 {
 bool Send(void *message, void *receiver);

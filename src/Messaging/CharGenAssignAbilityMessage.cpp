@@ -1,6 +1,9 @@
 #include "CharGenAssignAbilityMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenAssignAbilityMessage::s_classInfo = {-1, 0};
+unsigned int CharGenAssignAbilityMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 class Archive

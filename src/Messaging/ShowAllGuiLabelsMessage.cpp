@@ -1,6 +1,9 @@
 #include "ShowAllGuiLabelsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowAllGuiLabelsMessage::s_classInfo = {-1, 0};
+unsigned int ShowAllGuiLabelsMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00775AF0_ShowAllGuiLabelsMessage_GetType.cpp

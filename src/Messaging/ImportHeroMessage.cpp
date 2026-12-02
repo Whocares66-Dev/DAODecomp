@@ -1,6 +1,9 @@
 #include "ImportHeroMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ImportHeroMessage::s_classInfo = {-1, 0};
+unsigned int ImportHeroMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00734420_ImportHeroMessage_GetType.cpp

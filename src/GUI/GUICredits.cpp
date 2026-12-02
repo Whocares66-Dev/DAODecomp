@@ -10,6 +10,8 @@
 #include "Resources.h"
 #include <string>
 
+Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
+
 #pragma warning(disable : 4716)
 
 #undef GetClassInfo

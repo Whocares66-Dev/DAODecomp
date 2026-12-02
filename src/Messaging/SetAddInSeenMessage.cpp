@@ -1,6 +1,9 @@
 #include "SetAddInSeenMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetAddInSeenMessage::s_classInfo = {-1, 0};
+unsigned int SetAddInSeenMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B27F0_SetAddInSeenMessage_GetType.cpp
 // FUNCTION: 0x004B27F0
 void *SetAddInSeenMessage::GetType()

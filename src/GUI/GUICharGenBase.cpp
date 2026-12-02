@@ -16,6 +16,8 @@
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 
+Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
+
 template <> void MessageFactoryRegistry::RegisterText<CharGenStartMessage>(const ECBase::ECString &);
 template <> void MessageFactoryRegistry::RegisterText<ResetMessage>(const ECBase::ECString &);
 template <> void MessageFactoryRegistry::RegisterText<CharGenEndMessage>(const ECBase::ECString &);

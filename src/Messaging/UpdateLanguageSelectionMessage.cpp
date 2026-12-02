@@ -1,6 +1,9 @@
 #include "UpdateLanguageSelectionMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UpdateLanguageSelectionMessage::s_classInfo = {-1, 0};
+unsigned int UpdateLanguageSelectionMessage::GetType::s_guard;
+
 // From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
 // FUNCTION: 0x006197C0
 void *UpdateLanguageSelectionMessage::Create()

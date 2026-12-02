@@ -1,6 +1,9 @@
 #include "ToggleFullPartySelectMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ToggleFullPartySelectMessage::s_classInfo = {-1, 0};
+unsigned int ToggleFullPartySelectMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp

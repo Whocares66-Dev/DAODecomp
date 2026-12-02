@@ -1,6 +1,9 @@
 #include "SetBehaviourMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetBehaviourMessage::s_classInfo = {-1, 0};
+unsigned int SetBehaviourMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007AC200_SetBehaviourMessage_GetType.cpp

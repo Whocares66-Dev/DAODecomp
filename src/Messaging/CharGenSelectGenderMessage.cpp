@@ -1,6 +1,9 @@
 #include "CharGenSelectGenderMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenSelectGenderMessage::s_classInfo = {-1, 0};
+unsigned int CharGenSelectGenderMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From

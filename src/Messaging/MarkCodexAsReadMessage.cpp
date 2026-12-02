@@ -1,6 +1,9 @@
 #include "MarkCodexAsReadMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo MarkCodexAsReadMessage::s_classInfo = {-1, 0};
+unsigned int MarkCodexAsReadMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp
 // FUNCTION: 0x00774550

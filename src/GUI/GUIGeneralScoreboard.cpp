@@ -9,6 +9,8 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GUI::GUIGeneralScoreboard::s_classInfo = {-1, 0};
+
 #pragma warning(disable : 4716)
 
 #undef GetClassInfo

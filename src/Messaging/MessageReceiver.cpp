@@ -1,5 +1,8 @@
 #include "Messages/MessageReceiver.h"
+#include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
+
+Messages::ClassInfo Messages::MessageReceiver::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp
 // FUNCTION: 0x004E98C0

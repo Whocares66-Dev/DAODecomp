@@ -1,6 +1,9 @@
 #include "AcceptChantersQuestMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
+unsigned int AcceptChantersQuestMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35B14;

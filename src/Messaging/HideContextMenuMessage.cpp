@@ -1,6 +1,8 @@
 #include "HideContextMenuMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideContextMenuMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C331FC;

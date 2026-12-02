@@ -24,6 +24,8 @@
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
 
+Messages::ClassInfo GameModePregame::s_classInfo = {-1, 0};
+
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 

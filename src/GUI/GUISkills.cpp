@@ -7,7 +7,7 @@
 namespace GUI
 {
 
-Messages::ClassInfo GUISkills::s_classInfo;
+Messages::ClassInfo GUISkills::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x0072FB10
 GUISkills::~GUISkills()

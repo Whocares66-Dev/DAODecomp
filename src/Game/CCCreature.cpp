@@ -11739,6 +11739,8 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
 
 #include "Math/Sphere.h"
 
+Messages::ClassInfo CCCreature::s_classInfo = {-1, 0};
+
 __forceinline Math::Sphere::~Sphere()
 {
 }

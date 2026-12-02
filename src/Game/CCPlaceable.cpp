@@ -93,6 +93,8 @@
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 
+Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
+
 inline Resources::~Resources()
 {
     Release();

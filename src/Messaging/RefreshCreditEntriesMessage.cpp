@@ -1,6 +1,9 @@
 #include "RefreshCreditEntriesMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo = {-1, 0};
+unsigned int RefreshCreditEntriesMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp

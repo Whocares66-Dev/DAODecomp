@@ -1,6 +1,8 @@
 #include "DisplayLastFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DisplayLastFullScreenGUIMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C331C8;

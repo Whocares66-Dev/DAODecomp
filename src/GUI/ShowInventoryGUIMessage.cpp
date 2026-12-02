@@ -2,6 +2,8 @@
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 
+Messages::ClassInfo GUI::ShowInventoryGUIMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C33238;
 
 // From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp

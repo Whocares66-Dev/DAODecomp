@@ -2,6 +2,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PerformAbilityMessage::s_classInfo = {-1, 0};
+unsigned int PerformAbilityMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C360C4;

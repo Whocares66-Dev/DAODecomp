@@ -1,6 +1,9 @@
 #include "CharGenStartAppearanceSceneMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenStartAppearanceSceneMessage::s_classInfo = {-1, 0};
+int CharGenStartAppearanceSceneMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36A94;

@@ -37,6 +37,8 @@
 #include "Physics/PhysicsScene.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
+
 class CutscenePlayer;
 
 extern LodManager g_lodManager;

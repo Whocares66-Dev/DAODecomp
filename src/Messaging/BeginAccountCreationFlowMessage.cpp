@@ -1,6 +1,9 @@
 #include "BeginAccountCreationFlowMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo BeginAccountCreationFlowMessage::s_classInfo = {-1, 0};
+unsigned int BeginAccountCreationFlowMessage::GetType::s_guard;
+
 // From src/Messaging/0x006196E0_BeginAccountCreationFlowMessage_Create.cpp
 // FUNCTION: 0x006196E0
 void *__cdecl BeginAccountCreationFlowMessage::Create()

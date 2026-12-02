@@ -116,6 +116,8 @@
 #include <xmmintrin.h>
 #include "AutoLevelUpMessage.h"
 
+Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
+
 #pragma intrinsic(_ReadWriteBarrier)
 #pragma warning(disable : 4716)
 

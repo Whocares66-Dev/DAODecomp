@@ -18,7 +18,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/TokenManager.h"
 
-Messages::ClassInfo ContentManager::s_classInfo;
+Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
 template <> std::vector<unsigned int>::vector(size_type);
 template <> void std::vector<unsigned int>::_Tidy() throw();

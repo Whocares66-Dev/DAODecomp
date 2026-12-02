@@ -1,6 +1,9 @@
 #include "EnableObjectGlowMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo EnableObjectGlowMessage::s_classInfo = {-1, 0};
+unsigned int EnableObjectGlowMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp

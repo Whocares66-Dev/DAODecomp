@@ -1,6 +1,8 @@
 #include "GUI/GoToJournalPRCTabMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToJournalPRCTabMessage::s_classInfo = {-1, 0};
+
 // From
 // src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
 // FUNCTION: 0x00605A60

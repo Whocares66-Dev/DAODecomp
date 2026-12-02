@@ -1,6 +1,9 @@
 #include "ShowCreditsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
+unsigned int ShowCreditsMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp

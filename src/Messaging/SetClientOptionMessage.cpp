@@ -1,5 +1,8 @@
 #include "SetClientOptionMessage.h"
 
+Messages::ClassInfo SetClientOptionMessage::s_classInfo = {-1, 0};
+unsigned int SetClientOptionMessage::GetType::s_guard;
+
 namespace
 {
 class Archive

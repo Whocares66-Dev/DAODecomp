@@ -1,6 +1,9 @@
 #include "CharGenSaveInfoMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenSaveInfoMessage::s_classInfo = {-1, 0};
+unsigned int CharGenSaveInfoMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 int __cdecl atexit(void(__cdecl *func)(void));

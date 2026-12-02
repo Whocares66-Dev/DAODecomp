@@ -1,6 +1,9 @@
 #include "GUI/GoToOnlineProfileMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToOnlineProfileMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToOnlineProfileMessage::GetType::s_guard;
+
 // From src/GUI/0x006078A0_GUI_GoToOnlineProfileMessage_CreateDefault.cpp
 // FUNCTION: 0x006078A0
 GUI::GoToOnlineProfileMessage *GUI::GoToOnlineProfileMessage::Create()

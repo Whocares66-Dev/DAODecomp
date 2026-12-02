@@ -1,6 +1,9 @@
 #include "ToggleFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ToggleFullScreenGUIMessage::s_classInfo = {-1, 0};
+unsigned int ToggleFullScreenGUIMessage::GetType::s_guard;
+
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
 void *ToggleFullScreenGUIMessage::GetType()

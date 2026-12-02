@@ -1,6 +1,9 @@
 #include "DoLoginMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};
+unsigned int DoLoginMessage::GetType::s_guard;
+
 // From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
 // FUNCTION: 0x00619550
 void *__cdecl DoLoginMessage::Create()

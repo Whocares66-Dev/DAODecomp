@@ -1,6 +1,9 @@
 #include "ClearNewlyAcquiredFlagMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ClearNewlyAcquiredFlagMessage::s_classInfo = {-1, 0};
+unsigned int ClearNewlyAcquiredFlagMessage::GetType::s_guard;
+
 // From src/Messaging/0x007308D0_ClearNewlyAcquiredFlagMessage_Create.cpp
 // FUNCTION: 0x007308D0
 void *ClearNewlyAcquiredFlagMessage::Create()

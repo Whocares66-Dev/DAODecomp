@@ -38,6 +38,8 @@
 #include <map>
 #include <vector>
 
+Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
+
 #ifdef DeleteFile
 #undef DeleteFile
 #endif

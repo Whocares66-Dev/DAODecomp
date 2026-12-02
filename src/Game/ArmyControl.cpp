@@ -21,6 +21,8 @@
 #include "Stub.h"
 #include "UsePlotActionMessage.h"
 
+Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
+
 extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
 

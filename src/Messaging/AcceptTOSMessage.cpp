@@ -1,6 +1,9 @@
 #include "AcceptTOSMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AcceptTOSMessage::s_classInfo = {-1, 0};
+unsigned int AcceptTOSMessage::GetType::s_guard;
+
 // From src/Messaging/0x006199C0_AcceptTOSMessage_Create.cpp
 // FUNCTION: 0x006199C0
 void *AcceptTOSMessage::Create()

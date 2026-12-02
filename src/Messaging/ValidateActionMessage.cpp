@@ -1,6 +1,9 @@
 #include "ValidateActionMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ValidateActionMessage::s_classInfo = {-1, 0};
+unsigned int ValidateActionMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 void FUN_00AD8660();

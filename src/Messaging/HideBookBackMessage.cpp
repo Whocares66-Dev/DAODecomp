@@ -1,6 +1,9 @@
 #include "HideBookBackMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideBookBackMessage::s_classInfo = {-1, 0};
+unsigned int HideBookBackMessage::GetType::s_guard;
+
 // From src/Messaging/0x00716B70_HideBookBackMessage_Create.cpp
 // FUNCTION: 0x00716B70
 Messages::Message *HideBookBackMessage::Create()

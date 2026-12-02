@@ -1,6 +1,9 @@
 #include "ShowBookContentsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
+unsigned int ShowBookContentsMessage::GetType::s_guard;
+
 // From src/Messaging/0x00716A50_ShowBookContentsMessage_Create.cpp
 // FUNCTION: 0x00716A50
 Messages::Message *ShowBookContentsMessage::Create()

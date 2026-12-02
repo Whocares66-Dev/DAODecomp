@@ -31,6 +31,9 @@
 #include "ECResMan/NameList.h"
 #include "Resources.h"
 #include <intrin.h>
+
+Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;

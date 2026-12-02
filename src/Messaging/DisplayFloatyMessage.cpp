@@ -1,6 +1,9 @@
 #include "DisplayFloatyMessage.h"
 #include "Messages/DataStream.h"
 
+Messages::ClassInfo DisplayFloatyMessage::s_classInfo = {-1, 0};
+unsigned int DisplayFloatyMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x0064F5D0_DisplayFloatyMessage_DisplayFloatyMessage_FromArgs.cpp
 // FUNCTION: 0x0064F5D0

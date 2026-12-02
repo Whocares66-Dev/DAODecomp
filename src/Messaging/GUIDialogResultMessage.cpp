@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo GUIDialogResultMessage::s_classInfo = {-1, 0};
+unsigned int GUIDialogResultMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x005D4880_GUIDialogResultMessage_GUIDialogResultMessage.cpp
 // FUNCTION: 0x005D4880

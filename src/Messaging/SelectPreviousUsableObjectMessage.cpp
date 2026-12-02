@@ -1,6 +1,9 @@
 #include "SelectPreviousUsableObjectMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SelectPreviousUsableObjectMessage::s_classInfo = {-1, 0};
+unsigned int SelectPreviousUsableObjectMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007729E0_SelectPreviousUsableObjectMessage_GetType.cpp

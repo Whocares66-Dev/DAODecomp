@@ -1,5 +1,8 @@
 #include "HideGUIScreenMessage.h"
 
+Messages::ClassInfo HideGUIScreenMessage::s_classInfo = {-1, 0};
+unsigned int HideGUIScreenMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x006FFB30_HideGUIScreenMessage_HideGUIScreenMessage_FromName.cpp
 // FUNCTION: 0x006FFB30

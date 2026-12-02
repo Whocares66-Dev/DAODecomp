@@ -1,6 +1,9 @@
 #include "ExitToStartMenuMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ExitToStartMenuMessage::s_classInfo = {-1, 0};
+unsigned int ExitToStartMenuMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp

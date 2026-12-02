@@ -1,6 +1,9 @@
 #include "PartyBackpackChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
+unsigned int PartyBackpackChangedMessage::GetType::s_guard;
+
 // From src/Messaging/0x00729030_PartyBackpackChangedMessage_GetType.cpp
 // FUNCTION: 0x00729030
 void *PartyBackpackChangedMessage::GetType()

@@ -1,6 +1,9 @@
 #include "UpdateCountrySelectionMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UpdateCountrySelectionMessage::s_classInfo = {-1, 0};
+unsigned int UpdateCountrySelectionMessage::GetType::s_guard;
+
 void FUN_00AD6940();
 
 // From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp

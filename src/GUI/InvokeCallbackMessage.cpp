@@ -1,5 +1,8 @@
 #include "GUI/InvokeCallbackMessage.h"
 
+Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
+unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
+
 extern unsigned int DAT_00c1d264;
 
 class Archive

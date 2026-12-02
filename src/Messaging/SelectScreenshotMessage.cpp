@@ -1,6 +1,9 @@
 #include "SelectScreenshotMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SelectScreenshotMessage::s_classInfo = {-1, 0};
+unsigned int SelectScreenshotMessage::GetType::s_guard;
+
 class Archive
 {
   public:

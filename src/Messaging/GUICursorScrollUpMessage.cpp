@@ -1,6 +1,8 @@
 #include "GUICursorScrollUpMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern "C" int atexit(void(__cdecl *func)(void));

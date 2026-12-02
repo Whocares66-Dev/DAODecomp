@@ -1,6 +1,9 @@
 #include "SetActiveQuestMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
+unsigned int SetActiveQuestMessage::GetType::s_guard;
+
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
 // FUNCTION: 0x006EAD00
 SetActiveQuestMessage::SetActiveQuestMessage()

@@ -1,6 +1,9 @@
 #include "UploadScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UploadScreenshotsMessage::s_classInfo = {-1, 0};
+unsigned int UploadScreenshotsMessage::GetType::s_guard;
+
 // From src/Messaging/0x00720880_UploadScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720880
 void *UploadScreenshotsMessage::Create()

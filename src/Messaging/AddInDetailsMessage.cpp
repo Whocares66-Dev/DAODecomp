@@ -1,6 +1,9 @@
 #include "AddInDetailsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
+unsigned int AddInDetailsMessage::GetType::s_guard;
+
 // From src/Messaging/0x007228A0_AddInDetailsMessage_AddInDetailsMessage.cpp
 // FUNCTION: 0x007228A0
 AddInDetailsMessage::AddInDetailsMessage()

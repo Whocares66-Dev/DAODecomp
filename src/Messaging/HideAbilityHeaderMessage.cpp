@@ -2,6 +2,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideAbilityHeaderMessage::s_classInfo = {-1, 0};
+unsigned int HideAbilityHeaderMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp

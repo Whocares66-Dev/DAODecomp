@@ -1,6 +1,8 @@
 #include "ShowFloatyMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowFloatyMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C37A9C;

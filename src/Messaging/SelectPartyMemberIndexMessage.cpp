@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 
+Messages::ClassInfo SelectPartyMemberIndexMessage::s_classInfo = {-1, 0};
+unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp

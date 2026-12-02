@@ -7,6 +7,8 @@
 #include "SmartData/TokenManager.h"
 #include "NoWinClassMacros.h"
 
+Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
+
 static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;

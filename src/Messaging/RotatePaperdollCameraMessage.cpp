@@ -1,6 +1,9 @@
 #include "RotatePaperdollCameraMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
+int RotatePaperdollCameraMessage::GetType::s_guard;
+
 namespace Messages
 {
 extern int s_classInfo[1];

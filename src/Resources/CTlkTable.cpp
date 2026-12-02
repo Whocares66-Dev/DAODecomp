@@ -7,6 +7,9 @@
 #include "EclipseGame.h"
 #include <LocString.h>
 
+Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
+
+
 extern CClientOptions *g_ClientOptions;
 extern unsigned DAT_00AF046C;
 extern CTlkTable *g_tlkTable;

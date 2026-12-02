@@ -1,6 +1,9 @@
 #include "UnpauseMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
+unsigned int UnpauseMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C34674;

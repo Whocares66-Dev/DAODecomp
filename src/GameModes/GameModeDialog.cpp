@@ -1300,6 +1300,8 @@ bool GameModeDialog::ShouldUpdateLod()
 #include "Animation/AnimationManager.h"
 #include "Math/Vector3.h"
 
+Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
+
 static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
 {
     InputModes::Get()->Activate(const_cast<int *>(&slot), name);

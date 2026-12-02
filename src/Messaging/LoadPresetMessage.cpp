@@ -1,6 +1,9 @@
 #include "LoadPresetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo LoadPresetMessage::s_classInfo = {-1, 0};
+unsigned int LoadPresetMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007AC0C0_LoadPresetMessage_GetType.cpp

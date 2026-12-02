@@ -1,6 +1,8 @@
 #include "MakeDonationMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C37A98;

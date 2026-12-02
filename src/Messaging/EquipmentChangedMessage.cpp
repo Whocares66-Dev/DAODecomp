@@ -1,6 +1,9 @@
 #include "EquipmentChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
+unsigned int EquipmentChangedMessage::GetType::s_guard;
+
 // From src/Messaging/0x007B1E10_EquipmentChangedMessage_GetType.cpp
 // FUNCTION: 0x007B1E10
 void *EquipmentChangedMessage::GetType()

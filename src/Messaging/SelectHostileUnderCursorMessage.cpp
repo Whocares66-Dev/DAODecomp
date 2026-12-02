@@ -1,6 +1,9 @@
 #include "SelectHostileUnderCursorMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SelectHostileUnderCursorMessage::s_classInfo = {-1, 0};
+unsigned int SelectHostileUnderCursorMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00774050_SelectHostileUnderCursorMessage_GetType.cpp

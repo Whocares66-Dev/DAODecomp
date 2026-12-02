@@ -1,6 +1,9 @@
 #include "GUICanDeleteSSMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICanDeleteSSMessage::s_classInfo = {-1, 0};
+unsigned int GUICanDeleteSSMessage::GetType::s_guard;
+
 // From src/Messaging/0x00620DB0_GUICanDeleteSSMessage_Create.cpp
 // FUNCTION: 0x00620DB0
 void *GUICanDeleteSSMessage::Create()

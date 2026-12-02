@@ -28,6 +28,9 @@
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
 
+Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
+
+
 extern CClientExoApp *g_clientExoApp;
 
 void __fastcall OpenWebPage(OnlineFeatures *features, ECBase::ECString url);

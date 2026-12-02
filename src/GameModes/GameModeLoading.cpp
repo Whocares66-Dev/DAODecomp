@@ -220,7 +220,7 @@ char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *out
 }
 } // namespace EC
 
-Messages::ClassInfo GameModeLoading::s_classInfo;
+Messages::ClassInfo GameModeLoading::s_classInfo = {-1, 0};
 
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 // FUNCTION: 0x006C51E0

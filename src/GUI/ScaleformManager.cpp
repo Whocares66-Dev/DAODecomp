@@ -86,9 +86,9 @@ extern int DAT_00C31390;
 
 using Messages::ClassInfo;
 
-ClassInfo StopMovieMessage::s_classInfo;
+ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 unsigned int StopMovieMessage::GetType::s_guard;
-Messages::ClassInfo PlayMovieMessage::s_classInfo;
+Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 unsigned int PlayMovieMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -1890,6 +1890,8 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
 
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
+
+Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
 
 static __forceinline ECInput::RawInputWin32 *GetKeyboard()
 {

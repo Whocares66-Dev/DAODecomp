@@ -1,6 +1,9 @@
 #include "SkipCutsceneMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SkipCutsceneMessage::s_classInfo = {-1, 0};
+unsigned int SkipCutsceneMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00775290_SkipCutsceneMessage_GetType.cpp

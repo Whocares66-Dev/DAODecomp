@@ -1,6 +1,8 @@
 #include "GUICursorMiddleButtonDownMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C31374;

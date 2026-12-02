@@ -1,6 +1,8 @@
 #include "EquipItemMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C35548;

@@ -1,6 +1,9 @@
 #include "RetrieveAchievementListMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RetrieveAchievementListMessage::s_classInfo = {-1, 0};
+unsigned int RetrieveAchievementListMessage::GetType::s_guard;
+
 // From src/Messaging/0x006209D0_RetrieveAchievementListMessage_Create.cpp
 // FUNCTION: 0x006209D0
 Messages::Message *RetrieveAchievementListMessage::Create()

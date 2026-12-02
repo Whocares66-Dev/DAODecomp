@@ -1,6 +1,9 @@
 #include "GUI/StopDraggingMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::StopDraggingMessage::s_classInfo = {-1, 0};
+unsigned int GUI::StopDraggingMessage::GetType::s_guard;
+
 // From src/GUI/0x00607F10_GUI_StopDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607F10
 void *GUI::StopDraggingMessage::Create()

@@ -73,6 +73,9 @@
 #include "EclipsePrivate/CContentRenderer.h"
 #include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageFactoryRegistry.h"
+
+Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
+
 // Capture single-inheritance 4-byte member pointers before
 // MemberFunctionMessageHandler.h enables full_generality.
 typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();

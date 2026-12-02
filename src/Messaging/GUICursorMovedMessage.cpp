@@ -1,6 +1,9 @@
 #include "GUICursorMovedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorMovedMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorMovedMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00772120_GUICursorMovedMessage_GetType.cpp
