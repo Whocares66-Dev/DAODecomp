@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004E45D0..0x004E4990 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CTlkTable.h"
 #include <intrin.h>
 #include "Gff4/ImageView.h"
