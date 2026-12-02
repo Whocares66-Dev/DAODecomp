@@ -1,13 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 
-class GFxConstShapeNoStyles
-{
-  public:
-    void vfunction5(int a, float b, int c, int d);
-    void FUN_0094A480(int, float, int, int, float);
-};
-extern float DAT_00AE752C;
 
 struct Wrapper
 {
@@ -116,13 +109,6 @@ struct LinkHolder
 };
 
 // Appends the supplied link to the chain at +0xb14.
-
-// From src/ThirdParty_Scaleform/0x0094C300_FUN_0094C300.cpp
-// FUNCTION: 0x0094C300
-void GFxConstShapeNoStyles::vfunction5(int a, float b, int c, int d)
-{
-    FUN_0094A480(a, b, c, d, DAT_00AE752C);
-}
 
 // From src/ThirdParty_Scaleform/0x0094C440_FUN_0094C440.cpp
 // FUNCTION: 0x0094C440

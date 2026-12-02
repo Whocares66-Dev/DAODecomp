@@ -5921,3 +5921,8 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
 }
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
+
+// The exe shares this with other identical functions (0x005BDCF0).
+void GUI::GUIPaperdoll::Command::Finish()
+{
+}

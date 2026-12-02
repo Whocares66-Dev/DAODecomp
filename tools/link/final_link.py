@@ -138,6 +138,10 @@ def main():
     facts = exe_facts()
     ctx = M.prepare(a, OUT, only_exports=set(facts['exports']), exe_vftables=False)
     export_flags, added = added_exports(ctx, facts['exports'])
+    # loadcfg.obj (pulled by /INCLUDE:__load_config_used) refers to two absolute symbols; the exe's load configuration
+    # holds SEHandlerTable 0 and SEHandlerCount 4, so define them with those values (no SafeSEH table in the exe)
+    ctx['gap_names'].update({'___safe_se_handler_table': 0, '___safe_se_handler_count': 4})
+    L.gap_object(ctx['gap_names'], ctx['kinds'], ctx['gap_path'])
     libs = L.final_library_order(ctx['libs'], ctx['syslibs'])
     keep = []
     if not a.no_include:

@@ -13,6 +13,7 @@
 #include "gfx/GFxScale9Grid.h"
 
 extern double DAT_00AF0E48;
+extern float DAT_00AE752C;
 
 // FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
@@ -132,6 +133,47 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
     bool crossSecond = FUN_00944630(second[0], second[1], second[2], second[3], second[4], second[5], x, y);
     bool crossFirst = FUN_00944630(first[0], first[1], first[2], first[3], first[4], first[5], x, y);
     return crossFirst != crossSecond;
+}
+
+// FUNCTION: 0x00948B90
+bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
+{
+    if (!other.vf17())
+    {
+        const UByte *a = pPaths;
+        UInt len = GFxSwfPathData::GetMemorySize(a);
+        const UByte *b = static_cast<const GFxConstShapeNoStyles &>(other).pPaths;
+        if (len != GFxSwfPathData::GetMemorySize(b))
+            return false;
+        if (memcmp(a, b, len) != 0)
+            return 0;
+        return 1;
+    }
+    return FUN_00947B00(&other);
+}
+
+// FUNCTION: 0x0094C300
+void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                 GFxScale9GridInfo *s9g) const
+{
+    FUN_0094A480(mesh, tolerance, ctx, s9g, DAT_00AE752C);
+}
+
+// FUNCTION: 0x0094C330
+void GFxConstShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
+{
+    FUN_0094A5E0(cs, tolerance);
+}
+
+// The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
+const UByte *GFxConstShapeNoStyles::vf16() const
+{
+    return pPaths;
+}
+
+UInt GFxConstShapeNoStyles::vf17() const
+{
+    return 0;
 }
 
 // FUNCTION: 0x009469F0

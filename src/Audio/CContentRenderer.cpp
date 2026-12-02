@@ -164,3 +164,8 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     s_initThreadId = GetCurrentThreadId();
     return true;
 }
+
+// The exe shares this with other identical functions (0x00738C90).
+void EclipsePrivate::CContentRenderer::vf20(int, int)
+{
+}

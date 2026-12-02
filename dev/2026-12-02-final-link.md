@@ -85,3 +85,25 @@ Differs and why:
 - **Reloc**: .reloc is 462,272 vs 532,642 B (fewer relocated references; follows the layout).
 - Not measured: code_coverage.py does not apply (it needs the measuring image's compare.json at the exe's addresses).
   pe_compare gained `--image`.
+
+## Unresolved symbols in the force link (update, same day)
+
+Before: 32 unresolved (3 UnlockErfSource, 2 `___safe_se_handler_count/table` from libcmt's loadcfg.obj, 27 virtual slots our
+vftables reference). After: 3 (only UnlockErfSource: `std::wstring::~wstring`, `vector<unsigned>::push_back`,
+`Core::VectorIndexOf<unsigned>`); duplicates unchanged (11 LNK4006 warnings, as before). Measuring link unchanged:
+24,732 identical, 8 equivalent, 1 differs, 3 unresolved, 0 duplicates.
+
+- `___safe_se_handler_table/count`: `/INCLUDE:__load_config_used` pulls loadcfg.obj, which names two absolute symbols. The
+  exe's load configuration holds SEHandlerTable 0 and SEHandlerCount 4 (no SafeSEH table), so final_link.py defines them
+  as absolute symbols with those values in the gap object.
+- GFxShapeBase slots 2, 9, 11, 14 (the base defaults the exe shares with 0x00455850, 0x004137B0, 0x00944580) and
+  GFxConstShapeNoStyles vf04/vf08/MakeCompoundShape (0x0094C300, 0x00948B90, 0x0094C330, moved out of stand-in classes in
+  three GFx_block files into the real class) plus vf16/vf17; this also clears the GFxConstShapeWithStyles references.
+- GFxGradientImageResourceKey: 0x009CED50 was labelled Release but is GetHashCode; AddRef/Release added (the exe's
+  GRefCountBaseImpl calls, shared at 0x009CED30/0x0095EB50); GFxImageFileKeyInterface AddRef/Release likewise.
+- GFxFontManagerStates::GetSharedImpl (0x0041F060, returns the pointer at +0x24), Messages::Observer::OnNotifierDestroyed,
+  GUIPaperdoll::Command::Finish, CContentRenderer slot 8 (`vf20(int, int)`, a `ret 8` no-op).
+- SmartData member-table attribute: slots 2/6/9/14/15 are the table's own explicit overrides of IAttribute's slots
+  (0x00407230, 0x00406000, 0x006EB1D0, 0x005C6280, 0x006CD820): now written in the class body (include/SmartData/
+  Attribute.h) and annotated in src/Data/Attribute.cpp; slots vf20, GetTextInto, GetNumber, GetMemberCount, GetObservable
+  defined in src/Data/Attribute.cpp (folded stubs).

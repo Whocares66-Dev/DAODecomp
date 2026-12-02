@@ -14,6 +14,27 @@ const GFxFillStyle *GFxShapeBase::vf10_00944580(UInt *count) const
     return 0;
 }
 
+// The base class's defaults for slots 2, 9, 11 and 14; the exe shares them with other identical functions
+// (0x00455850, 0x004137B0, 0x00944580).
+void GFxShapeBase::vf02_00455850(const GRectF *)
+{
+}
+
+void *GFxShapeBase::vf09_004137B0()
+{
+    return 0;
+}
+
+const GFxLineStyle *GFxShapeBase::vf11_00944580(UInt *count) const
+{
+    *count = 0;
+    return 0;
+}
+
+void GFxShapeBase::vf14_00455850(Float)
+{
+}
+
 // FUNCTION: 0x009471C0
 void GFxShapeBase::AddRef()
 {

@@ -41,7 +41,6 @@ namespace SmartData
 extern int g_nullAttribute;
 }
 
-extern const int DAT_00AFFD3C;
 
 // From src/Data/0x00401D80_SmartData_IAttribute_IAttribute.cpp
 // FUNCTION: 0x00401D80
@@ -56,26 +55,7 @@ void *SmartData::IAttribute::GetMemberName(unsigned int key)
     return &g_emptyString;
 }
 
-// From src/Data/0x00406000_SmartData_IAttribute_GetMemberId.cpp
-// FUNCTION: 0x00406000
-unsigned int SmartData::IAttribute::GetMemberId(void *name)
-{
-    const WStr &s = *(const WStr *)name;
-    unsigned int n = s.size;
-    const wchar_t *p = s.c_str();
-    return Crc32Wide((void *)p, n);
-}
 
-// From src/Data/0x00407230_SmartData_IAttribute_HasMember.cpp
-// FUNCTION: 0x00407230
-bool SmartData::IAttribute::HasMember(unsigned int id)
-{
-    const int found = HasKey(static_cast<NamedAttribute *>(this)->GetValueAddress(), id);
-    bool result;
-    // HasKey produces 0 or 1. The low byte is the VC8 bool result.
-    memcpy(&result, &found, sizeof(result));
-    return result;
-}
 
 // From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
 // FUNCTION: 0x004AA9F0
@@ -91,36 +71,8 @@ void SmartData::IAttribute::AddMember(unsigned int key, void *value)
     this->NotifyObservers();
 }
 
-// From src/Data/0x005C6280_SmartData_IAttribute_GetTypeTag.cpp
-// FUNCTION: 0x005C6280
-int *SmartData::IAttribute::GetTypeTag()
-{
-    return const_cast<int *>(&DAT_00AFFD3C);
-}
 
-// From src/Data/0x006CD820_SmartData_IAttribute_SetFromAttribute.cpp
-// FUNCTION: 0x006CD820
-bool SmartData::IAttribute::SetFromAttribute(void *other)
-{
-    SmartData::IAttribute *o = (SmartData::IAttribute *)other;
-    void *a = o->GetTypeTag();
-    void *b = this->GetTypeTag();
-    if (b == a)
-    {
-        void **vt = *(void ***)this;
-        void *p = ((Stub *)other)->GetAddress_0xC();
-        ((void(__thiscall *)(void *, void *))vt[21])(this, p);
-        return true;
-    }
-    return false;
-}
 
-// From src/Data/0x006EB1D0_SmartData_IAttribute_NotifyObservers.cpp
-// FUNCTION: 0x006EB1D0
-void SmartData::IAttribute::NotifyObservers()
-{
-    ((Stub::TailCallVirtual *)((char *)this + 4))->TailCallVirtual_0xC(this);
-}
 
 // From src/Data/0x0072A590_SmartData_IAttribute_RemoveMember.cpp
 // FUNCTION: 0x0072A590
