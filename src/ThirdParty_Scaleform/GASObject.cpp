@@ -24,11 +24,7 @@ void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::op
 
 // FUNCTION: 0x00920440 GASObject::Set__proto__
 
-// FUNCTION: 0x00920690
-bool GASObject::DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const
-{
-    return this == rototypeArg;
-}
+// FUNCTION: 0x00920690 GASObject::DoesImplement
 
 // From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
 // FUNCTION: 0x00924F90 std::ghash_set::clear

@@ -477,3 +477,5 @@ GASObject *GASArrayCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
     return new GASArrayObject(penv);
 }
+
+// FUNCTION: 0x009B8C20 GASPrototype<GASArrayObject,GASEnvironment>::DoesImplement

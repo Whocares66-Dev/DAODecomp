@@ -434,7 +434,10 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
 
     virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype,
                             bool inclInterfaces = true) const;                        // 0x0099B640
-    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const; // 0x00920690
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *prototype) const // 0x00920690
+    {
+        return this == prototype;
+    }
 
     virtual bool Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
                        const GASValue &userData);                       // 0x0099DC90

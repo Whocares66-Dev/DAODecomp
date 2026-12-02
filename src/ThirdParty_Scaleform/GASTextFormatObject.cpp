@@ -317,3 +317,5 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
 }
 
 // FUNCTION: 0x009A1440 GASStringContext::CreateString
+
+// FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement
