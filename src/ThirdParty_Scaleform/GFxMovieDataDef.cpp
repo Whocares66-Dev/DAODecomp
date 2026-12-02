@@ -29,6 +29,8 @@ template void MovieResourceSet::const_iterator::operator++();
 // FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
 
 // FUNCTION: 0x009188F0 std::ghash_set<GFxResourceId,GFxResourceHandle>::find_index_core
+// The node copy the hash's add uses; the exe folds it with the GFxResourcePtr<GFxImageResource> node's.
+// FUNCTION: 0x0095E300 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
 template ptrdiff_t MovieResourceSet::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
 
 // FUNCTION: 0x00918C50 std::ghash_set<GFxResourceId,GFxString>::find_index_core
