@@ -169,3 +169,29 @@ GFxScale9GridInfo *GFxCharacter::GetScale9GridInfo(Float pixelScale) const
 void GFxCharacterDef::Display(GFxDisplayContext &, GFxCharacter *)
 {
 }
+
+// FUNCTION: 0x0097B100
+void GFxCharacter::GetWorldCxform(Cxform *pcxform) const
+{
+    if (pParent)
+    {
+        pParent->GetWorldCxform(pcxform);
+        pcxform->Concatenate(ColorTransform);
+    }
+    else
+    {
+        *pcxform = ColorTransform;
+    }
+}
+
+// FUNCTION: 0x0097B170
+UInt GFxCharacter::GetVersion() const
+{
+    return GetResourceMovieDef()->GetVersion();
+}
+
+// FUNCTION: 0x0097C1B0
+GFxLog *GFxCharacter::GetLog() const
+{
+    return GetMovieRoot()->GetCachedLog();
+}

@@ -828,3 +828,5 @@ GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
 // The compiler's array destructor helper, emitted for the vector deleting
 // destructor of GDefaultAcquireInterface.
 // FUNCTION: 0x00416DA0 `vector destructor iterator'
+
+// FUNCTION: 0x00933B10 std::garray_base<GWaitable::HandlerStruct,std::garray<GWaitable::HandlerStruct> >::reserve

@@ -4,6 +4,28 @@
 #include "gfx/GFxFunction.h"
 #include "gfx/GASKeyAsObject.h"
 
+// FUNCTION: 0x00934200
+bool GASKeyAsObject::IsKeyDown(int codeArg)
+{
+    GPtr<GFxKeyboardState> keyboardVar = Keyboard;
+    if (keyboardVar)
+    {
+        return keyboardVar->IsKeyDown(codeArg);
+    }
+    return false;
+}
+
+// FUNCTION: 0x00934280
+bool GASKeyAsObject::IsKeyToggled(int codeArg)
+{
+    GPtr<GFxKeyboardState> keyboardVar = Keyboard;
+    if (keyboardVar)
+    {
+        return keyboardVar->IsKeyToggled(codeArg);
+    }
+    return false;
+}
+
 // FUNCTION: 0x00934320
 void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg)
 {
@@ -136,3 +158,5 @@ GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieR
 
     return keyObjVar;
 }
+
+// FUNCTION: 0x00935740 std::garray_base<GWeakPtr<GRefCountBaseImpl>,std::garray<GWeakPtr<GRefCountBaseImpl> > >::operator=

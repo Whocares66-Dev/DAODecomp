@@ -127,3 +127,8 @@ void GFxResourceWeakLib::RemoveResourceOnRelease(GFxResource *pres)
     if (pnode && pnode->IsResource() && pnode->pResource == pres)
         Resources.remove(pres->GetKey());
 }
+
+// FUNCTION: 0x0090B1A0 GFxResourceWeakLib::ResourceNode::HashOp::operator()
+// FUNCTION: 0x0090B2B0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::find_index_core<GFxResource *>
+// FUNCTION: 0x0090B500 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::add<GFxResourceWeakLib::ResourceNode>
+// FUNCTION: 0x0090B8C0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::begin

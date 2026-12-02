@@ -278,3 +278,4 @@ void GASMouseCtorFunction::OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UI
     else
         NotifyListeners(penv, mouseIndex, GASBuiltin_onMouseDown, NULL, button);
 }
+// FUNCTION: 0x00920130 TwipsToPixels<double>

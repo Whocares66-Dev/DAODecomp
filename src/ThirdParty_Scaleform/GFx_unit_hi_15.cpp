@@ -167,34 +167,6 @@ class MemberVisitor
     RCPtr *output;
     void FUN_009BC500(char ***, GASValue *, int);
 };
-// Converts a member name and value to escaped text and appends them.
-// From src/ThirdParty_Scaleform/0x009BC500_FUN_009BC500.cpp
-// FUNCTION: 0x009BC500
-void MemberVisitor::FUN_009BC500(char ***name, GASValue *value, int unused)
-{
-    GString key;
-    RefData *escaped;
-    FUN_0090F280((int **)&key.p);
-    FUN_0090F280((int **)&escaped);
-    key.FUN_0090F6E0(**name);
-    FUN_00930AD0(key.p->data, key.p->size & 0x7fffffff, &escaped);
-    output->FUN_0090F880(&escaped);
-    output->FUN_0090F970("=");
-    FUN_0090FC30(&escaped);
-    int *result = value->FUN_00983980((int *)&name, env, -1);
-    key.FUN_0090F6E0(*(char **)*result);
-    RefObj *temp = (RefObj *)name;
-    temp->Release();
-    FUN_00930AD0(key.p->data, key.p->size & 0x7fffffff, &escaped);
-    output->FUN_0090F880(&escaped);
-    output->FUN_0090F970("&");
-    RefData *p = escaped;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-        GMemory::Free(p);
-    p = key.p;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-        GMemory::Free(p);
-}
 
 struct Value
 {

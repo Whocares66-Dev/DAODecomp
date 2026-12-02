@@ -28,3 +28,6 @@ GFxResourceLib::ResourceSlot::~ResourceSlot()
 }
 
 // FUNCTION: 0x0090B410 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::remove_alt<GFxResourceKey>
+// FUNCTION: 0x0090B0F0 GFxResourceKey::~GFxResourceKey
+// FUNCTION: 0x0090B110 GFxResourceWeakLib::ResourceNode::operator==
+// FUNCTION: 0x0090B310 GFxString::~GFxString

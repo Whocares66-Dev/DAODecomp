@@ -241,3 +241,5 @@ GFxLoadProcess::~GFxLoadProcess()
 
 // FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
 extern UInt16 (GFxLoadProcess::*const ReadSwfUInt16)() = &GFxLoadProcess::ReadU16;
+
+// FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear

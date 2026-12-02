@@ -175,25 +175,3 @@ void Object::FUN_00918270(Ref **ref, int *values)
             GMemory::Free(r);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009188C0_FUN_009188C0.cpp
-// FUNCTION: 0x009188C0
-Object009188C0::Object009188C0(const Object009188C0 &other)
-{
-    unk0 = other.unk0;
-    unk4 = other.unk4;
-    InterlockedExchangeAdd(&unk4->unk8, 1);
-    unk8 = other.unk8;
-}
-
-// From src/ThirdParty_Scaleform/0x00918CF0_FUN_00918CF0.cpp
-// FUNCTION: 0x00918CF0
-void Waiter::FUN_00918CF0()
-{
-    lock.Lock();
-    first.FUN_004172D0(value40);
-    second.FUN_004172D0(value40);
-    value110 = 0;
-    lock.Unlock();
-    FUN_00917260(value40, 2);
-}

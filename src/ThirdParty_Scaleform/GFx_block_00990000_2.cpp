@@ -166,15 +166,6 @@ struct Embedded
 };
 // Initializes a Scaleform object and its embedded data.
 
-// From src/ThirdParty_Scaleform/0x00991160_FUN_00991160.cpp
-// FUNCTION: 0x00991160
-void __fastcall FUN_00991160(RefHolder *self)
-{
-    RefBlock *block = self->unk4;
-    if (InterlockedExchangeAdd(&block->unk8, -1) - 1 == 0)
-        GMemory::Free(block);
-}
-
 // From src/ThirdParty_Scaleform/0x00991330_FUN_00991330.cpp
 // FUNCTION: 0x00991330
 float __fastcall FUN_00991330(Context *p)
@@ -187,45 +178,6 @@ float __fastcall FUN_00991330(Context *p)
     if (p->unk0->unk14E & 4)
         result *= FUN_00915B20((float)p->unk0->unk14A);
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00991630_FUN_00991630.cpp
-// FUNCTION: 0x00991630
-int FUN_00991630(Array *array, int count, Key *key, FUN_00990A10_Class *compare)
-{
-    int lo = 0;
-    int hi = count - 1;
-    if (hi > 0)
-    {
-        do
-        {
-            if (hi == -1)
-                break;
-            int mid = (hi + lo) / 2;
-            Entry *entry = &array->data[mid];
-            int result = -compare->FUN_00990A10(key->text, key->length, entry->text, entry->length);
-            if (result == 0)
-                return mid;
-            if (result < 0)
-                lo = mid + 1;
-            else
-                hi = mid - 1;
-        } while (lo < hi);
-    }
-    if (lo <= hi)
-    {
-        int length = key->length;
-        const unsigned short *text = key->text;
-        Entry *entry = &array->data[lo];
-        do
-        {
-            if (-compare->FUN_00990A10(text, length, entry->text, entry->length) >= 0)
-                return lo;
-            ++lo;
-            ++entry;
-        } while (lo <= hi);
-    }
-    return lo;
 }
 
 // From src/ThirdParty_Scaleform/0x009917C0_FUN_009917C0.cpp
@@ -246,20 +198,6 @@ unsigned __fastcall FUN_009917C0(UnknownObject *self)
     float result = value < zero ? zero : value;
     value = result;
     return (unsigned)value;
-}
-
-// From src/ThirdParty_Scaleform/0x00991AE0_FUN_00991AE0.cpp
-// FUNCTION: 0x00991AE0
-void FUN_00991AE0(void *param_1, int param_2, int param_3)
-{
-    FUN_00991630(param_1, *(int *)((char *)param_1 + 4), param_2, param_3);
-}
-
-// From src/ThirdParty_Scaleform/0x00991B00_FUN_00991B00.cpp
-// FUNCTION: 0x00991B00
-void FUN_00991B00(int *first, int second, int third)
-{
-    FUN_009916E0(first, first[1], second, third);
 }
 
 // From src/ThirdParty_Scaleform/0x00991C00_FUN_00991C00.cpp

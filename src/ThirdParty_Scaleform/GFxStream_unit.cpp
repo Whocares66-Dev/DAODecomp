@@ -615,3 +615,6 @@ void GFxStream::LogTagBytes()
 }
 
 #endif
+
+// FUNCTION: 0x009104C0 std::garray_base<char,std::garray<char> >::reserve
+// FUNCTION: 0x00911590 std::garray<char>::resize_impl

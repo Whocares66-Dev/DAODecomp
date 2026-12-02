@@ -66,27 +66,6 @@ struct Context
 
 // Updates the entry associated with a nonempty string.
 
-// From src/ThirdParty_Scaleform/0x009E4AF0_FUN_009E4AF0.cpp
-// FUNCTION: 0x009E4AF0
-void PageTable::FUN_009E4AF0(unsigned int index)
-{
-    if (index >= capacity)
-    {
-        unsigned int newCap = growBy + capacity;
-        void **newPages = (void **)GMemory::Alloc(newCap * sizeof(void *));
-        if (pages)
-        {
-            memcpy(newPages, pages, count * 4);
-            if (pages)
-                GMemory::Free(pages);
-        }
-        capacity += growBy;
-        pages = newPages;
-    }
-    pages[index] = GMemory::Alloc(0x1c0);
-    count++;
-}
-
 // From src/ThirdParty_Scaleform/0x009E59A0_FUN_009E59A0.cpp
 // FUNCTION: 0x009E59A0
 void __fastcall FUN_009E59A0(char *self, void *, unsigned index, char value)

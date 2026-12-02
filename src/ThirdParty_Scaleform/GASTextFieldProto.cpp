@@ -783,3 +783,11 @@ GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *proto
 }
 
 // FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x00920270 GASObjectInterface::SetConstMemberRaw
+// FUNCTION: 0x009202F0 GASObjectInterface::SetConstMemberRaw
+// FUNCTION: 0x00924580 std::garray<GWeakPtr<GASObject> >::resize_impl
+
+// FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
+
+// FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor

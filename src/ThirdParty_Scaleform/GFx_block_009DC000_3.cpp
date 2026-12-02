@@ -92,33 +92,3 @@ void __fastcall FUN_009DD1E0(Buffer *self)
     self->unk8 = 0x7f;
     self->unkC = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x009DD220_FUN_009DD220.cpp
-// FUNCTION: 0x009DD220
-void *Allocator::Get()
-{
-    void *item = freeList;
-    if (item)
-    {
-        freeList = *(void **)((char *)item + 0x10);
-        return item;
-    }
-    if (count < 0x7f)
-    {
-        void *base = current;
-        return (char *)base + count++ * 0x24;
-    }
-    void *block = GMemory::Alloc(0x11e0);
-    *(void **)((char *)block + 0x11dc) = 0;
-    if (current)
-    {
-        *(void **)((char *)current + 0x11dc) = block;
-        current = block;
-        *(volatile unsigned *)&count = 1;
-        return block;
-    }
-    first = block;
-    current = block;
-    *(volatile unsigned *)&count = 1;
-    return block;
-}

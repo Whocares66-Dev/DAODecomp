@@ -3266,3 +3266,41 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 // FUNCTION: 0x0098A980 GRangeDataArray<GPtr<GFxTextFormat>>::RemoveRange
 // FUNCTION: 0x0098D850 GFxStyledText::ParseHtmlImpl<char>
 // FUNCTION: 0x0098F010 GFxStyledText::ParseHtmlImpl<wchar_t>
+
+// FUNCTION: 0x0091FAC0 GRange::ShrinkRange
+// FUNCTION: 0x00985BA0 GFxTextFormat::operator==
+// FUNCTION: 0x00985D30 GFxTextParagraph::StyledTextRun::Set
+// FUNCTION: 0x00986000 std::find_nearest_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+// FUNCTION: 0x00986080 std::garray_base<GFxSGMLStackElemDesc<wchar_t>,std::garray<GFxSGMLStackElemDesc<wchar_t> > >::reserve
+// FUNCTION: 0x00986110 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::find_index<GFxTextParagraphFormat const *>
+// FUNCTION: 0x009869A0 std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor>
+// FUNCTION: 0x009869D0 std::find_index_in_sorted_primitive_array<GFxSGMLElementDesc::Comparator<char>,GFxSGMLElementDesc const *,GFxSGMLElementDesc::Comparable<char> >
+// FUNCTION: 0x00986A70 std::find_index_in_sorted_primitive_array<GFxSGMLElementDesc::Comparator<wchar_t>,GFxSGMLElementDesc const *,GFxSGMLElementDesc::Comparable<wchar_t> >
+// FUNCTION: 0x00987690 GFxTextParagraph::GetIterator
+// FUNCTION: 0x009876B0 GFxTextParagraph::FormatRunIterator::FormatRunIterator
+// FUNCTION: 0x00987800 GFxTextParagraph::FormatRunIterator::operator++
+// FUNCTION: 0x00987910 GFxTextParagraph::CharactersIterator::operator*
+// FUNCTION: 0x00987A10 GFxTextParagraph::CharactersIterator::operator+=
+// FUNCTION: 0x009885E0 GFxTextParagraph::CharactersIterator::operator=
+// FUNCTION: 0x00988640 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::operator=
+// FUNCTION: 0x00989720 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::remove
+// FUNCTION: 0x009898A0 GFxTextParagraph::GetIteratorAt
+// FUNCTION: 0x00989A30 GFxSGMLStackElemDesc<wchar_t>::GFxSGMLStackElemDesc<wchar_t>
+// FUNCTION: 0x00989B40 GFxSGMLStackElemDesc<wchar_t>::GFxSGMLStackElemDesc<wchar_t>
+// FUNCTION: 0x00989F20 GFxTextParagraph::GetTextFormat
+// FUNCTION: 0x0098A030 GFxTextParagraph::GetTextFormatPtr
+// FUNCTION: 0x0098AD90 std::ghash_set<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor,std::ghashset_cached_entry<GFxTextFormatPtrWrapper<GFxTextParagraphFormat>,GFxTextFormatPtrWrapper<GFxTextParagraphFormat>::HashFunctor> >::add<GFxTextFormatPtrWrapper<GFxTextParagraphFormat> >
+// FUNCTION: 0x0098B040 std::garray<GFxSGMLStackElemDesc<wchar_t> >::resize_impl
+// FUNCTION: 0x0098B550 GFxTextParagraph::GFxTextParagraph
+// FUNCTION: 0x0098B5C0 GFxTextParagraph::InsertString
+// FUNCTION: 0x0098B930 GFxTextAllocator::AllocateParagraph
+// FUNCTION: 0x0098B960 GFxTextParagraph::SetTextFormat
+// FUNCTION: 0x0098BC90 GFxTextParagraph::SetFormat
+// FUNCTION: 0x0098BD90 GFxTextParagraph::Copy
+// FUNCTION: 0x0098C160 std::garray_base<GFxSGMLStackElemDesc<wchar_t>,std::garray<GFxSGMLStackElemDesc<wchar_t> > >::push_back
+// FUNCTION: 0x0098C350 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::remove
+// FUNCTION: 0x0098C3D0 GFxStyledText::AppendNewParagraph
+// FUNCTION: 0x0098C4A0 GFxStyledText::AppendCopyOfParagraph
+// FUNCTION: 0x0098C630 GFxStyledText::InsertCopyOfParagraph
+// FUNCTION: 0x0098D5D0 GFxStyledText::CopyStyledText
+// FUNCTION: 0x0098D650 GFxStyledText::RemoveParagraph

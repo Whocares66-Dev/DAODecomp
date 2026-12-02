@@ -172,74 +172,6 @@ struct HashSet
     int Find(const Ptr *key);
 };
 
-// From src/ThirdParty_Scaleform/0x00985BA0_FUN_00985BA0.cpp
-// FUNCTION: 0x00985BA0
-int FUN_0091FB50_type::FUN_00985BA0(const FUN_0091FB50_type &other)
-{
-    unsigned short y = other.unk2A;
-    unsigned short x = unk2A;
-    if (x != y || unk28 != other.unk28 || unk20 != other.unk20 || unk26 != other.unk26)
-        return false;
-    unsigned char a = (x >> 2) & 1, b = (y >> 2) & 1;
-    if (a != b)
-        return false;
-    if (a && unk10.FUN_00984D90(&other.unk10))
-        return false;
-    if (unk24 != other.unk24)
-        return false;
-    a = (unk2A >> 11) & 1;
-    b = (other.unk2A >> 11) & 1;
-    if (a != b)
-        return false;
-    if (a && unk1C != other.unk1C && (!unk1C || !other.unk1C || !unk1C->FUN_00985930(*other.unk1C)))
-        return false;
-    if (Test() != other.Test())
-        return false;
-    if (Test() && unk14.FUN_00984D90(&other.unk14))
-        return false;
-    Unnamed00984DB0 *p = unk18;
-    if ((p && other.unk18 && p->FUN_00984DB0(*other.unk18)) || p == other.unk18)
-        return 1;
-
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00985E80_FUN_00985E80.cpp
-// FUNCTION: 0x00985E80
-void __fastcall FUN_00985E80(Data *self, void *, unsigned int n)
-{
-    unsigned int value = self->unk8;
-    unsigned int flags = value >> 30;
-    if (flags)
-    {
-        if ((unsigned char)(flags >> 1) & 1)
-        {
-            if (n < (value & 0x3fffffff))
-                return;
-        }
-        if ((flags & 1) && !n)
-            return;
-    }
-    self->unk8 = (value & 0xc0000000) | n;
-    void *p = self->ptr;
-    if (!n)
-    {
-        if (p)
-            GMemory::Free(p);
-        self->ptr = 0;
-    }
-    else if (p)
-    {
-        self->ptr = GMemory::Realloc(p, n * 4);
-    }
-    else
-    {
-        unsigned int size = n * 4;
-        self->ptr = GMemory::Alloc(size);
-        memset(self->ptr, 0, size);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00985F50_FUN_00985F50.cpp
 // FUNCTION: 0x00985F50
 void __fastcall FUN_00985F50(unsigned *self, void *, unsigned count)
@@ -275,30 +207,6 @@ void __fastcall FUN_00985F50(unsigned *self, void *, unsigned count)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00986000_FUN_00986000.cpp
-// FUNCTION: 0x00986000
-int FUN_00986000(int param_1, int param_2, int param_3)
-{
-    int result = FUN_00985290(param_1, param_2, param_3);
-    if (result != *(int *)(param_1 + 4))
-        return result;
-    return result + -1;
-}
-
-// From src/ThirdParty_Scaleform/0x00986030_FUN_00986030.cpp
-// FUNCTION: 0x00986030
-FUN_00986030_Data::FUN_00986030_Data(const FUN_00986030_Data &other)
-{
-    int a = other.unk0.a;
-    int b = other.unk0.b;
-    unk0.a = a;
-    unk0.b = b;
-    RefObject *p = other.unk8;
-    if (p)
-        p->unk8->addRef(p);
-    unk8 = other.unk8;
-}
-
 // From src/ThirdParty_Scaleform/0x00986060_FUN_00986060.cpp
 // FUNCTION: 0x00986060
 int __fastcall FUN_00986060(IndexRef *ref)
@@ -306,21 +214,4 @@ int __fastcall FUN_00986060(IndexRef *ref)
     if (ref->index < 0 || (unsigned)ref->index >= (unsigned)ref->collection->count)
         return 1;
     return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00986110_FUN_00986110.cpp
-// FUNCTION: 0x00986110
-int HashSet::Find(const Ptr *key)
-{
-    if (!table)
-        return -1;
-    Hasher hf;
-    Obj *o = key->p;
-    if (o)
-        o->vt->AddRef(o);
-    unsigned hv = hf.Hash(o);
-    unsigned h = table->mask & hv;
-    if (o)
-        o->vt->Release(o, 0);
-    return FUN_00985640(key, h);
 }

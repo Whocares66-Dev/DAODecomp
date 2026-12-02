@@ -766,26 +766,6 @@ class FUN_00986080_Class
         }
     }
 };
-// Resizes an array of text layout records, destroying or initializing elements.
-// FUNCTION: 0x0098B040
-void FUN_00986080_Class::FUN_0098B040(unsigned count)
-{
-    unsigned old = unk4;
-    unk4 = count;
-    if (count < old)
-        Destroy(count, old);
-    ResizeCapacity(count);
-    _ReadWriteBarrier();
-    if (old < count)
-    {
-        for (unsigned i = old; i < count; ++i)
-        {
-            Layout *p = data + i;
-            if (p)
-                FUN_00989B40(p);
-        }
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x0098B550_FUN_0098B550.cpp
 class GFxTextParagraph
@@ -834,23 +814,6 @@ class DestinationBuffer
     short unk24;
     DestinationBuffer *FUN_0098B550(const DestinationBuffer *, int *);
 };
-// Copies the buffer and associated state, assigning a new sequence number.
-// FUNCTION: 0x0098B550
-DestinationBuffer *DestinationBuffer::FUN_0098B550(const DestinationBuffer *src, int *counter)
-{
-    buffer.GFxTextParagraph::TextBuffer::TextBuffer(src->buffer, counter);
-    RefHolder *r = src->ref;
-    if (r)
-        r->vtable->AddRef(r);
-    ref = src->ref;
-    list.init(&src->list);
-    unk1C = src->unk1C;
-    unk24 = 0;
-    int n = counter[6];
-    counter[6] = n + 1;
-    unk20 = n;
-    return this;
-}
 
 // From src/ThirdParty_Scaleform/0x0098BC90_FUN_0098BC90.cpp
 struct ParagraphFormatOps
@@ -870,44 +833,6 @@ struct FormatOwner
     short unk24;
     void FUN_0098BC90(FormatTable *, GFxTextParagraphFormat *);
 };
-// Merges and interns a paragraph format, replacing the current reference.
-// FUNCTION: 0x0098BC90
-void FormatOwner::FUN_0098BC90(FormatTable *table, GFxTextParagraphFormat *format)
-{
-    GFxTextParagraphFormat *result;
-    if (unkC)
-    {
-        int storage[11];
-        result = table->FUN_0098B850(unkC->FUN_009A08C0((GFxTextParagraphFormat *)storage, format));
-        ((GFxTextParagraphFormat *)storage)->GFxTextParagraphFormat::~GFxTextParagraphFormat();
-    }
-    else
-        result = table->FUN_0098B850(format);
-    if (result)
-        result->AddRef();
-    if (unkC)
-        unkC->GRefCountBaseImpl::Release();
-    unkC = result;
-    ++*(volatile short *)&unk24;
-    if (result)
-        result->GRefCountBaseImpl::Release();
-}
-
-// From src/ThirdParty_Scaleform/0x0098C160_FUN_0098C160.cpp
-// Appends a copy of an entry to the array.
-// FUNCTION: 0x0098C160
-void FUN_00986080_Class::FUN_0098C160(const Layout &entry)
-{
-    unsigned count = unk4 + 1;
-    FUN_0098B040(count);
-    Layout *dst = data + count - 1;
-    dst->unk0 = entry.unk0;
-    dst->unk4 = entry.unk4;
-    dst->unk8 = entry.unk8;
-    dst->unkc = entry.unkc;
-    dst->text = entry.text;
-    dst->paragraph = entry.paragraph;
-}
 
 // From src/ThirdParty_Scaleform/0x0098D5D0_FUN_0098D5D0.cpp
 class GFxStyledText;
@@ -929,25 +854,6 @@ class GFxStyledText
     void FUN_009907F0(unsigned short *, int, int *, unsigned char, char, int);
 };
 GFxTextAllocator *__fastcall FUN_00989E90(void *object) throw();
-// Forwards format arguments to the allocator after allocating a format.
-// FUNCTION: 0x0098D5D0
-GFxStyledText *GFxTextAllocator::FUN_0098D5D0(int a, int b)
-{
-    GFxStyledText *p = (GFxStyledText *)GMemory::Alloc(0x2c);
-    if (p)
-    {
-        p->field_0x4 = 0x56471e89;
-        p->field_0x8 = 0x9fe1234a;
-        __assume(p != 0);
-        p = new (p) GFxStyledText(FUN_00989E90(this));
-    }
-    else
-    {
-        p = 0;
-    }
-    FUN_0098CBB0(p, a, b);
-    return p;
-}
 
 // From src/ThirdParty_Scaleform/0x0098D650_FUN_0098D650.cpp
 struct T98C350
@@ -972,15 +878,6 @@ struct T98D650
     int unk4, unk8, unkC, unk10;
     void FUN_0098D650(Ref_98D650 *, GFxTextParagraph::TextBuffer *);
 };
-// Clears the supplied allocation and removes a valid referenced entry.
-// FUNCTION: 0x0098D650
-void T98D650::FUN_0098D650(Ref_98D650 *ref, GFxTextParagraph::TextBuffer *p)
-{
-    vf14(p);
-    p->Free(unk10);
-    if (ref->object && ref->index >= 0 && ref->index < ref->object->unk4)
-        ref->object->FUN_0098C350(ref->index);
-}
 
 // From src/ThirdParty_Scaleform/0x00990ED0_FUN_00990ED0.cpp
 int __cdecl FUN_0091F8A0(unsigned short *);
@@ -1051,62 +948,6 @@ void __fastcall FUN_00992280(State_993F00 *);
 
 bool __fastcall FUN_00992F70(void *);
 void __fastcall FUN_00992A50(void *);
-// Updates the current state and resets its associated data when needed.
-// FUNCTION: 0x00993F00
-bool __fastcall FUN_00993F00(char *p)
-{
-    do
-    {
-        const int &mode = *(int *)(p + 0x2e4);
-        if (!(mode == 1 && (*(unsigned char *)(*(char **)p + 0x14d) & 8) && !p[0x524] &&
-              (float)(*(int *)(p + 0x51c) + *(int *)(p + 0x518) + *(int *)(p + 0x8c) + *(int *)(p + 0x88)) >
-                  *(float *)(p + 0x2d4) - (float)*(int *)(p + 0x90)))
-        {
-            if (mode != 2 || *(int *)(p + 0xb8) != *(int *)(p + 0x2ec))
-                break;
-        }
-        if (!FUN_00992F70(p))
-        {
-            *(int *)(p + 0x51c) = 0;
-            _ReadWriteBarrier();
-            bool changed = false;
-            if (*(int *)(p + 0x28c) && *(unsigned *)(p + 0x290) < *(unsigned *)(*(char **)(p + 0x28c) + 4))
-            {
-                GFxTextLineBuffer::GlyphInserter temp = *(GFxTextLineBuffer::GlyphInserter *)(p + 0x2ac);
-                ((GFxTextLineBuffer::GlyphInserter *)(p + 0x94))->ResetTo(temp);
-                ((Data_993F00 *)(p + 0x10))->FUN_009922D0((Data_993F00 *)(p + 0x228));
-                p[0x524] = 0;
-                changed = true;
-                *(int *)(p + 0x2e0) = 0;
-            }
-            State_993F00 temp;
-            ((Data_993F00 *)(p + 0x228))->FUN_009922D0((Data_993F00 *)FUN_00992100(temp.data));
-            FUN_00992280(&temp);
-            unsigned base = *(unsigned *)(*(char **)(p + 4) + 0x1c);
-            unsigned n = ((unsigned *)((ScaleformUnknown *)(p + 0x10))->FUN_00993D90())[1];
-            n += base;
-            if (*(char **)(p + 0x10))
-                *(unsigned short *)(*(char **)(p + 0x10) + 6) |= 8;
-            FUN_00992A50(p);
-            ((GFxLineCursor *)(p + 0x10))->Reset();
-            Packed *ptr = *(Packed **)(p + 0xc);
-            *(int *)(p + 0x2dc) = 0;
-            unsigned char high = (unsigned char)ptr->high;
-            if (high & 1)
-                ptr->value = n;
-            else
-                *(unsigned *)((char *)ptr + 8) = n;
-            if (changed)
-            {
-                *(int *)(p + 0x44) = 0;
-            }
-            else
-                break;
-        }
-        return true;
-    } while (false);
-    return false;
-}
 
 // From src/ThirdParty_Scaleform/0x009966F0_FUN_009966F0.cpp
 struct Entry_9966F0
@@ -1190,60 +1031,6 @@ struct GFxTextDocView
     bool ForceReformat();
     int FUN_009966F0(float, float);
 };
-// Finds the character index at the supplied position.
-// FUNCTION: 0x009966F0
-int GFxTextDocView::FUN_009966F0(float x, float y)
-{
-    ForceReformat();
-    Data_9966F0 *d = &data;
-    x -= (*(float *)((char *)d + 0x18) - *(float *)((char *)d + 0xcc));
-    y -= (*(float *)((char *)d + 0x1c) - *(float *)((char *)d + 0xd0));
-    unsigned height = FUN_009AF500(d);
-    Result_9966F0 result;
-    d->FUN_009B0180(&result, (float)height + y);
-    if (result.data && result.index < result.data->count && (int)result.index >= 0)
-    {
-        FUN_009745D0_Type *line = (FUN_009745D0_Type *)result.data->entries[result.index];
-        float start = (float)line->x;
-        unsigned char isSmall = (unsigned char)((unsigned char)(line->flags >> 31) & 1);
-        _ReadWriteBarrier();
-        if (x >= start)
-        {
-            int width = isSmall ? line->smallWidth : line->width;
-            if (x <= (float)width + start)
-            {
-                float pos = x - start;
-                int advance = 0;
-                FUN_00973DE0_Type iterator;
-                line->FUN_009745D0(&iterator);
-                int index = 0;
-                for (;;)
-                {
-                    _ReadWriteBarrier();
-                    if (iterator.IsFinished())
-                        break;
-                    Glyph_9966F0 *glyph = iterator.first;
-                    int amount = ((unsigned char)(glyph->more >> 6) & 1) ? -(int)glyph->advance : (int)glyph->advance;
-                    advance += amount;
-                    if ((float)advance > pos)
-                        break;
-                    index += glyph->flags >> 12;
-                    iterator.FUN_009725B0();
-                }
-                unsigned base = line->start;
-                if (((unsigned char)(line->flags >> 31) & 1) && (base &= 0xffffff) == 0xffffff)
-                    base = -1;
-                int answer = base + index;
-                if (iterator.holder)
-                    iterator.holder->resource->release(iterator.holder, 0);
-                if (iterator.ptr)
-                    FUN_00924950(iterator.ptr);
-                return answer;
-            }
-        }
-    }
-    return -1;
-}
 
 // From src/ThirdParty_Scaleform/0x0099AD00_FUN_0099AD00.cpp
 class GFxTextCompositionString
@@ -1253,30 +1040,6 @@ class GFxTextCompositionString
     unsigned unk4, unk8;
     GFxTextCompositionString(void *) throw();
 };
-// Allocates a text format and replaces the owner's existing entry.
-// FUNCTION: 0x0099AD00
-GFxTextCompositionString *__fastcall FUN_0099AD00(void **owner)
-{
-    GFxTextCompositionString *p = (GFxTextCompositionString *)GMemory::Alloc(0xcc);
-    GFxTextCompositionString *result;
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        result = new (p) GFxTextCompositionString(owner);
-    }
-    else
-        result = 0;
-    if (owner[7])
-    {
-        void *old = owner[7];
-        void **table = ((void ***)old)[2];
-        ((void(__fastcall *)(void *, int))table[1])(old, 0);
-    }
-    owner[7] = result;
-    _ReadWriteBarrier();
-    return result;
-}
 
 // From src/ThirdParty_Scaleform/0x0099D700_FUN_0099D700.cpp
 struct RefObj_99D700

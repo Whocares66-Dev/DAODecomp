@@ -178,3 +178,5 @@ Float EmitCaller(const GMatrix2D &m)
 {
     return GFx_CalcHeightRatio(m);
 }
+
+// FUNCTION: 0x0095EFC0 GAlg::QuickSort<std::garray<GFxCharRange>,GFxCharRangeLess>

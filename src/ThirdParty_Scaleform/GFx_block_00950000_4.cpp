@@ -166,24 +166,6 @@ struct GFxMovieRoot
 };
 // Renders the active entries using a temporary Scaleform context.
 
-// From src/ThirdParty_Scaleform/0x00952090_FUN_00952090.cpp
-// FUNCTION: 0x00952090
-Output *__fastcall FUN_00952090(Output *self, void *, Input *in)
-{
-    self->ref = *in->ref;
-    ++self->ref->count;
-    Data *data = in->data;
-    if (data->object)
-        data->object->iface->AddRef(data->object);
-    self->object = data->object;
-    int *count = data->count;
-    if (count)
-        ++*count;
-    self->count = data->count;
-    self->tail.FUN_00980E00(&data->tail, 0);
-    return self;
-}
-
 // From src/ThirdParty_Scaleform/0x009525C0_FUN_009525C0.cpp
 // FUNCTION: 0x009525C0
 void GFxMovieRoot::Display()

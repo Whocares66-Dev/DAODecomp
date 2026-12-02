@@ -244,17 +244,6 @@ void Array::FUN_009DC4E0(unsigned index, const Element &value)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DC8F0_FUN_009DC8F0.cpp
-// FUNCTION: 0x009DC8F0
-int ScaleformObject::FUN_009DC8F0(int value)
-{
-    if (state == 0)
-        FUN_0095E830(value);
-    if (!(state > 0))
-        return 0;
-    return state;
-}
-
 // From src/ThirdParty_Scaleform/0x009DCFD0_FUN_009DCFD0.cpp
 // FUNCTION: 0x009DCFD0
 void GFxGlyphRasterCache::FUN_009DCFD0(GImage *src, int x, int y, unsigned width, unsigned height)
@@ -288,29 +277,4 @@ void __fastcall FUN_009DD130(Buffer *self)
     self->unk4 = 0;
     self->unk8 = 0x7f;
     self->unkC = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009DD290_FUN_009DD290.cpp
-// FUNCTION: 0x009DD290
-FUN_009DD290 &FUN_009DD290::operator=(const FUN_009DD290 &other)
-{
-    unk0 = other.unk0;
-    unk4 = other.unk4;
-    unk8 = other.unk8;
-    unkC = other.unkC;
-    unk10 = other.unk10;
-    return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x009DECC0_FUN_009DECC0.cpp
-// FUNCTION: 0x009DECC0
-int GFx_PagedPairArray::FUN_009DECC0(const Key *key)
-{
-    Page *p = page;
-    if (!p)
-        return -1;
-
-    return FUN_009DD520(key, ((key->unkB & 0xffu) ^ (key->unk9 * 2u) ^ key->unkA ^ key->unk8 ^ key->unk7 ^ key->unk6 ^
-                              key->unk4 ^ (key->unk0 >> 6) ^ key->unk0) &
-                                 p->mask);
 }

@@ -193,3 +193,10 @@ bool GFxStyledText::ParseHtml(const wchar_t *phtml, UPInt htmlSize, HTMLImageTag
 {
     return ParseHtmlImpl(phtml, htmlSize, pimgInfoArr, multiline, condenseWhite, pstyleMgr);
 }
+
+// FUNCTION: 0x00920600 GFxStyledText::HTMLImageTagInfo::HTMLImageTagInfo
+// FUNCTION: 0x00922AE0 GFxStyledText::HTMLImageTagInfo::~HTMLImageTagInfo
+// FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
+
+// FUNCTION: 0x00985200 std::find_index_in_sorted_primitive_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+// FUNCTION: 0x00985290 std::find_lower_bound<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>

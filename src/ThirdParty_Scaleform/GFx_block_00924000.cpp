@@ -268,54 +268,6 @@ struct Array
 };
 // Forwards a valid stored index to the array object's element operation.
 
-// From src/ThirdParty_Scaleform/0x00924320_FUN_00924320.cpp
-// FUNCTION: 0x00924320
-void GFxArrayData::FUN_00924320(unsigned n)
-{
-    unsigned old = size;
-    size = n;
-    for (unsigned i = n; i < old; ++i)
-    {
-        data[i].~Value();
-    }
-    unsigned cap = capacity & 0x3fffffff;
-    if (!n)
-    {
-        ReserveZero(n);
-    }
-    else if (size > cap || size <= (cap >> 1))
-    {
-        FUN_009229C0(size + (size >> 2));
-    }
-    for (unsigned i = old; i < n; ++i)
-    {
-        new (data + i) Value;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00924890_FUN_00924890.cpp
-// FUNCTION: 0x00924890
-void __fastcall FUN_00924890(Holder *h)
-{
-    if (h->table != 0)
-    {
-        unsigned n = h->table->count;
-        for (unsigned i = 0; i <= n; i++)
-        {
-            Entry *e = &h->table->entries[i];
-            if (e->key != -2)
-            {
-                if (e->obj != 0)
-                    e->obj->vt->release(e->obj, 0);
-                e->node->Release();
-                e->key = -2;
-            }
-        }
-        Free(h->table);
-        h->table = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
 // FUNCTION: 0x00925E10
 void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pair) throw()
@@ -475,55 +427,9 @@ void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pa
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009261F0_FUN_009261F0.cpp
-// FUNCTION: 0x009261F0
-void Array16::FUN_009261F0(unsigned index, const Elem16 *value)
-{
-    FUN_009243E0(size + 1);
-    if (index < size - 1)
-    {
-        memmove(reinterpret_cast<unsigned (*)[4]>(data) + index + 1, reinterpret_cast<unsigned (*)[4]>(data) + index,
-                (size - index - 1) * 16);
-    }
-    unsigned *dst = reinterpret_cast<unsigned *>(data) + index * 4;
-    if (dst)
-    {
-        memcpy(dst, value, 16);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00926EA0_FUN_00926EA0.cpp
-// FUNCTION: 0x00926EA0
-void X::FUN_00926EA0()
-{
-    FUN_00924320(0);
-    if (value)
-        GMemory_Free(value);
-}
-
-// From src/ThirdParty_Scaleform/0x00926F20_FUN_00926F20.cpp
-// FUNCTION: 0x00926F20
-void Cursor::FUN_00926F20(void *p)
-{
-    cur += 0x10;
-    if (!(cur < end))
-        FUN_00925520((State *)&cur);
-    if (cur != 0)
-        ((Target *)cur)->FUN_00982a50(p);
-}
-
 // From src/ThirdParty_Scaleform/0x00927110_FUN_00927110.cpp
 // FUNCTION: 0x00927110
 void Wrapper::Forward(void *p)
 {
     unk0->FUN_009265F0(unk4 + 1, p);
-}
-
-// From src/ThirdParty_Scaleform/0x00927130_FUN_00927130.cpp
-// FUNCTION: 0x00927130
-void __fastcall FUN_00927130(ArrayOwner *self)
-{
-    int index = self->index;
-    if (index >= 0 && (unsigned)index < (unsigned)((Array *)self->unk0)->count)
-        ((Array *)self->unk0)->FUN_00926580(index);
 }

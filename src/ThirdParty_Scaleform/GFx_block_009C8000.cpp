@@ -96,18 +96,6 @@ void FUN_009C8350(char *a, char *b, char *c)
     registrar->FUN_00920370(a, "alphaOffset", c + 0x70);
 }
 
-// From src/ThirdParty_Scaleform/0x009CB460_FUN_009CB460.cpp
-// FUNCTION: 0x009CB460
-void FUN_009CB460(FUN_00982E00_type *object, int arg, int value)
-{
-    if (object->unk4())
-    {
-        GFxHolder *result = object->Forward();
-        if (result)
-            result->Invoke(0x21, arg, &value);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009CBD50_FUN_009CBD50.cpp
 // FUNCTION: 0x009CBD50
 void ScaleformThing::Update(ScaleformParam *param)

@@ -33,20 +33,3 @@ void FUN_00AD90E0()
     if (DAT_00C3FB84.unk0 >= 5)
         DAT_00C3FB84.FUN_00983360();
 }
-
-// From src/ThirdParty_Scaleform/0x00AD9120_FUN_00AD9120.cpp
-// FUNCTION: 0x00AD9120
-void FUN_00AD9120()
-{
-    long *ptr = DAT_00C3FB98;
-    long count = InterlockedExchangeAdd(DAT_00C3FB98 + 2, -1) - 1;
-    if (!count)
-        GMemory::Free(ptr);
-}
-
-// From src/ThirdParty_Scaleform/0x00AD9230_FUN_00AD9230.cpp
-// FUNCTION: 0x00AD9230
-void FUN_00AD9230()
-{
-    DAT_00C3FC44.~GFxVertexInterface();
-}

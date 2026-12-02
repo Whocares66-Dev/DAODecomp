@@ -492,7 +492,8 @@ struct KeyCodeComparator
 };
 } // namespace
 
-// The original calls this instantiation out of line (0x009261F0); garray_base::insert is GINLINE for
+// The original calls this instantiation out of line (0x009261F0, instantiated in GFxEditTextCharacter.cpp);
+// garray_base::insert is GINLINE for
 // GFxButtonCharacterDef::Read (0x0096FAC0), which inlines it.
 template <>
 void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
@@ -594,3 +595,14 @@ UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, G
 // FUNCTION: 0x0091FC70 GFxCharacter::PropagateKeyEvent
 // FUNCTION: 0x00920640 GFxTextDocView::DocumentListener::Editor_OnKey
 // FUNCTION: 0x00920720 GFxEditTextCharacterDef::GetResourceTypeCode
+
+// FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
+// FUNCTION: 0x009201A0 std::find_lower_bound<KeyCodeComparator>
+// FUNCTION: 0x00922390 GASTextFieldObject::GetIMECompositionStringStyles
+// FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
+// FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
+
+// FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
+
+// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
+// FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=

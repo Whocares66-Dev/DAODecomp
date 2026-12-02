@@ -126,20 +126,6 @@ struct RefHolder
     void *FUN_0095BAC0(GFxResource *value);
 };
 
-// From src/ThirdParty_Scaleform/0x00958000_FUN_00958000.cpp
-// FUNCTION: 0x00958000
-void FUN_00958000_Owner::FUN_00958000(int param)
-{
-    FUN_009568F0 it((int)&list, param);
-    GFxUnkNode *node = (GFxUnkNode *)FUN_00956910(&it);
-    while (node != 0)
-    {
-        node->FUN_0094E5F0(this);
-        node = (GFxUnkNode *)FUN_00956910(&it);
-    }
-    FUN_00956810(&it);
-}
-
 // From src/ThirdParty_Scaleform/0x00958050_FUN_00958050.cpp
 // FUNCTION: 0x00958050
 void __fastcall FUN_00958050(Owner *self, void *, int index, Object *object)
@@ -226,24 +212,4 @@ void GFxMovieRoot::FUN_00959390()
             e = ((GFxLoadQueueEntryMT *&)e->unk4);
         }
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0095BA50_FUN_0095BA50.cpp
-// FUNCTION: 0x0095BA50
-void Vec::FUN_0095BA50(Wrapper *obj)
-{
-    obj->FUN_009D63C0(a, b, c, d);
-}
-
-// From src/ThirdParty_Scaleform/0x0095BAC0_FUN_0095BAC0.cpp
-// FUNCTION: 0x0095BAC0
-void *RefHolder::FUN_0095BAC0(GFxResource *value)
-{
-    if (value)
-        value->AddRef();
-    if (unk0 == 0 && unk4 != 0)
-        ((GFxResource *)unk4)->Release();
-    unk4 = value;
-    unk0 = 0;
-    return this;
 }

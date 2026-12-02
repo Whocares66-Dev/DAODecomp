@@ -67,3 +67,5 @@ void ConstructGFxState(GFxState *p)
 {
     ::new (p) GFxState;
 }
+
+// FUNCTION: 0x0090CDB0 GFxLogBase<GFxStream>::LogError

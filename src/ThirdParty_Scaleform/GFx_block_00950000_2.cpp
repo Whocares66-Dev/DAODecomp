@@ -198,37 +198,6 @@ struct FUN_009539F0_Object
 };
 // Forwards to the embedded object at +8, replacing zero with one.
 
-// From src/ThirdParty_Scaleform/0x00951270_FUN_00951270.cpp
-// FUNCTION: 0x00951270
-void __fastcall FUN_00951270(State *self)
-{
-    if (self->active)
-    {
-        if (self->obj && !self->ref->flag)
-        {
-            Ref *r = self->ref;
-            if (r && --r->count == 0)
-                GMemory::Free(r);
-            self->ref = 0;
-            self->obj = 0;
-        }
-        Obj *p = self->obj;
-        if (p)
-        {
-            p->ops->first(p);
-            p->ops->first(p);
-            p->ops->second(p, 0);
-            if (p->unk24 && !((char(__thiscall *)(Obj *, int, int))p->vtable[50])(p, 0, 2))
-            {
-                p->ops->second(p, 0);
-                return;
-            }
-            p->ops->second(p, 0);
-        }
-    }
-    self->active = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009516A0_FUN_009516A0.cpp
 // FUNCTION: 0x009516A0
 void Context::FUN_009516A0(Input *p)

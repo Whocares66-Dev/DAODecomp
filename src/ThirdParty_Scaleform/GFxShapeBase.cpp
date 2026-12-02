@@ -185,3 +185,5 @@ GFxShapeBase::~GFxShapeBase()
 {
     FUN_009471D0(this);
 }
+
+// FUNCTION: 0x00949710 GFxShapeBase::`scalar deleting destructor'

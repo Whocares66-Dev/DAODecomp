@@ -224,13 +224,3 @@ int GFxTextFormat::FUN_009A04B0(const GFxTextFormat &other) const
         return 0;
     return 1;
 }
-
-// From src/ThirdParty_Scaleform/0x009A1440_FUN_009A1440.cpp
-// FUNCTION: 0x009A1440
-Ref *Receiver::FUN_009A1440(Ref *out, ItemRef *ref)
-{
-    Node *n = object->middle.Find(ref);
-    ++n->count;
-    out->p = n;
-    return out;
-}

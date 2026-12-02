@@ -452,3 +452,8 @@ void GRasterizer::SweepScanline(unsigned scanlineArg, unsigned char *pRasterArg,
         }
     }
 }
+
+// FUNCTION: 0x009E1690 GRasterizer::cellXLess
+// FUNCTION: 0x009E1900 GAlg::QuickSort<GArrayAdaptor<GRasterizer::Cell *>,bool (__cdecl*)(GRasterizer::Cell const *,GRasterizer::Cell const *)>
+// FUNCTION: 0x009E1BE0 GPodVector<GRasterizer::SortedY>::allocate
+// FUNCTION: 0x009E1CF0 GPodBVector<GRasterizer::Cell,10>::add

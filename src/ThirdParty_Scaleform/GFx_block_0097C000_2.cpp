@@ -233,23 +233,6 @@ class FreeListOwner
     void FUN_0097FF40(FreeListBlock *entry);
 };
 
-// From src/ThirdParty_Scaleform/0x0097C210_FUN_0097C210.cpp
-// FUNCTION: 0x0097C210
-void FUN_0097C210_Class::FUN_0097C210(const CopyTarget &other)
-{
-    if (unk84)
-        *unk84 = other;
-    else
-        unk84 = new CopyTarget(other);
-}
-
-// From src/ThirdParty_Scaleform/0x0097DF70_FUN_0097DF70.cpp
-// FUNCTION: 0x0097DF70
-bool Object::FUN_0097DF70(Key *key)
-{
-    return Find(key) != 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0097FC40_FUN_0097FC40.cpp
 // FUNCTION: 0x0097FC40
 void UnknownObject::FUN_0097FC40(Data *data, int arg)
@@ -273,20 +256,4 @@ void UnknownObject::FUN_0097FC40(Data *data, int arg)
         }
         bit *= 2;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0097FF40_FUN_0097FF40.cpp
-// FUNCTION: 0x0097FF40
-void FreeListOwner::FUN_0097FF40(FreeListBlock *entry)
-{
-    if (entry->block != 0)
-    {
-        if ((entry->flags & 0x40000000) == 0)
-        {
-            FUN_0097FE50(entry->block, entry->size);
-        }
-        entry->block = 0;
-    }
-    entry->next = head;
-    head = entry;
 }

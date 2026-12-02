@@ -66,7 +66,3 @@ void RecursionGuardSet::FUN_009364A0(const unsigned *key)
     reinterpret_cast<int &>(entry->x) = -2;
     --table->count;
 }
-
-// From src/ThirdParty_Scaleform/0x00936610_FUN_00936610.cpp
-// FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
-template void GASStringHash<GASFunctionRef>::container::check_expand();

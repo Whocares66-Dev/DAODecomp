@@ -183,33 +183,6 @@ __forceinline int compare(Entry *e, Key *k)
 {
     return -FUN_00985880(k->unk0, e->key, k->unk4);
 }
-// Searches sorted entries for a matching key.
-// From src/ThirdParty_Scaleform/0x00986A70_FUN_00986A70.cpp
-// FUNCTION: 0x00986A70
-int FUN_00986A70(Entry **entries, int count, Key *key)
-{
-    int low = 0;
-    int high = count - 1;
-    if (high > 0)
-    {
-        do
-        {
-            if (high == -1)
-                break;
-            int mid = (high + low) / 2;
-            int result = compare(&(*entries)[mid], key);
-            if (result == 0)
-                return mid;
-            if (result < 0)
-                low = mid + 1;
-            else
-                high = mid - 1;
-        } while (low < high);
-    }
-    if (low == high && compare(&(*entries)[low], key) == 0)
-        return low;
-    return -1;
-}
 
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -276,12 +249,6 @@ class GFxTextAllocator
     GFxTextParagraphFormat paragraph;
     GFxTextAllocator(int, int, int, int);
 };
-// Initializes allocator fields and default text and paragraph formats.
-// From src/ThirdParty_Scaleform/0x00989A30_FUN_00989A30.cpp
-// FUNCTION: 0x00989A30
-GFxTextAllocator::GFxTextAllocator(int a, int b, int c, int d) : unk0(a), unk4(b), unk8(c), unkC(d)
-{
-}
 
 #include <string.h>
 
@@ -311,28 +278,3 @@ class Buffer
     int pad[9];
     unsigned short unk24;
 };
-// Inserts wide characters and updates their associated reference.
-// From src/ThirdParty_Scaleform/0x0098B5C0_FUN_0098B5C0.cpp
-// FUNCTION: 0x0098B5C0
-void Buffer::FUN_0098B5C0(unsigned unused, const unsigned short *text, unsigned index, unsigned count, Ref *ref)
-{
-    if (count > 0)
-    {
-        if (count == (unsigned)-1)
-            count = FUN_00985090(text);
-        unsigned short *dst = FUN_009898C0(unused, index, count);
-        if (dst)
-        {
-            memcpy(dst, text, count * 2);
-            if (ref)
-            {
-                ref->unk8->add(ref);
-                Ref *tmp = ref;
-                ((Unknown *)((char *)this + 0x10))->FUN_0098AFE0(index, count, &tmp);
-                ref->unk8->release(ref, 0);
-            }
-            ((Unknown *)this)->FUN_0098AF20();
-            ++unk24;
-        }
-    }
-}

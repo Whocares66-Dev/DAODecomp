@@ -38,29 +38,6 @@ struct State
     Ref *unk34;
 };
 
-// Updates the current and previous references and synchronizes the reference at
-// offset 0x14.
-// From src/ThirdParty_Scaleform/0x00933E20_FUN_00933E20.cpp
-// FUNCTION: 0x00933E20
-void __fastcall FUN_00933E20(State *self, void *, Ref *value)
-{
-    if (value != self->unk30.unk0)
-    {
-        Ref *first = (Ref *volatile &)self->unk30.unk0;
-        if (first)
-            first->unk8->add(first);
-        if (self->unk34)
-            self->unk34->unk8->release(self->unk34, 0);
-        self->unk34 = self->unk30.unk0;
-        if (value)
-            value->unk8->add(value);
-        if (self->unk30.unk0)
-            self->unk30.unk0->unk8->release(self->unk30.unk0, 0);
-        self->unk30.unk0 = value;
-        self->unk14 = self->unk30;
-    }
-}
-
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 namespace

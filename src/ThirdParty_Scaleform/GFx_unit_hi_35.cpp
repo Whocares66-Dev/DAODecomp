@@ -84,65 +84,6 @@ __forceinline HashInput GetInput(RCNode *r)
     result.text = r->text;
     return result;
 }
-// Inserts an entry into a ref-counted hash table.
-// From src/ThirdParty_Scaleform/0x009BBA90_FUN_009BBA90.cpp
-// FUNCTION: 0x009BBA90
-void Table::FUN_009BBA90(Input *input, unsigned hash)
-{
-    volatile unsigned initialized = 0;
-    if (!data)
-        FUN_009BB290(8);
-    else if (data->count * 5 > data->mask * 4 + 4)
-        FUN_009BB290(data->mask * 2 + 2);
-    TableData *header = data;
-    unsigned index = (volatile unsigned &)hash;
-    index &= header->mask;
-    _WriteBarrier();
-    ++header->count;
-    FUN_009BB110_Context *entry = &data->entries[index];
-    if (entry->unk0 == -2)
-    {
-        Payload temp(*input);
-        entry->FUN_009BB110_Context::FUN_009BB110_Context(temp);
-    }
-    else
-    {
-        hash = index;
-        unsigned mask = data->mask;
-        do
-        {
-            hash = (hash + 1) & mask;
-        } while (data->entries[hash].unk0 != -2);
-        FUN_009BB110_Context *vacant = &data->entries[hash];
-        Payload *payload = (Payload *)&entry->key;
-        RCPtr *key = &payload->key;
-        RCNode *node = key->p;
-        HashInput hi = GetInput(node);
-        unsigned original = FUN_0090F100(hi.text, hi.length, 0x1505) & mask;
-        if (original == index)
-        {
-            if (vacant)
-                vacant->FUN_009BB110(entry);
-            payload->AssignInput(input);
-            entry->unk0 = hash;
-        }
-        else
-        {
-            unsigned otherMask = data->mask;
-            node = key->p;
-            hi = GetInput(node);
-            original = FUN_0090F100(hi.text, hi.length, 0x1505) & otherMask;
-            FUN_009BB110_Context *prev = &data->entries[original];
-            while (prev->unk0 != index)
-                prev = &data->entries[prev->unk0];
-            if (vacant)
-                vacant->FUN_009BB110(entry);
-            prev->unk0 = hash;
-            payload->AssignInput(input);
-            entry->unk0 = -1;
-        }
-    }
-}
 
 struct Log;
 struct Object;

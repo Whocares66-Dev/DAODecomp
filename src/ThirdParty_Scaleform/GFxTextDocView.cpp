@@ -2885,3 +2885,28 @@ GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *f
     SetDefaultShadow();
     TextWidth = TextHeight = 0;
 }
+
+// FUNCTION: 0x00920660 GFxTextDocView::RemoveText
+
+// FUNCTION: 0x00979560 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::reserve
+// FUNCTION: 0x00990990 GFxTextLineBuffer::IsLineVisible
+// FUNCTION: 0x009909F0 GFxTextParagraphFormat::IsCenterAlignment
+// FUNCTION: 0x00990BD0 AlignTwipsToPixel<float>
+// FUNCTION: 0x00990BE0 RoundTwips<float>
+// FUNCTION: 0x00990C10 PixelsToTwips<unsigned short>
+// FUNCTION: 0x00990CD0 GFxTextDocView::SetDefaultShadow
+// FUNCTION: 0x00990D40 GFxTextEditorKit::HasCompositionString
+// FUNCTION: 0x00991160 GFxFontManager::FontSearchPathInfo::~FontSearchPathInfo
+// FUNCTION: 0x00991630 std::find_insertion_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+// FUNCTION: 0x009916E0 std::find_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+// FUNCTION: 0x00991A30 std::garray<GFxTextHighlightDesc>::resize_impl
+// FUNCTION: 0x00991AE0 std::find_insertion_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+// FUNCTION: 0x00991B00 std::find_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+// FUNCTION: 0x00991DA0 std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::operator=
+// FUNCTION: 0x00992280 GFxLineCursor::~GFxLineCursor
+// FUNCTION: 0x009922D0 GFxLineCursor::operator=
+// FUNCTION: 0x00993B80 GFxTextDocView::HighlightDesc::~HighlightDesc
+// FUNCTION: 0x00993D90 GFxLineCursor::operator*
+// FUNCTION: 0x00993F00 GFxParagraphFormatter::CheckWordWrap
+// FUNCTION: 0x00994650 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf> >::set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_ref>
+// FUNCTION: 0x009966F0 GFxTextDocView::GetCharIndexAtPoint

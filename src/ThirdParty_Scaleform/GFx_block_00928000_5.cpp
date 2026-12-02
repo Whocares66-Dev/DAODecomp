@@ -470,67 +470,6 @@ afterSelection:
     flags |= 0x2000;
 }
 
-// From src/ThirdParty_Scaleform/0x00929B40_FUN_00929B40.cpp
-// FUNCTION: 0x00929B40
-GASTextFieldObject *GASTextFieldCtorFunction::vfunction13(int arg)
-{
-    GASTextFieldObject *p = (GASTextFieldObject *)GMemory::Alloc(0x3c);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASTextFieldObject(arg);
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AB50_FUN_0092AB50.cpp
-// FUNCTION: 0x0092AB50
-void __fastcall FUN_0092AB50(FUN_0092AB50_Data *param_1)
-{
-    FUN_00915B20((float)param_1->value);
-}
-
-// From src/ThirdParty_Scaleform/0x0092AB70_FUN_0092AB70.cpp
-// FUNCTION: 0x0092AB70
-FUN_0092AB70_Object &FUN_0092AB70_Object::Copy(const FUN_0092AB70_Data &other)
-{
-    byte10 = other.byte10;
-    byte11 = other.byte11;
-    byte12 = other.byte12;
-    byte13 = other.byte13;
-    byte14 = other.byte14;
-    byte15 = other.byte15;
-    byte16 = other.byte16;
-    byte17 = other.byte17;
-    word18 = other.word18;
-    word1A = other.word1A;
-    word1C = other.word1C;
-    word1E = other.word1E;
-    dword20 = other.dword20;
-    return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x0092ABE0_FUN_0092ABE0.cpp
-// FUNCTION: 0x0092ABE0
-unsigned char Root::FUN_0092ABE0()
-{
-    StateA *a = stateA;
-    ChildA *child = a->child;
-    int value = (int)child;
-    if (value != 0)
-    {
-        unsigned char result = child->flags;
-        result >>= 1;
-        result &= 1;
-        return result;
-    }
-    unsigned char result = stateB->flags;
-    result >>= 5;
-    result &= 1;
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x0092AC10_FUN_0092AC10.cpp
 // FUNCTION: 0x0092AC10
 void __fastcall FUN_0092AC10(unsigned char *p)
@@ -553,24 +492,6 @@ void __fastcall FUN_0092AC10(unsigned char *p)
         p[0x10] &= ~1;
     if (object)
         ((ReleaseObject)(*(void ***)((char *)object + 8))[1])(object, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x0092AC80_FUN_0092AC80.cpp
-// FUNCTION: 0x0092AC80
-void __fastcall FUN_0092AC80(S *p)
-{
-    unsigned char b = p->flags & 1;
-    bool active = b && (!(p->obj->flags & 8) || !(p->obj->flags & 4));
-    _ReadWriteBarrier();
-    if (active)
-        FUN_00990B30((unsigned char *)p->obj);
-    else
-        p->obj->flags &= 0xfe;
-    if (b)
-        p->obj->FUN_00990B50();
-    else
-        p->obj->flags &= 0xfd;
-    p->flags |= 0x2000;
 }
 
 // From src/ThirdParty_Scaleform/0x0092B280_FUN_0092B280.cpp

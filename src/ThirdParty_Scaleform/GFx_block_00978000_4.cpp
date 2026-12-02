@@ -159,29 +159,6 @@ void GFxSprite::FUN_0097B3D0(RCPtr *out)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097B4E0_FUN_0097B4E0.cpp
-// FUNCTION: 0x0097B4E0
-void FUN_0097B4E0(float *m, float x, float y, float angle)
-{
-    float c = (float)cos(angle);
-    float s = (float)sin(angle);
-    float a = m[0], b = m[1], d = m[3], e = m[4];
-    m[0] = x * (c * a - s * d);
-    m[1] = y * (c * b - s * e);
-    m[3] = x * (s * a + c * d);
-    m[4] = y * (s * b + c * e);
-}
-
-// From src/ThirdParty_Scaleform/0x0097B6A0_FUN_0097B6A0.cpp
-// FUNCTION: 0x0097B6A0
-unsigned FUN_0097B6A0(unsigned value)
-{
-    unsigned x = ((value >> 1) & 0x55555555) + (value & 0x55555555);
-    x = ((x >> 2) & 0x33333333) + (x & 0x33333333);
-    x = ((x >> 4) & 0x0f0f0f0f) + (x & 0x0f0f0f0f);
-    return x % 255;
-}
-
 // From src/ThirdParty_Scaleform/0x0097BA20_FUN_0097BA20.cpp
 // FUNCTION: 0x0097BA20
 bool FUN_0097BA20(ScaleformStringRef *str, RefHolder *out)

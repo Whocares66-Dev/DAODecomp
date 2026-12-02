@@ -168,3 +168,5 @@ bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name
     }
     return GASObject::SetMember(penv, name, val, flags);
 }
+
+// FUNCTION: 0x009BD2B0 GASStringContext::CompareConstString_CaseInsensitive

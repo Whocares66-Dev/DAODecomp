@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxASString.h"
+#include "gfx/GFxPlayerImpl.h"
 
 // FUNCTION: 0x0097B320
 GFxCharacterHandle::~GFxCharacterHandle()
@@ -35,4 +36,12 @@ void GFxCharacterHandle::ChangeName(const GASString &name, GFxASCharacter *paren
     }
     path += Name.ToCStr();
     NamePath = name.GetManager()->CreateString(path);
+}
+
+// FUNCTION: 0x0097B360
+GFxASCharacter *GFxCharacterHandle::ResolveCharacter(GFxMovieRoot *proot) const
+{
+    if (pCharacter)
+        return pCharacter;
+    return proot->FindTarget(NamePath);
 }
