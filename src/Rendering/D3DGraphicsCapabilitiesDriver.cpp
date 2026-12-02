@@ -11,10 +11,7 @@ namespace EngineServices
 void *GetLog();
 }
 
-namespace Stub
-{
-bool ReturnFalse();
-}
+#include "Stub.h"
 
 namespace ECLog
 {

@@ -1,0 +1,25 @@
+#include "Multithreading/Task.h"
+#include "Multithreading/TaskQueue.h"
+#include "ECMemory/Pools.h"
+
+#include "Stub.h"
+
+// From src/Core/0x004C4DA0_Multithreading_Task_Task.cpp
+// FUNCTION: 0x004C4DA0
+Multithreading::Task::Task(int kind)
+{
+    unk4 = 100;
+    unk8 = 0;
+    priority = kind;
+    unk10[0] = ECMemory::GetCurrentPoolId();
+    unk10[1] = Stub::ReturnMaxInt();
+}
+
+// FUNCTION: 0x004C4E20
+Multithreading::Task *Multithreading::Task::RemoveFromQueue(void *owner)
+{
+    static_cast<TaskQueue *>(owner)->queues.PopFront();
+    return this;
+}
+
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task
