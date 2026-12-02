@@ -58,7 +58,7 @@ struct ScriptKey
     int c;
 };
 
-struct Entry
+struct SpatialHitEntry
 {
     CGameObject *obj;
     unsigned int flags;
@@ -67,8 +67,8 @@ struct Entry
 struct Hdr
 {
     int unk;
-    Entry *first;
-    Entry *last;
+    SpatialHitEntry *first;
+    SpatialHitEntry *last;
     __forceinline unsigned size() const
     {
         return first == 0 ? 0 : last - first;
@@ -77,11 +77,11 @@ struct Hdr
     {
         return size() == 0;
     }
-    __forceinline Entry *data()
+    __forceinline SpatialHitEntry *data()
     {
         if (empty())
             return 0;
-        Entry *p = first;
+        SpatialHitEntry *p = first;
         if (p > last)
             _invalid_parameter_noinfo();
         if (p >= last)
@@ -702,7 +702,7 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     {
         Hdr *q = (Hdr *)(SpatialQuerySphere(room + 0x278, (Math::Sphere *)wrapper.storage));
         unsigned int count = q->size();
-        Entry *base = q->data();
+        SpatialHitEntry *base = q->data();
         for (unsigned int i = 0; i < count; ++i)
         {
             CGameObject *obj = base[i].obj;
