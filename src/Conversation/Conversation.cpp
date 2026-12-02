@@ -281,7 +281,7 @@ int Conversation::HasConvHeader()
 // FUNCTION: 0x007EF310
 unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, void *dlgName)
 {
-    if (((int *)dlgName)[5] == 0)
+    if (*(int *)((char *)dlgName + 0x14) == 0)
         return false;
     this->ownerId = ownerId;
     passedLineCount = 0;
@@ -502,7 +502,7 @@ bool Conversation::LineHasCut(int line)
     int local10[4];
     void *v = reinterpret_cast<Gff4::StructReader *>(GetLine(local10, line))
                   ->GetValueRefById(local20, Gff4::FieldId::ConversationLineCut);
-    return ((int *)v)[2] != -1;
+    return *(int *)((char *)v + 8) != -1;
 }
 
 // From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
@@ -977,7 +977,7 @@ bool Conversation::WasLineSeenInGame(int line)
         if (party != 0)
         {
             void *t = reinterpret_cast<Conversation *>(&dlgImage.data)->GetLineText(text, line_00);
-            bool b = ContainsUInt(party->seenLines, ((unsigned int *)t)[1]);
+            bool b = ContainsUInt(party->seenLines, *(unsigned int *)((char *)t + 4));
             reinterpret_cast<ECBase::ECString *>((char *)text + 8)->~ECString();
             return b;
         }

@@ -561,9 +561,8 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
             if (a.ptr != 0)
             {
                 unsigned int *res = a.ptr;
-                const char *blob = (const char *)base;
-                unsigned int *after = (unsigned int *)(blob + off + 4);
-                unsigned int value = *(unsigned int *)(blob + off);
+                unsigned int *after = (unsigned int *)((char *)base + off + 4);
+                unsigned int value = *(unsigned int *)((char *)base + off);
                 a.count = *res;
                 unsigned int *next = res + 1;
                 {

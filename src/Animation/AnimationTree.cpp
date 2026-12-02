@@ -44,13 +44,13 @@ __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *value
     Gff4::ListReader *out = (Gff4::ListReader *)field;
     if (valueRef != 0)
     {
-        int idx = *(int *)(dataPtr + ((int *)valueRef)[2]);
+        int idx = *(int *)(dataPtr + *(int *)((char *)valueRef + 8));
         if (idx != -1)
         {
-            unsigned int count = ((unsigned short *)valueRef)[2];
+            unsigned int count = *(unsigned short *)((char *)valueRef + 4);
             unsigned int *img = (unsigned int *)image;
             unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + ((int *)img)[6];
+            out->listAddress = (unsigned int)img + idx + *(int *)((char *)img + 0x18);
             out->elementType = count;
             out->imageAddress = (unsigned int)img;
             out->imageSize = size;

@@ -96,7 +96,7 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af8);
-    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((int *)field)[2])) == -1)
+    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
         local30.listAddress = 0;
         local30.imageAddress = 0;
@@ -105,9 +105,9 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     }
     else
     {
-        unsigned int flags = ((unsigned short *)field)[2];
+        unsigned int flags = *(unsigned short *)((char *)field + 4);
         void *img = local20.image;
-        int p = (int)img + ((int *)img)[6];
+        int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
         local30.listAddress = p;
         local30.imageAddress = (unsigned int)img;
@@ -133,7 +133,7 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
     void *field =
         reinterpret_cast<Gff4::TemplateView *>(locals.reader.GetTemplateView(locals.tmp))->FindFieldById(0x2af8);
     int iVar1 = 0;
-    if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr + ((int *)field)[2])) == -1)
+    if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
         locals.list.listAddress = 0;
         locals.list.imageAddress = 0;
@@ -142,9 +142,9 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
     }
     else
     {
-        unsigned int flags = ((unsigned short *)field)[2];
+        unsigned int flags = *(unsigned short *)((char *)field + 4);
         void *img = locals.reader.image;
-        int p = (int)img + ((int *)img)[6];
+        int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
         locals.list.listAddress = p;
         locals.list.imageAddress = (unsigned int)img;
@@ -173,8 +173,8 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
         } while (i < count);
     }
     *(int *)out = 0;
-    ((int *)out)[1] = 0;
-    ((int *)out)[3] = 0;
+    *(int *)((char *)out + 4) = 0;
+    *(int *)((char *)out + 0xc) = 0;
 }
 
 // From src/Conversation/0x007D1AF0_Stage_GetCameraCount.cpp
@@ -204,7 +204,7 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af9);
-    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((int *)field)[2])) == -1)
+    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
         local30.listAddress = 0;
         local30.imageAddress = 0;
@@ -213,9 +213,9 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     }
     else
     {
-        unsigned int flags = ((unsigned short *)field)[2];
+        unsigned int flags = *(unsigned short *)((char *)field + 4);
         void *img = local20.image;
-        int p = (int)img + ((int *)img)[6];
+        int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
         local30.listAddress = p;
         local30.imageAddress = (unsigned int)img;
@@ -243,7 +243,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     void *field =
         reinterpret_cast<Gff4::TemplateView *>(locals.local20.GetTemplateView(locals.local10))->FindFieldById(0x2af9);
     int off = 0;
-    if (field == 0 || (off = *(int *)(locals.local20.dataPtr + ((int *)field)[2])) == -1)
+    if (field == 0 || (off = *(int *)(locals.local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
         locals.local30.listAddress = 0;
         locals.local30.imageAddress = 0;
@@ -252,9 +252,9 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     }
     else
     {
-        unsigned int flags = ((unsigned short *)field)[2];
+        unsigned int flags = *(unsigned short *)((char *)field + 4);
         void *img = locals.local20.image;
-        int p = (int)img + ((int *)img)[6];
+        int p = (int)img + *(int *)((char *)img + 0x18);
         p += off;
         locals.local30.listAddress = p;
         locals.local30.imageAddress = (unsigned int)img;

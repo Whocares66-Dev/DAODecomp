@@ -27,7 +27,7 @@ bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
         int off = (int)a - (int)pb;
         do
         {
-            wchar_t ca = *(const wchar_t *)((int)pb + off);
+            wchar_t ca = *(const wchar_t *)((const char *)pb + off);
             wchar_t cb = pb[0];
             if (ca != cb)
             {
