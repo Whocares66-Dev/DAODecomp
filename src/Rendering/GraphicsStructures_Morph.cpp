@@ -33,40 +33,6 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FU
     return r;
 }
 
-// FUNCTION: 0x0056B400
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprintNode(
-    const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle, const ECBase::ECString &name)
-{
-    if (!blueprintHandle.IsValid())
-    {
-        return 0;
-    }
-    Multithreading::SynchSafePointer<ObjectBlueprint> &bh =
-        const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(blueprintHandle);
-    TargetMap::Cursor cur = targets.FUN_004C5BF0(bh.Get()->name);
-    if (cur.second && targets.GetValue(cur).first == blueprintHandle)
-    {
-        TargetNodeMap &inner = const_cast<TargetNodeMap &>(
-            targets.GetValueOrDefault(reinterpret_cast<const TargetMap::ConstCursor &>(cur)).second);
-        TargetNodeMap::Cursor innerCur = inner.FUN_004C5BF0(name);
-        if (innerCur.second)
-        {
-            return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
-        }
-        ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
-        inner.Insert(name, node);
-        return node;
-    }
-    return bh.Get()->FindNodeByName(name);
-}
-
-// From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
-// FUNCTION: 0x0056EB00
-GraphicsStructures::Morph::Morph(void *manager)
-    : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0), targets(TargetEntry())
-{
-}
-
 // From src/Rendering/0x00571B30_GraphicsStructures_Morph_HasNode.cpp
 // FUNCTION: 0x00571B30
 bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
@@ -86,33 +52,6 @@ typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
 // FUNCTION: 0x00570450
 template <> OuterMorphMap::~StringMap()
 {
-}
-
-// FUNCTION: 0x005701A0
-void GraphicsStructures::Morph::AddTargets(const void *preset)
-{
-    const GUI::HeadPreset *headPreset = static_cast<const GUI::HeadPreset *>(preset);
-    for (unsigned int i = 0; i < headPreset->weights.size(); ++i)
-    {
-        const GUI::HeadPreset::ModelWeight &entry = headPreset->weights[i];
-        if (entry.handle.target != 0)
-        {
-            BlueprintHandle &handle = *reinterpret_cast<BlueprintHandle *>(const_cast<ResourceHandle *>(&entry.handle));
-            const ECBase::ECString &key = handle.Get()->name;
-            bool exists = targets.HasKey(key);
-            if (exists)
-            {
-                const ECBase::ECString &key2 = handle.Get()->name;
-                if (targets.FindOrDefault(key2)->first == handle)
-                {
-                    continue;
-                }
-            }
-            TargetEntry value;
-            value.first = reinterpret_cast<const BlueprintHandle &>(entry.handle);
-            targets.Insert(handle.Get()->name, value);
-        }
-    }
 }
 
 // FUNCTION: 0x0056E9D0
