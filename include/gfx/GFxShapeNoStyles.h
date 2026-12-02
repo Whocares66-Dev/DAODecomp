@@ -11,7 +11,7 @@ class GFxShapeNoStyles : public GFxShapeBase
 {
   public:
     explicit GFxShapeNoStyles(UInt pageSize); // 0x0094C380
-    virtual ~GFxShapeNoStyles();              // slot 0, 0x0094C3C0 (scalar deleting
+    virtual inline ~GFxShapeNoStyles();              // slot 0, 0x0094C3C0 (scalar deleting
                                               // destructor)
 
     virtual bool PointTestLocal(const GPointF &pt, bool testShape,

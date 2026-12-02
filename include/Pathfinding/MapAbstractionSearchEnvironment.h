@@ -8,7 +8,7 @@ class MapAbstractionSearchEnvironment : public SearchEnvironment
   public:
     MapAbstractionSearchEnvironment(void *abstraction, void *grid);
     // throw(): callers store no EH state before calling it (Setup 0x00A4D8E0)
-    virtual ~MapAbstractionSearchEnvironment() throw();
+    virtual inline ~MapAbstractionSearchEnvironment() throw();
     virtual void GetSuccessors(unsigned int node, void *out);
     virtual float Cost(unsigned int, unsigned int, unsigned int);
     virtual bool IsDoorCell(unsigned int);

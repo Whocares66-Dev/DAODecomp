@@ -41,7 +41,7 @@ class FxObject : public FxUseAllocator
     FxObject();                             // 0x00A12A00
     virtual FxClass *vf00();                // 0x00A12B20
     virtual void vf04();                    // 0x00A12B40
-    virtual ~FxObject();                    // body 0x00A12A10, deleting 0x00A12AF0
+    virtual inline ~FxObject();                    // body 0x00A12A10, deleting 0x00A12AF0
     virtual void Serialize(FxArchive &arc); // 0x00A12A20
 };
 } // namespace Face

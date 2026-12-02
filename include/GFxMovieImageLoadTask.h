@@ -5,7 +5,7 @@ class GFxMovieImageLoadTask : public GFxLoaderTask
   public:
     GFxMovieImageLoadTask(GFxMovieDataDef *, GFxMovieDefImpl *, GFile *, GFxLoader::FileFormatType,
                           GFxLoadStates *); // 0x009143D0
-    virtual ~GFxMovieImageLoadTask();       // 0x00915150 (deleting destructor)
+    virtual inline ~GFxMovieImageLoadTask();       // 0x00915150 (deleting destructor)
     virtual void Execute();                 // 0x00914440
     GPtr<GFxMovieDataDef> data;
     GPtr<GFxMovieDefImpl> movie;

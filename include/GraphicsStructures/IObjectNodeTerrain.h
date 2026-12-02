@@ -19,7 +19,7 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     virtual unsigned char SetFloatParameter(void *name,
                                             float value) = 0;        // slot 21
     virtual bool SetTextureParameter(void *name, void *texture) = 0; // slot 22
-    virtual ~IObjectNodeTerrain();                                   // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
+    virtual inline ~IObjectNodeTerrain();                                   // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
                             void *vertexDeclaration, int indexSize,
                             int unread) = 0;                                                               // slot 35

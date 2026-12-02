@@ -8,7 +8,7 @@ namespace Math
 __declspec(align(16)) class Sphere
 {
   public:
-    virtual ~Sphere();
+    virtual inline ~Sphere();
     Sphere();
     void SetCenterRadius(const void *centerRadius);
     void Set(const __m128 *c, const float *r);

@@ -19,6 +19,6 @@ class GFxImageFileInfoKeyData : public GRefCountBase<GFxImageFileInfoKeyData>
 {
   public:
     GFxImageFileInfoKeyData(Ref *, Ref *, Ref *) throw();
-    virtual ~GFxImageFileInfoKeyData() throw();
+    virtual inline ~GFxImageFileInfoKeyData() throw();
     Ref *unk10, *unk14, *unk18;
 };

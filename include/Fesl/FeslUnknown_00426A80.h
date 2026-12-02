@@ -47,7 +47,7 @@ class FeslUnknown_00426A80
 {
   public:
     explicit __forceinline FeslUnknown_00426A80(int size);
-    virtual ~FeslUnknown_00426A80();                           // 0x00426CF0
+    virtual inline ~FeslUnknown_00426A80();                           // 0x00426CF0
     virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
     virtual int FUN_00426B80(unsigned now);                    // 0x00426B80
     virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
