@@ -511,6 +511,15 @@ void GFxMeshSet::SetImgAdjustMatrices(const GTL::garray<GFxScale9GridInfo::ImgAd
 }
 
 // A 9-grid texture gets a sub-shape of its own that refers only to the texture.
+// FUNCTION: 0x009D37A0
+GFxCachedStroke::~GFxCachedStroke()
+{
+    VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+    CoordsCache.ReleaseData(GRenderer::Cached_Vertex);
+    if (pCachedMesh)
+        delete pCachedMesh;
+}
+
 // FUNCTION: 0x009D3840
 void GFxMeshSet::AddTexture9Grid(const GFxTexture9Grid &t9g)
 {

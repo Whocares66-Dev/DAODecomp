@@ -80,4 +80,15 @@ void GCompoundShape::flattenQuadraticCurve(GCoordType x1, GCoordType y1, GCoordT
     Vertices.push_back(GPointType(x3, y3));
     ++CurrPath->NumVertices;
 }
+
+// FUNCTION: 0x009D63C0
+void GCompoundShape::AddCurve(GCoordType cx, GCoordType cy, GCoordType ax, GCoordType ay)
+{
+    const GPointType &p = Vertices.last();
+    if (GMath2D::AbsCrossProduct(p, GPointType(cx, cy), GPointType(ax, ay)) < G_CollinearCurveEpsilon)
+        AddVertex(ax, ay);
+    else
+        flattenQuadraticCurve(p.x, p.y, cx, cy, ax, ay);
+}
+
 // FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock

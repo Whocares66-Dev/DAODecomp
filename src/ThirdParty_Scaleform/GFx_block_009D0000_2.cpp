@@ -309,21 +309,3 @@ FUN_009D1C70_type *FUN_009D1C70_type::FUN_009D1C70()
     unk0 = -1;
     return this;
 }
-
-// From src/ThirdParty_Scaleform/0x009D37A0_FUN_009D37A0.cpp
-// FUNCTION: 0x009D37A0
-void Holder::Destroy()
-{
-    Rel(ref4c, 1);
-    Rel(ref10, 1);
-    Inner *i = inner;
-    if (i)
-    {
-        Rel(i->ref, 2);
-        i->arr.Clear();
-        GMemory::Free(i);
-    }
-    FUN_009E33D0(sub3c);
-    arr18.Clear();
-    arr4.Clear();
-}
