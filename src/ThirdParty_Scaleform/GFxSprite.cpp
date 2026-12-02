@@ -224,37 +224,27 @@ void GFxSprite::IncrementFrameAndCheckForLoop()
     }
 }
 
-void GFxSprite::ExecuteFrameTags(UInt frameArg, bool stateOnlyArg, bool noRemoveArg, GFxActionPriority::Priority rioArg)
+// Runs the tags of one frame: state-only (no actions) when seeking, skipping
+// the remove tags when asked.
+// FUNCTION: 0x00966FD0
+void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
 {
-
-    GPtr<GFxSprite> thisPtrVar(this);
-
-    GASSERT(frameArg != UInt(~0));
-
-    if (frameArg >= GetLoadingFrame())
+    GPtr<GFxSprite> self(this);
+    if (frame >= GetLoadingFrame())
         return;
 
-    ExecuteInitActionFrameTags(frameArg);
-
-    const Frame laylistVar = pDef->GetPlaylist(frameArg);
-    for (UInt iVar = 0; iVar < laylistVar.GetTagCount(); iVar++)
+    ExecuteInitActionFrameTags(frame);
+    const Frame tags = pDef->GetPlaylist(frame);
+    for (UInt i = 0; i < tags.GetTagCount(); i++)
     {
-        GASExecuteTag *eVar = laylistVar.GetTag(iVar);
-
-        if (noRemoveArg && eVar->IsRemoveTag())
+        GASExecuteTag *tag = tags.GetTag(i);
+        if (keepRemoveTags && tag->IsRemoveTag())
             continue;
-
-        if (stateOnlyArg)
-        {
-            eVar->ExecuteState(this);
-        }
+        if (stateOnly)
+            tag->ExecuteState(this);
         else
-        {
-
-            eVar->ExecuteWithPriority(this, rioArg);
-        }
+            tag->ExecuteWithPriority(this, prio);
     }
-    SetDirtyFlag();
 }
 
 void GFxSprite::ExecuteRemoveTags(UInt frameArg)
@@ -1532,6 +1522,25 @@ GFxSprite *GFxSprite::FUN_00966BF0()
     }
     return 0;
 }
+
+// This sprite's place in the movie's list of sprites with a hit area, or -1.
+// FUNCTION: 0x00966C20
+SPInt GFxSprite::GetHitAreaIndex() const
+{
+    UPInt count = pRoot->SpritesWithHitArea.size();
+    if (pHitArea)
+    {
+        for (UPInt i = 0; i < count; ++i)
+            if (pRoot->SpritesWithHitArea[i] == this)
+                return SPInt(i);
+    }
+    return -1;
+}
+
+// The garray<GPtr<GFxSprite> > clear SetHitArea calls folds with
+// GFxMovieRoot's other GPtr arrays (0x00951840).
+// FUNCTION: 0x0096B5A0 std::garray_base<GPtr<GFxSprite>,std::garray<GPtr<GFxSprite> > >::remove
+template void GTL::garray_base<GPtr<GFxSprite>, GTL::garray<GPtr<GFxSprite> > >::remove(UPInt);
 
 // FUNCTION: 0x00966C60
 static void GFx_SpriteClear(const GASFnCall &fnArg)
@@ -3238,11 +3247,11 @@ void GFxSprite::OnEventLoad()
 
     pRoot->ActionQueue.FlushOnLoadQueues();
 
-    const UPInt count = pRoot->unkA8C.size();
+    const UPInt count = pRoot->SpritesWithHitArea.size();
     for (UPInt i = 0; i < count; ++i)
     {
-        if (this == static_cast<GFxSprite *>(pRoot->unkA8C[i].GetPtr())->FUN_00966BF0())
-            static_cast<GFxSprite *>(pRoot->unkA8C[i].GetPtr())->SetHitArea(this);
+        if (this == pRoot->SpritesWithHitArea[i]->FUN_00966BF0())
+            pRoot->SpritesWithHitArea[i]->SetHitArea(this);
     }
 }
 

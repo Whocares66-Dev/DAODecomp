@@ -690,9 +690,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     // +0xA80 (GetTopMostEntity 0x0094E6D0).
     GTL::garray<GPtr<GFxCharacter> > TopmostLevelCharacters;
-    // +0xA8C: an array the destructor clears like the one above (0x00951840);
-    // read by GFxSprite 0x00966C20.
-    GTL::garray<GPtr<GRefCountBaseImpl> > unkA8C;
+    // +0xA8C: the sprites that have a hit area (GFxSprite::SetHitArea
+    // 0x0096BB70 adds and removes them; GetHitAreaIndex 0x00966C20 searches).
+    GTL::garray<GPtr<GFxSprite> > SpritesWithHitArea;
     // +0xA98: the constructor's start time, 0x0041A9D0() / 1000; 0x0094EB80
     // subtracts it as 64 bits.
     UInt64 unkA98;

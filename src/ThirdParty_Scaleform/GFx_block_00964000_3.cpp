@@ -413,34 +413,3 @@ void ScaleformObject::FUN_00965C90(Ref *p)
     if (--p->refs == 0)
         p->FUN_009802B0();
 }
-
-// From src/ThirdParty_Scaleform/0x00966FD0_FUN_00966FD0.cpp
-// FUNCTION: 0x00966FD0
-void FUN_00965DE0_Context::FUN_00966FD0(unsigned index, bool mode, bool filter, int value)
-{
-    if (this)
-        hooks->begin(this);
-    if (index >= (unsigned)FUN_00965D30(this))
-    {
-        if (this)
-            hooks->end(this, 0);
-        return;
-    }
-    {
-        FUN_00965DE0(index);
-        Collection list;
-        provider->get(&list, index);
-        for (unsigned i = 0; i < list.count; ++i)
-        {
-            Callback *cb = list.items[i];
-            if (!filter || !cb->test())
-            {
-                if (mode)
-                    cb->other(this);
-                else
-                    cb->invoke(this, value);
-            }
-        }
-        hooks->end(this, 0);
-    }
-}
