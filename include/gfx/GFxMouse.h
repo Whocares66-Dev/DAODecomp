@@ -82,6 +82,9 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C0A90
 
+    // True when SetCursorTypeFunc is no longer the built-in Mouse.setCursorType.
+    bool HasOverriddenSetCursorType() const; // 0x009BFD20
+
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags());
