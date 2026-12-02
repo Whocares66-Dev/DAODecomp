@@ -335,19 +335,6 @@ float Vector3::Length2D(float *v)
     return sqrtf(t.Dot(t));
 }
 
-// From src/Core/0x00764500_Vector3_NotEquals3.cpp
-// FUNCTION: 0x00764500
-bool Vector3::NotEquals3(void *other)
-{
-    Vector3 *o = (Vector3 *)other;
-    int eq;
-    if (x == o->x && y == o->y && z == o->z)
-        eq = 1;
-    else
-        eq = 0;
-    return !(unsigned char)eq;
-}
-
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
 {
