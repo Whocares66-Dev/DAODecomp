@@ -40,41 +40,48 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 template <> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
-extern std::vector<void *> g_floatyBatchCreateIDs;
+// The exe pushes these IDs through the pointer-element push_back; the objects are the unsigned/int arrays
+// FloatyLayer reads (same layout).
+template <class P, class T> static __forceinline ECBase::ECDynArray<P> &AsPointers(ECBase::ECDynArray<T> &a)
+{
+    return reinterpret_cast<ECBase::ECDynArray<P> &>(a);
+}
 
-extern std::vector<int *> g_floatyBatchCreateSymbolIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
-extern std::vector<void *> g_floatyBatchDestroyIDs;
+extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
 
-extern std::vector<void *> g_floatyBatchShowIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs;
 
-extern std::vector<void *> g_floatyBatchHideIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs;
 
-extern ECBase::ECDynArray<void *> g_floatyBatchUpdateMessageIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs;
+
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs;
 
 extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
 
 extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
 
-extern ECBase::ECDynArray<void *> g_floatyBatchUpdateMessageColours;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours;
 
 extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
 
-extern std::vector<void *> g_floatyBatchUpdateIconIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs;
 
-extern std::vector<ECBase::ECString> g_floatyBatchUpdateIconNames;
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
 
-extern std::vector<void *> g_floatyBatchUpdateOffscreenIDs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
 
-extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenTypes;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes;
 
-extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenXs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs;
 
-extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenYs;
+extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
@@ -214,15 +221,15 @@ void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
 // FUNCTION: 0x007647B0
 void Floaty::QueueCreate(int symbolId)
 {
-    g_floatyBatchCreateIDs.push_back(reinterpret_cast<void *const &>(floatyId));
-    g_floatyBatchCreateSymbolIDs.push_back(reinterpret_cast<int *const &>(symbolId));
+    AsPointers<void *>(g_floatyBatchCreateIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<int *>(g_floatyBatchCreateSymbolIDs).push_back(reinterpret_cast<int *const &>(symbolId));
 }
 
 // From src/GUI/0x007647D0_Floaty_QueueDestroy.cpp
 // FUNCTION: 0x007647D0
 void Floaty::QueueDestroy()
 {
-    g_floatyBatchDestroyIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<void *>(g_floatyBatchDestroyIDs).push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x007647E0_Floaty_Show.cpp
@@ -230,7 +237,7 @@ void Floaty::QueueDestroy()
 void Floaty::Show()
 {
     visible = true;
-    g_floatyBatchShowIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<void *>(g_floatyBatchShowIDs).push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x00764800_Floaty_Hide.cpp
@@ -238,7 +245,7 @@ void Floaty::Show()
 void Floaty::Hide()
 {
     visible = false;
-    g_floatyBatchHideIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<void *>(g_floatyBatchHideIDs).push_back(reinterpret_cast<void *const &>(floatyId));
 }
 
 // From src/GUI/0x00764820_Floaty_Update.cpp
@@ -530,10 +537,10 @@ void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int c
     }
     this->duration = (float)(duration + 2.0);
 done:
-    g_floatyBatchUpdateMessageIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<void *>(g_floatyBatchUpdateMessageIDs).push_back(reinterpret_cast<void *const &>(floatyId));
     g_floatyBatchUpdateMessageStrings.push_back(*text);
     g_floatyBatchUpdateMessageStyles.push_back(style);
-    g_floatyBatchUpdateMessageColours.push_back(reinterpret_cast<void *const &>(colour));
+    AsPointers<void *>(g_floatyBatchUpdateMessageColours).push_back(reinterpret_cast<void *const &>(colour));
     g_floatyBatchUpdateMessageDurations.push_back(duration);
 }
 
@@ -541,7 +548,7 @@ done:
 // FUNCTION: 0x007651F0
 void IconFloaty::SetIcon(const std::wstring *name)
 {
-    g_floatyBatchUpdateIconIDs.push_back(reinterpret_cast<void *const &>(this->floatyId));
+    AsPointers<void *>(g_floatyBatchUpdateIconIDs).push_back(reinterpret_cast<void *const &>(this->floatyId));
     g_floatyBatchUpdateIconNames.push_back(*reinterpret_cast<const ECBase::ECString *>(name));
 }
 
@@ -600,7 +607,7 @@ LAB_show:
     }
     lastScreenY = a0;
     lastScreenX = *(int *)&dt;
-    g_floatyBatchUpdateOffscreenIDs.push_back(reinterpret_cast<void *const &>(floatyId));
+    AsPointers<void *>(g_floatyBatchUpdateOffscreenIDs).push_back(reinterpret_cast<void *const &>(floatyId));
     g_floatyBatchUpdateOffscreenTypes.push_back(*(unsigned int *)&a1);
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);
