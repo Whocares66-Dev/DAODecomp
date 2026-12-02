@@ -233,24 +233,26 @@ class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT
 class GFxLoadVarsTask : public GFxTask
 {
   public:
-    GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                    GFxLoadQueueEntry *pqueueEntry);
+    GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url); // 0x0094DF30
 
-    virtual void Execute();
+    virtual void Execute(); // 0x00952330
 
-    bool GetData(GFxString *data, SInt *fileLen) const;
+    // False until Execute has finished; then the data, its length and the read result.
+    bool GetData(GFxString *data, SInt *fileLen, bool *succeeded) const; // 0x0094F7C0
 
   private:
-    GPtr<GFxLoadStates> pLoadStates;
-    GFxString Level0Path;
-    GFxString Url;
-    GFxLoadQueueEntry *pQueueEntry;
-
-    GFxString Data;
-    SInt FileLen;
-    mutable GLock DataLock;
-    volatile bool Done;
+    // Layout from the constructor 0x0094DF30 and the destructor 0x0094DFB0 (0x34 bytes).
+    GPtr<GFxLoadStates> pLoadStates; // +0x18
+    GFxString Level0Path;            // +0x1C
+    GFxString Url;                   // +0x20
+    GFxString Data;                  // +0x24
+    SInt FileLen;                    // +0x28
+    volatile UInt32 Done;            // +0x2C, set with InterlockedExchange at the end of Execute
+    bool Succeeded;                  // +0x30: the read result, or true when the file did not open
 };
+
+// Reads a LoadVars file (UTF-8 or UTF-16 with a byte order mark) into pdata.
+bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen); // 0x0094EFC0
 
 class GFxLoadQueueEntryMT_LoadVars : public GFxLoadQueueEntryMT
 {
@@ -790,7 +792,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     void ProcessLoadQueue();
     void ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path);
 
-    void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen);
+    void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen); // 0x00955E30
 
     GFxSprite *CreateEmptySprite(GFxLoadStates *pls, SInt level); // 0x009558B0
 

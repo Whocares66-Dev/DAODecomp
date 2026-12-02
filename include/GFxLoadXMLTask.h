@@ -1,84 +1,37 @@
 #pragma once
-#include "GRefCountBase.h"
+// The XML loading task of the movie root's load queue and the loader interface it drives.
+#include "gfx/GFxTaskManager.h"
+#include "gfx/GFxValue.h"
+#include "gfx/GFxString.h"
 
-#include <windows.h>
+class GFxLoadStates;
+class GFxFileOpener;
 
-struct RcObj;
-
-struct RcVt
-{
-    void(__fastcall *f0)(RcObj *) throw();
-    void(__fastcall *f1)(RcObj *, int) throw();
-};
-
-struct RcObj
-{
-    int unk0, unk4;
-    RcVt *vt;
-};
-
-struct RcPtr
-{
-    RcObj *volatile p;
-};
-
-struct Counted
-{
-    int unk0, unk4;
-    LONG rc;
-};
-
-class GFxTask : public GRefCountBase<GFxTask>
+// Implemented by the XML support: loads and parses the file the task resolved.
+class GFxXMLFileLoader : public GRefCountBase<GFxXMLFileLoader>
 {
   public:
-    volatile int unk10, unk14;
-    GFxTask() throw() : unk10(0x20001), unk14(0)
-    {
-        SetRefCountMode(1);
-    }
-    virtual ~GFxTask() throw()
-    {
-    }
-    virtual void v1() = 0;
-    virtual void vf08();
+    virtual void Load(const char *pfilename, GFxFileOpener *pfileOpener) = 0;
 };
-
-struct ArgVal
-{
-    unsigned char type;
-    char pad[15];
-    void Free() throw();
-};
-
-struct Ref
-{
-    int unk0, unk4;
-    LONG refs;
-    int unkC;
-};
-struct Data
-{
-    char pad[16];
-    Data *unk10;
-    void FUN_0091DDC0(int **, int *);
-};
-struct Callback
-{
-    virtual void v0();
-    virtual void v1(int *, Data *);
-};
-
-int **__fastcall FUN_0090F280(int **);
 
 class GFxLoadXMLTask : public GFxTask
 {
   public:
-    GFxLoadXMLTask(RcObj *p1, Counted **p2, Counted **p3, int w0, int w1, int w2, int w3, RcPtr p8);
-    virtual void v1();
-    virtual ~GFxLoadXMLTask() throw();
-    RcObj *unk18;
-    Counted *unk1C;
-    Counted *unk20;
-    RcObj *unk24;
-    LONG unk28;
+    GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url, GASValue xmlObj,
+                   GPtr<GFxXMLFileLoader> pxmlLoader); // 0x0094F800
+
+    virtual void Execute(); // 0x00952420
+
+    bool IsDone() const
+    {
+        return Done != 0;
+    }
+
+  private:
+    // Layout from the constructor 0x0094F800 and the destructor 0x0094F9B0 (0x2C bytes).
+    GPtr<GFxLoadStates> pLoadStates;   // +0x18
+    GFxString Level0Path;              // +0x1C
+    GFxString Url;                     // +0x20
+    GPtr<GFxXMLFileLoader> pXMLLoader; // +0x24
+    volatile UInt32 Done;              // +0x28
 };
