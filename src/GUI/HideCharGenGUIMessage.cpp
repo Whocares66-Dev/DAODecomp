@@ -6,13 +6,6 @@ unsigned int GUI::HideCharGenGUIMessage::GetType::s_guard;
 
 void *operator new(unsigned int size);
 
-// From src/GUI/0x00607280_GUI_HideCharGenGUIMessage_Create.cpp
-// FUNCTION: 0x00607280
-GUI::HideCharGenGUIMessage *GUI::HideCharGenGUIMessage::Create()
-{
-    return new HideCharGenGUIMessage();
-}
-
 // From src/GUI/0x00608BC0_GUI_HideCharGenGUIMessage_GetType.cpp
 // FUNCTION: 0x00608BC0
 void *GUI::HideCharGenGUIMessage::GetType()
