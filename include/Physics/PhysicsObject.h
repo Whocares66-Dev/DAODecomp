@@ -316,7 +316,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual unsigned int GetCombinedGroupsMask();                         // new slot 21, matched, 0x008390E0
     virtual void SetGroupsMask(unsigned int mask);                        // new slot 22, matched, 0x008398A0
     virtual void CreateTriggerShapes(float radius);                       // new slot 23, matched, 0x00839140
-    virtual unsigned int GetActorNames(std::vector<std::wstring> *names); // new slot 24, matched, 0x00839FC0
+    virtual unsigned int GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names); // new slot 24, matched, 0x00839FC0
     virtual void *FindActorByName(const ECBase::ECString &name);          // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();                        // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                   // new slot 27, matched, 0x00839340
