@@ -200,25 +200,6 @@ struct Log
 bool __fastcall FUN_00983070(GASValue *, void *, Log *, int, GASValue *);
 // Resolves a value to its associated object.
 
-// From src/ThirdParty_Scaleform/0x00980750_FUN_00980750.cpp
-// FUNCTION: 0x00980750
-Data **Holder::FUN_00980750(Data **volatile out)
-{
-    Str tmp;
-    Data *up;
-    ((Obj *)tmp.FUN_0090F2A0(inner->name))->FUN_0090FC70(&up);
-    Release(tmp.data);
-    Table *t = inner->table;
-    unsigned len = up->length & 0x7fffffff;
-    const char *text = up->text;
-    Entry *e = t->FUN_009803E0(text, len);
-    Data **dest = out;
-    e->refs++;
-    *dest = (Data *)e;
-    Release(up);
-    return dest;
-}
-
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
 // FUNCTION: 0x00981120
 int __fastcall FUN_00981120(void *p)

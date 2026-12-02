@@ -79,11 +79,4 @@ int FUN_009B2E20(double value, int param1, int param2);
 // FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
 template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
 
-// From src/ThirdParty_Scaleform/0x009B2FF0_FUN_009B2FF0.cpp
-// FUNCTION: 0x009B2FF0
-void ScaleformObject::FUN_009B2FF0(int param1, int param2)
-{
-    FUN_009B2E20(unk30, param1, param2);
-}
-
 extern GFxRandom::Generator DAT_00C3FBE4;

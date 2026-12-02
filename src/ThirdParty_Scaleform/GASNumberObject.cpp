@@ -32,3 +32,9 @@ void GASNumberObject::CommonInit(GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Number));
 }
+
+// FUNCTION: 0x009B2FF0
+const char *GASNumberObject::ToString(GFxString &destStr, int radix) const
+{
+    return GASNumberUtil::ToString(Value, destStr, radix);
+}
