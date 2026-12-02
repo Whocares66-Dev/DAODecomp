@@ -9,6 +9,12 @@ template <>
 void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B520AC[];
 
+// FUNCTION: 0x009B9E50
+void GASColorObject::FUN_009B9E50(GFxASCharacter *character)
+{
+    pCharacter = character;
+}
+
 // FUNCTION: 0x009B9EA0
 void GASColorProto::setTransform(const GASFnCall &fn)
 {

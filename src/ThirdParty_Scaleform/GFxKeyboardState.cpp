@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "GFxKeyboardState.h"
+#include "gfx/GFxEvent.h"
 #include <string.h>
 
 // Listeners resolve their weak references inline.
@@ -49,6 +49,23 @@ bool GFxKeyboardState::IsKeyToggled(int code) const
         return Toggled[2];
     default:
         return false;
+    }
+}
+
+// FUNCTION: 0x009B3CD0
+void GFxKeyboardState::SetKeyToggled(int code, bool toggle)
+{
+    switch (code)
+    {
+    case GFxKey::ScrollLock:
+        Toggled[2] = toggle;
+        break;
+    case GFxKey::NumLock:
+        Toggled[0] = toggle;
+        break;
+    case GFxKey::CapsLock:
+        Toggled[1] = toggle;
+        break;
     }
 }
 

@@ -25,6 +25,50 @@ GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
     }
 }
 
+static __forceinline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
+{
+    GASEnvironment::GetVarParams params;
+    params.pVarName = &path;
+    params.pResult = presult;
+    params.pWithStack = 0;
+    params.ppLastTarget = 0;
+    params.pOwner = 0;
+    params.ExcludeFlags = 0;
+    return env->FindVariable(&params);
+}
+
+// FUNCTION: 0x009BE500
+void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.NArgs < 1 || !fn.Env)
+        return;
+
+    GPtr<GFxASCharacter> newFocus;
+    if (fn.Arg(0).IsString())
+    {
+        GASValue val;
+        bool found = FindFocusPath(fn.Env, fn.Arg(0).ToString(fn.Env), &val);
+        if (found && val.IsCharacter())
+            newFocus = val.ToASCharacter(fn.Env);
+    }
+    else
+        newFocus = fn.Arg(0).ToASCharacter(fn.Env);
+    if (newFocus)
+    {
+        if (newFocus->IsFocusEnabled())
+        {
+            fn.Env->GetMovieRoot()->SetKeyboardFocusTo(newFocus);
+            fn.Result->SetBool(true);
+        }
+    }
+    else
+    {
+        fn.Env->GetMovieRoot()->SetKeyboardFocusTo(NULL);
+        fn.Result->SetBool(true);
+    }
+}
+
 #pragma inline_depth(1)
 static __forceinline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
 {

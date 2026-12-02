@@ -1,5 +1,75 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxFontCompactor.h"
+#include "gfx/GMath2D.h"
+#include <math.h>
+
+static __forceinline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
+{
+    if (x < *minX)
+        *minX = x;
+    if (y < *minY)
+        *minY = y;
+    if (x > *maxX)
+        *maxX = x;
+    if (y > *maxY)
+        *maxY = y;
+}
+
+// The bounding box of the glyph being built: its on-curve points, plus the
+// extrema of each quadratic segment (an odd x marks a control point).
+// FUNCTION: 0x009D7140
+void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
+{
+    *x1 = 0x3FFF;
+    *y1 = 0x3FFF;
+    *x2 = -0x3FFF;
+    *y2 = -0x3FFF;
+    for (UInt c = 0; c < TmpContours.size(); ++c)
+    {
+        const ContourType &contour = TmpContours[c];
+        VertexType last = TmpVertices[contour.DataStart];
+        last.x >>= 1;
+        int y = last.y;
+        int x = last.x;
+        GrowBounds(x1, y1, x2, y2, x, y);
+        for (UInt k = 1; k < contour.DataSize; ++k)
+        {
+            const VertexType *ctrl = &TmpVertices[contour.DataStart + k];
+            if (ctrl->x & 1)
+            {
+                const VertexType *end = &TmpVertices[contour.DataStart + (++k)];
+                int endX = end->x >> 1;
+                Float t = GMath2D::CalcQuadCurveExtremum(Float(x), Float(ctrl->x >> 1), Float(endX));
+                Float px, py;
+                if (t > 0.0f && t < 1.0f)
+                {
+                    GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
+                                                  Float(end->x >> 1), Float(end->y), t, &px, &py);
+                    int roundedY = (int)((Float)floor(py) + 0.5);
+                    int roundedX = (int)((Float)floor(px) + 0.5);
+                    GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
+                }
+                int endY = end->y;
+                t = GMath2D::CalcQuadCurveExtremum(Float(y), Float(ctrl->y), Float(endY));
+                if (t > 0.0f && t < 1.0f)
+                {
+                    GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
+                                                  Float(end->x >> 1), Float(end->y), t, &px, &py);
+                    int roundedY = (int)((Float)floor(py) + 0.5);
+                    int roundedX = (int)((Float)floor(px) + 0.5);
+                    GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
+                }
+                last = *end;
+            }
+            else
+                last = *ctrl;
+            last.x >>= 1;
+            y = last.y;
+            x = last.x;
+            GrowBounds(x1, y1, x2, y2, x, y);
+        }
+    }
+}
 
 // FUNCTION: 0x009D76C0
 bool GFxFontCompactor::contoursEqual(UInt pos, const GFxFontCompactor *other, UInt otherPos) const

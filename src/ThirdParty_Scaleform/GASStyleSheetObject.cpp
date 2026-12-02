@@ -21,6 +21,18 @@ GASStyleSheetObject::GASStyleSheetObject(GASEnvironment *penv)
     GASAsBroadcaster::AddListener(penv, this, this);
 }
 
+// FUNCTION: 0x009AE1D0
+void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASStyleSheetObject> sheet;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_StyleSheet &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+        sheet = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    else
+        sheet = *new GASStyleSheetObject(fn.Env);
+    fn.Result->SetAsObject(sheet);
+}
+
 // FUNCTION: 0x009AE260 GASPrototype<GASStyleSheetObject,GASEnvironment>::GASPrototype
 template GASPrototype<GASStyleSheetObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);

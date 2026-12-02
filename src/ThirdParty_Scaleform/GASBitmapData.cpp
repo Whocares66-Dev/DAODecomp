@@ -78,6 +78,13 @@ GASBitmapData::GASBitmapData(GASEnvironment *env)
     commonInit(env);
 }
 
+// FUNCTION: 0x009A5380
+void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASBitmapData> bitmap = *new GASBitmapData(fn.Env);
+    fn.Result->SetAsObject(bitmap);
+}
+
 // FUNCTION: 0x009A5C40
 GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &linkageId)
 {

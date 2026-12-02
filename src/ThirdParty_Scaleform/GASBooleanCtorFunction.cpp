@@ -29,6 +29,12 @@ GASBooleanCtorFunction::GASBooleanCtorFunction(GASStringContext *) : GASCFunctio
 {
 }
 
+// FUNCTION: 0x009B9800
+GASObject *GASBooleanCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASBooleanObject(penv);
+}
+
 // From src/ThirdParty_Scaleform/0x009B9870_GASBooleanCtorFunction_Register.cpp
 // FUNCTION: 0x009B9870
 GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext *gc)

@@ -49,6 +49,7 @@ class GASBooleanCtorFunction : public GASCFunctionObject
 {
   public:
     GASBooleanCtorFunction(GASStringContext *psc);
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B9800
 
     virtual GASObject *CreateNewObject(GASStringContext *) const
     {

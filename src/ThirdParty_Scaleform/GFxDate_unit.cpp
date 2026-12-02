@@ -6,6 +6,7 @@
 #include "gfx/GFxArray.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxDate.h"
+#include <sys/timeb.h>
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 
@@ -121,6 +122,64 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
         return;
     }
     fnArg.Result->SetNumber(0);
+}
+
+// FUNCTION: 0x009C2D20
+void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
+{
+    GPtr<GASDate> dateObj;
+    if (fnArg.ThisPtr && fnArg.ThisPtr->GetObjectType() == GASObjectInterface::Object_Date)
+        dateObj = static_cast<GASDate *>(fnArg.ThisPtr);
+    else
+        dateObj = *new GASDate(fnArg.Env);
+
+    if (fnArg.NArgs == 1)
+        dateObj->SetDate((SInt64)fnArg.Arg(0).ToNumber(fnArg.Env));
+    else if (fnArg.NArgs >= 2)
+    {
+        SInt argNum = (SInt)fnArg.Arg(0).ToNumber(fnArg.Env);
+        SInt yearNum = (argNum <= 99 && argNum >= 0) ? argNum + 1900 : argNum;
+        SInt32 dayCount = StartOfYear(yearNum);
+        SInt32 msCount = 0;
+        argNum = (SInt)fnArg.Arg(1).ToNumber(fnArg.Env);
+        if (argNum != 0)
+            dayCount += months[IsLeapYear(yearNum)][argNum - 1];
+        if (fnArg.NArgs >= 3)
+            dayCount += (SInt)fnArg.Arg(2).ToNumber(fnArg.Env) - 1;
+        if (fnArg.NArgs >= 4)
+            msCount = (SInt)fnArg.Arg(3).ToNumber(fnArg.Env) * 3600000;
+        if (fnArg.NArgs >= 5)
+            msCount += (SInt)fnArg.Arg(4).ToNumber(fnArg.Env) * 60000;
+        if (fnArg.NArgs >= 6)
+            msCount += (SInt)fnArg.Arg(5).ToNumber(fnArg.Env) * 1000;
+        if (fnArg.NArgs >= 7)
+            msCount += (SInt)fnArg.Arg(6).ToNumber(fnArg.Env);
+
+        dateObj->LJDate = dayCount - StartOfYear(yearNum);
+        dateObj->LYear = yearNum;
+        dateObj->LTime = msCount;
+        dateObj->LDate = SInt64(dayCount) * 86400000 + msCount;
+        dateObj->UpdateGMT();
+        dateObj->SetDate(dateObj->Date);
+    }
+    else
+    {
+        struct __timeb64 now;
+        _ftime64_s(&now);
+        TIME_ZONE_INFORMATION zone;
+        DWORD zoneId = GetTimeZoneInformation(&zone);
+        LONG bias = zone.Bias;
+        if (zoneId == TIME_ZONE_ID_STANDARD)
+            bias += zone.StandardBias;
+        else if (zoneId == TIME_ZONE_ID_DAYLIGHT)
+            bias += zone.DaylightBias;
+        dateObj->LocalOffset = bias * -60000;
+        dateObj->SetDate(now.time * 1000 + now.millitm);
+    }
+
+    // Called as a function, Date() answers the string form of the date.
+    fnArg.Result->SetAsObject(dateObj);
+    fnArg.Result->SetString(fnArg.Result->ToString(fnArg.Env));
 }
 
 #else
