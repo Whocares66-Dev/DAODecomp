@@ -377,3 +377,8 @@ void FxActor::vf04()
 
 } // namespace Face
 } // namespace OC3Ent
+
+bool OC3Ent::Face::FxActor::deleteRemovedActors = true;
+OC3Ent::Face::FxList<OC3Ent::Face::FxActor *> *OC3Ent::Face::FxActor::actorList;
+
+OC3Ent::Face::FxName OC3Ent::Face::FxActor::defaultActorName;

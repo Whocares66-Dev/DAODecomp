@@ -150,3 +150,7 @@ void Graphics::MaterialSemantic::SetName(const ECBase::ECString &n)
     name = n;
     id = NameToId(name);
 }
+
+int Graphics::MaterialSemantic::s_nextInstanceId;
+int Graphics::MaterialSemantic::s_nextNameId;
+

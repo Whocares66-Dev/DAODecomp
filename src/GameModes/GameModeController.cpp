@@ -1480,3 +1480,5 @@ void __fastcall GameModeController::RequestCameraReset(GameMode *)
 {
     g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }
+
+ECBase::ECString GameModeController::s_screenshotPrefix(L"Screenshot");

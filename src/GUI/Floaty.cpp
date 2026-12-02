@@ -78,7 +78,7 @@ extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenYs;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-extern ECBase::ECString g_floatyLayerMovieName;
+ECBase::ECString g_floatyLayerMovieName(L"FloatyLayer");
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550

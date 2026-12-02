@@ -66,9 +66,9 @@ static __forceinline void BeginTextureMap(const TextureMap &textures, TextureMap
     }
 }
 
-extern ECBase::ECString g_defaultMissingTextureName;
+ECBase::ECString g_defaultMissingTextureName(L"default_missing");
 extern ECBase::ECString g_emptyString;
-extern ECBase::ECString g_ddsExtension;
+ECBase::ECString g_ddsExtension(L"dds");
 extern int g_textureQuality;
 extern unsigned char g_textureManagerCreated;
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -532,3 +532,5 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
     texture.Get()->GetNativeTexture()->nativeTexture = target;
     return texture;
 }
+
+TexManager::TextureManager *TexManager::TextureManager::s_instance;

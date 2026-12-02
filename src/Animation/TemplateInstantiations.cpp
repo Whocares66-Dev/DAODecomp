@@ -52,7 +52,7 @@ struct FindOut
 
 namespace Animation
 {
-extern unsigned int g_randomWaveSeed;
+unsigned int g_randomWaveSeed;
 
 }
 

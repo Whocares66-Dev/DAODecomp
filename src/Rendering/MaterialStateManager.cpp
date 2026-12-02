@@ -402,3 +402,5 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     }
     return result;
 }
+
+ECBase::ECString Graphics::MaterialStateManager::s_defaultStateName(L"DefaultState.sta");

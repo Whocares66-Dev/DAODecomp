@@ -127,7 +127,7 @@ __forceinline void parse(SocketLookupRec *result, const char *name)
     }
 }
 
-extern SocketState *g_socketState;
+SocketState *g_socketState;
 
 // FUNCTION: 0x004481D0
 static int SocketWildcardMatch(const char *pattern, const char *name)

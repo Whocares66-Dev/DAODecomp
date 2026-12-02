@@ -435,3 +435,5 @@ SyncAlign::~SyncAlign()
         record = 0;
     }
 }
+
+float SyncAlign::s_dwarfOffset = 1.0f;

@@ -602,3 +602,5 @@ bool Pathfinding::Grid::IsWalkableCell(int row, int column)
     unsigned char kind = CellKind(row, column);
     return kind < 9;
 }
+
+float Pathfinding::Grid::s_infinityClear;

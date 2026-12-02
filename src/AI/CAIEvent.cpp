@@ -197,3 +197,6 @@ void CAIEvent::RegisterSaveStructs(Gff4::RootedFile *registry)
     DefineScriptEventSaveStruct(&b, registry);
     s_saveTemplateScript = registry->AddTemplate(&b);
 }
+
+unsigned int CAIEvent::s_saveTemplateBase;
+unsigned int CAIEvent::s_saveTemplateScript;

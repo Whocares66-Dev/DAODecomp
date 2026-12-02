@@ -38,7 +38,7 @@ template <>
 __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::InsertAt(CameraRigBehaviour *const &value,
                                                                             unsigned int index);
 
-extern float g_defaultFieldOfView;
+float g_defaultFieldOfView = 1.5707964f;
 
 extern const float DAT_00AE2E00;
 

@@ -233,3 +233,5 @@ void *PooledList::InsertBefore(void *value, void *beforeNode)
     count = count + 1;
     return node;
 }
+
+PooledListNodePool PooledList::s_nodePool(32);

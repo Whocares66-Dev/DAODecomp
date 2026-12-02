@@ -15,7 +15,7 @@ extern const double g_particleGravity;
 extern const float DAT_00AFA650;
 namespace GraphicsStructures
 {
-extern unsigned int ParticleRandomSeedSpread;
+unsigned int ParticleRandomSeedSpread;
 }
 
 static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
@@ -496,3 +496,4 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
 }
+

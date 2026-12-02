@@ -17,7 +17,7 @@ extern int DAT_00AF0458;
 #include "ECResMan/TypeList.h"
 #include "Stub.h"
 
-extern int g_one;
+int g_one = 1;
 extern unsigned char DAT_00AF0460;
 template <> void ECBase::ECDynArray<Resource>::Clear(bool);
 template <>

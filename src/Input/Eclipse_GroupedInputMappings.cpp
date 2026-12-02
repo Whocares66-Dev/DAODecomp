@@ -6,7 +6,7 @@
 #include "RawInputMessage.h"
 #include "MessageRegistry.h"
 
-extern Eclipse::GroupedInputMappings *g_groupedInputMappings;
+Eclipse::GroupedInputMappings *g_groupedInputMappings;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

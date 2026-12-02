@@ -7,7 +7,7 @@
 #include "InputModes.h"
 #include "InputModeGroup.h"
 
-extern InputModes *g_inputModes;
+InputModes *g_inputModes;
 
 // From src/Input/0x0088E690_InputModeGroup_SetAllowAllText.cpp
 // FUNCTION: 0x0088E690

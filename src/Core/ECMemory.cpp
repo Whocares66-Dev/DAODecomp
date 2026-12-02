@@ -7,7 +7,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
 
-extern ECPrivate::MemoryManager *g_memoryManager;
+ECPrivate::MemoryManager *g_memoryManager;
 
 extern int DAT_00BF4624;
 

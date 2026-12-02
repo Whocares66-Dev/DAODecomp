@@ -4,8 +4,8 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 
-extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
-extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
+GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
+GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 
 namespace GraphicsStructures
 {

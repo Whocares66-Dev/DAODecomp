@@ -170,3 +170,7 @@ SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &o
     delay = other.delay;
     elapsed = other.elapsed;
 }
+
+bool SmartData::TokenStringObserver::s_updateEnabled = true;
+
+ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);

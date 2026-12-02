@@ -15,7 +15,7 @@
 #include "SubAction.h"
 #include "Command.h"
 
-extern int g_debugPartyFollowFormation;
+int g_debugPartyFollowFormation;
 
 static __forceinline int FollowerArea(const CCCreature &follower)
 {
@@ -210,7 +210,7 @@ float *PartyFollow::WouldBeLocation(float *out, void *followerObject, void *lead
         pos.z = leader->position.z;
         float sum = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
         float len = (float)sqrt(sum);
-        static const double s_minUnitDirectionLength = 0.99;
+        static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
         {
             *(__m128 *)&dir = leader->orientation.v;
@@ -538,3 +538,26 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
 PartyFollow::~PartyFollow()
 {
 }
+
+float PartyFollow::s_walkFormation[11][4] = {
+    {-1.5f, -1.0f, 0.0f, 0.0f}, {1.5f, -1.0f, 0.0f, 0.0f},  {0.0f, -2.5f, 0.0f, 0.0f}, {-1.5f, -4.0f, 0.0f, 0.0f},
+    {1.5f, -4.0f, 0.0f, 0.0f},  {-3.0f, -2.0f, 0.0f, 0.0f}, {3.0f, -2.0f, 0.0f, 0.0f}, {-1.0f, -3.0f, 0.0f, 0.0f},
+    {1.0f, -3.0f, 0.0f, 0.0f},  {-3.5f, -1.0f, 0.0f, 0.0f}, {3.5f, -1.0f, 0.0f, 0.0f}};
+float PartyFollow::s_arrivalFormation[11][4] = {
+    {-1.0f, -0.5f, 0.0f, 0.0f}, {1.0f, -0.5f, 0.0f, 0.0f},  {0.0f, -1.0f, 0.0f, 0.0f}, {-2.0f, -1.0f, 0.0f, 0.0f},
+    {2.0f, -1.0f, 0.0f, 0.0f},  {-3.0f, -1.0f, 0.0f, 0.0f}, {3.0f, -1.0f, 0.0f, 0.0f}, {-1.0f, -2.0f, 0.0f, 0.0f},
+    {1.0f, -2.0f, 0.0f, 0.0f},  {-3.0f, -2.0f, 0.0f, 0.0f}, {3.0f, -2.0f, 0.0f, 0.0f}};
+float PartyFollow::s_formationTight1[11][4] = {
+    {-1.38f, -0.88f, 0.0f, 0.0f}, {1.38f, -0.88f, 0.0f, 0.0f}, {0.0f, -2.13f, 0.0f, 0.0f},
+    {-1.63f, -3.25f, 0.0f, 0.0f}, {1.63f, -3.25f, 0.0f, 0.0f}, {-3.0f, -1.75f, 0.0f, 0.0f},
+    {3.0f, -1.75f, 0.0f, 0.0f},   {-1.0f, -2.75f, 0.0f, 0.0f}, {1.0f, -2.75f, 0.0f, 0.0f},
+    {-3.38f, -1.25f, 0.0f, 0.0f}, {3.38f, -1.25f, 0.0f, 0.0f}};
+float PartyFollow::s_formationTight2[11][4] = {
+    {-1.25f, -0.75f, 0.0f, 0.0f}, {1.25f, -0.75f, 0.0f, 0.0f}, {0.0f, -1.75f, 0.0f, 0.0f}, {-1.75f, -2.5f, 0.0f, 0.0f},
+    {1.75f, -2.5f, 0.0f, 0.0f},   {-3.0f, -1.5f, 0.0f, 0.0f},  {3.0f, -1.5f, 0.0f, 0.0f},  {-1.0f, -2.5f, 0.0f, 0.0f},
+    {1.0f, -2.5f, 0.0f, 0.0f},    {-3.25f, -1.5f, 0.0f, 0.0f}, {3.25f, -1.5f, 0.0f, 0.0f}};
+float PartyFollow::s_formationTight3[11][4] = {
+    {-1.13f, -0.63f, 0.0f, 0.0f}, {1.13f, -0.63f, 0.0f, 0.0f}, {0.0f, -1.38f, 0.0f, 0.0f},
+    {-1.88f, -1.75f, 0.0f, 0.0f}, {1.88f, -1.75f, 0.0f, 0.0f}, {-3.0f, -1.25f, 0.0f, 0.0f},
+    {3.0f, -1.25f, 0.0f, 0.0f},   {-1.0f, -2.25f, 0.0f, 0.0f}, {1.0f, -2.25f, 0.0f, 0.0f},
+    {-3.13f, -1.75f, 0.0f, 0.0f}, {3.13f, -1.75f, 0.0f, 0.0f}};

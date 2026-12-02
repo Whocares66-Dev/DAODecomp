@@ -43,7 +43,7 @@
 
 #undef GameModeData
 
-extern LodManager g_lodManager;
+LodManager g_lodManager;
 
 void *GetControlledCreature();
 
@@ -526,3 +526,5 @@ void GameModeFlyCam::Leave(int arg)
     camera->SetNearFar(DAT_00aff3e8, g_cameraFarClipDistance);
     GameMode::Leave(arg);
 }
+
+float GameMode::s_idleCursorSeconds = 3.0f;

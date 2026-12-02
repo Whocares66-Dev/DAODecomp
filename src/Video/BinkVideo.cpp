@@ -23,10 +23,10 @@ typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer
 extern ShaderPointer g_binkAlphaPixelShader;
 extern ShaderPointer g_binkNoAlphaPixelShader;
 extern ShaderPointer g_binkVertexShader;
-extern Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
-extern Graphics::Batch *g_binkVertexDeclaration;
-extern float g_binkTargetWidth;
-extern float g_binkTargetHeight;
+Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
+Graphics::Batch *g_binkVertexDeclaration;
+float g_binkTargetWidth;
+float g_binkTargetHeight;
 
 // out of line in this unit (0x004D7340)
 template <> void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
@@ -41,15 +41,15 @@ typedef void(__thiscall *VFn3)(Graphics::GraphicsDriver *, int, int, int);
 
 namespace BinkVideo
 {
-extern int s_alphaPsAlpha;
-extern int s_alphaPsYplane;
-extern int s_alphaPsCrplane;
-extern int s_alphaPsCbplane;
-extern int s_alphaPsAplane;
-extern int s_noAlphaPsAlpha;
-extern int s_noAlphaPsYplane;
-extern int s_noAlphaPsCrplane;
-extern int s_noAlphaPsCbplane;
+int s_alphaPsAlpha;
+int s_alphaPsYplane;
+int s_alphaPsCrplane;
+int s_alphaPsCbplane;
+int s_alphaPsAplane;
+int s_noAlphaPsAlpha;
+int s_noAlphaPsYplane;
+int s_noAlphaPsCrplane;
+int s_noAlphaPsCbplane;
 } // namespace BinkVideo
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp

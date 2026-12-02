@@ -555,3 +555,6 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
 }
 
 // FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
+
+ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
+ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");

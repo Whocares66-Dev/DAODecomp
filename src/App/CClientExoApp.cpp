@@ -114,7 +114,7 @@ namespace Animation
 {
 void InitializeLookAtThresholds(); // 0x006C9E80
 }
-extern unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
+unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
 
 extern CClientOptions *g_ClientOptions;
 class CCParty;

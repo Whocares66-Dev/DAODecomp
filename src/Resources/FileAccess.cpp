@@ -3,18 +3,18 @@
 
 extern void *g_services;
 
-extern unsigned __int64 g_FileReadBytes;
+unsigned __int64 g_FileReadBytes;
 
-extern unsigned __int64 g_FileReadMicroseconds;
+unsigned __int64 g_FileReadMicroseconds;
 
 namespace Clock
 {
 unsigned __int64 Microseconds();
 }
 
-extern unsigned __int64 g_FileWriteBytes;
+unsigned __int64 g_FileWriteBytes;
 
-extern unsigned __int64 g_FileWriteMicroseconds;
+unsigned __int64 g_FileWriteMicroseconds;
 
 using ECFileAccess::FileAccess;
 

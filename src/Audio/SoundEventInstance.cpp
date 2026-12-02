@@ -35,7 +35,7 @@ WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *
 extern wchar_t DAT_00aebf7c[];
 
 extern const wchar_t *g_voiceCategoryNames[4];
-extern ECBase::ECString g_allLinesListName;
+ECBase::ECString g_allLinesListName(L"all_lines_list");
 
 // VC8 uses this same-unit definition to keep the duck pointer in ECX across
 // Update.

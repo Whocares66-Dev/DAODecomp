@@ -46,7 +46,7 @@ extern GFxValue DAT_00C313D0;
 
 #include "Multithreading/ScopedLock.h"
 #include "Eclipse/IGraphicsInternal.h"
-extern Multithreading::Mutex g_observerMutex;
+Multithreading::Mutex g_observerMutex(1, 0);
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x00510FA0
@@ -548,3 +548,5 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
     movieView->SetVariable("_root.OriginalStageWidth", GFxValue(double(stageWidth)));
     movieView->SetVariable("_root.OriginalStageHeight", GFxValue(double(stageHeight)));
 }
+
+const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";

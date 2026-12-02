@@ -331,3 +331,5 @@ int GameModeCharGen::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");

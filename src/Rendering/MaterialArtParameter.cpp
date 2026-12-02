@@ -256,3 +256,5 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
         this->flag4 = true;
     }
 }
+
+int Graphics::MaterialArtTexture::s_invalidId = -1;

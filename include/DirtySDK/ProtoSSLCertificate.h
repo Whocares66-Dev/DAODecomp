@@ -44,9 +44,9 @@ struct CertKey
     const char *common;
     const unsigned char *modulus;
     int modulusLen;
-    unsigned int exponent;
+    unsigned char exponent[4];
 };
 
-extern CertKey g_sslTrustedCertificates[];
+extern CertKey g_sslTrustedCertificates[5];
 
 } // namespace DirtySDK

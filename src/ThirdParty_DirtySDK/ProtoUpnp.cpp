@@ -79,7 +79,7 @@ struct Buffer
     int data[20];
 };
 
-extern ProtoUpnpRef *g_protoUpnp;
+ProtoUpnpRef *g_protoUpnp;
 
 extern char DAT_00c1e61c[16];
 

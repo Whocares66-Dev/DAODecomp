@@ -98,8 +98,8 @@ inline Resources::~Resources()
 }
 
 extern ECBase::ECString g_emptyString;
-extern ECBase::ECString g_mmhExtension;
-extern ECBase::ECString g_xmlExtension;
+ECBase::ECString g_mmhExtension(L".mmh");
+ECBase::ECString g_xmlExtension(L".xml");
 extern int DAT_00af046c;
 extern bool g_vfxModelLoadInProgress;
 
@@ -389,7 +389,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
 #include "GraphicsStructures/Array.h"
 #include "ECBase/ECDynArray.h"
 
-extern float g_triangulateInfinity;
+float g_triangulateInfinity;
 
 template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
 {

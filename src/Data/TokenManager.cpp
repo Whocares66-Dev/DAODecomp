@@ -8,7 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-extern SmartData::TokenManager *g_tokenManager;
+SmartData::TokenManager *g_tokenManager;
 
 template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
@@ -240,3 +240,6 @@ SmartData::TokenManager::TokenManager()
 {
     lookups.push_back(&tokens);
 }
+
+ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
+ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");

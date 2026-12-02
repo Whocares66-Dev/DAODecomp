@@ -135,3 +135,5 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         }
     }
 }
+
+const double g_particleGravity = -9.8f;

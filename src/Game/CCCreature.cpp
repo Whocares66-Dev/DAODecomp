@@ -208,9 +208,9 @@ inline Messages::Private::MessageHandler::MessageHandler()
 static const volatile float roomVisibilityThreshold = 0.7f;
 
 EffectGUIInfo *FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list);
-extern int g_timeBeforeDecay;
+int g_timeBeforeDecay = 60000;
 extern CClientExoApp *g_clientExoApp;
-extern CRules *g_rules;
+CRules *g_rules;
 class CCCreatureStats;
 class CCParty;
 extern AppearanceCache g_appearanceCache;
@@ -260,7 +260,7 @@ class SoundPlayParams;
 extern CRules *g_rules;
 extern wchar_t DAT_00ADEE0C;
 
-extern float g_defaultCreatureHeight;
+float g_defaultCreatureHeight = 1.75f;
 
 // The node name is the caller's temporary, built before the lookup's receiver.
 static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAnimatable *animatable,
@@ -283,7 +283,7 @@ namespace Messages
 bool Send(const GUI::InvokeCallbackMessage &, void *);
 }
 extern CClientExoApp *g_clientExoApp;
-extern unsigned int g_inventoryFlags;
+unsigned int g_inventoryFlags;
 class InventoryFlagsGuard
 {
   public:
@@ -4710,8 +4710,9 @@ bool CCCreature::CanPerformPlaceableAction(CCPlaceable *placeable)
 // FUNCTION: 0x006A88F0
 void CCCreature::ForScript_ScaleEquippedItems(int param_1)
 {
-    static unsigned int s_materialColumnHashes[8] = {1};
-    static int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
+    static const unsigned int s_materialColumnHashes[8] = {0xEE7D8E65u, 0xC550DDA6u, 0xDC4BECE7u, 0x930A7A20u,
+                                                           0x8A114B61u, 0xA13C18A2u, 0xB82729E3u, 0x3FBF352Cu};
+    static const int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
     if ((equippedItemsScaled == 0 || param_1 != 0) && combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         if (!g_clientExoApp->GetParty()->IsInParty(CGameObject_data.Get()))
@@ -11991,3 +11992,6 @@ void CCCreature::UpdateTerrainTilt()
     }
     placementDirty = false;
 }
+
+ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
+ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);

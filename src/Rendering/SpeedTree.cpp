@@ -19,7 +19,7 @@
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator;
 extern Math::Vector4f g_speedTreeCameraPosition;
-extern Renderer::ICameraInternal *g_speedTreeCamera;
+Renderer::ICameraInternal *g_speedTreeCamera;
 extern unsigned char g_captureMovie;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_treeLodFactor;
@@ -316,3 +316,7 @@ void __cdecl GetInstanceWindMatrices(void *instanceData, void **outData, unsigne
     *outBytes = 28 * sizeof(VectorUA4f);
 }
 } // namespace SpeedTree
+
+float SpeedTree::s_lodFactorSquared = 1.0f;
+float SpeedTree::LightAzimuth;
+float SpeedTree::LightElevation;

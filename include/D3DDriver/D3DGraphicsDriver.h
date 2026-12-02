@@ -166,7 +166,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     // tables in the exe's data (the render/sampler state and format conversions)
     static const unsigned int s_poolToD3D[4];
     static const D3DFORMAT s_formatToD3D[42];
-    static const unsigned int s_formatElementSize[42];
+    static const unsigned int s_formatElementSize[41];
     static const int s_samplerStateToD3D[12];
     static const unsigned int s_primitiveTypeToD3D[6];
 

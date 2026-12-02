@@ -1250,3 +1250,6 @@ void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t *text, int len)
         }
     }
 }
+
+int Renderer::SQProgramBuilderXML2::s_instructionLines[0x1000];
+wchar_t Renderer::SQProgramBuilderXML2::s_characterData[0x200];

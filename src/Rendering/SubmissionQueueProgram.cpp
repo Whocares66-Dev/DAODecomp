@@ -399,3 +399,5 @@ void *__cdecl CreateAffinityDirective(int type, void *arg)
 }
 
 } // namespace Renderer
+
+unsigned Renderer::SubmissionQueueProgram::s_nextSerial;

@@ -7,7 +7,7 @@
 #include "Graphics.h"
 #include "Stub.h"
 
-extern int g_renderThreadId;
+int g_renderThreadId;
 
 extern int g_streamingThreadId;
 

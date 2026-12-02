@@ -90,3 +90,5 @@ void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void *registry)
     CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
     s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
 }
+
+int CCTriggerAudioMusicVolume::s_dataClass;

@@ -662,8 +662,8 @@ void CProjectile::ScatterMissAim()
 // FUNCTION: 0x007E79D0
 void CProjectile::StickInTarget(CCObject *hitObject)
 {
-    static const wchar_t *s_spawnHookNodeName = L"spawn";
-    static const wchar_t *s_impactHookNodeName = L"impact";
+    static const wchar_t *s_spawnHookNodeName = L"spawnhook";
+    static const wchar_t *s_impactHookNodeName = L"impacthook";
     __declspec(align(16)) struct
     {
         float x, y, z, w;

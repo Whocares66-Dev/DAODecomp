@@ -70,3 +70,5 @@ void CCTriggerAreaTransition::SaveToStruct(void *saveStruct)
     unsigned int v = this->loadScreenId;
     ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3eee, &v);
 }
+
+int CCTriggerAreaTransition::s_saveTemplate;

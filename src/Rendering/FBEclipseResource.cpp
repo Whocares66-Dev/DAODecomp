@@ -14,7 +14,7 @@ extern std::map<ECBase::ECString, int> s_sharedTargets;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern float g_sceneFocalPlane;
+float g_sceneFocalPlane = 1000.0f;
 
 // From src/Rendering/0x00457150_Renderer_FBEclipseResource_IsRegistered.cpp
 // FUNCTION: 0x00457150

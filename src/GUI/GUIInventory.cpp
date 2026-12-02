@@ -701,3 +701,5 @@ GUI::GUIInventory::GUIInventory()
     MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
     unk1F8 = 0;
 }
+
+bool GUI::GUIInventory::s_portraitRefreshEnabled;

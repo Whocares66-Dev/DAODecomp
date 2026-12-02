@@ -15,9 +15,9 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-extern int g_lastProjectedScreenX;
+int g_lastProjectedScreenX;
 
-extern int g_lastProjectedScreenY;
+int g_lastProjectedScreenY;
 
 namespace Graphics
 {

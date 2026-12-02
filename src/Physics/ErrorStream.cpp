@@ -1,7 +1,7 @@
 #include "Physics/ErrorStream.h"
 #include "ECBase/ECString.h"
 
-extern bool g_physicsReportErrors;
+bool g_physicsReportErrors = true;
 
 // FUNCTION: 0x00818870
 void Physics::ErrorStream::reportError(NxErrorCode code, const char *message, const char *file, int line)

@@ -446,3 +446,5 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
         }
     }
 }
+
+CAmbientDialogManager *CAmbientDialogManager::s_instance;

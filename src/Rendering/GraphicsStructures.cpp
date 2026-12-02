@@ -33,15 +33,15 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 
-extern int g_primitiveSegments;
-extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
-extern bool g_primitiveMaterialNoD, g_primitiveMaterialW;
+int g_primitiveSegments;
+Graphics::GraphicsDriver * g_primitiveGraphicsDriver;
+bool g_primitiveMaterialNoD;
+bool g_primitiveMaterialW;
 inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
 {
     return destination;
 }
 
-extern Math::VectorUA4f g_primitiveColor;
 
 extern float DAT_00BF8468[24];
 extern unsigned short DAT_00BF84C8[36];
@@ -51,19 +51,21 @@ template <>
 void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
 
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh;
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh;
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh;
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh;
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh;
-extern Graphics::RenderStream *g_primitiveSphereVertexBuffer;
-extern Graphics::RenderStream *g_primitiveBoxVertexBuffer;
-extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
-extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
+extern Math::VectorUA4f g_primitiveColor;
+
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh(0);
+Graphics::RenderStream * g_primitiveSphereVertexBuffer;
+Graphics::RenderStream * g_primitiveBoxVertexBuffer;
+Graphics::RenderStream * g_primitiveSphereIndexBuffer;
+Graphics::RenderStream * g_primitiveBoxIndexBuffer;
 extern int DAT_00c31aa8;
 
-extern bool g_primitiveMaterialText;
-extern float g_primitiveAlpha;
+bool g_primitiveMaterialText;
+float g_primitiveAlpha;
 
 template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
 template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
@@ -152,8 +154,8 @@ static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapeProto
 
 namespace GraphicsStructures
 {
-extern int s_primitiveTopologies[];
-extern float s_primitivePointSize;
+int s_primitiveTopologies[7] = {0, 1, 2, 3, 4, 4, 5};
+float s_primitivePointSize = 100.0f;
 } // namespace GraphicsStructures
 // the vector's first element or 0, with the checked iterator's tests inline
 // (the exe's code)
@@ -1369,7 +1371,9 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 #include "Resources.h"
 #include "ECResMan.h"
 
-extern ECBase::ECString DAT_00C31D8C, g_xmlExtension, g_emptyString;
+extern ECBase::ECString DAT_00C31D8C;
+extern ECBase::ECString g_xmlExtension;
+extern ECBase::ECString g_emptyString;
 extern int DAT_00AF046C;
 
 __forceinline Resources::~Resources()

@@ -781,3 +781,5 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     physicsCloth->nxCloth->wakeUp(DAT_00AF9B28);
     simulationResultsPending = true;
 }
+
+float GraphicsStructures::ObjectNodeCloth::s_updateDistanceSq = 10000.0f;

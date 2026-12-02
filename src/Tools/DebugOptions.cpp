@@ -123,3 +123,5 @@ float *DebugOptions::GetSliderRange(void *name)
     return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
                                           .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
 }
+
+ECBase::ECString DebugOptions::s_iniSectionName("DebugOptions");

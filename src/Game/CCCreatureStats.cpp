@@ -2190,3 +2190,6 @@ void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool app
         }
     }
 }
+
+unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
+unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};

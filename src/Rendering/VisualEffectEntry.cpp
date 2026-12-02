@@ -5,7 +5,7 @@
 
 extern CRules *g_rules;
 
-extern ECBase::ECString g_emptyWString;
+ECBase::ECString g_emptyWString;
 
 // From src/Rendering/0x007E9E00_VisualEffectCache_VisualEffectEntry_Load.cpp
 // FUNCTION: 0x007E9E00

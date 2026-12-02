@@ -123,7 +123,7 @@ class EngineStructure
 
 void ForScript_PreloadCharGen();
 
-extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
+Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
 class WorldTimer
 {

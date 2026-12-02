@@ -23,9 +23,9 @@
 #include <math.h>
 #include <string.h>
 
-extern Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
+Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 extern int g_graphicsDetailLevel;
-extern bool g_shadowPartitionActive;
+bool g_shadowPartitionActive;
 extern float g_shadowRangeOverrideSq;
 extern Math::Matrix4x4f DAT_00c1e790;
 extern float DAT_00c1e7cc;
@@ -50,32 +50,32 @@ void *CreateFrameBufferResource(const wchar_t *name, int kind);
 namespace ShadowMaps
 {
 
-extern unsigned int s_flags;
-extern int s_nearPartitionIndex;
-extern int s_farPartitionIndex;
-extern int s_currentPartitionIndex;
-extern unsigned int s_frameStamp;
-extern int s_partitionCount;
-extern int s_activePartitionCount;
-extern int s_detailLevel;
-extern int s_mapSize;
+unsigned int s_flags;
+int s_nearPartitionIndex = -1;
+int s_farPartitionIndex = -1;
+int s_currentPartitionIndex = -1;
+unsigned int s_frameStamp;
+int s_partitionCount;
+int s_activePartitionCount;
+int s_detailLevel = 2;
+int s_mapSize = 512;
 extern int s_mapFormat;
-extern int s_mapFormatCopy;
-extern unsigned int s_partitionMask;
-extern float s_cameraNear;
-extern float s_cameraFar;
-extern float s_unusedArgument;
-extern float s_farReachSquared;
-extern float s_overrideReach;
-extern float s_reachWhenOverridden;
-extern float s_splitBlendReach;
-extern Math::Vector4f s_lightDirection;
+int s_mapFormatCopy = 9;
+unsigned int s_partitionMask;
+float s_cameraNear = 0.01f;
+float s_cameraFar = 10000.0f;
+float s_unusedArgument = 1.0f;
+float s_farReachSquared = 900.0f;
+float s_overrideReach = 15.0f;
+float s_reachWhenOverridden = 15.0f;
+float s_splitBlendReach = 20.0f;
+Math::Vector4f s_lightDirection;
 extern Math::Matrix4x4f s_lightViewMatrix;
-extern Math::Matrix4x4f s_shaderBuffer;
-extern ICameraInternal *s_camera;
-extern Partition *s_partitions;
-extern PartitionDescription *s_partitionDescriptions;
-extern FrameBufferEffect *s_effect;
+Math::Matrix4x4f s_shaderBuffer;
+ICameraInternal *s_camera;
+Partition *s_partitions;
+PartitionDescription *s_partitionDescriptions;
+FrameBufferEffect *s_effect;
 extern FBRenderTargetResource *s_temporaryTarget;
 
 // StopPartition passes the active partition in ECX. The target binding itself

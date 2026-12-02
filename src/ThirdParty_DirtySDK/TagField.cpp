@@ -8,7 +8,7 @@ extern unsigned char DAT_00AE5C50[];
 
 extern unsigned char DAT_00ADFF52[];
 
-extern int g_tagFieldSeparatorEnabled;
+int g_tagFieldSeparatorEnabled = 1;
 
 extern unsigned char DAT_00AE5B50[];
 
@@ -16,7 +16,7 @@ extern unsigned char DAT_00AE5A40[], DAT_00AE5B40[];
 
 extern unsigned char DAT_00AE5B40[];
 
-extern char g_tagFieldSeparator;
+char g_tagFieldSeparator = '\n';
 
 __forceinline int DecodedLength(unsigned char *value, unsigned char delim, int count)
 {

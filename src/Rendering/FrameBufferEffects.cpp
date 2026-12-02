@@ -760,3 +760,16 @@ Multithreading::SynchSafePointer<int> &GetSharedTarget(const ECBase::ECString &n
 }
 
 } // namespace Renderer
+
+unsigned char Renderer::g_effectPassFlag = 1;
+Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
+void *Renderer::FrameBufferEffects::s_fullScreenQuad;
+unsigned char Renderer::FrameBufferEffects::s_started;
+void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
+Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
+ECBase::ECDynArray<unsigned int> *Renderer::s_pendingFBEffectRequests;
+
+Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);
+Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
+ECBase::ECDynArray<void *> g_autoClearResources(0);
+

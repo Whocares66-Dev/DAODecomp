@@ -80,3 +80,5 @@ bool Multithreading::TaskPriorityMap::Remove(Task *&task)
     }
     return false;
 }
+
+Multithreading::Task *Multithreading::TaskPriorityMap::s_nullTask;

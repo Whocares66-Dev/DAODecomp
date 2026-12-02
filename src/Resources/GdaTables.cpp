@@ -9,7 +9,7 @@
 #include "StringMap.h"
 
 extern CRules *g_rules;
-extern unsigned char g_animNamesLoaded;
+unsigned char g_animNamesLoaded;
 extern ECBase::ECString g_emptyString;
 extern const wchar_t DAT_00adee0c[];
 

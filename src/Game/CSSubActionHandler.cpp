@@ -4668,3 +4668,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
 
     return -1;
 }
+
+float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
+float CSSubActionHandler::s_flyMaxDistance = 30.0f;
+int CSSubActionHandler::s_standingLimitMs = 1000;

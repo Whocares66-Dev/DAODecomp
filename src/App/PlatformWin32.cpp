@@ -20,20 +20,20 @@
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern Eclipse::PlatformWin32 *g_platform;
-extern Eclipse::SplashScreen g_splashScreen;
+Eclipse::SplashScreen g_splashScreen;
 
 namespace Eclipse
 {
-extern HWND g_splashOwner;
-extern void *g_splashPixels;
-extern void *g_splashDibBits;
-extern HDC g_splashWindowDC;
-extern HDC g_splashMemoryDC;
-extern HBITMAP g_splashDibSection;
+HWND g_splashOwner;
+void *g_splashPixels;
+void *g_splashDibBits;
+HDC g_splashWindowDC;
+HDC g_splashMemoryDC;
+HBITMAP g_splashDibSection;
 extern int g_splashWidth;
 extern int g_splashHeight;
-extern int g_splashWindowX;
-extern int g_splashWindowY;
+int g_splashWindowX;
+int g_splashWindowY;
 } // namespace Eclipse
 
 // The ISceneInstance::umbraScene member is at +0xD4. Its header defines a

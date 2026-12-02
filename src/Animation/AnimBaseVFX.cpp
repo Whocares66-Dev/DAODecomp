@@ -1,7 +1,7 @@
 #include "AnimBaseVFX.h"
 #include "AnimModelLods.h"
 
-extern unsigned char g_vfxModelLoadInProgress;
+unsigned char g_vfxModelLoadInProgress;
 
 // From src/Animation/0x00A67830_AnimBaseVFX_AnimBaseVFX.cpp
 // FUNCTION: 0x00A67830

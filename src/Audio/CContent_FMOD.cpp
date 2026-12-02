@@ -14,7 +14,7 @@ bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int ms);
 void __cdecl operator delete(void *) throw();
 
 extern FMOD::EventSystem *g_fmodEventSystem;
-extern unsigned char g_fmodUp;
+unsigned char g_fmodUp;
 
 inline bool FmodReady()
 {

@@ -1100,3 +1100,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
     }
 }
 } // namespace Console
+
+float Console::Console::s_lineDuration = 10.0f;
+
+ECBase::ECString Console::Console::s_result;

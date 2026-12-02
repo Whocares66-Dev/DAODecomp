@@ -1986,3 +1986,8 @@ void SaveGame::RecordStorySoFarLevelUp()
         }
     }
 }
+
+void *SaveGame::s_areaTemplate;
+int CCTrigger::s_saveTemplate;
+int CreaturePropertySimple::s_saveTemplate;
+int CreaturePropertyDepletable::s_saveTemplate;

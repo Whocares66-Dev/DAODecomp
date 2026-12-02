@@ -35,7 +35,7 @@ unsigned int GetVertexElementTypeSize(int type);
 
 namespace GraphicsStructures
 {
-extern unsigned ParticleRandomSeedSpawn;
+unsigned ParticleRandomSeedSpawn;
 }
 
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
@@ -899,3 +899,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
     }
 }
+
+const float g_particleSubstepSeconds = 0.0666f;
+const double g_particleSubstepDivisor = 0.0666f;
