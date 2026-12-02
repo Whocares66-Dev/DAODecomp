@@ -22,10 +22,8 @@ __forceinline Math::VectorUA4f::VectorUA4f()
 {
 }
 template <> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas &);
-// The map at +0x5C as ReadModelPlacement indexes it (0x00A299B0: wstring keys,
-// values at node+0x24, unaligned).
-typedef stdext::hash_map<ECBase::ECString, Math::VectorUA4f> PlacementColors;
-template <> Math::VectorUA4f &PlacementColors::operator[](const ECBase::ECString &);
+// out of line (0x00A299B0)
+template <> Math::VectorUA4f &EC::ModelPlacementOverrides::ParametersMap::operator[](const ECBase::ECString &);
 #define unkC4 objectParams.name.size()
 #define unkCC objectParams.name2
 #define unkE8 objectParams.unk38
@@ -256,8 +254,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                 Aligned4 value;
                 elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
                 Math::VectorUA4f src((const void *)&value);
-                reinterpret_cast<PlacementColors &>(rec->overrides)[key].Math::VectorUA4f::VectorUA4f(
-                    (const void *)&src);
+                rec->overrides.parameters[key].Math::VectorUA4f::VectorUA4f((const void *)&src);
             }
             ++i;
         } while (i < count);
