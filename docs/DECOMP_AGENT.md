@@ -16,7 +16,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
    - **NO** sensitive/copyrighted literals (never embed DLC Blowfish keys or PII).
 
 2. **Read-Only ThirdParty Reference Libraries (NEVER Copy Wholesale)**:
-   - For **Scaleform** functions (`ThirdParty:Scaleform`, `GFx*`, `GAS*`, `G*`), you may consult `C:\Modding\scaleform-gfx-v2.1.57` (read-only) to understand class layouts, enum names, method names, and control-flow idioms. **NEVER copy source files wholesale** — write clean decompilation guided strictly by the `DAOrigins.exe` disassembly.
+   - For **Scaleform** functions (`ThirdParty:Scaleform`, `GFx*`, `GAS*`, `G*`), you may consult a read-only Scaleform reference source if your brief gives its location, to understand class layouts, enum names, method names, and control-flow idioms. **NEVER copy source files wholesale** — write clean decompilation guided strictly by the `DAOrigins.exe` disassembly.
    - For **DirtySDK** functions (`ThirdParty:DirtySDK`), you may consult `C:\Modding\DirtySDK` (read-only) for struct layouts and idioms. **NEVER copy source files wholesale**.
 
 3. **Strict Scope / Parallel Safety**:
@@ -124,7 +124,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      ```
      python tools/accept.py scratch/0x<ADDR>/candidate.cpp --model "<your model name>" --checks <N> --notes "<one line: what made it match>"
      ```
-     - If unnamed (`FUN_<ADDR>`) and the exe gives concrete evidence for its real name (string log, RTTI + vftable slot, Scaleform 2.1.57 exact match), append: `PROPOSE: 0x<ADDR> <Class::Method> | <evidence>`.
+     - If unnamed (`FUN_<ADDR>`) and the exe gives concrete evidence for its real name (string log, RTTI + vftable slot, exact Scaleform reference match), append: `PROPOSE: 0x<ADDR> <Class::Method> | <evidence>`.
    - **On Give-Up**:
      ```
      python tools/accept.py scratch/0x<ADDR>/candidate.cpp --giveup --model "<your model name>" --checks <N> --notes "<score, differing offsets, ideas tried and results, root hypothesis>"

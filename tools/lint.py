@@ -6,6 +6,9 @@ Checks:
   2. Crutches & hacks: no #include "../src/...", no __declspec(naked), no hardcoded exe address casts.
   3. Stand-in hygiene: consolidated class/module .cpp files and include/ headers must stay clean;
      tracks legacy stand-in count in unconsolidated 0x*.cpp files.
+  3b. Marker registries (tools/nonmatching.py), hard violations: every `// NONMATCHING:` marker has its row in
+     dev/nonmatching.tsv (same diff_bytes, its file in the row's file column) and every row a marker; every
+     `// HACK(0x<ADDR>)` address in src/ or include/ has its row in dev/hack-matches.tsv and every row a marker.
   4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.
   5. Project status (--status): unit counts, worklist progress, and latest plain link metrics.
 
@@ -28,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import workgraph  # noqa: E402
+import nonmatching  # noqa: E402
 
 _HOME_USER = os.path.basename(os.path.expanduser("~"))
 
@@ -64,6 +68,8 @@ def run_lint(strict=False):
     legacy_ox_standins = 0
     total_cpp = 0
     total_ox = 0
+    nm_marks = {}   # address -> (file, line, diff_bytes)
+    hack_marks = {}  # address -> first file:line
 
     for p in iter_code_files():
         rel = p.relative_to(ROOT).as_posix()
@@ -74,6 +80,16 @@ def run_lint(strict=False):
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: {label}: {m.group(0)}")
+
+        marks, probs = nonmatching.markers(text)
+        hard_errors += [f"{rel}:{x[len('line '):]}" for x in probs]
+        for addr, (line_no, n, _why) in marks.items():
+            if addr in nm_marks:
+                hard_errors.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} is also marked in {nm_marks[addr][0]}")
+            else:
+                nm_marks[addr] = (rel, line_no, n)
+        for addr, line_no in nonmatching.hack_markers(text).items():
+            hack_marks.setdefault(addr, f"{rel}:{line_no}")
 
         is_upstream_sdk = rel.startswith(("include/EASTL/", "include/EABase/"))
 
@@ -100,6 +116,8 @@ def run_lint(strict=False):
                 if workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)):
                     header_standins.append(rel)
 
+    hard_errors += registry_violations(nm_marks, hack_marks)
+
     print(f"Scanned {total_cpp:,} .cpp ({total_cpp - total_ox:,} consolidated, {total_ox:,} 0x*.cpp)")
     print(f"  Hard violations (secrets/hacks/naked/cross-src): {len(hard_errors)}")
     for e in hard_errors[:30]:
@@ -111,12 +129,47 @@ def run_lint(strict=False):
         print(f"    ... +{len(consolidated_standins) - 15} more")
     print(f"  Headers with stand-ins:           {len(header_standins)}")
     print(f"  Legacy 0x*.cpp with stand-ins:    {legacy_ox_standins}")
+    print(f"  NONMATCHING: {len(nm_marks)} marked, {len(nonmatching.registry()[0])} registered | "
+          f"HACK: {len(hack_marks)} addresses marked, {len(nonmatching.hack_registry()[0])} registered")
 
     if hard_errors:
         return 1
     if strict and (consolidated_standins or header_standins):
         return 1
     return 0
+
+
+def registry_violations(nm_marks, hack_marks):
+    """NONMATCHING markers vs dev/nonmatching.tsv and HACK markers vs dev/hack-matches.tsv, both ways."""
+    out = []
+    rows, probs = nonmatching.registry()
+    reg = nonmatching.registry_path()
+    reg_name = reg.relative_to(ROOT).as_posix() if ROOT in reg.parents else str(reg)
+    out += probs
+    for addr, (rel, line_no, n) in sorted(nm_marks.items()):
+        r = rows.get(addr)
+        if r is None:
+            out.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} has no row in {reg_name}")
+            continue
+        if r.get("diff_bytes") != str(n):
+            out.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} says {n} bytes differ, {reg_name} says "
+                       f"{r.get('diff_bytes')}")
+        if rel not in [f.strip() for f in r.get("file", "").split(",")]:
+            out.append(f"{reg_name}:{r['line']}: 0x{addr:08X} names file {r.get('file')!r}, its marker is in {rel}")
+    for addr, r in sorted(rows.items()):
+        if addr not in nm_marks:
+            out.append(f"{reg_name}:{r['line']}: 0x{addr:08X} has no NONMATCHING marker in src/")
+    hrows, hprobs = nonmatching.hack_registry()
+    hreg = nonmatching.hack_registry_path()
+    hreg_name = hreg.relative_to(ROOT).as_posix() if ROOT in hreg.parents else str(hreg)
+    out += hprobs
+    for addr, where in sorted(hack_marks.items()):
+        if addr not in hrows:
+            out.append(f"{where}: HACK(0x{addr:08X}) has no row in {hreg_name}")
+    for addr, r in sorted(hrows.items()):
+        if addr not in hack_marks:
+            out.append(f"{hreg_name}:{r['line']}: 0x{addr:08X} has no HACK(0x{addr:08X}) marker in src/ or include/")
+    return out
 
 
 def run_status():
@@ -140,10 +193,12 @@ def run_status():
         s = json.loads(summ.read_text(encoding="utf-8"))
         c = s.get("compare") or {}
         ident = c.get("identical", 0)
+        equiv = c.get("equivalent", 0)  # NONMATCHING functions (tools/nonmatching.py)
         diff = c.get("differs", 0)
-        tot = ident + diff
+        tot = ident + equiv + diff
         pct = (100.0 * ident / tot) if tot else 0.0
-        print(f"plain link: {s.get('objects', 0):,} objs | {ident:,}/{tot:,} byte-identical ({pct:.2f}%) | "
+        print(f"plain link: {s.get('objects', 0):,} objs | {ident:,}/{tot:,} byte-identical ({pct:.2f}%), "
+              f"{equiv:,} NONMATCHING | "
               f"unresolved={s.get('unresolved_symbols', '?')} | dups={s.get('duplicate_symbols', '?')}")
     return 0
 
@@ -242,7 +297,10 @@ def run_format(target_str, check_only=False):
             print(f"ABORTED format on {p.name}: formatted copy failed to compile", file=sys.stderr)
             return 1
         rows = res if isinstance(res, list) else res.get("results", [])
-        if not rows or not all(x.get("byte_diffs", 1) == 0 for x in rows):
+        # a NONMATCHING function keeps exactly the byte count its marker records
+        marks = nonmatching.markers(formatted)[0]
+        want = lambda x: (marks.get(int(x["address"], 16), (0, -1))[1] if x.get("nonmatching") else 0)  # noqa: E731
+        if not rows or not all(x.get("byte_diffs", 1) == want(x) for x in rows):
             print(f"ABORTED format on {p.name}: byte diff detected after formatting!", file=sys.stderr)
             return 1
     p.write_text(formatted, encoding="utf-8")

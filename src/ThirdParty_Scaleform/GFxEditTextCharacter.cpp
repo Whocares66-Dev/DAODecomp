@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // GFxEditTextCharacter: the dynamic/input text field character (Scaleform
-// GFx 2.1), exe 0x00920760..0x0092E340.
+// GFx), exe 0x00920760..0x0092E340.
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxEditTextCharacter.h"

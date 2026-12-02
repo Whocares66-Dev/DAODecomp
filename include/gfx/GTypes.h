@@ -5,7 +5,7 @@
 #define GFC_FX_MINOR_VERSION 1
 #define GFC_FX_BUILD_VERSION 57
 
-#define GFC_FX_VERSION_STRING "2.1.57"
+#define GFC_FX_VERSION_STRING "2.2.61"
 
 #if (defined(__APPLE__) && (defined(__GNUC__) || defined(__xlC__) || defined(__xlc__))) || defined(__MACOS__)
 #define GFC_OS_DARWIN

@@ -15,6 +15,9 @@
 Both links run with /FORCE:MULTIPLE /FORCE:UNRESOLVED (measurement: a missing callee stays opaque to the code
 generator, as a DLL import is). Then every annotated function is found in the map and compared with the exe
 instruction by instruction, absolute addresses and outside call targets masked (tools/link/linklib.py Comparer).
+Status counts are {'identical', 'equivalent', 'differs', ...}: 'equivalent' is a NONMATCHING function (marked in its
+source and registered in dev/nonmatching.tsv, tools/nonmatching.py) whose bytes differ, so 'differs' counts only
+unexpected differences.
 
   report  both modes side by side: identical in plain, in ltcg, both, neither; the functions the per-file check sets
           aside (bytes differ) that the whole-program build makes identical.
@@ -33,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import linklib as L  # noqa: E402
+import nonmatching  # noqa: E402  (tools/, on the path through linklib)
 
 BASE_FLAGS = ['/SUBSYSTEM:WINDOWS', '/MACHINE:X86', '/FORCE:MULTIPLE', '/FORCE:UNRESOLVED', '/NODEFAULTLIB:libc',
               '/NODEFAULTLIB:msvcrt', '/NODEFAULTLIB:lgLcd.lib', '/IGNORE:4088']
@@ -143,11 +147,18 @@ def library_gaps(log, all_def, libsyms, own_addr, linked_defs):
     return absolute, alternates
 
 
+def tally(rows):
+    """Status counts; identical, equivalent (NONMATCHING) and differs always present."""
+    c = Counter(v['status'] for v in rows)
+    return dict({k: c.pop(k, 0) for k in ('identical', 'equivalent', 'differs')}, **c)
+
+
 def compare_all(mode_dir, funcs, name_of):
     image, mapfile = mode_dir / 'measure.exe', mode_dir / 'measure.map'
     if not image.exists():
         raise SystemExit('the link wrote no image: see %s' % (mode_dir / 'link.log'))
     cmp = L.Comparer(image, mapfile)
+    equivalent = nonmatching.equivalent()  # address -> the src file marking it NONMATCHING
     out = {}
     for src, addr, sym, r in funcs:
         # a per-file MATCH proved its own size (Ghidra's extent can stop short); otherwise the exe's extent
@@ -157,6 +168,8 @@ def compare_all(mode_dir, funcs, name_of):
             status, detail = 'absent', 'no size'
         else:
             status, detail = cmp.compare(name_of(sym, addr), addr, size)
+            if status == 'differs' and equivalent.get(addr) == src:
+                status = 'equivalent'  # a known, registered difference (detail keeps where)
         out['0x%08X' % addr] = dict(file=src, symbol=sym, status=status, detail=detail,
                                     per_file=('MATCH' if r.get('match') else 'bytes' if r.get('byte_diffs') else 'name'))
     (mode_dir / 'compare.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
@@ -300,7 +313,7 @@ def plain_mode(a):
                    seconds_link=round(time.time() - t0))
     print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
     res = compare_all(outdir, funcs, lambda sym, addr: ('__dao_%08X' % addr, sym))
-    summary['compare'] = dict(Counter(v['status'] for v in res.values()))
+    summary['compare'] = tally(res.values())
     summary['seconds'] = round(time.time() - t0)
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
     print('[plain] compared: %s (%d s)' % (summary['compare'], summary['seconds']))
@@ -452,12 +465,12 @@ def ltcg_mode(a):
         if by_sym[v['symbol']] > 1 and v['status'] != 'absent':
             v['status'], v['detail'] = 'duplicate', 'the symbol is annotated in %d units' % by_sym[v['symbol']]
     (outdir / 'compare.json').write_text(json.dumps(res, indent=0), encoding='utf-8')
-    summary['compare'] = dict(Counter(v['status'] for v in res.values()))
+    summary['compare'] = tally(res.values())
     gl_rows = {k: v for k, v in res.items() if v['file'] not in plain_units}
-    summary['compare_gl'] = dict(Counter(v['status'] for v in gl_rows.values()))
-    summary['compare_gl_visible'] = dict(Counter(v['status'] for k, v in gl_rows.items() if int(k, 16) in visible))
-    summary['compare_gl_internal'] = dict(Counter(v['status'] for k, v in gl_rows.items() if int(k, 16) not in visible))
-    summary['compare_prebuilt'] = dict(Counter(v['status'] for v in res.values() if v['file'] in plain_units))
+    summary['compare_gl'] = tally(gl_rows.values())
+    summary['compare_gl_visible'] = tally(v for k, v in gl_rows.items() if int(k, 16) in visible)
+    summary['compare_gl_internal'] = tally(v for k, v in gl_rows.items() if int(k, 16) not in visible)
+    summary['compare_prebuilt'] = tally(v for v in res.values() if v['file'] in plain_units)
     summary['seconds'] = round(time.time() - t0)
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
     print('[ltcg] compared: %s (%d s)' % (summary['compare'], summary['seconds']))
@@ -495,14 +508,14 @@ def report(a):
                                   plain=P.get(k, {}).get('status'), ltcg=G.get(k, {}).get('status'),
                                   ltcg_detail=G.get(k, {}).get('detail'), note=ltcg_note(row['file']),
                                   ltcg_all=modes.get('ltcg-all', {}).get(k, {}).get('status')))
-    out = dict(functions=len(keys), per_file=dict(per_file), plain=dict(Counter(v['status'] for v in P.values())),
-               ltcg=dict(Counter(v['status'] for v in G.values())), identical=dict(table),
+    out = dict(functions=len(keys), per_file=dict(per_file), plain=tally(P.values()),
+               ltcg=tally(G.values()), identical=dict(table),
                set_aside=dict(total=len(set_aside),
                               identical_in_ltcg=sum(1 for x in set_aside if x['ltcg'] == 'identical'),
                               identical_in_ltcg_all=sum(1 for x in set_aside if x['ltcg_all'] == 'identical')),
                set_aside_rows=set_aside)
     if 'ltcg-all' in modes:
-        out['ltcg_all'] = dict(Counter(v['status'] for v in modes['ltcg-all'].values()))
+        out['ltcg_all'] = tally(modes['ltcg-all'].values())
     (L.LINK / 'report.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
     print(json.dumps({k: v for k, v in out.items() if k != 'set_aside_rows'}, indent=1))
     print('set-aside functions (the per-file check finds their bytes differ, or the source notes LTCG):')

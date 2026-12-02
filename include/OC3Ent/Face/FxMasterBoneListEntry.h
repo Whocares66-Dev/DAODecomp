@@ -21,9 +21,9 @@ struct FxMasterBonePose
     {
     }
 
-    __forceinline FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const float *translation,
-                                   const float *rotation, const float *scale)
-        : index(nodeIndex), bone(name, translation, rotation, scale)
+    __forceinline FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const FxVec3 &position,
+                                   const FxQuat &rotation, const FxVec3 &scale)
+        : index(nodeIndex), bone(name, position, rotation, scale)
     {
     }
 
@@ -104,21 +104,6 @@ template <> __forceinline FxArray<FxMasterBonePose>::~FxArray()
 void FUN_00A186E0(FxMasterBonePose *storage);
 void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePose *source);
 
-struct FxMasterBoneRotation
-{
-    float w, x, y, z;
-    __forceinline FxMasterBoneRotation() : w(1), x(0), y(0), z(0)
-    {
-    }
-    __forceinline FxMasterBoneRotation(float w, float x, float y, float z) : w(w), x(x), y(y), z(z)
-    {
-    }
-    static __forceinline FxMasterBoneRotation Inverse(const float *q)
-    {
-        return FxMasterBoneRotation(q[0], -q[1], -q[2], -q[3]);
-    }
-};
-
 struct FxMasterBoneListEntry
 {
     ~FxMasterBoneListEntry();                                  // 0x00A18E00
@@ -129,7 +114,7 @@ struct FxMasterBoneListEntry
                       FxCompiledFaceGraph *compiled); // 0x00A18F60
 
     FxBone bone;
-    FxMasterBoneRotation inverseRotation;
+    FxQuat inverseRotation; // conjugate of bone.rotation
     unsigned int index;
     float defaultWeight;
     float weight;

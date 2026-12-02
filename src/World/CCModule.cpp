@@ -1317,6 +1317,158 @@ int CCModule::Load()
     return 0;
 }
 
+__forceinline CCModule::AreaListEntry::AreaListEntry() : WStringMap<int>(0)
+{
+}
+
+__forceinline unsigned int Gff4::ListReader::GetCount()
+{
+    return first ? *first : 0;
+}
+
+static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+{
+    return *reinterpret_cast<const int *>(reader.dataPtr + field.unk08);
+}
+
+static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
+{
+    Gff4::ListReader out;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
+    int offset;
+    if (field && (offset = ListOffset(reader, *field)) != -1)
+    {
+        unsigned int type = static_cast<unsigned short>(field->typeWord);
+        Gff4::ImageHeader *header = reader.image;
+        unsigned int size = reader.imageSize;
+        // HACK(0x006048B0): the sum is a named local stored after the phantom compare below, so it is a colouring
+        // candidate written in this block (it ends CON(-1)'s split region here; CON(-1) is esi as in the exe).
+        char *list = reinterpret_cast<char *>(header) + header->dataBase + offset; // HACK(0x006048B0): named sum
+        out.imageSize = size;
+        // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
+        // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
+        // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
+        if (static_cast<unsigned int>(offset) == type) // HACK(0x006048B0): phantom compare
+        {
+            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.elementType = type;
+        }
+        else // HACK(0x006048B0): identical arm, merged after colouring
+        {
+            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.elementType = type;
+        }
+        out.base = list;
+    }
+    else
+    {
+        out.listAddress = 0;
+        out.imageAddress = 0;
+        out.imageSize = 0;
+        out.elementType = ~0u;
+    }
+    return out;
+}
+
+static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
+{
+    Gff4::ListReader result;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
+    int offset;
+    if (field && (offset = ListOffset(reader, *field)) != -1)
+    {
+        unsigned int type = static_cast<unsigned short>(field->typeWord);
+        Gff4::ImageHeader *header = reader.image;
+        unsigned int size = reader.imageSize;
+        result.base = reinterpret_cast<char *>(header) + header->dataBase + offset;
+        result.imageAddress = reinterpret_cast<unsigned int>(header);
+        result.imageSize = size;
+        result.elementType = type;
+    }
+    else
+    {
+        result.first = 0;
+        result.imageAddress = 0;
+        result.imageSize = 0;
+        result.elementType = ~0u;
+    }
+    return result;
+}
+
+// NONMATCHING: 31 bytes differ; register choice and store order in the inlined ReadAreaList found arm (header/sum/size in esi/eax/edi, exe eax/esi/eax) and four scratch-register picks after it
+// FUNCTION: 0x006048B0
+void CCModule::ReadCifAreaLists()
+{
+    for (unsigned int i = 0; i < cifs.size(); ++i)
+    {
+        Gff4::ImageView image(cifs[i].Data(), cifs[i].Size());
+        if (!image.IsValid())
+            continue;
+        Gff4::StructReader root = image.GetRootStructReader();
+        CResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
+        if (eventScript.IsNotEmpty())
+        {
+            ECBase::ECString name;
+            static_cast<ResRef *>(eventScript)->ToString(&name);
+            extraEventScriptNames.push_back(name);
+        }
+        CResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
+        if (clientScript.IsNotEmpty())
+        {
+            ECBase::ECString name;
+            static_cast<ResRef *>(clientScript)->ToString(&name);
+            unk278.push_back(name);
+        }
+        Gff4::StructReader area =
+            root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
+        unk32C.push_back(ReadAreaList(area));
+        unsigned int listIndex = unk32C.size() - 1;
+        unsigned int count = unk32C[listIndex].GetCount();
+        AreaListEntry areaMapEntry;
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            Gff4::StructReader item = unk32C[listIndex].GetStructElement(j);
+            if (item.dataPtr)
+            {
+                Gff4::ListReader names = ReadAreaNames(item);
+                // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
+                for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
+                {
+                    if (!(k < names.GetCount()))
+                    {
+                        // HACK(0x006048B0): repeated loop test, never true. It reaches register allocation and is
+                        // deleted afterwards (emits nothing). The 64-bit divide-with-remainder helper returns its
+                        // remainder in ebx:ecx, so the byte-sized EH-state constants 3/7 start with an empty
+                        // register set and are split into block pieces before colouring (mov ebx,3 / mov bl,7,
+                        // listIndex spilled to [esp+0x40] and kept in ebx, ebp = this), as in the exe. The goto
+                        // leaves the j loop so listIndex needs no reload here (its spill slot keeps 2 references).
+                        if (k < names.GetCount()) // HACK(0x006048B0): dead block, see above
+                        {
+                            unsigned __int64 *p = reinterpret_cast<unsigned __int64 *>( // HACK(0x006048B0): dead block
+                                &ECBase::ECDynArray<Gff4::ListReader>::s_default);
+                            unsigned __int64 a = p[0], b = p[1]; // HACK(0x006048B0): dead block
+                            p[2] = a / b;                        // HACK(0x006048B0): dead block
+                            p[3] = a % b;                        // HACK(0x006048B0): dead block
+                            // HACK(0x006048B0): two extra reads of names give it 12 pack-time references (more
+                            // than the 11 of the ListReader temporary), so names is packed at [esp+0x20] and the
+                            // temporary at [esp+0x30], as in the exe.
+                            p[4] = names.imageSize;   // HACK(0x006048B0): dead block, names references
+                            p[5] = names.elementType; // HACK(0x006048B0): dead block, names references
+                            goto listsDone;                      // HACK(0x006048B0): dead block
+                        }
+                        break;
+                    }
+                    Gff4::StructReader entry = names.GetStructElement(k);
+                    if (entry.dataPtr)
+                        areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()), j);
+                }
+            }
+        }
+    listsDone: // HACK(0x006048B0): target of the dead block's goto
+        addInAreaMaps.push_back(areaMapEntry);
+    }
+}
+
 static __forceinline Gff4::Field *CampaignFieldById(Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::TemplateView view;

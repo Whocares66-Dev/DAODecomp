@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """List functions to decompile next: engine and library code (not compiler-generated, not a library's own object code),
 not yet matched, not claimed, easiest first. Unnamed library functions come as FUN_<addr>: the agent proposes a name.
+A NONMATCHING function (unmatched but logically equivalent, tools/nonmatching.py) keeps its annotation: decompiled.
 
 usage: python tools/next.py [--n 20] [--min 8] [--max 200] [--subsystem Core] [--claim AGENT]
        python tools/next.py --release 0x00401030
@@ -17,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+import nonmatching  # noqa: E402
 
 CLAIMS = daodb.REPO / 'build' / 'claims'
 FAILED = daodb.REPO / 'build' / 'attempts.jsonl'
@@ -290,7 +292,7 @@ def main():
         return 1
     for cost, addr, size, sub, name in rows[:a.n]:
         print('0x%08X %5d %-12s %s' % (addr, size, sub, name))
-    print('(%d candidates)' % len(rows))
+    print('(%d candidates; %d NONMATCHING functions count as decompiled)' % (len(rows), len(nonmatching.equivalent())))
     return 0
 
 

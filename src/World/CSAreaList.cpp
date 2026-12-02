@@ -12,6 +12,12 @@
 #include "ECResMan/ResMan.h"
 #include <string.h>
 
+// The generic ECDynArray<T>::s_default definition instantiates ECDynArray<ECBase::ECString>::s_default for the program.
+namespace ECBase
+{
+template <class T> T ECDynArray<T>::s_default;
+} // namespace ECBase
+
 // Keep the engine string vector destructor as an out-of-line call.
 template <> std::vector<ECBase::ECString>::~vector();
 

@@ -1,6 +1,7 @@
 """Write dev/worklist.tsv, the checklist of every function this project has to write source for, one row each:
 address, name, where its source goes, decompiled (yes; stand-ins = matched but on its own copies of classes, still to
-move onto the real headers; no). tools/next.py offers the rows with where = cpp that are not
+move onto the real headers; no). A NONMATCHING function (unmatched but logically equivalent, tools/nonmatching.py) is
+decompiled (yes), counted apart in the summary line. tools/next.py offers the rows with where = cpp that are not
 decompiled.
 where:
   cpp     a function of its own in a src/ file: what agents decompile
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import daodb  # noqa: E402
 import next as N  # noqa: E402
+import nonmatching  # noqa: E402
 
 TRIAGE = Path(r'C:\project\DAODecomp\build\triage')
 # decompiled = matched in a src/ file that defines no class of its own (AGENTS.md: headers, never stand-ins); a
@@ -68,6 +70,8 @@ with open(out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('0x%08X\t%s\t%s\t%s\n' % (addr, name, w, d))
 left = sum(v for (w, d), v in counts.items() if d != 'yes')
 st = sum(v for (w, d), v in counts.items() if d == 'stand-ins')
-print('%d functions; not decompiled yet: %d (matched on stand-ins %d; not matched %d: cpp %d, header %d, rename %d) -> %s' % (
-    len(rows), left, st, left - st, counts.get(('cpp', 'no'), 0), counts.get(('header', 'no'), 0),
-    counts.get(('rename', 'no'), 0), out))
+equiv = set(nonmatching.equivalent()) & {addr for addr, _, _ in rows}
+print('%d functions; not decompiled yet: %d (matched on stand-ins %d; not matched %d: cpp %d, header %d, rename %d); '
+      'NONMATCHING (equivalent, counted decompiled) %d -> %s' % (
+          len(rows), left, st, left - st, counts.get(('cpp', 'no'), 0), counts.get(('header', 'no'), 0),
+          counts.get(('rename', 'no'), 0), len(equiv), out))
