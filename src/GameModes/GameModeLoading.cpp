@@ -476,7 +476,7 @@ void GameModeLoading::SwitchToArrivalArea()
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
                         if (room != 0)
                         {
-                            float *p = ((Stub *)room)->GetVector3_0xF0(&zneg.x);
+                            float *p = room->GetLayoutBoundsCenter(&zneg.x);
                             *(__m128 *)&arrPos = *(__m128 *)p;
                         }
                     }

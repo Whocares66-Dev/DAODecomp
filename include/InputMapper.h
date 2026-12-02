@@ -100,6 +100,7 @@ class InputMapper
     static KeyWord __cdecl MergeEvent(const unsigned *keyWord,
                                       const unsigned *volatile event); // 0x008807E0
     int IsKeyValidForEntry(unsigned index, unsigned *key);             // 0x0087B970
+    void SetReceiver(Messages::MessageReceiver *target); // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,
                          const void *key); // 0x0087D5A0 (key: InputWord)
 

@@ -1139,7 +1139,7 @@ int GameModeController::Initialize(int startMode)
     RegisterClass();
     RegisterControllerToken(L"GameModeController", this);
     RegisterControllerMember(*this, L"CurrentGameMode", &currentModeAttribute);
-    reinterpret_cast<Stub *>(InputMapper::Get())->SetDword_0x0(reinterpret_cast<unsigned int>(this));
+    InputMapper::Get()->SetReceiver(reinterpret_cast<Messages::MessageReceiver *>(this));
     return 1;
 }
 

@@ -205,3 +205,8 @@ ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation)
     return modelName;
 }
 } // namespace Items
+
+void CItem::SetOwnerId(unsigned int id)
+{
+    ownerId = id;
+}

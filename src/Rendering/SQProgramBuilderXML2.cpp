@@ -1,6 +1,5 @@
 #include "Renderer/SQProgramBuilderXML2.h"
 #include "ECStack.h"
-#include "Stub.h"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
@@ -766,7 +765,7 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
                 SelectStage(0);
                 mode = ((int(__thiscall *)(SQProgramBuilderXML2 *, unsigned short *)) &
                         ParseRenderMode)(this, (unsigned short *)tok);
-                reinterpret_cast<Stub *>(stage)->SetDword_0x70(mode);
+                stage->SetRenderMode(mode);
                 switch (mode)
                 {
                 case 2:
