@@ -13,7 +13,10 @@ namespace ECResMan
 class ResourceSource;
 class ReadRequest;
 } // namespace ECResMan
-class String;
+namespace ECBase
+{
+class ECString;
+}
 class Resource;
 
 // What Resource::RegisterProcessor (0x004E6FC0) stores per file extension;

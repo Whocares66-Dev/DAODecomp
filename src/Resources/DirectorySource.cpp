@@ -51,7 +51,7 @@ static __forceinline bool FolderEndsWith(ECBase::ECString &folder, const ECBase:
 }
 
 // FUNCTION: 0x004CED00
-bool DirectorySource::ListNames(NameList *out, String *type, unsigned char loaded, unsigned int without)
+bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned char loaded, unsigned int without)
 {
     bool ok = true;
     if (static_cast<unsigned char>(without) == ok && field0xC0 == ok)

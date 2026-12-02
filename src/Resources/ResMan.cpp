@@ -89,7 +89,7 @@ bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, void *type
                 {
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
-                        result = source->ListNames(static_cast<NameList *>(names), static_cast<String *>(type),
+                        result = source->ListNames(static_cast<NameList *>(names), static_cast<ECBase::ECString *>(type),
                                                    (unsigned char)(size_t)loaded, matchName.argument);
                     }
                     if (matchName.match == true)
