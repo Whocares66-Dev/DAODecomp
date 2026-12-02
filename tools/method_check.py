@@ -194,6 +194,9 @@ def check(header, lines):
             placeholder = re.fullmatch(r'(?:slot|vf|vfunc|vfunction|Slot|VFunc)_?\d+', name)  # unnamed virtual slot: name only
             folded = re.search(r'\bfold(?:ed|s)?\b|\bCOMDAT\b|identical body', m.group('comment'), re.I)
             ctor_overload = name == cls.split('::')[-1] and libname.startswith(name + '_')  # X::X_Suffix: an X::X overload
+            # F_<Class>: the library's name for the overload F(const Class &) (HandleMessage_SetFullScreenGUIMessage)
+            first = re.match(r'\s*(?:const\s+)?(?:\w*::)*(\w+)\s*[&*]', m.group('params'))
+            ctor_overload = ctor_overload or bool(first and libname == name + '_' + first.group(1))
             if lib and libname != re.sub(r'<.*', '', name) and not lib.startswith(('Stub::', 'FUN_')) and not placeholder and not folded                     and not ctor_overload:
                 problems.append('library name %s' % lib)
         rb = F.ret_n(va)

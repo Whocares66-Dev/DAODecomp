@@ -12,14 +12,13 @@ __forceinline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage,
-                                                        &CCPlaceable::HandleMessage_AcquireItemMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>
     AcquireItemHandler;
 
 template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCPlaceable::*Callback)(const AcquireItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage_AcquireItemMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
 }
 
 // From src/Game/0x0062F1F0_CCParty_HandleMessage_ToggleHoldPartyMessage.cpp

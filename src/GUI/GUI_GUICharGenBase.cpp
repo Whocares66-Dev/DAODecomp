@@ -24,7 +24,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, Aut
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUICharGenBase::*Callback)(const ::AutoLevelUpMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage_AutoLevelUpMessage;
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
 
 // From src/GUI/0x007FD2E0_GUI_GUICharGenBase_RegisterMessageHandlers.cpp
@@ -73,49 +73,19 @@ void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
 
 // From
 // src/GUI/0x007FD130_GUI_GUICharGenBase_RegisterHandler_CharGenAssignAttributeMessage.cpp
-namespace GUI
-{
-}
-namespace Registration
-{
-class GUICharGenBase : public GUI::GUIScene
-{
-  public:
-    struct StaticClassInfo
-    {
-        static unsigned s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
-    bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage &message);
-    void RegisterHandler_CharGenAssignAttributeMessage();
-};
-} // namespace Registration
-
 extern unsigned int DAT_00c1d264;
-typedef Messages::Private::MemberFunctionMessageHandler<
-    Registration::GUICharGenBase, CharGenAssignAttributeMessage,
-    &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAttributeMessage,
+                                                        &GUI::GUICharGenBase::HandleMessage>
     AttributeHandler;
 
 template <> inline AttributeHandler::MemberFunctionMessageHandler()
 {
-    union {
-        bool (Registration::GUICharGenBase::*method)(const CharGenAssignAttributeMessage &);
-        void *address;
-    } fn;
-    fn.method = &Registration::GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage;
-    struct MemberPointer
-    {
-        void *address;
-        int adjustment;
-    } value;
-    value.address = fn.address;
-    value.adjustment = 0;
-    *reinterpret_cast<MemberPointer *>(&handlerFn) = value;
+    typedef bool (GUI::GUICharGenBase::*Callback)(const ::CharGenAssignAttributeMessage &message);
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
 
 // FUNCTION: 0x007FD130
-void Registration::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
+void GUI::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
 {
     AttributeHandler *h = new AttributeHandler();
     if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
@@ -128,13 +98,8 @@ void Registration::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage
         }
         CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    if ((GUICharGenBase::StaticClassInfo::s_guard & 1) == 0)
-    {
-        GUICharGenBase::StaticClassInfo::s_guard = GUICharGenBase::StaticClassInfo::s_guard | 1;
-        GUICharGenBase::s_classInfo.parent =
-            (Messages::ClassInfo *)static_cast<Messages::ClassInfo *(*)(...)>(&GUI::GUIScene::GetClassInfo)();
-    }
+    StaticClassInfo();
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register((unsigned int *)&GUICharGenBase::s_classInfo,
-                  (unsigned int *)&CharGenAssignAttributeMessage::s_classInfo, (unsigned int)h);
+    reg->Register((unsigned int *)&s_classInfo, (unsigned int *)&CharGenAssignAttributeMessage::s_classInfo,
+                  (unsigned int)h);
 }

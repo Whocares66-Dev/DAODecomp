@@ -768,9 +768,9 @@ void CCArea::ResetCreatureTreePools()
 }
 
 // FUNCTION: 0x0067A370
-bool CCArea::HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage *msg)
+bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 {
-    minimapScale = msg->unk4;
+    minimapScale = msg.unk4;
     return true;
 }
 
@@ -1649,67 +1649,27 @@ void CCArea::StopVfxByKey(int key)
     }
 }
 
-namespace Messages
+typedef Messages::Private::MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>
+    MinimapScaleHandler;
+template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
 {
-class MessageRegistry
-{
-  public:
-    void Register(void *ci, void *classInfo, void *handler);
-};
-} // namespace Messages
-
-namespace Registration
-{
-class CCArea : public ::CCArea
-{
-  public:
-    static void *GetClassInfo();
-    bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage &msg);
-    void RegisterHandler_OnMinimapScaleChangedMessage();
-};
-} // namespace Registration
-
-namespace RegistrationMetadata
-{
-namespace Messages
-{
-namespace Private
-{
-template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
-struct MemberFunctionMessageHandler
-{
-    static void *vftable[];
-};
-} // namespace Private
-} // namespace Messages
-} // namespace RegistrationMetadata
-typedef RegistrationMetadata::Messages::Private::MemberFunctionMessageHandler<
-    Registration::CCArea, OnMinimapScaleChangedMessage,
-    &Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage>
-    HandlerMetadata;
-
-struct MinimapScaleHandlerStorage
-{
-    void **vtable;
-    int unk4;
-    bool (Registration::CCArea::*method)(const OnMinimapScaleChangedMessage &);
-    MinimapScaleHandlerStorage()
-        : vtable(HandlerMetadata::vftable), method(&Registration::CCArea::HandleMessage_OnMinimapScaleChangedMessage)
-    {
-    }
-};
+    typedef bool (CCArea::*Callback)(const OnMinimapScaleChangedMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) = &CCArea::HandleMessage;
+}
 
 // FUNCTION: 0x0067D3B0
-void Registration::CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
+void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
 {
-    void *h = new MinimapScaleHandlerStorage;
+    MinimapScaleHandler *h = new MinimapScaleHandler;
     if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
     {
         OnMinimapScaleChangedMessage::GetType::s_guard |= 1;
         OnMinimapScaleChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<Messages::MessageRegistry *>(this)->Register(GetClassInfo(),
-                                                                  &OnMinimapScaleChangedMessage::s_classInfo, h);
+    reinterpret_cast<MessageRegistry *>(this)->Register(
+        reinterpret_cast<unsigned int *>(StaticClassInfo()),
+        reinterpret_cast<unsigned int *>(&OnMinimapScaleChangedMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
 }
 
 // FUNCTION: 0x0067D6D0
@@ -4039,12 +3999,24 @@ void *CCArea::AsEffectsHolder()
     return static_cast<SEffectsHolder *>(this);
 }
 
+// The original calls StaticClassInfo (0x0067A5E0) from another file: it reloads
+// ecx after the call, which a body in this file would let the compiler skip.
+// Declared here without its body until the file is split.
+namespace Registration
+{
+class CCArea : public ::CCArea
+{
+  public:
+    static Messages::ClassInfo *GetClassInfo();
+};
+} // namespace Registration
+
 #pragma warning(push)
 #pragma warning(disable : 4716)
 // FUNCTION: 0x00689BF0
 int CCArea::RegisterClass()
 {
-    if (*static_cast<int *>(Registration::CCArea::GetClassInfo()) == -1)
+    if (Registration::CCArea::GetClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CCArea::RegisterMessageHandlers();

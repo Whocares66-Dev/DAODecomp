@@ -372,6 +372,17 @@ def _norm(n):
     return n
 
 
+def overload_suffix(symbol, demangled, library):
+    """An overload the library marks with its parameter's class: GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage
+    is HandleMessage(const SetFullScreenGUIMessage &) (the exe's RTTI names the message handlers' member pointer
+    HandleMessage, overloaded per message: 2026-12-02). symbol: decorated; library: the library's qualified name."""
+    want = strip_templates(_norm(library)).split('::')[-2:]
+    got = strip_templates(_norm(demangled)).split('::')[-2:]
+    if len(want) != 2 or got[:-1] != want[:-1] or not want[-1].startswith(got[-1] + '_'):
+        return False
+    return bool(re.search(r'[AP][AB][VU]%s@' % re.escape(want[-1][len(got[-1]) + 1:]), symbol))
+
+
 def names_agree(symbol, address):
     """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
     Compares the last two components of the qualified name, template arguments dropped."""
@@ -402,6 +413,12 @@ def names_agree(symbol, address):
     if len(want) == 2 and want[1].startswith(want[0] + '_') and got == [want[0], want[0]]:
         return True  # a constructor overload the library marks with a suffix (Renderer::Renderer_Texture): 17 left
                      # by addr-lib-agent until the parameter types are known (2026-11-20)
+    if overload_suffix(symbol, d, t['name']):
+        return True
+    if got == ['MemberFunctionMessageHandler', 'Handle'] and want[0] == 'MessageHandler' and \
+            re.fullmatch(r'Handle_\w+Receiver', want[1]):
+        return True  # the message handler template's Handle, one body per receiver base offset: the library names each
+                     # by its receiver (MessageHandler::Handle_CCAreaReceiver, 2026-12-02)
     if want[-1] == got[-1] and any(w == 'signature' and '__thiscall' in v for w, v, _ in fixes().get(address, [])) \
             and len(strip_templates(_norm(t['name'])).split('::')) < len(strip_templates(_norm(d)).split('::')):
         return True  # a free function the library knows takes its first argument in ecx (a same-file custom
