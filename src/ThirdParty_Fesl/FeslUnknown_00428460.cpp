@@ -63,7 +63,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 // FUNCTION: 0x00428460
 int Fesl::FeslUnknown_00428460::vf00()
 {
-    return GetHub()->unkE0;
+    return reinterpret_cast<int>(GetHub()->unkE0);
 }
 
 // FUNCTION: 0x0042A380

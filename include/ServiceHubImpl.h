@@ -5,9 +5,18 @@
 // destructor 0x0042FFB0.
 #include <stddef.h>
 #include <EASTL/fixed_map.h>
+#include <EASTL/fixed_vector.h>
+#include "Fesl/FeslUnknown_0041CD10.h"
 #include "Fesl/FeslUnknown_0041CE70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include <Fesl/TitleParameters.h>
+
+class TransactorImpl;
+namespace Fesl
+{
+class FeslUnknown_00426A80;
+class FeslUnknown_00427EC0;
+} // namespace Fesl
 
 class ServiceHubImpl
 {
@@ -67,14 +76,14 @@ class ServiceHubImpl
     virtual void *GetService14();                        // slot 30, 0x0042F9A0
     virtual void *GetService15();                        // slot 31 (folded getter of +0xA8)
 
-    void *unk04;                               // +0x004
+    Fesl::FeslUnknown_00427EC0 *unk04;         // +0x004
     Fesl::FeslUnknown_0041D440 *listeners[16]; // +0x008, idled by Idle; cleared by RemoveListener
     char macAddress[0x20];                     // +0x048
     int unk68;                                 // +0x068
     void *services[19];                        // +0x06C..+0x0B7
     void *managers[9];                         // +0x0B8..+0x0DB
-    char padDC[4];                             // +0x0DC
-    int unkE0;                                 // +0x0E0
+    Fesl::FeslUnknown_00426A80 *unkDC;         // +0x0DC
+    TransactorImpl *unkE0;                     // +0x0E0
     struct RegistrationTarget
     {
         int unk00;
@@ -87,13 +96,22 @@ class ServiceHubImpl
     };
     typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, Fesl::FeslUnknown_0041CE70> Registrations;
 
-    char padE4[0x398 - 0xE4];
+    // The constructor (0x0042FE80) installs vftable 0x00AE19D0 at +0xE4 and +0xF8; the destructor (0x0042F830)
+    // frees the vector's overflow storage and resets both to 0x00AE5558.
+    Fesl::FeslUnknown_0041CD10 unkE4; // +0x0E4
+    int unkF0;                        // +0x0F0
+    TransactorImpl *unkF4;            // +0x0F4 (its +0x33C0 member is used by 0x00431E50 and 0x00434AF0)
+    Fesl::FeslUnknown_0041CD10 unkF8; // +0x0F8
+    // +0x104: begin/end/capacity, overflow allocator, pool begin, then 0x280 bytes of inline storage; the buffer
+    // carries no alignment slack, so the element type is byte-aligned. Only the constructor and destructor touch it.
+    eastl::fixed_vector<char, 0x280, true, Fesl::FeslUnknown_0041CE70> unk104;
     Registrations registrations; // +0x398, with its sentinel at +0x39C
     int unk760;
 };
 
 typedef char ServiceHubImpl_off_services[offsetof(ServiceHubImpl, services) == 0x6C ? 1 : -1];
 typedef char ServiceHubImpl_off_managers[offsetof(ServiceHubImpl, managers) == 0xB8 ? 1 : -1];
+typedef char ServiceHubImpl_off_unk104[offsetof(ServiceHubImpl, unk104) == 0x104 ? 1 : -1];
 typedef char ServiceHubImpl_off_registrations[offsetof(ServiceHubImpl, registrations) == 0x398 ? 1 : -1];
 typedef char ServiceHubImpl_size[sizeof(ServiceHubImpl) == 0x764 ? 1 : -1];
 

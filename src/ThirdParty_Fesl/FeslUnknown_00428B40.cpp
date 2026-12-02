@@ -20,10 +20,7 @@ extern const char DAT_00AE4048[];
 // FUNCTION: 0x00428B40
 int Fesl::FeslUnknown_00428B40::vf00()
 {
-    ServiceHubImpl *hub = GetHub();
-    int state;
-    memcpy(&state, hub->padE4 + 0x10, sizeof(state));
-    return state;
+    return reinterpret_cast<int>(GetHub()->unkF4);
 }
 
 // FUNCTION: 0x00428B60
