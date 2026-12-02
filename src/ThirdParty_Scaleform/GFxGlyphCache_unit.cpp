@@ -1454,3 +1454,24 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
 
 // FUNCTION: 0x009DD130 GPodStructAllocator<GFxGlyphDynaSlot,127>::FreeAll
 // FUNCTION: 0x009DD1E0 GPodStructAllocator<GFxGlyphNode,127>::FreeAll
+
+// FUNCTION: 0x009DCFD0
+void GFxGlyphRasterCache::makeKnockOutCopy(const GImage &img, UInt sx, UInt sy, UInt w, UInt h)
+{
+    if (KnockOutCopy.GetPtr() == 0 || KnockOutCopy->Width < w || KnockOutCopy->Height < h)
+        KnockOutCopy = *new GImage(GImageBase::Image_A_8, w + 16, h + 16);
+
+    UInt y;
+    for (y = 0; y < h; ++y)
+    {
+        const UInt8 *src = img.GetScanline(sy + y) + sx;
+        UInt8 *dst = KnockOutCopy->GetScanline(y);
+        memcpy(dst, src, w);
+    }
+}
+
+// FUNCTION: 0x009DFED0
+GFxGlyphRasterCache::~GFxGlyphRasterCache()
+{
+    RemoveAll();
+}

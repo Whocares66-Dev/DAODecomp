@@ -243,21 +243,3 @@ void Array::FUN_009DC4E0(unsigned index, const Element &value)
         p->j = value.j;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009DCFD0_FUN_009DCFD0.cpp
-// FUNCTION: 0x009DCFD0
-void GFxGlyphRasterCache::FUN_009DCFD0(GImage *src, int x, int y, unsigned width, unsigned height)
-{
-    if (!image || image->Width < width || image->Height < height)
-    {
-        GImage *p = new GImage(GImageBase::Image_A_8, width + 16, height + 16);
-        if (image)
-            image->Release();
-        image = p;
-    }
-    for (unsigned i = 0; i < height; ++i)
-    {
-
-        memcpy(image->GetScanline(i), src->GetScanline(i + y) + x, width);
-    }
-}
