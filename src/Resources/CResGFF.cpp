@@ -647,7 +647,7 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, char *label)
             if (p != 0 && (unsigned int)bytesLeft >= 4)
             {
                 *(unsigned int *)outList = *structHandle;
-                strncpy(reinterpret_cast<char *>(outList) + 4, label, 0x10);
+                strncpy((char *)outList + 4, label, 0x10);
                 return 1;
             }
         }
@@ -967,7 +967,7 @@ int CResGFF::AddList(void *outListRef, void *structRef, char *label)
         ((CResGFFEntry *)p)->b = (int)puVar2 - (int)listIndices;
         *puVar2 = 0;
         *(unsigned int *)outListRef = *(unsigned int *)structRef;
-        strncpy(reinterpret_cast<char *>(outListRef) + 4, label, 0x10);
+        strncpy((char *)outListRef + 4, label, 0x10);
         return 1;
     }
     return 0;
