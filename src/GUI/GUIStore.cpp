@@ -456,6 +456,13 @@ SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &o
 
 #pragma warning(pop)
 
+// FUNCTION: 0x0072A160
+GUI::GUIStore::GUIStore(const GUIStore &other)
+    : GUIScene(other), backpackView(other.backpackView), storeView(other.storeView), notif0(other.notif0),
+      notif1(other.notif1)
+{
+}
+
 // FUNCTION: 0x0072A250
 SmartData::SmartObject *GUI::GUIStore::Clone()
 {

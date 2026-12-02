@@ -31,6 +31,7 @@ class GUIStore : public GUI::GUIScene
     virtual void OnShow();                       // override slot 5, 0x007296B0
     virtual void Close();                        // override slot 6, 0x00729820
     GUIStore();                                  // 0x00729D60
+    GUIStore(const GUIStore &other);             // 0x0072A160
     bool HandleMessage_PartyBackpackChangedMessage(const ::PartyBackpackChangedMessage &message); // 0x00729980
     bool HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage &message);           // 0x00729A70
     bool HandleMessage_SetItemListFilterMessage(const ::SetItemListFilterMessage &message);       // 0x00729A00
