@@ -2,31 +2,6 @@
 #include <string.h>
 #include "GASObjectInterface.h"
 
-struct FUN_00417030_Type
-{
-    int GetDifference();
-};
-
-class GSemaphoreWaitableIncrement
-{
-  public:
-    char pad0[0x18];
-    FUN_00417030_Type *acquire;
-    int unk1C;
-
-    bool vfunction2_for_GWaitable();
-};
-
-// Returns whether the wrapped acquire interface has reached the stored
-// From src/ThirdParty_Scaleform/0x00417260_FUN_00417260.cpp
-// difference threshold.\n// FUNCTION: 0x00417260
-bool GSemaphoreWaitableIncrement::vfunction2_for_GWaitable()
-{
-    if (acquire == 0)
-        return false;
-    return acquire->GetDifference() >= unk1C;
-}
-
 class GMutex
 {
   public:

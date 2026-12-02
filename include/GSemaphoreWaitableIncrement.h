@@ -1,23 +1,40 @@
 #pragma once
-#include "GAcquireInterface.h"
+#include "gfx/GThreads.h"
 
-// The waitable that GSemaphore::CreateWaitableIncrement returns: it watches the
-// semaphore and, when acquired, adds Value to it.
+// The waitable that GSemaphore::CreateWaitableIncrement returns: it is
+// signaled while the semaphore has Count free, and acquiring it obtains Count.
+// RTTI vftables 0x00AE08AC (primary, 6 slots) and the GAcquireInterface one at
+// +0x14; allocated as 0x20 bytes (0x00417A70).
 class GSemaphoreWaitableIncrement : public GWaitable, public GAcquireInterface
 {
   public:
-    GSemaphoreWaitableIncrement(GWaitable *semaphore, int value) throw();
-    virtual ~GSemaphoreWaitableIncrement() throw();
-    virtual bool TryAcquire();
-    virtual bool CanAcquire();
-    virtual bool TryAcquireCommit();
-    virtual bool TryAcquireCancel();
-    // new slots 3-5 of the primary vftable 0x00AE08AC (6 slots); GSemaphore's has
-    // 3, so they are this class's own and unnamed in the library
-    virtual void vf0C();       // slot 3, Stub::NoOp 0x005BDCF0
-    virtual void vf10(void *); // slot 4, Stub::NoOp_4 0x00455850
-    virtual bool vf14(void *); // slot 5, Stub::ReturnTrue_4 0x00722AE0
+    GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw(); // 0x004179D0
+    virtual ~GSemaphoreWaitableIncrement() throw();                          // 0x00417A20
 
-    GWaitable *pSemaphore;
-    int Value;
+    virtual bool IsSignaled() const;                  // 0x00417260
+    virtual GAcquireInterface *GetAcquireInterface(); // folded into 0x00417280
+
+    virtual bool CanAcquire();       // 0x00417210
+    virtual bool TryAcquire();       // 0x00417230
+    virtual bool TryAcquireCommit(); // 0x00417250
+    virtual bool TryAcquireCancel(); // 0x00417A50
+
+    // Primary slots 3-5: reference counting is the semaphore's, so these do
+    // nothing (Stub::NoOp 0x005BDCF0, Stub::NoOp_4 0x00455850, Stub::ReturnTrue_4
+    // 0x00722AE0).
+    virtual void AddRef()
+    {
+    }
+    virtual void Release(UInt flags = 0)
+    {
+        GUNUSED(flags);
+    }
+    virtual bool SetRefCountMode(UInt mode)
+    {
+        GUNUSED(mode);
+        return 1;
+    }
+
+    GSemaphore *pSemaphore; // +0x18
+    SInt Count;             // +0x1C
 };
