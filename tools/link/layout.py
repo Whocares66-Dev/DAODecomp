@@ -36,6 +36,7 @@ import json
 import re
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -243,12 +244,71 @@ def text_comdats(path, graph=None):
     return res
 
 
-def _comdats_job(path):
+def orderable_copy(path, dst):
+    """A copy of an object whose static .text COMDATs (static functions) are external under unique names
+    (_daost_<crc of the path>_<symbol index>), so /ORDER can name them: link.exe rejects a static name (LNK4037) and
+    puts every unlisted COMDAT after all listed ones. Code and relocations are unchanged (they refer to symbols by
+    index). Returns {new name: old name}; nothing is written when the object has none."""
+    data = bytearray(Path(path).read_bytes())
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
+    if machine != 0x14c or not symptr:
+        return {}
+    names, flags = [], []
+    for k in range(nsec):
+        h = 20 + opt + k * 40
+        names.append(data[h:h + 8].rstrip(b'\0'))
+        flags.append(struct.unpack_from('<I', data, h + 36)[0])
+    strptr = symptr + nsym * 18
+    size, = struct.unpack_from('<I', data, strptr)
+    strtab = bytearray(data[strptr:strptr + size])
+    tag = zlib.crc32(str(path).encode())
+    seen, done, renames = set(), set(), {}
+    i = 0
+    while i < nsym:  # the COMDAT symbol: as text_comdats finds it
+        off = symptr + i * 18
+        raw = bytes(data[off:off + 8])
+        value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', data, off + 8)
+        if 0 < sec <= nsec and names[sec - 1] == b'.text' and flags[sec - 1] & IMAGE_SCN_LNK_COMDAT:
+            if storage == 3 and aux and value == 0 and sec not in seen and raw.rstrip(b'\0') == b'.text':
+                seen.add(sec)
+            elif sec in seen and sec not in done and storage in (2, 3):
+                done.add(sec)
+                if storage == 3:
+                    if raw[:4] == b'\0\0\0\0':
+                        o, = struct.unpack_from('<I', raw, 4)
+                        old = strtab[o:].split(b'\0', 1)[0].decode('latin-1')
+                    else:
+                        old = raw.rstrip(b'\0').decode('latin-1')
+                    new = '_daost_%08x_%d' % (tag, i)
+                    data[off:off + 8] = struct.pack('<II', 0, len(strtab))
+                    strtab += new.encode('latin-1') + b'\0'
+                    data[off + 16] = 2
+                    renames[new] = old
+        i += 1 + aux
+    if renames:
+        struct.pack_into('<I', strtab, 0, len(strtab))
+        # what follows the string table (a .drectve linklib.rewrite moved there) moves with its growth
+        end, delta = strptr + size, len(strtab) - size
+        for k in range(nsec):
+            for f in (20, 24, 28):  # pointers to raw data, relocations, line numbers
+                v, = struct.unpack_from('<I', data, 20 + opt + k * 40 + f)
+                if v >= end:
+                    struct.pack_into('<I', data, 20 + opt + k * 40 + f, v + delta)
+        Path(dst).parent.mkdir(parents=True, exist_ok=True)
+        Path(dst).write_bytes(bytes(data[:strptr]) + bytes(strtab) + bytes(data[end:]))
+    return renames
+
+
+def _comdats_job(args):
+    path, dst = args
     try:
+        renames = orderable_copy(path, dst) if dst else {}
+        if renames:
+            path = dst
         g = {}
-        return text_comdats(path, g), g
+        return text_comdats(path, g), g, (str(path) if renames else None), renames
     except Exception:  # noqa: BLE001  (not a plain COFF object: nothing to order)
-        return [], {}
+        return [], {}, None, {}
 
 
 def fold_classes(graphs):
@@ -462,7 +522,7 @@ def known_from_code(lists, known, cls, ex, held=None):
     return new
 
 
-def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=(), identical=None):
+def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=(), identical=None, copies=None):
     """Write the /ORDER file: every external .text COMDAT of our objects, sorted by (anchor, object rank, section
     index); an annotated function's anchor is its exe address, a COMDAT whose exe address our matched code proves
     (known, refute, known_from_code) anchors at that address, any other COMDAT goes after all of them (a library
@@ -472,6 +532,8 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=(),
     keeps any one of them, not the first listed. identical (identical_addresses: our code equals the exe's there) wins
     over a learned vote. Every proven name's kept copy (the first object's) is checked against the exe's bytes at its
     address; the names whose kept copy differs while a later object's has the exe's bytes go to order-copies.json.
+    copies (a dict): objects with static functions are linked as orderable_copy's copies (path.parent/orderable), the
+    statics under their new names at their old names' proven addresses; filled with {object: the copy's path}.
     Returns counts."""
     known = dict(known or {})
     identical = identical or {}
@@ -484,9 +546,22 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=(),
     from concurrent.futures import ProcessPoolExecutor
     members = members or {}  # object path -> member key: a library member written as an object
     paths = [Path(s) if s in members else objs2 / (s + '.obj') for s in ordered]
+    cdir = path.parent / 'orderable'
+    dsts = [(cdir / ('%03d-%s' % (k, Path(s).name)) if s in members else cdir / (s + '.obj')) if copies is not None
+            else None for k, s in enumerate(ordered)]
     with ProcessPoolExecutor(jobs) as ex:
-        results = list(ex.map(_comdats_job, paths, chunksize=32))
+        results = list(ex.map(_comdats_job, zip(paths, dsts), chunksize=32))
     lists, graphs = [r[0] for r in results], [r[1] for r in results]
+    renamed = {}
+    for s, r in zip(ordered, results):
+        if r[2]:
+            copies[s] = r[2]
+            renamed.update(r[3])
+    for new, old in renamed.items():
+        if old in known:
+            known[new] = known[old]
+    stats0['static functions made orderable (external, renamed)'] = len(renamed)
+    stats0['static functions made orderable: at a proven address'] = sum(1 for n in renamed if n in known)
     rows, seen, stats, fallback, kept = [], set(), stats0, {}, {}
     far = 1 << 40
     for rank, comdats in enumerate(lists):
@@ -648,9 +723,11 @@ def plan(ctx, mode, jobs, outdir, members=None):
         p = outdir / 'order.txt'
         # what our own code and data prove wins over a library member's copy of the same name: the link keeps the
         # first object's COMDAT, an engine object's (the exe's first object has std::bad_alloc's, its C runtime too)
+        copies = {}
         info['order_file'] = order_file(order, ctx['objs2'], jobs, p,
                                        {**known_lib, **known_addresses(ctx.get('learned', {}), ex)}, mkeys,
-                                       trusted=set(known_lib), identical=identical_addresses(ex))
+                                       trusted=set(known_lib), identical=identical_addresses(ex), copies=copies)
+        objects = [Path(copies[s]) if s in copies else o for s, o in zip(order, objects)] + objects[len(order):]
         flags.append('/ORDER:@' + str(p))
         flags.append('/IGNORE:4037')  # a name the order file lists that a dropped (unreferenced) COMDAT had
     (outdir / 'link-order.txt').write_text('\n'.join(order) + '\n', encoding='utf-8')
