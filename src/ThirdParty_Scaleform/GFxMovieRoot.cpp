@@ -13,6 +13,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxIMEManager.h"
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GFxSelection.h"
+#include "gfx/Text/GFxTextCore.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -557,7 +558,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
             return;
     }
 
-    FUN_00952810(info);
+    InitFocusKeyInfo(info);
     int count = (int)unkAB8.size();
     if (key == GFxKey::Tab)
     {
@@ -1392,8 +1393,8 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
 
     InvokeAliasInfo *alias;
     bool ok;
-    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-        ok = FUN_00950A90(name, alias, &value, count);
+    if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
+        ok = InvokeAlias(name, *alias, &value, count);
     else
         ok = pLevel0Movie->Invoke(name, &value, count);
 
@@ -1418,7 +1419,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format
     va_start(args, format);
     InvokeAliasInfo *alias;
     bool ok;
-    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+    if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
         ok = InvokeAlias(name, *alias, &value, format, args);
     else
         ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
@@ -1441,7 +1442,7 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
         GASValue value;
         InvokeAliasInfo *alias;
         bool ok;
-        if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+        if (pInvokeAliases && (alias = ResolveInvokeAlias(name)) != 0)
             ok = InvokeAlias(name, *alias, &value, format, args);
         else
             ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
@@ -2558,4 +2559,67 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
         return GAS_InvokeParsed(method, presult, pthis, penv, pargFmt, args, pmethodName);
     }
     return false;
+}
+
+// FUNCTION: 0x0094EB40
+void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) const
+{
+    UPInt count = TopmostLevelCharacters.size();
+    for (UPInt i = 0; i < count; ++i)
+        TopmostLevelCharacters[i]->Display(context);
+}
+
+// FUNCTION: 0x0094FAA0
+void GFxMovieRoot::DragState::InitCenterDelta(bool lockCenter)
+{
+    LockCenter = lockCenter;
+    if (!lockCenter)
+    {
+        Matrix parentMatrix;
+        GFxASCharacter *pch = pCharacter;
+        GFxASCharacter *pparent = pch->GetParent();
+        if (pparent)
+            parentMatrix = pparent->GetWorldMatrix();
+        GPointF mouse = pch->GetMovieRoot()->GetMouseState(0)->GetLastPosition();
+        GPointF local;
+        parentMatrix.TransformByInverse(&local, mouse);
+        Matrix own = pch->GetMatrix();
+        CenterDelta.x = own.M_[0][2] - local.x;
+        CenterDelta.y = own.M_[1][2] - local.y;
+    }
+}
+
+// FUNCTION: 0x00950A90
+bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, UInt numArgs)
+{
+    if (pLevel0Movie)
+    {
+        GPtr<GASObject> pthisObj = alias.ThisObject;
+        GPtr<GFxASCharacter> pthisChar;
+        if (alias.ThisChar)
+            pthisChar = alias.ThisChar->ResolveCharacter(this);
+        GASObjectInterface *pthis = pthisObj ? static_cast<GASObjectInterface *>(pthisObj.GetPtr())
+                                             : static_cast<GASObjectInterface *>(pthisChar.GetPtr());
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASValue method(alias.Function);
+        return GAS_Invoke(method, presult, pthis, penv, numArgs, penv->GetTopIndex(), pmethodName);
+    }
+    return false;
+}
+
+// FUNCTION: 0x009560D0
+GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr)
+{
+    if (!pInvokeAliases || !pLevel0Movie)
+        return 0;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    return pInvokeAliases->get(penv->CreateString(pstr));
+}
+
+// FUNCTION: 0x00956180
+GFxTextAllocator *GFxMovieRoot::GetTextAllocator()
+{
+    if (!pTextAllocator)
+        pTextAllocator = *new GFxTextAllocator();
+    return pTextAllocator;
 }

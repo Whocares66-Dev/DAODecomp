@@ -2293,7 +2293,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x34:
-                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetTimeElapsedMs());
+                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetASTimerMs());
                 break;
 
             case 0x35: {

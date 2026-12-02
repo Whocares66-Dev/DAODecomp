@@ -106,7 +106,7 @@ GFxMovieRoot::~GFxMovieRoot()
 
     *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
 
-    delete (GFxMovieRootUnk9EC *)unk9EC;
+    delete (GFxMovieRootUnk9EC *)pInvokeAliases;
 }
 
 typedef GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> GFxEventHandlerNode;

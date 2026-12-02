@@ -499,9 +499,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         GASFunctionRef Function;
     };
 
-    // +0x9EC: an object the destructor deletes (0x00955BD0, then freed); the
-    // Invoke functions test it first.
-    void *unk9EC;
+    // +0x9EC: the invoke aliases (ResolveInvokeAlias 0x009560D0 looks names up
+    // here); the destructor deletes the hash (0x00955BD0, then freed).
+    GASStringHash<InvokeAliasInfo> *pInvokeAliases;
     // +0x9F0: incremented by 0x0094E0C0 for each new instance name.
     UInt32 InstanceNameCount;
 
@@ -781,7 +781,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         return TimeElapsed;
     }
-    unsigned __int64 GetTimeElapsedMs() const; // 0x0094EB80
+    UInt64 GetASTimerMs() const; // 0x0094EB80
     Float GetFrameTime() const
     {
         return FrameTime;
@@ -962,9 +962,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     virtual bool InvokeArgs(const char *pmethodName, GFxValue *presult, const char *pargFmt,
                             va_list args); // 0x009571D0
 
-    InvokeAliasInfo *FUN_009560D0(const char *name); // 0x009560D0
-    bool FUN_00950A90(const char *name, InvokeAliasInfo *alias, GASValue *result,
-                      UInt count); // 0x00950A90
+    InvokeAliasInfo *ResolveInvokeAlias(const char *pstr); // 0x009560D0
+    bool InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult,
+                     UInt numArgs); // 0x00950A90
     bool InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, const char *pargFmt,
                      va_list args); // 0x0094E9A0
 
@@ -1045,7 +1045,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         }
     };
 
-    void FUN_00952810(ProcessFocusKeyInfo *info); // 0x00952810
+    void InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo); // 0x00952810
     void ProcessFocusKey(short keycode, GFxEvent::EventType event, const GFxSpecialKeysState &specialKeysState,
                          ProcessFocusKeyInfo *pfocusInfo);
     void FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo);
@@ -1096,7 +1096,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void AddTopmostLevelCharacter(GFxCharacter *);
     void RemoveTopmostLevelCharacter(GFxCharacter *);
-    void DisplayTopmostLevelCharacters(GFxDisplayContext &context, StackData stackdata) const;
+    void DisplayTopmostLevelCharacters(GFxDisplayContext &context) const; // 0x0094EB40
 
     void SetIMECandidateListStyle(const GFxIMECandidateListStyle &st);
 

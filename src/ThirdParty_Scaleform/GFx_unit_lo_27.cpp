@@ -216,31 +216,3 @@ struct Holder
     float dx, dy;
     void FUN_0094FAA0(bool b);
 };
-
-// Updates the flag and, when cleared, computes offsets from the
-// inverse-transformed position.
-// From src/ThirdParty_Scaleform/0x0094FAA0_FUN_0094FAA0.cpp
-// FUNCTION: 0x0094FAA0
-void Holder::FUN_0094FAA0(bool b)
-{
-    flag = b;
-    if (!b)
-    {
-        GMatrix2D m;
-        NodeReal *n = node;
-        AnonymousThis *par = n->parent;
-        if (par)
-        {
-            GMatrix2D t;
-            par->FUN_0097B040(&t);
-            m = t;
-        }
-        Viewport *vp = n->GetViewport();
-        const GPoint<float> &pos = vp->pos;
-        GPoint<float> in(pos.x, pos.y), out;
-        m.TransformByInverse(&out, in);
-        GMatrix2D local(n->matrix);
-        dx = local.M_[0][2] - out.x;
-        dy = local.M_[1][2] - out.y;
-    }
-}
