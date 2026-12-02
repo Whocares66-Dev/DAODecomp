@@ -10,17 +10,17 @@ namespace DirtySDK
 struct SocketLookupRec;
 }
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
-
-class FeslUnknown_0042F830;
 
 // Hostname lookup manager. 0x00428400 allocates 0x17C bytes. Its
 // constructor at 0x00427EC0 initializes the four lookup entries.
 class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_0041D440
 {
   public:
-    explicit FeslUnknown_00427EC0(FeslUnknown_0042F830 *hub); // 0x00427EC0
+    explicit FeslUnknown_00427EC0(::ServiceHubImpl *hub); // 0x00427EC0
     virtual ~FeslUnknown_00427EC0();
     virtual int Lookup(const char *host, int port,
                        const Callbacks &callbacks); // 0x004281D0
@@ -57,7 +57,7 @@ class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_004
 
     Entry entries[4];
     int count;
-    FeslUnknown_0042F830 *hub;
+    ::ServiceHubImpl *hub;
     char defaultHost[64];
     char overrideHost[64];
     int defaultPort;

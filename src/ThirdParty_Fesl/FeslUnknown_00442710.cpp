@@ -107,7 +107,7 @@ FeslUnknown_0041E270 *FeslUnknown_00442710::FUN_00442810(const unsigned *key)
 
 // Initializes the entry and callback pools with their respective growth counts.
 // FUNCTION: 0x004430B0
-FeslUnknown_00442710::FeslUnknown_00442710(FeslUnknown_0042F830 *)
+FeslUnknown_00442710::FeslUnknown_00442710(ServiceHubImpl *)
 {
     FeslUnknown_004425C0 *__restrict entryPool = &entries;
     FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
@@ -172,7 +172,7 @@ __int64 FeslUnknown_00442710::vf30()
 } // namespace Fesl
 
 // FUNCTION: 0x00443550
-Fesl::FeslUnknown_00442710 *FUN_00443550(Fesl::FeslUnknown_0042F830 *hub)
+Fesl::FeslUnknown_00442710 *FUN_00443550(ServiceHubImpl *hub)
 {
     void *memory = FUN_0041E210(sizeof(Fesl::FeslUnknown_00442710));
     if (memory)

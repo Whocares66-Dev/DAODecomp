@@ -21,7 +21,7 @@ namespace Fesl
 // FUNCTION: 0x00421660 Fesl::FeslUnknown_00421660::`scalar deleting destructor'
 
 // FUNCTION: 0x00426DE0
-FeslUnknown_00426DE0::FeslUnknown_00426DE0(FeslUnknown_0042F830 *hub) throw() : FeslUnknown_00421660(hub)
+FeslUnknown_00426DE0::FeslUnknown_00426DE0(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(hub)
 {
     if (!DAT_00C1D9F0)
     {

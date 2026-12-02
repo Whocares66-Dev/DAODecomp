@@ -2,7 +2,7 @@
 
 #include "Fesl/FeslUnknown_00427EC0.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "DirtySDK/Socket.h"
 #include <new>
 #include <stdio.h>
@@ -14,7 +14,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00427EC0
-FeslUnknown_00427EC0::FeslUnknown_00427EC0(FeslUnknown_0042F830 *owner)
+FeslUnknown_00427EC0::FeslUnknown_00427EC0(ServiceHubImpl *owner)
 {
     DomainPartition *target = &path;
     target->components[0][0] = 0;
@@ -119,19 +119,7 @@ int FeslUnknown_00427EC0::Lookup(const char *host, int port, const Callbacks &ca
         ++count;
         if (count == 1)
         {
-            FeslUnknown_0041D440 *listener = this;
-            FeslUnknown_0042F830 *owner = hub;
-            int i = 0;
-            FeslUnknown_0041D440 **slot = reinterpret_cast<FeslUnknown_0041D440 **>(owner->unk08);
-            for (; i < 16; ++i, ++slot)
-            {
-                if (!*slot)
-                {
-                    *reinterpret_cast<FeslUnknown_0041D440 **>(owner->unk08 + i * sizeof(FeslUnknown_0041D440 *)) =
-                        listener;
-                    break;
-                }
-            }
+            hub->AddListener(this);
         }
         return 0;
     }
@@ -140,21 +128,17 @@ int FeslUnknown_00427EC0::Lookup(const char *host, int port, const Callbacks &ca
 
 // Unregisters the listener base from the hub while lookups are outstanding;
 // inlined into the deleting destructor 0x00428380.
-struct FUN_0041E300
-{
-    void Remove(int value); // 0x0041E300
-};
 FeslUnknown_00427EC0::~FeslUnknown_00427EC0()
 {
     if (count > 0)
-        reinterpret_cast<FUN_0041E300 *>(hub)->Remove((int)static_cast<FeslUnknown_0041D440 *>(this));
+        hub->RemoveListener(this);
 }
 
 } // namespace Fesl
 
 // Creates the hostname lookup manager for the service hub.
 // FUNCTION: 0x00428400
-Fesl::FeslUnknown_00427EC0 *FUN_00428400(Fesl::FeslUnknown_0042F830 *hub)
+Fesl::FeslUnknown_00427EC0 *FUN_00428400(ServiceHubImpl *hub)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

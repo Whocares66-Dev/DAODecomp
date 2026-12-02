@@ -9,20 +9,21 @@
 #include "Fesl/FeslUnknown_00442B40.h"
 #include <Fesl/FeslUnknown_00442550.h>
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
 
 class FeslUnknown_0041E270;
 class FeslUnknown_0041F960;
 class FeslUnknown_004424B0;
-class FeslUnknown_0042F830;
 
 class FeslUnknown_00442710 : public FeslUnknown_00442550
 {
   public:
-    FeslUnknown_00442710(FeslUnknown_0042F830 *hub); // 0x004430B0
-    virtual ~FeslUnknown_00442710();                 // slot 0, 0x00443580 (scalar deleting; body
-                                                     // 0x00443210)
+    FeslUnknown_00442710(::ServiceHubImpl *hub); // 0x004430B0
+    virtual ~FeslUnknown_00442710();             // slot 0, 0x00443580 (scalar deleting; body
+                                                 // 0x00443210)
     virtual FeslUnknown_0041E270 *vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name,
                                        float unused); // slot 1, 0x00443B40
     virtual FeslUnknown_0041E270 *vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name,

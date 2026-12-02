@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <Fesl/FeslUnknown_0043C330.h>
 #include <Fesl/FeslUnknown_00437630.h>
-#include <Fesl/FeslUnknown_0042F830.h>
+#include "ServiceHubImpl.h"
 #include <Fesl/FeslUnknown_0041F960.h>
 #include <Fesl/FeslUnknown_0041CCF0.h>
 #include <Fesl/FeslUnknown_00421F70.h>
@@ -26,7 +26,6 @@
 extern const char *DAT_00BF1E14;
 extern const char *DAT_00BF1088;
 extern Fesl::TitleParameters *DAT_00C1DA08;
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 
@@ -378,7 +377,7 @@ void FeslUnknown_00437630::PrimarySlot54(const AchievementService::Owner *owner,
         {
             if (!copy.unk64)
             {
-                FeslUnknown_0042F830 *hub = DAT_00C1D9E4;
+                ServiceHubImpl *hub = DAT_00C1D9E4;
                 copy.unk64 = 1;
                 static_cast<FeslUnknown_00437630 *>(hub->GetManager0())->FUN_0043D000(copy);
             }

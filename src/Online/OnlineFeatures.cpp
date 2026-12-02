@@ -41,7 +41,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/FeslUnknown_0041E4B0.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ErfSource.h"
@@ -75,7 +75,7 @@ extern const char *g_localeCodes[];
 extern int DAT_00AF0440;
 extern int DAT_00AF0454;
 
-Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 #include "Fesl/FeslUnknown_00431810.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
@@ -449,7 +449,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
         {
             if (storeAvailable == 0)
             {
-                Fesl::FeslUnknown_0042F830 *t = FUN_0041E250();
+                ServiceHubImpl *t = FUN_0041E250();
                 FeslRecordTarget *r = static_cast<FeslRecordTarget *>(t->GetManager0());
                 if (r != 0)
                 {
@@ -459,7 +459,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
             }
             else
             {
-                Fesl::FeslUnknown_0042F830 *t = FUN_0041E250();
+                ServiceHubImpl *t = FUN_0041E250();
                 FeslRecordTarget *r = static_cast<FeslRecordTarget *>(t->GetManager5());
                 if (r != 0)
                 {
@@ -467,12 +467,12 @@ unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
                     if (s != 0)
                     {
                         FeslRecordLocal local[1];
-                        Fesl::FeslUnknown_0042F830 *t2 = FUN_0041E250();
+                        ServiceHubImpl *t2 = FUN_0041E250();
                         FeslRecordTarget *r2 = static_cast<FeslRecordTarget *>(t2->GetManager5());
                         FeslRecordTarget *s2 = r2->vf28();
                         local[0].value = s2->vf08();
                         local[0].flag = 1;
-                        Fesl::FeslUnknown_0042F830 *t3 = FUN_0041E250();
+                        ServiceHubImpl *t3 = FUN_0041E250();
                         FeslRecordTarget *r3 = static_cast<FeslRecordTarget *>(t3->GetManager0());
                         r3->vf54(&local, data, count);
                         return 1;
@@ -1518,7 +1518,7 @@ void OnlineFeatures::ApplyOnlineOptions()
         dadm.installPromptInGame = opts->installPromptInGame.Get();
         dadm.optionsChanged = 1;
     }
-    Fesl::FeslUnknown_0042F830 *o = FUN_0041E250();
+    ServiceHubImpl *o = FUN_0041E250();
     FeslOptionTarget *in = static_cast<FeslOptionTarget *>(o->GetManager7());
     in->vf08(opts->attr260.Get());
     SaveLogin();
@@ -1565,7 +1565,7 @@ void OnlineFeatures::ResetAchievements()
 {
     if (FUN_0041E250() != 0)
     {
-        Fesl::FeslUnknown_0042F830 *s = FUN_0041E250();
+        ServiceHubImpl *s = FUN_0041E250();
         if (s->GetManager0() != 0)
         {
             FeslRecordTarget *t = static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0());
@@ -4369,12 +4369,12 @@ int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
 
 // From src/Online/0x0047F5F0_OnlineFeatures_ForScript_UpdateOnlineStatistic.cpp
 #include "OnlineFeatures.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslStatService.h"
 #include "ATL/CW2AEX.h"
 #include "Stub.h"
 
-Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 
 // FUNCTION: 0x0047F5F0
 bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type, int flags, float value,
@@ -4503,7 +4503,7 @@ unsigned int OnlineFeatures::MapTelemetryCategory(unsigned int code) const
 void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECString *text, int part)
 {
     extern CClientOptions *g_ClientOptions;
-    Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+    ServiceHubImpl *FUN_0041E250();
 
     if (EclipseGame::Get() && EclipseGame::Get()->IsConsoleEnabled())
         return;
@@ -4678,7 +4678,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "Fesl/FeslUnknown_0041F450.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_00432220.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041E4B0.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/FeslUnknown_00437600.h"
@@ -4717,7 +4717,7 @@ Fesl::TitleParameters *FUN_0042ECA0(const char *, const char *, const char *, in
 extern ECString g_emptyString;
 extern Fesl::LegacyCommand DAT_00BF19E4;
 int FUN_004310B0(Fesl::TitleParameters *);
-Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 static __forceinline Fesl::FeslUnknown_0041F450 *Registrar(Fesl::TitleParameters *title)
 {
     return static_cast<Fesl::FeslUnknown_0041F450 *>(title->GetSubobject1D8());

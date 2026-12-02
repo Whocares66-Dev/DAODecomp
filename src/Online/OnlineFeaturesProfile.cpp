@@ -3,14 +3,14 @@
 #include <ECFileAccess/Aliases.h>
 #include <ECFileAccess/FileAccess.h>
 #include <EngineServices.h>
-#include <Fesl/FeslUnknown_0042F830.h>
+#include "ServiceHubImpl.h"
 #include <Fesl/FeslUnknown_00437600.h>
 #include <Gff4/BlockRef.h>
 #include <Gff4/RootedFile.h>
 
 extern int DAT_00AF0440, DAT_00AF0454;
 extern unsigned int DAT_00AF0458;
-Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()

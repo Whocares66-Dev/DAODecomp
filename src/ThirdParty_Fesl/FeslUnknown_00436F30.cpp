@@ -5,11 +5,10 @@
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_00421F70.h"
 #include "Fesl/FeslUnknown_004223B0.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00437630.h"
 #include <string.h>
 
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 int FUN_0041E7B0(int type, int key, const char *text);
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
@@ -74,7 +73,7 @@ void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
         {
             record.date = achievement.date;
             date = achievement.date;
-            FeslUnknown_0042F830 *service = DAT_00C1D9E4;
+            ServiceHubImpl *service = DAT_00C1D9E4;
             static_cast<FeslUnknown_00437630 *>(service->GetManager0())->FUN_0043D000(record);
         }
         FUN_0041E7B0('ACHI', 'EVNG', 0);

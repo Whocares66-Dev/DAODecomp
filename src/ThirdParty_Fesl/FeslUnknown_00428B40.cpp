@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /arch:SSE2 /GF /MT /GR-
 #include "Fesl/FeslUnknown_00428B40.h"
 #include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_0042F830.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/NetConn.h"
 #include <stdio.h>
@@ -20,7 +20,7 @@ extern const char DAT_00AE4048[];
 // FUNCTION: 0x00428B40
 int Fesl::FeslUnknown_00428B40::vf00()
 {
-    FeslUnknown_0042F830 *hub = GetHub();
+    ServiceHubImpl *hub = GetHub();
     int state;
     memcpy(&state, hub->padE4 + 0x10, sizeof(state));
     return state;

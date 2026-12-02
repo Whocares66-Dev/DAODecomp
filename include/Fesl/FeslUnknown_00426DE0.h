@@ -1,6 +1,8 @@
 #pragma once
 #include "Fesl/FeslUnknown_00421660.h"
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
 
@@ -11,7 +13,7 @@ class FeslUnknown_0041F960;
 class FeslUnknown_00426DE0 : public FeslUnknown_00431180, public FeslUnknown_00421660
 {
   public:
-    explicit FeslUnknown_00426DE0(FeslUnknown_0042F830 *hub) throw(); // 0x00426DE0
+    explicit FeslUnknown_00426DE0(::ServiceHubImpl *hub) throw(); // 0x00426DE0
     virtual int vf00();                                               // Folded service selector.
     virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields);        // 0x00426E50
     virtual __forceinline ~FeslUnknown_00426DE0()

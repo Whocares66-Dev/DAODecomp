@@ -1,11 +1,13 @@
 #pragma once
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
 
 class TitleParameters;
 
-// Abstract base of FeslUnknown_0042F830, vftable 0x00AE1710. The destructor is
+// Abstract base of ::ServiceHubImpl, vftable 0x00AE1710. The destructor is
 // the only concrete slot.
 class FeslUnknown_0041CB50
 {

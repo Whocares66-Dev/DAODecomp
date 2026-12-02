@@ -6,6 +6,8 @@
 #include "Fesl/FeslUnknown_00421660.h"
 #include <stddef.h>
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
 
@@ -15,7 +17,7 @@ class FeslDate;
 class FeslUnknown_00428460 : public FeslUnknown_00431180, public FeslUnknown_00421660
 {
   public:
-    explicit FeslUnknown_00428460(FeslUnknown_0042F830 *hub);
+    explicit FeslUnknown_00428460(::ServiceHubImpl *hub);
     void FUN_004216B0();                                       // 0x004216B0
     virtual int vf00();                                        // slot 0, 0x00428460
     virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields); // slot 1, 0x0042A3F0

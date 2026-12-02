@@ -2,12 +2,11 @@
 #include <Fesl/FeslUnknown_004371B0.h>
 #include <EASTL/sort.h>
 #include <Fesl/FeslUnknown_00429F00.h>
-#include <Fesl/FeslUnknown_0042F830.h>
+#include "ServiceHubImpl.h"
 #include <Fesl/FeslUnknown_0041F960.h>
 #include <Fesl/FeslUnknown_004223B0.h>
 #include <Fesl/FeslUnknown_00437630.h>
 #include <Fesl/AchievementManagerListener.h>
-extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 int FUN_0041E7B0(int type, int key, const char *text);
 namespace Fesl
 {
