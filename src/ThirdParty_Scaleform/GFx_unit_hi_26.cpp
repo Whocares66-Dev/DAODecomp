@@ -73,22 +73,6 @@ __forceinline Rect convert(float *v)
     Rect r = {v[0], v[1], v[2], v[3]};
     return r;
 }
-// Creates a rectangle object, fills its properties, and assigns it to the
-// result.
-// From src/ThirdParty_Scaleform/0x009BD810_FUN_009BD810.cpp
-// FUNCTION: 0x009BD810
-GASValue *__cdecl FUN_009BD810(GASValue *out, char *context, float *values)
-{
-    out->type = 0;
-    char *data = *(char **)(context + 0x78);
-    Object *value = ((CreateObject)FUN_0093ACF0)(context, *(Object **)(data + 0x280), data + 0x4c, 0, -1);
-    Rect d = convert(values);
-    ((SetRect)FUN_009A60A0)(value, context, &d.x);
-    out->FUN_00984200(value);
-    if (value)
-        value->unk8->release(value, 0);
-    return out;
-}
 
 struct RefCount;
 struct RefThingCtor
@@ -197,8 +181,3 @@ class GTextureImplNode : public GTexture
     char unk14;
     void *unk18;
 };
-// From src/ThirdParty_Scaleform/0x00A276F0_GTextureImplNode_GTextureImplNode.cpp
-// FUNCTION: 0x00A276F0
-GTextureImplNode::GTextureImplNode(GRendererNode *list) : GTexture(list), unk10(0), unk14(0), unk18(0)
-{
-}

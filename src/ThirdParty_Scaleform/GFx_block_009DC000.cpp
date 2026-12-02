@@ -158,13 +158,6 @@ struct Receiver
     Receiver *FUN_009DC4C0(Receiver *p, void *a, void *b);
 };
 
-// From src/ThirdParty_Scaleform/0x009DC040_FUN_009DC040.cpp
-// FUNCTION: 0x009DC040
-void FUN_009DC040(FUN_009DC040_Arg *a, int b, int c)
-{
-    FUN_009DBE70(a, a->unk4, b, c);
-}
-
 // From src/ThirdParty_Scaleform/0x009DC280_FUN_009DC280.cpp
 // FUNCTION: 0x009DC280
 void FUN_009DC280::Copy(Output *out)
@@ -270,20 +263,5 @@ S *S::FUN_009DC460(int p1, int p2, int p3)
 Receiver *Receiver::FUN_009DC4C0(Receiver *p, void *a, void *b)
 {
     p->FUN_009DC460(this, a, b);
-    return p;
-}
-
-// From src/ThirdParty_Scaleform/0x009DC6D0_FUN_009DC6D0.cpp
-// FUNCTION: 0x009DC6D0
-unsigned *__fastcall FUN_009DC6D0(unsigned *p)
-{
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    ((unsigned char *)p)[24] = 0;
-    ((unsigned char *)p)[25] = 0;
     return p;
 }

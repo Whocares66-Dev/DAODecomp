@@ -153,52 +153,6 @@ struct Context
     unsigned unk14;
     int FUN_009B7880(RefThingCtor *, RefThingCtor *);
 };
-// Compares two values across the configured fields.
-// From src/ThirdParty_Scaleform/0x009B7880_FUN_009B7880.cpp
-// FUNCTION: 0x009B7880
-int Context::FUN_009B7880(RefThingCtor *a, RefThingCtor *b)
-{
-    Value empty;
-    empty.type = 0;
-    if (!a)
-        a = (RefThingCtor *)&empty;
-    if (!b)
-        b = (RefThingCtor *)&empty;
-    void *context = unk8 + 0x78;
-    for (unsigned i = 0; i < unk14; ++i)
-    {
-        ScaleformObject *x = a->FUN_00983240(unk8);
-        ScaleformObject *y = b->FUN_00983240(unk8);
-        if (x && y)
-        {
-            Value vx, vy;
-            vx.type = 0;
-            vy.type = 0;
-            void *field = (char *)*unk4 + i * 4;
-            if (x->v13(context, field, &vx) && y->v13(context, field, &vy))
-            {
-                int result = DoCompare(&unk10[i], &vx, &vy);
-                if (result)
-                {
-                    if (vy.type >= 5)
-                        vy.FUN_00983360();
-                    if (vx.type >= 5)
-                        vx.FUN_00983360();
-                    if (empty.type >= 5)
-                        empty.FUN_00983360();
-                    return result;
-                }
-            }
-            if (vy.type >= 5)
-                vy.FUN_00983360();
-            if (vx.type >= 5)
-                vx.FUN_00983360();
-        }
-    }
-    if (empty.type >= 5)
-        empty.FUN_00983360();
-    return 0;
-}
 
 #include "gfx/GMemory.h"
 struct RefThing;

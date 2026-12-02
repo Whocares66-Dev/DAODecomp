@@ -467,20 +467,3 @@ void GFxOutput::FUN_009D1B50(GFxMesh *mesh, unsigned index, float scale)
     arr->Resize(size);
     arr->Data[size - 1] = n;
 }
-
-// From src/ThirdParty_Scaleform/0x009D1C40_FUN_009D1C40.cpp
-// FUNCTION: 0x009D1C40
-FUN_009D1C40_Data *__fastcall FUN_009D1C40(FUN_009D1C40_Data *p)
-{
-    p->unk14 = 0;
-    p->unk18 = 0;
-    p->unk1C = 0;
-    p->unk20 = 0;
-    p->unk24 = 0;
-    p->unk00 = 0;
-    p->unk04 = -1;
-    p->unk08 = -1;
-    p->unk0C = -1;
-    p->unk10 = 0;
-    return p;
-}

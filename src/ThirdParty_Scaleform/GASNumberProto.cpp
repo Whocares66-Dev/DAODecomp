@@ -7,6 +7,20 @@ void GASPrototype<GASNumberObject>::InitFunctionMembers(GASStringContext *, cons
 
 extern const GASNameFunction DAT_00B50E84[];
 
+// FUNCTION: 0x009B3010
+void GASNumberProto::NumberToString(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Number, "Number");
+    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    int radix = 10;
+    GFxString str;
+
+    if (fn.NArgs > 0)
+        radix = (int)fn.Arg(0).ToNumber(fn.Env);
+
+    fn.Result->SetString(fn.Env->CreateString(pthis->ToString(str, radix)));
+}
+
 // FUNCTION: 0x009B3840
 GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASNumberObject>(psc, prototype, constructor)

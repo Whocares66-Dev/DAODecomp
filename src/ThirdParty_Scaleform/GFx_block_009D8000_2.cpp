@@ -356,11 +356,3 @@ void Outer::FUN_009DB970()
         mid->FUN_00946330(q + 0x30, q + 0x3c);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009DBD10_FUN_009DBD10.cpp
-// FUNCTION: 0x009DBD10
-void Object::FUN_009DBD10(GRect<float> *out)
-{
-    FUN_009DBC80(1);
-    unk10->f5(out);
-}

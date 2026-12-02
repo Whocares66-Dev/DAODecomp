@@ -51,3 +51,13 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
 
 // FUNCTION: 0x009D0CD0 std::garray_base::reserve
 template void GTL::garray_base<UInt16, GTL::garray<UInt16> >::reserve(UPInt);
+
+// FUNCTION: 0x009D1C40
+GFxMesh::GFxMesh()
+{
+    StyleCount = 0;
+    Styles[0] = (UInt)GFxPathConsts::Style_None;
+    Styles[1] = (UInt)GFxPathConsts::Style_None;
+    Styles[2] = (UInt)GFxPathConsts::Style_None;
+    FillType = GRenderer::GFill_Color;
+}

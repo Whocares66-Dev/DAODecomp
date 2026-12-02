@@ -53,17 +53,3 @@ void __fastcall FUN_009D7590(void *param)
     *(int *)((char *)param + 0x20) = 0;
     *(int *)((char *)param + 0x34) = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x009D7A10_FUN_009D7A10.cpp
-// FUNCTION: 0x009D7A10
-void __fastcall FUN_009D7A10(void *self, void *, unsigned int pos, unsigned int value)
-{
-
-    (*(unsigned char ***)((char *)*(void **)self + 12))[pos >> 12][pos & 0xfff] = (unsigned char)value;
-    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 1) >> 12][(pos + 1) & 0xfff] =
-        (unsigned char)(value >> 8);
-    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 2) >> 12][(pos + 2) & 0xfff] =
-        (unsigned char)(value >> 16);
-    (*(unsigned char ***)((char *)*(void **)self + 12))[(pos + 3) >> 12][(pos + 3) & 0xfff] =
-        (unsigned char)(value >> 24);
-}

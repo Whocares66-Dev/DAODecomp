@@ -92,40 +92,6 @@ struct Object : RefCounted
     void FUN_009B67F0(int);
     void FUN_009B6E70(Log *, Value *);
 };
-// Adds a value or copies the elements of an array value.
-// From src/ThirdParty_Scaleform/0x009B6E70_FUN_009B6E70.cpp
-// FUNCTION: 0x009B6E70
-void Object::FUN_009B6E70(Log *log, Value *value)
-{
-    FUN_009B5D70 guard(this);
-    if (FUN_009B6520((int)this))
-    {
-        guard.FUN_009B5D80();
-        return;
-    }
-    Object *other = (Object *)value->FUN_00983120(log);
-    if (other && other->type.f2() == 7)
-    {
-        if (other->values.Size)
-        {
-            unsigned start = values.Size;
-            FUN_009B67F0(start + other->values.Size);
-            for (unsigned i = 0; i < other->values.Size; ++i)
-            {
-                Value *p = (Value *)GMemory::Alloc(16);
-                p = p ? ((Value * (__thiscall *)(Value *, const Value *)) FUN_00982A50)(p, other->values[i]) : 0;
-                values.Data[start + i] = p;
-            }
-        }
-    }
-    else
-    {
-        Value *p = (Value *)GMemory::Alloc(16);
-        p = p ? ((Value * (__thiscall *)(Value *, const Value *)) FUN_00982A50)(p, value) : 0;
-        values.PushBack(p);
-    }
-    guard.FUN_009B5D80();
-}
 
 #include <string.h>
 #include <intrin.h>

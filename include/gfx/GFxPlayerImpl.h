@@ -142,19 +142,7 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     }
 
     GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, LoadMethod methodArg, bool loadingVarsArg = false,
-                      bool queitOpenArg = false)
-    {
-        LoadTypeFlags typeFlagVar;
-        if (loadingVarsArg)
-        {
-            typeFlagVar = LTF_VarsFlag;
-        }
-        else
-        {
-            typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
-        }
-        PConstruct((LoadType)(LTF_LevelFlag | typeFlagVar), 0, levelArg, urlArg, methodArg, queitOpenArg);
-    }
+                      bool queitOpenArg = false); // 0x0094F470
 
     void CancelByNamePath(const GASString &namePathArg)
     {
@@ -967,6 +955,9 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
                       UInt count); // 0x00950A90
     bool InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, const char *pargFmt,
                      va_list args); // 0x0094E9A0
+    // ExternalInterface.addCallback (0x009CB4A0) registers an alias Invoke calls instead of a method name.
+    void AddInvokeAlias(const GASString &alias, GFxCharacterHandle *pthisChar, GASObject *pthisObj,
+                        const GASFunctionRef &func); // 0x0095B880
 
     void GFxValue2ASValue(const GFxValue &gfxVal,
                           GASValue *pdestVal) const; // 0x0094E7A0

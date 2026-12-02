@@ -210,23 +210,3 @@ FUN_009E48F0_Target &FUN_009E48F0_Target::operator=(const FUN_009E48F0_Source &o
         memcpy(data, other.data, count);
     return *this;
 }
-
-// From src/ThirdParty_Scaleform/0x009E4930_FUN_009E4930.cpp
-// FUNCTION: 0x009E4930
-void BufferThing::Resize(unsigned int size, unsigned int extra)
-{
-    unk0 = 0;
-    if (size > capacity)
-    {
-        if (data != 0)
-            GMemory::Free(data);
-        unsigned int total = extra + size;
-        capacity = total;
-        void *newData;
-        if (total != 0)
-            newData = GMemory::Alloc(total);
-        else
-            newData = 0;
-        data = newData;
-    }
-}

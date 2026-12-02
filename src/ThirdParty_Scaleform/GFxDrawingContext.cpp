@@ -114,3 +114,68 @@ bool GFxDrawingContext::HasNoLine() const
 {
     return Shapes->LineStyles.size() == 0 || PathPacker.GetLine() == 0;
 }
+
+// FUNCTION: 0x009DBA80
+GFxFillStyle *GFxDrawingContext::SetNewFill()
+{
+    FillStyle.SetFillType(GFxFill_Solid);
+    FillStyle.SetColor(0);
+    GFxShapeWithStyles *shape = Shapes;
+    shape->FillStyles.push_back(FillStyle);
+    PathPacker.SetFill0(shape->FillStyles.size());
+    PathPacker.SetFill1(0);
+    return &Shapes->FillStyles[Shapes->FillStyles.size() - 1];
+}
+
+// FUNCTION: 0x009DBB50
+void GFxDrawingContext::SetFill(UInt rgba)
+{
+    FillStyle.SetFillType(GFxFill_Solid);
+    FillStyle.SetColor(rgba);
+    GFxShapeWithStyles *shape = Shapes;
+    shape->FillStyles.push_back(FillStyle);
+    PathPacker.SetFill0(shape->FillStyles.size());
+    PathPacker.SetFill1(0);
+}
+
+// FUNCTION: 0x009DBC30
+void GFxShapeNoStyles::StartNewShape()
+{
+    GFxPathPacker p;
+    p.SetNewShape();
+    p.Pack(&PathAllocator, &Paths);
+}
+
+// FUNCTION: 0x009DBC80
+bool GFxDrawingContext::AcquirePath(bool newShapeFlag)
+{
+    if (!PathPacker.IsEmpty())
+    {
+        if (PathPacker.GetFill0() != 0)
+            PathPacker.ClosePath();
+        if (NewShapeFlag)
+            Shapes->StartNewShape();
+        Shapes->AddPath(&PathPacker);
+        Shapes->ResetCache();
+        Shapes->SetValidBoundsFlag(false);
+        PathPacker.ResetEdges();
+        PathPacker.SetMoveToLastVertex();
+        NewShapeFlag = newShapeFlag;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x009DBD10
+void GFxDrawingContext::ComputeBound(GRectF *pRect) const
+{
+    const_cast<GFxDrawingContext *>(this)->AcquirePath(true);
+    Shapes->ComputeBound(pRect);
+}
+
+// FUNCTION: 0x009DBE40
+bool GFxDrawingContext::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    const_cast<GFxDrawingContext *>(this)->AcquirePath(true);
+    return Shapes->PointTestLocal(pt, testShape, pinst);
+}

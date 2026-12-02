@@ -338,10 +338,3 @@ bool Obj::FUN_009AE820(unsigned *out)
     }
     return false;
 }
-
-// From src/ThirdParty_Scaleform/0x009AF200_FUN_009AF200.cpp
-// FUNCTION: 0x009AF200
-void __stdcall FUN_009AF200(int unused)
-{
-    FUN_009AF0B0();
-}

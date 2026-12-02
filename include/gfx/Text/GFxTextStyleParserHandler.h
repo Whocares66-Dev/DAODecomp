@@ -53,8 +53,9 @@ template <class Char> class GFxTextStyleParserHandler
                                        const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009AA400
     static void __stdcall ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
                                          const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009AA6A0
-    static void __stdcall FUN_009AA820(GTL::garray<GFxTextStyle *> &styles,
-                                       const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009AA820
+    // CSS "text-decoration": none or underline (char 0x009AA230, wchar_t 0x009AA820).
+    static void __stdcall ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+                                              const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009AA820
 };
 
 #endif

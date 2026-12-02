@@ -34,6 +34,8 @@ class GFxShapeNoStyles : public GFxShapeBase
         if (!p->IsEmpty())
             p->Pack(&PathAllocator, &Paths);
     }
+    // Packs an empty path with the new-shape flag set (out of line in the exe).
+    void StartNewShape();                               // 0x009DBC30
     UInt32 ComputeGeometryHash() const;                 // 0x00947E20
     bool FUN_00947F50(const GFxShapeBase &other) const; // 0x00947F50
     void FUN_009482B0(GRectF *out) const;               // 0x009482B0

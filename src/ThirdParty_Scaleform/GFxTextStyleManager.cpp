@@ -404,6 +404,41 @@ void __stdcall GFxTextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTe
 }
 
 // Applies a display mode (inline, block or none) to each style.
+// Applies the text decoration (none or underline) to each style.
+// FUNCTION: 0x009AA230
+template <>
+void __stdcall GFxTextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+                                                                    const GTL::garray<GFxCSSValue<char> > &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<char> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    UPInt len = t.Length;
+    const char *text = t.pData;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    if (FUN_00985740(text, "none", len < 4 ? len : 4) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetUnderline(false);
+    }
+    else if (FUN_00985740(text, "underline", len < 9 ? len : 9) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetUnderline(true);
+    }
+}
+
 // FUNCTION: 0x009AA310
 template <>
 void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
@@ -519,8 +554,8 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GF
 // Applies the text decoration (none or underline) to each style.
 // FUNCTION: 0x009AA820
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA820(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+void __stdcall GFxTextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+                                                                       const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -556,6 +591,13 @@ template void GFxTextStyleManager::StyleHash::container::clear();
 
 // FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
 template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
+
+// FUNCTION: 0x009AB7B0
+void GFxTextStyle::Reset()
+{
+    TextFormat = GFxTextFormat();
+    ParagraphFormat = GFxTextParagraphFormat();
+}
 
 // FUNCTION: 0x009ABC50
 GFxTextStyleManager::~GFxTextStyleManager()

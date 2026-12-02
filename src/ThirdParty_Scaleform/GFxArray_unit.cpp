@@ -5,6 +5,19 @@
 #include "gfx/GContainers.h"
 
 #include <stdlib.h>
+#include <ctype.h>
+// FUNCTION: 0x009B5D70
+GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
+{
+    ThisPtr->CallProlog();
+}
+
+// FUNCTION: 0x009B5D80
+GASRecursionGuard::~GASRecursionGuard()
+{
+    ThisPtr->CallEpilog();
+}
+
 // FUNCTION: 0x009B5D90
 static bool GAS_ParseNumber(const char *strArg, GASNumber *retValArg)
 {
@@ -21,6 +34,7 @@ static bool GAS_ParseNumber(const char *strArg, GASNumber *retValArg)
     return false;
 }
 
+// FUNCTION: 0x009B73F0
 int GASArraySortFunctor::Compare(const GASValue *aArg, const GASValue *bArg) const
 {
     GASValue dummyVar;
@@ -38,7 +52,7 @@ int GASArraySortFunctor::Compare(const GASValue *aArg, const GASValue *bArg) con
 
         GASFnCall fnVar(&retValVar, This, Env, 2, Env->GetTopIndex());
 
-        Func(fnVar);
+        Func.Invoke(fnVar);
         Env->Drop(2);
         if (fnVar.Result)
         {
@@ -274,4 +288,77 @@ bool GASArrayObject::SetMember(GASEnvironment *penv, const GASValue &name, const
         }
     }
     return GASObject::SetMember(penv, name, val, flags);
+}
+
+// FUNCTION: 0x009B6310
+bool GASArrayObject::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    // delete array[n] leaves the element undefined.
+    if (name.GetSize() > 0 && isdigit(name[0]))
+    {
+        int index;
+        if ((index = ParseIndex(name)) >= 0)
+        {
+            SetElement(index, GASValue());
+            return true;
+        }
+        return false;
+    }
+    return GASObject::DeleteMember(psc, name);
+}
+
+// FUNCTION: 0x009B6390
+void GASArrayObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const
+{
+    GASObject::VisitMembers(psc, pvisitor, visitFlags);
+
+    UPInt i, n = Elements.size();
+    UPInt n1 = (n > GASBuiltinConst_DigitMax_) ? (GASBuiltinConst_DigitMax_ + 1) : n;
+    char buffer[20];
+
+    for (i = 0; i < n1; ++i)
+    {
+        if (!Elements[i])
+            continue;
+        pvisitor->Visit(psc->GetBuiltin((GASBuiltinType)(GASBuiltin_0 + i)), *Elements[i], 0);
+    }
+    for (; i < n; ++i)
+    {
+        if (!Elements[i])
+            continue;
+        gfc_sprintf(buffer, sizeof(buffer), "%d", i);
+        pvisitor->Visit(psc->CreateString(buffer), *Elements[i], 0);
+    }
+}
+
+// FUNCTION: 0x009B6640
+const char *GASArrayObject::GetTextValue(GASEnvironment *pEnv) const
+{
+    GASRecursionGuard rg(this);
+    if (RecursionLimitReached())
+        return "";
+    return JoinToString(pEnv, ",");
+}
+
+// FUNCTION: 0x009B6E70
+void GASArrayObject::Concat(GASEnvironment *penv, const GASValue &val)
+{
+    GASRecursionGuard rg(this);
+    if (RecursionLimitReached())
+        return;
+
+    GASObject *pObj = val.ToObject(penv);
+    if (pObj && pObj->GetObjectType() == GASObjectInterface::Object_Array)
+    {
+        GASArrayObject *pArray = (GASArrayObject *)pObj;
+        if (pArray->Elements.size())
+        {
+            UInt oldSize = (UInt)Elements.size();
+            Resize((int)(oldSize + pArray->Elements.size()));
+            for (UPInt i = 0; i < pArray->Elements.size(); i++)
+                Elements[oldSize + i] = new GASValue(*pArray->Elements[i]);
+        }
+    }
+    else
+        Elements.push_back(new GASValue(val));
 }

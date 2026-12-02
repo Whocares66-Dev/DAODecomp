@@ -114,6 +114,10 @@ class GFxShapeBase : public GNewOverrideBase
     void AddRef();
     void Release();
 
+    // Deletes the cached mesh sets and resets the cache key (called by the destructor body and
+    // GFxDrawingContext::AcquirePath 0x009DBC80).
+    void ResetCache(); // 0x009471D0
+
     enum Flags
     {
         Flags_TexturedFill = 1,

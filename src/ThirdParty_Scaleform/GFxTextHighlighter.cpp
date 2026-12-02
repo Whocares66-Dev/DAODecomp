@@ -3,20 +3,47 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GContainers.h"
 
-struct HighlighterIdLess
-{
-    bool operator()(const GFxTextHighlightDesc &highlight, UInt id) const
-    {
-        return highlight.Id < id;
-    }
-};
-
-template <>
-unsigned GAlg::LowerBound<GTL::garray<GFxTextHighlightDesc>, UInt, const HighlighterIdLess &>(
-    const GTL::garray<GFxTextHighlightDesc> &, const UInt &, const HighlighterIdLess &);
 template <>
 void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(UPInt,
                                                                                         const GFxTextHighlightDesc &);
+
+// Orders highlighters by id for the sorted insertion in CreateNewHighlighter/CreateHighlighter.
+struct GFxTextHighlighterIdComparator
+{
+    int Compare(const GFxTextHighlightDesc &p1, UInt id) const
+    {
+        return (int)p1.Id - (int)id;
+    }
+};
+
+// FUNCTION: 0x009DBE70 std::find_insertion_index_in_sorted_primitive_array
+template SPInt GTL::find_insertion_index_in_sorted_primitive_array<GFxTextHighlighterIdComparator,
+                                                                   GTL::garray<GFxTextHighlightDesc>, UInt>(
+    const GTL::garray<GFxTextHighlightDesc> &, UPInt, const UInt &, const GFxTextHighlighterIdComparator &);
+
+// FUNCTION: 0x009DBFD0
+bool GFxTextHighlighter::HasUnderlineHighlight() const
+{
+    if (HasUnderline == 0)
+    {
+        HasUnderline = -1;
+        for (UPInt i = 0, n = Highlighters.size(); i < n; ++i)
+        {
+            const GFxTextHighlightDesc &desc = Highlighters[i];
+            if (desc.Info.HasUnderlineStyle())
+            {
+                HasUnderline = 1;
+                break;
+            }
+        }
+    }
+    return HasUnderline == 1;
+}
+
+// FUNCTION: 0x009DC040 std::find_insertion_index_in_sorted_array
+template SPInt GTL::find_insertion_index_in_sorted_array<GFxTextHighlighterIdComparator,
+                                                         GTL::garray<GFxTextHighlightDesc>, UInt>(
+    const GTL::garray<GFxTextHighlightDesc> &, const UInt &, const GFxTextHighlighterIdComparator &);
 
 // FUNCTION: 0x009DBEF0
 GFxTextHighlightDesc *GFxTextHighlighter::GetHighlighterPtr(UInt id)
@@ -77,9 +104,8 @@ GFxTextHighlightDesc *GFxTextHighlighter::CreateNewHighlighter(GFxTextHighlightD
     } while (GetHighlighterPtr(id));
 
     highlight->Id = id;
-    const HighlighterIdLess compare;
-    const UPInt index = GAlg::LowerBound<GTL::garray<GFxTextHighlightDesc>, UInt, const HighlighterIdLess &>(
-        Highlighters, highlight->Id, compare);
+    const GFxTextHighlighterIdComparator cmp;
+    const UPInt index = (UPInt)GTL::find_insertion_index_in_sorted_array(Highlighters, highlight->Id, cmp);
     Highlighters.insert(index, *highlight);
     return &Highlighters[index];
 }
@@ -90,9 +116,8 @@ GFxTextHighlightDesc *GFxTextHighlighter::CreateHighlighter(const GFxTextHighlig
     Invalidate();
     if (!GetHighlighterPtr(highlight.Id))
     {
-        const HighlighterIdLess compare;
-        const UPInt index = GAlg::LowerBound<GTL::garray<GFxTextHighlightDesc>, UInt, const HighlighterIdLess &>(
-            Highlighters, highlight.Id, compare);
+        const GFxTextHighlighterIdComparator cmp;
+        const UPInt index = (UPInt)GTL::find_insertion_index_in_sorted_array(Highlighters, highlight.Id, cmp);
         Highlighters.insert(index, highlight);
         return &Highlighters[index];
     }
@@ -113,4 +138,9 @@ bool GFxTextHighlighter::FreeHighlighter(UInt id)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x009DC6D0
+GFxTextHighlighter::GFxTextHighlighter() : LastId(0), CorrectionPos(0), CorrectionLen(0), Valid(false), HasUnderline(0)
+{
 }

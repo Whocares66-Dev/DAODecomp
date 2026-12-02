@@ -97,11 +97,3 @@ void ByteWriter::FUN_009D89B0(int value)
     b->pages[index][b->position & 0xfff] = byte;
     ++b->position;
 }
-
-// From src/ThirdParty_Scaleform/0x009DBE40_FUN_009DBE40.cpp
-// FUNCTION: 0x009DBE40
-bool Obj::FUN_009DBE40(GPoint<float> *point, unsigned flags, GFxSprite *sprite)
-{
-    FUN_009DBC80(true);
-    return unk10->unk0C(point, flags, sprite);
-}

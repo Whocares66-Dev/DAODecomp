@@ -3,8 +3,6 @@
 #include "gfx/GTLTypes.h"
 #include "GTextureImplNode.h"
 
-typedef GTL::garray<GTexture::ChangeHandler *> TextureChangeHandlers;
-
 // FUNCTION: 0x00A275F0 GTexture::~GTexture
 #pragma inline_depth(0)
 void EmitGTextureDestructor(GTexture *texture)
@@ -19,19 +17,14 @@ void GTexture::CallOnChange(int event)
     GRenderer *renderer = GetRenderer();
     const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
     const ChangeHandler::EventType change = static_cast<ChangeHandler::EventType>(event);
-    if (node->unk14)
+    if (node->HandlerArrayFlag)
     {
-        const TextureChangeHandlers *handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
-        for (UPInt i = 0; i < handlers->size(); ++i)
-        {
-            (*handlers)[i]->OnChange(renderer, change);
-            // A callback can change the handler storage.
-            handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
-        }
+        for (UPInt i = 0; i < node->pHandlerArray->Size; ++i)
+            (*node->pHandlerArray)[i]->OnChange(renderer, change);
     }
-    else if (node->unk18)
+    else if (node->pHandler)
     {
-        reinterpret_cast<ChangeHandler *>(node->unk18)->OnChange(renderer, change);
+        node->pHandler->OnChange(renderer, change);
     }
 }
 
@@ -40,41 +33,69 @@ bool GTexture::CallRecreate()
 {
     GRenderer *renderer = GetRenderer();
     const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
-    if (node->unk14)
+    if (node->HandlerArrayFlag)
     {
-        const TextureChangeHandlers *handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
-        for (UPInt i = 0; i < handlers->size(); ++i)
-        {
-            if ((*handlers)[i]->Recreate(renderer))
+        for (UPInt i = 0; i < node->pHandlerArray->Size; ++i)
+            if ((*node->pHandlerArray)[i]->Recreate(renderer))
                 return true;
-            handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
-        }
     }
-    else if (node->unk18 && reinterpret_cast<ChangeHandler *>(node->unk18)->Recreate(renderer))
+    else if (node->pHandler && node->pHandler->Recreate(renderer))
     {
         return true;
     }
     return false;
 }
 
+// FUNCTION: 0x00A276F0
+GTextureImplNode::GTextureImplNode(GRendererNode *plistRoot) : GRendererNode(plistRoot)
+{
+    UserHandle = 0;
+    HandlerArrayFlag = 0;
+    pHandler = 0;
+}
+
 // The first handler is stored directly; the second turns the storage into an
 // array (the exe pushes the new handler twice there).
 // FUNCTION: 0x00A27730
-void GTextureImplNode::AddChangeHandler(ChangeHandler *handler)
+void GTextureImplNode::AddChangeHandler(ChangeHandler *phandler)
 {
-    if (unk18)
+    if (pHandler)
     {
-        if (!unk14)
+        if (!HandlerArrayFlag)
         {
-            TextureChangeHandlers *handlers = new TextureChangeHandlers;
-            unk18 = reinterpret_cast<int>(handlers);
+            GArrayDataBase<ChangeHandler *> *handlers = new GArrayDataBase<ChangeHandler *>;
+            pHandlerArray = handlers;
             if (!handlers)
                 return;
-            handlers->push_back(handler);
-            unk14 = true;
+            handlers->PushBack(phandler);
+            HandlerArrayFlag = true;
         }
-        reinterpret_cast<TextureChangeHandlers *>(unk18)->push_back(handler);
+        pHandlerArray->PushBack(phandler);
     }
     else
-        unk18 = reinterpret_cast<int>(handler);
+        pHandler = phandler;
+}
+
+// FUNCTION: 0x00A277B0
+void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
+{
+    if (HandlerArrayFlag)
+    {
+        for (UInt i = 0; i < pHandlerArray->Size; i++)
+            if ((*pHandlerArray)[i] == phandler)
+            {
+                pHandlerArray->RemoveAt(i);
+                if (pHandlerArray->Size == 1)
+                {
+                    ChangeHandler *poldHandler = (*pHandlerArray)[0];
+                    delete pHandlerArray;
+                    pHandler = poldHandler;
+                    HandlerArrayFlag = 0;
+                }
+            }
+    }
+    else if (pHandler == phandler)
+    {
+        pHandler = 0;
+    }
 }

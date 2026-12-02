@@ -87,6 +87,31 @@ void GEdgeAA::calcIntersectionPoint(GCoordType width, GCoordType limit, unsigned
     }
 }
 
+// FUNCTION: 0x009F20E0
+void GEdgeAA::correctCrossIntersection(const VertexType &iniVer, const MeshTriType &tri, unsigned triVerIdx,
+                                       VertexType *newVer, GCoordType width) const
+{
+    GUNUSED(width);
+
+    const VertexType &v1 = Vertices[tri.newVer[VertexIdx[triVerIdx + 1]]];
+    const VertexType &v2 = Vertices[tri.newVer[VertexIdx[triVerIdx + 2]]];
+
+    if (GMath2D::CrossProduct(*newVer, v1, v2) < -0.1)
+        return;
+
+    GCoordType x, y;
+    GCoordType epsilon =
+        (fabsf(iniVer.x - newVer->x) + fabsf(iniVer.y - newVer->y) + fabsf(v1.x - v2.x) + fabsf(v1.y - v2.y)) *
+        (GCoordType)0.01; // the exe scales by 0.01f here, not G_IntersectionEpsilonAA
+    if (GMath2D::CalcIntersection(iniVer, *newVer, v1, v2, &x, &y, epsilon))
+    {
+        x += (iniVer.x - x) * (GCoordType)0.25;
+        y += (iniVer.y - y) * (GCoordType)0.25;
+        newVer->x = x;
+        newVer->y = y;
+    }
+}
+
 // FUNCTION: 0x009F22F0 GPodBVector<unsigned int,6>::removeAt
 template void GPodBVector<unsigned>::removeAt(unsigned);
 

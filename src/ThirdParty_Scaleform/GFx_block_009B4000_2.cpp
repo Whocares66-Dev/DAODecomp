@@ -192,19 +192,3 @@ void __fastcall FUN_009B5C80(Entry **entries)
         i += 4;
     } while (i < 0x22c);
 }
-
-// From src/ThirdParty_Scaleform/0x009B6640_FUN_009B6640.cpp
-// FUNCTION: 0x009B6640
-char *GASArrayObject::vfunction2(int *param)
-{
-    RefCounted *value = (RefCounted *)((char *)this - 0x10);
-    FUN_009B5D70 temporary(value);
-    if (FUN_009B6520((int)value))
-    {
-        FUN_009B5D80(&temporary);
-        return &DAT_00ADFF52;
-    }
-    char *result = value->FUN_009B5F30(param, &DAT_00AE32F0);
-    FUN_009B5D80(&temporary);
-    return result;
-}

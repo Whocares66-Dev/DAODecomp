@@ -109,32 +109,3 @@ void __fastcall FUN_009E59A0(char *self, void *, unsigned index, char value)
     if (!oldCount && index > 0)
         **(char **)(self + 0x2c) = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x009E6EA0_FUN_009E6EA0.cpp
-// FUNCTION: 0x009E6EA0
-void Context::FUN_009E6EA0(Link *link, const char *text)
-{
-    if (text[offset])
-    {
-        Entry *e = link->entry;
-        if (!e)
-        {
-            link->entry = FUN_009E6E40(text);
-            return;
-        }
-        if (e->text != text && e->a)
-        {
-            Entry *dest = FUN_009E6E40(text);
-            *dest = *link->entry;
-            e = link->entry;
-            e->a = 0;
-            e->b = -1;
-            e->c = -1;
-            e->d = -1;
-            e->f = 0;
-            e->text = text;
-            return;
-        }
-        e->text = text;
-    }
-}

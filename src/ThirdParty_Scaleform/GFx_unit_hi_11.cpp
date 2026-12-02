@@ -188,48 +188,6 @@ struct FUN_009AF0B0_t
     Context *ctx;
     bool FUN_009AF0B0();
 };
-// Checks the language bar state and creates its loader when needed.
-// From src/ThirdParty_Scaleform/0x009AF0B0_FUN_009AF0B0.cpp
-// FUNCTION: 0x009AF0B0
-bool FUN_009AF0B0_t::FUN_009AF0B0()
-{
-    if (!ctx->lookup || !ctx->lookup->FUN_0094E080(0))
-        return false;
-    LegacyStyleValue v;
-    v.type = 0;
-    if (!ctx->lookup->Get(&v, "_global.gfx_ime_lang_bar_state"))
-    {
-        v.type = 3;
-        v.number = 0.0;
-    }
-    if (*(volatile double *)&v.number < 0.0)
-        return false;
-    if (!ctx->lookup->FUN_0094E080(0x270e))
-    {
-        LegacyStyleValue one;
-        one.type = 3;
-        one.number = 1.0;
-        ctx->lookup->Set("_global.gfx_ime_lang_bar_state", &one, 1);
-        FUN_0094F470_t *clip = new FUN_0094F470_t(0x270e, ctx->ptr, 0, false, 1);
-        _anon_2DF6E4B4::LangBarLoader *loader = (_anon_2DF6E4B4::LangBarLoader *)GMemory::Alloc(0x3c);
-        if (loader)
-        {
-            loader->a = 0x56471e89;
-            loader->b = (ReleaseTable *)0x9fe1234a;
-            int language = ((Movie *)ctx->lookup->FUN_0094E080(0))->f5c();
-            loader = ::new (loader) _anon_2DF6E4B4::LangBarLoader(this, ctx, language);
-        }
-        else
-        {
-            loader = 0;
-        }
-        clip->value.FUN_00984200(loader);
-        ctx->lookup->FUN_00954470(clip);
-        if (loader)
-            loader->b->release(loader, 0);
-    }
-    return true;
-}
 
 #include <string.h>
 class GTextureImplNode
@@ -245,52 +203,3 @@ class GTextureImplNode
   public:
     void FUN_00A277B0(void *p);
 };
-// Removes a pointer from the single entry or array of entries.
-// From src/ThirdParty_Scaleform/0x00A277B0_FUN_00A277B0.cpp
-// FUNCTION: 0x00A277B0
-void GTextureImplNode::FUN_00A277B0(void *p)
-{
-    if (unk14)
-    {
-        for (unsigned i = 0; i < array->Size; ++i)
-        {
-            GArrayDataBase<void *> *a = array;
-            if (array->Data[i] == p)
-            {
-                if (a->Size == 1)
-                {
-                    unsigned cap = a->Capacity;
-                    a->Size = 0;
-                    unsigned flags = cap >> 30;
-                    if (!(flags ? (((unsigned char)(flags >> 1) & 1) && ((cap & 0x3fffffff) > 0) || (flags & 1))
-                                : false))
-                    {
-                        a->Capacity = cap & 0xc0000000;
-                        if (a->Data)
-                            GMemory::Free(a->Data);
-                        a->Data = 0;
-                    }
-                }
-                else
-                {
-                    memmove(a->Data + i, a->Data + i + 1, (a->Size - i - 1) * sizeof(void *));
-                    --a->Size;
-                }
-                a = array;
-                if (a->Size == 1)
-                {
-                    void *one = a->Data[0];
-                    if (array)
-                    {
-                        a->Clear();
-                        GMemory::Free(a);
-                    }
-                    unk18 = one;
-                    unk14 = false;
-                }
-            }
-        }
-    }
-    else if (unk18 == p)
-        unk18 = 0;
-}

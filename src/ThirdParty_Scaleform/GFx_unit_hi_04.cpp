@@ -412,35 +412,3 @@ struct S
     void FUN_009E2FD0(unsigned, unsigned);
     void FUN_009E30C0();
 };
-// Sorts points and builds groups of connected entries.
-// From src/ThirdParty_Scaleform/0x009E30C0_FUN_009E30C0.cpp
-// FUNCTION: 0x009E30C0
-void S::FUN_009E30C0()
-{
-    outCount = 0;
-    output.count = 0;
-    nodes.count = 0;
-    if (count)
-    {
-        FUN_009E2840(&count, FUN_009E2740, 0);
-        limitX = getPoint(points, count - 1).x;
-        limitY = getPoint(points, count - 1).y;
-        index = 0;
-        do
-        {
-            unsigned old = index;
-            nodes.count = 0;
-            Node node = {0, 0, x, y, -1, (unsigned)-1, (unsigned)-1};
-            nodes.add(node);
-            FUN_009E2FD0(0, 0);
-            if (index > old)
-            {
-                Pair pair;
-                pair.a = outCount;
-                FUN_009E2F20((char *)this);
-                pair.b = outCount - pair.a;
-                output.add(pair);
-            }
-        } while (index < count);
-    }
-}

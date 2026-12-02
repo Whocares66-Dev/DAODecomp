@@ -1205,6 +1205,27 @@ GTessellator::MonotoneType *GTessellator::startMonotone(unsigned styleArg)
     return &Monotones.last();
 }
 
+// FUNCTION: 0x009E6EA0
+void GTessellator::replaceMonotone(ScanChainType *scanArg, unsigned styleArg)
+{
+    if (VisibleStyles[styleArg])
+    {
+        if (scanArg->monotone == 0)
+        {
+            scanArg->monotone = startMonotone(styleArg);
+            return;
+        }
+        if (scanArg->monotone->style == styleArg || scanArg->monotone->start == 0)
+        {
+            scanArg->monotone->style = styleArg;
+            return;
+        }
+        MonotoneType *monotoneVar = startMonotone(styleArg);
+        *monotoneVar = *scanArg->monotone;
+        resetMonotone(scanArg->monotone, styleArg);
+    }
+}
+
 // FUNCTION: 0x009E6F30
 void GTessellator::addPendingEnd(ScanChainType *dstArg, ScanChainType *endingArg, CoordType yArg)
 {
@@ -2489,3 +2510,6 @@ void GTessellator::Monotonize(const GCompoundShape &shapeArg, int addStyleArg)
 // FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
 // FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
 // FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
+
+// FUNCTION: 0x009E4930 GPodVector<bool>::capacity
+template void GPodVector<bool>::capacity(unsigned, unsigned);

@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxExternalInterface.h"
+#include "gfx/GFxPlayerImpl.h"
 
 template <>
 void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
@@ -33,6 +34,30 @@ template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
 
 template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                           const GASFunctionRef &);
+
+// FUNCTION: 0x009CB4A0
+void GASExternalInterfaceCtorFunction::AddCallback(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    if (fn.NArgs >= 3)
+    {
+        GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+        const GASString aliasName = fn.Arg(0).ToString(fn.Env, -1);
+        const GASFunctionRef func = fn.Arg(2).ToFunction(fn.Env);
+        GPtr<GFxCharacterHandle> pthisChar;
+        GPtr<GASObject> pthisObj;
+        if (fn.Arg(1).GetType() == GASValue::CHARACTER)
+        {
+            GPtr<GFxASCharacter> pchar(fn.Arg(1).ToASCharacter(fn.Env));
+            if (pchar)
+                pthisChar = pchar->GetCharacterHandle();
+        }
+        else
+            pthisObj = fn.Arg(1).ToObject(fn.Env);
+        proot->AddInvokeAlias(aliasName, pthisChar, pthisObj, func);
+        fn.Result->SetBool(true);
+    }
+}
 
 // FUNCTION: 0x009CB5F0
 void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)

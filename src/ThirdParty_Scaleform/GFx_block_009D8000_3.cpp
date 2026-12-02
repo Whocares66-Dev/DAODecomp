@@ -285,36 +285,3 @@ void GFxDrawingContext::Clear()
     unk10 = shape;
     unk8C = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x009DBC30_FUN_009DBC30.cpp
-// FUNCTION: 0x009DBC30
-void __fastcall FUN_009DBC30(Obj *self)
-{
-    Frame frame;
-    FUN_0094CA60((unsigned int *)&frame.local);
-    frame.result.unk19 = 1;
-    frame.local.FUN_00946330((char *)self + 0x30, (int *)((char *)self + 0x3c));
-    frame.result.FUN_00947A50(0);
-    if (frame.result.p[0])
-        GMemory::Free(frame.result.p[0]);
-}
-
-// From src/ThirdParty_Scaleform/0x009DBFD0_FUN_009DBFD0.cpp
-// FUNCTION: 0x009DBFD0
-bool FUN_009DBFD0_Object::Check()
-{
-    if (state == 0)
-    {
-        unsigned n = count;
-        state = 0xff;
-        for (unsigned i = 0; i < n; ++i)
-        {
-            if (items[i].flags & 7)
-            {
-                state = 1;
-                break;
-            }
-        }
-    }
-    return state == 1;
-}
