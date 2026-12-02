@@ -137,6 +137,17 @@ GFxSprite::UserDataHolder::UserDataHolder(GASStringContext *psc)
 
 // FUNCTION: 0x00964E00 GFxSprite::SetLockRoot
 
+// rendererString: keeps the string and points the renderer data at it.
+// FUNCTION: 0x00965C90
+void GFxSprite::SetRendererString(GASString str)
+{
+    if (!pUserDataHolder)
+        pUserDataHolder = new UserDataHolder(ASEnvironment.GetSC());
+    pUserDataHolder->UserDataString = str;
+    pUserDataHolder->RenUserData.Flags |= GRenderer::UserData::Data_String;
+    pUserDataHolder->RenUserData.pString = pUserDataHolder->UserDataString.ToCStr();
+}
+
 // rendererFloat: keeps the value and points the renderer data at it.
 // FUNCTION: 0x00964E30
 void GFxSprite::SetRendererFloat(Float value)
@@ -1607,6 +1618,24 @@ void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoOb
         pProto->VisitMembers(scArg, &visitorVar,
                              GASObjectInterface::VisitMember_Prototype | GASObjectInterface::VisitMember_DontEnum);
     }
+}
+
+// rendererString / rendererFloat go to the sprite before the member is stored.
+// FUNCTION: 0x0096A240
+bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                                      const GASPropFlags &flags)
+{
+    GPtr<GFxSprite> sprite = GetSprite();
+    if (!sprite || sprite->GetASRootMovie() != sprite.GetPtr())
+        TrackMemberButtonHandler(psc, name);
+    if (sprite && name.IsBuiltin())
+    {
+        if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererString))
+            sprite->SetRendererString(val.ToString(sprite->GetASEnvironment()));
+        else if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererFloat))
+            sprite->SetRendererFloat(Float(val.ToNumber(sprite->GetASEnvironment())));
+    }
+    return GASObject::SetMemberRaw(psc, name, val, flags);
 }
 
 // FUNCTION: 0x00967090

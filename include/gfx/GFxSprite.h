@@ -254,7 +254,11 @@ class GFxSprite : public GFxASCharacter
     SPInt GetHitAreaIndex() const; // 0x00966C20
     void SetDirtyFlag();
 
-    void SetRendererFloat(Float value); // 0x00964E30
+  public:
+    void SetRendererString(GASString str); // 0x00965C90
+    void SetRendererFloat(Float value);    // 0x00964E30
+
+  private:
 
   public:
     enum MouseState
