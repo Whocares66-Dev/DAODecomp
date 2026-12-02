@@ -1,40 +1,6 @@
 #include "NXU/SchemaStream.h"
 
-// From src/ThirdParty_PhysX/0x008B7C40_FUN_008B7C40.cpp
-// FUNCTION: 0x008B7C40
-void NXU::SchemaStream::write(const unsigned int *param, unsigned int count)
-{
-    if (swapBytes)
-    {
-        for (; count > 0; count = count - 1)
-        {
-            FUN_008B7AB0(const_cast<unsigned int *>(param));
-            param = param + 1;
-        }
-    }
-    else
-    {
-        readMem(param, count * 4);
-    }
-}
-
 #include "NXU/TiXmlBase.h"
-
-// From src/ThirdParty_PhysX/0x008D5EB0_FUN_008D5EB0.cpp
-// FUNCTION: 0x008D5EB0
-NXU::TiXmlBase::~TiXmlBase()
-{
-}
-
-// NXU::ToLower: ASCII lower-case of one character (TinyXML-style helper).
-// From src/ThirdParty_PhysX/0x008D79C0_NXU_ToLower.cpp
-// FUNCTION: 0x008D79C0
-static char ToLower(char c)
-{
-    if (c >= 'A' && c <= 'Z')
-        c += 32;
-    return c;
-}
 
 // Caller in the same file so the compiler gives ToLower its register
 // convention.

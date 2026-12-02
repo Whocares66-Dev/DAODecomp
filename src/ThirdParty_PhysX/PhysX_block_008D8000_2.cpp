@@ -120,29 +120,6 @@ __forceinline float dot(const float3 &a, const float3 &b)
 // Selects the hull plane with the greatest relative extent, rejecting
 // near-parallel facets that cross it.
 
-// From src/ThirdParty_PhysX/0x008D8770_FUN_008D8770.cpp
-// FUNCTION: 0x008D8770
-NXU::MemoryWriteBuffer *NXU::MemoryWriteBuffer::FUN_008D8770(unsigned int value)
-{
-    write(&value, 4);
-    return this;
-}
-
-// From
-// src/ThirdParty_PhysX/0x008D8890_NXU_ImportMemoryReadBuffer_readDouble.cpp
-// FUNCTION: 0x008D8890
-double NXU::ImportMemoryReadBuffer::readDouble()
-{
-    Raw8 *p = this->cursor;
-    union {
-        double d;
-        Raw8 r;
-    } v;
-    v.r = *p;
-    this->cursor = p + 1;
-    return v.d;
-}
-
 // From src/ThirdParty_PhysX/0x008DA530_FUN_008DA530.cpp
 // FUNCTION: 0x008DA530
 int FUN_008DA530(Plane *planes, int planes_count, ConvexH *convex, float epsilon)
