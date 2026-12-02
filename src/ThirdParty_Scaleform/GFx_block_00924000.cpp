@@ -427,23 +427,6 @@ void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pa
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009261F0_FUN_009261F0.cpp
-// FUNCTION: 0x009261F0
-void Array16::FUN_009261F0(unsigned index, const Elem16 *value)
-{
-    FUN_009243E0(size + 1);
-    if (index < size - 1)
-    {
-        memmove(reinterpret_cast<unsigned (*)[4]>(data) + index + 1, reinterpret_cast<unsigned (*)[4]>(data) + index,
-                (size - index - 1) * 16);
-    }
-    unsigned *dst = reinterpret_cast<unsigned *>(data) + index * 4;
-    if (dst)
-    {
-        memcpy(dst, value, 16);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00926F20_FUN_00926F20.cpp
 // FUNCTION: 0x00926F20
 void Cursor::FUN_00926F20(void *p)

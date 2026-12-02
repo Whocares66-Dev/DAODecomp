@@ -1943,3 +1943,8 @@ template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertR
 // FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
 // FUNCTION: 0x00928700 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange
 // FUNCTION: 0x00927C90 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_ref>
+
+// GFxTextKeyMap::AddKeyEntry (GFxTextField_unit.cpp) calls this out of line.
+// FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
+template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
+    UPInt, const GFxTextKeyMap::KeyMapEntry &);
