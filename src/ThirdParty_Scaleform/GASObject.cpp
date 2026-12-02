@@ -22,12 +22,6 @@ void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::op
     const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x00920440 GASObject::Set__proto__
-#pragma inline_depth(0)
-void EmitGASObject_SetPrototype(GASObject *object, GASStringContext *context, GASObject *prototype)
-{
-    object->GASObject::Set__proto__(context, prototype);
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x00920690
 bool GASObject::DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const
@@ -261,6 +255,20 @@ GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(
 {
     Init();
     pProto = 0;
+}
+
+// FUNCTION: 0x0099CC40
+GASObject::GASObject(GASStringContext *psc, GASObject *proto) : pWatchpoints(0), ArePropertiesSet(false)
+{
+    Init();
+    Set__proto__(psc, proto);
+}
+
+// FUNCTION: 0x0099CCA0
+GASObject::GASObject(GASEnvironment *penv) : pWatchpoints(0), ArePropertiesSet(false)
+{
+    Init();
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Object));
 }
 
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
