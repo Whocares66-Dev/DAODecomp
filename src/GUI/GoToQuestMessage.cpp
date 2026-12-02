@@ -19,13 +19,6 @@ GUI::GoToQuestMessage::GoToQuestMessage(const GoToQuestMessage &other)
 {
 }
 
-// From src/GUI/0x00607520_GUI_GoToQuestMessage_CreateDefault.cpp
-// FUNCTION: 0x00607520
-void *GUI::GoToQuestMessage::Create()
-{
-    return new GoToQuestMessage();
-}
-
 // From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
 // FUNCTION: 0x006090B0
 void *GUI::GoToQuestMessage::GetType()

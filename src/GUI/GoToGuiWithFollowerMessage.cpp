@@ -18,12 +18,6 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
     unk20 = other.unk20;
 }
 
-// FUNCTION: 0x00607770
-void *GUI::GoToGuiWithFollowerMessage::Create()
-{
-    return new GoToGuiWithFollowerMessage();
-}
-
 // FUNCTION: 0x00609720
 void *GUI::GoToGuiWithFollowerMessage::GetType()
 {

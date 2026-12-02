@@ -4,13 +4,6 @@
 Messages::ClassInfo GUI::ShowItemSplitDialogMessage::s_classInfo = {-1, 0};
 unsigned int GUI::ShowItemSplitDialogMessage::GetType::s_guard;
 
-// From src/GUI/0x006079C0_GUI_ShowItemSplitDialogMessage_CreateDefault.cpp
-// FUNCTION: 0x006079C0
-void *GUI::ShowItemSplitDialogMessage::Create()
-{
-    return new GUI::ShowItemSplitDialogMessage();
-}
-
 // From src/GUI/0x00609E40_GUI_ShowItemSplitDialogMessage_GetType.cpp
 // FUNCTION: 0x00609E40
 void *GUI::ShowItemSplitDialogMessage::GetType()

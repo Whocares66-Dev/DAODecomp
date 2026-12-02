@@ -33,28 +33,3 @@ ConversationLine::ConversationLine(unsigned int line_strref)
     AddNamedMember(L"Line", &attr68);
     AddNamedMember(L"Player", &attr78);
 }
-
-// FUNCTION: 0x007F0050
-int ConversationLine::GetAnimation(unsigned int index)
-{
-    Conversation *dlgData = (Conversation *)((char *)this + 0x20);
-    unsigned int value = 0;
-    int line[4];
-    int view[4];
-    Gff4::StructReader *reader = (Gff4::StructReader *)dlgData->GetLine(line, index);
-    Gff4::Field *field = reader->GetTemplateView(view)->FindFieldById(0x2fb5);
-    return reader->ReadDword((unsigned int *)field, &value);
-}
-
-// FUNCTION: 0x007F00A0
-bool ConversationLine::GetRevertAnim(unsigned int param_2)
-{
-    Conversation *dlgData = (Conversation *)((char *)this + 0x20);
-    unsigned char local_21 = 0;
-    int local_20[4];
-    int local_10[4];
-    Gff4::StructReader *reader = (Gff4::StructReader *)dlgData->GetLine(local_20, param_2);
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(local_10))->FindFieldById(0x2fb9);
-    unsigned char v = reader->ReadByte(field, &local_21);
-    return v != 0;
-}

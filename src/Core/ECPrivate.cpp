@@ -61,20 +61,8 @@ ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
     return poolSlots[i];
 }
 
-// FUNCTION: 0x004B9810
-int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name)
-{
-    return -1;
-}
-
 namespace ECPrivate
 {
-// FUNCTION: 0x004B9820
-unsigned int __stdcall AlignedBlockSize(unsigned int size, unsigned int shift)
-{
-    __int64 mask = (int)((1 << shift) - 1);
-    return ((unsigned int)mask + size + 0x10) & ~(unsigned int)mask;
-}
 } // namespace ECPrivate
 
 // FUNCTION: 0x004BB600
@@ -209,66 +197,3 @@ __forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *bloc
 }
 
 } // namespace
-
-// FUNCTION: 0x004BA9D0
-void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
-{
-    unsigned int alignedSize = (newSize + 3) & ~3u;
-    if (!ptr || alignedSize <= 0)
-    {
-        return 0;
-    }
-
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    Block *block = (Block *)((char *)ptr - kBlockHeaderSize);
-    unsigned int blockSize = block->size;
-    unsigned int aligned = AlignedPayloadAddress(block);
-    unsigned int end = (unsigned int)block + blockSize - kBlockFooterSize;
-    unsigned int available = end - aligned;
-
-    if (alignedSize > available)
-    {
-        unsigned int needed = alignedSize - available;
-        if (CanGrowPool(this, block, needed))
-        {
-            GrowInPlacePool(this, block, needed, alignedSize);
-            ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
-            return ptr;
-        }
-        else
-        {
-            ECMemory::PoolScope scope = {ECMemory::BeginPool(scope, id)};
-            int shift = block->shift;
-            void *result = ECMemory::Allocate(newSize, shift);
-            if (!result)
-            {
-                return 0;
-            }
-            memcpy(result, ptr, block->size - (kBlockHeaderSize + kBlockFooterSize));
-            Free(ptr);
-            return result;
-        }
-    }
-    else if (alignedSize < available)
-    {
-        unsigned int aligned = AlignedBlockSize((unsigned int)block, block->shift);
-        unsigned int overhead = aligned - (unsigned int)block;
-        unsigned int size = overhead + alignedSize + kBlockFooterSize;
-        if (size >= granule && blockSize - size > granule)
-        {
-            Block *split = (Block *)SplitBlock(block, size);
-            Block *next = (Block *)GetNextBlock(split);
-            if (next && !next->flags)
-            {
-                RemoveFreeBlock(next);
-                ((Block *)this)->TryMerge(split, next);
-            }
-            AddFreeBlock(split);
-        }
-        ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
-        return ptr;
-    }
-    ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
-    return ptr;
-}

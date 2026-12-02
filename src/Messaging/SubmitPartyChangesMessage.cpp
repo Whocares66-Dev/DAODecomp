@@ -6,24 +6,6 @@ unsigned int SubmitPartyChangesMessage::GetType::s_guard;
 
 extern unsigned int DAT_00C1D264;
 
-// From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
-// FUNCTION: 0x007654B0
-void *SubmitPartyChangesMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0)
-        {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x00775E90_SubmitPartyChangesMessage_InitType.cpp
 // FUNCTION: 0x00775E90
 void SubmitPartyChangesMessage::InitType()

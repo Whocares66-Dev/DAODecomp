@@ -4,13 +4,6 @@
 Messages::ClassInfo GUI::GoToStoreMessage::s_classInfo = {-1, 0};
 unsigned int GUI::GoToStoreMessage::GetType::s_guard;
 
-// From src/GUI/0x006077E0_GUI_GoToStoreMessage_CreateDefault.cpp
-// FUNCTION: 0x006077E0
-void *GUI::GoToStoreMessage::Create()
-{
-    return new GoToStoreMessage();
-}
-
 // From src/GUI/0x00609850_GUI_GoToStoreMessage_GetType.cpp
 // FUNCTION: 0x00609850
 void *GUI::GoToStoreMessage::GetType()

@@ -324,6 +324,39 @@ def defined_name(unit):
     return None
 
 
+def external_definition(unit):
+    """'variable' or 'function' when a glue unit defines something with external linkage (a namespace-scope variable
+    that is not static/extern/const, a function body that is not static/inline/a template), else None."""
+    code = ' '.join(mask(unit).split())
+    if not code or code.startswith(('#', 'static ', 'extern ', 'typedef ', 'template', 'using ', 'class ', 'struct ',
+                                    'union ', 'enum ', 'namespace', 'inline ', '__forceinline ', 'friend ')):
+        return None
+    if re.search(r'\b(inline|__forceinline|static)\b', code.split('(')[0]):
+        return None
+    head = code.split('=')[0]
+    if code.endswith(';') and '(' not in head and '{' not in head:
+        if re.match(r'const\b', code) and '*' not in head:
+            return None  # a namespace-scope const: internal linkage
+        return 'variable'
+    if '{' in code and ')' in code.split('{')[0]:
+        return 'function'
+    return None
+
+
+def as_extern(unit):
+    """The definition `T x = init;` as the declaration `extern T x;` (comments before it kept)."""
+    m = mask(unit)
+    lead = len(m) - len(m.lstrip())
+    body = unit[lead:]
+    mb = mask(body)
+    eq = mb.find('=')
+    semi = mb.rfind(';')
+    decl = body[:eq if eq >= 0 else semi].rstrip()
+    if '::' in decl.split()[-1]:
+        return unit[:lead]  # a static data member's definition: the class already declares it
+    return unit[:lead] + 'extern ' + decl + ';' + body[semi + 1:]
+
+
 def is_switch(unit):
     """A unit of #define lines only (maybe in an #if group): a switch that must come before every #include."""
     lines = [l.strip() for l in mask(unit).splitlines() if l.strip()]
@@ -466,6 +499,20 @@ def merge(plan, target, late=False):
                 here = (REPO / f).parent / name
                 if here.is_file() and not (folder / name).is_file() and not (INCLUDE / name).is_file():
                     problems.append('%s includes %s relative to its folder' % (f, name))
+    # files that keep functions (of other objects) keep their definitions of globals: the copy here declares them
+    kept = {f for f in files if any(p[0] == 'func' and min(p[3]) not in moving[f] for p in plan['pieces'][f])}
+
+    def adapt(u, f):
+        if f not in kept:
+            return u
+        kind = external_definition(u)
+        if kind == 'variable':
+            return as_extern(u)
+        if kind == 'function':
+            problems.append('%s defines a non-inline function outside the moved ones, and keeps other functions: %s'
+                            % (f, ' '.join(mask(u).split())[:80]))
+        return u
+
     # the pieces: preamble units, then functions with the glue before them
     pre, funcs, seen, defs = [], [], set(), {}
     for f in files:
@@ -506,7 +553,7 @@ def merge(plan, target, late=False):
 
     first_file = files[0]
     top = [x for x in pre if not late or x[3] == first_file or (hoist and x[0] == () and is_switch(x[1]))]
-    items = [(sc, u) for sc, u, fold, f in top if keep(sc, u, fold, f)]
+    items = [(sc, adapt(u, f)) for sc, u, fold, f in top if keep(sc, u, fold, f)]
     if hoist:
         sw = [x for x in items if x[0] == () and is_switch(x[1])]
         items = sw + [x for x in items if x not in sw]
@@ -514,8 +561,8 @@ def merge(plan, target, late=False):
     for _, scope, glue_units, text, f in funcs:
         if f not in opened:
             opened.add(f)
-            items += [(sc, u) for sc, u, fold, ff in pre if ff == f and keep(sc, u, fold, ff)]
-        items += [(sc, u) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
+            items += [(sc, adapt(u, ff)) for sc, u, fold, ff in pre if ff == f and keep(sc, u, fold, ff)]
+        items += [(sc, adapt(u, ff)) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
         if text:
             items.append((scope, text))
     # emit with namespace transitions
@@ -618,16 +665,12 @@ def take_target_templates(plan, target):
             x['moving'] += len(keep)
 
 
-def evict_name(target, left, objects):
-    """Where the target's functions of other objects go: a file named after the object of the lowest of them."""
-    folder, stem = target.rsplit('/', 1)
-    lo = min(left)
-    obj = next((o for o in objects if o[0] <= lo < o[1]), None)
-    leaf = re.sub(r'\W', '', ((obj[2].get('keys') or [''])[0] if obj else '').split('::')[-1])
-    for name in ([leaf + '.cpp'] if leaf else []) + ['%s_%08X.cpp' % (stem[:-4], obj[0] if obj else lo)]:
-        if not (REPO / folder / name).exists():
-            return '%s/%s' % (folder, name)
-    raise Unsupported('no free name for the functions %s keeps' % target)
+def evict_name(target):
+    """Where the target's functions of other objects go until their own objects are restored: <stem>_Rest.cpp."""
+    name = target[:-4] + '_Rest.cpp'
+    if (REPO / name).exists():
+        raise Unsupported('%s exists' % name)
+    return name
 
 
 def restore(args, objects, idx):
@@ -650,9 +693,8 @@ def restore(args, objects, idx):
     evict = None
     if rest.get(target):
         # the target file also holds functions of other objects: they move to a file of their own
-        left = [int(x, 16) for x in FUNC.findall(rest[target])]
         try:
-            evict = evict_name(target, left, objects)
+            evict = evict_name(target)
         except Unsupported as ex:
             problems.append(str(ex))
     report = dict(object=plan['start'], end=plan['end'], keys=plan['keys'], target=target, evicted_to=evict,

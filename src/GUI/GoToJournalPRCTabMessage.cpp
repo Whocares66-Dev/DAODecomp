@@ -18,13 +18,6 @@ GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GoToJournalPRCTabM
 {
 }
 
-// From src/GUI/0x00607600_GUI_GoToJournalPRCTabMessage_CreateDefault.cpp
-// FUNCTION: 0x00607600
-void *GUI::GoToJournalPRCTabMessage::Create()
-{
-    return new GoToJournalPRCTabMessage();
-}
-
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
 void *GUI::GoToJournalPRCTabMessage::GetType()

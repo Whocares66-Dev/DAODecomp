@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A5C7F0..0x00A62590 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/ISceneInstance.h"
 #include "AnimBase.h"
 #include "AnimBaseVFX.h"
@@ -62,8 +65,11 @@ static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float bl
 }
 
 template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &value);
+
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+
 template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
@@ -128,219 +134,18 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
     return name.EndsWithNoCase(suffix, 4);
 }
 
-// FUNCTION: 0x00A5DA60
-bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECString &faceGroup,
-                         const ECBase::ECString &eventName, bool faceSync, bool keepPrevious,
-                         ECBase::ECString *reverbPreset)
+#include "Vec4Vector.h"
+
+namespace std
 {
-    if (!eventName.empty() && keepPrevious && voiceEvent && voiceEvent->IsPlaying(1))
-        return false;
-    if (!keepPrevious)
-    {
-        StopVoice(false, false);
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
-    }
-    SoundEventInstance *event = new SoundEventInstance;
-    if (!event->Resolve(eventName, false, false, keepPrevious))
-    {
-        delete event;
-        return false;
-    }
-    if (keepPrevious)
-    {
-        StopVoice(false, false);
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
-    }
-    voiceEvent = event;
-    if (reverbPreset)
-        event->SetReverbPresetName(*reverbPreset);
-    if (voiceEmitter == 0)
-    {
-        voiceEmitter = new SoundEmitter;
-        {
-            Quaternion orientation;
-            voiceEmitter->SetFromRotation(static_cast<Quaternion *>(GetOrientation(&orientation)));
-        }
-        if (voiceAtListener)
-        {
-            Math::Vector4f listener;
-            voiceEmitter->SetPosition(SoundManager::Get()->GetListenerPosition(&listener));
-        }
-        else
-        {
-            Math::Vector4f offset;
-            offset.x = 0.0f;
-            offset.y = 0.0f;
-            offset.z = 1.8f;
-            Math::Vector4f cur;
-            Math::Vector4f pos;
-            pos.v = _mm_add_ps(static_cast<Math::Vector4f *>(GetPosition(&cur))->v, offset.v);
-            voiceEmitter->SetPosition(&pos);
-        }
-    }
-    voiceEmitter->AttachInstance(voiceEvent);
-    if (voiceEvent != 0 && !faceAnim.empty() && !faceGroup.empty())
-    {
-        Graphics::IBaseObject *model = modelLods->currentModel;
-        if (model)
-        {
-            FacialAnimation::IFaceAnimatable *face = model->AsFaceAnimatable();
-            if (face)
-            {
-                FacialAnimation::FacialAnimationPlayer *player = face->GetFacialAnimationPlayer();
-                if (player)
-                {
-                    if (FacialAnimation::FacialAnimationManager::Get()->LoadAnimSet(
-                            const_cast<ECBase::ECString *>(&faceAnim)))
-                    {
-                        faceAnimName = faceAnim;
-                        if (player->PlayAnimation(const_cast<ECBase::ECString *>(&faceAnim),
-                                                  const_cast<ECBase::ECString *>(&faceGroup), faceSync ? voiceEvent : 0,
-                                                  0, 0))
-                            return true;
-                    }
-                }
-            }
-        }
-        return voiceEvent->Start(0, false);
-    }
-    return false;
-}
+template <>
+void _Tree<_Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
 
-// From src/Animation/0x0069F620_AnimBase_SetWeightRequest.cpp
-// FUNCTION: 0x0069F620
-void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
-{
-    weightRequests.SetRequest(slot, mode, value, blend);
-}
+template <>
+void _Tree<_Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>,
+                        allocator<pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
 
-// From src/Animation/0x006A1180_AnimBase_LoadAppearanceModels.cpp
-// FUNCTION: 0x006A1180
-bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused, void *appearance)
-{
-    AnimBase *self = (AnimBase *)animBase;
-    void *g = 0;
-    Math::Vector4f position;
-    Math::Vector4f rotation;
-    volatile bool result;
-    unsigned int key;
-
-    key = 0xffffffff;
-    if (appearance != 0)
-    {
-        CAppearance *ap = static_cast<CAppearance *>(appearance);
-        if (ap->originalAppearanceType == ap->appearanceType)
-        {
-            g = KeyedEntryList::TakeByKey(mask, &key);
-        }
-        else
-        {
-            KeyedEntryList::Replace(mask, self->modelLods->currentModel, self->ownerLodLevel);
-        }
-    }
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
-    rotation.w = 1.0f;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    bool success = self->LoadModels(nameList, mask, mask, 2, &position.x, &rotation.x, unused, g);
-    result = success;
-    if (g != 0 && key != 0xffffffff)
-    {
-        self->SetOwnerLodLevel(key);
-        return result;
-    }
-    return success;
-}
-
-// FUNCTION: 0x006A1470
-bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
-                                          unsigned char gender, unsigned char gender2, unsigned char isOverride)
-{
-    ECBase::ECString oldTree;
-    ECBase::ECString newTree;
-    bool hasOld = g_rules->GetString(2, row, columnHash, &oldTree);
-    bool hasNew = g_rules->GetString(2, arg3, columnHash, &newTree);
-    bool changed = false;
-
-    if (hasOld && gender2 == 2 && oldTree.size() != 0)
-    {
-        unsigned int idx = oldTree.find(L'.', 0);
-        if (idx != 0xffffffff)
-        {
-            ECBase::ECString femTree = oldTree.Left(idx) + L"_fem.anb";
-            if (ECResMan::Manager()->HasResource(&femTree))
-            {
-                oldTree = femTree;
-            }
-        }
-    }
-    if (hasNew && gender == 2 && newTree.size() != 0)
-    {
-        unsigned int idx = newTree.find(L'.', 0);
-        if (idx != 0xffffffff)
-        {
-            ECBase::ECString femTree = newTree.Left(idx) + L"_fem.anb";
-            if (ECResMan::Manager()->HasResource(&femTree))
-            {
-                newTree = femTree;
-            }
-        }
-    }
-    bool diff = oldTree != &newTree;
-    int position = 0;
-    if (hasOld && (!hasNew || diff))
-    {
-        position = animBase->FindTreeIndex(oldTree);
-        animBase->RemoveTree(&oldTree, 0xf);
-        changed = true;
-    }
-    if (hasNew)
-    {
-        unsigned int flags = 0x0f;
-        if (isOverride != 0)
-        {
-            flags = 0x1f;
-        }
-        animBase->AddTree(newTree, flags);
-        if (changed)
-        {
-            animBase->SetBlendTreePriority(&newTree, position);
-        }
-        changed = true;
-    }
-    return changed;
-}
-
-// From src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
-// FUNCTION: 0x00A385B0
-AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
-    : listData(0), listImage(0), listImageSize(0), listType(0), animId(id), valid(0)
-{
-    resource = Resources::Find((void *)&(clipName + L".evt"), DAT_00AF046C);
-    if (resource.resource)
-    {
-        unsigned size = resource.Size();
-        Gff4::ImageView view;
-        view.data = resource.Data();
-        view.size = size;
-        if (view.IsValid())
-        {
-            Gff4::StructReader sr = view.GetRootStructReader();
-            Gff4::Field *fld = sr.GetTemplateView().FindFieldById(0xfb4);
-            *reinterpret_cast<Gff4::ListReader *>(&listData) = ReadEventList(sr, fld);
-            if (listData)
-            {
-                valid = 1;
-                unsigned idx = const_cast<ECBase::ECString &>(clipName).rfind(L".");
-                unsigned count = clipName.size() - idx - 1;
-                name = const_cast<ECBase::ECString &>(clipName).Right(count);
-            }
-        }
-    }
-}
+} // namespace std
 
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
@@ -1218,6 +1023,85 @@ void AnimBase::Unload()
     currentRootTree = g_emptyString;
 }
 
+// FUNCTION: 0x00A5DA60
+bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECString &faceGroup,
+                         const ECBase::ECString &eventName, bool faceSync, bool keepPrevious,
+                         ECBase::ECString *reverbPreset)
+{
+    if (!eventName.empty() && keepPrevious && voiceEvent && voiceEvent->IsPlaying(1))
+        return false;
+    if (!keepPrevious)
+    {
+        StopVoice(false, false);
+        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
+    }
+    SoundEventInstance *event = new SoundEventInstance;
+    if (!event->Resolve(eventName, false, false, keepPrevious))
+    {
+        delete event;
+        return false;
+    }
+    if (keepPrevious)
+    {
+        StopVoice(false, false);
+        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
+    }
+    voiceEvent = event;
+    if (reverbPreset)
+        event->SetReverbPresetName(*reverbPreset);
+    if (voiceEmitter == 0)
+    {
+        voiceEmitter = new SoundEmitter;
+        {
+            Quaternion orientation;
+            voiceEmitter->SetFromRotation(static_cast<Quaternion *>(GetOrientation(&orientation)));
+        }
+        if (voiceAtListener)
+        {
+            Math::Vector4f listener;
+            voiceEmitter->SetPosition(SoundManager::Get()->GetListenerPosition(&listener));
+        }
+        else
+        {
+            Math::Vector4f offset;
+            offset.x = 0.0f;
+            offset.y = 0.0f;
+            offset.z = 1.8f;
+            Math::Vector4f cur;
+            Math::Vector4f pos;
+            pos.v = _mm_add_ps(static_cast<Math::Vector4f *>(GetPosition(&cur))->v, offset.v);
+            voiceEmitter->SetPosition(&pos);
+        }
+    }
+    voiceEmitter->AttachInstance(voiceEvent);
+    if (voiceEvent != 0 && !faceAnim.empty() && !faceGroup.empty())
+    {
+        Graphics::IBaseObject *model = modelLods->currentModel;
+        if (model)
+        {
+            FacialAnimation::IFaceAnimatable *face = model->AsFaceAnimatable();
+            if (face)
+            {
+                FacialAnimation::FacialAnimationPlayer *player = face->GetFacialAnimationPlayer();
+                if (player)
+                {
+                    if (FacialAnimation::FacialAnimationManager::Get()->LoadAnimSet(
+                            const_cast<ECBase::ECString *>(&faceAnim)))
+                    {
+                        faceAnimName = faceAnim;
+                        if (player->PlayAnimation(const_cast<ECBase::ECString *>(&faceAnim),
+                                                  const_cast<ECBase::ECString *>(&faceGroup), faceSync ? voiceEvent : 0,
+                                                  0, 0))
+                            return true;
+                    }
+                }
+            }
+        }
+        return voiceEvent->Start(0, false);
+    }
+    return false;
+}
+
 // FUNCTION: 0x00A5DD20
 bool AnimBase::RemoveAllTrees()
 {
@@ -2045,6 +1929,25 @@ void AnimBase::ReapplyCurrentAnimation()
     SetNamedAnimation(this, animId, -1.0f, L"", L"");
 }
 
+// From src/Animation/0x00A5FFE0_Vec4Vector_Reserve.cpp
+// FUNCTION: 0x00A5FFE0
+void Vec4Vector::Reserve(unsigned int n)
+{
+    int cap;
+    if (begin == 0)
+    {
+        cap = 0;
+    }
+    else
+    {
+        cap = (end - begin) >> 4;
+    }
+    if (n > (unsigned int)cap)
+    {
+        FUN_00A5F690(n);
+    }
+}
+
 // FUNCTION: 0x00A60010
 bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip, unsigned int hash)
 {
@@ -2592,6 +2495,21 @@ bool AnimBase::SetMeshes28(void *model, int value)
     return found;
 }
 
+// From src/Animation/0x00A61610_AnimBase_TreeClipCache_TreeClipCache.cpp
+// FUNCTION: 0x00A61610
+AnimBase::TreeClipCache::TreeClipCache()
+{
+    refCount = 0;
+}
+
+// From src/Animation/0x00A616B0_AnimBase_TreeClipCache_TreeClipCache.cpp
+// FUNCTION: 0x00A616B0
+AnimBase::TreeClipCache::~TreeClipCache()
+{
+    gadByRow.entries.clear();
+    eventsByRow.entries.clear();
+}
+
 // From src/Animation/0x00A61770_AnimBase_Create.cpp
 // FUNCTION: 0x00A61770
 AnimBase *AnimBase::Create(int type)
@@ -2838,9 +2756,11 @@ bool AnimBase::RemoveTree(void *tree, unsigned int flags)
 }
 
 template <> void WStringMap<void *>::Map::_Mybase::const_iterator::_Inc();
+
 template <>
 WStringMap<void *>::Map::_Mybase::iterator WStringMap<void *>::Map::_Mybase::erase(
     WStringMap<void *>::Map::_Mybase::iterator);
+
 template <>
 std::multimap<ECBase::ECString, void *>::_Mybase::iterator std::multimap<ECBase::ECString, void *>::_Mybase::erase(
     std::multimap<ECBase::ECString, void *>::_Mybase::iterator,
@@ -2918,4 +2838,3 @@ AnimBase::~AnimBase()
         modelLods = 0;
     }
 }
-

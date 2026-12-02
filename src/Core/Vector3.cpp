@@ -59,26 +59,6 @@ Vector3 Vector3::Normalized(const Vector3 &v)
 // FUNCTION: 0x00465770 Vector3::Zero
 extern __declspec(selectany) const Vector3 &(*const g_vector3ZeroEntry)() = &Vector3::Zero;
 
-// From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
-// FUNCTION: 0x004CB4D0
-void *Vector3::FromHomogeneous(void *v)
-{
-    float *p = (float *)v;
-    float inv;
-    if (p[3] != 0.0f)
-    {
-        inv = 1.0f / p[3];
-    }
-    else
-    {
-        inv = 1.0f;
-    }
-    x = inv * p[0];
-    y = p[1] * inv;
-    z = inv * p[2];
-    return this;
-}
-
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
 void *Vector3::CopyXYZ(void *src)

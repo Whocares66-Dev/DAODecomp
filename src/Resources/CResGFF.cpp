@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CResGFF.h"
 #include <string.h>
 #include "Resources.h"
@@ -39,26 +42,25 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
     return 0;
 }
 
-// From src/Resources/0x00689900_CResGFF_CResGFF.cpp
-// FUNCTION: 0x00689900
-CResGFF::CResGFF(void *source)
-    : structGrowBy(((CResGFF *)source)->structGrowBy), fieldGrowBy(((CResGFF *)source)->fieldGrowBy),
-      labelGrowBy(((CResGFF *)source)->labelGrowBy), fieldDataGrowBy(((CResGFF *)source)->fieldDataGrowBy),
-      fieldIndicesGrowBy(((CResGFF *)source)->fieldIndicesGrowBy),
-      listIndicesGrowBy(((CResGFF *)source)->listIndicesGrowBy), header(((CResGFF *)source)->header),
-      structs(((CResGFF *)source)->structs), structCapacity(((CResGFF *)source)->structCapacity),
-      fields(((CResGFF *)source)->fields), fieldCapacity(((CResGFF *)source)->fieldCapacity),
-      labels(((CResGFF *)source)->labels), labelCapacity(((CResGFF *)source)->labelCapacity),
-      fieldData(((CResGFF *)source)->fieldData), fieldDataCapacity(((CResGFF *)source)->fieldDataCapacity),
-      fieldIndices(((CResGFF *)source)->fieldIndices), fieldIndicesCapacity(((CResGFF *)source)->fieldIndicesCapacity),
-      fieldIndicesWasted(((CResGFF *)source)->fieldIndicesWasted), listIndices(((CResGFF *)source)->listIndices),
-      listIndicesCapacity(((CResGFF *)source)->listIndicesCapacity),
-      listIndicesWasted(((CResGFF *)source)->listIndicesWasted), fileType58(((CResGFF *)source)->fileType58),
-      loaded(((CResGFF *)source)->loaded), dataInResource(((CResGFF *)source)->dataInResource),
-      unk64(((CResGFF *)source)->unk64), ref68(((CResGFF *)source)->ref68), resourceAC(((CResGFF *)source)->resourceAC),
-      unkB0(((CResGFF *)source)->unkB0)
-{
-}
+#include "Messages/GFxValueDataStream.h"
+#include "MessageRegistry.h"
+#include <istream>
+#include "IdMap.h"
+#include "Messages/InputStringDataStream.h"
+#include "Messages/Message.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "StringMap.h"
+#include "Messages/PostedMessage.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/IAttribute.h"
+#include <deque>
+
+// Preserve the calls made by the executable's VC8 hash_map subscript.
+template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+    const unsigned int &);
+
+template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+    const MessageFactoryEntries::value_type &);
 
 // From src/Resources/0x00A36130_CResGFF_CResGFF.cpp
 // FUNCTION: 0x00A36130
@@ -827,6 +829,54 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
     return defaultValue;
 }
 
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+
+// FUNCTION: 0x00A37130
+ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
+                                  const CResRef &defaultValue)
+{
+    if (structRef == 0 || label == 0)
+    {
+        *success = 0;
+        goto copy;
+    }
+    {
+        unsigned int index = FindFieldIndex(structRef, label);
+        FieldEntry *fieldEntry = static_cast<FieldEntry *>(GetStructField(structRef, index));
+        if (fieldEntry == 0 || fieldEntry->type != 0xb)
+        {
+            *success = 0;
+            goto copy;
+        }
+        union {
+            unsigned int bytesLeft;
+            unsigned char length;
+        } data;
+        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&data.bytesLeft);
+        if (p == 0 || data.bytesLeft < 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        unsigned char length = *p;
+        unsigned int left = data.bytesLeft;
+        data.length = length;
+        if (left < (unsigned int)length + 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        _ReadWriteBarrier();
+        *success = 1;
+        result->Set((const char *)(p + 1), data.length);
+        return result;
+    }
+copy:
+    memcpy(result, &defaultValue, sizeof(defaultValue));
+    return result;
+}
+
 // From src/Resources/0x00A371F0_CResGFF_ReadFieldCExoString.cpp
 // FUNCTION: 0x00A371F0
 ECBase::ECString CResGFF::ReadFieldCExoString(void *structRef, const char *label, int *success,
@@ -1228,54 +1278,6 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
     return 1;
 }
 
-#include "CResRef.h"
-#include "dao_vc8_intrin.h"
-
-// FUNCTION: 0x00A37130
-ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
-                                  const CResRef &defaultValue)
-{
-    if (structRef == 0 || label == 0)
-    {
-        *success = 0;
-        goto copy;
-    }
-    {
-        unsigned int index = FindFieldIndex(structRef, label);
-        FieldEntry *fieldEntry = static_cast<FieldEntry *>(GetStructField(structRef, index));
-        if (fieldEntry == 0 || fieldEntry->type != 0xb)
-        {
-            *success = 0;
-            goto copy;
-        }
-        union {
-            unsigned int bytesLeft;
-            unsigned char length;
-        } data;
-        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&data.bytesLeft);
-        if (p == 0 || data.bytesLeft < 1)
-        {
-            *success = 0;
-            goto copy;
-        }
-        unsigned char length = *p;
-        unsigned int left = data.bytesLeft;
-        data.length = length;
-        if (left < (unsigned int)length + 1)
-        {
-            *success = 0;
-            goto copy;
-        }
-        _ReadWriteBarrier();
-        *success = 1;
-        result->Set((const char *)(p + 1), data.length);
-        return result;
-    }
-copy:
-    memcpy(result, &defaultValue, sizeof(defaultValue));
-    return result;
-}
-
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "ECFileAccess/Aliases.h"
@@ -1283,7 +1285,6 @@ copy:
 extern unsigned int DAT_00AF046C;
 
 // 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
-const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
 CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRef *name)
@@ -1390,3 +1391,67 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
         unk64 = 1;
     }
 }
+
+namespace Messages
+{
+ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
+
+Message *FromText(const ECBase::ECString &text);
+
+MessageFactoryRegistry *GetBindingTextRegistry();
+
+Message *FromBindingText(const ECBase::ECString &text);
+
+void RegisterMessageName(int typeId, const ECBase::ECString &name);
+
+} // namespace Messages
+
+extern IdMap<ECBase::ECString> g_messageNamesById;
+
+extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
+
+// From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
+
+// FUNCTION: 0x00A37E10
+void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
+{
+    unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
+    g_messageNamesById.Insert(id, name);
+    g_messageIdsByName.Insert(name, *id);
+}
+
+// From src/Messaging/0x004D20E0_Messages_Post.cpp
+// out of line in the exe
+template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);
+
+namespace Messages
+{
+// A posted message built in place from its receiver and message: no clone on
+// construction, the message deleted (vftable slot 4) when it dies.
+struct ScopedPostedMessage
+{
+    unsigned storage[sizeof(PostedMessage) / sizeof(unsigned)];
+    ScopedPostedMessage(void *r, void *m)
+    {
+        PostedMessage &value = *(PostedMessage *)storage;
+        value.receiver = static_cast<MessageReceiver *>(r);
+        value.message = static_cast<Message *>(m);
+    }
+    ~ScopedPostedMessage()
+    {
+        Message *message = ((PostedMessage *)storage)->message;
+        if (message)
+            delete message;
+    }
+    const PostedMessage &value() const
+    {
+        return *(const PostedMessage *)storage;
+    }
+};
+
+void Post(void *message, void *receiver);
+
+// "Receiver.Path MessageName args": the receiver the token path names and the
+// message the rest of the text builds.
+ScopedPostedMessage FromCallbackText(const ECBase::ECString &text);
+} // namespace Messages

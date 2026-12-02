@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "BINK.h"
 #include "BinkVideo.h"
 #include "Multithreading/ScopedLock.h"
@@ -11,28 +14,45 @@
 namespace Graphics
 {
 GraphicsDriver *GetDirectDriver();
+
 GraphicsDriver *GetCurrentDriver();
+
 } // namespace Graphics
 
 namespace BinkVideo
 {
 void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
-} // namespace BinkVideo
+
+}
 
 extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
+
 extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
+
 extern "C" __declspec(dllimport) void *__stdcall BinkOpenDirectSound(unsigned int param);
+
 extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open, void *param);
+
 extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, int track, int volume);
+
 extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
+
 extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
+
 extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, void *summary);
+
 extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
+
 extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
+
 extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK *bink, int pause);
+
 extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
+
 extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK *bink);
+
 extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
+
 extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
 
 // FUNCTION: 0x00468250
@@ -106,6 +126,12 @@ void Renderer::MoviePlayerInternal::DestroyFrameBuffers()
             frameBuffers = 0;
         }
     }
+}
+
+// From src/Video/0x00468450_Graphics_IMoviePlayer_IMoviePlayer.cpp
+// FUNCTION: 0x00468450
+inline Graphics::IMoviePlayer::~IMoviePlayer()
+{
 }
 
 // FUNCTION: 0x00468480
@@ -360,29 +386,6 @@ bool Renderer::MoviePlayerInternal::Preload(void *name)
     return true;
 }
 
-// FUNCTION: 0x00469390
-bool Renderer::MoviePlayerInternal::Play(const ECBase::ECString &name, bool loop)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    Stop();
-    field48 = 0.0f;
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
-    if (field4 != 0)
-    {
-        OpenMovie(path, loop);
-        CreateFrameBuffers();
-        playing = true;
-    }
-    ApplyVolume();
-    return true;
-}
-
-// FUNCTION: 0x00510400
-void Renderer::MoviePlayerInternal::SetVolume(int volume)
-{
-    this->volume = volume;
-}
-
 typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
 
 // ClearPreloaded's hash_map::clear keeps the list's clear and the bucket
@@ -442,15 +445,27 @@ void Renderer::MoviePlayerInternal::ClearPreloaded()
     preloaded.map.clear();
 }
 
+// FUNCTION: 0x00469070
+Renderer::MoviePlayerInternal::~MoviePlayerInternal()
+{
+    Multithreading::ScopedLock lock(&mutex, true);
+    Stop();
+    ClearPreloaded();
+    BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
+    field4 = 0;
+}
+
 namespace ECBase
 {
 inline size_t hash_value(const ECString &value)
 {
     return stdext::hash_value(value.textref());
 }
+
 } // namespace ECBase
 
 template <> unsigned int &PreloadedMap::operator[](const ECBase::ECString &);
+
 template <> PreloadedMap::size_type PreloadedMap::erase(const ECBase::ECString &);
 
 static __forceinline float PixelExtent(int pixels)
@@ -508,4 +523,21 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     {
         field4C = key - 1;
     }
+}
+
+// FUNCTION: 0x00469390
+bool Renderer::MoviePlayerInternal::Play(const ECBase::ECString &name, bool loop)
+{
+    Multithreading::ScopedLock lock(&mutex, true);
+    Stop();
+    field48 = 0.0f;
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
+    if (field4 != 0)
+    {
+        OpenMovie(path, loop);
+        CreateFrameBuffers();
+        playing = true;
+    }
+    ApplyVolume();
+    return true;
 }

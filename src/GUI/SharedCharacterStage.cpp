@@ -39,12 +39,6 @@ void SharedCharacterStage::GatherWaypoints()
     }
 }
 
-// FUNCTION: 0x0076AE60
-ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
-{
-    return objects;
-}
-
 // FUNCTION: 0x007072E0
 SharedCharacterStage::SharedCharacterStage(void *name)
     : CCArea(*static_cast<const ECBase::ECString *>(name) + L".are", 1, -1)

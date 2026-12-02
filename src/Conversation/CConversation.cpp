@@ -1,13 +1,20 @@
+// CConversation.cpp (named by the exe's .\CConversation.cpp log string): the original translation unit of the object
+// 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order (tools/tu_restore.py).
+
 #include "Gff4/Block.h"
 #include "Gff4/ListPtr.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
+
 template <> bool std::vector<unsigned int>::empty() const;
+
 template <> void std::vector<unsigned int>::_Tidy() throw();
+
 template <> __forceinline std::vector<unsigned int>::~vector()
 {
     this->_Tidy();
 }
+
 template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
@@ -62,6 +69,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Scripting/VMOpcodes.h"
 
 extern unsigned short DAT_00adef14;
+
 extern int DAT_00af046c;
 
 template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
@@ -128,52 +136,26 @@ static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::Str
     ref.GetStructReader(reinterpret_cast<unsigned int *>(&reader));
 }
 
-// From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
-// FUNCTION: 0x0068CFD0
-void *Conversation::GetVOBank()
+// The executable's Conversation::GetLine symbol takes the conversation image
+// view as its receiver.
+static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *file, void *out, unsigned int line)
 {
-    void *defaultValue = &DAT_00adef14;
-    Gff4::StructReader root;
-    Gff4::TemplateView tmp;
-    reinterpret_cast<Gff4::ImageView *>(reinterpret_cast<char *>(this) + 0x20)->GetRootStructReader(&root);
-    void *field = reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tmp))
-                      ->FindFieldById(Gff4::FieldId::ConversationVOBank);
-    return root.ReadStringPtr(field, &defaultValue);
+    return static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(file)->GetLine(out, line));
 }
 
-// From src/Conversation/0x0068D840_Conversation_GetLine.cpp
-// FUNCTION: 0x0068D840
-void *Conversation::GetLine(void *out, unsigned int index)
-{
-    Gff4::StructReader root;
-    int buf[3];
-    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
-    int *list = (int *)root.GetListPtrById(buf, Gff4::FieldId::ConversationLineList);
-    Gff4::GenericRef ref;
-    int ref2[4] = {list[1], list[2], 0, 0};
-    char *item = (char *)list[0] + index * 8;
-    int v = *(int *)(item + 8);
-    ref.block = (Gff4::Block *)ref2[0];
-    ref.unkC = *(unsigned short *)(item + 4);
-    ref.a = v;
-    ref.imageSize = ref2[1];
-    ref.GetStructReader((unsigned int *)out);
-    return out;
-}
+#include "ConversationLine.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/Observer.h"        // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "CutscenePlayer.h"
 
-// From src/Conversation/0x0068D8A0_Conversation_IsLineNoVOIngame.cpp
-// FUNCTION: 0x0068D8A0
-bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
+static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
 {
-    unsigned char flag = 0;
-    int local20[4];
-    int local10[4];
-    Gff4::StructReader *reader =
-        (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(local10))
-                      ->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
-    unsigned char v = reader->ReadByte(field, &flag);
-    return v != 0;
+    ECBase::ECString::Format(&name, L"StringID_%d.___", id);
 }
 
 // From src/Conversation/0x007EED30_Conversation_BeginOnce.cpp
@@ -248,6 +230,45 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
     return result;
 }
 
+// From src/Conversation/0x007EEF90_ConversationFile_EndPlotGuid.cpp
+// FUNCTION: 0x007EEF90
+const wchar_t *ConversationFile::EndPlotGuid()
+{
+    Gff4::StructReader root;
+    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
+    Gff4::TemplateView tv;
+    Gff4::Field *fd = static_cast<Gff4::Field *>(
+        reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tv))->FindFieldById(0x2ee3));
+    Gff4::StructReader sub = root.GetStructField(fd);
+    if (sub.dataPtr != 0)
+    {
+        const wchar_t *def = L"";
+        void *fd2 = reinterpret_cast<Gff4::TemplateView *>(sub.GetTemplateView(&tv))->FindFieldById(0x300c);
+        return static_cast<const wchar_t *>(sub.ReadStringPtr(fd2, &def));
+    }
+    return L"";
+}
+
+// From src/Conversation/0x007EF010_ConversationFile_EndScript.cpp
+// FUNCTION: 0x007EF010
+const wchar_t *ConversationFile::EndScript()
+{
+    int local10[4];
+    Gff4::StructReader local20;
+    unsigned int local34;
+
+    ((Gff4::ImageView *)this)->GetRootStructReader(&local20);
+    Gff4::Field *field = (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2ee3);
+    Gff4::StructReader local30 = local20.GetStructField(field);
+    if (local30.dataPtr != 0)
+    {
+        local34 = 0;
+        void *field2 = ((Gff4::TemplateView *)local30.GetTemplateView(local10))->FindFieldById(0x300f);
+        return (const wchar_t *)local30.ReadStringPtr(field2, &local34);
+    }
+    return L"";
+}
+
 // From src/Conversation/0x007EF090_Conversation_PlotConditionHolds.cpp
 // FUNCTION: 0x007EF090
 bool Conversation::PlotConditionHolds(void *plotGuid, int flag, bool expected)
@@ -275,6 +296,67 @@ int Conversation::HasConvHeader()
     if (words != 0 && image->size > 0x1c && words[0] == 0x20464647 && words[1] == 0x302e3456 &&
         words[3] == 0x564e4f43 && words[4] == 0x312e3056)
         return 1;
+    return 0;
+}
+
+// From src/Conversation/0x007EF190_ConversationFile_EndPlotFlag.cpp
+// FUNCTION: 0x007EF190
+int ConversationFile::EndPlotFlag()
+{
+    Gff4::StructReader root;
+    ((Gff4::ImageView *)this)->GetRootStructReader(&root);
+    unsigned int tv[4];
+    Gff4::Field *fd = root.GetTemplateView(tv)->FindFieldById(0x2ee3);
+    Gff4::StructReader sub = root.GetStructField(fd);
+    if (sub.dataPtr != 0)
+    {
+        unsigned int val = 0;
+        unsigned int *fd2 = (unsigned int *)sub.GetTemplateView(tv)->FindFieldById(0x300d);
+        return sub.ReadDword(fd2, &val);
+    }
+    return 0;
+}
+
+// From src/Conversation/0x007EF210_ConversationFile_EndPlotTest.cpp
+// FUNCTION: 0x007EF210
+bool ConversationFile::EndPlotTest()
+{
+    int local10[4];
+    unsigned char local31;
+    Gff4::StructReader local20;
+
+    ((Gff4::ImageView *)this)->GetRootStructReader(&local20);
+    Gff4::Field *field = (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2ee3);
+    Gff4::StructReader local30 = local20.GetStructField(field);
+    if (local30.dataPtr != 0)
+    {
+        local31 = 1;
+        void *field2 = ((Gff4::TemplateView *)local30.GetTemplateView(local10))->FindFieldById(0x300e);
+        unsigned char value = local30.ReadByte(field2, &local31);
+        return reinterpret_cast<const bool &>(value);
+    }
+    return true;
+}
+
+// From src/Conversation/0x007EF290_ConversationFile_EndScriptParameter.cpp
+// FUNCTION: 0x007EF290
+int ConversationFile::EndScriptParameter()
+{
+    Gff4::StructReader root;
+    int tvBuf[4];
+    unsigned int value;
+
+    ((Gff4::ImageView *)this)->GetRootStructReader(&root);
+    Gff4::Field *field = static_cast<Gff4::Field *>(
+        reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(tvBuf))->FindFieldById(0x2ee3));
+    Gff4::StructReader sub = root.GetStructField(field);
+    if (sub.dataPtr != 0)
+    {
+        value = 0;
+        unsigned int *field2 = reinterpret_cast<unsigned int *>(
+            reinterpret_cast<Gff4::TemplateView *>(sub.GetTemplateView(tvBuf))->FindFieldById(0x3010));
+        return sub.ReadDword(field2, &value);
+    }
     return 0;
 }
 
@@ -341,6 +423,40 @@ LocString Conversation::GetLineText(unsigned int line)
         ->GetLocalisedString(Gff4::FieldId::ConversationLineText, LocString());
 }
 
+// FUNCTION: 0x007EF5B0
+unsigned int ConversationFile::LineChildCount(unsigned int line)
+{
+    struct
+    {
+        const char *data;
+        unsigned int offset;
+    } list;
+    int local10[4];
+    int local20[4];
+
+    Gff4::StructReader *reader = ReadConversationLine(this, local20, line);
+    void *fd = ((Gff4::TemplateView *)reader->GetTemplateView(local10))->FindFieldById(0x3070);
+    reader->MakeListReader(&list, fd);
+    unsigned int offset = list.offset;
+    unsigned int data = reinterpret_cast<unsigned int>(list.data);
+    if (data != 0 && offset != 0xffffffff)
+        return *reinterpret_cast<const unsigned int *>(data + offset);
+    return 0;
+}
+
+// FUNCTION: 0x007EF610
+const unsigned int *ConversationFile::LineChildren(unsigned int line)
+{
+    int lineOut[4];
+    Gff4::StructReader *reader = ReadConversationLine(this, lineOut, line);
+    int tvOut[4];
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(tvOut))->FindFieldById(0x3070);
+    // MakeListReader writes the data address and byte offset into two words.
+    unsigned int list[2];
+    reader->MakeListReader(list, field);
+    return reinterpret_cast<const unsigned int *>(list[1] + 4 + list[0]);
+}
+
 // From src/Conversation/0x007EF660_Conversation_IsLineAmbient.cpp
 // FUNCTION: 0x007EF660
 bool Conversation::IsLineAmbient(unsigned int line)
@@ -353,6 +469,68 @@ bool Conversation::IsLineAmbient(unsigned int line)
         ((Gff4::TemplateView *)reader->GetTemplateView(local10))->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
+}
+
+// FUNCTION: 0x007EF6B0
+const wchar_t *ConversationFile::LineCondPlotGuid(unsigned int line)
+{
+    struct Bufs
+    {
+        unsigned int lineOut[4];
+        unsigned int tv[4];
+    };
+    Bufs b;
+    Gff4::StructReader *sr = ReadConversationLine(this, b.lineOut, line);
+    void *fd = ((Gff4::TemplateView *)sr->GetTemplateView(b.tv))->FindFieldById(0x2fb0);
+    Gff4::StructReader sub = sr->GetStructField((Gff4::Field *)fd);
+    if (sub.dataPtr != 0)
+    {
+        wchar_t *def = (wchar_t *)L"";
+        void *fd2 = ((Gff4::TemplateView *)sub.GetTemplateView(b.tv))->FindFieldById(0x300c);
+        return (const wchar_t *)sub.ReadStringPtr(fd2, &def);
+    }
+    return L"";
+}
+
+// FUNCTION: 0x007EF740
+int ConversationFile::LineCondPlotFlag(unsigned int line)
+{
+    Gff4::StructReader lineRd;
+    Gff4::StructReader *r = ReadConversationLine(this, &lineRd, line);
+    void *fd;
+    {
+        unsigned int tv1[4];
+        fd = ((Gff4::TemplateView *)r->GetTemplateView(tv1))->FindFieldById(0x2fb0);
+    }
+    Gff4::StructReader cond = r->GetStructField((Gff4::Field *)fd);
+    if (cond.dataPtr != 0)
+    {
+        line = 0;
+        unsigned int tv2[4];
+        void *fd2 = ((Gff4::TemplateView *)cond.GetTemplateView(tv2))->FindFieldById(0x300d);
+        return cond.ReadDword((unsigned int *)fd2, &line);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007EF7D0
+unsigned char ConversationFile::LineCondPlotTest(unsigned int line)
+{
+    struct
+    {
+        Gff4::StructReader local20;
+        int local10[4];
+    } f;
+    Gff4::StructReader *sr = ReadConversationLine(this, &f.local20, line);
+    Gff4::Field *fd = (Gff4::Field *)((Gff4::TemplateView *)sr->GetTemplateView(f.local10))->FindFieldById(0x2fb0);
+    Gff4::StructReader local30 = sr->GetStructField(fd);
+    if (local30.dataPtr != 0)
+    {
+        *(unsigned char *)&line = 1;
+        void *fd2 = ((Gff4::TemplateView *)local30.GetTemplateView(f.local10))->FindFieldById(0x300e);
+        return local30.ReadByte(fd2, (unsigned char *)&line);
+    }
+    return true;
 }
 
 // From src/Conversation/0x007EF850_Conversation_GetLineConditionScript.cpp
@@ -672,6 +850,31 @@ int Conversation::GetLineCount()
     return 0;
 }
 
+// FUNCTION: 0x007F0050
+int ConversationLine::GetAnimation(unsigned int index)
+{
+    Conversation *dlgData = (Conversation *)((char *)this + 0x20);
+    unsigned int value = 0;
+    int line[4];
+    int view[4];
+    Gff4::StructReader *reader = (Gff4::StructReader *)dlgData->GetLine(line, index);
+    Gff4::Field *field = reader->GetTemplateView(view)->FindFieldById(0x2fb5);
+    return reader->ReadDword((unsigned int *)field, &value);
+}
+
+// FUNCTION: 0x007F00A0
+bool ConversationLine::GetRevertAnim(unsigned int param_2)
+{
+    Conversation *dlgData = (Conversation *)((char *)this + 0x20);
+    unsigned char local_21 = 0;
+    int local_20[4];
+    int local_10[4];
+    Gff4::StructReader *reader = (Gff4::StructReader *)dlgData->GetLine(local_20, param_2);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(local_10))->FindFieldById(0x2fb9);
+    unsigned char v = reader->ReadByte(field, &local_21);
+    return v != 0;
+}
+
 // From src/Conversation/0x007F00F0_Conversation_GetLineLocString.cpp
 // FUNCTION: 0x007F00F0
 void *Conversation::GetLineLocString(void *out, unsigned int line)
@@ -956,6 +1159,58 @@ bool Conversation::HasParticipant(unsigned int objectId)
     if (ending != 0)
         return false;
     return FindParticipant(objectId) != 0;
+}
+
+// FUNCTION: 0x007F0960
+CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
+{
+    Conversation *dialogue = reinterpret_cast<Conversation *>(&dlgImage);
+    CutscenePlayer *player = 0;
+    ECBase::ECString resref(static_cast<const wchar_t *>(dialogue->GetLineCutResRef(lineId)));
+    if (resref.size() != 0)
+    {
+        player = new CutscenePlayer(resref + L".cut");
+    }
+    else
+    {
+        Gff4::StructReader cut;
+        dialogue->GetLineCut(&cut, lineId);
+        if (cut.dataPtr != 0)
+        {
+            ECBase::ECString name;
+            FormatLineId(dialogue->GetLineText(lineId).stringId, name);
+            player = new CutscenePlayer(&cut, name);
+        }
+    }
+
+    if (player != 0)
+    {
+        const unsigned int owner = ownerId;
+        player->ownerId = owner;
+        player->conversation = this;
+        player->lineId = lineId;
+        _mm_store_ps(&player->conversationTurnOffset.x, _mm_load_ps(&cameraTurnOffset.x));
+        player->holdAtEnd = true;
+        player->yieldWhileBinding = false;
+        player->SetBlockingLoad(1);
+
+        bool stage = dialogue->GetLineStageAtCurrentLocation(lineId);
+        player->SetStageAtCurrentLocation(stage);
+        if (stage)
+        {
+            unsigned int speaker = LineSpeaker(lineId);
+            player->SetStageSpeaker(speaker);
+            for (unsigned int i = 0; i < participants.InlineSize(); ++i)
+            {
+                if (participants[i].objectId != speaker && participants[i].objectId != playerId)
+                {
+                    ReleaseParticipant(static_cast<Participant *>(participants.At(i))->objectId);
+                }
+            }
+        }
+    }
+
+    return player;
 }
 
 // From src/Conversation/0x007F0C80_Conversation_WasLineSeenInGame.cpp
@@ -1319,6 +1574,201 @@ void Conversation::AddParticipant(unsigned int objectId)
     }
 }
 
+// From src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp
+#include "ResourceHandle.h" // verified class header (tools/adopt.py)
+#include "EclipseGame.h"
+#include "Quaternion.h" // verified class header (tools/adopt.py)
+
+class CCArea;
+
+class Conversation;
+
+class Resource;
+
+namespace Gff4
+{
+class StructReader;
+
+}
+
+namespace Graphics
+{
+class ISceneInstance;
+
+}
+
+namespace EC
+{
+namespace Cutscene
+{
+class Actor;
+
+class Curve;
+
+} // namespace Cutscene
+
+} // namespace EC
+
+extern float g_shadowRangeOverrideSq;
+
+__forceinline void InitializePosition(Math::Vector4f &v)
+{
+    v.x = 0;
+    v.y = 0;
+    v.z = 0;
+}
+
+static __forceinline void ClearActions(Gff4::ListPtr &actions)
+{
+    actions.list = 0;
+    actions.block = 0;
+    actions.imageSize = 0;
+}
+
+static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
+{
+    reinterpret_cast<std::vector<unsigned int *> *>(&replies)->push_back(reinterpret_cast<unsigned int *const &>(id));
+}
+
+static __forceinline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
+{
+    return static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&out, line));
+}
+
+static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
+{
+    Gff4::StructReader parent;
+    Gff4::StructReader *reader = LineReader(image, parent, line);
+    Gff4::TemplateView view;
+    Gff4::StructReader::ListPointer list;
+    reader->MakeListReader(&list,
+                           reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineChildrenList));
+    return reinterpret_cast<const unsigned int *>(list.data + list.offset) + 1;
+}
+
+static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
+{
+    Gff4::GenericRef ref;
+    ref.imageSize = size;
+    ref.block = block;
+    ref.a = offset;
+    ref.unkC = static_cast<unsigned short>(type);
+    return ref;
+}
+
+static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
+{
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    Gff4::TemplateView view;
+    Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineList);
+    Gff4::ListPtr list;
+    int offset;
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        offset = *reinterpret_cast<const int *>(fieldOffset + root.dataPtr);
+    }
+    if (!field || offset == -1)
+    {
+        list.list = 0;
+        list.block = 0;
+        list.imageSize = 0;
+    }
+    else
+    {
+        int dataBase = root.image->dataBase;
+        list.list = reinterpret_cast<const unsigned int *>(reinterpret_cast<char *>(root.image) + dataBase + offset);
+        list.block = reinterpret_cast<Gff4::Block *>(root.image);
+        list.imageSize = root.imageSize;
+    }
+    return list;
+}
+
+static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
+{
+    Gff4::ListPtr list = LineList(image);
+    Gff4::GenericRef ref = MakeLineRef(list.block, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
+    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
+}
+
+static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int line, unsigned int id)
+{
+    Gff4::StructReader reader;
+    Gff4::GenericRef value;
+    return static_cast<Gff4::GenericRef *>(
+               static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&reader, line))
+                   ->GetValueRefById(&value, id))
+        ->a;
+}
+
+static __forceinline GameModeDialog *DialogMode()
+{
+    return static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_DIALOG]);
+}
+
+static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
+{
+    unsigned char fallback = 0;
+    Gff4::StructReader reader;
+    ReadLineStruct(image, line, reader);
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
+    return reader.ReadByte(field, &fallback) != 0;
+}
+
+// FUNCTION: 0x007F1A40
+bool Conversation::OfferReplies(int line)
+{
+    Conversation *file = reinterpret_cast<Conversation *>(&dlgImage);
+    unsigned int count = reinterpret_cast<ConversationFile *>(&dlgImage)->LineChildCount(line);
+    const unsigned int *children = Children(dlgImage, line);
+    ECBase::ECDynArray<unsigned int> replies(0);
+    unsigned int firstEmpty = ~0u;
+    const unsigned int replyLabel = 0x594c5052; // RPLY
+    Gff4::StructReader item;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        unsigned int id = children[i];
+        ReadLineStruct(dlgImage, id, item);
+        if (item.GetTemplateView().GetLabel() == replyLabel && IsLineAvailable(id))
+        {
+            if (!ambient && file->GetLineText(id).GetText()->size() == 0)
+            {
+                if (firstEmpty == ~0u)
+                    firstEmpty = id;
+            }
+            else
+            {
+                AppendReply(replies, id);
+            }
+        }
+    }
+    bool waits = false;
+    if (replies.empty())
+    {
+        if (!SkipLine(dlgImage, line) && (file->GetLineText(line).GetText()->size() != 0 ||
+                                          LineValue(dlgImage, line, Gff4::FieldId::ConversationLineCut) != ~0u))
+        {
+            AppendReply(replies, firstEmpty);
+            unsigned char fallback = 0;
+            Gff4::StructReader last;
+            Gff4::StructReader *lastReader = LineReader(dlgImage, last, line);
+            Gff4::Field *field = lastReader->GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
+            waits = lastReader->ReadByte(field, &fallback) != 0;
+        }
+        else
+        {
+            DialogMode()->lineTimer = 0.0f;
+            ++passedLineCount;
+            return Advance(firstEmpty);
+        }
+    }
+    if (dialogueModeEntered)
+        DialogMode()->ShowResponses(&replies, waits);
+    passedLineCount = 0;
+    return true;
+}
+
 // From src/Conversation/0x007F1E90_Conversation_BindParticipant.cpp
 // FUNCTION: 0x007F1E90
 bool Conversation::BindParticipant(unsigned int objectId)
@@ -1334,6 +1784,144 @@ bool Conversation::BindParticipant(unsigned int objectId)
         p->ambientAnimPattern = -1;
         p->marked = 0;
         p->bound = 1;
+    }
+    return true;
+}
+
+// The line getters use the embedded GFF image as their receiver.
+static __forceinline Conversation &GetLineReader(Conversation &conversation)
+{
+    return *reinterpret_cast<Conversation *>(&conversation.dlgImage);
+}
+
+static __forceinline GameModeDialog *GetDialogMode(GameModeController *controller)
+{
+    return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
+}
+
+enum DialogueLineResult
+{
+    DialogueFailed = -1,
+    DialoguePassed,
+    DialogueShown
+};
+
+static __forceinline DialogueLineResult PresentDialogueLine(Conversation &dialog, int line, unsigned speaker,
+                                                            LocString &text)
+{
+    if (!dialog.ambient && g_clientExoApp->player)
+    {
+        CAmbientDialogManager::Get()->Clear(speaker, false, false);
+        Conversation &data = GetLineReader(dialog);
+        if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
+        {
+            if (!dialog.BeginOnce())
+                return DialogueFailed;
+            GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
+            return DialogueShown;
+        }
+        return DialoguePassed;
+    }
+    return DialogueFailed;
+}
+
+// FUNCTION: 0x007F1EF0
+bool Conversation::PlayLine(int line)
+{
+    bool skipped = false;
+    if (startLine == -1)
+    {
+        Conversation &data = GetLineReader(*this);
+        LocString text = data.GetLineText(line);
+        if (data.IsLineAmbient(line))
+        {
+            startLine = line;
+            return true;
+        }
+        if (!data.IsLineSkip(line))
+        {
+            ECBase::ECString *lineText = text.GetText();
+            if (ambient)
+            {
+                if (lineText->size() != 0)
+                    goto foundStartLine;
+            }
+            else if (lineText->size() != 0)
+            {
+                goto foundStartLine;
+            }
+            if (data.LineHasCut(line))
+            {
+            foundStartLine:
+                passedLineCount = 0;
+                startLine = line;
+                return true;
+            }
+        }
+        ++passedLineCount;
+        skipped = true;
+    }
+    else
+    {
+        ApplyLineActiveSwitches(line, 0);
+        Conversation &data = GetLineReader(*this);
+        LocString text = data.GetLineText(line);
+        unsigned speaker = LineSpeaker(line);
+        AddParticipant(speaker);
+        DialogueLineResult result;
+        if (data.IsLineAmbient(line))
+            ReleaseAllParticipants(false);
+        if (data.IsLineAmbient(line))
+        {
+            if (!ambient)
+            {
+                RemoveParticipant(playerId);
+                playerId = -1;
+                ambient = true;
+                // The conversation stores this boolean as a single byte.
+                bool entered;
+                std::memcpy(&entered, &dialogueModeEntered, sizeof(entered));
+                if (!LeaveDialogueMode(true))
+                    return false;
+                CAmbientDialogManager::Get()->StartAmbient(ownerId, this, entered);
+            }
+            if (text.GetText()->size())
+            {
+                if (!CAmbientDialogManager::Get()->RequestLine(ownerId, speaker, LineListener(line), line))
+                    return false;
+                result = DialogueShown;
+            }
+            else
+            {
+                result = DialoguePassed;
+            }
+        }
+        else
+        {
+            result = PresentDialogueLine(*this, line, speaker, text);
+            if (result == DialogueFailed)
+                return false;
+        }
+        if (result == DialogueShown)
+            passedLineCount = 0;
+        else
+        {
+            ++passedLineCount;
+            skipped = true;
+        }
+    }
+    MarkLineSeenInGame(line);
+    MarkLineUsedThisConversation(line);
+    currentLine = line;
+    if (!RunLineAction(line))
+        return false;
+    if (!ambient)
+    {
+        GetDialogMode(g_clientExoApp->GetGameModeController())->npcLine = line;
+        if (skipped)
+            return OfferReplies(line);
+        ECBase::ECDynArray<unsigned> responses(0);
+        GetDialogMode(g_clientExoApp->gameModeController)->ShowResponses(&responses, false);
     }
     return true;
 }
@@ -1731,358 +2319,4 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
             return obj->FindNearestByTag(tag, includeInactive, 0.0f, foundFlag);
     }
     return -1;
-}
-
-// From src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp
-#include "ResourceHandle.h" // verified class header (tools/adopt.py)
-#include "Resources.h"      // verified class header (tools/adopt.py)
-#include "EclipseGame.h"
-#include "Quaternion.h"     // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
-class CCArea;
-class Conversation;
-class Resource;
-namespace Gff4
-{
-class StructReader;
-}
-namespace Graphics
-{
-class ISceneInstance;
-}
-namespace EC
-{
-namespace Cutscene
-{
-class Actor;
-class Curve;
-} // namespace Cutscene
-} // namespace EC
-
-#include "ECBase/ECDynArray.h"
-#include "CutscenePlayer.h"
-extern float g_shadowRangeOverrideSq;
-
-__forceinline void InitializePosition(Math::Vector4f &v)
-{
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-}
-
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
-// FUNCTION: 0x007E2A70
-CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name)
-    : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
-      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
-      viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1), stageResource(), stageData(0), stageSize(0),
-      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
-      yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
-      periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
-      skipMarkers((InitializePosition(conversationTurnOffset), 0)), soundProjects(), jumpTarget(0.0f), skipped(false),
-      preloads(), actors(), cameraActor(0), lodCurves(), lodOriginOri((InitializePosition(lodOriginPos), 0), 0, 0, 1),
-      henchmanTag(), henchmanActor(0)
-{
-    ClearActions(henchmanActions);
-    conversation = 0;
-    lineId = -1;
-    ownerId = 0xffffffff;
-    if (EclipseGame::Get() != 0)
-    {
-        if (EclipseGame::Get()->captureFrameRate != 0.0f)
-        {
-            fps = EclipseGame::Get()->captureFrameRate;
-        }
-    }
-    this->name = name;
-    Load(gff4Struct, true);
-}
-
-static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
-{
-    reinterpret_cast<std::vector<unsigned int *> *>(&replies)->push_back(reinterpret_cast<unsigned int *const &>(id));
-}
-
-static __forceinline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
-{
-    return static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&out, line));
-}
-
-static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
-{
-    Gff4::StructReader parent;
-    Gff4::StructReader *reader = LineReader(image, parent, line);
-    Gff4::TemplateView view;
-    Gff4::StructReader::ListPointer list;
-    reader->MakeListReader(&list,
-                           reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineChildrenList));
-    return reinterpret_cast<const unsigned int *>(list.data + list.offset) + 1;
-}
-
-static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
-{
-    Gff4::GenericRef ref;
-    ref.imageSize = size;
-    ref.block = block;
-    ref.a = offset;
-    ref.unkC = static_cast<unsigned short>(type);
-    return ref;
-}
-
-static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
-{
-    Gff4::StructReader root;
-    image.GetRootStructReader(&root);
-    Gff4::TemplateView view;
-    Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineList);
-    Gff4::ListPtr list;
-    int offset;
-    if (field)
-    {
-        int fieldOffset = field->unk08;
-        offset = *reinterpret_cast<const int *>(fieldOffset + root.dataPtr);
-    }
-    if (!field || offset == -1)
-    {
-        list.list = 0;
-        list.block = 0;
-        list.imageSize = 0;
-    }
-    else
-    {
-        int dataBase = root.image->dataBase;
-        list.list = reinterpret_cast<const unsigned int *>(reinterpret_cast<char *>(root.image) + dataBase + offset);
-        list.block = reinterpret_cast<Gff4::Block *>(root.image);
-        list.imageSize = root.imageSize;
-    }
-    return list;
-}
-
-static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
-{
-    Gff4::ListPtr list = LineList(image);
-    Gff4::GenericRef ref = MakeLineRef(list.block, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
-    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
-}
-
-static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int line, unsigned int id)
-{
-    Gff4::StructReader reader;
-    Gff4::GenericRef value;
-    return static_cast<Gff4::GenericRef *>(
-               static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&reader, line))
-                   ->GetValueRefById(&value, id))
-        ->a;
-}
-
-static __forceinline GameModeDialog *DialogMode()
-{
-    return static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_DIALOG]);
-}
-
-static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
-{
-    unsigned char fallback = 0;
-    Gff4::StructReader reader;
-    ReadLineStruct(image, line, reader);
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
-    return reader.ReadByte(field, &fallback) != 0;
-}
-
-// FUNCTION: 0x007F1A40
-bool Conversation::OfferReplies(int line)
-{
-    Conversation *file = reinterpret_cast<Conversation *>(&dlgImage);
-    unsigned int count = reinterpret_cast<ConversationFile *>(&dlgImage)->LineChildCount(line);
-    const unsigned int *children = Children(dlgImage, line);
-    ECBase::ECDynArray<unsigned int> replies(0);
-    unsigned int firstEmpty = ~0u;
-    const unsigned int replyLabel = 0x594c5052; // RPLY
-    Gff4::StructReader item;
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        unsigned int id = children[i];
-        ReadLineStruct(dlgImage, id, item);
-        if (item.GetTemplateView().GetLabel() == replyLabel && IsLineAvailable(id))
-        {
-            if (!ambient && file->GetLineText(id).GetText()->size() == 0)
-            {
-                if (firstEmpty == ~0u)
-                    firstEmpty = id;
-            }
-            else
-            {
-                AppendReply(replies, id);
-            }
-        }
-    }
-    bool waits = false;
-    if (replies.empty())
-    {
-        if (!SkipLine(dlgImage, line) && (file->GetLineText(line).GetText()->size() != 0 ||
-                                          LineValue(dlgImage, line, Gff4::FieldId::ConversationLineCut) != ~0u))
-        {
-            AppendReply(replies, firstEmpty);
-            unsigned char fallback = 0;
-            Gff4::StructReader last;
-            Gff4::StructReader *lastReader = LineReader(dlgImage, last, line);
-            Gff4::Field *field = lastReader->GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
-            waits = lastReader->ReadByte(field, &fallback) != 0;
-        }
-        else
-        {
-            DialogMode()->lineTimer = 0.0f;
-            ++passedLineCount;
-            return Advance(firstEmpty);
-        }
-    }
-    if (dialogueModeEntered)
-        DialogMode()->ShowResponses(&replies, waits);
-    passedLineCount = 0;
-    return true;
-}
-
-// The line getters use the embedded GFF image as their receiver.
-static __forceinline Conversation &GetLineReader(Conversation &conversation)
-{
-    return *reinterpret_cast<Conversation *>(&conversation.dlgImage);
-}
-
-static __forceinline GameModeDialog *GetDialogMode(GameModeController *controller)
-{
-    return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
-}
-
-enum DialogueLineResult
-{
-    DialogueFailed = -1,
-    DialoguePassed,
-    DialogueShown
-};
-
-static __forceinline DialogueLineResult PresentDialogueLine(Conversation &dialog, int line, unsigned speaker,
-                                                            LocString &text)
-{
-    if (!dialog.ambient && g_clientExoApp->player)
-    {
-        CAmbientDialogManager::Get()->Clear(speaker, false, false);
-        Conversation &data = GetLineReader(dialog);
-        if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
-        {
-            if (!dialog.BeginOnce())
-                return DialogueFailed;
-            GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
-            return DialogueShown;
-        }
-        return DialoguePassed;
-    }
-    return DialogueFailed;
-}
-
-// FUNCTION: 0x007F1EF0
-bool Conversation::PlayLine(int line)
-{
-    bool skipped = false;
-    if (startLine == -1)
-    {
-        Conversation &data = GetLineReader(*this);
-        LocString text = data.GetLineText(line);
-        if (data.IsLineAmbient(line))
-        {
-            startLine = line;
-            return true;
-        }
-        if (!data.IsLineSkip(line))
-        {
-            ECBase::ECString *lineText = text.GetText();
-            if (ambient)
-            {
-                if (lineText->size() != 0)
-                    goto foundStartLine;
-            }
-            else if (lineText->size() != 0)
-            {
-                goto foundStartLine;
-            }
-            if (data.LineHasCut(line))
-            {
-            foundStartLine:
-                passedLineCount = 0;
-                startLine = line;
-                return true;
-            }
-        }
-        ++passedLineCount;
-        skipped = true;
-    }
-    else
-    {
-        ApplyLineActiveSwitches(line, 0);
-        Conversation &data = GetLineReader(*this);
-        LocString text = data.GetLineText(line);
-        unsigned speaker = LineSpeaker(line);
-        AddParticipant(speaker);
-        DialogueLineResult result;
-        if (data.IsLineAmbient(line))
-            ReleaseAllParticipants(false);
-        if (data.IsLineAmbient(line))
-        {
-            if (!ambient)
-            {
-                RemoveParticipant(playerId);
-                playerId = -1;
-                ambient = true;
-                // The conversation stores this boolean as a single byte.
-                bool entered;
-                std::memcpy(&entered, &dialogueModeEntered, sizeof(entered));
-                if (!LeaveDialogueMode(true))
-                    return false;
-                CAmbientDialogManager::Get()->StartAmbient(ownerId, this, entered);
-            }
-            if (text.GetText()->size())
-            {
-                if (!CAmbientDialogManager::Get()->RequestLine(ownerId, speaker, LineListener(line), line))
-                    return false;
-                result = DialogueShown;
-            }
-            else
-            {
-                result = DialoguePassed;
-            }
-        }
-        else
-        {
-            result = PresentDialogueLine(*this, line, speaker, text);
-            if (result == DialogueFailed)
-                return false;
-        }
-        if (result == DialogueShown)
-            passedLineCount = 0;
-        else
-        {
-            ++passedLineCount;
-            skipped = true;
-        }
-    }
-    MarkLineSeenInGame(line);
-    MarkLineUsedThisConversation(line);
-    currentLine = line;
-    if (!RunLineAction(line))
-        return false;
-    if (!ambient)
-    {
-        GetDialogMode(g_clientExoApp->GetGameModeController())->npcLine = line;
-        if (skipped)
-            return OfferReplies(line);
-        ECBase::ECDynArray<unsigned> responses(0);
-        GetDialogMode(g_clientExoApp->gameModeController)->ShowResponses(&responses, false);
-    }
-    return true;
 }

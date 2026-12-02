@@ -51,7 +51,7 @@ template <> void std::deque<Multithreading::Task *>::push_back(Multithreading::T
 template <>
 Multithreading::PriorityQueues::mapped_type &Multithreading::PriorityQueues::operator[](const unsigned int &);
 
-Multithreading::ThreadManager *g_threadManager;
+extern Multithreading::ThreadManager *g_threadManager;
 
 extern "C" char *__cdecl _strdup(const char *);
 

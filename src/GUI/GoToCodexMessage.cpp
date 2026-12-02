@@ -17,13 +17,6 @@ GUI::GoToCodexMessage::GoToCodexMessage(const GoToCodexMessage &other) : Message
 {
 }
 
-// From src/GUI/0x00607590_GUI_GoToCodexMessage_CreateDefault.cpp
-// FUNCTION: 0x00607590
-void *GUI::GoToCodexMessage::Create()
-{
-    return new GoToCodexMessage();
-}
-
 // From src/GUI/0x00609210_GUI_GoToCodexMessage_GetType.cpp
 // FUNCTION: 0x00609210
 void *GUI::GoToCodexMessage::GetType()

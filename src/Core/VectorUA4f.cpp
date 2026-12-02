@@ -25,67 +25,6 @@ Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
     w = o.w;
 }
 
-// From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
-// FUNCTION: 0x004CB340
-int __cdecl Math::VectorUA4f::Equals4(float *a, float *b)
-{
-    if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3])
-    {
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Core/0x004CB390_Math_VectorUA4f_NotEquals4.cpp
-// FUNCTION: 0x004CB390
-bool __cdecl Math::VectorUA4f::NotEquals4(float *a, float *b)
-{
-    return !(unsigned char)Equals4(a, b);
-}
-
-// From src/Core/0x004CB3B0_Math_VectorUA4f_Dot4.cpp
-// FUNCTION: 0x004CB3B0
-float __cdecl Math::VectorUA4f::Dot4(float *a, float *b)
-{
-    return a[1] * b[1] + *a * *b + a[2] * b[2] + a[3] * b[3];
-}
-
-// FUNCTION: 0x004CBFE0
-const Math::VectorUA4f *__cdecl Math::VectorUA4f::Zero()
-{
-    static float s_zeroSource[4];
-    static StaticVectorUA4f s_vector(s_zeroSource);
-    return &s_vector;
-}
-
-// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
-// FUNCTION: 0x004CC020
-const Math::VectorUA4f *__cdecl Math::VectorUA4f::UnitW()
-{
-    static const float s_components[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    static StaticVectorUA4f s_vector(s_components);
-    return &s_vector;
-}
-
-// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
-// FUNCTION: 0x004CC060
-Math::VectorUA4f::VectorUA4f(bool unitW)
-{
-    float *p;
-    if (unitW)
-    {
-        p = (float *)UnitW();
-    }
-    else
-    {
-        p = (float *)Zero();
-    }
-    x = p[0];
-    y = p[1];
-    z = p[2];
-    w = p[3];
-}
-
 // From src/Core/0x004D4880_Math_VectorUA4f_EqualsHomogeneous.cpp
 // FUNCTION: 0x004D4880
 int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
