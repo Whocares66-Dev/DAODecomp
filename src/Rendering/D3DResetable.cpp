@@ -27,20 +27,3 @@ D3DDriver::D3DResetable::~D3DResetable()
         this->driver->UnregisterResetable(this);
     }
 }
-
-// From src/Rendering/0x0086FF60_D3DDriver_D3DResetable_OnDeviceLost.cpp
-// FUNCTION: 0x0086FF60
-void D3DDriver::D3DResetable::OnDeviceLost(int unused)
-{
-    // 0x0086FF60 is shared by the index/vertex stream and vertex shader tables.
-    // Their resource handle lies at +0x10 from the reset subobject, beyond the
-    // 12-byte base. Keep this folded implementation without enlarging the base.
-    IDirect3DResource9 *&d3dResource = *reinterpret_cast<IDirect3DResource9 **>(reinterpret_cast<char *>(this) + 0x10);
-    IDirect3DResource9 *resource = d3dResource;
-    lost = true;
-    if (resource != 0)
-    {
-        resource->Release();
-    }
-    d3dResource = 0;
-}
