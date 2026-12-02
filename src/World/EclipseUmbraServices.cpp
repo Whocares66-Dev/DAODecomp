@@ -1,13 +1,8 @@
 #include "Renderer/EclipseUmbraServices.h"
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
 
 size_t mbstowcs(wchar_t *dest, const char *src, size_t count);
-
-class ECMemory
-{
-  public:
-    static void *Allocate(unsigned int size, int align);
-    static void Free(void *block);
-};
 
 // From src/World/0x00469470_Renderer_EclipseUmbraServices_error.cpp
 // FUNCTION: 0x00469470
