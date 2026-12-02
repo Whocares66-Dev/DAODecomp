@@ -80,5 +80,7 @@ void CCPlaceable::RegisterHandler_AcquireItemMessage()
         }
         AcquireItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&AcquireItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&AcquireItemMessage::s_classInfo,
+                   (unsigned int)h);
 }

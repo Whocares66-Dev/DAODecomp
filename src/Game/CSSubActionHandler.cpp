@@ -2644,7 +2644,7 @@ void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect
     a.zeroB = 0;
     a.pad34 = 0;
     SEffectsHolder &holder = *(SEffectsHolder *)((int)self + 0x70); // CCObject's SEffectsHolder base, taken
-                                                                       // without the null test the conversion adds
+                                                                    // without the null test the conversion adds
     a.holder = holder.IsHolderCreator(effect);
     int partner = holder.SyncPartner(effect);
     a.partner = partner;

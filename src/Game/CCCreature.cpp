@@ -8887,16 +8887,14 @@ bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
     {
         SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
-        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) ==
-            -1)
+        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) == -1)
             list->push_back(attr);
     }
     else
     {
         SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
-        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) ==
-            -1)
+        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) == -1)
             list->push_back(attr);
     }
     return true;
