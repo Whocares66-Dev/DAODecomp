@@ -56,6 +56,10 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Receiver *receiver,
                       void (Receiver::*method)(Fesl::FeslUnknown_0041F960 *, int), int flags,
                       int timeout); // 0x00433700
+    // Queues an error status for a receiver's response method; one body serves every receiver type.
+    template <class Receiver>
+    void FUN_00438420(int status, Receiver *receiver, void (Receiver::*method)(Fesl::FeslUnknown_0041F960 *, int),
+                      unsigned context); // 0x00438420
 
     // A registered handler: 32 slots at +0x2E40 (0x2C bytes each); 0x00424FC0 fills one.
     struct Slot

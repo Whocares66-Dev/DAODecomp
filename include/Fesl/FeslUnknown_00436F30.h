@@ -31,6 +31,7 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     bool FUN_00436F30();                                           // 0x00436F30
     void FUN_0043E110(FeslUnknown_0041F960 *, int);                // 0x0043E110
     void FUN_0043E340(FeslUnknown_0041F960 *, int);                // 0x0043E340
+    void FUN_00439050(FeslUnknown_0041F960 *response, int);        // 0x00439050
     void FUN_0043A0D0();                                           // 0x0043A0D0
     void FUN_00436EC0(const AchievementService::Owner *owner);     // 0x00436EC0
     char key[32], name[32];

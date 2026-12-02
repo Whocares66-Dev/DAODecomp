@@ -5,64 +5,35 @@
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/FeslUnknown_00437630.h"
 #include "Fesl/FeslUnknown_004385C0.h"
+#include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include <EASTL/sort.h>
 #include <EASTL/string.h>
 #include <EASTL/vector_map.h>
 #include <string.h>
 
-struct Callback;
-struct __single_inheritance FUN_0043E110_Class;
-typedef void (FUN_0043E110_Class::*Method)(int, int);
-void FUN_00437B40(Callback *, int, int);
+// ErrorQueue::FUN_00420FF0 receives the six-word callback by value; ErrorQueue.h spells those words as six
+// parameters, which share the by-value layout.
+typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
-struct MethodBinding
-{
-    FUN_0043E110_Class *object;
-    Method method;
-
-    __forceinline MethodBinding(FUN_0043E110_Class *target, Method member)
-    {
-        method = member;
-        object = target;
-    }
-};
-
-struct Callback
-{
-    void (*invoke)(Callback *, int, int);
-    struct
-    {
-        FUN_0043E110_Class *object;
-        unsigned methodWords[4];
-    } storage;
-
-    __forceinline Callback(FUN_0043E110_Class *target, Method method) : invoke(FUN_00437B40)
-    {
-        memset(storage.methodWords, 0, sizeof(storage.methodWords));
-        MethodBinding binding(target, method);
-        memcpy(&storage, &binding, sizeof(binding));
-    }
-};
-
-struct FUN_00420FF0
-{
-    bool Add(int status, Callback callback, unsigned context);
-};
-
-struct FUN_00438420_Class
-{
-    char pad0[0x33d4];
-    FUN_00420FF0 callbacks;
-    void FUN_00438420(int status, FUN_0043E110_Class *target, Method method, unsigned context);
-};
-
-// From src/ThirdParty_Fesl/0x00438420_FUN_00438420.cpp
+// Queues the status with the receiver's response method.
 // FUNCTION: 0x00438420
-void FUN_00438420_Class::FUN_00438420(int status, FUN_0043E110_Class *target, Method method, unsigned context)
+template <class Receiver>
+void TransactorImpl::FUN_00438420(int status, Receiver *receiver,
+                                  void (Receiver::*method)(Fesl::FeslUnknown_0041F960 *, int), unsigned context)
 {
-    callbacks.Add(status, Callback(target, method), context);
+    void (Receiver::*bound)(Fesl::FeslUnknown_0041F960 *, int) = method;
+    QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
+    (errors.*queue)(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
 }
+
+template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_00436F30 *,
+                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::FeslUnknown_0041F960 *, int),
+                                           unsigned);
+template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_004371B0 *,
+                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::FeslUnknown_0041F960 *, int),
+                                           unsigned);
 
 typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;

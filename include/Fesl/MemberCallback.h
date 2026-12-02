@@ -47,6 +47,16 @@ struct MemberCallback
         memcpy(storage.words, temporary.storage.words, sizeof(storage.words));
     }
 
+    // Builds the descriptor in place: cleared words, dispatch thunk, receiver, then the member pointer
+    // (the error-queue callbacks of 0x00439640).
+    __forceinline MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
+    {
+        memset(storage.words, 0, sizeof(storage.words));
+        dispatch = d;
+        receiver = owner;
+        memcpy(storage.words, cb, sz);
+    }
+
     template <class Receiver, class Context>
     __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
     {
