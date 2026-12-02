@@ -18,7 +18,7 @@ What is the game's, read off the exe (docs/toolchain.md section 5; dev/2026-12-0
 
   order      --order tu_map links our objects in the exe's object order (tools/link/layout.py: by each object's lowest
              annotated address); tu_map+comdat adds an /ORDER file that puts every external function COMDAT in exe
-             order (files that share one original object interleave as the exe does). After the link layout.py
+             order (at the address an annotated function, our matched code or code_coverage's identical pairs prove) (files that share one original object interleave as the exe does). After the link layout.py
              measures where annotated functions and data landed (build/final/layout.json).
 
 Outputs build/final/{DragonAge.exe, DragonAge.map, DragonAge.pdb, link.log, summary.json, layout.json}.

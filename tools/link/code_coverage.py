@@ -27,7 +27,8 @@ The .text picture is per exe byte: identical annotated / identical other / NONMA
 counterpart in our image (by kind) / int3 and nop padding / switch tables (dwords the exe relocates) / the rest.
 
 Outputs build/exe/code_coverage.json (numbers, per library, per category, samples), code_pairs.jsonl (every pair),
-and caches manifest-extract.json, exe-functions.json.
+and caches manifest-extract.json, exe-functions.json. identical_names() gives the identical pairs as {name: exe address}
+(tools/link/layout.py orders the final link's COMDATs by them).
 usage: python tools/link/code_coverage.py [--link-dir build/link/plain] [--manifest build/link/plain/manifest.json]
                                         [--out build/exe] [--samples 12] [--jobs 12]
 """
@@ -523,7 +524,7 @@ class Coverage:
             if s != 'identical' and len(samples[(k, s)]) < self.samples:
                 samples[(k, s)].append('%08x %s%s' % (u, names[0][:110], (' -> exe %08x: %s' % (got[0][0], got[0][1]['detail'][:100])) if got else ''))
             for v, r in got:
-                row = dict(ours='0x%08x' % u, exe='0x%08x' % v, names=names[:3], kind=k, status=r['status'],
+                row = dict(ours='0x%08x' % u, exe='0x%08x' % v, names=names, kind=k, status=r['status'],
                            detail=r['detail'], size=r['size'], how=sorted(r['how']))
                 if (u, v) in copies:
                     row['exe_copy_in'], row['objects_defining'] = copies[(u, v)]
@@ -730,6 +731,34 @@ def comdat_copies(cov, results, jobs):
                     hits.add(obj)
         out[(u, v)] = (sorted(hits), max((len(copies.get(n, ())) for n in cov.names[u]), default=0))
     return out
+
+
+def identical_names(link_dir=None, out=None, jobs=8):
+    """{name: exe address} for every function of ours (not annotated) the pairing above finds identical to the exe's
+    code (or another object's copy of it is), whatever proved the pair (learned binding, address library, propagation,
+    adjacency, references), when the name's identical pairs agree on one address. Read from out/code_pairs.jsonl; the pairing runs first when that is
+    missing or older than the measuring link's map. Used by tools/link/layout.py for the final link's /ORDER."""
+    link_dir = Path(link_dir or L.LINK / 'plain')
+    out = Path(out or L.ROOT / 'build' / 'exe')
+    pairs, mp = out / 'code_pairs.jsonl', link_dir / 'measure.map'
+    if not mp.exists():
+        return {}
+    if not pairs.exists() or pairs.stat().st_mtime < mp.stat().st_mtime:
+        print('[coverage] %s is missing or older than %s: pairing again' % (pairs, mp), flush=True)
+        out.mkdir(parents=True, exist_ok=True)
+        Coverage(link_dir, out, 12, jobs).run(link_dir, link_dir / 'manifest.json')
+    got = defaultdict(set)
+    with open(pairs, encoding='utf-8') as f:
+        for line in f:
+            if '"identical"' not in line and '"exe_copy_in": ["' not in line:
+                continue
+            r = json.loads(line)
+            # a differing pair where another object's copy has the exe's bytes (comdat_copies) counts too: the
+            # final link can keep that copy (tools/link/layout.py kept_copies)
+            if r['status'] == 'identical' or r.get('exe_copy_in'):
+                for n in r['names']:
+                    got[n].add(int(r['exe'], 16))
+    return {n: next(iter(a)) for n, a in got.items() if len(a) == 1}
 
 
 def main():
