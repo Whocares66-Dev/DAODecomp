@@ -19,7 +19,8 @@ class GASTextFormatObject : public GASObject
     {
         GUNUSED(scArg);
     }
-    GASTextFormatObject(GASEnvironment *penv);
+    GASTextFormatObject(GASStringContext *psc, GASObject *pprototype); // 0x009A2B70
+    GASTextFormatObject(GASEnvironment *penv);                         // 0x009A2CC0
 
     ObjectType GetObjectType() const
     {

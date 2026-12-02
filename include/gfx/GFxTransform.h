@@ -40,6 +40,10 @@ class GASTransformObject : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASTransformObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter);

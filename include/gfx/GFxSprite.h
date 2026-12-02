@@ -543,8 +543,14 @@ class GASMovieClipObject : public GASObject
         GUNUSED(scArg);
         commonInit();
     }
+    GASMovieClipObject(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        commonInit();
+        Set__proto__(psc, pprototype);
+    }
 
   public:
+    GASMovieClipObject(GASEnvironment *penv); // 0x00939DF0
     GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
     {
         commonInit();
