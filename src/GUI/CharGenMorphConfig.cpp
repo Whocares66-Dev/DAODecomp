@@ -14,7 +14,7 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
 extern "C" int __cdecl XML_GetSpecifiedAttributeCount(void *parser);
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 namespace
 {

@@ -42,7 +42,7 @@ __forceinline Graphics::IWindInstanceContainer::~IWindInstanceContainer()
 }
 typedef ECBase::ECDynArray<GraphicsStructures::CSpeedTreeWind::WindInstance *> WArr;
 extern char DAT_00C4C0E4;
-extern unsigned DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 void *operator new(unsigned);
 void operator delete(void *) throw();
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)

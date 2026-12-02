@@ -804,7 +804,7 @@ void *Console::Console::Get()
     return &s_instance;
 }
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 typedef const wchar_t *(*WideCommand)(const wchar_t *);
 

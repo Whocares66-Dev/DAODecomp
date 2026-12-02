@@ -6,7 +6,7 @@ namespace SmartData
 extern int g_nullAttribute;
 }
 
-extern int g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 // From src/Data/0x005C7D60_SmartData_MemberIterator_MemberIterator.cpp
 // FUNCTION: 0x005C7D60

@@ -21,7 +21,7 @@ inline Resources::~Resources()
     Release();
 }
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 void *operator new(unsigned int);
 

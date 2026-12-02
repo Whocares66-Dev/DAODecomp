@@ -20,7 +20,7 @@ unsigned int FUN_0041E870();
 
 extern int DAT_00B588B4;
 
-extern int DAT_00B58DF4;
+extern unsigned int DAT_00B58DF4;
 extern int DAT_00B588C0;
 extern int DAT_00B588C4;
 extern int DAT_00B58904;

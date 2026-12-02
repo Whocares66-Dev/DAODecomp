@@ -5,7 +5,7 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "Resources.h"
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 namespace OC3Ent
 {

@@ -1248,7 +1248,7 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
     }
 }
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00755820
 int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
