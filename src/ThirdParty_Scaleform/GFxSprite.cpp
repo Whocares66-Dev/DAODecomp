@@ -1,8 +1,4 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GRefCount.h"
-class GFxASCharacter;
-// HACK(0x00967C90): GWeakPtr::operator GPtr is inline in the exe (IsFocused 0x0092B830 has it expanded);
-template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); // HACK(0x00967C90)
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxAction.h"
@@ -18,14 +14,6 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); //
 #include "gfx/GFxStream.h"
 #include "gfx/GFxStyles.h"
 #include "gfx/GFxDlist.h"
-
-// HACK(0x00967C90): definition of the inline conversion declared above; without it
-// IsFocused is small enough to be inlined into OnEvent, which the exe never does.
-template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() // HACK(0x00967C90)
-{
-    CheckProxy();                         // HACK(0x00967C90)
-    return GPtr<GFxASCharacter>(pObject); // HACK(0x00967C90)
-}
 
 #include "gfx/GFxPlayer.h"
 

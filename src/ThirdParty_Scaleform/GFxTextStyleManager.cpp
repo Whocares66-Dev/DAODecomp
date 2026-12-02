@@ -4,6 +4,7 @@
 #include "gfx/Text/GFxTextStyleParserHandler.h"
 #include "gfx/Text/GFxSGMLParser.h"
 #include <stdlib.h>
+#include <string.h>
 int FUN_00985740(const char *, const char *, size_t);
 
 // FUNCTION: 0x009A9120 std::ghash_set::const_iterator::operator++
@@ -526,6 +527,15 @@ GFxTextStyleManager::~GFxTextStyleManager()
 const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
 {
     return Styles;
+}
+
+// FUNCTION: 0x009ABE90
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
+{
+    if (len == GFC_MAX_UPINT)
+        len = strlen(name);
+    GFxString str(name, len);
+    ClearStyle(type, str);
 }
 
 // FUNCTION: 0x009AC050

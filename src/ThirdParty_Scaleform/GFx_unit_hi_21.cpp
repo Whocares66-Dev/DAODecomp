@@ -34,10 +34,6 @@ void FUN_009AF720(GMatrix2D *matrix, const GRectF *rect, GRectF *out)
 #include "gfx/GContainers.h"
 #include <stdlib.h>
 
-__forceinline GASFnCall::~GASFnCall()
-{
-}
-
 static bool GAS_ParseNumber(const char *strArg, GASNumber *retValArg)
 {
     if (strArg == 0 || *strArg == 0)

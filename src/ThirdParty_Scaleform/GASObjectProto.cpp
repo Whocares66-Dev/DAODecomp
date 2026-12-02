@@ -11,11 +11,6 @@ template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *
 extern const GASNameFunction DAT_00B4F618[];
 extern const GASNameFunction DAT_00B4EB80[];
 
-// Function.call destroys its call frame inline.
-inline GASFnCall::~GASFnCall()
-{
-}
-
 // FUNCTION: 0x0099AEB0
 void GASObjectProto::AddProperty(const GASFnCall &fn)
 {

@@ -359,13 +359,6 @@ bool Container::FUN_009DB280(int oldKey, int newKey)
     return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009DB930_FUN_009DB930.cpp
-// FUNCTION: 0x009DB930
-bool __fastcall FUN_009DB930(State *self)
-{
-    return self->unk10->unk6C == 0 || self->unk1C == 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009DB950_FUN_009DB950.cpp
 // FUNCTION: 0x009DB950
 void OuterState::SetEnabled(bool enabled)

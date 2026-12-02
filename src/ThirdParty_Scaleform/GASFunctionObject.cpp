@@ -25,3 +25,8 @@ GASFunctionRef GASFunctionObject::ToFunction()
 GASFunctionObject::GASFunctionObject(GASStringContext *psc) : GASObject((GASStringContext *)0)
 {
 }
+
+// FUNCTION: 0x00981810
+GASFunctionObject::~GASFunctionObject()
+{
+}

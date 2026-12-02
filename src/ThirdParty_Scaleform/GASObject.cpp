@@ -38,8 +38,6 @@ template void GASObject::MemberHash::container::clear();
 // FUNCTION: 0x00926390 std::ghash_set::clear
 template void GASObject::WatchpointHash::container::clear();
 
-// FUNCTION: 0x00981810 GASObject::~GASObject
-
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
 template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
     const GASString::RawCompareKey &, size_t) const;

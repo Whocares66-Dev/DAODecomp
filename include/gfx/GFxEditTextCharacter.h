@@ -72,8 +72,19 @@ class GFxEditTextCharacter : public GASTextField
     // +0x04..+0x0C and stores the style sheet at +0x00 with AddRef/Release.
     struct CSSHolder : public GNewOverrideBase
     {
+        // A link's span of text: 0x009287F0 stores the span's saved format and zeroes the two counts; the array's
+        // resize (0x00925040) zeroes new elements and releases the format of removed ones.
+        struct UrlZone
+        {
+            GPtr<GFxTextFormat> SavedFmt; // +0x00 of the range's data
+            UInt32 unk04;
+            UInt32 unk08;
+            UrlZone() : unk04(0), unk08(0)
+            {
+            }
+        };
         GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00
-        GTL::garray<int> unk04;                  // +0x04..+0x0F zeroed on construction
+        GRangeDataArray<UrlZone> UrlZones;       // +0x04..+0x0F zeroed on construction
         UInt8 pad_0010[0x20];
     };
     // Owning pointer: the holder at +0xCC (zeroed by the ctor), the owner flag at

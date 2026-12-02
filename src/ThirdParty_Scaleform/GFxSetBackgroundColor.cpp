@@ -13,12 +13,6 @@ void GSTDCALL GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &
     p->AddExecuteTag(t);
 }
 
-// HACK(0x0094EF30): the by-value inline call sets up ECX before the alpha math, as in the exe
-static __forceinline void SetTagBackgroundColor(GFxMovieRoot *proot, const GColor color)
-{
-    proot->SetBackgroundColor(color);
-}
-
 // FUNCTION: 0x0094EF30
 void GFxSetBackgroundColor::Execute(GFxSprite *m)
 {
@@ -26,12 +20,11 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
     if (m->IsLevelsMovie() && m->GetLevel() == 0)
     {
         GFxMovieRoot *proot = m->GetMovieRoot();
-        if (!proot->BackgroundSetByTag)
+        if (!proot->IsBackgroundSetByTag())
         {
             Float alpha = Float(proot->GetBackgroundAlpha() * 255.0);
             Color.SetAlpha(UByte(SInt(alpha + 0.5)));
-            SetTagBackgroundColor(proot, Color); // HACK(0x0094EF30)
-            proot->BackgroundSetByTag = true;
+            proot->SetBackgroundColorByTag(Color);
         }
     }
 }

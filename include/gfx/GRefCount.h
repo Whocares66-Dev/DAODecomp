@@ -388,7 +388,7 @@ template <class C> class GWeakPtr
     C *pObject;
 };
 
-template <class C> GWeakPtr<C>::operator GPtr<C>()
+template <class C> inline GWeakPtr<C>::operator GPtr<C>()
 {
     CheckProxy();
     return GPtr<C>(pObject);
