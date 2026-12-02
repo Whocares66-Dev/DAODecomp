@@ -320,6 +320,7 @@ GFxLoaderImpl::~GFxLoaderImpl()
 
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
 
+// FUNCTION: 0x009131C0 GFxResourceLib::BindHandle::~BindHandle
 // FUNCTION: 0x009145A0
 GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
                                                       const GFxURLBuilder::LocationInfo &location, UInt flags,
