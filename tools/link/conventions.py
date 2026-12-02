@@ -1,7 +1,8 @@
-"""Register conventions read from the exe: which functions take inputs in registers a per-file build cannot give them,
-and which callers rely on a callee leaving a scratch register alone. Both are link-time code generation's work
-(/GL + /LTCG): VC8 compiling one file at a time gives every function a standard convention (__cdecl, __stdcall,
-__thiscall with `this` in ecx, __fastcall with ecx/edx) and assumes every call clobbers eax, ecx and edx.
+"""Register conventions read from the exe: which functions take inputs in registers no declaration can give them,
+and which callers rely on a callee leaving a scratch register alone. VC8 gives a function a custom convention only
+when it compiles the callee's body earlier in the same file as its callers (a static or same-file function): callers in
+other files see a standard convention (__cdecl, __stdcall, __thiscall with `this` in ecx, __fastcall with ecx/edx) and
+assume every call clobbers eax, ecx and edx. So a custom convention places caller and callee in one original file.
 
 For every function in the facts store (Ghidra's ranges), a walk of its control flow from the entry finds:
   entry   the registers read before any write on some path from the entry (push of a callee-saved register is a
@@ -10,7 +11,7 @@ For every function in the facts store (Ghidra's ranges), a walk of its control f
           scratch register (edx right after the call can be the high half of a 64-bit return: reported apart)
 Classes:
   standard   entry reads nothing, or ecx (thiscall / fastcall), or ecx+edx (fastcall)
-  custom     entry reads eax, ebx, esi or edi, or edx without ecx: no per-file declaration gives this
+  custom     entry reads eax, ebx, esi or edi, or edx without ecx: only a same-file callee body gives this
   funclet    EH funclets (Unwind@/Catch@ names, or entered with ebp live): they run in their parent's frame
   asm        known hand-written CRT/runtime helpers (_chkstk, _alloca_probe*, __SEH_prolog4, _EH_prolog*, x87
              helpers): their conventions are written by hand

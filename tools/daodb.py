@@ -404,8 +404,8 @@ def names_agree(symbol, address):
                      # by addr-lib-agent until the parameter types are known (2026-11-20)
     if want[-1] == got[-1] and any(w == 'signature' and '__thiscall' in v for w, v, _ in fixes().get(address, [])) \
             and len(strip_templates(_norm(t['name'])).split('::')) < len(strip_templates(_norm(d)).split('::')):
-        return True  # a free function the library knows takes its first argument in ecx (LTCG's own convention,
-                     # /GL): a caller can only reproduce the call by declaring it a member; its own name is checked
+        return True  # a free function the library knows takes its first argument in ecx (a same-file custom
+                     # convention): a caller can only reproduce the call by declaring it a member; its own name is checked
     if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
         return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
                      # the owner it would be a member of is not recorded, so the function's own name is what to check

@@ -4,7 +4,7 @@
 // the separator is read from the globals 0x00BF1E98 / 0x00BF1E9C. Read from the
 // exe; the signatures were read from the instructions and the call sites
 // (parameter names are descriptive). Functions that take values in registers
-// (LTCG register conventions) cannot be declared in C++; they are listed at the
+// (custom register conventions) cannot be declared in C++; they are listed at the
 // end.
 
 namespace DirtySDK

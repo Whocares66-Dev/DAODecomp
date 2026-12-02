@@ -33,7 +33,7 @@ void *GetSubmitDriver();
 
 template <> std::wstring std::operator+(const std::wstring &, const wchar_t *);
 
-// LTCG passes the left operand in ECX and the return buffer on the stack.
+// The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
 template <class T> struct LinkedStringOperation
 {

@@ -42,7 +42,7 @@ def work(client, addr, name, size, model, **kwargs):
             when=time.strftime('%Y-%m-%dT%H:%M:%S'), result='match', notes='forced bad match',file=dest.relative_to(REPO).as_posix())))
     else:
         cmd=[sys.executable,'tools/accept.py',str(path),'--model',model,'--checks','2']
-        if addr=='0x004519D0': cmd+=['--giveup','--notes','LTCG: fixture']
+        if addr=='0x004519D0': cmd+=['--giveup','--notes','SAMEUNIT: fixture']
         subprocess.run(cmd,check=True)
     return dict(checks=2, usage={},cost_usd=0,turns=1,result_text='finished')
 """

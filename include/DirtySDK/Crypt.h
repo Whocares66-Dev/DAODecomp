@@ -2,7 +2,7 @@
 // DirtySDK Crypt: ARC4, SHA-1, MD5 and the RSA/bignum helpers used by ProtoSSL.
 // All __cdecl unless marked. Read from the exe; the signatures were read from
 // the instructions and the call sites (parameter names are descriptive).
-// Functions that take values in registers (LTCG register conventions) cannot be
+// Functions that take values in registers (custom register conventions) cannot be
 // declared in C++; they are listed at the end.
 
 namespace DirtySDK

@@ -94,7 +94,7 @@ def compile_unit(src, flags, workdir):
     low = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
     hm = HDRSTOP.search(text)
     pch_args = []
-    if hm and '/GL' not in flags:
+    if hm:
         pch, pch_stub, pch_obj = workdir / 'unit.pch', workdir / '_pch_stub.cpp', workdir / '_pch.obj'
         pch_stub.write_text(text[:hm.end()] + '\n', encoding='utf-8')
         pch_cmd = [cl, '/nologo', '/c', '/Yl-', '/Yc', '/Fp' + str(pch), '/Fo' + str(pch_obj),
