@@ -1225,3 +1225,5 @@ LockerManager::~LockerManager()
         download2928 = 0;
     }
 }
+
+// FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back

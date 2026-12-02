@@ -339,3 +339,5 @@ void Renderer::LightList::Erase(int id)
         }
     }
 }
+
+// FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back

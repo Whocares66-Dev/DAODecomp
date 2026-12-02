@@ -579,3 +579,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
     }
     return ok;
 }
+
+// FUNCTION: 0x004CDA60 std::vector<Resource>::resize
+
+// FUNCTION: 0x004CD710 std::vector<Resource>::erase

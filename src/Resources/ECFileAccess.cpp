@@ -328,3 +328,7 @@ bool ECFileAccess::Aliases::Add(void *name, void *path)
 done:
     return result;
 }
+
+// FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
+
+// FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort

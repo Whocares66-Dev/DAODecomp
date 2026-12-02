@@ -4810,3 +4810,9 @@ void GraphicsStructures::Object::AddCrustNode(void *crustNode)
 }
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
+
+// FUNCTION: 0x00543F80 std::vector<GraphicsStructures::LightmapRecord>::empty
+
+// FUNCTION: 0x005484B0 std::list<GraphicsStructures::ObjectNode *>::clear
+
+// FUNCTION: 0x0054C920 std::vector<GraphicsStructures::ExportValue>::resize

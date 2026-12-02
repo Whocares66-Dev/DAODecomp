@@ -274,3 +274,5 @@ int GdaStore::LoadEnvironmentTables()
     }
     return 1;
 }
+
+// FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort

@@ -293,3 +293,7 @@ bool Multithreading::ThreadManager::StopWorkerThreads()
     threads.DeleteAllVirtual(0);
     return result;
 }
+
+// FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
+
+// FUNCTION: 0x004BE470 std::map<unsigned int,Multithreading::TaskDeque>::operator[]

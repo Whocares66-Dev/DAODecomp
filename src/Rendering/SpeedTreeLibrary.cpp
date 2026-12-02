@@ -421,3 +421,9 @@ bool GraphicsStructures::SpeedTreeLibrary::FinishLoading()
     }
     return true;
 }
+
+// FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
+
+// FUNCTION: 0x004E2500 std::operator<<
+
+// FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream

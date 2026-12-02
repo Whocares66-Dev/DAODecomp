@@ -365,3 +365,5 @@ __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_ba
         _Insert_n(end(), 1, copy);
     }
 }
+
+// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get

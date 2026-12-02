@@ -544,3 +544,5 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
 }
 
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
+
+// FUNCTION: 0x00519A20 std::vector<GFxValue>::resize

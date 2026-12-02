@@ -204,3 +204,5 @@ ECResMan::ResourceSource::~ResourceSource()
     }
     map.clear();
 }
+
+// FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back

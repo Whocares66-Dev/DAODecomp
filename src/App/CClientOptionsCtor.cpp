@@ -223,3 +223,5 @@ CClientOptions::CClientOptions()
     ECFileAccess::CreateDirectory(str550, true);
     static_cast<ECLog *>(EngineServices::GetLog())->SetIniPath(str550 + L"DragonAge.ini");
 }
+
+// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize

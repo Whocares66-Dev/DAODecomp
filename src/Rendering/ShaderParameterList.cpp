@@ -29,3 +29,9 @@ Renderer::ShaderParameterList::ShaderParameterList(unsigned int count)
         resize(count);
     }
 }
+
+// FUNCTION: 0x00459DB0 std::vector<Renderer::ShaderParameter>::erase
+
+// FUNCTION: 0x00459E70 std::vector<Renderer::ShaderParameter>::~vector
+
+// FUNCTION: 0x0045A2D0 std::vector<Renderer::ShaderParameter>::resize

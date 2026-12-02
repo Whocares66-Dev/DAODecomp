@@ -1298,3 +1298,7 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
     *out = 0;
     return true;
 }
+
+// FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+
+// FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back

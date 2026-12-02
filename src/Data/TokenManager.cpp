@@ -247,3 +247,5 @@ SmartData::TokenManager::TokenManager()
 
 ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
 ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");
+
+// FUNCTION: 0x005C6BD0 std::vector<SmartData::TokenPath>::push_back

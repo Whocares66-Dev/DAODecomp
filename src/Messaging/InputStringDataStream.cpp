@@ -193,3 +193,5 @@ void InputStringDataStream::ReadLine(void *out)
     dst->Assign(buf);
 }
 } // namespace Messages
+
+// FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >

@@ -192,3 +192,5 @@ bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
     }
     return false;
 }
+
+// FUNCTION: 0x004F3540 std::vector<Graphics::DeviceStatePair>::operator=

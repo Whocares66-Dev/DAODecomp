@@ -1433,3 +1433,11 @@ done:
         }
     }
 }
+
+// FUNCTION: 0x0049B9F0 std::vector<OfferTag>::_Tidy
+
+// FUNCTION: 0x0049D1E0 std::vector<Offer>::push_back
+
+// FUNCTION: 0x0049D290 std::vector<OfferTag>::push_back
+
+// FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
