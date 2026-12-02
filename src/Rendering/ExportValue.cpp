@@ -1,14 +1,5 @@
 #include "GraphicsStructures/ExportValue.h"
 
-class Stub
-{
-  public:
-    wchar_t *GetDword_0x20();
-    wchar_t *GetDword_0x20_1();
-    wchar_t *GetDword_0x20_2();
-    wchar_t *GetDword_0x20_3();
-};
-
 // From src/Rendering/0x00565A00_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A00
 void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
@@ -43,21 +34,21 @@ void GraphicsStructures::ExportValue::Init(int *source)
 // FUNCTION: 0x00565D60
 bool GraphicsStructures::ExportValue::operator<(void *other)
 {
-    wchar_t *pwVar2;
-    wchar_t *pwVar3;
+    const wchar_t *pwVar2;
+    const wchar_t *pwVar3;
     switch (((ExportValue *)other)->valueType)
     {
     case 0:
-        pwVar3 = ((Stub *)other)->GetDword_0x20();
+        pwVar3 = ((ExportValue *)other)->GetName<0>();
         break;
     case 1:
-        pwVar3 = ((Stub *)other)->GetDword_0x20_1();
+        pwVar3 = ((ExportValue *)other)->GetName<1>();
         break;
     case 2:
-        pwVar3 = ((Stub *)other)->GetDword_0x20_2();
+        pwVar3 = ((ExportValue *)other)->GetName<2>();
         break;
     case 3:
-        pwVar3 = ((Stub *)other)->GetDword_0x20_3();
+        pwVar3 = ((ExportValue *)other)->GetName<3>();
         break;
     default:
         pwVar3 = L"";
@@ -65,16 +56,16 @@ bool GraphicsStructures::ExportValue::operator<(void *other)
     switch (valueType)
     {
     case 0:
-        pwVar2 = ((Stub *)this)->GetDword_0x20();
+        pwVar2 = GetName<0>();
         break;
     case 1:
-        pwVar2 = ((Stub *)this)->GetDword_0x20_1();
+        pwVar2 = GetName<1>();
         break;
     case 2:
-        pwVar2 = ((Stub *)this)->GetDword_0x20_2();
+        pwVar2 = GetName<2>();
         break;
     case 3:
-        pwVar2 = ((Stub *)this)->GetDword_0x20_3();
+        pwVar2 = GetName<3>();
         break;
     default:
         pwVar2 = L"";

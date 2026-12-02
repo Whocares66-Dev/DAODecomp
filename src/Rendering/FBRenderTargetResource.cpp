@@ -5,31 +5,12 @@
 #include <windows.h>
 #include <sstream>
 #include "Graphics/Texture.h" // verified class header (tools/adopt.py)
-
-namespace Math
-{
-class Vector4f
-{
-  public:
-    Vector4f() : x(0), y(0), z(0), w(1)
-    {
-    }
-    ~Vector4f()
-    {
-    }
-    static __forceinline const Vector4f &GetOrigin()
-    {
-        static Vector4f s_vector;
-        return s_vector;
-    }
-    float x, y, z, w;
-};
-} // namespace Math
-
-namespace Graphics
-{
-void *GetSubmitDriver();
-}
+#include "Graphics/TextureInternal.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DViewport.h"
+#include "Math/PointUA4f.h"
+#include "WideStringStream.h"
 
 template <> std::wstring std::operator+(const std::wstring &, const wchar_t *);
 
@@ -56,35 +37,6 @@ namespace Renderer
 void *__cdecl GetSharedTarget(void *name);
 }
 
-#include "Stub.h"
-
-class AttrObj;
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    AttrObj *Get();
-};
-} // namespace SmartData
-
-class IAttrValue
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual int v4();
-    virtual int v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual int v11();
-};
-
 namespace Renderer
 {
 struct FBTextureParam
@@ -100,168 +52,27 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 template <> std::wistream &std::wistream::operator>>(float &);
 template <> std::basic_stringstream<wchar_t>::~basic_stringstream();
-// The executable wraps construction with the default input/output mode.
-class WideStringStream
-{
-  public:
-    WideStringStream();
-    bool FUN_004D29D0() const;
-    std::wstringstream stream;
-};
-
-namespace Core
-{
-class Core
-{
-  public:
-    void WideIostreamClearAndWrite(const wchar_t *value);
-};
-} // namespace Core
-
-class D3DSurface;
-
-class D3DSub
-{
-  public:
-    virtual void vf00();
-    virtual void vf04(int a, int b, unsigned c, unsigned d, float e, float f);
-};
-
-class D3DSurface
-{
-  public:
-    virtual void vf00();
-    virtual unsigned vf04();
-    virtual unsigned vf08();
-    float unk4;
-    float f8;
-    float fC;
-    D3DSub *sub10;
-};
-
-class D3DDevice
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual D3DSurface *vfD4(void *a, int b, int c);
-};
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual D3DDevice *vf1C();
-};
-} // namespace D3DDriver
-
-namespace Graphics
-{
-class IViewport : public General::Token
-{
-  public:
-    virtual ~IViewport();
-    virtual void Set(int x, int y, int width, int height, float minZ, float maxZ);
-};
-} // namespace Graphics
-
-__forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
-{
-    return (Graphics::IViewport *)s->viewport;
-}
-
-__forceinline void ResetViewport(Graphics::RenderTarget *s)
-{
-    ((Graphics::IViewport *)s->viewport)->Set(0, 0, s->GetWidth(), s->GetHeight(), 0.0f, 1.0f);
-}
-
-class AttrObj
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual Graphics::RenderTarget *vf48();
-};
 
 namespace Renderer
 {
 void *GetSharedTarget(void *name);
+}
+
+// 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
+// library names it Core::WideIostreamClearAndWrite, and the reference check
+// wants that name: called under it until the library takes the member's name.
+namespace Core
+{
+class WideIostream
+{
+  public:
+    WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
+};
+} // namespace Core
+
+__forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
+{
+    return s->viewport;
 }
 
 namespace Renderer
@@ -280,7 +91,7 @@ void AddClearedResource(FBRenderTargetResource *effect);
 Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString &name)
     : IFBGenericSurfaceResource(name, 0), textureHandle(0)
 {
-    const Math::Vector4f &o = Math::Vector4f::GetOrigin();
+    const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
     autoClearColor = *(const Vec4Field *)&o;
     clearFlags = 1;
     // Preserve the cleanup state when InitFields is defined in this translation
@@ -322,9 +133,7 @@ void Renderer::FBRenderTargetResource::ReleaseTexture()
 {
     if (renderTarget != 0 && ownsRenderTarget == 1)
     {
-        void *drv = Graphics::GetSubmitDriver();
-        void **vt = *(void ***)drv;
-        ((void(__thiscall *)(void *, int))vt[0xd8 / 4])(drv, (int)renderTarget);
+        Graphics::GetSubmitDriver()->DestroyRenderTarget(renderTarget);
     }
     renderTarget = 0;
     ownsRenderTarget = 0;
@@ -338,11 +147,12 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
     ECBase::ECString s(name);
     if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s)))
     {
-        Stub *st = (Stub *)GetSharedTarget(&s);
-        IAttrValue *a = (IAttrValue *)((SmartData::Attribute *)st->GetDword_0x0())->Get();
-        width = a->v4();
-        height = a->v5();
-        SetFormat(a->v11());
+        Multithreading::SynchSafePointer<Graphics::Texture> *shared =
+            static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(GetSharedTarget(&s));
+        Graphics::TextureInternal *a = shared->Get()->GetNativeTexture();
+        width = a->GetWidth();
+        height = a->GetHeight();
+        SetFormat(a->vf2C());
         dirty = 1;
         return true;
     }
@@ -452,17 +262,17 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
         {
             configurationFlags |= 0x80;
             WideStringStream ss;
-            ((Core::Core *)&ss)->WideIostreamClearAndWrite(value);
+            reinterpret_cast<Core::WideIostream *>(&ss)->WideIostreamClearAndWrite(value);
             float *p = (float *)&autoClearColor;
-            if (!ss.FUN_004D29D0())
+            if (!ss.AtEnd())
             {
                 do
                 {
-                    if (p > (float *)((char *)this + 0x6C))
+                    if (p > &autoClearColor.color.a)
                         break;
                     ss.stream >> *p;
                     p = p + 1;
-                } while (!ss.FUN_004D29D0());
+                } while (!ss.AtEnd());
             }
         }
     }
@@ -472,24 +282,26 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
 // FUNCTION: 0x00461B30
 void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
 {
-    if (*(int *)sharedHandle != 0)
+    Multithreading::SynchSafePointer<Graphics::Texture> *shared =
+        static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(sharedHandle);
+    if (shared->target != 0)
     {
-        Graphics::Texture *tex = (Graphics::Texture *)((Stub *)sharedHandle)->GetDword_0x0();
+        Graphics::Texture *tex = shared->Get();
         if (tex->GetType() == 1)
         {
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-            D3DDevice *dev = mgr->vf1C();
-            void *attr = ((SmartData::Attribute *)((Stub *)sharedHandle)->GetDword_0x0())->Get();
-            renderTarget = (Graphics::RenderTarget *)dev->vfD4(attr, 0, depthFormat);
+            Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
+            void *native = shared->Get()->GetNativeTexture();
+            renderTarget = dev->CreateTextureRenderTarget(native, 0, depthFormat);
             textureHandle = *(const Multithreading::SynchSafePointer<int> *)sharedHandle;
             unsigned uVar4 = renderTarget->GetWidth();
             unsigned uVar5 = renderTarget->GetHeight();
             configurationFlags |= 8;
             height = uVar5;
             width = uVar4;
-            ((D3DSurface *)renderTarget)->sub10->vf04(0, 0, uVar4, uVar5, 0.0f, 1.0f);
-            ((D3DSurface *)renderTarget)->f8 = widthScale;
-            ((D3DSurface *)renderTarget)->fC = heightScale;
+            renderTarget->viewport->Set(0, 0, uVar4, uVar5, 0.0f, 1.0f);
+            renderTarget->widthScale = widthScale;
+            renderTarget->heightScale = heightScale;
             ownsRenderTarget = 1;
             dirty = 1;
         }
@@ -525,10 +337,11 @@ bool Renderer::FBRenderTargetResource::Create()
         AssignTarget(tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
         if (textureHandle.target != 0)
         {
-            AttrObj *o = ((SmartData::Attribute *)((Stub *)&textureHandle)->GetDword_0x0())->Get();
+            Graphics::TextureInternal *o =
+                reinterpret_cast<Graphics::Texture *>(textureHandle.Get())->GetNativeTexture();
             if (o != 0)
             {
-                renderTarget = o->vf48();
+                renderTarget = static_cast<Graphics::RenderTarget *>(o->GetNativeTexture());
             }
         }
         if (renderTarget != 0)

@@ -6,6 +6,10 @@
 #include "Math/Vector4f.h"
 #include "Renderer/ICuller.h"
 
+namespace Graphics
+{
+class IBaseObject;
+}
 namespace Renderer
 {
 class ICameraInternal;
@@ -18,10 +22,10 @@ class IGenericMeshFrustumCuller : public ICuller
     virtual ~IGenericMeshFrustumCuller();
     virtual void FilterNodes(std::vector<unsigned int> *, std::vector<unsigned int> *);
     virtual void FilterObjects(std::vector<unsigned int> *, std::vector<unsigned int> *);
-    virtual bool TestNode(IRenderable *);
-    virtual bool TestObject(IObjectStandIn *);
+    virtual bool TestNode(Graphics::IRenderableNode *);
+    virtual bool TestObject(Graphics::IRenderable *);
     virtual bool TestSphere(float *, float);
-    bool MatchesCategory(IObjectStandIn *);
+    bool MatchesCategory(Graphics::IBaseObject *); // 0x00A247B0
     Math::Plane frustumPlanes[6];
     bool isPerspective;
     int pad224[3];

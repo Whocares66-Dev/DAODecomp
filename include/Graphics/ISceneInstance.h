@@ -85,7 +85,7 @@ class ISceneInstance
     void DetachAllObjects();
     void FinishDraw();
     void UpdateObjects();
-    void *GetCamera();
+    void *GetCamera(); // 0x0086E0F0 (folded getter of +0xC0, camera)
     void UpdateSky();
     void RemoveObject(void *, bool);
     void PrepareFrame();
