@@ -5,10 +5,10 @@
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
 namespace Multithreading
 {
-int GetCurrentThreadId();
+unsigned int GetCurrentThreadId();
 }
 // FUNCTION: 0x004BBD40
-int Multithreading::GetCurrentThreadId()
+unsigned int Multithreading::GetCurrentThreadId()
 {
     return ::GetCurrentThreadId();
 }

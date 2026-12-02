@@ -579,6 +579,22 @@ def merge(plan, target, late=False):
         items += [(sc, adapt(u, ff)) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
         if text:
             items.append((scope, text))
+    # a file-local helper defined after an earlier-sorted function that calls it (its own file had it first): hoist
+    # it right before that first caller
+    for _ in range(12):
+        moved = False
+        for k in range(len(items)):
+            sc, u = items[k]
+            code = mask(u).lstrip()
+            nm = defined_name(u) if code.startswith('static ') and '(' in code.split('{')[0] else None
+            if nm and not nm.startswith('~'):
+                pat = re.compile(r'(?<![\w:])%s\s*\(' % re.escape(nm))
+                j = next((j for j in range(k) if pat.search(mask(items[j][1]))), None)
+                if j is not None:
+                    items.insert(j, items.pop(k))
+                    moved = True
+        if not moved:
+            break
     # emit with namespace transitions
     out, cur, prev_pp = ['// The original translation unit of the object %s..%s (tools/tu_map.py), functions in exe '
                          'order (tools/tu_restore.py).\n' % (plan['start'], plan['end'])], (), False
