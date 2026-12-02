@@ -407,7 +407,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     do
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, *(unsigned int *)((char *)g_quickbarFieldIds + state.fieldByteOffset));
+        saveStruct->GetStructListField(&list, *(unsigned int *)((int)g_quickbarFieldIds + state.fieldByteOffset));
         if (list.block != 0)
         {
             unsigned int index = 0;
