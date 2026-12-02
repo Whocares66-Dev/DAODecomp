@@ -107,3 +107,5 @@ template <> UInt FontPathEncoder::WriteLine(SInt x, SInt y)
     Data->add(static_cast<UByte>(y >> 10));
     return 5;
 }
+
+// FUNCTION: 0x009D8820 GPodBVector<unsigned char,12>::add

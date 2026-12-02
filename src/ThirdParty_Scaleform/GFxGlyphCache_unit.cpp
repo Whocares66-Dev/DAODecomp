@@ -1451,3 +1451,6 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
 // FUNCTION: 0x009DF1C0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::add<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_ref>
 // FUNCTION: 0x009E0160 std::ghash<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghashset_cached_entry<GFxGlyphParam,GFxGlyphParam> >::get
 // FUNCTION: 0x009E0210 std::ghash<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghashset_cached_entry<GFxGlyphParam,GFxGlyphParam> >::add
+
+// FUNCTION: 0x009DD130 GPodStructAllocator<GFxGlyphDynaSlot,127>::FreeAll
+// FUNCTION: 0x009DD1E0 GPodStructAllocator<GFxGlyphNode,127>::FreeAll

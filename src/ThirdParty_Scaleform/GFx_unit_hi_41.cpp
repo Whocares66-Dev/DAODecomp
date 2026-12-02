@@ -16,19 +16,6 @@ class GASMatrixCtorFunction
   public:
     GASMatrixObject *vfunction13(int arg);
 };
-// From src/ThirdParty_Scaleform/0x009C6500_FUN_009C6500.cpp
-// FUNCTION: 0x009C6500
-GASMatrixObject *GASMatrixCtorFunction::vfunction13(int arg)
-{
-    GASMatrixObject *p = (GASMatrixObject *)GMemory::Alloc(0x30);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASMatrixObject(arg);
-    }
-    return 0;
-}
 
 struct Entry
 {

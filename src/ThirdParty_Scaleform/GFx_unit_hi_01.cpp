@@ -613,12 +613,6 @@ class GASMouseCtorFunction
   public:
     void vfunction2(int, int);
 };
-// From src/ThirdParty_Scaleform/0x009C06A0_FUN_009C06A0.cpp
-// FUNCTION: 0x009C06A0
-void GASMouseCtorFunction::vfunction2(int a, int b)
-{
-    ((Outer *)((char *)this - 0x34))->FUN_009C0300(a, b, 0x5f, 0, 0, 0);
-}
 
 struct Point
 {

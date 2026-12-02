@@ -385,3 +385,5 @@ void GFxDisplayList::RemoveMarkedObjects()
         }
     }
 }
+
+// FUNCTION: 0x009DB160 GFxDisplayList::DisplayEntry::DisplayEntry

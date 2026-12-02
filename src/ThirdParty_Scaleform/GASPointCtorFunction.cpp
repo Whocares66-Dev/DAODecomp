@@ -97,15 +97,40 @@ void GASPointCtorFunction::polar(const GASFnCall &fn)
         result->Release();
 }
 
-// Constructs or reuses a point object and assigns its arguments.
-void FUN_009C7660(const GASFnCall &fn);
+// FUNCTION: 0x009C7660 GASPointProto::GlobalCtor
+void GASPointProto::GlobalCtor(const GASFnCall &call)
+{
+    GPtr<GASPointObject> point;
+    if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_Point && !call.ThisPtr->IsBuiltinPrototype())
+        point = static_cast<GASPointObject *>(call.ThisPtr);
+    else
+        point = *new GASPointObject(call.Env);
+    call.Result->SetAsObject(point.GetPtr());
+
+    if (call.NArgs > 0)
+    {
+        GASValue props[GFxPoint_NumProperties];
+        props[GFxPoint_X] = call.Arg(0);
+        if (call.NArgs > 1)
+        {
+            props[GFxPoint_Y] = call.Arg(1);
+        }
+        point->SetProperties(call.Env->GetSC(), props);
+    }
+}
 
 // FUNCTION: 0x009C7BB0
-GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunctionObject(FUN_009C7660)
+GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASPointProto::GlobalCtor)
 {
     for (unsigned i = 0; StaticFunctionTable[i].Name; ++i)
     {
         SetConstMemberRaw(psc, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function),
                           GASPropFlags::PropFlag_Mask);
     }
+}
+
+// FUNCTION: 0x009C7C60 GASPointCtorFunction::CreateNewObject
+GASObject *GASPointCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASPointObject(env);
 }

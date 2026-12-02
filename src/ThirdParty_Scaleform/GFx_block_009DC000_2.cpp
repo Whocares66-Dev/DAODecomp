@@ -261,20 +261,3 @@ void GFxGlyphRasterCache::FUN_009DCFD0(GImage *src, int x, int y, unsigned width
         memcpy(image->GetScanline(i), src->GetScanline(i + y) + x, width);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009DD130_FUN_009DD130.cpp
-// FUNCTION: 0x009DD130
-void __fastcall FUN_009DD130(Buffer *self)
-{
-    Node *node = self->head;
-    while (node)
-    {
-        Node *next = node->next;
-        Free(node);
-        node = next;
-    }
-    self->head = 0;
-    self->unk4 = 0;
-    self->unk8 = 0x7f;
-    self->unkC = 0;
-}

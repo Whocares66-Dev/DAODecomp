@@ -53,27 +53,3 @@ struct Context
     char pad[0x10];
     Interface iface;
 };
-// Reads two values and converts them to doubles.
-// From src/ThirdParty_Scaleform/0x009C6A80_FUN_009C6A80.cpp
-// FUNCTION: 0x009C6A80
-void FUN_009C6A80(Object *obj, Context *ctx, double *out)
-{
-    char **field = &obj->unk78;
-    Value v[2];
-    v[0].type = 0;
-    v[1].type = 0;
-    ctx->iface.vtable->get(&ctx->iface, field, *field + 0x1d8, &v[0]);
-    ctx->iface.vtable->get(&ctx->iface, field, *field + 0x1dc, &v[1]);
-    double a = v[0].FUN_00983A20(obj);
-    double b = v[1].FUN_00983A20(obj);
-    out[0] = a;
-    out[1] = b;
-    Value *p = v + 2;
-    int i = 1;
-    do
-    {
-        --p;
-        if (p->type >= 5)
-            p->FUN_00983360();
-    } while (--i >= 0);
-}

@@ -999,3 +999,5 @@ void GFxLineStyle::Apply(GRenderer *rendererArg) const
 // FUNCTION: 0x009CF450 GFxFillStyle::GFxFillStyle
 // FUNCTION: 0x009CFAA0 GFxLineStyle::SetComplexFill
 // FUNCTION: 0x009D0350 GFxFillStyle::GetFillTexture
+
+// FUNCTION: 0x009CEF90 GFxLineStyle::CreateComplexFill

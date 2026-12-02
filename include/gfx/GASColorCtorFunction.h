@@ -19,7 +19,7 @@ class GASColorCtorFunction : public GASCFunctionObject
     GASColorCtorFunction(GASStringContext *) : GASCFunctionObject(GASColorProto::GlobalCtor)
     {
     }
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009BAB30
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009BAB30
 };
 
 typedef char GASColorCtorFunction_size_check[sizeof(GASColorCtorFunction) == 0x34 ? 1 : -1];

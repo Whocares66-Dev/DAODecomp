@@ -16,19 +16,6 @@ class GASMovieClipLoaderCtorFunction
   public:
     GASMovieClipLoader *vfunction13(int arg);
 };
-// From src/ThirdParty_Scaleform/0x009BBFD0_FUN_009BBFD0.cpp
-// FUNCTION: 0x009BBFD0
-GASMovieClipLoader *GASMovieClipLoaderCtorFunction::vfunction13(int arg)
-{
-    GASMovieClipLoader *p = (GASMovieClipLoader *)GMemory::Alloc(0x34);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASMovieClipLoader(arg);
-    }
-    return 0;
-}
 
 struct State
 {

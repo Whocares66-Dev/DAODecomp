@@ -74,57 +74,6 @@ struct Value
 char *__fastcall FUN_00983430(State *, void *, unsigned);
 void __fastcall FUN_00983480(Value *, void *, const Value *);
 void __fastcall FUN_009C6770(GASPointObject *, void *, char *, char *);
-// Constructs or reuses a point object and assigns its arguments.
-// From src/ThirdParty_Scaleform/0x009C7660_FUN_009C7660.cpp
-// FUNCTION: 0x009C7660
-void FUN_009C7660(State *state)
-{
-    GASPointObject *point;
-    if (state->object && state->object->f8() == 16 && !state->object->f48())
-    {
-        point = state->object ? (GASPointObject *)((char *)state->object - 16) : 0;
-        if (point)
-            point->table->add(point);
-    }
-    else
-    {
-        GASPointObject *temp;
-        void *p = GMemory::Alloc(0x30);
-        if (p)
-        {
-            ((int *)p)[1] = 0x56471e89;
-            ((unsigned *)p)[2] = 0x9fe1234a;
-            temp = new (p) GASPointObject(state->input);
-        }
-        else
-            temp = 0;
-        point = temp;
-    }
-    state->result->FUN_00984200(point);
-    if (state->count > 0)
-    {
-        Value values[2];
-        values[0].type = 0;
-        values[1].type = 0;
-        ((void(__thiscall *)(Value *, const Value *))FUN_00983480)(
-            &values[0], (Value *)((char *(__thiscall *)(State *, unsigned))FUN_00983430)(state, 0));
-        int i = 1;
-        if (state->count > i)
-            ((void(__thiscall *)(Value *, const Value *))FUN_00983480)(
-                &values[i], (Value *)((char *(__thiscall *)(State *, unsigned))FUN_00983430)(state, i));
-        ((void(__thiscall *)(GASPointObject *, char *, char *))FUN_009C6770)(point, &state->input->unk78,
-                                                                             (char *)values);
-        Value *v = values + 2;
-        do
-        {
-            --v;
-            if (v->type >= 5)
-                v->FUN_00983360();
-        } while (--i >= 0);
-    }
-    if (point)
-        point->table->release(point, 0);
-}
 
 struct DAOHashOwner
 {

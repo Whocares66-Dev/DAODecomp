@@ -15,7 +15,7 @@ class GASColorObject : public GASObject
 {
     friend class GASColorProto;
     GWeakPtr<GFxASCharacter> pCharacter;
-    void FUN_009B9E50(GFxASCharacter *character); // 0x009B9E50
+    void SetTarget(GFxASCharacter *ptarget); // 0x009B9E50
 
   protected:
     GASColorObject(GASStringContext *scArg = 0)

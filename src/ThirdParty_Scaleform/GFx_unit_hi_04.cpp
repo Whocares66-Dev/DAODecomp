@@ -348,23 +348,6 @@ struct GASExternalInterfaceCtorFunction : GASObject
 
 AvailableObject *__fastcall FUN_00930D10(char *object);
 
-// Checks for the special "available" property and writes its result.
-// From src/ThirdParty_Scaleform/0x009CB400_FUN_009CB400.cpp
-// FUNCTION: 0x009CB400
-bool GASExternalInterfaceCtorFunction::vfunction7(int a, int *b, unsigned char *out)
-{
-    if (((ContextOwner *)a)->context.FUN_0092A6D0((int)b, "available"))
-    {
-        AvailableObject *object = FUN_00930D10((char *)a);
-        int flag = object->value;
-        ((Output *)out)->FUN_00983360();
-        out[4] = flag != 0;
-        out[0] = 2;
-        return 1;
-    }
-    return GASObject::vfunction7(a, b, out);
-}
-
 struct Point
 {
     unsigned x, y, flags;

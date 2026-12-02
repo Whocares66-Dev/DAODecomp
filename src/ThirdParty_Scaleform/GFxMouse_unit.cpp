@@ -6,6 +6,7 @@ template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
 
 #include "gfx/GFxMouse.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxPoint.h"
 #include "GFxUserEventHandler.h"
 
 // The exe calls the twips conversion of a Double out of line (x * 20.0).
@@ -135,6 +136,22 @@ bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, U
     return false;
 }
 
+// FUNCTION: 0x009BF730 GASMouseCtorFunction::SetCursorType
+void GASMouseCtorFunction::SetCursorType(const GASFnCall &call)
+{
+    call.Result->SetUndefined();
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    unsigned cursorType = 0;
+    if (call.NArgs > 0)
+        cursorType = static_cast<unsigned>(call.Arg(0).ToNumber(call.Env));
+    unsigned mouse = 0;
+    if (call.NArgs >= 2)
+        mouse = static_cast<unsigned>(call.Arg(1).ToNumber(call.Env));
+    if (!SetCursorType(root, mouse, cursorType))
+        call.Env->LogScriptWarning("Warning: no user event handler interface is "
+                                   "installed; Mouse.setCursorType failed.\n");
+}
+
 // Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y
 // [, testAll]).
 // FUNCTION: 0x009BF800
@@ -185,6 +202,25 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
     GFxASCharacter *ptopCh = proot->GetTopMostEntity(mousePos, testAll);
     if (ptopCh)
         fn.Result->SetAsCharacter(ptopCh);
+}
+
+// FUNCTION: 0x009BFA00 GASMouseCtorFunction::GetPosition
+void GASMouseCtorFunction::GetPosition(const GASFnCall &call)
+{
+    call.Result->SetUndefined();
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    UInt mouse = 0;
+    if (call.NArgs > 0)
+        mouse = (UInt)call.Arg(0).ToNumber(call.Env);
+    if (mouse < root->GetMouseCursorCount())
+    {
+        const GFxMouseState *state = root->GetMouseState(mouse);
+        GPointF position = state->GetLastPosition();
+        GPtr<GASPointObject> pointObject = *new GASPointObject(call.Env);
+        GASPoint point(TwipsToPixels(floor(position.x + 0.5)), TwipsToPixels(floor(position.y + 0.5)));
+        pointObject->SetProperties(call.Env, point);
+        call.Result->SetAsObject(pointObject.GetPtr());
+    }
 }
 
 // FUNCTION: 0x009BFD20
