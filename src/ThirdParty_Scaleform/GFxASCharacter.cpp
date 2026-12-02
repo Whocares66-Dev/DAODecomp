@@ -156,6 +156,26 @@ GASGlobalContext *GFxASCharacter::GetGC() const
     return GetMovieRoot()->pGlobalContext;
 }
 
+// A built-in property name, as written or (for names starting with '_') in
+// lower case; the lower-case form is handed back when that is what matched.
+// FUNCTION: 0x0097BA20
+bool GFxASCharacter::IsStandardMember(const GASString &memberName, GASString *pcaseInsensitiveName)
+{
+    if (memberName.IsStandardMember())
+        return true;
+    if (memberName.GetLength() > 0 && memberName.GetCharAt(0) == '_')
+    {
+        GASString lower = memberName.ToLower();
+        if (lower.IsCaseInsensitive())
+        {
+            if (pcaseInsensitiveName)
+                *pcaseInsensitiveName = lower;
+            return true;
+        }
+    }
+    return false;
+}
+
 // From src/ThirdParty_Scaleform/0x0097BAB0_FUN_0097BAB0.cpp
 // FUNCTION: 0x0097BAB0
 GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData) const

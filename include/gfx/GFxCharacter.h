@@ -1023,6 +1023,10 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         M_shadowStrength,
         M_shadowOutline,
 
+        // "$version" (0x68): the player version string of a level movie
+        // (GFxSprite::GetMember 0x00966320).
+        M_version,
+
         M_StandardMemberCount,
 
         M_BitMask_PhysicalMembers = (1 << M_x) | (1 << M_y) | (1 << M_xscale) | (1 << M_yscale) | (1 << M_rotation) |

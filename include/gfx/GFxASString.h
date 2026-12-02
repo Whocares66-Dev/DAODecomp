@@ -211,6 +211,10 @@ class GASString : public GASStringNodeHolder
     {
         return (GetHashFlags() & GASString::Flag_StandardMember) != 0;
     }
+    bool IsCaseInsensitive() const
+    {
+        return (GetHashFlags() & GASString::Flag_CaseInsensitive) != 0;
+    }
 
     void AssignNode(GASStringNode *nodeArg)
     {
@@ -228,7 +232,9 @@ class GASString : public GASStringNodeHolder
         Flag_ConstData = 0x40000000,
         Flag_StandardMember = 0x20000000,
 
-        Flag_LengthIsSize = 0x10000000,
+        // a standard member that also matches in lower case (the member
+        // table's flag, GFxASCharacter::InitStandardMembers 0x0097F310)
+        Flag_CaseInsensitive = 0x10000000,
 
         Flag_PathCheck = 0x04000000,
         Flag_IsNotPath = 0x02000000,

@@ -342,83 +342,72 @@ UInt32 GFxSprite::GetStandardMemberBitMask() const
                   (1 << M_currentframe) | (1 << M_totalframes) | (1 << M_framesloaded));
 }
 
-bool GFxSprite::SetStandardMember(StandardMember memberArg, const GASValue &valArg, bool opcodeFlagArg)
+// The movie clip properties GFxASCharacter does not handle.
+// FUNCTION: 0x0096C290
+bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bool opcode)
 {
-    if (GFxASCharacter::SetStandardMember(memberArg, valArg, opcodeFlagArg))
+    if (GFxASCharacter::SetStandardMember(member, val, opcode))
         return true;
 
-    switch (memberArg)
+    switch (member)
     {
     case M_currentframe:
     case M_totalframes:
     case M_framesloaded:
-
+        // read-only
         return true;
 
     case M_lockroot:
-        SetLockRoot(valArg.ToBool(GetASEnvironment()));
+        SetLockRoot(val.ToBool(GetASEnvironment()));
         return true;
 
     case M_focusEnabled:
-        FocusEnabled = valArg.ToBool(GetASEnvironment());
-        return 1;
+        FocusEnabled = val.ToBool(GetASEnvironment());
+        return true;
 
     case M_tabChildren:
-        TabChildren = valArg.ToBool(GetASEnvironment());
-        return 1;
+        TabChildren = val.ToBool(GetASEnvironment());
+        return true;
 
     case M_hitTestDisable:
-        if (GetASEnvironment()->CheckExtensions())
-        {
-            SetHitTestDisableFlag(valArg.ToBool(GetASEnvironment()));
-            return 1;
-        }
-        break;
+        if (!GetASEnvironment()->CheckExtensions())
+            break;
+        SetHitTestDisableFlag(val.ToBool(GetASEnvironment()));
+        return true;
 
-    case M_scale9Grid:
-        if (GetASEnvironment()->GetVersion() >= 8)
+    case M_hitArea:
+    {
+        GFxASCharacter *area = val.ToASCharacter(GetASEnvironment());
+        if (area && area->IsSprite())
         {
-            GASEnvironment *envVar = GetASEnvironment();
-            GASObject *objVar = valArg.ToObject();
-
-#ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-            if (objVar && objVar->GetObjectType() == Object_Rectangle)
-            {
-                GASRectangleObject *rectVar = (GASRectangleObject *)objVar;
-                GASRect grVar;
-                rectVar->GetProperties(envVar, grVar);
-                GFxScale9Grid sgVar;
-                sgVar.x = PixelsToTwips(Float(grVar.Left));
-                sgVar.y = PixelsToTwips(Float(grVar.Top));
-                sgVar.w = PixelsToTwips(Float(grVar.Width()));
-                sgVar.h = PixelsToTwips(Float(grVar.Height()));
-                SetScale9Grid(&sgVar);
-            }
-#else
-            if (objVar)
-            {
-                GASStringContext *psc = envVar->GetSC();
-                GASValue params[4];
-                objVar->GetConstMemberRaw(psc, "x", &params[0]);
-                objVar->GetConstMemberRaw(psc, "y", &params[1]);
-                objVar->GetConstMemberRaw(psc, "width", &params[2]);
-                objVar->GetConstMemberRaw(psc, "height", &params[3]);
-                GFxScale9Grid sgVar;
-                sgVar.x = PixelsToTwips(Float(params[0].ToNumber(envVar)));
-                sgVar.y = PixelsToTwips(Float(params[1].ToNumber(envVar)));
-                sgVar.w = PixelsToTwips(Float(params[2].ToNumber(envVar)));
-                sgVar.h = PixelsToTwips(Float(params[3].ToNumber(envVar)));
-                SetScale9Grid(&sgVar);
-            }
-#endif
-            else
-                SetScale9Grid(0);
+            SetHitArea(area);
             return true;
         }
-        break;
+        SetHitArea(0);
+        return false;
+    }
 
-    default:
-        break;
+    case M_scale9Grid:
+    {
+        if (GetASEnvironment()->GetVersion() < 8)
+            break;
+        GASEnvironment *env = GetASEnvironment();
+        GASObject *obj = val.ToObject(env);
+        if (obj && obj->GetObjectType() == Object_Rectangle)
+        {
+            GASRect rect;
+            static_cast<GASRectangleObject *>(obj)->GetProperties(env, rect);
+            GFxScale9Grid grid;
+            grid.x = PixelsToTwips(Float(rect.Left));
+            grid.y = PixelsToTwips(Float(rect.Top));
+            grid.w = PixelsToTwips(Float(rect.Width()));
+            grid.h = PixelsToTwips(Float(rect.Height()));
+            SetScale9Grid(&grid);
+        }
+        else
+            SetScale9Grid(0);
+        return true;
+    }
     }
     return false;
 }
@@ -441,56 +430,61 @@ bool GFxSprite::SetMemberRaw(GASStringContext *scArg, const GASString &nameArg, 
     return false;
 }
 
-bool GFxSprite::GetMember(GASEnvironment *envArg, GASStringContext *scArg, const GASString &nameArg, GASValue *valArg)
+// Built-in properties first, then the clip object (or, before it exists, the
+// prototype), then child characters by name, then _global.
+// FUNCTION: 0x00966320
+bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval)
 {
-    if (nameArg.IsStandardMember())
+    if (IsStandardMember(name))
     {
-        StandardMember memberVar = GetStandardMemberConstant(nameArg);
-        if (GetStandardMember(memberVar, valArg, 0))
+        StandardMember member = GetStandardMemberConstant(name);
+        if (GetStandardMember(member, pval, 0))
             return true;
 
-        switch (memberVar)
+        switch (member)
         {
-        case M_transform: {
-
-#ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
-
-            GPtr<GASTransformObject> transfObjVar = *new GASTransformObject(GetASEnvironment(), this);
-            valArg->SetAsObject(transfObjVar);
+        case M_transform:
+        {
+            GPtr<GASTransformObject> transform = *new GASTransformObject(GetASEnvironment(), this);
+            pval->SetAsObject(transform);
             return true;
-#else
-            GFxLog *log = envArg->GetLog();
-            if (log != NULL)
-                log->LogScriptError("Transform ActionScript class was not included in "
-                                    "this GFx build.\n");
-            return true;
-#endif
         }
-
-        default:
+        case M_version:
+            if (Level >= 0)
+            {
+                pval->SetString(GetASEnvironment()->CreateConstString(GFX_FLASH_VERSION));
+                return true;
+            }
             break;
         }
     }
 
     if (ASMovieClipObj)
     {
-        if (envArg && ASMovieClipObj->GetMember(envArg, nameArg, valArg))
+        if (penv && ASMovieClipObj->GetMember(penv, name, pval))
             return true;
-        else if (scArg && ASMovieClipObj->GetMemberRaw(scArg, nameArg, valArg))
+        if (psc && ASMovieClipObj->GetMemberRaw(psc, name, pval))
+            return true;
+    }
+    else
+    {
+        GASObject *proto = pProto;
+        if (proto && penv && proto->GetMember(penv, name, pval))
+            return true;
+        if (proto && psc && proto->GetMemberRaw(psc, name, pval))
             return true;
     }
 
-    GFxASCharacter *chVar = DisplayList.GetCharacterByName(ASEnvironment.GetSC(), nameArg);
-    if (chVar)
+    GFxASCharacter *child = DisplayList.GetCharacterByName(ASEnvironment.GetSC(), name);
+    if (child)
     {
-
-        valArg->SetAsCharacter(chVar);
+        pval->SetAsCharacter(child);
         return true;
     }
 
-    if (ASEnvironment.GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseCheck(nameArg, ASEnvironment.IsCaseSensitive()))
+    if (ASEnvironment.GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseCheck(name, ASEnvironment.IsCaseSensitive()))
     {
-        valArg->SetAsObject(ASEnvironment.GetGC()->pGlobal);
+        pval->SetAsObject(ASEnvironment.GetGC()->pGlobal);
         return true;
     }
     return false;
