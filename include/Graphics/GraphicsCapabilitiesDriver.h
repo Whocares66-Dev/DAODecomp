@@ -5,8 +5,6 @@ namespace Graphics
 class GraphicsCapabilitiesDriver
 {
   public:
-    // Force standalone emission for the owner unit's destructor and vftable
-    // checks.
     GraphicsCapabilitiesDriver()
     {
         maxVolumeExtent = 0x1000;

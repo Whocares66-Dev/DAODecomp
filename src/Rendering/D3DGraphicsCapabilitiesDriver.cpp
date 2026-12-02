@@ -49,6 +49,10 @@ int __cdecl GetGPUCount();
 
 // From
 // src/Rendering/0x00867FB0_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
+// The base destructor, emitted here as the out-of-line copy the constructor's and destructor's unwind
+// funclets jump to.
+// FUNCTION: 0x00867F80 Graphics::GraphicsCapabilitiesDriver::~GraphicsCapabilitiesDriver
+
 // FUNCTION: 0x00867FB0
 D3DDriver::D3DGraphicsCapabilitiesDriver::D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver *driver)
     : D3DResetable(driver)
