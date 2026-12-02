@@ -1,5 +1,6 @@
 #include <string.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDateTime.h"
 
 void operator delete(void *) throw();
 typedef int(__thiscall *CountFn)(void *);
@@ -279,15 +280,6 @@ struct FeslWrapper
 };
 // Writes data at a displaced stream position and restores the saved offsets.
 
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct Source
 {
     int a, b, c, d;

@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <stdio.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 
 class TagFieldOwner
 {
@@ -7,15 +9,6 @@ class TagFieldOwner
     char pad[0x20];
     int error;
 };
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    virtual void f0();
-    int data[2];
-};
-} // namespace Fesl
 struct Context
 {
     TagFieldOwner *owner;
@@ -168,11 +161,7 @@ struct RemapBuffer
 #pragma pack(pop)
 // Applies connection settings from a successful hello transaction.
 
-// Forwards one argument to the Fesl date-time object.
-struct FeslDateTime
-{
-    void FUN_0042C050(void *arg);
-};
+// Forwards one argument to the hello-response handler.
 
 class CallbackTarget
 {
@@ -372,9 +361,9 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
-void __cdecl FUN_0042C2B0(void *arg, FeslDateTime *object)
+void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
 {
-    object->FUN_0042C050(arg);
+    object->FUN_0042C050((TagFieldOwner *)arg);
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp

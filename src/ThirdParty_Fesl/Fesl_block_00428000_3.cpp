@@ -227,19 +227,6 @@ struct FeslObject
 // Records the MAC address and starts a connection using the configured host or
 // environment.
 
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    char pad0[0x18];
-    unsigned int unk18;
-    char pad1[0x0c];
-    unsigned int unk28;
-    void Reset();
-};
-} // namespace Fesl
-
 struct FeslBuf
 {
     int unk0, unk4, unk8;

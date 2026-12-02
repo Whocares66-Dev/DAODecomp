@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 struct Pair
 {
     unsigned a, b;
@@ -74,25 +75,6 @@ struct List
         FUN_00438740(iterator(&head), iterator(other.head.next), iterator(const_cast<Links *>(&other.head)), CopyTag());
     }
 };
-
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate() throw()
-    {
-    }
-    unsigned char month, day;
-    unsigned short year;
-};
-
-class FeslDateTime : public FeslDate
-{
-  public:
-    unsigned char hour, minute, second;
-};
-} // namespace Fesl
 
 // The two unnamed polymorphic types are identified by their vftables.
 extern const int PTR_FUN_00AE5664, PTR_FUN_00AE5684;

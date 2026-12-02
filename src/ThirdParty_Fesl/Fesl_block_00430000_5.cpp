@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include "Fesl/FeslDateTime.h"
 #include <string.h>
 #include "CameraRig.h"
 #include "ErrorQueue.h"
@@ -249,17 +250,6 @@ struct Inner
     int flag;
 };
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int a, b;
-    virtual ~FeslDate()
-    {
-    }
-};
-
-} // namespace Fesl
 struct FeslBase
 {
     Inner *inner;
@@ -269,14 +259,14 @@ struct FeslBase
     }
 };
 
-struct FeslDate : FeslBase
+struct FeslHolder : FeslBase
 {
     FeslVec v1;
     FeslVec v2;
-    Fesl::FeslDate x1;
-    Fesl::FeslDate x2;
+    Fesl::FeslDateTime x1;
+    Fesl::FeslDateTime x2;
     virtual void f();
-    virtual ~FeslDate();
+    virtual ~FeslHolder();
 };
 
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
@@ -532,7 +522,7 @@ void __fastcall FUN_00433800(FeslArray **array)
 // From src/ThirdParty_Fesl/0x004339F0_FUN_004339F0.cpp
 // Clears the owner link and destroys two buffers and two date members.
 // FUNCTION: 0x004339F0
-FeslDate::~FeslDate()
+FeslHolder::~FeslHolder()
 {
     if (inner)
         inner->flag = 0;

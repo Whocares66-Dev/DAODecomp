@@ -15,21 +15,15 @@ struct Iterator
     {
     }
 };
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    Iterator *FUN_004387A0(Iterator *, Iterator, Iterator);
-};
-class FeslDateTime
+// A list of FeslRecord nodes; this is the list header (sentinel node).
+class FeslRecordList
 {
   public:
     Node *next;
+    Iterator *FUN_004387A0(Iterator *, Iterator, Iterator);
     void FUN_00438560(Node *, Node *, Node *, int);
-    FeslDateTime &FUN_00438E60(const FeslDateTime *);
+    FeslRecordList &FUN_00438E60(const FeslRecordList *);
 };
-} // namespace Fesl
 struct Node
 {
     Node *next;
@@ -154,9 +148,9 @@ struct FeslContainer
 // From src/ThirdParty_Fesl/0x00438E60_FUN_00438E60.cpp
 // Copies linked records from another list and adjusts the destination length.
 // FUNCTION: 0x00438E60
-Fesl::FeslDateTime &Fesl::FeslDateTime::FUN_00438E60(const FeslDateTime *other)
+FeslRecordList &FeslRecordList::FUN_00438E60(const FeslRecordList *other)
 {
-    const FeslDateTime *original = *(const FeslDateTime *volatile *)&other;
+    const FeslRecordList *original = *(const FeslRecordList *volatile *)&other;
     if (this != original)
     {
         Node *first = next;
@@ -169,11 +163,11 @@ Fesl::FeslDateTime &Fesl::FeslDateTime::FUN_00438E60(const FeslDateTime *other)
         }
         if (source == (Node *)original)
         {
-            ((FeslDate *)this)->FUN_004387A0((Iterator *)&other, Iterator(first), Iterator((Node *)this));
+            FUN_004387A0((Iterator *)&other, Iterator(first), Iterator((Node *)this));
         }
         else
         {
-            FUN_00438560((Node *)this, source, (Node *)original, (int)*(const FeslDateTime *volatile *)&other);
+            FUN_00438560((Node *)this, source, (Node *)original, (int)*(const FeslRecordList *volatile *)&other);
         }
     }
     return *this;

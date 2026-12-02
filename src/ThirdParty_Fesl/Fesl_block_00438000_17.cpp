@@ -57,20 +57,23 @@ struct FeslAllocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-namespace Fesl
+// The achievement record copied by 0x00439DA0 (0x78 bytes).
+struct FeslAchievementRecord
 {
-class FeslDateTime
-{
-  public:
-    FeslDateTime(const FeslDateTime &other);
-    void FUN_00438560(Node *, Node *, Node *, int);
+    char data[0x78];
+    FeslAchievementRecord(const FeslAchievementRecord &other);
 };
-} // namespace Fesl
 struct Node
 {
     Node *next;
     Node *prev;
-    Fesl::FeslDateTime value;
+    FeslAchievementRecord value;
+};
+// A list of achievement records; this is the list header (sentinel node).
+class FeslAchievementList
+{
+  public:
+    void FUN_00438560(Node *, Node *, Node *, int);
 };
 
 // From src/ThirdParty_Fesl/0x0043A2D0_FUN_0043A2D0.cpp
@@ -111,13 +114,13 @@ int Context::FUN_0043A2D0()
 // From src/ThirdParty_Fesl/0x0043AB40_FUN_0043AB40.cpp
 // Copies a range of linked records before the given position.
 // FUNCTION: 0x0043AB40
-void Fesl::FeslDateTime::FUN_00438560(Node *pos, Node *first, Node *last, int unused)
+void FeslAchievementList::FUN_00438560(Node *pos, Node *first, Node *last, int unused)
 {
     for (; first != last; first = first->next)
     {
         Node *node = (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x80, 0);
         if (&node->value)
-            node->value.Fesl::FeslDateTime::FeslDateTime(first->value);
+            node->value.FeslAchievementRecord::FeslAchievementRecord(first->value);
         node->next = pos;
         node->prev = pos->prev;
         pos->prev->next = node;

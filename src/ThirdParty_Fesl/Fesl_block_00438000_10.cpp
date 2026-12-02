@@ -18,21 +18,15 @@ struct Iterator
     {
     }
 };
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    void FeslDate_Constructor_or_Destructor(Node **, Iterator, Iterator);
-};
-class FeslDateTime
+// A list of FeslPacketCopy nodes; this is the list header (sentinel node).
+class FeslPacketList
 {
   public:
     Node *next;
+    void FUN_004386F0(Node **, Iterator, Iterator);
     void FUN_00438740(Node *, Node *, Node *, int);
-    FeslDateTime *FUN_00438DF0(FeslDateTime *);
+    FeslPacketList *FUN_00438DF0(FeslPacketList *);
 };
-} // namespace Fesl
 
 #include <string.h>
 struct State
@@ -255,9 +249,9 @@ struct FeslLookup
 // Assigns linked records from another list, updating or removing existing
 // records.
 // FUNCTION: 0x00438DF0
-Fesl::FeslDateTime *Fesl::FeslDateTime::FUN_00438DF0(FeslDateTime *src)
+FeslPacketList *FeslPacketList::FUN_00438DF0(FeslPacketList *src)
 {
-    FeslDateTime *other = *(FeslDateTime *volatile *)&src;
+    FeslPacketList *other = *(FeslPacketList *volatile *)&src;
     if (this != other)
     {
         Node *i = next;
@@ -271,11 +265,11 @@ Fesl::FeslDateTime *Fesl::FeslDateTime::FUN_00438DF0(FeslDateTime *src)
         if (j == (Node *)other)
         {
             Iterator a(i), b((Node *)this);
-            ((FeslDate *)this)->FeslDate_Constructor_or_Destructor((Node **)&src, a, b);
+            FUN_004386F0((Node **)&src, a, b);
         }
         else
         {
-            FUN_00438740((Node *)this, j, (Node *)other, (int)*(FeslDateTime *volatile *)&src);
+            FUN_00438740((Node *)this, j, (Node *)other, (int)*(FeslPacketList *volatile *)&src);
         }
     }
     return this;

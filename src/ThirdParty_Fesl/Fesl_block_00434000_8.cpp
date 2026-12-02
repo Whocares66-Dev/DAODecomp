@@ -1,4 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 struct FUN_00424420_Type
 {
     int data[16];
@@ -205,37 +207,20 @@ struct FeslRoot
 extern FeslRoot *DAT_00C1D9E4;
 extern FeslObject *FUN_0041E260();
 
-namespace Fesl
+struct FeslRecordHeader
 {
-struct Block
+    int a, b, c, d;
+};
+struct FeslRecordBlock
 {
     int x[8];
 };
-class FeslDate
-{
-  public:
-    virtual void f();
-    unsigned char a, b;
-    unsigned short c;
-    FeslDate(const FeslDate &o) : a(o.a), b(o.b), c(o.c)
-    {
-    }
-};
-class FeslDateTime : public FeslDate
-{
-  public:
-    unsigned char d, e, f;
-    int g;
-    Block h, i;
-    __forceinline FeslDateTime(const FeslDateTime &o) : FeslDate(o), d(o.d), e(o.e), f(o.f), g(o.g), h(o.h), i(o.i)
-    {
-    }
-};
-} // namespace Fesl
 struct FeslRecord
 {
-    int a, b, c, d;
+    FeslRecordHeader hdr;
     Fesl::FeslDateTime date;
+    int value;
+    FeslRecordBlock first, second;
     FeslRecord(const FeslRecord &);
     FeslRecord &operator=(const FeslRecord &);
 };
@@ -247,8 +232,10 @@ struct Node
 };
 struct InlineRecord
 {
-    int a, b, c, d;
+    FeslRecordHeader hdr;
     Fesl::FeslDateTime date;
+    int value;
+    FeslRecordBlock first, second;
 };
 typedef bool(__cdecl *Compare)(InlineRecord, FeslRecord);
 

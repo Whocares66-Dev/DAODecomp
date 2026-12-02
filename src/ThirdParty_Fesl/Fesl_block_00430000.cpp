@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR
 #include <stdlib.h>
+#include "Fesl/FeslDateTime.h"
 #include <stdio.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/ISimulatable.h"
@@ -478,29 +479,6 @@ class Fesl_Buffer
     Fesl_Buffer *Reset();
 };
 
-namespace Fesl
-{
-class FeslDateData
-{
-  public:
-    FeslDateData()
-    {
-        unk4 = 1;
-        unk5 = 1;
-        unk8 = 0;
-        unk6 = 0x7b2;
-    }
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-    unsigned char unk8, unk9, unkA;
-};
-class FeslDateTime : public FeslDateData
-{
-  public:
-    FeslDateTime();
-};
-} // namespace Fesl
-
 // Stand-in for the object that receives a pointer to the first stream at +0x70.
 class FeslOwner
 {
@@ -535,7 +513,6 @@ class FeslHolder
     FeslStream stream1;       // +0x8
     FeslStream stream2;       // +0x48
     Fesl::FeslDateTime date1; // +0x88
-    char pad94[4];            // +0x90
     Fesl::FeslDateTime date2; // +0x94
 };
 
