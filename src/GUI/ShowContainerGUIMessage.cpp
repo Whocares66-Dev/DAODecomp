@@ -1,37 +1,26 @@
 // The original translation unit of the object 0x006073C0..0x00607A20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x006073C0..0x00607A20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/ShowContainerGUIMessage.h"
 #include "ECBase/ECString.h"
-
 #include "GUI/HideContainerGUIMessage.h"
-
 #include "Messages/DataStream.h"
 #include "GUI/UpdateFloatyLayerStageSizeMessage.h"
-
 #include "GUI/GoToQuestMessage.h"
-
 #include "GUI/GoToCodexMessage.h"
-
 #include "GUI/GoToJournalPRCTabMessage.h"
-
 #include "GUI/GoToItemMessage.h"
-
 #include "GUI/GoToLevelUpMessage.h"
-
 #include "GUI/GoToGuiWithFollowerMessage.h"
 #include "VC8StringOperations.h"
-
 #include "GUI/GoToStoreMessage.h"
-
 #include "GUI/GoToForumsMessage.h"
-
 #include "GUI/GoToOnlineProfileMessage.h"
-
 #include "GUI/GoToForgotPasswordMessage.h"
-
 #include "GUI/ShowDialogBoxMessage.h"
-
 #include "GUI/ShowItemSplitDialogMessage.h"
 
 // From src/GUI/0x006073C0_GUI_ShowContainerGUIMessage_Create.cpp
