@@ -1,40 +1,11 @@
 #include "D3DDriver/D3DSaveSurfaceTask.h"
 #include "ECFileAccess/FileAccess.h"
+#include "ECFileAccess/PNGFileAccess.h"
+#include "ECFileAccess/JPGFileAccess.h"
 
 extern const DWORD DAT_00AF0448;
 
 extern const DWORD DAT_00AF0458;
-
-namespace ECFileAccess
-{
-class PNGFileAccess : public FileAccess
-{
-  public:
-    PNGFileAccess(const ECBase::ECString &path, DWORD access, DWORD shareMode, int disposition);
-    ~PNGFileAccess()
-    {
-    }
-    void WriteDescriptionAndEndChunks();
-    unsigned int crcTable[0x100];
-    unsigned char descriptionWritten;
-};
-} // namespace ECFileAccess
-
-namespace ECFileAccess
-{
-class JPGFileAccess : public FileAccess
-{
-  public:
-    JPGFileAccess(const ECBase::ECString &path, DWORD access, DWORD shareMode, int disposition);
-    ~JPGFileAccess();
-    void WriteExifIfAny(ImageTextInfo *info);
-    void PostScreenshotToOnlineFeatures(ImageTextInfo *info);
-    unsigned char isDragonAgeImage;
-    int imageTextStorage[3];
-    char pad58[0x38];
-    std::wstring name;
-};
-} // namespace ECFileAccess
 
 enum D3DXIMAGE_FILEFORMAT
 {
@@ -53,6 +24,11 @@ extern "C" HRESULT WINAPI D3DXSaveTextureToFileW(const wchar_t *name, D3DXIMAGE_
                                                  IDirect3DBaseTexture9 *texture, const PALETTEENTRY *palette);
 
 namespace ECMemory
+{
+}
+
+// The original builds the PNG writer with its destructor inline.
+inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {
 }
 
@@ -135,7 +111,7 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(*name, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(name, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(this->imageTextInfo);
