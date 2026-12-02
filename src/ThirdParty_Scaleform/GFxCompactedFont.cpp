@@ -202,7 +202,6 @@ inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::Glyp
     bounds->Bottom = values[3];
 }
 
-// NONMATCHING: 19 bytes differ; the three zero stores come after the container load and use eax instead of edx
 // FUNCTION: 0x00960960
 template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
 {
@@ -212,8 +211,11 @@ template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt 
     reader.ReadBounds(start);
     if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
     {
+        // An empty glyph: its bounds are the advance (the 16-bit word at +2 of the glyph's table entry).
+        UInt low = pos + 2;
+        UInt high = low + 1;
         reader.x1 = reader.y1 = reader.y2 = 0;
-        reader.x2 = ReadUInt16(pos + 2);
+        reader.x2 = ((*pContainer)[high] << 8) | (*pContainer)[low];
     }
     reader.GetBounds(prect);
 }
