@@ -406,3 +406,13 @@ void GASObject::SetValue(GASEnvironment *, const GASValue &)
 // FUNCTION: 0x0099C240 std::ghash<GASString,GASMember,GASStringHashFunctor,std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghashset_entry<GASString,GASStringHashFunctor> >::get
 // FUNCTION: 0x0099C2F0 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_ref>
 // FUNCTION: 0x0099C900 GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive
+
+// GASObject's watchpoints (GASStringHash<Watchpoint>).
+// FUNCTION: 0x0099BFB0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::set_raw_capacity
+template void GASObject::WatchpointHash::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x0099CFC0 GASStringHash<GASObject::Watchpoint>::find_CaseCheck
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseCheck(const GASString &, bool);
+
+// FUNCTION: 0x0099DAC0 GASStringHash<GASObject::Watchpoint>::set_CaseCheck
+template void GASObject::WatchpointHash::set_CaseCheck(const GASString &, const GASObject::Watchpoint &, bool);
