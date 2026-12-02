@@ -162,42 +162,6 @@ class GASValue
 };
 // Looks up a numeric key as an array index, otherwise delegates to GASObject.
 
-// From src/ThirdParty_Scaleform/0x009B4050_FUN_009B4050.cpp
-// FUNCTION: 0x009B4050
-void State::FUN_009B4050(RefThing *value)
-{
-    FUN_009B3F90(this);
-    unsigned count = array.count;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        Entry *e = &array.data[i];
-        if (e->value && !*((char *)e->ptr + 4))
-        {
-            int *p = e->ptr;
-            if (p && --*p == 0)
-                GMemory::Free(p);
-            e->ptr = 0;
-            e->value = 0;
-        }
-        if (e->value == value)
-            return;
-    }
-    int *p = value ? value->FUN_00419080() : 0;
-    ArrayData *a = &array;
-    unsigned n = a->count + 1;
-    a->FUN_00924580(n);
-    Entry *e = &a->data[n - 1];
-    if (p)
-        ++*p;
-    int *old = e->ptr;
-    if (old && --*old == 0)
-        GMemory::Free(old);
-    e->ptr = p;
-    e->value = value;
-    if (p && --*p == 0)
-        GMemory::Free(p);
-}
-
 // From src/ThirdParty_Scaleform/0x009B4790_FUN_009B4790.cpp
 // FUNCTION: 0x009B4790
 int **FUN_009B4790(int **out, ScaleformStringRef *str, int start, int count)

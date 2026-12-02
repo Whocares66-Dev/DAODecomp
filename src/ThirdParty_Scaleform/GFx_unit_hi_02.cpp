@@ -120,25 +120,6 @@ struct ScaleformObject
     void SetByte(int offset, unsigned char value);
 };
 
-// Writes a byte to one of three fields selected by offset.
-// From src/ThirdParty_Scaleform/0x009B3CD0_FUN_009B3CD0.cpp
-// FUNCTION: 0x009B3CD0
-void ScaleformObject::SetByte(int offset, unsigned char value)
-{
-    switch (offset)
-    {
-    case 0x91:
-        unk67B = value;
-        return;
-    case 0x90:
-        unk679 = value;
-        return;
-    case 0x14:
-        unk67A = value;
-        return;
-    }
-}
-
 struct GASValue;
 struct Object;
 struct State

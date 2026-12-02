@@ -244,30 +244,3 @@ FUN_009B3B10::FUN_009B3B10()
     pad[9] = 7;
     Initialize((unsigned)FUN_0041A9D0());
 }
-
-// From src/ThirdParty_Scaleform/0x009B3D10_FUN_009B3D10.cpp
-// FUNCTION: 0x009B3D10
-void FUN_009B3D10_object::FUN_009B3D10(int index, int value, int extra)
-{
-    if ((unsigned)index <= 0xe4)
-    {
-        SetFlag((unsigned char *)this, index >> 3, index);
-        ((FUN_009B3D10_object *)((char *)this + 0x10))->FUN_009B3B70(index, value, 0, 5, extra);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009B3DB0_FUN_009B3DB0.cpp
-// FUNCTION: 0x009B3DB0
-Object *__fastcall FUN_009B3DB0(Object *object)
-{
-    int count = 99;
-    unsigned char *p = (unsigned char *)object + 0x0d;
-    do
-    {
-        *p = 0;
-        p += 0x10;
-        --count;
-    } while (count >= 0);
-    FUN_009B3B40(object);
-    return object;
-}
