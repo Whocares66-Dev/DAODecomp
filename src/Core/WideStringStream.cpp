@@ -10,11 +10,6 @@ WideStringStream *WideStringStream::WideIostreamClearAndWrite(const wchar_t *tex
     return this;
 }
 
-// FUNCTION: 0x004D2640
-WideStringStream::~WideStringStream()
-{
-}
-
 // FUNCTION: 0x004D2660
 ECBase::ECString WideStringStream::str() const
 {

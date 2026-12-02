@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004D2480..0x004D2660 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // The original CpuFeatures translation unit, restored from the exe's layout:
 // its object runs from 0x004D2480 to 0x004D2640, after the Messages object
 // (Messages::FromText 0x004D2320) and before the WideStringStream object
@@ -7,6 +10,9 @@
 // 0x004D2600.
 #include <excpt.h>
 #include "CpuFeatures.h"
+#include "WideStringStream.h"
+
+template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
 
 // FUNCTION: 0x004D2480
 bool CpuFeatures::DetectSSE()
@@ -72,4 +78,9 @@ void *CpuFeatures::Get()
 {
     static CpuFeatures s_instance;
     return &s_instance;
+}
+
+// FUNCTION: 0x004D2640
+WideStringStream::~WideStringStream()
+{
 }
