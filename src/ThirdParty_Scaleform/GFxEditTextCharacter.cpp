@@ -2003,3 +2003,12 @@ template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKe
 // FUNCTION: 0x0092AB70 GFxTextFilter::operator=
 
 // FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet
+
+// FUNCTION: 0x0092E220
+GFxEditTextCharacter::~GFxEditTextCharacter()
+{
+    delete pImageDescAssoc;
+    pImageDescAssoc = 0;
+    pDocument->Close();
+    delete pShadow;
+}
