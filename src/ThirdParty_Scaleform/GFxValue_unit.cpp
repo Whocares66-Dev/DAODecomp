@@ -10,6 +10,11 @@
 #include "gfx/GFxBoolean.h"
 #include "gfx/GFxLog.h"
 
+// Property getters and setters destroy their call frames inline.
+inline GASFnCall::~GASFnCall()
+{
+}
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -747,6 +752,7 @@ GASValue GASValue::ToPrimitive(GASEnvironment *envArg, GASValue::Hint) const
     return *this;
 }
 
+// FUNCTION: 0x00983070
 bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
 {
     if (IsProperty() && envArg)
