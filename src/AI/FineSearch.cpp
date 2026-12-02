@@ -66,14 +66,6 @@ __forceinline void tracePath(FineSearch *self, unsigned &endNode, std::vector<un
     }
 }
 
-class RelaxEnv
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual float v2(unsigned a, unsigned b, unsigned c);
-};
-
 struct NodeRef
 {
     unsigned *w;
@@ -250,14 +242,14 @@ void Pathfinding::FineSearch::SiftUpNode(unsigned node)
 }
 
 // FUNCTION: 0x00A55480
-void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, RelaxEnv *env, unsigned p4)
+void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvironment *env, unsigned p4)
 {
     NodeRef a;
     a.w = &NodeWordRef(p1);
     NodeRef b;
     b.w = &NodeWordRef(p2);
     float half = a.G();
-    float fVar1 = half + env->v2(p1, p2, p4);
+    float fVar1 = half + env->Cost(p1, p2, p4);
     float bhalf = b.G();
     if (bhalf > fVar1)
     {

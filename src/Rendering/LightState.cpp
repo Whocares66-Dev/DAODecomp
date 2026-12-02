@@ -3,238 +3,31 @@
 #include "GraphicsStructures/ExportValue.h"
 #include <stdlib.h>
 #include <math.h>
-#include "Physics/ISimulatableNode.h"
-#include "FacialAnimation/IFaceAnimatableNode.h"
-namespace Graphics
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "Renderer/LightSlot.h"
+#include "Renderer/ObjectNodeLightReference.h"
+#include "TexManager/TextureManager.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "ECBase/ECString.h"
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern ECBase::ECString g_defaultBlackCubemapName;
+extern unsigned char g_gameRenderingEnabled;
+extern unsigned int g_materialApplyGeneration;
+
+// whether a slot holds a light (an inline test of the pointer's target)
+static __forceinline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
 {
-class IAnimatableNode
-{
-  public:
-    virtual ~IAnimatableNode();
-    virtual int *GetModelSpaceMatrix() = 0;
-    virtual void GetWorldTranslation(float *) = 0;
-    virtual void GetWorldRotation(float *) = 0;
-    virtual void UpdateAndGetWorldTranslation(float *) = 0;
-    virtual void UpdateAndGetWorldRotation(float *) = 0;
-    virtual void EnsureTransformsUpdated() = 0;
-    virtual int *GetVertexStreamMask() = 0;
-    virtual int *GetLocalTranslation() = 0;
-    virtual void GetBindMatrices(float *, float *) = 0;
-    virtual void *GetName() = 0;
-    virtual void vf2C();
-    virtual void vf30();
-};
-class IMemoryFootprint
-{
-  public:
-    virtual ~IMemoryFootprint();
-    virtual void GetMemoryFootprint(int *, int *) = 0;
-};
-class Graphics
-{
-  public:
-    int pad[15];
-    float unk3C;
-};
-} // namespace Graphics
-extern Graphics::Graphics *g_graphics;
-struct ECString;
-extern ECString g_defaultBlackCubemapName;
-extern char g_gameRenderingEnabled;
-extern int g_materialApplyGeneration;
-namespace TexManager
-{
-class TextureManager
-{
-  public:
-    static TextureManager *Get();
-    Multithreading::SynchSafePointer< ::Graphics::Texture> Load(const ECString *, int, unsigned char);
-};
-} // namespace TexManager
-namespace
-{
-struct PositionRef
-{
-    const Math::Vector4f &point;
-    __forceinline PositionRef(const Math::Vector4f &v) : point(v)
-    {
-    }
-    __forceinline PositionRef(const PositionRef &v) : point(v.point)
-    {
-    }
-};
-} // namespace
-namespace GraphicsStructures
-{
-class Object
-{
-  public:
-    ExportValue *FindExportValueByTarget(float *);
-};
-class ObjectNodePointLightBlueprint
-{
-  public:
-    char pad[0x15c];
-    bool isStatic;
-};
-struct ColorVec
+    return light.target != 0;
+}
+
+// a light's colour as ObjectNodeLight::Color (0x0053CD90) writes it
+struct LightColour
 {
     float g, r, b, w;
 };
-struct Color4
-{
-    float v[4];
-    Color4()
-    {
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        v[2] = 0.0f;
-        v[3] = 0.0f;
-    }
-};
-class ObjectNode : public Graphics::IAnimatableNode,
-                   public Physics::ISimulatableNode,
-                   public FacialAnimation::IFaceAnimatableNode,
-                   public Graphics::IMemoryFootprint
-{
-  public:
-    virtual ~ObjectNode();
-    virtual int *GetModelSpaceMatrix();
-    virtual void GetWorldTranslation(float *pos4);
-    virtual void GetWorldRotation(float *quat4);
-    virtual void UpdateAndGetWorldTranslation(float *pos4);
-    virtual void UpdateAndGetWorldRotation(float *quat4);
-    virtual void EnsureTransformsUpdated();
-    virtual int *GetVertexStreamMask();
-    virtual int *GetLocalTranslation();
-    virtual void GetBindMatrices(float *bind16, float *inverseBind16);
-    virtual void *GetName();
-    virtual void GetWorldMatrix(void *outMatrix);
-    virtual int GetPhysicsActor();
-    virtual void *GetOwnerSimulatable();
-    virtual void ClearPhysicsActor();
-    virtual void MarkPhysicsMoved();
-    virtual void SetFaceFXTransform(const float *rotation4, const float *translation4, int unused);
-    virtual FacialAnimation::IFaceAnimatableNode::Vector4Array *GetOrCreateVector4ArrayParameter(
-        const ECBase::ECString &name);
-    virtual int SetVector4ArrayParameter(void *thisAt8, const wchar_t *name, void *values);
-    virtual void GetMemoryFootprint(int *a, int *b);
-    virtual void GetKind();
-    virtual void *GetExportValue(int id, unsigned char *found);
-    virtual void SetRoom();
-    virtual void vf40();
-    virtual void UpdateWorldTransform();
-    virtual void UpdateBindPose();
-    virtual void ApplyMorph();
-    virtual void BakeWorldPlacement();
-    virtual void CreatePhysicsActors(void *physicsScene);
-    virtual void AttachPhysicsActors(void *physicsScene);
-    virtual void DetachPhysicsActors(void *arg);
-    virtual void IsWorldPlacementBaked();
-    virtual void AttachToObject();
-    virtual void ClearAttachDependency();
-    virtual void DeleteAttachDependency();
-    virtual void CollectResourceFootprint(void *visitor);
-    virtual void GetWorldTranslationXYZ(float *xyz);
-    virtual void CopyLocalTransformFrom(const void *other);
-    virtual void GetSimulatableNode();
-    virtual void SetOwner(void *owner);
-    char pad0[0x154 - 0x10];
-    Object *object154;
-    char pad158[0x174 - 0x158];
-    ObjectNodePointLightBlueprint *blueprint;
-    char pad178[0x180 - 0x178];
-};
-class ILight
-{
-  public:
-    virtual ~ILight();
-    virtual void MarkPriority();
-    virtual void GetPosition(float *);
-    virtual void *GetName();
-    virtual void vf10();
-    virtual void Get();
-};
-class ObjectNodeLight : public ObjectNode, public ILight
-{
-  public:
-    ObjectNodeLight(void *, void *);
-    virtual ~ObjectNodeLight();
-    virtual void Score(PositionRef, float, int, int);
-    virtual void RefreshBrightness();
-    virtual void GetKind();
-    virtual void *GetExportValue(int, unsigned char *);
-    virtual void SetRoom();
-    virtual void GetMemoryFootprint(int *, int *);
-    virtual void MarkPriority();
-    virtual void GetPosition(float *);
-    virtual void *GetName();
-    virtual void vf10();
-    virtual void Get();
-    void Color(ColorVec *);
-    bool PassesRoomTest(int);
-    float score;
-    void *room;
-    int affectDomain;
-    int mmhId;
-    bool priority;
-    bool canBeOccluded;
-    char useVariationTint;
-    unsigned char version;
-};
-class ObjectNodePointLight : public ObjectNodeLight
-{
-  public:
-    ObjectNodePointLight(void *, void *);
-    virtual ~ObjectNodePointLight();
-    virtual void *GetExportValue(int, unsigned char *);
-    virtual void Score(PositionRef, float, int, int);
-    virtual void RefreshBrightness();
-    virtual void GetMemoryFootprint(int *, int *);
-    virtual void vf10();
-    float Reach();
-    void SetIntensity(float);
-    bool IsStatic() const;
-    void SetColor(const float *);
-    void SetRadius(float);
-    char pad198[8];
-    Color4 color;
-    float radius;
-    float intensity;
-    float brightness;
-    float flickerMultiplier;
-};
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-class ObjectNodeLightProbe : public ObjectNodeLight
-{
-  public:
-    void *GetEnvMapHandle();
-    float *GetIrradianceRed();
-    float *GetIrradianceGreen();
-    float *GetIrradianceBlue();
-};
-} // namespace GraphicsStructures
-namespace Renderer
-{
-class ObjectNodeLightReference
-{
-  public:
-    int pad[6];
-    GraphicsStructures::ObjectNodeLight *node;
-};
-class LightSlot
-{
-  public:
-    Multithreading::SynchSafePointer<ObjectNodeLightReference> light;
-    int fadeState;
-    float fadeSeconds;
-    bool chosen;
-    float Weight();
-};
-} // namespace Renderer
 static __forceinline void CopyMatrixRows(void *dst, const void *src)
 {
     __m128 *d = (__m128 *)dst;
@@ -342,7 +135,7 @@ void Renderer::LightState::EaseSun(float target, char snap)
     if (snap == 0)
     {
         float diff = target - sunShare;
-        float step = g_graphics->unk3C * s_fadeRate;
+        float step = g_graphics->frameSeconds * s_fadeRate;
         float m = ((float)fabs(diff) < step) ? (float)fabs(diff) : step;
         float sign;
         if (diff < 0.0f)
@@ -373,7 +166,7 @@ Renderer::LightState::~LightState()
 // FUNCTION: 0x0046B1E0
 void Renderer::LightState::SetDefaultProbeCube()
 {
-    envMapHandle = TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 0, 0);
+    envMapHandle = TexManager::TextureManager::Get()->Load(g_defaultBlackCubemapName, 0, 0);
     currentProbe = 0;
 }
 
@@ -402,8 +195,8 @@ void Renderer::LightState::Fill(void *ambient)
             if (slot->light.target)
             {
                 GraphicsStructures::ObjectNodeLight *light = slot->light.Get()->node;
-                __declspec(align(16)) GraphicsStructures::ColorVec color = {0, 0, 0, 0};
-                light->Color(&color);
+                __declspec(align(16)) LightColour color = {0, 0, 0, 0};
+                light->Color(&color.g);
                 AddVector(lightParams[4], color.g, color.r);
                 lightParams[4].z += color.b;
             }
@@ -440,8 +233,8 @@ void Renderer::LightState::Fill(void *ambient)
             float slotWeight = slot->Weight();
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
-            __declspec(align(16)) GraphicsStructures::ColorVec color = {0, 0, 0, 0};
-            light->Color(&color);
+            __declspec(align(16)) LightColour color = {0, 0, 0, 0};
+            light->Color(&color.g);
             colourParam->x = color.g * weight;
             colourParam->y = color.r * weight;
             colourParam->z = weight * color.b;
@@ -481,8 +274,8 @@ void Renderer::LightState::Fill(void *ambient)
             float slotWeight = slot->Weight();
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
-            __declspec(align(16)) GraphicsStructures::ColorVec color = {0, 0, 0, 0};
-            light->Color(&color);
+            __declspec(align(16)) LightColour color = {0, 0, 0, 0};
+            light->Color(&color.g);
             colourParam->x = color.g * weight;
             colourParam->y = color.r * weight;
             colourParam->z = weight * color.b;
@@ -509,7 +302,7 @@ void Renderer::LightState::Fill(void *ambient)
     probeCount = probeGroup.slots.size();
     if (probeCount)
     {
-        if (probeGroup[0]->light.IsValid())
+        if (IsSet(probeGroup[0]->light))
         {
             GraphicsStructures::ObjectNodeLightProbe *probe =
                 (GraphicsStructures::ObjectNodeLightProbe *)probeGroup[0]->light.Get()->node;
@@ -529,7 +322,7 @@ void Renderer::LightState::Fill(void *ambient)
 
     if (currentProbe)
     {
-        envMapHandle = TexManager::TextureManager::Get()->Load(&g_defaultBlackCubemapName, 1, 0);
+        envMapHandle = TexManager::TextureManager::Get()->Load(g_defaultBlackCubemapName, 1, 0);
         CopyMatrixRows(irradianceBlue, Math::Matrix4x4f::GetZero());
         CopyMatrixRows(irradianceGreen, irradianceBlue);
         CopyMatrixRows(irradianceRed, irradianceGreen);

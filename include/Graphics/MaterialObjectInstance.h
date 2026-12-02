@@ -94,7 +94,8 @@ class MaterialObjectInstance : public IMemoryFootprint
     void SetSemanticOverride(void *material, int clearAfterRender); // 0x004F2810
     void SetInstanceOverride(void *instance, int clearAfterRender); // 0x004F2830
     bool IsValid() const;
-    MaterialSemantic *GetSemantic() const;
+    MaterialSemantic *GetSemantic() const; // 0x0053CC40 (folded getter of +0xC)
+    void *FindMaterialById(int id);        // 0x004F27D0 (its material's semantic by id: FindSemanticById)
     Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObjectHandle(); // 0x006EF100
     MaterialSemantic *FindSemantic(const ECBase::ECString &name);
     unsigned long long GetCategories();     // 0x004F2510

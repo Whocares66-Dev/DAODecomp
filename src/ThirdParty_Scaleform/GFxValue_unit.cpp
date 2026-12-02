@@ -10,11 +10,6 @@
 #include "gfx/GFxBoolean.h"
 #include "gfx/GFxLog.h"
 
-// Property getters and setters destroy their call frames inline.
-inline GASFnCall::~GASFnCall()
-{
-}
-
 #include <stdio.h>
 #include <stdlib.h>
 

@@ -238,6 +238,11 @@ class GASValue
     {
         return T.Type == RESOLVEHANDLER;
     }
+    // A function's name (type 11), resolved through ResolveFunctionName (0x00982D40 tests the type).
+    bool IsFunctionName() const
+    {
+        return T.Type == FUNCTION_11;
+    }
     bool IsPrimitive() const
     {
         return IsString() || IsBoolean() || IsNull() || IsNumber();
@@ -261,6 +266,8 @@ class GASValue
     GASFunctionRef ToFunction() const;
     GASFunctionRef ToFunction(const GASEnvironment *penv) const; // 0x00983020
     GASFunctionRef ToResolveHandler() const;                     // 0x00982CD0
+    // A FUNCTION_11 value holds a function's name: this looks the function up through penv's context.
+    GASFunctionRef ResolveFunctionName(const GASEnvironment *penv) const; // 0x00982D40
 
     enum Hint
     {
@@ -410,7 +417,10 @@ class GASFnCall : public GFxLogBase<GASFnCall>
             ThisFunctionRef = thisInArg.ToFunction(envInArg);
     }
 
-    virtual ~GASFnCall(); // 0x00931740
+    // Inline; its out-of-line copy (0x00931740) is called where a caller does not expand it.
+    virtual ~GASFnCall()
+    {
+    }
 
     GASValue &Arg(int n) const; // 0x00983430
 

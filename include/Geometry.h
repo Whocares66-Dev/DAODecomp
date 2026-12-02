@@ -7,6 +7,7 @@
 // matched definition yet): InCone2D 0x004EB3B0, SegmentIntersectsPolygon
 // 0x004EE9B0.
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 
 namespace Geometry
 {
@@ -34,8 +35,8 @@ int SegmentSphereIntersections(const Math::Vector4f *center, float radius, const
 int SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a, const Math::Vector4f *b,
                              Math::Vector4f *outPoint,
                              Math::Vector4f *outNormal); // 0x004EE9B0
-Math::Vector4f NearestPointOnSegment(const Math::Vector4f *a, const Math::Vector4f *b,
-                                     const Math::Vector4f *p); // 0x004EED50
+// Its result and static direction are Vector3f: copies of x, y and z only, the static built (0, 0, 0) in x, y, z.
+Vector3f NearestPointOnSegment(const Vector3f *a, const Vector3f *b, const Vector3f *p); // 0x004EED50
 Math::Vector4f *NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b,
                                       const Math::Vector4f *p); // 0x004EED50
 bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1,

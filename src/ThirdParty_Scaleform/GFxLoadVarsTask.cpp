@@ -27,11 +27,12 @@ void GFxLoadVarsTask::Execute()
     InterlockedExchange((volatile LONG *)&Done, 1);
 }
 
-// NONMATCHING: 15 bytes differ; the copy's argument loads and the two field copies use other scratch registers
 // FUNCTION: 0x0094F7C0
 bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) const
 {
-    if (Done != 1)
+    // One read of the flag Execute sets from the loading thread.
+    UInt32 done = Done;
+    if (done != 1)
         return false;
     *data = Data;
     *fileLen = FileLen;

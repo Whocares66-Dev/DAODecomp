@@ -310,15 +310,16 @@ int CNetLayerWindow::FlushQueuedFrames()
 }
 
 // FUNCTION: 0x00A41D00
-void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, void *payload)
+void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, unsigned short frameBufferId)
 {
+    void *payload;
     unsigned int size = 0;
     unsigned int aux;
     unsigned char t = type;
     unsigned int kind = t;
     if (kind == DAT_00B58E18)
     {
-        layer->bufferPool->GetData((unsigned int)payload, &payload, &size, &aux, (unsigned short *)&type, true);
+        layer->bufferPool->GetData(frameBufferId, &payload, &size, &aux, (unsigned short *)&type, true);
     }
     else
     {
@@ -486,7 +487,7 @@ int CNetLayerWindow::Service(unsigned int code)
     unsigned int i = 0;
     unsigned int minDeadline = 0;
     unsigned int seq = 0;
-    void *chosenId = 0;
+    unsigned int chosenId = 0;
     unsigned int now = FUN_0041E870();
     unsigned int state = 0;
     if (windowSize > 0)
@@ -500,7 +501,7 @@ int CNetLayerWindow::Service(unsigned int code)
                 state = 1;
                 minDeadline = *pd;
                 unsigned int id = *pa;
-                chosenId = (void *)id;
+                chosenId = id;
                 void *data;
                 unsigned int sz;
                 unsigned int aux;
@@ -520,7 +521,7 @@ int CNetLayerWindow::Service(unsigned int code)
             {
                 shrinkPending = 1;
             }
-            SendFrame((unsigned char)DAT_00B58E18, (unsigned short)seq, chosenId);
+            SendFrame((unsigned char)DAT_00B58E18, (unsigned short)seq, (unsigned short)chosenId);
         }
     }
     if (CanSendNow(now) == 1)
@@ -800,7 +801,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         {
             unsigned int frameId = slotFrameIds[sequence % windowSize];
             SendFrame(static_cast<unsigned char>(dataType), static_cast<unsigned short>(sequence),
-                      reinterpret_cast<void *>(frameId));
+                      static_cast<unsigned short>(frameId));
         }
     }
 

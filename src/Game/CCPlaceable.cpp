@@ -2476,7 +2476,7 @@ static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCO
 {
     spot->z = area->GetGridHeightAt(spot);
     unsigned int ignoreId = placeable->CGameObject_data.Get();
-    return Combat::LineOfSight(attacker, placeable, ignoreId, reinterpret_cast<const Vector3 *>(spot));
+    return Combat::LineOfSight(attacker, placeable, ignoreId, spot);
 }
 
 } // namespace

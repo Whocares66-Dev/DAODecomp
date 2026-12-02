@@ -24,10 +24,6 @@ bool GASCFunctionObject::operator==(const GASFunctionObject &f) const
     return f.IsCFunction() && pFunction == static_cast<const GASCFunctionObject &>(f).pFunction;
 }
 
-__forceinline GASFnCall::~GASFnCall()
-{
-}
-
 // From src/ThirdParty_Scaleform/0x00981090_FUN_00981090.cpp
 // FUNCTION: 0x00981090
 void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
@@ -65,5 +61,11 @@ GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprotot
 
 // FUNCTION: 0x00981920
 GASCFunctionObject::GASCFunctionObject(GASCFunctionPtr func) : GASFunctionObject(0), pFunction(func)
+{
+}
+
+// At 0x00981950 (bytes identical; not annotated: the address library names its callee 0x00981810
+// GASObject::~GASObject, which is GASFunctionObject::~GASFunctionObject, see dev/proposed-names.tsv).
+GASCFunctionObject::~GASCFunctionObject()
 {
 }

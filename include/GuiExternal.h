@@ -20,6 +20,12 @@ class GuiExternal
     {
         Messages::MessageReceiver *receiver;
         Messages::Message *message;
+        // Built in the caller's return slot before the locals are destroyed
+        // (BuildSendMessage 0x00524F2E stores both words through the hidden
+        // pointer, then runs the string destructors).
+        __forceinline SendMessageResult(Messages::MessageReceiver *r, Messages::Message *m) : receiver(r), message(m)
+        {
+        }
         __forceinline ~SendMessageResult();
     };
 

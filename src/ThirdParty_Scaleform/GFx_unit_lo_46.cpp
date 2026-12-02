@@ -1,10 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAction.h"
 
-inline GASFnCall::~GASFnCall()
-{
-}
-
 // Invokes a property setter with one value, or logs a missing setter.
 // From src/ThirdParty_Scaleform/0x00984C40_FUN_00984C40.cpp
 // FUNCTION: 0x00984C40

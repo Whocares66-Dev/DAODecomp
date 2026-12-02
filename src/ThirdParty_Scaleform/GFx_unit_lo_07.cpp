@@ -130,10 +130,6 @@ template <> inline __declspec(noinline) void GFxEventHandlerSet::check_expand()
 // FUNCTION: 0x0097F170 std::ghash_set::add
 template void GFxEventHandlerSet::add<GFxEventHandlerNode>(const GFxEventHandlerNode &, size_t);
 
-__forceinline GASFnCall::~GASFnCall()
-{
-}
-
 // From src/ThirdParty_Scaleform/0x00981530_FUN_00981530.cpp
 // FUNCTION: 0x00981530
 void GASFunctionProto::Apply(const GASFnCall &fn)

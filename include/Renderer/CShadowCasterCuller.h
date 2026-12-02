@@ -1,7 +1,10 @@
 #pragma once
 #include "Renderer/IGenericMeshFrustumCuller.h"
 #include "Math/Vector3.h"
-class IObjectNode;
+namespace GraphicsStructures
+{
+class ObjectNodeMesh;
+}
 namespace Renderer
 {
 class CShadowCasterCuller : public IGenericMeshFrustumCuller
@@ -12,11 +15,10 @@ class CShadowCasterCuller : public IGenericMeshFrustumCuller
     virtual ~CShadowCasterCuller()
     {
     }
-    virtual bool TestNode(IRenderable *);
-    virtual bool TestObject(IObjectStandIn *);
+    virtual bool TestNode(Graphics::IRenderableNode *);
+    virtual bool TestObject(Graphics::IRenderable *);
     virtual bool TestSphere(float *, float);
-    static bool __stdcall IsCasterCandidate(void *);
-    bool IsCasterCandidate(IObjectNode *);
+    bool IsCasterCandidate(GraphicsStructures::ObjectNodeMesh *node); // 0x00A23F50 (this unused)
     bool IsSphereReachable(float *, float);
     bool SweepSphereAgainstPlane(float *, float *, int, float *, float);
     static float s_farPlaneScale, s_defaultCasterDistance;

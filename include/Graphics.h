@@ -15,22 +15,6 @@ namespace ECBase
 class ECString;
 }
 
-struct Vec4;
-
-class Sink
-{
-  public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void Set(Vec4 *v, int size, int arg);
-};
-
 // The free functions and the few helper classes of namespace Graphics that
 // nothing else declares yet.
 namespace Graphics
@@ -68,7 +52,7 @@ unsigned long long ParseMaterialCategories(const wchar_t *list);
 bool __cdecl ProvideMatrixParameter(int usageId, void *renderContext, void *parameter, int arg4);
 bool __cdecl ProvideFloatParameter(int usageId, void *renderContext, void *parameter, int arg4);
 bool ProvideColorParameter(int usageId, void *renderContext, void *parameter, int arg4);
-bool __cdecl ProvideVector4Parameter(int usageId, void *renderContext, Sink *parameter, int arg4);
+bool __cdecl ProvideVector4Parameter(int usageId, void *renderContext, void *parameter, int arg4);
 bool __cdecl ProvideRemoteMaterialParams(int usageId, void *renderContext, void *parameter, int arg4);
 unsigned int __stdcall ParseDeviceStateValue(void *value);
 int __stdcall ParseSamplerStateName(void *name);

@@ -9,10 +9,6 @@
 #include "gfx/GFxArray.h"
 #include "dao_vc8_intrin.h"
 
-inline GASFnCall::~GASFnCall()
-{
-}
-
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString

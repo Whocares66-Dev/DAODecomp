@@ -564,10 +564,6 @@ const GASString &GFxASCharacter::GetName() const
     return handle ? handle->GetName() : GFxCharacter::GetName();
 }
 
-inline GASFnCall::~GASFnCall()
-{
-}
-
 // FUNCTION: 0x0097E6C0
 bool GFxASCharacter::ExecuteFunction(const GASFunctionRef &function, const GASValueArray &params)
 {

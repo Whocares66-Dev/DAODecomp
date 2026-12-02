@@ -13,38 +13,22 @@ template <> Hash::iterator Hash::erase(Hash::iterator);
 // FUNCTION: 0x004D0B30 ECBase::ECHashMap::erase
 template Result ECBase::ECHashMap<Key, int, ECBase::ECHashParams<Key> >::erase(Result *);
 
-#include <list>
-#include <utility>
-// The iterator/bool API and the CooldownManager callers identify an ECList
-// wrapper.
-namespace ECBase
-{
-template <class T> class ECList
-{
-  public:
-    typedef std::list<T> List;
-    typedef std::pair<typename List::iterator, bool> iterator;
-    List values;
-    int unkC;
-    T defaultValue;
-    iterator erase(iterator *p);
-};
-} // namespace ECBase
+#include "ECBase/ECList.h"
 template <> std::pair<std::list<void *>::iterator, bool>::pair();
 template <> std::list<void *>::iterator std::list<void *>::erase(iterator);
 // Erases the stored iterator and reports whether its successor is not the end.
 // From src/ThirdParty_STL/0x0062ABC0_std_map_erase.cpp
 // FUNCTION: 0x0062ABC0 ECBase::ECList<void*>::erase
-template <class T> typename ECBase::ECList<T>::iterator ECBase::ECList<T>::erase(iterator *p)
+template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::erase(Cursor *position)
 {
-    iterator result;
-    if (p->second)
+    Cursor result;
+    if (position->second)
     {
-        p->second = false;
-        result.first = values.erase(p->first);
-        if (result.first != values.end())
+        position->second = false;
+        result.first = std::list<T>::erase(position->first);
+        if (result.first != this->end())
             result.second = true;
     }
     return result;
 }
-template ECBase::ECList<void *>::iterator ECBase::ECList<void *>::erase(iterator *);
+template ECBase::ECList<void *>::Cursor ECBase::ECList<void *>::erase(Cursor *);

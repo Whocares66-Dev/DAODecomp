@@ -44,7 +44,7 @@ class GUICredits : public GUI::GUIScene
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         data0e8;          // +0xE8
-    std::wstring credits; // +0xF8
+    ECBase::ECString credits; // +0xF8 (assigned with ECString::operator= 0x004C2AB0 in 0x005DD310)
 };
 } // namespace GUI
 typedef char GUI__GUICredits_off_attrString[offsetof(GUI::GUICredits, attrString) == 0xC0 ? 1 : -1];
