@@ -121,19 +121,6 @@ template <> void std::vector<void *>::_Tidy() throw();
 
 namespace
 {
-class LookAtHolder
-{
-  public:
-    LookAtHolder(LookAt *p) : ptr(p)
-    {
-    }
-    ~LookAtHolder()
-    {
-        ptr = 0;
-    }
-    LookAt *ptr;
-};
-
 __declspec(align(16)) struct RealignPose
 {
     float f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10;
@@ -929,18 +916,7 @@ LookAt *EC::Cutscene::Actor::GetLookAt()
     }
     if (lookAt == 0)
     {
-        LookAt *p = (LookAt *)::operator new(0x170);
-        LookAtHolder h(p);
-        if (p != 0)
-        {
-            void *m = GetEntity();
-            h.ptr = p->LookAt_FromModel(m);
-        }
-        else
-        {
-            h.ptr = 0;
-        }
-        lookAt = h.ptr;
+        lookAt = new LookAt(static_cast<AnimBase *>(GetEntity()));
     }
     return lookAt;
 }
