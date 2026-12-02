@@ -137,7 +137,7 @@ class FxString
     {
         return c_str();
     }
-    __declspec(noalias) FxArchive *FUN_00A08E60(FxArchive *); // 0x00A08E60
+    __declspec(noalias) FxArchive *Serialize(FxArchive *); // 0x00A08E60
     explicit FxString(const FxArrayBase<char> &source);
     struct CopyBuffer
     {

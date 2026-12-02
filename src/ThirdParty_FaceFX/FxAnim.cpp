@@ -253,8 +253,8 @@ void FxAnim::Serialize(FxArchive &archive)
         }
         FxArchive *a = &ar->FUN_00A0E3C0(unk20).FUN_00A0E3C0(unk24);
         a = &values.Serialize(*a);
-        a = unk34.FUN_00A08E60(a);
-        unk40.FUN_00A08E60(a)->FUN_00A0E350(reinterpret_cast<unsigned &>(unk4C));
+        a = unk34.Serialize(a);
+        unk40.Serialize(a)->FUN_00A0E350(reinterpret_cast<unsigned &>(unk4C));
     }
     else
     {
@@ -294,7 +294,7 @@ void FxAnim::Serialize(FxArchive &archive)
             values.Serialize(archive);
         if (version >= 1)
         {
-            unk40.FUN_00A08E60(unk34.FUN_00A08E60(ar));
+            unk40.Serialize(unk34.Serialize(ar));
         }
         if (version >= 3)
             ar->FUN_00A0E350(reinterpret_cast<unsigned &>(unk4C));

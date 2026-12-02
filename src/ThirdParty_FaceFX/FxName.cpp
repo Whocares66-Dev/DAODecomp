@@ -228,7 +228,7 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
         if (static_cast<unsigned short>(serial.version) < 1)
         {
             FxString text;
-            text.FUN_00A08E60(archive);
+            text.Serialize(archive);
             name->FUN_00A09490(TerminatedString(text));
         }
         else
