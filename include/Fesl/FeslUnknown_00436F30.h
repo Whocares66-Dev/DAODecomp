@@ -21,7 +21,7 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     virtual const FeslDateTime *GetDate();
     virtual void vf24(int value);
     virtual FeslUnknown_00422490 *vf28();
-    virtual void vf2C();
+    virtual void vf2C(); // 0x00439030: clears the award history
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();
