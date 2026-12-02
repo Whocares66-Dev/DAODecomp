@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0053BA00..0x0053BF50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Physics/DebugLineBatch.h"
 #include "MaterialObjectRef.h"
 #include "ECBase/ECString.h"
@@ -28,7 +31,10 @@ static __forceinline bool SelectSemanticNamed(MaterialObjectRef *m, const ECBase
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(void *elements);
+
 }
+
+template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
 // FUNCTION: 0x0053BA00
 void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexElement *out)
@@ -86,6 +92,17 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
         bufferBytes = bytes;
         cpuBuffer = dst;
     }
+}
+
+// FUNCTION: 0x0053BBE0
+void Renderer::VertexStreamList::AddStream(unsigned int stream, unsigned int stride, void *streams)
+{
+    VertexStreamEntry entry;
+    entry.stream = reinterpret_cast<void *>(stream);
+    entry.stride = stride;
+    entry.offset = 0;
+    entry.unk8 = 0;
+    static_cast<ECBase::ECDynArray<VertexStreamEntry> *>(streams)->push_back(entry);
 }
 
 // From src/Physics/0x0053BC10_Physics_DebugLineBatch_DebugLineBatch.cpp
