@@ -3,20 +3,6 @@
 
 Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
 
-// From src/Data/0x004A9C40_SmartData_SmartObject_GetClassInfo.cpp
-// FUNCTION: 0x004A9C40
-Messages::ClassInfo *SmartData::SmartObject::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// From src/Data/0x004A9C80_SmartData_SmartObject_Clone.cpp
-// FUNCTION: 0x004A9C80
-SmartData::SmartObject *SmartData::SmartObject::Clone()
-{
-    return new SmartObject(*this);
-}
-
 // From src/Data/0x005C5A60_SmartData_SmartObject_GetOwner.cpp
 // FUNCTION: 0x005C5A60
 void *SmartData::SmartObject::GetOwner()
