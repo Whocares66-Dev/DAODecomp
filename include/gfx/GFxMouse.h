@@ -80,6 +80,8 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
   public:
     GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot);
 
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C0A90
+
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                            const GASPropFlags &flags = GASPropFlags());

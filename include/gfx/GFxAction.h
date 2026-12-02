@@ -658,6 +658,11 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     GASGlobalContext(GFxMovieRoot *); // 0x0093BF20
     ~GASGlobalContext();              // 0x00939530
 
+    GFxMovieRoot *GetMovieRoot() const
+    {
+        return pMovieRoot;
+    }
+
     GPtr<GASObject> pGlobal;
 
     Bool3W GFxExtensions;

@@ -183,6 +183,12 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
     return false;
 }
 
+// FUNCTION: 0x00971A30
+GFxButtonCharacter::~GFxButtonCharacter()
+{
+    delete pScale9Grid;
+}
+
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
 bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
