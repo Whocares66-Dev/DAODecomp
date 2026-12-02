@@ -1042,3 +1042,4 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
 }
 
 ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
+ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(L"Default_Miss02");
