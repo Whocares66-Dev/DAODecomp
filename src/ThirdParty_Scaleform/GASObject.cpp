@@ -354,6 +354,12 @@ bool GASObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const
     return true;
 }
 
+// FUNCTION: 0x0099D240
+bool GASObject::FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember)
+{
+    return Members.get_CaseCheck(name, pmember, psc->IsCaseSensitive());
+}
+
 // FUNCTION: 0x0099D290
 bool GASObject::SetMemberFlags(GASStringContext *context, const GASString &name, UByte flags)
 {
