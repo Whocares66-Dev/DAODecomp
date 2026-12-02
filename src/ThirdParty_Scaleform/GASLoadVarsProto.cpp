@@ -120,6 +120,15 @@ void GASLoadVarsProto::ToString(const GASFnCall &fn)
     fn.Result->SetString(fn.Env->CreateString(encoded));
 }
 
+// FUNCTION: 0x009BCC40
+void GASLoadVarsProto::DefaultOnData(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    GFxString source = fn.Arg(0).ToString(fn.Env).ToCStr();
+    object->NotifyOnLoad(fn.Env, LoadVariables(fn.Env, object, fn.Arg(0).ToString(fn.Env).ToCStr()));
+}
+
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASLoadVarsObject>(context, prototype, constructor)

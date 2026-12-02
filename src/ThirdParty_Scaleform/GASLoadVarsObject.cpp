@@ -25,3 +25,12 @@ void GASLoadVarsObject::NotifyOnData(GASEnvironment *penv, GASString &source)
     GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onData"), 1, penv->GetTopIndex());
     penv->Drop1();
 }
+
+// The same code as GASStyleSheetObject::NotifyOnLoad (0x009ADF20); the
+// linker keeps one copy.
+void GASLoadVarsObject::NotifyOnLoad(GASEnvironment *penv, bool success)
+{
+    penv->Push(success);
+    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoad"), 1, penv->GetTopIndex());
+    penv->Drop1();
+}

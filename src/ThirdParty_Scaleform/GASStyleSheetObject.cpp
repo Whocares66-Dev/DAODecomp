@@ -24,3 +24,11 @@ GASStyleSheetObject::GASStyleSheetObject(GASEnvironment *penv)
 // FUNCTION: 0x009AE260 GASPrototype<GASStyleSheetObject,GASEnvironment>::GASPrototype
 template GASPrototype<GASStyleSheetObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
+
+// FUNCTION: 0x009ADF20
+void GASStyleSheetObject::NotifyOnLoad(GASEnvironment *penv, bool success)
+{
+    penv->Push(success);
+    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoad"), 1, penv->GetTopIndex());
+    penv->Drop1();
+}
