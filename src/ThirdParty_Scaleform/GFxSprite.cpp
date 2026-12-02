@@ -1483,6 +1483,16 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
 }
 
 // Resolves the sprite serving as this instance's hit area.
+// Stores the flag and passes it to every character of the display list.
+// FUNCTION: 0x00966BA0
+void GFxSprite::vf9C(UInt8 flag)
+{
+    int n = DisplayList.GetCharacterCount();
+    unk8E = flag;
+    for (int i = 0; i < n; i++)
+        DisplayList.GetCharacter(i)->vf9C(flag);
+}
+
 // FUNCTION: 0x00966BF0
 GFxSprite *GFxSprite::FUN_00966BF0()
 {
