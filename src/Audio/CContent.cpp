@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005BDDB0..0x005BDFD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "EclipsePrivate/CContent.h"
 
 // From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
