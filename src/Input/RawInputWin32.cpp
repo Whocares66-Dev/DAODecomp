@@ -566,9 +566,9 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int param_1, ECBase
 
 // FUNCTION: 0x0087F890
 ECInput::RawInputWin32::RawInputWin32()
-    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false), pendingEvent(),
-      keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(), previousMouseModifiers(0), cursorInside(true),
-      mouseOk(false)
+    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false),
+      pendingEvent(), keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(),
+      previousMouseModifiers(0), cursorInside(true), mouseOk(false)
 {
     typedCharacters.reserve(0x14);
     windowKeyEvents.ReserveIfAboveSize(0x14);
@@ -578,7 +578,7 @@ ECInput::RawInputWin32::RawInputWin32()
     mouse = 0;
     directInput = 0;
 
-    void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->unk44;
+    void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->instanceHandle;
     if (DirectInput8Create(hInst, 0x800, &DAT_00b47ea4, (void **)&directInput, 0) < 0)
     {
         directInputInitialized = false;
