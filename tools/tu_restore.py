@@ -579,10 +579,17 @@ def merge(plan, target, late=False):
         items += [(sc, adapt(u, ff)) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
         if text:
             items.append((scope, text))
+    _mc = {}
+
+    def cmask(t):
+        r = _mc.get(t)
+        if r is None:
+            r = _mc[t] = mask(t)
+        return r
     # a function defined twice in the unit (an unannotated copy in some file's glue, and the annotated definition):
     # the glue copy goes; the annotated definition is the one the exe has
     def head_key(code):
-        code = ' '.join(mask(code).split())
+        code = ' '.join(cmask(code).split())
         hd = code.split('{')[0]
         hd = re.sub(r'\b(inline|__forceinline|static|__declspec\(noinline\)|extern)\b', '', hd)
         mm = re.search(r'([~\w:<>]+)\s*\(([^)]*)\)\s*(const)?\s*(:|$)', hd.strip())
@@ -595,7 +602,7 @@ def merge(plan, target, late=False):
                 annotated.add((sc, k))
 
     def dup_copy(sc, u):
-        code = mask(u)
+        code = cmask(u)
         if '// FUNCTION:' in u or '{' not in code or code.lstrip().startswith(('#', 'template', 'class', 'struct')):
             return False
         k = head_key(u)
@@ -607,11 +614,11 @@ def merge(plan, target, late=False):
         moved = False
         for k in range(len(items)):
             sc, u = items[k]
-            code = mask(u).lstrip()
+            code = cmask(u).lstrip()
             nm = defined_name(u) if code.startswith('static ') and '(' in code.split('{')[0] else None
             if nm and not nm.startswith('~'):
                 pat = re.compile(r'(?<![\w:])%s\s*\(' % re.escape(nm))
-                j = next((j for j in range(k) if pat.search(mask(items[j][1]))), None)
+                j = next((j for j in range(k) if pat.search(cmask(items[j][1]))), None)
                 if j is not None:
                     items.insert(j, items.pop(k))
                     moved = True

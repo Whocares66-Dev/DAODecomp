@@ -1,6 +1,24 @@
+// The original translation unit of the object 0x0055F1E0..0x0055F460 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Animation/RandomWaveController.h"
 #include <new>
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "Graphics/Texture.h"
+#include "Resources.h"
+#include "TexManager/TextureManager.h"
+#include "WideStringStream.h"
+#include <intrin.h>
+
+extern unsigned int DAT_00AF046C;
+
+// The executable calls the float extractor out of line at 0x00454300.
+template <> std::wistream &std::wistream::operator>>(float &value);
+
+#include "ECBase/ECString.h"
+#include "Math/Vector4f.h"
 
 // FUNCTION: 0x0055F1E0
 void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *outBytes, int *outSecondBytes)
@@ -21,6 +39,32 @@ void *__cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(v
 {
     return new (memory) ObjectNodePointLight((Object *)owner, (ObjectNodeBlueprint *)blueprint);
 }
+
+// FUNCTION: 0x0055F280
+void *__cdecl GraphicsStructures::ObjectNodeAmbientLightBlueprint::ConstructNode(void *memory, void *owner,
+                                                                                 void *blueprint)
+{
+    return new (memory)
+        ObjectNodeAmbientLight(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint));
+}
+
+// FUNCTION: 0x0055F2E0
+void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void *memory, void *owner,
+                                                                               void *blueprint)
+{
+    return new (memory) ObjectNodeLightProbe((Object *)owner, (ObjectNodeBlueprint *)blueprint);
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0055F340
+const Math::Vector4f *__cdecl GetZeroVector4()
+{
+    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
+    return &s_zero;
+}
+
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x0055F380
 GraphicsStructures::ObjectNodePointLightBlueprint::ObjectNodePointLightBlueprint() : color(0.0f, 0.0f, 0.0f, 0.0f)
@@ -49,5 +93,21 @@ unsigned char GraphicsStructures::ObjectNodePointLightBlueprint::GetUseVariation
 
 // FUNCTION: 0x0055F400
 GraphicsStructures::ObjectNodePointLightBlueprint::~ObjectNodePointLightBlueprint()
+{
+}
+
+// FUNCTION: 0x0055F410
+GraphicsStructures::ObjectNodeAmbientLightBlueprint::ObjectNodeAmbientLightBlueprint() : color(0.0f, 0.0f, 0.0f, 0.0f)
+{
+}
+
+// FUNCTION: 0x0055F440
+unsigned GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetNodeSize()
+{
+    return sizeof(ObjectNodeAmbientLight);
+}
+
+// FUNCTION: 0x0055F450
+GraphicsStructures::ObjectNodeAmbientLightBlueprint::~ObjectNodeAmbientLightBlueprint()
 {
 }
