@@ -47,7 +47,6 @@ daodb = L.daodb
 TU_MAP = L.ROOT / 'build' / 'tu' / 'map.json'
 IMAGE_SCN_LNK_COMDAT = 0x1000
 RUN_MIN = 16  # a run of one displacement this long counts as placed relative to its neighbours
-TRACE = set()  # names order_file reports on (debugging)
 ORDER_NAME_MAX = 2047  # link.exe 8.0 crashes (LNK1000 in IMAGE::BuildImage) on an /ORDER name longer than this
 
 
@@ -529,11 +528,6 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=())
         if lead[cls.get(row[3], row[3])][0] == 2 and ordered[int(row[1])] not in members:
             row[0] = far
             stats['unproven, after all proven ones'] += 1
-    for row in rows:
-        if row[3] in TRACE:
-            c = cls.get(row[3], row[3])
-            print('[trace]', row, 'known', known.get(row[3]), 'lead', lead[c],
-                  'class', [n for n, k in cls.items() if k == c][:8])
     rows.sort()
     # link.exe adds the C prefix '_' to a name without '?': give C names without it
     path.write_text('\n'.join(n if n.startswith('?') else n[1:] for *_, n in rows) + '\n', encoding='ascii',
