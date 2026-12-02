@@ -2,27 +2,40 @@
 #include "GFile.h"
 #include <stddef.h>
 #include "ZStream.h"
+#include "gfx/GRefCount.h"
 
-struct StreamState
+// The inflating reader behind GZLibFile: inflates from the wrapped file and keeps the last bytes output so short
+// backward seeks need no re-inflating.
+class GZLibFileImpl : public GNewOverrideBase
 {
-    GFile *file;
-    ZStream zStream;
-    int compressedStart;
-    int inflatedPosition;
-    bool ended;
-    int inflateError;
-    int readPosition;
-    int historyWriteOffset;
-    int historySize;
-    unsigned char history[0x400];
-    unsigned char buffer[0x1000];
+  public:
+    enum
+    {
+        ZLib_BuffSize = 4096,
+        ZLib_BacktrackSize = 1024
+    };
 
-    StreamState *FUN_00916BE0(GFile *);     // 0x00916BE0
-    int FUN_00916CD0(unsigned char *, int); // 0x00916CD0
-    int FUN_00916E00(unsigned char *, int); // 0x00916E00
-    int FUN_00916F80(int);                  // 0x00916F80
-    __forceinline int ReadChunks(int);
-    __forceinline void RetainSmall(unsigned char *, int, int);
+    GPtr<GFile> pIn;      // +0x00
+    ZStream Stream;       // +0x04
+    SInt InitialStreamPos; // +0x3C position of the input stream where inflating started
+    SInt LogicalStreamPos; // +0x40 stream position of the uncompressed data
+    bool AtEofFlag;        // +0x44
+    SInt ErrorCode;        // +0x48
+    SInt UserPos;          // +0x4C user position, can be < LogicalStreamPos
+    SInt BacktrackTail;    // +0x50 end of the data in the circular backtrack buffer
+    SInt BacktrackSize;    // +0x54 usable bytes in the backtrack buffer
+    UByte BacktrackBuffer[ZLib_BacktrackSize];
+    UByte DataBuffer[ZLib_BuffSize];
+
+    GZLibFileImpl(GFile *pin) throw();            // 0x00916BE0
+    void Reset();                                 // 0x00916C70
+    SInt InflateFromStream(void *dst, int bytes); // 0x00916CD0
+    SInt Inflate(UByte *dst, int bytes);          // 0x00916E00
+    SInt SetPosition(SInt offset);                // 0x00916F80
+
+  private:
+    __forceinline SInt InflateChunks(int bytes);
+    __forceinline void SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailSpace);
 };
 
 class GZLibFile : public GFile
@@ -49,7 +62,7 @@ class GZLibFile : public GFile
     virtual bool Close();       // 0x009170D0
     GZLibFile(GFile *) throw(); // 0x00916D70
 
-    StreamState *streamState;
+    GZLibFileImpl *pImpl;
 };
 typedef char GZLibFile_size[sizeof(GZLibFile) == 0x14 ? 1 : -1];
-typedef char GZLibFile_StreamState_size[sizeof(StreamState) == 0x1458 ? 1 : -1];
+typedef char GZLibFileImpl_size[sizeof(GZLibFileImpl) == 0x1458 ? 1 : -1];

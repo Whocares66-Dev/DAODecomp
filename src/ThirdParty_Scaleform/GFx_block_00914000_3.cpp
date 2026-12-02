@@ -32,39 +32,6 @@ struct HashTable
 
 #pragma function(memcpy)
 
-typedef unsigned char Byte;
-
-__forceinline int Min(int a, int b)
-{
-    return a < b ? a : b;
-}
-
-__forceinline void StreamState::RetainSmall(Byte *out, int bytesRead, int space)
-{
-    int first = Min(space, bytesRead);
-    if (first > 0)
-    {
-        memcpy(history + static_cast<volatile int &>(historyWriteOffset), out, first);
-        out += first;
-        historyWriteOffset += first;
-    }
-    if (bytesRead > first)
-    {
-        historyWriteOffset = bytesRead - first;
-        memcpy(history, out, bytesRead - first);
-    }
-    if (historySize < 1024)
-    {
-        historySize += bytesRead;
-        if (historySize > 1024)
-            historySize = 1024;
-    }
-}
-
-// Reads buffered bytes after a backward seek, then inflates and retains any new
-// bytes.
-
-void __fastcall FUN_00916C70(StreamState *);
 // Seeks forward by reading and discarding data, or moves within the buffer.
 
 struct FUN_009171F0_Class
@@ -214,86 +181,6 @@ struct Unnamed_00917E00
     int FUN_00917E00(const Unnamed_00917E00 &other);
 };
 // Compares eight fields of two objects.
-
-// From src/ThirdParty_Scaleform/0x00916E00_FUN_00916E00.cpp
-// FUNCTION: 0x00916E00
-int StreamState::FUN_00916E00(Byte *out, int count)
-{
-    volatile int copied = 0;
-    if (readPosition < inflatedPosition)
-    {
-        int available = inflatedPosition - readPosition;
-        int remaining = available > count ? count : available;
-        int fromHistory = remaining;
-        if (available > historyWriteOffset)
-        {
-            int start = historySize - available + historyWriteOffset;
-            int first = historySize - start;
-            if (first > remaining)
-                first = remaining;
-            memcpy(out, history + start, first);
-            available -= first;
-            remaining -= first;
-            out += first;
-        }
-        if (remaining > 0)
-        {
-            memcpy(out, history + historyWriteOffset - available, remaining);
-            out += remaining;
-        }
-        count -= fromHistory;
-        readPosition += fromHistory;
-        copied = fromHistory;
-    }
-
-    if (count > 0)
-    {
-        int bytesRead = FUN_00916CD0(out, count);
-        if (bytesRead >= 1024)
-        {
-            historyWriteOffset = 1024;
-            historySize = 1024;
-            memcpy(history, out + bytesRead - 1024, 1024);
-        }
-        else if (bytesRead > 0)
-        {
-            RetainSmall(out, bytesRead, 1024 - historyWriteOffset);
-        }
-        readPosition = inflatedPosition;
-        return copied + bytesRead;
-    }
-    return copied;
-}
-
-// From src/ThirdParty_Scaleform/0x00916F80_FUN_00916F80.cpp
-// FUNCTION: 0x00916F80
-int StreamState::FUN_00916F80(int pos)
-{
-    unsigned char buffer[4096];
-    int end = inflatedPosition;
-    if (pos < end)
-    {
-        if (pos >= end - historySize)
-        {
-            readPosition = pos;
-            return pos;
-        }
-        FUN_00916C70(this);
-    }
-    else if (pos > end)
-    {
-        readPosition = end;
-    }
-    while (readPosition < pos)
-    {
-        int n = pos - readPosition;
-        if (n >= 4096)
-            n = 4096;
-        if (!FUN_00916E00(buffer, n))
-            break;
-    }
-    return readPosition;
-}
 
 // From src/ThirdParty_Scaleform/0x00917C70_FUN_00917C70.cpp
 // FUNCTION: 0x00917C70
