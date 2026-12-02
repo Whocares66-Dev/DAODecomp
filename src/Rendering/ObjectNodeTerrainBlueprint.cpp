@@ -36,32 +36,3 @@ void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *siz
     *totalSize = *totalSize + (int)size;
     *extraSize = *extraSize + (int)extra;
 }
-
-// FUNCTION: 0x005B2B90
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
-{
-    ObjectNodeTerrain *node = ObjectNodeTerrain::Create(*cursor, owner, this);
-    *cursor += sizeof(ObjectNodeTerrain);
-    InitNode(owner, auxiliary, node, readerWord);
-
-    Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-    if (node->materialInstance != 0)
-        delete node->materialInstance;
-    node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&name1));
-    if (node->materialInstance == 0)
-    {
-        node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(
-            manager->CreateInstance(Graphics::MaterialObjectManager::GetDefaultMaterialName()));
-    }
-
-    const unsigned count = children.size();
-    for (unsigned i = 0; i < count; ++i)
-    {
-        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
-        if (child != 0)
-            node->AddChild(child);
-    }
-    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
-    return node;
-}
