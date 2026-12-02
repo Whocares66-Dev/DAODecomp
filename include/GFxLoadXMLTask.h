@@ -21,7 +21,7 @@ class GFxLoadXMLTask : public GFxTask
 {
   public:
     GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                   GFxLoadQueueEntry::XMLHolderType xmlHolder); // 0x0094F800
+                   GFxLoadQueueEntry::LoadHolder xmlHolder); // 0x0094F800
 
     virtual void Execute(); // 0x00952420
 

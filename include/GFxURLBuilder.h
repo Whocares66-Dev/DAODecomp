@@ -18,7 +18,8 @@ class GFxURLBuilder : public GFxState
         File_ImageImport,
         File_LoadMovie,
         File_LoadVars,
-        File_LoadXML
+        File_LoadXML,
+        File_LoadCSS
     };
 
     struct LocationInfo

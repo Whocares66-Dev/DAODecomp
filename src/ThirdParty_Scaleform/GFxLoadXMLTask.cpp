@@ -7,7 +7,7 @@
 
 // FUNCTION: 0x0094F800
 GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                               GFxLoadQueueEntry::XMLHolderType xmlHolder)
+                               GFxLoadQueueEntry::LoadHolder xmlHolder)
     : GFxTask(Id_MovieDataLoad), pLoadStates(pls), Level0Path(level0Path), Url(url), pXMLLoader(xmlHolder.Loader),
       Done(0)
 {

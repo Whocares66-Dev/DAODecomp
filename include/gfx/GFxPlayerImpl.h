@@ -84,15 +84,15 @@ class GFxLoadQueueEntry : public GNewOverrideBase
 
     GASValue MovieClipLoaderHolder;
     GASValue LoadVarsHolder;
-    // The XML object and its file loader travel together: GFxLoadXMLTask takes them by value (0x0094F800).
-    struct XMLHolderType
+    // A script object and its file loader travel together: the XML and CSS tasks take them by value
+    // (0x0094F800, 0x0094F900).
+    struct LoadHolder
     {
         GASValue ASObj;
-        GPtr<GRefCountBaseImpl> Loader; // a GFxXMLFileLoader
+        GPtr<GRefCountBaseImpl> Loader; // a GFxXMLFileLoader or GFxASCSSFileLoader
     };
-    XMLHolderType XMLHolder;
-    GASValue CSSHolder;
-    GPtr<GRefCountBaseImpl> pCSSFileLoader;
+    LoadHolder XMLHolder;
+    LoadHolder CSSHolder;
     bool Canceled;
 
     ~GFxLoadQueueEntry(); // 0x0094F6F0
@@ -172,7 +172,7 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     }
     void CancelByCSS(GASObject *pcssObj)
     {
-        if (!CSSHolder.IsUndefined() && pcssObj == CSSHolder.ToObject())
+        if (!CSSHolder.ASObj.IsUndefined() && pcssObj == CSSHolder.ASObj.ToObject())
             Canceled = true;
     }
 };
