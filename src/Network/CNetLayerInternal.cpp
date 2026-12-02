@@ -10,35 +10,35 @@ struct EndpointRecord
     int a, b, c, d;
 };
 
-extern unsigned short DAT_00B58EA8;
+extern const unsigned short DAT_00B58EA8;
 
-extern WORD DAT_00B58EA8;
+extern const unsigned short DAT_00B58EA8;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
-extern int DAT_00B58DE0;
+extern const int DAT_00B58DE0;
 
 extern int(__stdcall *__imp__closesocket)(unsigned int);
 
-extern int DAT_00B58E00;
+extern const int DAT_00B58E00;
 
-extern int DAT_00B58DE4;
+extern const int DAT_00B58DE4;
 
-extern int DAT_00B58DE8;
+extern const int DAT_00B58DE8;
 
-extern unsigned int DAT_00B58E08;
+extern const unsigned int DAT_00B58E08;
 
-extern unsigned int DAT_00B58DF4;
+extern const unsigned int DAT_00B58DF4;
 
-extern int DAT_00B58E2C;
+extern const int DAT_00B58E2C;
 
 extern "C" void _ReadWriteBarrier();
 
-extern int DAT_00b58e00;
+extern const int DAT_00B58E00;
 
-extern int DAT_00b58de4;
+extern const int DAT_00B58DE4;
 
-extern int DAT_00b58de8;
+extern const int DAT_00B58DE8;
 
 struct SockAddrIn
 {
@@ -50,9 +50,9 @@ struct SockAddrIn
 
 extern ECBase::ECString g_emptyString;
 
-extern unsigned char DAT_00B58DF0;
+extern const unsigned char DAT_00B58DF0;
 
-extern unsigned char DAT_00B58DF1;
+extern const unsigned char DAT_00B58DF1;
 
 namespace Network
 {
@@ -772,19 +772,19 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
     int pad[2];
 
     openUdpFlag = flag;
-    if (kind == DAT_00b58e00 && sockets[DAT_00b58de4] == 0xffffffff && sockets[DAT_00b58de8] == 0xffffffff)
+    if (kind == DAT_00B58E00 && sockets[DAT_00B58DE4] == 0xffffffff && sockets[DAT_00B58DE8] == 0xffffffff)
     {
-        sockets[DAT_00b58de4] = socket(2, 2, 0);
-        sockets[DAT_00b58de8] = sockets[DAT_00b58de4];
-        if (sockets[DAT_00b58de4] != 0xffffffff && sockets[DAT_00b58de8] != 0xffffffff)
+        sockets[DAT_00B58DE4] = socket(2, 2, 0);
+        sockets[DAT_00B58DE8] = sockets[DAT_00B58DE4];
+        if (sockets[DAT_00B58DE4] != 0xffffffff && sockets[DAT_00B58DE8] != 0xffffffff)
         {
             memset(&local30, 0, sizeof(local30));
             local30.family = 2;
             local30.addr = htonl(0);
             local30.port = htons((unsigned short)port);
-            if (bind(sockets[DAT_00b58de4], (sockaddr *)&local30, 0x10) != -1)
+            if (bind(sockets[DAT_00B58DE4], (sockaddr *)&local30, 0x10) != -1)
             {
-                waiter = new ReceiveUDPTask(sockets[DAT_00b58de4], static_cast<CClientExoApp *>(owner));
+                waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], static_cast<CClientExoApp *>(owner));
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
                 {
                     struct
@@ -795,20 +795,20 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                     if (port == 0)
                     {
                         storage.len = 0x10;
-                        if (getsockname(sockets[DAT_00b58de4], (sockaddr *)&local30, &storage.len) == -1)
+                        if (getsockname(sockets[DAT_00B58DE4], (sockaddr *)&local30, &storage.len) == -1)
                             return CloseUdpSockets(kind), 0;
                         port = ntohs(local30.port);
                     }
                     {
                         storage.optval = 1;
-                        if (setsockopt(sockets[DAT_00b58de8], 0xffff, 0x20, (const char *)&storage.optval, 4) == -1)
+                        if (setsockopt(sockets[DAT_00B58DE8], 0xffff, 0x20, (const char *)&storage.optval, 4) == -1)
                             return CloseUdpSockets(kind), 0;
                     }
                     {
                         if (secondPort == 0)
                         {
                             storage.len = 0x10;
-                            if (getsockname(sockets[DAT_00b58de8], (sockaddr *)&local20, &storage.len) == -1)
+                            if (getsockname(sockets[DAT_00B58DE8], (sockaddr *)&local20, &storage.len) == -1)
                                 return CloseUdpSockets(kind), 0;
                             secondPort = ntohs(local20.port);
                         }
@@ -877,7 +877,7 @@ done:
 // FUNCTION: 0x00A44180
 void *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 {
-    if (kind == DAT_00b58e00 && localAddressesFilled != 0 && index < (unsigned int)localAddressCount)
+    if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < (unsigned int)localAddressCount)
     {
         unsigned char b0 = ((unsigned char *)&localAddresses[index * 4])[0];
         unsigned char b1 = ((unsigned char *)&localAddresses[index * 4])[1];

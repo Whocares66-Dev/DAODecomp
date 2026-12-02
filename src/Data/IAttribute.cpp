@@ -41,7 +41,7 @@ namespace SmartData
 extern int g_nullAttribute;
 }
 
-extern int DAT_00affd3c;
+extern const int DAT_00AFFD3C;
 
 // From src/Data/0x00401D80_SmartData_IAttribute_IAttribute.cpp
 // FUNCTION: 0x00401D80
@@ -95,7 +95,7 @@ void SmartData::IAttribute::AddMember(unsigned int key, void *value)
 // FUNCTION: 0x005C6280
 int *SmartData::IAttribute::GetTypeTag()
 {
-    return &DAT_00affd3c;
+    return const_cast<int *>(&DAT_00AFFD3C);
 }
 
 // From src/Data/0x006CD820_SmartData_IAttribute_SetFromAttribute.cpp

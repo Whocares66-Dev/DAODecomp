@@ -1,8 +1,6 @@
 #include "GameModeLoadingState.h"
 #include "ECBase/ECString.h"
 
-extern const wchar_t DAT_00adef14[];
-
 // From src/GameModes/0x006C50B0_GameModeLoadingState_Begin.cpp
 // FUNCTION: 0x006C50B0
 void GameModeLoadingState::Begin()
@@ -12,8 +10,8 @@ void GameModeLoadingState::Begin()
         this->failCode = 0;
         this->saveSlot = 0;
         this->saveKind = 0;
-        ((ECBase::ECString *)&this->copyToPath)->Assign(DAT_00adef14);
-        ((ECBase::ECString *)&this->moduleName)->Assign(DAT_00adef14);
+        ((ECBase::ECString *)&this->copyToPath)->Assign(L"");
+        ((ECBase::ECString *)&this->moduleName)->Assign(L"");
         this->listSwapStep = 0;
         this->gameLoadStep = 0;
         this->saveStep = 0;
@@ -36,8 +34,8 @@ GameModeLoadingState::GameModeLoadingState() : begun(0)
     this->failCode = 0;
     this->saveSlot = 0;
     this->saveKind = 0;
-    ((ECBase::ECString *)&this->copyToPath)->Assign(DAT_00adef14);
-    ((ECBase::ECString *)&this->moduleName)->Assign(DAT_00adef14);
+    ((ECBase::ECString *)&this->copyToPath)->Assign(L"");
+    ((ECBase::ECString *)&this->moduleName)->Assign(L"");
     this->listSwapStep = 0;
     this->gameLoadStep = 0;
     this->saveStep = 0;

@@ -6,8 +6,6 @@ template <> std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 
-extern unsigned char DAT_00adef14;
-
 // 0x00641220 (ECDynArray<GameModeRequest>::InsertAt, one folded body for
 // 16-byte elements): called out of line.
 template <> void ECBase::ECDynArray<Gff4::StructReader>::InsertAt(const Gff4::StructReader &value, unsigned int index);
@@ -237,7 +235,7 @@ void M2DA::Clear()
     columnCount = 0;
     rowCount = 0;
     isLoaded = 0;
-    resourcePrefix.Assign((const wchar_t *)&DAT_00adef14);
+    resourcePrefix.Assign((const wchar_t *)"");
     rowReaders.Clear(true);
     ownedParts.DeleteAllVirtual(1);
 }

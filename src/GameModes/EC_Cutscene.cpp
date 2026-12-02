@@ -12,9 +12,7 @@
 #include "EC/Cutscene/Curve.h"
 #include "Math/Vector4f.h"
 
-extern unsigned int DAT_00AF046C;
-
-extern wchar_t DAT_00ADEF14[];
+extern const unsigned int DAT_00AF046C;
 
 namespace EC
 {
@@ -95,7 +93,7 @@ char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(void *resourceName, ECBase:
         if (readers.view.IsValid())
         {
             readers.view.GetRootStructReader(&readers.root);
-            const wchar_t *def = DAT_00ADEF14;
+            const wchar_t *def = L"";
             wchar_t *s;
             {
                 Gff4::TemplateView tv;

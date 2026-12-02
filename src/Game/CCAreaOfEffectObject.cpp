@@ -44,7 +44,7 @@ static __forceinline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &i
     reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
 }
 
-extern const unsigned int DAT_00B5940C;
+extern const int DAT_00B5940C;
 extern const bool DAT_00B59409;
 extern CRules *g_rules;
 

@@ -17,7 +17,7 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 template <> std::pair<std::list<void *>::iterator, bool>::pair();
 template <> void std::vector<void *>::push_back(void *const &);

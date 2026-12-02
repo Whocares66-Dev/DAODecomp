@@ -33,9 +33,9 @@ EclipsePrivate::CategoryData *&std::map<ECBase::ECString, EclipsePrivate::Catego
 extern FMOD::System *g_fmodSystem;
 FMOD::EventSystem *g_fmodEventSystem;
 extern bool g_fmodUp;
-extern unsigned char DAT_00AF0460;
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned char DAT_00AF0460;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 
 int FUN_0090916c();
 void *__cdecl GetReverbChannelGroup(unsigned int index);
@@ -800,7 +800,8 @@ void __cdecl ReleaseAudioCategoryTable()
     g_audioCategoryTable.Begin(cur);
     while (cur.valid)
     {
-        EclipsePrivate::CategoryData *category = const_cast<EclipsePrivate::CategoryData *>(g_audioCategoryTable.Value(cur));
+        EclipsePrivate::CategoryData *category =
+            const_cast<EclipsePrivate::CategoryData *>(g_audioCategoryTable.Value(cur));
         if (category->children != 0)
         {
             delete category->children;
@@ -835,17 +836,17 @@ EclipsePrivate::CContentRenderer_FMOD::~CContentRenderer_FMOD()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void * EclipsePrivate::CContentRenderer::CreateContent()
+void *EclipsePrivate::CContentRenderer::CreateContent()
 {
     return 0;
 }
 
-EclipsePrivate::CContentBank * EclipsePrivate::CContentRenderer::CreateContentBank()
+EclipsePrivate::CContentBank *EclipsePrivate::CContentRenderer::CreateContentBank()
 {
     return 0;
 }
 
-EclipsePrivate::CMusicThemeContent_FMOD * EclipsePrivate::CContentRenderer::CreateMusicThemeContent()
+EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer::CreateMusicThemeContent()
 {
     return 0;
 }
@@ -855,14 +856,13 @@ int EclipsePrivate::CContentRenderer::GetMemoryStats()
     return 0;
 }
 
-bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *,float *,float *,float *)
+bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *, float *, float *, float *)
 {
     return false;
 }
 
 void EclipsePrivate::CContentRenderer::GetCategoryDebugText(void *)
 {
-
 }
 
 bool EclipsePrivate::CContentRenderer::GetInitFlag()
@@ -870,12 +870,12 @@ bool EclipsePrivate::CContentRenderer::GetInitFlag()
     return false;
 }
 
-void * EclipsePrivate::CContentRenderer::GetOutputHandle()
+void *EclipsePrivate::CContentRenderer::GetOutputHandle()
 {
     return 0;
 }
 
-bool EclipsePrivate::CContentRenderer::GetProjectEventNames(void *,void *)
+bool EclipsePrivate::CContentRenderer::GetProjectEventNames(void *, void *)
 {
     return false;
 }
@@ -885,7 +885,8 @@ bool EclipsePrivate::CContentRenderer::GetReverbDebugText(void *)
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::GetReverbPresetNames(std::vector<ECBase::ECString,std::allocator<ECBase::ECString> > *)
+bool EclipsePrivate::CContentRenderer::GetReverbPresetNames(
+    std::vector<ECBase::ECString, std::allocator<ECBase::ECString> > *)
 {
     return false;
 }
@@ -895,44 +896,42 @@ bool EclipsePrivate::CContentRenderer::GetSpeakerModeName(ECBase::ECString *)
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::GetWaveBankDebugText(ECBase::ECString *,bool)
+bool EclipsePrivate::CContentRenderer::GetWaveBankDebugText(ECBase::ECString *, bool)
 {
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::Init(Settings *,bool,void *)
+bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, void *)
 {
     return false;
 }
 
 void EclipsePrivate::CContentRenderer::Pause()
 {
-
 }
 
 void EclipsePrivate::CContentRenderer::Resume()
 {
-
 }
 
-bool EclipsePrivate::CContentRenderer::SetCategory(ECBase::ECString const &,float const *,float const *,float const *)
+bool EclipsePrivate::CContentRenderer::SetCategory(ECBase::ECString const &, float const *, float const *,
+                                                   float const *)
 {
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::SetCategoryPaused(ECBase::ECString const &,bool)
+bool EclipsePrivate::CContentRenderer::SetCategoryPaused(ECBase::ECString const &, bool)
 {
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::SetReverb(void *,float,float)
+bool EclipsePrivate::CContentRenderer::SetReverb(void *, float, float)
 {
     return false;
 }
 
 void EclipsePrivate::CContentRenderer::SetReverbPresets(void *)
 {
-
 }
 
 bool EclipsePrivate::CContentRenderer::StopEvent(void *)
@@ -942,7 +941,5 @@ bool EclipsePrivate::CContentRenderer::StopEvent(void *)
 
 void EclipsePrivate::CContentRenderer::Update(float)
 {
-
 }
 unsigned long EclipsePrivate::CContentRenderer_FMOD::s_initThreadId;
-

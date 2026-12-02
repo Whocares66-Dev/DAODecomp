@@ -49,7 +49,7 @@ void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *a
 
 } // namespace SaveSchema
 
-extern unsigned char DAT_00B593FE;
+extern const unsigned char DAT_00B593FE;
 
 // The default arguments are distinct temporaries with their own lifetimes (Load
 // 0x0079A1D0).

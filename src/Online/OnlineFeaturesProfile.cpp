@@ -8,8 +8,9 @@
 #include <Gff4/BlockRef.h>
 #include <Gff4/RootedFile.h>
 
-extern int DAT_00AF0440, DAT_00AF0454;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0440;
+extern const int DAT_00AF0454;
+extern const unsigned int DAT_00AF0458;
 ServiceHubImpl *FUN_0041E250();
 
 template <> ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int);

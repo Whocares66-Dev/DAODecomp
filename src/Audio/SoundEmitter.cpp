@@ -49,8 +49,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-extern char DAT_00adef14[];
-
 static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
@@ -81,7 +79,7 @@ static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const
 
 extern CRules *g_rules;
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline const Vector3 &GetZeroVector()
 {

@@ -5,7 +5,7 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "Resources.h"
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 namespace OC3Ent
 {
@@ -27,8 +27,7 @@ typedef FacialBlueprintMap::Map FacialAnimationBlueprintMap;
 // The executable folds this instantiation with the blueprint map's Advance.
 // Each translation unit keeps its own typed instantiation.
 // FUNCTION: 0x0084CBF0
-template <>
-inline __declspec(noinline) __declspec(noalias) void FacialAnimSetMap::Advance(Cursor *cursor)
+template <> inline __declspec(noinline) __declspec(noalias) void FacialAnimSetMap::Advance(Cursor *cursor)
 {
     Next(*cursor);
 }
@@ -45,7 +44,8 @@ inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECStri
 }
 
 template <>
-inline __declspec(noinline) OC3Ent::Face::FxAnimSet *const &FacialAnimSetMap::GetValueOrDefault(const Cursor &cursor) const
+inline __declspec(noinline) OC3Ent::Face::FxAnimSet *const &FacialAnimSetMap::GetValueOrDefault(
+    const Cursor &cursor) const
 {
     if (cursor.second)
         return cursor.first->second;

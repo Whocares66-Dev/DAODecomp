@@ -1,7 +1,5 @@
 #include "EC/Cutscene/Actor/ActionJumpToPlace.h"
 
-extern const wchar_t DAT_00adef14;
-
 // From
 // src/Conversation/0x007CD3C0_EC_Cutscene_Actor_ActionJumpToPlace_OnBind.cpp
 // FUNCTION: 0x007CD3C0
@@ -26,10 +24,10 @@ EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(Gff4::StructReader *gf
     this->field_0x80[1] = 0.0f;
     this->field_0x80[2] = 0.0f;
     this->field_0x8C = 1.0f;
-    *(const wchar_t **)&actor = &DAT_00adef14;
+    *(const wchar_t **)&actor = L"";
     void *field = ((Gff4::TemplateView *)sr->GetTemplateView(buf))->FindFieldById(1);
     field_0x28.Assign((const wchar_t *)sr->ReadStringPtr(field, &actor));
-    *(const wchar_t **)&actor = &DAT_00adef14;
+    *(const wchar_t **)&actor = L"";
     field = ((Gff4::TemplateView *)sr->GetTemplateView(buf))->FindFieldById(0x15cc);
     field_0x44.Assign((const wchar_t *)sr->ReadStringPtr(field, &actor));
     this->field_0x60 = 0;

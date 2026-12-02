@@ -28,7 +28,7 @@ static __forceinline void ReadStructElement(Gff4::ListReader &list, Gff4::Struct
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
 // FUNCTION: 0x004ECDD0

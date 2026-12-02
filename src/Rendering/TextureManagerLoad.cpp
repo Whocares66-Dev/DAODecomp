@@ -15,7 +15,7 @@ extern ECBase::ECString g_threadLoadingNames[2];
 } // namespace TexManager
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF0468;
 extern ECBase::ECString g_defaultMissingTextureName;
 extern ECBase::ECString g_imageExtensionDds;
 extern ECBase::ECString g_imageExtensionTga;

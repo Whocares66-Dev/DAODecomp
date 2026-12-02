@@ -7,7 +7,7 @@ float __stdcall DecibelsToGain(float decibels);
 float __stdcall VolumeSliderToDecibels(float slider);
 } // namespace Audio
 
-extern float DAT_00AE7110;
+extern const float DAT_00AE7110;
 
 class Sub70
 {

@@ -22,8 +22,6 @@ struct WStrBuf
     int pad[7];
 };
 
-extern int DAT_00adef14;
-
 #include <stddef.h>
 namespace
 {
@@ -95,7 +93,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Reset()
 EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void *reader, void *actorArg)
     : Action(static_cast<Gff4::StructReader *>(reader), static_cast<Actor *>(actorArg))
 {
-    actorArg = (void *)&DAT_00adef14;
+    actorArg = (void *)L"";
     {
         WStrBuf local;
         void *field =

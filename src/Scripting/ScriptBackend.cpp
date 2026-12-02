@@ -37,7 +37,7 @@ template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 #include <xmmintrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern int DAT_00B5940C;
+extern const int DAT_00B5940C;
 extern ECBase::ECString g_emptyString;
 extern CRules *g_rules;
 

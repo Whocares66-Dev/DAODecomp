@@ -49,12 +49,8 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern int DAT_00adef14;
-extern int DAT_00adfaf4;
-extern int DAT_00adfb4c;
-extern int DAT_00adfba0;
-extern int DAT_00AF0448;
-extern int DAT_00AF0458;
+extern const unsigned int DAT_00AF0448;
+extern const unsigned int DAT_00AF0458;
 
 namespace Messages
 {
@@ -240,13 +236,13 @@ wchar_t *__stdcall GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
     switch (type)
     {
     case 0:
-        return (wchar_t *)&DAT_00adfba0;
+        return (wchar_t *)L"SCREENSHOTS_USER";
     case 1:
-        return (wchar_t *)&DAT_00adfb4c;
+        return (wchar_t *)L"SCREENSHOTS_ACHIEVEMENT";
     case 2:
-        return (wchar_t *)&DAT_00adfaf4;
+        return (wchar_t *)L"SCREENSHOTS_STORY";
     default:
-        return (wchar_t *)&DAT_00adef14;
+        return (wchar_t *)L"";
     }
 }
 

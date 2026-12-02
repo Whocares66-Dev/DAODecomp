@@ -52,8 +52,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-extern char DAT_00adef14[];
-
 static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
@@ -84,7 +82,7 @@ static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const
 
 extern CRules *g_rules;
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline const Vector3 &GetZeroVector()
 {
@@ -217,9 +215,9 @@ void AnimBase::StopAll()
     currentAnimId = 0;
     previousAnimId = 0;
     nextAnimId = 1;
-    currentAnimName.Assign(DAT_00adef14);
-    previousRootTree.Assign(DAT_00adef14);
-    currentRootTree.Assign(DAT_00adef14);
+    currentAnimName.Assign("");
+    previousRootTree.Assign("");
+    currentRootTree.Assign("");
 }
 
 // From src/Animation/0x00A5C980_AnimBase_SetAnimationTimeById.cpp

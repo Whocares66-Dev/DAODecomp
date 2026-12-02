@@ -179,9 +179,9 @@ static __forceinline void LogShutdown(int line, unsigned short level, const wcha
 
 extern ECBase::ECString g_emptyString;
 
-extern unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0444;
 
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0458;
 
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 {

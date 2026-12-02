@@ -1,8 +1,11 @@
 #include "ECFileAccess/PNGFileAccess.h"
 #include <string.h>
 
-extern unsigned char DAT_00AF0460, DAT_00AF0461, DAT_00AF0462;
-extern unsigned char DAT_00B58CE4[], DAT_00B58CEC[];
+extern const unsigned char DAT_00AF0460;
+extern const unsigned char DAT_00AF0461;
+extern const unsigned char DAT_00AF0462;
+extern const unsigned char DAT_00B58CE4[8];
+extern const unsigned char DAT_00B58CEC[0x36];
 
 // FUNCTION: 0x00720750
 ECFileAccess::PNGFileAccess::~PNGFileAccess()
@@ -117,7 +120,7 @@ void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
         buf[11] = 0x82;
         unsigned int distance = Tell();
         Seek(DAT_00AF0462, -12, -1);
-        Write(DAT_00B58CEC, 0x36, 1);
+        Write(const_cast<unsigned char *>(DAT_00B58CEC), 0x36, 1);
         Write(buf, 0xc, 1);
         descriptionWritten = 1;
         Seek(DAT_00AF0460, (long)distance, 0);

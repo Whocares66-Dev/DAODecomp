@@ -71,9 +71,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
 
-extern unsigned short DAT_00adef14;
-
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
 template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
 
@@ -375,7 +373,7 @@ unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, voi
     name = *(ECBase::ECString *)dlgName;
     if (reinterpret_cast<ECBase::ECString *>(this)->Find(L".dlg", 0) < 0)
         name.append(L".dlg");
-    resourceHandle = Resources::Find(this, DAT_00af046c);
+    resourceHandle = Resources::Find(this, DAT_00AF046C);
     if (resourceHandle.resource != 0)
     {
         unsigned int uVar2 = resourceHandle.Size();
@@ -550,11 +548,11 @@ void *Conversation::GetLineConditionScript(unsigned int line)
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
     {
-        line = (unsigned int)&DAT_00adef14;
+        line = (unsigned int)L"";
         void *field2 = local30.GetTemplateView(tmp.view)->FindFieldById(Gff4::FieldId::ConversationScript);
         return local30.ReadStringPtr(field2, &line);
     }
-    return &DAT_00adef14;
+    return L"";
 }
 
 // From
@@ -592,12 +590,12 @@ void *Conversation::GetLineActionPlotGuid(unsigned int line)
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
     {
-        void *defaultValue = &DAT_00adef14;
+        void *defaultValue = L"";
         field = (Gff4::Field *)((Gff4::TemplateView *)local30.GetTemplateView(l.local10))
                     ->FindFieldById(Gff4::FieldId::ConversationPlotGuid);
         return local30.ReadStringPtr(field, &defaultValue);
     }
-    return &DAT_00adef14;
+    return L"";
 }
 
 // From src/Conversation/0x007EFA00_Conversation_GetLineActionPlotFlag.cpp
@@ -649,12 +647,12 @@ void *Conversation::GetLineActionScript(unsigned int line)
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
     {
-        void *defaultValue = &DAT_00adef14;
+        void *defaultValue = L"";
         void *field2 =
             ((Gff4::TemplateView *)local30.GetTemplateView(t.b))->FindFieldById(Gff4::FieldId::ConversationScript);
         return local30.ReadStringPtr(field2, &defaultValue);
     }
-    return &DAT_00adef14;
+    return L"";
 }
 
 // From
@@ -753,13 +751,13 @@ void *Conversation::GetLineCutResRef(unsigned int line)
         Gff4::TemplateView *tv = (Gff4::TemplateView *)sr.GetTemplateView(&lineReader);
         if (tv->GetLabel() == 0x52545543)
         {
-            line = (unsigned int)&DAT_00adef14;
+            line = (unsigned int)L"";
             void *field = ((Gff4::TemplateView *)sr.GetTemplateView(&lineReader))
                               ->FindFieldById(Gff4::FieldId::ConversationLineCutResRef);
             return sr.ReadStringPtr(field, &line);
         }
     }
-    return &DAT_00adef14;
+    return L"";
 }
 
 // From
@@ -799,7 +797,7 @@ unsigned int Conversation::GetLineActiveCount(unsigned int line)
 // FUNCTION: 0x007EFEF0
 void *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     int local40[4];
     int local30[4];
     int local50[4];
@@ -905,7 +903,7 @@ int Conversation::GetLineIcon(int lineIndex)
 // FUNCTION: 0x007F0170
 void *Conversation::GetLineStageName(int lineIndex)
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     int local20[4];
     int local10[4];
     Gff4::StructReader *line =
@@ -919,7 +917,7 @@ void *Conversation::GetLineStageName(int lineIndex)
 // FUNCTION: 0x007F01C0
 void *Conversation::GetLineSlideShowTexture(int lineIndex)
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     int local20[4];
     int local10[4];
     Gff4::StructReader *r =
@@ -935,7 +933,7 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
 {
     int local48[4];
     int local38[4];
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     Gff4::StructReader *reader =
         (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local48, lineIndex));
     void *field = reinterpret_cast<Gff4::TemplateView *>(reader->GetTemplateView(local38))
@@ -954,7 +952,7 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
 // FUNCTION: 0x007F02F0
 unsigned int Conversation::LineListener(unsigned int index)
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     int local48[4];
     int local38[4];
     Gff4::StructReader *reader =
@@ -977,7 +975,7 @@ unsigned int Conversation::LineListener(unsigned int index)
 // FUNCTION: 0x007F03D0
 void *Conversation::GetLineSpeakerTag(int lineIndex)
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     int tmp1[4];
     int tmp2[4];
     Gff4::StructReader *line =

@@ -44,7 +44,7 @@
 
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphics *g_graphics;
-extern const unsigned int DAT_00b2dc30[67];
+extern const unsigned int DAT_00B2DC30[67];
 
 namespace D3DDriver
 {
@@ -522,7 +522,7 @@ void D3DDriver::D3DGraphicsDriver::SetRenderState(unsigned int state, unsigned i
     default:
         v = renderStateValueTable[value];
     }
-    stateCache.SetRenderState(DAT_00b2dc30[state], v, false);
+    stateCache.SetRenderState(DAT_00B2DC30[state], v, false);
 }
 
 // FUNCTION: 0x00868F10

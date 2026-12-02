@@ -23,7 +23,7 @@ template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 extern ECBase::ECString g_mmhExtension;
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
 inline Resources::~Resources()
 {
@@ -177,7 +177,7 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
 // FUNCTION: 0x0058BF00
 bool PHYLoader::LoadFromResource(const void *name, int unused)
 {
-    Resources res = Resources::Find(const_cast<void *>(name), DAT_00af046c);
+    Resources res = Resources::Find(const_cast<void *>(name), DAT_00AF046C);
     if (res.resource != 0)
     {
         return LoadPHY(res.Data(), res.Size(), unused);

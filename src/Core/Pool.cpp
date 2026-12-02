@@ -16,8 +16,6 @@ namespace ECPrivate
 {
 void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
-extern const char DAT_00AEC7B4[];
-
 } // namespace ECPrivate
 
 static __forceinline void *PoolAlignAddress(void *p, unsigned int shift)
@@ -639,13 +637,13 @@ void ECPrivate::Pool::PrintBlock(void *block, void *label)
         LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] "
                   L"(%d), Text: \"%ls\"\n",
                   label, block, ((Block *)this)->GetFooterTag(block), *(unsigned int *)block, name, (void *)0,
-                  (void *)0, DAT_00AEC7B4, -1, -1, text);
+                  (void *)0, "?", -1, -1, text);
     }
     else
     {
         LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] (%d)\n", label, block,
-                  ((Block *)this)->GetFooterTag(block), *(unsigned int *)block, name, (void *)0, (void *)0,
-                  DAT_00AEC7B4, -1, -1);
+                  ((Block *)this)->GetFooterTag(block), *(unsigned int *)block, name, (void *)0, (void *)0, "?", -1,
+                  -1);
     }
 }
 

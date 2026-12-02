@@ -20,7 +20,7 @@ Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
 
 #undef RegisterClass
 
-extern unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF0468;
 
 namespace Stand
 {

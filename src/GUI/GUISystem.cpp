@@ -26,7 +26,6 @@ bool Send(const Messages::Message &message, GUI::ScaleformManager *target);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern wchar_t DAT_00adef14;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -104,7 +103,7 @@ bool GUI::GUISystem::HandleMessage_SetCursorMessage(const ::GUI::SetCursorMessag
 // FUNCTION: 0x00523960
 void GUI::GUISystem::SetCursor(ECBase::ECString *name)
 {
-    if (*name == &DAT_00adef14)
+    if (*name == L"")
     {
         EclipseGame *game = EclipseGame::Get();
         game->platform->SetCursorByName(&defaultCursorName);

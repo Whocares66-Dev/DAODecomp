@@ -162,21 +162,21 @@ inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
     return h;
 }
 
-extern unsigned char DAT_00B593FA;
-extern unsigned char DAT_00B593FB;
-extern unsigned char DAT_00B593FC;
-extern unsigned char DAT_00B593FD;
-extern unsigned char DAT_00B593FE;
-extern unsigned char DAT_00B593FF;
-extern unsigned char DAT_00B59400;
-extern unsigned char DAT_00B59401;
-extern unsigned char DAT_00B59404;
-extern unsigned char DAT_00B59406;
-extern unsigned char DAT_00B59408;
-extern unsigned char DAT_00B59409;
-extern int DAT_00B5940C;
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned char DAT_00B593FA;
+extern const unsigned char DAT_00B593FB;
+extern const unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B593FD;
+extern const unsigned char DAT_00B593FE;
+extern const unsigned char DAT_00B593FF;
+extern const unsigned char DAT_00B59400;
+extern const unsigned char DAT_00B59401;
+extern const unsigned char DAT_00B59404;
+extern const unsigned char DAT_00B59406;
+extern const unsigned char DAT_00B59408;
+extern const bool DAT_00B59409;
+extern const int DAT_00B5940C;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 extern int DAT_00C4BE88;
 extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -2191,8 +2191,6 @@ int CClientExoApp::LoadModuleResources(int /*unused*/)
     return 1;
 }
 
-extern const wchar_t DAT_00ADEF14[];
-
 // From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
 // FUNCTION: 0x005D5CF0
 ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
@@ -2202,7 +2200,7 @@ ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias,
     if (m != 0)
     {
         result = BuildModulePath(m->loadedModuleName, module);
-        if (alias != DAT_00ADEF14)
+        if (alias != L"")
         {
             result.append(ECFileAccess::Aliases::Get()->Find(alias));
         }
@@ -2238,8 +2236,8 @@ ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, un
     return result;
 }
 
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x005D7840
 ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name)
@@ -2473,7 +2471,6 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void GameModeData::FreeContents()
 {
-
 }
 
 int GameModeData::vf18()
@@ -2483,20 +2480,16 @@ int GameModeData::vf18()
 
 void LoadExternalSaveMessage::vf1C()
 {
-
 }
 
 void LoadExternalSaveMessage::vf20()
 {
-
 }
 
 void LoadExternalSaveMessage::vf24()
 {
-
 }
 
 void LoadExternalSaveMessage::vf28()
 {
-
 }

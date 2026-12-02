@@ -135,7 +135,7 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x004F8150
 Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name, void *resourceContext)

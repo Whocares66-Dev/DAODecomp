@@ -22,7 +22,7 @@ extern Renderer::RenderContext g_viewState;
 
 #include "Math/Vector3f.h"
 
-extern const float DAT_00af0df8[16];
+extern const float DAT_00AF0DF8[16];
 
 // The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
 // dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two

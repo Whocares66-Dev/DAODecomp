@@ -49,7 +49,6 @@ enum FieldTypeCode
 } // namespace
 
 // From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
-extern wchar_t DAT_00adef14[];
 
 namespace Gff4
 {
@@ -79,7 +78,7 @@ void *Gff4::ReadStringPtrAt(void *base, int offset)
     {
         return (char *)base + v + 4;
     }
-    return DAT_00adef14;
+    return L"";
 }
 
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
@@ -436,7 +435,7 @@ void *ReadStringAt(void *out, void *base, unsigned int offset)
     }
     else
     {
-        s = DAT_00adef14;
+        s = L"";
     }
     o->ECBase::ECString::ECString(s);
     return out;

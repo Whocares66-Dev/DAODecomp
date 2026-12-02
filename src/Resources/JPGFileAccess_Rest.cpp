@@ -67,9 +67,8 @@ extern int DAT_00bf4ab8;
 
 extern int DAT_00bf4abc;
 
-extern unsigned char DAT_00af0460;
+extern const unsigned char DAT_00AF0460;
 
-extern unsigned int DAT_00af10c0, DAT_00af10c4, DAT_00af10c8, DAT_00af10cc, DAT_00af10d0;
 extern unsigned char DAT_00bf4ab2;
 
 // FUNCTION: 0x00495990

@@ -34,7 +34,7 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
     return *this;
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline ShaderPointer &ShaderAtOrDefault(ShaderArray &shaders, unsigned index, ShaderPointer &fallback)
 {

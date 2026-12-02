@@ -69,7 +69,7 @@ static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float
     _mm_store_ps(&dst.x, v.v);
 }
 
-extern const unsigned int DAT_00B5940C;
+extern const int DAT_00B5940C;
 int g_invalidTeamId = -1;
 
 // FUNCTION: 0x00699670

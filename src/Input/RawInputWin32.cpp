@@ -40,11 +40,11 @@ struct Entry20
 extern "C" int __stdcall DirectInput8Create(void *hinst, unsigned int dwVersion, const void *riidltf, void **ppvOut,
                                             void *punkOuter);
 
-extern int DAT_00b47ea4;
-extern int DAT_00b47e44;
-extern int DAT_00b47e2c;
-extern int DAT_00b47e54;
-extern int DAT_00b47c24;
+extern int DAT_00B47EA4;
+extern int DAT_00B47E44;
+extern int DAT_00B47E2C;
+extern int DAT_00B47E54;
+extern int DAT_00B47C24;
 
 __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
@@ -579,7 +579,7 @@ ECInput::RawInputWin32::RawInputWin32()
     directInput = 0;
 
     void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->instanceHandle;
-    if (DirectInput8Create(hInst, 0x800, &DAT_00b47ea4, (void **)&directInput, 0) < 0)
+    if (DirectInput8Create(hInst, 0x800, &DAT_00B47EA4, (void **)&directInput, 0) < 0)
     {
         directInputInitialized = false;
     }
@@ -598,11 +598,11 @@ ECInput::RawInputWin32::RawInputWin32()
     dipdw.dwHow = 0;
     dipdw.dwData = 0x400;
 
-    if (directInputInitialized && directInput->CreateDevice(&DAT_00b47e44, &keyboard, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&DAT_00B47E44, &keyboard, 0) < 0)
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && keyboard->SetDataFormat(&DAT_00b47e2c) < 0)
+    if (directInputInitialized && keyboard->SetDataFormat(&DAT_00B47E2C) < 0)
     {
         directInputInitialized = false;
     }
@@ -618,11 +618,11 @@ ECInput::RawInputWin32::RawInputWin32()
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && directInput->CreateDevice(&DAT_00b47e54, &mouse, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&DAT_00B47E54, &mouse, 0) < 0)
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && mouse->SetDataFormat(&DAT_00b47c24) < 0)
+    if (directInputInitialized && mouse->SetDataFormat(&DAT_00B47C24) < 0)
     {
         directInputInitialized = false;
     }

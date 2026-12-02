@@ -42,8 +42,6 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
     return result;
 }
 
-extern int DAT_00ADEF14;
-
 __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *f)
 {
     Gff4::ListReader r;
@@ -71,8 +69,6 @@ __forceinline unsigned int Gff4::ListReader::GetCount()
         return *first;
     return 0;
 }
-
-extern char DAT_00adef14;
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
@@ -162,7 +158,7 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
     unsigned int i = 0;
     if (count > 0)
     {
-        void *def = &DAT_00ADEF14;
+        void *def = "";
         do
         {
             (locals.list.*reinterpret_cast<void (Gff4::ListReader::*)(void *, unsigned int)>(
@@ -272,7 +268,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     idx = 0;
     if (idx < count)
     {
-        void *def = &DAT_00adef14;
+        void *def = "";
         do
         {
             (locals.local30.*reinterpret_cast<void (Gff4::ListReader::*)(void *, unsigned int)>(
@@ -334,7 +330,7 @@ void *Stage::GetPlaceDefaultCamera(void *out, void *placeTag)
     FindPlaceByTag(&local, static_cast<const ECBase::ECString *>(placeTag)->c_str());
     if (local.dataPtr != 0)
     {
-        placeTag = (void *)&DAT_00adef14;
+        placeTag = (void *)"";
         void *field = ((Gff4::TemplateView *)local.GetTemplateView(tmp))->FindFieldById(0x2afc);
         const wchar_t *s = (const wchar_t *)local.ReadStringPtr(field, &placeTag);
         static_cast<ECBase::ECString *>(out)->ECBase::ECString::ECString(s);
@@ -405,7 +401,7 @@ EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *
     orientation.y = 0.0f;
     orientation.z = 0.0f;
     orientation.w = 1.0f;
-    actor = &DAT_00adef14;
+    actor = "";
     Gff4::StructReader *r = (Gff4::StructReader *)reader;
     Gff4::TemplateView buf;
     void *fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(1);

@@ -88,7 +88,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
 
-extern unsigned char DAT_00b59407;
+extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
@@ -710,7 +710,7 @@ void CCObject::OnOrientationChanged()
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        anim->SetFacingFromDirection((Vector3 *)&orientation, objectType == DAT_00b59407);
+        anim->SetFacingFromDirection((Vector3 *)&orientation, objectType == DAT_00B59407);
     }
     worldOrientationY.Set(Vector3::ToAngle(*(const Vector3 *)&orientation));
 }

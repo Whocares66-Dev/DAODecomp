@@ -8,7 +8,7 @@ namespace std
 {
 template <> void vector<Resources, allocator<Resources> >::push_back(const Resources &value);
 }
-extern unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF0468;
 
 // FUNCTION: 0x00A2EFD0
 ScriptCache::ScriptCache(ECBase::ECString *path) : preloaded(0), extension()

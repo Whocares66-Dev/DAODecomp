@@ -131,9 +131,9 @@ enum ClientCommandId
 extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;
 CVirtualMachine *g_VirtualMachine;
-extern bool DAT_00B59409;
-extern unsigned char DAT_00B593FC;
-extern unsigned char DAT_00B59400;
+extern const bool DAT_00B59409;
+extern const unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B59400;
 float g_lineOfSightEyeHeight = 1.8f;
 
 CCCreature *GetControlledCreature();
@@ -1143,8 +1143,7 @@ int ClientScriptCommand::GET2DAINT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetIntByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(),
-            &value);
+            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -1169,8 +1168,7 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetFloatByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(),
-            &value);
+            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return VMError::StackOverflow;

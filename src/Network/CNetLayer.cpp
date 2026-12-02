@@ -20,21 +20,21 @@
 #include "Stub.h"
 #include "ZStream.h"
 
-extern unsigned int DAT_00B58DF4;
+extern const unsigned int DAT_00B58DF4;
 
-extern int DAT_00B58E00;
+extern const int DAT_00B58E00;
 
-extern unsigned int DAT_00B58E08;
+extern const unsigned int DAT_00B58E08;
 
-extern unsigned int DAT_00B58E10;
+extern const unsigned int DAT_00B58E10;
 
-extern unsigned int DAT_00B58E14;
+extern const unsigned int DAT_00B58E14;
 
-extern unsigned char DAT_00B58E1C;
+extern const unsigned char DAT_00B58E1C;
 
-extern int DAT_00B58E2C;
+extern const int DAT_00B58E2C;
 
-extern unsigned short DAT_00B58EA8;
+extern const unsigned short DAT_00B58EA8;
 
 extern ECBase::ECString g_emptyString;
 

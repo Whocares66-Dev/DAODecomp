@@ -83,7 +83,7 @@ static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int
     return reinterpret_cast<ECBase::ECStaticArray<double> &>(times).At(i);
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from,
                                            const ECBase::ECString &to)

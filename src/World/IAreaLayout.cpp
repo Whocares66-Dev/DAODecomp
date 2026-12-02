@@ -211,7 +211,7 @@ void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f 
     return GetLayoutChunk();
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // The scalar fields read through the template: each read has its own zeroed default.
 static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id)

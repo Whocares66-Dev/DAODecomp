@@ -17,7 +17,7 @@ template <> Resource *&hash_map<ECBase::ECString *, Resource *>::operator[](ECBa
 template <> unsigned int hash_map<ECBase::ECString *, Resource *>::erase(ECBase::ECString *const &);
 } // namespace stdext
 
-extern unsigned char DAT_00AF0460;
+extern const unsigned char DAT_00AF0460;
 extern ECBase::ECString g_ddsExtension;
 
 namespace ECMemory

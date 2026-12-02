@@ -1636,8 +1636,8 @@ namespace ECFileAccess
 {
 bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
 }
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x006454D0
 bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
@@ -1724,7 +1724,7 @@ bool SaveGame::Read(ECBase::ECString *path)
 }
 
 extern const unsigned int DAT_00AF0440;
-extern const unsigned int DAT_00AF0454;
+extern const int DAT_00AF0454;
 
 template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
 {

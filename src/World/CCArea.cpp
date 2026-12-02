@@ -348,8 +348,8 @@ template <>
 ECBase::ECDynArray<unsigned int> &std::map<std::pair<unsigned int, unsigned int>, ECBase::ECDynArray<unsigned int> >::
 operator[](const std::pair<unsigned int, unsigned int> &);
 
-extern unsigned int DAT_00AF0444;
-extern int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 extern CRules *g_rules;
 extern Math::CollisionOutputParameter g_collisionOutputParameter;
 void __cdecl _invalid_parameter_noinfo();
@@ -713,7 +713,7 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
 }
 
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
-extern bool DAT_00B59409;
+extern const bool DAT_00B59409;
 
 // ============================================================================
 // Functions ordered strictly by ascending exe address
@@ -4140,7 +4140,7 @@ int CCArea::RemoveObject(unsigned int param)
 #include <utility>
 
 extern CClientExoApp *g_clientExoApp;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
@@ -4949,7 +4949,7 @@ void CCArea::CreatePoolCreatures()
     }
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(Graphics::ISceneInstance *scene)
 {

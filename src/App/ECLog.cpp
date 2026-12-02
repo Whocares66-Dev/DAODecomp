@@ -16,9 +16,9 @@
 extern "C" int __cdecl __vsnwprintf(wchar_t *buffer, size_t count, const wchar_t *format, va_list argptr);
 
 extern ECBase::ECString g_emptyString;
-extern unsigned int DAT_00AF0440;
-extern unsigned int DAT_00AF045C;
-extern unsigned char DAT_00AF0462;
+extern const unsigned int DAT_00AF0440;
+extern const unsigned int DAT_00AF045C;
+extern const unsigned char DAT_00AF0462;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);

@@ -82,8 +82,8 @@ inline Messages::Private::MessageHandler::MessageHandler()
 #undef GetClassInfo
 #undef RegisterClass
 
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;

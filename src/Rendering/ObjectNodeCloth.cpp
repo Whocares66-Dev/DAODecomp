@@ -87,8 +87,6 @@ static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 
-extern const wchar_t DAT_00adef14[];
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 // FUNCTION: 0x00563500
