@@ -56,3 +56,25 @@ bool GTexture::CallRecreate()
     }
     return false;
 }
+
+// The first handler is stored directly; the second turns the storage into an
+// array (the exe pushes the new handler twice there).
+// FUNCTION: 0x00A27730
+void GTextureImplNode::AddChangeHandler(ChangeHandler *handler)
+{
+    if (unk18)
+    {
+        if (!unk14)
+        {
+            TextureChangeHandlers *handlers = new TextureChangeHandlers;
+            unk18 = reinterpret_cast<int>(handlers);
+            if (!handlers)
+                return;
+            handlers->push_back(handler);
+            unk14 = true;
+        }
+        reinterpret_cast<TextureChangeHandlers *>(unk18)->push_back(handler);
+    }
+    else
+        unk18 = reinterpret_cast<int>(handler);
+}
