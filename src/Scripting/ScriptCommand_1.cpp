@@ -107,11 +107,6 @@ __declspec(align(16)) struct Vec3f
 
 int _ftol2_sse();
 
-__declspec(align(16)) struct Vec4f
-{
-    float v[3];
-};
-
 struct ECObject
 {
     char pad0[0x20];
@@ -172,11 +167,6 @@ struct VMScript
 class CCObject;
 
 void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
-
-__declspec(align(16)) struct Vec4
-{
-    float x, y, z, w;
-};
 
 struct __declspec(align(16)) Vec3
 {
@@ -796,14 +786,14 @@ int ScriptCommand::OBJECTTOSTRING(int, int)
 // FUNCTION: 0x0064F9D0
 int ScriptCommand::VECTORTOSTRING(int, int)
 {
-    Vec4f vec;
-    vec.v[0] = 0.0;
-    vec.v[1] = 0.0;
-    vec.v[2] = 0.0;
+    Math::Vector4f vec;
+    vec.x = 0.0;
+    vec.y = 0.0;
+    vec.z = 0.0;
     ECBase::ECString s;
-    if (g_pVirtualMachine->StackPopVector(vec.v) == 0)
+    if (g_pVirtualMachine->StackPopVector(&vec.x) == 0)
         return VMError::StackUnderflow;
-    ECBase::ECString::Format(&s, L"%f %f %f", vec.v[0], vec.v[1], vec.v[2]);
+    ECBase::ECString::Format(&s, L"%f %f %f", vec.x, vec.y, vec.z);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -1956,7 +1946,7 @@ int ScriptCommand::SETFACING(int, int argc)
 int ScriptCommand::GETORIENTATION(int, int)
 {
     int id;
-    Vec4 v;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -1972,7 +1962,7 @@ int ScriptCommand::GETORIENTATION(int, int)
             {
                 if (o->AsObject() != 0)
                 {
-                    *(__m128 *)&v = *(__m128 *)((char *)o + 0x130);
+                    v.v = static_cast<CCObject *>(o)->orientation.v;
                 }
             }
         }
@@ -1984,13 +1974,13 @@ int ScriptCommand::GETORIENTATION(int, int)
 // FUNCTION: 0x006554B0
 int ScriptCommand::SETPOSITION(int, int)
 {
-    Vec4 pos;
+    Math::Vector4f pos;
     float objF;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
     int flag;
-    Vec4 out;
+    Math::Vector4f out;
     if (g_pVirtualMachine->StackPopObject((int *)&objF) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector(&pos.x) == 0)
@@ -2023,7 +2013,7 @@ int ScriptCommand::SETPOSITION(int, int)
                 CCCreature *controlled = g_clientExoApp->GetControlledCreature();
                 if (controlled != 0)
                 {
-                    Vec4 diff;
+                    Math::Vector4f diff;
                     _mm_store_ps((float *)&diff,
                                  _mm_sub_ps(_mm_load_ps((float *)&pos), _mm_load_ps((float *)&controlled->position)));
                     if (Vector3::LengthSquared2D((float *)&diff) < 0.01f)
