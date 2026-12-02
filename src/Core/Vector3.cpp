@@ -51,6 +51,15 @@ Vector3 Vector3::Normalized(const Vector3 &v)
     return out;
 }
 
+// FUNCTION: 0x00451AF0
+Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
+{
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = b->y * a->x - b->x * a->y;
+    return out;
+}
+
 // Take the address of the inline accessor to emit its COMDAT.
 // FUNCTION: 0x00465770 Vector3::Zero
 extern __declspec(selectany) const Vector3 &(*const g_vector3ZeroEntry)() = &Vector3::Zero;
@@ -231,6 +240,12 @@ void *__cdecl operator<<(void *stream, Vector3 &vec)
     return stream;
 }
 
+// FUNCTION: 0x004D4EB0
+bool Vector3::Equals(const Vector3 *a, const Vector3 *b)
+{
+    return a->x == b->x && a->y == b->y && a->z == b->z;
+}
+
 // From src/Core/0x004D4EF0_Vector3_NotEquals.cpp
 // FUNCTION: 0x004D4EF0
 bool Vector3::NotEquals(const Vector3 *a, const Vector3 *b)
@@ -308,6 +323,12 @@ Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
 
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
 extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
+
+// FUNCTION: 0x0062EA50
+bool Vector3::IsZeroXYZ() const
+{
+    return !(x != 0.0f || y != 0.0f || z != 0.0f);
+}
 
 // From src/Core/0x00679FB0_Vector3_Length2D.cpp
 // FUNCTION: 0x00679FB0

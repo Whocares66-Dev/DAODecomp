@@ -92,6 +92,12 @@ void AnimBaseWield::ResetWeaponLods(unsigned char slot)
     }
 }
 
+// FUNCTION: 0x00A66980
+void AnimBaseWield::SetModelVisibleFlag()
+{
+    AnimBase::SetModelVisibleFlag();
+}
+
 // FUNCTION: 0x00A66990
 void AnimBaseWield::UpdateModelLoads()
 {

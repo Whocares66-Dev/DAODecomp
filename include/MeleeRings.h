@@ -14,6 +14,7 @@ class MeleeRings
     MeleeRings();
     ~MeleeRings();
     void DestroyRings();
+    void Destroy(); // 0x007CCC20
     void ClearBody(unsigned);
     void BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *, Math::Vector4f *);
     void ReleaseClaim(unsigned);

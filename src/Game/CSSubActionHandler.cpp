@@ -3351,7 +3351,6 @@ static __forceinline void ClearAlternate(MovementController &mc)
     mc.alternateInUse = false;
     if (path)
     {
-        path->Free();
         delete path;
         mc.alternatePath = 0;
     }

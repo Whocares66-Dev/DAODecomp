@@ -33,9 +33,7 @@ class ScaleformRenderer : public GRenderer
     {
       public:
         ShaderRecord(); // 0x00A217F0
-        ~ShaderRecord()
-        {
-        } // 0x00A216B0
+        ~ShaderRecord(); // 0x00A216B0
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
         void *shader;                                                      // +0x08
         int unkC;                                                          // +0x0C
@@ -151,6 +149,8 @@ class ScaleformRenderer : public GRenderer
     void RefreshTextureHandles();           // 0x00A20550
     void ReleaseShaders();                  // 0x00A21800
     bool LoadShaders();                     // 0x00A21860
+    void OnDeviceLost();                    // 0x00A21850: ReleaseShaders
+    bool OnDeviceReset();                   // 0x00A21F00: LoadShaders
 
     GLock lock;                                           // +0x10 (constructor 0x0041A8E0 with 0), 0x14 bytes
     unsigned char useFixedViewport;                       // +0x24

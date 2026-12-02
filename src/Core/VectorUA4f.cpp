@@ -90,6 +90,16 @@ Math::VectorUA4f *Math::VectorUA4f::DivideByW()
     return this;
 }
 
+// FUNCTION: 0x004D4E90
+Math::VectorUA4f *Math::VectorUA4f::SetFromVector3W(const float *xyz, float w)
+{
+    x = xyz[0];
+    y = xyz[1];
+    z = xyz[2];
+    this->w = w;
+    return this;
+}
+
 // From src/Core/0x00810EA0_Math_VectorUA4f_Add.cpp
 // FUNCTION: 0x00810EA0
 void *Math::VectorUA4f::Add(void *out, void *other)

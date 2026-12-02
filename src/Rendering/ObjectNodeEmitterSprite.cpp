@@ -48,6 +48,15 @@ template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArr
 template <> void std::vector<D3DDriver::VertexStreamBinding>::push_back(const D3DDriver::VertexStreamBinding &);
 template <> __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
+// FUNCTION: 0x00550040
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(void *a,
+                                                                                                           void *b,
+                                                                                                           void *c)
+{
+    ObjectNode::UpdateWorldTransform(a, b, c);
+}
+
 // FUNCTION: 0x00550050
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(int *a, int *b)

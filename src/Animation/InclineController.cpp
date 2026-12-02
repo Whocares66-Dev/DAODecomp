@@ -7,3 +7,8 @@ InclineController::InclineController()
     unk4 = 0.0f;
     unk8 = 0.0f;
 }
+
+// FUNCTION: 0x00A6DD80
+InclineController::~InclineController()
+{
+}

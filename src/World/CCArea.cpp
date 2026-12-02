@@ -3985,6 +3985,12 @@ unsigned int CCArea::Get()
     return CGameObject_data.Get();
 }
 
+// FUNCTION: 0x006898C0
+Messages::ClassInfo *CCArea::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
 // FUNCTION: 0x006898D0
 unsigned char CCArea::GetObjectType()
 {

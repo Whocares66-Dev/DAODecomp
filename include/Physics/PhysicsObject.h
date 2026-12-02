@@ -298,9 +298,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
     virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, Physics::PhysicsCloth *arg2,
                                                void *meshData); // new slot 7, matched, 0x00839F10
-    virtual /*?*/ void ReleaseCloth(
-        /* signature not read: see the disassembly */); /* new slot 8, not yet
-                                                           matched */
+    virtual void ReleaseCloth(PhysicsCloth *cloth); // new slot 8, matched, 0x00839C20
     virtual int HasActorsOrCloths();                    // new slot 9, matched, 0x00838FF0
     virtual void CreateJoints();                        // new slot 10, matched, 0x00839020
     virtual void CreateLinkedObjects();                 // new slot 11, matched, 0x00839560

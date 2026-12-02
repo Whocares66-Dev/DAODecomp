@@ -548,6 +548,11 @@ inline GRenderer::~GRenderer()
 {
 }
 
+// FUNCTION: 0x00A216B0
+Renderer::ScaleformRenderer::ShaderRecord::~ShaderRecord()
+{
+}
+
 // FUNCTION: 0x00A216C0
 Renderer::ScaleformRenderer::~ScaleformRenderer()
 {
@@ -583,6 +588,12 @@ void Renderer::ScaleformRenderer::ReleaseShaders()
         ++pixel;
         n = n - 1;
     } while (n != 0);
+}
+
+// FUNCTION: 0x00A21850
+void Renderer::ScaleformRenderer::OnDeviceLost()
+{
+    ReleaseShaders();
 }
 
 // From src/GUI/0x00A21860_Renderer_ScaleformRenderer_LoadShaders.cpp
@@ -703,4 +714,10 @@ static __forceinline void SetTexgenRow(float *row, const float *src, const float
     row[0] = scale * src[0];
     row[1] = src[1] * scale;
     static_cast<volatile float &>(row[3]) = scale * src[2];
+}
+
+// FUNCTION: 0x00A21F00
+bool Renderer::ScaleformRenderer::OnDeviceReset()
+{
+    return LoadShaders();
 }

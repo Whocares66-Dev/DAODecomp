@@ -477,6 +477,12 @@ void ECFileAccess::Aliases::Clear()
     head = 0;
 }
 
+// FUNCTION: 0x004CA610
+ECFileAccess::Aliases::~Aliases()
+{
+    Clear();
+}
+
 // FUNCTION: 0x004CA710
 bool ECFileAccess::Aliases::Remove(void *name)
 {

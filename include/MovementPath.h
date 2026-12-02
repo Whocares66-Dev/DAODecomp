@@ -13,6 +13,7 @@ class MovementPath
     int HasPathSearch();
     static bool IsGoalFarFromCameraFocus(void *movementPath);
     void Free();
+    ~MovementPath(); // 0x00A62880
     int NextWaypoint();
     void SetNextWaypoint(int index);
     void ClearWaypoints();

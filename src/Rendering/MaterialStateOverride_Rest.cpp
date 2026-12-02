@@ -48,7 +48,6 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
 // FUNCTION: 0x004F3790
 Graphics::MaterialStateOverride::~MaterialStateOverride()
 {
-    passBindings.Clear();
 }
 
 // From src/Rendering/0x004F4380_Graphics_MaterialStateOverride_AddState.cpp

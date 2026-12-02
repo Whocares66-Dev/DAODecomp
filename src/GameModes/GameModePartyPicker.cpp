@@ -417,6 +417,12 @@ template <> inline Handler::MemberFunctionMessageHandler()
         reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
 }
 
+// FUNCTION: 0x00765950
+void GameModePartyPicker::StageEntry::Refresh()
+{
+    RefreshTint();
+}
+
 // From
 // src/GameModes/0x00765960_GameModePartyPicker_HandleMessage_ExitPartyPickerMessage.cpp
 // FUNCTION: 0x00765960

@@ -13,6 +13,18 @@ void Graphics::MaterialPassStateArray::Clear()
     this->count = 0;
 }
 
+// FUNCTION: 0x004F3330
+Graphics::MaterialPassStateArray::PassBinding::~PassBinding()
+{
+    reinterpret_cast<Multithreading::SynchSafePointer<void> &>(states).~SynchSafePointer();
+}
+
+// FUNCTION: 0x004F3780
+Graphics::MaterialPassStateArray::~MaterialPassStateArray()
+{
+    Clear();
+}
+
 // FUNCTION: 0x004F4BC0
 Graphics::MaterialPassStateArray::PassBinding::PassBinding() : pass(0)
 {

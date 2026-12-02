@@ -192,3 +192,13 @@ Math::Vector4f *Math::Vector4f::DividedByScalar(Vector4f *out, float divisor) co
     o[3] = w * inv;
     return out;
 }
+
+// FUNCTION: 0x00810F10
+Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar, const Vector4f *v)
+{
+    out->x = v->x * scalar;
+    out->y = v->y * scalar;
+    out->z = v->z * scalar;
+    out->w = scalar * v->w;
+    return out;
+}

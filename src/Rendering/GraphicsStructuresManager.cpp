@@ -475,3 +475,9 @@ void __stdcall Graphics::SetMaterialGlobalFlag(int flag)
 {
     SetMaterialGlobalFlag(static_cast<unsigned>(flag));
 }
+
+// FUNCTION: 0x00572620
+unsigned char GraphicsStructures::GraphicsStructuresManager::GetMaterialGlobalFlag()
+{
+    return Graphics::GetMaterialGlobalFlag();
+}

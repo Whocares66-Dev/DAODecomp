@@ -353,6 +353,18 @@ Renderer::LightState::LightState()
     Reset(0);
 }
 
+// FUNCTION: 0x0046BAE0
+void Renderer::LightState::Teardown()
+{
+    this->~LightState();
+}
+
+// FUNCTION: 0x0046BB70
+void Renderer::LightState::SetMode(int value)
+{
+    Reset(value);
+}
+
 // From src/Rendering/0x0046BAF0_Renderer_LightState_ProvideLightParams.cpp
 // FUNCTION: 0x0046BAF0
 void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsigned int *outSize, void *ambient)

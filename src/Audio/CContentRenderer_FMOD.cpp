@@ -793,6 +793,24 @@ bool EclipsePrivate::CContentRenderer_FMOD::LoadAudioCategories()
     return false;
 }
 
+// FUNCTION: 0x005C5310
+void __cdecl ReleaseAudioCategoryTable()
+{
+    WStringMap<EclipsePrivate::CategoryData *>::Iterator cur;
+    g_audioCategoryTable.Begin(cur);
+    while (cur.valid)
+    {
+        EclipsePrivate::CategoryData *category = const_cast<EclipsePrivate::CategoryData *>(g_audioCategoryTable.Value(cur));
+        if (category->children != 0)
+        {
+            delete category->children;
+            category->children = 0;
+        }
+        g_audioCategoryTable.Next(cur);
+    }
+    g_audioCategoryTable.ClearAndDeleteValues();
+}
+
 // FUNCTION: 0x005C53E0
 void EclipsePrivate::CContentRenderer_FMOD::Shutdown()
 {

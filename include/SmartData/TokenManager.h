@@ -58,6 +58,7 @@ class TokenManager
     // 0x005C6E80 (Find, ret 8): ResolvePath(TokenPath(path, '.'), trail)
     IAttribute *Find(const ECBase::ECString &path, std::vector<IAttribute *> *trail);
     IAttribute *ResolvePath(const TokenPath &path, std::vector<IAttribute *> *trail);
+    IAttribute *Resolve(const TokenPath &path, std::vector<IAttribute *> *trail); // 0x005C6F10
     ECBase::ECString GetTokenText(const TokenPath &tokenPath); // 0x005C7000
     // 0x005C7050: replaces each bracketed token path of text by its value; the
     // paths found go to outTokenPaths

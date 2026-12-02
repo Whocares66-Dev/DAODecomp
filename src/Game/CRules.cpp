@@ -142,3 +142,9 @@ CRules::CRules()
     gdaStore = 0;
     unk8 = new PlaceableStateTableCache();
 }
+
+// FUNCTION: 0x00A2CE70
+void CRules::Reload()
+{
+    Load();
+}

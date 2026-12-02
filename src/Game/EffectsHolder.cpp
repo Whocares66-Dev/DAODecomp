@@ -133,6 +133,18 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
     return result;
 }
 
+// FUNCTION: 0x0079F1E0
+void __cdecl EffectsHolder::AddEffectList(void *unused, void *builder)
+{
+    AddEffectListField(unused, builder);
+}
+
+// FUNCTION: 0x0079F1F0
+bool EffectsHolder::HasEffectList(void *saveStruct)
+{
+    return HasEffectListField(saveStruct);
+}
+
 // From src/Game/0x0079F240_EffectsHolder_GetTopEffectAnimation.cpp
 // FUNCTION: 0x0079F240
 unsigned int EffectsHolder::GetTopEffectAnimation()

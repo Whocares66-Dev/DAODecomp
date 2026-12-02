@@ -89,6 +89,7 @@ class File
     unsigned int GetTypeAlignment(TypeWord typeWord);    // 0x004DA5C0
     unsigned int GetTypeSize(TypeWord typeWord);         // 0x004DA630
     int FindTemplateByLabel(unsigned int label);         // 0x004DA6B0
+    int FindTemplate(unsigned int label);                // 0x004DAAE0
     unsigned int GetTypeAlignmentFwd(TypeWord typeWord); // 0x004DAAF0
     unsigned int GetTypeSizeFwd(TypeWord typeWord);      // 0x004DAB10
     TemplateView *GetTemplateViewRef(TemplateView *out,

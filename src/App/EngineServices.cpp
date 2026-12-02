@@ -105,7 +105,6 @@ EngineServices::~EngineServices()
     ECFileAccess::Aliases *a = aliases;
     if (a != 0)
     {
-        a->Clear();
         delete a;
         aliases = 0;
     }

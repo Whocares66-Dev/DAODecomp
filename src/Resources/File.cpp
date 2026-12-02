@@ -326,6 +326,12 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
     return block;
 }
 
+// FUNCTION: 0x004DAAE0
+int Gff4::File::FindTemplate(unsigned int label)
+{
+    return FindTemplateByLabel(label);
+}
+
 // FUNCTION: 0x004DAAF0
 unsigned int Gff4::File::GetTypeAlignmentFwd(TypeWord typeWord)
 {

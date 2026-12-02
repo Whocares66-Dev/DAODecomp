@@ -27,6 +27,7 @@ class MaterialPassStateArray
         ResourceHandle states;
     };
     MaterialPassStateArray(unsigned int count);
+    ~MaterialPassStateArray(); // 0x004F3780
     void Clear();
     void Clear() const;   // 0x004F3500: the const overload the override's Rebuild calls
     void *GetDword_0x0(); // 0x004621C0: folded `mov eax,[ecx]` getter (reads data)
