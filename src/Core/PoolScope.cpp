@@ -1,4 +1,5 @@
 #include "ECMemory/PoolScope.h"
+#include "IntLimits.h"
 
 namespace ECMemory
 {
@@ -10,4 +11,10 @@ void PopPoolId(unsigned int id);
 ECMemory::PoolScope::~PoolScope()
 {
     ECMemory::PopPoolId(this->poolId);
+}
+
+// FUNCTION: 0x00413770
+int __cdecl GetMaxInt()
+{
+    return 0x7FFFFFFF;
 }

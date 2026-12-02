@@ -765,3 +765,5 @@ void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int
         }
     }
 }
+
+extern const int DAT_00B06AFC[5] = {128, 192, 480, 1200, 3000};
