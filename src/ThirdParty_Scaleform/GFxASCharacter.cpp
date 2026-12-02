@@ -618,3 +618,12 @@ bool GFxASCharacter::GetMember(GASEnvironment *penv, const GASValue &name, GASVa
 {
     return GetMember(penv, name.ToString(penv), val);
 }
+
+// FUNCTION: 0x0097F850
+GFxASCharacter::~GFxASCharacter()
+{
+    if (pNameHandle)
+        pNameHandle->ReleaseCharacter();
+    if (pGeomData)
+        delete pGeomData;
+}
