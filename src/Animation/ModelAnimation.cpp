@@ -15,7 +15,7 @@
 
 namespace Animation
 {
-extern unsigned char g_keySizeByTarget[];
+unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A, 0x00, 0x0E, 0x12, 0x06, 0x06, 0x12, 0x00};
 }
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)

@@ -346,3 +346,5 @@ void __cdecl Online::ParseReleaseDate(ECBase::ECString &dateText)
         }
     }
 }
+
+wchar_t *AddInItem::s_trimChars = L"\t\n ";

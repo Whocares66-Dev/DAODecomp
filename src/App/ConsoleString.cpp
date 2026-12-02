@@ -90,3 +90,8 @@ void Console::ConsoleString::UpdateColor()
     color[2] = r[2];
     color[3] = r[3];
 }
+
+float Console::s_lineFadeSeconds = 5.0f;
+int Console::ConsoleString::s_nextId = 1;
+int Console::ConsoleString::s_visibleColor[4];
+int Console::ConsoleString::s_fadedColor[4];

@@ -67,8 +67,8 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
         if (modelWidth > 0.1f)
         {
             const Vector3f dir = Vector3::Normalized(Vector3f(to->v) - Vector3f(from->v));
-            Vector3 *(*const unitZ)() = &Vector3::UnitZ;
-            const Vector3 &up = *unitZ();
+            const Vector3f &(*const unitZ)() = &Vector3f::UnitZ;
+            const Vector3f &up = unitZ();
             const Vector3f side = Vector3::Normalized(
                 Vector3f(up.z * dir.y - up.y * dir.z, up.x * dir.z - up.z * dir.x, up.y * dir.x - up.x * dir.y));
             g_clientExoApp->world->RaycastObjectIds(

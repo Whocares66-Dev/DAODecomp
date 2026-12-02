@@ -912,7 +912,7 @@ struct Callback_981AE0
     char pad[8];
     void(__fastcall **functions)(Callback_981AE0 *, int);
 };
-class GASObject
+class GASFunctionObject
 {
   public:
     char pad[0x30];
@@ -923,13 +923,13 @@ class GASObject
     Array40 unk40;
     Array54 unk54;
     RefObj_981AE0 *unk64;
-    ~GASObject();
+    ~GASFunctionObject();
     void FUN_00981AE0();
 };
-// Releases the object's references and arrays, then destroys its GASObject
+// Releases the object's references and arrays, then destroys its GASFunctionObject
 // base.
 // FUNCTION: 0x00981AE0
-void GASObject::FUN_00981AE0()
+void GASFunctionObject::FUN_00981AE0()
 {
     Array54 *a = &unk54;
     RefObj_981AE0 *ref = unk64;
@@ -953,5 +953,5 @@ void GASObject::FUN_00981AE0()
     int *p = unk30;
     if (p && --*p == 0)
         GMemory::Free(p);
-    this->GASObject::~GASObject();
+    this->GASFunctionObject::~GASFunctionObject();
 }

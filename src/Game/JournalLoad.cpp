@@ -6,7 +6,7 @@
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
 
-extern unsigned short g_plotGroupLastId;
+unsigned short g_plotGroupLastId = 65535;
 extern CClientExoApp *g_clientExoApp;
 
 template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() throw()

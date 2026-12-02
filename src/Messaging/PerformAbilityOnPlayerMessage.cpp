@@ -1,6 +1,9 @@
 #include "PerformAbilityOnPlayerMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PerformAbilityOnPlayerMessage::s_classInfo = {-1, 0};
+unsigned int PerformAbilityOnPlayerMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00774F40_PerformAbilityOnPlayerMessage_GetType.cpp

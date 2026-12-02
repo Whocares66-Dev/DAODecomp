@@ -191,10 +191,10 @@ class GASFunctionRefBase
     void Invoke(const GASFnCall &fn, const char *pmethodName = 0) const; // 0x00980CD0
     void operator()(const GASFnCall &fn) const;
     bool operator==(const GASFunctionRefBase &f) const;
-    bool operator==(const GASFunctionRefBase *f) const;
+    bool operator==(const GASCFunctionPtr f) const; // 0x00980ED0
     bool operator==(const GASFunctionDef &f) const;
     bool operator!=(const GASFunctionRefBase &f) const;
-    bool operator!=(const GASFunctionRefBase *f) const;
+    bool operator!=(const GASCFunctionPtr f) const; // 0x00980F10
     bool operator!=(const GASFunctionDef &f) const;
 
     bool IsCFunction() const;

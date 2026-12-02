@@ -1,6 +1,9 @@
 #include "ClearAchievementStatusMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ClearAchievementStatusMessage::s_classInfo = {-1, 0};
+unsigned int ClearAchievementStatusMessage::GetType::s_guard;
+
 // From src/Messaging/0x00620AB0_ClearAchievementStatusMessage_Create.cpp
 // FUNCTION: 0x00620AB0
 void *ClearAchievementStatusMessage::Create()

@@ -689,3 +689,9 @@ void CreatureProperties::WriteToSave(void *saveStruct, bool isHero)
         WriteToSaveList(&local, &s_partyProperties);
     }
 }
+
+int CreatureProperties::s_instanceCount;
+unsigned int CreatureProperties::s_defaultPropertyCount;
+
+ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0);
+ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);

@@ -11,8 +11,8 @@ inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 {
 }
 extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
-extern IDirect3DVertexShader9 *g_umbraSavedVertexShader;
-extern IDirect3DPixelShader9 *g_umbraSavedPixelShader;
+IDirect3DVertexShader9 *g_umbraSavedVertexShader;
+IDirect3DPixelShader9 *g_umbraSavedPixelShader;
 struct QIter
 {
     QueryHead *cont;

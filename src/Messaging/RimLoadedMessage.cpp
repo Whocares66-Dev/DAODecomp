@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include <new>
 
+Messages::ClassInfo RimLoadedMessage::s_classInfo = {-1, 0};
+unsigned int RimLoadedMessage::GetType::s_guard;
+
 __forceinline RimLoadedMessage::NameStorage::NameStorage()
 {
     reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();

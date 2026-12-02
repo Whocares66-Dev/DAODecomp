@@ -1030,7 +1030,7 @@ bool CutscenePlayer::BindObjectIdToActorByTag(const ECBase::ECString &tag, int o
 }
 
 extern LodManager g_lodManager;
-extern unsigned char g_areaChunkQueueEmpty;
+unsigned char g_areaChunkQueueEmpty = 1;
 
 // the area's chunk manager, read through an inline accessor (Update reloads the
 // area for the second store)

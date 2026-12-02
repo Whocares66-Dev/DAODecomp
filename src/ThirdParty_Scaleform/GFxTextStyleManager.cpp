@@ -249,6 +249,11 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxT
 }
 
 // Applies a display mode (inline, block or none) to each style.
+// FUNCTION: 0x009A9CE0 std::ghashset_entry<GFxTextStyleKey>::ghashset_entry
+typedef GTL::ghash_node<GFxTextStyleKey, GFxTextStyle *, GFxTextStyleKey::HashFunctor> GFxTextStyleNode;
+template GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::ghashset_entry(
+    const GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf> &);
+
 // FUNCTION: 0x009A9D20
 template <>
 void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
@@ -280,6 +285,41 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxText
         display = GFxTextParagraphFormat::Display_None;
     for (UPInt j = 0; j < styles.size(); ++j)
         styles[j]->ParagraphFormat.SetDisplay(display);
+}
+
+// Applies font-style ("normal" or "italic") to each style.
+// FUNCTION: 0x009A9E10
+template <>
+void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
+                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<char> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    const char *text = t.pData;
+    UPInt len = t.Length;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    if (GFxSGMLParser<char>::StrCompare(text, "normal", len < 6 ? len : 6) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetItalic(false);
+    }
+    else if (GFxSGMLParser<char>::StrCompare(text, "italic", len < 6 ? len : 6) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetItalic(true);
+    }
 }
 
 // Applies kerning (true or false) to each style.

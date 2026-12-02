@@ -1,6 +1,9 @@
 #include "GUI/GoToForgotPasswordMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToForgotPasswordMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToForgotPasswordMessage::GetType::s_guard;
+
 // From src/GUI/0x00607900_GUI_GoToForgotPasswordMessage_CreateDefault.cpp
 // FUNCTION: 0x00607900
 void *__cdecl GUI::GoToForgotPasswordMessage::Create(void)

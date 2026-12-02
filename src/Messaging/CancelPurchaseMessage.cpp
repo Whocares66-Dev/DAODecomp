@@ -1,6 +1,9 @@
 #include "CancelPurchaseMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CancelPurchaseMessage::s_classInfo = {-1, 0};
+unsigned int CancelPurchaseMessage::GetType::s_guard;
+
 // From src/Messaging/0x00724690_CancelPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724690
 Messages::Message *CancelPurchaseMessage::Create()

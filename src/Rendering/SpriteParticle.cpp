@@ -15,7 +15,7 @@ extern const double g_particleGravity;
 extern const float DAT_00AFA650;
 namespace GraphicsStructures
 {
-extern unsigned int ParticleRandomSeedSpread;
+unsigned int ParticleRandomSeedSpread;
 }
 
 static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
@@ -337,7 +337,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
     case 2: {
         axisA = *(__m128 *)Vector3::UnitX();
         axisB = *(__m128 *)Vector3::UnitY();
-        res.v = *(__m128 *)Vector3::UnitZ();
+        res.v = Vector3f::UnitZ().simd;
         break;
     }
     case 3: {
@@ -352,8 +352,8 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
         Math::Vector4f &diff = l.diff;
         const __m128 origin = _mm_load_ps(a);
         diff.v = _mm_sub_ps(position, origin);
-        const Vector3 &nz = Negate(l.neg, *(const Vector3 *)Vector3::UnitZ());
-        Vector3::NormalizedPair(Negate(l.tmp, *(const Vector3 *)Vector3::UnitZ()),
+        const Vector3 &nz = Negate(l.neg, *(const Vector3 *)&Vector3f::UnitZ());
+        Vector3::NormalizedPair(Negate(l.tmp, *(const Vector3 *)&Vector3f::UnitZ()),
                                 *Vector3::Cross((Vector3 *)&l.cross3, &nz, (const Vector3 *)&diff), axisA.m128_f32,
                                 axisB.m128_f32);
         res.v = *(__m128 *)Vector3::Cross((Vector3 *)&l.rotate, (const Vector3 *)&axisA, (const Vector3 *)&axisB);
@@ -484,7 +484,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     case 4: {
         __declspec(align(16)) Vector3 direction =
             settings.unk04 == 3 ? *Vector3::Normalized(VectorOutput(unitVelocity), &AsVector3(velocity))
-                                : *Vector3::UnitZ();
+                                : reinterpret_cast<const Vector3 &>(Vector3f::UnitZ());
         bool aligned = AlignParticleAxes(*this, context, direction, axis, dt, basis, spinAxesRight, spinAxesUp, inner,
                                          rotatedA, rotatedB, side);
         if (!aligned)
@@ -496,3 +496,4 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
 }
+

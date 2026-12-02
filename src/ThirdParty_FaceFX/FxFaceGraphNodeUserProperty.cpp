@@ -146,7 +146,7 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)
-            data[i].FUN_00A08E60(ar);
+            data[i].Serialize(ar);
     }
     if (!saving)
     {
@@ -155,7 +155,7 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
         {
             FxString *item = replacement.data + i;
             new (item) FxString;
-            item->FUN_00A08E60(ar);
+            item->Serialize(ar);
         }
         replacement.count = length;
         FxSwap(data, replacement.data);

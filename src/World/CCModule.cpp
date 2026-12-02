@@ -1223,7 +1223,7 @@ void CCModule::WriteToSave()
     }
 }
 
-extern ECBase::ECString s_defaultCharStageName;
+ECBase::ECString s_defaultCharStageName(L"char_stage");
 extern ECBase::ECString g_partyPickerName;
 
 static __forceinline unsigned int CountModuleEvents(const std::set<int> &events, const int &key)

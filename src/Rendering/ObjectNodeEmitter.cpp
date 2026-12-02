@@ -51,7 +51,7 @@ float __cdecl FastSqrt(float x);
 extern const double DAT_00ADE210;
 float __cdecl RandomUnitFloat();
 float __cdecl RandomSignedUnitFloat();
-extern unsigned int g_randomState;
+unsigned int g_randomState;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template <> std::vector<GraphicsStructures::Dependency *>::vector(size_type);
@@ -679,7 +679,7 @@ gridDone:
             CopyVector3(hits[i], hit).z += 0.05f;
             continue;
         }
-        const Vector3 &up = *Vector3::UnitZ();
+        const Vector3f &up = Vector3f::UnitZ();
         Vector3 down(-up.x, -up.y, -up.z);
         if (scene->RaycastClosestRay(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 3.0)).x, &down.x,
                                      ~0u, 0x20))
@@ -1085,3 +1085,5 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
 }
+
+float GraphicsStructures::ObjectNodeEmitter::s_infinity;

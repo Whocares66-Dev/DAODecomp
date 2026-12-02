@@ -1,6 +1,9 @@
 #include "GUI/ShowConversationGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::ShowConversationGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ShowConversationGUIMessage::GetType::s_guard;
+
 // From src/GUI/0x00607140_GUI_ShowConversationGUIMessage_Create.cpp
 // FUNCTION: 0x00607140
 Messages::Message *GUI::ShowConversationGUIMessage::Create()

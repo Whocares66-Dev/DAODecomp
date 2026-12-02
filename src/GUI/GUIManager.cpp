@@ -6,6 +6,8 @@
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
 
+Messages::ClassInfo GUI::GUIManager::s_classInfo = {-1, 0};
+
 GUI::GUIManager *GUI::GUIManager::s_instance;
 
 extern Eclipse::IGraphicsInternal *g_graphics;

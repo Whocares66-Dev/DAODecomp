@@ -20,6 +20,8 @@
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"
 
+Messages::ClassInfo GameModeCharGen::s_classInfo = {-1, 0};
+
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
@@ -331,3 +333,5 @@ int GameModeCharGen::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");

@@ -1,6 +1,9 @@
 #include "AddInEnableMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AddInEnableMessage::s_classInfo = {-1, 0};
+unsigned int AddInEnableMessage::GetType::s_guard;
+
 // From src/Messaging/0x00722B10_AddInEnableMessage_Create.cpp
 // FUNCTION: 0x00722B10
 void *AddInEnableMessage::Create()

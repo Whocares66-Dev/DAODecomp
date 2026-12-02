@@ -180,3 +180,5 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
     }
     return false;
 }
+
+ScriptVariableNames ScriptVariableNames::s_instance;

@@ -380,3 +380,5 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
 }
 
 } // namespace GraphicsStructures
+
+unsigned int GraphicsStructures::ParticleRandomSeedRibbon;

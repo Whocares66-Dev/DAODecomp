@@ -9,6 +9,8 @@
 #include "Messages/Observer.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GUIScene::s_classInfo = {-1, 0};
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // The class info itself: the scenes' own class infos call it with no this set

@@ -40,7 +40,7 @@ namespace Renderer
 {
 namespace FrameBufferEffects
 {
-extern float s_viewportScaleX;
+float s_viewportScaleX = 1.0f;
 }
 } // namespace Renderer
 
@@ -48,7 +48,7 @@ namespace Renderer
 {
 namespace FrameBufferEffects
 {
-extern float s_viewportScaleY;
+float s_viewportScaleY = 1.0f;
 }
 } // namespace Renderer
 
@@ -56,7 +56,7 @@ namespace Renderer
 {
 namespace FrameBufferEffects
 {
-extern int s_mainWidth;
+int s_mainWidth;
 }
 } // namespace Renderer
 
@@ -64,11 +64,11 @@ namespace Renderer
 {
 namespace FrameBufferEffects
 {
-extern int s_mainHeight;
+int s_mainHeight;
 }
 } // namespace Renderer
 
-extern Renderer::RenderTargetOuter *g_mainRenderTarget;
+Renderer::RenderTargetOuter *g_mainRenderTarget;
 
 namespace Renderer
 {

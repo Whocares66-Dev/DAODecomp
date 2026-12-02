@@ -6,7 +6,7 @@
 #include "FMODFileHandle.h"
 
 extern FMOD::System *g_fmodSystem;
-extern float g_reverbDefaultFadeSeconds;
+float g_reverbDefaultFadeSeconds = 0.33f;
 
 namespace EclipsePrivate
 {

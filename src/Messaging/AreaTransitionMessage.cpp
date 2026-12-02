@@ -3,6 +3,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo AreaTransitionMessage::s_classInfo = {-1, 0};
+unsigned int AreaTransitionMessage::GetType::s_guard;
+
 // From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
 // FUNCTION: 0x00717D60
 AreaTransitionMessage::AreaTransitionMessage()

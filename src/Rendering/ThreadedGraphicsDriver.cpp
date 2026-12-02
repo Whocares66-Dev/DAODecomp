@@ -15,7 +15,7 @@ namespace Multithreading
 unsigned int GetCurrentThreadId();
 }
 
-extern Eclipse::IGraphicsInternal *g_graphics;
+Eclipse::IGraphicsInternal *g_graphics;
 
 // From
 // src/Rendering/0x00A21F10_Renderer_ThreadedGraphicsDriver_CreateSwapChain.cpp

@@ -35,11 +35,13 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 
+Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
-extern CClientOptions *g_ClientOptionsSaved;
-extern CClientOptions *g_ClientOptionsDefaults;
+CClientOptions *g_ClientOptionsSaved;
+CClientOptions *g_ClientOptionsDefaults;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -59,7 +61,7 @@ namespace Renderer
 void __cdecl SetMultisampleRequest(int level);
 }
 
-extern bool g_useVSync;
+bool g_useVSync;
 
 static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {
@@ -258,10 +260,12 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
         ECBase::ECString &name = v874[group][i];
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
         ECBase::ECString current = static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name)))->GetText();
+                                       reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name)))
+                                       ->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
         ECBase::ECString saved = static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name)))->GetText();
+                                     reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name)))
+                                     ->GetText();
         if (current != &saved)
         {
             ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
@@ -303,7 +307,8 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(tab));
         // This call uses the executable's shared slot-zero thunk out of line.
         ECBase::ECString current = static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name)))->GetText();
+                                       reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name)))
+                                       ->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(tab));
         ECBase::ECString saved = FindOptionMember(savedTab, savedTab->GetMemberId(name))->GetText();
         if (current != &saved)
@@ -410,14 +415,12 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
                                            const ECBase::ECString &name, const ECBase::ECString &savedName,
                                            SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
-    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))
-                ->FindMemberByName(savedName);
+    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))->FindMemberByName(savedName);
     current = FindTabOptionAt(tabs, tab, name);
 }
 // Keep both option texts alive until the end of the condition.
 #define OPTION_CHANGED(find, tab, key)                                                                                 \
-    (find(tab, key, key, saved, current),                                            \
-     IsDifferent(current->GetText(), saved->GetText()))
+    (find(tab, key, key, saved, current), IsDifferent(current->GetText(), saved->GetText()))
 #define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
 #define FIND_INIT(tab, name, savedName, saved, current)                                                                \
     FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
@@ -1119,3 +1122,6 @@ void CClientOptions::BuildResolutionChoices()
     }
     BuildRefreshRateChoices();
 }
+
+const wchar_t *CClientOptions::s_groupNames[6] = {L"GameOptions",  L"OnlineOptions", L"ControlOptions",
+                                                  L"AudioOptions", L"VideoOptions",  L"Movies"};

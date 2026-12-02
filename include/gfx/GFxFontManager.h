@@ -222,6 +222,7 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxSharedState *psharedState);
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxFontManagerStates *pstates);
     ~GFxFontManager();
+    void CleanCache(); // 0x0099ED50
 
     GFxFontHandle *CreateFontHandle(const char *pfontName, UInt matchFontFlags);
     GFxFontHandle *CreateFontHandle(const char *pfontName, UInt matchFontFlags,

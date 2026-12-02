@@ -77,6 +77,8 @@
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 
+Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 template <> inline __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy()

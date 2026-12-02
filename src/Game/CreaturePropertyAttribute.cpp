@@ -482,3 +482,4 @@ void CreatureProperty::WriteToSave(void *)
 {
 
 }
+int CreaturePropertyAttribute::s_saveTemplate;

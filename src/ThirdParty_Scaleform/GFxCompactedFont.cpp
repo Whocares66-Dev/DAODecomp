@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontCompactor.h"
+#include "gfx/GFxFontResource.h"
 
 static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte> &bytes, UInt pos, SInt &value)
 {
@@ -40,7 +41,7 @@ template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetAdvance(UInt gly
 {
     UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
     UInt next = pos + 1;
-    const GPodBVector<UByte, 12> &bytes = *pContainer;
+    const GPodBVector<UByte, 12> &bytes = *Decoder.Data;
     UInt high = bytes.valueAt(next);
     UInt low = bytes.valueAt(pos);
     return Float(UInt(SInt16((high << 8) | low)));
@@ -85,7 +86,7 @@ template <> SInt GFxCompactedFont<GPodVector<UByte> >::GetGlyphIndex(UInt16 code
         {
             SInt mid = (high + low) / 2;
             UInt pos = table + mid * 8;
-            UInt value = ((*pContainer)[pos + 1] << 8) | (*pContainer)[pos];
+            UInt value = ((*Decoder.Data)[pos + 1] << 8) | (*Decoder.Data)[pos];
             if (code == value)
                 return mid;
             if (code < value)
@@ -152,7 +153,7 @@ inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::Glyp
 // FUNCTION: 0x0095F220
 template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start)
 {
-    const GPodVector<UByte> &bytes = *pContainer;
+    const GPodVector<UByte> &bytes = *PathDecoder.Data;
     pos = start;
     SInt value;
     pos += ReadCompactSInt15(bytes, pos, value);
@@ -179,13 +180,6 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::GetBounds(GR
     bounds->Bottom = values[3];
 }
 
-template <>
-inline __declspec(noinline) GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::GlyphReader(
-    const GPodBVector<UByte, 12> *c)
-    : pContainer(c)
-{
-}
-
 // The same code as the contiguous reader's GetBounds (0x0095F310); the linker
 // keeps one copy.
 template <>
@@ -205,7 +199,7 @@ inline __declspec(noinline) void GFxCompactedFont<GPodBVector<UByte, 12> >::Glyp
 // FUNCTION: 0x00960960
 template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
 {
-    GlyphReader reader(pContainer);
+    GlyphReader reader(Decoder.Data);
     UInt pos = GlyphTableOffset + glyphIndex * 8;
     UInt start = Decoder.ReadUInt32fixlen(pos + 4);
     reader.ReadBounds(start);
@@ -215,7 +209,46 @@ template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphBounds(UInt 
         UInt low = pos + 2;
         UInt high = low + 1;
         reader.x1 = reader.y1 = reader.y2 = 0;
-        reader.x2 = ((*pContainer)[high] << 8) | (*pContainer)[low];
+        reader.x2 = ((*Decoder.Data)[high] << 8) | (*Decoder.Data)[low];
     }
     reader.GetBounds(prect);
+}
+
+// FUNCTION: 0x00960ED0
+GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFont(Container), GlyphCount(0)
+{
+}
+
+// FUNCTION: 0x009613D0
+template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos)
+{
+    if (Decoder.Data->size() < startPos + 15)
+        return 0;
+
+    UInt nameLen = 0;
+    while ((*Decoder.Data)[startPos + nameLen])
+        ++nameLen;
+    Name.allocate(nameLen + 1);
+    for (UInt i = 0; i < Name.size(); ++i)
+        Name[i] = (*Decoder.Data)[startPos + i];
+
+    UInt pos = startPos + Name.size();
+    Flags = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    NominalSize = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Descent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Leading = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    NumGlyphs = Decoder.ReadUInt32fixlen(pos);
+    pos += 4;
+    pos += Decoder.ReadUInt32fixlen(pos) + 4;
+    GlyphTableOffset = pos;
+    pos += NumGlyphs * 8;
+    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
+    KerningTablePos = pos;
+    return pos + NumKerningPairs * 6 - startPos;
 }

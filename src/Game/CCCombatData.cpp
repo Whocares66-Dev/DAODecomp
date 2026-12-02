@@ -215,3 +215,6 @@ CCCombatData::~CCCombatData()
 {
     impactEffects.DeleteAllVirtual(0);
 }
+
+int CCCombatData::s_weaponSetNone;
+int CCCombatData::s_weaponSetTW;

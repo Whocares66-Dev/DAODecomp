@@ -27,6 +27,8 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
 
+Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
+
 namespace SmartData
 {
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
@@ -64,7 +66,7 @@ static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECStrin
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_cameraFarClipDistance;
 extern float DAT_00AF7498;
-extern float g_minPitchDegrees;
+float g_minPitchDegrees = -90.0f;
 static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;

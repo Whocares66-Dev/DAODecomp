@@ -56,6 +56,12 @@
 #include <intrin.h>
 #include <xmmintrin.h>
 
+Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
+Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
+unsigned int PanCameraLeftMessage::GetType::s_guard;
+unsigned int PanCameraRightMessage::GetType::s_guard;
+
 extern Vector3 g_partyPickerMouseOverTint;
 extern LodManager g_lodManager;
 
@@ -506,7 +512,7 @@ bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void *msg)
 }
 
 extern CRules *g_rules;
-extern ECBase::ECString g_partyPickerName;
+ECBase::ECString g_partyPickerName(L"partypicker");
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

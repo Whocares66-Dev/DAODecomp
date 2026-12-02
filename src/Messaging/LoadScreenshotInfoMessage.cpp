@@ -1,6 +1,9 @@
 #include "LoadScreenshotInfoMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo = {-1, 0};
+unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
+
 // From src/Messaging/0x00620EB0_LoadScreenshotInfoMessage_Create.cpp
 // FUNCTION: 0x00620EB0
 void *LoadScreenshotInfoMessage::Create()

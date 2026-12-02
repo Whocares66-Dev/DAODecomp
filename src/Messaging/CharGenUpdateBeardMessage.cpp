@@ -1,6 +1,9 @@
 #include "CharGenUpdateBeardMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
+unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp

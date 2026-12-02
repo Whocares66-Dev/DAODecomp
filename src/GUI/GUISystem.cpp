@@ -15,6 +15,9 @@
 #include "VC8StringOperations.h"
 #include <vector>
 #include "GraphicsStructures/SelectionBox.h"
+
+Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
+
 #pragma warning(disable : 4716)
 
 namespace Messages
@@ -492,3 +495,5 @@ SmartData::SmartObject *GUI::GUISystem::Clone()
 {
     return new GUISystem(*this);
 }
+
+GUI::GUISystem *g_GUISystem;

@@ -426,13 +426,13 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
                     Vector4f offset;
                     ScaleTrailOffset(offset,
                                      *Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&bendDirection),
-                                                               &interpolated, Vector3::UnitZ()),
+                                                               &interpolated, (Vector3 *)&Vector3f::UnitZ()),
                                      bend);
                     Vector4f linearPoint;
                     const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].x, &base.x, fraction);
                     root.v = AddPositions(&offset, reinterpret_cast<const Vector4f *>(linearRoot));
                     Vector4f tipDirection;
-                    const Vector3 *axis = Vector3::UnitZ();
+                    const Vector3 *axis = (Vector3 *)&Vector3f::UnitZ();
                     float trailLength = length;
                     end.v = _mm_add_ps(ScaleXYZ(*Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&tipDirection),
                                                                           &interpolated, axis),

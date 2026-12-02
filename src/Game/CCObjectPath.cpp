@@ -48,7 +48,7 @@ struct MoverAccess
         w->pathfinder.moverSize = v;
     }
 };
-extern float g_requestPathStepScale;
+float g_requestPathStepScale = 1.0f;
 
 // FUNCTION: 0x0073EA80
 int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, const Math::Vector4f *overrideStart)

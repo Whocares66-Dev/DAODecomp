@@ -155,27 +155,6 @@ void __fastcall FUN_00964E90(Outer *);
 // Advances the current index, wrapping and marking entries when it reaches the
 // end.
 
-struct GASObject;
-struct GASObjectVTable
-{
-    void(__thiscall *AddRef)(GASObject *);
-};
-struct GASObject
-{
-    int unk0;
-    int unk4;
-    GASObjectVTable *unk8;
-};
-class MemberVisitor
-{
-  public:
-    virtual void Visit();
-    GASObject *unk4;
-    void *unk8;
-    MemberVisitor(void *, GASObject *);
-};
-// Initializes the visitor and retains its object when present.
-
 // Forwards a printf-style message (flags 0x10) to the log object returned by
 // slot 0x8c of the primary object.
 struct LogSink
@@ -456,16 +435,6 @@ void __fastcall FUN_00965D60(ObjectLayout *self)
             FUN_00964E90((Outer *)self);
         }
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00966DB0_FUN_00966DB0.cpp
-// FUNCTION: 0x00966DB0
-MemberVisitor::MemberVisitor(void *context, GASObject *object)
-{
-    if (object)
-        object->unk8->AddRef(object);
-    unk4 = object;
-    unk8 = context;
 }
 
 // From src/ThirdParty_Scaleform/0x00966FD0_FUN_00966FD0.cpp

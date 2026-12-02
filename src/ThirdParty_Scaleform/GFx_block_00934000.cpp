@@ -1,192 +1,34 @@
-#include "gfx/GArray.h"
-#include "gfx/GASUnknown_00934B50.h"
-#include "gfx/GMemory.h"
-#include "dao_vc8_intrin.h"
-#include <intrin.h>
-#include "GASFnCall.h"       // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 
-#pragma intrinsic(_ReadWriteBarrier)
+// The inline GAS_Invoke0 is called out of line; its copy is emitted here.
+// From src/ThirdParty_Scaleform/0x009351F0_FUN_009351F0.cpp
+// FUNCTION: 0x009351F0 GAS_Invoke0
+bool (*EmitInvoke0)(const GASValue &, GASValue *, GASObjectInterface *, GASEnvironment *) = &GAS_Invoke0;
 
-// Resizes a 12-byte element array and initializes new elements.
-
-// Drops this holder's reference to its target; the last drop calls the target's
-// FUN_009802B0. Stores -2 into the state word at +0.
-
-class RefTarget
-{
-  public:
-    char pad0[0xc];
-    int refCount;        // +0xc
-    void FUN_009802B0(); // called with the target as this (ecx)
-};
-
-class RefSub
-{
-  public:
-    void FUN_00980BF0(); // sub-object at +8 of RefHolder, passed as this
-};
-
-class RefHolder
-{
-  public:
-    int state;         // +0
-    RefTarget *target; // +4
-    RefSub sub;        // +8
-    void Release();
-};
-
-struct HNode
-{
-    int pad[4];
-    unsigned hash;
-};
-struct HEntry
-{
-    int next;
-    HNode *key;
-    int pad[4];
-};
-struct HTable
-{
-    int unk0;
-    unsigned mask;
-    HEntry entries[1];
-};
-
-struct HashSet
-{
-    HTable *table;
-    unsigned FindIndex(HNode *const *key, unsigned index);
-};
-
-// Looks up a key in a chained hash table; returns the entry index or -1.
-
-#pragma intrinsic(_ReadWriteBarrier)
-bool __cdecl FUN_00934040(GASValue *, GASValue *, void *, int *, int, unsigned, int);
-// Forwards a call with the stack's current argument count.
-
-struct Record
-{
-    unsigned value;
-    unsigned char flag0, flag1;
-    char pad6[2];
-    float first, second, third, fourth, fifth, sixth;
-};
-struct Destination
-{
-    char pad0[0x9f4];
-    unsigned value;
-    unsigned char flag0, flag1;
-    char pad9fa[2];
-    float first, second, third, fourth, fifth, sixth;
-    void Copy(const Record &src);
-};
-
-struct Node;
-struct NodeOps
-{
-    void(__fastcall *addRef)(Node *);
-    void(__fastcall *release)(Node *, int);
-};
-struct Node
-{
-    int unk0;
-    int unk4;
-    NodeOps *ops;
-};
-struct Elem
-{
-    Node *node;
-    char flag;
-    int value;
-
-    Elem() : node(0), value(0)
-    {
-        flag = 0;
-    }
-    ~Elem()
-    {
-        if (node)
-            node->ops->release(node, 0);
-    }
-    Elem &operator=(const Elem &s)
-    {
-        if (s.node)
-            s.node->ops->addRef(s.node);
-        if (node)
-            node->ops->release(node, 0);
-        node = s.node;
-        flag = s.flag;
-        value = s.value;
-        return *this;
-    }
-};
-
-// Copy-assigns an array of ref-counted elements.
-
-// Stand-in for the container at +0xb4: data pointer at +0, count at +4. Entries
-// are 12 bytes.
-
-// Stand-in owner; the list sits at +0xb4.
-class Owner
-{
-  public:
-    char pad0[0xb4];
-    GArrayDataBase<GASUnknown_00934B50> list;
-    void FUN_00936110(unsigned param1, int *param2);
-};
-
-struct Table
+// GASEnvironment::RecursionGuardHash's container::remove_alt<const void *>. Written on the real template
+// (`template void GASEnvironment::RecursionGuardHash::container::remove_alt<const void *>(const void *const &);`)
+// it compiles to the same bytes, but its entry copy (ghashset_entry's copy constructor) is folded into
+// 0x00933D70, which the address library names only Math::Vector4f's copy constructor; the local form below
+// keeps that name until the library records the fold.
+struct RecursionGuardTable
 {
     int count;
     unsigned mask;
     Math::VectorUA4f entries[1];
 };
-struct HashTable
+struct RecursionGuardSet
 {
-    Table *table;
+    RecursionGuardTable *table;
     void FUN_009364A0(const unsigned *key);
 };
-// Removes a key from the chained hash table.
-
-struct Buffer
-{
-    unsigned *data;
-    void FUN_00936340(int value);
-    void FUN_00936610();
-};
-
-// Allocates an initial buffer or adjusts its size based on its header counts.
-
-struct Item
-{
-    unsigned char type;
-    void FUN_00983360();
-};
-struct FUN_00936CD0_Class
-{
-    Item *current;
-    Item *end;
-    void FUN_00926290();
-    void FUN_00936CD0(unsigned count);
-};
-// Removes entries from the current stack.
-
-// From src/ThirdParty_Scaleform/0x009351F0_FUN_009351F0.cpp
-// FUNCTION: 0x009351F0
-void FUN_009351F0(void *a, void *b, void *c, int *p)
-{
-    unsigned count = ((p[2] - p[3]) >> 4) + (p[7] << 5) - 32;
-    _ReadWriteBarrier();
-    FUN_00934040((GASValue *)a, (GASValue *)b, c, p, 0, count + 1, 0);
-}
 
 // From src/ThirdParty_Scaleform/0x009364A0_FUN_009364A0.cpp
 // FUNCTION: 0x009364A0
-void HashTable::FUN_009364A0(const unsigned *key)
+void RecursionGuardSet::FUN_009364A0(const unsigned *key)
 {
-    Table *t = table;
+    RecursionGuardTable *t = table;
     if (!t)
         return;
     unsigned mask = t->mask;
@@ -226,17 +68,5 @@ void HashTable::FUN_009364A0(const unsigned *key)
 }
 
 // From src/ThirdParty_Scaleform/0x00936610_FUN_00936610.cpp
-// FUNCTION: 0x00936610
-void Buffer::FUN_00936610()
-{
-    unsigned *p = data;
-    if (p == 0)
-    {
-        FUN_00936340(8);
-        return;
-    }
-    if (p[0] * 5U > p[1] * 4U + 4U)
-    {
-        FUN_00936340(((volatile unsigned *)p)[1] * 2 + 2);
-    }
-}
+// FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
+template void GASStringHash<GASFunctionRef>::container::check_expand();

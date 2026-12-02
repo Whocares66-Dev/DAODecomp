@@ -2,6 +2,9 @@
 #include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToQuestMessage::GetType::s_guard;
+
 // From src/GUI/0x006058C0_GUI_GoToQuestMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x006058C0
 GUI::GoToQuestMessage::GoToQuestMessage()

@@ -1,6 +1,9 @@
 #include "GUI/HideCharGenGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::HideCharGenGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::HideCharGenGUIMessage::GetType::s_guard;
+
 void *operator new(unsigned int size);
 
 // From src/GUI/0x00607280_GUI_HideCharGenGUIMessage_Create.cpp

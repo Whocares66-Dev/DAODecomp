@@ -1,6 +1,9 @@
 #include "CommitOptionsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
+unsigned int CommitOptionsMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00413E50_CommitOptionsMessage_GetType.cpp

@@ -158,6 +158,7 @@ class GASNumberCtorFunction : public GASCFunctionObject
 {
   public:
     GASNumberCtorFunction(GASStringContext *psc);
+    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B3880
 
     virtual GASObject *CreateNewObject(GASStringContext *) const
     {

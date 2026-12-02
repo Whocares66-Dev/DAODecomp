@@ -131,3 +131,8 @@ D3DDriver::D3DVertexDeclaration::~D3DVertexDeclaration()
     d3dDeclaration->Release();
     ::operator delete(elements);
 }
+
+const unsigned int D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration::s_elementTypeToD3D[18] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+const unsigned int D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration::s_elementUsageToD3D[14] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};

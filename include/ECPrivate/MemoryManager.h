@@ -74,6 +74,10 @@ class StringPool : public Pool
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
+    virtual float GetFragmentation() // fld1; ret: 0x0083A430
+    {
+        return 1.0f;
+    }
     int smallStringMaxBytes;
     int largeStringMaxBytes;
     int smallStringFreeListIndex;

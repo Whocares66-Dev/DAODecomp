@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo EnableKeyRemappingMessage::s_classInfo = {-1, 0};
+unsigned int EnableKeyRemappingMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From

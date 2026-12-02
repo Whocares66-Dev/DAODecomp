@@ -310,13 +310,7 @@ class GASObjectInterface
                      GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
     }
 
-    GASFunctionRef Get_constructor(GASStringContext *scArg)
-    {
-        GASValue valVar;
-        if (GetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_constructor), &valVar))
-            return valVar.ToFunction();
-        return 0;
-    }
+    GASFunctionRef Get_constructor(GASStringContext *scArg); // 0x00931810
 
     virtual bool IsSuper() const
     {
@@ -434,7 +428,10 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
 
     virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype,
                             bool inclInterfaces = true) const;                        // 0x0099B640
-    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const; // 0x00920690
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const // 0x00920690
+    {
+        return this == rototypeArg;
+    }
 
     virtual bool Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
                        const GASValue &userData);                       // 0x0099DC90
@@ -495,6 +492,8 @@ class GASFunctionObject : public GASObject
 
 class GASCFunctionObject : public GASFunctionObject
 {
+    friend class GASFunctionRefBase;
+
   protected:
     GASCFunctionPtr pFunction;
 

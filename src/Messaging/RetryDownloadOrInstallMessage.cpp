@@ -1,6 +1,9 @@
 #include "RetryDownloadOrInstallMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RetryDownloadOrInstallMessage::s_classInfo = {-1, 0};
+unsigned int RetryDownloadOrInstallMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B2750_RetryDownloadOrInstallMessage_GetType.cpp
 // FUNCTION: 0x004B2750
 void *RetryDownloadOrInstallMessage::GetType()

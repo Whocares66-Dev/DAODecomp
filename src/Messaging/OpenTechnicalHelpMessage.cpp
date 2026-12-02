@@ -1,6 +1,9 @@
 #include "OpenTechnicalHelpMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo OpenTechnicalHelpMessage::s_classInfo = {-1, 0};
+unsigned int OpenTechnicalHelpMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B2540_OpenTechnicalHelpMessage_GetType.cpp
 // FUNCTION: 0x004B2540
 void *OpenTechnicalHelpMessage::GetType()

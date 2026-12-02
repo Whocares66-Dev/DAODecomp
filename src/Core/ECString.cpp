@@ -757,3 +757,5 @@ void ECBase::ECString::Split(void *delims, void *out)
     }
 }
 #pragma inline_depth(8)
+
+wchar_t ECBase::ECString::s_emptyChars[2];

@@ -1,6 +1,9 @@
 #include "GUI/DialogBoxClosedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::DialogBoxClosedMessage::s_classInfo = {-1, 0};
+unsigned int GUI::DialogBoxClosedMessage::GetType::s_guard;
+
 // From src/GUI/0x004B24A0_GUI_DialogBoxClosedMessage_GetType.cpp
 // FUNCTION: 0x004B24A0
 void *GUI::DialogBoxClosedMessage::GetType()

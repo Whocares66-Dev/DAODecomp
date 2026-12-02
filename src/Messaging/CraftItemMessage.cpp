@@ -2,6 +2,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
+unsigned int CraftItemMessage::GetType::s_guard;
+
 // From src/Messaging/0x00725B90_CraftItemMessage_Create.cpp
 // FUNCTION: 0x00725B90
 void *CraftItemMessage::Create()

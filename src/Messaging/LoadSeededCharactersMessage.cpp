@@ -1,6 +1,9 @@
 #include "LoadSeededCharactersMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
+unsigned int LoadSeededCharactersMessage::GetType::s_guard;
+
 // From src/Messaging/0x007FBC10_LoadSeededCharactersMessage_Create.cpp
 // FUNCTION: 0x007FBC10
 void *LoadSeededCharactersMessage::Create()

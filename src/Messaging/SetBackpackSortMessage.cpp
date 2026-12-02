@@ -1,6 +1,9 @@
 #include "SetBackpackSortMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetBackpackSortMessage::s_classInfo = {-1, 0};
+unsigned int SetBackpackSortMessage::GetType::s_guard;
+
 // From src/Messaging/0x00730950_SetBackpackSortMessage_Create.cpp
 // FUNCTION: 0x00730950
 void *SetBackpackSortMessage::Create()

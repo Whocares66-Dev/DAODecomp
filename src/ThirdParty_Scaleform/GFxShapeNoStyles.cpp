@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShapeNoStyles.h"
+#include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GMath2D.h"
 #include <string.h>
 
@@ -190,4 +191,10 @@ const UByte *GFxShapeNoStyles::vf16() const
 // shape base.
 GFxShapeNoStyles::~GFxShapeNoStyles()
 {
+}
+
+// FUNCTION: 0x00948CA0
+GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
+{
+    return new GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>(this);
 }

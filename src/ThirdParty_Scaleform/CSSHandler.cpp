@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "CSSHandler.h"
 
 void __cdecl operator delete(void *);
@@ -17,3 +18,12 @@ template <> CSSHandler<wchar_t> *CSSHandler<wchar_t>::DeletingDestructor(unsigne
 template class CSSHandler<char>;
 
 // FUNCTION: 0x009A9170 CSSHandler<char>::`scalar deleting destructor'
+
+// Both encodings share this body (vftables 0x00B507E0 / 0x00B507F4, slot 2): a
+// finished rule empties the formats collected for its selectors.
+// FUNCTION: 0x009AB890
+template <> void TextStyleParserHandler<char>::OnEndRule(GArrayDataBase<GFxTextFormat *> *formats)
+{
+    formats->Size = 0;
+    formats->Reserve(0);
+}

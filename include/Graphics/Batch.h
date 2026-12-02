@@ -13,7 +13,10 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
     virtual unsigned int GetFlags();                    // slot 1, 0x10 selects queued range draws
     virtual void SetElementCount(unsigned count);       /* new slot 2, not yet matched, named after
                                                            D3DDriver::D3DBatch::SetElementCount */
-    virtual int GetPrimitiveCount();                    // slot 3
+    virtual int GetPrimitiveCount() // slot 3: Stub::ReturnZero 0x004137B0
+    {
+        return 0;
+    }
     virtual void SetFirstVertex(unsigned v);            /* new slot 4, not yet matched, named after
                                                            D3DDriver::D3DBatch::SetFirstVertex */
     virtual int GetParam();                             /* new slot 5, not yet matched, named after

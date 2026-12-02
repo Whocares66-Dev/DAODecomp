@@ -21,3 +21,12 @@ void GFxFontManager::RemoveFontHandle(GFxFontHandle *phandle)
     if (phandle != pEmptyFont)
         CreatedFonts.remove(phandle);
 }
+
+// Detaches every created handle from this manager and forgets them.
+// FUNCTION: 0x0099ED50
+void GFxFontManager::CleanCache()
+{
+    for (FontSet::iterator it = CreatedFonts.begin(); it != CreatedFonts.end(); ++it)
+        it->pNode->pFontManager = 0;
+    CreatedFonts.clear();
+}

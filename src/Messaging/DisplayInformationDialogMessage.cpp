@@ -1,6 +1,9 @@
 #include "DisplayInformationDialogMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DisplayInformationDialogMessage::s_classInfo = {-1, 0};
+unsigned int DisplayInformationDialogMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B2700_DisplayInformationDialogMessage_GetType.cpp
 // FUNCTION: 0x004B2700
 void *DisplayInformationDialogMessage::GetType()

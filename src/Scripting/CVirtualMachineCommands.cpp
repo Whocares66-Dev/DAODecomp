@@ -37,7 +37,7 @@ template <class Handler> static __forceinline void *HandlerAddress(Handler handl
 
 typedef int(__thiscall *ReceiveTcpSocketFn)(CNetLayer *, int *, void *, void *);
 
-extern CTlkTable *g_tlkTable;
+CTlkTable *g_tlkTable;
 
 extern unsigned char DAT_00AF1110;
 

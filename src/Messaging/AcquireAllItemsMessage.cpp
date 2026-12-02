@@ -1,6 +1,9 @@
 #include "AcquireAllItemsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AcquireAllItemsMessage::s_classInfo = {-1, 0};
+unsigned int AcquireAllItemsMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00773720_AcquireAllItemsMessage_GetType.cpp

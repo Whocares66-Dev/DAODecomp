@@ -16,7 +16,7 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include <string.h>
 #include <wchar.h>
 
-extern int g_meshChunkTemplate;
+int g_meshChunkTemplate;
 
 template <> std::vector<void *>::vector(size_type count);
 template <> std::vector<void *>::iterator std::vector<void *>::begin();
@@ -28,8 +28,8 @@ template <> __forceinline ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::
 }
 template <> void *ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::At(unsigned int index);
 
-extern int g_meshVertexDeclaratorTemplate;
-extern int g_meshChunkBoundsTemplate;
+int g_meshVertexDeclaratorTemplate;
+int g_meshChunkBoundsTemplate;
 extern int g_meshChunkTemplate;
 
 static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)

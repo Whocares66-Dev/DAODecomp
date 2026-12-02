@@ -156,11 +156,11 @@ void ObjectNodeMeshBlueprint::CollectMaterialNames(std::vector<std::wstring> *na
 
 // The executable constructs these five ECStrings in CRT startup routines
 // (0x00ACFAA0..0x00ACFB20).
-extern ECBase::ECString s_diffuseName;
-extern ECBase::ECString s_normalMapName;
-extern ECBase::ECString s_specularMaskName;
-extern ECBase::ECString s_tintMaskName;
-extern ECBase::ECString s_heraldryMapName;
+ECBase::ECString s_diffuseName(L"mml_tDiffuse");
+ECBase::ECString s_normalMapName(L"mml_tNormalMap");
+ECBase::ECString s_specularMaskName(L"mml_tSpecularMask");
+ECBase::ECString s_tintMaskName(L"mml_tTintMask");
+ECBase::ECString s_heraldryMapName(L"mml_tHeraldryMap");
 
 static __forceinline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
 {

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShape.h"
 #include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFile.h"
 #include "gfx/GFxLog.h"
@@ -840,23 +841,8 @@ GFxConstShapeNoStyles::~GFxConstShapeNoStyles()
 {
 }
 
-// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void GFxShapeBase::vf02_00455850(GRect<float> const *)
+// FUNCTION: 0x0094A1E0
+GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
 {
-
-}
-
-void * GFxShapeBase::vf09_004137B0()
-{
-    return 0;
-}
-
-void GFxShapeBase::vf14_00455850(float)
-{
-
-}
-
-unsigned int GFxConstShapeNoStyles::vf17() const
-{
-    return 0;
+    return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
 }

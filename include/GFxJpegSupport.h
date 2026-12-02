@@ -9,7 +9,17 @@ class GFile;
 class GImage;
 class GJPEGInput;
 
-class GFxJpegSupport : public GFxState
+// Abstract in the game (RTTI .?AVGFxJpegSupportBase@@ between GFxState and
+// GFxJpegSupport): its constructor, inline in every user, stores no vftable.
+class __declspec(novtable) GFxJpegSupportBase : public GFxState
+{
+  public:
+    GFxJpegSupportBase() : GFxState(State_JpegSupport)
+    {
+    }
+};
+
+class GFxJpegSupport : public GFxJpegSupportBase
 {
   public:
     virtual GJPEGInput *CreateSwfJpeg2HeaderOnly(GFile *pin); // 0x0090CB10

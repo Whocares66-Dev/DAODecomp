@@ -457,3 +457,5 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
     ::Renderer::ShadowMaps::ResolveCasterVisibility(this);
     return true;
 }
+
+float Renderer::ShadowMaps::Partition::s_boundsSmoothing = 0.35f;

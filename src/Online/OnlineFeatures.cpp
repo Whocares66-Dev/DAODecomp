@@ -71,7 +71,9 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern AddInsManager g_addInsManager;
 extern ECBase::ECString g_emptyString;
-extern const char *g_localeCodes[];
+const char *g_localeCodes[24] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
+                                 "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
+                                 "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th", "fpla"};
 extern int DAT_00AF0440;
 extern int DAT_00AF0454;
 
@@ -4703,6 +4705,8 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "Fesl/Debug.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParameters.h"
+
+Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 
 using ECBase::ECString;
 

@@ -1,6 +1,7 @@
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "Combat.h"
+#include "Math/Vector3f.h"
 #include "CCCreature.h"
 #include "CCArea.h"
 #include "CCPlaceable.h"
@@ -11,8 +12,8 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 {
     // The forward vector goes in the storage reserved for the normalized side vector.
     Vector3::Normalized(&fwd, &dir);
-    Vector3 *(*const unitZ)() = &Vector3::UnitZ; // called out of line here, as in CProjectileCollision
-    float *u = &unitZ()->x;
+    const Vector3f &(*const unitZ)() = &Vector3f::UnitZ; // called out of line here, as in CProjectileCollision
+    const float *u = &unitZ().x;
     dir.x = fwd.y * u[2] - fwd.z * u[1];
     dir.y = fwd.z * u[0] - fwd.x * u[2];
     dir.z = fwd.x * u[1] - fwd.y * u[0];

@@ -95,7 +95,7 @@ template <> bool std::vector<ECBase::ECString>::empty() const;
 
 void ReplaceDesignerTags(ECBase::ECString *text);
 
-extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
+ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
 
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)

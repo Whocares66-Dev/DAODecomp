@@ -10,6 +10,7 @@
 class GFxShapeBase;
 class GFxShapeNoStyles;
 class GFxConstShapeNoStyles;
+template <class ShapeDef, class PathData> class GFxVirtualPathIterator;
 
 class GCompoundShape;
 class GFxMeshSet;
@@ -240,6 +241,7 @@ class GFxPathData
     {
         friend class EdgesIterator;
         friend class GFxShapeCharacterDef;
+        friend class GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>;
         friend class GFxShapeNoStyles;
 
         const GFxShapeNoStyles *pShapeDef;
@@ -355,6 +357,7 @@ class GFxSwfPathData
     {
         friend class GFxShapeCharacterDef;
         friend class GFxConstShapeNoStyles;
+        friend class GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>;
         friend class EdgesIterator;
 
         const GFxConstShapeNoStyles *pShapeDef; // +0x00

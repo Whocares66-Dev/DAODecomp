@@ -31,7 +31,7 @@ EclipsePrivate::CategoryData *&std::map<ECBase::ECString, EclipsePrivate::Catego
     const ECBase::ECString &key);
 
 extern FMOD::System *g_fmodSystem;
-extern FMOD::EventSystem *g_fmodEventSystem;
+FMOD::EventSystem *g_fmodEventSystem;
 extern bool g_fmodUp;
 extern unsigned char DAT_00AF0460;
 extern unsigned int DAT_00AF0444;
@@ -45,8 +45,8 @@ void __fastcall ReverbChannelGroup_UpdateFade(EclipsePrivate::ReverbChannelGroup
 
 namespace EclipsePrivate
 {
-extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
-extern ReverbChannelGroup *g_nullReverbChannelGroup;
+ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups(0);
+ReverbChannelGroup *g_nullReverbChannelGroup;
 
 static __forceinline ReverbChannelGroup *&ReverbGroupAt(unsigned index)
 {
@@ -921,3 +921,5 @@ void EclipsePrivate::CContentRenderer::Update(float)
 {
 
 }
+unsigned long EclipsePrivate::CContentRenderer_FMOD::s_initThreadId;
+

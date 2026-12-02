@@ -1,6 +1,9 @@
 #include "TestMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo TestMessage::s_classInfo = {-1, 0};
+unsigned int TestMessage::GetType::s_guard;
+
 // From src/Messaging/0x0072A2C0_TestMessage_Create.cpp
 // FUNCTION: 0x0072A2C0
 void *TestMessage::Create()

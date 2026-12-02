@@ -1300,3 +1300,6 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     return true;
 }
 } // namespace D3DDriver
+
+unsigned int g_multisampleLimit;
+unsigned int g_multisampleRequest;

@@ -24,9 +24,9 @@
 
 class GASTextFormatObject;
 
-class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
+// A struct in the exe (RTTI .?AUCSSTextFormatLoader@@).
+struct CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
 {
-  public:
     GASEnvironment *pEnv;
     GASTextFormatObject *pTextFormatObj;
 
@@ -38,10 +38,10 @@ class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
                        UByte flags); // 0x009AD710
 };
 
-// Prints an object's members as CSS declarations (vftable 0x00B509D4).
-class CSSStringBuilder : public GASObjectInterface::MemberVisitor
+// Prints an object's members as CSS declarations (vftable 0x00B509D4; a struct in
+// the exe, RTTI .?AUCSSStringBuilder@@).
+struct CSSStringBuilder : public GASObjectInterface::MemberVisitor
 {
-  public:
     GASEnvironment *pEnv;
     GFxString *pDest;
 
@@ -122,6 +122,8 @@ class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironme
   public:
     GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype,
                        const GASFunctionRef &constructor); // 0x009AE500
+
+    static void GlobalCtor(const GASFnCall &fn); // 0x009AE1D0
 
     // Natives from the table at 0x00B508E0 (ActionScript names in the library):
     static void clear(const GASFnCall &fn);         // 0x009AC310

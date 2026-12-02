@@ -1,6 +1,9 @@
 #include "CancelTOSMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CancelTOSMessage::s_classInfo = {-1, 0};
+unsigned int CancelTOSMessage::GetType::s_guard;
+
 // From src/Messaging/0x00619960_CancelTOSMessage_Create.cpp
 // FUNCTION: 0x00619960
 void *CancelTOSMessage::Create()

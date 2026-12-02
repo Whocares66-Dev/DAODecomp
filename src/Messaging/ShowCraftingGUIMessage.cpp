@@ -1,6 +1,9 @@
 #include "ShowCraftingGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
+unsigned int ShowCraftingGUIMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp

@@ -13,7 +13,7 @@ unsigned int GetCurrentThreadId();
 } // namespace Multithreading
 extern CClientExoApp *g_clientExoApp;
 extern ProjectileCache g_projectileCache;
-extern unsigned int g_graphicsThreadId;
+unsigned int g_graphicsThreadId;
 
 // The exe calls these list and vector members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;

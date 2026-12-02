@@ -1,6 +1,9 @@
 #include "SetGameModeMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
+unsigned int SetGameModeMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00771540_SetGameModeMessage_GetType.cpp

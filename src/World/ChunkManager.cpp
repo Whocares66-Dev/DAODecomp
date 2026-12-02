@@ -990,7 +990,7 @@ namespace AreaLayout
 {
 namespace Update
 {
-extern bool s_treeUpdateEnabled;
+bool s_treeUpdateEnabled = true;
 }
 } // namespace AreaLayout
 

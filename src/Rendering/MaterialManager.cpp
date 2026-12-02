@@ -260,3 +260,5 @@ void Graphics::MaterialManager::LoadStandardMaterials()
         }
     } while (!done);
 }
+
+ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");

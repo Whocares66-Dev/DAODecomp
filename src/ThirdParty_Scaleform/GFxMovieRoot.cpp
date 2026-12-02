@@ -133,6 +133,27 @@ void GFxMovieRoot::SetViewAlignment(AlignType alignment)
     SetViewport(Viewport);
 }
 
+// Finds the character at pathToObject and makes it call callback(userPtr) when it is displayed.
+// From src/ThirdParty_Scaleform/0x0094D680_FUN_0094D680.cpp
+// FUNCTION: 0x0094D680
+bool GFxMovieRoot::AttachDisplayCallback(const char *pathToObject, void (*callback)(void *userPtr), void *userPtr)
+{
+    if (!pLevel0Movie)
+        return false;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    GASValue val;
+    if (penv->GetVariable(penv->CreateString(pathToObject), &val))
+    {
+        GFxASCharacter *pchar = val.ToASCharacter(penv);
+        if (pchar)
+        {
+            pchar->SetDisplayCallback(callback, userPtr);
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x0094D750
 UInt GFxMovieRoot::GetCurrentFrame() const
 {

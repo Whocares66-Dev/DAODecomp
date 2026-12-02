@@ -99,7 +99,7 @@ void GFxASCharacter::DoDisplayCallback()
 // FUNCTION: 0x0091FD90 GFxASCharacter::GetMemberRaw
 
 // FUNCTION: 0x0091FDD0
-bool GFxASCharacter::vfA0()
+UInt8 GFxASCharacter::vfA0()
 {
     return unk8E;
 }
@@ -608,6 +608,32 @@ bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASV
         return true;
     }
     return false;
+}
+
+// Calls the character's onSetFocus / onKillFocus handler with the other character (or null).
+// From src/ThirdParty_Scaleform/0x0097E910_FUN_0097E910.cpp
+// FUNCTION: 0x0097E910
+void GFxASCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType)
+{
+    GASValue handler;
+    GASEnvironment *penv = GetASEnvironment();
+    if (!penv)
+        return;
+    GASString name = penv->GetBuiltin(event == SetFocus ? GASBuiltin_onSetFocus : GASBuiltin_onKillFocus);
+    if (GetMemberRaw(penv->GetSC(), name, &handler))
+    {
+        GASFunctionRef func = handler.ToFunction(NULL);
+        if (!func.IsNull())
+        {
+            if (oldOrNewFocusCh)
+                penv->Push(GASValue(oldOrNewFocusCh));
+            else
+                penv->Push(GASValue::NULLTYPE);
+            GASValue result;
+            func.Invoke(GASFnCall(&result, GASValue(this), penv, 1, penv->GetTopIndex()));
+            penv->Drop1();
+        }
+    }
 }
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> EventHandlersHash;

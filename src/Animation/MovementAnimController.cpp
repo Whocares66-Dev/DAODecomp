@@ -5,7 +5,7 @@ namespace std
 template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 } // namespace std
 
-extern double g_minTurnAngleDegrees;
+double g_minTurnAngleDegrees = 0.999999f;
 
 __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
                                                   const float &s_straightStartMaxDegrees,
@@ -1431,3 +1431,19 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     return handled;
 }
+
+ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
+ECBase::ECString MovementAnimController::s_paramTransition(L"Transition");
+ECBase::ECString MovementAnimController::s_paramRun(L"Run");
+ECBase::ECString MovementAnimController::s_paramWalk(L"Walk");
+ECBase::ECString MovementAnimController::s_paramWalkBackward(L"WalkBackward");
+ECBase::ECString MovementAnimController::s_paramWalkForward(L"WalkForward");
+ECBase::ECString MovementAnimController::s_nameWalkForward(L"walkf");
+ECBase::ECString MovementAnimController::s_nameWalkForwardLeft(L"walkfl");
+ECBase::ECString MovementAnimController::s_nameWalkForwardRight(L"walkfr");
+ECBase::ECString MovementAnimController::s_nameWalkBackward(L"walkb");
+ECBase::ECString MovementAnimController::s_nameWalkBackwardLeft(L"walkbl");
+ECBase::ECString MovementAnimController::s_nameWalkBackwardRight(L"walkbr");
+ECBase::ECString MovementAnimController::s_nameRunForward(L"runf");
+ECBase::ECString MovementAnimController::s_nameRunLeanLeft(L"runleanl");
+ECBase::ECString MovementAnimController::s_nameRunLeanRight(L"runleanr");

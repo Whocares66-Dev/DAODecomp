@@ -408,8 +408,8 @@ Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
     return out;
 }
 
-// FUNCTION: 0x0057C4F0 Vector3::UnitZ
-extern __declspec(selectany) Vector3 *(*const g_vector3UnitZEntry)() = &Vector3::UnitZ;
+// FUNCTION: 0x0057C4F0 Vector3f::UnitZ
+extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
 
 // From src/Core/0x005B0DB0_Vector3_Lerp.cpp
 // FUNCTION: 0x005B0DB0

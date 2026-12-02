@@ -1,6 +1,9 @@
 #include "SavePresetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SavePresetMessage::s_classInfo = {-1, 0};
+unsigned int SavePresetMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007AC160_SavePresetMessage_GetType.cpp

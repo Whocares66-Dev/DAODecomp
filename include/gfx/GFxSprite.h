@@ -435,8 +435,9 @@ class GFxSprite : public GFxASCharacter
     {
         return GetMember(envArg, NULL, nameArg, valArg);
     }
-    virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
+    virtual bool DeleteMember(GASStringContext *psc, const GASString &name); // 0x00965400
     virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags = 0) const;
+    virtual void vf9C(UInt8 flag); // 0x00966BA0 (GFxCharacter slot 39)
     virtual ObjectType GetObjectType() const
     {
         return Object_Sprite;

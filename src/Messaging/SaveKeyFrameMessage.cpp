@@ -1,6 +1,9 @@
 #include "SaveKeyFrameMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SaveKeyFrameMessage::s_classInfo = {-1, 0};
+unsigned int SaveKeyFrameMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00773290_SaveKeyFrameMessage_GetType.cpp

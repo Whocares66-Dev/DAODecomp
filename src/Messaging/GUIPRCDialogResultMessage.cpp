@@ -1,6 +1,9 @@
 #include "GUIPRCDialogResultMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
+unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
+
 // From src/Messaging/0x00722D50_GUIPRCDialogResultMessage_Create.cpp
 // FUNCTION: 0x00722D50
 void *GUIPRCDialogResultMessage::Create()

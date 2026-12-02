@@ -159,3 +159,5 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, void *vertices, v
         usedLines += lineCount;
     }
 }
+
+Physics::DebugLineBatch *Physics::DebugLineBatch::s_instance;

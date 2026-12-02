@@ -41,6 +41,8 @@ template <class Char> class GFxTextStyleParserHandler
                                        const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009A9A70
     static void __stdcall FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
                                        const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009A9D20
+    static void __stdcall FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
+                                       const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009A9E10
     static void __stdcall FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
                                        const GTL::garray<GFxCSSValue<Char> > &tokens); // 0x009A9FD0
     static void __stdcall ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,

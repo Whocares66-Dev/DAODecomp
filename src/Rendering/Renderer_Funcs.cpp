@@ -125,7 +125,7 @@ extern float g_sceneFocalPlane;
 
 namespace Renderer
 {
-extern float g_effectDeltaTime;
+float g_effectDeltaTime;
 void CacheFrameParameters();
 } // namespace Renderer
 
@@ -147,11 +147,11 @@ namespace Graphics
 {
 void *__cdecl GetCurrentDriver();
 }
-extern Multithreading::Mutex g_renderTargetMutex;
+Multithreading::Mutex g_renderTargetMutex(1, 0);
 
 namespace Renderer
 {
-extern FixedArray<unsigned int> s_boundTargets; // 0x00C1E8D0: the target bound in each of the 5 slots
+FixedArray<unsigned int> s_boundTargets(0); // 0x00C1E8D0: the target bound in each of the 5 slots
 void SetRenderTarget(void *view, unsigned int slot);
 
 static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
@@ -546,7 +546,7 @@ void Renderer::Renderer::SetClearColor(const ClearColor &rgba)
 }
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
-extern unsigned char g_depthPassColorWrite;
+unsigned char g_depthPassColorWrite = 1;
 
 namespace Renderer
 {

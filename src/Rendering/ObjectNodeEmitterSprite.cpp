@@ -35,7 +35,7 @@ unsigned int GetVertexElementTypeSize(int type);
 
 namespace GraphicsStructures
 {
-extern unsigned ParticleRandomSeedSpawn;
+unsigned ParticleRandomSeedSpawn;
 }
 
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
@@ -626,7 +626,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
             steps = 1;
         }
         Vector3f forward(*Vector3::UnitY());
-        Vector3f cameraUp(*Vector3::UnitZ());
+        Vector3f cameraUp(Vector3f::UnitZ());
         Vector3f cameraRight(*Vector3::UnitX());
         Vector3f position;
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
@@ -899,3 +899,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
     }
 }
+
+const float g_particleSubstepSeconds = 0.0666f;
+const double g_particleSubstepDivisor = 0.0666f;

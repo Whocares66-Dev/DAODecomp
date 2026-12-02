@@ -1,6 +1,9 @@
 #include "SetOfferSeenMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetOfferSeenMessage::s_classInfo = {-1, 0};
+unsigned int SetOfferSeenMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B27A0_SetOfferSeenMessage_GetType.cpp
 // FUNCTION: 0x004B27A0
 void *SetOfferSeenMessage::GetType()

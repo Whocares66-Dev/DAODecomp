@@ -35,8 +35,6 @@ void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCha
 
 extern const UInt16 DAT_00B4F58C[];
 
-GFxTextAllocator *__fastcall FUN_00956180(GFxMovieRoot *root);
-
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
     GFxMovieRoot *root = ch->GetMovieRoot();
@@ -706,7 +704,7 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
     GASAsBroadcaster::InitializeInstance(parent->GetASEnvironment()->GetSC(), this);
     GASAsBroadcaster::AddListener(parent->GetASEnvironment(), this, this);
 
-    GPtr<GFxTextAllocator> ptextAlloc = FUN_00956180(parent->GetMovieRoot());
+    GPtr<GFxTextAllocator> ptextAlloc = parent->GetMovieRoot()->GetTextAllocator();
     pDocument = *new GFxTextDocView(ptextAlloc, parent->GetFontManager(), GetLog());
     pDocument->SetDocumentListener(&TextDocListener);
     pDocument->GetStyledText()->SetNewLine0D();

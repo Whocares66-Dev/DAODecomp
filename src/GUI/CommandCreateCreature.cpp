@@ -15,7 +15,7 @@
 
 extern LodManager g_lodManager;
 extern CClientExoApp *g_clientExoApp;
-extern int g_paperCreatureTag;
+int g_paperCreatureTag;
 
 namespace GraphicsStructures
 {

@@ -47,6 +47,8 @@
 #include "GUI/InvokeCallbackMessage.h"
 #include "Gff4/FieldIds.h"
 
+Messages::ClassInfo Store::s_classInfo = {-1, 0};
+
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 

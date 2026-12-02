@@ -1,6 +1,9 @@
 #include "GUI/TestSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::TestSoundSetMessage::s_classInfo = {-1, 0};
+unsigned int GUI::TestSoundSetMessage::GetType::s_guard;
+
 // From src/GUI/0x00607DA0_GUI_TestSoundSetMessage_CreateDefault.cpp
 // FUNCTION: 0x00607DA0
 void *GUI::TestSoundSetMessage::Create()

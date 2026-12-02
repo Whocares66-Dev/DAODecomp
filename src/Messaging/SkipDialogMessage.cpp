@@ -1,6 +1,9 @@
 #include "SkipDialogMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SkipDialogMessage::s_classInfo = {-1, 0};
+unsigned int SkipDialogMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp

@@ -1,6 +1,9 @@
 #include "InventoryClosedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo InventoryClosedMessage::s_classInfo = {-1, 0};
+unsigned int InventoryClosedMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp

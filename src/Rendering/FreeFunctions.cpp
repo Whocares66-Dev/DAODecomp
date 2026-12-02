@@ -27,13 +27,13 @@ void *__cdecl GetViewState();
 } // namespace Renderer
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern bool g_lowEndHardwareMode;
-extern int g_graphicsDetailLevel;
-extern float g_emitterLodDistance0;
-extern float g_emitterLodDistance1;
-extern float g_emitterLodDistance2;
-extern float g_treeLodFactor;
-extern float g_creatureShowDistance;
+bool g_lowEndHardwareMode;
+int g_graphicsDetailLevel = 2;
+float g_emitterLodDistance0 = 2000.0f;
+float g_emitterLodDistance1 = 80.0f;
+float g_emitterLodDistance2 = 30.0f;
+float g_treeLodFactor = 1.0f;
+float g_creatureShowDistance = 60.0f;
 
 // FUNCTION: 0x00458EB0
 void SetGraphicsDetailLevel(int level)
@@ -158,7 +158,7 @@ float __cdecl RandomSignedUnitFloat(void)
 // From src/Rendering/0x00586770_RandomFloatInRange.cpp
 namespace GraphicsStructures
 {
-extern unsigned int ClothWindRandomSeed;
+unsigned int ClothWindRandomSeed;
 }
 
 // FUNCTION: 0x00586770

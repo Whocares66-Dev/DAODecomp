@@ -1,4 +1,5 @@
 #include "GraphicsStructures/MeshParticle.h"
+#include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "GraphicsStructures/EmitterParameters.h"
@@ -8,7 +9,7 @@ extern const double g_randomScale15;
 
 namespace GraphicsStructures
 {
-extern unsigned int MeshParticleRandomSeed;
+unsigned int MeshParticleRandomSeed;
 }
 
 __forceinline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -59,7 +60,7 @@ void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const floa
     else
     {
         pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
-            &Quaternion::FromTo))(&q, Vector3::UnitZ(), (const Vector3 *)dir);
+            &Quaternion::FromTo))(&q, (Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
     }
     outQuat[0] = pq->x;
     outQuat[1] = pq->y;
@@ -159,3 +160,5 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
     spinAngle = dt * rotationSpeed * 6.283185482025146484375f + spinAngle;
 }
 #pragma float_control(pop)
+
+const double g_randomScale15 = 0.00006103702f;

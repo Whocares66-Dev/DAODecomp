@@ -1,5 +1,9 @@
 #include "CharGenSelectRaceMessage.h"
 #include "ECBase/ECString.h"
+
+Messages::ClassInfo CharGenSelectRaceMessage::s_classInfo = {-1, 0};
+unsigned int CharGenSelectRaceMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From

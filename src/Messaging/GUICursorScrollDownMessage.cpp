@@ -1,6 +1,8 @@
 #include "GUICursorScrollDownMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp

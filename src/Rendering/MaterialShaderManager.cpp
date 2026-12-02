@@ -290,3 +290,8 @@ ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECS
     }
     return LoadVertexShader(shaderName, 0);
 }
+
+ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo");
+ECBase::ECString Graphics::MaterialShaderManager::s_pixelShaderExtension(L".fxo");
+Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultPixelShader(0);
+Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultVertexShader(0);

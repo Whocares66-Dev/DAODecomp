@@ -1,5 +1,8 @@
 #include "SaveGameMessage.h"
 
+Messages::ClassInfo SaveGameMessage::s_classInfo = {-1, 0};
+unsigned int SaveGameMessage::GetType::s_guard;
+
 class Archive
 {
   public:

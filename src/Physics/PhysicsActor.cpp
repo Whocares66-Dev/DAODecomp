@@ -127,7 +127,7 @@ void __cdecl DestroyShapeUserRecord(NxShape *shape);
 namespace Physics
 {
 void *__cdecl ToNxQuat(void *out, void *in); // 0x00837A00
-extern unsigned int s_randomSeed;            // 0x00C398A0
+unsigned int s_randomSeed;                   // 0x00C398A0
 // 0x0081CE60: the callers pass this in ecx, which the body does not read
 float *__stdcall GetRandomPointInShape(float *out, NxShape *shape);
 typedef float *(__thiscall *ShapeSampler)(PhysicsActor *, float *, NxShape *);
@@ -1118,7 +1118,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     if (!shape)
     {
         outPoint->simd = *(const __m128 *)&Vector3::Zero();
-        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+        outNormal->simd = Vector3f::UnitZ().simd;
     }
     if (shape->isBox())
     {
@@ -1218,7 +1218,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     else
     {
         outPoint->simd = *(const __m128 *)&Vector3::Zero();
-        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+        outNormal->simd = Vector3f::UnitZ().simd;
     }
 }
 

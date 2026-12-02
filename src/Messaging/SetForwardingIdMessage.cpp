@@ -1,6 +1,9 @@
 #include "SetForwardingIdMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
+unsigned int SetForwardingIdMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp
 // FUNCTION: 0x00619270

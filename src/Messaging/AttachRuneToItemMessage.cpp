@@ -1,6 +1,9 @@
 #include "AttachRuneToItemMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
+unsigned int AttachRuneToItemMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00606260_AttachRuneToItemMessage_GetType.cpp

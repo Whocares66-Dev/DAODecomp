@@ -1036,3 +1036,5 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
     }
     return false;
 }
+
+ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");

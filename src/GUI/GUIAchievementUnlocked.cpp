@@ -12,6 +12,8 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
+
 #pragma warning(disable : 4716)
 
 #undef GetClassInfo

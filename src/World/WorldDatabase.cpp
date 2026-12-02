@@ -2,7 +2,7 @@
 #include "EC/GameObjectProxy.h"
 #include "Stub.h"
 
-extern WorldDatabase *g_worldDatabase;
+WorldDatabase *g_worldDatabase;
 void FUN_005BDCF0(); // Folded no-op.
 
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,

@@ -49,11 +49,11 @@ void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, 
                                            const DDSFormat *, int);
 } // namespace TexManager
 
-extern ECBase::ECString g_gpuMemoryOverTextureName;
-extern ECBase::ECString g_imageExtensionDds;
-extern ECBase::ECString g_imageExtensionTga;
-extern ECBase::ECString g_imageExtensionPng;
-extern ECBase::ECString g_imageExtensionJpg;
+ECBase::ECString g_gpuMemoryOverTextureName(L"gpumemoryover.dds");
+ECBase::ECString g_imageExtensionDds(L".dds");
+ECBase::ECString g_imageExtensionTga(L".tga");
+ECBase::ECString g_imageExtensionPng(L".png");
+ECBase::ECString g_imageExtensionJpg(L".jpg");
 extern unsigned int DAT_00b2b3e0[];
 extern int DAT_00b2b4c0;
 

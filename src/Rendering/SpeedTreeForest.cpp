@@ -77,9 +77,9 @@ __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool
 
 template <>
 void std::vector<GraphicsStructures::SpeedTreeInstance *>::push_back(GraphicsStructures::SpeedTreeInstance *const &);
-extern Math::Vector4f g_speedTreeCameraPosition;
+Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
-extern unsigned char g_captureMovie;
+unsigned char g_captureMovie;
 extern unsigned char g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
 extern unsigned char g_shadowPartitionActive;

@@ -1,6 +1,9 @@
 #include "AutoLevelUpMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
+int AutoLevelUpMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C34A90;

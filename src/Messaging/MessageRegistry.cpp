@@ -5,7 +5,7 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 
-extern MessageRegistry *g_messageRegistry;
+MessageRegistry *g_messageRegistry;
 
 // From src/Messaging/0x004740B0_MessageRegistry_Get.cpp
 // FUNCTION: 0x004740B0
@@ -203,3 +203,5 @@ void MessageRegistry::Register(unsigned int *classId, unsigned int *slot, unsign
         Row::slotOrDefault(*row, *slot) = reinterpret_cast<RegistryHandler *>(value);
     }
 }
+
+RegistryHandler *MessageRegistry::s_defaultSlot;

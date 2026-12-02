@@ -36,6 +36,14 @@ struct EmitterPhysicsBindRule
 class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsEmitter() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeBlueprint *GetEmitterBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     ObjectNodeEmitterBlueprint();                    // 0x00561B10
     virtual ~ObjectNodeEmitterBlueprint();           // 0x00561980 (deleting destructor
                                                      // 0x00561A70)

@@ -1,6 +1,9 @@
 #include "SetCameraPresetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetCameraPresetMessage::s_classInfo = {-1, 0};
+unsigned int SetCameraPresetMessage::GetType::s_guard;
+
 // From src/Messaging/0x007B1970_SetCameraPresetMessage_Create.cpp
 // FUNCTION: 0x007B1970
 void *SetCameraPresetMessage::Create()

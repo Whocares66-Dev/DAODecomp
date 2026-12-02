@@ -19,6 +19,10 @@ namespace GUI
 class NullGUISystem : public IGUISystem
 {
   public:
+    virtual bool vf18() // slot 6: Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
     virtual bool vf144();         // slot 81, 0x004137C0 (Stub::ReturnTrue)
     virtual void vf148(int, int); // slot 82, 0x00738C90 (Stub::NoOp_8)
     virtual void vf14C();         // slot 83, 0x005BDCF0 (Stub::NoOp)

@@ -1,6 +1,9 @@
 #include "DeleteScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
+unsigned int DeleteScreenshotsMessage::GetType::s_guard;
+
 // From src/Messaging/0x00720820_DeleteScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720820
 Messages::Message *DeleteScreenshotsMessage::Create()

@@ -1,6 +1,9 @@
 #include "Messages/DataStream.h"
 #include "GUI/PrintToLogMessage.h"
 
+Messages::ClassInfo GUI::PrintToLogMessage::s_classInfo = {-1, 0};
+unsigned int GUI::PrintToLogMessage::GetType::s_guard;
+
 extern std::wstring g_emptyString;
 
 extern unsigned int DAT_00C313B8;

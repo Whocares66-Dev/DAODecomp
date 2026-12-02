@@ -1,6 +1,9 @@
 #include "ViewTOSMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ViewTOSMessage::s_classInfo = {-1, 0};
+unsigned int ViewTOSMessage::GetType::s_guard;
+
 // From src/Messaging/0x00619900_ViewTOSMessage_Create.cpp
 // FUNCTION: 0x00619900
 void *__cdecl ViewTOSMessage::Create()

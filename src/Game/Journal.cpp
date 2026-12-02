@@ -48,6 +48,8 @@
 #include "Stub.h"
 #include "Map.h"
 
+Messages::ClassInfo Journal::s_classInfo = {-1, 0};
+
 extern "C" void _ReadBarrier(void);
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadBarrier)

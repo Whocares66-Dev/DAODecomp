@@ -102,3 +102,7 @@ void *Graphics::MaterialParameterNames::GetName(unsigned int id)
     static ECBase::ECString s_emptyName;
     return &s_emptyName;
 }
+
+unsigned int Graphics::MaterialParameterNames::s_nextId;
+
+Multithreading::Mutex Graphics::MaterialParameterNames::s_mutex(1, 0);

@@ -1,6 +1,9 @@
 #include "GUI/GoToForumsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToForumsMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToForumsMessage::GetType::s_guard;
+
 // From src/GUI/0x00607840_GUI_GoToForumsMessage_CreateDefault.cpp
 // FUNCTION: 0x00607840
 void *GUI::GoToForumsMessage::Create()

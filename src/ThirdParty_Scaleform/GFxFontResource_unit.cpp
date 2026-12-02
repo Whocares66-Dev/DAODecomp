@@ -788,63 +788,9 @@ void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
     }
 }
 
-class GFxSystemFontResourceKey : public GRefCountBase<GFxSystemFontResourceKey>
-{
+#include "gfx/GFxSystemFontResourceKey.h"
 
-    GPtr<GFxFontProvider> pFontProvider;
-    GFxString FontName;
-    UInt CreateFontFlags;
-
-  public:
-    GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg, GFxFontProvider *fontProviderArg)
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-        FontName = GFxString(nameArg).ToLower();
-        CreateFontFlags = fontFlagsArg & GFxFont::FF_Style_Mask;
-        pFontProvider = fontProviderArg;
-    }
-
-    // FUNCTION: 0x0095EAF0
-    bool operator==(GFxSystemFontResourceKey &otherArg) const
-    {
-        return (FontName == otherArg.FontName && pFontProvider == otherArg.pFontProvider &&
-                CreateFontFlags == otherArg.CreateFontFlags);
-    }
-
-    size_t GetHashCode() const
-    {
-        size_t hashCodeVar = GFxString::BernsteinHashFunctionCIS(FontName.ToCStr(), FontName.GetSize());
-        return CreateFontFlags ^ hashCodeVar ^ ((size_t)pFontProvider.GetPtr()) ^
-               (((size_t)pFontProvider.GetPtr()) >> 7);
-    }
-};
-
-class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface
-{
-  public:
-    typedef GFxResourceKey::KeyHandle KeyHandle;
-
-    virtual void AddRef(KeyHandle hdataArg)
-    {
-        ((GFxSystemFontResourceKey *)hdataArg)->AddRef();
-    }
-    virtual void Release(KeyHandle hdataArg)
-    {
-        ((GFxSystemFontResourceKey *)hdataArg)->Release();
-    }
-
-    virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
-    {
-        GUNUSED(hdataArg);
-        return GFxResourceKey::Key_None;
-    }
-    virtual size_t GetHashCode(KeyHandle hdataArg) const
-    {
-        return ((GFxSystemFontResourceKey *)hdataArg)->GetHashCode();
-    }
-
-    virtual bool KeyEquals(KeyHandle hdata, const GFxResourceKey &other);
-};
+// FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
 
 static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
 

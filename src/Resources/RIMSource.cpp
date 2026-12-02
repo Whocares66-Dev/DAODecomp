@@ -680,3 +680,5 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
     }
     return count;
 }
+
+float ECResMan::RIMSource::s_infinity;

@@ -34,7 +34,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         if (tris.RawFirst() == 0 || tris.RawLast() - tris.RawFirst() == 0)
         {
             *outPosition = Vector3f();
-            *outNormal = *(const Vector3f *)Vector3::UnitZ();
+            *outNormal = Vector3f::UnitZ();
             return;
         }
         float w1 = 0.0f, w2 = 0.0f, w3 = 0.0f;
@@ -75,7 +75,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
                 *outNormal = -*outNormal;
         }
         else
-            *outNormal = *(const Vector3f *)Vector3::UnitZ();
+            *outNormal = Vector3f::UnitZ();
     }
     else
     {
@@ -102,7 +102,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
                 *outNormal = -*outNormal;
         }
         else
-            *outNormal = *(const Vector3f *)Vector3::UnitZ();
+            *outNormal = Vector3f::UnitZ();
     }
 }
 

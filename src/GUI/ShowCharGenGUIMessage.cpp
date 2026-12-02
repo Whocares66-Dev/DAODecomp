@@ -1,6 +1,9 @@
 #include "GUI/ShowCharGenGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::ShowCharGenGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ShowCharGenGUIMessage::GetType::s_guard;
+
 // From src/GUI/0x00607200_GUI_ShowCharGenGUIMessage_Create.cpp
 // FUNCTION: 0x00607200
 Messages::Message *GUI::ShowCharGenGUIMessage::Create()

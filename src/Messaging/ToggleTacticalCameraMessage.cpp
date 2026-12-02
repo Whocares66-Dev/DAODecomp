@@ -1,6 +1,9 @@
 #include "ToggleTacticalCameraMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ToggleTacticalCameraMessage::s_classInfo = {-1, 0};
+unsigned int ToggleTacticalCameraMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00771900_ToggleTacticalCameraMessage_GetType.cpp

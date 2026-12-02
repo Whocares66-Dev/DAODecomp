@@ -11,6 +11,8 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
+
 // CharGenSelectLevelupClassMessage's type-init guard (its GetType/InitType,
 // src/Messaging/CharGenSelectLevelupClassMessage.cpp).
 extern unsigned int DAT_00C36984;

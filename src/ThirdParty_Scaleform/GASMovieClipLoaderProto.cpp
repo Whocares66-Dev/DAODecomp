@@ -134,6 +134,8 @@ void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharact
 
 // FUNCTION: 0x009AEAE0 std::ghash_set<>::clear
 
+// FUNCTION: 0x009BB290 std::ghash_set<>::set_raw_capacity
+
 // FUNCTION: 0x009AEB50 GASMovieClipLoader::~GASMovieClipLoader
 
 // FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype

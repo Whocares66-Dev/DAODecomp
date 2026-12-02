@@ -155,3 +155,5 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
         }
     }
 }
+
+int Renderer::EmitterManager::s_updateEnabled = 1;

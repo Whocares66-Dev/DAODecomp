@@ -100,11 +100,11 @@ namespace Geometry
 int __cdecl SegmentIntersectsPolygon(void *verts, int count, void *a, void *b, void *outPoint, void *outNormal);
 }
 
-extern ECBase::ECString g_headBaseNodeName;
+ECBase::ECString g_headBaseNodeName(L"headBase");
 
-extern ECBase::ECString g_mouthBaseNodeName;
+ECBase::ECString g_mouthBaseNodeName(L"mouthBase");
 
-extern ECBase::ECString g_neckNodeName;
+ECBase::ECString g_neckNodeName(L"Neck");
 
 namespace Math
 {
@@ -4839,3 +4839,5 @@ void GraphicsStructures::Object::AddCrustNode(void *crustNode)
     }
     crustMap->AddNode(crustNode);
 }
+
+ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");

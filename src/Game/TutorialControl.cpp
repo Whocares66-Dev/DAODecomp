@@ -21,6 +21,8 @@
 #include "Tutorial.h"
 #include "SmartData/IAttribute.h"
 
+Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
+
 extern CClientOptions *g_ClientOptions;
 
 static __forceinline void PushInputMode(const ECBase::ECString &name)

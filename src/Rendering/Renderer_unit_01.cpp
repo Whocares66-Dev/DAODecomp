@@ -332,7 +332,7 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIBindTarget.h"
 
-extern void *g_pendingFBBind;
+void *g_pendingFBBind;
 
 namespace Renderer
 {

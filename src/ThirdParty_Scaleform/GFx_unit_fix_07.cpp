@@ -649,8 +649,9 @@ struct Callback
         void(__fastcall *release)(Callback *, int);
     } *vt;
 };
-struct GFxTextFormat : GRefCountBaseImpl
+class GFxTextFormat : public GRefCountBaseImpl
 {
+  public:
     GFxTextFormat &operator=(const GFxTextFormat &);
     StringData_98B040 *str10;
     StringData_98B040 *str14;
@@ -687,8 +688,9 @@ struct GFxTextFormat : GRefCountBaseImpl
             GMemory::Free(p);
     }
 };
-struct GFxTextParagraphFormat : GRefCountBaseImpl
+class GFxTextParagraphFormat : public GRefCountBaseImpl
 {
+  public:
     void FreeTabStops();
     GFxTextParagraphFormat *FUN_009A08C0(GFxTextParagraphFormat *, GFxTextParagraphFormat *);
     GFxTextParagraphFormat &operator=(const GFxTextParagraphFormat &);

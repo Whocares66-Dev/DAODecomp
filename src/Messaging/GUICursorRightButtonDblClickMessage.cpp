@@ -1,6 +1,8 @@
 #include "GUICursorRightButtonDblClickMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorRightButtonDblClickMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00772080_GUICursorRightButtonDblClickMessage_GetType.cpp

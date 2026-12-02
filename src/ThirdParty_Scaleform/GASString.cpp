@@ -44,6 +44,25 @@ UInt GASString::GetLength() const
     return length;
 }
 
+// FUNCTION: 0x0097FD20
+UInt32 GASString::GetCharAt(UInt index) const
+{
+    GASStringNode *node = pNode;
+    if (node->HashFlags & 0x08000000)
+        return node->pData[index];
+    SPInt i = (SPInt)index;
+    const char *buf = node->pData;
+    UInt32 c;
+    do
+    {
+        c = GUTF8Util::DecodeNextChar(&buf);
+        i--;
+        if (!c)
+            return 0;
+    } while (i >= 0);
+    return c;
+}
+
 // FUNCTION: 0x00980650
 GASString GASString::AppendChar(UInt32 ch)
 {

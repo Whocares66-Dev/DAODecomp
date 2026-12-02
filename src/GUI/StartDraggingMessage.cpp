@@ -1,6 +1,8 @@
 #include "GUI/StartDraggingMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::StartDraggingMessage::s_classInfo = {-1, 0};
+
 // From src/GUI/0x00607EA0_GUI_StartDraggingMessage_CreateDefault.cpp
 // FUNCTION: 0x00607EA0
 void *GUI::StartDraggingMessage::Create()

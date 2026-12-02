@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
+unsigned int ErrorResultMessage::GetType::s_guard;
+
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
 ErrorResultMessage::ErrorResultMessage() : field_0x4(0)

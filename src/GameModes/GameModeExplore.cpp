@@ -116,6 +116,8 @@
 #include <xmmintrin.h>
 #include "AutoLevelUpMessage.h"
 
+Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
+
 #pragma intrinsic(_ReadWriteBarrier)
 #pragma warning(disable : 4716)
 
@@ -131,8 +133,8 @@ bool Send(void *param_1, void *param_2);
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned char g_objectGlowEnabled;
-extern unsigned int g_selectedTarget;
+unsigned char g_objectGlowEnabled;
+unsigned int g_selectedTarget = 0xffffffff;
 extern float DAT_00B16154;
 
 CCCreature *__cdecl GetControlledCreature();
@@ -4835,3 +4837,6 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
     }
     return true;
 }
+
+CursorTarget GameModeExplore::g_abilityTargeting;
+ECBase::ECDynArray<unsigned int> GameModeExplore::s_dragSelection(0);

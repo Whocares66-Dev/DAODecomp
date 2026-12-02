@@ -22,3 +22,5 @@ MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
     driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 }
 } // namespace Graphics
+
+int Graphics::MaterialShader::s_nextSerial;

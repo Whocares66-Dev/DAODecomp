@@ -80,7 +80,7 @@ struct __declspec(align(16)) Vector3f
         static Vector3f s_vector(1.0f, 0.0f, 0.0f);
         return s_vector;
     }
-    static __forceinline const Vector3f &UnitZ()
+    static inline const Vector3f &UnitZ()
     {
         static Vector3f s_vector(0.0f, 0.0f, 1.0f);
         return s_vector;

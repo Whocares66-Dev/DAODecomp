@@ -1,5 +1,8 @@
 #include "GUI/RunClientScriptMessage.h"
 
+Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
+unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
+
 // From src/GUI/0x005252A0_GUI_RunClientScriptMessage_RunClientScriptMessage.cpp
 // FUNCTION: 0x005252A0
 GUI::RunClientScriptMessage::RunClientScriptMessage()

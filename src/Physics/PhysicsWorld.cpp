@@ -5,7 +5,7 @@
 #include "Physics/PhysicsObject.h"
 #include "Physics/DebugLineBatch.h"
 
-extern float g_physicsGravityZ;
+float g_physicsGravityZ = -9.8f;
 
 __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
                             Physics::PhysicsScene *scene)

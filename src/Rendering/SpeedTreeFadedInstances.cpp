@@ -6,7 +6,7 @@
 #include <intrin.h>
 
 extern Math::Vector4f g_speedTreeCameraPosition;
-extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
+ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances(0);
 
 using GraphicsStructures::SpeedTreeInstance;
 using GraphicsStructures::SpeedTreeModel;
@@ -19,7 +19,7 @@ void __cdecl SpeedTree::DrawFadedInstances(void *renderContext)
     pos.y = g_speedTreeCameraPosition.y;
     pos.z = g_speedTreeCameraPosition.z;
     // The executable passes the array in ECX and leaves EDX untouched.
-    typedef void(__thiscall *SortInstances)(ECBase::ECDynArray<SpeedTreeInstance *> &, const Vector3 &);
+    typedef void(__thiscall * SortInstances)(ECBase::ECDynArray<SpeedTreeInstance *> &, const Vector3 &);
     reinterpret_cast<SortInstances>(&SortInstancesFarToNear)(g_fadedTreeInstances, pos);
 
     SpeedTreeInstance **begin;

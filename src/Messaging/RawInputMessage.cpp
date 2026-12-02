@@ -1,6 +1,9 @@
 #include "RawInputMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RawInputMessage::s_classInfo = {-1, 0};
+unsigned int RawInputMessage::GetType::s_guard;
+
 void *operator new(unsigned int size);
 
 // From src/Messaging/0x00775BB0_RawInputMessage_GetType.cpp

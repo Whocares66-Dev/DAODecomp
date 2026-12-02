@@ -22,6 +22,14 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     virtual int Load(void *gff, void *gffStruct,
                      int mode);                               // slot 112, 0x0079A490
     virtual int GetDataClass();                               // slot 114, 0x0079B5F0
+    virtual int GetTriggerKind() // slot 115: returns 4
+    {
+        return 4;
+    }
+    virtual CCTriggerAudioVolume *AsTriggerAudioVolume() // slot 118: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     void WriteSoundListToSave(void *blockRef);                // 0x00799B90
     int ReadSoundList(CResGFF *gff, unsigned int *gffStruct); // 0x0079A000
     int LoadSoundListFromSave(void *blockRef);                // 0x0079A620

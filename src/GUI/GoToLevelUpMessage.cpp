@@ -2,6 +2,9 @@
 #include "GUI/GoToLevelUpMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToLevelUpMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToLevelUpMessage::GetType::s_guard;
+
 // From src/GUI/0x006076F0_GUI_GoToLevelUpMessage_CreateDefault.cpp
 // FUNCTION: 0x006076F0
 void *GUI::GoToLevelUpMessage::Create()

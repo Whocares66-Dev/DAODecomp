@@ -4,6 +4,8 @@
 #include "SmartData/TokenManager.h"
 #include <string.h>
 
+Messages::ClassInfo GUI::GUIJournal::s_classInfo = {-1, 0};
+
 extern ECBase::ECString g_emptyString;
 
 static __forceinline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::ECString &name)

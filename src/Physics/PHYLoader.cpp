@@ -432,13 +432,13 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c5), &Vector3::UnitZ()->x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c5), &Vector3f::UnitZ().x);
         *reinterpret_cast<__m128 *>(&vec1) = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c6), &Vector3::UnitZ()->x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c6), &Vector3f::UnitZ().x);
         *reinterpret_cast<__m128 *>(&vec2) = tmp.v;
     }
     part->SetJointLocalAxes(&vec1, &vec2);
@@ -597,8 +597,8 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     case 8: {
         Vector3f lim1;
         Vector3f lim2;
-        *reinterpret_cast<__m128 *>(&lim1) = jointData.ReadFloatVector3ById(0x17d4, &Vector3::UnitZ()->x).v;
-        *reinterpret_cast<__m128 *>(&lim2) = jointData.ReadFloatVector3ById(0x17d5, &Vector3::UnitZ()->x).v;
+        *reinterpret_cast<__m128 *>(&lim1) = jointData.ReadFloatVector3ById(0x17d4, &Vector3f::UnitZ().x).v;
+        *reinterpret_cast<__m128 *>(&lim2) = jointData.ReadFloatVector3ById(0x17d5, &Vector3f::UnitZ().x).v;
         part->SetRevoluteLimits(&lim1.x, &lim2.x);
         fltA = ReadFltById(jointData, 0x17d6, 1.0f);
         motorOrAngle = ReadFltById(jointData, 0x17d7, 0.08726640045642853f);
@@ -620,12 +620,12 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     case 9: {
         Vector3f t1;
         Vector3f t2;
-        part->SetSphericalSwingAxis(jointData.ReadFloatVector3ById(0x17ca, &Vector3::UnitZ()->x));
+        part->SetSphericalSwingAxis(jointData.ReadFloatVector3ById(0x17ca, &Vector3f::UnitZ().x));
         float projDist = ReadFltById(jointData, 0x17cb, 1.0f);
-        *reinterpret_cast<__m128 *>(&t1) = jointData.ReadFloatVector3ById(0x17cc, &Vector3::UnitZ()->x).v;
-        *reinterpret_cast<__m128 *>(&t2) = jointData.ReadFloatVector3ById(0x17cd, &Vector3::UnitZ()->x).v;
+        *reinterpret_cast<__m128 *>(&t1) = jointData.ReadFloatVector3ById(0x17cc, &Vector3f::UnitZ().x).v;
+        *reinterpret_cast<__m128 *>(&t2) = jointData.ReadFloatVector3ById(0x17cd, &Vector3f::UnitZ().x).v;
         part->SetSphericalTwistLimits(&t1.x, &t2.x);
-        part->SetSphericalSwingLimit(jointData.ReadFloatVector3ById(0x17ce, &Vector3::UnitZ()->x));
+        part->SetSphericalSwingLimit(jointData.ReadFloatVector3ById(0x17ce, &Vector3f::UnitZ().x));
         part->SetSphericalTwistSpring(jointData.ReadFloatVector3ById(0x17cf, &Vector3::Zero().x));
         part->SetSphericalSwingSpring(jointData.ReadFloatVector3ById(0x17d0, &Vector3::Zero().x));
         part->SetSphericalJointSpring(jointData.ReadFloatVector3ById(0x17d1, &Vector3::Zero().x));

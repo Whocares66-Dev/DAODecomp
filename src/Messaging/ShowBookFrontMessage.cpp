@@ -1,6 +1,9 @@
 #include "ShowBookFrontMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowBookFrontMessage::s_classInfo = {-1, 0};
+unsigned int ShowBookFrontMessage::GetType::s_guard;
+
 // From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716AB0
 void *ShowBookFrontMessage::Create()

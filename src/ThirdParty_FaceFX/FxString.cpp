@@ -181,7 +181,7 @@ template <class Char> static __forceinline void SaveCharacters(FxArchive &archiv
 
 // Serializes the string length and bytes, then terminates the buffer on load.
 // FUNCTION: 0x00A08E60
-FxArchive *FxString::FUN_00A08E60(FxArchive *ar)
+FxArchive *FxString::Serialize(FxArchive *ar)
 {
     FxArchive &archive = *ar;
     unsigned short version = 1;

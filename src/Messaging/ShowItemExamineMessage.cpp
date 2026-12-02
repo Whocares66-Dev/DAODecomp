@@ -1,6 +1,9 @@
 #include "ShowItemExamineMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
+unsigned int ShowItemExamineMessage::GetType::s_guard;
+
 class Archive
 {
   public:

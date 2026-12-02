@@ -1,6 +1,9 @@
 #include "CameraZoomOutMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CameraZoomOutMessage::s_classInfo = {-1, 0};
+unsigned int CameraZoomOutMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp

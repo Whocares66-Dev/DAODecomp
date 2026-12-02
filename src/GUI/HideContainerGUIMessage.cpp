@@ -1,6 +1,9 @@
 #include "GUI/HideContainerGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::HideContainerGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::HideContainerGUIMessage::GetType::s_guard;
+
 // From src/GUI/0x00607440_GUI_HideContainerGUIMessage_Create.cpp
 // FUNCTION: 0x00607440
 Messages::Message *GUI::HideContainerGUIMessage::Create()

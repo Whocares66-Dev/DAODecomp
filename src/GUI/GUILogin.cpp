@@ -50,6 +50,8 @@
 #include "GameModeController.h"
 #include "Notifications.h"
 
+Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
+
 #undef GetClassInfo
 #undef RegisterClass
 

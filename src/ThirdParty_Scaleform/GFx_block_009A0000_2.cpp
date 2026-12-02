@@ -211,28 +211,6 @@ union Arg {
 };
 // Copies a value and invokes the object operation with a temporary value.
 
-template <class T, class E> class GASPrototype
-{
-  public:
-    GASPrototype(int *, int, int);
-    int pad[3];
-};
-class GASTextFormatObject
-{
-  public:
-    int pad[4];
-};
-class GASEnvironment;
-extern int DAT_00B4FC20;
-class GASTextFormatProto : public GASPrototype<GASTextFormatObject, GASEnvironment>
-{
-  public:
-    static int vftable;
-    static int vftable_at_10;
-    GASTextFormatProto(int *, int, int);
-    void FUN_009AC430(int *, int *, int);
-};
-
 // From src/ThirdParty_Scaleform/0x009A04B0_FUN_009A04B0.cpp
 // FUNCTION: 0x009A04B0
 int GFxTextFormat::FUN_009A04B0(const GFxTextFormat &other) const
@@ -255,14 +233,4 @@ Ref *Receiver::FUN_009A1440(Ref *out, ItemRef *ref)
     ++n->count;
     out->p = n;
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x009A3F00_FUN_009A3F00.cpp
-// FUNCTION: 0x009A3F00
-GASTextFormatProto::GASTextFormatProto(int *a, int b, int c)
-    : GASPrototype<GASTextFormatObject, GASEnvironment>(a, b, c)
-{
-    *(int *)this = (int)&GASTextFormatProto::vftable;
-    *(int *)((char *)this + 0x10) = (int)&GASTextFormatProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B4FC20, b);
 }

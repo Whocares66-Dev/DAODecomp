@@ -57,11 +57,11 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
             break;
         case 4:
             outPosition->z = minZ;
-            NEG(outNormal, Vector3::UnitZ());
+            NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
             break;
         default:
             outPosition->z = maxZ;
-            CPY(outNormal, Vector3::UnitZ());
+            CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
             break;
         }
     }
@@ -86,9 +86,9 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
                 break;
             default:
                 if (outPosition->z - minZ < maxZ - outPosition->z)
-                    NEG(outNormal, Vector3::UnitZ());
+                    NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
                 else
-                    CPY(outNormal, Vector3::UnitZ());
+                    CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
                 break;
             }
             if (invertNormals)
@@ -97,7 +97,7 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
     }
     else
     {
-        CPY(outNormal, Vector3::UnitZ());
+        CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
     }
 }
 GraphicsStructures::SpawnVolumeBox *CreateSpawnVolumeBox()

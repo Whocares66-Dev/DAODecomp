@@ -469,6 +469,16 @@ GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const
     return bounds;
 }
 
+// FUNCTION: 0x0095DC80
+GFxMorphCharacterDef::~GFxMorphCharacterDef()
+{
+    pShape2->Release();
+    pShape1->Release();
+    delete pMesh;
+}
+
+// FUNCTION: 0x0095DD50 GFxMorphCharacterDef::`scalar deleting destructor'
+
 GFxMorphCharacterDef::Edge::Edge() : Cx(0), Cy(0), Ax(0), Ay(0)
 {
 }

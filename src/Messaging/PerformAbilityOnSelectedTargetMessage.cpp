@@ -1,6 +1,9 @@
 #include "PerformAbilityOnSelectedTargetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PerformAbilityOnSelectedTargetMessage::s_classInfo = {-1, 0};
+int PerformAbilityOnSelectedTargetMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36110;

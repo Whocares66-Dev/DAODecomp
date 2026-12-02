@@ -10,7 +10,7 @@
 #include "Stub.h"
 #include "CSpeedWind.h"
 
-extern float g_treeLodDistances;
+float g_treeLodDistances = 15.0f;
 
 extern float DAT_00bf73e4;
 

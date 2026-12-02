@@ -20,15 +20,15 @@
 #include <vector>
 #include "Gff4/FieldIds.h"
 
-extern unsigned int g_scriptVarTemplateSVI1;
+unsigned int g_scriptVarTemplateSVI1;
 
-extern unsigned int g_scriptVarTemplateSVF1;
+unsigned int g_scriptVarTemplateSVF1;
 
-extern unsigned int g_scriptVarTemplateSVS1;
+unsigned int g_scriptVarTemplateSVS1;
 
-extern unsigned int g_scriptVarTemplateSVO1;
+unsigned int g_scriptVarTemplateSVO1;
 
-extern unsigned int g_scriptVarTemplateSVR1;
+unsigned int g_scriptVarTemplateSVR1;
 
 __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {

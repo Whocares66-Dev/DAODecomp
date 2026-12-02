@@ -1,6 +1,9 @@
 #include "DisplayContextMenuMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
+unsigned int DisplayContextMenuMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 void FUN_00AD8230();

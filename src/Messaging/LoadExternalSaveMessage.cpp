@@ -1,5 +1,8 @@
 #include "LoadExternalSaveMessage.h"
 
+Messages::ClassInfo LoadExternalSaveMessage::s_classInfo = {-1, 0};
+unsigned int LoadExternalSaveMessage::GetType::s_guard;
+
 __forceinline void LinkGameMessageParent()
 {
     if ((Messages::GameMessage::GetType::s_guard & 1) == 0)

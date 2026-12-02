@@ -3,8 +3,8 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxFontManager.h"
 #include "gfx/Text/GFxTextDocView.h"
+#include "gfx/GFxPlayerImpl.h"
 
-GFxTextAllocator *__fastcall FUN_00956180(GFxMovieRoot *root);
 float FUN_00920110(float pixels);
 
 // Computes text field dimensions and font ascent and descent for the supplied
@@ -35,7 +35,8 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
             float widthTwips;
         } widthOrAscent;
         GASString text = fn.Arg(0).ToString(fn.Env);
-        GFxTextDocView *doc = new GFxTextDocView(FUN_00956180(fn.Env->GetMovieRoot()), target->GetFontManager(), 0);
+        GFxTextDocView *doc =
+            new GFxTextDocView(fn.Env->GetMovieRoot()->GetTextAllocator(), target->GetFontManager(), 0);
         doc->GetStyledText()->SetNewLine0D();
         doc->SetAutoSizeX();
         doc->SetAutoSizeY();

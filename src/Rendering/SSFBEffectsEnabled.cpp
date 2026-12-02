@@ -1,6 +1,6 @@
 #include "Renderer/SSFBEffectsEnabled.h"
 
-extern bool g_frameEffectsEnabled;
+bool g_frameEffectsEnabled;
 
 // From src/Rendering/0x0046F670_Renderer_SSFBEffectsEnabled_IsEnabled.cpp
 // FUNCTION: 0x0046F670

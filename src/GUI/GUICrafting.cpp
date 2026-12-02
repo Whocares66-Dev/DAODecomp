@@ -25,6 +25,8 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
+
 extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
 

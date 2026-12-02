@@ -74,6 +74,8 @@ template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "LoadPresetMessage.h"
 #include "Messages/MessageFactoryRegistry.h"
 
+Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
+
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
 template <> void std::vector<SmartData::Attribute<int> >::push_back(const SmartData::Attribute<int> &);

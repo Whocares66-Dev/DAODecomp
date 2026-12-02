@@ -1,6 +1,9 @@
 #include "RefreshBalanceAndEntitlementsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RefreshBalanceAndEntitlementsMessage::s_classInfo = {-1, 0};
+unsigned int RefreshBalanceAndEntitlementsMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x004B24F0_RefreshBalanceAndEntitlementsMessage_GetType.cpp
 // FUNCTION: 0x004B24F0

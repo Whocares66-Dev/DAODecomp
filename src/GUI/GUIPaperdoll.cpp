@@ -83,6 +83,8 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
+Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
+
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 extern "C" void _ReadWriteBarrier();
@@ -93,7 +95,7 @@ extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
-extern ECBase::ECDynArray<CCCreature *> g_paperdollCreatures;
+ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
 extern const double DAT_00AE7118;
 extern int DAT_00AF046C;
@@ -5816,3 +5818,5 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
     }
     WriteHeroStatsXml(this);
 }
+
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);

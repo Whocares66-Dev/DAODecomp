@@ -334,7 +334,7 @@ void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
         }
     }
     compactor.EndFont();
-    CompactedFont.FUN_00961180(0);
+    CompactedFont.AcquireFont(0);
 }
 
 // FUNCTION: 0x009635C0

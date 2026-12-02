@@ -42,14 +42,14 @@
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
-extern unsigned char g_gameRenderingEnabled;
+unsigned char g_gameRenderingEnabled;
 extern ECBase::ECString g_emptyString;
-extern unsigned int g_streamingThreadId;
-extern int g_lastAppliedMaterialPass;
-extern double g_aspectRatioSixteenByNine;
-extern GUI::ScaleformManager *g_scaleformManager;
+unsigned int g_streamingThreadId = 0xffffffff;
+int g_lastAppliedMaterialPass;
+double g_aspectRatioSixteenByNine = 1.7777778f;
+GUI::ScaleformManager *g_scaleformManager;
 extern bool g_multiProcessorMode;
-extern bool g_fullscreen;
+bool g_fullscreen;
 
 namespace Multithreading
 {
@@ -1365,7 +1365,7 @@ Eclipse::IGraphicsInternal::~IGraphicsInternal()
 #include "GUI/GUISystem.h"
 
 extern unsigned char DAT_00C1EAD4;
-extern unsigned char g_finalScenePass;
+unsigned char g_finalScenePass;
 
 // FUNCTION: 0x00528BB0
 void Eclipse::IGraphicsInternal::EndFrame(bool present)
@@ -1592,3 +1592,5 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
         guiMovies.Erase(it);
     }
 }
+
+bool Eclipse::IGraphicsInternal::s_worldVisible = true;

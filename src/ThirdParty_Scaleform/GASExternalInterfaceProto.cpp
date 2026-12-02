@@ -5,6 +5,12 @@ template <>
 void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B54C48[];
 
+// FUNCTION: 0x009CB7B0
+GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_ExternalInterface));
+}
+
 // FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
 
 // FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype

@@ -72,6 +72,20 @@ class GASKeyAsObject : public GASObject
     void CleanupListeners(); // 0x00937A90
     void AddListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg);
     void RemoveListener(GASObjectInterface *listenerArg);
+    void RemoveListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg); // 0x00937C70
+
+    inline int GetLastKeyCode() const
+    {
+        return LastKeyCode;
+    }
+    inline int GetLastAsciiCode() const
+    {
+        return LastAsciiCode;
+    }
+    inline UInt32 GetLastWcharCode() const
+    {
+        return LastWcharCode;
+    }
 
     static void KeyAddListener(const GASFnCall &fnArg); // 0x00937D70
     static void KeyGetAscii(const GASFnCall &fnArg);    // 0x009305A0

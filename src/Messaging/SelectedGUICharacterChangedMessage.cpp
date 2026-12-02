@@ -1,6 +1,9 @@
 #include "SelectedGUICharacterChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SelectedGUICharacterChangedMessage::s_classInfo = {-1, 0};
+unsigned int SelectedGUICharacterChangedMessage::GetType::s_guard;
+
 // From src/Messaging/0x007307F0_SelectedGUICharacterChangedMessage_Create.cpp
 // FUNCTION: 0x007307F0
 void *SelectedGUICharacterChangedMessage::Create()

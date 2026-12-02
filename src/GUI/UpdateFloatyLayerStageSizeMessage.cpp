@@ -2,6 +2,9 @@
 #include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo = {-1, 0};
+unsigned int GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard;
+
 // From src/GUI/0x006074A0_GUI_UpdateFloatyLayerStageSizeMessage_Create.cpp
 // FUNCTION: 0x006074A0
 GUI::UpdateFloatyLayerStageSizeMessage *GUI::UpdateFloatyLayerStageSizeMessage::Create()

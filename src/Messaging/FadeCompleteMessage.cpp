@@ -1,6 +1,9 @@
 #include "FadeCompleteMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
+unsigned int FadeCompleteMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007282B0_FadeCompleteMessage_GetType.cpp

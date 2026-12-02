@@ -1,6 +1,8 @@
 #include "GUI/HideJournalGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::HideJournalGUIMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00c332a4;
 
 // From src/GUI/0x006070E0_GUI_HideJournalGUIMessage_Create.cpp
