@@ -20,6 +20,8 @@ GASValue GASStringObject::GetValue() const
     return GASValue(Value);
 }
 
+// FUNCTION: 0x009B5660 GASStringObject::~GASStringObject
+
 // FUNCTION: 0x009B56C0
 GASStringObject::GASStringObject(GASEnvironment *env) : GASObject(), Value(env->GetBuiltin(GASBuiltin_empty_))
 {
