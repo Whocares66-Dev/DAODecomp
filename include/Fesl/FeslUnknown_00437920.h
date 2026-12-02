@@ -8,7 +8,8 @@ namespace Fesl
 // 0x00437920 copies a pair of dates and two 32-byte identifiers.
 struct FeslUnknown_00437920
 {
-    FeslUnknown_00437920(const FeslUnknown_00437920 &); // 0x00437920
+    FeslUnknown_00437920(const FeslUnknown_00437920 &);            // 0x00437920
+    FeslUnknown_00437920 &operator=(const FeslUnknown_00437920 &); // 0x004379D0
     AchievementService::Owner owner;
     FeslDateTime from, to;
     int unk28;

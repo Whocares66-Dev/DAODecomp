@@ -1,303 +1,97 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
-#include <EASTL/string.h>
+#include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/FeslUnknown_00437920.h"
+#include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_0041F960.h"
-struct FeslPacketCopy
-{
-    FeslPacketCopy *copy(const FeslPacketCopy &);
-};
-struct FeslPacketNode
-{
-    FeslPacketNode *next;
-    FeslPacketNode *prev;
-    FeslPacketCopy value;
-};
-struct Iterator
-{
-    FeslPacketNode *node;
-    Iterator(FeslPacketNode *p) : node(p)
-    {
-    }
-    Iterator(const Iterator &p) : node(p.node)
-    {
-    }
-};
-// A list of FeslPacketCopy nodes; this is the list header (sentinel node).
-class FeslPacketList
-{
-  public:
-    FeslPacketNode *next;
-    void FUN_004386F0(FeslPacketNode **, Iterator, Iterator);
-    void FUN_00438740(FeslPacketNode *, FeslPacketNode *, FeslPacketNode *, int);
-    FeslPacketList *FUN_00438DF0(FeslPacketList *);
-};
+#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/MemberCallback.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include <EASTL/list.h>
+#include <EASTL/string.h>
 
-#include <string.h>
-struct FeslConnectionState
-{
-    virtual void f0();
-    virtual void f1();
-    virtual int status();
-};
-FeslConnectionState *FUN_0041E260();
-typedef Fesl::FeslUnknown_0041F960 FeslFields;
-struct FeslObject
-{
-    void invoke(int, int);
-};
-typedef void(__thiscall *Callback)(void *, int, int);
-struct FeslContainer
-{
-    void FUN_00437E20(Callback, int, int);
-};
-struct Errors
-{
-    int FUN_00437650(int);
-    char pad[0xA0];
-    FeslContainer callbacks;
-};
-struct Identity
-{
-    virtual void f0();
-    virtual void f1();
-    virtual __int64 get();
-};
-struct Account
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual Identity *identity();
-};
-struct Accounts
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual Identity *account();
-};
-struct Request
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void submit(void *, void *, int, int);
-};
-struct Id;
-struct Service
-{
-    virtual Request *request();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void build(FeslFields *, Id *, void **, int, int, int);
-};
-struct Manager
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual Errors *errors();
-    virtual void f16();
-    virtual void f17();
-    virtual Accounts *accounts();
-    virtual void f19();
-    virtual void f20();
-    virtual void f21();
-    virtual void f22();
-    virtual void f23();
-    virtual Service *service();
-};
-extern Manager *DAT_00C1D9E4;
-void FUN_004320B0();
-void FUN_00437B40();
-struct FUN_004397C0_Class;
-typedef void (FUN_004397C0_Class::*Method)(int, int);
-struct FUN_004397C0_Class
-{
-    int unk0;
-    int unk4;
-    void FUN_00439160(int, int);
-    void FUN_004397C0(int);
-};
-struct MethodStorage
-{
-    int pad0[2];
-    int data[4];
-    MethodStorage(Method m)
-    {
-        memset(data, 0, sizeof(data));
-        memcpy(data, &m, sizeof(m));
-    }
-};
-struct CallbackData
-{
-    void (*fn2)();
-    void *self;
-    int data[4];
-    CallbackData(void *p, Method m)
-    {
-        MethodStorage storage(m);
-        memcpy(data, storage.data, sizeof(data));
-        fn2 = FUN_00437B40;
-        self = p;
-    }
-};
-struct Id
-{
-    __int64 value;
-    int flag;
-};
+typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+template <> HistoryList::iterator HistoryList::erase(iterator, iterator);
+template <>
+template <>
+void HistoryList::DoInsert(eastl::ListNodeBase *, const_iterator, const_iterator, eastl::false_type);
 
-struct Span
-{
-    char *first;
-    char *last;
-};
-
-struct FeslGroupRecord
-{
-    char *first;
-    char *last;
-    int unk8[23];
-};
-
-void __stdcall FUN_0041CEC0(void *, int);
-bool FUN_00438210(const Span *, const FeslGroupRecord *);
-FeslGroupRecord *FUN_00438970(FeslGroupRecord *, FeslGroupRecord *, Span *, unsigned char);
+// FUNCTION: 0x00438DF0 eastl::list<Fesl::FeslUnknown_00437920>::operator=
+template HistoryList &HistoryList::operator=(const HistoryList &);
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
+template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
+template <>
+Fesl::GroupMap::iterator eastl::lower_bound(Fesl::GroupMap::iterator, Fesl::GroupMap::iterator, const eastl::string &,
+                                            Fesl::GroupMap::value_compare);
 
-struct RecordRange
+// The group lookup reads the end of the storage once, before the search.
+template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::string &key)
 {
-    FeslGroupRecord *first;
-    FeslGroupRecord *second;
-    __forceinline RecordRange(FeslGroupRecord *a, FeslGroupRecord *b) : first(a), second(b)
-    {
-    }
-};
-
-__forceinline FeslGroupRecord *FindRange(FeslGroupRecord *const &first, FeslGroupRecord *end, Span *const &key,
-                                         const unsigned char &flag)
-{
-    FeslGroupRecord *it = FUN_00438970(first, end, key, flag);
-    RecordRange range(it, it);
-    if (it != end && !FUN_00438210(key, it))
-        range.second = it + 1;
-    return range.first != range.second ? range.first : end;
+    const iterator last = mpEnd;
+    const iterator lower = eastl::lower_bound(mpBegin, last, key, mValueCompare);
+    iterator upper(lower);
+    if (lower != last && !mValueCompare(key, *lower))
+        ++upper;
+    return lower != upper ? lower : last;
 }
 
-struct FeslLookup
-{
-    int pad[56];
-    FeslGroupRecord *first;
-    FeslGroupRecord *end;
-    int unkE8[2];
-    unsigned char flag;
-    void *FUN_00439C00(const char *);
-};
+// 0x004320B0 forwards to the listener's slot 7 (two arguments; the listener header names it vf1C()).
+void FUN_004320B0();
 
-// From src/ThirdParty_Fesl/0x00438DF0_FUN_00438DF0.cpp
-// Assigns linked records from another list, updating or removing existing
-// records.
-// FUNCTION: 0x00438DF0
-FeslPacketList *FeslPacketList::FUN_00438DF0(FeslPacketList *src)
+namespace Fesl
 {
-    FeslPacketList *other = *(FeslPacketList *volatile *)&src;
-    if (this != other)
-    {
-        FeslPacketNode *i = next;
-        FeslPacketNode *j = other->next;
-        while (i != (FeslPacketNode *)this && j != (FeslPacketNode *)other)
-        {
-            i->value.copy(j->value);
-            i = i->next;
-            j = j->next;
-        }
-        if (j == (FeslPacketNode *)other)
-        {
-            Iterator a(i), b((FeslPacketNode *)this);
-            FUN_004386F0((FeslPacketNode **)&src, a, b);
-        }
-        else
-        {
-            FUN_00438740((FeslPacketNode *)this, j, (FeslPacketNode *)other, (int)*(FeslPacketList *volatile *)&src);
-        }
-    }
-    return this;
+typedef void (FeslUnknown_00437050::*GroupCompletion)(FeslUnknown_0041F960 *, int);
+static __forceinline MemberCallback GroupCallback(FeslUnknown_00437050 *group, GroupCompletion method)
+{
+    MemberCallback callback;
+    callback.Init(FUN_00437B40, group, &method, sizeof(method));
+    return callback;
 }
 
-// From src/ThirdParty_Fesl/0x004397C0_FUN_004397C0.cpp
-// Dispatches a request through the Fesl service or reports an unavailable
-// state.
+// Requests the group's awards for the active user, or reports the offline state to the listeners.
 // FUNCTION: 0x004397C0
-void FUN_004397C0_Class::FUN_004397C0(int arg)
+void FeslUnknown_00437050::vf18(AchievementService::DateRange *range)
 {
     bool ready = false;
     if (FUN_0041E260())
     {
-        if (FUN_0041E260()->status() == 5)
+        if (FUN_0041E260()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->status() == 4)
+        else if (FUN_0041E260()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
     {
-        Errors *e = DAT_00C1D9E4->errors();
-        int error = e->FUN_00437650(-707);
-        Errors *e2 = DAT_00C1D9E4->errors();
-        e2->callbacks.FUN_00437E20((Callback)FUN_004320B0, (int)this, error);
+        FeslUnknown_00437630 *manager = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+        int error = manager->FUN_00437650(-707);
+        FeslUnknown_00437630 *listeners = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+        listeners->callbacks.FUN_00437E20((FeslUnknown_00433210::Callback2)FUN_004320B0, (int)this, error);
         return;
     }
     int buffer[64];
-    FeslFields fields((unsigned char *)buffer, 256);
-    void *p = &unk4;
-    Id id = {0, 0};
-    id.value = DAT_00C1D9E4->accounts()->account()->get();
-    id.flag = 1;
-    DAT_00C1D9E4->service()->build(&fields, &id, &p, 1, arg, 0);
-    Request *request = DAT_00C1D9E4->service()->request();
-    request->submit(&fields, &CallbackData(this, &FUN_004397C0_Class::FUN_00439160), 0, 10000);
+    FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+    const char *names = name;
+    AchievementService::Owner owner;
+    FeslUnknown_00442710 *users = static_cast<FeslUnknown_00442710 *>(DAT_00C1D9E4->GetManager5());
+    owner.id = static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88();
+    owner.type = 1;
+    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BD30(&request, &owner, &names, 1, range, 0);
+    TransactorImpl *dispatcher =
+        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    dispatcher->FUN_004305B0(&request, GroupCallback(this, &FeslUnknown_00437050::FUN_00439160), 0, 10000);
 }
 
-// From src/ThirdParty_Fesl/0x00439C00_FUN_00439C00.cpp
-// Looks up a string key in an ordered collection of records and returns its
-// payload.
+// Finds an achievement group by its key.
 // FUNCTION: 0x00439C00
-void *FeslLookup::FUN_00439C00(const char *key)
+FeslUnknown_0043C330 *FeslUnknown_00437630::FUN_00439C00(const char *group)
 {
-    eastl::string text(key);
-    FeslGroupRecord *result = FindRange(first, end, (Span *)&text, flag);
-    if (result == end)
+    eastl::string key(group);
+    GroupMap::iterator it = groups.find(key);
+    if (it == groups.end())
         return 0;
-    return (char *)result + 0x10;
+    return &it->second;
 }
+} // namespace Fesl
