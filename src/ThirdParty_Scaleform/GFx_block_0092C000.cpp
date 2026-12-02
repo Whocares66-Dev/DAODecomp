@@ -237,14 +237,3 @@ void GFxEditTextCharacter::OnEventLoad()
         FUN_0092C6C0(&b, true);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0092F9F0_FUN_0092F9F0.cpp
-// FUNCTION: 0x0092F9F0
-char __fastcall FUN_0092F9F0(const char *self, void *, const char *other)
-{
-    char a = *self;
-    char b = *other;
-    if (a != b)
-        return helper(a, b);
-    return true;
-}

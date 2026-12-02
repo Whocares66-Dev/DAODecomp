@@ -427,17 +427,6 @@ void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pa
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00926F20_FUN_00926F20.cpp
-// FUNCTION: 0x00926F20
-void Cursor::FUN_00926F20(void *p)
-{
-    cur += 0x10;
-    if (!(cur < end))
-        FUN_00925520((State *)&cur);
-    if (cur != 0)
-        ((Target *)cur)->FUN_00982a50(p);
-}
-
 // From src/ThirdParty_Scaleform/0x00927110_FUN_00927110.cpp
 // FUNCTION: 0x00927110
 void Wrapper::Forward(void *p)

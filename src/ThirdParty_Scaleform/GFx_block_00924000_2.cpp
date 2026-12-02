@@ -308,15 +308,3 @@ void Holder::FUN_009270F0(void *p)
 {
     target->FUN_009265F0(val, p);
 }
-
-// From src/ThirdParty_Scaleform/0x00927410_FUN_00927410.cpp
-// FUNCTION: 0x00927410
-void Owner::FUN_00927410()
-{
-    Queue *p = &queue;
-    if (*reinterpret_cast<unsigned char *>(p->current) >= 5)
-        reinterpret_cast<Inner *>(p->current)->FUN_00983360();
-    p->current -= 0x10;
-    if (p->current < p->limit)
-        p->FUN_00926290();
-}

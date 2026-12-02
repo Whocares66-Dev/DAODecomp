@@ -768,14 +768,6 @@ bool GFxEditTextCharacter::GetMember(Owner *context, const ScaleformStringRef &k
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0092FCD0_FUN_0092FCD0.cpp
-// FUNCTION: 0x0092FCD0
-void FUN_0092FCD0(void **pair, int arg, int data)
-{
-    if (pair[0])
-        ((void(__thiscall *)(void *, void *, int, void *))(*(void ***)pair[0])[1])(pair[0], pair[1], arg, &data);
-}
-
 // From src/ThirdParty_Scaleform/0x0092FD10_FUN_0092FD10.cpp
 // FUNCTION: 0x0092FD10
 int *FUN_0092A6A0Owner::Attach(int *out, char *key)

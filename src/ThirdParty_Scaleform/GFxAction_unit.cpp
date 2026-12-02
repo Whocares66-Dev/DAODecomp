@@ -124,8 +124,11 @@ GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffi
     }
 }
 
+// The exe's callers (0x0092FDD0, 0x0092FED0) test pLog first.
 GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList)
 {
+    if (!pLog)
+        return;
     if (UseSuffix)
     {
         char FmtBuffer[256];
@@ -139,6 +142,7 @@ GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, c
         pLog->LogMessageVarg(messageType, pfmt, argList);
 }
 
+// FUNCTION: 0x0092FDD0
 void GFxActionLogger::LogScriptError(const char *fmtArg, ...)
 {
     va_list argListVar;
@@ -147,6 +151,7 @@ void GFxActionLogger::LogScriptError(const char *fmtArg, ...)
     va_end(argListVar);
 }
 
+// FUNCTION: 0x0092FED0
 void GFxActionLogger::LogScriptWarning(const char *fmtArg, ...)
 {
     va_list argListVar;
@@ -5595,3 +5600,6 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
 template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunctionObject *>(GASFunctionObject *const &,
                                                                                              size_t) const;
+
+// FUNCTION: 0x0092F9F0 GASValue::TypesMatch
+// FUNCTION: 0x0092FCD0 GFxDisasm::Log

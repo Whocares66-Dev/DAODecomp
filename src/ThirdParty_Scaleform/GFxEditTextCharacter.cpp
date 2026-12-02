@@ -1948,3 +1948,6 @@ template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertR
 // FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
 template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
     UPInt, const GFxTextKeyMap::KeyMapEntry &);
+
+// FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
+// FUNCTION: 0x00927410 GASEnvironment::Drop1
