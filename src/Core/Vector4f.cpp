@@ -112,19 +112,6 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     return out;
 }
 
-// From src/Core/0x004D4210_Math_Vector4f_DivideInPlace.cpp
-// FUNCTION: 0x004D4210
-void Math::Vector4f::DivideInPlace(float s)
-{
-    __m128 v = _mm_load_ps(&x);
-    float r = 1.0f / s;
-    float t[3];
-    t[0] = r;
-    t[1] = r;
-    t[2] = r;
-    _mm_store_ps(&x, _mm_mul_ps(v, _mm_load_ps(t)));
-}
-
 // From src/Core/0x004D4820_Math_Vector4f_DivideXYZ.cpp
 // FUNCTION: 0x004D4820
 Math::Vector4f *__cdecl Math::Vector4f::DivideXYZ(Vector4f *out, const Vector4f *v, float s)
