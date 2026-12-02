@@ -192,11 +192,3 @@ Math::Vector4f *Math::Vector4f::DividedByScalar(Vector4f *out, float divisor) co
     o[3] = w * inv;
     return out;
 }
-
-// From src/Core/0x00A38A20_Math_Vector4f_Add.cpp
-// FUNCTION: 0x00A38A20
-Math::Vector4f *Math::Vector4f::Add(Vector4f *result, const Vector4f *other) const
-{
-    result->v = _mm_add_ps(other->v, v);
-    return result;
-}
