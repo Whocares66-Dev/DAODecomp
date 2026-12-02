@@ -1769,6 +1769,12 @@ class GASDoInitAction : public GASDoAction
     }
 };
 
+// FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
+// FUNCTION: 0x00937F50 GASDoAction::Execute
+// FUNCTION: 0x00937FD0 GASDoAction::ExecuteWithPriority
+// FUNCTION: 0x00938050 GASDoInitAction::Execute
+
+// FUNCTION: 0x009380D0
 void GSTDCALL GFx_DoActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfoArg)
 {
     pArg->LogParse("tag %d: DoActionLoader\n", tagInfoArg.TagType);
@@ -1782,6 +1788,7 @@ void GSTDCALL GFx_DoActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfo
     pArg->AddExecuteTag(daVar);
 }
 
+// FUNCTION: 0x00938180
 void GSTDCALL GFx_DoInitActionLoader(GFxLoadProcess *pArg, const GFxTagInfo &tagInfoArg)
 {
     GASSERT(tagInfoArg.TagType == GFxTag_DoInitAction);
@@ -1863,6 +1870,21 @@ void GASActionBufferData::Read(GFxStream *inArg)
     }
 
     GASSERT(Buffer[Buffer.size() - 1] == 0);
+}
+
+GINLINE bool GASEnvironment::FindVariable(const GASString &path, GASValue *presult,
+                                          const GTL::garray<GASWithStackEntry> *pwithStack,
+                                          GFxASCharacter **pplastTarget, GASValue *powner, bool onlyTargets,
+                                          GASString *varName) const
+{
+    GetVarParams params;
+    params.pVarName = &path;
+    params.pResult = presult;
+    params.pWithStack = pwithStack;
+    params.ppLastTarget = pplastTarget;
+    params.pOwner = powner;
+    params.ExcludeFlags = 0;
+    return FindVariable(&params, onlyTargets, varName);
 }
 
 // FUNCTION: 0x00935CC0
