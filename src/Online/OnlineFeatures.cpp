@@ -3818,7 +3818,6 @@ static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, 
 }
 } // namespace Gff4
 
-
 namespace
 {
 
@@ -4355,16 +4354,6 @@ void OnlineFeatures::RequestWalletBalance()
 ECBase::ECString OnlineFeatures::GetSku()
 {
     return str6C74;
-}
-
-// FUNCTION: 0x004E2AC0
-int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
-{
-    if (storeAvailable != 0 && lockerManager != 0)
-    {
-        return lockerManager->QueueUpload(req);
-    }
-    return -1;
 }
 
 // From src/Online/0x0047F5F0_OnlineFeatures_ForScript_UpdateOnlineStatistic.cpp
