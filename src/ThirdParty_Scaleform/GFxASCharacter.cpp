@@ -235,6 +235,56 @@ bool GFxASCharacter::FindMember(GASStringContext *psc, const GASString &name, GA
     return false;
 }
 
+// Built-in properties go to the character; topmostLevel and noAdvance are
+// also kept as members, and __proto__ is set on the character itself before
+// the member is stored on its script object.
+// FUNCTION: 0x0097EF20
+bool GFxASCharacter::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (SetStandardMember(member, val, 0))
+            return true;
+
+        switch (member)
+        {
+        case M_topmostLevel:
+            if (GetASEnvironment()->CheckExtensions())
+            {
+                SetTopmostLevelFlag(val.ToBool(GetASEnvironment()));
+                if (IsTopmostLevelFlagSet())
+                    GetMovieRoot()->AddTopmostLevelCharacter(this);
+                else
+                    GetMovieRoot()->RemoveTopmostLevelCharacter(this);
+            }
+            break;
+        case M_noAdvance:
+            if (GetASEnvironment()->CheckExtensions())
+                SetNoAdvanceLocalFlag(val.ToBool(GetASEnvironment()));
+            break;
+        }
+    }
+
+    if (penv->IsCaseSensitive())
+    {
+        if (name == penv->GetBuiltin(GASBuiltin___proto__) && val.IsSet())
+            Set__proto__(penv->GetSC(), val.ToObject(0));
+    }
+    else
+    {
+        name.ResolveLowercase();
+        if (penv->GetBuiltin(GASBuiltin___proto__).GetNode()->pLower == name.GetNode()->pLower && val.IsSet())
+            Set__proto__(penv->GetSC(), val.ToObject(0));
+    }
+
+    GASObject *object = GetASObject();
+    if (object)
+        return object->SetMember(penv, name, val, flags);
+    return false;
+}
+
 // FUNCTION: 0x0097F0C0
 bool GFxASCharacter::HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes)
 {
