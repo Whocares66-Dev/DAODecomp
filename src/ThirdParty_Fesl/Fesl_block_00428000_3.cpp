@@ -14,7 +14,7 @@ extern const char *DAT_00BF1AF0;
 
 // Finishes completed hostname lookups: reports each result and frees the slot.
 // FUNCTION: 0x00428290
-void Fesl::FeslUnknown_00427EC0::vf04(int)
+void Fesl::FeslUnknown_00427EC0::Idle(int)
 {
     for (int i = 0; i < 4; ++i)
     {

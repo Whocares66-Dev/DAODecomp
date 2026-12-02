@@ -24,7 +24,7 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
     virtual void FUN_0041E530(char enabled);                         // 0x0041E530
     virtual int GetState() const;                                    // 0x0096BDF0
 
-    virtual void vf04(int unused);    // 0x0041E520
+    virtual void Idle(int unused);    // 0x0041E520
     virtual void vf04();              // 0x0041E670
     virtual void vf08(void *context); // 0x00455850
     virtual void vf0C();              // 0x005BDCF0

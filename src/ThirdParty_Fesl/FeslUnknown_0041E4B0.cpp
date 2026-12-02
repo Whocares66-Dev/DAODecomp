@@ -26,7 +26,7 @@ namespace Fesl
 
 // Updates the telemetry client from the idle-listener subobject.
 // FUNCTION: 0x0041E520
-void FeslUnknown_0041E4B0::vf04(int)
+void FeslUnknown_0041E4B0::Idle(int)
 {
     DirtySDK::TelemApiUpdate(telemetry);
 }

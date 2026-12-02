@@ -37,6 +37,13 @@ struct MemberCallback
         memset(storage.words, 0, sizeof(storage.words));
     }
 
+    // Clears the bound receiver and member pointer as one block, then the whole descriptor (the slots of 0x0042FA30).
+    __forceinline void Reset()
+    {
+        memset(&receiver, 0, sizeof(receiver) + sizeof(storage));
+        Clear();
+    }
+
     __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;

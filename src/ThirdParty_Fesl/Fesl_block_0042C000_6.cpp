@@ -64,7 +64,6 @@ void Fesl::FeslUnknown_00428480::FUN_0042CD40(FeslUnknown_0041F960 *fields, Stat
 
 // Initializes the transactor's 32 handler slots and fills its transaction array to the configured count.
 // From src/ThirdParty_Fesl/0x0042FA30_FUN_0042FA30.cpp
-// NONMATCHING: 16 bytes differ; the handler-slot loop addresses each slot from +0x18 instead of +0x14
 // FUNCTION: 0x0042FA30
 TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
 {

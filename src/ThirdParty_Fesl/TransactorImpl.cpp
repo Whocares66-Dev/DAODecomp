@@ -143,7 +143,7 @@ static __forceinline void Dispatch(FeslCallback cb, FeslUnknown_0041F960 *data, 
 
 // Dispatches pending error callbacks, advances the transport, and retries the front queued packet.
 // FUNCTION: 0x0042F4C0
-void TransactorImpl::vf04(int now)
+void TransactorImpl::Idle(int now)
 {
     if (submittedTransactionCount > 0)
         FUN_004250D0();

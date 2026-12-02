@@ -426,7 +426,7 @@ void ServiceHubImpl::Idle()
         if (*p)
         {
             unsigned tick = clock.GetTickCount();
-            (*p)->vf04(tick);
+            (*p)->Idle(tick);
         }
     clock.Leave();
 }

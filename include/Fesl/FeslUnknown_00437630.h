@@ -55,7 +55,7 @@ class FeslUnknown_00437630 : public FeslUnknown_00437600, public FeslUnknown_004
     virtual void PrimarySlot60(int a, int b, int c);                                   // 0x00437870
     virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
 
-    virtual void vf04(int value);     // 0x00455850 (+4 base)
+    virtual void Idle(int value);     // 0x00455850 (+4 base)
     virtual void vf08(void *context); // 0x00455850 (+8 base)
     virtual void vf0C();              // 0x005BDCF0
     virtual void vf10();              // 0x004420E0

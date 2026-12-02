@@ -50,7 +50,7 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     virtual void OnError(int error);                      // 0x00420880 (+4 base)
     virtual void OnPacket(Fesl::FeslAriesPacket *packet); // 0x00430D70 (+4 base)
 
-    virtual void vf04(int now); // 0x0042F4C0 (+8 base)
+    virtual void Idle(int now); // 0x0042F4C0 (+8 base)
 
     typedef void (Fesl::FeslUnknown_00437630::*DefinitionCallback)(Fesl::FeslUnknown_0041F960 *, int);
     void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_00437630 *receiver,
@@ -75,7 +75,7 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
             key.qualifier = 0;
             key.id = 0;
             context = 0;
-            callback.Clear();
+            callback.Reset();
         }
 
         bool used;                      // +0x00

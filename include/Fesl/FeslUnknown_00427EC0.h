@@ -41,7 +41,7 @@ class FeslUnknown_00427EC0 : public FeslUnknown_004231A0, public FeslUnknown_004
     virtual int GetOverridePort() const;                          // 0x00423E40
     virtual DomainPartition *GetDomainPartition();                // 0x00428190
     virtual void SetDomainPartition(const DomainPartition &path); // 0x004281A0
-    virtual void vf04(int value);                                 // 0x00428290: finishes completed lookups
+    virtual void Idle(int value);                                 // 0x00428290: finishes completed lookups
 
     // The scalar deleting destructor (0x00428380) frees through the FESL allocator.
     static __forceinline void operator delete(void *memory)
