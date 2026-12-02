@@ -44,7 +44,7 @@ class SchemaBlock
 };
 } // namespace NXU
 
-class ECMemory
+class NXU3ECMemory
 {
   public:
     static void __cdecl Free(void *p);
@@ -223,7 +223,7 @@ void releaseGlobalStrings(void)
     while (p != 0)
     {
         void *next = *(void **)p;
-        ECMemory::Free(p);
+        NXU3ECMemory::Free(p);
         p = next;
     }
     DAT_00C3DFF4 = 0;

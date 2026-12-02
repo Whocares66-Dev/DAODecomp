@@ -3,7 +3,7 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxMovieDefBindStates.h"
 
-struct FUN_0091DCC0
+struct GFxLoadStatesObj
 {
     int *Get(unsigned char flags);
 };
@@ -14,7 +14,7 @@ extern "C" void _ReadWriteBarrier();
 
 int **__fastcall FUN_0090F280(int **);
 
-struct RefOps
+struct GFxLoadStatesRefOps
 {
     void(__thiscall *add)(GRefCountBaseImpl *);
     void(__fastcall *release)(GRefCountBaseImpl *, int);
@@ -22,11 +22,11 @@ struct RefOps
 
 #define RELEASE(p)                                                                                                     \
     if (p)                                                                                                             \
-    ((RefOps *)(p)->GRefCountBaseImpl::pRefCountImpl)->release((p), 0)
+    ((GFxLoadStatesRefOps *)(p)->GRefCountBaseImpl::pRefCountImpl)->release((p), 0)
 
 #define ADD(p)                                                                                                         \
     if (p)                                                                                                             \
-    ((RefOps *)(p)->GRefCountBaseImpl::pRefCountImpl)->add(p)
+    ((GFxLoadStatesRefOps *)(p)->GRefCountBaseImpl::pRefCountImpl)->add(p)
 
 #define GET(field, id)                                                                                                 \
     {                                                                                                                  \
@@ -57,7 +57,7 @@ struct GRefCountBaseImplVtable
 
 // From src/ThirdParty_Scaleform/0x0091DCC0_FUN_0091DCC0.cpp
 // FUNCTION: 0x0091DCC0
-int *FUN_0091DCC0::Get(unsigned char flags)
+int *GFxLoadStatesObj::Get(unsigned char flags)
 {
     int *result = 0;
     if ((flags & 0x80) == 0)

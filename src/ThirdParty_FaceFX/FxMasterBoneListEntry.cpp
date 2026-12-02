@@ -11,8 +11,6 @@ namespace OC3Ent
 namespace Face
 {
 
-FxArchive &SerializeQuaternion(FxArchive &archive, float *values);
-
 // FUNCTION: 0x00A186E0
 void FUN_00A186E0(FxMasterBonePose *storage)
 {
@@ -27,7 +25,7 @@ void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePo
 
 // FUNCTION: 0x00A18D60
 FxMasterBoneListEntry::FxMasterBoneListEntry(const FxBone &source)
-    : bone(source), inverseRotation(FxMasterBoneRotation::Inverse(source.field14)), index(0x7fffffff),
+    : bone(source), inverseRotation(source.rotation.GetInverse()), index(0x7fffffff),
       defaultWeight(1.0f), weight(1.0f), poses(0)
 {
 }
@@ -104,31 +102,7 @@ class BonePoseIterator
   private:
     FxFaceGraphNode **node;
 };
-
-struct BoneVectorDelta
-{
-    BoneVectorDelta(float x, float y, float z)
-    {
-        values[0] = x;
-        values[1] = y;
-        values[2] = z;
-    }
-
-    BoneVectorDelta(const BoneVectorDelta &other)
-    {
-        values[0] = other.values[0];
-        values[1] = other.values[1];
-        values[2] = other.values[2];
-    }
-
-    float values[3];
-};
 } // namespace
-
-static __forceinline BoneVectorDelta SubtractBoneVectors(const float *value, const float *base)
-{
-    return BoneVectorDelta(value[0] - base[0], value[1] - base[1], value[2] - base[2]);
-}
 
 static __forceinline BonePoseIterator BeginBonePoses(FxFaceGraph *graph)
 {
@@ -214,8 +188,8 @@ void FxMasterBoneListEntry::FUN_00A18F60(FxFaceGraph *graph, FxCompiledFaceGraph
             if (posedBone.name == bone.name)
             {
                 FxMasterBonePose pose(compiled->FUN_00A1AB50(node->name), posedBone.name,
-                                      SubtractBoneVectors(posedBone.field8, bone.field8).values, posedBone.field14,
-                                      SubtractBoneVectors(posedBone.field24, bone.field24).values);
+                                      posedBone.position - bone.position, posedBone.rotation,
+                                      posedBone.scale - bone.scale);
                 poses.PushBack(pose);
             }
         }
@@ -232,7 +206,7 @@ void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry)
     }
     FxBone *bone = &entry.bone;
     bone->Serialize(archive);
-    entry.poses.Serialize(SerializeQuaternion(archive, &entry.inverseRotation.w)
+    entry.poses.Serialize((archive << entry.inverseRotation)
                               .FUN_00A0E350(entry.index)
                               .FUN_00A0E3C0(entry.defaultWeight));
 }

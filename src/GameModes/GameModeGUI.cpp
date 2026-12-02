@@ -220,7 +220,7 @@ bool GameModeGUI::IsFinished()
 }
 
 // FUNCTION: 0x00718740
-int GameModeGUI::IsInterruptible()
+bool GameModeGUI::IsInterruptible()
 {
     return !closeSceneCompletely.Get();
 }

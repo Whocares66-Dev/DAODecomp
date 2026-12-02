@@ -84,9 +84,9 @@ void TagFieldGetString(const char *, char *, int, const char *);
 } // namespace DirtySDK
 namespace Fesl
 {
-struct FeslDateTime
+struct FeslU02FeslDateTime
 {
-    virtual ~FeslDateTime();
+    virtual ~FeslU02FeslDateTime();
     virtual void Set(const char *);
     int data[2];
 };
@@ -98,7 +98,7 @@ struct FeslRecord
     int unkC;
     char name[32];
     char groupName[32];
-    Fesl::FeslDateTime date, expireDate;
+    Fesl::FeslU02FeslDateTime date, expireDate;
     int unk68, unk6C;
     char sourceType[32];
     __int64 sourceId;
@@ -164,14 +164,14 @@ bool FeslChunkFlag::FUN_00426790(FeslRecord *out)
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FUN_00436020_Class;
-typedef void (FUN_00436020_Class::*Callback)();
-struct FUN_00424420_Type
+struct FeslU02ClassA;
+typedef void (FeslU02ClassA::*Callback)();
+struct FeslU02Type
 {
     int data[16];
-    FUN_00424420_Type();
+    FeslU02Type();
 };
-struct FUN_004244C0_Class
+struct FeslU02Class
 {
     void Init();
 };
@@ -199,7 +199,7 @@ struct FeslDate
     }
 };
 } // namespace Fesl
-struct Input
+struct FeslU02Input
 {
     char pad0[0x80];
     int unk80;
@@ -214,7 +214,7 @@ struct Input
 };
 struct Handler
 {
-    void FUN_004314F0(Input *);
+    void FUN_004314F0(FeslU02Input *);
 };
 struct Service
 {
@@ -238,15 +238,15 @@ struct Service
     virtual void f17();
     virtual void f18();
     virtual void f19();
-    virtual void f20(FUN_00424420_Type *, Input *, int *, unsigned, unsigned, int *, Fesl::FeslDate *, int, int, int,
+    virtual void f20(FeslU02Type *, FeslU02Input *, int *, unsigned, unsigned, int *, Fesl::FeslDate *, int, int, int,
                      int, int, int, int, int *, int *, int *, void *);
 };
-struct Result;
+struct FeslU02Result;
 struct Scheduler
 {
-    virtual Result *run();
+    virtual FeslU02Result *run();
 };
-struct Context
+struct FeslU02Context
 {
     char pad[0x6c];
     union {
@@ -254,7 +254,7 @@ struct Context
         Scheduler *scheduler;
     };
 };
-struct Owner
+struct FeslU02Owner
 {
     char pad[0x7c];
     struct
@@ -262,35 +262,35 @@ struct Owner
         char pad[0xc];
         Handler *handler;
     } *unk7c;
-    Context *unk80;
+    FeslU02Context *unk80;
     char pad84[0x80];
     char unk104;
 };
-struct FUN_00436020_Class
+struct FeslU02ClassA
 {
     char pad[4];
-    Owner *owner;
+    FeslU02Owner *owner;
     char pad8[8];
     void *unk10;
     char pad14[6];
     bool unk1a;
-    void FUN_00436020(Input *, bool);
+    void FUN_00436020(FeslU02Input *, bool);
     void FUN_00435620();
 };
-struct Result
+struct FeslU02Result
 {
-    void FUN_00433700(FUN_00424420_Type *, void *, Callback, int, int);
+    void FUN_00433700(FeslU02Type *, void *, Callback, int, int);
 };
 // Starts a Fesl request for the supplied input.
 // From src/ThirdParty_Fesl/0x00436020_FUN_00436020.cpp
 // FUNCTION: 0x00436020
-void FUN_00436020_Class::FUN_00436020(Input *input, bool flag)
+void FeslU02ClassA::FUN_00436020(FeslU02Input *input, bool flag)
 {
     if (!unk10)
     {
-        FUN_00424420_Type local;
+        FeslU02Type local;
         unk1a = flag;
-        if (input != (Input *)owner->unk7c->handler)
+        if (input != (FeslU02Input *)owner->unk7c->handler)
             owner->unk7c->handler->FUN_004314F0(input);
         int dateStorage[2];
         Fesl::FeslDate *date = (Fesl::FeslDate *)dateStorage;
@@ -298,37 +298,37 @@ void FUN_00436020_Class::FUN_00436020(Input *input, bool flag)
         Service *service = owner->unk80->service;
         service->f20(&local, input, &input->unk80, input->unk33c, input->unk33d, &input->unka0, date, 0, 0, 1, 0, 0, 0,
                      0, &input->unk128, &input->unk120, &input->unk124, owner->unk104 ? &owner->unk104 : 0);
-        Callback cb = &FUN_00436020_Class::FUN_00435620;
+        Callback cb = &FeslU02ClassA::FUN_00435620;
         int zero = 0;
         Scheduler *sched = owner->unk80->scheduler;
         sched->run()->FUN_00433700(&local, this, cb, zero, 20000);
         unk10 = (void *)local.data[9];
         date->FeslDate::~FeslDate();
-        ((FUN_004244C0_Class *)&local)->Init();
+        ((FeslU02Class *)&local)->Init();
     }
 }
 
 #include <string.h>
 namespace Physics
 {
-struct MemoryReadStream
+struct FeslU02MemoryReadStream
 {
     void vfunction8(int);
 };
 } // namespace Physics
-struct Node
+struct FeslU02Node
 {
-    Node *volatile next;
-    Node *volatile prev;
+    FeslU02Node *volatile next;
+    FeslU02Node *volatile prev;
     volatile int unk8;
     volatile int unkC;
 };
 typedef struct
 {
     int unk0;
-    Node node;
+    FeslU02Node node;
     int unk14;
-    Physics::MemoryReadStream stream;
+    Physics::FeslU02MemoryReadStream stream;
 } Layout;
 // Initializes the embedded list and the object at offset 0x18.
 // From src/ThirdParty_Fesl/0x004422F0_FUN_004422F0.cpp

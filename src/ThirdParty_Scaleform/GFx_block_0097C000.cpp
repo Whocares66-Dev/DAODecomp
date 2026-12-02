@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include "gfx/GFxStandardMemberTable.h"
 #include <intrin.h>
 #include <string.h>
@@ -63,11 +64,6 @@ class GFxASCharacter : public GFxCharacterX
 {
   public:
     void FUN_0097C1C0();
-};
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
 };
 // Calls the base handler and clears a reference when the returned object
 // accepts this character.

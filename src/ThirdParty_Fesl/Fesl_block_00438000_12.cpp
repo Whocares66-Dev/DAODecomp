@@ -1,3 +1,5 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Fesl/FeslDateTime.h"
 struct FeslTagOwner
 {
     bool IsDwordSet_0x20();
@@ -110,15 +112,6 @@ class MemoryReadStream
 };
 } // namespace Physics
 
-namespace Fesl
-{
-class FeslDateTime
-{
-  public:
-    FeslDateTime() throw();
-    int unk04, unk08, unk0C;
-};
-} // namespace Fesl
 struct FeslBaseObj
 {
     virtual ~FeslBaseObj();
@@ -156,20 +149,18 @@ FeslBaseObj::~FeslBaseObj()
     if (unk04)
         ((FeslBaseObjAllocator *)pad10)->FUN_0041CEC0((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
 }
-namespace Fesl
-{
-class FeslDate : public FeslBaseObj
+// A vector_map with two ids, a counter and a timestamp (vftable 0x00AE5708).
+class FeslTimedMap : public FeslBaseObj
 {
   public:
     char unk3C;
     char pad3D[0x1F];
     int unk5C, unk60, unk64;
-    FeslDateTime dateTime;
+    Fesl::FeslDateTime dateTime;
     char unk74;
-    virtual ~FeslDate();
-    FeslDate();
+    virtual ~FeslTimedMap() {} // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
+    FeslTimedMap();
 };
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00439050_FUN_00439050.cpp
 // Appends the response's history entries and notifies listeners of the mapped
@@ -218,7 +209,7 @@ void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
 
 // From src/ThirdParty_Fesl/0x0043A570_FUN_0043A570.cpp
 // FUNCTION: 0x0043A570
-Fesl::FeslDate::FeslDate()
+FeslTimedMap::FeslTimedMap()
 {
     unk5C = -1;
     unk60 = -1;

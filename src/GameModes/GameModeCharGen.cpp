@@ -70,7 +70,7 @@ bool GameModeCharGen::IsFinished()
 }
 
 // FUNCTION: 0x00719260
-int GameModeCharGen::IsInterruptible()
+bool GameModeCharGen::IsInterruptible()
 {
     return finished == false;
 }

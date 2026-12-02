@@ -7,10 +7,12 @@ class GAllocator;
 class GDebugAllocator;
 struct GAllocatorStats;
 
+// The exe's vftable: 7 slots (destructor, Alloc, Free, Realloc, GetStats,
+// AllocAligned, FreeAligned).
 class GAllocator
 {
   public:
-    virtual ~GAllocator()
+    virtual ~GAllocator() // 0x00419160 (scalar deleting)
     {
     }
 
@@ -26,34 +28,38 @@ class GAllocator
         return 0;
     }
 
-    virtual void *AllocAligned(UPInt size, UPInt align, UPInt extra = 0);
+    virtual void *AllocAligned(UPInt size, UPInt align, UPInt extra = 0); // 0x0041A9E0
 
-    virtual void FreeAligned(void *pmemBlock);
+    virtual void FreeAligned(void *pmemBlock); // 0x0041AA30
 };
 
+// The exe's vftable: 8 slots, in declaration order.
 class GDebugAllocator
 {
   public:
-    virtual ~GDebugAllocator()
+    virtual ~GDebugAllocator() // 0x00419180 (scalar deleting)
     {
     }
 
-    virtual void Free(void *pmemBlock, int blocktype, const char *pfilename, int line, const char *pclassname = 0);
+    virtual void Free(void *pmemBlock, int blocktype, const char *pfilename, int line,
+                      const char *pclassname = 0); // 0x0041B480
 
-    virtual void *Alloc(UPInt size, int blocktype, const char *pfilename, int line, const char *pclassname = 0);
+    virtual void *Alloc(UPInt size, int blocktype, const char *pfilename, int line,
+                        const char *pclassname = 0); // 0x0041B620
 
-    virtual void *Realloc(void *pmemBlock, UPInt newSize, int blocktype, const char *pfilename, int line,
+    virtual void *Realloc(void *pmemBlock, UPInt newSize, int blocktype, const char *pfilename, int line, // 0x0041B670
                           const char *pclassname = 0);
 
-    virtual void FreeAligned(void *pmemBlock, int blocktype, const char *pfilename, int line,
+    virtual void FreeAligned(void *pmemBlock, int blocktype, const char *pfilename, int line, // 0x0041B4E0
                              const char *pclassname = 0);
 
-    virtual void *AllocAligned(UPInt size, UPInt align, UPInt extra, int blocktype, const char *pfilename, int line,
+    virtual void *AllocAligned(UPInt size, UPInt align, UPInt extra, int blocktype, const char *pfilename,
+                               int line, // 0x0041B750
                                const char *pclassname = 0);
 
-    virtual const GAllocatorStats *GetStats() const;
+    virtual const GAllocatorStats *GetStats() const; // 0x0041B2D0
 
-    virtual void Dump();
+    virtual void Dump(); // 0x0041B540
 };
 
 struct GAllocatorStats

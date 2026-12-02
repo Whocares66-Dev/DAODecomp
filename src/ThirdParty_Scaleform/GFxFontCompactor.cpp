@@ -33,7 +33,7 @@ struct PageTable
     }
 };
 
-struct Entry
+struct GFxFontCompactorEntry
 {
     int unk0;
     int refs;
@@ -47,7 +47,7 @@ struct EntryTable
     unsigned int count;
     int pad38;
     int pad3c;
-    Entry **entries;
+    GFxFontCompactorEntry **entries;
 
     unsigned int FUN_009D9F10(short a, short b);
 };

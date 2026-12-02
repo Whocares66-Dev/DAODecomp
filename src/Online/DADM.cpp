@@ -718,8 +718,10 @@ void DADM::HandleDisconnect()
 bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
-    unsigned int total = *(unsigned int *)((char *)s1 + 0x14) + *(unsigned int *)((char *)s2 + 0x14) +
-                         *(unsigned int *)((char *)s3 + 0x14) + *(unsigned int *)((char *)s4 + 0x14);
+    unsigned int total = (unsigned int)static_cast<ECBase::ECString *>(s1)->size() +
+                         (unsigned int)static_cast<ECBase::ECString *>(s2)->size() +
+                         (unsigned int)static_cast<ECBase::ECString *>(s3)->size() +
+                         (unsigned int)static_cast<ECBase::ECString *>(s4)->size();
     unsigned int size = total * 2 + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
@@ -1038,15 +1040,22 @@ void DADM::RequestDownloadOf(void *message)
     }
 }
 
+struct OfferInstallMessage
+{
+    int unk0;
+    ECBase::ECString first;
+    ECBase::ECString second;
+    ECBase::ECString third;
+};
+
 // From src/Online/0x004A7B20_DADM_RequestInstall.cpp
 // FUNCTION: 0x004A7B20
 void DADM::RequestInstall(void *message)
 {
     if (message != 0)
     {
-        bool installed = IsOfferKnown(*(const ECBase::ECString *)((char *)message + 4),
-                                      *(const ECBase::ECString *)((char *)message + 0x20),
-                                      *(const ECBase::ECString *)((char *)message + 0x3c));
+        OfferInstallMessage *request = static_cast<OfferInstallMessage *>(message);
+        bool installed = IsOfferKnown(request->first, request->second, request->third);
         BeginContentEvent(installed);
         bool ok = QueueCommand8(*(int *)message, (int)this, false);
         if (!ok)

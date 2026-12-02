@@ -1,5 +1,7 @@
 #include "gfx/GMemory.h"
 #include "GJPEGSystem_jpeglib.h"
+#include "gfx/GAtomic.h"
+#include "gfx/GThreads.h"
 #include <setjmp.h>
 
 void FUN_0090A580();
@@ -77,16 +79,6 @@ struct HashTable
 };
 // Inserts a pair into the hash table, relocating a displaced entry when
 // necessary.
-
-struct GLock
-{
-    void Lock();
-    void Unlock();
-};
-struct GEvent
-{
-    void SetEvent();
-};
 
 struct Inner24
 {

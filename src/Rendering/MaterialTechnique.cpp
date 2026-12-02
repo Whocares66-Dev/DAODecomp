@@ -6,6 +6,7 @@ template <> basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
 } // namespace std
 #include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
 {
@@ -14,15 +15,6 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
     else
         _Insert_n(end(), 1, value);
 }
-
-namespace Graphics
-{
-class MaterialEffectPass
-{
-  public:
-    bool Validate();
-};
-} // namespace Graphics
 
 // From src/Rendering/0x00506E40_Graphics_MaterialTechnique_ValidatePasses.cpp
 // FUNCTION: 0x00506E40
@@ -64,7 +56,7 @@ bool Graphics::MaterialTechnique::Validate()
     for (unsigned i = 0; i < (unsigned)count; ++i)
     {
         MaterialEffectPass *pass = (MaterialEffectPass *)*passes.GetOrDefault(i);
-        if (!pass->Validate())
+        if (!pass->MaterialEffectPass::Validate())
         {
             isValid = false;
             break;

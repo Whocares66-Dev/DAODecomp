@@ -161,7 +161,7 @@ int EffectsManager::IsHeldOrNonVisualEffect(CGameEffect *effect)
 
 // From src/Game/0x0079F3B0_EffectsManager_StartHeldVisualCallback.cpp
 // FUNCTION: 0x0079F3B0
-int __stdcall EffectsManager::StartHeldVisualCallback(SEffectsHolder *holder, CGameEffect *effect)
+int EffectsManager::StartHeldVisualCallback(SEffectsHolder *holder, CGameEffect *effect)
 {
     if (effect != 0)
     {

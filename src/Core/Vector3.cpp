@@ -83,9 +83,10 @@ void *Vector3::FromHomogeneous(void *v)
 // FUNCTION: 0x004D4580
 void *Vector3::CopyXYZ(void *src)
 {
-    x = *(float *)src;
-    y = *(float *)((char *)src + 4);
-    z = *(float *)((char *)src + 8);
+    const float *s = (const float *)src;
+    x = s[0];
+    y = s[1];
+    z = s[2];
     return this;
 }
 

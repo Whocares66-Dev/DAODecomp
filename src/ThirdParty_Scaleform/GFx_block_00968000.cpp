@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include "MovementPath.h" // verified class header (tools/adopt.py)
 #include <string.h>
 
@@ -136,11 +137,6 @@ struct GASMovieClipObject
 // Updates the prototype and visits members when the new object has the required
 // type.
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 struct ArrayData;
 
 struct Element

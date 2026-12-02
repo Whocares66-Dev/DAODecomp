@@ -159,7 +159,8 @@ void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
 // FUNCTION: 0x0046CB00
 void Renderer::SubmissionQueueProgram::Classify(void *obj)
 {
-    ((ECBase::ECDynArray<unsigned> *)((char *)obj + 0x10))->Clear(false);
+    SQObject *o = (SQObject *)obj;
+    ((ECBase::ECDynArray<unsigned> *)&o->classes)->Clear(false);
     unsigned count = activeList->size();
     SubmissionGroup **first = (SubmissionGroup **)VectorData(*activeList);
     for (unsigned i = 0; i < count; ++i)
@@ -167,7 +168,7 @@ void Renderer::SubmissionQueueProgram::Classify(void *obj)
         if (first[i]->Classify(obj))
             break;
     }
-    *(unsigned *)((char *)obj + 0xc) = version;
+    o->version = version;
 }
 
 // From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
@@ -204,8 +205,8 @@ Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 // FUNCTION: 0x0046CD10
 void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 {
-    reinterpret_cast<SubmissionQueueProgram *>((char *)this + 8)->DeleteGroups(releaseStorage);
-    reinterpret_cast<Core::VectorHolder *>((char *)this + 0x44)->VectorClear<unsigned>(false);
+    reinterpret_cast<SubmissionQueueProgram *>(&groupsA)->DeleteGroups(releaseStorage);
+    reinterpret_cast<Core::VectorHolder *>(&groupsB)->VectorClear<unsigned>(false);
     SetActiveList(0);
     unk34 = 0;
     BumpVersion();

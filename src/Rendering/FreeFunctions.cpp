@@ -104,7 +104,7 @@ namespace Homogeneous
 using Math::Vector4f;
 }
 
-class Transformable
+class PositionedEntity
 {
   public:
     char pad0[0x10];
@@ -113,7 +113,7 @@ class Transformable
 };
 
 // FUNCTION: 0x004D4FF0
-void Transformable::TransformPositionInPlace(float *matrix)
+void PositionedEntity::TransformPositionInPlace(float *matrix)
 {
     Homogeneous::Vector4f v;
     v.x = position.x;

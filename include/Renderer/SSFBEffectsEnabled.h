@@ -7,6 +7,9 @@ namespace Renderer
 class SSFBEffectsEnabled : public ISubmissionSwitch
 {
   public:
+    SSFBEffectsEnabled() : unk04(0)
+    {
+    }
     virtual ~SSFBEffectsEnabled()
     {
     }

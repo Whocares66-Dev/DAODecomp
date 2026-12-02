@@ -16,7 +16,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
    - **NO** sensitive/copyrighted literals (never embed DLC Blowfish keys or PII).
 
 2. **Read-Only ThirdParty Reference Libraries (NEVER Copy Wholesale)**:
-   - For **Scaleform** functions (`ThirdParty:Scaleform`, `GFx*`, `GAS*`, `G*`), you may consult `C:\Modding\scaleform-gfx-v2.1.57` (read-only) to understand class layouts, enum names, method names, and control-flow idioms. **NEVER copy source files wholesale** — write clean decompilation guided strictly by the `DAOrigins.exe` disassembly.
+   - For **Scaleform** functions (`ThirdParty:Scaleform`, `GFx*`, `GAS*`, `G*`), you may consult a read-only Scaleform reference source if your brief gives its location, to understand class layouts, enum names, method names, and control-flow idioms. **NEVER copy source files wholesale** — write clean decompilation guided strictly by the `DAOrigins.exe` disassembly.
    - For **DirtySDK** functions (`ThirdParty:DirtySDK`), you may consult `C:\Modding\DirtySDK` (read-only) for struct layouts and idioms. **NEVER copy source files wholesale**.
 
 3. **Strict Scope / Parallel Safety**:
@@ -59,7 +59,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
    - **Key VC8 Idioms (proven across 22,300+ matched functions)**:
      - **Strings**: Pass string literals directly to `const ECBase::ECString&` (`f(L"foo")`). When the original uses a literal in two places (e.g. hash + register), use a `__forceinline` helper taking `const ECBase::ECString&`. Keep a temporary's creation and its consumer in one full expression when the original destroys the temporary after the consuming call.
      - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers. If the caller ALSO relies on the optimizer seeing the body (not treating an out-param/iterator as escaped), use `template<> inline __declspec(noinline) ... { /* real body */ }`.
-     - **Custom calling conventions / callee-register preservation**: NOT `/GL` — VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
+     - **Custom calling conventions / callee-register preservation**: VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
 
    - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions; see also `docs/compiler_tips.md` Waves LF1 & LT22–LT28):
      0. **Proven High-Leverage Levers (Waves LF1 & LT22–LT28)**:
@@ -124,7 +124,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      ```
      python tools/accept.py scratch/0x<ADDR>/candidate.cpp --model "<your model name>" --checks <N> --notes "<one line: what made it match>"
      ```
-     - If unnamed (`FUN_<ADDR>`) and the exe gives concrete evidence for its real name (string log, RTTI + vftable slot, Scaleform 2.1.57 exact match), append: `PROPOSE: 0x<ADDR> <Class::Method> | <evidence>`.
+     - If unnamed (`FUN_<ADDR>`) and the exe gives concrete evidence for its real name (string log, RTTI + vftable slot, exact Scaleform reference match), append: `PROPOSE: 0x<ADDR> <Class::Method> | <evidence>`.
    - **On Give-Up**:
      ```
      python tools/accept.py scratch/0x<ADDR>/candidate.cpp --giveup --model "<your model name>" --checks <N> --notes "<score, differing offsets, ideas tried and results, root hypothesis>"
@@ -146,7 +146,7 @@ For each assigned function, report concisely:
 - `ecx` read before written: `__thiscall` member function (`ecx` = `this`). `ecx` never used + plain `ret`: free or `static` member function.
 - `mov eax, [ecx]` then `call [eax+0x10]`: virtual call to slot `0x10/4 = 4` (declare virtuals in slot order; never declare a vftable pointer member).
 - Compiler/linker-generated code (thunks, deleting destructors, implicit ctors/dtors/`operator=`, out-of-line inline copies): give up with `COMPILER: <what it is, with evidence>`.
-- Custom calling conventions (`esi`/`edi`/`edx`/`eax` read before written, or caller relying on callee-preserved registers) are **NOT `/GL` LTCG** — VC8 does this within one TU when the callee's body is visible above the caller. Put the partner's body in the same TU or test inside a copy of the owning consolidated `src/<Subsys>/<Class>.cpp`; file `SAMEUNIT: <partner addr>` if the partner lives elsewhere (never `LTCG:`).
+- Custom calling conventions (`esi`/`edi`/`edx`/`eax` read before written, or caller relying on callee-preserved registers) are **per file** — VC8 does this within one TU when the callee's body is visible above the caller. Put the partner's body in the same TU or test inside a copy of the owning consolidated `src/<Subsys>/<Class>.cpp`; file `SAMEUNIT: <partner addr>` if the partner lives elsewhere.
 - One-argument member with `ret 4` comparing/copying an object: usually `const T&`.
 - Float/double constants: copy all digits from `packet.md`'s data section, not Ghidra's rounded print.
 - `__cdecl` `add esp, N` may be merged with a later call; the callee's own `ret N` in `packet.md` is the truth.

@@ -117,13 +117,13 @@ The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers matc
 
 ## 3. Compiler & Linker Flags
 
-**No unit in `DAOrigins.exe` was compiled with `/GL` (LTCG).** All custom register conventions and callee register-preservation effects are intra-TU (per-file VC8 optimizations).
+Every unit is compiled one file at a time (docs/toolchain.md section 1: the EA exe's Rich header lists only plain C and C++ objects). Custom register conventions and callee register-preservation effects are per file: VC8 makes them when the callee's body comes earlier in the same file.
 
 | Scope | Compiler | Flags | Notes |
 |---|---|---|---|
 | **Default Engine** (`Game`, `Rendering`, `GUI`, `Core`, etc.) | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | `/Ob1` is critical — `/O2` alone over-inlines static helpers |
 | **CRT** (`ThirdParty:CRT`) | SP1 | `/O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Set via `// FLAGS:` in CRT units |
-| **Scaleform GFx** (`ThirdParty:Scaleform`) | SP1 | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` | No `/EHsc` |
+| **Scaleform GFx 2.2.61** (`ThirdParty:Scaleform`) | SP1 | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` | No `/EHsc`; version and header status in §3.1 |
 | **FESL** (`ThirdParty:Fesl`) | SP1 | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-` | No `/EHsc`, `/GS-`, `/GR-`; SP1, not RTM: the exe has SP1-only peepholes at 0x0041DD20, 0x0043E780, 0x0043E900 |
 | **DirtySDK** (`ThirdParty:DirtySDK`) | **RTM** (§2.1a) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` | Pure C, `/GS-`, no `/EHsc`; `// TOOLCHAIN: rtm` |
 | **AMDMultiGPU** (`ThirdParty:AMDMultiGPU`, `AtiMultiGPU.lib`) | **RTM** (§2.1a) | engine default | All 5 functions match under RTM; `// TOOLCHAIN: rtm` |
@@ -131,6 +131,15 @@ The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers matc
 Per-file overrides live on comment lines inside a `.cpp` file: `// FLAGS: ...` for switches, `// TOOLCHAIN: rtm` for
 the RTM compiler. Their SP1 matches still match under RTM; a function that only matches under RTM needs the line
 (`lea reg, [reg+imm]` in our build where the exe has `mov reg, imm` is the sign).
+
+### 3.1 Middleware versions
+
+| Library | Version in `DAOrigins.exe` | Evidence | Notes |
+|---|---|---|---|
+| Scaleform GFx | **2.2.61** | the string `2.2.61` next to `gfxVersion` in `.rdata` | Some `include/gfx/` class layouts did not yet match this version (e.g. `GMutex` is ~7 ints with no pImpl; the `GASObject`/`GASTextFieldObject` constructors and the thread/memory classes), so the gfx headers are being reconciled to the exe's 2.2.61 layouts. The exe is the authority for member offsets and vtables. |
+| NVIDIA PhysX | 2.8.1 | `NxCreatePhysicsSDK(0x02080100)` | §2.3 |
+| FMOD Ex | 4.24.x (headers 4.24.16) | shipped `fmodex.dll` 4.24.24 | §2.5 |
+| DirectX | d3dx9_36 (November 2007 SDK) | import table | §2.4 |
 
 ---
 

@@ -304,3 +304,6 @@ void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
         }
     }
 }
+
+// FUNCTION: 0x009C6450 GASPrototype<GASMatrixObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASMatrixObject, GASEnvironment>::~GASPrototype();

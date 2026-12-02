@@ -1,4 +1,5 @@
 #include <new>
+#include "Fesl/FeslDateTime.h"
 #include "Physics/JointPrototype.h"
 
 typedef void (*Callback)();
@@ -35,28 +36,26 @@ class FUN_004383E0_this
 };
 // Initializes a helper while temporarily setting a callback.
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-};
-} // namespace Fesl
-class FeslDateData
+struct FeslDateTimeNode;
+class FeslDateTimeData
 {
   public:
     void FUN_0041cec0(void *, int);
 };
-class FeslDate
+// A list of Fesl::FeslDateTime nodes; this is the list header (sentinel node).
+class FeslDateTimeList
 {
   public:
-    FeslDate *next;
+    FeslDateTimeNode *next;
     int pad4;
-    FeslDateData data;
-    ~FeslDate();
+    FeslDateTimeData data;
+    ~FeslDateTimeList();
+};
+struct FeslDateTimeNode
+{
+    FeslDateTimeNode *next;
+    FeslDateTimeNode *prev;
+    Fesl::FeslDateTime value;
 };
 // Removes each linked node and releases its storage.
 
@@ -65,20 +64,22 @@ struct FeslAllocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-namespace Fesl
+struct FeslRecord
 {
-class FeslDateTime
-{
-  public:
-    FeslDateTime(const FeslDateTime &other);
-    void FUN_00438560(Node *, Node *, Node *, int);
+    char data[0x60];
+    FeslRecord(const FeslRecord &other);
 };
-} // namespace Fesl
 struct Node
 {
     Node *next;
     Node *prev;
-    Fesl::FeslDateTime value;
+    FeslRecord value;
+};
+// A list of FeslRecord nodes; this is the list header (sentinel node).
+class FeslRecordList
+{
+  public:
+    void FUN_00438560(Node *, Node *, Node *, int);
 };
 // Copies a range of linked records before the given position.
 
@@ -314,30 +315,30 @@ void FUN_004383E0_this::FUN_004383E0(void *param)
 
 // From src/ThirdParty_Fesl/0x00438530_FUN_00438530.cpp
 // FUNCTION: 0x00438530
-FeslDate::~FeslDate()
+FeslDateTimeList::~FeslDateTimeList()
 {
-    FeslDate *node = next;
-    if (node != this)
+    FeslDateTimeNode *node = next;
+    if (node != (FeslDateTimeNode *)this)
     {
         do
         {
-            FeslDate *old = node;
+            FeslDateTimeNode *old = node;
             node = node->next;
-            ((Fesl::FeslDate *)((char *)old + 8))->Fesl::FeslDate::~FeslDate();
+            old->value.Fesl::FeslDateTime::~FeslDateTime();
             data.FUN_0041cec0(old, 0x14);
-        } while (node != this);
+        } while (node != (FeslDateTimeNode *)this);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00438560_FUN_00438560.cpp
 // FUNCTION: 0x00438560
-void Fesl::FeslDateTime::FUN_00438560(Node *pos, Node *first, Node *last, int unused)
+void FeslRecordList::FUN_00438560(Node *pos, Node *first, Node *last, int unused)
 {
     for (; first != last; first = first->next)
     {
         Node *node = (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x68, 0);
         if (&node->value)
-            node->value.Fesl::FeslDateTime::FeslDateTime(first->value);
+            node->value.FeslRecord::FeslRecord(first->value);
         node->next = pos;
         node->prev = pos->prev;
         pos->prev->next = node;

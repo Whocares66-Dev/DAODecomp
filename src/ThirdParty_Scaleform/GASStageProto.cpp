@@ -12,3 +12,6 @@ GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const G
 {
     InitFunctionMembers(sc, DAT_00B52914, prototype);
 }
+
+// FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASStageObject, GASEnvironment>::~GASPrototype();

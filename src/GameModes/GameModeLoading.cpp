@@ -443,14 +443,14 @@ void GameModeLoading::SwitchToArrivalArea()
                         *(__m128 *)&arrivalPoint.facing = *(__m128 *)&wp->orientation;
                     }
                 }
-                __declspec(align(16)) struct Vec4
+                __declspec(align(16)) struct ArrivalVec4
                 {
                     float x, y, z, w;
                 };
-                Vec4 fac;
-                Vec4 arrPos;
-                Vec4 zneg;
-                Vec4 creaturePos;
+                ArrivalVec4 fac;
+                ArrivalVec4 arrPos;
+                ArrivalVec4 zneg;
+                ArrivalVec4 creaturePos;
                 arrPos.x = arrivalPoint.position.x;
                 arrPos.y = arrivalPoint.position.y;
                 arrPos.z = arrivalPoint.position.z;

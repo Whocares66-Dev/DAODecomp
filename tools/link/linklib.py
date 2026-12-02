@@ -157,8 +157,7 @@ def object_symbols(path):
 def code_definitions(path):
     """(strong, shared): the external functions a plain object defines. Strong: code in a non-COMDAT section, or in a
     COMDAT whose selection is NODUPLICATES (an out-of-line function under /Gy). Shared: the rest (inline functions,
-    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file, and a
-    fatal LNK1179 in a /LTCG link."""
+    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file."""
     data = Path(path).read_bytes()
     machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
     if machine != 0x14c or not symptr:
@@ -492,7 +491,7 @@ def _tables_pair(exe_code, exe_start, our_code, our_start, size):
 
 class Comparer:
     """Compares a linked function with the exe's, instruction by instruction, with absolute addresses and call/jump
-    targets outside the function masked (tools/ltcg/ltcg_probe.py's rule): registers, stack offsets, displacements and
+    targets outside the function masked: registers, stack offsets, displacements and
     branch structure must agree, and our function must end where the exe's does (only padding up to the next symbol)."""
 
     def __init__(self, image, mapfile):

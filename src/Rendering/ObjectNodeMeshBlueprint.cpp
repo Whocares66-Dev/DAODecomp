@@ -20,6 +20,10 @@
 #include <string.h>
 #include "Renderer/LightStatePool.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/ByteBuffer.h"
+#include "GraphicsStructures/Morph.h"
+#include "GUI/HeadPreset.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
@@ -437,4 +441,328 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeM
         }
     }
     ::operator delete(param3);
+}
+
+#pragma function(memcpy)
+template <>
+GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::Map::operator[](const ECBase::ECString &);
+namespace GraphicsStructures
+{
+__forceinline ByteBuffer::~ByteBuffer() throw()
+{
+    Free();
+}
+unsigned GetVertexStride(VertexElement *);
+typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
+
+static __forceinline float *PositionAt(void *buffer, unsigned offset)
+{
+    return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
+}
+
+static __forceinline float *PositionAt2(unsigned offset, void *buffer)
+{
+    offset += reinterpret_cast<unsigned>(buffer);
+    return reinterpret_cast<float *>(offset);
+}
+static __forceinline VertexElement *FindPosition(VertexElement *element)
+{
+    while (element->stream != -1)
+    {
+        if (element->type == 3 && element->usage == 0 && element->usageIndex == 0 && element->stream == 0)
+            return element;
+        ++element;
+    }
+    return 0;
+}
+static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
+{
+    return static_cast<ObjectBlueprint *>(const_cast<ResourceHandle &>(weight.handle).GetDword_0x0());
+}
+static __forceinline unsigned MeshCount(ObjectBlueprint &blueprint)
+{
+    return blueprint.meshes.InlineSize();
+}
+static __forceinline bool HasMeshes(const ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes)
+{
+    return meshes.InlineSize() != 0;
+}
+static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
+    const GUI::HeadPreset::ModelWeight &weight)
+{
+    return reinterpret_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(
+        const_cast<ResourceHandle &>(weight.handle));
+}
+
+static __forceinline bool EqualComponent(const float &input, const float &previous)
+{
+    return previous == input;
+}
+
+template <bool copyPositions>
+static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, MeshChunk *const &chunk, void *source,
+                                          const VertexElement *position, void *data, const VertexElement *elements,
+                                          unsigned stride, float (&previous)[3], float initial)
+{
+    int uniqueCount = count;
+    previous[2] = previous[1] = previous[0] = initial;
+    int vertexIndex = 0;
+    // The morph instance initialises its byte offset together with the vertex index, before the count guard
+    // (one for-loop init in the original morph loop); the copy instance initialises it inside the guard.
+    unsigned byteOffset;
+    if (!copyPositions)
+        byteOffset = 0;
+    if (count > 0)
+    {
+        if (copyPositions)
+            byteOffset = 0;
+        do
+        {
+            if (copyPositions)
+            {
+                float *output = PositionAt(data, vertexIndex * stride + elements->offset);
+                const float *input = PositionAt2(vertexIndex * chunk->vertexSize + position->offset, source);
+                float *prev = previous;
+                duplicates.At(vertexIndex) = 1;
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    duplicates.At(vertexIndex) &= EqualComponent(input[axis], prev[axis]);
+                    output[axis] = prev[axis] = input[axis];
+                }
+                const unsigned char *last = &ECBase::ECStaticArray<unsigned char>::s_default;
+                const bool inRange = static_cast<unsigned>(vertexIndex) < duplicates.count;
+                output[3] = input[3];
+                if (inRange)
+                    last = static_cast<const unsigned char *>(duplicates.data) + vertexIndex;
+                if (*last)
+                    --uniqueCount;
+                _ReadWriteBarrier();
+            }
+            else
+            {
+                const float *input = PositionAt(source, byteOffset + position->offset);
+                duplicates.At(vertexIndex) = 1;
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    duplicates.At(vertexIndex) &=
+                        static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
+                    previous[axis] = input[axis];
+                }
+                if (duplicates.At(vertexIndex))
+                    --uniqueCount;
+                _ReadWriteBarrier();
+            }
+            byteOffset += stride;
+        } while (++vertexIndex < count);
+    }
+    return uniqueCount;
+}
+} // namespace GraphicsStructures
+// NONMATCHING: 279 bytes differ; register/stack-slot choice and order only (a jb as setb/test, slots 0x50/0x5c)
+// FUNCTION: 0x0057D940
+void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)
+{
+    // The executable stores this single-precision quiet NaN as 0x7FC00000.
+    static union {
+        unsigned bits;
+        float value;
+    } s_quietNaN = {0x7fc00000};
+    Multithreading::SynchSafePointer<Morph> *handle =
+        static_cast<Multithreading::SynchSafePointer<Morph> *>(morphHandle);
+    if (!handle->target)
+        return;
+    ObjectNodeBlueprint::ApplyMorph(morphHandle, weights, apply);
+    bool hasWeightedDelta = false;
+    bool hasPositionDelta = false;
+    if (materialName.size() <= 0 || !boundingShape)
+        return;
+    VertexElement *position = FindPosition(boundingShape->vertexElements);
+    if (!position)
+        return;
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    unsigned sourceOffset = boundingShape->vertexByteOffset;
+    void *source = driver->LockBuffer(vertexBuffer, sourceOffset, boundingShape->GetVertexDataSize(), 2);
+    if (!source)
+        return;
+    ECBase::ECString *name = GetAddress_0xC0();
+    Morph *owner = handle->Get();
+    Morph::NodeInfo *info = owner->nodes.FindOrDefault(*name);
+    bool needsStream;
+    VertexElement *elements;
+    int count;
+    unsigned stride, bytes;
+    void *blendedVertices;
+    Graphics::RenderStream *existing = info->vertexStream;
+    if (existing)
+    {
+        needsStream = false;
+        elements = info->vertexDeclaration;
+        count = info->vertexCount;
+        stride = GetVertexStride(elements);
+        bytes = stride * count;
+        if (count != boundingShape->vertexCount)
+        {
+            driver->UnlockBuffer(vertexBuffer);
+            return;
+        }
+        blendedVertices = ::operator new(bytes);
+        if (!blendedVertices)
+        {
+            driver->UnlockBuffer(vertexBuffer);
+            return;
+        }
+    }
+    else
+    {
+        needsStream = true;
+        elements = new VertexElement[2];
+        elements[0].stream = 0;
+        elements[0].offset = 0;
+        elements[0].type = 3;
+        elements[0].usage = 0;
+        elements[0].usageIndex = 0;
+        elements[0].method = 0;
+        elements[1].stream = -1;
+        count = boundingShape->vertexCount;
+        stride = GetVertexStride(elements);
+        bytes = stride * count;
+        blendedVertices = ::operator new(bytes);
+        if (!blendedVertices)
+        {
+            delete[] elements;
+            return;
+        }
+    }
+
+    float previous[3];
+    ByteBuffer duplicates(count);
+    // Adjacent vertices may repeat a position at a seam. Align targets by their distinct positions.
+    int uniqueCount = PreparePositions<true>(duplicates, count, boundingShape, source, position, blendedVertices,
+                                             elements, stride, previous, s_quietNaN.value);
+
+    ModelWeights &modelWeights = *const_cast<ModelWeights *>(static_cast<const ModelWeights *>(weights));
+    for (unsigned weightIndex = 0; weightIndex < modelWeights.size(); ++weightIndex)
+    {
+        const GUI::HeadPreset::ModelWeight *weight = &modelWeights[weightIndex];
+        if (!weight->handle.target)
+            continue;
+        const Multithreading::SynchSafePointer<ObjectBlueprint> &target = BlueprintHandle(modelWeights[weightIndex]);
+        ECBase::ECString *key = GetAddress_0xC0();
+        ObjectNodeBlueprint *node = handle->Get()->FindBlueprintNode(target, *key);
+        if (!node)
+            continue;
+        ObjectNodeMeshBlueprint *mesh = node->vf68();
+        if (!mesh || mesh->materialName.size() <= 0 || !mesh->boundingShape)
+            continue;
+        VertexElement *morphPosition = FindPosition(mesh->boundingShape->vertexElements);
+        if (!morphPosition)
+            continue;
+        ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &BlueprintOf(*weight)->meshes;
+        if (meshes->InlineSize() != 0)
+        {
+            if (!BlueprintHandle(*weight).Get()->GetMesh(0)->target)
+                continue;
+            if (!BlueprintHandle(*weight).Get()->GetMesh(0)->Get()->deviceBuffer0)
+                continue;
+        }
+        unsigned offset = mesh->boundingShape->vertexByteOffset;
+        Multithreading::SynchSafePointer<Mesh> *first = BlueprintHandle(*weight).Get()->GetMesh(0);
+        Mesh *firstMesh = first->Get();
+        Graphics::RenderStream *buffer = firstMesh->deviceBuffer0;
+        void *morphSource = driver->LockBuffer(buffer, offset, mesh->boundingShape->GetVertexDataSize(), 2);
+        if (!morphSource)
+            continue;
+        unsigned morphStride = mesh->boundingShape->vertexSize;
+        int morphCount = mesh->boundingShape->vertexCount;
+        float morphPrevious[3];
+        ByteBuffer morphDuplicates(morphCount);
+        int morphUnique = PreparePositions<false>(morphDuplicates, morphCount, mesh->boundingShape, morphSource,
+                                                  morphPosition, 0, 0, morphStride, morphPrevious, s_quietNaN.value);
+        if (morphUnique != uniqueCount)
+        {
+            Graphics::RenderStream *locked = BlueprintHandle(*weight).Get()->GetMesh(0)->Get()->deviceBuffer0;
+            driver->UnlockBuffer(locked);
+            continue;
+        }
+        {
+            int morphIndex = 0;
+            int baseIndex = 0;
+            const ByteBuffer &morphFlags = morphDuplicates;
+            const unsigned char *morphData = static_cast<const unsigned char *>(morphFlags.data);
+            while (baseIndex < count && morphIndex < morphCount)
+            {
+                if ((*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
+                           ? &ECBase::ECStaticArray<unsigned char>::s_default
+                           : morphData + morphIndex)) &&
+                    !duplicates.At(baseIndex))
+                {
+                    ++morphIndex;
+                    continue;
+                }
+                if (duplicates.At(baseIndex) && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
+                                                        ? &ECBase::ECStaticArray<unsigned char>::s_default
+                                                        : morphData + morphIndex)))
+                {
+                    --morphIndex;
+                }
+                const float *base = PositionAt(source, baseIndex * boundingShape->vertexSize + position->offset);
+                float *output = PositionAt(blendedVertices, baseIndex * stride + elements->offset);
+                const float *morph = PositionAt(morphSource, morphIndex * morphStride + morphPosition->offset);
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    float delta = morph[axis] - base[axis];
+                    if (delta != 0.0f)
+                        hasPositionDelta = true;
+                    const GUI::HeadPreset::ModelWeight &blendWeight = modelWeights[weightIndex];
+                    delta = blendWeight.weight * delta;
+                    output[axis] += delta;
+                }
+                ++baseIndex;
+                ++morphIndex;
+            }
+            if (modelWeights[weightIndex].weight != 0.0f && hasPositionDelta)
+                hasWeightedDelta = true;
+        }
+        Graphics::RenderStream *locked = BlueprintHandle(*weight).Get()->GetMesh(0)->Get()->deviceBuffer0;
+        driver->UnlockBuffer(locked);
+    }
+    driver->UnlockBuffer(vertexBuffer);
+    if (needsStream)
+    {
+        if (hasPositionDelta)
+        {
+            Graphics::VertexRenderStream *result = static_cast<Graphics::GraphicsDriver *>(handle->Get()->manager)
+                                                       ->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
+            if (!result)
+            {
+                ::operator delete(blendedVertices);
+                delete[] elements;
+                return;
+            }
+            ECBase::ECString *key = GetAddress_0xC0();
+            Morph *morph = handle->Get();
+            Morph::NodeInfo &created = morph->nodes.map[*key];
+            created.vertexDeclaration = elements;
+            created.vertexStream = result;
+            created.vertexCount = count;
+            created.hasVertexDeltas = hasWeightedDelta;
+        }
+        else
+            delete[] elements;
+    }
+    else
+    {
+        Graphics::RenderStream *targetStream = info->vertexStream;
+        void *destination = driver->LockBuffer(targetStream, 0, 0, 1);
+        memcpy(destination, blendedVertices, bytes);
+        driver->UnlockBuffer(info->vertexStream);
+        D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(info->vertexStream);
+        stream->t.b = 0;
+        stream->t.a = 0;
+        stream->t.c = 1;
+        void *copied = stream->GetShadowCopy();
+        memcpy(copied, blendedVertices, bytes);
+        info->hasVertexDeltas = hasWeightedDelta;
+    }
+    ::operator delete(blendedVertices);
 }

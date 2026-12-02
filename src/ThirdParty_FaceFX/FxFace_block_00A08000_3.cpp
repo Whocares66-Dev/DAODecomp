@@ -15,19 +15,19 @@ struct FaceText
         OC3Ent::Face::FxFree(data, capacity);
     }
 };
-struct Entry
+struct FaceHashEntry
 {
     FaceText text;
     unsigned value;
-    Entry(const OC3Ent::Face::FxString &s, unsigned *v) : text(s), value(*v)
+    FaceHashEntry(const OC3Ent::Face::FxString &s, unsigned *v) : text(s), value(*v)
     {
     }
 };
 struct Bucket
 {
-    Entry *data;
+    FaceHashEntry *data;
     unsigned capacity, count;
-    void FUN_00A15D40(const Entry &);
+    void FUN_00A15D40(const FaceHashEntry &);
 };
 struct FxTable
 {
@@ -47,8 +47,8 @@ bool FxTable::FUN_00A09250(const char *text, unsigned *value)
     for (unsigned i = 0; i < len; ++i)
         hash = hash * 33 + text[i];
     Bucket *b = &buckets[hash & 0xfff];
-    Entry *p = b->data;
-    Entry *end = p + b->count;
+    FaceHashEntry *p = b->data;
+    FaceHashEntry *end = p + b->count;
     for (;;)
     {
         if (p == end)
@@ -64,7 +64,7 @@ bool FxTable::FUN_00A09250(const char *text, unsigned *value)
         ++collisions;
     ++count;
     OC3Ent::Face::FxString str(text, 0xffffffff);
-    Entry entry(str, value);
+    FaceHashEntry entry(str, value);
     b->FUN_00A15D40(entry);
     return 1;
 }

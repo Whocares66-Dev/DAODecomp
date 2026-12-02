@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include "CCObject.h"
+#include "CResGFF.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <intrin.h>
@@ -12,12 +13,6 @@
 #include <windows.h>
 #include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
 #include "Gff4/BlockRef.h"
-
-class CResGFF
-{
-  public:
-    unsigned short ReadFieldWORD(unsigned int *structHandle, char *label, int *success, unsigned short defaultValue);
-};
 
 namespace Gff4
 {

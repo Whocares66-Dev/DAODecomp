@@ -1243,9 +1243,9 @@ int ClientScriptCommand::GETISVISIBLE(int commandId, int argumentCount)
     int visible = 0;
     if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return VMError::StackUnderflow;
-    void *o = g_clientExoApp->GetObjectById((unsigned int)obj);
+    CCObject *o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
-        visible = *(unsigned char *)((char *)o + 0x23c);
+        visible = o->shownInRoom;
     int r = g_VirtualMachine->StackPushInteger(visible);
     return r != 0 ? 0 : VMError::StackOverflow;
 }

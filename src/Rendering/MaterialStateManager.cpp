@@ -6,73 +6,17 @@
 
 #include <utility>
 #include "Stub.h"
+#include "Console/ConsoleString.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsDriver.h"
 
 extern "C" void *memset(void *dst, int value, unsigned int count);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Console
-{
-class ConsoleString
-{
-  public:
-    int *GetColor();
-};
-} // namespace Console
-
 extern int DAT_00C31024;
 
 extern int DAT_00C31040;
-
-namespace Graphics
-{
-class GraphicsDriver
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void SetRenderState(int state, int value);
-    virtual void vfA0();
-    virtual void SetSamplerState(int stage, int type, int value);
-};
-} // namespace Graphics
 
 namespace Graphics
 {
@@ -90,23 +34,6 @@ namespace Graphics
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int vf1C();
-};
-} // namespace D3DDriver
 
 // From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
 // FUNCTION: 0x004FBB30
@@ -158,7 +85,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
     {
         Console::ConsoleString *defaultObject = (Console::ConsoleString *)sp14.Get();
         typedef ECBase::ECDynArray<std::pair<int, int> > RenderStates;
-        RenderStates &states = *(RenderStates *)defaultObject->GetColor();
+        RenderStates &states = *(RenderStates *)defaultObject->Console::ConsoleString::GetColor();
         int stateCount = states.size();
         for (int i = 0; i < stateCount; ++i)
         {
@@ -228,7 +155,8 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
 
     EightByteElement *renderBegin;
     EightByteElement *renderEnd;
-    ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)statePtr->Get())->GetColor())
+    ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)statePtr->Get())
+         ->Console::ConsoleString::GetColor())
         ->GetRange(&renderBegin, &renderEnd);
 
     GraphicsDriver *driver = GetCurrentDriver();
@@ -408,7 +336,7 @@ Graphics::MaterialStateManager::MaterialStateManager() : IMemoryFootprint_data(0
 {
     activeSamplerMask = -1;
     forceSeparateAlphaBlend = 0;
-    graphicsDriver = reinterpret_cast<GraphicsDriver *>(D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
+    graphicsDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (graphicsDriver != 0)
     {
         sp14 = FindOrLoad(&s_defaultStateName);

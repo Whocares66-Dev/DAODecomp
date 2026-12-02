@@ -12,7 +12,7 @@ variant is judged by daocheck (bytes, then references); a variant scoring no wor
 cross plateaus), and the best is kept apart. A MATCH is filed through tools/accept.py as `permuter`; otherwise a
 better best replaces build/attempts/<addr>.cpp when it beats it, so the next agent starts closer.
 
-Skips: functions already in src/, set aside (triage: LTCG, compiler-generated), and near misses whose bytes already
+Skips: functions already in src/, set aside (triage: compiler-generated), and near misses whose bytes already
 match (only names differ: a rename, not a search). Results: one line each in build/out/permuter.jsonl.
 """
 import argparse
@@ -409,7 +409,7 @@ def targets(max_score):
             addr = int(p.stem, 16)
         except ValueError:
             continue
-        if addr in done or addr in tried or triaged.get(addr, '').startswith(('LTCG', 'compiler-generated')):
+        if addr in done or addr in tried or triaged.get(addr, '').startswith('compiler-generated'):
             continue
         first = p.read_text(encoding='utf-8', errors='replace').split('\n', 1)
         m = re.search(r'score (\d+)', first[0])

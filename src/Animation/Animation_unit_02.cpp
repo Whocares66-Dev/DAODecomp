@@ -118,8 +118,8 @@ float AnimationController::AccumulateOverrideVector3(void *out, void *entries, u
                 AnimationController *keys = (AnimationController *)track[0];
                 if (keys != 0)
                 {
-                    *(__m128 *)&sample = *(__m128 *)keys->SampleVector3Track(
-                        &scratch, *(unsigned short *)((char *)p + 6), (unsigned short *)(track + 1), p - 3);
+                    *(__m128 *)&sample = *(__m128 *)keys->SampleVector3Track(&scratch, ((TrackEntry *)(p - 3))->time,
+                                                                             (unsigned short *)(track + 1), p - 3);
                     AccumulateWeightedVector3(out, &sample, &total, weight);
                 }
             }
@@ -242,8 +242,8 @@ float AnimationController::AccumulateOverrideFloat(float *out, void *entries, un
                 AnimationController *keys = (AnimationController *)track[0];
                 if (keys != 0)
                 {
-                    sample = keys->SampleFloatTrack(*(unsigned short *)((char *)p + 6), (unsigned short *)(track + 1),
-                                                    p - 3);
+                    sample =
+                        keys->SampleFloatTrack(((TrackEntry *)(p - 3))->time, (unsigned short *)(track + 1), p - 3);
                     AccumulateWeightedFloat(out, &sample, &total, weight);
                 }
             }
@@ -352,7 +352,7 @@ float AnimationController::BlendRotations(void *outValue, void *entries, unsigne
                 ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
                 if (keys != 0)
                 {
-                    float *s = (float *)keys->SampleRotation((void *)&buf, *(unsigned short *)((char *)p + 6),
+                    float *s = (float *)keys->SampleRotation((void *)&buf, ((TrackEntry *)(p - 3))->time,
                                                              (unsigned short *)(track + 1), (int)(p - 3));
                     sample.x = s[0];
                     sample.y = s[1];
@@ -429,8 +429,8 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, void *layers
                 TrackSlot *track = (TrackSlot *)tracks + idx + base;
                 if (track->keys != 0)
                 {
-                    PlainVec4 *pv = (PlainVec4 *)track->keys->SampleVector4Track(
-                        &tmp, *(unsigned short *)((char *)p + 6), track->cache, p - 3);
+                    PlainVec4 *pv = (PlainVec4 *)track->keys->SampleVector4Track(&tmp, ((TrackEntry *)(p - 3))->time,
+                                                                                 track->cache, p - 3);
                     sample = *pv;
                     AccumulateWeightedVector4(outQuat, &sample, &total, weight);
                 }

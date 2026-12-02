@@ -5,7 +5,7 @@
 
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl43C3MemoryReadStream
 {
     int pad[2];
     void vfunction8(const char *);
@@ -15,7 +15,7 @@ struct FeslBase
 {
     virtual void f();
     int unk04, unk08, unk0C;
-    Physics::MemoryReadStream unk10;
+    Physics::Fesl43C3MemoryReadStream unk10;
     unsigned char unk18;
     char pad19[0x1f];
     int unk38;
@@ -34,7 +34,7 @@ struct FeslBase
 struct FeslDerived : FeslBase
 {
     int unk3C, unk40, unk44, unk48;
-    Physics::MemoryReadStream unk4C;
+    Physics::Fesl43C3MemoryReadStream unk4C;
     FeslDerived();
     virtual void f();
 };
@@ -47,25 +47,25 @@ struct ExceptionIterator
     bool FUN_004223B0(char *, int, int *);
 };
 bool __fastcall FUN_004223B0(ExceptionIterator *, void *, char *, int, int *);
-struct Achievement
+struct Fesl43C3Achievement
 {
     int name[8];
     int low, high, valid, unk2c, count;
     int date[3];
-    Achievement();
+    Fesl43C3Achievement();
 };
 struct FeslIterator
 {
     Stub *owner;
     int index;
     FeslIterator(Stub *);
-    bool FUN_004263A0(Achievement *);
+    bool FUN_004263A0(Fesl43C3Achievement *);
 };
 namespace Fesl
 {
-struct FeslDateTime
+struct Fesl43C3FeslDateTime
 {
-    FeslDateTime();
+    Fesl43C3FeslDateTime();
 };
 } // namespace Fesl
 struct Node;
@@ -78,7 +78,7 @@ struct Tree
     unsigned *FUN_0043BF50(unsigned *);
     void FUN_00438600(Node *) throw();
 };
-struct Result
+struct Fesl43C3Result
 {
     char pad[0x44];
     int count;
@@ -87,9 +87,9 @@ struct Handler
 {
     virtual void Destroy(int);
     virtual void unused();
-    virtual Result *Get(const char *);
+    virtual Fesl43C3Result *Get(const char *);
 };
-struct FUN_00437650_context
+struct Fesl43C3Context
 {
     int FUN_00437650(int);
 };
@@ -110,21 +110,21 @@ struct Service
     virtual void a12();
     virtual void a13();
     virtual void a14();
-    virtual FUN_00437650_context *Get();
+    virtual Fesl43C3Context *Get();
 };
 extern Service *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
 
 typedef void(__thiscall *Callback)(void *, int, int, int);
-struct FUN_004380E0_context
+struct Fesl43C3ContextA
 {
     void FUN_004380E0(Callback, int, int, int);
 };
 void FUN_00437BA0();
-struct Context
+struct Fesl43C3ContextB
 {
     char pad[0xa0];
-    FUN_004380E0_context callbacks;
+    Fesl43C3ContextA callbacks;
     void FUN_0043C940(Stub *, Handler *);
 };
 struct LocalTree
@@ -302,7 +302,7 @@ FeslDerived::FeslDerived()
 
 // From src/ThirdParty_Fesl/0x0043C940_FUN_0043C940.cpp
 // FUNCTION: 0x0043C940
-void Context::FUN_0043C940(Stub *input, Handler *handler)
+void Fesl43C3ContextB::FUN_0043C940(Stub *input, Handler *handler)
 {
     struct
     {
@@ -332,13 +332,13 @@ void Context::FUN_0043C940(Stub *input, Handler *handler)
             value = 0;
         }
         FeslIterator iter(input);
-        Achievement achievement;
+        Fesl43C3Achievement achievement;
 
         while (iter.FUN_004263A0(&achievement))
             handler->Get((char *)achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetDword_0x20();
-        FUN_00437650_context *service = DAT_00C1D9E4->Get();
+        Fesl43C3Context *service = DAT_00C1D9E4->Get();
         status = service->FUN_00437650(code);
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
     }
@@ -347,13 +347,13 @@ void Context::FUN_0043C940(Stub *input, Handler *handler)
         unsigned code = input->GetDword_0x20();
         if (code == 0x4a4d)
         {
-            FUN_00437650_context *service = DAT_00C1D9E4->Get();
+            Fesl43C3Context *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(-711);
         }
         else
         {
             code = input->GetDword_0x20();
-            FUN_00437650_context *service = DAT_00C1D9E4->Get();
+            Fesl43C3Context *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(code);
         }
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);

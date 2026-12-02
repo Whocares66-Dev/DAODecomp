@@ -29,12 +29,14 @@ class EffectsManager
     bool IsVisualUnstarted(SEffectsHolder *holder,
                            CGameEffect *effect);      // 0x0079F330
     int IsHeldOrNonVisualEffect(CGameEffect *effect); // 0x0079F380
-    static int __stdcall StartHeldVisualCallback(SEffectsHolder *holder,
-                                                 CGameEffect *effect); // 0x0079F3B0
+    int StartHeldVisualCallback(SEffectsHolder *holder,
+                                CGameEffect *effect); // 0x0079F3B0
     int RemoveEffectAndDrop(SEffectsHolder *holder,
                             CGameEffect *effect); // 0x007A0C20
     void ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcherVector *filter,
                                Handler callback); // 0x0079F5D0
+    void ForEachMatchingEffect(SEffectsHolder *holder, const EffectMatcherVector &filter,
+                               Handler callback); // the same function, a temporary filter
     void SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *effect,
                                bool flag); // 0x0079F7A0
     void FitDurationToVisual(SEffectsHolder *holder, CGameEffect *effect,

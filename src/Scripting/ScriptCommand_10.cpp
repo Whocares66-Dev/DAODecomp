@@ -4,48 +4,28 @@
 #include <xmmintrin.h>
 #include "LockerUploadRequest.h" // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "CClientExoApp.h"
+#include "CCObject.h"
+#include "OnlineFeatures.h"
 
-struct Vector3
+// By-value 16-byte position helper: the argument copies decide the load order.
+struct PositionCopy
 {
     float x, y, z, w;
-    __forceinline Vector3()
+    __forceinline PositionCopy()
     {
     }
-    __forceinline Vector3(const Vector3 &v)
-    {
-        *(__m128 *)this = *(__m128 *)&v;
-    }
-    __forceinline Vector3 &operator=(const Vector3 &v)
+    __forceinline PositionCopy(const PositionCopy &v)
     {
         *(__m128 *)this = *(__m128 *)&v;
-        return *this;
     }
-    static float Magnitude(const Vector3 &v);
 };
 
-class CClientExoApp
+__forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
 {
-  public:
-    unsigned int GetGameObjectById(int id);
-};
-
-extern CClientExoApp *g_clientExoApp;
-
-class CCObject
-{
-  public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual int vf6();
-};
-
-__forceinline Vector3 Subtract(Vector3 b, Vector3 a)
-{
-    __declspec(align(16)) Vector3 d;
+    __declspec(align(16)) PositionCopy d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
     return d;
 }
@@ -58,12 +38,6 @@ class EngineStructure
     int unk24;
     int unk28[8];
     int unk48;
-};
-
-class OnlineFeatures
-{
-  public:
-    int QueueLockerUpload(LockerUploadRequest req);
 };
 
 // From src/Scripting/0x00655A50_ScriptCommand_GETDISTANCEBETWEENOBJECTS.cpp
@@ -79,15 +53,15 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
         return -0x27f;
     CCObject *o1 = (CCObject *)g_clientExoApp->GetGameObjectById(id1);
     CCObject *o2 = (CCObject *)g_clientExoApp->GetGameObjectById(id2);
-    if (o1 != 0 && o1->vf6() != 0 && o2 != 0 && o2->vf6() != 0)
+    if (o1 != 0 && o1->AsObject() != 0 && o2 != 0 && o2->AsObject() != 0)
     {
-        o1 = (CCObject *)o1->vf6();
-        o2 = (CCObject *)o2->vf6();
-        if (o1 != 0 && o2 != 0 && o1->vf6() != 0 && o2->vf6() != 0)
+        o1 = (CCObject *)o1->AsObject();
+        o2 = (CCObject *)o2->AsObject();
+        if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
         {
-            __declspec(align(16)) Vector3 diff;
-            *(__m128 *)&diff = *(__m128 *)&Subtract(*(Vector3 *)((char *)o2 + 0x120), *(Vector3 *)((char *)o1 + 0x120));
-            dist = Vector3::Magnitude(diff);
+            __declspec(align(16)) Math::Vector4f diff;
+            *(__m128 *)&diff = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
+            dist = Vector3::Magnitude(*(Vector3 *)&diff);
         }
     }
     return g_pVirtualMachine->StackPushFloat(dist) ? 0 : -0x27e;

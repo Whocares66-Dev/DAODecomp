@@ -1,10 +1,32 @@
 #pragma once
-#include "ECBase/ECList.h"
+#include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
+
+namespace Core
+{
+// The queue of strings (NameList's base). Its destructor may throw: NameList's
+// destructor 0x004DFAE0 destroys the fallback (+0xC) under an unwind state,
+// then the list (the queues of pointers and integers call the primary
+// template's out-of-line nothrow one).
+template <> class ListQueue<ECBase::ECString> : public ECBase::ECList<ECBase::ECString>
+{
+  public:
+    ~ListQueue();                // inline in NameList's destructor
+    ECBase::ECString PopFront(); // 0x00616E50
+
+  protected:
+    // the list head and the fallback copied in place: inline in
+    // NameList::NameList 0x004DFA60
+    ListQueue(CopyFallback tag, const ECBase::ECString &value);
+};
+} // namespace Core
 
 namespace ECResMan
 {
-class NameList : public ECBase::ECList<ECBase::ECString>
+// A queue of resource names: CSAreaList::ReadAreas 0x006FC28E pops them with
+// Core::ListQueue<ECString>::PopFront 0x00616E50 (ecx = the list); the
+// constructor builds the list head and copies the fallback to +0xC.
+class NameList : public Core::ListQueue<ECBase::ECString>
 {
   public:
     NameList(ECBase::ECString fallback);          // 0x004DFA60

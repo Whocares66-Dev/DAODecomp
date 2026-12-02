@@ -6,15 +6,7 @@ template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECResMan
-{
-class ResMan
-{
-  public:
-    void NoOp_4(int key);
-};
-ResMan *__cdecl Manager();
-} // namespace ECResMan
+#include "ECResMan/ResMan.h"
 
 #include <stddef.h>
 namespace
@@ -138,12 +130,12 @@ void ECResMan::ResourceSource::Close()
 void *ECResMan::ResourceSource::Find(void *name)
 {
     void *result = 0;
-    if (!closed && open && *(int *)((char *)&map + 0x0c) != 0)
+    if (!closed && open && !map.empty())
     {
         void *key = name;
         void **p = (void **)map.Find((ECBase::ECString *const &)key);
         result = *p;
-        if (result != 0 && *(int *)((char *)result + 0x30) == 0)
+        if (result != 0 && ((Resource *)result)->length == 0)
         {
             result = 0;
         }
@@ -206,7 +198,7 @@ ECResMan::ResourceSource::~ResourceSource()
     while (pos.second)
     {
         int key = (int)map.GetKey(pos);
-        mgr->NoOp_4(key);
+        ((Stub *)mgr)->NoOp_4(key);
         delete map.GetValue(pos);
         map.Next(pos);
     }

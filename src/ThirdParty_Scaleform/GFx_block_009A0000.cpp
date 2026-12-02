@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <string.h>
 #include <intrin.h>
 
@@ -90,12 +91,6 @@ struct FUN_009A0300_Owner
 };
 
 // Stores a value in the indexed array at +0x10 when the index is in range.
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
 
 struct Holder
 {

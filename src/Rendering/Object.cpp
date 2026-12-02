@@ -1918,8 +1918,7 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const void *treeName, con
     Animation::ModelAnimationTree *tree = FindAnimationTree(*(const ECBase::ECString *)treeName);
     if (tree != 0)
     {
-        const char *name = *(unsigned int *)((char *)nodeName + 0x18) >= 8 ? *(const char **)((char *)nodeName + 4)
-                                                                           : (const char *)nodeName + 4;
+        const wchar_t *name = static_cast<const ECBase::ECString *>(nodeName)->c_str();
         return tree->SetSpeed((void *)(name), speed);
     }
     return false;
@@ -1932,8 +1931,7 @@ bool GraphicsStructures::Object::SeekAnimationNode(const void *treeName, const v
     Animation::ModelAnimationTree *tree = FindAnimationTree(*static_cast<const ECBase::ECString *>(treeName));
     if (tree != 0)
     {
-        const char *name = *(unsigned int *)((char *)nodeName + 0x18) >= 8 ? *(const char **)((char *)nodeName + 4)
-                                                                           : (const char *)nodeName + 4;
+        const wchar_t *name = static_cast<const ECBase::ECString *>(nodeName)->c_str();
         typedef bool(__thiscall * SeekFn)(Animation::ModelAnimationTree *, const void *, float, int);
         return (*reinterpret_cast<SeekFn **>(tree))[0x3C / 4](tree, name, time, flag);
     }

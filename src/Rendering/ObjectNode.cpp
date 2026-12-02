@@ -1,3 +1,4 @@
+#include "IRoomLayout.h"
 #include "Math/VectorUA4f.h"
 #include <vector>
 #include <string>
@@ -723,7 +724,7 @@ void GraphicsStructures::ObjectNode::SetRoom(void *room)
     int id = -1;
     if (room != 0)
     {
-        id = *(int *)((char *)room + 0x14);
+        id = ((IRoomLayout *)room)->roomId;
     }
     roomId = id;
     ObjectNode **begin;

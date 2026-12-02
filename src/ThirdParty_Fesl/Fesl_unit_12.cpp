@@ -271,7 +271,7 @@ struct Links
     }
 };
 
-template <class Value> struct Node : Links
+template <class Value> struct FeslU12Node : Links
 {
     Value value;
 };
@@ -289,14 +289,14 @@ void *__stdcall FUN_0041CE80(unsigned size, int unused);
 #include <string.h>
 namespace Physics
 {
-struct MemoryReadStream
+struct FeslU12MemoryReadStream
 {
     void vfunction8(const void *) throw();
-    __forceinline MemoryReadStream()
+    __forceinline FeslU12MemoryReadStream()
     {
         vfunction8("EASTL list");
     }
-    __forceinline MemoryReadStream(const MemoryReadStream &other)
+    __forceinline FeslU12MemoryReadStream(const FeslU12MemoryReadStream &other)
     {
         vfunction8(&other);
     }
@@ -306,10 +306,10 @@ struct MemoryReadStream
 namespace Fesl
 {
 
-class FeslDateTime : public FeslDate
+class FeslU12FeslDateTime : public FeslDate
 {
   public:
-    __forceinline ~FeslDateTime() throw()
+    __forceinline ~FeslU12FeslDateTime() throw()
     {
     }
     unsigned char unk8, unk9, unkA;
@@ -348,7 +348,7 @@ struct CopyTag
 template <class Value> struct List
 {
     Links head;
-    Physics::MemoryReadStream allocator;
+    Physics::FeslU12MemoryReadStream allocator;
 
     void FUN_0043F110();
     void FUN_0043AB40(Links *, Links *, Links *, CopyTag) throw();
@@ -370,7 +370,7 @@ template <class Value> struct List
         Links *it = head.next;
         while (it != &head)
         {
-            Node<Value> *node = static_cast<Node<Value> *>(it);
+            FeslU12Node<Value> *node = static_cast<FeslU12Node<Value> *>(it);
             it = it->next;
             node->value.Value::~Value();
             Deallocate(&allocator, node, sizeof(*node));
@@ -388,8 +388,8 @@ typedef struct
 {
     __int64 unk0;
     int unk8, unkC;
-    Fesl::FeslDateTime unk10;
-    Fesl::FeslDateTime unk1C;
+    Fesl::FeslU12FeslDateTime unk10;
+    Fesl::FeslU12FeslDateTime unk1C;
     int unk28;
     char unk2C[32];
     char unk4C[32];
@@ -417,7 +417,7 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5564>
     virtual bool vf14() = 0;
     virtual int vf18() = 0;
     virtual bool vf1C() = 0;
-    virtual const Fesl::FeslDateTime *vf20() = 0;
+    virtual const Fesl::FeslU12FeslDateTime *vf20() = 0;
     virtual void vf24(int) = 0;
     virtual void *vf28() = 0;
     virtual void vf2C() = 0;
@@ -477,7 +477,7 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5684> : ReceiverForVtable<PTR_F
     virtual bool vf14();
     virtual int vf18();
     virtual bool vf1C();
-    virtual const Fesl::FeslDateTime *vf20();
+    virtual const Fesl::FeslU12FeslDateTime *vf20();
     virtual void vf24(int);
     virtual void *vf28();
     virtual void vf2C();
@@ -489,7 +489,7 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5684> : ReceiverForVtable<PTR_F
     int unk44;
     __int64 unk48;
     int unk50, unk54;
-    Fesl::FeslDateTime unk58;
+    Fesl::FeslU12FeslDateTime unk58;
     ReceiverForVtable<PTR_FUN_00AE5664> unk64;
 };
 
@@ -532,7 +532,7 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5738> : ReceiverForVtable<PTR_F
 };
 } // namespace
 
-struct Record
+struct FeslU12Record
 {
     char pad[0x28];
     char name[32];
@@ -540,25 +540,25 @@ struct Record
     int state;
     char rest[0x14];
 };
-struct FUN_0043FB30_Obj
+struct FeslU12Obj
 {
     char pad[0x64];
     List<ReceiverForVtable<PTR_FUN_00AE5738> > list;
     char pad70[0x70];
-    Record *first;
-    Record *last;
+    FeslU12Record *first;
+    FeslU12Record *last;
     void FUN_0043FB30() throw();
 };
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
-void FUN_0043FB30_Obj::FUN_0043FB30() throw()
+void FeslU12Obj::FUN_0043FB30() throw()
 {
     list.FUN_0043F110();
     Links *head = &list.head;
     head->next = head;
     head->prev = head;
-    for (Record *it = first; it != last; ++it)
+    for (FeslU12Record *it = first; it != last; ++it)
     {
         if (it->state != 1)
         {
@@ -568,8 +568,8 @@ void FUN_0043FB30_Obj::FUN_0043FB30() throw()
             else
                 strncpy((char *)&value.unk4, it->name, 32);
             List<ReceiverForVtable<PTR_FUN_00AE5738> > *dest = &list;
-            Node<ReceiverForVtable<PTR_FUN_00AE5738> > *node =
-                (Node<ReceiverForVtable<PTR_FUN_00AE5738> >
+            FeslU12Node<ReceiverForVtable<PTR_FUN_00AE5738> > *node =
+                (FeslU12Node<ReceiverForVtable<PTR_FUN_00AE5738> >
                      *)((List<ReceiverForVtable<PTR_FUN_00AE5738> > *)((char *)dest + 8))
                     ->FUN_0041CE80(0x3c, 0);
             if (&node->value)

@@ -18,24 +18,24 @@ struct FeslRecord
     int data[38];
 };
 FeslRecord *__fastcall FUN_004221B0(FeslRecord *);
-struct FUN_00437470
+struct Fesl4388Obj
 {
     int data[24];
-    FUN_00437470(const FeslRecord &);
+    Fesl4388Obj(const FeslRecord &);
 };
 struct Allocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-struct Value
+struct Fesl4388Value
 {
-    Value(const FUN_00437470 &);
+    Fesl4388Value(const Fesl4388Obj &);
 };
-struct Node
+struct Fesl4388Node
 {
-    Node *next;
-    Node *prev;
-    Value data;
+    Fesl4388Node *next;
+    Fesl4388Node *prev;
+    Fesl4388Value data;
 };
 struct FeslObject
 {
@@ -75,7 +75,7 @@ extern Manager *DAT_00C1D9E4;
 class FeslObjectImpl
 {
     char pad[0x80];
-    Node list;
+    Fesl4388Node list;
 
   public:
     void FUN_00438C30(FeslTagOwner *, int);
@@ -84,7 +84,7 @@ class FeslObjectImpl
 #include <string.h>
 namespace Physics
 {
-struct MemoryReadStream
+struct Fesl4388MemoryReadStream
 {
     const char *vfunction8(const char *);
 };
@@ -110,7 +110,7 @@ struct FeslBuffer
     char *first;
     char *last;
     char *end;
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl4388MemoryReadStream alloc;
     void FUN_00433270(const char *, const char *);
 };
 struct EntryRange
@@ -201,12 +201,12 @@ void FeslObjectImpl::FUN_00438C30(FeslTagOwner *owner, int unused)
         {
             do
             {
-                FUN_00437470 value(record);
-                Node *head = &list;
+                Fesl4388Obj value(record);
+                Fesl4388Node *head = &list;
                 Allocator *allocator = (Allocator *)&head->data;
-                Node *node = (Node *)allocator->FUN_0041CE80(0x68, 0);
+                Fesl4388Node *node = (Fesl4388Node *)allocator->FUN_0041CE80(0x68, 0);
                 if (&node->data)
-                    node->data.Value::Value(value);
+                    node->data.Fesl4388Value::Fesl4388Value(value);
                 node->next = head;
                 node->prev = head->prev;
                 head->prev->next = node;
@@ -233,7 +233,7 @@ void FeslObjectImpl::FUN_00438C30(FeslTagOwner *owner, int unused)
 // FUNCTION: 0x00439950
 bool FeslLookup::FUN_00439950(const char *key, char *output, size_t size)
 {
-    Physics::MemoryReadStream alloc;
+    Physics::Fesl4388MemoryReadStream alloc;
     const char *name = alloc.vfunction8("EASTL basic_string");
     FeslBuffer str;
     str.first = 0;
@@ -246,8 +246,8 @@ bool FeslLookup::FUN_00439950(const char *key, char *output, size_t size)
     {
         strncpy(output, "", size);
         if (str.end - str.first > 1 && str.first)
-            ((void(__thiscall *)(Physics::MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
-                                                                                         str.end - str.first);
+            ((void(__thiscall *)(Physics::Fesl4388MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
+                                                                                                 str.end - str.first);
         return false;
     }
     if (!result->value)
@@ -255,8 +255,8 @@ bool FeslLookup::FUN_00439950(const char *key, char *output, size_t size)
     else
         strncpy(output, result->value, size);
     if (str.end - str.first > 1 && str.first)
-        ((void(__thiscall *)(Physics::MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
-                                                                                     str.end - str.first);
+        ((void(__thiscall *)(Physics::Fesl4388MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
+                                                                                             str.end - str.first);
     return true;
 }
 

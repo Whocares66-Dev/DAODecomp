@@ -39,6 +39,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
+#include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/FeslUnknown_0041E4B0.h"
 #include "Fesl/FeslUnknown_0042F830.h"
 #include "ECFileAccess/FileAccess.h"
@@ -3821,18 +3822,7 @@ extern wchar_t DAT_00AEB524[];
 namespace
 {
 
-struct FUN_004313C0_Fields
-{
-    char a[0x148];
-    Fesl::FeslDate date;
-    char b[0x1f0];
-    FUN_004313C0_Fields(const char *, const char *, const Fesl::FeslDate *, const char *, const char *, const char *,
-                        char, char);
-    ~FUN_004313C0_Fields();
-    void FUN_004316E0(const char *s);
-};
-
-typedef void(__thiscall *CreateAccountCallback)(void *, FUN_004313C0_Fields *, bool);
+typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::FeslUnknown_00431350 *, bool);
 
 class FeslLogoutTarget
 {
@@ -4148,9 +4138,9 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     strA = a;
     accountName.Set(strA);
 
-    FUN_004313C0_Fields fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
-                               (char)flag1, (char)flag2);
-    fields.FUN_004316E0(d.ToNarrow().c_str());
+    Fesl::FeslUnknown_00431350 fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
+                                      (char)flag1, (char)flag2);
+    fields.SetLanguage(d.ToNarrow().c_str());
 
     IGUISystem *gui;
     if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))

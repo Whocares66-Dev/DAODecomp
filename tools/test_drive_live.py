@@ -60,7 +60,7 @@ def work(client, addr, name, size, model, budget, effort, **kw):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
         jsonlog.append(p/'attempts.jsonl', json.dumps(dict(address=addr, result=outcome, model=model,
-                       when=time.strftime('%Y-%m-%dT%H:%M:%S'), notes='near miss' if close else 'LTCG: fixture', score=8 if close else 0, checks=1)))
+                       when=time.strftime('%Y-%m-%dT%H:%M:%S'), notes='near miss' if close else 'SAMEUNIT: fixture', score=8 if close else 0, checks=1)))
         (p/'claims'/addr).unlink(missing_ok=True)
     if filed_only: os._exit(22)
     return dict(result_text='finished', cost_usd=.25, usage={}, turns=1, checks=1)
@@ -518,7 +518,7 @@ if '--run-job' not in sys.argv:
         self.assertFalse((self.build/'claims'/addrs[2]).exists())
         self.assertTrue((self.build/'claims'/addrs[0]).exists())
         self.assertEqual(len(self.records('driver.jsonl')),1)
-        self.assertIn('LTCG',jobs.read(self.build/'triage'/(addrs[1]+'.json'))['reason'])
+        self.assertIn('SAMEUNIT',jobs.read(self.build/'triage'/(addrs[1]+'.json'))['reason'])
         self.assertEqual(len(self.records('starts.jsonl')),3)
         self.control(tiers='sonnet',**{'kind-budgets':{'decompile':8}})
         (self.build/(addrs[2]+'.finish')).write_text('match')

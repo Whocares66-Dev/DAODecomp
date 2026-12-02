@@ -39,7 +39,7 @@ class GameModeLoading : public GameMode
     virtual void Update(float dt);                 // override slot 8, 0x006C9680
     virtual bool TakesData();                      // override slot 9, 0x004137C0
     virtual bool IsFinished();                     // override slot 11, 0x006C51E0
-    virtual int IsInterruptible();                 // override slot 12, 0x006C58C0
+    virtual bool IsInterruptible();                // override slot 12, 0x006C58C0
     virtual unsigned short GetLoadKind();          // override slot 13, 0x006C58D0
     virtual bool SetLoadKind(unsigned short kind); // override slot 14, 0x006C63F0
     virtual bool ShouldUpdateLod();                // override slot 17, 0x006C58E0

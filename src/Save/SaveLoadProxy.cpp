@@ -749,7 +749,7 @@ template <>
 __declspec(noalias) void ECBase::ECDynArray<SaveFileInfo *>::InsertAt(SaveFileInfo *const &value, unsigned int index);
 template <> __declspec(noalias) void std::vector<SaveFileInfo *>::push_back(SaveFileInfo *const &value);
 
-union SaveTime_0x006CF550 {
+union SaveTimeFields {
     unsigned __int64 value;
     __int64 signedValue;
     struct
@@ -765,7 +765,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
                                     Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
 {
     SmartData::Attribute<int> &saveMode = mode;
-    const SaveTime_0x006CF550 &time = reinterpret_cast<const SaveTime_0x006CF550 &>(timeVal);
+    const SaveTimeFields &time = reinterpret_cast<const SaveTimeFields &>(timeVal);
     SaveFileInfo *info = new SaveFileInfo(number, kind, time.low, (unsigned int)time.high, screenshotPath);
     SaveFileInfo *selected = info;
 
@@ -1052,10 +1052,10 @@ bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage &mes
     return true;
 }
 
-class SaveName_0x006D1160 : public ECBase::ECString
+class SaveNameString : public ECBase::ECString
 {
   public:
-    __forceinline SaveName_0x006D1160(const wchar_t *s) : ECBase::ECString(s)
+    __forceinline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
     {
     }
 };
@@ -1091,7 +1091,7 @@ void SaveLoadProxy::RefreshSaves()
         }
         if (mode.Get() == 1)
         {
-            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveName_0x006D1160(L""));
+            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
             ECBase::ECString::Format(info->name.GetValueAddress(),
                                      (unsigned short *)LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)

@@ -1,19 +1,7 @@
 #include "RIMTreeManager.h"
 #include "Gff4/StructReader.h"
 
-namespace ECResMan
-{
-class ResMan
-{
-  public:
-    int GetRimLoadState(void *);
-};
-} // namespace ECResMan
-
-namespace ECResMan
-{
-ResMan *__cdecl Manager();
-}
+#include "ECResMan/ResMan.h"
 
 namespace ECMemory
 {

@@ -23,7 +23,8 @@ Not every agent launched in this repository is decompiling a single function. Re
    - **NEVER** decompile excluded open-source libraries (`zlib`, `libjpeg`, `expat`, `TinyXML`, `LogitechLCD`, PhysX `NxuStream2`).
    - Treat sibling repos (`C:\project\DAOAddressLibrary`, `C:\project\daolib`) and reference SDKs as **read-only** unless explicitly instructed otherwise.
 3. **Byte Accuracy, Code Quality & Formatting:**
-   - Every annotated function (`// FUNCTION: 0x...`) must compile with VC8 SP1 to **0 bytes differ, 0 reference errors** (`python tools/daocheck.py <file>` or `python tools/job_daocheck.py <file>`).
+   - Every annotated function (`// FUNCTION: 0x...`) must compile with VC8 SP1 to **0 bytes differ, 0 reference errors**, or be a registered NONMATCHING function (below) (`python tools/daocheck.py <file>` or `python tools/job_daocheck.py <file>`).
+   - **When a function cannot be matched**, in order of preference: a genuine match > a marked hack match (`// HACK(0x<ADDR>)` on each hack line + a row in `dev/hack-matches.tsv`) > **NONMATCHING**: keep the `// FUNCTION:` annotation, put `// NONMATCHING: <n> bytes differ; <what differs, one line>` on the line directly above it, and add its row to `dev/nonmatching.tsv` (`address function file diff_bytes size_exact why equivalence_check`). NONMATCHING requires equivalence checked against the disassembly and recorded in `equivalence_check`: same calls, arguments, branches and memory effects; only registers, stack slots and instruction/operand order may differ. `daocheck.py` then prints `EQUIVALENT` (exit 0); `lint.py --strict` fails on any marker without its row or row without its marker (HACK and NONMATCHING alike).
    - Never drop or duplicate an existing `// FUNCTION: 0x...` annotation (use `inline __declspec(noinline)` for COMDAT bodies/specializations shared across TUs so `LNK4006` duplicates stay at zero).
    - Format modified C++ files with Microsoft `clang-format` (`--style=file`).
    - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**.
@@ -34,7 +35,7 @@ Not every agent launched in this repository is decompiling a single function. Re
 ## Toolchain & Flags
 
 - **Compiler:** Visual C++ 2005 SP1 (`cl` 14.00.50727.762) at `C:\toolchains\msvc8` (CRT KB971090 at `C:\toolchains\msvc8-kb971090`, PhysX 2.8.1 at `C:\toolchains\physx281`, DirectX SDK Nov 2007 at `C:\toolchains\dxsdk-nov2007`). See `docs/toolchain.md`.
-- **Standard flags:** `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (no `/GL` LTCG anywhere in the exe — all custom register conventions are intra-TU).
+- **Standard flags:** `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (custom register conventions are per file: VC8 makes them when the callee's body comes earlier in the same file).
 - **CRT-only flag override:** `ThirdParty:CRT` uses `// FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`.
 - Pass compiler flags from Python or PowerShell, never Git Bash (Git Bash rewrites `/O2` into a path).
 

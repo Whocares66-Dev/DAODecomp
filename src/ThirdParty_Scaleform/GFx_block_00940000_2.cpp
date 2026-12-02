@@ -1,5 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GMatrix2D.h"
+#include "gfx/GMemory.h"
 #include <new>
 
 struct Item

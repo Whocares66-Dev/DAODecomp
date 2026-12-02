@@ -1,18 +1,16 @@
-"""Compile every src unit into objects for the whole-program link: two object sets, incrementally.
+"""Compile every src unit into objects for the whole-program link, incrementally.
 
   plain  the per-file build: each unit through tools/daocheck.py --json --keep, so its object comes with the checker's
          results (each annotated function's decorated symbol, MATCH or not, and the references its matched code proves:
          the bindings the plain link renames by). Output: build/link/plain/objs/<src>.obj
-  gl     the same units compiled /GL (link-time code generation: the objects hold intermediate language; code is made
-         at the /LTCG link). Output: build/link/gl/objs/<src>.obj
 
 Flags are the game's (tools/daocheck.py DEFAULT_FLAGS), or the unit's own `// FLAGS:` line (daocheck.source_flags).
 A unit is rebuilt only when its content hash changes: the flags, the source, and every project header it includes,
 transitively (read from its #include lines, resolved as cl does against the including file's folder and include/;
-conservative: a header named under a false #if still counts). The plain set also hashes the checker itself.
-Each set keeps build/link/<set>/manifest.json: {src: {hash, ok, error, [results]}}.
+conservative: a header named under a false #if still counts). The checker itself is hashed too.
+The set keeps build/link/plain/manifest.json: {src: {hash, ok, error, [results]}}.
 
-usage: python tools/link/build_objs.py [--set plain|gl|both] [--jobs 12] [--only REGEX] [--force]
+usage: python tools/link/build_objs.py [--set plain] [--jobs 12] [--only REGEX] [--force]
 Every compile runs without a console window at below-normal priority.
 """
 import argparse
@@ -107,25 +105,6 @@ def compile_plain(src, rel, out_obj, work):
         shutil.rmtree(wd, ignore_errors=True)
 
 
-def compile_gl(src, rel, out_obj, work):
-    """cl with the unit's flags plus /GL (no listing: /GL objects hold no code)."""
-    wd = Path(tempfile.mkdtemp(prefix='gl', dir=str(work)))
-    try:
-        obj = wd / 'unit.obj'
-        cmd = [str(daocheck.MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/Fo' + str(obj)] + \
-            daocheck.source_flags(src).split() + ['/GL', str(src)]
-        p = subprocess.run(cmd, env=daocheck.compiler_environment(wd, ROOT), capture_output=True, text=True,
-                           errors='replace', stdin=subprocess.DEVNULL, creationflags=NO_WINDOW_LOW)
-        if p.returncode != 0 or not obj.exists():
-            out = [l for l in (p.stdout + p.stderr).splitlines() if l.strip() and l.strip() != src.name]
-            return dict(ok=False, error='\n'.join(out)[-600:])
-        out_obj.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(obj, out_obj)
-        return dict(ok=True, error=None)
-    finally:
-        shutil.rmtree(wd, ignore_errors=True)
-
-
 def build(kind, jobs, only, force):
     base = LINK / kind
     objs, work = base / 'objs', base / 'work'
@@ -152,7 +131,7 @@ def build(kind, jobs, only, force):
         if force or not row or not row.get('ok') or row.get('hash') != h or not (objs / (rel + '.obj')).exists():
             todo.append((f, rel, h))
     print('[%s] %d units, %d to build (%d jobs)' % (kind, len(files), len(todo), jobs), flush=True)
-    fn = compile_plain if kind == 'plain' else compile_gl
+    fn = compile_plain
     t0, done, failed = time.time(), 0, 0
 
     def one(item):
@@ -180,13 +159,12 @@ def build(kind, jobs, only, force):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--set', default='both', choices=['plain', 'gl', 'both'])
+    ap.add_argument('--set', default='plain', choices=['plain'])
     ap.add_argument('--jobs', type=int, default=18)
     ap.add_argument('--only', help='a regex on src paths: build only those (for trials)')
     ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged')
     a = ap.parse_args()
-    for kind in (['plain', 'gl'] if a.set == 'both' else [a.set]):
-        build(kind, max(1, a.jobs), a.only, a.force)
+    build(a.set, max(1, a.jobs), a.only, a.force)
 
 
 if __name__ == '__main__':

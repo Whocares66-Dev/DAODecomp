@@ -15,66 +15,22 @@ ClusterEntry::~ClusterEntry()
 // From src/Scripting/0x00669AB0_ScriptCommand_HasAddOrRemoveAbility.cpp
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include <windows.h>
 #include "CRules.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
 
-class CCCreatureStats
-{
-  public:
-    bool HasAbility(unsigned int ability, int abilityType);
-    void AddAbility(unsigned int ability, int unused, unsigned int itemId);
-    void RemoveAbility(unsigned int ability, int abilityType, void *pad, int mode);
-};
-
-namespace SmartData
-{
-class Attribute
-{
-  public:
-    char pad0[0xc];
-    CCCreatureStats *unkC;
-    __declspec(noinline) CCCreatureStats *Get();
-};
-} // namespace SmartData
-
-// Stand-in body (mod-ref: does not modify memory, clobbers volatile edx) so VC8
-// keeps abilityId in edi across the call in case 0xfc without reloading
-// [esp+0xc].
-__declspec(noinline) CCCreatureStats *SmartData::Attribute::Get()
-{
-    int x = (int)unkC;
-    return (CCCreatureStats *)(x / 3);
-}
-
-class CCCreature
-{
-  public:
-    char pad0[0x7c4];
-    SmartData::Attribute attr;
-};
-
-class Notifications
-{
-  public:
-    void AddUberAbilityAlert(int abilityId, unsigned int a2, unsigned int a3);
-};
-
-class CCParty
-{
-  public:
-    int IsInPartyPool(unsigned int value);
-    char pad0[0x330];
-    Notifications notifications;
-};
-
-class CClientExoApp
-{
-  public:
-    CCCreature *GetCreatureById(unsigned int id);
-    CCParty *GetParty();
-};
-extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
+
+// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
+// the unit, so the ability id stays in edi across the calls.
+template <>
+inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
+                                                                  SmartData::PointerMemberLookup>::Get() throw()
+{
+    return this->value;
+}
 
 // FUNCTION: 0x00669AB0
 int ScriptCommand::HasAddOrRemoveAbility(int param_1, int param_2)
@@ -96,7 +52,7 @@ int ScriptCommand::HasAddOrRemoveAbility(int param_1, int param_2)
         switch (param_1)
         {
         case 0xfc: {
-            CCCreatureStats *stats = creature->attr.Get();
+            CCCreatureStats *stats = creature->stats.Get();
             bool has = stats->HasAbility(abilityId, abilityType);
             if (g_pVirtualMachine->StackPushInteger(has) == 0)
                 return 0xfffffd82;
@@ -105,7 +61,7 @@ int ScriptCommand::HasAddOrRemoveAbility(int param_1, int param_2)
         case 0xfd: {
             if (abilityType == 4)
                 break;
-            creature->attr.Get()->AddAbility(abilityId, abilityType, -1);
+            creature->stats.Get()->AddAbility(abilityId, abilityType, -1);
             if (notify == 0)
                 break;
             if (g_clientExoApp->GetParty()->IsInPartyPool(objectId) == 0)
@@ -117,7 +73,7 @@ int ScriptCommand::HasAddOrRemoveAbility(int param_1, int param_2)
         case 0xfe:
             if (abilityType == 4)
                 break;
-            creature->attr.Get()->RemoveAbility(abilityId, abilityType, 0, 3);
+            creature->stats.Get()->RemoveAbility(abilityId, abilityType, 0, 3);
             break;
         default:
             break;

@@ -1,16 +1,36 @@
 #include "gfx/GMemory.h"
 #include "gfx/GStandardAllocator.h"
 
-// The active allocator and the block allocator, with the default block
-// allocator used when none is installed.
+// The active allocator, debug allocator and block allocator, with the
+// defaults used when none is installed.
 extern GAllocator *DAT_00BF0DDC;
+extern GDebugAllocator *DAT_00BF0DE0;
 extern GAllocator *DAT_00BF0DE4;
+extern GDebugAllocator DAT_00BF0DE8;
 extern GStandardBlockAllocator DAT_00C1D3E8;
+extern GStandardAllocator DAT_00C1D430;
+
+// Installs the allocator; a null allocator restores the default one.
+// FUNCTION: 0x004191A0
+void GSTDCALL GMemory::SetAllocator(GAllocator *pallocator)
+{
+    DAT_00BF0DDC = pallocator;
+    if (pallocator == 0)
+        DAT_00BF0DDC = &DAT_00C1D430;
+}
 
 // FUNCTION: 0x004191C0
 GAllocator *GSTDCALL GMemory::GetAllocator()
 {
     return DAT_00BF0DDC;
+}
+
+// FUNCTION: 0x004191D0
+void GSTDCALL GMemory::SetDebugAllocator(GDebugAllocator *pallocator)
+{
+    DAT_00BF0DE0 = pallocator;
+    if (pallocator == 0)
+        DAT_00BF0DE0 = &DAT_00BF0DE8;
 }
 
 // Installs the block allocator; a null allocator restores the default one.

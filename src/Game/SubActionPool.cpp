@@ -17,11 +17,6 @@ namespace Multithreading
 {
 }
 
-struct Core
-{
-    template <class T> int VectorIndexOf(T *value);
-};
-
 namespace GUI
 {
 class StatsFloaty;
@@ -33,7 +28,7 @@ void SubActionPool::Release(unsigned int *record)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)((Core *)&records)->VectorIndexOf(record);
+    unsigned int idx = (unsigned int)records.IndexOf(*(SubAction **)record);
     if (idx == 0xffffffff)
     {
         return;

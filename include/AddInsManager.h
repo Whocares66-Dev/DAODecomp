@@ -56,6 +56,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
                            ECBase::ECDynArray<ECBase::ECString> *out3,
                            ECBase::ECDynArray<ECBase::ECString> *out4); // 0x005F5B10
     bool ApplyChanges();                                                // 0x005F4610
+    template <class T> void VectorClear(bool freeStorage);              // 0x005F8ED0 (<AddInXmlEntry>)
     void ReleaseAllResources();                                         // 0x005F9070
     void EnableAddIn(const ECBase::ECString &name, unsigned char recurse,
                      unsigned char noApply); // 0x005F5F40

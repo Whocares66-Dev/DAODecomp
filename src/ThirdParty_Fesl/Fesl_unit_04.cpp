@@ -10,8 +10,8 @@ struct FeslObject : FeslBuf
     void FUN_00424690(const char *, const char *);
     void FUN_00424580(const char *, unsigned);
 };
-struct Entry;
-struct Owner
+struct FeslU04Entry;
+struct FeslU04Owner
 {
     __int64 id;
     unsigned type;
@@ -20,14 +20,14 @@ extern const char *DAT_00BF1AC0;
 int FUN_0041E160(unsigned);
 struct FeslContext
 {
-    void FUN_004285A0(FeslObject *, Entry *, unsigned);
-    void FUN_0042D110(FeslObject *, Owner *, Entry *, unsigned, unsigned, unsigned);
+    void FUN_004285A0(FeslObject *, FeslU04Entry *, unsigned);
+    void FUN_0042D110(FeslObject *, FeslU04Owner *, FeslU04Entry *, unsigned, unsigned, unsigned);
 };
 // Builds a rank request with an optional owner and period fields.
 // From src/ThirdParty_Fesl/0x0042D110_FUN_0042D110.cpp
 // FUNCTION: 0x0042D110
-void FeslContext::FUN_0042D110(FeslObject *object, Owner *owner, Entry *entries, unsigned count, unsigned period,
-                               unsigned past)
+void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04Entry *entries, unsigned count,
+                               unsigned period, unsigned past)
 {
     int storage[8];
     const char *txn = DAT_00BF1AC0;
@@ -67,7 +67,7 @@ class FeslDateTime
     FeslDateTime &operator=(const FeslDateTime &);
 };
 } // namespace Fesl
-struct Achievement
+struct FeslU04Achievement
 {
     char name[32];
     int low, high, valid, unk2c, count;
@@ -78,7 +78,7 @@ void *__fastcall FUN_00421FB0(char *);
 class FeslIterator
 {
   public:
-    bool FUN_004261B0(Achievement *);
+    bool FUN_004261B0(FeslU04Achievement *);
 };
 namespace Physics
 {
@@ -126,10 +126,10 @@ struct Derived
     }
     Derived(const Derived &) throw();
 };
-struct Node
+struct FeslU04Node
 {
-    Node *next;
-    Node *prev;
+    FeslU04Node *next;
+    FeslU04Node *prev;
     Derived value;
 };
 void *__stdcall FUN_0041CE80(unsigned, int);
@@ -190,7 +190,7 @@ void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
         FeslChunkFlag it((FeslTagOwner *)input);
         int storage[24];
         FUN_00421FB0((char *)storage);
-        Achievement *a = (Achievement *)storage;
+        FeslU04Achievement *a = (FeslU04Achievement *)storage;
         if (((FeslIterator *)&it)->FUN_004261B0(a))
         {
             List *head = &list;
@@ -208,11 +208,11 @@ void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
                 d.valid = a->valid;
                 d.unk = a->unk2c;
                 d.date = a->date;
-                Node *n = (Node *)alloc->FUN_0041CE80(0x80, 0);
+                FeslU04Node *n = (FeslU04Node *)alloc->FUN_0041CE80(0x80, 0);
                 if (&n->value)
                     new (&n->value) Derived(d);
-                n->next = (Node *)head;
-                n->prev = (Node *)head->prev;
+                n->next = (FeslU04Node *)head;
+                n->prev = (FeslU04Node *)head->prev;
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
                 d.Derived::~Derived();
@@ -260,17 +260,17 @@ struct FeslFields
     void *FUN_00424460(unsigned char *, int);
     void Init();
 };
-struct FUN_004244C0_Class
+struct FeslU04Class
 {
     void Init();
 };
 typedef __int64 Pair;
-struct Entry
+struct FeslU04Entry
 {
     int key, unk;
     Pair pair;
 };
-struct Sink
+struct FeslU04Sink
 {
     virtual void v0();
     virtual void v1();
@@ -281,13 +281,13 @@ struct Sink
     virtual void v6();
     virtual void v7();
     virtual void v8();
-    virtual void v9(void *, Entry *, unsigned, int, int);
+    virtual void v9(void *, FeslU04Entry *, unsigned, int, int);
     virtual void v10(void *, Pair *, unsigned, int, int, int, int);
 };
 struct Top
 {
     virtual void v0();
-    virtual Sink *v1();
+    virtual FeslU04Sink *v1();
 };
 Top *FUN_0041E250();
 struct Fesl_Holder
@@ -316,11 +316,11 @@ void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int
         unsigned size = (count + 9) * 32;
         unsigned char *buffer = Fesl::Allocator::GetInstance()->Alloc(size, 2);
         fields.FUN_00424460(buffer, size);
-        Entry *entries = (Entry *)Fesl::Allocator::GetInstance()->Alloc(count * 16, 2);
+        FeslU04Entry *entries = (FeslU04Entry *)Fesl::Allocator::GetInstance()->Alloc(count * 16, 2);
         unsigned i = 0;
         if (i < count)
         {
-            Entry *entry = entries;
+            FeslU04Entry *entry = entries;
             do
             {
                 entry->key = keys[i];
@@ -334,5 +334,5 @@ void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int
         Fesl::Allocator::GetInstance()->Free(entries, 2);
         Fesl::Allocator::GetInstance()->Free(buffer, 2);
     }
-    ((FUN_004244C0_Class *)&fields)->Init();
+    ((FeslU04Class *)&fields)->Init();
 }

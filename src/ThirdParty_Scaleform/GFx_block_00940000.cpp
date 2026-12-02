@@ -1,9 +1,5 @@
+#include "gfx/GMemory.h"
 
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *);
-};
 struct Local
 {
     void *ptr;

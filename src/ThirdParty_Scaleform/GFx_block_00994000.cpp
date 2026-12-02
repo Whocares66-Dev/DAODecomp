@@ -1,11 +1,8 @@
+#include "gfx/GMemory.h"
 
 void __fastcall FUN_00924950(int *p);
 volatile void *__fastcall FUN_00992100(volatile int *p);
 
-struct GMemory
-{
-    static void *__stdcall Alloc(unsigned int);
-};
 unsigned *__fastcall FUN_009DC6D0(unsigned *);
 struct GFxDrawingContext
 {

@@ -1,46 +1,9 @@
 #include "GraphicsStructures/ConstructCrustObjectTask.h"
+#include "Multithreading/Event.h"
+#include "ECMemory/Pools.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-
-namespace Multithreading
-{
-}
-
-namespace Multithreading
-{
-class Event
-{
-  public:
-    bool Set();
-};
-} // namespace Multithreading
-
-namespace ECMemory
-{
-void __cdecl PushPoolId(unsigned int id);
-}
-
-namespace ECMemory
-{
-void __cdecl PopPoolId(unsigned int id) throw();
-}
-
-namespace GraphicsStructures
-{
-class GraphicsStructuresManager
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual int Build(std::wstring *a, std::wstring *b, Graphics::IBaseObject *target, int a4, int a5, int a6, int a7,
-                      int a8);
-    static GraphicsStructuresManager *__cdecl Get();
-};
-} // namespace GraphicsStructures
 
 class ScopedPoolId
 {
@@ -86,8 +49,8 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q0 = Multithreading::SynchSafeDeleteQueue::Get();
     q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    this->unk18 = (void *)mgr->Build(&this->first, &this->second, this->crustTarget, this->unk68, this->poolId,
-                                     this->unk5C, this->unk60, this->groupsMask);
+    this->unk18 = mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->unk68,
+                                               this->poolId, this->unk5C, this->unk60, this->groupsMask);
     Multithreading::SynchSafeDeleteQueue *q1 = Multithreading::SynchSafeDeleteQueue::Get();
     q1->drainMutex.Unlock();
     if (this->doneEvent != 0)

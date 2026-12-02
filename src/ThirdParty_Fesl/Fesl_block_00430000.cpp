@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR
 #include <stdlib.h>
+#include "Fesl/FeslDateTime.h"
 #include <stdio.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/ISimulatable.h"
@@ -202,27 +203,6 @@ struct Buffer
 
 // Copies the first 0x400 bytes and then the trailing 0x40-byte region.
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-} // namespace Fesl
-struct Thing
-{
-    int pad0[0x148 / 4];
-    Fesl::FeslDate date;
-    Thing();
-};
-
-class FeslTextOwner
-{
-  public:
-    int pad[0x49];
-    void SetText(const char *s);
-};
 char *__cdecl strncpy(char *dst, const char *src, size_t count);
 
 struct Data
@@ -499,29 +479,6 @@ class Fesl_Buffer
     Fesl_Buffer *Reset();
 };
 
-namespace Fesl
-{
-class FeslDateData
-{
-  public:
-    FeslDateData()
-    {
-        unk4 = 1;
-        unk5 = 1;
-        unk8 = 0;
-        unk6 = 0x7b2;
-    }
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-    unsigned char unk8, unk9, unkA;
-};
-class FeslDateTime : public FeslDateData
-{
-  public:
-    FeslDateTime();
-};
-} // namespace Fesl
-
 // Stand-in for the object that receives a pointer to the first stream at +0x70.
 class FeslOwner
 {
@@ -556,7 +513,6 @@ class FeslHolder
     FeslStream stream1;       // +0x8
     FeslStream stream2;       // +0x48
     Fesl::FeslDateTime date1; // +0x88
-    char pad94[4];            // +0x90
     Fesl::FeslDateTime date2; // +0x94
 };
 
@@ -835,42 +791,6 @@ char *Buffer::Copy(const char *source)
 
     strncpy(destination, tail, 0x40);
     return data;
-}
-
-// From src/ThirdParty_Fesl/0x00431350_FUN_00431350.cpp
-// FUNCTION: 0x00431350
-Thing::Thing()
-{
-    Thing *p = this;
-    unsigned char *b = (unsigned char *)p;
-    b[0x33c] = 0;
-    b[0x33d] = 0;
-    b[0] = 0;
-    b[0x80] = 0;
-    b[0xa0] = 0;
-    b[0x120] = 0;
-    b[0x124] = 0;
-    b[0x128] = 0;
-    b[0x150] = 0;
-    b[0x183] = 0;
-    b[0x1b6] = 0;
-    b[0x236] = 0;
-    b[0x2b6] = 0;
-    b[0x2f6] = 0;
-    *(int *)(b + 0x338) = 1;
-}
-
-// From src/ThirdParty_Fesl/0x004316E0_FUN_004316E0.cpp
-// FUNCTION: 0x004316E0
-void FeslTextOwner::SetText(const char *s)
-{
-    char *dst = (char *)((int)this + 0x124);
-    if (s == 0)
-    {
-        *dst = '\0';
-        return;
-    }
-    strncpy(dst, s, 4);
 }
 
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp

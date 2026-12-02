@@ -118,7 +118,7 @@ Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(vo
 {
 }
 
-// The original destructor omits the derived vptr store after LTCG.
+// The original destructor omits the derived vptr store.
 // Apply novtable after compiling the constructor, which initializes that vptr.
 namespace Pathfinding
 {

@@ -398,3 +398,6 @@ GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const 
 {
     InitFunctionMembers(psc, DAT_00B518D0, prototype);
 }
+
+// FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

@@ -1,54 +1,10 @@
 #include "Physics/PhysicsWorld.h"
 #include "Stub.h"
+#include "EC/ITimer.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/PhysicsObject.h"
+#include "Physics/DebugLineBatch.h"
 
-namespace Physics
-{
-class PhysicsWorldHandle
-{
-  public:
-    virtual void vfunction0();
-    virtual float SetStep(float);
-};
-class PhysicsManager
-{
-  public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual void Lock(int);
-    virtual void Unlock();
-    virtual void vfunction4();
-    virtual void vfunction5();
-    virtual void vfunction6();
-    virtual PhysicsWorldHandle *GetWorldHandle();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void vfunction10();
-    virtual void vfunction11();
-    virtual void vfunction12();
-    virtual bool IsDebugVisualizationEnabled();
-    virtual void GetDebugRenderable(int, unsigned int *, void **, void **);
-    virtual void vfunction15();
-    virtual int GetSceneIndex(void *);
-    static PhysicsManager *Get();
-};
-class IPhysicsObject
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4(void *);
-    virtual void slot5(void *);
-};
-class DebugLineBatch
-{
-  public:
-    void Clear();
-    void AddLines(unsigned int, void *, void *);
-    static DebugLineBatch *Get();
-};
-} // namespace Physics
 extern float g_physicsGravityZ;
 
 __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
@@ -66,7 +22,7 @@ void Physics::PhysicsWorld::BeginUpdate()
     updatePending = true;
     unk14 = 0;
     unk18 = 0;
-    PhysicsManager::Get()->GetWorldHandle()->SetStep(0.0f);
+    PhysicsManager::Get()->GetTimer()->Update(0.0f);
 }
 
 // From src/Physics/0x008370F0_Physics_PhysicsWorld_StepScene.cpp
@@ -96,14 +52,14 @@ void Physics::PhysicsWorld::UpdateScene(void *scene)
 // FUNCTION: 0x00837160
 void Physics::PhysicsWorld::vfunction5(void *a, void *obj)
 {
-    ((IPhysicsObject *)obj)->Slot4(a);
+    ((PhysicsObject *)obj)->FindActorByLooseName(*(const ECBase::ECString *)a);
 }
 
 // From src/Physics/0x00837180_Physics_PhysicsWorld_vfunction6.cpp
 // FUNCTION: 0x00837180
 void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
 {
-    ((Physics::IPhysicsObject *)obj)->slot5(a);
+    ((Physics::PhysicsObject *)obj)->ReleaseActor(a);
 }
 
 // From src/Physics/0x008371A0_Physics_PhysicsWorld_UpdateDebugLines.cpp
@@ -119,13 +75,13 @@ void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
         mgr->Lock(1);
         Physics::DebugLineBatch *batch = Physics::DebugLineBatch::Get();
         batch->Clear();
-        int idx = mgr->GetSceneIndex(scene);
+        int idx = mgr->GetSceneIndex((PhysicsScene *)scene);
         if (idx >= 0)
         {
             cnt = 0;
             a = 0;
             b = 0;
-            mgr->GetDebugRenderable(idx, &cnt, &a, &b);
+            mgr->GetDebugRenderable(idx, &cnt, (Vector3f **)&a, (unsigned int **)&b);
             if (cnt > 0)
                 batch->AddLines(cnt, a, b);
             mgr->Unlock();

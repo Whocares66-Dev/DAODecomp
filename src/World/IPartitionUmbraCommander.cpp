@@ -6,6 +6,7 @@
 __forceinline Math::Sphere::~Sphere()
 {
 }
+#include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
 
 // out of line in the exe (the library: std::vector<unsigned int>::push_back)
@@ -37,7 +38,7 @@ template <class T> struct __declspec(align(16)) InPlace
 
 extern Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
-struct Core
+struct RenderNodeRange
 {
     template <class T> void GetVectorRange(T **outBegin, T **outEnd);
 };
@@ -58,12 +59,6 @@ void __cdecl GetFrameStamp(int *out);
 }
 } // namespace Renderer
 
-namespace GraphicsStructures
-{
-class Object : public Graphics::IAnimatable, public Graphics::IRenderable, public Graphics::IBaseObject
-{
-};
-} // namespace GraphicsStructures
 
 extern "C" void _ReadWriteBarrier();
 
@@ -118,7 +113,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                                                                                                         &bounds.radius))
     {
         bool any = false;
-        Core *core = ((Core * (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
+        RenderNodeRange *core = ((RenderNodeRange * (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
         core->GetVectorRange(&bounds.begin, &bounds.end);
         Graphics::IRenderableNode **it = bounds.begin;
         if (it < bounds.end)

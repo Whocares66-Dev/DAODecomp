@@ -655,7 +655,7 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 }
 
 // FUNCTION: 0x0070BB70
-void GameModeExplore::BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, ECBase::ECString a6)
+void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5, ECBase::ECString a6)
 {
     g_abilityTargeting.ResetAbilityTargeting();
     CursorTarget *t = &g_abilityTargeting;
@@ -3427,7 +3427,7 @@ void GameModeExplore::UpdateAim()
         bool remake = true;
         CCVisualEffect *visual = VfxManager::Get()->Find(g_aimRing);
         if (g_aimRing != -1 && !g_aimRemake && visual)
-            remake = effect != *(int *)((char *)visual + 0x44c);
+            remake = effect != visual->row;
         g_aimRemake = false;
         if (remake)
         {
@@ -4125,7 +4125,8 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
                         int pt[2];
                         pt[0] = a;
                         pt[1] = b;
-                        if ((hit && rect.ContainsPointWithMargin(pt, 0, 0)) || (down && party->IsSelected((*ids)[i])))
+                        if ((hit && (char)rect.ContainsPointWithMargin(pt, 0, 0)) ||
+                            (down && party->IsSelected((*ids)[i])))
                         {
                             list->push_back((*ids)[i]);
                         }

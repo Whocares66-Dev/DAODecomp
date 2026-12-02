@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 struct RefObj
 {
     void *unk0;
@@ -121,11 +122,6 @@ void FUN_00932500(State *state)
 
 // Destructs a shape base; when bit 0 of the flag argument is set, frees the
 // object through GMemory.
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr);
-};
 
 class GFxShapeBase
 {

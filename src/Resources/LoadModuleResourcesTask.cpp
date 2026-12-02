@@ -1,18 +1,7 @@
 #include "LoadModuleResourcesTask.h"
 
-class ModuleResourceManager
-{
-  public:
-    void LoadModuleResources(ECBase::ECString name, int a, int b, int c);
-};
-
-struct ExoApp
-{
-    char pad0[0xc0];
-    ModuleResourceManager *resourceManager;
-};
-
-extern ExoApp *g_clientExoApp;
+#include "CClientExoApp.h"
+#include "ModuleResourceManager.h"
 
 // From
 // src/Resources/0x005FBB10_LoadModuleResourcesTask_LoadModuleResourcesTask.cpp
@@ -37,7 +26,7 @@ LoadModuleResourcesTask::~LoadModuleResourcesTask()
 // FUNCTION: 0x005FE010
 int LoadModuleResourcesTask::Execute(float dt)
 {
-    ModuleResourceManager *mgr = g_clientExoApp->resourceManager;
+    ModuleResourceManager *mgr = g_clientExoApp->moduleResourceManager;
     mgr->LoadModuleResources(moduleName, 0, 0, 0);
     delete this;
     return 3;

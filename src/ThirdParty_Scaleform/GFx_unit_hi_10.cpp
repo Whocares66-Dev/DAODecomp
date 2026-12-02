@@ -1,4 +1,5 @@
 #include "gfx/GArray.h"
+#include "gfx/GRefCount.h"
 #include "gfx/GMemory.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -22,13 +23,6 @@ template void GArrayDataBase<Entry>::Resize(UPInt);
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 
 struct Context;
-
-template <class T> class GRefCountBase
-{
-  public:
-    virtual ~GRefCountBase();
-    int unk4[3];
-};
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
 {

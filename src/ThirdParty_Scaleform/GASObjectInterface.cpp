@@ -5,7 +5,7 @@ struct Outer
     char pad[0x6c];
 };
 
-struct Inner
+struct GASObjectInterfaceInner
 {
     virtual void v0();
     virtual void v1();
@@ -73,7 +73,7 @@ GASObjectInterface *GASObjectInterface::ScalarDeletingDtor(unsigned flags)
 
 // From src/ThirdParty_Scaleform/0x0099ADB0_FUN_0099ADB0.cpp
 // FUNCTION: 0x0099ADB0
-Outer *Inner::ToOuter()
+Outer *GASObjectInterfaceInner::ToOuter()
 {
     if (GetType() == 2)
         return (Outer *)((char *)this - 0x6c);

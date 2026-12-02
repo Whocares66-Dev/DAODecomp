@@ -12,6 +12,7 @@ template <> std::basic_string<wchar_t>::~basic_string();
 #include <xutility>
 // The VC8 SDK supplies the string layout used by LocString in this unit.
 #include "CKeyboardLCD.h"
+#include "Eclipse/PlatformWin32.h"
 
 int _vswprintf_s(wchar_t *buffer, size_t sizeOfBuffer, const wchar_t *format, va_list argptr);
 
@@ -78,8 +79,7 @@ static __forceinline float PropCurrent(CreatureProperties &p, unsigned int id)
 __forceinline const wchar_t *NameText(const LocString *name)
 {
     ECBase::ECString *str = ((LocString *)name)->GetText();
-    return (const wchar_t *)(*(unsigned int *)((char *)str + 0x18) >= 8 ? *(wchar_t **)((char *)str + 4)
-                                                                        : (wchar_t *)((char *)str + 4));
+    return str->c_str();
 }
 
 extern int DAT_00adef14;
@@ -141,22 +141,14 @@ void CKeyboardLCD::Initialize()
         return;
     }
     LocString local(0x295d5);
-    void *t = local.GetText();
-    int iVar4;
-    if (*(unsigned int *)((char *)t + 0x18) >= 8)
-    {
-        iVar4 = *(int *)((char *)t + 4);
-    }
-    else
-    {
-        iVar4 = (int)t + 4;
-    }
+    ECBase::ECString *t = local.GetText();
+    int iVar4 = (int)t->c_str();
     iVar4 = lcd->Initialize((const wchar_t *)iVar4, 0, 0, 0, 0xa0, 0x2b);
     if (iVar4 == 0 && (lcd->FUN_008974F0(1), lcd->IsConnected()))
     {
         lcd->SetAsLCDForegroundApp(1);
         EclipseGame *g = EclipseGame::Get();
-        HINSTANCE hInstance = *(HINSTANCE *)(*(int *)((char *)g + 0xc8) + 0x44);
+        HINSTANCE hInstance = ((Eclipse::PlatformWin32 *)g->platform)->instanceHandle;
         lcd->ModifyControlsOnPage(0);
         firstPageBitmap = LoadBitmapW(hInstance, (LPCWSTR)0x70);
         firstPageBitmapControl = lcd->AddBitmap();
@@ -254,16 +246,8 @@ void CKeyboardLCD::ShowLoading()
     {
         lcd->FUN_008978D0(1);
         LocString name(0x52153);
-        void *t = name.GetText();
-        int iVar3;
-        if (*(unsigned int *)((char *)t + 0x18) >= 8)
-        {
-            iVar3 = *(int *)((char *)t + 4);
-        }
-        else
-        {
-            iVar3 = (int)t + 4;
-        }
+        ECBase::ECString *t = name.GetText();
+        int iVar3 = (int)t->c_str();
         wchar_t buf[256];
         FormatText(buf, L"%ls...", iVar3);
         lcd->SetText(characterNameText, (int)buf);

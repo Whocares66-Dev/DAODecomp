@@ -7,7 +7,7 @@
 // accesses and volatile output/data pointers; volatile output improved score
 // from 9 to 5 but did not match. One intermediate edit attempt had a PowerShell
 // escaping compile error; restored best.cpp. Suspect register allocation from
-// original source shape or LTCG context.
+// original source shape or same-file context.
 struct GASStringData
 {
     int pad0[3];

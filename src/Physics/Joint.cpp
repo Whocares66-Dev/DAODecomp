@@ -89,7 +89,7 @@ void Joint::GetActors(void **out1, void **out2)
 Physics::Joint::Joint(void *owner)
 {
     field4 = (JointOwner *)owner;
-    *(Physics::Joint **)((char *)owner + 4) = this;
+    static_cast<NxJoint *>(owner)->userData = this;
 }
 
 // From src/Physics/0x0083A6D0_Physics_Joint_Joint.cpp

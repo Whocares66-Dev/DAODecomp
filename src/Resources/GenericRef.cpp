@@ -87,7 +87,7 @@ float Gff4::GenericRef::GetFloat()
     Block *local = 0;
     if (block->FindChild(imageSize + 4, &local))
     {
-        return **(float **)((char *)local + 8);
+        return *(float *)local->data;
     }
     return 0.0f;
 }
@@ -98,7 +98,7 @@ int Gff4::GenericRef::GetInt32()
     Block *local = 0;
     if (block->FindChild(imageSize + 4, &local))
     {
-        return **(int **)((char *)local + 8);
+        return *(int *)local->data;
     }
     return 0;
 }

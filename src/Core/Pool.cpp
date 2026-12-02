@@ -720,7 +720,7 @@ void *ECPrivate::Pool::AlignBlock(void *block, unsigned int shift)
         void *prev = this->GetPreviousBlock(block);
         memmove(dst, block, 0x10);
         *dst = *dst - (unsigned int)delta;
-        ((Block *)this)->SetFooter(dst, *dst, *(unsigned int *)((char *)footer + 4));
+        ((Block *)this)->SetFooter(dst, *dst, ((Block::Footer *)footer)->tag);
         if (prev != 0)
         {
             this->GrowBlock(prev, (int)delta);

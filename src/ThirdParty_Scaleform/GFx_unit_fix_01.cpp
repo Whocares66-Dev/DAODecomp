@@ -90,27 +90,6 @@ struct GFxConstShapeNoStyles
     unsigned char PointTestLocal(const float *, bool, GFxCharacter *);
 };
 
-// From src/ThirdParty_Scaleform/0x004185B0_GWaitCondition_GWaitCondition.cpp
-class GWaitConditionImpl
-{
-  public:
-    GWaitConditionImpl() throw();
-};
-// FUNCTION: 0x004185B0
-GWaitCondition::GWaitCondition() throw()
-{
-    int result;
-    if (void *p = GMemory::Alloc(0x20))
-    {
-        result = (int)new (p) GWaitConditionImpl();
-    }
-    else
-    {
-        result = 0;
-    }
-    pImpl = (GWaitConditionImpl *)result;
-}
-
 // From src/ThirdParty_Scaleform/0x00931890_FUN_00931890.cpp
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 int **__fastcall FUN_0090F280(int **);

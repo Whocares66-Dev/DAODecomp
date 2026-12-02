@@ -1,30 +1,5 @@
 #include "SmartData/MemberIterator.h"
-
-namespace SmartData
-{
-class SmartObject
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual void Slot16();
-    virtual MemberIteratorNode *Slot17();
-};
-} // namespace SmartData
+#include "SmartData/IAttribute.h"
 
 namespace SmartData
 {
@@ -38,7 +13,7 @@ extern int g_emptyString;
 SmartData::MemberIterator::MemberIterator(void *owner)
 {
     this->owner = owner;
-    unk8 = owner ? ((SmartData::SmartObject *)owner)->Slot17() : 0;
+    unk8 = owner ? (MemberIteratorNode *)((SmartData::IAttribute *)owner)->CreateMemberIterator() : 0;
 }
 
 // From src/Data/0x005C7D90_SmartData_MemberIterator_MemberIterator.cpp

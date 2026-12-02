@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 
 struct Node
 {
@@ -38,11 +39,6 @@ Object::Object()
     local = &node;
     FUN_00980080(&local, *(unsigned *)((char *)local + 0x10));
 }
-
-struct GMemory
-{
-    static void __stdcall Free(void *ptr);
-};
 
 struct Q;
 struct QTable

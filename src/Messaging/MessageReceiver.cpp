@@ -1,12 +1,6 @@
 #include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"
 
-// The posted-message removal routine is defined in 0x004D8970_FUN_004D8970.cpp.
-struct Object
-{
-    void FUN_004D8970(int value);
-};
-
 // From src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp
 // FUNCTION: 0x004E98C0
 Messages::MessageReceiver::MessageReceiver()
@@ -32,7 +26,7 @@ Messages::ClassInfo *Messages::MessageReceiver::GetClassInfo()
 // FUNCTION: 0x004E98F0
 Messages::MessageReceiver::~MessageReceiver()
 {
-    reinterpret_cast<Object *>(MessageRegistry::Get())->FUN_004D8970(reinterpret_cast<int>(this));
+    MessageRegistry::Get()->FUN_004D8970(reinterpret_cast<int>(this));
 }
 
 // From

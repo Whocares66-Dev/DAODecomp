@@ -1,18 +1,10 @@
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include <time.h>
+#include <string.h>
 __int64 FUN_00420D40();
-struct FeslValue
-{
-    int pad[6];
-    void FUN_0041DB20(unsigned __int64);
-};
-struct FeslObject
-{
-    int pad0[0x22];
-    FeslValue result;
-    unsigned __int64 value;
-    FeslValue *FUN_00431880();
-};
-
 struct FeslTarget
 {
     virtual void v0();
@@ -102,30 +94,8 @@ void __fastcall FUN_0041F5C0(List *list);
 unsigned __fastcall FUN_00433250(Registry *self);
 void __fastcall FUN_00442700(void *);
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-
-} // namespace Fesl
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-struct Thing
-{
-    int pad0[0x148 / 4];
-    Fesl::FeslDate date;
-    int pad154[(0x340 - 0x154) / 4];
-    Thing();
-};
-
 struct Sub
 {
-    void FUN_004314F0(const Thing &t);
     void FUN_00433800();
     void FUN_00433890();
 };
@@ -134,10 +104,22 @@ struct Holder
     Sub *a;
     Sub *b;
     Sub *c;
-    Sub *d;
+    Fesl::FeslUnknown_00431350 *d;
     char pad[0x92c - 0x10];
     void *buf;
     void FUN_00433A90();
+};
+struct HolderOwner
+{
+    char pad[0x7c];
+    Holder *holder;
+};
+struct HolderClient
+{
+    void *unk0;
+    HolderOwner *owner;
+    void FUN_00436800(int);
+    void FUN_004362D0();
 };
 struct Obj1
 {
@@ -148,14 +130,139 @@ struct Obj2
     void FUN_00433890();
 };
 
-// From src/ThirdParty_Fesl/0x00431880_FUN_00431880.cpp
-// Updates the stored value using the current time and returns it.
-// FUNCTION: 0x00431880
-FeslValue *FeslObject::FUN_00431880()
+static __forceinline void CopyText(char *destination, const char *source, size_t size)
 {
-    unsigned __int64 time = FUN_00420D40();
-    result.FUN_0041DB20(value + time);
-    return &result;
+    if (!source)
+        *destination = 0;
+    else
+        strncpy(destination, source, size);
+}
+
+// FUNCTION: 0x00431350
+Fesl::FeslUnknown_00431350::FeslUnknown_00431350()
+{
+    flag33C = 0;
+    flag33D = 0;
+    name[0] = 0;
+    password[0] = 0;
+    textA0[0] = 0;
+    country[0] = 0;
+    language[0] = 0;
+    text128[0] = 0;
+    text150[0] = 0;
+    text183[0] = 0;
+    text1B6[0] = 0;
+    text236[0] = 0;
+    text2B6[0] = 0;
+    text2F6[0] = 0;
+    unk338 = 1;
+}
+
+// FUNCTION: 0x004313C0
+Fesl::FeslUnknown_00431350::FeslUnknown_00431350(const char *newName, const char *newPassword,
+                                                 const FeslDate *newBirthDate, const char *newText128,
+                                                 const char *newCountry, const char *newTextA0, char newFlag33C,
+                                                 char newFlag33D)
+{
+    flag33C = newFlag33C;
+    flag33D = newFlag33D;
+    name[0] = 0;
+    password[0] = 0;
+    textA0[0] = 0;
+    country[0] = 0;
+    language[0] = 0;
+    text128[0] = 0;
+    if (newName)
+        strncpy(name, newName, sizeof(name));
+    if (newPassword)
+        strncpy(password, newPassword, sizeof(password));
+    if (newTextA0)
+        strncpy(textA0, newTextA0, sizeof(textA0));
+    if (newCountry)
+        strncpy(country, newCountry, sizeof(country));
+    if (newBirthDate)
+        birthDate = *newBirthDate;
+    if (newText128)
+        strncpy(text128, newText128, sizeof(text128));
+    text150[0] = 0;
+    text183[0] = 0;
+    text1B6[0] = 0;
+    text236[0] = 0;
+    text2B6[0] = 0;
+    text2F6[0] = 0;
+    unk338 = 1;
+}
+
+// FUNCTION: 0x004314E0
+Fesl::FeslUnknown_00431350::~FeslUnknown_00431350()
+{
+}
+
+// FUNCTION: 0x004314F0
+Fesl::FeslUnknown_00431350 &Fesl::FeslUnknown_00431350::operator=(const FeslUnknown_00431350 &other)
+{
+    CopyText(name, other.name, sizeof(name));
+    CopyText(password, other.password, sizeof(password));
+    CopyText(textA0, other.textA0, sizeof(textA0));
+    CopyText(country, other.country, sizeof(country));
+    CopyText(language, other.language, sizeof(language));
+    birthDate.SetDate(other.birthDate.month, other.birthDate.day, other.birthDate.year);
+    CopyText(text128, other.text128, sizeof(text128));
+    flag33C = other.flag33C;
+    flag33D = other.flag33D;
+    CopyText(text150, other.text150, sizeof(text150));
+    CopyText(text183, other.text183, sizeof(text183));
+    CopyText(text1B6, other.text1B6, sizeof(text1B6));
+    CopyText(text236, other.text236, sizeof(text236));
+    CopyText(text2B6, other.text2B6, sizeof(text2B6));
+    CopyText(text2F6, other.text2F6, sizeof(text2F6));
+    unk338 = other.unk338;
+    return *this;
+}
+
+// FUNCTION: 0x004316E0
+void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
+{
+    CopyText(language, text, sizeof(language));
+}
+
+// FUNCTION: 0x00431880
+Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetServerTime()
+{
+    __int64 now = FUN_00420D40();
+    serverTime.FUN_0041DB20(serverTimeOffset + now);
+    return &serverTime;
+}
+
+// FUNCTION: 0x004318B0
+Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetLocalServerTime()
+{
+    __time64_t now = _time64(0);
+    tm utc = *_gmtime64(&now);
+    __time64_t local = _mktime64(&utc);
+    int offset = (int)_difftime64(local, now);
+    __int64 result = serverTimeOffset - offset + now;
+    if (utc.tm_isdst)
+        result += 3600;
+    localServerTime.FUN_0041DB20(result);
+    return &localServerTime;
+}
+
+// FUNCTION: 0x00431950
+void Fesl::FeslUnknown_00431810::SetServerTime(FeslDateTime *time)
+{
+    FeslDateTime now;
+    now.FUN_0041DB20(FUN_00420D40());
+    serverTimeOffset = time->ToTime64() - now.ToTime64();
+}
+
+// FUNCTION: 0x004319A0
+void Fesl::FeslUnknown_00431810::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
+{
+    FeslDateTime date;
+    date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
+                      (unsigned char)second);
+    serverTimeOffset = date.ToTime64() - FUN_00420D40();
 }
 
 // From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp
@@ -190,7 +297,7 @@ int __fastcall FUN_00433370(Owner *self)
 // FUNCTION: 0x00433A90
 void Holder::FUN_00433A90()
 {
-    d->FUN_004314F0(Thing());
+    *d = Fesl::FeslUnknown_00431350();
     ((Obj1 *)((char *)a + 4))->FUN_00433800();
     ((Obj2 *)((char *)b + 4))->FUN_00433890();
     ((Obj2 *)((char *)c + 4))->FUN_00433890();
@@ -201,4 +308,12 @@ void Holder::FUN_00433A90()
     }
     ((char *)this)[0x46c] = 0;
     ((char *)this)[0x86c] = 0;
+}
+
+// FUNCTION: 0x00436800
+void HolderClient::FUN_00436800(int)
+{
+    Holder *target = owner->holder;
+    *target->d = Fesl::FeslUnknown_00431350();
+    FUN_004362D0();
 }

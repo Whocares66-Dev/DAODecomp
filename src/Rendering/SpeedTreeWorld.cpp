@@ -1,5 +1,7 @@
 #include <new>
 #include "GraphicsStructures/SpeedTreeWorld.h"
+#include "CSpeedTreeRT.h"
+#include "Math/Vector4f.h"
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
@@ -33,32 +35,7 @@ __forceinline Graphics::IWindWorld::~IWindWorld()
 {
 }
 
-namespace Core
-{
-class Vector
-{
-  public:
-    template <class T> void VectorRemoveValue(T const &);
-};
-} // namespace Core
-
 extern float g_debugSpeedTreeWorldTime;
-
-struct Vec3
-{
-    float x, y, z;
-};
-
-__declspec(align(16)) struct Vec4
-{
-    float x, y, z, w;
-};
-
-class CSpeedTreeRT
-{
-  public:
-    static void GetCamera(Vec3 *pos, Vec3 *dir);
-};
 
 // From
 // src/Rendering/0x0052D060_GraphicsStructures_SpeedTreeWorld_GetWindByFraction.cpp
@@ -93,13 +70,13 @@ void SpeedTreeWorld::Update()
     volatile float diff = now - unk8;
     if (diff > 0.001f && windWorld != 0)
     {
-        Vec3 pos;
-        Vec3 dir;
-        CSpeedTreeRT::GetCamera(&pos, &dir);
-        Vec4 v;
-        v.x = pos.x;
-        v.y = pos.y;
-        v.z = pos.z;
+        float pos[3];
+        float dir[3];
+        CSpeedTreeRT::GetCamera(pos, dir);
+        Math::Vector4f v;
+        v.x = pos[0];
+        v.y = pos[1];
+        v.z = pos[2];
         windWorld->Advance(now, &v, true, true);
         unk8 = now;
     }
@@ -137,7 +114,7 @@ void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
 void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(WindProxy *proxy)
 {
     WindProxy *p = proxy;
-    ((Core::Vector *)&windProxies)->VectorRemoveValue<void *>(proxy);
+    reinterpret_cast<ECBase::ECDynArray<void *> &>(windProxies).RemoveValue(proxy);
     if (p != 0)
     {
         delete p;

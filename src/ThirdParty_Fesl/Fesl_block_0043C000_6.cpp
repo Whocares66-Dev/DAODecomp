@@ -12,13 +12,13 @@ struct FeslStorage
     FeslStorage *FUN_0042A250(char *first, char *last);
 };
 struct Input;
-struct Owner
+struct Fesl43C6Owner
 {
-    Owner *FUN_0043C190(const Input *other);
+    Fesl43C6Owner *FUN_0043C190(const Input *other);
 };
 __forceinline void copyFields(char *output, const char *input)
 {
-    ((Owner *)output)->FUN_0043C190((const Input *)input);
+    ((Fesl43C6Owner *)output)->FUN_0043C190((const Input *)input);
     strcpy(output + 0x3c, input + 0x3c);
     *(int *)(output + 0x5c) = *(const int *)(input + 0x5c);
     *(int *)(output + 0x60) = *(const int *)(input + 0x60);
@@ -33,13 +33,13 @@ struct FeslContext
 {
     void FUN_0042E390(int object);
 };
-struct Inner
+struct Fesl43C6Inner
 {
     virtual FeslContext *GetContext();
 };
 struct Outer
 {
-    virtual Inner *GetInner();
+    virtual Fesl43C6Inner *GetInner();
     virtual void s1();
     virtual void s2();
     virtual void s3();
@@ -63,11 +63,11 @@ struct Outer
     virtual void s21();
     virtual void s22();
     virtual void s23();
-    virtual Inner *Get();
+    virtual Fesl43C6Inner *Get();
 };
 namespace Physics
 {
-class MemoryReadStream
+class Fesl43C6MemoryReadStream
 {
   public:
     void vfunction8(const void *p);
@@ -79,7 +79,7 @@ struct ListNode
 {
     ListNode *next;
     ListNode *prev;
-    Physics::MemoryReadStream s;
+    Physics::Fesl43C6MemoryReadStream s;
     __forceinline ListNode()
     {
         memset(this, 0, 8);
@@ -98,18 +98,18 @@ struct Base2
     virtual void b();
 };
 
-struct FUN_0043CDA0_Obj : Base1
+struct Fesl43C6Obj : Base1
 {
     bool unk4;
     char pad5[0x1f];
     Base2 second;
     ListNode list;
-    FUN_0043CDA0_Obj();
+    Fesl43C6Obj();
 };
 
 static __forceinline FeslContext *Ctx()
 {
-    Inner *q = DAT_00C1D9E4->Get();
+    Fesl43C6Inner *q = DAT_00C1D9E4->Get();
     return q ? q->GetContext() : 0;
 }
 
@@ -138,7 +138,7 @@ char *FUN_0043CBE0(char *first, char *last, char *dest)
 
 // From src/ThirdParty_Fesl/0x0043CDA0_FUN_0043CDA0.cpp
 // FUNCTION: 0x0043CDA0
-FUN_0043CDA0_Obj::FUN_0043CDA0_Obj()
+Fesl43C6Obj::Fesl43C6Obj()
 {
     if (Ctx())
     {

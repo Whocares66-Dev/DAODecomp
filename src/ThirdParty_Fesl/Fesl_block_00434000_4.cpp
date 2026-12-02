@@ -1,6 +1,8 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "Stub.h"
 #include <stddef.h>
 #include <string.h>
+#include "Fesl/FeslDateTime.h"
 #include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include <stdio.h>
 #include <string>
@@ -338,17 +340,6 @@ struct FeslReader
 };
 // Reads a big-endian four-byte value and adjusts its sign bias.
 
-namespace Fesl
-{
-class FeslDateTime
-{
-    int data[3];
-
-  public:
-    FeslDateTime();
-    FeslDateTime &operator=(const FeslDateTime &);
-};
-} // namespace Fesl
 struct Fields
 {
     int a, b, c, d;

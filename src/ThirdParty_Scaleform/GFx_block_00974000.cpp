@@ -1,6 +1,6 @@
 #include "gfx/GMatrix2D.h"
+#include "gfx/GAtomic.h"
 #include "TwoDimArrayCache/Entry.h" // verified class header (tools/adopt.py)
-#include <intrin.h>
 
 struct EntryArray
 {
@@ -133,12 +133,6 @@ struct HashTable
 };
 // Inserts a key and value into the hash table.
 
-class GLock
-{
-  public:
-    void Lock();
-    void Unlock();
-};
 typedef struct
 {
     void FUN_00974AE0(int);

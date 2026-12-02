@@ -1403,8 +1403,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             if (creature == controlled->GetCreature())
             {
                 CCModule *module = g_clientExoApp->GetModule();
-                CSAreaList *areas = *(CSAreaList **)((char *)module + 0x2CC); // CCModule::areaList (CCModule.h cannot
-                                                                              // share a unit with CCArea.h yet)
+                CSAreaList *areas = module->areaList;
                 if (areas != 0)
                 {
                     int idx = areas->FindAreaIndexById(area->CGameObject_data.Get());

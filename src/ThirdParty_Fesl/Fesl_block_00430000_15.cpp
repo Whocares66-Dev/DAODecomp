@@ -35,7 +35,7 @@ struct FeslOuter
 };
 
 #include <string.h>
-struct Entry
+struct FeslEntry
 {
     char pad0[0x80];
     char code[12];
@@ -44,20 +44,20 @@ struct Entry
 struct List
 {
     virtual unsigned Count() = 0;
-    virtual Entry *Get(unsigned) = 0;
+    virtual FeslEntry *Get(unsigned) = 0;
 };
-struct Data
+struct FeslData
 {
     char pad0[0x120];
     char code[4];
     char pad124[0x218];
     char value;
 };
-struct Context
+struct FeslContext
 {
     List *list;
     char pad4[8];
-    Data *data;
+    FeslData *data;
 };
 struct Message
 {
@@ -76,7 +76,7 @@ struct Service
     virtual void unused() = 0;
     virtual void Send(int, Message *) = 0;
     char pad4[0x78];
-    Context *context;
+    FeslContext *context;
 };
 struct FeslObject
 {
@@ -101,7 +101,7 @@ void FeslOuter::Forward()
 // FUNCTION: 0x004328C0
 void FeslObject::FUN_004328C0(const char *code)
 {
-    Data *data = service->context->data;
+    FeslData *data = service->context->data;
     char *dst = data->code;
     if (!code)
         *dst = 0;
@@ -110,7 +110,7 @@ void FeslObject::FUN_004328C0(const char *code)
     List *list = service->context->list;
     for (unsigned i = 0; i < list->Count(); ++i)
     {
-        Entry *entry = list->Get(i);
+        FeslEntry *entry = list->Get(i);
         if (strcmp(code, entry->code) == 0)
         {
             data->value = entry->value;

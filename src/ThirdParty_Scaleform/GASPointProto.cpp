@@ -186,3 +186,6 @@ GASPointProto::GASPointProto(GASStringContext *psc, GASObject *prototype, const 
     }
     SetMemberRaw(psc, psc->CreateConstString("length"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
 }
+
+// FUNCTION: 0x009C7950 GASPrototype<GASPointObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASPointObject, GASEnvironment>::~GASPrototype();

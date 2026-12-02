@@ -25,13 +25,13 @@ struct Logger
     LoggerVtable *vtable;
 };
 extern Logger *DAT_00c1d9e8;
-class Unnamed_0042E5A0
+class FeslU11Unnamed
 {
   public:
     char pad[0xc];
     Node *unkC;
     void FUN_0042E5A0(Node *);
-    ~Unnamed_0042E5A0() throw()
+    ~FeslU11Unnamed() throw()
     {
         FUN_0042E5A0(unkC);
     }
@@ -78,7 +78,7 @@ struct FeslObject : FeslBase
     char padDC[8];
     FeslMember a;
     FeslStorage b;
-    Unnamed_0042E5A0 map;
+    FeslU11Unnamed map;
     virtual ~FeslObject() throw();
 };
 // Reports uncleaned services and managers and releases owned storage.
@@ -98,8 +98,8 @@ FeslObject::~FeslObject() throw()
 
 struct __single_inheritance CallbackTarget;
 typedef void (CallbackTarget::*Method)(int, int);
-struct Callback;
-void FUN_00437B40(Callback *, int, int);
+struct FeslU11Callback;
+void FUN_00437B40(FeslU11Callback *, int, int);
 
 struct MethodBinding
 {
@@ -113,13 +113,13 @@ struct MethodBinding
     }
 };
 
-struct Callback
+struct FeslU11Callback
 {
-    void (*fn)(Callback *, int, int);
+    void (*fn)(FeslU11Callback *, int, int);
     CallbackTarget *object;
     int data[4];
 
-    __forceinline Callback(CallbackTarget *target, Method member) : fn(FUN_00437B40)
+    __forceinline FeslU11Callback(CallbackTarget *target, Method member) : fn(FUN_00437B40)
     {
         memset(data, 0, sizeof(data));
         MethodBinding binding(target, member);
@@ -127,15 +127,15 @@ struct Callback
     }
 };
 
-struct FUN_00420FF0
+struct FeslU11Obj
 {
-    bool Add(int, Callback, unsigned);
+    bool Add(int, FeslU11Callback, unsigned);
 };
 
-struct FUN_00438420_Class
+struct FeslU11Class
 {
     char pad0[0x33d4];
-    FUN_00420FF0 callbacks;
+    FeslU11Obj callbacks;
     void FUN_00438420(int, CallbackTarget *, Method, unsigned);
 };
 
@@ -145,12 +145,12 @@ struct FeslFields
     void *FUN_00424460(unsigned char *, int);
 };
 
-struct FUN_004244C0_Class
+struct FeslU11ClassA
 {
     void Init();
 };
 
-struct Container
+struct FeslU11Container
 {
     void *FUN_00437BF0(int);
 };
@@ -185,7 +185,7 @@ struct FeslLookup
     virtual void v64();
     virtual int v68();
     int FUN_00437650(int);
-    Container *FUN_00439C00(const char *);
+    FeslU11Container *FUN_00439C00(const char *);
 };
 
 struct FeslInterface
@@ -195,7 +195,7 @@ struct FeslInterface
 
 struct FeslService
 {
-    virtual FUN_00438420_Class *v0();
+    virtual FeslU11Class *v0();
     virtual void v4();
     virtual void v8();
     virtual void vc();
@@ -265,21 +265,21 @@ void CallbackTarget::FUN_0043F8F0()
     FeslManager *manager = DAT_00C1D9E4;
     if (!result)
     {
-        FUN_00438420_Class *p = manager->v60()->v0();
+        FeslU11Class *p = manager->v60()->v0();
         FeslLookup *lookup = DAT_00C1D9E4->v3c();
         int status = lookup->FUN_00437650(-713);
-        p->callbacks.Add(status, Callback(this, &CallbackTarget::FUN_0043E640), 0);
+        p->callbacks.Add(status, FeslU11Callback(this, &CallbackTarget::FUN_0043E640), 0);
         return;
     }
     if (result == -1)
     {
-        FUN_00438420_Class *p = manager->v60()->v0();
+        FeslU11Class *p = manager->v60()->v0();
         FeslLookup *failureLookup = DAT_00C1D9E4->v3c();
         p->FUN_00438420(failureLookup->FUN_00437650(-717), this, &CallbackTarget::FUN_0043E640, 0);
         return;
     }
     FeslLookup *lookup0 = manager->v3c();
-    Container *container = lookup0->FUN_00439C00(key);
+    FeslU11Container *container = lookup0->FUN_00439C00(key);
     if (container)
     {
         char *item = (char *)container->FUN_00437BF0(unk78);
@@ -296,11 +296,11 @@ void CallbackTarget::FUN_0043F8F0()
             operation(service, &fields, unk68, &value, 1, lookup->v68());
             ((FeslInterface *)DAT_00C1D9E4->v60()->v0())
                 ->FUN_00438470((int)&fields, this, &CallbackTarget::FUN_0043E640, 0, 10000);
-            ((FUN_004244C0_Class *)&fields)->Init();
+            ((FeslU11ClassA *)&fields)->Init();
             return;
         }
     }
-    FUN_00438420_Class *p = DAT_00C1D9E4->v60()->v0();
+    FeslU11Class *p = DAT_00C1D9E4->v60()->v0();
     FeslLookup *failureLookup = DAT_00C1D9E4->v3c();
     p->FUN_00438420(failureLookup->FUN_00437650(-715), this, &CallbackTarget::FUN_0043E640, 0);
 }
@@ -320,29 +320,29 @@ class FeslDate
     }
     int pad4[2];
 };
-class FeslDateTime : public FeslDate
+class FeslU11FeslDateTime : public FeslDate
 {
   public:
-    ~FeslDateTime()
+    ~FeslU11FeslDateTime()
     {
     }
 };
 } // namespace Fesl
 namespace Online
 {
-class __declspec(novtable) DatedRecord : public Fesl::FeslDateTime
+class __declspec(novtable) FeslU11DatedRecord : public Fesl::FeslU11FeslDateTime
 {
   public:
     ECBase::ECString first;
     ECBase::ECString second;
     int pad44[3];
     ECFileAccess::ImageTextInfo image;
-    ~DatedRecord();
+    ~FeslU11DatedRecord();
 };
 // Destroys the record's image and strings, then its date base.
 // From src/ThirdParty_Fesl/0x00486B10_FUN_00486B10.cpp
 // FUNCTION: 0x00486B10
-DatedRecord::~DatedRecord()
+FeslU11DatedRecord::~FeslU11DatedRecord()
 {
 }
 } // namespace Online

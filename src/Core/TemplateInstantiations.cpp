@@ -1,6 +1,7 @@
 #include "Renderer/ObjectNodeLightReference.h"
 #include "General/SafePointerBodies.h"
 #include "HttpManager.h"
+#include "OnlineFeatures.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Map.h"
@@ -37,12 +38,6 @@ template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::In
 // ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per
 // element type (as <AddInItem> 0x00479930).
 
-// The address library's OnlineRec84 (OnlineFeatures' game records): no header
-// yet; 0x84 bytes, the stride this divides by.
-struct OnlineRec84
-{
-    char pad[0x84];
-};
 template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
     return this->size();

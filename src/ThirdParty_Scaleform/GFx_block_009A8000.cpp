@@ -1,5 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
+#include "gfx/GRefCount.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include "CSSHandler.h"         // verified class header (tools/adopt.py)
 
@@ -13,15 +14,6 @@ struct RefVTable
 {
     void(__thiscall *addRef)(void *);
     void(__fastcall *release)(void *, int);
-};
-
-template <class T> class GRefCountBase
-{
-  public:
-    virtual ~GRefCountBase() throw();
-    int unk4;
-    RefVTable *unk8;
-    int unkC;
 };
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface

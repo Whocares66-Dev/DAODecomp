@@ -13,3 +13,6 @@ GASImeProto::GASImeProto(GASStringContext *sc, GASObject *prototype, const GASFu
 {
     InitFunctionMembers(sc, DAT_00B54960, prototype);
 }
+
+// FUNCTION: 0x009CB070 GASPrototype<GASIme,GASEnvironment>::~GASPrototype
+template GASPrototype<GASIme, GASEnvironment>::~GASPrototype();

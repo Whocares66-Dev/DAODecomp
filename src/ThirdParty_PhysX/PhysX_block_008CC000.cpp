@@ -25,7 +25,7 @@ struct Vec3
     float x, y, z;
 };
 
-class FUN_008CC760_owner
+class Px8CCOwner
 {
   public:
     int pad14[5];
@@ -54,17 +54,17 @@ class C_FloatArray : public Graphics::IMemoryFootprint
 };
 } // namespace Physics
 
-struct Entry
+struct Px8CCEntry
 {
     int unk0;
     const char *unk4;
 };
-struct Context
+struct Px8CCContext
 {
     char pad0[0x18];
-    Entry **unk18;
-    Entry **unk1C;
-    Entry *FUN_008CE7E0(const char *name);
+    Px8CCEntry **unk18;
+    Px8CCEntry **unk1C;
+    Px8CCEntry *FUN_008CE7E0(const char *name);
 };
 // Searches entries for a matching name, ignoring an optional leading hash.
 
@@ -216,7 +216,7 @@ Physics::C_IntArray *Physics::C_IntArray::ScalarDeletingDtor(unsigned flags)
 
 // From src/ThirdParty_PhysX/0x008CC760_FUN_008CC760.cpp
 // FUNCTION: 0x008CC760
-void FUN_008CC760_owner::Get(Vec3 *out, unsigned index)
+void Px8CCOwner::Get(Vec3 *out, unsigned index)
 {
     out->x = 0.0f;
     out->y = 0.0f;
@@ -241,17 +241,17 @@ Physics::C_FloatArray *Physics::C_FloatArray::ScalarDeletingDtor(unsigned flags)
 
 // From src/ThirdParty_PhysX/0x008CE7E0_FUN_008CE7E0.cpp
 // FUNCTION: 0x008CE7E0
-Entry *Context::FUN_008CE7E0(const char *name)
+Px8CCEntry *Px8CCContext::FUN_008CE7E0(const char *name)
 {
-    Entry *result = 0;
+    Px8CCEntry *result = 0;
     unsigned i = 0;
     if (i < (unsigned)(unk1C - unk18))
     {
-        Entry **p = (Entry * *volatile &)unk18;
+        Px8CCEntry **p = (Px8CCEntry * *volatile &)unk18;
         do
         {
             const char *s = name;
-            Entry *entry = *p;
+            Px8CCEntry *entry = *p;
             if (s && entry->unk4)
             {
                 if (*s == '#')

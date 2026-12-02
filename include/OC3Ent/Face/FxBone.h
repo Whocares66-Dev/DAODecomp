@@ -1,5 +1,4 @@
 #pragma once
-#include <string.h>
 // OC3Ent::Face::FxBone: 0x30 bytes. Base FxNamedObject (name at +4) (RTTI:
 // FxNamedObject, FxObject, FxUseAllocator). Size: the scalar deleting
 // destructor 0x00A14AE0 frees 0x30; FxBonePoseNode's +0x44 array has a 0x30
@@ -8,10 +7,12 @@
 // +0x14 and +0x24 groups to three serializer calls 0x00A1C540/0x00A1C510).
 // Members from the default constructor 0x00A148D0 (calls
 // FxNamedObject::FxNamedObject 0x00A12B60) and the constructor 0x00A14910
-// (name, 3 floats, 4 floats, 3 floats): +8 three floats (0.0f), +0x14 four
-// floats (the first 1.0f, the rest 0.0f), +0x24 three floats (0.0f).
+// (name, position, rotation, scale): +8 FxVec3 position (0.0f), +0x14 FxQuat
+// rotation (identity 1.0f, 0, 0, 0), +0x24 FxVec3 scale (0.0f).
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxNamedObject.h"
+#include "OC3Ent/Face/FxQuat.h"
+#include "OC3Ent/Face/FxVec3.h"
 
 namespace OC3Ent
 {
@@ -20,14 +21,12 @@ namespace Face
 class FxBone : public FxNamedObject
 {
   public:
-    explicit __forceinline FxBone(const FxBone *source) : FxNamedObject(*source)
+    explicit __forceinline FxBone(const FxBone *source)
+        : FxNamedObject(*source), position(source->position), rotation(source->rotation), scale(source->scale)
     {
-        memcpy(field8, source->field8, sizeof(field8));
-        memcpy(field14, source->field14, sizeof(field14));
-        memcpy(field24, source->field24, sizeof(field24));
     }
-    FxBone(const FxName &name, const float *translation, const float *rotation,
-           const float *scale);             // 0x00A14910
+    FxBone(const FxName &name, const FxVec3 &position, const FxQuat &rotation,
+           const FxVec3 &scale);            // 0x00A14910
     virtual void Serialize(FxArchive &arc); // 0x00A14980
     virtual FxClass *vf00();                // 0x00A14B10
     virtual void vf04();                    // 0x00A14B30
@@ -35,9 +34,9 @@ class FxBone : public FxNamedObject
     FxBone();                               // 0x00A148D0
     virtual ~FxBone();                      // body 0x00A14970, deleting 0x00A14AE0
 
-    float field8[3];  // +0x8  (0.0f x3)
-    float field14[4]; // +0x14 (1.0f, 0, 0, 0)
-    float field24[3]; // +0x24 (0.0f x3)
+    FxVec3 position; // +0x8
+    FxQuat rotation; // +0x14
+    FxVec3 scale;    // +0x24
 };
 
 template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>

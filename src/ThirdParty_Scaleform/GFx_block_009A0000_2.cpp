@@ -257,21 +257,6 @@ Ref *Receiver::FUN_009A1440(Ref *out, ItemRef *ref)
     return out;
 }
 
-// From src/ThirdParty_Scaleform/0x009A1480_FUN_009A1480.cpp
-// FUNCTION: 0x009A1480
-bool __fastcall FUN_009200A0(char *self, void *, int **context, Arg arg)
-{
-    GASValue temp;
-    ((GASValue *)(self + 0x88))->FUN_00980E50(arg.value->FUN_00983020(&temp, 0));
-    FUN_00980BF0((State *)&temp);
-    arg.type = 3;
-    temp.type = 10;
-    ((GASObject *)(self + 0x10))->SetMemberRaw(context, (char *)*context + 0x124, &temp, &arg);
-    if (temp.type >= 5)
-        temp.FUN_00983360();
-    return true;
-}
-
 // From src/ThirdParty_Scaleform/0x009A3F00_FUN_009A3F00.cpp
 // FUNCTION: 0x009A3F00
 GASTextFormatProto::GASTextFormatProto(int *a, int b, int c)
