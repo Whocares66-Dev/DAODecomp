@@ -1595,14 +1595,14 @@ int CGameObject::AsItem()
     return 0;
 }
 
-void CGameObject::AsMapLocation()
+MapLocation *CGameObject::AsMapLocation()
 {
-
+    return 0;
 }
 
-void CGameObject::AsMapObject()
+MapObject *CGameObject::AsMapObject()
 {
-
+    return 0;
 }
 
 int CCModule::AsModule()
