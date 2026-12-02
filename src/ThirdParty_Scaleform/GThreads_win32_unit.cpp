@@ -1,14 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMutex_AreadyLockedAcquireInterface.h"
 #include "gfx/GThreads.h"
+#include "gfx/GThreads_win32.h"
 
 #ifndef GFC_NO_THREADSUPPORT
 
 #include <process.h>
-
-class GLock;
-class GMutex;
-class GWaitCondition;
 
 bool GMutex_AreadyLockedAcquireInterface::CanAcquire()
 {
@@ -29,30 +26,6 @@ bool GMutex_AreadyLockedAcquireInterface::TryAcquireCancel()
 {
     return pMutex->TryAcquireCancel();
 }
-
-class GMutexImpl : public GNewOverrideBase
-{
-
-    HANDLE hMutexOrSemaphore;
-    bool Recursive;
-    volatile UInt LockCount;
-
-    GMutex_AreadyLockedAcquireInterface AreadyLockedAcquire;
-
-    friend class GWaitConditionImpl;
-
-  public:
-    GMutexImpl(GMutex *pmutex, bool recursive = 1);
-    ~GMutexImpl();
-
-    void Lock();
-    bool TryLock();
-    void Unlock(GMutex *pmutex);
-
-    bool IsLockedByAnotherThread(GMutex *pmutex);
-    bool IsSignaled() const;
-    GAcquireInterface *GetAcquireInterface(GMutex *pmutex);
-};
 
 // FUNCTION: 0x00418160
 GMutexImpl::GMutexImpl(GMutex *mutexArg, bool recursiveArg)
@@ -196,41 +169,6 @@ bool GMutex::TryAcquireCancel()
     Unlock();
     return 1;
 }
-
-class GWaitConditionImpl : public GNewOverrideBase
-{
-
-    struct EventPoolEntry : public GNewOverrideBase
-    {
-        HANDLE hEvent;
-        EventPoolEntry *pNext;
-        EventPoolEntry *pPrev;
-    };
-
-    GLock WaitQueueLoc;
-
-    EventPoolEntry *pFreeEventList;
-
-    EventPoolEntry *pQueueHead;
-    EventPoolEntry *pQueueTail;
-
-    EventPoolEntry *GetNewEvent();
-    void ReleaseEvent(EventPoolEntry *pevent);
-
-    void QueuePush(EventPoolEntry *pentry);
-    EventPoolEntry *QueuePop();
-    void QueueFindAndRemove(EventPoolEntry *pentry);
-
-  public:
-    GWaitConditionImpl();
-    ~GWaitConditionImpl();
-
-    bool Wait(GMutex *pmutex, UInt delay = GFC_WAIT_INFINITE);
-
-    void Notify();
-
-    void NotifyAll();
-};
 
 // FUNCTION: 0x004182B0
 GWaitConditionImpl::GWaitConditionImpl()
