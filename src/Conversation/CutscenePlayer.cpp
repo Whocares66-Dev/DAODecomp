@@ -447,6 +447,49 @@ char CutscenePlayer::AreResourcesLoaded()
     return 1;
 }
 
+// The tag's character at i, or its terminator when the tag is shorter (the same clamp as
+// ECString::_Ptr_at_clamped 0x00403E00).
+static __forceinline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
+{
+    return i <= tag.size() ? tag[i] : tag[tag.size()];
+}
+
+// FUNCTION: 0x007D7E00
+void CutscenePlayer::MoveHenchmanActorsToEnd()
+{
+    unsigned int count = actors.size();
+    unsigned int moved = 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        EC::Cutscene::Actor *a = actors[i];
+        if (a != 0 && a->mappingTag.StartsWith(L"HENCHMAN ", 9))
+        {
+            actors.push_back(actors[i]);
+            actors.RemoveAt(i);
+            --count;
+            --i;
+            ++moved;
+        }
+    }
+    // Order the moved henchmen by the character after "HENCHMAN ".
+    unsigned int total = actors.size();
+    for (unsigned int i = total - moved; i < total; ++i)
+    {
+        if (actors[i] != 0)
+        {
+            for (unsigned int j = i + 1; j < total; ++j)
+            {
+                if (actors[j] != 0 && TagCharAt(actors[j]->mappingTag, 9) < TagCharAt(actors[i]->mappingTag, 9))
+                {
+                    EC::Cutscene::Actor *swap = actors[i];
+                    actors[i] = actors[j];
+                    actors[j] = swap;
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x007D80A0
 void CutscenePlayer::MoveCrustActorsToEnd()
 {
