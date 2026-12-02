@@ -24,7 +24,7 @@ void *PooledList::GetNodeValue(void *node)
     {
         return 0;
     }
-    return *(void **)((char *)node + 8);
+    return ((Node *)node)->value;
 }
 
 // From src/Core/0x00A37E60_PooledList_StepForward.cpp
@@ -36,14 +36,14 @@ void *PooledList::StepForward(void **iterator)
     {
         return 0;
     }
-    void *next = *(void **)((char *)node + 4);
+    void *next = ((Node *)node)->next;
     if (next == 0)
     {
         *iterator = next;
         return 0;
     }
     *iterator = next;
-    return *(void **)((char *)next + 8);
+    return ((Node *)next)->value;
 }
 
 // From src/Core/0x00A37E80_PooledList_StepBack.cpp
@@ -71,7 +71,7 @@ void PooledList::Clear()
     while (p != 0)
     {
         void *node = p;
-        p = *(void **)((char *)node + 4);
+        p = ((Node *)node)->next;
         s_nodePool.FreeNode(&node);
     }
 }
@@ -85,12 +85,12 @@ void *PooledList::RemoveNode(void *node)
         return 0;
     }
     void *prev = *(void **)node;
-    void *next = *(void **)((char *)node + 4);
-    void *result = *(void **)((char *)node + 8);
+    void *next = ((Node *)node)->next;
+    void *result = ((Node *)node)->value;
     void *removed = node;
     if (prev != 0)
     {
-        *(void **)((char *)prev + 4) = next;
+        ((Node *)prev)->next = (Node *)next;
     }
     if (next != 0)
     {
@@ -102,7 +102,7 @@ void *PooledList::RemoveNode(void *node)
     }
     if (head == node)
     {
-        head = *(void **)((char *)node + 4);
+        head = ((Node *)node)->next;
     }
     s_nodePool.FreeNode(&removed);
     count = count - 1;
@@ -165,7 +165,7 @@ void PooledList::PushBack(void *value)
     *(void **)(n + 4) = 0;
     if (unk4 != 0)
     {
-        *(void **)((char *)unk4 + 4) = n;
+        ((Node *)unk4)->next = (Node *)n;
     }
     unk4 = n;
     *(void **)(n + 8) = value;
