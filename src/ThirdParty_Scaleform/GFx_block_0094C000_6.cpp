@@ -210,10 +210,3 @@ bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
         GMemory::Free(release);
     return true;
 }
-
-// From src/ThirdParty_Scaleform/0x0094F790_FUN_0094F790.cpp
-// FUNCTION: 0x0094F790
-bool GFxLoadQueueEntryMT_LoadMovie::vfunction3()
-{
-    return FUN_0094F6E0(unk14);
-}

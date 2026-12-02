@@ -193,6 +193,12 @@ class GFxLoadQueueEntryMT : public GNewOverrideBase
     virtual ~GFxLoadQueueEntryMT();
 
     virtual bool LoadFinished() = 0;
+    // slot 2: only a movie load waits for its preload task (0x0094F790); the
+    // others take the base's true (folded stub 0x004137C0).
+    virtual bool IsPreloadingFinished()
+    {
+        return true;
+    }
 };
 
 class GFxMoviePreloadTask : public GFxTask
@@ -235,6 +241,7 @@ class GFxLoadQueueEntryMT_LoadMovie : public GFxLoadQueueEntryMT
     ~GFxLoadQueueEntryMT_LoadMovie();
 
     bool LoadFinished();
+    bool IsPreloadingFinished(); // 0x0094F790
 };
 
 class GFxLoadVarsTask : public GFxTask
@@ -811,6 +818,8 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void ProcessLoadQueue();
     void ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path);
+    void ProcessLoadXML(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path); // 0x0094E2A0
+    void ProcessLoadCSS(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path); // 0x0094E3B0
 
     void LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen); // 0x00955E30
 

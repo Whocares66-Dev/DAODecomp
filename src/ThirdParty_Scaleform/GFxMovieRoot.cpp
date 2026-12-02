@@ -15,6 +15,7 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxSelection.h"
 #include "gfx/Text/GFxTextCore.h"
 #include "gfx/GASStyleSheetProto.h"
+#include "gfx/GFile.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -2910,4 +2911,53 @@ void GFxMovieRoot::Display()
     DisplayFocusRect(context);
     context.GetRenderer()->EndDisplay();
     CachedLogFlag = false;
+}
+
+// The synchronous queue is drained first; finished task loads are unlinked only
+// once every movie preload is done.
+// FUNCTION: 0x00959390
+void GFxMovieRoot::ProcessLoadQueue()
+{
+    while (pLoadQueueHead)
+    {
+        GFxLoadQueueEntry *pentry = pLoadQueueHead;
+        pLoadQueueHead = pentry->pNext;
+        GPtr<GFxLoadStates> pls = *new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState);
+        GFxString level0Path;
+        GetLevel0Path(&level0Path);
+        if (pentry->Type & GFxLoadQueueEntry::LTF_VarsFlag)
+            ProcessLoadVars(pentry, pls, level0Path);
+        else if (pentry->Type & GFxLoadQueueEntry::LTF_XMLFlag)
+            ProcessLoadXML(pentry, pls, level0Path);
+        else if (pentry->Type & GFxLoadQueueEntry::LTF_CSSFlag)
+            ProcessLoadCSS(pentry, pls, level0Path);
+        else
+            ProcessLoadMovieClip(pentry, pls, level0Path);
+        delete pentry;
+    }
+
+    GFxLoadQueueEntryMT *pentryMT;
+    for (pentryMT = pLoadQueueMTHead; pentryMT; pentryMT = pentryMT->pNext)
+    {
+        if (!pentryMT->IsPreloadingFinished())
+            return;
+    }
+    pentryMT = pLoadQueueMTHead;
+    while (pentryMT)
+    {
+        if (pentryMT->LoadFinished())
+        {
+            GFxLoadQueueEntryMT *pnext = pentryMT->pNext;
+            if (pnext)
+                pnext->pPrev = pentryMT->pPrev;
+            if (pentryMT->pPrev)
+                pentryMT->pPrev->pNext = pnext;
+            if (pLoadQueueMTHead == pentryMT)
+                pLoadQueueMTHead = pnext;
+            delete pentryMT;
+            pentryMT = pnext;
+        }
+        else
+            pentryMT = pentryMT->pNext;
+    }
 }
