@@ -27,7 +27,7 @@ bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
         int off = (int)a - (int)pb;
         do
         {
-            wchar_t ca = *(const wchar_t *)((const char *)pb + off);
+            wchar_t ca = *(const wchar_t *)((int)pb + off);
             wchar_t cb = pb[0];
             if (ca != cb)
             {
@@ -130,18 +130,14 @@ void ClampedUnitFloat::SetValue(float value)
 }
 
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-struct Rect
-{
-    int l, t, r, b;
-    int ContainsPointWithMargin(int *point, int marginX, int marginY);
-};
+#include "Rect.h"
 
 // FUNCTION: 0x0070A9B0
 int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
 {
-    if (point[0] >= l + marginX && point[0] < r - marginX + l)
+    if (point[0] >= x + marginX && point[0] < w - marginX + x)
     {
-        if (point[1] >= t + marginY && point[1] < b - marginY + t)
+        if (point[1] >= y + marginY && point[1] < h - marginY + y)
         {
             return 1;
         }
