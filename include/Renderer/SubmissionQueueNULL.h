@@ -2,10 +2,12 @@
 
 #include "Renderer/SubmissionQueue.h"
 #include <vector>
+#include "ECBase/ECDynArray.h"
 namespace Graphics
 {
 class RenderObject;
-}
+class IRenderableNode;
+} // namespace Graphics
 namespace PtrVector_AtOrDefault
 {
 extern Graphics::RenderObject *s_default;
@@ -32,6 +34,6 @@ class SubmissionQueueNULL : public SubmissionQueue
     virtual void Render(void *drawContext);
     virtual void Clear();
     int f8, fC, f10, f14, f18, f1C;
-    std::vector<Graphics::RenderObject *> items;
+    ECBase::ECDynArray<Graphics::IRenderableNode *> items; // +0x20 (Remove: RemoveValue 0x004E9640, Clear 0x0086B9A0)
 };
 } // namespace Renderer

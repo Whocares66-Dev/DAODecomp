@@ -36,8 +36,8 @@ class __declspec(align(16)) CAppearance
     void ClearInventorySlot(int invSlot, CCItem *item);    // 0x007489C0
     void ClearSlots();                                     // 0x00748240
     void CopyFrom(CAppearance *src);                       // 0x0074A610
-    static void __stdcall EquipmentPartName(ECBase::ECString *out,
-                                            unsigned char part); // 0x00748120
+    void EquipmentPartName(ECBase::ECString *out,
+                           unsigned char part); // 0x00748120 (a member: FindEquipmentPartNode passes ecx at 0x006A10F1)
     void EquipmentPartName(ECBase::ECString *out,
                            unsigned int part);                    // 0x00748120 (BodyModels passes this in ecx)
     C2DASource *EquipmentVariationTable(unsigned int slot);       // 0x00748550

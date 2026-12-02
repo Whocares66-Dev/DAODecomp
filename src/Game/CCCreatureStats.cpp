@@ -656,10 +656,10 @@ unsigned char CCCreatureStats::HasActiveBlendTreeAbility()
 // FUNCTION: 0x0071A940
 void CCCreatureStats::RegisterAttributes()
 {
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"ClassHasMana", &classHasMana);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"ClassName", &className);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"RaceName", &raceName);
-    RegisterNamedMember(*(SmartData::IAttribute *)((char *)this + 0x1c), L"Race", &race);
+    AddNamedMember(L"ClassHasMana", &classHasMana);
+    AddNamedMember(L"ClassName", &className);
+    AddNamedMember(L"RaceName", &raceName);
+    AddNamedMember(L"Race", &race);
 }
 
 // FUNCTION: 0x0071AB10

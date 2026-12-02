@@ -17,8 +17,7 @@ class CCameraFixedPolicy : public ILayoutPolicy
     virtual ~CCameraFixedPolicy()
     {
     }
-    virtual void Decide(Layout *param1, int param2, Chunk *param3, int *out);
-    static float __stdcall DistanceXY(const float *pos, CCameraFixedPolicy *self);
+    virtual void Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *param3, int *out);
     void AddThreshold(int value, float distance);
     ECBase::ECDynArray<Threshold> thresholds;
 };

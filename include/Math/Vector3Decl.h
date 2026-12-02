@@ -134,4 +134,10 @@ struct Vector3
         y = y_;
         z = z_;
     }
+#ifdef DAO_VECTOR3_EQUALS_VECTOR3F
+    // The same on 16-aligned Vector3f, returning int: Geometry::NearestPointOnSegment 0x004EED76 tests eax.
+    // Opt-in: one more member here flips register ties in declaration-count-sensitive functions
+    // (Store::Store 0x007ED830, BuildPrimitiveBlueprint 0x00557590; dev/LINKING.md).
+    static int __cdecl Equals(const Vector3f *a, const Vector3f *b); // 0x004D4EB0
+#endif
 };

@@ -94,7 +94,11 @@ class SoundEventInstance
                  bool c);                         // 0x005BA530
     bool Start(bool startPaused, bool cutsceneScale); // 0x005BAC80
     void PinProject(bool pin);                    // 0x005BAF30
-    Vector3 GetPosition();                        // 0x005B67A0
+    // x, y and z of the content's position (or 0, 0, 0) into a 16-aligned result: TestOcclusion 0x005B7220 and
+    // UpdatePlaybackLimits 0x005BBFF0 read it back with movaps.
+    Math::Vector4f GetPosition(); // 0x005B67A0
+    // the same function, written through out (TestOcclusion)
+    Math::Vector4f *GetPosition(Math::Vector4f *out); // 0x005B67A0
     static bool __cdecl LessByDistance(SoundEventInstance *a,
                                        SoundEventInstance *b); // 0x005B6180
 

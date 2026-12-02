@@ -260,12 +260,12 @@ void SoundEventInstance::Set3DVelocity(const Math::Vector4f *velocity)
 
 // From src/Audio/0x005B67A0_SoundEventInstance_GetPosition.cpp
 // FUNCTION: 0x005B67A0
-Vector3 SoundEventInstance::GetPosition()
+Math::Vector4f SoundEventInstance::GetPosition()
 {
     EclipsePrivate::CContent *c = content;
     if (c)
-        return Vector3(c->position.x, c->position.y, c->position.z);
-    return Vector3(0.0f, 0.0f, 0.0f);
+        return Math::Vector4f(c->position.x, c->position.y, c->position.z);
+    return Math::Vector4f(0.0f, 0.0f, 0.0f);
 }
 
 // From src/Audio/0x005B67D0_SoundEventInstance_Set3DPosition.cpp

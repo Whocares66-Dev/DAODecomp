@@ -1,56 +1,18 @@
+#define DAO_VECTOR3_EQUALS_VECTOR3F
 #include <xmmintrin.h>
-#include "Math/Vector4f.h"
+#include "Geometry.h"
+#include "Math/Vector3.h"
 #include <intrin.h>
 
-struct __declspec(align(16)) Vec4f
-{
-    float x, y, z, w;
-};
-
-namespace Geometry
-{
-bool PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vector4f *b, Math::Vector4f *c);
-}
-
-struct Vector3
-{
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 m;
-    };
-    Vector3(const Vector3 &v) : x(v.x), y(v.y), z(v.z)
-    {
-    }
-    Vector3()
-    {
-    }
-    Vector3(__m128 v) : m(v)
-    {
-    }
-    Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az)
-    {
-    }
-    static int __cdecl Equals(const Vector3 *a, const Vector3 *b);
-    static float ToAngle(const Vector3 &v);           // 0x004EE570
-    static float *FromAngle(float *out, float angle); // 0x004EAE30
-};
-
-static __forceinline Vector3 operator-(const Vector3 &a, const Vector3 &b)
-{
-    return Vector3(_mm_sub_ps(a.m, b.m));
-}
-
-static __forceinline Vector3 operator+(const Vector3 &a, const Vector3 &b)
-{
-    return Vector3(_mm_add_ps(a.m, b.m));
-}
-
-static __forceinline float Dot3(const Vector3 &a, const Vector3 &b, float offsetZ)
+static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + a.x * b.x + offsetZ * b.z;
+}
+
+// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
+static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
+{
+    return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
 static __forceinline float Square(float v)
@@ -58,14 +20,9 @@ static __forceinline float Square(float v)
     return v * v;
 }
 
-static __forceinline float LengthSquared(const Vector3 &v)
+static __forceinline float LengthSquared(const Vector3f &v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
-}
-
-namespace Geometry
-{
-Vector3 NearestPointOnSegment(const Vector3 *a, const Vector3 *b, const Vector3 *p);
 }
 
 static __forceinline float Range(float &t, const double &hi, const double &lo)
@@ -87,43 +44,28 @@ namespace Geometry
 bool SegmentIntersection2D(const Vec2f *p0, const Vec2f *p1, const Vec2f *q0, const Vec2f *q1, Vec2f *out);
 }
 
-static __forceinline float Dot3(const Vec4f &offset, const __m128 &direction, float offsetZ)
+static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
-namespace Geometry
-{
-int FootOnSegment(const Vec4f *a, const Vec4f *b, const Vec4f *c, float *outDist2);
-}
-
-namespace Geometry
-{
-int PointWithinRadius2D(const Vec4f *a, const Vec4f *b, float r);
-}
-
-namespace Geometry
-{
-int WithinRadius2D(const Vec4f *a, float ra, const Vec4f *b, float rb);
-}
-
 // FUNCTION: 0x004EAF10
-int Geometry::FootOnSegment(const Vec4f *a, const Vec4f *b, const Vec4f *c, float *outDist2)
+int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float *outDist2)
 {
     __m128 vb = _mm_load_ps(&b->x);
     __m128 cb = _mm_sub_ps(_mm_load_ps(&c->x), vb);
     __m128 vab = _mm_sub_ps(_mm_load_ps(&a->x), vb);
-    Vec4f ab;
+    Math::Vector4f ab;
     _mm_store_ps(&ab.x, vab);
     float dz = 0.0f;
     float len2 = cb.m128_f32[0] * cb.m128_f32[0] + cb.m128_f32[1] * cb.m128_f32[1] + dz * dz;
     float dot = Dot3(ab, cb, ab.z);
     float t = dot / len2;
-    Vec4f pr;
+    Math::Vector4f pr;
     pr.x = t * cb.m128_f32[0];
     pr.y = t * cb.m128_f32[1];
     pr.z = t * cb.m128_f32[2];
-    Vec4f diff;
+    Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pr.x), vab));
     float d2 = diff.x * diff.x + diff.y * diff.y + dz * dz;
     *outDist2 = d2;
@@ -135,9 +77,9 @@ int Geometry::FootOnSegment(const Vec4f *a, const Vec4f *b, const Vec4f *c, floa
 }
 
 // FUNCTION: 0x004EB010
-int Geometry::PointWithinRadius2D(const Vec4f *a, const Vec4f *b, float r)
+int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b, float r)
 {
-    Vec4f diff;
+    Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&a->x), _mm_load_ps(&b->x)));
     float dz = 0.0f;
     float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
@@ -172,9 +114,9 @@ bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vecto
 }
 
 // FUNCTION: 0x004EB340
-int Geometry::WithinRadius2D(const Vec4f *a, float ra, const Vec4f *b, float rb)
+int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b, float rb)
 {
-    Vec4f diff;
+    Math::Vector4f diff;
     __m128 va = _mm_load_ps(&a->x);
     va = _mm_sub_ps(va, _mm_load_ps(&b->x));
     _mm_store_ps(&diff.x, va);
@@ -203,7 +145,7 @@ namespace Geometry
 {
 bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
                         float r); // 0x004EB240
-bool InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Vector3 &coneDirection,
+bool InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Math::Vector4f &coneDirection,
               float angle, float reach);
 } // namespace Geometry
 
@@ -221,15 +163,15 @@ static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::
 }
 
 // FUNCTION: 0x004EB3B0
-bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Vector3 &coneDirection,
-                        float angle, float reach)
+bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin,
+                        const Math::Vector4f &coneDirection, float angle, float reach)
 {
     const Math::Vector4f *point = pointPosition;
     const Math::Vector4f *origin = coneOrigin;
-    const Vector3 *facing = &coneDirection;
+    const Math::Vector4f *facing = &coneDirection;
     float zero = 0.0f;
     if (angle >= zero && angle <= 180.0f &&
-        (char)WithinRadius2D((const Vec4f *)point, radius, (const Vec4f *)origin, reach))
+        (char)WithinRadius2D((const Math::Vector4f *)point, radius, (const Math::Vector4f *)origin, reach))
     {
         float heading = Vector3::ToAngle(*facing);
         float halfAngle = (float)(angle * 0.5);
@@ -272,22 +214,22 @@ bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr con
 
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
 // FUNCTION: 0x004EED50
-Vector3 Geometry::NearestPointOnSegment(const Vector3 *a, const Vector3 *b, const Vector3 *p)
+Vector3f Geometry::NearestPointOnSegment(const Vector3f *a, const Vector3f *b, const Vector3f *p)
 {
     if (Vector3::Equals(a, b))
         return *a;
 
-    static Vector3 s_segmentDir(0.0f, 0.0f, 0.0f);
-    s_segmentDir.m = _mm_sub_ps(b->m, a->m);
+    static Vector3f s_segmentDir(0.0f, 0.0f, 0.0f);
+    s_segmentDir.simd = _mm_sub_ps(b->simd, a->simd);
 
     float d = LengthSquared(s_segmentDir);
     if (d != 0.0f)
     {
-        const Vector3 offset = *p - *a;
+        const Vector3f offset = *p - *a;
         d = Dot3(offset, s_segmentDir, offset.z) / d;
     }
     float t = Range(d, 1.0, 0.0);
-    return *a + Vector3(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z);
+    return Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z));
 }
 
 // From src/Core/0x0074BBC0_Geometry_SegmentIntersection2D.cpp

@@ -185,129 +185,35 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
 #include "MessageRegistry.h" // verified class header (tools/adopt.py)
-namespace SmartData
-{
-class SmartObject
-{
-  public:
-    void *RegisterClass();
-};
-} // namespace SmartData
+#include "ConversationData.h"
 
-class ConversationData : public SmartData::SmartObject
-{
-  public:
-    static int *StaticMessageReceiverType();
-    void RegisterClass();
-    void RegisterHandler_SelectResponseMessage();
-};
-
+#pragma warning(push)
+#pragma warning(disable : 4716)
 // FUNCTION: 0x006903A0
-void ConversationData::RegisterClass()
+int ConversationData::RegisterClass()
 {
-    int *p = StaticMessageReceiverType();
-    if (*p == -1)
+    if (StaticMessageReceiverType()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
-        ConversationData *self = (ConversationData *)MessageRegistry::Get();
-        self->RegisterHandler_SelectResponseMessage();
-        return;
+        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
     }
 }
+#pragma warning(pop)
 
 // From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
 #include <string.h>
 #include "AmbientDialogEntry.h" // verified class header (tools/adopt.py)
-void __cdecl _invalid_parameter_noinfo();
-namespace ECBase
-{
-template <class K, class V> class ECHashMap
-{
-  public:
-    struct Node
-    {
-        Node *next;
-        Node *prev;
-        K first;
-        V second;
-    };
-    struct List
-    {
-        int unk0;
-        Node *head;
-        unsigned count;
-    };
-    struct iterator
-    {
-        List *owner;
-        Node *node;
-        iterator(List *o, Node *n) : owner(o), node(n)
-        {
-        }
-        iterator(const iterator &other)
-        {
-            memcpy((void *)this, &other, sizeof(*this));
-        }
-        Node *operator->() const
-        {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (node == owner->head)
-                _invalid_parameter_noinfo();
-            return node;
-        }
-        iterator &operator++()
-        {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (node == owner->head)
-                _invalid_parameter_noinfo();
-            node = node->next;
-            return *this;
-        }
-        bool operator!=(const iterator &other) const
-        {
-            if (!owner || owner != other.owner)
-                _invalid_parameter_noinfo();
-            return node != other.node;
-        }
-    };
-    int unk0;
-    List map;
-    bool empty() const
-    {
-        return map.count == 0;
-    }
-    iterator begin()
-    {
-        return iterator(&map, map.head->next);
-    }
-    iterator end()
-    {
-        return iterator(&map, map.head);
-    }
-};
-} // namespace ECBase
-class CAmbientDialogManager
-{
-  public:
-    void ResetEntryTimers();
-    int unk0;
-    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> entries;
-};
+#include "CAmbientDialogManager.h"
 // FUNCTION: 0x006FE8A0
 void CAmbientDialogManager::ResetEntryTimers()
 {
-    if (!entries.empty())
+    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor c = entries.First();
+    while (c.second)
     {
-        ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::iterator it = entries.begin();
-        do
-        {
-            AmbientDialogEntry *entry = it->second;
-            if (entry)
-                entry->timer = 0.0;
-            ++it;
-        } while (it != entries.end());
+        AmbientDialogEntry *entry = entries.GetValue(c);
+        if (entry)
+            entry->timer = 0.0;
+        entries.Next(c);
     }
 }
 
@@ -316,9 +222,7 @@ void CAmbientDialogManager::ResetEntryTimers()
 #include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
 #include "Quaternion.h"        // verified class header (tools/adopt.py)
 
-namespace Gff4
-{
-}
+#include "Stage.h"
 
 __declspec(align(16)) struct BoundsVec4
 {
@@ -334,19 +238,6 @@ struct BoundsVec4u
     __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
-};
-
-class Stage
-{
-  public:
-    void *data;
-    unsigned size;
-
-    unsigned GetPlaceCount();
-    void *GetPlaceAt(void *out, unsigned int index);
-    unsigned GetCameraCount();
-    void *GetCameraAt(void *out, unsigned int index);
-    char GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin, float *outMax);
 };
 
 // FUNCTION: 0x007D2170
@@ -371,8 +262,7 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
         {
             BoundsVec4u def(0.0f, 0.0f, 0.0f);
             BoundsVec4u vec;
-            Gff4::StructReader local40;
-            Gff4::StructReader *sr = (Gff4::StructReader *)GetPlaceAt(&local40, i);
+            Gff4::StructReader *sr = &GetPlaceAt(i);
             int tv[4];
             BoundsVec4 rot;
             sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
@@ -392,8 +282,7 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
         {
             BoundsVec4u def(0.0f, 0.0f, 0.0f);
             BoundsVec4u vec;
-            Gff4::StructReader local20;
-            Gff4::StructReader *sr = (Gff4::StructReader *)GetCameraAt(&local20, i);
+            Gff4::StructReader *sr = &GetCameraAt(i);
             int tv[4];
             BoundsVec4 rot;
             sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
