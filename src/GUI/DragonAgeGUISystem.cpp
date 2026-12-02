@@ -231,9 +231,9 @@ template <> bool std::vector<GuiMovie *>::empty() const;
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 // FUNCTION: 0x006065B0
-void GUI::DragonAgeGUISystem::Shutdown()
+bool GUI::DragonAgeGUISystem::Shutdown()
 {
-    GUISystem::Shutdown();
+    return GUISystem::Shutdown();
 }
 
 // From src/GUI/0x006065C0_GUI_DragonAgeGUISystem_CacheInGameScenes.cpp

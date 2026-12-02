@@ -125,7 +125,7 @@ void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructur
 static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
     return static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetModelObject()));
+        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
 }
 template <> void std::vector<CCVisualEffect *>::resize(unsigned int);
 
@@ -167,12 +167,12 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                     VfxManager::Get()->CollectEffectsOfObject(prev->slot15(), &effects);
                     for (unsigned i = 0; i < effects.size(); ++i)
                     {
-                        if (effects[i]->CCObject::GetModelObject())
+                        if (effects[i]->CCObject::GetCurrentModel())
                         {
                             CCVisualEffect **p = i < effects.size() ? effects.RawFirst() + i
                                                                     : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
                             Graphics::IBaseObject *model =
-                                static_cast<Graphics::IBaseObject *>((*p)->CCObject::GetModelObject());
+                                static_cast<Graphics::IBaseObject *>((*p)->CCObject::GetCurrentModel());
                             model->SetFlagBits(0x3020);
                             for (unsigned j = 0;; ++j)
                             {

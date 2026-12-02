@@ -1,7 +1,5 @@
 // CCPlaceable's per-frame update (SetRoomSeenState stays with it: AIUpdate
-// matches only where its body is visible). Kept apart from CCPlaceable.cpp: AIUpdate calls
-// CCObject::GetModelObject (0x006958D0) directly, while CCPlaceable's vftable,
-// emitted there by the constructor, holds the jump thunk 0x0069A100 in that slot.
+// matches only where its body is visible).
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "IRoomLayout.h"
@@ -44,7 +42,7 @@ void CCPlaceable::AIUpdate(float dt)
                 if (!Math::IsWithinTolerance(darkness, roomDarkness, 0.000001f))
                 {
                     roomDarkness = darkness;
-                    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetModelObject();
+                    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
                     if (model != 0)
                         model->SetTintAlpha(&roomDarkness);
                 }

@@ -2736,3 +2736,37 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     }
     return result;
 }
+
+#include "Journal.h"
+
+// Folded with CCCreature::SetPlotDestination (0x0069F1E0).
+void CCPlaceable::SetPlotDestination(bool value)
+{
+    if (isPlotDestination != value)
+    {
+        isPlotDestination = value;
+        UpdatePlotMarker();
+    }
+}
+
+// FUNCTION: 0x0074E6A0
+void CCPlaceable::SetPlotGiver(bool flag)
+{
+    if (flag != isPlotGiver)
+    {
+        isPlotGiver = flag;
+        Journal *journal = g_clientExoApp->GetJournal();
+        if (journal != 0)
+        {
+            unsigned int id = CGameObject_data.Get();
+            if (flag)
+            {
+                journal->AddPlotGiver(id);
+                UpdatePlotMarker();
+                return;
+            }
+            journal->RemovePlotGiver(id);
+        }
+        UpdatePlotMarker();
+    }
+}

@@ -1,7 +1,4 @@
-// CCCreature's constructors and destructor, apart from src/Game/CCCreature.cpp: a unit that
-// emits CCCreature's vftable puts 0x0069A100 (CCObject's slot 67, a jmp to
-// 0x006958D0) under the name CCObject::GetModelObject, which the calls in
-// CCCreature.cpp bind to 0x006958D0 itself: one symbol cannot be both.
+// CCCreature's constructors and destructor, apart from src/Game/CCCreature.cpp.
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "CAmbientDialogManager.h"
@@ -204,7 +201,7 @@ CCCreature::~CCCreature()
         delete portraitRenderer;
         portraitRenderer = 0;
     }
-    CCObject::SetPlotGiver(false);
+    CCCreature::SetPlotGiver(false);
     DestroyPhysicsController();
     if (playerSteering)
     {

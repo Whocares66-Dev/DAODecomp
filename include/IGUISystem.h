@@ -33,7 +33,7 @@ class IGUISystem : public SmartData::SmartObject
     {
         return false;
     }
-    virtual void Shutdown();            // slot 7
+    virtual bool Shutdown();            // slot 7
     virtual void Update(float a, float b,
                         bool paused);                        // slot 8 (GUISystem 0x00523B80 passes it unchanged to
                                                              // ScaleformManager::Update/DeliverAllTokens, bool)

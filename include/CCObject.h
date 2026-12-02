@@ -122,7 +122,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual short GetAction(unsigned int param_1);
     virtual void AddToScene(void *scene);
     virtual void ResetVisualState();
-    virtual void *GetModelObject();
+    virtual void *GetModelObject(); // slot 67, 0x0069A100: jmp to GetCurrentModel
+    void *GetCurrentModel();        // 0x006958D0: the direct body, called by 49 sites
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);

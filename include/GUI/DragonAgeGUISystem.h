@@ -151,7 +151,7 @@ class DragonAgeGUISystem : public GUISystem
     virtual ~DragonAgeGUISystem();               // slot 4, 0x00611720 (deleting; body
                                                  // 0x00610B60)
     virtual bool Initialize(void *arg);          // slot 5, 0x0060AE60
-    virtual void Shutdown();                     // slot 7 0x006065B0
+    virtual bool Shutdown();                     // slot 7 0x006065B0
     virtual void CacheInGameScenes();            // slot 9 0x006065C0
     virtual void Unload();                       // slot 10 0x0060EBD0
     virtual bool ShowScene(int sceneId);         // slot 13 0x0060AEB0 (one argument, ret 4, returns al)
