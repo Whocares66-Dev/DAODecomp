@@ -269,62 +269,6 @@ struct GFxASCharacter : GFxCharacter, GASObjectInterface
     Result *GetCharacterHandle();
 };
 
-// Creates and caches a reference-counted character handle using its owner's
-// name or a generated instance name.
-// From src/ThirdParty_Scaleform/0x0097DC20_FUN_0097DC20.cpp
-// FUNCTION: 0x0097DC20
-Result *GFxASCharacter::GetCharacterHandle()
-{
-    GASStringNode *name;
-    GASStringNode **source = &name;
-    if (!unk78)
-    {
-        // This slot returns a character kind; the shared header currently declares
-        // it void.
-        typedef int(__thiscall * GetCharacterKind)(GASObjectInterface *);
-        GASObjectInterface *object = this;
-        if ((*reinterpret_cast<GetCharacterKind **>(object))[2](object) == 2 && (unk1C8 & 4))
-        {
-            Result *storage = static_cast<Result *>(GMemory::Alloc(sizeof(Result)));
-            Result *handle;
-            if (storage)
-            {
-                Owner *owner = f22();
-                Owner::NameData *data = owner->unk78;
-                handle = storage->FUN_0097B880(&data->item, 0, 0);
-            }
-            else
-            {
-                handle = 0;
-            }
-
-            Result *old = unk78;
-            if (old && --old->refs <= 0)
-            {
-                old->FUN_0097B320();
-                GMemory::Free(old);
-            }
-            unk78 = handle;
-            return handle;
-        }
-
-        vfunction17()->FUN_0094E0C0(source);
-        Result *storage = static_cast<Result *>(GMemory::Alloc(sizeof(Result)));
-        Result *handle = storage ? storage->FUN_0097B880(source, unk24, this) : 0;
-        Result *old = unk78;
-        if (old && --old->refs <= 0)
-        {
-            old->FUN_0097B320();
-            GMemory::Free(old);
-        }
-        GASStringNode *node = name;
-        unk78 = handle;
-        if (--node->refs == 0)
-            node->FUN_009802B0();
-    }
-    return unk78;
-}
-
 struct Entry
 {
     int key;

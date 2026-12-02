@@ -45,6 +45,7 @@ bool EmitGetScriptMemberRaw(GFxASCharacter &character, GASStringContext *context
 }
 #pragma inline_depth()
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxSprite.h"
 
 // Scales and rotates the 2x2 part of a matrix in place (used by the _xscale,
 // _yscale and _rotation setters below).
@@ -589,6 +590,26 @@ void GFxASCharacter::SetName(const GASString &name)
         return;
     }
     pNameHandle = *new GFxCharacterHandle(name, pParent, this);
+}
+
+// The handle by which scripts refer to this character, made on first use
+// with the instance name the movie root generates. An unloaded sprite gets an
+// empty, unbound handle.
+// FUNCTION: 0x0097DC20
+GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
+{
+    if (!pNameHandle)
+    {
+        GFxASCharacter *self = const_cast<GFxASCharacter *>(this);
+        if (IsSprite() && static_cast<const GFxSprite *>(this)->IsUnloaded())
+        {
+            pNameHandle = *new GFxCharacterHandle(GetASEnvironment()->GetBuiltin(GASBuiltin_empty_), 0);
+            return pNameHandle;
+        }
+        GASString name = GetMovieRoot()->CreateNewInstanceName();
+        pNameHandle = *new GFxCharacterHandle(name, pParent, self);
+    }
+    return pNameHandle;
 }
 
 // FUNCTION: 0x0097DF50
