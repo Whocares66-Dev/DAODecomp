@@ -24,14 +24,6 @@ struct PoolIdScope
 };
 
 // From
-// src/Rendering/0x00572A60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
-// FUNCTION: 0x00572A60
-GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask() : GraphicsStructures::ConstructTask()
-{
-    mergePartNames = 0;
-}
-
-// From
 // src/Rendering/0x00572E90_GraphicsStructures_ConstructMergeObjectTask_Execute.cpp
 // FUNCTION: 0x00572E90
 int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
