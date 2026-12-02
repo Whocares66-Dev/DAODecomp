@@ -17,6 +17,14 @@
 #include "ScriptArray.h"
 #include "GameModeCutsceneData.h"
 #include "CommandPool.h" // verified class header (tools/adopt.py)
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "CCCombatData.h"
+#include "CCParty.h"
+#include "WorldMap.h"
+#include "ArmyControl.h"
+#include "CCItem.h"
+#include "Command.h"
 
 class GameObject
 {
@@ -35,56 +43,9 @@ class GameObject
 
 #undef GetObject
 
-class CCCombatData
-{
-  public:
-    void StoreImpactEffect(CGameEffect *effect);
-};
-
-class CCObject
-{
-  public:
-    int GetCurrentCommand();
-};
-
-class CCCreature : public CCObject
-{
-  public:
-    int *GetMainHandAttackRecord();
-    int *GetOffHandAttackRecord();
-    int pad0[0xc60 / 4];
-    CCCombatData *combatData;
-};
-
-class CCParty
-{
-  public:
-    void SetApprovalEnabled(int obj, bool enabled);
-};
-
-class WorldMap
-{
-  public:
-    void ForScript_SetWorldMapSecondary(void *object);
-};
-
-class ArmyControl
-{
-  public:
-    void ForScript_SetPlotActionState(int, int);
-};
-
 void __cdecl _invalid_parameter_noinfo();
 
 extern CVirtualMachine *g_pVirtualMachine;
-
-class CCItem
-{
-  public:
-    int pad0[0x4bc / 4];
-    Stub runeSlots;
-    void SetMaterialType(int type);
-};
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -193,12 +154,12 @@ int ScriptCommand::SETATTACKRESULT(int, int)
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
-        int cmd = creature->GetCurrentCommand();
+        Command *cmd = creature->GetCurrentCommand();
         int obj = 0;
         CDataArrays *array = 0;
-        if (cmd != 0 && (array = *(CDataArrays **)(cmd + 4), (obj = array->GetObject(0)) != -1))
+        if (cmd != 0 && (array = cmd->data, (obj = array->GetObject(0)) != -1))
         {
-            int *rec = creature->GetMainHandAttackRecord();
+            int *rec = (int *)creature->GetMainHandAttackRecord();
             rec[1] = obj;
             rec[0] = resultMain;
             if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
@@ -208,7 +169,7 @@ int ScriptCommand::SETATTACKRESULT(int, int)
                 CGameEffect *e = new CGameEffect(*effectMain);
                 creature->combatData->StoreImpactEffect(e);
             }
-            rec = creature->GetOffHandAttackRecord();
+            rec = (int *)creature->GetOffHandAttackRecord();
             rec[1] = obj;
             rec[0] = resultOff;
             if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
@@ -253,7 +214,7 @@ int ScriptCommand::SETWORLDMAPSECONDARY(int, int)
     WorldMap *worldMap = g_clientExoApp->GetWorldMap();
     if (worldMap != 0)
     {
-        worldMap->ForScript_SetWorldMapSecondary(obj);
+        worldMap->ForScript_SetWorldMapSecondary((int)obj);
     }
     return 0;
 }
@@ -288,7 +249,7 @@ int ScriptCommand::SETITEMMATERIALTYPE(int, int)
     CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item == 0)
         return 0;
-    ECBase::ECDynArray<unsigned int> *a = (ECBase::ECDynArray<unsigned int> *)item->runeSlots.GetAddress_0xC();
+    ECBase::ECDynArray<unsigned int> *a = item->runeSlots.GetValueAddress();
     if (ContainsRune(a, a->size(), i))
         return 0;
     item->SetMaterialType(mat);
@@ -332,7 +293,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         reader->imageSize = size;
         if ((unsigned char)reader->HasGff4Header())
         {
-            if (*((char *)EclipseGame::Get() + 0x208) != 0)
+            if (EclipseGame::Get()->f208 != 0)
             {
                 Gff4::ImageView *view = (Gff4::ImageView *)buf;
                 Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
@@ -348,7 +309,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 GameModeCutsceneData *cd = (GameModeCutsceneData *)GameModeCutsceneData::Create(&copy);
                 if (cd != 0)
                 {
-                    (*(GameModeController **)((char *)g_clientExoApp + 0x114))->SetGameMode(5, 1, cd);
+                    g_clientExoApp->gameModeController->SetGameMode(5, 1, cd);
                     unsigned int n = arrays[0]->Size();
                     ScriptArray::StringArray *strs = arrays[0]->GetStringVector();
                     ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();
