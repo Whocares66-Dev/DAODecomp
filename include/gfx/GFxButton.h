@@ -238,6 +238,11 @@ class GASButtonObject : public GASObject
         GUNUSED(scArg);
         commonInit();
     }
+    // Inlined into GASPrototype<GASButtonObject>'s constructor 0x00971EE0.
+    GASButtonObject(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASButtonObject(GASGlobalContext *gCtxtArg,
