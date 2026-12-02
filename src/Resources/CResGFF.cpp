@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CResGFF.h"
 #include <string.h>
 #include "Resources.h"
@@ -1409,8 +1412,6 @@ void RegisterMessageName(int typeId, const ECBase::ECString &name);
 extern IdMap<ECBase::ECString> g_messageNamesById;
 
 extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
-
-// From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
 
 // FUNCTION: 0x00A37E10
 void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
