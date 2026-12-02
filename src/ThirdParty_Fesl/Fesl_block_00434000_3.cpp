@@ -11,6 +11,7 @@
 #include "Fesl/FeslUnknown_00432A00.h"
 #include "Fesl/FeslUnknown_00432B50.h"
 #include "Fesl/FeslUnknown_00433580.h"
+#include "Fesl/FeslUnknown_00431E50.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_0041E810.h"
 #include "Fesl/FeslUnknown_00435070.h"
@@ -254,6 +255,32 @@ int Fesl::FeslUnknown_00432B50::FUN_004346A0(FeslUnknown_0041F960 *response)
     for (int i = 0; i < count; i++)
         Fesl::Allocator::GetInstance()->vf08_Free(storage.allocated[i], 2);
     return status.result;
+}
+
+// Handler 14's state listener: a failed theater connection reports the error; once the connection the hub uses is
+// up (status 3), the dispatcher takes over listening to it.
+// From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
+// FUNCTION: 0x00434AF0
+void Fesl::FeslUnknown_00431E50::OnValueChanged(int value, int context, int arg)
+{
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    if (!value)
+    {
+        const int *error = reinterpret_cast<const int *>(arg);
+        int code = -201;
+        if (error)
+            code = *error;
+        static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00433B10(code, 2, 5, "");
+    }
+    else if (value == 3 && reinterpret_cast<int>(hub->unkF4) == context)
+    {
+        pending = true;
+        hub->unkF4->unk33C0->FUN_00423580(this);
+        ConnectionStateListener *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        TransactorImpl *transactor = hub->unkF4;
+        transactor->unk33C0->FUN_00423550(reinterpret_cast<FeslUnknown_004235B0Listener *>(owner),
+                                          reinterpret_cast<int>(transactor));
+    }
 }
 
 // From src/ThirdParty_Fesl/0x00434B90_FUN_00434B90.cpp

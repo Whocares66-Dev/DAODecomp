@@ -17,6 +17,8 @@
 #include "Fesl/FeslUnknown_00433760.h"
 #include "Fesl/FeslUnknown_00435070.h"
 #include "Fesl/TitleParameters.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 
 extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
 extern Fesl::TitleParameters *DAT_00C1DA08;
@@ -50,6 +52,25 @@ __forceinline FeslUnknown_004311C0::~FeslUnknown_004311C0()
 {
 }
 
+// Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
+// From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
+// FUNCTION: 0x00431E50
+void FeslUnknown_00431E50::OnActivate(int arg)
+{
+    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    owner->unk74 = 4;
+    if (hub->managers[3])
+    {
+        TransactorImpl *transactor = hub->unkF4;
+        transactor->unk33C0->FUN_00423550(this, reinterpret_cast<int>(transactor));
+        hub->FUN_00430210();
+        pending = false;
+    }
+    else
+        pending = true;
+}
+
 // Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
 // From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
@@ -63,6 +84,19 @@ int FeslUnknown_00431F10::vf36()
         }
     }
     return 0;
+}
+
+// The handlers' default slots 20 and 21: the dispatcher re-enters its post-login state.
+// FUNCTION: 0x004322B0
+void FeslUnknown_0041D430::vf50()
+{
+    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00431AB0();
+}
+
+// Folded with vf50 at 0x004322B0.
+void FeslUnknown_0041D430::vf54()
+{
+    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00431AB0();
 }
 
 // From src/ThirdParty_Fesl/0x00432590_FUN_00432590.cpp
