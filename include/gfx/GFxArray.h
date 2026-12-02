@@ -175,6 +175,7 @@ class GASArrayProto : public GASPrototype<GASArrayObject>
     static void DeclareArray(const GASFnCall &fn);
     static void join(const GASFnCall &fn);     // 0x009B6080
     static void pop(const GASFnCall &fn);      // 0x009B6AC0
+    static void reverse(const GASFnCall &fn);  // 0x009B6160
     static void shift(const GASFnCall &fn);    // 0x009B6B40
     static void unshift(const GASFnCall &fn);  // 0x009B6BC0
     static void push(const GASFnCall &fn);     // 0x009B70B0

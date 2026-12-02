@@ -52,6 +52,24 @@ void GASArrayProto::join(const GASFnCall &fn)
     fn.Result->SetString(fn.Env->CreateString(retVal));
 }
 
+// FUNCTION: 0x009B6050
+void GASArrayObject::Reverse()
+{
+    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
+        GTL::gswap(Elements[lo], Elements[hi]);
+}
+
+// FUNCTION: 0x009B6160
+void GASArrayProto::reverse(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Array, "Array");
+    GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+    GASSERT(pThis);
+
+    pThis->Reverse();
+    fn.Result->SetAsObject(pThis);
+}
+
 // FUNCTION: 0x009B6550
 void GASArrayProto::toString(const GASFnCall &fn)
 {

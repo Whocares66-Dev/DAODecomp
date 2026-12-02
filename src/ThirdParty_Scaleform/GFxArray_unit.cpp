@@ -152,13 +152,6 @@ void GASArrayObject::SetElement(int iArg, const GASValue &valArg)
     *Elements[iArg] = valArg;
 }
 
-// FUNCTION: 0x009B6050
-void GASArrayObject::Reverse()
-{
-    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
-        GTL::gswap(Elements[lo], Elements[hi]);
-}
-
 // FUNCTION: 0x009B5DE0
 int GASArrayObject::ParseIndex(const GASString &nameArg)
 {
