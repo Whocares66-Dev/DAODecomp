@@ -287,3 +287,17 @@ void *Animation::AnimationTree::CreateInstance()
     tree->treeDefinition = this;
     return tree;
 }
+
+// The node-index lookup (0x005ABAF0, the same code as
+// GraphicsStructures::DependencyList::FindDependency, which owns the address).
+Animation::AnimationTree::NodeIndex::Cursor Animation::AnimationTree::NodeIndex::FindCursor(const wchar_t *const &key)
+{
+    Cursor result;
+    Iterator entry = lower_bound(key);
+    if (entry != end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}

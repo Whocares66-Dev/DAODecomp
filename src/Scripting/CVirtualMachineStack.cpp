@@ -35,14 +35,6 @@ template <> void *ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int n);
 
 template <> void *ECBase::ECDynArray<void *>::At(unsigned int n);
 
-namespace ScriptStrings
-{
-class ResourceString_FUN_0069BBD0 : public ECBase::PoolString
-{
-  public:
-    ResourceString_FUN_0069BBD0(const ECBase::ECString &);
-};
-} // namespace ScriptStrings
 
 namespace std
 {
@@ -171,8 +163,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             ECBase::ECString *newValue =
-                reinterpret_cast<ECBase::ECString *>(new ScriptStrings::ResourceString_FUN_0069BBD0(
-                    *reinterpret_cast<const ECBase::ECString *>(stack->values[valueIndex])));
+new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
             GrowArrayForElement(*elements, element);
             if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
             {
@@ -516,7 +507,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     if (v && elementIndex < v->size())
                     {
                         ((ECBase::PoolString **)values)[destinationCell] =
-                            new ScriptStrings::ResourceString_FUN_0069BBD0(**(ECBase::ECString **)v->At(elementIndex));
+                            new ECBase::ECString(static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
                         break;
                     }
                     ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");

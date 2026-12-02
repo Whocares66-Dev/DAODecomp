@@ -27,6 +27,8 @@
 #include "GeodesicSphere.h"
 #include "Physics/PhysicsCloth.h"
 #include "Console/Console.h"
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsNxActorVariableSet.h"
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -894,85 +896,40 @@ void *__cdecl Physics::FromNxMat34(void *outMatrix, void *nxMat34)
 }
 
 // From src/Physics/0x00823DE0_Physics_PhysicsScene_ReleaseVariableSet.cpp
-class NxMat34;
-class NxQuat;
-class NxVec3;
-
-namespace Physics
-{
-
-template <class T> class PhysicsNxActorVariableSet;
-template <class T> class PhysicsNxClothVariableSet;
-class PhysicsNxActorVariableSet_Unknown16;
-
-template <class T> class VariableSetPool
-{
-  public:
-    void Release(void **slot);
-};
-
-class VariableSet
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual bool vf18();
-    virtual bool vf1C();
-    virtual bool vf20();
-    virtual bool vf24();
-    virtual bool vf28();
-};
-
-class PhysicsScene
-{
-  public:
-    static VariableSetPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
-    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
-    static void __stdcall ReleaseVariableSet(void *variableSet);
-};
-
 // FUNCTION: 0x00823DE0
-void __stdcall PhysicsScene::ReleaseVariableSet(void *variableSet)
+void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
 {
-    static VariableSetPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
-    VariableSet *vs = *(VariableSet *volatile *)&variableSet;
-    if (vs->vf20())
+    IPhysicsVariableSet *set = *(IPhysicsVariableSet *volatile *)&variableSet;
+    if (set->IsActorPoseSet())
     {
-        variableSet = vs;
-        s_nxMat34VariableSetPool.Release(&variableSet);
+        variableSet = set;
+        s_nxMat34VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxMat34> **>(&variableSet));
         return;
     }
-    if (vs->vf1C())
+    if (set->IsActorOrientationSet())
     {
-        variableSet = vs;
-        s_nxQuatVariableSetPool.Release(&variableSet);
+        variableSet = set;
+        s_nxQuatVariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxQuat> **>(&variableSet));
         return;
     }
-    if (vs->vf18())
+    if (set->IsActorPositionSet())
     {
-        variableSet = vs;
-        s_nxVec3VariableSetPool.Release(&variableSet);
+        variableSet = set;
+        s_nxVec3VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxVec3> **>(&variableSet));
         return;
     }
-    if (vs->vf24())
+    if (set->vf24())
     {
-        variableSet = vs;
-        s_nxUnknown16VariableSetPool.Release(&variableSet);
+        variableSet = set;
+        s_nxUnknown16VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet_Unknown16 **>(&variableSet));
         return;
     }
-    if (vs->vf28())
+    if (set->IsClothFloatSet())
     {
-        variableSet = vs;
-        s_nxClothFloatVariableSetPool.Release(&variableSet);
+        variableSet = set;
+        s_nxClothFloatVariableSetPool.Release(reinterpret_cast<PhysicsNxClothVariableSet<float> **>(&variableSet));
     }
 }
-} // namespace Physics
 
 // From src/Physics/0x00844970_Console_Print.cpp
 // FUNCTION: 0x00844970

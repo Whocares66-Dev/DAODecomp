@@ -53,6 +53,7 @@ class IPhysicsVariableSet;
 class RigidBodyPrototype;
 template <class T> class PhysicsNxActorVariableSet;
 template <class T> class PhysicsNxClothVariableSet;
+class PhysicsNxActorVariableSet_Unknown16;
 // one entry of the filter-ops stack: PushFilterOps 0x0082A150 pushes its three
 // NxFilterOp arguments. Its destructor is user-declared and empty: the scene
 // destructor frees its scratch array of them with __ehvec_dtor over the folded
@@ -218,6 +219,9 @@ class PhysicsScene : public IPhysicsScene
     static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
     static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
     static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
+    // 0x00C399C0, between the pools above: the library files it as a local
+    // static of ReleaseVariableSet, but that function has no init guard
+    static VariableSetPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
 
     Multithreading::Mutex mutex; // +0x4
     union {

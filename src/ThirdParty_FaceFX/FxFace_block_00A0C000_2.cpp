@@ -1,107 +1,18 @@
 #include <new>
+#include "OC3Ent/Face/FxActorInstance.h"
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxAnim.h"
+#include "OC3Ent/Face/FxCompiledFaceGraph.h"
 
-namespace OC3Ent
-{
-namespace Face
-{
-struct FxName
-{
-    int *value;
-    FxName(const FxName &other); // 0x00A08BC0
-    ~FxName();                   // 0x00A09A90
-    FxName &operator=(const FxName &);
-    static const FxName NullName;
-    __forceinline bool Equals(const FxName &other)
-    {
-        if (value)
-            return *value == *other.value;
-        value = NullName.value;
-        return *value == *other.value;
-    }
-};
-struct Node
-{
-    char pad[4];
-    FxName name;
-    char pad8[0x3c];
-    float a, b;
-    char pad4c[0xc];
-};
-struct Nodes
-{
-    char pad[4];
-    Node *data;
-    int unk8;
-    unsigned count;
-};
-struct FxFaceGraph
-{
-    void *data;
-    void Update(float, void *, void *);
-};
-struct Actor
-{
-    char pad[0xc];
-    Nodes nodes;
-    char pad1c[0x20];
-};
-struct Curve
-{
-    char pad[0x20];
-    float FUN_00A16890(float);
-};
-struct Pair
-{
-    FxName name;
-    float value;
-};
-struct Anim
-{
-    char pad[0xc];
-    Curve *curves;
-    int unk10;
-    unsigned count;
-    char pad18[0x10];
-    Pair *pairs;
-    int unk2c;
-    unsigned pairCount;
-};
-struct FaceFXObject
-{
-    int FUN_00A1AB50(FxName *);
-};
-class FxActorInstance
-{
-  public:
-    char pad0[8];
-    Actor *actor;
-    char padc[4];
-    FxName name10, name14;
-    Anim *anim;
-    char pad1c[4];
-    double unk20;
-    float unk28, unk2c;
-    unsigned char unk30, unk31;
-    char pad32[2];
-    int unk34;
-    int buf38[3];
-    bool unk44;
-    bool PlayAnim(const FxName &, const FxName &, bool);
-    void FUN_00A0B9E0(int, float, float, int, float, float);
-    void PlayAnimAt(const FxName &, const FxName &, float);
-};
-} // namespace Face
-} // namespace OC3Ent
 using namespace OC3Ent::Face;
 
-namespace OC3Ent
+static __forceinline bool EqualNames(FxName &name, const FxName &other)
 {
-namespace Face
-{
-void *__cdecl FxAlloc(unsigned int);
-void __cdecl FxFree(void *, unsigned int);
-} // namespace Face
-} // namespace OC3Ent
+    if (name.entry)
+        return *name.entry == *other.entry;
+    name.entry = FxName::NullName.entry;
+    return *name.entry == *other.entry;
+}
 
 struct FaceFXRefEntry
 {
@@ -143,56 +54,56 @@ struct FaceFXRefArray : FaceFXArrayBase
 void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, float time)
 {
     PlayAnim(group, animation, false);
-    FUN_00A0B9E0(6, 0, 0, -1, 0, 0);
-    if (anim)
+    SetChannelTiming(6, 0, 0, -1, 0, 0);
+    if (playback.anim)
     {
-        Nodes *nodes = &actor->nodes;
+        FxMasterBoneList *nodes = &actor->bones;
         unsigned i;
-        unsigned count = nodes->count;
+        unsigned count = nodes->bones.count;
         for (i = 0; i < count; i++)
-            nodes->data[i].b = nodes->data[i].a;
-        unsigned pairs = anim->pairCount;
+            nodes->bones.data[i].weight = nodes->bones.data[i].defaultWeight;
+        unsigned pairs = playback.anim->values.count;
         for (i = 0; i < pairs; i++)
         {
-            Pair &pair = anim->pairs[i];
+            FxAnim::NamedValue &pair = playback.anim->values.data[i];
             float value = pair.value;
-            unsigned n = nodes->count;
+            unsigned n = nodes->bones.count;
             unsigned j;
             for (j = 0; j < n; j++)
             {
-                FxName &name = nodes->data[j].name;
-                bool equal = name.Equals(pair.name);
+                FxName &name = nodes->bones.data[j].bone.name;
+                bool equal = EqualNames(name, pair.name);
                 if (equal)
                 {
                     if (j != 0xffffffff)
-                        nodes->data[j].b = value;
+                        nodes->bones.data[j].weight = value;
                     break;
                 }
             }
         }
-        FxFaceGraph *graph = (FxFaceGraph *)((char *)actor + 0x3c);
-        unsigned curves = anim->count;
+        FxCompiledFaceGraph *graph = &actor->compiled;
+        unsigned curves = playback.anim->curves.count;
         for (i = 0; i < curves; i++)
         {
-            Curve *curve = &anim->curves[i];
-            int index = ((FaceFXObject *)graph)->FUN_00A1AB50((FxName *)((char *)curve + 4));
+            FxAnimCurve *curve = &playback.anim->curves.data[i];
+            int index = graph->FUN_00A1AB50(curve->name);
             if (index != -1)
             {
-                float *dest = (float *)((char *)graph->data + index * 0x48);
-                dest[6] = curve->FUN_00A16890(time);
+                FxCompiledFaceGraphNode *node = &graph->nodes.data[index];
+                node->trackValue = curve->FUN_00A16890(time);
             }
         }
-        graph->Update(time, buf38, &unk44);
+        graph->Update(time, &channels, &unk44);
     }
-    name10 = FxName::NullName;
-    name14 = FxName::NullName;
-    unk20 = -2147483648.0;
-    unk28 = -2147483648.0f;
-    anim = 0;
-    unk30 = 0;
-    unk2c = -2147483648.0f;
-    unk31 = 0;
-    unk34 = 2;
+    playback.group = FxName::NullName;
+    playback.animation = FxName::NullName;
+    playback.startTime = -2147483648.0;
+    playback.position = -2147483648.0f;
+    playback.anim = 0;
+    playback.started = false;
+    playback.startOffset = -2147483648.0f;
+    playback.ignoreNegativeTime = false;
+    playback.state = 2;
 }
 
 // Same bytes as 0x00A0CCF0 (annotated in FxArray.cpp, where it folds).
