@@ -17,11 +17,3 @@ void GUI::GUICustomLoading::Close()
     GUIScene::Close();
     GUICustomLoading_data.Set(L"");
 }
-
-// FUNCTION: 0x00728BC0
-GUI::GUICustomLoading::GUICustomLoading()
-    : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), GUICustomLoading_data(ECBase::ECString())
-{
-    SmartData::TokenManager::Get()->RegisterToken(L"GUICustomLoading", this);
-    RegisterMember(this, L"LoadingImage", &GUICustomLoading_data);
-}

@@ -1,13 +1,26 @@
-#include "GUI/GUIFadeToBlackLoading.h"
+// The original translation unit of the object 0x00728BC0..0x00729030 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GUI/GUICustomLoading.h"
+#include "SmartData/TokenManager.h"
+
+namespace
+{
+__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+{
+    const unsigned int key = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(key, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+} // namespace
+
+#include "GUI/GUIFadeToBlackLoading.h"
 #include "FadeCompleteMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "SmartData/TokenManager.h"
 #include <string.h>
-
-Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -28,19 +41,17 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
     Callback callback = &GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage;
     memcpy(&handlerFn, &callback, sizeof(callback));
 }
+
 } // namespace Private
+
 } // namespace Messages
 
-// FUNCTION: 0x00728410
-Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
+// FUNCTION: 0x00728BC0
+GUI::GUICustomLoading::GUICustomLoading()
+    : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), GUICustomLoading_data(ECBase::ECString())
 {
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x00728960
-SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
-{
-    return new GUIFadeToBlackLoading(*this);
+    SmartData::TokenManager::Get()->RegisterToken(L"GUICustomLoading", this);
+    RegisterMember(this, L"LoadingImage", &GUICustomLoading_data);
 }
 
 // FUNCTION: 0x00728DB0
@@ -53,6 +64,7 @@ void GUI::GUIFadeToBlackLoading::RegisterMessageHandlers()
 // The executable leaves EAX unspecified when the class is already registered.
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
+
 // FUNCTION: 0x00728DC0
 int GUI::GUIFadeToBlackLoading::RegisterClass()
 {
@@ -65,6 +77,7 @@ int GUI::GUIFadeToBlackLoading::RegisterClass()
         GUIFadeToBlackLoading::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // FUNCTION: 0x00728ED0
