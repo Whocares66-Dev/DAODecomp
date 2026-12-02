@@ -15,6 +15,14 @@ class CCTriggerAreaTransition : public CCTrigger
                            unsigned int flags);   // slot 23, 0x00799970
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A9B0 (folded with the trap's)
     virtual int GetDataClass();                   // slot 114, 0x0079B300
+    virtual int GetTriggerKind() // slot 115: returns 1 (folded with the other constant-returning stubs)
+    {
+        return 1;
+    }
+    virtual CCTriggerAreaTransition *AsTriggerAreaTransition() // slot: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     static void __cdecl DefineSaveStruct(void *templ,
                                          void *registry);   // 0x0079B930
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BB60

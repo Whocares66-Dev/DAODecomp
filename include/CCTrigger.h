@@ -42,6 +42,10 @@ class CCTrigger : public CCObject
     virtual int LoadTemplate(void *templateStruct, bool flag,
                              int unused);                           // slot 113, 0x00799C80
     virtual int GetDataClass();                                     // slot 114, 0x0079AF20
+    virtual CCTrigger *AsTrigger() // CGameObject slot 10: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual int GetTriggerKind();                                   // slot 115 (folded Stub::Return0..5): INFERRED name
     virtual CCTriggerTrap *AsTriggerTrap();                         // slot 116 (Stub::ReturnThis in the trap): INFERRED
     virtual CCTriggerAudioReverb *AsTriggerAudioReverb();           // slot 117 (reverb and volume): INFERRED

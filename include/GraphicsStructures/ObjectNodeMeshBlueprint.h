@@ -23,6 +23,18 @@ class ObjectNodeMesh;
 class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsMesh() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeBlueprint *GetMeshBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
+    virtual ObjectNodeMeshBlueprint *vf68() // slot 26: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     void ApplyMorphVertices(ObjectNodeMesh *node, Graphics::RenderStream *indexBuffer,
                             Graphics::RenderStream *vertexBuffer); // 0x0057D430
     ObjectNodeMeshBlueprint();                                     // 0x0057D7D0

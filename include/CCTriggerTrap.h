@@ -16,6 +16,14 @@ class CCTriggerTrap : public CCTrigger
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A9B0 (folded
                                                   // with the area transition's)
     virtual int GetDataClass();                   // slot 114, 0x0079B290
+    virtual int GetTriggerKind() // slot 115: returns 2 (folded with the other constant-returning stubs)
+    {
+        return 2;
+    }
+    virtual CCTriggerTrap *AsTriggerTrap() // slot: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     static void __cdecl DefineSaveStruct(void *templ,
                                          void *registry);   // 0x0079B8B0
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BAD0

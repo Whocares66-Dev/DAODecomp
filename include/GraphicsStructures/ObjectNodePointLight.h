@@ -18,6 +18,14 @@ namespace GraphicsStructures
 class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsPointLight() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeBlueprint *GetPointLightBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     ObjectNodePointLightBlueprint();          // 0x0055F380
     virtual ~ObjectNodePointLightBlueprint(); // 0x0055F400
     virtual void GetMemoryFootprint(int *outBytes,

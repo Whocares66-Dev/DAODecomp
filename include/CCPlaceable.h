@@ -118,6 +118,14 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void OnItemRemoved(void *item);      // 0x0074FC60
     virtual void SetPlotDestination(bool value); // 0x0069F1E0
     virtual void SetPlotGiver(bool flag);        // 0x0074E6A0
+    virtual CCPlaceable *AsPlaceable() // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
+    virtual void *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
+    {
+        return static_cast<ItemPossessor *>(this);
+    }
 
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0

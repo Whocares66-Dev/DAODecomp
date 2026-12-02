@@ -48,6 +48,10 @@ class CCItem : public CCObject, public CItem
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10
     virtual void *GetModelObject();   // slot 67, 0x00753E70
+    virtual int AsItem() // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
+    {
+        return (int)this;
+    }
     virtual void RestoreState()
     {
     } // slot 86 (the folded no-op 0x005BDCF0)

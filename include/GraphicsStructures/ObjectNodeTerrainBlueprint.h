@@ -9,6 +9,14 @@ namespace GraphicsStructures
 class ObjectNodeTerrainBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsTerrain() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeBlueprint *GetTerrainBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     virtual ~ObjectNodeTerrainBlueprint();                  // 0x0058C4E0 (scalar deleting
                                                             // 0x0058C570)
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B22A0

@@ -36,6 +36,14 @@ typedef char ObjectNodeLightProbe_size_check[sizeof(ObjectNodeLightProbe) == 0x1
 class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
 {
   public:
+    virtual bool IsLightProbe() // Stub::ReturnTrue 0x004137C0
+    {
+        return true;
+    }
+    virtual ObjectNodeBlueprint *GetLightProbeBlueprint() // Stub::ReturnThis 0x0079AF30
+    {
+        return this;
+    }
     ObjectNodeLightProbeBlueprint();          // 0x0055FE50
     virtual ~ObjectNodeLightProbeBlueprint(); // 0x0055FA10
     virtual void GetMemoryFootprint(int *outBytes,
