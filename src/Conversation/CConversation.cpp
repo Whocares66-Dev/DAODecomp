@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // CConversation.cpp (named by the exe's .\CConversation.cpp log string): the original translation unit of the object
 // 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order (tools/tu_restore.py).
 
