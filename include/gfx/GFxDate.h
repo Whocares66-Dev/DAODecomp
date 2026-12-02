@@ -41,6 +41,10 @@ class GASDate : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASDate(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASDate(GASEnvironment *penv);
     GASDate(GASEnvironment *penv, SInt64 val);
 

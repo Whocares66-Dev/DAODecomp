@@ -24,6 +24,10 @@ class GASSelection : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASSelection(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASSelection(GASEnvironment *penv);
 
     static void QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus, GFxFocusMovedType fmt);

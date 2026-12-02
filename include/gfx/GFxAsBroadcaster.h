@@ -29,6 +29,10 @@ class GASAsBroadcaster : public GASObject
     {
         GUNUSED(scArg);
     }
+    GASAsBroadcaster(GASStringContext *psc, GASObject *pprototype) : GASObject()
+    {
+        Set__proto__(psc, pprototype);
+    }
     GASAsBroadcaster(GASEnvironment *penv);
 
     virtual ObjectType GetObjectType() const

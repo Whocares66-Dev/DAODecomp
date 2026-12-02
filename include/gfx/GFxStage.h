@@ -23,6 +23,10 @@ class GASStageObject : public GASObject
     GASStageObject(GASStringContext *)
     {
     }
+    GASStageObject(GASStringContext *psc, GASObject *pprototype)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GASStageObject(GASEnvironment *penv);

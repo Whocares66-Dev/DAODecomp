@@ -13,6 +13,10 @@ class GASSoundObject : public GASObject
     GASSoundObject(GASStringContext *) : SoundId(0)
     {
     }
+    GASSoundObject(GASStringContext *psc, GASObject *pprototype) : SoundId(0)
+    {
+        Set__proto__(psc, pprototype);
+    }
 
   public:
     GFxString Sound;
