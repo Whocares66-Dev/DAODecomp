@@ -146,7 +146,7 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, *(Multithreading::SynchSafePointer<GraphicsStructures::MorphObject> *)&morph,
+            &taskFinishedEvent, models, morph,
             (unsigned char)p4, *(const ECBase::ECString *)p8, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), p5,
             p6, p7);
     }

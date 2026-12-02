@@ -53,7 +53,7 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 // FUNCTION: 0x005794F0
 GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(
     Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
-    Multithreading::SynchSafePointer<MorphObject> morphHandle, unsigned char flag, const ECBase::ECString &name,
+    Multithreading::SynchSafePointer<Morph> morphHandle, unsigned char flag, const ECBase::ECString &name,
     int w58, int pool, int w4c, int w50, int w54)
     : ConstructTask(), field1C(event), field20(0), field24(morphHandle), field2C(flag), field30(name)
 {
