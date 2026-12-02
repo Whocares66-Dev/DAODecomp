@@ -106,14 +106,14 @@ namespace eastl
     public:
         /// fixed_map
         ///
+        /// The game's EASTL hands the buffer to the node pool directly (ServiceHubImpl::ServiceHubImpl 0x0042FE80:
+        /// fixed_node_pool(mBuffer), then the tree's allocator copy; no reset).
         fixed_map()
-            : base_type(fixed_allocator_type(NULL))
+            : base_type(fixed_allocator_type(mBuffer))
         {
             #if EASTL_NAME_ENABLED
                 mAllocator.set_name(EASTL_FIXED_MAP_DEFAULT_NAME);
             #endif
-
-            mAllocator.reset(mBuffer);
         }
 
 

@@ -1,59 +1,38 @@
-#include "Fesl/FeslUnknown_00421500.h"
+// FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR-
+#include <EASTL/internal/fixed_pool.h>
+#include "Fesl/FeslUnknown_0041CE70.h"
 
-namespace Fesl
+// The container allocator's named constructor stores nothing; the pool constructors below inline it.
+__forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *name)
 {
+}
 
+// Links the nodes of the (aligned) buffer into the free list; the last node ends it.
 // FUNCTION: 0x00421070
-void FeslUnknown_00421500::FUN_00421070(char *buffer, unsigned size, unsigned stride, unsigned alignment, int unused)
+void eastl::fixed_pool_base::init(void *pMemory, size_t memorySize, size_t nodeSize, size_t alignment, size_t)
 {
     if (alignment < 1)
         alignment = 1;
-    if (stride < sizeof(void *))
-        stride = (alignment + sizeof(void *) - 1) & ~(alignment - 1);
+    if (nodeSize < sizeof(Link))
+        nodeSize = (alignment + sizeof(Link) - 1) & ~(alignment - 1);
 
-    char *node = reinterpret_cast<char *>((reinterpret_cast<unsigned>(buffer) + alignment - 1) & ~(alignment - 1));
-    first = reinterpret_cast<unsigned *>(node);
-    char *end = buffer + (size / stride - 1) * stride;
-    while (node < end)
+    Link *pLink = reinterpret_cast<Link *>((reinterpret_cast<uintptr_t>(pMemory) + alignment - 1) & ~(alignment - 1));
+    mpHead = pLink;
+    Link *const pLinkEnd =
+        reinterpret_cast<Link *>(static_cast<char *>(pMemory) + (memorySize / nodeSize - 1) * nodeSize);
+    while (pLink < pLinkEnd)
     {
-        *reinterpret_cast<char **>(node) = node + stride;
-        node += stride;
+        pLink->mpNext = reinterpret_cast<Link *>(reinterpret_cast<char *>(pLink) + nodeSize);
+        pLink = pLink->mpNext;
     }
-    *reinterpret_cast<char **>(node) = 0;
+    pLink->mpNext = NULL;
 }
 
-// FUNCTION: 0x00421500
-FeslUnknown_00421500::FeslUnknown_00421500(unsigned **buffer)
-{
-    unsigned char *value = reinterpret_cast<unsigned char *>(*buffer);
-    unsigned *p = (unsigned *)((reinterpret_cast<unsigned>(value) + 3) & 0xfffffffc);
-    first = p;
-    unsigned *limit = (unsigned *)(value + 0x364);
-    while (p < limit)
-    {
-        *p = (unsigned)(p + 7);
-        p += 7;
-    }
-    *p = 0;
-    begin = (void *)value;
-    end = (void *)(value + 0x380);
-    stride = 0x1c;
-}
+// The node pool of ServiceHubImpl's registration map (32 nodes of 0x1C bytes, overflowing to the FESL allocator).
+typedef eastl::fixed_node_pool<0x1C, 32, 4, 0, true, Fesl::FeslUnknown_0041CE70> RegistrationPool;
 
-// FUNCTION: 0x004258F0
-FeslUnknown_00421500::FeslUnknown_00421500(char *buffer)
-{
-    unsigned *node = reinterpret_cast<unsigned *>((reinterpret_cast<unsigned>(buffer) + 3) & ~3U);
-    first = node;
-    while (node < reinterpret_cast<unsigned *>(buffer + 0x364))
-    {
-        *node = reinterpret_cast<unsigned>(node + 7);
-        node += 7;
-    }
-    *node = 0;
-    begin = buffer;
-    end = buffer + 0x380;
-    stride = 0x1C;
-}
+// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::FeslUnknown_0041CE70>::fixed_node_pool
+template RegistrationPool::fixed_node_pool(void *pNodeBuffer);
 
-} // namespace Fesl
+// FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::FeslUnknown_0041CE70>::fixed_node_pool
+template RegistrationPool::fixed_node_pool(const RegistrationPool &x);
