@@ -51,7 +51,7 @@ class PhysicsActor : public IPhysicsActor
     virtual void AddTorque(const float *torque, int mode);      // 10 0x0081E1D0
     virtual void AddLocalTorque(const float *torque, int mode); // 11 0x0081E280
     virtual void SetKinematic(bool on);                         // 12 0x0081E330
-    virtual int GetUnk40();                                     // 13 folded getter of +0x40 (0x00875210)
+    virtual int GetUnk40() { return unk40; }                                     // 13 folded getter of +0x40 (0x00875210)
     virtual bool IsDynamic();                                   // 14 0x0081CE50
     virtual bool IsKinematic();                                 // 15 0x0081F0D0
     virtual bool IsStatic();                                    // 16 0x0081F0E0

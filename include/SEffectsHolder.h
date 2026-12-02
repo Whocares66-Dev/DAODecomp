@@ -42,7 +42,7 @@ class SEffectsHolder : public EffectsHolder
                                                               after CCObject::SetFadeScale */
     virtual AnimBase *GetAnimation();                      /* new slot 24, not yet matched, named after
                                                               CCObject::GetAnimation */
-    virtual int GetModelLodLevel();                        /* new slot 25, not yet matched, named after
+    virtual int GetModelLodLevel() { return -1; }                        /* new slot 25, not yet matched, named after
                                                               CCObject::GetModelLodLevel */
     virtual unsigned char IsNotDeathblowing();             /* new slot 26, not yet matched, named after
                                                               CCObject::IsNotDeathblowing */

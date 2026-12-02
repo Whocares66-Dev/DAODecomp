@@ -14,6 +14,6 @@ class ADNodeInvisibleShadowCasterAffinity : public ADNodeShadowCasterAffinity
     bool Matches(void *node) const;
     virtual void vf08();
     virtual void Merge(void *other);
-    virtual int GetKind();
+    virtual int GetKind() { return 8; }
 };
 } // namespace Renderer

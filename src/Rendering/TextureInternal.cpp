@@ -313,3 +313,8 @@ bool Graphics::Texture2D::LockTopLevel(int *width, int *height, int *pitch, void
     }
     return false;
 }
+
+void Graphics::TextureInternal::SetFormat(int value)
+{
+    format = value;
+}

@@ -5925,3 +5925,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s
 void GUI::GUIPaperdoll::Command::Finish()
 {
 }
+
+unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
+{
+    return 4;
+}

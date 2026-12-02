@@ -199,3 +199,8 @@ void Graphics::MaterialLogicBlock::AddChild(MaterialLogicBlock *child)
         children.push_back(child);
     }
 }
+
+void Graphics::MaterialLogicBlock::SetTestFlags(unsigned int flags)
+{
+    unk1C = flags;
+}

@@ -2,6 +2,7 @@
 #include <time.h>
 #include "ECBase/ECString.h"
 #include "AddInItem.h"
+#include "AddInItemPriorityLess.h"
 #include "DateTimeLocalization.h"
 #include "EclipseGame.h"
 #include "OfferManager.h"
@@ -214,6 +215,12 @@ void AddInItem::ParsePrereqItem(NXU::TiXmlAttribute *element, TiXmlElement *cont
         ECBase::ECString msg;
         ECBase::ECString::Format(&msg, L"Offers.xml : Invalid attribute data found in PrereqItem");
     }
+}
+
+// FUNCTION: 0x0049CFE0
+bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
+{
+    return lhs.priority < rhs.priority;
 }
 
 // FUNCTION: 0x004A0010

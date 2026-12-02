@@ -31,7 +31,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual float *GetModelWorldMatrix();                                                          // 0x005B0EE0
     virtual void *GetName();                                     // secondary table thunk 0x005B2480
     virtual void *GetMaterialInstance();                         // 0x0055B440
-    virtual int GetKind();                                       // secondary table thunk 0x005B2490
+    virtual int GetKind() { return 8; }                                       // secondary table thunk 0x005B2490
     virtual Graphics::IBaseObject *GetOwnerObject();             // 0x00541610
     virtual bool SetTextureParameter(void *name, void *texture); // 0x005B2260
     virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
