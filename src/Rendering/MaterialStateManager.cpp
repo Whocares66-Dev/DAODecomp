@@ -364,7 +364,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
         Multithreading::SynchSafePointer<MaterialState> *e = IMemoryFootprint_data.GetOrDefault(i);
         if (e->target != 0)
         {
-            if (((ECBase::ECString *)((Stub *)((Stub *)e)->GetDword_0x0())->GetAddress_0x8())->operator==(*name))
+            if (e->Get()->GetName()->operator==(*name))
             {
                 Multithreading::SynchSafePointer<MaterialState> p(*e);
                 p.MakeStrong();

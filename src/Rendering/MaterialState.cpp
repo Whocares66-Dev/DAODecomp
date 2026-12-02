@@ -58,3 +58,8 @@ Graphics::MaterialStateEntry &Graphics::MaterialStateEntry::operator=(const Mate
     samplerName = other.samplerName;
     return *this;
 }
+
+ECBase::ECString *Graphics::MaterialState::GetName()
+{
+    return &name;
+}

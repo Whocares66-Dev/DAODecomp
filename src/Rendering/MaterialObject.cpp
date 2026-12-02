@@ -53,6 +53,23 @@ namespace XMLParser2
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 }
 
+// FUNCTION: 0x004F9390
+Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
+{
+    return reinterpret_cast<Multithreading::SynchSafePointer<Material> *>(&handle);
+}
+
+// folded with CLCDBase's 0x004FE8F0
+const ECBase::ECString &Graphics::MaterialObject::GetName()
+{
+    return name1C;
+}
+
+void Graphics::MaterialObject::SetName(const ECBase::ECString &value)
+{
+    name1C = value;
+}
+
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
 int Graphics::MaterialObject::GetResourceContext()
