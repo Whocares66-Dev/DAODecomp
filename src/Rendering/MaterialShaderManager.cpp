@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004FD470..0x004FE900 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics.h"
 #include "Graphics/MaterialPixelShader.h"
@@ -6,6 +9,7 @@
 #include "WorldDatabase.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
+
 typedef ECBase::ECDynArray<ShaderPointer> ShaderArray;
 
 template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
@@ -292,6 +296,9 @@ ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECS
 }
 
 ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo");
+
 ECBase::ECString Graphics::MaterialShaderManager::s_pixelShaderExtension(L".fxo");
+
 Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultPixelShader(0);
+
 Multithreading::SynchSafePointer<Graphics::MaterialShader> Graphics::MaterialShaderManager::s_defaultVertexShader(0);
