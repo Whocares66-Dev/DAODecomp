@@ -1319,7 +1319,7 @@ class GFxSetBackgroundColor : public GASExecuteTag
         Execute(mArg);
     }
 
-    void Read(GFxLoadProcess *p);
+    void Read(GFxLoadProcess *p); // 0x00951620
 };
 
 class GFxInitImportActions : public GASExecuteTag
