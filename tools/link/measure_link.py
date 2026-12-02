@@ -143,6 +143,13 @@ def tally(rows):
     return dict({k: c.pop(k, 0) for k in ('identical', 'equivalent', 'differs')}, **c)
 
 
+def compared_size(r):
+    """The size an annotated function is compared at: a per-file MATCH proved its own size (Ghidra's extent can stop
+    short); otherwise the exe's extent."""
+    own = r.get('match') or (r.get('byte_diffs') == 0 and not any(e.startswith('size') for e in r.get('errors') or []))
+    return r.get('size') if own else (r.get('original_size') or r.get('size'))
+
+
 def compare_all(mode_dir, funcs, name_of):
     image, mapfile = mode_dir / 'measure.exe', mode_dir / 'measure.map'
     if not image.exists():
@@ -151,9 +158,7 @@ def compare_all(mode_dir, funcs, name_of):
     equivalent = nonmatching.equivalent()  # address -> the src file marking it NONMATCHING
     out = {}
     for src, addr, sym, r in funcs:
-        # a per-file MATCH proved its own size (Ghidra's extent can stop short); otherwise the exe's extent
-        own = r.get('match') or (r.get('byte_diffs') == 0 and not any(e.startswith('size') for e in r.get('errors') or []))
-        size = r.get('size') if own else (r.get('original_size') or r.get('size'))
+        size = compared_size(r)
         if not size:
             status, detail = 'absent', 'no size'
         else:

@@ -1,0 +1,766 @@
+"""Everything in .text the measuring link emits besides the annotated functions, compared with the exe; then the whole
+.text picture.
+
+measure_link.py compares the annotated functions. This tool takes every other function in the linked image
+(build/link/plain/measure.exe + measure.map): template instances, deleting destructors, EH funclets and handler stubs,
+thunks, initializers, CRT and prebuilt-library functions. It pairs each with its exe address and compares the two with
+linklib's Comparer (same masking: absolute addresses and outside call targets).
+
+Where a pair's exe address comes from (all of them tried):
+  - the map name __dao_<address> (an annotated function, or a library name measure_link aliased to an address);
+  - the checker's learned bindings (manifest.json results[].learned): symbol -> exe address, proven by matched code;
+  - the address library by name (linklib.alias_table: FUN_/DAT_ placeholders, unique last-two-components names); an
+    ambiguous name's candidates are each compared and kept only where identical;
+  - propagation from identical pairs: the absolute operands and call targets of two identical functions are paired
+    position by position (a call to our template instance at the place the exe calls its own pairs the two); an EH
+    handler stub's __ehfuncinfo pairs the unwind funclets and catch blocks (the funclets of a function belong to it,
+    as in daocheck's aux rule); our template vftables pair their slots with the exe's;
+  - adjacency: a piece that runs on into the next one with no padding (assembler CRT, funclet runs) pairs the next;
+  - references: an exe function with no counterpart yet whose absolute operands and call targets are exactly ours,
+    mapped to the exe (paired code and data, learned data names, the exe addresses the link bound ours to).
+A pair is identical when the instruction listings agree (Comparer.compare_at, our size: up to our next symbol, int3
+padding trimmed) and the exe's function ends there too (padding, or a known function start, follows). For a pair that
+differs, every object of ours that defines the same function is checked: does another object's copy have the exe's
+bytes (the link took one object's copy of a shared COMDAT function, the exe another's)?
+
+The .text picture is per exe byte: identical annotated / identical other / NONMATCHING / differs / exe functions with no
+counterpart in our image (by kind) / int3 and nop padding / switch tables (dwords the exe relocates) / the rest.
+
+Outputs build/exe/code_coverage.json (numbers, per library, per category, samples), code_pairs.jsonl (every pair),
+and caches manifest-extract.json, exe-functions.json.
+usage: python tools/link/code_coverage.py [--link-dir build/link/plain] [--manifest build/link/plain/manifest.json]
+                                        [--out build/exe] [--samples 12] [--jobs 12]
+"""
+import argparse
+import bisect
+import json
+import re
+import struct
+import sys
+import time
+from collections import Counter, defaultdict, deque
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import linklib as L  # noqa: E402
+import measure_link  # noqa: E402
+
+daodb = L.daodb
+EH_MAGIC = (0x19930520, 0x19930521, 0x19930522)
+PAD = (0xCC, 0x90)
+LIB_GROUPS = {'libcmt': 'CRT', 'libcpmt': 'CRT'}
+THIRD = {'nxustream2-2.8.1-O2Ob1': 'NXU (PhysX NxuStream2 + its TinyXML)', 'expat-1.95.7-wchar-dtd-ns-O2Ob1': 'expat',
+         'libjpeg-6b-jmemnobs-O2Ob1': 'libjpeg', 'ezlcd-g15ping-O2Ob1': 'ezlcd (LogitechLCD)',
+         'zlib-1.2.3-O2Ob1': 'zlib', 'tinyxml-2.5.3-nostl-O2Ob1': 'TinyXML'}
+
+
+def read_map_rows(path):
+    """[(section, name, address, is_function, origin)] for the map's public and static symbols in the image (absolute
+    symbols and COMDATs the linker discarded, listed at section offset fffff000, left out). origin: 'src' for one of
+    our objects, else the library's name (the Lib:Object column's library)."""
+    rows = []
+    for line in Path(path).read_text(errors='replace').splitlines():
+        p = line.split()
+        if len(p) < 4 or not re.fullmatch(r'000[1-9]:[0-9a-f]{8}', p[0]) or not re.fullmatch(r'[0-9a-f]{8}', p[2]):
+            continue
+        if p[0].endswith('fffff000'):
+            continue
+        obj = p[-1]
+        origin = obj.split(':', 1)[0] if ':' in obj else ('src' if obj.endswith('.obj') else obj)
+        rows.append((int(p[0][:4]), p[1], int(p[2], 16), 'f' in p[3:-1], origin))
+    return rows
+
+
+def kind_of(names, origin):
+    """The category of a non-annotated function of ours, by its names and where it came from."""
+    if origin in LIB_GROUPS:
+        return 'CRT'
+    if origin in THIRD:
+        return 'library: ' + THIRD[origin]
+    if origin != 'src':
+        return 'import thunk / SDK library (%s)' % origin
+    n = names[0]
+    if any(x.startswith(('__unwindfunclet$', '__catch$')) for x in names):
+        return 'EH funclet'
+    if any(x.startswith('__ehhandler$') for x in names):
+        return 'EH handler stub'
+    if any(x.startswith(('??_G', '??_E')) for x in names):
+        return 'deleting destructor'
+    if any(x.startswith(('??__E', '??__F', '_$E', '$E')) for x in names) or 'dynamic initializer' in n:
+        return 'initializer / atexit'
+    if any(x.startswith('??_9') or re.match(r'\?[^@]+@.*@@[GOW][0-9A-P]', x) for x in names):
+        return 'thunk (vcall / adjustor)'
+    if any('?$' in x or x.startswith('??$') for x in names):
+        return 'template instance'
+    if any(x.startswith('?') for x in names):
+        return 'other C++ function'
+    return 'other C function'
+
+
+def exe_kind(addr, name):
+    """The category of an exe function with no counterpart (the address library's subsystem and name)."""
+    sub = daodb.subsystem(addr)
+    if sub.startswith(('ThirdParty:', 'Compiler:', 'Linker:')):
+        return sub.rstrip(':')
+    if re.search(r"Unwind@|Catch@|`.*'|\$|thunk|deleting|dynamic initializer|atexit", name or ''):
+        return 'compiler-generated'
+    if (name or '').startswith(('std::', 'stdext::')) or re.match(r'^[^(]*<', name or ''):
+        return 'template instance'
+    if not name or name.startswith('FUN_'):
+        return 'unnamed'
+    return 'named engine function'
+
+
+def manifest_extract(src, out):
+    """{'learned': {symbol: [exe addresses]}, 'annotated': {address: size}, 'at_addr': {address: symbol}}, cached by
+    the manifest's size and mtime (the manifest is ~700 MB)."""
+    st = src.stat()
+    key = '%d:%d' % (st.st_size, st.st_mtime_ns)
+    cache = out / 'manifest-extract.json'
+    if cache.exists():
+        c = json.loads(cache.read_text(encoding='utf-8'))
+        if c.get('key') == key:
+            return c
+    plain = json.loads(src.read_text(encoding='utf-8'))
+    learned, annotated, at_addr = defaultdict(set), {}, {}
+    for s, row in plain.items():
+        if not row.get('ok'):
+            continue
+        for r in row.get('results') or []:
+            for k, v in (r.get('learned') or {}).items():
+                learned[k].add(int(v, 16))
+            if r.get('symbol') and r.get('address', '?') != '?':
+                a = int(r['address'], 16)
+                annotated['0x%08X' % a] = measure_link.compared_size(r)
+                at_addr.setdefault('0x%08X' % a, r['symbol'])
+    c = dict(key=key, learned={k: sorted(v) for k, v in learned.items()}, annotated=annotated, at_addr=at_addr)
+    out.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(c), encoding='utf-8')
+    return c
+
+
+def exe_functions(out):
+    """{address: [[lo, hi_exclusive], ...]}: Ghidra's ranges of every function the address library has, cached."""
+    tab = daodb.table()
+    key = '%d' % (daodb.ADDRLIB / 'data' / 'addresses.csv').stat().st_mtime_ns
+    cache = out / 'exe-functions.json'
+    if cache.exists():
+        c = json.loads(cache.read_text(encoding='utf-8'))
+        if c.get('key') == key:
+            return {int(k): v for k, v in c['ranges'].items()}
+    ranges = {}
+    for a, r in tab.items():
+        if r['kind'] != 'function':
+            continue
+        v = daodb.facts(a)
+        rr = [[int(lo, 16), int(hi, 16) + 1] for lo, hi in (v or {}).get('ranges', [])]
+        ranges[a] = rr
+    cache.write_text(json.dumps(dict(key=key, ranges={str(k): v for k, v in ranges.items()})), encoding='utf-8')
+    return ranges
+
+
+class Image:
+    """Section bounds and dword reads for one PE (via the Comparer's pefile objects)."""
+
+    def __init__(self, pe):
+        self.pe = pe
+        self.base = pe.OPTIONAL_HEADER.ImageBase
+        self.secs = {s.Name.rstrip(b'\0').decode(): (self.base + s.VirtualAddress,
+                                                    self.base + s.VirtualAddress + max(s.Misc_VirtualSize, s.SizeOfRawData))
+                     for s in pe.sections}
+        t = next(s for s in pe.sections if s.Name.startswith(b'.text'))
+        self.text = (self.base + t.VirtualAddress, self.base + t.VirtualAddress + t.Misc_VirtualSize)
+
+    def in_text(self, a):
+        return self.text[0] <= a < self.text[1]
+
+    def in_data(self, a):
+        return any(lo <= a < hi for n, (lo, hi) in self.secs.items() if n in ('.rdata', '.data'))
+
+    def dwords(self, a, n):
+        try:
+            b = self.pe.get_data(a - self.base, 4 * n)
+        except Exception:  # noqa: BLE001
+            return None
+        return list(struct.unpack('<%dI' % n, b)) if len(b) == 4 * n else None
+
+
+class Coverage:
+    def __init__(self, link_dir, out, samples, jobs=8):
+        import capstone
+        self.out, self.samples, self.jobs = out, samples, jobs
+        self.cmp = L.Comparer(link_dir / 'measure.exe', link_dir / 'measure.map')
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.ours, self.exe = Image(self.cmp.ours), Image(self.cmp.exe)
+        rows = read_map_rows(link_dir / 'measure.map')
+        self.names = defaultdict(list)  # our address -> [names]
+        self.origin = {}
+        self.data_names = {}
+        for sec, n, a, f, origin in rows:
+            if self.ours.in_text(a):
+                self.names[a].append(n)
+                self.origin.setdefault(a, origin)
+            else:
+                self.data_names.setdefault(a, n)
+        self.starts = sorted(self.names)
+        self.data_starts = sorted(self.data_names)
+        self.start_set = set(self.starts)
+        self.data_map = {}  # our data address -> the exe's, from identical functions' operands
+
+    # ---- sizes and the exe's end -------------------------------------------------------------------------------
+    def our_size(self, a):
+        k = bisect.bisect_right(self.starts, a)
+        nxt = self.starts[k] if k < len(self.starts) else self.ours.text[1]
+        n = min(nxt - a, 1 << 20)
+        b = self.cmp._read(self.cmp.ours, a, n)
+        while n and b[n - 1] == 0xCC:
+            n -= 1
+        return n
+
+    def exe_ends(self, v, size):
+        """The exe's function ends at v+size too: int3/nop padding or a known function start follows."""
+        e = v + size
+        if e in self.exe_starts:
+            return True
+        b = self.cmp._read(self.cmp.exe, e, 16)
+        k = 0
+        while k < len(b) and b[k] in PAD:
+            k += 1
+        return k > 0 and (k == len(b) or (e + k) % 16 == 0 or e + k in self.exe_starts)
+
+    # ---- propagation ------------------------------------------------------------------------------------------
+    def operand_pairs(self, u, v, size):
+        """(our value, exe value) for the absolute operands and branch targets two identical listings hold at the
+        same places."""
+        ob, eb = self.cmp._read(self.cmp.ours, u, size), self.cmp._read(self.cmp.exe, v, size)
+        for x, y in zip(self.md.disasm(ob, u), self.md.disasm(eb, v)):
+            if x.mnemonic != y.mnemonic:
+                break
+            xs, ys = re.findall(r'0x[0-9a-f]+', x.op_str), re.findall(r'0x[0-9a-f]+', y.op_str)
+            if len(xs) != len(ys):
+                continue
+            for p, q in zip(xs, ys):
+                p, q = int(p, 16), int(q, 16)
+                if p != q and p >= 0x10000:
+                    yield p, q
+
+    def data_pairs(self, d, e):
+        """Code pairs a paired data address gives: an EH FuncInfo's unwind actions and catch handlers, or the slots of
+        a vftable of ours (a template class's, which the link keeps)."""
+        o, x = self.ours.dwords(d, 5), self.exe.dwords(e, 5)
+        if not o or not x:
+            return
+        if o[0] in EH_MAGIC and x[0] in EH_MAGIC:
+            if o[1] == x[1] and 0 < o[1] < 4096:
+                ou, xu = self.ours.dwords(o[2], 2 * o[1]), self.exe.dwords(x[2], 2 * x[1])
+                if ou and xu:
+                    for k in range(o[1]):
+                        yield ou[2 * k + 1], xu[2 * k + 1]
+            if o[3] == x[3] and 0 < o[3] < 1024:
+                ot, xt = self.ours.dwords(o[4], 5 * o[3]), self.exe.dwords(x[4], 5 * x[3])
+                if ot and xt:
+                    for k in range(o[3]):
+                        n = ot[5 * k + 3]
+                        if n != xt[5 * k + 3] or not 0 < n < 256:
+                            continue
+                        oh, xh = self.ours.dwords(ot[5 * k + 4], 4 * n), self.exe.dwords(xt[5 * k + 4], 4 * n)
+                        if oh and xh:
+                            for h in range(n):
+                                yield oh[4 * h + 3], xh[4 * h + 3]
+            return
+        name = self.data_names.get(d, '')
+        if name.startswith('??_7'):
+            k = bisect.bisect_right(self.data_starts, d)
+            n = ((self.data_starts[k] if k < len(self.data_starts) else d + 4) - d) // 4
+            o, x = self.ours.dwords(d, n), self.exe.dwords(e, n)
+            for p, q in zip(o or [], x or []):
+                if not (self.ours.in_text(p) and self.exe.in_text(q)):
+                    break
+                yield p, q
+
+    def propagate(self, u, v, size):
+        for p, q in self.operand_pairs(u, v, size):
+            if p in self.start_set and self.exe.in_text(q):
+                yield p, q, 'operand of an identical function'
+            elif self.ours.in_data(p) and self.exe.in_data(q):
+                self.data_map.setdefault(p, q)
+                for r, s in self.data_pairs(p, q):
+                    if r in self.start_set and self.exe.in_text(s):
+                        yield r, s, 'EH table or vftable of an identical function'
+
+    def operands(self, pe, a, size):
+        """The absolute operands and branch targets outside [a, a+size) of the code at a, in order."""
+        out = []
+        for i in self.md.disasm(self.cmp._read(pe, a, size), a):
+            for x in re.findall(r'0x[0-9a-f]+', i.op_str):
+                x = int(x, 16)
+                if x >= 0x10000 and not a <= x < a + size:
+                    out.append(x)
+        return out
+
+    def to_exe(self, p, code_map, learned):
+        """Our operand value as the exe's address, or None. Our image's code starts and data are ours; any other value
+        is an absolute symbol the link bound to the exe's address (the gap object)."""
+        if p in self.start_set:
+            return code_map.get(p)
+        if self.ours.in_data(p):
+            if p in self.data_map:
+                return self.data_map[p]
+            k = bisect.bisect_right(self.data_starts, p) - 1
+            if k < 0:
+                return None
+            d = self.data_starts[k]
+            got = learned.get(self.data_names[d], ())
+            return got[0] + (p - d) if len(got) == 1 else None
+        if self.ours.in_text(p) and not self.exe.in_text(p) and not self.exe.in_data(p):
+            return None
+        return p
+
+    def fingerprint_pass(self, ann_at, results, learned, annotated, status_of, queue):
+        """Pair the functions left by their references; returns how many pairs it queued."""
+        code_map = {}
+        for (u, v), r in results.items():
+            if r['status'] == 'identical':
+                code_map[u] = v if code_map.get(u, v) == v else None
+        code_map.update(ann_at)
+        done_exe = {v for (u, v), r in results.items() if r['status'] == 'identical'}
+        done_exe |= {v for v, st in status_of.items() if st == 'identical'}
+        index = defaultdict(list)
+        for a in self.exe_ranges:
+            if a in done_exe or not self.exe.in_text(a):
+                continue
+            n = daodb.extent(a)
+            if n:
+                fp = tuple(self.operands(self.cmp.exe, a, n))
+                if fp:
+                    index[fp].append(a)
+        paired_ours = {u for (u, v), r in results.items() if r['status'] == 'identical'} | set(ann_at)
+        new, unmatched = 0, {}
+        for u in self.starts:
+            if u in paired_ours:
+                continue
+            size = self.our_size(u)
+            ops = [self.to_exe(p, code_map, learned) for p in self.operands(self.cmp.ours, u, size)] if size else []
+            if not ops or None in ops:
+                continue
+            fp = tuple(ops)
+            cands = index.get(fp, [])
+            hits = []
+            for v in cands:
+                if (u, v) in results:
+                    continue
+                st, det = self.cmp.compare_at(u, v, size)
+                if st == 'identical' and self.exe_ends(v, size):
+                    hits.append(v)
+            for v in hits:
+                queue.append((u, v, 'same references (exe function with no counterpart)'))
+                new += 1
+            if not hits and cands:
+                unmatched.setdefault(fp, []).append((u, size))
+        # one of ours and one exe function with the same references, and the bytes differ: the same function
+        for fp, ours in unmatched.items():
+            cands = index[fp]
+            if len(ours) == 1 and len(cands) == 1 and ours[0][0] not in paired_ours:
+                (u, size), v = ours[0], cands[0]
+                if (u, v) in results:
+                    continue
+                st, det = self.cmp.compare_at(u, v, size)
+                if st == 'identical':
+                    st, det = 'differs', "the exe's function continues past ours (%d bytes)" % size
+                results[(u, v)] = dict(status=st, detail=det, size=size,
+                                       how={'same references, one each (exe function with no counterpart)'})
+        return new
+
+    # ---- the run ----------------------------------------------------------------------------------------------
+    def run(self, link_dir, manifest):
+        t0 = time.time()
+        man = manifest_extract(manifest, self.out)
+        learned = {k: v for k, v in man['learned'].items()}
+        annotated = {int(k, 16): v for k, v in man['annotated'].items()}
+        compare = json.loads((link_dir / 'compare.json').read_text(encoding='utf-8'))
+        status_of = {int(k, 16): v['status'] for k, v in compare.items()}
+        self.exe_ranges = exe_functions(self.out)
+        self.exe_starts = set(self.exe_ranges)
+        print('[coverage] %d code symbols at %d addresses in our image; %d learned names; %d exe functions (%d s)' % (
+            sum(len(v) for v in self.names.values()), len(self.starts), len(learned), len(self.exe_ranges),
+            time.time() - t0), flush=True)
+
+        # annotated functions: the measuring link's results; their identical pairs seed the propagation
+        ann_at = {}  # our address -> exe address
+        for a, ns in self.names.items():
+            for n in ns:
+                m = re.fullmatch(r'__dao_([0-9A-F]{8})', n)
+                if m and int(m.group(1), 16) in status_of:
+                    ann_at[a] = int(m.group(1), 16)
+        others = [a for a in self.starts if a not in ann_at]
+        at_addr = {int(k, 16): v for k, v in man['at_addr'].items()}
+        unnamed = {n for a in others for n in self.names[a] if n not in learned and not n.startswith('__dao_')}
+        aliases, how = L.alias_table(unnamed, at_addr)
+        print('[coverage] %d annotated in the map, %d other code addresses; alias table on %d names: %s' % (
+            len(ann_at), len(others), len(unnamed), dict(how)), flush=True)
+
+        seeds, tries = [], []  # tries: an ambiguous name's candidates, kept only where the bytes are identical
+        for a in others:
+            for n in self.names[a]:
+                m = re.fullmatch(r'__dao_([0-9A-F]{8})', n)
+                if m:
+                    seeds.append((a, int(m.group(1), 16), 'map name __dao_<address>'))
+                for v in learned.get(n, ()):
+                    seeds.append((a, v, 'learned binding'))
+                al = aliases.get(n)
+                if al and al['address']:
+                    seeds.append((a, int(al['address'], 16), 'address library (%s)' % al['how']))
+                elif al and len(al.get('candidates', ())) <= 64:
+                    tries.extend((a, int(c, 16)) for c in al.get('candidates', ()))
+        queue = deque((a, v, how) for a, v, how in seeds if self.exe.in_text(v))
+        for a, v in ann_at.items():
+            if status_of[v] == 'identical' and annotated.get(v):
+                for p, q, how in self.propagate(a, v, annotated[v]):
+                    queue.append((p, q, how))
+        results = {}  # (ours, exe) -> dict
+        adjacent = {}  # (ours, exe) identical but the exe continues: identical if the next pieces pair too
+
+        def drain():
+            while queue:
+                u, v, how = queue.popleft()
+                if (u, v) in results or u in ann_at:
+                    if (u, v) in results:
+                        results[(u, v)]['how'].add(how)
+                    continue
+                size = self.our_size(u)
+                if not size:
+                    results[(u, v)] = dict(status='empty', detail='no bytes before the next symbol', how={how}, size=0)
+                    continue
+                st, det = self.cmp.compare_at(u, v, size)
+                if st == 'identical' and not self.exe_ends(v, size):
+                    st, det = 'differs', "the exe's function continues past ours (%d bytes)" % size
+                    if u + size in self.start_set:
+                        # ours runs on too, with no padding (assembler CRT, a funclet run): pair the next pieces
+                        adjacent[(u, v)] = (u + size, v + size)
+                        queue.append((u + size, v + size, 'adjacent to a paired piece'))
+                results[(u, v)] = dict(status=st, detail=det, how={how}, size=size)
+                if st == 'identical':
+                    for p, q, h in self.propagate(u, v, size):
+                        if (p, q) not in results:
+                            queue.append((p, q, h))
+
+        drain()
+        # an ambiguous address-library name: every candidate tried, the identical ones kept (and propagated)
+        tried = 0
+        for u, v in tries:
+            if (u, v) in results or u in ann_at or not self.exe.in_text(v):
+                continue
+            size = self.our_size(u)
+            if not size:
+                continue
+            tried += 1
+            st, det = self.cmp.compare_at(u, v, size)
+            if st == 'identical' and self.exe_ends(v, size):
+                queue.append((u, v, 'address library (ambiguous name, identical candidate)'))
+        drain()
+        changed = True
+        while changed:  # pieces that run on into the next one: identical when the next one is
+            changed = False
+            for (u, v), nxt in list(adjacent.items()):
+                r = results.get(nxt)
+                if r and r['status'] == 'identical':
+                    results[(u, v)].update(status='identical', detail='runs on into the next piece, also identical')
+                    del adjacent[(u, v)]
+                    changed = True
+                    for p, q, h in self.propagate(u, v, results[(u, v)]['size']):
+                        if (p, q) not in results:
+                            queue.append((p, q, h))
+            drain()
+        # the rest by what they reference: an exe function with no counterpart yet whose absolute operands and call
+        # targets are exactly ours, mapped to the exe (paired code, paired or learned data, the exe's own addresses
+        # our references were bound to)
+        found = 0
+        for rnd in range(4):
+            new = self.fingerprint_pass(ann_at, results, learned, annotated, status_of, queue)
+            drain()
+            found += new
+            if not new:
+                break
+        print('[coverage] %d pairs compared, %d ambiguous-name candidates tried, %d pairs by references (%d s)' % (
+            len(results), tried, found, time.time() - t0), flush=True)
+        return self.report(ann_at, status_of, annotated, compare, others, results, t0)
+
+    def report(self, ann_at, status_of, annotated, compare, others, results, t0):
+        by_ours = defaultdict(list)
+        for (u, v), r in results.items():
+            by_ours[u].append((v, r))
+        # ---- our side: each non-annotated function, by kind and by library ----
+        per_kind = defaultdict(Counter)
+        per_kind_bytes = defaultdict(Counter)
+        samples = defaultdict(list)
+        why_differs = Counter()
+        copies = comdat_copies(self, results, self.jobs)
+        copy_cause = defaultdict(Counter)
+        lines = []
+        for u in others:
+            names = self.names[u]
+            k = kind_of(names, self.origin[u])
+            size = self.our_size(u)
+            got = by_ours.get(u, [])
+            if not got:
+                s = 'no exe address'
+            elif any(r['status'] == 'identical' for _, r in got):
+                s = 'identical'
+            else:
+                s = 'differs'
+                d = got[0][1]['detail']
+                why_differs[re.sub(r'instruction \d+ of \d+: ', '', re.sub(r'0x[0-9a-f]+|\d+', 'N', d))[:90]] += 1
+                if self.origin[u] == 'src':
+                    hit = [copies.get((u, v), ([], 0)) for v, _ in got]
+                    if any(h for h, _ in hit):
+                        copy_cause[k]["another object's copy is the exe's"] += 1
+                    elif max(n for _, n in hit) > 1:
+                        copy_cause[k]["several objects' copies, none the exe's"] += 1
+                    else:
+                        copy_cause[k]['one object defines it'] += 1
+            per_kind[k][s] += 1
+            per_kind_bytes[k][s] += size
+            if s != 'identical' and len(samples[(k, s)]) < self.samples:
+                samples[(k, s)].append('%08x %s%s' % (u, names[0][:110], (' -> exe %08x: %s' % (got[0][0], got[0][1]['detail'][:100])) if got else ''))
+            for v, r in got:
+                row = dict(ours='0x%08x' % u, exe='0x%08x' % v, names=names[:3], kind=k, status=r['status'],
+                           detail=r['detail'], size=r['size'], how=sorted(r['how']))
+                if (u, v) in copies:
+                    row['exe_copy_in'], row['objects_defining'] = copies[(u, v)]
+                lines.append(json.dumps(row))
+        (self.out / 'code_pairs.jsonl').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+        # ---- the exe's .text, byte by byte ----
+        lo, hi = self.exe.text
+        exe_text = self.cmp._read(self.cmp.exe, lo, hi - lo)
+        CAT = ['unattributed', 'identical annotated', 'identical other', 'NONMATCHING (equivalent)', 'differs annotated',
+               'differs other', 'exe function, no counterpart', 'padding (int3/nop)', 'switch tables', 'switch index bytes']
+        cov = bytearray(hi - lo)
+
+        def paint(a, n, c, over=()):
+            for i in range(max(a, lo) - lo, min(a + n, hi) - lo):
+                if cov[i] in over or cov[i] == 0:
+                    cov[i] = c
+        for v, st in status_of.items():  # identical first: they win over a differing second pairing of the same bytes
+            if st == 'identical' and annotated.get(v):
+                paint(v, annotated[v], 1)
+        for (u, v), r in results.items():
+            if r['status'] == 'identical':
+                paint(v, r['size'], 2)
+        for v, st in status_of.items():
+            if st != 'identical':
+                paint(v, annotated.get(v) or daodb.extent(v) or 0, 3 if st == 'equivalent' else 4)
+        for (u, v), r in results.items():
+            if r['status'] != 'identical':
+                paint(v, r['size'] or daodb.extent(v) or 0, 5)
+        exe_missing = defaultdict(Counter)
+        exe_missing_samples = defaultdict(list)
+        tab = daodb.table()
+        for a, rr in sorted(self.exe_ranges.items()):
+            for r_lo, r_hi in rr:
+                before = cov[max(r_lo, lo) - lo:min(r_hi, hi) - lo].count(0)
+                if not before:
+                    continue
+                paint(r_lo, r_hi - r_lo, 6)
+                k = exe_kind(a, tab[a]['name'])
+                exe_missing[k]['bytes'] += before
+                if r_lo == a:
+                    exe_missing[k]['functions'] += 1
+                    if len(exe_missing_samples[k]) < self.samples:
+                        exe_missing_samples[k].append('%08x %s' % (a, (tab[a]['name'] or '')[:100]))
+        # every exe function by kind, by what covers its first byte
+        state = {1: 'identical', 2: 'identical', 3: 'NONMATCHING', 4: 'differs', 5: 'differs', 6: 'no counterpart'}
+        exe_by_kind = defaultdict(Counter)
+        for a in self.exe_ranges:
+            if lo <= a < hi:
+                k = exe_kind(a, tab[a]['name'])
+                if a in status_of:
+                    k = 'annotated'
+                exe_by_kind[k][state.get(cov[a - lo], 'other')] += 1
+        # switch tables: runs of two or more dwords the exe relocates that point into .text, wherever they are
+        relocs = self.exe_relocs()
+        rset = set(relocs)
+        tables = Counter()
+        for r in relocs:
+            if lo <= r < hi - 3 and (r + 4 in rset or r - 4 in rset):
+                val, = struct.unpack_from('<I', exe_text, r - lo)
+                if lo <= val < hi:
+                    tables[CAT[cov[r - lo]]] += 4
+        for r in relocs:
+            if lo <= r < hi - 3 and all(cov[r - lo + i] == 0 for i in range(4)):
+                val, = struct.unpack_from('<I', exe_text, r - lo)
+                if lo <= val < hi:
+                    for i in range(4):
+                        cov[r - lo + i] = 8
+        i = 0
+        n = len(cov)
+        while i < n:  # padding runs, and the index bytes right after a switch table
+            if cov[i] == 0:
+                j = i
+                while j < n and cov[j] == 0:
+                    j += 1
+                run = exe_text[i:j]
+                if all(b in PAD for b in run):
+                    cov[i:j] = bytes([7]) * (j - i)
+                elif i > 0 and cov[i - 1] == 8:
+                    # trailing padding of the run is padding, the rest index bytes
+                    k = j
+                    while k > i and exe_text[k - 1] in PAD:
+                        k -= 1
+                    cov[i:k] = bytes([9]) * (k - i)
+                    cov[k:j] = bytes([7]) * (j - k)
+                else:
+                    # leading/trailing padding of an unattributed run
+                    a2 = i
+                    while a2 < j and exe_text[a2] in PAD:
+                        a2 += 1
+                    b2 = j
+                    while b2 > a2 and exe_text[b2 - 1] in PAD:
+                        b2 -= 1
+                    cov[i:a2] = bytes([7]) * (a2 - i)
+                    cov[b2:j] = bytes([7]) * (j - b2)
+                i = j
+            else:
+                i += 1
+        counts = Counter(cov)
+        picture = {CAT[c]: counts.get(c, 0) for c in range(len(CAT))}
+        unattr_runs = []
+        i = 0
+        while i < n and len(unattr_runs) < self.samples * 4:
+            if cov[i] == 0:
+                j = i
+                while j < n and cov[j] == 0:
+                    j += 1
+                unattr_runs.append('%08x +%d' % (lo + i, j - i))
+                i = j
+            else:
+                i += 1
+
+        # ---- our .text bytes ----
+        our_bytes = Counter()
+        for a in self.starts:
+            sz = self.our_size(a)
+            if a in ann_at:
+                our_bytes['annotated: ' + status_of[ann_at[a]]] += sz
+        for k, c in per_kind_bytes.items():
+            for s, b in c.items():
+                our_bytes['other: ' + s] += b
+        our_bytes['padding / between symbols'] = (self.ours.text[1] - self.ours.text[0]) - sum(our_bytes.values())
+
+        summary = dict(
+            when=time.strftime('%Y-%m-%d %H:%M'), image=str(self.cmp.ours.__dict__.get('name', '')),
+            exe_text=dict(start='0x%08x' % lo, size=hi - lo, picture=picture,
+                          percent={k: round(100 * v / (hi - lo), 2) for k, v in picture.items()}),
+            exe_functions_by_kind={k: dict(v) for k, v in sorted(exe_by_kind.items(), key=lambda kv: -sum(kv[1].values()))},
+            switch_table_bytes_by_where=dict(tables),
+            exe_no_counterpart_by_kind={k: dict(v) for k, v in sorted(exe_missing.items(), key=lambda kv: -kv[1]['bytes'])},
+            ours_other_by_kind={k: dict(per_kind[k], bytes=dict(per_kind_bytes[k])) for k in sorted(per_kind)},
+            our_text_bytes=dict(our_bytes), our_text_size=self.ours.text[1] - self.ours.text[0],
+            annotated=dict(Counter(status_of.values())),
+            pairs=dict(Counter(r['status'] for r in results.values())),
+            pair_sources=dict(Counter(h for r in results.values() for h in r['how'])),
+            differs_top=dict(why_differs.most_common(25)),
+            differs_comdat_copies={k: dict(v) for k, v in sorted(copy_cause.items())},
+            samples={'%s | %s' % k: v for k, v in sorted(samples.items())},
+            exe_no_counterpart_samples=dict(exe_missing_samples), unattributed_runs=unattr_runs,
+            seconds=round(time.time() - t0))
+        (self.out / 'code_coverage.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
+        return summary
+
+    def exe_relocs(self):
+        import pefile
+        pe = pefile.PE(str(daodb.EXE), fast_load=True)
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_BASERELOC']])
+        base = pe.OPTIONAL_HEADER.ImageBase
+        return sorted(base + e.rva for b in getattr(pe, 'DIRECTORY_ENTRY_BASERELOC', []) for e in b.entries if e.type == 3)
+
+
+_WANTED = set()
+
+
+def _init_copies(names):
+    global _WANTED
+    _WANTED = names
+
+
+def _copies_job(path):
+    """[(name, code bytes, relocation offsets)] for every wanted function this object defines (its own copy)."""
+    from coff import Coff
+    try:
+        c = Coff(path)
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for name in _WANTED & c.by_name.keys():
+        for sym in c.by_name[name]:
+            sec = sym['section']
+            if sec <= 0 or not c.sections[sec]['flags'] & 0x20:
+                continue
+            nxt = [x['value'] for x in c.section_symbols(sec) if x['value'] > sym['value']]
+            start, end = sym['value'], min(nxt) if nxt else len(c.sections[sec]['data'])
+            out.append((name, c.sections[sec]['data'][start:end],
+                        [o - start for o, _, _ in c.sections[sec]['relocs'] if start <= o < end]))
+            break
+    return out
+
+
+def comdat_copies(cov, results, jobs):
+    """For each differing pair, whether another of our objects compiles the same function to the exe's bytes
+    (relocated fields masked): the link took one object's copy of a shared (COMDAT) function, and the exe another's.
+    Returns {(ours, exe): [matching object names]} and the number of objects defining each name."""
+    from concurrent.futures import ProcessPoolExecutor
+    differing = {(u, v) for (u, v), r in results.items() if r['status'] == 'differs' and cov.origin.get(u) == 'src'}
+    names = {n for u, _ in differing for n in cov.names[u] if not n.startswith('__dao_')}
+    objs = sorted((L.LINK / 'plain' / 'objs2').rglob('*.obj'))
+    copies = defaultdict(list)
+    with ProcessPoolExecutor(jobs, initializer=_init_copies, initargs=(names,)) as ex:
+        for path, got in zip(objs, ex.map(_copies_job, objs, chunksize=16)):
+            for name, code, relocs in got:
+                copies[name].append((path.name, code, relocs))
+    out = {}
+    for u, v in differing:
+        hits = set()
+        for n in cov.names[u]:
+            for obj, code, relocs in copies.get(n, ()):
+                exe = bytearray(cov.cmp._read(cov.cmp.exe, v, len(code)))
+                mine = bytearray(code)
+                for o in relocs:
+                    exe[o:o + 4] = mine[o:o + 4] = b'\0\0\0\0'
+                if exe == mine and cov.exe_ends(v, len(code)):
+                    hits.add(obj)
+        out[(u, v)] = (sorted(hits), max((len(copies.get(n, ())) for n in cov.names[u]), default=0))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--link-dir', default=str(L.LINK / 'plain'))
+    ap.add_argument('--manifest', default=str(L.LINK / 'plain' / 'manifest.json'),
+                    help='the checker results of the objects linked (build_objs.py)')
+    ap.add_argument('--out', default=str(L.ROOT / 'build' / 'exe'))
+    ap.add_argument('--samples', type=int, default=12)
+    ap.add_argument('--jobs', type=int, default=12)
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    s = Coverage(Path(a.link_dir), out, a.samples, a.jobs).run(Path(a.link_dir), Path(a.manifest))
+    tot = s['exe_text']['size']
+    print('exe .text %d bytes:' % tot)
+    for k, v in s['exe_text']['picture'].items():
+        print('  %9d %6.2f%%  %s' % (v, 100 * v / tot, k))
+    print('our other functions by kind (count by status):')
+    for k, v in s['ours_other_by_kind'].items():
+        print('  %-45s %s' % (k, {x: y for x, y in v.items() if x != 'bytes'}))
+    print('exe functions by kind (by what covers the first byte):')
+    for k, v in s['exe_functions_by_kind'].items():
+        print('  %-35s %s' % (k, v))
+    print("differing functions of ours: does another object compile the exe's bytes? %s" % s['differs_comdat_copies'])
+    print('switch tables (bytes, by where they fall): %s' % s['switch_table_bytes_by_where'])
+    print('exe functions with no counterpart, by kind:')
+    for k, v in s['exe_no_counterpart_by_kind'].items():
+        print('  %-35s %s' % (k, v))
+    print('(%d s; build/exe/code_coverage.json, code_pairs.jsonl)' % s['seconds'])
+
+
+if __name__ == '__main__':
+    main()

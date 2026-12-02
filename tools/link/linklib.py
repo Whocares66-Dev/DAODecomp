@@ -212,7 +212,8 @@ def _params(symbol):
 def alias_table(unresolved, at_addr):
     """{symbol: address or None, how} for references no object defines: the address in a placeholder name
     (FUN_/DAT_/LAB_/PTR_<addr>), else the address library's function or global whose last two name components equal
-    the symbol's when exactly one has them (overloads told apart by the parameters of the recipe's symbol)."""
+    the symbol's when exactly one has them (overloads told apart by the parameters of the recipe's symbol). An
+    ambiguous name also lists its candidates."""
     key = lambda n: tuple(daodb.strip_templates(daodb._norm(n)).split('::')[-2:])  # noqa: E731
     by_key = defaultdict(list)
     for addr, row in daodb.table().items():
@@ -237,6 +238,8 @@ def alias_table(unresolved, at_addr):
                 else:
                     h = 'ambiguous'
         out[s] = dict(address=None if addr is None else '0x%08X' % addr, how=h)
+        if h == 'ambiguous':
+            out[s]['candidates'] = ['0x%08X' % a for a in cands]  # for tools that let the bytes decide
         how[h] += 1
     return out, how
 
@@ -529,7 +532,11 @@ class Comparer:
             return 'absent', 'not in the map'
         if len(set(hits)) > 1:
             return 'duplicate', '%d definitions' % len(set(hits))
-        a = hits[0]
+        return self.compare_at(hits[0], address, size)
+
+    def compare_at(self, a, address, size):
+        """compare() for our function at image address a, against the exe's at address (tools/link/code_coverage.py
+        pairs functions by address: file-local names such as EH funclets repeat across objects)."""
         exe_raw = self._read(self.exe, address, size)
         our_raw = self._read(self.ours, a, size)
         exe_norm, our_norm = _tables_pair(exe_raw, address, our_raw, a, size)
