@@ -1,225 +1,173 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxStream.h"
+#include "gfx/GFxFilterDesc.h"
 
-#include "gfx/GRefCount.h"
-#include "gfx/GArray.h"
-#include "GFxTextFilter.h" // verified class header (tools/adopt.py)
-#include "GFxStream.h"     // verified class header (tools/adopt.py)
-
-typedef unsigned int size_t;
-// Stream operations not yet present in the consolidated header.
-void FUN_00910540(GFxStream *, const char *, ...);
-void *FUN_00416D80(unsigned);
-void FUN_0092A5D0();
-class GFxSwfEvent
-{
-  public:
-    int a, b;
-    short c;
-    char d, e, f, g;
-    int h;
-    GFxSwfEvent() : a(0), b(0), c(0), d(0), e(-1), f(0), g(0), h(0)
-    {
-    }
-    void Read(GFxStream *, unsigned);
-};
-struct FilterData
-{
-    unsigned char type, a, b, c;
-    unsigned short x, y;
-    unsigned z;
-};
-unsigned FUN_009D6AF0(GFxStream *, FilterData *);
-class GFxPlaceObject2
-{
-  public:
-    int unk0, unk4;
-    char *unk8;
-    float unkC[8], unk2C[6];
-    int unk44;
-    float unk48;
-    unsigned unk4C, unk50;
-    unsigned short unk54;
-    char unk56, unk57;
-    GFxTextFilter *unk58;
-    int unk5C;
-    GArrayDataBase<GFxSwfEvent *> unk60;
-    void Read(GFxStream *, int, unsigned);
-};
 // Reads a placement tag and its optional transform, filters, and event actions.
-// From src/ThirdParty_Scaleform/0x009575E0_FUN_009575E0.cpp
 // FUNCTION: 0x009575E0
-void GFxPlaceObject2::Read(GFxStream *s, int tag, unsigned version)
+void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion)
 {
-    unk4 = tag;
-    bool verbose = s->IsVerboseParse();
-    if (unk4 == 4)
+    TagType = tagType;
+    bool verboseParse = pin->IsVerboseParse();
+
+    if (TagType == GFxTag_PlaceObject)
     {
-        unk50 = (unsigned short)s->ReadU16();
-        unk4C = (unsigned short)s->ReadU16();
-        s->ReadMatrix((GRenderer::Matrix *)unk2C);
-        if (verbose)
+        Pos.CharacterId = GFxResourceId(pin->ReadU16());
+        Pos.Depth = pin->ReadU16();
+        pin->ReadMatrix(&Pos.Matrix_1);
+        if (verboseParse)
         {
-            FUN_00910540(s, "  CharId = %d\n  depth = %d\n  mat = \n", (unsigned short)unk50, unk4C);
-            s->LogParseClass(*(GRenderer::Matrix *)unk2C);
+            pin->LogParse("  CharId = %d\n  depth = %d\n  mat = \n", Pos.CharacterId.GetIdIndex(), Pos.Depth);
+            pin->LogParseClass(Pos.Matrix_1);
         }
-        int end = s->Tell();
-        if (end < s->GetTagEndPosition())
+        if (pin->Tell() < pin->GetTagEndPosition())
         {
-            s->ReadCxformRgb((GRenderer::Cxform *)unkC);
-            if (verbose)
+            pin->ReadCxformRgb(&Pos.ColorTransform);
+            if (verboseParse)
             {
-                FUN_00910540(s, "  cxform:\n");
-                s->LogParseClass(*(GRenderer::Cxform *)unkC);
+                pin->LogParse("  cxform:\n");
+                pin->LogParseClass(Pos.ColorTransform);
             }
         }
     }
-    else if (unk4 == 0x1a || unk4 == 0x46)
+    else if (TagType == GFxTag_PlaceObject2 || TagType == GFxTag_PlaceObject3)
     {
-        unsigned char flags, move, mat, cx, ratio, name, clip, hasChar;
-        flags = s->ReadU8();
-        unsigned char more = 0;
-        hasChar = (flags >> 1) & 1;
-        move = flags & 1;
-        if (unk4 == 0x46)
-            more = s->ReadU8();
-        unk4C = s->ReadU16();
+        UByte hasMatrix, hasCxform, hasRatio, hasName, hasClipDepth;
+        UByte placeFlags = pin->ReadU8();
+        UByte placeFlags2 = 0;
+        UByte hasChar = (placeFlags >> 1) & 1;
+        UByte flagMove = placeFlags & 1;
+        if (TagType == GFxTag_PlaceObject3)
+            placeFlags2 = pin->ReadU8();
+
+        Pos.Depth = pin->ReadU16();
         if (hasChar)
-            unk50 = s->ReadU16();
-        mat = flags & 4;
-        if (mat)
+            Pos.CharacterId = GFxResourceId(pin->ReadU16());
+
+        hasMatrix = placeFlags & 4;
+        if (hasMatrix)
         {
-            unk56 = 1;
-            s->ReadMatrix((GRenderer::Matrix *)unk2C);
+            Pos.HasMatrix = true;
+            pin->ReadMatrix(&Pos.Matrix_1);
         }
-        cx = flags & 8;
-        if (cx)
+        hasCxform = placeFlags & 8;
+        if (hasCxform)
         {
-            unk57 = 1;
-            s->ReadCxformRgba((GRenderer::Cxform *)unkC);
+            Pos.HasCxform = true;
+            pin->ReadCxformRgba(&Pos.ColorTransform);
         }
-        ratio = flags & 16;
-        if (ratio)
-            unk48 = (float)(s->ReadU16() / 65535.0);
-        name = flags & 32;
-        if (name)
-            unk8 = s->ReadString();
-        clip = flags & 64;
-        if (clip)
-            unk54 = s->ReadU16();
-        if (verbose)
+        hasRatio = placeFlags & 16;
+        if (hasRatio)
+            Pos.Ratio = (Float)(pin->ReadU16() / 65535.0);
+        hasName = placeFlags & 32;
+        if (hasName)
+            Name = pin->ReadString();
+        hasClipDepth = placeFlags & 64;
+        if (hasClipDepth)
+            Pos.ClipDepth = pin->ReadU16();
+
+        if (verboseParse)
         {
-            FUN_00910540(s, "  depth = %d\n", unk4C);
-            if (flags & 2)
-                FUN_00910540(s, "  char id = %d\n", (unsigned short)unk50);
-            if (mat)
+            pin->LogParse("  depth = %d\n", Pos.Depth);
+            if (placeFlags & 2)
+                pin->LogParse("  char id = %d\n", Pos.CharacterId.GetIdIndex());
+            if (hasMatrix)
             {
-                FUN_00910540(s, "  mat:\n");
-                s->LogParseClass(*(GRenderer::Matrix *)unk2C);
+                pin->LogParse("  mat:\n");
+                pin->LogParseClass(Pos.Matrix_1);
             }
-            if (cx)
+            if (hasCxform)
             {
-                FUN_00910540(s, "  cxform:\n");
-                s->LogParseClass(*(GRenderer::Cxform *)unkC);
+                pin->LogParse("  cxform:\n");
+                pin->LogParseClass(Pos.ColorTransform);
             }
-            if (ratio)
-                FUN_00910540(s, "  ratio: %f\n", unk48);
-            if (name)
-                FUN_00910540(s, "  name = %s\n", unk8 ? unk8 : "<null>");
-            if (clip)
-                FUN_00910540(s, "  ClipDepth = %d\n", unk54);
+            if (hasRatio)
+                pin->LogParse("  ratio: %f\n", Pos.Ratio);
+            if (hasName)
+                pin->LogParse("  name = %s\n", Name ? Name : "<null>");
+            if (hasClipDepth)
+                pin->LogParse("  ClipDepth = %d\n", Pos.ClipDepth);
         }
-        if (more & 1)
+
+        if (placeFlags2 & 1)
         {
-            struct
+            GFxFilterDesc filters[GFxFilterDesc::MaxFilters];
+            UInt numFilters = GFx_LoadFilters(pin, filters);
+            if (numFilters)
             {
-                FilterData f0, f1, f2, f3;
-            } filters;
-            unsigned n = FUN_009D6AF0(s, &filters.f0);
-            if (n)
-            {
-                if (!unk58)
+                if (!Pos.TextFilter)
+                    Pos.TextFilter = *new GFxTextFilter;
+                for (UInt i = 0; i < numFilters; i++)
                 {
-                    void *p = FUN_00416D80(0x24);
-                    GFxTextFilter *replacement = p ? ::new (p) GFxTextFilter : 0;
-                    if (unk58)
-                        unk58->Release();
-                    unk58 = replacement;
-                }
-                for (unsigned i = 0; i < n; i++)
-                {
-                    FilterData &f = (&filters.f0)[i];
-                    if ((f.type & 15) == 1)
+                    const GFxFilterDesc &filter = filters[i];
+                    if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_Blur)
                     {
-                        unk58->BlurX = f.a;
-                        unk58->BlurY = f.b;
-                        unk58->BlurStrength = f.c;
+                        Pos.TextFilter->BlurX = filter.BlurX;
+                        Pos.TextFilter->BlurY = filter.BlurY;
+                        Pos.TextFilter->BlurStrength = filter.Strength;
                     }
-                    else if ((f.type & 15) == 0 || (f.type & 15) == 2)
+                    else if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_DropShadow ||
+                             (filter.Flags & 0xF) == GFxFilterDesc::Filter_Glow)
                     {
-                        unk58->ShadowFlags = f.type & 0xf0;
-                        unk58->ShadowBlurX = f.a;
-                        unk58->ShadowBlurY = f.b;
-                        unk58->ShadowStrength = f.c;
-                        unk58->ShadowAlpha = (unsigned char)(f.z >> 24);
-                        unk58->ShadowAngle = f.x;
-                        unk58->ShadowDistance = f.y;
-                        unk58->ShadowOffsetX = 0;
-                        unk58->ShadowOffsetY = 0;
-                        unk58->ShadowColor = f.z;
-                        unk58->UpdateShadowOffset();
+                        Pos.TextFilter->ShadowFlags = UInt8(filter.Flags & 0xF0);
+                        Pos.TextFilter->ShadowBlurX = filter.BlurX;
+                        Pos.TextFilter->ShadowBlurY = filter.BlurY;
+                        Pos.TextFilter->ShadowStrength = filter.Strength;
+                        Pos.TextFilter->ShadowAlpha = filter.Color.GetAlpha();
+                        Pos.TextFilter->ShadowAngle = filter.Angle;
+                        Pos.TextFilter->ShadowDistance = filter.Distance;
+                        Pos.TextFilter->ShadowOffsetX = 0;
+                        Pos.TextFilter->ShadowOffsetY = 0;
+                        Pos.TextFilter->ShadowColor = filter.Color;
+                        Pos.TextFilter->UpdateShadowOffset();
                     }
                 }
             }
         }
-        if (more & 2)
+        if (placeFlags2 & 2)
         {
-            unsigned char blend = s->ReadU8();
-            if (verbose)
-                FUN_00910540(s, "  blend mode = %d\n", blend);
-            if (blend < 1 || blend > 14)
-                blend = 1;
-            unk44 = blend;
+            UByte blendMode = pin->ReadU8();
+            if (verboseParse)
+                pin->LogParse("  blend mode = %d\n", blendMode);
+            if (blendMode < 1 || blendMode > 14)
+                blendMode = 1;
+            Pos.BlendMode = (GRenderer::BlendType)blendMode;
         }
-        if (more & 4)
-            s->ReadU8();
-        if (flags & 128)
+        if (placeFlags2 & 4)
+            pin->ReadU8();
+
+        if (placeFlags & 128)
         {
-            s->ReadU16();
-            bool wide = version >= 6 || unk4 == 0x46;
-            unsigned all = wide ? s->ReadU32() : s->ReadU16();
-            if (verbose)
-                FUN_00910540(s, "  actions: flags = 0x%X\n", all);
+            pin->ReadU16();
+            bool u32Flags = movieVersion >= 6 || TagType == GFxTag_PlaceObject3;
+            UInt32 allFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
+            if (verboseParse)
+                pin->LogParse("  actions: flags = 0x%X\n", allFlags);
             for (;;)
             {
-                s->Align();
-                unsigned f = wide ? s->ReadU32() : s->ReadU16();
-                if (!f)
+                pin->Align();
+                UInt32 thisFlags = u32Flags ? pin->ReadU32() : pin->ReadU16();
+                if (!thisFlags)
                     break;
-                void *memory = GMemory::Alloc(0x14);
-                GFxSwfEvent *e = memory ? ::new (memory) GFxSwfEvent : 0;
-                e->Read(s, f);
-                unk60.PushBack(e);
+                GFxSwfEvent *ev = new GFxSwfEvent;
+                ev->Read(pin, thisFlags);
+                EventHandlers.push_back(ev);
             }
         }
-        if (hasChar && move)
+
+        if (hasChar && flagMove)
         {
-            unk5C = 2;
-            if (verbose)
-            {
-                FUN_00910540(s, "    * (replace)\n");
-                return;
-            }
+            PlaceType = Place_Replace;
+            if (verboseParse)
+                pin->LogParse("    * (replace)\n");
         }
-        else if (move)
+        else if (flagMove)
         {
-            unk5C = 1;
-            if (verbose)
-            {
-                FUN_00910540(s, "    * (move)\n");
-                return;
-            }
+            PlaceType = Place_Move;
+            if (verboseParse)
+                pin->LogParse("    * (move)\n");
         }
         else if (hasChar)
-            unk5C = 0;
+            PlaceType = Place_Add;
     }
 }
