@@ -13,6 +13,8 @@ namespace Fesl
 {
 // The callback uses the two-word VC8 multiple-inheritance representation.
 class __multiple_inheritance FeslUnknown_00437630;
+class FeslUnknown_004235B0;
+struct FeslUnknown_00422640;
 } // namespace Fesl
 
 // The service hub allocates 0x36D0 bytes at 0x00430071.
@@ -51,6 +53,7 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     void FUN_004250D0();                                       // 0x004250D0
     int FUN_00429C00(Fesl::FeslUnknown_0041F960 *input);       // 0x00429C00
     void FUN_0042A010(unsigned now);                           // 0x0042A010
+    void FUN_004209F0(Fesl::FeslUnknown_00422640 *transaction, unsigned delay); // 0x004209F0
 
     unsigned lastIdentifier;                          // +0x0C
     char pad10[0x0C];                                 // +0x10
@@ -59,7 +62,7 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     Fesl::FeslUnknown_00426A80 *transport;            // +0x24
     Fesl::FeslUnknown_0041E290 *transactionTransport; // +0x28
     char pad2C[0x3394];                               // +0x2C
-    int unk33C0;                                      // +0x33C0
+    Fesl::FeslUnknown_004235B0 *unk33C0;              // +0x33C0, created by 0x00423620
     Fesl::IntrusiveList list;                         // +0x33C4
     ServiceHubImpl *owner;                            // +0x33D0
     ErrorQueue errors;                                // +0x33D4

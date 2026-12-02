@@ -1,151 +1,37 @@
-#include <stdio.h>
-#include <string.h>
+#include "TransactorImpl.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0041E810.h"
+#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/FeslUnknown_004235B0.h"
 
-typedef void(__thiscall *LogCall)(void *, const char *);
-typedef void(__thiscall *NotifyCall)(void *, int, int);
-extern void ***DAT_00C1D9E8;
-
-class TagFieldOwner
-{
-  public:
-    int FUN_0041FC40(const char *);
-    bool FUN_004202F0(const char *, void *, int);
-};
-struct FeslLogVtable
-{
-    void *pad[5];
-    void(__cdecl *log)(void *, int, const char *);
-};
-struct FeslLog
-{
-    FeslLogVtable *vtable;
-};
-extern FeslLog *DAT_00c1d9e8;
-namespace DirtySDK
-{
-int __cdecl TagFieldGetString(int, char *, int, const char *);
-int __cdecl Base64Decode(int, char *, void *);
-} // namespace DirtySDK
-// Decodes a named tag field into the supplied buffer.
-
-struct UnnamedRecord
-{
-    const char *unk0;
-    const char *unk4;
-    int unk8;
-    bool FUN_00420780(const UnnamedRecord &other);
-};
-// Compares the strings and optional value of two records.
-
-// best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4, zero bytes
-// differ; checker wrongly rejects FUN_0041FB90::FUN_0041FBE0 at 0x0041FBE0
-// because names_agree matches the class placeholder address 0x0041FB90 before
-// the method address. Existing matched callee declares this exact class and
-// method; no truthful rename is indicated. Initializing the return byte before
-// copying fields fixed all register differences.
-extern "C" int __cdecl printf(const char *, ...);
-struct FUN_0041FB90
-{
-    int unk0, unk4;
-    short unk8;
-    char padA[2];
-    char *data;
-    unsigned length;
-    unsigned count;
-    int unk18, unk1C;
-    char pad20[12];
-    char unk2C;
-    char pad2D[3];
-    char *chunkBegin;
-    char *chunkEnd;
-    char *FUN_0041FBE0(char *, unsigned);
-};
-struct Result
-{
-    int unk0, unk4;
-    char *unk8;
-    unsigned unkC;
-    char unk10;
-    char pad11[7];
-    int unk18;
-    short unk1C;
-};
-// Copies fields and selects or allocates the string buffer.
-
-typedef struct
-{
-    void *unk0;
-    void *unk4;
-    unsigned(__thiscall *unk8)(void *);
-} ClockVtable;
-extern struct
-{
-    ClockVtable *unk0;
-} DAT_00BF1DD4;
-typedef struct
-{
-    int pad[20];
-    unsigned unk50;
-} FeslEntry;
-typedef struct
-{
-    int pad[7];
-    unsigned unk1C;
-    void FUN_004209F0(FeslEntry *entry, unsigned delay);
-} FeslContext;
-// Updates an entry delay and the earliest stored delay.
-
-struct FeslThing
-{
-    int pad[45];
-    int unkB4;
-};
-
-struct FeslObject
-{
-    int FUN_0041FC40(void *);
-};
-extern void *DAT_00BF1494;
-namespace DirtySDK
-{
-int TagFieldGetNumber(int, int);
-}
-// Looks up a tag field from the object, then parses its number.
-
-struct Obj
-{
-    int pad[7];
-    unsigned flags;
-};
-
-struct FUN_00420B00_Arg
-{
-    int pad[7];
-    unsigned flags;
-};
+extern Fesl::Debug *DAT_00C1D9E8;
+extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
-void __fastcall FUN_00420820(void *self)
+void TransactorImpl::OnConnected()
 {
-    ((LogCall)(*DAT_00C1D9E8)[4])(DAT_00C1D9E8, "conn made\n");
-    void ***object = *(void ****)((char *)self + 0x33bc);
-    ((NotifyCall)(*object)[2])(object, 3, 0);
+    DAT_00C1D9E8->Write("conn made\n");
+    unk33C0->FUN_00423500(3, 0);
 }
 
 // From src/ThirdParty_Fesl/0x004209F0_FUN_004209F0.cpp
+// Sets the transaction's deadline and keeps the earliest one.
 // FUNCTION: 0x004209F0
-void FeslContext::FUN_004209F0(FeslEntry *entry, unsigned delay)
+void TransactorImpl::FUN_004209F0(Fesl::FeslUnknown_00422640 *transaction, unsigned delay)
 {
-    unsigned now = DAT_00BF1DD4.unk0->unk8(&DAT_00BF1DD4);
-    entry->unk50 = now + delay;
-    if (!unk1C || entry->unk50 < unk1C)
-        unk1C = entry->unk50;
+    Fesl::FeslUnknown_0041E810 &clock = DAT_00BF1DD4;
+    unsigned now = clock.GetTickCount();
+    transaction->unk50 = now + delay;
+    if (!deadline || transaction->unk50 < deadline)
+        deadline = transaction->unk50;
 }
 
 // From src/ThirdParty_Fesl/0x00420A70_FUN_00420A70.cpp
+// Slot 5 of both transaction transports (vftables 0x00AE2770 and 0x00AE279C): the hub's service 18 handles the packet.
 // FUNCTION: 0x00420A70
-int __stdcall FUN_00420A70(FeslThing *p, int unused)
+void *__stdcall FUN_00420A70(ServiceHubImpl *hub, Fesl::FeslUnknown_0041F960 *)
 {
-    return p->unkB4;
+    return hub->services[18];
 }
