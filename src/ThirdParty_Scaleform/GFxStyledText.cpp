@@ -28,6 +28,9 @@ const char *(GFxStyledText::*EmitNewLineStr)() const = &GFxStyledText::NewLineSt
 // FUNCTION: 0x009851A0 TwipsToPixels<int>
 template int TwipsToPixels<int>(int);
 
+// From src/ThirdParty_Scaleform/0x00985FE0_FUN_00985FE0.cpp
+// FUNCTION: 0x00985FE0 std::find_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+
 // FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
 GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo)(
     const GFxStyledText::HTMLImageTagInfo &) = &GFxStyledText::HTMLImageTagInfo::operator=;
