@@ -141,3 +141,6 @@ GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototy
 
 // FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BC470 GASPrototype<GASLoadVarsObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

@@ -176,3 +176,26 @@ bool GASArrayObject::HasMember(GASStringContext *scArg, const GASString &nameArg
     }
     return GASObject::HasMember(scArg, nameArg, inclPrototypesArg);
 }
+
+// FUNCTION: 0x009B6C50
+bool GASArrayObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    if (penv->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(name, penv->IsCaseSensitive()))
+    {
+        int newLength = (int)val.ToNumber(0);
+        Resize(newLength < 0 ? 0 : newLength);
+        return GASObject::SetMember(penv, name, val, flags);
+    }
+    int index = ParseIndex(name);
+    if (index >= 0)
+    {
+        if (index >= GetSize())
+            Resize(index + 1);
+        if (!Elements[index])
+            Elements[index] = new GASValue;
+        *Elements[index] = val;
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}

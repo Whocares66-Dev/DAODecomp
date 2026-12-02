@@ -16,3 +16,21 @@ GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, co
 
 // FUNCTION: 0x009B9750 GASPrototype<GASBooleanObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASBooleanObject, GASEnvironment>::~GASPrototype();
+
+// Boolean.prototype.toString
+// FUNCTION: 0x009B91C0
+void GAS_BooleanToString(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Boolean, "Boolean");
+    GASBooleanObject *pthis = (GASBooleanObject *)fn.ThisPtr;
+    fn.Result->SetString(pthis->GetValue().ToString(fn.Env));
+}
+
+// Boolean.prototype.valueOf
+// FUNCTION: 0x009B9270
+void GAS_BooleanValueOf(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Boolean, "Boolean");
+    GASBooleanObject *pthis = (GASBooleanObject *)fn.ThisPtr;
+    fn.Result->SetBool(pthis->GetValue().ToBool(fn.Env));
+}
