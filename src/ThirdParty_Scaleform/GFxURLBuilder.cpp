@@ -28,6 +28,28 @@ bool GFxURLBuilder::IsPathAbsolute(const char *path)
     return false;
 }
 
+// Combines the parent path and the file name, inserting a separator when needed.
+// FUNCTION: 0x0090C580
+void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
+{
+    if (IsPathAbsolute(loc.FileName.ToCStr()))
+    {
+        *ppath = loc.FileName;
+        return;
+    }
+    UPInt length = loc.ParentPath.GetSize();
+    if (length > 0)
+    {
+        *ppath = loc.ParentPath;
+        int last = loc.ParentPath.ToCStr()[length - 1];
+        if (last != '\\' && last != '/')
+            *ppath += "/";
+        *ppath += loc.FileName;
+        return;
+    }
+    *ppath = loc.FileName;
+}
+
 // FUNCTION: 0x00917570 GFxURLBuilder::LocationInfo::LocationInfo
 
 #pragma inline_depth(0)

@@ -36,6 +36,9 @@ template GFxLogBase<GFxStream>::~GFxLogBase();
 // FUNCTION: 0x0090C4A0 GFxLogBase<GFxLog>::LogError
 template void GFxLogBase<GFxLog>::LogError(const char *pfmt, ...) const;
 
+// FUNCTION: 0x0090C4E0 GFxLogBase<GFxLog>::LogMessage
+template void GFxLogBase<GFxLog>::LogMessage(const char *pfmt, ...) const;
+
 // FUNCTION: 0x00910540 GFxLogBase<GFxStream>::LogParse
 template void GFxLogBase<GFxStream>::LogParse(const char *, ...) const;
 
