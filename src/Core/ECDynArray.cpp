@@ -1004,6 +1004,15 @@ template void *ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At(u
 // FUNCTION: 0x007AF0A0 ECBase::ECDynArray<Attribute<int> >::Resize
 template void ECBase::ECDynArray<Attribute<int> >::Resize(unsigned int);
 
+// FUNCTION: 0x00807AE0
+template <> void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::FUN_00807AE0(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
 // FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight >::At
 template void *ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int);
 
