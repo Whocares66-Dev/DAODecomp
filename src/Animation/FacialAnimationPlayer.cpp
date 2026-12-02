@@ -18,7 +18,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-extern float DAT_00B2B56C;
 
 // The destructor calls the folded vector _Tidy 0x0046C760 out of line
 // (docs/compiler_tips.md).
@@ -730,7 +729,7 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
     if (fadeOutStartTime >= 0.0)
     {
         float delta = (float)(now - fadeOutStartTime);
-        if (delta > 0 && delta < DAT_00B2B56C)
+        if (delta > 0 && delta < 2.0f)
         {
             weight = (float)(1.0 - delta * 0.5);
         }

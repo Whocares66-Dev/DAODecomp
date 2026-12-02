@@ -226,7 +226,6 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 }
 } // namespace GraphicsStructures
 
-extern float DAT_00ae2e00;
 
 template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 
@@ -2551,7 +2550,7 @@ void GraphicsStructures::Object::PresimulateEmitters()
             {
                 do
                 {
-                    (*emitters.GetOrDefault(i))->Update(true, DAT_00ae2e00);
+                    (*emitters.GetOrDefault(i))->Update(true, (-1.0f));
                     ++i;
                 } while (i < count);
             }

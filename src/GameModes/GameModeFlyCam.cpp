@@ -65,7 +65,6 @@ static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECStrin
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_cameraFarClipDistance;
-extern float DAT_00AF7498;
 float g_minPitchDegrees = -90.0f;
 static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
@@ -108,7 +107,7 @@ void GameModeFlyCam::Enter()
     }
     cameraRig->SetCollisionMode(0, true);
     Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(DAT_00AF7498, g_cameraFarClipDistance);
+    camera->SetNearFar(0.01f, g_cameraFarClipDistance);
 }
 
 // FUNCTION: 0x0076D620

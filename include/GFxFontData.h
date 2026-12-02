@@ -93,7 +93,6 @@ class DAOHashOwner
     int Lookup(const unsigned char *);
     void Destroy();
 };
-extern float DAT_00B4CC88;
 class GFxFontData : public GFxFont
 {
   public:

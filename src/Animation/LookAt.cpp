@@ -91,7 +91,6 @@ extern float DAT_00c3917c;
 
 extern float DAT_00c39180;
 
-extern double DAT_00af0e50;
 
 extern CRules *g_rules;
 
@@ -630,30 +629,30 @@ void __cdecl LookAt::ApplyDegreeTuning()
 void __cdecl LookAt::ComputeLimitsInDegrees()
 {
     float t;
-    LookAt::s_limitsRadians[0] = (float)(DAT_00c3910c * DAT_00af0e50);
-    LookAt::s_limitsRadians[1] = (float)(DAT_00c39110 * DAT_00af0e50);
+    LookAt::s_limitsRadians[0] = (float)(DAT_00c3910c * 57.29582595825195);
+    LookAt::s_limitsRadians[1] = (float)(DAT_00c39110 * 57.29582595825195);
     t = (float)acos((double)DAT_00c39114);
-    LookAt::s_limitsRadians[2] = (float)(t * DAT_00af0e50 * 2.0);
+    LookAt::s_limitsRadians[2] = (float)(t * 57.29582595825195 * 2.0);
     t = (float)acos((double)DAT_00c39118);
-    LookAt::s_limitsRadians[3] = (float)(t * DAT_00af0e50 * 2.0);
-    LookAt::s_limitsRadians[4] = (float)(DAT_00c39104 * DAT_00af0e50);
-    LookAt::s_limitsRadians[5] = (float)(DAT_00c39108 * DAT_00af0e50);
-    LookAt::s_limitsRadians[6] = (float)(DAT_00c39140 * DAT_00af0e50);
-    LookAt::s_limitsRadians[7] = (float)(DAT_00c39144 * DAT_00af0e50);
+    LookAt::s_limitsRadians[3] = (float)(t * 57.29582595825195 * 2.0);
+    LookAt::s_limitsRadians[4] = (float)(DAT_00c39104 * 57.29582595825195);
+    LookAt::s_limitsRadians[5] = (float)(DAT_00c39108 * 57.29582595825195);
+    LookAt::s_limitsRadians[6] = (float)(DAT_00c39140 * 57.29582595825195);
+    LookAt::s_limitsRadians[7] = (float)(DAT_00c39144 * 57.29582595825195);
     t = (float)acos((double)DAT_00c39148);
-    LookAt::s_limitsRadians[8] = (float)(t * DAT_00af0e50 * 2.0);
+    LookAt::s_limitsRadians[8] = (float)(t * 57.29582595825195 * 2.0);
     t = (float)acos((double)DAT_00c3914c);
-    LookAt::s_limitsRadians[9] = (float)(t * DAT_00af0e50 * 2.0);
-    LookAt::s_limitsRadians[10] = (float)(DAT_00c39138 * DAT_00af0e50);
-    LookAt::s_limitsRadians[11] = (float)(DAT_00c3913c * DAT_00af0e50);
-    LookAt::s_limitsRadians[12] = (float)(DAT_00c39174 * DAT_00af0e50);
-    LookAt::s_limitsRadians[13] = (float)(DAT_00c39178 * DAT_00af0e50);
+    LookAt::s_limitsRadians[9] = (float)(t * 57.29582595825195 * 2.0);
+    LookAt::s_limitsRadians[10] = (float)(DAT_00c39138 * 57.29582595825195);
+    LookAt::s_limitsRadians[11] = (float)(DAT_00c3913c * 57.29582595825195);
+    LookAt::s_limitsRadians[12] = (float)(DAT_00c39174 * 57.29582595825195);
+    LookAt::s_limitsRadians[13] = (float)(DAT_00c39178 * 57.29582595825195);
     t = (float)acos((double)DAT_00c3917c);
-    LookAt::s_limitsRadians[14] = (float)(t * DAT_00af0e50 * 2.0);
+    LookAt::s_limitsRadians[14] = (float)(t * 57.29582595825195 * 2.0);
     t = (float)acos((double)DAT_00c39180);
-    LookAt::s_limitsRadians[15] = (float)(t * DAT_00af0e50 * 2.0);
-    LookAt::s_limitsRadians[16] = (float)(DAT_00c3916c * DAT_00af0e50);
-    LookAt::s_limitsRadians[17] = (float)(DAT_00c39170 * DAT_00af0e50);
+    LookAt::s_limitsRadians[15] = (float)(t * 57.29582595825195 * 2.0);
+    LookAt::s_limitsRadians[16] = (float)(DAT_00c3916c * 57.29582595825195);
+    LookAt::s_limitsRadians[17] = (float)(DAT_00c39170 * 57.29582595825195);
 }
 
 // From src/Animation/0x007F62F0_LookAt_EnsureConfigsLoaded.cpp

@@ -97,7 +97,6 @@ extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
-extern const double DAT_00AE7118;
 extern int DAT_00AF046C;
 extern unsigned int DAT_00C331BC;
 extern unsigned int DAT_00C1D264;
@@ -433,7 +432,7 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 {
     float scale = (float)g_graphics->field48;
-    float angle = (float)(scale * rotationSpeed * DAT_00AE7118);
+    float angle = (float)(scale * rotationSpeed * 0.0010000000474974513);
     Quaternion local20;
     Quaternion local10;
     Quaternion *quaternion = &creatureOrientation;

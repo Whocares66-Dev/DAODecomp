@@ -105,7 +105,6 @@ static __forceinline void SetState(unsigned char v)
 
 float g_preethamAirRefractiveIndex = 1.0003f;
 float g_preethamMolecularDensity = 2.545e+25f;
-extern float DAT_00AF7830;
 struct Color4
 {
     float x, y, z, w;
@@ -531,7 +530,7 @@ void Graphics::ISceneInstance::UpdateSky()
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
             ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex,
-                        g_preethamMolecularDensity, DAT_00AF7830);
+                        g_preethamMolecularDensity, 0.0035f);
         *atmosphere = (void *)sky;
     }
     else
@@ -548,7 +547,7 @@ void Graphics::ISceneInstance::UpdateSky()
         (volatile int &)fogSky->unk84 = 1;
         ((AtmosphereSky *)atmosphere)
             ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        DAT_00AF7830);
+                        0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -632,7 +631,7 @@ void Graphics::ISceneInstance::UpdateSky()
         }
         ((AtmosphereSky *)atmosphere)
             ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        DAT_00AF7830);
+                        0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();

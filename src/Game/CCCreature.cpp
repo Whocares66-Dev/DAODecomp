@@ -222,7 +222,6 @@ extern bool DAT_00AF1111;
 extern bool DAT_00AF1110;
 extern CClientOptions *g_ClientOptions;
 extern AppearanceCache g_appearanceCache; // 0x00C0CB78
-extern float DAT_00AE2E00;
 class ItemLocation;
 extern CRules *g_rules; // 0x00C1D090 (no header declares it)
 class CCItem;
@@ -5454,7 +5453,7 @@ bool CCCreature::OnDeathblowAttackEvent(void *event)
     if (animId != 0)
     {
         ResetRootMotion();
-        Play(animId, 1.0f, DAT_00AE2E00, 0);
+        Play(animId, 1.0f, (-1.0f), 0);
         return true;
     }
     return false;
@@ -5838,7 +5837,7 @@ void CCCreature::ResetPooledCreature()
             teamId = originalTeamId;
             area->AddObjectToTeam(this, originalTeamId);
         }
-        Play(1, 1.0f, DAT_00AE2E00, 1);
+        Play(1, 1.0f, (-1.0f), 1);
     }
 }
 
@@ -8861,7 +8860,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
 // FUNCTION: 0x006B7530
 void CCCreature::RebuildPhysicsAtPosition()
 {
-    CreatePhysicsController(DAT_00AE2E00, DAT_00AE2E00);
+    CreatePhysicsController((-1.0f), (-1.0f));
     Math::Vector4f p;
     p.x = position.x;
     p.y = position.y;
