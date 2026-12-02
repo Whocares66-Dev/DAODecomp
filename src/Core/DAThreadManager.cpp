@@ -1,37 +1,82 @@
+// The original translation unit of the object 0x00401130..0x00401BD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x00401000..0x00401BD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
-
 #include "ECBase/ECDynArray.h"
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Graphics.h"
 #include "Stub.h"
 
-int g_renderThreadId;
+extern int g_renderThreadId;
 
 extern int g_streamingThreadId;
 
-// From src/Core/0x00401000_Eclipse_DAThreadManager_DAThreadManager.cpp
-// FUNCTION: 0x00401000
-Eclipse::DAThreadManager::DAThreadManager()
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
+#include "Multithreading/TaskQueue.h"
+#undef Yield
+
+// These VC8 instantiations are called out of line by the executable.
+template <> std::vector<Multithreading::Thread *>::vector(unsigned int);
+
+template <> void std::vector<Multithreading::Thread *>::_Tidy() throw();
+
+template <> __declspec(noalias) void std::vector<Multithreading::Thread *>::push_back(Multithreading::Thread *const &);
+
+template <> std::vector<Multithreading::TaskQueue *>::vector(unsigned int);
+
+template <> void std::vector<Multithreading::TaskQueue *>::_Tidy() throw();
+
+template <>
+__declspec(noalias) void std::vector<Multithreading::TaskQueue *>::push_back(Multithreading::TaskQueue *const &);
+
+inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {
-    unk68 = 1;
 }
 
-// From src/Core/0x00401020_Eclipse_DAThreadManager_IsMultithreaded.cpp
-// FUNCTION: 0x00401020
-bool Eclipse::DAThreadManager::IsMultithreaded()
+__forceinline Multithreading::TaskQueueVector::~TaskQueueVector()
 {
-    return f;
 }
 
-// From src/Core/0x00401030_Eclipse_DAThreadManager_DAThreadManager.cpp
-// FUNCTION: 0x00401030
-Eclipse::DAThreadManager::~DAThreadManager()
+namespace Multithreading
 {
+void Yield();
+
+}
+
+template <> void std::deque<Multithreading::Task *>::push_back(Multithreading::Task *const &);
+
+template <>
+Multithreading::PriorityQueues::mapped_type &Multithreading::PriorityQueues::operator[](const unsigned int &);
+
+extern Multithreading::ThreadManager *g_threadManager;
+
+extern "C" char *__cdecl _strdup(const char *);
+
+struct ThreadNameInfo
+{
+    unsigned int dwType;
+    char *szName;
+    unsigned int dwThreadID;
+    unsigned int dwFlags;
+};
+
+void *__cdecl memset(void *, int, unsigned int);
+
+inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefault()
+{
+    if (size() > 0)
+        return ElementAt(0);
+    return ECBase::ECDynArray<TaskQueue *>::s_default;
 }
 
 // From src/Core/0x004017D0_Eclipse_DAThreadManager_Initialize.cpp
+
 namespace Eclipse
 {
 // FUNCTION: 0x004017D0

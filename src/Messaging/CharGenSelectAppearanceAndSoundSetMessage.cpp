@@ -105,11 +105,3 @@ void *CharGenSelectAppearanceAndSoundSetMessage::Create()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage();
 }
-
-// From
-// src/Messaging/0x007364A0_CharGenSelectAppearanceAndSoundSetMessage_Clone.cpp
-// FUNCTION: 0x007364A0
-void *CharGenSelectAppearanceAndSoundSetMessage::Clone()
-{
-    return new CharGenSelectAppearanceAndSoundSetMessage(*this);
-}

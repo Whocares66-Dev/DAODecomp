@@ -1,5 +1,7 @@
-#include "Renderer/EclipseUmbraScene.h"
+// The original translation unit of the object 0x00466820..0x00468250 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/IPartitionUmbraCommander.h"
@@ -25,31 +27,41 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include <d3d9.h>
 #include <intrin.h>
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
+
 typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 
 // These template members are called out of line in the executable.
 template <> std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
+
 template <>
 __declspec(noalias) void RenderableNodes::GetRange(Graphics::IRenderableNode ***first,
                                                    Graphics::IRenderableNode ***last);
+
 template <> bool std::vector<Graphics::IRenderableNode *>::empty() const;
+
 template <> RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
+
 template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int count);
+
 template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::ECDynArray(unsigned int count);
+
 template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
+
 template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
 
 extern Eclipse::IGraphics *g_graphics;
+
 extern const double DAT_00AE7D48;
+
 float g_cutoffFade;
 
 inline Math::CollisionObject::~CollisionObject()
 {
 }
+
 inline void *Math::CollisionObject::operator=(void *source)
 {
     const CollisionObject *src = static_cast<const CollisionObject *>(source);
@@ -73,6 +85,7 @@ inline void *Math::CollisionObject::operator=(void *source)
     m[15] = sm[15];
     return this;
 }
+
 inline void *Math::AABB::operator=(void *source)
 {
     const Math::AABB *s = static_cast<const Math::AABB *>(source);
@@ -82,6 +95,7 @@ inline void *Math::AABB::operator=(void *source)
     center.v = s->center.v;
     return this;
 }
+
 inline Math::Sphere::~Sphere()
 {
 }
@@ -89,11 +103,11 @@ inline Math::Sphere::~Sphere()
 namespace SpeedTree
 {
 void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
+
 }
 
 namespace Renderer
 {
-
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
@@ -388,7 +402,8 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
                 UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
                 if (binding != 0 && binding->enabled)
                 {
-                    binding->object->set(static_cast<Umbra::Object::Property>(8), !(node->flags & 1) && !(node->flags & 0x10));
+                    binding->object->set(static_cast<Umbra::Object::Property>(8),
+                                         !(node->flags & 1) && !(node->flags & 0x10));
                 }
             }
         }
@@ -457,6 +472,104 @@ EclipseUmbraScene::~EclipseUmbraScene()
     umbraCommander = 0;
 }
 
+} // namespace Renderer
+
+extern "C" unsigned long __stdcall GetTickCount();
+
+extern float g_emitterLodDistance0[];
+
+static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
+{
+    const Math::Vector4f &upper = bounds.max;
+    const Math::Vector4f &lower = bounds.min;
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&upper), reinterpret_cast<const Vector3 *>(&lower)))
+    {
+        object->set(7, false);
+        Math::Matrix4x4f matrix;
+        memset(&matrix, 0, sizeof(matrix));
+
+        static const volatile float minimumExtent = 0.001f;
+        double x = static_cast<float>(upper.x - lower.x);
+        double minimum;
+        if (x < static_cast<double>(0.001f))
+        {
+            minimum = minimumExtent;
+            matrix.m[0] = static_cast<float>(minimum);
+        }
+        else
+        {
+            matrix.m[0] = static_cast<float>(x);
+            minimum = minimumExtent;
+        }
+        double y = static_cast<float>(upper.y - lower.y);
+        if (y < static_cast<double>(0.001f))
+            matrix.m[5] = static_cast<float>(minimum);
+        else
+            matrix.m[5] = static_cast<float>(y);
+        double z = static_cast<float>(upper.z - lower.z);
+        matrix.m[10] = static_cast<float>(z < static_cast<double>(0.001f) ? minimum : z);
+        matrix.m[12] = lower.x;
+        matrix.m[13] = lower.y;
+        matrix.m[14] = lower.z;
+        matrix.m[15] = 1.0f;
+        object->setObjectToCellMatrix(matrix.m);
+    }
+}
+
+// FUNCTION: 0x00467380
+void Renderer::EclipseUmbraScene::UpdateEmitters()
+{
+    GraphicsStructures::ObjectNodeEmitter **begin;
+    GraphicsStructures::ObjectNodeEmitter **end;
+    unsigned long now = GetTickCount();
+    unsigned long elapsedTicks = now - unk70;
+    const unsigned long &ticks = elapsedTicks;
+    double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);
+    if (elapsed > static_cast<double>(0.1f))
+        elapsed = static_cast<double>(0.1f);
+    unk70 = now;
+    float fadeStep = static_cast<float>(elapsed);
+    emitters.GetRange(&begin, &end);
+    for (; begin < end; ++begin)
+    {
+        GraphicsStructures::ObjectNodeEmitter *node = *begin;
+        if (node->flags & 0x200)
+            continue;
+        UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+        Umbra::Object *object = binding->object;
+        if (!object)
+            continue;
+        node->UpdateDistanceFade(fadeStep);
+        Math::AABB *bounds;
+        if (node->b4ec && (bounds = &node->collision) != 0)
+        {
+            bool visible = true;
+            if (!object->test(7))
+            {
+                float distanceSquared = bounds->DistanceSquared(&viewPosition);
+                int lod = node->index;
+                float thresholdSquared = g_emitterLodDistance0[lod] * g_emitterLodDistance0[lod];
+                visible = distanceSquared < thresholdSquared;
+            }
+            if (visible)
+            {
+                node->FadeIn();
+                UpdateEmitterBounds(object, *bounds);
+            }
+            else
+            {
+                node->FadeOut();
+            }
+        }
+        else
+        {
+            object->set(7, true);
+        }
+    }
+}
+
+namespace Renderer
+{
 // FUNCTION: 0x004675D0
 void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
 {
@@ -844,98 +957,4 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         }
     }
 }
-
 } // namespace Renderer
-
-extern "C" unsigned long __stdcall GetTickCount();
-extern float g_emitterLodDistance0[];
-
-static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
-{
-    const Math::Vector4f &upper = bounds.max;
-    const Math::Vector4f &lower = bounds.min;
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&upper), reinterpret_cast<const Vector3 *>(&lower)))
-    {
-        object->set(7, false);
-        Math::Matrix4x4f matrix;
-        memset(&matrix, 0, sizeof(matrix));
-
-        static const volatile float minimumExtent = 0.001f;
-        double x = static_cast<float>(upper.x - lower.x);
-        double minimum;
-        if (x < static_cast<double>(0.001f))
-        {
-            minimum = minimumExtent;
-            matrix.m[0] = static_cast<float>(minimum);
-        }
-        else
-        {
-            matrix.m[0] = static_cast<float>(x);
-            minimum = minimumExtent;
-        }
-        double y = static_cast<float>(upper.y - lower.y);
-        if (y < static_cast<double>(0.001f))
-            matrix.m[5] = static_cast<float>(minimum);
-        else
-            matrix.m[5] = static_cast<float>(y);
-        double z = static_cast<float>(upper.z - lower.z);
-        matrix.m[10] = static_cast<float>(z < static_cast<double>(0.001f) ? minimum : z);
-        matrix.m[12] = lower.x;
-        matrix.m[13] = lower.y;
-        matrix.m[14] = lower.z;
-        matrix.m[15] = 1.0f;
-        object->setObjectToCellMatrix(matrix.m);
-    }
-}
-
-// FUNCTION: 0x00467380
-void Renderer::EclipseUmbraScene::UpdateEmitters()
-{
-    GraphicsStructures::ObjectNodeEmitter **begin;
-    GraphicsStructures::ObjectNodeEmitter **end;
-    unsigned long now = GetTickCount();
-    unsigned long elapsedTicks = now - unk70;
-    const unsigned long &ticks = elapsedTicks;
-    double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);
-    if (elapsed > static_cast<double>(0.1f))
-        elapsed = static_cast<double>(0.1f);
-    unk70 = now;
-    float fadeStep = static_cast<float>(elapsed);
-    emitters.GetRange(&begin, &end);
-    for (; begin < end; ++begin)
-    {
-        GraphicsStructures::ObjectNodeEmitter *node = *begin;
-        if (node->flags & 0x200)
-            continue;
-        UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
-        Umbra::Object *object = binding->object;
-        if (!object)
-            continue;
-        node->UpdateDistanceFade(fadeStep);
-        Math::AABB *bounds;
-        if (node->b4ec && (bounds = &node->collision) != 0)
-        {
-            bool visible = true;
-            if (!object->test(7))
-            {
-                float distanceSquared = bounds->DistanceSquared(&viewPosition);
-                int lod = node->index;
-                float thresholdSquared = g_emitterLodDistance0[lod] * g_emitterLodDistance0[lod];
-                visible = distanceSquared < thresholdSquared;
-            }
-            if (visible)
-            {
-                node->FadeIn();
-                UpdateEmitterBounds(object, *bounds);
-            }
-            else
-            {
-                node->FadeOut();
-            }
-        }
-        else
-        {
-            object->set(7, true);
-        }
-    }
-}

@@ -1,12 +1,5 @@
 #include "Endian.h"
 
-// From src/Core/0x004CB480_Endian_SwapVector4.cpp
-// FUNCTION: 0x004CB480
-void Endian::SwapVector4()
-{
-    SwapUInt32Array(this, 4);
-}
-
 // From src/Core/0x004D45E0_Endian_SwapVector3.cpp
 // FUNCTION: 0x004D45E0
 void Endian::SwapVector3()

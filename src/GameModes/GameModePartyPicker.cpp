@@ -1,8 +1,68 @@
+// The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GameModePartyPicker.h"
+#include "AnimBase.h"
+#include "CCCreature.h"
+#include "VfxManager.h"
+
+extern Vector3 g_partyPickerMouseOverTint;
+
+#include "CCVisualEffect.h"
+#include "SmartData/Attribute.h"
+#include "Stub.h"
+#include "VisualEffectParams.h"
+
+namespace
+{
+// the effect arguments PlaceEffect builds on the stack (row left unset; FreeBuffer_0xC frees the tint)
+class StagePlaceArgs : public VisualEffectParams
+{
+  public:
+    StagePlaceArgs()
+    {
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~StagePlaceArgs()
+    {
+        reinterpret_cast<Stub *>(this)->FreeBuffer_0xC();
+    }
+};
+
+} // namespace
+
+#include "SubmitPartyChangesMessage.h"
+#include "ECBase/ECString.h"
+#include "ExitPartyPickerMessage.h"
+#include "UnselectPartyMemberMessage.h"
+
+class MessageStream
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void ReadField(void *field);
+};
+
+#include "ClearPartyPickerMessage.h"
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
 #include "CCParty.h"
-#include "CCCreature.h"
 #include "GdaTables.h"
 #include "CCWayPoint.h"
 #include "CCModule.h"
@@ -20,7 +80,6 @@
 #include "MovementController.h"
 #include "TlkString.h"
 #include "LocString.h"
-#include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/Object.h"
 #include "CScriptEvent.h"
@@ -28,18 +87,13 @@
 #include "CCCreatureStats.h"
 #include "GUI/GUIFadeToBlackLoading.h"
 #include "LodManager.h"
-#include "VfxManager.h"
 #include "OnlineFeatures.h"
 #include "MessageRegistry.h"
-#include "ExitPartyPickerMessage.h"
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PanCameraLeftMessage.h"
 #include "PanCameraRightMessage.h"
-#include "SubmitPartyChangesMessage.h"
-#include "UnselectPartyMemberMessage.h"
-#include "ClearPartyPickerMessage.h"
 #include "SelectPartyMemberUnderCursorMessage.h"
 #include "Input.h"
 #include "World.h"
@@ -57,12 +111,15 @@
 #include <xmmintrin.h>
 
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
+
 Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};
+
 Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
+
 unsigned int PanCameraLeftMessage::GetType::s_guard;
+
 unsigned int PanCameraRightMessage::GetType::s_guard;
 
-extern Vector3 g_partyPickerMouseOverTint;
 extern LodManager g_lodManager;
 
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
@@ -83,6 +140,248 @@ static __forceinline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryAr
     if (index < entries.InlineSize())
         return entries.CheckedAt(index);
     return StageEntryArray::s_default;
+}
+
+#include "CResRef.h"
+#include "Math/Vector4f.h"
+#include "ModuleResourceManager.h"
+
+extern CClientExoApp *g_clientExoApp;
+
+// FUNCTION: 0x00765360
+GameModePartyPicker::StageEntry::StageEntry()
+{
+    creature = 0;
+    clone = 0;
+    state = 0;
+    isLeader = false;
+    removeAnimation = 1;
+    addAnimation = 1;
+    slot = -1;
+    stature = 1;
+    vfx = 0;
+    vfxHandle = -1;
+}
+
+// FUNCTION: 0x00765390
+GameModePartyPicker::StageEntry::StageEntry(unsigned int creatureId, CCCreature *stageClone, int entryState,
+                                            bool isHero, int key, int entryStature, int effectRow)
+{
+    creature = creatureId;
+    clone = stageClone;
+    state = entryState;
+    isLeader = isHero;
+    sortKey = key;
+    removeAnimation = 1;
+    addAnimation = 1;
+    slot = -1;
+    stature = entryStature;
+    vfx = effectRow;
+    vfxHandle = -1;
+}
+
+// FUNCTION: 0x007653E0
+GameModePartyPicker::StageEntry::~StageEntry()
+{
+    if (vfxHandle != -1)
+    {
+        VfxManager::Get()->Remove(vfxHandle, true);
+    }
+}
+
+// FUNCTION: 0x00765400
+void GameModePartyPicker::StageEntry::EndEffect(char immediate)
+{
+    unsigned int handle = vfxHandle;
+    if (handle != 0xffffffff)
+    {
+        if (state != 1 && state != 7)
+        {
+            VfxManager::Get()->Remove(handle, false);
+            vfxHandle = -1;
+            return;
+        }
+        VfxManager::Get()->StartHeldEffect(handle);
+        if (immediate != 0)
+        {
+            CCVisualEffect *fx = VfxManager::Get()->Find(vfxHandle);
+            if (fx != 0)
+            {
+                fx->AdvancePhase();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00765470
+void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
+{
+    AnimBase *animation = clone->GetAnimation();
+    if (animation != 0)
+    {
+        animation->SetTintColor(&color, false);
+        animation->SetColorAlpha(amount);
+    }
+}
+
+// From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
+// FUNCTION: 0x007654B0
+void *SubmitPartyChangesMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
+// FUNCTION: 0x007654F0
+void *ExitPartyPickerMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00765530_ExitPartyPickerMessage_InitType.cpp
+// FUNCTION: 0x00765530
+void ExitPartyPickerMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00765590_UnselectPartyMemberMessage_GetType.cpp
+// FUNCTION: 0x00765590
+void *UnselectPartyMemberMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x007655D0_UnselectPartyMemberMessage_InitType.cpp
+// FUNCTION: 0x007655D0
+void UnselectPartyMemberMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00765630_UnselectPartyMemberMessage_Read.cpp
+// FUNCTION: 0x00765630
+void UnselectPartyMemberMessage::Read(void *stream)
+{
+    ((MessageStream *)stream)->ReadField(&field4);
+}
+
+// From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
+// FUNCTION: 0x00765650
+void *ClearPartyPickerMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x007657C0
+bool __stdcall operator<(GameModePartyPicker::StageEntry a, GameModePartyPicker::StageEntry b)
+{
+    bool r = a.sortKey < b.sortKey;
+    return r;
+}
+
+// FUNCTION: 0x00765830
+void GameModePartyPicker::StageEntry::RefreshTint()
+{
+    static float s_unavailableTintAmount = 0.85f;
+    switch (state)
+    {
+    case 1:
+        SetTint(g_partyPickerMouseOverTint, 0.0f);
+        break;
+    case 3:
+        SetTint(g_partyPickerMouseOverTint, s_unavailableTintAmount);
+        break;
+    default:
+        SetTint(g_partyPickerMouseOverTint, 0.0f);
+        break;
+    }
+}
+
+// FUNCTION: 0x00765880
+void GameModePartyPicker::StageEntry::Update(float dt)
+{
+    clone->DispatchAnimationEvents(false);
+    clone->UpdateLookAt(dt);
+    clone->UpdateCoarseSelectionActor();
+    clone->UpdateMovement(dt);
+    if (clone->field_0xCF4 != 0)
+    {
+        clone->field_0xCF4 = 0;
+        EndEffect(0);
+    }
 }
 
 // FUNCTION: 0x007658E0
@@ -159,6 +458,52 @@ bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void *msg)
     return true;
 }
 
+// From src/Messaging/0x00765A30_ExitPartyPickerMessage_Clone.cpp
+// FUNCTION: 0x00765A30
+void *ExitPartyPickerMessage::Clone()
+{
+    return new ExitPartyPickerMessage(*this);
+}
+
+// From src/Messaging/0x00765AA0_ExitPartyPickerMessage_GetName.cpp
+// FUNCTION: 0x00765AA0
+void *ExitPartyPickerMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ExitPartyPickerMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00765B10_UnselectPartyMemberMessage_Clone.cpp
+// FUNCTION: 0x00765B10
+void *UnselectPartyMemberMessage::Clone()
+{
+    return new UnselectPartyMemberMessage(*this);
+}
+
+// From src/Messaging/0x00765B80_UnselectPartyMemberMessage_GetName.cpp
+// FUNCTION: 0x00765B80
+void *UnselectPartyMemberMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UnselectPartyMemberMessage");
+    return &s_name;
+}
+
+// From src/GUI/0x00765F90_GameModePartyPicker_StageEntry_PlaceEffect.cpp
+// FUNCTION: 0x00765F90
+void GameModePartyPicker::StageEntry::PlaceEffect()
+{
+    if (vfxHandle == -1)
+    {
+        if (vfx != 0)
+        {
+            StagePlaceArgs a;
+            a.f0 = vfx;
+            a.owner = clone->CGameObject_data.Get();
+            vfxHandle = VfxManager::Get()->Place(&a, -1, 1, 0, 0, 0);
+        }
+    }
+}
+
 // FUNCTION: 0x00766040
 void GameModePartyPicker::SelectEntry(StageEntry *entry)
 {
@@ -223,10 +568,12 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
 
 // From
 // src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
+
 namespace GUI
 {
 void CopyEquipmentToPaperCreature(GraphicsStructures::Object *source, GraphicsStructures::Object *previous,
                                   CCCreature *creature);
+
 }
 
 static __forceinline GraphicsStructures::Object *EquipmentFromAnimation(AnimBase *animation)
@@ -312,6 +659,7 @@ void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, PanCameraLeftMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00766600;
+
 template <> inline Handler_0x00766600::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const PanCameraLeftMessage &);
@@ -338,6 +686,7 @@ void GameModePartyPicker::RegisterHandler_PanCameraLeftMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, PanCameraRightMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00766680;
+
 template <> inline Handler_0x00766680::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const PanCameraRightMessage &);
@@ -357,6 +706,40 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage()
     ((MessageRegistry *)this)
         ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PanCameraRightMessage::s_classInfo,
                    (unsigned int)h);
+}
+
+// FUNCTION: 0x00766AB0
+void GameModePartyPicker::SetOpeningPoses()
+{
+    for (unsigned int i = 0; i < entries.size(); ++i)
+    {
+        StageEntry *entry = &GetStageEntry(entries, i);
+        entry->RefreshTint();
+        int transition;
+        void *treeName;
+        if (entry->state == 1 || entry->state == 7)
+        {
+            const unsigned int animation = entry->addAnimation;
+            transition = GdaTables::GetAnimTransitionTo(animation);
+            if (entry->addAnimation == 100)
+                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(100);
+            else
+                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
+            entry->PlaceEffect();
+            entry->EndEffect(1);
+        }
+        else
+        {
+            const unsigned int animation = entry->removeAnimation;
+            transition = GdaTables::GetAnimTransitionTo(animation);
+            treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
+        }
+        if (treeName)
+        {
+            entry->clone->GetAnimation()->SetBlendTreePriority(treeName, 0);
+        }
+        entry->clone->Play(transition == 0 ? 1 : transition, 1.0f, -1.0f, 1);
+    }
 }
 
 // FUNCTION: 0x00766C10
@@ -512,6 +895,7 @@ bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void *msg)
 }
 
 extern CRules *g_rules;
+
 ECBase::ECString g_partyPickerName(L"partypicker");
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -520,6 +904,7 @@ union PackedValue {
     __m128d doubles;
     __m128 floats;
 };
+
 static __forceinline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
 {
     PackedValue a, b;
@@ -767,6 +1152,7 @@ void GameModePartyPicker::ReadEntryRows()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SubmitPartyChangesMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00767AD0;
+
 template <> inline Handler_0x00767AD0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const SubmitPartyChangesMessage &);
@@ -798,6 +1184,7 @@ void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, UnselectPartyMemberMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00767B60;
+
 template <> inline Handler_0x00767B60::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const UnselectPartyMemberMessage &);
@@ -829,6 +1216,7 @@ void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ClearPartyPickerMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00767BF0;
+
 template <> inline Handler_0x00767BF0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const ClearPartyPickerMessage &);
@@ -860,6 +1248,7 @@ void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
                                                         &GameModePartyPicker::HandleMessage>
     Handler_0x00768C10;
+
 template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const SelectPartyMemberUnderCursorMessage &);
@@ -975,15 +1364,117 @@ int GameModePartyPicker::RegisterClass()
         GameModePartyPicker::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // This copy constructor assigns the vector base after default construction.
 template <>
+
 // FUNCTION: 0x0076AB70
 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
     const ECBase::ECDynArray<GameModePartyPicker::StageEntry> &other)
 {
     std::vector<GameModePartyPicker::StageEntry>::operator=(other);
+}
+
+// FUNCTION: 0x0076AE60
+ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
+{
+    return objects;
+}
+
+static __forceinline void CopyStageVector(Math::Vector4f &destination, const Math::Vector4f *source)
+{
+    destination.v = source->v;
+}
+
+// FUNCTION: 0x0076AE90
+void GameModePartyPicker::SortAndPlaceEntries()
+{
+    unsigned nextShort, nextTall, nextMedium;
+    nextShort = 0;
+    nextMedium = 0;
+    nextTall = 0;
+    unsigned i;
+    entries.Sort(PartyPickerEntryLess());
+
+    for (i = 0; i < entries.size(); ++i)
+    {
+        Math::Vector4f orientation;
+        Math::Vector4f position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        orientation.x = 0.0f;
+        orientation.y = 0.0f;
+        orientation.z = 0.0f;
+        ECBase::ECString name(L"");
+        if (g_clientExoApp)
+        {
+            unsigned id = entries.GetOrDefault(i)->creature;
+            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+            if (creature)
+                name = creature->tagText;
+        }
+
+        bool foundNamedMark = false;
+        for (unsigned j = 0; j < v114.size(); ++j)
+        {
+            CCWayPoint *mark = *v114.GetOrDefault(j);
+            ECBase::ECString markName(mark->tagText);
+            // GatherStageMarks collects names prefixed with "char_".
+            markName = markName.Right(markName.GetLength() - 5);
+            if (markName.EqualsNoCase(name))
+            {
+                CopyStageVector(position, &(*v114.GetOrDefault(j))->position);
+                CopyStageVector(orientation, &(*v114.GetOrDefault(j))->orientation);
+                foundNamedMark = true;
+                break;
+            }
+        }
+
+        if (!foundNamedMark)
+        {
+            switch (entries.GetOrDefault(i)->stature)
+            {
+            case 0: {
+                unsigned index = nextShort;
+                if (index < v0e4.size())
+                {
+                    CopyStageVector(position, &(*v0e4.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v0e4.GetOrDefault(index))->orientation);
+                    nextShort = index + 1;
+                }
+                break;
+            }
+            case 2: {
+                unsigned index = nextTall;
+                if (index < v104.size())
+                {
+                    CopyStageVector(position, &(*v104.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v104.GetOrDefault(index))->orientation);
+                    nextTall = index + 1;
+                }
+                break;
+            }
+            default: {
+                unsigned index = nextMedium;
+                if (index < v0f4.size())
+                {
+                    CopyStageVector(position, &(*v0f4.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v0f4.GetOrDefault(index))->orientation);
+                    nextMedium = index + 1;
+                }
+                break;
+            }
+            }
+        }
+
+        CCCreature *positionClone = entries.GetOrDefault(i)->clone;
+        positionClone->SetPosition(&position, false);
+        CCCreature *orientationClone = entries.GetOrDefault(i)->clone;
+        orientationClone->SetOrientation(&orientation.v);
+    }
 }
 
 // FUNCTION: 0x0076B8A0
@@ -1079,6 +1570,104 @@ void GameModePartyPicker::Leave(int arg)
         DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
     }
     GameMode::Leave(arg);
+}
+
+template <>
+inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(
+    unsigned int const &value) throw()
+    : InternalStorage<unsigned int>(value)
+{
+}
+
+static __forceinline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
+                                                const SmartData::Attribute<unsigned> &value)
+{
+    if (list.IndexOf(value) == -1)
+        list.push_back(value);
+}
+
+static __forceinline void LockPartyMember(
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned> >, SmartData::IndexedMemberLookup> &members,
+    unsigned id)
+{
+    AddUniqueLockedMember(*members.GetValueAddress(), SmartData::Attribute<unsigned>(id));
+}
+
+static __forceinline void SetSelectedPartyMember(
+    SmartData::Attribute<ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup> &members, int slot, unsigned id)
+{
+    (*members.GetValueAddress())[slot] = id;
+}
+
+// FUNCTION: 0x0076C170
+void GameModePartyPicker::BuildEntries()
+{
+    extern CRules *g_rules;
+    extern ECBase::ECString g_partyPickerName;
+
+    CCParty *party = g_clientExoApp->GetParty();
+    ECBase::ECString tableName = g_partyPickerName;
+    if (g_clientExoApp->GetModule())
+        tableName = g_clientExoApp->GetModule()->GetPartyPicker();
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTableByName(&tableName);
+    if (!table)
+        return;
+
+    int i = 0;
+    if (i < party->GetPartyPoolCount())
+    {
+        ECBase::ECDynArray<unsigned> &pool = *party->poolMembers.GetValueAddress();
+        do
+        {
+            unsigned id = pool[i];
+            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+            if (!creature->isSummonedCreature.Get())
+            {
+                creature->stats.Get()->RefreshCreatureAttributes();
+                int state = party->ForScript_GetFollowerState(id);
+                bool leader = party->leader.Get() == id;
+                int key = 0x7fffffff, stature = 1;
+                ECBase::ECString animation(L"");
+                int vfx = 0;
+                for (int row = 0; row < table->vf14(); ++row)
+                {
+                    ECBase::ECString tag;
+                    table->GetStringByRowIndex(row, 0x88578372, &tag);
+                    if (tag == creature->tagText)
+                    {
+                        table->GetIntByRowIndex(row, 0x66fbc936, &key);
+                        table->GetIntByRowIndex(row, 0xf495ce71, &stature);
+                        table->GetStringByRowIndex(row, 0x70f463fa, &animation);
+                        table->GetIntByRowIndex(row, 0x9512145e, &vfx);
+                        break;
+                    }
+                }
+                CCCreature *clone = CreateStageClone(creature);
+                clone->ApplyAnimationTree(1, &animation, false);
+                entries.push_back(StageEntry(id, clone, state, leader, key, stature, vfx));
+            }
+        } while (++i < party->GetPartyPoolCount());
+    }
+    for (unsigned index = 0; index < entries.size(); ++index)
+    {
+        StageEntry &entry = GetStageEntry(entries, index);
+        if (entry.state == 7 || entry.isLeader)
+        {
+            LockPartyMember(lockedPartyMembers, entry.creature);
+            lockedPartyMembers.NotifyObservers();
+        }
+        if (entry.state == 1 || entry.state == 7 || entry.isLeader)
+        {
+            if (chosenCount < 4)
+            {
+                entry.slot = chosenCount;
+                SetSelectedPartyMember(selectedPartyMember, chosenCount, entry.creature);
+                selectedPartyMember.NotifyObservers();
+            }
+            ++chosenCount;
+        }
+    }
 }
 
 // FUNCTION: 0x0076C6B0
@@ -1230,40 +1819,6 @@ void GameModePartyPicker::GatherStageMarks()
     SortStageMarks(v104, Pred());
 }
 
-// FUNCTION: 0x00766AB0
-void GameModePartyPicker::SetOpeningPoses()
-{
-    for (unsigned int i = 0; i < entries.size(); ++i)
-    {
-        StageEntry *entry = &GetStageEntry(entries, i);
-        entry->RefreshTint();
-        int transition;
-        void *treeName;
-        if (entry->state == 1 || entry->state == 7)
-        {
-            const unsigned int animation = entry->addAnimation;
-            transition = GdaTables::GetAnimTransitionTo(animation);
-            if (entry->addAnimation == 100)
-                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(100);
-            else
-                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
-            entry->PlaceEffect();
-            entry->EndEffect(1);
-        }
-        else
-        {
-            const unsigned int animation = entry->removeAnimation;
-            transition = GdaTables::GetAnimTransitionTo(animation);
-            treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
-        }
-        if (treeName)
-        {
-            entry->clone->GetAnimation()->SetBlendTreePriority(treeName, 0);
-        }
-        entry->clone->Play(transition == 0 ? 1 : transition, 1.0f, -1.0f, 1);
-    }
-}
-
 static __forceinline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
@@ -1299,196 +1854,4 @@ void GameModePartyPicker::Enter()
     phaseTimer = 0.0f;
     showing = true;
     leaving = false;
-}
-
-static __forceinline void CopyStageVector(Math::Vector4f &destination, const Math::Vector4f *source)
-{
-    destination.v = source->v;
-}
-
-// FUNCTION: 0x0076AE90
-void GameModePartyPicker::SortAndPlaceEntries()
-{
-    unsigned nextShort, nextTall, nextMedium;
-    nextShort = 0;
-    nextMedium = 0;
-    nextTall = 0;
-    unsigned i;
-    entries.Sort(PartyPickerEntryLess());
-
-    for (i = 0; i < entries.size(); ++i)
-    {
-        Math::Vector4f orientation;
-        Math::Vector4f position;
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        orientation.x = 0.0f;
-        orientation.y = 0.0f;
-        orientation.z = 0.0f;
-        ECBase::ECString name(L"");
-        if (g_clientExoApp)
-        {
-            unsigned id = entries.GetOrDefault(i)->creature;
-            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-            if (creature)
-                name = creature->tagText;
-        }
-
-        bool foundNamedMark = false;
-        for (unsigned j = 0; j < v114.size(); ++j)
-        {
-            CCWayPoint *mark = *v114.GetOrDefault(j);
-            ECBase::ECString markName(mark->tagText);
-            // GatherStageMarks collects names prefixed with "char_".
-            markName = markName.Right(markName.GetLength() - 5);
-            if (markName.EqualsNoCase(name))
-            {
-                CopyStageVector(position, &(*v114.GetOrDefault(j))->position);
-                CopyStageVector(orientation, &(*v114.GetOrDefault(j))->orientation);
-                foundNamedMark = true;
-                break;
-            }
-        }
-
-        if (!foundNamedMark)
-        {
-            switch (entries.GetOrDefault(i)->stature)
-            {
-            case 0: {
-                unsigned index = nextShort;
-                if (index < v0e4.size())
-                {
-                    CopyStageVector(position, &(*v0e4.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v0e4.GetOrDefault(index))->orientation);
-                    nextShort = index + 1;
-                }
-                break;
-            }
-            case 2: {
-                unsigned index = nextTall;
-                if (index < v104.size())
-                {
-                    CopyStageVector(position, &(*v104.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v104.GetOrDefault(index))->orientation);
-                    nextTall = index + 1;
-                }
-                break;
-            }
-            default: {
-                unsigned index = nextMedium;
-                if (index < v0f4.size())
-                {
-                    CopyStageVector(position, &(*v0f4.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v0f4.GetOrDefault(index))->orientation);
-                    nextMedium = index + 1;
-                }
-                break;
-            }
-            }
-        }
-
-        CCCreature *positionClone = entries.GetOrDefault(i)->clone;
-        positionClone->SetPosition(&position, false);
-        CCCreature *orientationClone = entries.GetOrDefault(i)->clone;
-        orientationClone->SetOrientation(&orientation.v);
-    }
-}
-
-template <>
-inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(
-    unsigned int const &value) throw()
-    : InternalStorage<unsigned int>(value)
-{
-}
-
-static __forceinline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
-                                                const SmartData::Attribute<unsigned> &value)
-{
-    if (list.IndexOf(value) == -1)
-        list.push_back(value);
-}
-
-static __forceinline void LockPartyMember(
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned> >, SmartData::IndexedMemberLookup> &members,
-    unsigned id)
-{
-    AddUniqueLockedMember(*members.GetValueAddress(), SmartData::Attribute<unsigned>(id));
-}
-
-static __forceinline void SetSelectedPartyMember(
-    SmartData::Attribute<ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup> &members, int slot, unsigned id)
-{
-    (*members.GetValueAddress())[slot] = id;
-}
-
-// FUNCTION: 0x0076C170
-void GameModePartyPicker::BuildEntries()
-{
-    extern CRules *g_rules;
-    extern ECBase::ECString g_partyPickerName;
-
-    CCParty *party = g_clientExoApp->GetParty();
-    ECBase::ECString tableName = g_partyPickerName;
-    if (g_clientExoApp->GetModule())
-        tableName = g_clientExoApp->GetModule()->GetPartyPicker();
-    GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTableByName(&tableName);
-    if (!table)
-        return;
-
-    int i = 0;
-    if (i < party->GetPartyPoolCount())
-    {
-        ECBase::ECDynArray<unsigned> &pool = *party->poolMembers.GetValueAddress();
-        do
-        {
-            unsigned id = pool[i];
-            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-            if (!creature->isSummonedCreature.Get())
-            {
-                creature->stats.Get()->RefreshCreatureAttributes();
-                int state = party->ForScript_GetFollowerState(id);
-                bool leader = party->leader.Get() == id;
-                int key = 0x7fffffff, stature = 1;
-                ECBase::ECString animation(L"");
-                int vfx = 0;
-                for (int row = 0; row < table->vf14(); ++row)
-                {
-                    ECBase::ECString tag;
-                    table->GetStringByRowIndex(row, 0x88578372, &tag);
-                    if (tag == creature->tagText)
-                    {
-                        table->GetIntByRowIndex(row, 0x66fbc936, &key);
-                        table->GetIntByRowIndex(row, 0xf495ce71, &stature);
-                        table->GetStringByRowIndex(row, 0x70f463fa, &animation);
-                        table->GetIntByRowIndex(row, 0x9512145e, &vfx);
-                        break;
-                    }
-                }
-                CCCreature *clone = CreateStageClone(creature);
-                clone->ApplyAnimationTree(1, &animation, false);
-                entries.push_back(StageEntry(id, clone, state, leader, key, stature, vfx));
-            }
-        } while (++i < party->GetPartyPoolCount());
-    }
-    for (unsigned index = 0; index < entries.size(); ++index)
-    {
-        StageEntry &entry = GetStageEntry(entries, index);
-        if (entry.state == 7 || entry.isLeader)
-        {
-            LockPartyMember(lockedPartyMembers, entry.creature);
-            lockedPartyMembers.NotifyObservers();
-        }
-        if (entry.state == 1 || entry.state == 7 || entry.isLeader)
-        {
-            if (chosenCount < 4)
-            {
-                entry.slot = chosenCount;
-                SetSelectedPartyMember(selectedPartyMember, chosenCount, entry.creature);
-                selectedPartyMember.NotifyObservers();
-            }
-            ++chosenCount;
-        }
-    }
 }

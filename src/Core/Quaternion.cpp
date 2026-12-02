@@ -1,3 +1,29 @@
+// The original translation unit of the object 0x004CB340..0x004CC0A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x004CB340..0x004CC0A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "Math/VectorUA4f.h"
+#include "Math/Vector4f.h"
+
+namespace
+{
+class StaticVectorUA4f : public Math::VectorUA4f
+{
+  public:
+    StaticVectorUA4f(const void *src) throw() : VectorUA4f(src)
+    {
+    }
+    ~StaticVectorUA4f() throw()
+    {
+    }
+};
+
+} // namespace
+
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
@@ -20,6 +46,66 @@ struct __declspec(align(16)) QuatCrossVec
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
+#include "Endian.h"
+#include "Angle.h"
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
+
+#include "Math/Vector3.h"
+#include <ostream>
+#include <dao_x87.h>
+
+template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
+
+template <> std::wostream &std::wostream::operator<<(float);
+
+extern const wchar_t DAT_00af0c94[];
+
+extern const wchar_t DAT_00af0ca0[];
+
+extern const wchar_t DAT_00af0ca4[];
+
+static __forceinline float Len2(Vector3 v)
+{
+    return v.y * v.y + v.x * v.x + v.z * v.z;
+}
+
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+{
+    out = a * b;
+}
+
+#include "Math/Float4.h"
+
+// From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
+// FUNCTION: 0x004CB340
+int __cdecl Math::VectorUA4f::Equals4(float *a, float *b)
+{
+    if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3])
+    {
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Core/0x004CB390_Math_VectorUA4f_NotEquals4.cpp
+// FUNCTION: 0x004CB390
+bool __cdecl Math::VectorUA4f::NotEquals4(float *a, float *b)
+{
+    return !(unsigned char)Equals4(a, b);
+}
+
+// From src/Core/0x004CB3B0_Math_VectorUA4f_Dot4.cpp
+// FUNCTION: 0x004CB3B0
+float __cdecl Math::VectorUA4f::Dot4(float *a, float *b)
+{
+    return a[1] * b[1] + *a * *b + a[2] * b[2] + a[3] * b[3];
+}
+
 namespace Math
 {
 // FUNCTION: 0x004CB3E0
@@ -39,6 +125,193 @@ float __cdecl FastSin(float x)
     return x * b;
 }
 
+} // namespace Math
+
+// From src/Core/0x004CB480_Endian_SwapVector4.cpp
+// FUNCTION: 0x004CB480
+void Endian::SwapVector4()
+{
+    SwapUInt32Array(this, 4);
+}
+
+// FUNCTION: 0x004CB490
+float __cdecl Math::ReciprocalNR(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
+    r = (float)((2.0 - r * x) * r);
+    return r;
+}
+
+namespace Math
+{
+int __cdecl IsWithinTolerance(float a, float b, float tol);
+
+float __cdecl SineEaseLookup(float t);
+
+float __cdecl FastSqrt(float x);
+
+} // namespace Math
+
+static __forceinline float Rsqrt(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    r = r * ((3.0 - r * r * x) * 0.5);
+    return r;
+}
+
+namespace Math
+{
+float __cdecl FastSqrtNoRefine(float x);
+
+}
+
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+#include "Math/SineFade.h"
+
+namespace Math
+{
+float __stdcall Lerp(float a, float b, float t);
+
+float __stdcall InverseLerp(float a, float b, float c);
+
+float __cdecl Clamp(float value, float maximum, float minimum);
+
+} // namespace Math
+
+#define MAXM(a, b) (((a) > (b)) ? (a) : (b))
+#define MINM(a, b) (((a) < (b)) ? (a) : (b))
+
+namespace Math
+{
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+
+float SphereVolume(float radius);
+
+float __cdecl BoxVolume(float *extents);
+
+float __cdecl SphereVolume(float radius);
+
+float __cdecl CapsuleVolume(float length, float radius);
+
+} // namespace Math
+
+// From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
+// FUNCTION: 0x004CB4D0
+void *Vector3::FromHomogeneous(void *v)
+{
+    float *p = (float *)v;
+    float inv;
+    if (p[3] != 0.0f)
+    {
+        inv = 1.0f / p[3];
+    }
+    else
+    {
+        inv = 1.0f;
+    }
+    x = inv * p[0];
+    y = p[1] * inv;
+    z = inv * p[2];
+    return this;
+}
+
+// From src/Core/0x004CB510_Math_Vector4f_Cross.cpp
+// FUNCTION: 0x004CB510
+Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, const Vector4f *b)
+{
+    Math::Vector4f la;
+    Math::Vector4f lb;
+    la.x = ((const float *)a)[0];
+    la.y = ((const float *)a)[1];
+    la.z = ((const float *)a)[2];
+    la.w = ((const float *)a)[3];
+    lb.x = ((const float *)b)[0];
+    lb.y = ((const float *)b)[1];
+    lb.z = ((const float *)b)[2];
+    lb.w = ((const float *)b)[3];
+    la.NormalizeW();
+    lb.NormalizeW();
+    __declspec(align(16)) Math::Vector4f t;
+    float inv = lb.w != 0.0f ? 1.0f / lb.w : 1.0f;
+    t.x = lb.x * inv;
+    t.y = *(volatile float *)&lb.y * inv;
+    t.z = lb.z * inv;
+    t.w = 0.0f;
+    inv = la.w != 0.0f ? 1.0f / la.w : 1.0f;
+    Math::Vector4f u;
+    u.x = la.x * inv;
+    u.y = la.y * inv;
+    u.z = la.z * inv;
+    float *o = (float *)out;
+    o[0] = t.z * u.y - t.y * u.z;
+    o[1] = t.x * u.z - t.z * u.x;
+    o[2] = t.y * u.x - t.x * u.y;
+    return out;
+}
+
+// FUNCTION: 0x004CB640
+Quaternion *Quaternion::Multiply(Quaternion *out, const Quaternion &a, const Quaternion &b)
+{
+    out->x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
+    out->y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
+    out->z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
+    out->w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+    return out;
+}
+
+// From src/Core/0x004CB6D0_Quaternion_RotateVector.cpp
+// FUNCTION: 0x004CB6D0
+Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v)
+{
+    float xx = q->x * q->x;
+    float yy = q->y * q->y;
+    float zz = q->z * q->z;
+    float yx = q->y * q->x;
+    float zx = q->z * q->x;
+    float wx = q->w * q->x;
+    float zy = q->z * q->y;
+    float wy = q->w * q->y;
+    float zw = q->z * q->w;
+    Vector3 r;
+    r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
+    r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
+    r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
+    *out = r;
+    return out;
+}
+
+// From src/Core/0x004CB800_Quaternion_RotateVector4.cpp
+// FUNCTION: 0x004CB800
+Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v)
+{
+    float xx = q->x * q->x;
+    float yy = q->y * q->y;
+    float zz = q->z * q->z;
+    float yx = q->y * q->x;
+    float zx = q->z * q->x;
+    float wx = q->w * q->x;
+    float zy = q->z * q->y;
+    float wy = q->w * q->y;
+    float zw = q->z * q->w;
+    Math::Float4 r;
+    r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
+    r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
+    r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
+    r.w = v->w;
+    *out = r;
+    return out;
+}
+
+namespace Math
+{
 // FUNCTION: 0x004CB930
 float __cdecl FastAtan2(float a, float b)
 {
@@ -80,6 +353,7 @@ float __cdecl FastAtan2(float a, float b)
     t = (float)(r * t);
     return (float)(t + off);
 }
+
 } // namespace Math
 
 static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
@@ -136,59 +410,6 @@ static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b,
         toWeight = -toWeight;
     }
     BlendRotations(out, a, b, fromWeight, toWeight);
-}
-
-// FUNCTION: 0x004CB640
-Quaternion *Quaternion::Multiply(Quaternion *out, const Quaternion &a, const Quaternion &b)
-{
-    out->x = a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y;
-    out->y = a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x;
-    out->z = a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w;
-    out->w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
-    return out;
-}
-
-// From src/Core/0x004CB6D0_Quaternion_RotateVector.cpp
-// FUNCTION: 0x004CB6D0
-Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v)
-{
-    float xx = q->x * q->x;
-    float yy = q->y * q->y;
-    float zz = q->z * q->z;
-    float yx = q->y * q->x;
-    float zx = q->z * q->x;
-    float wx = q->w * q->x;
-    float zy = q->z * q->y;
-    float wy = q->w * q->y;
-    float zw = q->z * q->w;
-    Vector3 r;
-    r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
-    r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
-    r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
-    *out = r;
-    return out;
-}
-
-// From src/Core/0x004CB800_Quaternion_RotateVector4.cpp
-// FUNCTION: 0x004CB800
-Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v)
-{
-    float xx = q->x * q->x;
-    float yy = q->y * q->y;
-    float zz = q->z * q->z;
-    float yx = q->y * q->x;
-    float zx = q->z * q->x;
-    float wx = q->w * q->x;
-    float zy = q->z * q->y;
-    float wy = q->w * q->y;
-    float zw = q->z * q->w;
-    Math::Float4 r;
-    r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
-    r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
-    r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
-    r.w = v->w;
-    *out = r;
-    return out;
 }
 
 // From src/Core/0x004CBC10_Quaternion_Slerp.cpp
@@ -318,240 +539,38 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     return out;
 }
 
-// From src/Core/0x004EDF80_Quaternion_FromTo.cpp
-// FUNCTION: 0x004EDF80
-Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
+// FUNCTION: 0x004CBFE0
+const Math::VectorUA4f *__cdecl Math::VectorUA4f::Zero()
 {
-    static __declspec(align(16)) Vector3 s_cross(0.0f, 0.0f, 0.0f);
-    static __declspec(align(16)) Vector3 s_from(0.0f, 0.0f, 0.0f);
-    static __declspec(align(16)) Vector3 s_to(0.0f, 0.0f, 0.0f);
-    __declspec(align(16)) Vector3 normalized;
-    *(__m128 *)&s_from = *(__m128 *)Vector3::NormalizedOrXAxis(&normalized, from);
-    *(__m128 *)&s_to = *(__m128 *)Vector3::NormalizedOrXAxis(&normalized, to);
-
-    const float fromX = s_from.x;
-    const float toX = s_to.x;
-    const float fromZ = s_from.z;
-    float dot = (fromX * toX + s_from.y * s_to.y) + fromZ * s_to.z;
-    const double epsilon = 1.0e-6f;
-    if (dot + epsilon < -1.0 || !(dot - epsilon <= -1.0))
-    {
-        float twiceOnePlusDot = (dot + 1.0) * 2.0;
-        QuatCrossVec cross;
-        float &estimate = normalized.x;
-        _mm_store_ss(&estimate, _mm_rsqrt_ss(_mm_load_ss(&twiceOnePlusDot)));
-        float scale = (3.0 - estimate * estimate * twiceOnePlusDot) * 0.5 * estimate;
-
-        cross.x = s_to.z * s_from.y - s_to.y * fromZ;
-        cross.y = fromZ * toX - fromX * s_to.z;
-        cross.z = s_to.y * fromX - s_from.y * toX;
-        *(__m128 *)&s_cross = *(__m128 *)&cross;
-
-        float &reciprocal = normalized.x;
-        _mm_store_ss(&reciprocal, _mm_rcp_ss(_mm_load_ss(&scale)));
-        QuatCrossVec &result = cross;
-        result.x = scale * s_cross.x;
-        result.y = scale * s_cross.y;
-        result.z = scale * s_cross.z;
-        reciprocal = reciprocal * (2.0 - reciprocal * scale);
-        result.w = reciprocal * 0.5;
-        return Quaternion(result.x, result.y, result.z, result.w);
-    }
-
-    if ((char)Vector3::Equals(from, Vector3::UnitY()))
-        return Quaternion(0.0f, 0.0f, 1.0f, 0.0f);
-    return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
+    static float s_zeroSource[4];
+    static StaticVectorUA4f s_vector(s_zeroSource);
+    return &s_vector;
 }
 
-// From src/Core/0x004EE200_Quaternion_FromYawPitchRoll.cpp
-// FUNCTION: 0x004EE200
-Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
+// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
+// FUNCTION: 0x004CC020
+const Math::VectorUA4f *__cdecl Math::VectorUA4f::UnitW()
 {
-    roll = roll * 0.017453279346227646;
-    yaw = yaw * 0.017453279346227646;
-    pitch = pitch * 0.017453279346227646;
-    const float *ay = (const float *)Vector3::UnitY();
-    const float *ax = (const float *)Vector3::UnitX();
-    const float *az = (const float *)(Vector3 *)&Vector3f::UnitZ();
-    Quaternion qY;
-    Quaternion qX;
-    Quaternion qZ;
-    Quaternion zx;
-    Quaternion result;
-    Quaternion::Multiply(&result, *Quaternion::Multiply(&zx, *qZ.FromAxisAngle(az, yaw), *qX.FromAxisAngle(ax, pitch)),
-                         *qY.FromAxisAngle(ay, roll));
-    return result;
+    static const float s_components[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    static StaticVectorUA4f s_vector(s_components);
+    return &s_vector;
 }
 
-// From src/Core/0x004EE310_Quaternion_Yaw.cpp
-// FUNCTION: 0x004EE310
-float Quaternion::Yaw(Quaternion *q)
+// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
+// FUNCTION: 0x004CC060
+Math::VectorUA4f::VectorUA4f(bool unitW)
 {
-    float t = (float)((q->x * q->y - q->w * q->z) * -2.0);
-    float a = (float)(1.0 - (q->x * q->x + q->z * q->z) * 2.0);
-    double r = atan2((double)t, (double)a);
-    return (float)((float)r * 57.29582595825195);
-}
-
-// From src/Core/0x004EE370_Quaternion_Pitch.cpp
-// FUNCTION: 0x004EE370
-float Quaternion::Pitch(Quaternion *q)
-{
-    static __declspec(align(16)) float s_yAxis[4];
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0)
+    float *p;
+    if (unitW)
     {
-        s_guard = s_guard | 1;
-        s_yAxis[0] = 0.0f;
-        s_yAxis[1] = 0.0f;
-        s_yAxis[2] = 0.0f;
+        p = (float *)UnitW();
     }
-    __declspec(align(16)) Quaternion axis;
-    float *p = (float *)q->GetYAxis((Vector3 *)&axis);
-    *(__m128 *)s_yAxis = *(__m128 *)p;
-    float y = s_yAxis[1];
-    float x = s_yAxis[0];
-    double z = s_yAxis[2];
-    float yy = y * y;
-    float xx = x * x;
-    float s = yy + xx;
-    float len = (float)sqrt((double)s);
-    double r = atan2(z, (double)len);
-    return (float)((float)r * 57.29582595825195);
-}
-
-// From src/Core/0x004EE420_Quaternion_Roll.cpp
-// FUNCTION: 0x004EE420
-float Quaternion::Roll(Quaternion q)
-{
+    else
     {
-        Quaternion product;
-        q = *Multiply(&product,
-                      *Quaternion().FromAxisAngle((float *)(Vector3 *)&Vector3f::UnitZ(), (float)(-Yaw(&q) * 0.017453279346227646)),
-                      q);
+        p = (float *)Zero();
     }
-    {
-        Quaternion product;
-        q = *Multiply(
-            &product,
-            *Quaternion().FromAxisAngle((float *)Vector3::UnitX(), (float)(-Pitch(&q) * 0.017453279346227646)), q);
-    }
-    float r = (float)atan2((double)-q.GetXAxis().z, (double)q.GetXAxis().x);
-    return (float)(r * 57.29582595825195);
-}
-
-// From src/Core/0x0052E6D0_Quaternion_FromYawPitchRoll.cpp
-// FUNCTION: 0x0052E6D0
-Quaternion *Quaternion::FromYawPitchRoll(Quaternion *__restrict out, float x, float y, float z)
-{
-    static unsigned s_guard2;
-    static float s_axisX2[3];
-    static float s_axisY2[3];
-    static float s_axisZ2[3];
-    if ((s_guard2 & 1) == 0)
-    {
-        s_axisX2[0] = 1.0f;
-        s_guard2 |= 1;
-        s_axisX2[1] = 0.0f;
-        s_axisX2[2] = 0.0f;
-    }
-    if ((s_guard2 & 2) == 0)
-    {
-        s_axisY2[0] = 0.0f;
-        s_axisY2[2] = 0.0f;
-        s_guard2 |= 2;
-        s_axisY2[1] = 1.0f;
-    }
-    if ((s_guard2 & 4) == 0)
-    {
-        s_axisZ2[0] = 0.0f;
-        s_axisZ2[1] = 0.0f;
-        s_guard2 |= 4;
-        s_axisZ2[2] = 1.0f;
-    }
-    out->FromAxisAngle(s_axisX2, x);
-    Quaternion qY;
-    qY.FromAxisAngle(s_axisY2, y);
-    Quaternion qZ;
-    qZ.FromAxisAngle(s_axisZ2, z);
-    Quaternion *result = out;
-    Quaternion product;
-    *result = *Quaternion::Multiply(&product, *result, qY);
-    *result = *Quaternion::Multiply(&product, *result, qZ);
-    return result;
-}
-
-// From src/Core/0x0057BB50_Quaternion_RotateTwoVectors.cpp
-// FUNCTION: 0x0057BB50
-void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector3 &out0, Vector3 &out1)
-{
-    float xx = x * x;
-    float yy = y * y;
-    float zz = z * z;
-    float yx = y * x;
-    float zx = z * x;
-    float wx = w * x;
-    float zy = z * y;
-    float wy = w * y;
-    float zw = z * w;
-    __declspec(align(16)) Vector3 a, b;
-    __declspec(align(16)) Vector3 r0(1.0 - (yy + zz) * 2.0, (yx - zw) * 2.0, (wy + zx) * 2.0);
-    __declspec(align(16)) Vector3 r1;
-    r1.SetX((zw + yx) * 2.0);
-    r1.y = 1.0 - (xx + zz) * 2.0;
-    r1.z = (zy - wx) * 2.0;
-    __declspec(align(16)) Vector3 r2((zx - wy) * 2.0, (wx + zy) * 2.0, 1.0 - (yy + xx) * 2.0);
-
-    a.x = in0.x;
-    a.SetYZ(in0.y, in0.z);
-    b.x = in1.x;
-    b.SetYZ(in1.y, in1.z);
-
-    out0.x = r0.y * a.y + r0.x * a.x + r0.z * a.z;
-    const double yProduct0 = static_cast<double>(a.y) * r1.y;
-    out0.y = yProduct0 + r1.x * a.x + r1.z * a.z;
-    out0.z = r2.y * a.y + r2.x * a.x + r2.z * a.z;
-    out1.x = r0.y * b.y + r0.x * b.x + r0.z * b.z;
-    const double yProduct1 = static_cast<double>(b.y) * r1.y;
-    out1.y = yProduct1 + r1.x * b.x + r1.z * b.z;
-    out1.z = r2.y * b.y + r2.x * b.x + r2.z * b.z;
-}
-
-// From src/Core/0x0068CB00_Quaternion_Normalize.cpp
-// FUNCTION: 0x0068CB00
-void Quaternion::Normalize()
-{
-    float *p = &x;
-    float fVar1 = 0.0f;
-    for (int i = 0; i < 4; ++i)
-    {
-        fVar1 += p[i] * p[i];
-    }
-    if (fVar1 < 1e-06f)
-    {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-        w = 1.0f;
-        return;
-    }
-    float inv;
-    _mm_store_ss(&inv, _mm_rsqrt_ss(_mm_load_ss(&fVar1)));
-    float scale = (float)((3.0 - inv * inv * fVar1) * 0.5 * inv);
-    x *= scale;
-    y = y * scale;
-    z = z * scale;
-    w = scale * w;
-}
-
-// From src/Core/0x00A38B80_Quaternion_Negate.cpp
-// FUNCTION: 0x00A38B80
-Quaternion Quaternion::Negate()
-{
-    Quaternion q;
-    q.x = -x;
-    q.y = -y;
-    q.z = -z;
-    q.w = -w;
-    return q;
+    x = p[0];
+    y = p[1];
+    z = p[2];
+    w = p[3];
 }

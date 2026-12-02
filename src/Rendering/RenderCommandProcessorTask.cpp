@@ -1,3 +1,7 @@
+// The original translation unit of the object 0x00A1ECB0..0x00A1FA00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Renderer/GraphicsCommandRing.h"
 #include "Renderer/RenderCommandProcessorTask.h"
 #include "D3DDriver/D3DPixelShader.h"
 
@@ -55,6 +59,19 @@ enum GraphicsCommandId
     CmdSaveToFile = 39,
     CmdSaveToFileOther = 40,
 };
+
+// From src/Rendering/0x00A1ECB0_Renderer_GraphicsCommandRing_SkipBytes.cpp
+// FUNCTION: 0x00A1ECB0
+void Renderer::GraphicsCommandRing::SkipBytes(unsigned int byteCount)
+{
+    unsigned int rem = byteCount & 3;
+    int pad = 0;
+    if (rem > 0)
+    {
+        pad = 4 - rem;
+    }
+    this->readCursor = (void *)((int)this->readCursor + pad + byteCount);
+}
 
 // FUNCTION: 0x00A1ECE0
 void Renderer::RenderCommandProcessorTask::DrainAndReset()

@@ -1,9 +1,105 @@
+// The original translation unit of the object 0x007293C0..0x0072A2C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "PopupData.h"
+#include "Graphics/IRenderableNode.h"
+#include "CCArea.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Stub.h"
+
+// From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
+// Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
+// tools/daocheck.py <this file>
+
+namespace GMemory
+{
+void __stdcall SetAllocator(void *allocator);
+
+void __stdcall SetDebugAllocator(void *allocator);
+
+void __stdcall SetSystemAllocator(void *allocator);
+
+} // namespace GMemory
+
+namespace GUI
+{
+extern int g_scaleformAllocator;
+
+extern int g_scaleformDebugAllocator;
+
+class PrintToConsoleMessage;
+
+class PrintToLogMessage;
+
+class PrintToLogWindowMessage;
+
+class RunConsoleCommandMessage;
+
+class RunClientScriptMessage;
+
+class RunScriptMessage;
+
+class SetCursorMessage;
+
+} // namespace GUI
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>(const ECBase::ECString &name);
+
+template <> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(const ECBase::ECString &name);
+
+// From src/GUI/0x007294F0_GUI_IntToStaticString.cpp
+// FUNCTION: 0x007294F0
+namespace GUI
+{
+void *__stdcall IntToStaticString(int unused, int value)
+{
+    static ECBase::ECString s_buffer;
+    ((ECBase::ECString *)&s_buffer)->IntToWide(value);
+    return &s_buffer;
+}
+} // namespace GUI
+
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "VfxManager.h"
+#include "CCVisualEffect.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
+#include "CRules.h"
+
+extern CRules *g_rules;
+
+namespace GUI
+{
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
+
+}
+
+static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
+{
+    return static_cast<GraphicsStructures::Object *>(
+        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
+}
+
+template <> void std::vector<CCVisualEffect *>::resize(unsigned int);
+
 #include "GUI/GUIStore.h"
 #include "SmartData/TokenManager.h"
-
 #include "Backpack.h"
 #include "CCParty.h"
-#include "CClientExoApp.h"
 #include "CloseStoreMessage.h"
 #include "FilteredGroupedItemView.h"
 #include "Inventory.h"
@@ -15,7 +111,6 @@
 #include "SetItemListFilterMessage.h"
 #include "Store.h"
 #include "StoreChangedMessage.h"
-
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
@@ -295,6 +390,7 @@ void GUI::GUIStore::RegisterMessageHandlers()
 // RegisterMessageHandlers.
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
+
 // FUNCTION: 0x0072A070
 int GUI::GUIStore::RegisterClass()
 {
@@ -305,6 +401,59 @@ int GUI::GUIStore::RegisterClass()
         GUIStore::RegisterMessageHandlers();
     }
 }
+
+#include "SmartData/TokenStringObserver.h"
+#include "Messages/Observer.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/TokenStringReplacer.h"
+#include "ECBase/ECDynArray.h"
+
+extern unsigned char DAT_00bf9b51;
+
+template <> void std::vector<void *>::push_back(void *const &);
+
+// Removing a pointer element does not throw. VC8 keeps only the base's unwind
+// state in the destructor.
+template <> void __declspec(nothrow) ECBase::ECDynArray<void *>::RemoveValue(void *const &);
+
+typedef std::vector<SmartData::IAttribute *> AttributePointers;
+
+template <> AttributePointers::vector(unsigned);
+
+template <> void AttributePointers::_Tidy() throw();
+
+typedef std::vector<SmartData::TokenPath> TokenPaths;
+
+template <> TokenPaths::vector(unsigned);
+
+template <> TokenPaths::~vector();
+
+template <> ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
+
+template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray();
+
+static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
+{
+    if (index < observers.size())
+    {
+        return &observers[index];
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0072A0C0
+SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &other)
+    : Messages::Observer(other), text(other.text)
+{
+    resolved = other.resolved;
+    dirty = other.dirty;
+    singlePath = other.singlePath;
+    finalAttribute = other.finalAttribute;
+    unk38 = other.unk38;
+    delay = other.delay;
+    elapsed = other.elapsed;
+}
+
 #pragma warning(pop)
 
 // FUNCTION: 0x0072A250

@@ -10,7 +10,6 @@
 template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
 template <> std::wostream &std::wostream::operator<<(float);
 
-
 static __forceinline float Len2(Vector3 v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
@@ -55,26 +54,6 @@ Vector3 Vector3::Normalized(const Vector3 &v)
 // Take the address of the inline accessor to emit its COMDAT.
 // FUNCTION: 0x00465770 Vector3::Zero
 extern __declspec(selectany) const Vector3 &(*const g_vector3ZeroEntry)() = &Vector3::Zero;
-
-// From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
-// FUNCTION: 0x004CB4D0
-void *Vector3::FromHomogeneous(void *v)
-{
-    float *p = (float *)v;
-    float inv;
-    if (p[3] != 0.0f)
-    {
-        inv = 1.0f / p[3];
-    }
-    else
-    {
-        inv = 1.0f;
-    }
-    x = inv * p[0];
-    y = p[1] * inv;
-    z = inv * p[2];
-    return this;
-}
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
@@ -284,84 +263,6 @@ float *Vector3::FromAngle(float *out, float angle)
     return out;
 }
 
-// FUNCTION: 0x004EDE20 Vector3::UnitY
-extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;
-
-// From src/Core/0x004EDE50_Vector3_NormalizedOrXAxis.cpp
-// FUNCTION: 0x004EDE50
-Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
-{
-    const Vector3 *v = (const Vector3 *)in;
-    Vector3 *o = (Vector3 *)out;
-    float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (len2 <= 1e-06f)
-    {
-        const Vector3 *u = UnitX();
-        o->x = u->x;
-        o->y = u->y;
-        o->z = u->z;
-    }
-    else
-    {
-        float r;
-        _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
-        float f = (3.0 - r * r * len2) * 0.5 * r;
-        float fy = f * v->y;
-        float fz;
-        Multiply(fz, v->z, f);
-        o->x = f * v->x;
-        o->y = fy;
-        o->z = fz;
-    }
-    return out;
-}
-
-// From src/Core/0x004EE570_Vector3_ToAngle.cpp
-// FUNCTION: 0x004EE570
-float Vector3::ToAngle(const Vector3 &v)
-{
-    float a = (float)atan2(-v.x, v.y);
-    return (float)(a * 57.29582595825195);
-}
-
-// From src/Core/0x004EE5A0_Vector3_Elevation.cpp
-// FUNCTION: 0x004EE5A0
-float __cdecl Vector3::Elevation(const Vector3 *v)
-{
-    float x = v->x;
-    float y = v->y;
-    double z = v->z;
-    float xx = x * x;
-    float yy = y * y;
-    float s = yy + xx;
-    float r = (float)sqrt((double)s);
-    float a = (float)atan2(z, (double)r);
-    return (float)(a * 57.29582595825195);
-}
-
-// From src/Core/0x0053DFA0_Vector3_RotateAboutAxis.cpp
-// FUNCTION: 0x0053DFA0
-Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis, float angle)
-{
-    float c;
-    float s;
-    DAO_SinCos(angle, &s, &c);
-    float t = 1.0f - c;
-    double xyt = (double)(axis->y * (t * axis->x));
-    double zs = (double)(axis->z * s);
-    double x = axis->x;
-    double xzt = (double)(axis->z * (t * axis->x));
-    double ys = (double)(axis->y * s);
-    Vector3 r;
-    r.x = ((x * x - 1.0f) * t + 1.0f) * v->x + (xyt - zs) * v->y + (ys + xzt) * v->z;
-    r.y = (xyt + zs) * v->x + ((axis->y * axis->y - 1.0f) * t + 1.0f) * v->y +
-          (axis->y * t * axis->z - axis->x * s) * v->z;
-    double zy = (axis->y * t * axis->z + axis->x * s) * v->y;
-    r.z = zy + (xzt - ys) * v->x + ((axis->z * axis->z - 1.0f) * t + 1.0f) * v->z;
-    *out = r;
-    return out;
-}
-
 // FUNCTION: 0x0057BDF0
 void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
 {
@@ -432,19 +333,6 @@ float Vector3::Length2D(float *v)
 {
     __declspec(align(16)) Vector3 t(v[0], v[1], 0.0f);
     return sqrtf(t.Dot(t));
-}
-
-// From src/Core/0x00764500_Vector3_NotEquals3.cpp
-// FUNCTION: 0x00764500
-bool Vector3::NotEquals3(void *other)
-{
-    Vector3 *o = (Vector3 *)other;
-    int eq;
-    if (x == o->x && y == o->y && z == o->z)
-        eq = 1;
-    else
-        eq = 0;
-    return !(unsigned char)eq;
 }
 
 // FUNCTION: 0x0076EA20

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007CA4F0..0x007CACE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ListItemLocation.h"
 #include <vector>
 #include "ListItemIteratorImpl.h" // verified class header (tools/adopt.py)
@@ -27,6 +30,8 @@ class FlagGuard
 
 template <> __declspec(noalias) void ECBase::ECDynArray<CCItem *>::RemoveValue(CCItem *const &);
 
+#include "ItemLocationKey.h"
+
 // FUNCTION: 0x007CA4F0
 void ListItemLocation::SetMaxInventorySize(int maxSize)
 {
@@ -40,10 +45,51 @@ void *ListItemLocation::CreateIterator()
     return new ListItemIteratorImpl(&items);
 }
 
+// From src/Game/0x007CA590_ListItemIteratorImpl_CurrentLocation.cpp
+// FUNCTION: 0x007CA590
+ItemLocationKey ListItemIteratorImpl::CurrentLocation()
+{
+    return ItemLocationKey(ItemLocationKeyHead(index, 0));
+}
+
 // FUNCTION: 0x007CA5C0
 bool ListItemLocation::SameKey(const ItemLocationKey &a, const ItemLocationKey &b) const
 {
     return a.index == b.index;
+}
+
+// FUNCTION: 0x007CA5E0
+ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
+{
+    int index = 0;
+    CCItem *other;
+    unsigned int group;
+    if (ItemLocation::GetItemCount() > 0)
+    {
+        do
+        {
+            other = (CCItem *)GetItemByIndex(index);
+            if (item->IsStackable())
+            {
+                if (static_cast<unsigned char>(item->CanStack(other)))
+                {
+                    return FindItemLocationOrInvalid(other);
+                }
+            }
+            else if (item->CanMergeWith(other))
+            {
+                ItemLocationKey k = FindItemLocationOrInvalid(other);
+                return ItemLocationKey(ItemLocationKeyHead(index, k.group), 0xff);
+            }
+            index++;
+        } while (index < ItemLocation::GetItemCount());
+        group = other != 0 ? FindItemLocationOrInvalid(other).group + 1 : 1;
+    }
+    else
+    {
+        group = 1;
+    }
+    return ItemLocationKey(ItemLocationKeyHead(ItemLocation::GetItemCount(), group), 0xff);
 }
 
 // FUNCTION: 0x007CA6C0
@@ -214,38 +260,4 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int li
 {
     ItemLocation::AddItemListToSchema((Gff4::Template *)tmpl, (Gff4::RootedFile *)listLabel, unused);
     ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
-}
-
-// FUNCTION: 0x007CA5E0
-ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
-{
-    int index = 0;
-    CCItem *other;
-    unsigned int group;
-    if (ItemLocation::GetItemCount() > 0)
-    {
-        do
-        {
-            other = (CCItem *)GetItemByIndex(index);
-            if (item->IsStackable())
-            {
-                if (static_cast<unsigned char>(item->CanStack(other)))
-                {
-                    return FindItemLocationOrInvalid(other);
-                }
-            }
-            else if (item->CanMergeWith(other))
-            {
-                ItemLocationKey k = FindItemLocationOrInvalid(other);
-                return ItemLocationKey(ItemLocationKeyHead(index, k.group), 0xff);
-            }
-            index++;
-        } while (index < ItemLocation::GetItemCount());
-        group = other != 0 ? FindItemLocationOrInvalid(other).group + 1 : 1;
-    }
-    else
-    {
-        group = 1;
-    }
-    return ItemLocationKey(ItemLocationKeyHead(ItemLocation::GetItemCount(), group), 0xff);
 }

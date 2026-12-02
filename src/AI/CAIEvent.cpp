@@ -1,11 +1,24 @@
+// The original translation unit of the object 0x0079BDA0..0x0079C330 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
-
 #define AddSaveField(t, id, type)                                                                                      \
     ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(                                  \
                static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id,   \
                                                                                                                  type)
+#include "Angle.h"
+#include <xmmintrin.h>
+#include <math.h>
+
+// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
 
 // From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0
@@ -199,4 +212,76 @@ void CAIEvent::RegisterSaveStructs(Gff4::RootedFile *registry)
 }
 
 unsigned int CAIEvent::s_saveTemplateBase;
+
 unsigned int CAIEvent::s_saveTemplateScript;
+
+namespace Math
+{
+int __cdecl IsWithinTolerance(float a, float b, float tol);
+
+}
+
+#include "dao_x87.h"
+
+namespace Math
+{
+float __cdecl SineEaseLookup(float t);
+
+float __cdecl FastSqrt(float x);
+
+} // namespace Math
+
+static __forceinline float Rsqrt(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    r = r * ((3.0 - r * r * x) * 0.5);
+    return r;
+}
+
+namespace Math
+{
+float __cdecl FastSqrtNoRefine(float x);
+
+}
+
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+#include "Math/SineFade.h"
+
+namespace Math
+{
+float __stdcall Lerp(float a, float b, float t);
+
+float __stdcall InverseLerp(float a, float b, float c);
+
+float __cdecl Clamp(float value, float maximum, float minimum);
+
+} // namespace Math
+
+#define MAXM(a, b) (((a) > (b)) ? (a) : (b))
+#define MINM(a, b) (((a) < (b)) ? (a) : (b))
+
+// FUNCTION: 0x0079C2D0
+float __cdecl Math::Clamp(float value, float maximum, float minimum)
+{
+    return MINM(MAXM(value, minimum), maximum);
+}
+
+namespace Math
+{
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+
+float SphereVolume(float radius);
+
+float __cdecl BoxVolume(float *extents);
+
+float __cdecl SphereVolume(float radius);
+
+float __cdecl CapsuleVolume(float length, float radius);
+} // namespace Math

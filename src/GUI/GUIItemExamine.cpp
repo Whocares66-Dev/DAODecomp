@@ -1,5 +1,7 @@
-#include "GUI/GUIItemExamine.h"
+// The original translation unit of the object 0x00720010..0x00720750 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GUI/GUIItemExamine.h"
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "MessageRegistry.h"
@@ -40,7 +42,6 @@ template <> inline ExamineHandler::MemberFunctionMessageHandler()
 
 namespace GUI
 {
-
 // FUNCTION: 0x00720010
 bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage &message)
 {
@@ -107,6 +108,7 @@ void GUIItemExamine::RegisterMessageHandlers()
 // RegisterClass leaves the return register unspecified.
 #pragma warning(push)
 #pragma warning(disable : 4716)
+
 // FUNCTION: 0x00720350
 int GUIItemExamine::RegisterClass()
 {
@@ -119,6 +121,7 @@ int GUIItemExamine::RegisterClass()
         GUIItemExamine::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // FUNCTION: 0x00720460
@@ -131,5 +134,4 @@ GUIItemExamine::GUIItemExamine()
     AddNamedMember(L"CheckRequirements", &attr0xF8);
     MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
 }
-
 } // namespace GUI

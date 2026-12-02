@@ -1,22 +1,230 @@
+// The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Pathfinding/AreaGridMap.h"
+
+typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
+
+template <> void ClipTree::_Erase(_Nodeptr);
+
+template <> ClipTree::iterator ClipTree::erase(iterator first, iterator last);
+
+template <> __declspec(noinline) ClipTree::_Nodeptr ClipTree::_Buynode()
+{
+    _Nodeptr node = this->_Alnod.allocate(1);
+    this->_Alptr.construct(&_Left(node), 0);
+    this->_Alptr.construct(&_Parent(node), 0);
+    this->_Alptr.construct(&_Right(node), 0);
+    _Color(node) = _Black;
+    _Isnil(node) = false;
+    return node;
+}
+
+template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
+{
+    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
+    if (_Isnil(_Ptr))
+    {
+        _SCL_SECURE_OUT_OF_RANGE;
+    }
+    else if (!_Isnil(_Right(_Ptr)))
+    {
+        _Ptr = _Min(_Right(_Ptr));
+    }
+    else
+    {
+        _Nodeptr parent;
+        while (!_Isnil(parent = _Parent(_Ptr)) && _Ptr == _Right(parent))
+            _Ptr = parent;
+        _Ptr = parent;
+    }
+}
+
 #include "Pathfinding/Grid.h"
 #include <intrin.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Math/Vector3.h"
 #include "Pathfinding/MapAbstraction.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern float DAT_00C4C0D0;
 
-float Pathfinding::Grid::s_defaultCellSize = 0.75f;
+#include <deque>
 
-// From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
-// FUNCTION: 0x00A455A0
-bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
+namespace Pathfinding
 {
-    unsigned char kind = CellKind(row, column);
-    return kind < 8;
+struct Block3
+{
+    int *first;
+    int *last;
+    int *end;
+    void Tidy()
+    {
+        if (first != 0)
+        {
+            ::operator delete(first);
+        }
+        first = 0;
+        last = 0;
+        end = 0;
+    }
+};
+
+struct BlockList
+{
+    int *first;
+    int *last;
+    unsigned size() const
+    {
+        return first == 0 ? 0 : (unsigned)(last - first);
+    }
+};
+
+} // namespace Pathfinding
+
+void __cdecl _invalid_parameter_noinfo();
+
+using namespace Pathfinding;
+
+namespace Pathfinding
+{
+struct Binding
+{
+    unsigned int a;
+    int b;
+    unsigned char c;
+    unsigned char pad[3];
+};
+
+struct BindingVec
+{
+    Binding *first;
+    Binding *last;
+    Binding *end;
+
+    unsigned int size() const
+    {
+        return first == 0 ? 0 : (unsigned int)(last - first);
+    }
+    bool empty() const
+    {
+        return size() == 0;
+    }
+    Binding &operator[](unsigned int i)
+    {
+        if (first == 0 || !(i < size()))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return first[i];
+    }
+    void pop_back()
+    {
+        if (first != 0 && size() != 0)
+        {
+            last = last - 1;
+        }
+    }
+};
+
+struct SuperPlace
+{
+    unsigned int block;
+    int entrance;
+    unsigned char place;
+    unsigned char pad[3];
+};
+
+struct SuperPlaceVec
+{
+    SuperPlace *first;
+    SuperPlace *last;
+    SuperPlace *end;
+
+    unsigned int size() const
+    {
+        return first == 0 ? 0 : (unsigned int)(last - first);
+    }
+    bool empty() const
+    {
+        return size() == 0;
+    }
+    SuperPlace &operator[](unsigned int i)
+    {
+        if (first == 0 || !(i < size()))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return first[i];
+    }
+    void pop_back()
+    {
+        if (first != 0 && size() != 0)
+        {
+            last = last - 1;
+        }
+    }
+};
+
+struct ListRef
+{
+    union {
+        unsigned int *ptr;
+        unsigned int count;
+    };
+    int index;
+    int pad[2];
+};
+
+} // namespace Pathfinding
+
+struct UintVec
+{
+    unsigned int *first;
+    unsigned int *last;
+    __forceinline unsigned int &operator[](unsigned int i)
+    {
+        if (!(i < (first == 0 ? 0u : (unsigned int)(last - first))))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return *(first + i);
+    }
+};
+
+__forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
+{
+    return first == 0 ? 0 : (unsigned int)(last - first);
+}
+
+__forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
+{
+    return first == 0 ? 0 : int(last - first);
+}
+
+__forceinline short addBlock(int block, int delta)
+{
+    return (short)(block + delta);
+}
+
+// FUNCTION: 0x00A48E30
+bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra)
+{
+    AreaGridKey out;
+    if (Find(areaId) == 0)
+    {
+        AreaGridEntry *node = new AreaGridEntry(bounds, true, extra);
+        node->unk4 = areaId;
+        node->unk8 = s0;
+        bounds.v1 = (unsigned int)node;
+        bounds.v0 = areaId;
+        FUN_00842950(&out, (int *)&bounds.v0);
+    }
+    return true;
 }
 
 // FUNCTION: 0x00A48F00
@@ -417,6 +625,23 @@ bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f 
     return false;
 }
 
+// From src/AI/0x00A49730_Pathfinding_MapAbstraction_Free.cpp
+// FUNCTION: 0x00A49730
+void Pathfinding::MapAbstraction::Free()
+{
+    ((Block3 *)&Storage(savedSuperPlaces).first)->Tidy();
+    ((Block3 *)&Storage(savedPlaces).first)->Tidy();
+    reinterpret_cast<FloodBits &>(floodVisited).bitCount = 0;
+    ((Block3 *)&Storage(reinterpret_cast<FloodBits &>(floodVisited).words).first)->Tidy();
+    ((Block3 *)&Storage(memory).first)->Tidy();
+    ((Block3 *)&Storage(blocks).first)->Tidy();
+}
+
+// From
+// src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
+#define SuperBlockCells() (blockSize + blockSize)
+#undef SuperBlockCells
+
 // From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
 // FUNCTION: 0x00A497C0
 void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
@@ -490,6 +715,7 @@ __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
         return hits.CheckedAt(i);
     return g_collisionOutputParameter;
 }
+
 __forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
     return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
@@ -602,5 +828,3 @@ bool Pathfinding::Grid::IsWalkableCell(int row, int column)
     unsigned char kind = CellKind(row, column);
     return kind < 9;
 }
-
-float Pathfinding::Grid::s_infinityClear;

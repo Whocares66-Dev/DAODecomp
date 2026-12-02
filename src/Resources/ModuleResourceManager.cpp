@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005FB800..0x005FE060 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ModuleResourceManager.h"
 #include "Resources.h"
 #include "LoadModuleResourcesTask.h"
@@ -47,20 +50,6 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-// FUNCTION: 0x005DB6E0
-ModuleResourceManager::ModuleResourceManager() : packageNames(0)
-{
-    currentTree = 0;
-    resourcesLoaded = false;
-    rulesLoaded = false;
-}
-
-// FUNCTION: 0x005DB760 ModuleResourceManager::~ModuleResourceManager
-void ModuleResourceManager_EmitDestructor(ModuleResourceManager *p)
-{
-    p->ModuleResourceManager::~ModuleResourceManager();
-}
-
 // FUNCTION: 0x005FB800
 void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                                                 ECBase::ECString &patchTexturesFolder)
@@ -104,6 +93,25 @@ bool ModuleResourceManager::SetCurrentTree(void *name)
         }
     }
     return false;
+}
+
+// From
+// src/Resources/0x005FBB10_LoadModuleResourcesTask_LoadModuleResourcesTask.cpp
+// FUNCTION: 0x005FBB10
+LoadModuleResourcesTask::LoadModuleResourcesTask(const ECBase::ECString &name) : Multithreading::Task(5)
+{
+    moduleName = name;
+}
+
+// Suppress the destructor's vftable store, retaining constructor emission
+// above.
+class __declspec(novtable) LoadModuleResourcesTask;
+
+// From
+// src/Resources/0x005FBB80_LoadModuleResourcesTask_LoadModuleResourcesTask.cpp
+// FUNCTION: 0x005FBB80
+LoadModuleResourcesTask::~LoadModuleResourcesTask()
+{
 }
 
 // FUNCTION: 0x005FBBD0
@@ -442,4 +450,14 @@ after:
         g_scaleformManager->LoadIconAtlases();
     }
     s_mutex.Unlock();
+}
+
+// From src/Resources/0x005FE010_LoadModuleResourcesTask_Execute.cpp
+// FUNCTION: 0x005FE010
+int LoadModuleResourcesTask::Execute(float dt)
+{
+    ModuleResourceManager *mgr = g_clientExoApp->moduleResourceManager;
+    mgr->LoadModuleResources(moduleName, 0, 0, 0);
+    delete this;
+    return 3;
 }

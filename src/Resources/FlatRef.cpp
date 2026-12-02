@@ -215,16 +215,6 @@ void Gff4::FlatRef::SetFloat4Field(void *field, const float *src)
     }
 }
 
-// From src/Resources/0x007B1910_Gff4_FlatRef_GetFieldRefById.cpp
-// FUNCTION: 0x007B1910
-void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
-{
-    int buf[4];
-    void *field = ((TemplateView *)GetTemplateView(buf))->FindFieldById(key);
-    GetFieldRef(out, field);
-    return out;
-}
-
 // From src/Resources/0x00A2A3F0_Gff4_FlatRef_Set.cpp
 // FUNCTION: 0x00A2A3F0
 void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)

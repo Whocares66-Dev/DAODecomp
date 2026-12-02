@@ -1,98 +1,140 @@
+// The original translation unit of the object 0x0069F5E0..0x0069F6A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "SoundEmitter.h"
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
 #include "Quaternion.h"
+#include "Graphics/ISceneInstance.h"
+#include "AnimBase.h"
+#include "AnimBaseVFX.h"
+#include "Animation/KeyedEntryList.h"
+#include "CAppearance.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "GraphicsStructures/Object.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IAnimatable.h"
+#include "ECBase/ECString.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GdaTables.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/ScopedLock.h"
+#include "Math/Float4.h"
+#include <windows.h>
+#include "ECBase/ECDynArray.h"
+#include "AnimBaseWield.h"
+#include "AnimBaseHead.h"
+#include "AnimBaseParts.h"
+#include "CRules.h"
+#include "ECResMan/ResMan.h"
+#include "LodManager.h"
+#include "Map.h"
+#include "Resources.h"
+#include "Gff4/StructReader.h"
+#include "FacialAnimation/IFaceAnimatable.h"
+#include "FacialAnimation/FacialAnimationPlayer.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "Physics/PhysicsObject.h"
+#include "dao_vc8_intrin.h"
+#include "Animation/AnimationManager.h"
+#include "Animation/AnimationTree.h"
+#include "Graphics/MaterialStateOverride.h"
+#include "AnimTbi.h"
+#include "TintBlock.h"
+#include "AnimBase/TreeClipCache.h"
+#include <new>
 
-// FUNCTION: 0x005B76B0
-void SoundEmitter::SetReverbPresetName(const ECBase::ECString &name)
+extern ECBase::ECString g_emptyString;
+
+extern char DAT_00adef14[];
+
+static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
 {
-    unsigned count = instances.size();
-    for (unsigned i = 0; i < count; ++i)
-        (*instances.GetOrDefault(i))->SetReverbPresetName(name);
-    reverbPreset = name;
+    Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
+    int r = (int)(node->GetClipLength((ECBase::ECString *)name, &tree) * 1000.0);
+    return r;
 }
 
-// FUNCTION: 0x005B7710
-void SoundEmitter::FlushTransformToInstances()
+static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
+                                            const ECBase::ECString &treeName)
 {
-    unsigned count = instances.size();
-    for (unsigned i = 0; i < count; ++i)
+    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
+}
+
+template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &value);
+
+template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+
+template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
+
+static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
+                                          ECBase::ECDynArray<Math::Float4> *values)
+{
+    static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
+        ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
+}
+
+extern CRules *g_rules;
+
+extern const unsigned int DAT_00AF046C;
+
+static __forceinline const Vector3 &GetZeroVector()
+{
+    __pragma(inline_depth(0)) const Vector3 &z = Vector3::Zero();
+    __pragma(inline_depth(255)) return z;
+}
+
+static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
+{
+    ECBase::ECString *begin = (ECBase::ECString *volatile &)names.RawFirstRef();
+    unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
+    if (i < count)
     {
-        SoundEventInstance *instance = *instances.GetOrDefault(i);
-        if (instance && dirty)
-        {
-            instance->Set3DPosition(&position);
-            instance->Set3DOrientation(&direction);
-            instance->Set3DVelocity(&velocity);
-        }
+        return *((ECBase::ECString *volatile &)names.RawFirstRef() + i);
     }
-    dirty = 0;
+    return ECBase::ECDynArray<ECBase::ECString>::s_default;
 }
 
-// FUNCTION: 0x005B8AA0
-SoundEmitter::SoundEmitter() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), velocity(0.0f, 0.0f, 0.0f)
+static __forceinline int ReadEventListOffset(unsigned int offset, char *data)
 {
-    registered = 0;
-    dirty = 1;
-    Math::Vector4f down(0.0f, -1.0f, 0.0f);
-    direction.v = down.v;
+    void *base = reinterpret_cast<void *>(offset);
+    int __based(base) *value = (int __based(base) *)(unsigned int)data;
+    return *value;
 }
 
-// FUNCTION: 0x005B9490
-SoundEmitter::~SoundEmitter()
+static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
 {
-    instances.Clear(true);
-    if (registered != 0)
+    Gff4::ListReader result;
+    int offset;
+    if (field && (offset = ReadEventListOffset(field->unk08, reader.dataPtr)) != -1)
     {
-        SoundEmitter *self = this;
-        SoundManager *mgr = SoundManager::Get();
-        mgr->emitters.RemoveValue(self);
+        result.elementType = static_cast<unsigned short>(field->typeWord);
+        result.imageAddress = reinterpret_cast<int>(reader.image);
+        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
+        result.imageSize = reader.imageSize;
     }
+    else
+    {
+        result.base = 0;
+        result.imageAddress = 0;
+        result.imageSize = 0;
+        result.elementType = static_cast<unsigned int>(-1);
+    }
+    return result;
 }
 
-// FUNCTION: 0x005B9520
-void SoundEmitter::AttachInstance(SoundEventInstance *instance)
+static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
 {
-    if (instance != 0)
-    {
-        SoundEventInstance *inst = instance;
-        if (instances.IndexOf(instance) == -1)
-        {
-            instances.push_back(instance);
-        }
-        inst->Set3DPosition(&position);
-        inst->Set3DOrientation(&direction);
-        inst->Set3DVelocity(&velocity);
-        SoundManager *mgr = SoundManager::Get();
-        if (mgr != 0 && registered == 0)
-        {
-            // the exe reuses the argument's slot for this emitter's address
-            SoundEmitter *&self = reinterpret_cast<SoundEmitter *&>(instance);
-            self = this;
-            ECBase::ECDynArray<SoundEmitter *> *emitters = &SoundManager::Get()->emitters;
-            if (emitters->IndexOf(self) == -1)
-            {
-                emitters->push_back(self);
-            }
-            registered = 1;
-        }
-    }
+    ECBase::ECString suffix(extension);
+    return name.EndsWithNoCase(suffix, 4);
 }
 
-// FUNCTION: 0x005B95C0
-void SoundEmitter::StopAllInstances()
-{
-    unsigned count = instances.size();
-    for (unsigned i = 0; i < count; ++i)
-    {
-        SoundEventInstance *instance = *instances.GetOrDefault(i);
-        if (instance)
-        {
-            instance->Stop(0);
-        }
-    }
-    dirty = 0;
-}
+#include "CommandParameterBlock.h"
 
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)
@@ -104,18 +146,87 @@ void SoundEmitter::SetPosition(const Math::Vector4f *pos)
     }
 }
 
-// FUNCTION: 0x007CD400
-void SoundEmitter::SetFromRotation(const Quaternion *quat)
+// From src/Animation/0x0069F620_AnimBase_SetWeightRequest.cpp
+// FUNCTION: 0x0069F620
+void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
 {
-    AxisVector3 up;
-    Math::Float4 r;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), quat, reinterpret_cast<const Vector3 *>(&up));
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&r)))
+    weightRequests.SetRequest(slot, mode, value, blend);
+}
+
+static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
+                                                unsigned int offset)
+{
+    TintBlock *first = vec->RawFirst();
+    if (first != 0)
     {
-        direction.v = *reinterpret_cast<const __m128 *>(&r);
-        dirty = 1;
+        unsigned int n = static_cast<unsigned int>(vec->RawLast() - first);
+        if (i < n)
+        {
+            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>((TintBlock *volatile &)vec->RawFirstRef()) +
+                                                 offset);
+        }
     }
+    return &ECBase::ECDynArray<TintBlock>::s_default;
+}
+
+static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
+{
+    unsigned int count = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
+    if (i >= count)
+    {
+        _invalid_parameter_noinfo();
+    }
+    return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirst()) + offset);
+}
+
+static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
+{
+    unsigned int n = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
+    if (i < n)
+    {
+        return OverrideChecked(vec, i, offset);
+    }
+    return &ECBase::ECDynArray<TintBlock>::s_default;
+}
+
+static __forceinline void StripAnbSuffix(ECBase::ECString &s)
+{
+    if (s.EndsWithNoCase(L".anb", 4))
+    {
+        s.resize(s.size() - 4);
+    }
+}
+
+static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<void *> &list,
+                                             unsigned int index, void *texture)
+{
+    void **p = reinterpret_cast<void **>(list.At(index));
+    static_cast<Graphics::MaterialObjectInstance *>(static_cast<Graphics::IRenderableNode *>(*p)->GetMaterialInstance())
+        ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
+}
+
+static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
+                                           float *value)
+{
+    mo->SetFloatParameter((void *)&name, value, false);
+}
+
+template <> void WStringMap<void *>::Map::_Mybase::const_iterator::_Inc();
+
+template <>
+WStringMap<void *>::Map::_Mybase::iterator WStringMap<void *>::Map::_Mybase::erase(
+    WStringMap<void *>::Map::_Mybase::iterator);
+
+template <>
+std::multimap<ECBase::ECString, void *>::_Mybase::iterator std::multimap<ECBase::ECString, void *>::_Mybase::erase(
+    std::multimap<ECBase::ECString, void *>::_Mybase::iterator,
+    std::multimap<ECBase::ECString, void *>::_Mybase::iterator);
+
+// FUNCTION: 0x0069F670
+CommandParameterBlock::CommandParameterBlock()
+{
+    unkC = 1.0f;
+    unk0 = 0;
+    unk4 = 0;
+    unk8 = 1;
 }

@@ -36,14 +36,6 @@ namespace D3DDriver
 void *GetScratchTexture(int w, int h, unsigned format, void *device);
 }
 
-// BindToStage and BindToStageIfValid compile the same for D3DTextureVolume
-// (D3DTextureVolume.cpp); the linker kept one copy of each for both tables.
-// FUNCTION: 0x00874A00
-void D3DDriver::D3DTextureCubeMap::BindToStage(int stage)
-{
-    stateCache->SetTexture(stage, GetBaseTexture(), false);
-}
-
 // FUNCTION: 0x00874A60
 void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
 {

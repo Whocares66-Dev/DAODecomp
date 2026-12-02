@@ -4,21 +4,6 @@
 Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
 unsigned int SetForwardingIdMessage::GetType::s_guard;
 
-// From
-// src/Messaging/0x00619270_SetForwardingIdMessage_SetForwardingIdMessage.cpp
-// FUNCTION: 0x00619270
-SetForwardingIdMessage::SetForwardingIdMessage() : Messages::Message()
-{
-}
-
-// From
-// src/Messaging/0x006192D0_SetForwardingIdMessage_SetForwardingIdMessage_constSetForwardingIdMessage.cpp
-// FUNCTION: 0x006192D0
-SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-}
-
 // From src/Messaging/0x00619A80_SetForwardingIdMessage_Create.cpp
 // FUNCTION: 0x00619A80
 void *SetForwardingIdMessage::Create()

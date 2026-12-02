@@ -45,13 +45,6 @@ void ValidateActionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007AC6E0_ValidateActionMessage_Create.cpp
-// FUNCTION: 0x007AC6E0
-void *ValidateActionMessage::Create()
-{
-    return new ValidateActionMessage();
-}
-
 // From src/Messaging/0x007ACBC0_ValidateActionMessage_Clone.cpp
 // FUNCTION: 0x007ACBC0
 void *ValidateActionMessage::Clone()

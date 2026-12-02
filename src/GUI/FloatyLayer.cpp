@@ -1,5 +1,7 @@
-#include "FloatyLayer.h"
+// The original translation unit of the object 0x0063BFA0..0x0063FE70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "FloatyLayer.h"
 #include "CCObject.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ICamera.h"
@@ -17,57 +19,94 @@
 namespace Math
 {
 float __stdcall Lerp(float a, float b, float t);
+
 float __stdcall InverseLerp(float a, float b, float c);
+
 } // namespace Math
 
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern GUI::ScaleformManager *g_scaleformManager;
+
 extern ECBase::ECString g_floatyLayerMovieName;
+
 extern CClientExoApp *g_clientExoApp;
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs(0);
+
 ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs(0);
+
 ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings(0);
+
 ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours(0);
+
 ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateStatsIDs(0);
+
 ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags(0);
+
 ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames(0);
+
 ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths(0);
+
 ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths(0);
+
 ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs(0);
+
 ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs(0);
+
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs(0);
 
 typedef Map<unsigned int, Floaty *> FloatyMap;
+
 typedef FloatyMap::Tree FloatyTree;
 
 // The executable calls these map operations out of line.
 template <> Floaty *&FloatyMap::FindValue(const unsigned int &);
+
 template <> FloatyTree::iterator FloatyTree::find(const key_type &);
+
 template <> FloatyTree::size_type FloatyTree::erase(const key_type &);
+
 template <> std::pair<FloatyTree::iterator, bool> FloatyTree::insert(const value_type &);
 
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {
     return size() == 0;
 }
+
 template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
 {
     return size() == 0;
 }
+
 template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
+
 template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
+
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
+
 template __declspec(noinline) void std::vector<const wchar_t *>::_Tidy();
+
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
 
@@ -75,6 +114,7 @@ static __forceinline float FloatyX(const Floaty *f)
 {
     return f->stagePositionAndDistance.x;
 }
+
 static __forceinline float FloatyY(const Floaty *f)
 {
     return f->stagePositionAndDistance.y;
@@ -84,6 +124,7 @@ template <class T> static __forceinline bool VecEmpty(const ECBase::ECDynArray<T
 {
     return v.size() == 0;
 }
+
 template <class T> static __forceinline const T *VecData(const ECBase::ECDynArray<T> &v)
 {
     if (!VecEmpty(v))
@@ -98,18 +139,21 @@ static __forceinline bool Done(const FloatyMap::Iterator &i)
 {
     return !i.valid;
 }
+
 static __forceinline const unsigned int &MKey(const FloatyMap &m, const FloatyMap::Iterator &i)
 {
     if (!Done(i))
         return i.it->first;
     return m.key;
 }
+
 static __forceinline Floaty *const &MValue(const FloatyMap &m, const FloatyMap::Iterator &i)
 {
     if (!Done(i))
         return i.it->second;
     return m.defaultValue;
 }
+
 static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
 {
     if (!Done(i))
@@ -120,18 +164,9 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
     }
 }
 
-// From src/GUI/0x00523880_FloatyLayer_Get.cpp
-// FUNCTION: 0x00523880
-FloatyLayer *FloatyLayer::Get()
-{
-    static FloatyLayer *s_instance;
-    if (s_instance == 0)
-    {
-        FloatyLayer *p = new FloatyLayer();
-        s_instance = p;
-    }
-    return s_instance;
-}
+#include "GUI/GUIFloatyLayer.h"
+#include "CCArea.h"
+#include "ECBase/ECDynArray.h"
 
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
@@ -303,6 +338,40 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
         }
         floaties.entries.erase(floatyId);
     }
+}
+
+// FUNCTION: 0x0063DD70
+void FloatyLayer::EraseAllWithValue(CCObject *owner)
+{
+    Map<unsigned int, Floaty *>::Iterator it;
+    floaties.Begin(it);
+    while (it.valid)
+    {
+        unsigned int id = floaties.Key(it);
+        Floaty *floaty = floaties.Value(it);
+        floaties.Next(it);
+        if (floaty && floaty->targetObject == owner)
+            RemoveFloaty(id);
+    }
+}
+
+// The original leaves EAX unspecified when the class is already registered.
+#pragma warning(push)
+#pragma warning(disable : 4715 4716)
+#pragma warning(pop)
+// From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
+#include <vector>
+
+static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
+{
+    static_cast<unsigned char volatile &>(enabled) = 1;
+    static_cast<unsigned char volatile &>(hidden) = 0;
+    return 0;
+}
+
+// FUNCTION: 0x0063E400
+FloatyLayer::FloatyLayer() : stageWidth(InitializeVisibility(pad_0014, hideAllFloaties)), stageHeight(0)
+{
 }
 
 // FUNCTION: 0x0063E4A0
@@ -669,24 +738,14 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
     }
 }
 
-// FUNCTION: 0x0063DD70
-void FloatyLayer::EraseAllWithValue(CCObject *owner)
-{
-    Map<unsigned int, Floaty *>::Iterator it;
-    floaties.Begin(it);
-    while (it.valid)
-    {
-        unsigned int id = floaties.Key(it);
-        Floaty *floaty = floaties.Value(it);
-        floaties.Next(it);
-        if (floaty && floaty->targetObject == owner)
-            RemoveFloaty(id);
-    }
-}
-
 GUI::FloatyPool<StatsFloaty> FloatyLayer::s_statsFloatyPool(12);
+
 GUI::FloatyPool<MessageFloaty> FloatyLayer::s_messageFloatyPool(12);
+
 GUI::FloatyPool<IconFloaty> FloatyLayer::s_iconFloatyPool(5);
+
 GUI::FloatyPool<ActionBarFloaty> FloatyLayer::s_actionBarFloatyPool(5);
+
 GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloatyPool(5);
+
 GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);

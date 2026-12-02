@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004B8AE0..0x004B93D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <stdlib.h>
 #include <windows.h>
 #include <new>
@@ -7,13 +10,14 @@
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
 
-ECPrivate::MemoryManager *g_memoryManager;
+extern ECPrivate::MemoryManager *g_memoryManager;
 
 extern int DAT_00BF4624;
 
 namespace ECMemory
 {
-bool s_poolFallbackEnabled = true;
+extern bool s_poolFallbackEnabled;
+
 }
 
 namespace
@@ -34,25 +38,40 @@ struct PoolTls
 };
 
 __declspec(thread) PoolTls g_poolTls;
+
 } // namespace
 
-// FUNCTION: 0x004136A0
-void *__cdecl ECMemory::ReallocateOrAllocate(void *ptr, unsigned int size)
+#include <stdio.h>
+#include <stdarg.h>
+#include <wchar.h>
+
+extern ECPrivate::MemoryManager *g_memoryManager;
+
+namespace ECMemory
 {
-    if (ptr == 0)
-    {
-        return ::operator new(size);
-    }
-    return Reallocate(ptr, size);
+extern bool s_poolFallbackEnabled;
+
 }
 
-// From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
-// FUNCTION: 0x004136D0
-void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
+namespace
 {
-    void *p = ECMemory::Allocate(size, poolId);
-    return p;
-}
+class PoolIdGuard
+{
+  public:
+    explicit PoolIdGuard(unsigned int id) : poolId(id)
+    {
+        ECMemory::PushPoolId(id);
+    }
+    ~PoolIdGuard()
+    {
+        ECMemory::PopPoolId(poolId);
+    }
+
+  private:
+    unsigned int poolId;
+};
+
+} // namespace
 
 // FUNCTION: 0x004B8AF0
 unsigned int __cdecl ECMemory::GetCurrentPoolId()
@@ -90,12 +109,62 @@ void __cdecl ECMemory::PopPoolId(unsigned int id) throw()
     }
 }
 
+// FUNCTION: 0x004B8B90
+ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolContaining(void *ptr)
+{
+    unsigned int i = 0;
+    do
+    {
+        if (poolSlots[i] != 0)
+        {
+            if (poolSlots[i]->ContainsAddress(ptr))
+            {
+                return poolSlots[i];
+            }
+        }
+        i = i + 1;
+    } while (i < 4);
+    return 0;
+}
+
 // FUNCTION: 0x004B8BE0
 void ECMemory::SetPoolFallback(bool enabled)
 {
     Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
     lock.Lock(-1);
     s_poolFallbackEnabled = enabled;
+}
+
+namespace ECPrivate
+{
+// FUNCTION: 0x004B8C60
+void LogPrintf(const wchar_t *fmt, ...)
+{
+    static FILE *s_file;
+    wchar_t buf[2048];
+    if (fmt != 0)
+    {
+        va_list args;
+        va_start(args, fmt);
+        size_t count = _vswprintf(buf, fmt, args);
+        if (s_file != 0 && count > 0)
+        {
+            fwrite(buf, 2, count, s_file);
+            fflush(s_file);
+            return;
+        }
+        OutputDebugStringW(buf);
+    }
+}
+
+} // namespace ECPrivate
+
+// From src/Core/0x004B8D00_ECPrivate_MemoryManager_MemoryManager.cpp
+// FUNCTION: 0x004B8D00
+ECPrivate::MemoryManager::MemoryManager() : mutex(true, 0)
+{
+    currentPoolIndex = 0;
+    DAT_00BF4624 = -1;
 }
 
 // FUNCTION: 0x004B8DA0
@@ -252,6 +321,141 @@ unsigned int __cdecl ECMemory::GetBlockSize(void *ptr)
     return size;
 }
 
+// FUNCTION: 0x004B9100
+ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
+{
+    unsigned int i = 0;
+    while (poolSlots[i] == 0 || poolSlots[i]->id != id)
+    {
+        i = i + 1;
+        if (i >= 4)
+        {
+            return 0;
+        }
+    }
+    return poolSlots[i];
+}
+
+// From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
+#include <string.h>
+#include "ECMemory/PoolScope.h"
+#include "ECPrivate/Block.h"
+
+namespace ECMemory
+{
+__forceinline PoolScope::~PoolScope()
+{
+    PopPoolId(poolId);
+}
+
+__forceinline int BeginPool(PoolScope &scope, const int &id)
+{
+    scope.poolId = id;
+    PushPoolId(scope.poolId);
+    return scope.poolId;
+}
+
+} // namespace ECMemory
+
+namespace
+{
+// Bytes ahead of the payload (size word, tags, free-list links) and the footer
+// after it.
+enum
+{
+    kBlockHeaderSize = 0x10,
+    kBlockFooterSize = 8
+};
+
+__forceinline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
+{
+    __int64 mask = (1 << block->shift) - 1;
+    return ((unsigned int)((char *)block + kBlockHeaderSize) + mask) & ~mask;
+}
+
+__forceinline void *PoolAlignAddress(void *p, unsigned int shift)
+{
+    __int64 mask = static_cast<int>((1 << shift) - 1);
+    unsigned int address = reinterpret_cast<unsigned int>(p);
+    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
+}
+
+__forceinline unsigned int AlignedDataAddress(ECPrivate::Block *block)
+{
+    return (unsigned int)PoolAlignAddress((char *)block + kBlockHeaderSize, block->shift);
+}
+
+__forceinline unsigned int AvailableSize(ECPrivate::Block *block)
+{
+    unsigned int aligned = AlignedDataAddress(block);
+    unsigned int end = (unsigned int)block + block->size - kBlockFooterSize;
+    return end - aligned;
+}
+
+__forceinline bool CanGrowPool(ECPrivate::Pool *pool, ECPrivate::Block *block, unsigned int remaining)
+{
+    bool canMerge = true;
+    while (remaining)
+    {
+        if (!canMerge || !(block = (ECPrivate::Block *)pool->GetNextBlock(block)))
+        {
+            break;
+        }
+        if (block->flags)
+        {
+            canMerge = false;
+        }
+        else
+        {
+            if (block->size > remaining)
+            {
+                return true;
+            }
+            remaining -= block->size;
+        }
+    }
+    if (remaining)
+    {
+        return false;
+    }
+    return true;
+}
+
+__forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *block, unsigned int needed,
+                                   unsigned int alignedSize)
+{
+    ECPrivate::Block *next = block;
+    while (needed && (next = (ECPrivate::Block *)pool->GetNextBlock(next)) != 0)
+    {
+        unsigned int size = next->size;
+        pool->RemoveFreeBlock(next);
+        ((ECPrivate::Block *)pool)->TryMerge(block, next);
+
+        if (size > needed)
+        {
+            unsigned int available = AvailableSize(block);
+            unsigned int minSize = pool->granule;
+            if (available >= minSize + alignedSize)
+            {
+                unsigned int aligned = AlignedDataAddress(block);
+                unsigned int overhead = aligned - (unsigned int)block;
+                unsigned int splitSize = overhead + alignedSize + kBlockFooterSize;
+                if (minSize > splitSize)
+                {
+                    splitSize = minSize;
+                }
+                void *rest = pool->SplitBlock(block, splitSize);
+                pool->AddFreeBlock(rest);
+            }
+            break;
+        }
+        needed -= size;
+    }
+}
+
+} // namespace
+
 // FUNCTION: 0x004B9140
 bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
 {
@@ -302,6 +506,39 @@ void __cdecl ECMemory::FreeSubPool(unsigned int id)
     }
 }
 
+// FUNCTION: 0x004B92C0
+void *__cdecl ECMemory::Allocate(unsigned int size, int alignShift)
+{
+    void *result = 0;
+    if (g_memoryManager == 0)
+    {
+        if (!ECMemory::EnsureInitialized())
+        {
+            return 0;
+        }
+    }
+    if (size == 0)
+    {
+        return 0;
+    }
+    unsigned int id = ECMemory::GetCurrentPoolId() & 0xffff;
+    ECPrivate::Pool *pool = g_memoryManager->FindPoolById(id);
+    if (pool != 0)
+    {
+        result = pool->Allocate(size, 0x7fffffff, 0x7fffffff, alignShift);
+        if (result == 0 && ECMemory::s_poolFallbackEnabled)
+        {
+            int fallbackPolicy = pool->allocationFallbackPolicy;
+            if (fallbackPolicy == 1 || fallbackPolicy == 0)
+            {
+                pool = g_memoryManager->FindPoolById(0);
+                result = pool->Allocate(size, 0x7fffffff, 0x7fffffff, alignShift);
+            }
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x004B9370
 void *__cdecl ECMemory::Reallocate(void *ptr, unsigned int size)
 {
@@ -323,12 +560,4 @@ void *__cdecl ECMemory::Reallocate(void *ptr, unsigned int size)
         result = pool->Reallocate(ptr, size);
     }
     return result;
-}
-
-// FUNCTION: 0x00A28600
-bool __cdecl ECMemory::AllocateSubPools(int a, int b, void *idA, void *idB, void *extra)
-{
-    *(int *)idA = -1;
-    *(int *)idB = -1;
-    return true;
 }

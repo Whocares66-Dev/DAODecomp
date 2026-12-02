@@ -4,14 +4,6 @@
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
-// From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
-// FUNCTION: 0x00402C30
-void *Input::DeviceStates::Get()
-{
-    static Input::DeviceStates s_instance;
-    return &s_instance;
-}
-
 // From src/Input/0x004145A0_Input_DeviceStates_GetRawInputDevice.cpp
 // FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
 ECInput::IRawInput *Input::DeviceStates::GetRawInputDevice()

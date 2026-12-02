@@ -4,13 +4,6 @@
 Messages::ClassInfo SetItemListFilterMessage::s_classInfo = {-1, 0};
 unsigned int SetItemListFilterMessage::GetType::s_guard;
 
-// From src/Messaging/0x00730850_SetItemListFilterMessage_Create.cpp
-// FUNCTION: 0x00730850
-void *SetItemListFilterMessage::Create()
-{
-    return new SetItemListFilterMessage();
-}
-
 // From src/Messaging/0x00730C30_SetItemListFilterMessage_GetType.cpp
 // FUNCTION: 0x00730C30
 void *SetItemListFilterMessage::GetType()

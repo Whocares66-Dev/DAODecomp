@@ -4,17 +4,6 @@
 #include "GraphicsStructures/Object.h"
 #include "Multithreading/ThreadManager.h"
 
-// FUNCTION: 0x007B16F0
-void GUI::GUIPaperdoll::CommandCreateMorph::Finish()
-{
-    if (busy != 0)
-    {
-        owner->done.Wait(0xffffffff);
-        Execute();
-        busy = 0;
-    }
-}
-
 // FUNCTION: 0x007B2A30
 GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
 {

@@ -15,15 +15,6 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
 
-// From
-// src/Rendering/0x0045E110_Renderer_FBVector4fResource_FBVector4fResource.cpp
-// FUNCTION: 0x0045E110
-Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) : FrameBufferResource(name, 4)
-{
-    int tmp[4];
-    ((Math::VectorUA4f *)vecRaw)->Math::VectorUA4f::VectorUA4f(*new (tmp) Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
-}
-
 // From src/Rendering/0x0045EE20_Renderer_FBVector4fResource_SetAttribute.cpp
 // FUNCTION: 0x0045EE20
 void Renderer::FBVector4fResource::SetAttribute(const wchar_t *name, const wchar_t *value)

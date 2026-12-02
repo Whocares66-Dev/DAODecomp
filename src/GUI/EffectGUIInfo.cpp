@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x006A4360..0x006A4440 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "EffectGUIInfo.h"
 #include "CGameEffect.h"
 
@@ -9,7 +12,10 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
     attributes->AddMember(key, member);
     attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
+
 } // namespace
+
+#include "CWalkHitInfo.h"
 
 // FUNCTION: 0x006A4360
 void EffectGUIInfo::SyncFromEffect(void *effect)
@@ -28,17 +34,10 @@ void EffectGUIInfo::SyncFromEffect(void *effect)
     a88.Set(e->ConsidersHostile());
 }
 
-// FUNCTION: 0x006A99F0
-EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
+// From src/Physics/0x006A43F0_CWalkHitInfo_CWalkHitInfo.cpp
+// FUNCTION: 0x006A43F0
+CWalkHitInfo::CWalkHitInfo()
 {
-    RegisterMember(this, L"AbilityID", &a58);
-    RegisterMember(this, L"RemainingPercent", &a68);
-    RegisterMember(this, L"RemainingTime", &a78);
-    RegisterMember(this, L"IsConsideredHostile", &a88);
-}
-
-// From src/GUI/0x006A9C60_EffectGUIInfo_EffectGUIInfo.cpp
-// FUNCTION: 0x006A9C60
-EffectGUIInfo::~EffectGUIInfo()
-{
+    unk40 = 0;
+    unk44 = 0;
 }

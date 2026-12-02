@@ -4,13 +4,6 @@
 Messages::ClassInfo GUI::GoToOnlineProfileMessage::s_classInfo = {-1, 0};
 unsigned int GUI::GoToOnlineProfileMessage::GetType::s_guard;
 
-// From src/GUI/0x006078A0_GUI_GoToOnlineProfileMessage_CreateDefault.cpp
-// FUNCTION: 0x006078A0
-GUI::GoToOnlineProfileMessage *GUI::GoToOnlineProfileMessage::Create()
-{
-    return new GoToOnlineProfileMessage();
-}
-
 // From src/GUI/0x00609AB0_GUI_GoToOnlineProfileMessage_GetType.cpp
 // FUNCTION: 0x00609AB0
 void *GUI::GoToOnlineProfileMessage::GetType()

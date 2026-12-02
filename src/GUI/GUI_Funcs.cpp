@@ -70,44 +70,6 @@ template <> void MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>(con
 namespace GUI
 {
 
-// FUNCTION: 0x00526430
-void RegisterMessageFactories()
-{
-    {
-        MessageFactoryRegistry::Get()->RegisterText<PrintToConsoleMessage>(L"PrintToConsoleMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<PrintToLogMessage>(L"PrintToLogMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<PrintToLogWindowMessage>(L"PrintToLogWindowMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<RunConsoleCommandMessage>(L"RunConsoleCommandMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<RunClientScriptMessage>(L"RunClientScriptMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<RunScriptMessage>(L"RunScriptMessage");
-    }
-    {
-        MessageFactoryRegistry::Get()->RegisterText<SetCursorMessage>(L"SetCursorMessage");
-    }
-}
-
-} // namespace GUI
-
-// From src/GUI/0x007294F0_GUI_IntToStaticString.cpp
-// FUNCTION: 0x007294F0
-namespace GUI
-{
-void *__stdcall IntToStaticString(int unused, int value)
-{
-    static ECBase::ECString s_buffer;
-    ((ECBase::ECString *)&s_buffer)->IntToWide(value);
-    return &s_buffer;
-}
 } // namespace GUI
 
 #include "GraphicsStructures/Object.h"

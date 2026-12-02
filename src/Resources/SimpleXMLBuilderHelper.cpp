@@ -1,10 +1,10 @@
+// The original translation unit of the object 0x00852030..0x008521D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 void __cdecl operator delete(void *) throw();
+
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
-
-namespace ECMemory
-{
-}
 
 extern int DAT_00af046c;
 
@@ -12,13 +12,18 @@ extern int DAT_00af0458;
 
 extern int DAT_00af0444;
 
-namespace ECFileAccess
-{
-}
-
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+}
+
+#include "XMLParser2/SimpleXMLBuilder.h"
+
+namespace XMLParser2
+{
+void __cdecl DestroyXMLParser(IXMLParser *parser); // 0x00851640
+
 }
 
 // From
@@ -32,6 +37,20 @@ XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
         ::operator delete(p);
         xmlFileBuffer = 0;
     }
+}
+
+// From src/Resources/0x00852060_XMLParser2_SimpleXMLBuilder_Parse.cpp
+// FUNCTION: 0x00852060
+bool XMLParser2::SimpleXMLBuilder::Parse()
+{
+    if (xmlParser != 0)
+    {
+        if (xmlParser->Parse())
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // From

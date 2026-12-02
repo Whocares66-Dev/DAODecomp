@@ -27,13 +27,6 @@ void InstallContentMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B2FC0_InstallContentMessage_Create.cpp
-// FUNCTION: 0x004B2FC0
-void *InstallContentMessage::Create()
-{
-    return new InstallContentMessage();
-}
-
 // From src/Messaging/0x004B36B0_InstallContentMessage_Clone.cpp
 // FUNCTION: 0x004B36B0
 void *InstallContentMessage::Clone()

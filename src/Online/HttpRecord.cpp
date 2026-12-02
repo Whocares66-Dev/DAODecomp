@@ -1,10 +1,5 @@
 #include "HttpManager.h"
 
-// FUNCTION: 0x00474130
-Online::HttpRecord::HttpRecord() : isPost(false), type(0)
-{
-}
-
 // FUNCTION: 0x004750A0
 Online::HttpRecord::~HttpRecord()
 {

@@ -58,17 +58,6 @@ static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassIn
 namespace GUI
 {
 
-// FUNCTION: 0x00733940
-GUILevelUp::~GUILevelUp()
-{
-}
-
-// FUNCTION: 0x00733AA0
-Messages::ClassInfo *GUILevelUp::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
 // FUNCTION: 0x00733CB0
 GUILevelUp::GUILevelUp(const GUILevelUp &src) : GUICharGenBase(src)
 {

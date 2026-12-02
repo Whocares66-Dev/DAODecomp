@@ -43,13 +43,6 @@ void SetBehaviourMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp
-// FUNCTION: 0x007AC5E0
-void *SetBehaviourMessage::Create()
-{
-    return new SetBehaviourMessage();
-}
-
 // From src/Messaging/0x007ACA00_SetBehaviourMessage_Clone.cpp
 // FUNCTION: 0x007ACA00
 void *SetBehaviourMessage::Clone()

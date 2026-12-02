@@ -8,13 +8,6 @@ int __cdecl atexit(void(__cdecl *func)(void));
 
 void __cdecl FUN_00ad7850();
 
-// From src/Messaging/0x00730730_PartyPlotItemsChangedMessage_Create.cpp
-// FUNCTION: 0x00730730
-void *PartyPlotItemsChangedMessage::Create()
-{
-    return new PartyPlotItemsChangedMessage();
-}
-
 // From src/Messaging/0x007309D0_PartyPlotItemsChangedMessage_GetType.cpp
 // FUNCTION: 0x007309D0
 void *PartyPlotItemsChangedMessage::GetType()

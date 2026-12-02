@@ -27,13 +27,6 @@ void OpenTechnicalHelpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3140_OpenTechnicalHelpMessage_Create.cpp
-// FUNCTION: 0x004B3140
-void *OpenTechnicalHelpMessage::Create()
-{
-    return new OpenTechnicalHelpMessage();
-}
-
 // From src/Messaging/0x004B34F0_OpenTechnicalHelpMessage_Clone.cpp
 // FUNCTION: 0x004B34F0
 void *OpenTechnicalHelpMessage::Clone()

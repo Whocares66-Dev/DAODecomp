@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005895D0..0x00589B20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
@@ -10,7 +13,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-
 // The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
 // in ECX. Keep the two spellings linked until that translation unit is moved.
 #pragma comment(linker,                                                                                                \
@@ -20,182 +22,55 @@
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
+
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
 template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
+
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
-ECBase::ECString g_morphNameAttribute(L"Name");
-ECBase::ECString g_morphBuilderMorExtension(L".mor");
+extern ECBase::ECString g_morphNameAttribute;
 
-// From
-// src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
-// FUNCTION: 0x00587BD0
-GraphicsStructures::MorphBuilderXML::MorphBuilderXML(void *owner) : morph(0), owner(owner), unk18(0)
+extern ECBase::ECString g_morphBuilderMorExtension;
+
+#include "GraphicsStructures/TransformBuilder.h"
+
+__forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
+    __declspec(align(16)) Math::Vector4f v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    *(__m128 *)out = *(__m128 *)&v;
 }
 
-// From
-// src/Rendering/0x00587C00_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
-// FUNCTION: 0x00587C00
-GraphicsStructures::MorphBuilderXML::~MorphBuilderXML()
-{
-    morph = 0;
-    unk18 = 0;
-}
+#include <ctype.h>
+#include "WideStringStream.h"
 
-// From
-// src/Rendering/0x00587C20_GraphicsStructures_MorphBuilderXML_TakeMorph.cpp
-// FUNCTION: 0x00587C20
-void *GraphicsStructures::MorphBuilderXML::TakeMorph()
-{
-    void *p = morph;
-    morph = 0;
-    unk18 = 0;
-    return p;
-}
+// out of line in the exe (0x004D29A0)
+template <> std::wistream &std::wistream::get(wchar_t &ch);
 
-// From
-// src/Rendering/0x005890F0_GraphicsStructures_MorphBuilderXML_StartChildElement.cpp
-// FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
-{
-    if (_wcsicmp(name, L"Morph") == 0)
-    {
-        if (unk18 == 0)
-        {
-            unk18 = 1;
-            ReadAttributes(attributeMap);
-            return this;
-        }
-    }
-    else if (_wcsicmp(name, L"Part") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"TintFile") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && unk18 == 1)
-    {
-        MorphNodeXMLBuilder *p = new MorphNodeXMLBuilder(owner);
-        if (p == 0)
-        {
-            unk18 = 3;
-            delete morph;
-            morph = 0;
-        }
-        else
-        {
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    return 0;
-}
+#include <stddef.h>
 
-// From
-// src/Rendering/0x005899A0_GraphicsStructures_MorphBuilderXML_EndChildElement.cpp
-// FUNCTION: 0x005899A0
-bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, void *child, bool *done)
+namespace
 {
-    if (_wcsicmp(name, L"Morph") == 0)
-    {
-        *done = false;
-        if (unk18 == 1)
-        {
-            unk18 = 2;
-            return true;
-        }
-    }
-    else
-    {
-        if (_wcsicmp(name, L"Part") == 0)
-        {
-            *done = true;
-            MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
-            if (c->morphName.empty() || !morph->partNames.Contains(c->morphName))
-            {
-                morph->partNames.push_back(c->morphName);
-            }
-            return true;
-        }
-        if (_wcsicmp(name, L"TintFile") == 0)
-        {
-            *done = true;
-            MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
-            morph->tintFileNames.push_back(c->morphName);
-            return true;
-        }
-        if (_wcsicmp(name, L"MeshHierarchy") == 0)
-        {
-            *done = true;
-            MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
-            if (c->flag64)
-            {
-                if (!(unsigned char)morph->nodes.map.count(c->morphName))
-                {
-                    MorphNodeMap *m = &morph->nodes.map;
-                    Morph::NodeInfo &n = m->operator[](c->morphName);
-                    Morph::NodeInfo *other = c->vf18();
-                    n = *other;
-                }
-            }
-            return true;
-        }
-    }
-    return false;
-}
+typedef GraphicsStructures::TransformBuilder StdLayoutClass0;
 
-// From src/Rendering/0x00589B20_GraphicsStructures_MorphBuilderXML_Load.cpp
-// FUNCTION: 0x00589B20
-bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
-{
-    const Resources *r = static_cast<const Resources *>(resourceHandle);
-    if (r->resource == 0)
-    {
-        return false;
-    }
-    int size = const_cast<Resources *>(r)->Size();
-    Gff4::ImageView src;
-    src.data = const_cast<Resources *>(r)->Data();
-    src.size = size;
-    return FUN_005895D0(&src);
-}
+typedef char StdOffset0_TransformBuilder_data[offsetof(StdLayoutClass0, TransformBuilder_data) == 0x10 ? 1 : -1];
 
-// From
-// src/Rendering/0x00589B70_GraphicsStructures_MorphBuilderXML_ReadAttributes.cpp
-// FUNCTION: 0x00589B70
-void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
-{
-    morph = new GraphicsStructures::Morph(owner);
-    if (morph == 0)
-    {
-        unk18 = 3;
-        return;
-    }
-    MorphPartXMLBuilder::AttributeMap *attrs = static_cast<MorphPartXMLBuilder::AttributeMap *>(attributeMap);
-    morph->name = (*attrs)[g_morphNameAttribute];
-    unsigned int pos = morph->name.find(g_morphBuilderMorExtension, 0);
-    if (pos != 0xffffffff)
-    {
-        morph->name = morph->name.Left(pos);
-    }
-}
+typedef char StdOffset0_flagA[offsetof(StdLayoutClass0, flagA) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_flagB[offsetof(StdLayoutClass0, flagB) == 0x21 ? 1 : -1];
+
+typedef char StdOffset0_pad_0022[offsetof(StdLayoutClass0, pad_0022) == 0x22 ? 1 : -1];
+
+typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
+
+typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
+
+} // namespace
 
 namespace GraphicsStructures
 {
@@ -338,4 +213,76 @@ bool MorphBuilderXML::FUN_005895D0(const void *source)
     }
     return ok;
 }
+
 } // namespace GraphicsStructures
+
+// From
+// src/Rendering/0x005899A0_GraphicsStructures_MorphBuilderXML_EndChildElement.cpp
+// FUNCTION: 0x005899A0
+bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, void *child, bool *done)
+{
+    if (_wcsicmp(name, L"Morph") == 0)
+    {
+        *done = false;
+        if (unk18 == 1)
+        {
+            unk18 = 2;
+            return true;
+        }
+    }
+    else
+    {
+        if (_wcsicmp(name, L"Part") == 0)
+        {
+            *done = true;
+            MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
+            if (c->morphName.empty() || !morph->partNames.Contains(c->morphName))
+            {
+                morph->partNames.push_back(c->morphName);
+            }
+            return true;
+        }
+        if (_wcsicmp(name, L"TintFile") == 0)
+        {
+            *done = true;
+            MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
+            morph->tintFileNames.push_back(c->morphName);
+            return true;
+        }
+        if (_wcsicmp(name, L"MeshHierarchy") == 0)
+        {
+            *done = true;
+            MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
+            if (c->flag64)
+            {
+                if (!(unsigned char)morph->nodes.map.count(c->morphName))
+                {
+                    MorphNodeMap *m = &morph->nodes.map;
+                    Morph::NodeInfo &n = m->operator[](c->morphName);
+                    Morph::NodeInfo *other = c->vf18();
+                    n = *other;
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// From
+// src/Rendering/0x00589AD0_GraphicsStructures_TransformBuilder_EndElement.cpp
+// FUNCTION: 0x00589AD0
+void GraphicsStructures::TransformBuilder::EndElement(const wchar_t *name)
+{
+    if (_wcsicmp(name, L"Translation") != 0)
+    {
+        if (_wcsicmp(name, L"Rotation") != 0)
+        {
+            if (_wcsicmp(name, L"Scale") != 0)
+            {
+                return;
+            }
+        }
+    }
+    ParseFloatList();
+}

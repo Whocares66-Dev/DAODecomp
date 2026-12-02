@@ -4,13 +4,6 @@
 Messages::ClassInfo GUI::ShowDialogBoxMessage::s_classInfo = {-1, 0};
 unsigned int GUI::ShowDialogBoxMessage::GetType::s_guard;
 
-// From src/GUI/0x00607960_GUI_ShowDialogBoxMessage_CreateDefault.cpp
-// FUNCTION: 0x00607960
-void *GUI::ShowDialogBoxMessage::Create()
-{
-    return new ShowDialogBoxMessage;
-}
-
 // From src/GUI/0x00609D10_GUI_ShowDialogBoxMessage_GetType.cpp
 // FUNCTION: 0x00609D10
 void *GUI::ShowDialogBoxMessage::GetType()

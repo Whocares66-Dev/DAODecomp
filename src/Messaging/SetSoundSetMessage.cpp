@@ -56,13 +56,6 @@ SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messag
 {
 }
 
-// From src/Messaging/0x00607D30_SetSoundSetMessage_Create.cpp
-// FUNCTION: 0x00607D30
-void *SetSoundSetMessage::Create()
-{
-    return new SetSoundSetMessage();
-}
-
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
 // FUNCTION: 0x0060ACA0
 void *SetSoundSetMessage::Clone()

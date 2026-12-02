@@ -4,13 +4,6 @@
 Messages::ClassInfo DeleteSelectedScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int DeleteSelectedScreenshotsMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620C70_DeleteSelectedScreenshotsMessage_Create.cpp
-// FUNCTION: 0x00620C70
-void *DeleteSelectedScreenshotsMessage::Create()
-{
-    return new DeleteSelectedScreenshotsMessage();
-}
-
 // From src/Messaging/0x00621680_DeleteSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621680
 void *DeleteSelectedScreenshotsMessage::GetType()

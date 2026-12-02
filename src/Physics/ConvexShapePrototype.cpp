@@ -15,21 +15,6 @@ class ConvexShapeData
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-// From
-// src/Physics/0x0081B720_Physics_ConvexShapePrototype_ConvexShapePrototype.cpp
-// FUNCTION: 0x0081B720
-Physics::ConvexShapePrototype::~ConvexShapePrototype()
-{
-    ::operator delete(field_0xF4);
-    void *q = field_0xF8;
-    ::operator delete(q);
-    if (field_0xFC)
-    {
-        void **vt = *(void ***)field_0xFC;
-        ((void(__thiscall *)(void *, int))vt[0])(field_0xFC, 1);
-    }
-}
-
 // From src/Physics/0x0081BC80_Physics_ConvexShapePrototype_Clone.cpp
 // FUNCTION: 0x0081BC80
 Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()

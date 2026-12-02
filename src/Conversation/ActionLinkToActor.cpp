@@ -1,8 +1,12 @@
+// The original translation unit of the object 0x007D9660..0x007D98D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "EC/Cutscene/Actor/ActionLinkToActor.h"
 
 namespace std
 {
 template <> void list<void *>::push_back(void *const &);
+
 }
 
 // Proven Actor fields used by this action; the shared owner is still partial.
@@ -17,16 +21,22 @@ struct ActorLinkFields
     Math::Vector4f clipTravelPosition;
     Quaternion clipTravelOrientation;
 };
+
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
+
 extern CRules *g_rules;
+
 #include "GraphicsStructures/CrustHookMap.h"
 
 typedef std::vector<void *> HookList;
+
 template <> HookList::const_iterator HookList::begin() const;
+
 template <> HookList::const_reference HookList::const_iterator::operator*() const;
+
 namespace EC
 {
 namespace Cutscene
@@ -46,6 +56,7 @@ class Actor::HookItem
     virtual void v24();
     virtual ECBase::ECString *GetName();
 };
+
 class Actor::ModelHandle
 {
   public:
@@ -114,192 +125,226 @@ class Actor::ModelHandle
     virtual void vfF4();
     virtual void vfF8(void *h);
 };
-// FUNCTION: 0x007D1150
-void Actor::ActionLinkToActor::Unlink()
+
+} // namespace Cutscene
+
+} // namespace EC
+
+#include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
+#include "Gff4/ImageView.h"
+#include "Math/VectorUA4f.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "WStringMap.h"
+#include "dao_vc8_intrin.h"
+#undef FindResource
+#pragma intrinsic(_ReadBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
+
+typedef EC::Cutscene::Actor::ActionFrameBufferEffect FrameAction;
+
+typedef FrameAction::Key Key;
+
+typedef FrameAction::ParameterValue ParameterValue;
+
+template __declspec(noinline) void std::vector<Key>::_Tidy();
+
+template __declspec(noinline) void std::vector<ParameterValue>::_Tidy();
+
+static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
-    Actor *target = (Actor *)actor->player->FindActorById(actorId);
-    if (target != 0)
+    _ReadWriteBarrier();
+    if (i < keys.InlineSize())
     {
-        ModelHandle *self = (ModelHandle *)actor->GetModelHandle();
-        ModelHandle *other = (ModelHandle *)target->GetModelHandle();
-        int r = 0;
-        if (other != 0 && other->vf4C() != 0)
-        {
-            if (*reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(&name) + 0x14) == 0)
-            {
-                r = other->vf4C()->vf68();
-            }
-            else
-            {
-                r = other->vf4C()->vf10((void *)&name);
-            }
-        }
-        if (self != 0 && r != 0)
-        {
-            self->vfF8((void *)r);
-        }
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyKey;
+}
+
+static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    _ReadWriteBarrier();
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        Key *found = (Key *)((char *)keys.RawFirst() + off);
+        _ReadWriteBarrier();
+        return found;
+    }
+    _ReadWriteBarrier();
+    return &FrameAction::s_emptyKey;
+}
+
+static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyKey;
+}
+
+static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
+    _ReadWriteBarrier();
+    if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
+        return &FrameAction::s_emptyParameter;
+    _ReadWriteBarrier();
+    return (ParameterValue *)((char *)parameters.RawFirst() + off);
+}
+
+static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
+    _ReadWriteBarrier();
+    if (j < parameters.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (ParameterValue *)((char *)parameters.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyParameter;
+}
+
+#include "EC/Cutscene/Actor/ActionSpeakLine.h"
+#include "Conversation.h"
+#include "CutscenePlayer.h"
+#include "Gff4/StructReader.h"
+#include "CCArea.h"
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "ECLog.h"
+#include "EclipseGame.h"
+#include "EngineServices.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "FacialAnimation/FacialAnimationPlayer.h"
+#include "GameModeController.h"
+#include "GameModeCutscene.h"
+#include "GameModeDialog.h"
+#include "Stub.h"
+
+namespace GUI
+{
+void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog *dialog);
+
+}
+
+static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
+{
+    if (controller->GetGameMode() == 5)
+    {
+        GameModeCutscene *cutscene = static_cast<GameModeCutscene *>(controller->modes[5]);
+        cutscene->ClearSubtitle(*line.GetText());
     }
 }
-// FUNCTION: 0x007D35F0
-void Actor::ActionLinkToActor::Reset()
+
+// Use the caller-provided return slot for Actor::GetPosition.
+static __forceinline Math::Vector4f *GetActorPosition(EC::Cutscene::Actor *actor, Math::Vector4f *out)
 {
-    Unlink();
+    typedef Math::Vector4f *(EC::Cutscene::Actor::*GetPositionOut)(Math::Vector4f *);
+    return (actor->*reinterpret_cast<GetPositionOut>(&EC::Cutscene::Actor::GetPosition))(out);
 }
-// FUNCTION: 0x007D3CF0
-void Actor::ActionLinkToActor::Update(float dt, float tLocal)
+
+namespace EC
 {
-    struct
-    {
-        ModelHandle *self;
-        Actor *target;
-    } models;
-    Actor *target = (Actor *)actor->player->FindActorById(actorId);
-    if (target == 0)
-        return;
-    if (*reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(&name) + 0x14) == 0 && field4C != -1)
-    {
-        if (flag49)
-        {
-            ModelHandle *m = (ModelHandle *)target->GetModelHandle();
-            if (m != 0)
-            {
-                GraphicsStructures::CrustHookMap *map = (GraphicsStructures::CrustHookMap *)m->vf6C();
-                if (map != 0)
-                {
-                    void **slot = map->FindSlot(field4C);
-                    if (*slot != 0)
-                    {
-                        const HookList *hooks = static_cast<const HookList *>(*slot);
-                        HookItem *h = static_cast<HookItem *>(*hooks->begin());
-                        name.operator=(*h->GetName());
-                    }
-                }
-            }
-        }
-        else
-        {
-            C2DASource *t = g_rules->gdaStore->FindTable(0x5b);
-            if (t != 0)
-                t->GetStringByRowId(field4C, 0x90028895, &name);
-        }
-    }
-    models.self = (ModelHandle *)actor->GetModelHandle();
-    ModelHandle *b = 0;
-    ModelHandle *c = 0;
-    ModelHandle *th = (ModelHandle *)target->GetModelHandle();
-    target = (Actor *)th;
-    if (th != 0 && th->vf4C() != 0)
-    {
-        b = th->vf4C();
-        if (*reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(&name) + 0x14) == 0)
-            c = (ModelHandle *)b->vf68();
-        else
-            c = (ModelHandle *)b->vf10(&name);
-    }
-    if (models.self != 0 && c != 0)
-    {
-        if (flag48)
-        {
-            struct
-            {
-                Quaternion rot;
-                Quaternion ori;
-            } rotations;
-            Quaternion conj;
-            Math::Vector4f pos;
-            {
-                Actor *a = actor;
-                __declspec(align(16)) Math::Vector4f d;
-                __declspec(align(16)) Math::Vector4f stagePos;
-                __m128 p0 = _mm_load_ps(a->GetStageLocalPosition(&stagePos.x));
-                __m128 p1 = _mm_load_ps(&reinterpret_cast<ActorLinkFields *>(a)->originPos.x);
-                _mm_store_ps(&d.x, _mm_sub_ps(p0, p1));
-                float *r = (float *)Quaternion::RotateVector(
-                    (Vector3 *)&rotations.rot, reinterpret_cast<ActorLinkFields *>(actor)->originOri.Conjugate(&conj),
-                    (Vector3 *)&d);
-                pos.x = r[0];
-                pos.y = r[1];
-                pos.z = r[2];
-                pos.w = 1.0f;
-            }
-            Quaternion::Multiply(&rotations.ori,
-                                 *reinterpret_cast<ActorLinkFields *>(actor)->originOri.Conjugate(&conj),
-                                 *(Quaternion *)actor->GetStageLocalOrientation(&rotations.rot.x));
-            models.self->vfF0(b, c, c->vf28(), &pos, &rotations.ori);
-            if (actor->player->state == 5)
-            {
-                b->vf0C();
-                Math::Vector4f p;
-                p.x = 0;
-                p.y = 0;
-                p.z = 0;
-                p.w = 1.0f;
-                Quaternion q;
-                q.x = 0;
-                q.y = 0;
-                q.z = 0;
-                q.w = 1.0f;
-                c->vf10(&p);
-                c->vf14(&q);
-                {
-                    Quaternion tmp3;
-                    actor->SetModelPlace((Math::Vector4f *)((Vector3 *)&tmp3)
-                                             ->FromHomogeneous(Math::Vector4f::AddHomogeneous(
-                                                 (Math::Vector4f *)&conj, &p,
-                                                 (Math::Vector4f *)Quaternion::RotateVector4(
-                                                     (Math::Float4 *)&rotations.rot, &q, (Math::Float4 *)&pos))),
-                                         1);
-                }
-                {
-                    Quaternion product;
-                    actor->SetOrientation(*Quaternion::Multiply(&product, q, rotations.ori), true);
-                }
-                reinterpret_cast<ActorLinkFields *>(actor)->flag120 = 1;
-                reinterpret_cast<ActorLinkFields *>(actor)->clipTravelPosition.NormalizedW(&p.x);
-                Actor *a = actor;
-                reinterpret_cast<ActorLinkFields *>(a)->clipTravelOrientation = q;
-            }
-        }
-        else
-        {
-            models.self->vfF0(b, c, c->vf28(), 0, 0);
-        }
-        if (tLocal >= stop - start)
-            models.self->vfF8(c);
-    }
-}
-// FUNCTION: 0x007D7210
-void Actor::ActionLinkToActor::CollectDependencies(void *actorList)
+namespace Cutscene
 {
-    void *found = actor->player->FindActorById(actorId);
-    if (found != 0)
-    {
-        static_cast<std::list<void *> *>(actorList)->push_back(found);
-    }
-}
 // FUNCTION: 0x007D9660
 Actor::ActionLinkToActor::~ActionLinkToActor()
 {
     Unlink();
 }
+
 } // namespace Cutscene
+
 } // namespace EC
-// FUNCTION: 0x007DB900
-EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gffStruct, Actor *actor)
-    : Action(gffStruct, actor)
+
+// FUNCTION: 0x007D96D0
+EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
 {
-    int buf[4];
-    Gff4::StructReader *reader = gffStruct;
-    actor = 0;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15fe);
-    actorId = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
-    actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15ff);
-    field4C = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
-    *(unsigned char *)&actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1604);
-    flag49 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
-    *(unsigned char *)&actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1605);
-    flag48 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
+    Renderer::FrameBufferEffect *e = effect;
+    g_screenFrameBufferEffects.effects.RemoveValue(e);
+    if (effect)
+    {
+        delete effect;
+    }
+}
+
+static __forceinline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
+{
+    const wchar_t *fallback = 0;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
+    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
+}
+
+static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
+{
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        unsigned offset = *reinterpret_cast<unsigned *>(fieldOffset + reader.dataPtr);
+        if (offset != ~0u)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            unsigned image = reinterpret_cast<unsigned>(reader.image);
+            unsigned base = reader.image->dataBase + image;
+            return Gff4::ListReader(base + offset, image, reader.imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
+}
+
+// From
+// src/Conversation/0x007D9760_EC_Cutscene_Actor_ActionSpeakLine_ActionSpeakLine.cpp
+// FUNCTION: 0x007D9760
+EC::Cutscene::Actor::ActionSpeakLine::~ActionSpeakLine()
+{
+    FacialAnimation::FacialAnimationPlayer *fap = actor->GetFacialAnimationPlayer();
+    if (fap != 0)
+    {
+        fap->StopAnimation(false, actor->player->playedThrough == false);
+        if (actor->player->skipped != false)
+        {
+            fap->CancelFadeOut();
+        }
+    }
+    if (voiceEvent != 0)
+    {
+        if (actor->player->skipped == false)
+        {
+            voiceEvent->PinProject(true);
+            voiceEvent = 0;
+        }
+        else
+        {
+            voiceEvent->FreeEvent();
+            SoundEventInstance *s = voiceEvent;
+            if (s != 0)
+            {
+                delete s;
+                voiceEvent = 0;
+            }
+        }
+    }
+    FacialAnimation::FacialAnimationManager *mgr = FacialAnimation::FacialAnimationManager::Get();
+    mgr->UnloadAnimSet(&facialAnimSetName);
+    if (actor->player->state == 3 && g_clientExoApp != 0)
+    {
+        GameModeController *gmc = g_clientExoApp->gameModeController;
+        ClearCutsceneSubtitle(gmc, text);
+    }
+    isSpeaking = 0;
+    playbackAttempted = 0;
+}
+
+static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
+                                                      Gff4::TemplateView &view)
+{
+    fallback = L"";
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
 }

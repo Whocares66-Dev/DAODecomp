@@ -43,13 +43,6 @@ void SavePresetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007AC560_SavePresetMessage_Create.cpp
-// FUNCTION: 0x007AC560
-void *SavePresetMessage::Create()
-{
-    return new SavePresetMessage();
-}
-
 // From src/Messaging/0x007AC920_SavePresetMessage_Clone.cpp
 // FUNCTION: 0x007AC920
 void *SavePresetMessage::Clone()

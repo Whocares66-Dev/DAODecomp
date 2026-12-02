@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0080D410..0x0080D5D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapTrailPoint.h"
 #include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
 #include "Gff4/StructReader.h" // verified class header (tools/adopt.py)

@@ -55,12 +55,6 @@ template <class T> static __forceinline T *VectorData(std::vector<T> &values)
     return 0;
 }
 
-// FUNCTION: 0x0052BF90
-bool GraphicsStructures::SpeedTreeLibrary::IsAcceptingTrees() const
-{
-    return acceptingTrees;
-}
-
 // FUNCTION: 0x0052ED90
 void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
 {
@@ -329,7 +323,6 @@ unsigned int SpeedTreeModel::GetVertexCount(int kind)
     return 0;
 }
 } // namespace GraphicsStructures
-
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
 static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)

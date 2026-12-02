@@ -1,3 +1,19 @@
+// The original translation unit of the object 0x0045E110..0x0045E820 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "VC8StringOperations.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+
+inline void *operator new(unsigned, int *p)
+{
+    return p;
+}
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
+
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -5,17 +21,16 @@
 namespace Renderer
 {
 void SetRenderTarget(void *view, unsigned int slot);
+
 }
 
-// From src/Rendering/0x0045D7E0_Renderer_FBIBindTarget_FBIBindTarget.cpp
-// FUNCTION: 0x0045D7E0
-::Renderer::FBIBindTarget::~FBIBindTarget()
+// From
+// src/Rendering/0x0045E110_Renderer_FBVector4fResource_FBVector4fResource.cpp
+// FUNCTION: 0x0045E110
+Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) : FrameBufferResource(name, 4)
 {
-    if (field18 != 0)
-    {
-        Graphics::GetSubmitDriver()->DestroyViewport((Graphics::IViewport *)field18);
-        field18 = 0;
-    }
+    int tmp[4];
+    ((Math::VectorUA4f *)vecRaw)->Math::VectorUA4f::VectorUA4f(*new (tmp) Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
@@ -56,6 +71,7 @@ void SetRenderTarget(void *view, unsigned int slot);
 // From src/Rendering/0x0045E410_Renderer_FBIBindTarget_Execute.cpp
 #define Slot1 GetW
 #define Slot2 GetH
+
 // FUNCTION: 0x0045E410
 void ::Renderer::FBIBindTarget::Execute()
 {
@@ -100,6 +116,7 @@ void ::Renderer::FBIBindTarget::Execute()
 #undef Slot1
 #undef Slot2
 #define field18 refreshField18
+
 // From src/Rendering/0x0045E650_Renderer_FBIBindTarget_Refresh.cpp
 // FUNCTION: 0x0045E650
 void ::Renderer::FBIBindTarget::Refresh()

@@ -1,9 +1,16 @@
+// The original translation unit of the object 0x006058C0..0x00605C40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Messages/DataStream.h"
 #include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
-unsigned int GUI::GoToQuestMessage::GetType::s_guard;
+#include "GUI/GoToCodexMessage.h"
+
+#include "GUI/GoToJournalPRCTabMessage.h"
+
+#include "GUI/GoToGuiWithFollowerMessage.h"
+#include "VC8StringOperations.h"
 
 // From src/GUI/0x006058C0_GUI_GoToQuestMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x006058C0
@@ -19,56 +26,42 @@ GUI::GoToQuestMessage::GoToQuestMessage(const GoToQuestMessage &other)
 {
 }
 
-// From src/GUI/0x00607520_GUI_GoToQuestMessage_CreateDefault.cpp
-// FUNCTION: 0x00607520
-void *GUI::GoToQuestMessage::Create()
+// From src/GUI/0x00605990_GUI_GoToCodexMessage_GoToCodexMessage.cpp
+// FUNCTION: 0x00605990
+GUI::GoToCodexMessage::GoToCodexMessage() : Messages::Message()
 {
-    return new GoToQuestMessage();
 }
 
-// From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
-// FUNCTION: 0x006090B0
-void *GUI::GoToQuestMessage::GetType()
+// From src/GUI/0x006059F0_GUI_GoToCodexMessage_GoToCodexMessage.cpp
+// FUNCTION: 0x006059F0
+GUI::GoToCodexMessage::GoToCodexMessage(const GoToCodexMessage &other) : Messages::Message(other), text(other.text)
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
 }
 
-// From src/GUI/0x006090E0_GUI_GoToQuestMessage_Clone.cpp
-// FUNCTION: 0x006090E0
-void *GUI::GoToQuestMessage::Clone()
+// From
+// src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
+// FUNCTION: 0x00605A60
+GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage()
 {
-    return new GoToQuestMessage(*this);
 }
 
-// From src/GUI/0x00609150_GUI_GoToQuestMessage_InitType.cpp
-// FUNCTION: 0x00609150
-void GUI::GoToQuestMessage::InitType()
+// From
+// src/GUI/0x00605AC0_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
+// FUNCTION: 0x00605AC0
+GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &other)
+    : Messages::Message(other), name(other.name)
 {
-    if ((GetTypeGuard::s_guard & 1) == 0)
-    {
-        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
 }
 
-// From src/GUI/0x00609170_GUI_GoToQuestMessage_Read.cpp
-// FUNCTION: 0x00609170
-void GUI::GoToQuestMessage::Read(void *ar)
+// FUNCTION: 0x00605B30
+GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->text);
-    ((Messages::DataStream *)ar)->ReadBool(&this->flag);
+    unk20 = 0;
 }
 
-// From src/GUI/0x006091A0_GUI_GoToQuestMessage_GetName.cpp
-// FUNCTION: 0x006091A0
-void *GUI::GoToQuestMessage::GetName()
+// FUNCTION: 0x00605B90
+GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other)
+    : Messages::Message(other), name(other.name)
 {
-    static ECBase::ECString s_name(L"GoToQuestMessage");
-    return &s_name;
+    unk20 = other.unk20;
 }

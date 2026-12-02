@@ -22,14 +22,3 @@ void GUI::DragonAgeGUISystem::PopFullScreen()
         fullScreens.pop_back();
     }
 }
-
-// From src/GUI/0x007169D0_GUI_GUIBookback_OnShow.cpp
-// FUNCTION: 0x007169D0
-void GUI::GUIBookback::OnShow()
-{
-    if (!shown)
-    {
-        GUIScene::OnShow();
-        attr0C0.Set(false);
-    }
-}

@@ -23,7 +23,8 @@ DependencyEntry &stdext::hash_map<const wchar_t *, DependencyEntry, ECBase::ECHa
 template <> void std::vector<Resources>::push_back(const Resources &value);
 
 typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
-template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(const wchar_t *const &key);
+template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
+    const wchar_t *const &key);
 
 static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
 {
@@ -77,44 +78,4 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
     if (result.second)
         return result.first->second;
     return DependencyEntry();
-}
-
-// FUNCTION: 0x005AC3D0
-bool GraphicsStructures::DependencyList::Load(const void *name)
-{
-    Resources resource = Resources::Find(const_cast<void *>(name), DAT_00AF046C);
-    unsigned int i = 0;
-    if (resource.resource == 0)
-        return false;
-    {
-        Gff4::ImageView img;
-        int size = resource.Size();
-        img.unk0 = (unsigned int)resource.Data();
-        img.unk4 = size;
-        Gff4::StructReader root;
-        img.GetRootStructReader(&root);
-        Gff4::Field *f = (Gff4::Field *)root.GetTemplateView().FindFieldById(0x61a8);
-        Gff4::ListReader list = ReadList(root, f);
-        unsigned int count = list.first ? *(unsigned int *)list.first : 0;
-        _ReadWriteBarrier();
-        if (count > 0)
-        {
-            const wchar_t *defaultKey = 0;
-            do
-            {
-                Gff4::StructReader elemStorage = list.GetStructElement(i);
-                Gff4::StructReader &elem = (Gff4::StructReader &)elemStorage;
-                Gff4::Field *f2 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61a9);
-                const wchar_t *key = (const wchar_t *)elem.ReadStringPtr(f2, &defaultKey);
-                Gff4::Field *f3 = (Gff4::Field *)elem.GetTemplateView().FindFieldById(0x61aa);
-                Gff4::StructReader::ListPointer pair;
-                elem.MakeListReader(&pair, f3);
-                DependencyEntry *__restrict e = &dependencies[key];
-                i = i + 1;
-                SetDependencyEntry(e, pair.data, pair.offset);
-            } while (i < count);
-        }
-        resources.push_back(resource);
-    }
-    return false;
 }

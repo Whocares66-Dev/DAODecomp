@@ -25,12 +25,6 @@ GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoadi
 
 // From src/GUI/0x00728850_GUI_GUILoading_Clone.cpp
 
-// FUNCTION: 0x00728850
-SmartData::SmartObject *GUI::GUILoading::Clone()
-{
-    return new GUILoading(*this);
-}
-
 // FUNCTION: 0x007289F0
 GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), GUILoading_data(LocString())
 {

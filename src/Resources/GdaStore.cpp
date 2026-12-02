@@ -1,5 +1,7 @@
-#include <windows.h>
+// The original translation unit of the object 0x004DF4F0..0x004E1140 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include <windows.h>
 #include "GdaStore.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/NameList.h"
@@ -10,21 +12,29 @@
 extern ECBase::ECString g_emptyString;
 
 typedef Map<unsigned int, C2DASource *> TableMap;
+
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
 
 template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+
 template <> void std::list<ECBase::ECString>::clear();
+
 template <> void std::list<ECBase::ECString>::sort();
+
 template <>
 inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
 {
 }
+
 template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsigned int &);
+
 template <> M2DA *&IndexedTableTree::operator[](const unsigned int &);
+
 template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
 // VC8 inlined the first erase level when clearing the indexed tables.
 template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);
+
 template __forceinline void IndexedTableTree::_Mybase::clear();
 
 template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *position)
@@ -52,6 +62,8 @@ inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::
     }
     return &unkC;
 }
+
+#include <algorithm>
 
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
@@ -125,6 +137,48 @@ void GdaStore::DeleteIndexedTables()
         } while (i < tableSlotCount);
     }
     nameMap.entries.clear();
+}
+
+template <> std::list<ECBase::ECString>::_Nodeptr std::list<ECBase::ECString>::_Buynode();
+
+// FUNCTION: 0x004DFA60
+ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECString>(CopyFallback(), fallback)
+{
+}
+
+template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
+{
+}
+
+__forceinline Core::ListQueue<ECBase::ECString>::~ListQueue()
+{
+}
+
+__forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
+    : ECBase::ECList<ECBase::ECString>(tag, value)
+{
+}
+
+// From src/Resources/0x004DFAE0_ECResMan_NameList_NameList.cpp
+// FUNCTION: 0x004DFAE0
+ECResMan::NameList::~NameList()
+{
+}
+
+template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::find(const unsigned int &);
+
+// FUNCTION: 0x004E0590
+C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
+{
+    if (!name->empty())
+    {
+        unsigned int key = name->Trim(L" \t").ToLowerAscii().Crc32();
+        if (nameMap.entries.find(key) != nameMap.entries.end())
+            return nameMap.entries[key];
+        if (environmentTables.Contains(key))
+            return environmentTables.entries[key];
+    }
+    return 0;
 }
 
 // FUNCTION: 0x004E0690
@@ -231,20 +285,4 @@ int GdaStore::LoadEnvironmentTables()
         names.GetNext_0xC(&position);
     }
     return 1;
-}
-
-template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::find(const unsigned int &);
-
-// FUNCTION: 0x004E0590
-C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
-{
-    if (!name->empty())
-    {
-        unsigned int key = name->Trim(L" \t").ToLowerAscii().Crc32();
-        if (nameMap.entries.find(key) != nameMap.entries.end())
-            return nameMap.entries[key];
-        if (environmentTables.Contains(key))
-            return environmentTables.entries[key];
-    }
-    return 0;
 }

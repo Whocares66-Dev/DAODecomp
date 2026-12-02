@@ -887,17 +887,6 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
     }
 }
 
-// FUNCTION: 0x00799C30
-void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3)
-{
-    Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128 *>(const_cast<float *>(vec3)));
-    }
-}
-
 // From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
 void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)

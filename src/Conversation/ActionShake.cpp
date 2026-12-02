@@ -87,14 +87,6 @@ void EC::Cutscene::Actor::ActionShake::Update(float dt, float tLocal)
     }
 }
 
-// From
-// src/Conversation/0x007D9270_EC_Cutscene_Actor_ActionShake_ActionShake.cpp
-// FUNCTION: 0x007D9270
-EC::Cutscene::Actor::ActionShake::~ActionShake()
-{
-    noiseTables.DeleteAll(false);
-}
-
 // FUNCTION: 0x007DA990
 EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cutscene::Actor *actor)
     : Action(reader, actor), noiseTables(0)

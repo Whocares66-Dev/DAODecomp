@@ -33,13 +33,6 @@ void RotatePaperdollCameraMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607B00_RotatePaperdollCameraMessage_Create.cpp
-// FUNCTION: 0x00607B00
-void *RotatePaperdollCameraMessage::Create()
-{
-    return new RotatePaperdollCameraMessage();
-}
-
 // From src/Messaging/0x0060A4C0_RotatePaperdollCameraMessage_Clone.cpp
 // FUNCTION: 0x0060A4C0
 void *RotatePaperdollCameraMessage::Clone()

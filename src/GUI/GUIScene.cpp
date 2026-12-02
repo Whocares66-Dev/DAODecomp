@@ -21,26 +21,6 @@ Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...)
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x0061C9D0
-GUI::GUIScene::GUIScene(const GUIScene &other)
-    : SmartData::SmartObject(other), name(other.name), filename(other.filename), layer(other.layer),
-      behaviourMask(other.behaviourMask), movieFlags(other.movieFlags), cached(other.cached), system(other.system),
-      shown(other.shown), hiddenKept(other.hiddenKept), field_0xBE(other.field_0xBE), field_0xBF(other.field_0xBF)
-{
-}
-
-// FUNCTION: 0x0061CAE0
-Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
-{
-    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-}
-
-// FUNCTION: 0x0061CAF0
-SmartData::SmartObject *GUI::GUIScene::Clone()
-{
-    return new GUIScene(*this);
-}
-
 // FUNCTION: 0x00A55820
 void GUI::GUIScene::OnShow()
 {

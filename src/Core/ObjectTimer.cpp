@@ -1,11 +1,20 @@
+// The original translation unit of the object 0x006FA1D0..0x006FA480 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ObjectTimer.h"
 #include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
-
-namespace EC
-{
-}
-
 #include "CClientExoApp.h"
+#include "CResLST.h"
+
+extern "C" char *__cdecl strncpy(char *dst, const char *src, unsigned int count);
+
+struct LstTagHolder
+{
+    ECBase::ECString s;
+    LstTagHolder() : s(L"LST ")
+    {
+    }
+};
 
 // From src/Core/0x006FA1D0_ObjectTimer_Update.cpp
 // FUNCTION: 0x006FA1D0
@@ -27,4 +36,11 @@ void ObjectTimer::Update()
     this->unk8 = c;
     this->unk4 = a;
     this->unk0 = b;
+}
+
+// From src/Resources/0x006FA260_CResLST_CResLST.cpp
+// FUNCTION: 0x006FA260
+CResLST::CResLST(ResRef *arg) : CResGFF(0x814, LstTagHolder().s, arg)
+{
+    strncpy((char *)this + 0x58, "LST ", 4);
 }

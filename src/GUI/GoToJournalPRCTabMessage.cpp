@@ -3,28 +3,6 @@
 
 Messages::ClassInfo GUI::GoToJournalPRCTabMessage::s_classInfo = {-1, 0};
 
-// From
-// src/GUI/0x00605A60_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
-// FUNCTION: 0x00605A60
-GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage()
-{
-}
-
-// From
-// src/GUI/0x00605AC0_GUI_GoToJournalPRCTabMessage_GoToJournalPRCTabMessage.cpp
-// FUNCTION: 0x00605AC0
-GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-}
-
-// From src/GUI/0x00607600_GUI_GoToJournalPRCTabMessage_CreateDefault.cpp
-// FUNCTION: 0x00607600
-void *GUI::GoToJournalPRCTabMessage::Create()
-{
-    return new GoToJournalPRCTabMessage();
-}
-
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
 void *GUI::GoToJournalPRCTabMessage::GetType()

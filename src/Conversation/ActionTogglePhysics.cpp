@@ -1,14 +1,6 @@
 #include "EC/Cutscene/Actor/ActionTogglePhysics.h"
 
 // From
-// src/Conversation/0x007CFC90_EC_Cutscene_Actor_ActionTogglePhysics_Update.cpp
-// FUNCTION: 0x007CFC90
-void EC::Cutscene::Actor::ActionTogglePhysics::Update(float dt, float tLocal)
-{
-    this->actor->SetClothPhysics(this->field_0x28);
-}
-
-// From
 // src/Conversation/0x007DC9D0_EC_Cutscene_Actor_ActionTogglePhysics_ActionTogglePhysics.cpp
 // FUNCTION: 0x007DC9D0
 EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(void *gffStruct, void *actor)

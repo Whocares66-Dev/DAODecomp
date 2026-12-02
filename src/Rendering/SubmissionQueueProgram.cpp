@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0046C720..0x0046D170 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/ADAlways.h"
 #include <new>
@@ -23,6 +26,49 @@ template <class T> __forceinline T *VectorData(std::vector<T> &v)
     return 0;
 }
 
+#include "Renderer/SQObject.h"
+
+void __cdecl _invalid_parameter_noinfo();
+
+struct SQObjectClassesAccess : std::vector<void *>
+{
+    using std::vector<void *>::_Myfirst;
+    using std::vector<void *>::_Mylast;
+};
+
+#include "Renderer/SubmissionGroup.h"
+#include "IRoomLayout.h"
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::ExclusionDirective *>::_Tidy();
+
+// These dependencies are private to the group's implementation. Publishing
+// them conflicts with the queue program's matched string and array
+// declarations.
+
+namespace std
+{
+template <> void vector<void *>::_Tidy() throw();
+
+template <> basic_string<wchar_t>::basic_string();
+
+template <> basic_string<wchar_t>::~basic_string();
+
+} // namespace std
+
+__forceinline int Renderer::SubmissionGroup::SizeOf() const
+{
+    return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
+}
+
+int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
+static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
+{
+    if (v.size() != 0)
+        return &*v.begin();
+    return 0;
+}
+
 // From src/Rendering/0x0046C720_Renderer_SubmissionQueueProgram_BumpVersion.cpp
 // FUNCTION: 0x0046C720
 void Renderer::SubmissionQueueProgram::BumpVersion()
@@ -45,6 +91,38 @@ void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
     default:
         activeList = &groupsA;
         return;
+    }
+}
+
+// From src/Rendering/0x0046C790_Renderer_SQObject_GetClasses.cpp
+// FUNCTION: 0x0046C790
+void Renderer::SQObject::GetClasses(unsigned int *count, void ***data)
+{
+    SQObjectClassesAccess &v = static_cast<SQObjectClassesAccess &>(classes);
+    unsigned int n;
+    if (v._Myfirst == 0)
+        n = 0;
+    else
+        n = ((int)v._Mylast - (int)v._Myfirst) >> 2;
+    *count = n;
+    if (n > 0)
+    {
+        void **p = v._Myfirst;
+        int d = 0;
+        if (p != 0)
+            d = ((int)v._Mylast - (int)p) >> 2;
+        if (p == 0 || d == 0)
+        {
+            p = 0;
+        }
+        else
+        {
+            if (p > v._Mylast)
+                _invalid_parameter_noinfo();
+            if (p >= v._Mylast)
+                _invalid_parameter_noinfo();
+        }
+        *data = p;
     }
 }
 
@@ -153,6 +231,25 @@ void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
     {
         v.resize(0, 0);
     }
+}
+
+// FUNCTION: 0x0046CA90
+Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), unk10(0)
+{
+    unk3c = true;
+}
+
+#pragma inline_depth(0)
+#pragma inline_depth(255)
+
+template <> inline void std::vector<void *>::_Tidy() throw()
+{
+    if (_Myfirst != 0)
+    {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
 }
 
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
@@ -337,67 +434,17 @@ __forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
     p->unk8 = b;
     p->unkC = a;
 }
+
 __forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
 {
     new (p) ADAttributeAffinity;
     p->unk4 = a;
 }
+
 __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 {
     new (p) ADMultiPassAffinity;
     p->unk4 = b;
 }
 
-// FUNCTION: 0x0046E770
-void *__cdecl CreateAffinityDirective(int type, void *arg)
-{
-    switch (type)
-    {
-    case 0:
-        return new ADAlways();
-    case 1: {
-        ADClassAffinity *p = (ADClassAffinity *)::operator new(sizeof(ADClassAffinity));
-        if (p)
-        {
-            InitializeAffinity(p, ((const int *)arg)[1], ((const int *)arg)[0]);
-            return p;
-        }
-        break;
-    }
-    case 2: {
-        ADAttributeAffinity *p = (ADAttributeAffinity *)::operator new(sizeof(ADAttributeAffinity));
-        if (p)
-        {
-            InitializeAffinity(p, ((const int *)arg)[0]);
-            return p;
-        }
-        break;
-    }
-    case 3:
-        return new ADMaterialNameAffinity((const wchar_t *)arg);
-    case 4:
-        return new ADSemanticNameAffinity((const wchar_t *)arg);
-    case 5:
-        return new ADIncludesSemanticAffinity((const wchar_t *)arg);
-    case 6:
-        return new ADNoShadowCastAffinity();
-    case 7:
-        return new ADNodeShadowCasterAffinity(*(const int *)arg);
-    case 8:
-        return new ADNodeInvisibleShadowCasterAffinity(*(const int *)arg);
-    case 9: {
-        ADMultiPassAffinity *p = (ADMultiPassAffinity *)::operator new(sizeof(ADMultiPassAffinity));
-        if (p)
-        {
-            InitializeAffinity(p, *(const unsigned char *)arg);
-            return p;
-        }
-        break;
-    }
-    }
-    return 0;
-}
-
 } // namespace Renderer
-
-unsigned Renderer::SubmissionQueueProgram::s_nextSerial;

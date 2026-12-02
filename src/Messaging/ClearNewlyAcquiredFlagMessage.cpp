@@ -4,13 +4,6 @@
 Messages::ClassInfo ClearNewlyAcquiredFlagMessage::s_classInfo = {-1, 0};
 unsigned int ClearNewlyAcquiredFlagMessage::GetType::s_guard;
 
-// From src/Messaging/0x007308D0_ClearNewlyAcquiredFlagMessage_Create.cpp
-// FUNCTION: 0x007308D0
-void *ClearNewlyAcquiredFlagMessage::Create()
-{
-    return new ClearNewlyAcquiredFlagMessage();
-}
-
 // From src/Messaging/0x00730FC0_ClearNewlyAcquiredFlagMessage_GetType.cpp
 // FUNCTION: 0x00730FC0
 void *ClearNewlyAcquiredFlagMessage::GetType()

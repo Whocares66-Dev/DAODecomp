@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x00401DB0..0x00401ED0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define LOCSTRING_COPY_CTOR
+#define LOCSTRING_DTOR
+#define LOCSTRING_ASSIGN
 #include "IGUISystem.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -8,7 +14,19 @@
 #include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
 
-Messages::ClassInfo IGUISystem::s_classInfo = {-1, 0};
+#include "LocString.h"
+#include "CClientOptions.h"
+#include "CTlkTable.h"
+
+extern CTlkTable *g_tlkTable;
+
+extern CClientOptions *g_ClientOptions;
+
+static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag, ECBase::ECString *text)
+{
+    table->unk1C = flag;
+    return table->GetString(id, text, 0);
+}
 
 // From src/GUI/0x00401DB0_IGUISystem_StaticClassIdPtr.cpp
 // FUNCTION: 0x00401DB0
@@ -30,9 +48,14 @@ IGUISystem *MakeIGUISystem()
     return new IGUISystem();
 }
 
-// From src/GUI/0x00402B90_IGUISystem_Clone.cpp
-// FUNCTION: 0x00402B90
-SmartData::SmartObject *IGUISystem::Clone()
+// FUNCTION: 0x00401E90
+LocString &LocString::operator=(const LocString &other)
 {
-    return new IGUISystem();
+    resolved = other.resolved;
+    stringId = other.stringId;
+    text = other.text;
+    tlkFlag = other.tlkFlag;
+    hasText = other.hasText;
+    isLiteral = other.isLiteral;
+    return *this;
 }

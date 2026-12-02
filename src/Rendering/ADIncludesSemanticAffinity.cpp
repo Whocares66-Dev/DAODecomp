@@ -16,27 +16,6 @@ class ADNodeBase
     virtual MaterialObjectRef *GetMaterial();
 };
 
-// From src/Rendering/0x0046E380_Renderer_ADIncludesSemanticAffinity_Matches.cpp
-// FUNCTION: 0x0046E380
-bool Renderer::ADIncludesSemanticAffinity::Matches(void *node)
-{
-    bool result = false;
-    MaterialObjectRef *ref = ((ADNodeBase *)node)->GetMaterial();
-    if (ref != 0)
-    {
-        typedef int (MaterialObjectRef::*SlotQuery)();
-        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
-        int v = (ref->*query)();
-        if (v != cachedSlot)
-        {
-            cachedSlot = v;
-            cachedResult = ((Graphics::MaterialObjectInstance *)ref)->HasSemanticAffinity(affinity);
-        }
-        result = cachedResult;
-    }
-    return result;
-}
-
 // From
 // src/Rendering/0x0046E5A0_Renderer_ADIncludesSemanticAffinity_ADIncludesSemanticAffinity.cpp
 // FUNCTION: 0x0046E5A0

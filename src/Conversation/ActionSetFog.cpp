@@ -23,22 +23,6 @@ void EC::Cutscene::Actor::ActionSetFog::Reset()
 
 // From src/Conversation/0x007CE6F0_EC_Cutscene_Actor_ActionSetFog_Update.cpp
 #define field_0x30 fog.value
-// FUNCTION: 0x007CE6F0
-void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
-{
-    struct __declspec(align(16)) FogBlock
-    {
-        float a, b, c, d;
-        float f40;
-        float f44;
-        float f48;
-    } local;
-    local.f44 = this->field_0x44;
-    *(__m128 *)&local = this->field_0x30;
-    local.f40 = this->field_0x40;
-    local.f48 = this->field_0x48;
-    Graphics::SetFogOverride(this->field_0x28 ? &local : 0);
-}
 
 #undef field_0x30
 

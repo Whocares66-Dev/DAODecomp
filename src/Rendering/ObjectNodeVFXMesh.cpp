@@ -41,12 +41,6 @@ void ObjectNodeVFXMesh::RenderPasses(void *context, void *pass, void *index)
     ObjectNodeMesh::RenderPasses(context, pass, index);
 }
 
-// FUNCTION: 0x0057CB80
-void *ObjectNodeVFXMesh::Construct(void *where, void *owner, void *blueprint)
-{
-    return new (where) ObjectNodeVFXMesh(owner, blueprint);
-}
-
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0055B490

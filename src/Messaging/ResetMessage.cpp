@@ -51,13 +51,6 @@ void *ResetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FC5D0_ResetMessage_Create.cpp
-// FUNCTION: 0x007FC5D0
-void *ResetMessage::Create()
-{
-    return new ResetMessage();
-}
-
 // From src/Messaging/0x007FCA20_ResetMessage_Clone.cpp
 // FUNCTION: 0x007FCA20
 void *ResetMessage::Clone()

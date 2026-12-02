@@ -62,102 +62,17 @@ void *CollisionObject::operator=(void *source)
 // From src/Core/0x004D2A60_Math_CollisionObject_SetMatrixA.cpp
 namespace Math
 {
-// FUNCTION: 0x004D2A60
-void CollisionObject::SetMatrixA(void *matrix)
-{
-    Matrix4x4f *src = (Matrix4x4f *)matrix;
-    Matrix4x4f *d = (Matrix4x4f *)matrices;
-    Matrix4x4f &inv = ((Matrix4x4f *)matrices)[1];
-    d->row[0] = src->row[0];
-    d->row[1] = src->row[1];
-    d->row[2] = src->row[2];
-    d->row[3] = src->row[3];
-    int buf[16];
-    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
-    inv.row[0] = p->row[0];
-    inv.row[1] = p->row[1];
-    inv.row[2] = p->row[2];
-    inv.row[3] = p->row[3];
-}
 
 } // namespace Math
 
 // From src/Core/0x004D2AD0_Math_CollisionObject_SetMatrixB.cpp
 namespace Math
 {
-// FUNCTION: 0x004D2AD0
-void CollisionObject::SetMatrixB(void *matrix)
-{
-    Matrix4x4f *src = (Matrix4x4f *)matrix;
-    Matrix4x4f *d = ((Matrix4x4f *)matrices) + 2;
-    Matrix4x4f &invB = ((Matrix4x4f *)matrices)[3];
-    d->row[0] = src->row[0];
-    d->row[1] = src->row[1];
-    d->row[2] = src->row[2];
-    d->row[3] = src->row[3];
-    int buf[16];
-    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
-    invB.row[0] = p->row[0];
-    invB.row[1] = p->row[1];
-    invB.row[2] = p->row[2];
-    invB.row[3] = p->row[3];
-}
 
 } // namespace Math
 
 // From src/Core/0x004D31C0_Math_CollisionObject_IntersectSegment.cpp
 namespace Math
 {
-// FUNCTION: 0x004D31C0
-bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void *p5)
-{
-    struct
-    {
-        Vec4 b, a, q, c;
-    } v;
-    Vector4f p;
-    p.x = ((float *)from)[0];
-    p.y = ((float *)from)[1];
-    p.z = ((float *)from)[2];
-    p.w = 1.0f;
-
-    Matrix4x4f::MultiplyVector4(&v.a.x, (float *)&matrices[16], &p.x);
-    p.x = ((float *)to)[0];
-    p.y = ((float *)to)[1];
-    p.z = ((float *)to)[2];
-    p.w = 1.0f;
-
-    Matrix4x4f::MultiplyVector4(&v.b.x, (float *)&matrices[16], &p.x);
-    float invB = (v.b.w != 0.0f) ? 1.0f / v.b.w : 1.0f;
-
-    v.q.x = v.b.x * invB;
-    v.q.y = v.b.y * invB;
-    v.q.z = v.b.z * invB;
-    float invA = (v.a.w != 0.0f) ? 1.0f / v.a.w : 1.0f;
-    p.x = v.a.x * invA;
-    p.y = v.a.y * invA;
-    p.z = v.a.z * invA;
-    bool ok = Geometry::ClipSegmentToAABB(&p.x, &v.q.x, &min.x, &max.x, hit, 0);
-    if (ok)
-    {
-        v.q.x = ((float *)hit)[0];
-        v.q.y = ((float *)hit)[1];
-        v.q.z = ((float *)hit)[2];
-        v.q.w = 1.0f;
-
-        float *result = Matrix4x4f::MultiplyVector4(&v.c.x, (float *)matrices, &v.q.x);
-        p.x = result[0];
-        p.y = result[1];
-        p.z = result[2];
-        p.w = result[3];
-        p.NormalizeW();
-        *(__m128 *)hit = *(__m128 *)&p;
-        if (params == 0 || ((char *)params)[6] != 1)
-        {
-            *(__m128 *)to = *(__m128 *)&p;
-        }
-    }
-    return ok;
-}
 
 } // namespace Math

@@ -1,8 +1,13 @@
+// The original translation unit of the object 0x004B93D0..0x004BACA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x004B93D0..0x004BACA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECPrivate/Block.h"
 #include "Stub.h"
-
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
@@ -10,8 +15,21 @@
 namespace ECPrivate
 {
 void __cdecl LogPrintf(const wchar_t *fmt, ...);
+
 extern const char DAT_00AEC7B4[];
+
 } // namespace ECPrivate
+
+static __forceinline void *PoolAlignAddress(void *p, unsigned int shift)
+{
+    __int64 mask = static_cast<int>((1 << shift) - 1);
+    unsigned int address = reinterpret_cast<unsigned int>(p);
+    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
+}
+
+#include <stdio.h>
+#include <stdarg.h>
 
 // FUNCTION: 0x004B93D0
 ECPrivate::Pool::~Pool()
@@ -150,10 +168,50 @@ void *ECPrivate::Pool::FindFit(void *block, unsigned int size, unsigned int alig
     return best;
 }
 
+// From src/Core/0x004B97F0_ECPrivate_Block_GetFooter.cpp
+// FUNCTION: 0x004B97F0
+void *ECPrivate::Block::GetFooter(void *block)
+{
+    if (block != 0)
+    {
+        return (char *)block + ((Block *)block)->size - 8;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004B9810
+int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name)
+{
+    return -1;
+}
+
+namespace ECPrivate
+{
+// FUNCTION: 0x004B9820
+unsigned int __stdcall AlignedBlockSize(unsigned int size, unsigned int shift)
+{
+    __int64 mask = (int)((1 << shift) - 1);
+    return ((unsigned int)mask + size + 0x10) & ~(unsigned int)mask;
+}
+
+} // namespace ECPrivate
+
 // FUNCTION: 0x004B9850
 ECPrivate::Pool::Pool() : mutex(true, 0)
 {
     Pool::Reset();
+}
+
+// From src/Core/0x004B9880_ECPrivate_Block_GetFooterTag.cpp
+// FUNCTION: 0x004B9880
+unsigned int ECPrivate::Block::GetFooterTag(void *block)
+{
+    void *footer = GetFooter(block);
+    if (footer != 0)
+    {
+        return ((Footer *)footer)->tag;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x004B98A0
@@ -247,6 +305,42 @@ void *ECPrivate::Pool::TakeFreeBlock(int size)
         }
     }
     return block;
+}
+
+// From src/Core/0x004B9A00_ECPrivate_Block_TryMerge.cpp
+// FUNCTION: 0x004B9A00
+bool ECPrivate::Block::TryMerge(void *a, void *b)
+{
+    Block *block;
+    Block *other;
+    if (b < a)
+    {
+        block = (Block *)b;
+        other = (Block *)a;
+    }
+    else
+    {
+        block = (Block *)a;
+        other = (Block *)b;
+    }
+    if (block != 0 && other != 0 && (char *)block + block->size == (char *)other)
+    {
+        unsigned int size = other->size + block->size;
+        block->size = size;
+        unsigned int *footer = (unsigned int *)GetFooter(block);
+        *footer = size;
+        return true;
+    }
+    return false;
+}
+
+// From src/Core/0x004B9A50_ECPrivate_Block_SetFooter.cpp
+// FUNCTION: 0x004B9A50
+void ECPrivate::Block::SetFooter(void *block, unsigned int size, unsigned int tag)
+{
+    unsigned int *footer = (unsigned int *)GetFooter(block);
+    footer[0] = size;
+    footer[1] = tag;
 }
 
 // FUNCTION: 0x004B9A70
@@ -370,6 +464,64 @@ void ECPrivate::Pool::AccumulateUsedByTag(unsigned int *totals)
     }
 }
 
+// FUNCTION: 0x004B9C80
+bool ECPrivate::Pool::ExtractPrintableText(void *block, void *out, int maxChars)
+{
+    int remain = reinterpret_cast<Block *>(this)->GetFooterTag(block);
+    int room = maxChars - 1;
+    unsigned short *src = (unsigned short *)((char *)block + 0x10);
+    unsigned short *dst = (unsigned short *)out;
+    unsigned short *start = src;
+    bool first = true;
+    bool wrote = false;
+
+    int n = 0;
+    while (remain > 0)
+    {
+
+        if (room <= 0)
+            break;
+        if (*src >= 0x21)
+        {
+            do
+            {
+                if (*src > 0x7e || remain <= 0)
+                    break;
+                src++;
+                n++;
+                remain -= 2;
+            } while (*src >= 0x21);
+            if (n >= 3)
+            {
+                if (!first)
+                {
+                    *dst++ = 0x20;
+                    room--;
+                }
+                if (room > 0)
+                {
+                    if (n >= room)
+                        n = room;
+                    memcpy(dst, start, n * 2);
+                    room -= n;
+                    dst += n;
+                    first = false;
+                    wrote = true;
+                }
+            }
+        }
+        n = 0;
+        while ((*src < 0x21 || *src > 0x7e) && remain > 0 && room > 0)
+        {
+            src = (unsigned short *)((char *)src + 1);
+            remain--;
+        }
+        start = src;
+    }
+    *dst = 0;
+    return wrote;
+}
+
 // FUNCTION: 0x004B9D90
 void ECPrivate::Pool::Free(void *ptr)
 {
@@ -437,6 +589,20 @@ void ECPrivate::Pool::WalkBlocks()
     lock.Lock(-1);
     for (; block != 0; block = GetNextBlock(block))
     {
+    }
+}
+
+// GrowBlock and Allocate keep the block pointer in EDX across GetFooter in VC8.
+// FUNCTION: 0x004BA070
+void ECPrivate::Pool::GrowBlock(void *block, int delta)
+{
+    if (block != 0)
+    {
+        Block *current = static_cast<Block *>(block);
+        Block *allocator = reinterpret_cast<Block *>(this);
+        const unsigned int *footer = static_cast<const unsigned int *>(allocator->GetFooter(block));
+        current->size += delta;
+        allocator->SetFooter(block, current->size, footer[1]);
     }
 }
 
@@ -745,60 +911,222 @@ void *ECPrivate::Pool::SplitBlock(void *block, unsigned int newSize)
     return 0;
 }
 
-// FUNCTION: 0x004B9C80
-bool ECPrivate::Pool::ExtractPrintableText(void *block, void *out, int maxChars)
+// FUNCTION: 0x004BA880
+void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
 {
-    int remain = reinterpret_cast<Block *>(this)->GetFooterTag(block);
-    int room = maxChars - 1;
-    unsigned short *src = (unsigned short *)((char *)block + 0x10);
-    unsigned short *dst = (unsigned short *)out;
-    unsigned short *start = src;
-    bool first = true;
-    bool wrote = false;
-
-    int n = 0;
-    while (remain > 0)
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    if (alignShift == -1)
     {
-
-        if (room <= 0)
-            break;
-        if (*src >= 0x21)
-        {
-            do
-            {
-                if (*src > 0x7e || remain <= 0)
-                    break;
-                src++;
-                n++;
-                remain -= 2;
-            } while (*src >= 0x21);
-            if (n >= 3)
-            {
-                if (!first)
-                {
-                    *dst++ = 0x20;
-                    room--;
-                }
-                if (room > 0)
-                {
-                    if (n >= room)
-                        n = room;
-                    memcpy(dst, start, n * 2);
-                    room -= n;
-                    dst += n;
-                    first = false;
-                    wrote = true;
-                }
-            }
-        }
-        n = 0;
-        while ((*src < 0x21 || *src > 0x7e) && remain > 0 && room > 0)
-        {
-            src = (unsigned short *)((char *)src + 1);
-            remain--;
-        }
-        start = src;
+        alignShift = this->alignShift;
     }
-    *dst = 0;
-    return wrote;
+    unsigned int rounded = (size + 3) & 0xfffffffc;
+    Block *block = static_cast<Block *>(FindFreeBlock(rounded, alignShift));
+    if (block != 0)
+    {
+        RemoveFreeBlock(block);
+
+        unsigned int minSize = granule;
+        unsigned char *start = reinterpret_cast<unsigned char *>(block);
+        unsigned char *end = static_cast<unsigned char *>(PoolAlignAddress(start + 0x10, alignShift));
+        unsigned int need = end - start + rounded + 8;
+        if (minSize > need)
+        {
+            need = minSize;
+        }
+        if (block->size > minSize + need)
+        {
+            void *rest = SplitBlock(block, need);
+            AddFreeBlock(rest);
+        }
+        block->shift = static_cast<unsigned char>(alignShift);
+        block->flags = 1;
+        unsigned char *aligned = static_cast<unsigned char *>(AlignBlock(block, alignShift));
+        Block *allocator = reinterpret_cast<Block *>(this);
+        unsigned int *footer = static_cast<unsigned int *>(allocator->GetFooter(aligned));
+        footer[1] = size;
+        return PoolAlignAddress(aligned + 0x10, alignShift);
+    }
+    return 0;
+}
+
+#include "ECMemory/PoolScope.h"
+#include "ECMemory/Pools.h"
+
+namespace ECMemory
+{
+__forceinline PoolScope::~PoolScope()
+{
+    PopPoolId(poolId);
+}
+
+__forceinline int BeginPool(PoolScope &scope, const int &id)
+{
+    scope.poolId = id;
+    PushPoolId(scope.poolId);
+    return scope.poolId;
+}
+
+} // namespace ECMemory
+
+namespace
+{
+// Bytes ahead of the payload (size word, tags, free-list links) and the footer
+// after it.
+enum
+{
+    kBlockHeaderSize = 0x10,
+    kBlockFooterSize = 8
+};
+
+__forceinline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
+{
+    __int64 mask = (1 << block->shift) - 1;
+    return ((unsigned int)((char *)block + kBlockHeaderSize) + mask) & ~mask;
+}
+
+__forceinline void *PoolAlignAddress(void *p, unsigned int shift)
+{
+    __int64 mask = static_cast<int>((1 << shift) - 1);
+    unsigned int address = reinterpret_cast<unsigned int>(p);
+    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
+}
+
+__forceinline unsigned int AlignedDataAddress(ECPrivate::Block *block)
+{
+    return (unsigned int)PoolAlignAddress((char *)block + kBlockHeaderSize, block->shift);
+}
+
+__forceinline unsigned int AvailableSize(ECPrivate::Block *block)
+{
+    unsigned int aligned = AlignedDataAddress(block);
+    unsigned int end = (unsigned int)block + block->size - kBlockFooterSize;
+    return end - aligned;
+}
+
+__forceinline bool CanGrowPool(ECPrivate::Pool *pool, ECPrivate::Block *block, unsigned int remaining)
+{
+    bool canMerge = true;
+    while (remaining)
+    {
+        if (!canMerge || !(block = (ECPrivate::Block *)pool->GetNextBlock(block)))
+        {
+            break;
+        }
+        if (block->flags)
+        {
+            canMerge = false;
+        }
+        else
+        {
+            if (block->size > remaining)
+            {
+                return true;
+            }
+            remaining -= block->size;
+        }
+    }
+    if (remaining)
+    {
+        return false;
+    }
+    return true;
+}
+
+__forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *block, unsigned int needed,
+                                   unsigned int alignedSize)
+{
+    ECPrivate::Block *next = block;
+    while (needed && (next = (ECPrivate::Block *)pool->GetNextBlock(next)) != 0)
+    {
+        unsigned int size = next->size;
+        pool->RemoveFreeBlock(next);
+        ((ECPrivate::Block *)pool)->TryMerge(block, next);
+
+        if (size > needed)
+        {
+            unsigned int available = AvailableSize(block);
+            unsigned int minSize = pool->granule;
+            if (available >= minSize + alignedSize)
+            {
+                unsigned int aligned = AlignedDataAddress(block);
+                unsigned int overhead = aligned - (unsigned int)block;
+                unsigned int splitSize = overhead + alignedSize + kBlockFooterSize;
+                if (minSize > splitSize)
+                {
+                    splitSize = minSize;
+                }
+                void *rest = pool->SplitBlock(block, splitSize);
+                pool->AddFreeBlock(rest);
+            }
+            break;
+        }
+        needed -= size;
+    }
+}
+
+} // namespace
+
+// FUNCTION: 0x004BA9D0
+void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
+{
+    unsigned int alignedSize = (newSize + 3) & ~3u;
+    if (!ptr || alignedSize <= 0)
+    {
+        return 0;
+    }
+
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    Block *block = (Block *)((char *)ptr - kBlockHeaderSize);
+    unsigned int blockSize = block->size;
+    unsigned int aligned = AlignedPayloadAddress(block);
+    unsigned int end = (unsigned int)block + blockSize - kBlockFooterSize;
+    unsigned int available = end - aligned;
+
+    if (alignedSize > available)
+    {
+        unsigned int needed = alignedSize - available;
+        if (CanGrowPool(this, block, needed))
+        {
+            GrowInPlacePool(this, block, needed, alignedSize);
+            ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
+            return ptr;
+        }
+        else
+        {
+            ECMemory::PoolScope scope = {ECMemory::BeginPool(scope, id)};
+            int shift = block->shift;
+            void *result = ECMemory::Allocate(newSize, shift);
+            if (!result)
+            {
+                return 0;
+            }
+            memcpy(result, ptr, block->size - (kBlockHeaderSize + kBlockFooterSize));
+            Free(ptr);
+            return result;
+        }
+    }
+    else if (alignedSize < available)
+    {
+        unsigned int aligned = AlignedBlockSize((unsigned int)block, block->shift);
+        unsigned int overhead = aligned - (unsigned int)block;
+        unsigned int size = overhead + alignedSize + kBlockFooterSize;
+        if (size >= granule && blockSize - size > granule)
+        {
+            Block *split = (Block *)SplitBlock(block, size);
+            Block *next = (Block *)GetNextBlock(split);
+            if (next && !next->flags)
+            {
+                RemoveFreeBlock(next);
+                ((Block *)this)->TryMerge(split, next);
+            }
+            AddFreeBlock(split);
+        }
+        ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
+        return ptr;
+    }
+    ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
+    return ptr;
 }

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00759FA0..0x0075AA50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "AbilityInstance.h"
 #include "Ability.h"
 #include "CooldownEntry.h"
@@ -9,45 +12,15 @@ template <> std::vector<AbilityInstance *>::size_type std::vector<AbilityInstanc
 // These scalar constructors copy the initial value without letting its address
 // escape.
 template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
+
 template <> __declspec(noalias) SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
+
 template <>
 __declspec(noalias) SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::Attribute(
     Ability *const &) throw();
+
 template <>
 __declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(const unsigned int &) throw();
-
-// FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
-{
-    int abilityId;
-    ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
-                              instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
-                              &description, &abilityId);
-}
-
-// FUNCTION: 0x0062A300
-AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
-                                             ECBase::ECString *itemTag)
-{
-    unsigned int i = 0;
-    if (instanceList->size() > 0)
-    {
-        do
-        {
-            AbilityInstance *instance = (*instanceList)[i];
-            if (instance != 0 && instance->abilityTemplate.Get() != 0 &&
-                instance->abilityTemplate.Get()->abilityId.Get() == abilityId &&
-                (itemTag == 0 || itemTag->size() == 0 ||
-                 itemTag->EqualsNoCase(instance->sourceItemTag.GetValueAddress())))
-            {
-                return instance;
-            }
-            ++i;
-        } while (i < instanceList->size());
-    }
-    return 0;
-}
 
 // FUNCTION: 0x00759FA0
 void AbilityInstance::ResetAttributes()

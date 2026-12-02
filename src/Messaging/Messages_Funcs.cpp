@@ -161,14 +161,6 @@ Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
     return result;
 }
 
-// FUNCTION: 0x00A37E10
-void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
-{
-    unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
-    g_messageNamesById.Insert(id, name);
-    g_messageIdsByName.Insert(name, *id);
-}
-
 // From src/Messaging/0x004D20E0_Messages_Post.cpp
 // out of line in the exe
 template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);

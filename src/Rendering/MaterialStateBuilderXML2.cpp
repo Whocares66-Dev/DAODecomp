@@ -1,7 +1,14 @@
+// The original translation unit of the object 0x0050D8F0..0x0050F070 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Graphics/MaterialShader.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+
+// From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
+
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Stub.h"
 #include "Graphics/MaterialState.h"
-
 #include "String/String.h"
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
@@ -10,30 +17,18 @@ template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const wchar_t *);
 
-// From
-// src/Rendering/0x0050EE50_Graphics_MaterialStateBuilderXML2_StartElement.cpp
-// FUNCTION: 0x0050EE50
-void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+namespace Graphics
 {
-    if (_wcsicmp((const wchar_t *)name, L"Meta") == 0)
-    {
-        unkB8 = 1;
-        return;
-    }
-    Graphics::MaterialState *object = 0;
-    lists.push_back(ECBase::PoolString((const wchar_t *)name, ECBase::PoolString::allocator_type()));
-    if (_wcsicmp((const wchar_t *)name, L"MaterialState") == 0)
-    {
-        if (synch.target != 0)
-        {
-            return;
-        }
-        object = new Graphics::MaterialState(deviceHandle);
-        synch = Multithreading::SynchSafePointer<MaterialState>(object);
-        object->self.MakeWeak();
-    }
-    ReadAttributes(attrs);
+// FUNCTION: 0x0050D8F0
+MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
+{
+    valid = 1;
+    serial = s_nextSerial;
+    s_nextSerial = s_nextSerial + 1;
+    driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 }
+
+} // namespace Graphics
 
 static __forceinline bool EqualsPoolStr(const ECBase::PoolString *a, const wchar_t *s)
 {
@@ -160,6 +155,31 @@ Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(void *parser, void 
     XML_SetElementHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
                           (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
     XML_SetCharacterDataHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+}
+
+// From
+// src/Rendering/0x0050EE50_Graphics_MaterialStateBuilderXML2_StartElement.cpp
+// FUNCTION: 0x0050EE50
+void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+{
+    if (_wcsicmp((const wchar_t *)name, L"Meta") == 0)
+    {
+        unkB8 = 1;
+        return;
+    }
+    Graphics::MaterialState *object = 0;
+    lists.push_back(ECBase::PoolString((const wchar_t *)name, ECBase::PoolString::allocator_type()));
+    if (_wcsicmp((const wchar_t *)name, L"MaterialState") == 0)
+    {
+        if (synch.target != 0)
+        {
+            return;
+        }
+        object = new Graphics::MaterialState(deviceHandle);
+        synch = Multithreading::SynchSafePointer<MaterialState>(object);
+        object->self.MakeWeak();
+    }
+    ReadAttributes(attrs);
 }
 
 // From

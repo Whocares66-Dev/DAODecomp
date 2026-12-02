@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0046D450..0x0046E290 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Multithreading/TaskGroup.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "GraphicsStructures/Object.h"
@@ -19,12 +22,10 @@
 namespace GraphicsStructures
 {
 void UnlockParticleVertexPools();
-}
 
-namespace GraphicsStructures
-{
 struct ObjectNodeEmitter;
-}
+
+} // namespace GraphicsStructures
 
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 
@@ -39,6 +40,7 @@ template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 namespace GraphicsStructures
 {
 void LockParticleVertexPools();
+
 }
 
 // FUNCTION: 0x0046D450

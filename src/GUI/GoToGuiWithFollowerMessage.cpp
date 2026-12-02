@@ -5,25 +5,6 @@
 Messages::ClassInfo GUI::GoToGuiWithFollowerMessage::s_classInfo = {-1, 0};
 unsigned int GUI::GoToGuiWithFollowerMessage::GetType::s_guard;
 
-// FUNCTION: 0x00605B30
-GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
-{
-    unk20 = 0;
-}
-
-// FUNCTION: 0x00605B90
-GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other)
-    : Messages::Message(other), name(other.name)
-{
-    unk20 = other.unk20;
-}
-
-// FUNCTION: 0x00607770
-void *GUI::GoToGuiWithFollowerMessage::Create()
-{
-    return new GoToGuiWithFollowerMessage();
-}
-
 // FUNCTION: 0x00609720
 void *GUI::GoToGuiWithFollowerMessage::GetType()
 {

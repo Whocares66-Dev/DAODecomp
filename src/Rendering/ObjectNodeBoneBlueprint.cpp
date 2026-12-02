@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x005B08E0..0x005B0A90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectNodeBone.h"
+#include <new>
 
 // FUNCTION: 0x005B08E0
 void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int *b)
@@ -11,6 +15,16 @@ void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int
     ObjectNodeBlueprint::GetMemoryFootprint((int *)&a, (int *)&b);
     *pa += (int)a;
     *pb += (int)b;
+}
+
+// From
+// src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
+// FUNCTION: 0x005B0920
+void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner, void *blueprint)
+{
+    GraphicsStructures::ObjectNodeBone *p =
+        new (where) GraphicsStructures::ObjectNodeBone((Object *)owner, (ObjectNodeBlueprint *)blueprint);
+    return p;
 }
 
 // FUNCTION: 0x005B09A0

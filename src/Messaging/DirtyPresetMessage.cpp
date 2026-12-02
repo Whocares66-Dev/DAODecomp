@@ -1,47 +1,22 @@
+// The original translation unit of the object 0x007AC480..0x007AC760 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "DirtyPresetMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo DirtyPresetMessage::s_classInfo = {-1, 0};
-unsigned int DirtyPresetMessage::GetType::s_guard;
+#include "LoadPresetMessage.h"
 
-// From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
-// FUNCTION: 0x007AC020
-void *DirtyPresetMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
+#include "SavePresetMessage.h"
 
-// From src/Messaging/0x007AC060_DirtyPresetMessage_InitType.cpp
-// FUNCTION: 0x007AC060
-void DirtyPresetMessage::InitType()
-{
-    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
-    {
-        DirtyPresetMessage::GetType::s_guard = DirtyPresetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
+#include "SetBehaviourMessage.h"
+
+#include "RefreshTacticsDataMessage.h"
+
+extern "C" int __cdecl atexit(void(__cdecl *func)(void));
+
+#include "ValidateActionMessage.h"
+
+void FUN_00AD8660();
 
 // From src/Messaging/0x007AC480_DirtyPresetMessage_Create.cpp
 // FUNCTION: 0x007AC480
@@ -51,18 +26,37 @@ void *DirtyPresetMessage::Create()
     return p;
 }
 
-// From src/Messaging/0x007AC760_DirtyPresetMessage_Clone.cpp
-// FUNCTION: 0x007AC760
-void *DirtyPresetMessage::Clone()
+// From src/Messaging/0x007AC4E0_LoadPresetMessage_Create.cpp
+// FUNCTION: 0x007AC4E0
+void *LoadPresetMessage::Create()
 {
-    DirtyPresetMessage *p = new DirtyPresetMessage(*this);
-    return p;
+    return new LoadPresetMessage();
 }
 
-// From src/Messaging/0x007AC7D0_DirtyPresetMessage_GetName.cpp
-// FUNCTION: 0x007AC7D0
-void *DirtyPresetMessage::GetName()
+// From src/Messaging/0x007AC560_SavePresetMessage_Create.cpp
+// FUNCTION: 0x007AC560
+void *SavePresetMessage::Create()
 {
-    static ECBase::ECString s_name(L"DirtyPresetMessage");
-    return &s_name;
+    return new SavePresetMessage();
+}
+
+// From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp
+// FUNCTION: 0x007AC5E0
+void *SetBehaviourMessage::Create()
+{
+    return new SetBehaviourMessage();
+}
+
+// From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
+// FUNCTION: 0x007AC660
+void *RefreshTacticsDataMessage::Create()
+{
+    return new RefreshTacticsDataMessage();
+}
+
+// From src/Messaging/0x007AC6E0_ValidateActionMessage_Create.cpp
+// FUNCTION: 0x007AC6E0
+void *ValidateActionMessage::Create()
+{
+    return new ValidateActionMessage();
 }

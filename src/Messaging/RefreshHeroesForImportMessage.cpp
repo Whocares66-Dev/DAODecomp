@@ -22,27 +22,6 @@ void *RefreshHeroesForImportMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x00773390_RefreshHeroesForImportMessage_InitType.cpp
-// FUNCTION: 0x00773390
-void RefreshHeroesForImportMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
 // From src/Messaging/0x00777E60_RefreshHeroesForImportMessage_Create.cpp
 // FUNCTION: 0x00777E60
 void *RefreshHeroesForImportMessage::Create()

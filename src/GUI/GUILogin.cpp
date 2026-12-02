@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x0061AC20..0x0061FBA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x0061AC20..0x0061FBA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
@@ -49,9 +55,6 @@
 #include "CCParty.h"
 #include "GameModeController.h"
 #include "Notifications.h"
-
-Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
-
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -75,50 +78,27 @@ template <> inline Handler::MemberFunctionMessageHandler()
 
 extern CClientOptions *g_ClientOptions;
 
-// FUNCTION: 0x00619340
-void GUI::GUILogin::SetEmail(ECBase::ECString email)
-{
-    s110.Set(email);
-}
+#include "AddInStatusMessage.h"
+#include "AddInsManager.h"
+#include "GUI/GUIContentManager.h"
 
-// FUNCTION: 0x006193B0
-bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
-{
-    EclipseGame::Get()->GetOnlineFeatures()->BeginAccountCreationFlow();
-    return true;
-}
+extern CClientExoApp *g_clientExoApp;
 
-// FUNCTION: 0x006193D0
-bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
-{
-    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->unk4);
-    b288.Set(true);
-    return true;
-}
+#include "FilteredGroupedItemView.h"
+#include "GUI/GUISystem.h"
+#include "GUI/GUIManager.h"
+#include "Eclipse/IGraphicsInternal.h"
 
-// FUNCTION: 0x00619410
-bool GUI::GUILogin::HandleMessage_SetForwardingIdMessage(void *message)
-{
-    s2e0.Set(static_cast< ::SetForwardingIdMessage *>(message)->name);
-    return true;
-}
+extern Eclipse::IGraphicsInternal *g_graphics;
 
-// FUNCTION: 0x00619430
-void GUI::GUILogin::ResetTOSText()
-{
-    LocString text(0x5ff2a);
-    s230.Set(*text.GetText());
-    b278.Set(false);
-}
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
 
-// FUNCTION: 0x006194E0
-void GUI::GUILogin::ResetAccountCreationChoices()
+// VC8 can see the integer attribute constructor here and still calls it out of line.
+template <>
+inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &initialValue) throw()
+    : InternalStorage<int>(initialValue)
 {
-    i188.Set(0);
-    i198.Set(0);
-    i1a8.Set(0);
-    i1e0.Set(0);
-    i1f0.Set(0);
 }
 
 // FUNCTION: 0x0061AC20
@@ -212,6 +192,35 @@ bool GUI::GUILogin::HandleMessage_HandleOptionChangesMessage(void *message)
     return true;
 }
 
+// From src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp
+// FUNCTION: 0x0061B050
+bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void *message)
+{
+    if (!flag308)
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
+    }
+    else
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->CancelLogin();
+        flag309 = false;
+    }
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        if (gs != 0)
+        {
+            gs->CloseScene(0x31);
+        }
+    }
+    OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+    if (f->prcRebootFlag != 0)
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->SetPrcRebootFlag(0);
+    }
+    return true;
+}
+
 // FUNCTION: 0x0061B0E0
 bool GUI::GUILogin::HandleMessage_ErrorResultMessage(const ::ErrorResultMessage &messageRef)
 {
@@ -243,6 +252,11 @@ bool GUI::GUILogin::HandleMessage_AcceptTOSMessage(void *message)
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x0061B1F0
+GUIISOEntry::~GUIISOEntry()
+{
 }
 
 // FUNCTION: 0x0061B2B0
@@ -341,6 +355,7 @@ void GUI::GUILogin::RegisterHandler_DoLoginMessage()
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLogoutMessage, &GUI::GUILogin::HandleMessage>
     Handler_0x0061B8B0;
+
 template <> inline Handler_0x0061B8B0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const DoLogoutMessage &);
@@ -364,6 +379,7 @@ void GUI::GUILogin::RegisterHandler_DoLogoutMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCancelLoginMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061B930;
+
 template <> inline Handler_0x0061B930::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const DoCancelLoginMessage &);
@@ -388,6 +404,7 @@ void GUI::GUILogin::RegisterHandler_DoCancelLoginMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ErrorResultMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061B9B0;
+
 template <> inline Handler_0x0061B9B0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const ErrorResultMessage &);
@@ -412,6 +429,7 @@ void GUI::GUILogin::RegisterHandler_ErrorResultMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, BeginAccountCreationFlowMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061BA30;
+
 template <> inline Handler_0x0061BA30::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const BeginAccountCreationFlowMessage &);
@@ -436,6 +454,7 @@ void GUI::GUILogin::RegisterHandler_BeginAccountCreationFlowMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCountrySelectionMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061BAB0;
+
 template <> inline Handler_0x0061BAB0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const UpdateCountrySelectionMessage &);
@@ -460,6 +479,7 @@ void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateLanguageSelectionMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061BB30;
+
 template <> inline Handler_0x0061BB30::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const UpdateLanguageSelectionMessage &);
@@ -483,6 +503,7 @@ void GUI::GUILogin::RegisterHandler_UpdateLanguageSelectionMessage()
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage>
     Handler_0x0061BBB0;
+
 template <> inline Handler_0x0061BBB0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const AcceptTOSMessage &);
@@ -506,6 +527,7 @@ void GUI::GUILogin::RegisterHandler_AcceptTOSMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOptionChangesMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061BC30;
+
 template <> inline Handler_0x0061BC30::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const HandleOptionChangesMessage &);
@@ -530,6 +552,7 @@ void GUI::GUILogin::RegisterHandler_HandleOptionChangesMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061BCB0;
+
 template <> inline Handler_0x0061BCB0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const SetForwardingIdMessage &);
@@ -549,6 +572,15 @@ void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage()
     ((MessageRegistry *)this)
         ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SetForwardingIdMessage::s_classInfo,
                    (unsigned int)h);
+}
+
+// FUNCTION: 0x0061BD50
+GUIISOEntry::GUIISOEntry(void *isoCode, void *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
+{
+    AddNamedMember(L"ISOCode", &name);
+    AddNamedMember(L"Name", &m80);
+    name.Set(*static_cast<const ECBase::ECString *>(isoCode));
+    m80.Set(*static_cast<const ECBase::ECString *>(displayName));
 }
 
 // FUNCTION: 0x0061BF10
@@ -587,6 +619,7 @@ bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void *message)
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061C090;
+
 template <> inline Handler_0x0061C090::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const DoCreateAccountMessage &);
@@ -679,6 +712,39 @@ Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0061C9B0
+int GUI::GUIScene::RegisterClass()
+{
+    Messages::ClassInfo *info = static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
+    if (info->id == -1)
+    {
+        return SmartObject::RegisterClass();
+    }
+    return reinterpret_cast<int>(info);
+}
+
+// FUNCTION: 0x0061C9D0
+GUI::GUIScene::GUIScene(const GUIScene &other)
+    : SmartData::SmartObject(other), name(other.name), filename(other.filename), layer(other.layer),
+      behaviourMask(other.behaviourMask), movieFlags(other.movieFlags), cached(other.cached), system(other.system),
+      shown(other.shown), hiddenKept(other.hiddenKept), field_0xBE(other.field_0xBE), field_0xBF(other.field_0xBF)
+{
+}
+
+// FUNCTION: 0x0061CAE0
+Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
+{
+    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
+}
+
+// FUNCTION: 0x0061CAF0
+SmartData::SmartObject *GUI::GUIScene::Clone()
+{
+    return new GUIScene(*this);
+}
+
+template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
 
 // FUNCTION: 0x0061CBE0
 GUI::GUILogin::GUILogin(const GUILogin &other)
@@ -883,6 +949,7 @@ void GUI::GUILogin::FillLanguageList()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelAccountCreationMessage,
                                                         &GUI::GUILogin::HandleMessage>
     Handler_0x0061E3F0;
+
 template <> inline Handler_0x0061E3F0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const CancelAccountCreationMessage &);
@@ -906,6 +973,7 @@ void GUI::GUILogin::RegisterHandler_CancelAccountCreationMessage()
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage>
     Handler_0x0061E470;
+
 template <> inline Handler_0x0061E470::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const ViewTOSMessage &);
@@ -928,6 +996,7 @@ void GUI::GUILogin::RegisterHandler_ViewTOSMessage()
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelTOSMessage, &GUI::GUILogin::HandleMessage>
     Handler_0x0061E4F0;
+
 template <> inline Handler_0x0061E4F0::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUILogin::*Callback)(const CancelTOSMessage &);
@@ -1044,6 +1113,7 @@ void GUI::GUILogin::RegisterMessageHandlers()
 // The executable leaves the return value unspecified.
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
+
 // FUNCTION: 0x0061E900
 int GUI::GUILogin::RegisterClass()
 {
@@ -1056,4 +1126,64 @@ int GUI::GUILogin::RegisterClass()
         GUILogin::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
+
+// FUNCTION: 0x0061E950
+GUI::GUILogin::GUILogin()
+    : GUIScene(L"Login", L"login", 6, 0, 0x20), d2a8(ECBase::ECDynArray<GUIISOEntry *>(0)),
+      d2c4(ECBase::ECDynArray<GUIISOEntry *>(0))
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUILogin", this);
+
+    AddNamedMember(L"LoginTitle", &s0c0);
+    AddNamedMember(L"LoginDescription", &sE8);
+    AddNamedMember(L"Email", &s110);
+    AddNamedMember(L"Password", &s138);
+    AddNamedMember(L"Password2", &s160);
+    AddNamedMember(L"DOBDay", &i188);
+    AddNamedMember(L"DOBMonth", &i198);
+    AddNamedMember(L"DOBYear", &i1a8);
+    AddNamedMember(L"Language", &s1b8);
+    AddNamedMember(L"CountryIndex", &i1e0);
+    AddNamedMember(L"LanguageIndex", &i1f0);
+    AddNamedMember(L"LocaleLanguageIndex", &i200);
+    AddNamedMember(L"BWContact", &b210);
+    AddNamedMember(L"Contact", &b220);
+    AddNamedMember(L"TOSText", &s230);
+    AddNamedMember(L"TOSAgree", &b258);
+    AddNamedMember(L"TOSRead", &b268);
+    AddNamedMember(L"TOSLoaded", &b278);
+    AddNamedMember(L"CustomLanguageSelected", &b288);
+    AddNamedMember(L"LoginReason", &i298);
+    AddNamedMember(L"CountryList", &d2a8);
+    AddNamedMember(L"LanguageList", &d2c4);
+    AddNamedMember(L"ForwardingPurchaseId", &s2e0);
+
+    MessageFactoryRegistry::Get()->RegisterText<DoLoginMessage>(L"DoLoginMessage");
+    MessageFactoryRegistry::Get()->RegisterText<DoLogoutMessage>(L"DoLogoutMessage");
+    MessageFactoryRegistry::Get()->RegisterText<DoCancelLoginMessage>(L"DoCancelLoginMessage");
+    MessageFactoryRegistry::Get()->RegisterText<ErrorResultMessage>(L"ErrorResultMessage");
+    MessageFactoryRegistry::Get()->RegisterText<BeginAccountCreationFlowMessage>(L"BeginAccountCreationFlowMessage");
+    MessageFactoryRegistry::Get()->RegisterText<UpdateCountrySelectionMessage>(L"UpdateCountrySelectionMessage");
+    MessageFactoryRegistry::Get()->RegisterText<UpdateLanguageSelectionMessage>(L"UpdateLanguageSelectionMessage");
+    MessageFactoryRegistry::Get()->RegisterText<DoCreateAccountMessage>(L"DoCreateAccountMessage");
+    MessageFactoryRegistry::Get()->RegisterText<CancelAccountCreationMessage>(L"CancelAccountCreationMessage");
+    MessageFactoryRegistry::Get()->RegisterText<ViewTOSMessage>(L"ViewTOSMessage");
+    MessageFactoryRegistry::Get()->RegisterText<CancelTOSMessage>(L"CancelTOSMessage");
+    MessageFactoryRegistry::Get()->RegisterText<AcceptTOSMessage>(L"AcceptTOSMessage");
+    MessageFactoryRegistry::Get()->RegisterText<HandleOptionChangesMessage>(L"HandleOptionChangesMessage");
+    MessageFactoryRegistry::Get()->RegisterText<SetForwardingIdMessage>(L"SetForwardingIdMessage");
+
+    s2e0.Set(L"");
+    flag308 = false;
+    flag309 = false;
+    flag30a = 0;
+    sE8.Set(L"");
+    i1e0.Set(0);
+    i1f0.Set(0);
+    i200.Set(0);
+    b278.Set(false);
+    b288.Set(false);
+    b210.Set(true);
+}

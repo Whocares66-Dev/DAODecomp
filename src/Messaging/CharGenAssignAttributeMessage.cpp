@@ -51,14 +51,6 @@ void *CharGenAssignAttributeMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FC6B0_CharGenAssignAttributeMessage_Create.cpp
-// FUNCTION: 0x007FC6B0
-void *CharGenAssignAttributeMessage::Create()
-{
-    CharGenAssignAttributeMessage *p = new CharGenAssignAttributeMessage();
-    return p;
-}
-
 // From src/Messaging/0x007FC920_CharGenAssignAttributeMessage_Clone.cpp
 // FUNCTION: 0x007FC920
 void *CharGenAssignAttributeMessage::Clone()

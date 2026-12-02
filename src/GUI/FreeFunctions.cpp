@@ -330,22 +330,8 @@ void InvokeConversationOnNPCLineFinished()
 
 namespace GUI
 {
-// FUNCTION: 0x00726B80
-void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
-{
-    *array = ECBase::ECDynArray<HighlightInfo *>(0);
-}
 
 } // namespace GUI
-
-// FUNCTION: 0x007B1880
-void CharGen::ReleaseRims()
-{
-    for (unsigned i = 0; i < s_rimCount; ++i)
-    {
-        ECResMan::Manager()->ReleaseRim(static_cast<const ECBase::ECString &>(s_rimNames[i]));
-    }
-}
 
 // FUNCTION: 0x007C9C40
 void *GetFullMapScene(void)

@@ -68,10 +68,3 @@ void *CharGenSelectGenderMessage::Create()
 {
     return new CharGenSelectGenderMessage();
 }
-
-// From src/Messaging/0x007361B0_CharGenSelectGenderMessage_Clone.cpp
-// FUNCTION: 0x007361B0
-void *CharGenSelectGenderMessage::Clone()
-{
-    return new CharGenSelectGenderMessage(*this);
-}

@@ -1,7 +1,8 @@
+// The original translation unit of the object 0x00402B30..0x00402CA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
-
-Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
 
 // From src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 // Inlines StaticClassInfo() and the guarded link in
@@ -16,50 +17,57 @@ int SmartData::SmartObject::RegisterClass()
     return (int)&Messages::MessageReceiver::s_classInfo;
 }
 
-// From src/Data/0x004A9C40_SmartData_SmartObject_GetClassInfo.cpp
-// FUNCTION: 0x004A9C40
-Messages::ClassInfo *SmartData::SmartObject::GetClassInfo()
+#include "IGUISystem.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
+#include "Messages/Observer.h"        // verified class header (tools/adopt.py)
+#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
+#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+
+Messages::ClassInfo IGUISystem::s_classInfo = {-1, 0};
+
+// From src/GUI/0x00402B90_IGUISystem_Clone.cpp
+// FUNCTION: 0x00402B90
+SmartData::SmartObject *IGUISystem::Clone()
 {
-    return StaticClassInfo();
+    return new IGUISystem();
 }
 
-// From src/Data/0x004A9C80_SmartData_SmartObject_Clone.cpp
-// FUNCTION: 0x004A9C80
-SmartData::SmartObject *SmartData::SmartObject::Clone()
-{
-    return new SmartObject(*this);
-}
+#include "GUI/GUIScene.h"
+#include "FilteredGroupedItemView.h"
 
-// From src/Data/0x005C5A60_SmartData_SmartObject_GetOwner.cpp
-// FUNCTION: 0x005C5A60
-void *SmartData::SmartObject::GetOwner()
+// FUNCTION: 0x00402C10
+int IGUISystem::RegisterClass()
 {
-    return this;
-}
-
-// From src/Data/0x005C5B30_SmartData_SmartObject_SmartObject.cpp
-// FUNCTION: 0x005C5B30
-SmartData::SmartObject::~SmartObject()
-{
-    unsigned int hash = TokenManager::Get()->FindKeyOfObject(this);
-    if (hash != 0xffffffff)
+    int *p = (int *)StaticClassIdPtr();
+    if (*p == -1)
     {
-        TokenManager::Get()->ClearObject(hash);
+        return SmartData::SmartObject::RegisterClass();
     }
+    return (int)p;
 }
 
-// From src/Data/0x005C5CA0_SmartData_SmartObject_SmartObject.cpp
-// FUNCTION: 0x005C5CA0
-SmartData::SmartObject::SmartObject()
-    : Attribute(ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >())
+// Input::DeviceStates' source file: the event list and the raw input devices
+// (DeviceStates.h).
+#include <string.h>
+#include "Input/DeviceStates.h"
+#include "ECInput/RawInputWin32.h"
+
+// From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
+// FUNCTION: 0x00402C30
+void *Input::DeviceStates::Get()
 {
+    static Input::DeviceStates s_instance;
+    return &s_instance;
 }
 
-// From src/Data/0x005C5D60_SmartData_SmartObject_SmartObject.cpp
-// Clone passes *this to the copy constructor, which initializes an empty
-// Attribute.
-// FUNCTION: 0x005C5D60
-SmartData::SmartObject::SmartObject(const SmartObject &)
-    : Attribute(ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >())
+// the device passed by value into an inline helper: the new expression's result
+// and the value InsertAt takes by address share one stack slot (0x0087DC50; a
+// named local or a converted temporary gets a second slot)
+static __forceinline void InsertDevice(ECBase::ECDynArray<ECInput::IRawInput *> &devices, ECInput::IRawInput *device,
+                                       unsigned int index)
 {
+    devices.InsertAt(device, index);
 }

@@ -1,6 +1,11 @@
+// The original translation unit of the object 0x00852730..0x00852850 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "XMLParser3000/XMLNodeBuilder.h"
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+
+#include "ECMemory/ECMemory.h"
 
 // From src/Resources/0x00852730_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852730
@@ -40,6 +45,15 @@ bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t *name, void *c
 {
     *handled = 1;
     return false;
+}
+
+// FUNCTION: 0x008527F0
+void XMLParser3000::TextBuffer::Release()
+{
+    unk0 = 0;
+    unk4 = 0;
+    ECMemory::Free(unk8);
+    unk8 = 0;
 }
 
 // From src/Resources/0x00852820_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp

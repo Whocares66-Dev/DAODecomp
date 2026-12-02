@@ -1,8 +1,14 @@
+// The original translation unit of the object 0x00716A50..0x00716BD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ShowBookContentsMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
-unsigned int ShowBookContentsMessage::GetType::s_guard;
+#include "ShowBookFrontMessage.h"
+
+#include "HideBookFrontMessage.h"
+
+#include "HideBookBackMessage.h"
 
 // From src/Messaging/0x00716A50_ShowBookContentsMessage_Create.cpp
 // FUNCTION: 0x00716A50
@@ -11,41 +17,23 @@ Messages::Message *ShowBookContentsMessage::Create()
     return new ShowBookContentsMessage();
 }
 
-// From src/Messaging/0x00716BD0_ShowBookContentsMessage_GetType.cpp
-// FUNCTION: 0x00716BD0
-void *ShowBookContentsMessage::GetType()
+// From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
+// FUNCTION: 0x00716AB0
+void *ShowBookFrontMessage::Create()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return new ShowBookFrontMessage();
 }
 
-// From src/Messaging/0x00716C00_ShowBookContentsMessage_Clone.cpp
-// FUNCTION: 0x00716C00
-void *ShowBookContentsMessage::Clone()
+// From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
+// FUNCTION: 0x00716B10
+void *HideBookFrontMessage::Create()
 {
-    return new ShowBookContentsMessage(*this);
+    return new HideBookFrontMessage();
 }
 
-// From src/Messaging/0x00716C70_ShowBookContentsMessage_InitType.cpp
-// FUNCTION: 0x00716C70
-void ShowBookContentsMessage::InitType()
+// From src/Messaging/0x00716B70_HideBookBackMessage_Create.cpp
+// FUNCTION: 0x00716B70
+Messages::Message *HideBookBackMessage::Create()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
-// From src/Messaging/0x00716C90_ShowBookContentsMessage_GetName.cpp
-// FUNCTION: 0x00716C90
-void *ShowBookContentsMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowBookContentsMessage");
-    return &s_name;
+    return new HideBookBackMessage();
 }

@@ -45,13 +45,6 @@ void RefreshTacticsDataMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
-// FUNCTION: 0x007AC660
-void *RefreshTacticsDataMessage::Create()
-{
-    return new RefreshTacticsDataMessage();
-}
-
 // From src/Messaging/0x007ACAE0_RefreshTacticsDataMessage_Clone.cpp
 // FUNCTION: 0x007ACAE0
 void *RefreshTacticsDataMessage::Clone()

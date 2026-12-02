@@ -3,19 +3,6 @@
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 unsigned int GUI::RunScriptMessage::GetType::s_guard;
 
-// From src/GUI/0x00525370_GUI_RunScriptMessage_RunScriptMessage.cpp
-// FUNCTION: 0x00525370
-GUI::RunScriptMessage::RunScriptMessage()
-{
-}
-
-// From
-// src/GUI/0x005253D0_GUI_RunScriptMessage_RunScriptMessage_constRunScriptMessage.cpp
-// FUNCTION: 0x005253D0
-GUI::RunScriptMessage::RunScriptMessage(const RunScriptMessage &other) : GUIMessage(other), scriptText(other.scriptText)
-{
-}
-
 // From src/GUI/0x00525750_GUI_RunScriptMessage_CreateDefault.cpp
 // FUNCTION: 0x00525750
 void *GUI::RunScriptMessage::Create()

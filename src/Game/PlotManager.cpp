@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x0075CB30..0x00760460 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The original translation unit of the object 0x0075CB30..0x00760460 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECStringHashParams.h"
 #include "PlotManager.h"
 #include <Plots.h>
@@ -16,17 +22,9 @@
 #include "GdaStore.h"
 #include "C2DASource.h"
 #include "Gff4/BlockRef.h"
-
-#include <string.h>
-#include "ECBase/ECStringHashParams.h"
-#include "PlotManager.h"
-#include <Plots.h>
-#include "CClientExoApp.h"
-#include "Journal.h"
 #include "TlkString.h"
 #include "ECResMan/NameList.h"
 #include "Gff4/Field.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 
 template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
@@ -35,6 +33,7 @@ template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operato
 }
 
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
 
 typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
@@ -97,6 +96,7 @@ static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module)
 namespace std
 {
 template <> void vector<unsigned int>::_Tidy() throw();
+
 }
 
 struct VectorCleanup : std::vector<unsigned int>
@@ -136,9 +136,11 @@ bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
 }
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 template <> std::vector<ECBase::ECString>::~vector();
+
 template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
@@ -219,6 +221,32 @@ unsigned int PlotManager::BuildSaveTemplate(void *registry)
     return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
 }
 
+template <>
+__declspec(noinline) stdext::hash_map<ECBase::ECString, PlotEntry>::hash_map(const key_compare &compare,
+                                                                             const allocator_type &allocator)
+    : _Mybase(compare, allocator)
+{
+}
+
+template <>
+__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
+    : map(Map::key_compare(), Map::allocator_type())
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x0075DA30
+template <>
+DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)
+    : StringMap<PlotEntry, ECBase::ECString>(value)
+{
+}
+
+// FUNCTION: 0x0075DAC0
+PlotManager::PlotManager()
+{
+}
+
 // FUNCTION: 0x0075DB30
 void PlotManager::Clear()
 {
@@ -227,6 +255,7 @@ void PlotManager::Clear()
 }
 
 extern unsigned int DAT_00AF046C;
+
 extern ECBase::ECString g_emptyString;
 
 typedef std::list<ECBase::ECString>::iterator NameIterator;
@@ -361,6 +390,136 @@ bool PlotManager::LoadPlotResources()
     }
     journal->SortCodexEntries();
     return true;
+}
+
+typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotHashMap;
+
+static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
+{
+    entry.a2 = item.GetRawDword(0x4013, 0u);
+    entry.a3 = item.GetRawDword(0x4014, 0u);
+    entry.a4 = item.GetRawDword(0x4015, 0u);
+    entry.a5 = item.GetRawDword(0x4016, 0u);
+}
+
+// FUNCTION: 0x0075E300
+void PlotManager::Load(void *saveStruct)
+{
+    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStruct);
+    if (!save->block)
+        return;
+
+    Gff4::BlockRef list;
+    save->GetStructListField(&list, 0x4011);
+    if (list.block)
+    {
+        unsigned int count = list.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef temp;
+            Gff4::BlockRef *__restrict element = static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
+            Gff4::BlockRef item = *element;
+            if (item.block)
+            {
+                void *const empty = 0;
+                ECBase::ECString key = item.GetStringById(0x4012, &empty);
+                if (!plots.map.empty() && reinterpret_cast<PlotHashMap &>(plots).find(key) != plots.map.end())
+                {
+                    ReadPlotFlags(*plots.FindOrDefault(key), item);
+                }
+                else
+                {
+                    PlotEntry entry;
+                    entry.a1 = -1;
+                    entry.a0 = -1;
+                    ReadPlotFlags(entry, item);
+                    reinterpret_cast<PlotHashMap &>(plots)[key] = entry;
+                }
+            }
+        }
+    }
+
+    ECBase::ECDynArray<ECBase::ECString> unread(0);
+    if (save->HasField(0x4089))
+    {
+        Gff4::BlockRef names;
+        save->GetStructFieldRef(&names, 0x4089);
+        unsigned int count = names.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            ECBase::ECString s = names.GetListElementString(i);
+            unread.push_back(s);
+        }
+    }
+
+    Journal *journal = g_clientExoApp->GetJournal();
+    if (journal)
+    {
+        PlotMap::Cursor cur = plots.First();
+        while (cur.second)
+        {
+            PlotEntry &entry = plots.GetValue(cur);
+            if (entry.a0 != -1)
+            {
+                Resources res(resources[entry.a0]);
+                Plots p(res.Data(), res.Size());
+                if (reinterpret_cast<Plots *>(this)->IsCodexType(p.GetPlotEntryType(entry.a1)))
+                {
+                    ECBase::ECString name(p.GetPlotTemplateResRef(entry.a1));
+                    for (int flag = 0; flag < 128; ++flag)
+                    {
+                        bool set = reinterpret_cast<Plots *>(this)->GetStoredFlag(
+                            reinterpret_cast<const unsigned int *>(&entry.a2), flag);
+                        if (set)
+                        {
+                            LocString text = p.GetFlagJournalText(entry.a1, flag);
+                            bool isNew = unread.Contains(name);
+                            journal->UpdateCodexEntry(&name, flag, reinterpret_cast<const TlkString *>(&text), isNew,
+                                                      false, false);
+                        }
+                    }
+                }
+            }
+            plots.Next(cur);
+        }
+    }
+}
+
+// FUNCTION: 0x0075E850
+void *PlotManager::FindPlot(void *key)
+{
+    ECBase::ECString *k = static_cast<ECBase::ECString *>(key);
+    ECBase::ECHashMap<ECBase::ECString, PlotEntry> &plotMap =
+        reinterpret_cast<ECBase::ECHashMap<ECBase::ECString, PlotEntry> &>(plots);
+    if (!plotMap.empty())
+    {
+        if (plotMap.find(*k) != plotMap.end())
+        {
+            return &plotMap[*k];
+        }
+    }
+    PlotMap::Cursor cur = plots.First();
+    while (cur.second)
+    {
+        PlotEntry *entry = &plots.GetValue(cur);
+        if (entry->a0 != -1)
+        {
+            Resources res(resources[entry->a0]);
+            Plots p(res.Data(), res.Size());
+            if (*k == p.GetPlotTemplateResRef(entry->a1))
+            {
+                return entry;
+            }
+        }
+        plots.Next(cur);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0075E9F0
+PlotManager::~PlotManager()
+{
+    Clear();
 }
 
 // FUNCTION: 0x0075EA60
@@ -685,16 +844,6 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
     }
 }
 
-// From src/Game/0x00760250_PlotManager_ShowAllCodexEntries.cpp
-#include "ECBase/ECStringHashParams.h"
-#include "PlotManager.h"
-#include <Plots.h>
-#include "Gff4/StructReader.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/Field.h"
-
-typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
-
 __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
 {
     if (field != 0)
@@ -762,161 +911,5 @@ void PlotManager::ShowAllCodexEntries()
             }
         }
         plots.Next(cur);
-    }
-}
-
-template <>
-__declspec(noinline) stdext::hash_map<ECBase::ECString, PlotEntry>::hash_map(const key_compare &compare,
-                                                                             const allocator_type &allocator)
-    : _Mybase(compare, allocator)
-{
-}
-
-template <>
-__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
-    : map(Map::key_compare(), Map::allocator_type())
-{
-    defaultValue = value;
-}
-
-// FUNCTION: 0x0075DA30
-template <>
-DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)
-    : StringMap<PlotEntry, ECBase::ECString>(value)
-{
-}
-
-// FUNCTION: 0x0075DAC0
-PlotManager::PlotManager()
-{
-}
-
-// FUNCTION: 0x0075E850
-void *PlotManager::FindPlot(void *key)
-{
-    ECBase::ECString *k = static_cast<ECBase::ECString *>(key);
-    ECBase::ECHashMap<ECBase::ECString, PlotEntry> &plotMap =
-        reinterpret_cast<ECBase::ECHashMap<ECBase::ECString, PlotEntry> &>(plots);
-    if (!plotMap.empty())
-    {
-        if (plotMap.find(*k) != plotMap.end())
-        {
-            return &plotMap[*k];
-        }
-    }
-    PlotMap::Cursor cur = plots.First();
-    while (cur.second)
-    {
-        PlotEntry *entry = &plots.GetValue(cur);
-        if (entry->a0 != -1)
-        {
-            Resources res(resources[entry->a0]);
-            Plots p(res.Data(), res.Size());
-            if (*k == p.GetPlotTemplateResRef(entry->a1))
-            {
-                return entry;
-            }
-        }
-        plots.Next(cur);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0075E9F0
-PlotManager::~PlotManager()
-{
-    Clear();
-}
-
-typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotHashMap;
-
-static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
-{
-    entry.a2 = item.GetRawDword(0x4013, 0u);
-    entry.a3 = item.GetRawDword(0x4014, 0u);
-    entry.a4 = item.GetRawDword(0x4015, 0u);
-    entry.a5 = item.GetRawDword(0x4016, 0u);
-}
-
-// FUNCTION: 0x0075E300
-void PlotManager::Load(void *saveStruct)
-{
-    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStruct);
-    if (!save->block)
-        return;
-
-    Gff4::BlockRef list;
-    save->GetStructListField(&list, 0x4011);
-    if (list.block)
-    {
-        unsigned int count = list.GetListCount();
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            Gff4::BlockRef temp;
-            Gff4::BlockRef *__restrict element = static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
-            Gff4::BlockRef item = *element;
-            if (item.block)
-            {
-                void *const empty = 0;
-                ECBase::ECString key = item.GetStringById(0x4012, &empty);
-                if (!plots.map.empty() && reinterpret_cast<PlotHashMap &>(plots).find(key) != plots.map.end())
-                {
-                    ReadPlotFlags(*plots.FindOrDefault(key), item);
-                }
-                else
-                {
-                    PlotEntry entry;
-                    entry.a1 = -1;
-                    entry.a0 = -1;
-                    ReadPlotFlags(entry, item);
-                    reinterpret_cast<PlotHashMap &>(plots)[key] = entry;
-                }
-            }
-        }
-    }
-
-    ECBase::ECDynArray<ECBase::ECString> unread(0);
-    if (save->HasField(0x4089))
-    {
-        Gff4::BlockRef names;
-        save->GetStructFieldRef(&names, 0x4089);
-        unsigned int count = names.GetListCount();
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            ECBase::ECString s = names.GetListElementString(i);
-            unread.push_back(s);
-        }
-    }
-
-    Journal *journal = g_clientExoApp->GetJournal();
-    if (journal)
-    {
-        PlotMap::Cursor cur = plots.First();
-        while (cur.second)
-        {
-            PlotEntry &entry = plots.GetValue(cur);
-            if (entry.a0 != -1)
-            {
-                Resources res(resources[entry.a0]);
-                Plots p(res.Data(), res.Size());
-                if (reinterpret_cast<Plots *>(this)->IsCodexType(p.GetPlotEntryType(entry.a1)))
-                {
-                    ECBase::ECString name(p.GetPlotTemplateResRef(entry.a1));
-                    for (int flag = 0; flag < 128; ++flag)
-                    {
-                        bool set = reinterpret_cast<Plots *>(this)->GetStoredFlag(
-                            reinterpret_cast<const unsigned int *>(&entry.a2), flag);
-                        if (set)
-                        {
-                            LocString text = p.GetFlagJournalText(entry.a1, flag);
-                            bool isNew = unread.Contains(name);
-                            journal->UpdateCodexEntry(&name, flag, reinterpret_cast<const TlkString *>(&text), isNew,
-                                                      false, false);
-                        }
-                    }
-                }
-            }
-            plots.Next(cur);
-        }
     }
 }

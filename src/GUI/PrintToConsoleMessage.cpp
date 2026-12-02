@@ -24,13 +24,6 @@ GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &o
     this->seconds = other.seconds;
 }
 
-// From src/GUI/0x00525510_GUI_PrintToConsoleMessage_Create.cpp
-// FUNCTION: 0x00525510
-void *GUI::PrintToConsoleMessage::Create()
-{
-    return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
-}
-
 // From src/GUI/0x00525830_GUI_PrintToConsoleMessage_GetType.cpp
 // FUNCTION: 0x00525830
 void *GUI::PrintToConsoleMessage::GetType()

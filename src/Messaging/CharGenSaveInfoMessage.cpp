@@ -59,10 +59,3 @@ Messages::Message *CharGenSaveInfoMessage::Create()
 {
     return new CharGenSaveInfoMessage();
 }
-
-// From src/Messaging/0x00736610_CharGenSaveInfoMessage_Clone.cpp
-// FUNCTION: 0x00736610
-void *CharGenSaveInfoMessage::Clone()
-{
-    return new CharGenSaveInfoMessage(*this);
-}

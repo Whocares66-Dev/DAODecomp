@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00798DB0..0x0079A450 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CCTriggerAreaTransition.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "CCTriggerAudioVolume.h"
@@ -33,13 +36,17 @@ __forceinline float Abs(float v)
 
 // the exe calls these out of line
 template <> std::basic_string<wchar_t>::basic_string();
+
 template <> std::basic_string<wchar_t>::~basic_string();
+
 template <> void std::vector<void *>::_Tidy() throw();
 
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *arg);
+
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+
 } // namespace SaveSchema
 
 extern unsigned char DAT_00B593FE;
@@ -69,26 +76,84 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
     destination = name;
 }
 
-// FUNCTION: 0x0067A690
-void *CCTrigger::Create(int type)
+#include "SoundManager.h"
+#include <windows.h>
+#include "SmartData/Attribute.h"
+#include "CGameObject.h" // verified class header (tools/adopt.py)
+
+#include <intrin.h>
+#include "Gff4/TypeWord.h"
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
+#include "CCSoundObject.h"
+#include "CCTriggerAudioReverb.h"
+#include "ECBase/ECString.h"
+
+extern unsigned int DAT_00c34aa0;
+
+extern unsigned int DAT_00C34AA0[];
+
+#include "CCSoundObjectPannable.h"
+#pragma intrinsic(_WriteBarrier)
+
+// An element of the sound list, or the static default past the end.
+static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
-    switch (type)
-    {
-    case 0:
-        return new CCTrigger();
-    case 2:
-        return new CCTriggerTrap();
-    case 1:
-        return new CCTriggerAreaTransition();
-    case 3:
-        return new CCTriggerAudioReverb();
-    case 4:
-        return new CCTriggerAudioVolume();
-    case 5:
-        return new CCTriggerAudioMusicVolume();
-    default:
-        return new CCTrigger();
-    }
+    if (i >= list.Size())
+        return DAT_00c34aa0;
+    return list.Data()[i];
+}
+
+static __forceinline float LengthXYZ(const Math::Vector4f &v)
+{
+    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+static __forceinline float LengthXYZ(__m128 v)
+{
+    Math::Vector4f t;
+    t.v = v;
+    return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+}
+
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "LocString.h"
+#include "Quaternion.h"
+#include <string.h>
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+{
+    return field->unk08;
+}
+
+static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+{
+    Gff4::File *file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+                                                   unsigned int &alignment)
+{
+    Gff4::File *file = block->file;
+    alignment = padding = size = 0;
+    return file;
+}
+
+static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+                                           unsigned int type)
+{
+    result->blockOffset = offset;
+    result->block = block;
+    result->offset = type;
 }
 
 // FUNCTION: 0x00798DB0
@@ -269,279 +334,27 @@ int CCTrigger::ContainsPoint(const float *point)
     return crossings % 2 == 1;
 }
 
-// FUNCTION: 0x00799850
-void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow)
+// From src/Audio/0x00799350_CCTriggerAudioMusicVolume_SetEnterState.cpp
+// FUNCTION: 0x00799350
+void CCTriggerAudioMusicVolume::SetEnterState(int enterState)
 {
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
-    bool controlled = false;
-    CCCreature *c = g_clientExoApp->GetCreatureById(b);
-    if (c != 0)
+    this->enterState = enterState;
+    if (controlledCreatureInside)
     {
-        controlled = c->IsControlled();
-    }
-    if (enter)
-    {
-        this->OnEnter(controlled);
-        return;
-    }
-    this->OnExit(controlled);
-}
-
-// FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
-{
-    unsigned int root;
-    CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
-    if (gff->loaded == 0)
-    {
-        delete gff;
-        ECBase::ECString msg;
-        ECBase::ECString name;
-        ((ResRef *)templateStruct)->ToString(&name);
-        ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n", name.c_str());
-        return 0;
-    }
-    gff->GetRootStruct(&root);
-    AssignTemplateName(wsA, ECBase::ECString(((ResRef *)templateStruct)->ToCString()));
-    this->ReadFields(gff, &root, flag ? 9u : 1u);
-    delete gff;
-    return 1;
-}
-
-// FUNCTION: 0x00799E10
-void CCTrigger::SaveToStruct(void *saveStruct)
-{
-    CCObject::SaveToStruct(saveStruct);
-    int value = this->GetTriggerKind();
-    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3ef0, &value);
-    Gff4::BlockRef blk;
-    ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
-    if (blk.block != 0 && this->points != 0)
-    {
-        Math::Vector4f origin;
-        origin.x = this->position.x;
-        origin.y = this->position.y;
-        origin.z = this->position.z;
-        Gff4::BlockRef *ref = &blk;
-        ref->ResizeList(this->pointCount);
-        unsigned int index = 0;
-        if (0 < this->pointCount)
-        {
-            do
-            {
-                Math::Vector4f d;
-                d.v = _mm_sub_ps(*(__m128 *)&this->points[index], origin.v);
-                ref->SetListElementVector3(index, &d.x);
-                index = index + 1;
-            } while ((int)index < this->pointCount);
-        }
+        OnEnter(true);
     }
 }
 
-// FUNCTION: 0x0079A1D0
-int CCTrigger::Load(void *gff, void *gffStruct, int mode)
+// From src/Audio/0x00799380_CCTriggerAudioMusicVolume_OnEnter.cpp
+// FUNCTION: 0x00799380
+void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
 {
-    unsigned int *structHandle = (unsigned int *)gffStruct;
-    ResRef templateRef;
-    int result = 0;
-    this->vf68();
-    if (*(int *)mode != 0)
+    if (controlled)
     {
-        ((CResRef *)&templateRef)
-            ->CopyLowered(CResRef(((Gff4::BlockRef *)mode)->GetStringById(3, TriggerDefaultString(L""))));
-        if (((CResRef *)&templateRef)->IsNotEmpty())
-        {
-            result = this->LoadTemplate(&templateRef, true, 0);
-        }
-        result |= this->LoadFromStruct((void *)mode);
+        float state = (float)enterState;
+        ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, enterStateDelaySeconds);
+        controlledCreatureInside = 1;
     }
-    else if (gff != 0)
-    {
-        int success;
-        ((CResRef *)&templateRef)
-            ->CopyLowered(
-                (const CResRef &)((CResGFF *)gff)
-                    ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
-        if (success != 0)
-        {
-            result = this->LoadTemplate(&templateRef, false, 0);
-        }
-        result |= this->ReadFields((CResGFF *)gff, structHandle, 2);
-    }
-    int id = CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
-    ECBase::ECString text;
-    ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
-    this->vf70(text.c_str());
-    this->vf64();
-    return result;
-}
-
-// FUNCTION: 0x0079A7E0
-int CCTrigger::LoadFromStruct(void *saveStruct)
-{
-    if (*(int *)saveStruct != 0)
-    {
-        this->spawnHandled = 1;
-        CCObject::LoadFromStruct(saveStruct);
-        Gff4::BlockRef local;
-        ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&local, 0x3ee5);
-        if (local.block != 0)
-        {
-            Math::Vector4f tmp;
-            tmp.x = this->position.x;
-            tmp.y = this->position.y;
-            tmp.z = this->position.z;
-            this->pointCount = local.GetListCount();
-            this->outlineCount = this->pointCount;
-            if (this->points != 0)
-            {
-                ::operator delete(this->points);
-                this->points = 0;
-            }
-            if (this->outlineIndices != 0)
-            {
-                ::operator delete(this->outlineIndices);
-                this->outlineIndices = 0;
-            }
-            this->points = new Vector3f[this->pointCount];
-            this->outlineIndices = new unsigned int[this->pointCount];
-            for (int i = 0; i < this->pointCount; ++i)
-            {
-                Math::Vector4f out;
-                local.GetListElementVector3(&out.x, i);
-                *(__m128 *)&(*(Vector3f *volatile *)&this->points)[i] = _mm_add_ps(out.v, tmp.v);
-                this->outlineIndices[i] = i;
-            }
-        }
-        return 1;
-    }
-    this->spawnHandled = 0;
-    return 0;
-}
-
-// FUNCTION: 0x0079ACF0
-void CCTrigger::RemoveFromArea()
-{
-    CCArea *area = this->Area();
-    if (area != 0)
-    {
-        unsigned int id = CGameObject_data.Get();
-        area->triggerAndAreaOfEffectIds.RemoveValue(id);
-        id = CGameObject_data.Get();
-        if (area->trapIds.VectorContains(id) == true)
-        {
-            id = CGameObject_data.Get();
-            area->trapIds.RemoveValue(id);
-        }
-    }
-    CCObject::RemoveFromArea();
-}
-
-// FUNCTION: 0x0079ADD0
-CCTrigger::~CCTrigger()
-{
-    g_clientExoApp->aiMaster->ClearAILevel(this);
-    CCModule *m = g_clientExoApp->GetModule();
-    if (m != 0)
-    {
-        m->RemoveNamedSlot(&this->tagText, CGameObject_data.Get());
-    }
-    if (this->GetArea() != 0)
-    {
-        this->RemoveFromArea();
-    }
-    CCObject::ReleaseAnimation();
-    if (this->points != 0)
-    {
-        ::operator delete(this->points);
-        this->points = 0;
-    }
-    if (this->outlineIndices != 0)
-    {
-        ::operator delete(this->outlineIndices);
-        this->outlineIndices = 0;
-    }
-    g_clientExoApp->aiMaster->ClearAILevel(this);
-}
-
-// FUNCTION: 0x0079AF20
-int CCTrigger::GetDataClass()
-{
-    return s_saveTemplate;
-}
-
-// FUNCTION: 0x0079B0B0
-CCTrigger::CCTrigger()
-    : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0), highlightHeight(0.1f),
-      pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
-      unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), unk4D0(0)
-{
-    cachedQueryX = 0.0f;
-    cachedQueryY = 0.0f;
-    cachedQueryZ = 0.0f;
-    cachedNearestX = 0.0f;
-    cachedNearestY = 0.0f;
-    cachedNearestZ = 0.0f;
-    *(volatile int *)&spawnHandled = 0;
-    g_clientExoApp->aiMaster->SetAILevel(this, 0);
-}
-
-// FUNCTION: 0x0079B6B0
-void CCTrigger::SetLocation(CCArea *area, void *position, int flag)
-{
-    if (area != 0)
-    {
-        if (this->AsTriggerAudioReverb() == 0)
-        {
-            if (this->AsTriggerAudioVolume() == 0)
-            {
-                void *id = (void *)this->CGameObject_data.Get();
-                // pushed through the pointer vector's push_back (0x006F1340, emitted
-                // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
-                // declaration changes this frame
-                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea *)id);
-            }
-        }
-        int handled = this->spawnHandled;
-        if (!handled)
-        {
-            if (this->IsEventEnabled(3) == 1)
-            {
-                CScriptEvent *ev = new CScriptEvent();
-                ev->type = 3;
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)this->CGameObject_data.Get(),
-                                                            (int)this->CGameObject_data.Get(), 10, (int)ev);
-            }
-        }
-        this->spawnHandled = 1;
-        CCObject::SetLocation(area, position, flag);
-    }
-}
-
-// FUNCTION: 0x0079B840
-void CCTrigger::DefineSaveStruct(void *templ, void *registry)
-{
-    CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
-    CCObject::SaveSchema_Orientation(templ, (int)registry);
-    CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
-    CCObject::SaveSchema_Active(templ, (int)registry);
-    SaveSchema::AddObjectEventScriptField(templ, registry);
-    SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template *)templ, registry);
-    CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
-    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
-    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
-    (((Gff4::Template *)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
-    (((Gff4::Template *)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
-}
-
-// FUNCTION: 0x0079BA40
-void CCTrigger::RegisterSaveStruct(void *registry)
-{
-    Gff4::Template b(0x52475254);
-    DefineSaveStruct(&b, registry);
-    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
 }
 
 static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
@@ -632,4 +445,324 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
         this->vf64();
     }
     return 1;
+}
+
+// FUNCTION: 0x00799850
+void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow)
+{
+    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
+    bool controlled = false;
+    CCCreature *c = g_clientExoApp->GetCreatureById(b);
+    if (c != 0)
+    {
+        controlled = c->IsControlled();
+    }
+    if (enter)
+    {
+        this->OnEnter(controlled);
+        return;
+    }
+    this->OnExit(controlled);
+}
+
+// From src/World/0x007998C0_CCTriggerTrap_ReadFields.cpp
+// FUNCTION: 0x007998C0
+int CCTriggerTrap::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
+{
+    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
+    trapDisarmable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarmable", (int *)&a3, 0);
+    trapDetectable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDetectable", (int *)&a3, 0);
+    trapDisarm = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarm", (int *)&a3, 0);
+    trapDetection = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDetection", (int *)&a3, 0);
+    cursor = 0;
+    this->vf64();
+    return true;
+}
+
+// From src/World/0x00799970_CCTriggerAreaTransition_ReadFields.cpp
+// FUNCTION: 0x00799970
+int CCTriggerAreaTransition::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
+{
+    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
+    unsigned short v = ((CResGFF *)a1)->ReadFieldWORD((unsigned int *)a2, "LoadScreenID", (int *)&a3, 0);
+    this->loadScreenId = v;
+    return 1;
+}
+
+// From src/Audio/0x007999B0_CCTriggerAudioReverb_ReadFields.cpp
+// FUNCTION: 0x007999B0
+int CCTriggerAudioReverb::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
+{
+    int success;
+    {
+        this->reverbString = gff->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, L"");
+    }
+    this->priority = gff->ReadFieldINT(gffStruct, "Priority", &success, 0);
+    return CCTrigger::ReadFields(gff, gffStruct, mode);
+}
+
+// From src/Audio/0x00799A80_CCTriggerAudioMusicVolume_OnExit.cpp
+// FUNCTION: 0x00799A80
+void CCTriggerAudioMusicVolume::OnExit(bool controlled)
+{
+    if (controlled)
+    {
+        if (g_clientExoApp->GetGameMode() != 9)
+        {
+            float state = (float)exitState;
+            ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, exitStateDelaySeconds);
+            controlledCreatureInside = 0;
+        }
+    }
+}
+
+// From src/Audio/0x00799AD0_CCTriggerAudioMusicVolume_ReadFields.cpp
+// FUNCTION: 0x00799AD0
+int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
+{
+    void *structHandle = gffStruct;
+    enterState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterState", (int *)&gffStruct, 0);
+    exitState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitState", (int *)&gffStruct, 0);
+    enterStateDelaySeconds =
+        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
+        0.0010000000474974513;
+    exitStateDelaySeconds =
+        (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
+        0.0010000000474974513;
+    if (gffStruct != 0)
+    {
+        if (CCTrigger::ReadFields(gff, (unsigned int *)structHandle, mode) != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00799B90
+void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
+{
+    Gff4::BlockRef list;
+    int elem[3];
+    unsigned int index;
+
+    ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
+    if (list.block != 0)
+    {
+        list.ResizeList(sounds.Size());
+        index = 0;
+        if (sounds.Size() > 0)
+        {
+            do
+            {
+                list.GetStructListElement(elem, index);
+                unsigned int *p;
+                if (index >= sounds.Size())
+                {
+                    p = &DAT_00c34aa0;
+                }
+                else
+                {
+                    p = sounds.Data() + index;
+                }
+                CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(*p);
+                if (obj != 0)
+                {
+                    obj->SaveToStruct(elem);
+                }
+                index = index + 1;
+            } while (index < sounds.Size());
+        }
+    }
+}
+
+static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
+{
+    selected = child;
+    return Gff4::TypeWord(4);
+}
+
+// FUNCTION: 0x00799C30
+void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3)
+{
+    Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128 *>(const_cast<float *>(vec3)));
+    }
+}
+
+static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+{
+    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
+}
+
+// FUNCTION: 0x00799C80
+int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
+{
+    unsigned int root;
+    CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
+    if (gff->loaded == 0)
+    {
+        delete gff;
+        ECBase::ECString msg;
+        ECBase::ECString name;
+        ((ResRef *)templateStruct)->ToString(&name);
+        ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n", name.c_str());
+        return 0;
+    }
+    gff->GetRootStruct(&root);
+    AssignTemplateName(wsA, ECBase::ECString(((ResRef *)templateStruct)->ToCString()));
+    this->ReadFields(gff, &root, flag ? 9u : 1u);
+    delete gff;
+    return 1;
+}
+
+// FUNCTION: 0x00799E10
+void CCTrigger::SaveToStruct(void *saveStruct)
+{
+    CCObject::SaveToStruct(saveStruct);
+    int value = this->GetTriggerKind();
+    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3ef0, &value);
+    Gff4::BlockRef blk;
+    ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
+    if (blk.block != 0 && this->points != 0)
+    {
+        Math::Vector4f origin;
+        origin.x = this->position.x;
+        origin.y = this->position.y;
+        origin.z = this->position.z;
+        Gff4::BlockRef *ref = &blk;
+        ref->ResizeList(this->pointCount);
+        unsigned int index = 0;
+        if (0 < this->pointCount)
+        {
+            do
+            {
+                Math::Vector4f d;
+                d.v = _mm_sub_ps(*(__m128 *)&this->points[index], origin.v);
+                ref->SetListElementVector3(index, &d.x);
+                index = index + 1;
+            } while ((int)index < this->pointCount);
+        }
+    }
+}
+
+// From src/World/0x00799EE0_CCTriggerTrap_SaveToStruct.cpp
+// FUNCTION: 0x00799EE0
+void CCTriggerTrap::SaveToStruct(void *saveStruct)
+{
+    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    CCTrigger::SaveToStruct(saveStruct);
+    *(unsigned char *)&saveStruct = (unsigned char)trapDisarmable;
+    blk->SetUInt8(0x3ee8, &saveStruct);
+    *(unsigned char *)&saveStruct = (unsigned char)trapDetectable;
+    blk->SetUInt8(0x3ee7, &saveStruct);
+    blk->SetInt32(0x3ee9, &trapDetection);
+    blk->SetInt32(0x3eea, &trapDisarm);
+    saveStruct = (void *)unk520;
+    blk->SetInt32(0x3eeb, &saveStruct);
+}
+
+// From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp
+// FUNCTION: 0x00799F70
+void CCTriggerAreaTransition::SaveToStruct(void *saveStruct)
+{
+    CCTrigger::SaveToStruct(saveStruct);
+    unsigned int v = this->loadScreenId;
+    ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3eee, &v);
+}
+
+// From src/Audio/0x00799FA0_CCTriggerAudioMusicVolume_SaveToStruct.cpp
+// FUNCTION: 0x00799FA0
+void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
+{
+    CCTrigger::SaveToStruct(blockRef);
+    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef1, &this->enterState);
+    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->exitState);
+    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
+    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
+}
+
+// FUNCTION: 0x0079A000
+int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
+{
+    unsigned int count;
+    unsigned int i;
+    unsigned int elem;
+    int success;
+    char list[0x14];
+    if (gff->GetList(list, gffStruct, "SoundList") != 0)
+    {
+        count = gff->GetListCount(list);
+        sounds.Resize(count);
+        i = 0;
+        if (i < count)
+        {
+            do
+            {
+                if (gff->GetListElement(&elem, list, i) != 0 && gff->GetStructType(&elem) == 6)
+                {
+                    unsigned int id = gff->ReadFieldDWORD(&elem, "ObjectId", &success, 0xffffffff);
+                    CCSoundObject *so;
+                    so = new CCSoundObjectPannable(this, id);
+                    if (so != 0)
+                    {
+                        if (so->LoadFromAreaStruct(gff, &elem))
+                        {
+                            so->SetPosition(&position, false);
+                            unsigned int v = so->CGameObject_data.Get();
+                            SoundAt(sounds, i) = v;
+                        }
+                        else
+                        {
+                            delete so;
+                        }
+                    }
+                }
+                i = i + 1;
+            } while (i < count);
+        }
+    }
+    return 1;
+}
+
+// FUNCTION: 0x0079A1D0
+int CCTrigger::Load(void *gff, void *gffStruct, int mode)
+{
+    unsigned int *structHandle = (unsigned int *)gffStruct;
+    ResRef templateRef;
+    int result = 0;
+    this->vf68();
+    if (*(int *)mode != 0)
+    {
+        ((CResRef *)&templateRef)
+            ->CopyLowered(CResRef(((Gff4::BlockRef *)mode)->GetStringById(3, TriggerDefaultString(L""))));
+        if (((CResRef *)&templateRef)->IsNotEmpty())
+        {
+            result = this->LoadTemplate(&templateRef, true, 0);
+        }
+        result |= this->LoadFromStruct((void *)mode);
+    }
+    else if (gff != 0)
+    {
+        int success;
+        ((CResRef *)&templateRef)
+            ->CopyLowered(
+                (const CResRef &)((CResGFF *)gff)
+                    ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
+        if (success != 0)
+        {
+            result = this->LoadTemplate(&templateRef, false, 0);
+        }
+        result |= this->ReadFields((CResGFF *)gff, structHandle, 2);
+    }
+    int id = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
+    ECBase::ECString text;
+    ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
+    this->vf70(text.c_str());
+    this->vf64();
+    return result;
 }

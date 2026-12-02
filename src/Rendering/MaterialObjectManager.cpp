@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004F6F30..0x004F7AA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialObjectManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
@@ -7,17 +10,24 @@
 #include "XMLParser2/IXMLParser.h"
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
+
 typedef WStringMap<Handle> MaterialMap;
+
 // the map's operations the exe calls out of line
 template <> Handle &std::map<ECBase::ECString, Handle>::operator[](const ECBase::ECString &key);
+
 extern int DAT_00c3092c;
+
 extern int DAT_00AF046C;
+
 class Resource;
 
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
 void __cdecl DestroyXMLParser(IXMLParser *parser);
+
 } // namespace XMLParser2
 
 // From

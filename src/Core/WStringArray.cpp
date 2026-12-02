@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007CECE0..0x007CF2D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "WStringArray.h"
 #include "ECBase/ECDynArray.h"
 
@@ -12,17 +15,15 @@ void operator delete[](void *p);
 
 void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
-// From src/Core/0x007CD750_WStringArray_WStringArray.cpp
-// FUNCTION: 0x007CD750
-WStringArray::WStringArray(unsigned int count)
+#include "DoubleArray.h"
+
+namespace ECMemory
 {
-    this->items = 0;
-    this->count = count;
-    if (count > 0)
-    {
-        this->items = new ECBase::ECString[count];
-    }
+void __cdecl Free(void *p);
+
 }
+
+#include "Core/PointerArray.h"
 
 // From src/Core/0x007CECE0_WStringArray_Clear.cpp
 // FUNCTION: 0x007CECE0
@@ -65,8 +66,24 @@ void WStringArray::Resize(unsigned int count)
     }
 }
 
-// FUNCTION: 0x00802220
-void __fastcall WStringVector_DefaultConstruct(ECBase::ECDynArray<ECBase::ECString> *array)
+// From src/Conversation/0x007CEE60_DoubleArray_Resize.cpp
+// FUNCTION: 0x007CEE60
+void DoubleArray::Resize(unsigned int n)
 {
-    array->ECBase::ECDynArray<ECBase::ECString>::ECDynArray(0);
+    if (n > 0)
+    {
+        double *dst = new double[n]();
+        unsigned int m = (n < count) ? n : count;
+        for (unsigned int i = 0; i < m; ++i)
+        {
+            dst[i] = data[i];
+        }
+        ECMemory::Free(data);
+        data = dst;
+        count = n;
+    }
+    else
+    {
+        ((Core::PointerArray *)this)->Free();
+    }
 }

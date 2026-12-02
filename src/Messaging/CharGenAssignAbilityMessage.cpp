@@ -75,13 +75,6 @@ void *CharGenAssignAbilityMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FC730_CharGenAssignAbilityMessage_Create.cpp
-// FUNCTION: 0x007FC730
-void *CharGenAssignAbilityMessage::Create()
-{
-    return new CharGenAssignAbilityMessage();
-}
-
 // From src/Messaging/0x007FC9A0_CharGenAssignAbilityMessage_Clone.cpp
 // FUNCTION: 0x007FC9A0
 void *CharGenAssignAbilityMessage::Clone()

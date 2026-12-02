@@ -43,13 +43,6 @@ void RepairItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607BD0_RepairItemMessage_Create.cpp
-// FUNCTION: 0x00607BD0
-void *RepairItemMessage::Create()
-{
-    return new RepairItemMessage();
-}
-
 // From src/Messaging/0x0060AA00_RepairItemMessage_Clone.cpp
 // FUNCTION: 0x0060AA00
 void *RepairItemMessage::Clone()

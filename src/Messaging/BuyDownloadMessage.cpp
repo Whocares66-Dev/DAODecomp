@@ -40,13 +40,6 @@ BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &other) : Messag
 {
 }
 
-// From src/Messaging/0x004B2F50_BuyDownloadMessage_Create.cpp
-// FUNCTION: 0x004B2F50
-void *BuyDownloadMessage::Create()
-{
-    return new BuyDownloadMessage();
-}
-
 // From src/Messaging/0x004B35D0_BuyDownloadMessage_Clone.cpp
 // FUNCTION: 0x004B35D0
 void *BuyDownloadMessage::Clone()

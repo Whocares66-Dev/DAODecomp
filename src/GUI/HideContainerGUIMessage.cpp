@@ -4,13 +4,6 @@
 Messages::ClassInfo GUI::HideContainerGUIMessage::s_classInfo = {-1, 0};
 unsigned int GUI::HideContainerGUIMessage::GetType::s_guard;
 
-// From src/GUI/0x00607440_GUI_HideContainerGUIMessage_Create.cpp
-// FUNCTION: 0x00607440
-Messages::Message *GUI::HideContainerGUIMessage::Create()
-{
-    return new HideContainerGUIMessage();
-}
-
 // From src/GUI/0x00608E20_GUI_HideContainerGUIMessage_GetType.cpp
 // FUNCTION: 0x00608E20
 void *GUI::HideContainerGUIMessage::GetType()

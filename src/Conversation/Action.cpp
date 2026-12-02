@@ -19,15 +19,6 @@ class CurveListReader : public Gff4::ListReader
 
 template <> void CurveVector::resize(size_type);
 
-// From src/Conversation/0x007D30B0_EC_Cutscene_Actor_Action_EvalCurve.cpp
-// FUNCTION: 0x007D30B0
-float EC::Cutscene::Actor::Action::EvalCurve(int curveIndex, float tLocal)
-{
-    Curve *&c = CurveAt(curveIndex);
-    float time = start + tLocal;
-    return c->ValueAt(time);
-}
-
 // From src/Conversation/0x007D9040_EC_Cutscene_Actor_Action_Action.cpp
 // FUNCTION: 0x007D9040
 EC::Cutscene::Actor::Action::~Action()

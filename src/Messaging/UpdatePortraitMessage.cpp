@@ -33,13 +33,6 @@ void UpdatePortraitMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607B70_UpdatePortraitMessage_Create.cpp
-// FUNCTION: 0x00607B70
-void *UpdatePortraitMessage::Create()
-{
-    return new UpdatePortraitMessage;
-}
-
 // From src/Messaging/0x0060A5A0_UpdatePortraitMessage_Clone.cpp
 // FUNCTION: 0x0060A5A0
 void *UpdatePortraitMessage::Clone()

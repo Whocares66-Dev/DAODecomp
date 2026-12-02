@@ -46,13 +46,6 @@ void HideCraftingGUIMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607360_HideCraftingGUIMessage_Create.cpp
-// FUNCTION: 0x00607360
-void *HideCraftingGUIMessage::Create()
-{
-    return new HideCraftingGUIMessage();
-}
-
 // From src/Messaging/0x0060A920_HideCraftingGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A920
 void *HideCraftingGUIMessage::Clone()

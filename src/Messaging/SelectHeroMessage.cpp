@@ -22,27 +22,6 @@ void *SelectHeroMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x007733F0_SelectHeroMessage_InitType.cpp
-// FUNCTION: 0x007733F0
-void SelectHeroMessage::InitType()
-{
-    if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectHeroMessage::GetType::s_guard = SelectHeroMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
 // From src/Messaging/0x00777EC0_SelectHeroMessage_Create.cpp
 // FUNCTION: 0x00777EC0
 void *SelectHeroMessage::Create(void)

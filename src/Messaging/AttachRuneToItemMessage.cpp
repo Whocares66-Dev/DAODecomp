@@ -43,13 +43,6 @@ void AttachRuneToItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00607C30_AttachRuneToItemMessage_Create.cpp
-// FUNCTION: 0x00607C30
-void *AttachRuneToItemMessage::Create()
-{
-    return new AttachRuneToItemMessage();
-}
-
 // From src/Messaging/0x0060AAE0_AttachRuneToItemMessage_Clone.cpp
 // FUNCTION: 0x0060AAE0
 void *AttachRuneToItemMessage::Clone()

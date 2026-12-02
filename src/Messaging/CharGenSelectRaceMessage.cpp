@@ -68,10 +68,3 @@ void *CharGenSelectRaceMessage::Create()
 {
     return new CharGenSelectRaceMessage();
 }
-
-// From src/Messaging/0x00736230_CharGenSelectRaceMessage_Clone.cpp
-// FUNCTION: 0x00736230
-void *CharGenSelectRaceMessage::Clone()
-{
-    return new CharGenSelectRaceMessage(*this);
-}

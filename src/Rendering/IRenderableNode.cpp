@@ -69,12 +69,6 @@ namespace GraphicsStructures
 {
 using namespace Graphics;
 
-// FUNCTION: 0x0053D9A0
-IRenderable *ObjectNodeMesh::GetOwnerRenderable()
-{
-    return owner;
-}
-
 // FUNCTION: 0x00559EF0
 unsigned char ObjectNodeMesh::SetVectorParameter(void *name, void *value)
 {

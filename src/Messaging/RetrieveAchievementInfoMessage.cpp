@@ -4,13 +4,6 @@
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
 unsigned int RetrieveAchievementInfoMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620A30_RetrieveAchievementInfoMessage_Create.cpp
-// FUNCTION: 0x00620A30
-void *RetrieveAchievementInfoMessage::Create()
-{
-    return new RetrieveAchievementInfoMessage();
-}
-
 // From src/Messaging/0x00621060_RetrieveAchievementInfoMessage_GetType.cpp
 // FUNCTION: 0x00621060
 void *RetrieveAchievementInfoMessage::GetType()

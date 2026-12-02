@@ -1,5 +1,10 @@
-#include "CameraRig.h"
+// The original translation unit of the object 0x006C21C0..0x006C50B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+// The original translation unit of the object 0x006C21C0..0x006C50B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "CameraRig.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
 #include "CameraRigBehaviour.h"
@@ -16,10 +21,8 @@
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "World.h"
-
 #include <math.h>
 #include <xmmintrin.h>
-
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
     "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
@@ -27,13 +30,18 @@
 namespace Math
 {
 float __cdecl SineEaseLookup(float t);
+
 }
 
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
+
 template <> NearFadeEntries::iterator NearFadeEntries::_Mybase::find(const unsigned int &id);
+
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
+
 template <> __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::RemoveAt(unsigned int index);
+
 template <>
 __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::InsertAt(CameraRigBehaviour *const &value,
                                                                             unsigned int index);
@@ -171,6 +179,68 @@ bool CameraRig::StartShake(float frequencyX, float frequencyY, float amplitudeX,
 void *CameraRig::GetShakeOffset()
 {
     return &shake->offset;
+}
+
+// From src/Camera/0x006C23F0_CameraRigBehaviour_CameraRigBehaviour.cpp
+// FUNCTION: 0x006C23F0
+CameraRigBehaviour::CameraRigBehaviour()
+{
+    targetOrOffset.x = 0.0f;
+    targetOrOffset.y = 0.0f;
+    targetOrOffset.z = 0.0f;
+    startOrFocus.x = 0.0f;
+    startOrFocus.y = 0.0f;
+    startOrFocus.z = 0.0f;
+    farRadius = 0.0f;
+    yaw = 0.0f;
+    pitch = 0.0f;
+    closeRadius = 0.0f;
+    unk44 = 0.0f;
+    closePitch = 0.0f;
+    focus.x = 0.0f;
+    focus.y = 0.0f;
+    focus.z = 0.0f;
+    targetOrientation.x = 0.0f;
+    targetOrientation.y = 0.0f;
+    targetOrientation.z = 0.0f;
+    targetOrientation.w = 1.0f;
+    startOrientation.w = 1.0f;
+    startOrientation.x = 0.0f;
+    startOrientation.y = 0.0f;
+    startOrientation.z = 0.0f;
+}
+
+// From src/Camera/0x006C2440_CameraRigShake_Update.cpp
+// FUNCTION: 0x006C2440
+void CameraRigShake::Update(float dt)
+{
+    if (elapsed < length)
+    {
+        float ratio = elapsed / length;
+        if (ratio >= 1.0f)
+        {
+            elapsed = length;
+            Math::Vector4f z;
+            z.x = 0.0f;
+            z.y = 0.0f;
+            z.z = 0.0f;
+            *(__m128 *)&offset = *(__m128 *)&z;
+        }
+        else
+        {
+            double d = 1.0 - ratio;
+            float ang = frequencyX * ratio;
+            float s = (float)sin((double)ang);
+            float ax = (float)(amplitudeX * d);
+            offset.x = s * ax;
+            float cang = frequencyY * ratio;
+            float c = (float)cos((double)cang);
+            float ay = (float)(amplitudeY * d);
+            offset.y = c * ay;
+            offset.z = 0.0f;
+            elapsed = dt + elapsed;
+        }
+    }
 }
 
 // From src/Camera/0x006C2520_CameraRig_SetObjectFade.cpp
@@ -1030,6 +1100,46 @@ CameraRig::~CameraRig()
     ReleaseAllBehaviours();
 }
 
+static __forceinline float ApproachFadeTarget(float current, float target, float step)
+{
+    if (target < current)
+        return target < current - step ? current - step : target;
+    return target > current + step ? current + step : target;
+}
+
+// FUNCTION: 0x006C4130
+void CameraRig::FadeNearbyObjects(float dt)
+{
+    static float s_nearFadeTargetAlpha = 0.05f;
+    static float s_nearFadeRate = 5.0f;
+    SetNearFadeTarget(1.0f, ~0u);
+    int mode = g_clientExoApp->GetGameMode();
+    if (mode != 6 && mode != 4 && mode != 5)
+    {
+        World *world = g_clientExoApp->world;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        world->OverlapSphere(&hits, &finalPosition.x, 0.25f, 2);
+        for (unsigned i = 0; i < hits.size(); ++i)
+        {
+            Math::CollisionOutputParameter *hit = i < hits.size() ? &hits.ElementAt(i) : 0;
+            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->objectId);
+        }
+    }
+    float step = s_nearFadeRate * dt;
+    Map<unsigned, float>::Iterator it;
+    for (nearFadeTargets.Begin(it); it.valid;)
+    {
+        unsigned id = nearFadeTargets.Key(it);
+        float current = GetObjectFade(id);
+        float target = nearFadeTargets.Value(it);
+        target = ApproachFadeTarget(current, target, step);
+        SetObjectFade(target, id);
+        nearFadeTargets.Next(it);
+        if (target == 1.0f)
+            nearFadeTargets.entries.erase(id);
+    }
+}
+
 // From src/Camera/0x006C4410_CameraRig_ClearBehaviours.cpp
 // FUNCTION: 0x006C4410
 void CameraRig::ClearBehaviours()
@@ -1295,44 +1405,4 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
     behaviours[i]->duration = duration;
-}
-
-static __forceinline float ApproachFadeTarget(float current, float target, float step)
-{
-    if (target < current)
-        return target < current - step ? current - step : target;
-    return target > current + step ? current + step : target;
-}
-
-// FUNCTION: 0x006C4130
-void CameraRig::FadeNearbyObjects(float dt)
-{
-    static float s_nearFadeTargetAlpha = 0.05f;
-    static float s_nearFadeRate = 5.0f;
-    SetNearFadeTarget(1.0f, ~0u);
-    int mode = g_clientExoApp->GetGameMode();
-    if (mode != 6 && mode != 4 && mode != 5)
-    {
-        World *world = g_clientExoApp->world;
-        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        world->OverlapSphere(&hits, &finalPosition.x, 0.25f, 2);
-        for (unsigned i = 0; i < hits.size(); ++i)
-        {
-            Math::CollisionOutputParameter *hit = i < hits.size() ? &hits.ElementAt(i) : 0;
-            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->objectId);
-        }
-    }
-    float step = s_nearFadeRate * dt;
-    Map<unsigned, float>::Iterator it;
-    for (nearFadeTargets.Begin(it); it.valid;)
-    {
-        unsigned id = nearFadeTargets.Key(it);
-        float current = GetObjectFade(id);
-        float target = nearFadeTargets.Value(it);
-        target = ApproachFadeTarget(current, target, step);
-        SetObjectFade(target, id);
-        nearFadeTargets.Next(it);
-        if (target == 1.0f)
-            nearFadeTargets.entries.erase(id);
-    }
 }

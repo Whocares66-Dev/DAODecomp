@@ -86,29 +86,6 @@ void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(void *templ, void *regi
     ((Gff4::Template *)templ)->AddField(0x3ef4, Gff4::FieldType(8));
 }
 
-// From src/Audio/0x007999B0_CCTriggerAudioReverb_ReadFields.cpp
-// FUNCTION: 0x007999B0
-int CCTriggerAudioReverb::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
-{
-    int success;
-    {
-        this->reverbString = gff->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, L"");
-    }
-    this->priority = gff->ReadFieldINT(gffStruct, "Priority", &success, 0);
-    return CCTrigger::ReadFields(gff, gffStruct, mode);
-}
-
-// From src/Audio/0x00799FA0_CCTriggerAudioMusicVolume_SaveToStruct.cpp
-// FUNCTION: 0x00799FA0
-void CCTriggerAudioMusicVolume::SaveToStruct(void *blockRef)
-{
-    CCTrigger::SaveToStruct(blockRef);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef1, &this->enterState);
-    ((Gff4::BlockRef *)blockRef)->SetInt32(0x3ef2, &this->exitState);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
-    ((Gff4::BlockRef *)blockRef)->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
-}
-
 // From src/Audio/0x0079A450_CCTriggerAudioReverb_SaveToStruct.cpp
 // FUNCTION: 0x0079A450
 void CCTriggerAudioReverb::SaveToStruct(void *blockRef)

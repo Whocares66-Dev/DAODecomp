@@ -4,13 +4,6 @@
 Messages::ClassInfo UploadSelectedScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int UploadSelectedScreenshotsMessage::GetType::s_guard;
 
-// From src/Messaging/0x00620C10_UploadSelectedScreenshotsMessage_Create.cpp
-// FUNCTION: 0x00620C10
-Messages::Message *UploadSelectedScreenshotsMessage::Create()
-{
-    return new UploadSelectedScreenshotsMessage();
-}
-
 // From src/Messaging/0x00621550_UploadSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621550
 void *UploadSelectedScreenshotsMessage::GetType()

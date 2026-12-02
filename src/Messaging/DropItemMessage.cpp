@@ -4,23 +4,6 @@
 Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
 unsigned int DropItemMessage::GetType::s_guard;
 
-// From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
-// FUNCTION: 0x0069E360
-void *DropItemMessage::GetType()
-{
-    if ((DropItemMessage::GetType::s_guard & 1) == 0)
-    {
-        DropItemMessage::GetType::s_guard = DropItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x007737C0_DropItemMessage_InitType.cpp
 // FUNCTION: 0x007737C0
 void DropItemMessage::InitType()

@@ -43,10 +43,3 @@ void *GUI::DialogBoxClosedMessage::GetName()
     static ECBase::ECString s_name(L"DialogBoxClosedMessage");
     return &s_name;
 }
-
-// From src/GUI/0x00607F90_GUI_DialogBoxClosedMessage_CreateDefault.cpp
-// FUNCTION: 0x00607F90
-void *GUI::DialogBoxClosedMessage::Create()
-{
-    return new DialogBoxClosedMessage();
-}

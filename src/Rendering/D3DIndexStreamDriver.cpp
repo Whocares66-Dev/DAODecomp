@@ -43,28 +43,6 @@ D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
     operator delete(shadowCopy);
 }
 
-// From
-// src/Rendering/0x0086FF90_D3DDriver_D3DIndexStreamDriver_OnDeviceReset.cpp
-// FUNCTION: 0x0086FF90
-void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
-{
-    if (lost)
-    {
-        lost = false;
-        IDirect3DIndexBuffer9 *ib = 0;
-        target->CreateIndexBuffer(length, usage, (D3DFORMAT)format, D3DPOOL_DEFAULT, &ib, 0);
-        if (shadowCopy != 0 && ib != 0)
-        {
-            void *data = 0;
-            ib->Lock(0, 0, &data, 0);
-            memcpy(data, shadowCopy, length);
-            ib->Unlock();
-            t.flag = false;
-        }
-        indexBuffer = ib;
-    }
-}
-
 // From src/Rendering/0x008700C0_D3DDriver_D3DIndexStreamDriver_Lock.cpp
 // FUNCTION: 0x008700C0
 void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int size, unsigned int flags)

@@ -3,13 +3,6 @@
 // From src/AI/0x00A455C0_Pathfinding_Grid_CanStep.cpp
 #include "Pathfinding/Grid.h"
 
-// FUNCTION: 0x00A455C0
-bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn)
-{
-    return CellKind(fromRow, fromColumn) < 9 && CellKind(toRow, toColumn) < 8 &&
-           CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= 0.5f;
-}
-
 // From src/AI/0x00A555B0_Pathfinding_FineSearch_Search.cpp
 #include <Pathfinding/SearchEnvironment.h>
 #include "Pathfinding/FineSearch.h"

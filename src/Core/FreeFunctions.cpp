@@ -109,24 +109,10 @@ unsigned int Crc32Wide(void *data, int length)
 
 extern unsigned int g_randomState;
 
-// FUNCTION: 0x0053DEF0
-float RandomUnitFloat(void)
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
-}
-
 // From src/Core/0x0053DF70_RandomBelow.cpp
 // Candidate for 0x0053DF70 RandomBelow.
 
 extern unsigned int g_randomState;
-
-// FUNCTION: 0x0053DF70
-unsigned int RandomBelow(unsigned int param_1)
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return ((g_randomState >> 0x10) & 0x7fff) % param_1;
-}
 
 // From src/Core/0x007CD860_GetDoubleAtOffset.cpp
 // Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py

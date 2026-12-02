@@ -29,13 +29,6 @@ void UpdateGameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B32A0_UpdateGameMessage_Create.cpp
-// FUNCTION: 0x004B32A0
-void *UpdateGameMessage::Create()
-{
-    return new UpdateGameMessage;
-}
-
 // From src/Messaging/0x004B3B10_UpdateGameMessage_Clone.cpp
 // FUNCTION: 0x004B3B10
 void *UpdateGameMessage::Clone()

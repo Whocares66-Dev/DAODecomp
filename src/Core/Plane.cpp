@@ -1,3 +1,12 @@
+// The original translation unit of the object 0x004D4210..0x004D4580 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "Math/Vector4f.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
 #include "Math/Plane.h"
 
 namespace Math
@@ -6,15 +15,18 @@ struct __declspec(align(16)) Vector4
 {
     float x, y, z, w;
 };
+
 struct __declspec(align(16)) Vector3
 {
     float x, y, z;
     static Vector4 *Normalized(void *out, const Vector3 *v);
 };
+
 struct Vec4
 {
     float x, y, z, w;
 };
+
 } // namespace Math
 
 using Math::Plane;
@@ -32,10 +44,17 @@ using namespace Math;
 
 using Math::Vector4;
 
-// From src/Core/0x00451CA0_Math_Plane_Plane.cpp
-// FUNCTION: 0x00451CA0
-Math::Plane::~Plane()
+// From src/Core/0x004D4210_Math_Vector4f_DivideInPlace.cpp
+// FUNCTION: 0x004D4210
+void Math::Vector4f::DivideInPlace(float s)
 {
+    __m128 v = _mm_load_ps(&x);
+    float r = 1.0f / s;
+    float t[3];
+    t[0] = r;
+    t[1] = r;
+    t[2] = r;
+    _mm_store_ps(&x, _mm_mul_ps(v, _mm_load_ps(t)));
 }
 
 // From src/Core/0x004D4250_Math_Plane_Plane.cpp

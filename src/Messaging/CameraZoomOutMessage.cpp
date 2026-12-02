@@ -22,27 +22,6 @@ void *CameraZoomOutMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x00774CA0_CameraZoomOutMessage_InitType.cpp
-// FUNCTION: 0x00774CA0
-void CameraZoomOutMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
 // From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
 // FUNCTION: 0x00778210
 void *CameraZoomOutMessage::Create()

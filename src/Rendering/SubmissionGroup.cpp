@@ -25,12 +25,6 @@ static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::E
     return 0;
 }
 
-// FUNCTION: 0x0046CA90
-Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), unk10(0)
-{
-    unk3c = true;
-}
-
 // FUNCTION: 0x0046EA00
 bool Renderer::SubmissionGroup::RemoveObject(void *obj)
 {

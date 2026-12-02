@@ -5,25 +5,6 @@
 Messages::ClassInfo GUI::GoToCodexMessage::s_classInfo = {-1, 0};
 unsigned int GUI::GoToCodexMessage::GetType::s_guard;
 
-// From src/GUI/0x00605990_GUI_GoToCodexMessage_GoToCodexMessage.cpp
-// FUNCTION: 0x00605990
-GUI::GoToCodexMessage::GoToCodexMessage() : Messages::Message()
-{
-}
-
-// From src/GUI/0x006059F0_GUI_GoToCodexMessage_GoToCodexMessage.cpp
-// FUNCTION: 0x006059F0
-GUI::GoToCodexMessage::GoToCodexMessage(const GoToCodexMessage &other) : Messages::Message(other), text(other.text)
-{
-}
-
-// From src/GUI/0x00607590_GUI_GoToCodexMessage_CreateDefault.cpp
-// FUNCTION: 0x00607590
-void *GUI::GoToCodexMessage::Create()
-{
-    return new GoToCodexMessage();
-}
-
 // From src/GUI/0x00609210_GUI_GoToCodexMessage_GetType.cpp
 // FUNCTION: 0x00609210
 void *GUI::GoToCodexMessage::GetType()

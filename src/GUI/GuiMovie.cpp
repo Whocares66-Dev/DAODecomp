@@ -49,12 +49,6 @@ extern GFxValue DAT_00C313D0;
 Multithreading::Mutex g_observerMutex(1, 0);
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// FUNCTION: 0x00510FA0
-GPtr<GFxMovieView> GuiMovie::GetMovieView()
-{
-    return movieView;
-}
-
 // FUNCTION: 0x005184D0
 bool GuiMovie::IsShown() const
 {

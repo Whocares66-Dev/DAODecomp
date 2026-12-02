@@ -9,13 +9,6 @@ template <> void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 template <>
 __declspec(noalias) void std::vector<Physics::RigidBodyPrototype *>::push_back(Physics::RigidBodyPrototype *const &);
 
-// From src/Physics/0x0081B2D0_Physics_RigidBodyPrototype_SetName.cpp
-// FUNCTION: 0x0081B2D0
-void Physics::RigidBodyPrototype::SetName(const ECBase::ECString &n)
-{
-    name = n;
-}
-
 // From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20
 void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut)

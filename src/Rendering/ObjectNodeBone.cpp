@@ -3,16 +3,6 @@
 #include <new>
 
 // From
-// src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
-// FUNCTION: 0x005B0920
-void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner, void *blueprint)
-{
-    GraphicsStructures::ObjectNodeBone *p =
-        new (where) GraphicsStructures::ObjectNodeBone((Object *)owner, (ObjectNodeBlueprint *)blueprint);
-    return p;
-}
-
-// From
 // src/Rendering/0x005B5D00_GraphicsStructures_ObjectNodeBone_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5D00
 void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shared)

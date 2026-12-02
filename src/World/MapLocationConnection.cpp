@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007F6860..0x007F6A80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapLocationConnection.h"
 
 // From src/World/0x007F6860_MapLocationConnection_MapLocationConnection.cpp
