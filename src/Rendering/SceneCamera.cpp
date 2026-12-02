@@ -1,16 +1,7 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/SceneCamera.h"
+#include "Renderer/PerspectiveCamera.h"
 #include "Renderer/OrthogonalCamera.h" // verified class header (tools/adopt.py)
-namespace Renderer
-{
-class PerspectiveCamera
-{
-    int pad[0x150 / 4];
-
-  public:
-    PerspectiveCamera(const ECBase::ECString &, bool, int);
-};
-} // namespace Renderer
 // From src/Rendering/0x00537710_GraphicsStructures_SceneCamera_SetViewport.cpp
 // FUNCTION: 0x00537710
 void GraphicsStructures::SceneCamera::SetViewport(int x, int y, int width, int height)
