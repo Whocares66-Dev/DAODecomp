@@ -8,6 +8,7 @@ namespace Fesl
 {
 class ConnectionListener;
 class FeslUnknown_00431AA0;
+class FeslUnknown_0041CC70;
 
 // Base table 0x00AE52F0. The constructor at 0x00433970 initializes
 // two listener lists and two date-time values.
@@ -60,6 +61,9 @@ class FeslUnknown_00431810
     virtual void vf39();
     virtual void vf40();
     virtual void vf41();
+
+    // Clears listener from stateListeners (+0x48); called by ~FeslUnknown_0041E4B0.
+    void FUN_00433310(FeslUnknown_0041CC70 *listener); // 0x00433310
 
     static void operator delete(void *p, unsigned int size)
     {

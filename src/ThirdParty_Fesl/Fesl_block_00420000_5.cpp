@@ -1,51 +1,74 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-namespace Fesl
+#include "Fesl/Debug.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0041E4B0.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_004227E0.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include "ServiceHubImpl.h"
+#include "DirtySDK/TagField.h"
+#include "DirtySDK/TelemApi.h"
+
+extern Fesl::Debug *DAT_00C1D9E8;
+extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+
+__forceinline Fesl::FeslUnknown_0041CC30::~FeslUnknown_0041CC30()
 {
-class FeslDate
+}
+
+__forceinline Fesl::FeslUnknown_0041D440::~FeslUnknown_0041D440()
 {
-  public:
-    virtual void vfunction1();
-    unsigned char month, day;
-    short year;
-    unsigned char hour, minute, second;
-    __forceinline FeslDate() : month(1), day(1), year(1970)
+}
+
+__forceinline Fesl::FeslUnknown_0041CC70::~FeslUnknown_0041CC70()
+{
+}
+
+__forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
+{
+}
+
+__forceinline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
+{
+}
+
+// From src/ThirdParty_Fesl/0x0041E4B0_FUN_0041E4B0.cpp
+// Unregisters both interfaces and destroys the telemetry API instance.
+// FUNCTION: 0x0041E4B0
+Fesl::FeslUnknown_0041E4B0::~FeslUnknown_0041E4B0()
+{
+    FeslUnknown_0041D440 *listener = this;
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    int i = 0;
+    do
     {
-    }
-};
-class FeslDateTime : public FeslDate
+        if (hub->listeners[i] == listener)
+        {
+            hub->listeners[i] = 0;
+            break;
+        }
+        ++i;
+    } while (i < 16);
+    DAT_00C1DA20->FUN_00433310(this);
+    DirtySDK::TelemApiDestroy(telemetry);
+}
+
+static __forceinline void ReadSettingString(Fesl::FeslUnknown_0041F960 *owner, const char *key, char *dst, int size)
 {
-  public:
-    virtual int FUN_0041DA80(char *);
-    __forceinline FeslDateTime()
-    {
-        hour = 0;
-        minute = 0;
-        second = 0;
-    }
-};
-} // namespace Fesl
-class TagFieldOwner
+    unsigned char *p = owner->FUN_0041FC40(key);
+    if (p)
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(dst), size, (unsigned char *)"");
+    else
+        *dst = 0;
+}
+
+static __forceinline int ReadSettingNumber(unsigned char *field, int fallback)
 {
-  public:
-    const char *FUN_0041FC40(const char *);
-};
-namespace DirtySDK
-{
-int TagFieldGetNumber(const char *, int);
-int TagFieldGetString(const char *, char *, int, const char *);
-} // namespace DirtySDK
-struct Log
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void __cdecl f5(int, const char *, ...);
-};
-extern Log *DAT_00C1D9E8;
+    return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
+}
+
 #pragma pack(push, 1)
-struct TimeBuffer
+struct CurrentTimeText
 {
     char first;
     int a, b, c, d, e, f, g;
@@ -53,89 +76,32 @@ struct TimeBuffer
     char last;
 };
 #pragma pack(pop)
-typedef struct
-{
-    TagFieldOwner *owner;
-    char theaterIp[64];
-    char messengerIp[64];
-    char addressRemapping[1024];
-    int theaterPort;
-    int messengerPort;
-    int timeout;
-    Fesl::FeslDateTime date;
-} Context;
-__forceinline void ReadString(TagFieldOwner *owner, const char *key, char *dst, int size)
-{
-    const char *p = owner->FUN_0041FC40(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, dst, size, "");
-    else
-        *dst = 0;
-}
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <Fesl/Allocator.h>
-
-extern Fesl::Allocator *DAT_00C1D9E0;
-
-namespace Fesl
-{
-
-class FeslUnknown_0041E4B0
-{
-  public:
-    FeslUnknown_0041E4B0();
-    virtual ~FeslUnknown_0041E4B0();
-
-    static void operator delete(void *p)
-    {
-        if (DAT_00C1D9E0 == 0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0 != 0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
-        else
-            free(p);
-    }
-};
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x004227E0_FUN_004227E0.cpp
 // Reads connection settings and the current time from tag fields.
 // FUNCTION: 0x004227E0
-Context *__fastcall FUN_004227E0(Context *self, void *, TagFieldOwner *owner)
+Fesl::FeslUnknown_004227E0::FeslUnknown_004227E0(FeslUnknown_0041F960 *fields)
 {
-    self->date.FeslDateTime::FeslDateTime();
-    self->owner = owner;
-    const char *p = self->owner->FUN_0041FC40("theaterPort");
-    self->theaterPort = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
-    p = self->owner->FUN_0041FC40("messengerPort");
-    self->messengerPort = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
-    ReadString(self->owner, "theaterIp", self->theaterIp, 64);
-    ReadString(self->owner, "messengerIp", self->messengerIp, 64);
-    ReadString(self->owner, "addressRemapping", self->addressRemapping, 1024);
-    p = self->owner->FUN_0041FC40("activityTimeoutSecs");
-    self->timeout = p ? DirtySDK::TagFieldGetNumber(p, 200) : 200;
-    TimeBuffer buffer = {0};
+    owner = fields;
+    unsigned char *p = owner->FUN_0041FC40("theaterPort");
+    theaterPort = p ? ReadSettingNumber(p, 0) : 0;
+    p = owner->FUN_0041FC40("messengerPort");
+    messengerPort = p ? ReadSettingNumber(p, 0) : 0;
+    ReadSettingString(owner, "theaterIp", theaterIp, 64);
+    ReadSettingString(owner, "messengerIp", messengerIp, 64);
+    ReadSettingString(owner, "addressRemapping", addressRemapping, 1024);
+    p = owner->FUN_0041FC40("activityTimeoutSecs");
+    timeout = p ? ReadSettingNumber(p, 200) : 200;
+    CurrentTimeText buffer = {0};
     char *time = (char *)&buffer;
-    p = self->owner->FUN_0041FC40("curTime");
+    p = owner->FUN_0041FC40("curTime");
     if (p)
-        DirtySDK::TagFieldGetString(p, time, 32, "");
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(time), 32, (unsigned char *)"");
     else
         time[0] = 0;
-    self->date.FUN_0041DA80(time);
-    DAT_00C1D9E8->f5(128, "Current Time: %s\n", time);
-    return self;
+    currentTime.Parse(time);
+    DAT_00C1D9E8->Printf(128, "Current Time: %s\n", time);
 }
 
 // From src/ThirdParty_Fesl/0x004236A0_FUN_004236A0.cpp
-// Scalar deleting destructor of FeslUnknown_0041E4B0 (vftable 0x00AE1C50, slot
-// 0; calls 0x0041E4B0).
 // FUNCTION: 0x004236A0 Fesl::FeslUnknown_0041E4B0::`scalar deleting destructor'
-namespace Fesl
-{
-FeslUnknown_0041E4B0::FeslUnknown_0041E4B0()
-{
-}
-
-} // namespace Fesl

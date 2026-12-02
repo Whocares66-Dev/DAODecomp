@@ -4,7 +4,12 @@
 #include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/Allocator.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <stddef.h>
+
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace Fesl
 {
@@ -37,6 +42,17 @@ class FeslUnknown_0041E4B0 : public FeslUnknown_0041CC30, public FeslUnknown_004
     int FUN_0041E5B0(int type, int key, int value);    // 0x0041E5B0
     void FUN_0041E610(int type, int key, float value); // 0x0041E610
     void FUN_00423840();                               // 0x00423840
+
+    // The scalar deleting destructor (0x004236A0) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
 
   private:
     DirtySDK::TelemApiRef *telemetry;
