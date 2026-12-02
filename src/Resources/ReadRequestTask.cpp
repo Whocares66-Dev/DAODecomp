@@ -1,5 +1,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ReadRequestTask.h"
+#include "ECResMan/TaskPool.h"
 #include "ECResMan/ReadRequest.h"
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
@@ -36,17 +37,10 @@ int __cdecl ReturnMaxInt();
 
 namespace ECResMan
 {
-class TaskPool
-{
-  public:
-    void Release(void *taskRef);
-    ReadRequestTask *NewReadRequestTask();
-};
-
 __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 {
     ReadRequestTask *self = task;
-    ReadRequestTask::s_taskPool.Release(&self);
+    ReadRequestTask::s_taskPool.Release((unsigned int *)&self);
 }
 } // namespace ECResMan
 

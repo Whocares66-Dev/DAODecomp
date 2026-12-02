@@ -4,18 +4,6 @@
 
 int __cdecl tolower(int c);
 
-class WString
-{
-  public:
-    int unk0;
-    union {
-        unsigned short *ptr;
-        unsigned short buf[8];
-    };
-    int length;
-    unsigned capacity;
-};
-
 // From src/Resources/0x00A29F60_CResRef_IsNotEmpty.cpp
 // FUNCTION: 0x00A29F60
 int CResRef::IsNotEmpty() const
@@ -156,8 +144,7 @@ int CResRef::IsNotEqual(void *other)
 // FUNCTION: 0x00A2A220
 CResRef CResRef::SetFromWString(const ECBase::ECString &name)
 {
-    const WString *ws = (const WString *)&name;
-    unsigned len = ws->length;
+    unsigned len = (unsigned)name.size();
     memset(((ResRef *)this)->name, 0, 32);
     if (len > 0)
     {
@@ -170,10 +157,9 @@ CResRef CResRef::SetFromWString(const ECBase::ECString &name)
                 break;
             }
             unsigned short c;
-            if (i <= (unsigned)ws->length)
+            if (i <= (unsigned)name.size())
             {
-                const unsigned short *data = ws->capacity >= 8 ? ws->ptr : ws->buf;
-                c = data[i];
+                c = name[i];
             }
             else
             {
