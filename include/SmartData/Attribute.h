@@ -224,7 +224,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     }
     virtual void IAttribute::NotifyObservers()
     {
-        ((Stub::TailCallVirtual *)((char *)this + 4))->TailCallVirtual_0xC(this);
+        ((Stub *)((char *)this + 4))->TailCallVirtual_0xC(this);
     }
     virtual int *IAttribute::GetTypeTag()
     {
