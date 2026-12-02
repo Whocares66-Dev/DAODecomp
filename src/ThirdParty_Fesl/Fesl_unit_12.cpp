@@ -104,7 +104,7 @@ void __fastcall FUN_00432E20(FeslObject *self)
         ((char *)p)[0x94] = 0;
         ((char *)p)[0xB4] = 0;
         ((char *)p)[0x4B4] = 0;
-        *(int *)((char *)p + 0x4B8) = 0;
+        p->rest[(0x4B8 - 0x10) / sizeof(int)] = 0;
     }
     else
         p = 0;
