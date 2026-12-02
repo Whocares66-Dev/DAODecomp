@@ -1,7 +1,16 @@
+// The original translation unit of the object 0x00725E70..0x007280B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "GUI/Ingredient.h"
+#include "CResRef.h"
+#include "ItemTemplate.h"
+
+// Ingredient declares no destructor: the compiler-generated one (no vftable
+// stores, as in the exe) is emitted here.
+
 #include "GUI/GUICrafting.h"
 #include "GUI/GUIScene.h"
 #include "GUI/Recipe.h"
-#include "GUI/Ingredient.h"
 #include "AIMaster.h"
 #include "Backpack.h"
 #include "C2DASource.h"
@@ -28,14 +37,17 @@
 Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;
+
 extern CRules *g_rules;
 
 template <> void MessageFactoryRegistry::RegisterText<CountIngredientsMessage>(const ECBase::ECString &);
+
 template <> void MessageFactoryRegistry::RegisterText<CraftItemMessage>(const ECBase::ECString &);
 
 // out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's
 // frame matches only with size's body in this unit
 template <> bool std::vector<SmartData::Attribute<int> >::empty() const;
+
 template <>
 __declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type std::vector<
     SmartData::Attribute<int> >::size() const
@@ -50,6 +62,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CountIngredientsMessage,
                                                         &GUI::GUICrafting::HandleMessage>
     CountIngredientsHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CraftItemMessage,
                                                         &GUI::GUICrafting::HandleMessage>
     CraftItemHandler;
@@ -83,6 +96,74 @@ __declspec(noinline) inline ECBase::ECDynArray<GUI::Ingredient *> *SmartData::At
     SmartData::ObserverNotification>::GetValueAddress()
 {
     return &this->value;
+}
+
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "CClientOptions.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include <string.h>
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "GUI/GUISystem.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+
+// From src/GUI/0x004CA960_Crc32.cpp
+// Candidate for 0x004CA960 Crc32.
+
+extern unsigned int g_crc32Table[256];
+
+extern CClientOptions *g_ClientOptions;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+template <> void std::vector<GUI::HighlightInfo *>::_Tidy() throw();
+
+template <> ECBase::ECDynArray<GUI::HighlightInfo *>::ECDynArray(unsigned int);
+
+template <>
+ECBase::ECDynArray<GUI::HighlightInfo *> &ECBase::ECDynArray<GUI::HighlightInfo *>::operator=(
+    const ECBase::ECDynArray<GUI::HighlightInfo *> &);
+
+namespace CharGen
+{
+extern wchar_t *s_rimNames[2];
+
+extern unsigned s_rimCount;
+
+void ReleaseRims();
+
+} // namespace CharGen
+
+template <> void std::vector<GUI::Ingredient *>::push_back(GUI::Ingredient *const &);
+
+// FUNCTION: 0x00725E70
+GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
+    : name58(name), attr74((const ECBase::ECString &)ECBase::ECString()),
+      attr9C((const ECBase::ECString &)ECBase::ECString()), attrC4(count), attrD4(0), nameE4()
+{
+    AddNamedMember(L"Name", &attr74);
+    AddNamedMember(L"Icon", &attr9C);
+    AddNamedMember(L"Need", &attrC4);
+    AddNamedMember(L"Have", &attrD4);
+
+    int abilityId;
+    ECBase::ECString description;
+    ItemTemplate::ReadDisplay(name, attr74.GetValueAddress(), attr9C.GetValueAddress(), &description, &abilityId);
+}
+
+// FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
+void EmitIngredientDestructor(GUI::Ingredient *object)
+{
+    object->GUI::Ingredient::~Ingredient();
 }
 
 // FUNCTION: 0x007262D0
@@ -173,6 +254,89 @@ void GUI::GUICrafting::RegisterMessageHandlers()
     self->RegisterHandler_CraftItemMessage();
 }
 
+// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
+// CRules embeds an abbreviated C2DASource declaration.
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
+
+// Keep the character-search call out of line while inlining the public
+// accessors below.
+#pragma inline_depth(0)
+
+__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
+{
+    return s->find(L'>', i);
+}
+
+#pragma inline_depth(8)
+
+namespace GUI
+{
+// FUNCTION: 0x00726B80
+void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
+{
+    *array = ECBase::ECDynArray<HighlightInfo *>(0);
+}
+
+} // namespace GUI
+
+// From src/GUI/0x00A27970_SoftwareResample.cpp
+// Candidate for 0x00A27970 SoftwareResample.
+
+void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
+
+// From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+
+static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// FUNCTION: 0x00726BE0
+GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *product)
+    : a58(id), a68(type), a78(skill), a88(*static_cast<const ECBase::ECString *>(name)),
+      list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*static_cast<const ECBase::ECString *>(product)),
+      aF4(ECBase::ECString()), a11C(ECBase::ECString()), a144(ECBase::ECString()), a16C(0), a17C(false)
+{
+    AddNamedMember(L"ID", &a58);
+    AddNamedMember(L"Type", &a68);
+    AddNamedMember(L"Skill", &a78);
+    AddNamedMember(L"Name", &a88);
+    AddNamedMember(L"Ingredients", &list);
+    AddNamedMember(L"ProductResRef", &aCC);
+    AddNamedMember(L"ProductName", &aF4);
+    AddNamedMember(L"ProductIcon", &a11C);
+    AddNamedMember(L"ProductDescription", &a144);
+    AddNamedMember(L"ProductAbilityID", &a16C);
+    AddNamedMember(L"HaveAllIngredients", &a17C);
+
+    ItemTemplate::ReadDisplay(*static_cast<const ECBase::ECString *>(product), aF4.GetValueAddress(),
+                              a11C.GetValueAddress(), a144.GetValueAddress(), a16C.GetValueAddress());
+}
+
+// FUNCTION: 0x00727290
+GUI::Recipe::~Recipe()
+{
+    list.GetValueAddress()->DestroyAll(false);
+}
+
+// FUNCTION: 0x007273C0
+void GUI::Recipe::AddIngredient(void *name, void *count)
+{
+    count = new Ingredient(*static_cast<const ECBase::ECString *>(name), reinterpret_cast<int>(count));
+    list.GetValueAddress()->push_back(reinterpret_cast<Ingredient *const &>(count));
+}
+
 // FUNCTION: 0x00727470
 GUI::GUICrafting::~GUICrafting()
 {
@@ -189,6 +353,7 @@ Messages::ClassInfo *GUI::GUICrafting::GetClassInfo()
 // unspecified.
 #pragma warning(push)
 #pragma warning(disable : 4716)
+
 // FUNCTION: 0x00727570
 int GUI::GUICrafting::RegisterClass()
 {
@@ -201,6 +366,7 @@ int GUI::GUICrafting::RegisterClass()
         GUICrafting::RegisterMessageHandlers();
     }
 }
+
 #pragma warning(pop)
 
 // FUNCTION: 0x00727640

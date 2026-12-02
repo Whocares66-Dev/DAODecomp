@@ -330,11 +330,6 @@ void InvokeConversationOnNPCLineFinished()
 
 namespace GUI
 {
-// FUNCTION: 0x00726B80
-void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
-{
-    *array = ECBase::ECDynArray<HighlightInfo *>(0);
-}
 
 } // namespace GUI
 
