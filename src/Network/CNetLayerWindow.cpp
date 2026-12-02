@@ -8,13 +8,13 @@
 
 extern const int DAT_00B588F0;
 
-int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
+extern "C" int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
 
-int __cdecl deflateReset(void *strm);
+extern "C" int __cdecl deflateReset(void *strm);
 
-int __cdecl inflateInit_(void *strm, const char *version, int stream_size);
+extern "C" int __cdecl inflateInit_(void *strm, const char *version, int stream_size);
 
-int __cdecl inflateReset(void *strm);
+extern "C" int __cdecl inflateReset(void *strm);
 
 unsigned int FUN_0041E870();
 
@@ -36,9 +36,9 @@ template <> __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, b
 
 void __cdecl Free(void *p);
 
-int __cdecl deflateEnd(void *strm);
+extern "C" int __cdecl deflateEnd(void *strm);
 
-int __cdecl inflateEnd(void *strm);
+extern "C" int __cdecl inflateEnd(void *strm);
 
 template <> inline __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &val)
 {
