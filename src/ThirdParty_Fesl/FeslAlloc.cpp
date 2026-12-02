@@ -102,6 +102,11 @@ eastl::allocator &eastl::allocator::operator=(const allocator &)
     return *this;
 }
 
+// Folded with the other one-argument no-ops at 0x00455850.
+void eastl::allocator::set_name(const char *)
+{
+}
+
 void *eastl::allocator::allocate(size_t size, int flags)
 {
     return FUN_0041CE80(size, flags);

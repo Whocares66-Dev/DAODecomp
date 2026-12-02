@@ -1,4 +1,5 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
 struct FeslTagOwner
 {
@@ -31,7 +32,7 @@ struct Links
     Links *prev;
 };
 
-struct Node
+struct FeslHistoryNode
 {
     Links links;
     Dest value;
@@ -103,14 +104,6 @@ typedef int(__thiscall *MapStatus)(ManagerResult *, int);
 
 #include "Stub.h"
 #include "dao_vc8_intrin.h"
-namespace Physics
-{
-class MemoryReadStream
-{
-  public:
-    void vfunction8(const char *) throw();
-};
-} // namespace Physics
 
 struct FeslBaseObj
 {
@@ -126,9 +119,9 @@ struct FeslBaseObj
         unk04 = 0;
         unk08 = 0;
         unk0C = 0;
-        Physics::MemoryReadStream *s = (Physics::MemoryReadStream *)pad10;
-        s->vfunction8("EASTL vector");
-        ((Stub *)s)->NoOp_4("EASTL vector_map");
+        eastl::allocator *s = (eastl::allocator *)pad10;
+        s->eastl::allocator::allocator("EASTL vector");
+        s->set_name("EASTL vector_map");
         unk18 = 0;
         unk38 = 0;
     }
@@ -147,7 +140,7 @@ FeslBaseObj::~FeslBaseObj()
 {
     ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);
     if (unk04)
-        ((FeslBaseObjAllocator *)pad10)->FUN_0041CEC0((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
+        ((eastl::allocator *)pad10)->deallocate((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
 }
 // A vector_map with two ids, a counter and a timestamp (vftable 0x00AE5708).
 class FeslTimedMap : public FeslBaseObj
@@ -158,7 +151,9 @@ class FeslTimedMap : public FeslBaseObj
     int unk5C, unk60, unk64;
     Fesl::FeslDateTime dateTime;
     char unk74;
-    virtual ~FeslTimedMap() {} // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
+    virtual ~FeslTimedMap()
+    {
+    } // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
     FeslTimedMap();
 };
 
@@ -181,7 +176,8 @@ void FeslValue::FUN_00439050(FeslTagOwner *owner, int unused)
             {
                 Dest entry;
                 entry.FUN_004373D0(&record);
-                Node *node = static_cast<Node *>(reinterpret_cast<Allocate>(FUN_0041CE80)(allocator, sizeof(Node), 0));
+                FeslHistoryNode *node = static_cast<FeslHistoryNode *>(
+                    reinterpret_cast<Allocate>(FUN_0041CE80)(allocator, sizeof(FeslHistoryNode), 0));
                 if (&node->value)
                     node->value.FUN_00437920(&entry);
 
