@@ -1,34 +1,15 @@
 #include "D3DDriver/D3DViewport.h"
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static void *Get();
-};
-} // namespace D3DDriver
-
-struct D3DWrappedDriver
-{
-    int pad0[64];
-    void *device;
-};
-
-typedef void *(__thiscall *VoidGetFn)(void *);
-
-typedef long(__stdcall *SetViewportFn)(void *, const void *);
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // From src/Rendering/0x0086FE10_D3DDriver_D3DViewport_Apply.cpp
 // FUNCTION: 0x0086FE10
 void D3DDriver::D3DViewport::Apply()
 {
-    void *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    void *drv = ((VoidGetFn)(*(void ***)mgr)[7])(mgr);
-    D3DWrappedDriver *w = (D3DWrappedDriver *)((VoidGetFn)(*(void ***)drv)[63])(drv);
-    void *dev = w->device;
-    void **vt = *(void ***)dev;
-    ((SetViewportFn)vt[47])(dev, &left);
+    D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
+    Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
+    D3DGraphicsDriver *w = (D3DGraphicsDriver *)drv->GetWrappedDriver();
+    w->device->SetViewport((const D3DVIEWPORT9 *)&left);
 }
 
 // From src/Rendering/0x0086FE50_D3DDriver_D3DViewport_Set.cpp

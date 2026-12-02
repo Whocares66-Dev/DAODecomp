@@ -1,10 +1,5 @@
 #include "AtmosphereConstants.h"
-
-class AtmosphereSky
-{
-  public:
-    void SetDefaults(int preset);
-};
+#include "AtmosphereSky.h"
 
 // From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
 // FUNCTION: 0x00538370

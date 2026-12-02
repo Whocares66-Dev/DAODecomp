@@ -1,15 +1,6 @@
 #include "VC8StringOperations.h"
 #include "Renderer/FBTextureResource.h"
-
-namespace TexManager
-{
-class TextureManager
-{
-  public:
-    Multithreading::SynchSafePointer<int> Load(void *name, int flags, unsigned char allowAsync);
-    static TextureManager *Get();
-};
-} // namespace TexManager
+#include "TexManager/TextureManager.h"
 
 // From
 // src/Rendering/0x00461860_Renderer_FBTextureResource_FBTextureResource.cpp
@@ -35,7 +26,7 @@ bool Renderer::FBTextureResource::Create()
 {
     if (text.size() != 0)
     {
-        sp = TexManager::TextureManager::Get()->Load(&text, 1, 0);
+        sp = TexManager::TextureManager::Get()->Load(text, 1, 0);
         if (sp.target != 0)
         {
             this->dirty = 1;

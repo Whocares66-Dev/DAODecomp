@@ -8,16 +8,7 @@ using std::pair;
 }
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/LightManagerDefault.h"
-
-namespace Renderer
-{
-class EmitterManager
-{
-  public:
-    EmitterManager(void *owner);
-    char pad0[0x64];
-};
-} // namespace Renderer
+#include "Renderer/EmitterManager.h"
 
 // From src/Rendering/0x0046C4F0_Graphics_ISceneSubManager_ISceneSubManager.cpp
 // FUNCTION: 0x0046C4F0
@@ -44,7 +35,7 @@ Graphics::ISceneSubManager *Graphics::ISceneSubManager::Create(int kind, void *s
     case 1:
         return new Renderer::LightManagerDefault(scene);
     case 2:
-        return (ISceneSubManager *)new Renderer::EmitterManager(scene);
+        return new Renderer::EmitterManager(scene);
     }
     return 0;
 }
