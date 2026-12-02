@@ -55,17 +55,6 @@ class InputMapper
         ECBase::ECString text;
         bool ignoreModifiers;
     };
-    // A key text table: the engine's Map<int, LocString> (Map.h; the library
-    // names its tree's find std::map<int,InputMapper::KeyRecord>::find
-    // 0x00880F10). Get is the map's find(key)'s value or the default, Add its
-    // insert; the four tables (0x00C3B654, +0x38, +0x70, +0xA8) are built by
-    // Map<int, LocString>'s constructor 0x00411280 and filled by BuildKeyNames.
-    class KeyRecordMap : public Map<int, LocString>
-    {
-      public:
-        LocString *Get(const int *code);                  // 0x00880FF0, ret 4
-        bool Add(const int &code, const LocString &text); // 0x00881C70, ret 8
-    };
     typedef Core::ListQueue<unsigned int> MappingList;
     typedef Map<KeyWord, MappingList> BindingMap;
 
@@ -94,6 +83,7 @@ class InputMapper
   private:
     void DispatchMapped(ECBase::ECDynArray<ECInput::Event> &events, ECBase::ECDynArray<Messages::Message *> &messages);
 };
-typedef char InputMapper_KeyRecordMap_size[sizeof(InputMapper::KeyRecordMap) == 0x38 ? 1 : -1];
+// The four key text tables (0x00C3B654, +0x38, +0x70, +0xA8) are Map<int, LocString>s.
+typedef char InputMapper_KeyTextMap_size[sizeof(Map<int, LocString>) == 0x38 ? 1 : -1];
 typedef char InputMapper_size[sizeof(InputMapper) == 0x60 ? 1 : -1];
 typedef char InputMapper_remap[offsetof(InputMapper, remapping) == 0x5C ? 1 : -1];

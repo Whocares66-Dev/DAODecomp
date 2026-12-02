@@ -146,7 +146,6 @@ class CClientExoApp : public SmartData::SmartObject
     void *GetLoadingData();                               // 0x005D5EA0
 
     ECBase::ECString BuildModulePath(const ECBase::ECString &name, unsigned char forWrite); // 0x005D4550
-    int LoadModuleResources(int a1);                                                        // 0x005D5080
     int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
     int UnloadModuleResources();                                 // 0x005D5290
     void UnloadModule();                                         // 0x005D6A50
