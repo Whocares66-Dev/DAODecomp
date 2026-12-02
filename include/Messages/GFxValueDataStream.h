@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
 
 namespace Messages
 {
