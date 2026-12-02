@@ -408,7 +408,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode(float
 void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(unsigned flags)
 {
     if (data28)
-        *(unsigned *)((char *)data28 + 0xfc) = flags;
+        data28->sphericalFlagsFC = flags;
 }
 
 // From
@@ -812,8 +812,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const __m128 *a,
 {
     if (data28 != 0)
     {
-        *(__m128 *)((char *)data28 + 0xa0) = *a;
-        *(__m128 *)((char *)data28 + 0xb0) = *b;
+        data28->pulleyPointA = *a;
+        data28->pulleyPointB = *b;
     }
 }
 

@@ -117,20 +117,30 @@ struct PHYToBlueprintData
     ECBase::ECString target;
     int pad98[2];
     union {
-        int d6XMotion;
-        float distanceMax;
+        struct
+        {
+            union {
+                int d6XMotion;
+                float distanceMax;
+            };
+            union {
+                int d6YMotion;
+                float distanceMin;
+            };
+            int d6ZMotion, d6Swing1Motion;
+            union {
+                int d6Swing2Motion;
+                float sphericalProjection;
+            };
+            unsigned d6TwistFlags;
+            float revoluteVelocityTarget, revoluteMaxForce;
+        };
+        struct
+        {
+            __m128 pulleyPointA; // +0xA0 (SetPulleyPoints 0x005AFDE0)
+            __m128 pulleyPointB; // +0xB0
+        };
     };
-    union {
-        int d6YMotion;
-        float distanceMin;
-    };
-    int d6ZMotion, d6Swing1Motion;
-    union {
-        int d6Swing2Motion;
-        float sphericalProjection;
-    };
-    unsigned d6TwistFlags;
-    float revoluteVelocityTarget, revoluteMaxForce;
     union {
         bool revoluteFreeSpin;
         float pulleyDistance;
@@ -150,7 +160,8 @@ struct PHYToBlueprintData
         unsigned revoluteFlags;
     };
     int projectionModeRevolute;
-    int padE0[8];
+    int padE0[7];
+    unsigned sphericalFlagsFC; // +0xFC (SetSphericalFlags 0x005AF1D0)
     int sphericalProjectionMode;
     int pad104[(0x170 - 0x104) / 4];
     __m128 d6Position;
