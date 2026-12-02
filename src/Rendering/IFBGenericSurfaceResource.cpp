@@ -38,25 +38,6 @@ typedef char StdOffset0_backBufferSettings[offsetof(StdLayoutClass0, backBufferS
 } // namespace
 
 // From
-// src/Rendering/0x00455860_Renderer_IFBGenericSurfaceResource_IFBGenericSurfaceResource.cpp
-// FUNCTION: 0x00455860
-Renderer::IFBGenericSurfaceResource::IFBGenericSurfaceResource(const ECBase::ECString &name, int kind)
-    : FrameBufferResource(name, kind)
-{
-    widthScale = -1.0f;
-    heightScale = -1.0f;
-    ReadBackBufferSize();
-}
-
-// From
-// src/Rendering/0x004558E0_Renderer_IFBGenericSurfaceResource_SetFormat.cpp
-// FUNCTION: 0x004558E0
-void Renderer::IFBGenericSurfaceResource::SetFormat(int format)
-{
-    surfaceFormat = format;
-}
-
-// From
 // src/Rendering/0x0045D9D0_Renderer_IFBGenericSurfaceResource_ReadBackBufferSize.cpp
 // FUNCTION: 0x0045D9D0
 void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
