@@ -22,3 +22,12 @@ void Renderer::ShaderParameterList::Clear(bool releaseMemory)
         }
     }
 }
+
+// FUNCTION: 0x0045A3B0
+Renderer::ShaderParameterList::ShaderParameterList(unsigned int count)
+{
+    if (count > 0)
+    {
+        resize(count);
+    }
+}
