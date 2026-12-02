@@ -92,7 +92,7 @@ class GASLocalFrame : public GRefCountBase<GASLocalFrame>
     GASLocalFrame() : SuperThis(0), CallEnv(0), CallNArgs(0), CallFirstArgBottomIndex(0)
     {
     }
-    ~GASLocalFrame();
+    ~GASLocalFrame(); // 0x00938F40
 
     void ReleaseFramesForLocalFuncs();
     const GASValue *GetArg(int index) const; // 0x00933DD0
@@ -397,11 +397,11 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
   public:
     GTL::garray<GPtr<GASLocalFrame> > LocalFrames;
 
-    GASEnvironment();
-    virtual ~GASEnvironment();
+    GASEnvironment();          // 0x0096C750
+    virtual ~GASEnvironment(); // 0x0096C7F0
 
-    void SetTarget(GFxASCharacter *ptarget);
-    void SetInvalidTarget(GFxASCharacter *ptarget);
+    void SetTarget(GFxASCharacter *ptarget);        // 0x00930C50
+    void SetInvalidTarget(GFxASCharacter *ptarget); // 0x00930C70
 
     void SetTargetOnConstruct(GFxASCharacter *ptarget);
     inline bool IsTargetValid() const
@@ -419,7 +419,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     bool IsVerboseAction() const;
     virtual bool IsVerboseActionErrors() const;
 
-    void LogScriptError(const char *pfmt, ...) const;
+    void LogScriptError(const char *pfmt, ...) const; // 0x009333D0
     void LogScriptWarning(const char *pfmt, ...) const;
     void LogScriptMessage(const char *pfmt, ...) const;
     void SetASLogger(GFxActionLogger *asLoggerArg)
@@ -534,7 +534,8 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
                      const GTL::garray<GASWithStackEntry> *pwithStack = NULL, GFxASCharacter **ppnewTarget = 0,
                      GASValue *powner = 0, UInt excludeFlags = 0) const;
 
-    bool IsAvailable(const GASString &varname, const GTL::garray<GASWithStackEntry> *pwithStack = NULL) const;
+    bool IsAvailable(const GASString &varname,
+                     const GTL::garray<GASWithStackEntry> *pwithStack = NULL) const; // 0x00939720
 
     bool GetVariableRaw(const GASString &varname, GASValue *presult,
                         const GTL::garray<GASWithStackEntry> *pwithStack = NULL, GASValue *powner = 0,
@@ -553,7 +554,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     void SetVariableRaw(const GASString &path, const GASValue &val,
                         const GTL::garray<GASWithStackEntry> *pwithStack = NULL);
 
-    void SetLocal(const GASString &varname, const GASValue &val);
+    void SetLocal(const GASString &varname, const GASValue &val); // 0x0093CC30
     void AddLocal(const GASString &varname, const GASValue &val);
     void DeclareLocal(const GASString &varname);
 
@@ -568,9 +569,9 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     }
     void AddFrameBarrier();
 
-    GASLocalFrame *GetTopLocalFrame(int off = 0) const;
-    GASLocalFrame *CreateNewLocalFrame();
-    GASUnknown_00934B50 PopTryBlock(); // 0x00936190
+    GASLocalFrame *GetTopLocalFrame(int off = 0) const; // 0x00933850
+    GASLocalFrame *CreateNewLocalFrame();               // 0x00939360
+    GASUnknown_00934B50 PopTryBlock();                  // 0x00936190
     int CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int *ptryBlocksCount, GASValue *retval,
                         const GTL::garray<GASWithStackEntry> &initialWithStack,
                         GASActionBuffer::ExecuteType execType); // 0x00942E40
@@ -583,29 +584,29 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     {
         LocalRegister.resize(LocalRegister.size() - registerCountArg);
     }
-    GASValue *LocalRegisterPtr(UInt reg);
+    GASValue *LocalRegisterPtr(UInt reg); // 0x009348F0
 
     bool FindLocal(const GASString &varname, GASValue *pvalue) const;
     GASValue *FindLocal(const GASString &varname);
     const GASValue *FindLocal(const GASString &varname) const;
 
-    GFxASCharacter *FindTarget(const GASString &path, UInt excludeFlags = 0) const;
-    GFxASCharacter *FindTargetByValue(const GASValue &val);
+    GFxASCharacter *FindTarget(const GASString &path, UInt excludeFlags = 0) const; // 0x00934930
+    GFxASCharacter *FindTargetByValue(const GASValue &val);                         // 0x00935650
 
-    GASObject *OperatorNew(const GASFunctionRef &constructor, int nargs = 0, int argsTopOff = -1);
-    GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);
-    GASObject *OperatorNewRaw(const GASString &className, int nargs = 0, int argsTopOff = -1); // 0x0093BD20
+    GASObject *OperatorNew(const GASFunctionRef &constructor, int nargs = 0, int argsTopOff = -1); // 0x0093A8F0
+    GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);   // 0x0093ACF0
+    GASObject *OperatorNewRaw(const GASString &className, int nargs = 0, int argsTopOff = -1);     // 0x0093BD20
     GASObject *OperatorNew(GASObject *ppackageObj, const GASString &className, int nargs = 0,
                            int argsTopOff = -1); // 0x0093ACF0
 
-    GASFunctionRef GetConstructor(GASBuiltinType className);
+    GASFunctionRef GetConstructor(GASBuiltinType className); // 0x00933A40
 
     static bool ParsePath(GASStringContext *psc, const GASString &varPath, GASString *path, GASString *var);
     static bool IsPath(const GASString &varPath);
 
     void ForceReleaseLocalFrames();
 
-    GASValue PrimitiveToTempObject(int index);
+    GASValue PrimitiveToTempObject(int index); // 0x0093CC80
 
     void CallPush(const GASFunctionObject *funcObjArg);
     inline void CallPop()
@@ -632,8 +633,9 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
         return GlobalRegister[rArg];
     }
 
-    bool RecursionGuardStart(RecursionType type, const void *ptr, int maxRecursionAllowed = MAX_RECURSION_LEVEL);
-    void RecursionGuardEnd(RecursionType type, const void *ptr);
+    bool RecursionGuardStart(RecursionType type, const void *ptr,
+                             int maxRecursionAllowed = MAX_RECURSION_LEVEL); // 0x00939400
+    void RecursionGuardEnd(RecursionType type, const void *ptr);             // 0x00938CB0
 
     void Reset();
 };
@@ -654,7 +656,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     GASObject *FlashDisplayPackage;
 
     GASGlobalContext(GFxMovieRoot *); // 0x0093BF20
-    ~GASGlobalContext();
+    ~GASGlobalContext();              // 0x00939530
 
     GPtr<GASObject> pGlobal;
 
@@ -679,10 +681,11 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     bool FindRegisteredClass(GASStringContext *psc, const GASString &className, GASFunctionRef *pctorFunction);
     void UnregisterAllClasses();
 
-    static void EscapeWithMask(const char *psrc, UPInt length, GFxString *pescapedStr, const UInt *escapeMask);
+    static void EscapeWithMask(const char *psrc, UPInt length, GFxString *pescapedStr,
+                               const UInt *escapeMask); // 0x009309B0
     static void EscapePath(const char *psrc, UPInt length, GFxString *pescapedStr);
     static void Escape(const char *psrc, UPInt length, GFxString *pescapedStr);
-    static void Unescape(const char *psrc, UPInt length, GFxString *punescapedStr);
+    static void Unescape(const char *psrc, UPInt length, GFxString *punescapedStr); // 0x00930B10
 
     static GASObject *AddPackage(GASStringContext *psc, GASObject *pparent, GASObject *objProto,
                                  const char *const packageName);

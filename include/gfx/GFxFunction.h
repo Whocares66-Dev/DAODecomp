@@ -175,10 +175,10 @@ class GASFunctionRefBase
     UByte Flags;
 
   public:
-    void Init(GASFunctionObject *funcObj = 0, UByte flags = 0);
+    void Init(GASFunctionObject *funcObj = 0, UByte flags = 0); // 0x00980BA0
     void Init(GASFunctionObject &funcObj, UByte flags = 0);
-    void Init(const GASFunctionRefBase &orig, UByte flags = 0);
-    void DropRefs();
+    void Init(const GASFunctionRefBase &orig, UByte flags = 0); // 0x00980E00
+    void DropRefs();                                            // 0x00980BF0
 
     void SetLocalFrame(GASLocalFrame *localFrame, bool internal = false);
 
@@ -188,7 +188,7 @@ class GASFunctionRefBase
     }
     void SetInternal(bool internal = false);
 
-    void Invoke(const GASFnCall &fn, const char *pmethodName = 0) const;
+    void Invoke(const GASFnCall &fn, const char *pmethodName = 0) const; // 0x00980CD0
     void operator()(const GASFnCall &fn) const;
     bool operator==(const GASFunctionRefBase &f) const;
     bool operator==(const GASFunctionRefBase *f) const;
@@ -204,7 +204,7 @@ class GASFunctionRefBase
         return Function == 0;
     }
 
-    void Assign(const GASFunctionRefBase &orig);
+    void Assign(const GASFunctionRefBase &orig); // 0x00980E50
 
     GINLINE GASFunctionObject *operator->()
     {

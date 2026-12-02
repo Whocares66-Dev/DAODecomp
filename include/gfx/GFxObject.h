@@ -141,8 +141,8 @@ class GASMember
 class GASObjectInterface
 {
   public:
-    GASObjectInterface();
-    virtual ~GASObjectInterface();
+    GASObjectInterface();          // 0x0099B5D0
+    virtual ~GASObjectInterface(); // 0x0099B5E0
 
     enum ObjectType
     {
@@ -277,10 +277,10 @@ class GASObjectInterface
         return GetObjectType() == Object_Function;
     }
 
-    GFxASCharacter *ToASCharacter();
+    GFxASCharacter *ToASCharacter(); // 0x0099AD70
     GASObject *ToASObject();
-    GFxSprite *ToSprite();
-    virtual GASFunctionRef ToFunction();
+    GFxSprite *ToSprite();               // 0x0099ADB0
+    virtual GASFunctionRef ToFunction(); // 0x0099ADD0
 
     const GFxASCharacter *ToASCharacter() const;
     const GASObject *ToASObject() const;
@@ -378,9 +378,9 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     bool ArePropertiesSet;
     bool IsListenerSet;
 
-    GASObject(GASStringContext *psc = 0);
-    GASObject(GASStringContext *psc, GASObject *proto);
-    GASObject(GASEnvironment *pEnv);
+    GASObject(GASStringContext *psc = 0);               // 0x0099CBE0
+    GASObject(GASStringContext *psc, GASObject *proto); // 0x0099CC40
+    GASObject(GASEnvironment *pEnv);                    // 0x0099CCA0
 
     virtual ~GASObject()
     {
@@ -395,20 +395,20 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     }
 
     virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
-                           const GASPropFlags &flags = GASPropFlags());
+                           const GASPropFlags &flags = GASPropFlags()); // 0x0099D7D0
     virtual bool SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
-                           const GASPropFlags &flags = GASPropFlags());
-    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
-    virtual bool GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val);
-    virtual bool FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember);
-    virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
-    virtual bool SetMemberFlags(GASStringContext *psc, const GASString &name, const UByte flags);
-    virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const;
-    virtual bool HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes);
+                           const GASPropFlags &flags = GASPropFlags());                               // 0x0099AE10
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);               // 0x009C7860
+    virtual bool GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val);                // 0x0099AE60
+    virtual bool FindMember(GASStringContext *psc, const GASString &name, GASMember *pmember);        // 0x0099D240
+    virtual bool DeleteMember(GASStringContext *psc, const GASString &name);                          // 0x0099CD30
+    virtual bool SetMemberFlags(GASStringContext *psc, const GASString &name, const UByte flags);     // 0x0099D290
+    virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const; // 0x0099BE70
+    virtual bool HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes);        // 0x0099C840
 
     virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
-                              const GASPropFlags &flags = GASPropFlags());
-    virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val);
+                              const GASPropFlags &flags = GASPropFlags());                  // 0x0099D040
+    virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val); // 0x0099C5A0
 
     virtual ObjectType GetObjectType() const
     {
@@ -421,7 +421,7 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
         pProto = 0;
     }
 
-    __forceinline virtual void Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg)
+    virtual void Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg) // 0x00920440
     {
         if (!pProto)
             SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin___proto__), GASValue(GASValue::UNSET),
@@ -430,14 +430,15 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     }
 
     virtual void SetValue(GASEnvironment *penv, const GASValue &);
-    virtual GASValue GetValue() const;
+    virtual GASValue GetValue() const; // 0x0099AE00
 
-    virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces = true) const;
-    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const;
+    virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype,
+                            bool inclInterfaces = true) const;                        // 0x0099B640
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const; // 0x00920690
 
     virtual bool Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
-                       const GASValue &userData);
-    virtual bool Unwatch(GASStringContext *psc, const GASString &prop);
+                       const GASValue &userData);                       // 0x0099DC90
+    virtual bool Unwatch(GASStringContext *psc, const GASString &prop); // 0x0099D320
     bool InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, const GASValue &newVal, GASValue *resultVal);
 
     virtual GFxASCharacter *GetASCharacter()
@@ -456,7 +457,7 @@ class GASFunctionObject : public GASObject
     friend class GASFunctionCtorFunction;
 
   protected:
-    GASFunctionObject(GASStringContext *psc = 0);
+    GASFunctionObject(GASStringContext *psc = 0); // 0x009817E0
 
   public:
     virtual ~GASFunctionObject();
@@ -465,7 +466,7 @@ class GASFunctionObject : public GASObject
     {
         return Object_Function;
     }
-    virtual GASFunctionRef ToFunction();
+    virtual GASFunctionRef ToFunction(); // 0x00980DE0
 
     virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) = 0;
     virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName = 0) = 0;
@@ -498,15 +499,16 @@ class GASCFunctionObject : public GASFunctionObject
     GASCFunctionPtr pFunction;
 
   public:
-    GASCFunctionObject(GASStringContext *psc = 0);
-    GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw();
-    GASCFunctionObject(GASCFunctionPtr func);
+    GASCFunctionObject(GASStringContext *psc = 0);                                                  // 0x00981860
+    GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw(); // 0x00981890
+    GASCFunctionObject(GASCFunctionPtr func);                                                       // 0x00981920
     virtual ~GASCFunctionObject();
 
-    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh);
-    virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName = 0) throw();
-    virtual bool IsNull() const;
-    virtual bool operator==(const GASFunctionObject &f) const;
+    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh); // 0x00980B60
+    virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame,
+                        const char *pmethodName = 0) throw();  // 0x00981090
+    virtual bool IsNull() const;                               // 0x009206B0
+    virtual bool operator==(const GASFunctionObject &f) const; // 0x00980B70
     virtual bool IsCFunction() const
     {
         return true;
@@ -547,11 +549,12 @@ class GASAsFunctionObject : public GASFunctionObject
 
   public:
     GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
-                        const GTL::garray<GASWithStackEntry> &withStack, int execType) throw();
+                        const GTL::garray<GASWithStackEntry> &withStack, int execType) throw(); // 0x00981970
     virtual ~GASAsFunctionObject() throw();
 
-    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw();
-    virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName = 0) throw();
+    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw(); // 0x009811A0
+    virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame,
+                        const char *pmethodName = 0) throw(); // 0x00981B70
     virtual bool IsNull() const
     {
         return false;
@@ -564,7 +567,7 @@ class GASAsFunctionObject : public GASFunctionObject
     {
         return true;
     }
-    virtual GASObject *CreateNewObject(GASStringContext *) const throw();
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const throw(); // 0x00981AA0
     GFxASCharacter *GetTargetCharacter() throw();
     virtual int GetNumArgs() const
     {
@@ -592,10 +595,10 @@ class GASObjectCtorFunction : public GASCFunctionObject
 {
     static const GASNameFunction StaticFunctionTable[];
 
-    static void RegisterClass(const GASFnCall &fn);
+    static void RegisterClass(const GASFnCall &fn); // 0x0099B460
 
   public:
-    GASObjectCtorFunction(GASStringContext *psc);
+    GASObjectCtorFunction(GASStringContext *psc); // 0x0099D600
 
     virtual GASObject *CreateNewObject(GASEnvironment *) const
     {
@@ -606,9 +609,9 @@ class GASObjectCtorFunction : public GASCFunctionObject
 class GASFunctionCtorFunction : public GASCFunctionObject
 {
   public:
-    GASFunctionCtorFunction(GASStringContext *psc);
+    GASFunctionCtorFunction(GASStringContext *psc); // 0x009825B0
 
-    virtual GASObject *CreateNewObject(GASStringContext *) const
+    virtual GASObject *CreateNewObject(GASEnvironment *) const
     {
         return new GASCFunctionObject();
     }
