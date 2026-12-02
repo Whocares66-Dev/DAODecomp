@@ -715,3 +715,24 @@ WorldMap::WorldMap()
     RegWorldMapAttr(this, L"LastClickedPinIndex", &lastClickedPinIndex);
     SmartData::TokenManager::Get()->RegisterToken(L"WorldMap", this);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void HideGUIScreenMessage::vf1C()
+{
+
+}
+
+void HideGUIScreenMessage::vf20()
+{
+
+}
+
+void HideGUIScreenMessage::vf24()
+{
+
+}
+
+void HideGUIScreenMessage::vf28()
+{
+
+}

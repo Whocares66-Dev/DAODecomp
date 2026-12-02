@@ -32,3 +32,14 @@ Renderer::ADClassAffinity *CreateADClassAffinityForVerification()
 {
     return new Renderer::ADClassAffinity;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Renderer::ADClassAffinity::GetKind()
+{
+    return 1;
+}
+
+void Renderer::ADClassAffinity::vf08()
+{
+
+}

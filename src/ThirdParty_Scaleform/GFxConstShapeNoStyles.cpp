@@ -839,3 +839,24 @@ bool __fastcall FUN_0094CA90(const GFxShapeNoStyles *pthis, void *, const GPoint
 GFxConstShapeNoStyles::~GFxConstShapeNoStyles()
 {
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void GFxShapeBase::vf02_00455850(GRect<float> const *)
+{
+
+}
+
+void * GFxShapeBase::vf09_004137B0()
+{
+    return 0;
+}
+
+void GFxShapeBase::vf14_00455850(float)
+{
+
+}
+
+unsigned int GFxConstShapeNoStyles::vf17() const
+{
+    return 0;
+}

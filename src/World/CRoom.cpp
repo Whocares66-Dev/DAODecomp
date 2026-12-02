@@ -918,3 +918,19 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     rmlLoaded = true;
     return true;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+GraphicsStructures::SpeedTreeForest * CRoom::GetCollisionTreeForest()
+{
+    return 0;
+}
+
+GraphicsStructures::SpeedTreeForest * CRoom::GetPlainTreeForest()
+{
+    return 0;
+}
+
+bool CRoom::IsLoaded()
+{
+    return true;
+}

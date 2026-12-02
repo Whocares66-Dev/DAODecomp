@@ -184,3 +184,9 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
     }
     return created;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void TexManager::DDSResourceHelper::vf0C()
+{
+
+}

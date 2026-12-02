@@ -1330,3 +1330,14 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
         heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
     }
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void CameraControllerBase::vf28(int,int)
+{
+
+}
+
+void CameraControllerBase::vf40()
+{
+
+}

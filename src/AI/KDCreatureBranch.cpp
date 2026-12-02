@@ -97,3 +97,9 @@ void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float para
     roomMask[6] |= b[6];
     roomMask[7] |= b[7];
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int IKDNode::vf04()
+{
+    return 2;
+}

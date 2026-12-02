@@ -19,3 +19,9 @@ Renderer::SSShadowsEnabled *CreateSSShadowsEnabledForVerification()
 {
     return new Renderer::SSShadowsEnabled;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void Renderer::SSShadowsEnabled::vf08()
+{
+
+}

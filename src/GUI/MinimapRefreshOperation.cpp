@@ -89,3 +89,9 @@ MinimapRefreshOperation *CreateMinimapRefreshOperationForVtable()
 {
     return new MinimapRefreshOperation;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void MinimapRenderOperation::Restore()
+{
+
+}

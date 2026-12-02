@@ -52,3 +52,9 @@ GFxCharacter *GFxShapeCharacterDef::CreateCharacterInstance(GFxASCharacter *pare
 GFxShapeCharacterDef::~GFxShapeCharacterDef() throw()
 {
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+unsigned int GFxShapeCharacterDef::GetVersion() const
+{
+    return 0;
+}

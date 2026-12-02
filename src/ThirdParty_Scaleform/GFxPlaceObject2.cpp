@@ -192,3 +192,29 @@ GFxPlaceObject2 *GFxPlaceObject2::ScalarDeletingDtor(unsigned flags)
         ::operator delete(this);
     return this;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void GASExecuteTag::NoOp_4(void *)
+{
+
+}
+
+void GASExecuteTag::vf0C(void *)
+{
+
+}
+
+bool GASExecuteTag::vf14()
+{
+    return false;
+}
+
+bool GASExecuteTag::vf18()
+{
+    return false;
+}
+
+bool GASExecuteTag::vf1C()
+{
+    return false;
+}

@@ -35,3 +35,19 @@ GraphicsStructures::NodeAttachDependency *CreateNodeAttachDependencyForVtable()
 {
     return new GraphicsStructures::NodeAttachDependency(0);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool GraphicsStructures::Dependency::IsObjectAttachment()
+{
+    return false;
+}
+
+void GraphicsStructures::Dependency::OnAttached()
+{
+
+}
+
+void GraphicsStructures::Dependency::OnDetached()
+{
+
+}

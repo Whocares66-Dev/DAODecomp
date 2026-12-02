@@ -1221,3 +1221,9 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
         outNormal->simd = *(const __m128 *)Vector3::UnitZ();
     }
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool Physics::PhysicsActor::ReturnsFalse()
+{
+    return false;
+}

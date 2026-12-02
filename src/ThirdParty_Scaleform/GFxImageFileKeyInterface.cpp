@@ -69,3 +69,9 @@ const char *GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle p) co
 }
 
 GFxImageFileKeyInterface g_GFxImageFileKeyInterface;
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+GFxResourceKey::KeyType GFxImageFileKeyInterface::GetKeyType(void *) const
+{
+    return (GFxResourceKey::KeyType)2;
+}

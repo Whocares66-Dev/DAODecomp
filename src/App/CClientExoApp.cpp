@@ -2466,3 +2466,34 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
         }
     }
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void GameModeData::FreeContents()
+{
+
+}
+
+int GameModeData::vf18()
+{
+    return 0;
+}
+
+void LoadExternalSaveMessage::vf1C()
+{
+
+}
+
+void LoadExternalSaveMessage::vf20()
+{
+
+}
+
+void LoadExternalSaveMessage::vf24()
+{
+
+}
+
+void LoadExternalSaveMessage::vf28()
+{
+
+}

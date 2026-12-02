@@ -815,3 +815,109 @@ EclipsePrivate::CContentRenderer_FMOD::~CContentRenderer_FMOD()
 {
     Shutdown();
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void * EclipsePrivate::CContentRenderer::CreateContent()
+{
+    return 0;
+}
+
+EclipsePrivate::CContentBank * EclipsePrivate::CContentRenderer::CreateContentBank()
+{
+    return 0;
+}
+
+EclipsePrivate::CMusicThemeContent_FMOD * EclipsePrivate::CContentRenderer::CreateMusicThemeContent()
+{
+    return 0;
+}
+
+bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *,float *,float *,float *)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::GetCategoryDebugText(void *)
+{
+
+}
+
+bool EclipsePrivate::CContentRenderer::GetInitFlag()
+{
+    return false;
+}
+
+void * EclipsePrivate::CContentRenderer::GetOutputHandle()
+{
+    return 0;
+}
+
+bool EclipsePrivate::CContentRenderer::GetProjectEventNames(void *,void *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetReverbDebugText(void *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetReverbPresetNames(std::vector<ECBase::ECString,std::allocator<ECBase::ECString> > *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetSpeakerModeName(ECBase::ECString *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetWaveBankDebugText(ECBase::ECString *,bool)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::Init(Settings *,bool,void *)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::Pause()
+{
+
+}
+
+void EclipsePrivate::CContentRenderer::Resume()
+{
+
+}
+
+bool EclipsePrivate::CContentRenderer::SetCategory(ECBase::ECString const &,float const *,float const *,float const *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::SetCategoryPaused(ECBase::ECString const &,bool)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::SetReverb(void *,float,float)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::SetReverbPresets(void *)
+{
+
+}
+
+bool EclipsePrivate::CContentRenderer::StopEvent(void *)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::Update(float)
+{
+
+}

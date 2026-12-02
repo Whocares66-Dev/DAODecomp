@@ -25,3 +25,14 @@ Renderer::ADNoShadowCastAffinity *CreateADNoShadowCastAffinityForVerification()
 {
     return new Renderer::ADNoShadowCastAffinity;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Renderer::ADNoShadowCastAffinity::GetKind()
+{
+    return 6;
+}
+
+void Renderer::ADNoShadowCastAffinity::vf08()
+{
+
+}

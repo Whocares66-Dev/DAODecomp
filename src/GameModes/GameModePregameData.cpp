@@ -18,3 +18,19 @@ GameModePregameData *CreateGameModePregameDataForVtable()
 {
     return new GameModePregameData;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int GameModeData::vf10()
+{
+    return 0;
+}
+
+int GameModeData::vf14()
+{
+    return 0;
+}
+
+int GameModePregameData::vf18()
+{
+    return (int)this;
+}

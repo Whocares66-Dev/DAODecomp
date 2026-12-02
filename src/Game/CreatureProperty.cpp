@@ -158,3 +158,14 @@ void CreatureProperty::DefineSaveStruct(Gff4::Template *templ)
 {
     templ->AddField(0x3fe1, Gff4::FieldType(2));
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void CreaturePropertySimple::vf00()
+{
+
+}
+
+float CreatureProperty::GetBase()
+{
+    return 0.0f;
+}

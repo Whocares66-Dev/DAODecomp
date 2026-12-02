@@ -33,3 +33,9 @@ void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, vo
     }
     return 0;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int GameModeData::vf0C()
+{
+    return 0;
+}

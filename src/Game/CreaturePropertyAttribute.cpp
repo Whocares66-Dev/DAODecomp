@@ -466,3 +466,19 @@ void CreaturePropertyDepletable::DefineSaveStruct(void *templ, void *registry)
     AddSaveField(schema, 0x3faf, 5);
     AddSaveField(schema, 0x3fb0, 5);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void CreatureProperty::ReadFromSave(void *)
+{
+
+}
+
+void CreatureProperty::SetBase(float)
+{
+
+}
+
+void CreatureProperty::WriteToSave(void *)
+{
+
+}

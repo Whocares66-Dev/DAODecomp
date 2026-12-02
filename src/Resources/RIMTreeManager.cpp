@@ -267,3 +267,44 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString
     }
     return result;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void RimLoadedMessage::vf1C()
+{
+
+}
+
+void RimUnloadedMessage::vf1C()
+{
+
+}
+
+void RimLoadedMessage::vf20()
+{
+
+}
+
+void RimUnloadedMessage::vf20()
+{
+
+}
+
+void RimLoadedMessage::vf24()
+{
+
+}
+
+void RimUnloadedMessage::vf24()
+{
+
+}
+
+void RimLoadedMessage::vf28()
+{
+
+}
+
+void RimUnloadedMessage::vf28()
+{
+
+}

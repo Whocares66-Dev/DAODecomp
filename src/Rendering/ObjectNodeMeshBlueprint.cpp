@@ -766,3 +766,154 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     }
     ::operator delete(blendedVertices);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetAmbientLightBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetBoneBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeClothBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetClothBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetCrustBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetEmitterBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetEmitterGroupBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetEmitterTargetBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetLightProbeBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetMeshBlueprint()
+{
+    return this;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetPointLightBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetSnaptoPointBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetTerrainBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetUsePointBlueprint()
+{
+    return 0;
+}
+
+GraphicsStructures::ObjectNodeBlueprint * GraphicsStructures::ObjectNodeBlueprint::GetWeapontrailBlueprint()
+{
+    return 0;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsAmbientLight()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsBone()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsCloth()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsCrust()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsEmitter()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsEmitterGroup()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsEmitterTarget()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsLightProbe()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsMesh()
+{
+    return true;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsPointLight()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsSnaptoPoint()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsTerrain()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsUsePoint()
+{
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeBlueprint::IsWeapontrail()
+{
+    return false;
+}
+
+void GraphicsStructures::ObjectNodeBlueprint::vf20()
+{
+
+}
+
+GraphicsStructures::ObjectNodeMeshBlueprint * GraphicsStructures::ObjectNodeBlueprint::vf68()
+{
+    return static_cast<ObjectNodeMeshBlueprint *>(this);
+}

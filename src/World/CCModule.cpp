@@ -1573,3 +1573,129 @@ void CCModule::LoadCampaignCif()
     for (unsigned int k = 0; k < unk278.InlineSize(); ++k)
         g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int CGameObject::AsArea()
+{
+    return 0;
+}
+
+CCAreaOfEffectObject * CGameObject::AsAreaOfEffectObject()
+{
+    return 0;
+}
+
+void * CGameObject::AsEffectsHolder()
+{
+    return 0;
+}
+
+int CGameObject::AsItem()
+{
+    return 0;
+}
+
+void CGameObject::AsMapLocation()
+{
+
+}
+
+void CGameObject::AsMapObject()
+{
+
+}
+
+int CCModule::AsModule()
+{
+    return (int)this;
+}
+
+int CGameObject::AsObject()
+{
+    return 0;
+}
+
+CCPlaceable * CGameObject::AsPlaceable()
+{
+    return 0;
+}
+
+int CGameObject::AsProjectile()
+{
+    return 0;
+}
+
+CCSoundObject * CGameObject::AsSoundObject()
+{
+    return 0;
+}
+
+CCSoundObjectPannable * CGameObject::AsSoundObjectPannable()
+{
+    return 0;
+}
+
+Store * CGameObject::AsStore()
+{
+    return 0;
+}
+
+CCTrigger * CGameObject::AsTrigger()
+{
+    return 0;
+}
+
+int CGameObject::AsVisualEffect()
+{
+    return 0;
+}
+
+CCWayPoint * CGameObject::AsWayPoint()
+{
+    return 0;
+}
+
+CCCreature * CGameObject::GetCreature()
+{
+    return 0;
+}
+
+void * CGameObject::GetItemContainer()
+{
+    return 0;
+}
+
+unsigned char CGameObject::LoadPlacementFromStruct(void *,int)
+{
+    return true;
+}
+
+void CGameObject::SetId(int)
+{
+
+}
+
+void CGameObject::vf38()
+{
+
+}
+
+void CGameObject::vf64()
+{
+
+}
+
+void CGameObject::vf68()
+{
+
+}
+
+void CGameObject::vf6C()
+{
+
+}
+
+void CGameObject::vf70(wchar_t const *)
+{
+
+}

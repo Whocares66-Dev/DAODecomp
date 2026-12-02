@@ -23,3 +23,24 @@ Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification()
 {
     return new Renderer::ADAttributeAffinity;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Renderer::ADAttributeAffinity::GetKind()
+{
+    return 2;
+}
+
+int Renderer::IAffinityDirective::GetKind()
+{
+    return 10;
+}
+
+void Renderer::IAffinityDirective::Merge(void *)
+{
+
+}
+
+void Renderer::ADAttributeAffinity::vf08()
+{
+
+}

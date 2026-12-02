@@ -79,3 +79,9 @@ Eclipse::UpdateAndRenderLoadingGUITask *CreateUpdateAndRenderLoadingGUITaskForVe
 {
     return new Eclipse::UpdateAndRenderLoadingGUITask;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Eclipse::UpdateAndRenderLoadingGUITask::GetStageCount()
+{
+    return 1;
+}

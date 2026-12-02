@@ -220,3 +220,9 @@ void Renderer::FBIBindBackBuffer::Refresh()
                           field_0x10->Slot8());
     }
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void Renderer::FrameBufferInstruction::Refresh()
+{
+
+}

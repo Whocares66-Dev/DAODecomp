@@ -18,3 +18,9 @@ void *Renderer::ISubmissionSwitch::Create(int type)
     }
     return result;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool Renderer::ISubmissionSwitch::IsEnabled()
+{
+    return true;
+}

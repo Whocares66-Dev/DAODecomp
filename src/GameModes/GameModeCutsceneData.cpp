@@ -30,3 +30,9 @@ void *GameModeCutsceneData::Create(const ECBase::ECString *name)
     }
     return new GameModeCutsceneData(p);
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int GameModeData::vf08()
+{
+    return 0;
+}

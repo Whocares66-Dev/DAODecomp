@@ -104,3 +104,9 @@ GraphicsStructures::SpawnVolumeBox *CreateSpawnVolumeBox()
 {
     return new GraphicsStructures::SpawnVolumeBox;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool GraphicsStructures::SpawnVolume::vf04()
+{
+    return false;
+}
