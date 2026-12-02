@@ -568,9 +568,9 @@ Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(ClothDesc *desc, Phys
 
 // From src/Physics/0x00839FC0_Physics_PhysicsObject_GetActorNames.cpp
 // FUNCTION: 0x00839FC0
-unsigned int Physics::PhysicsObject::GetActorNames(std::vector<std::wstring> *names)
+unsigned int Physics::PhysicsObject::GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names)
 {
     for (PhysicsActor **it = VecBegin(actors); it != VecEnd(actors); ++it)
-        names->push_back(*(const std::wstring *)(*it)->GetName());
+        names->push_back(*(*it)->GetName());
     return names->size();
 }
