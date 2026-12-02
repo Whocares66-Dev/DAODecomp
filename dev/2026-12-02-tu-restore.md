@@ -151,3 +151,25 @@ carried a second definition of globals their kept files define (33 LNK4006): tu_
 template-instance emission (unresolved/duplicate COMDATs) and were reverted. (3) Data-order gate (per-object
 in-order count of the data the unit defines must not drop): 8 objects reverted. Results are in the report that came
 with the merge.
+
+## 8. Compile-error residue (2026-12-02, Claude Sonnet 5.5, branch claude/other-exe-tu-a)
+
+Trial: 98 objects failed to compile at the start. Source fixes, by cause, all verified function-by-function (a changed
+file must keep every function that matched):
+- same global declared differently (a file-private `extern int DAT_00AF046C`, `g_graphicsThreadId` as DWORD/int,
+  `g_emptyString` as int, `g_viewState` as int, `Multithreading::GetCurrentThreadId` as int/DWORD): one type
+  everywhere (unsigned int; ECString; Renderer::RenderContext). 36 files, 0 lost.
+- private `namespace Stub { ... }` / `namespace Quaternion { ... }` blocks beside the real classes (Stub.h,
+  Quaternion.h): include the header; `String *` parameters of ResMan/ResourceSource (a forward-declared `class String`
+  against `namespace String`) are ECString; `Animation::X` inside a unit with class Animation::Animation is `::Animation::X`.
+- tu_restore: file-local helpers are hoisted before their first caller (merging sorts the callers by address);
+  an unannotated copy of a function the unit defines annotated is dropped (matched by qualified tail and parameter
+  types); `NOMINMAX` first for the three objects whose merged includes put windows.h before PhysX.
+- not fixable by a source edit (left, with the cause): the exe's second copy of one function in one object
+  (Vector3::Zero 0x004D4F10: two translation units grouped as one by tu_map), header-inline bodies that exist so a
+  factory unit can supply a base destructor (ADMaterialNameAffinity.h, GraphicsDriverManager.h, RoomBoundsMap.h),
+  per-file `template <>` specialisations (13), private class copies (GraphicsDevice/GfxDevice/GraphicsObj for
+  Eclipse::IGraphicsInternal in 7 files; Renderer::Renderer stand-ins in the FBI*/Submission* files).
+- merged and compiling but losing same-unit inlining (functions reverted): the inline body a file kept to get the call
+  inlined is the annotated function in the merged unit (IGraphicsInternal GuiMovies, ObjectNode 0x0055EF20,
+  Equipment 0x007980B0, CNetLayerInternal, MeleeRing).
