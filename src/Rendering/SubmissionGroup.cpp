@@ -1,5 +1,6 @@
 #include "Renderer/SubmissionGroup.h"
 #include "Renderer/SQObject.h"
+#include "IRoomLayout.h"
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::ExclusionDirective *>::_Tidy();
 
@@ -16,11 +17,6 @@ __forceinline int Renderer::SubmissionGroup::SizeOf() const
 {
     return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
 }
-class IRoomLayout
-{
-  public:
-    std::wstring &GetName();
-};
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
 {
@@ -109,7 +105,7 @@ void *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
     for (unsigned i = 0; i < count; ++i)
     {
         IRoomLayout *layout = (IRoomLayout *)base[i];
-        if (_wcsicmp(name, layout->GetName().c_str()) == 0)
+        if (_wcsicmp(name, ((std::wstring *)layout->IRoomLayout::GetName())->c_str()) == 0)
             return base[i];
     }
     return 0;
