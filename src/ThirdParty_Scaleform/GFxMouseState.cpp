@@ -18,8 +18,8 @@ GFxMouseState::GFxMouseState()
 {
     LastPosition.y = 0.0f;
     LastPosition.x = 0.0f;
-    unk2C_0 = 0;
-    unk2C_1 = 0;
+    TopmostEntityIsNull = 0;
+    PrevTopmostEntityIsNull = 0;
     MouseInsideEntityLast = 0;
     unk2C_3 = 0;
     unk2C_4 = 0;
@@ -38,7 +38,16 @@ GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
 {
     PrevTopmostEntity = TopmostEntity;
-    unk2C_1 = unk2C_0;
+    PrevTopmostEntityIsNull = TopmostEntityIsNull;
     TopmostEntity = pent;
-    unk2C_0 = (pent == 0);
+    TopmostEntityIsNull = (pent == 0);
+}
+
+// The entity under the mouse changed, or it is gone without having been cleared.
+// FUNCTION: 0x0094F280
+bool GFxMouseState::IsTopmostEntityChanged()
+{
+    GPtr<GFxASCharacter> curTopmost = TopmostEntity;
+    GPtr<GFxASCharacter> prevTopmost = PrevTopmostEntity;
+    return !(curTopmost == prevTopmost && (curTopmost || TopmostEntityIsNull) && (prevTopmost || PrevTopmostEntityIsNull));
 }
