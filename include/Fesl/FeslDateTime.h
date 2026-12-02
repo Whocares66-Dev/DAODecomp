@@ -22,14 +22,44 @@ class FeslDateTime : public FeslDate
     virtual int ToString(char *buffer, unsigned int size); // slot 3, 0x0041DBE0: "... UTC"
     // 0x0041D9F0 (ret 0x18): validates and stores month, year, day, hour,
     // minute and second; 0 on success, else the first failing check's code.
-    int FUN_0041D9F0(int newMonth, signed char newDay, short newYear, signed char newHour, signed char newMinute,
-                     signed char newSecond);
+    int FUN_0041D9F0(int newMonth, signed char newDay, short newYear, unsigned char newHour, unsigned char newMinute,
+                     unsigned char newSecond);
     int FUN_0041DB20(__int64 time);                   // 0x0041DB20: _gmtime64 into FUN_0041D9F0
     __int64 ToTime64();                               // 0x0041DB90: _mkgmtime64 of the fields
     FeslDateTime &operator=(const FeslDateTime &rhs); // 0x0041DC30: copies the six fields
     bool operator<(const FeslDateTime &rhs) const;    // 0x0041DC70
     bool operator==(const FeslDateTime &rhs) const;   // 0x0041DCE0
 
+  private:
+    __forceinline int SetHour(unsigned char value)
+    {
+        if (value <= 24)
+        {
+            hour = value;
+            return 0;
+        }
+        return -5;
+    }
+    __forceinline int SetMinute(unsigned char value)
+    {
+        if (value <= 59)
+        {
+            minute = value;
+            return 0;
+        }
+        return -6;
+    }
+    __forceinline int SetSecond(unsigned char value)
+    {
+        if (value <= 59)
+        {
+            second = value;
+            return 0;
+        }
+        return -7;
+    }
+
+  public:
     signed char hour;   // +0x8
     signed char minute; // +0x9
     signed char second; // +0xA

@@ -1,11 +1,27 @@
 // FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Fesl/FeslDate.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00421F70.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00422280.h"
 #include "Fesl/FeslUnknown_0041DD20.h"
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 
+extern const char *DAT_00BF1084;
+
 // FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
+
+// FUNCTION: 0x0041CCB0
+Fesl::FeslUnknown_0041CCB0::FeslUnknown_0041CCB0()
+{
+    if (!DAT_00BF1084)
+        type[0] = 0;
+    else
+        strncpy(type, DAT_00BF1084, sizeof(type));
+    id = 0;
+}
 
 // FUNCTION: 0x0041CF00 Fesl::FeslDate::`scalar deleting destructor'
 
@@ -217,12 +233,163 @@ Fesl::FeslDate &Fesl::FeslDate::operator=(const FeslDate &other)
     return *this;
 }
 
+// FUNCTION: 0x0041D9C0
+Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
+{
+}
+
+// FUNCTION: 0x0041D9F0
+int Fesl::FeslDateTime::FUN_0041D9F0(int newMonth, signed char newDay, short newYear, unsigned char newHour,
+                                     unsigned char newMinute, unsigned char newSecond)
+{
+    int result = SetMonth(newMonth);
+    if (!result)
+        result = SetYear(newYear);
+    if (!result)
+        result = FUN_0041D510(newDay);
+    if (!result)
+        result = SetHour(newHour);
+    if (!result)
+        result = SetMinute(newMinute);
+    if (!result)
+        result = SetSecond(newSecond);
+    return result;
+}
+
+// FUNCTION: 0x0041DA80
+int Fesl::FeslDateTime::Parse(const char *text)
+{
+    int parsedDay = 0;
+    int parsedYear = 0;
+    int parsedHour = 0;
+    int parsedMinute = 0;
+    int parsedSecond = 0;
+    char abbreviation[4] = "";
+    int parsedMonth;
+    sscanf(text, "%3s-%02d-%4d %02d:%02d:%02d", abbreviation, &parsedDay, &parsedYear, &parsedHour, &parsedMinute,
+           &parsedSecond);
+    int result = FUN_0041D590(abbreviation, &parsedMonth);
+    if (result == 0)
+        result = FUN_0041D9F0(parsedMonth, static_cast<signed char>(parsedDay), static_cast<short>(parsedYear),
+                              static_cast<unsigned char>(parsedHour), static_cast<unsigned char>(parsedMinute),
+                              static_cast<unsigned char>(parsedSecond));
+    return result;
+}
+
+// FUNCTION: 0x0041DB20
+int Fesl::FeslDateTime::FUN_0041DB20(__int64 time)
+{
+    __time64_t value = time;
+    tm *parts = _gmtime64(&value);
+    if (parts == 0)
+        return -1;
+    FUN_0041D9F0(parts->tm_mon + 1, static_cast<signed char>(parts->tm_mday), static_cast<short>(parts->tm_year + 1900),
+                 static_cast<unsigned char>(parts->tm_hour), static_cast<unsigned char>(parts->tm_min),
+                 static_cast<unsigned char>(parts->tm_sec));
+    return 0;
+}
+
+// FUNCTION: 0x0041DB90
+__int64 Fesl::FeslDateTime::ToTime64()
+{
+    tm value;
+    value.tm_year = year - 1900;
+    value.tm_mon = month - 1;
+    value.tm_mday = day;
+    value.tm_hour = hour;
+    value.tm_min = minute;
+    value.tm_sec = second;
+    value.tm_isdst = 0;
+    return _mkgmtime64(&value);
+}
+
+// FUNCTION: 0x0041DBE0
+int Fesl::FeslDateTime::ToString(char *buffer, unsigned int size)
+{
+    int m = month;
+    return _snprintf(buffer, size, "%3s-%02d-%4d %02d:%02d:%02d UTC", FUN_0041D730(&m), (int)day, (int)year, (int)hour,
+                     (int)minute, (int)second);
+}
+
+// FUNCTION: 0x0041DC30
+Fesl::FeslDateTime &Fesl::FeslDateTime::operator=(const FeslDateTime &rhs)
+{
+    month = rhs.month;
+    day = rhs.day;
+    year = rhs.year;
+    hour = rhs.hour;
+    minute = rhs.minute;
+    second = rhs.second;
+    return *this;
+}
+
+// FUNCTION: 0x0041DC70
+bool Fesl::FeslDateTime::operator<(const FeslDateTime &rhs) const
+{
+    if (year < rhs.year)
+        return true;
+    if (year == rhs.year)
+    {
+        if (month < rhs.month)
+            return true;
+        if (month == rhs.month)
+        {
+            if (day < rhs.day)
+                return true;
+            if (day == rhs.day)
+            {
+                if (hour < rhs.hour)
+                    return true;
+                if (hour == rhs.hour)
+                {
+                    if (minute < rhs.minute)
+                        return true;
+                    if (minute == rhs.minute)
+                        return second < rhs.second;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0041DCE0
+bool Fesl::FeslDateTime::operator==(const FeslDateTime &rhs) const
+{
+    if (year == rhs.year && month == rhs.month && day == rhs.day && hour == rhs.hour && minute == rhs.minute &&
+        second == rhs.second)
+        return true;
+    return false;
+}
+
 // FUNCTION: 0x00420D40
 __int64 FUN_00420D40()
 {
     __int64 result;
     _time64(&result);
     return result;
+}
+
+// FUNCTION: 0x00421F70
+Fesl::FeslUnknown_00421F70::FeslUnknown_00421F70()
+{
+    name[0] = 0;
+    count = 0;
+}
+
+// FUNCTION: 0x004221B0
+Fesl::FeslUnknown_004221B0::FeslUnknown_004221B0() : unk00(0), unk04(0), unk08(0)
+{
+    text10[0] = 0;
+    text30[0] = 0;
+    unk68 = 0;
+}
+
+// FUNCTION: 0x00422280
+Fesl::FeslUnknown_00422280::FeslUnknown_00422280()
+{
+    name[0] = 0;
+    type = 0;
 }
 
 // FUNCTION: 0x00422B60
@@ -241,4 +408,12 @@ bool Fesl::FeslDate::IsLess(const FeslUnknown_0041DD20 *range)
 bool Fesl::FeslDate::IsGreater(const FeslUnknown_0041DD20 *range)
 {
     return range->FUN_0041DD20(this) > 0;
+}
+
+// FUNCTION: 0x00422BC0
+void Fesl::FeslDateTime::SetToNow()
+{
+    __int64 now;
+    _time64(&now);
+    FUN_0041DB20(now);
 }
