@@ -279,14 +279,3 @@ void Outer::FUN_0091DCE0(Arg *arg)
     if (!FUN_0090C600(&ref))
         FUN_0090FC30((RefData **)&ref);
 }
-
-// From src/ThirdParty_Scaleform/0x0091DDC0_FUN_0091DDC0.cpp
-// FUNCTION: 0x0091DDC0
-void __fastcall FUN_0091DDC0(Data **object, void *, int a, int b)
-{
-    Callback *p = object[4]->unk14;
-    if (!p)
-        FUN_0090C580(a, b);
-    else
-        p->invoke(a, b);
-}

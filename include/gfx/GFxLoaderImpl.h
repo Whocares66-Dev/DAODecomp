@@ -105,6 +105,8 @@ struct GFxMovieHeaderData
     }
 };
 
+class GFxZlibSupportBase;
+
 struct GFxSWFProcessInfo
 {
     GFxStream Stream;
@@ -114,7 +116,8 @@ struct GFxSWFProcessInfo
 
     GFxSWFProcessInfo() throw();
 
-    bool Initialize(GFile *pfile, GFxLog *plog, GFxParseControl *pparseControl, bool parseMsg = 0);
+    bool Initialize(GFile *pfile, GFxLog *plog, GFxZlibSupportBase *pzlib, GFxParseControl *pparseControl,
+                    bool parseMsg = 0); // 0x00913F80
 };
 
 class GFxSharedStateImpl : public GRefCountBase<GFxSharedStateImpl>,
