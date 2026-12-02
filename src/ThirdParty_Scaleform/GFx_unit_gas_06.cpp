@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
 #include "GFxLogBase.h"         // verified class header (tools/adopt.py)
@@ -16,12 +17,6 @@ class RefObj
     char pad[12];
     int refs;
     void FUN_009802B0();
-};
-template <class T> class GArrayDataBase
-{
-  public:
-    int a, b, c;
-    void Clear();
 };
 struct Arr
 {

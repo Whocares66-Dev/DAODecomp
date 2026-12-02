@@ -1,20 +1,15 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 int **__fastcall FUN_0090F280(int **);
 void FUN_0090F7A0();
 void FUN_009803E0();
 
 // Converts a wide string and looks up its bytes, then releases the temporary.
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 struct Data
 {
     unsigned length;
@@ -96,10 +91,6 @@ struct FUN_00980C80_owner
 };
 // Replaces the retained object and updates its ownership flag.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct ScaleformTarget;
 struct TargetVTable
 {
@@ -122,17 +113,6 @@ struct Ref
 };
 // Releases a stale reference and processes the remaining target.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned int count;
-    void Resize(unsigned int newSize);
-};
 class GArrayDataBase_Outer
 {
   public:
@@ -147,11 +127,6 @@ class GArrayDataBase_Outer
 };
 // Returns a recycled element, or allocates and appends a new element.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-
 class GASCFunctionObject
 {
   public:
@@ -159,11 +134,6 @@ class GASCFunctionObject
     GASCFunctionObject(int);
     int unk30;
 };
-
-__forceinline void *operator new(unsigned int, void *where)
-{
-    return where;
-}
 
 // Allocates a 0x34-byte GASCFunctionObject, stamps two tag words, constructs it
 // and returns it (0 on allocation failure).

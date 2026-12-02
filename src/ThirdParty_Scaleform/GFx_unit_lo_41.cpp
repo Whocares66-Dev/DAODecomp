@@ -2,6 +2,7 @@
 
 #define _interlockedbittestandset win_interlockedbittestandset
 #define _interlockedbittestandreset win_interlockedbittestandreset
+#include "gfx/GArray.h"
 #include <GRenderer/EventHandler.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
@@ -353,19 +354,6 @@ class GFxSwfEvent
     {
     }
     void Read(GFxStream *, unsigned);
-};
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-    __forceinline void PushBack(T value)
-    {
-        unsigned n = size + 1;
-        Resize(n);
-        data[n - 1] = value;
-    }
 };
 struct FilterData
 {

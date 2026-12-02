@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 
 struct Data;
 struct Vt
@@ -17,17 +18,10 @@ struct Item
 };
 void __fastcall FUN_009CEB60(Data *p);
 
-template <class T> struct GArrayDataBase
+struct Obj
 {
-    int unk0;
-    int count;
-    int unk8;
+    GArrayDataBase<int> items;
     int unkC;
-    void Clear();
-};
-
-struct Obj : GArrayDataBase<int>
-{
     Item *unk10;
     char pad14[0x74 - 0x14];
     volatile unsigned char flag0 : 1;

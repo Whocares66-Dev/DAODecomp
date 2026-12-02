@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "GFxResource.h"
 #include "GRefCountBaseImpl.h"
 #include <math.h>
@@ -155,12 +156,6 @@ struct Obj
 };
 // Appends three 16-bit values from each paged record to the buffer.
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    void Resize(unsigned);
-};
 struct GFxVertex
 {
     float x, y;
@@ -748,9 +743,9 @@ void GFxOutput::FUN_009D1B50(GFxMesh *mesh, unsigned index, float scale)
             (short)(entry->source->blocks[(entry->start + i) >> 8][(entry->start + i) & 255].y * scale);
     }
     GArrayDataBase<unsigned> *arr = &indices;
-    unsigned size = arr->size + 1;
+    unsigned size = arr->Size + 1;
     arr->Resize(size);
-    arr->data[size - 1] = n;
+    arr->Data[size - 1] = n;
 }
 
 // From src/ThirdParty_Scaleform/0x009D1C40_FUN_009D1C40.cpp

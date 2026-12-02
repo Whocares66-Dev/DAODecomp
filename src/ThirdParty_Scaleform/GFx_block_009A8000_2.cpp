@@ -1,11 +1,10 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <stdlib.h>
 #include "CSSHandler.h" // verified class header (tools/adopt.py)
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 unsigned __stdcall FUN_0090F0D0(const unsigned char *, unsigned, unsigned);
 // Initializes a result and hashes the referenced data while holding a
 // reference.
@@ -58,10 +57,6 @@ void FUN_009A9B10(Handle a, Handle b);
 
 // Calls FUN_009A9B10 with by-value (ref-counted) copies of this and other.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 // Releases the reference-counted allocation and marks the object as invalid.
 
 struct Obj
@@ -138,25 +133,11 @@ struct GStrHolder
     void Assign(const unsigned short *s, int len);
 };
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 int **__fastcall FUN_0090F280(int **p);
 int __cdecl FUN_0091F8A0(const unsigned short *s);
 
 // Parses a style string with a TextStyleParserHandler; returns the parse
 // result.
-template <class T> struct GArrayDataBase
-{
-    int a, b, c;
-    GArrayDataBase() : a(0), b(0), c(0)
-    {
-    }
-    void Clear() throw();
-};
-
-template <> CSSHandler<wchar_t>::~CSSHandler();
 
 struct TextStyleParserHandlerData
 {
@@ -164,7 +145,7 @@ struct TextStyleParserHandlerData
     GArrayDataBase<GFxTextFormat *> arr;
 };
 
-struct TextStyleParserHandler : CSSHandler<wchar_t>, TextStyleParserHandlerData
+struct TextStyleParserHandler : TextStyleParserHandlerData, CSSHandler<wchar_t>
 {
     virtual void OnSelector(Token *, GArrayDataBase<GFxTextFormat *> *)
     {
@@ -176,11 +157,6 @@ struct TextStyleParserHandler : CSSHandler<wchar_t>, TextStyleParserHandlerData
     {
     }
 };
-
-template <> inline CSSHandler<wchar_t>::~CSSHandler()
-{
-    static_cast<TextStyleParserHandler *>(this)->arr.Clear();
-}
 
 struct BufHolder
 {
@@ -203,11 +179,6 @@ struct StyleParseState
     }
     bool FUN_009AB2F0(int p1, int p2, CSSHandler<wchar_t> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr) throw();
-}
 
 struct Holder
 {

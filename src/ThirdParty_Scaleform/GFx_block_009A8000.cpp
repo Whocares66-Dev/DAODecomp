@@ -1,10 +1,7 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include "CSSHandler.h"         // verified class header (tools/adopt.py)
-
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 
 struct Input
 {
@@ -155,21 +152,6 @@ int FUN_00985740(const char *, const char *, int);
 
 // Parses a text/CSS style string with a TextStyleParserHandler and returns the
 // parser's result.
-namespace GMemory
-{
-void __stdcall Free(void *ptr) throw();
-}
-template <class T> struct GArrayDataBase
-{
-    T *Data;
-    int Size;
-    int Policy;
-    void Clear() throw();
-    ~GArrayDataBase() throw()
-    {
-        Clear();
-    }
-};
 
 template <class C> struct TextStyleParserHandler : CSSHandler<C>
 {
@@ -213,11 +195,6 @@ struct StyleParser
     }
     char FUN_009AAFA0(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr) throw();
-}
 
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
 // FUNCTION: 0x009A8DB0
@@ -396,7 +373,7 @@ char Owner::FUN_009ABEF0(int a, int b)
     GArrayDataBase<GFxTextFormat *> arr;
     arr.Data = 0;
     arr.Size = 0;
-    arr.Policy = 0;
+    arr.Capacity = 0;
     TextStyleParserHandler<char> handler(self);
     char r = p.FUN_009AAFA0(a, b, &handler, &arr);
     return r;

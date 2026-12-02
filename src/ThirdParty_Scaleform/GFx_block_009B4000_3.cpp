@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 
 struct Control
 {
@@ -25,12 +27,6 @@ struct GASStringObject
 // Converts a string, assigns it to the object, and releases the temporary
 // reference.
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    int size;
-    void Resize(unsigned int);
-};
 typedef struct
 {
     char pad0[0x34];
@@ -61,12 +57,6 @@ struct FUN_009B6DE0
 struct GASValue;
 struct GASEnvironment;
 struct Entry;
-
-class GMemory
-{
-  public:
-    static void __stdcall Free(void *ptr) throw();
-};
 
 struct Collection
 {
@@ -118,16 +108,16 @@ static __forceinline void Swap(GASValue *&a, GASValue *&b)
 // FUNCTION: 0x009B69D0
 void __fastcall FUN_009B69D0(ArrayStorage *self, void *, int index, int count)
 {
-    int oldSize = self->array.size;
+    int oldSize = self->array.Size;
     GArrayDataBase<int> *a = &self->array;
     a->Resize(oldSize + count);
     if (oldSize)
     {
-        for (int i = self->array.size - 1; i >= index + count; --i)
-            a->data[i] = a->data[i - count];
+        for (int i = self->array.Size - 1; i >= index + count; --i)
+            a->Data[i] = a->Data[i - count];
     }
     for (int i = 0; i < count; ++i)
-        a->data[index + i] = 0;
+        a->Data[index + i] = 0;
 }
 
 // From src/ThirdParty_Scaleform/0x009B6DE0_FUN_009B6DE0.cpp

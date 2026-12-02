@@ -1,10 +1,8 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 #include <stddef.h>
 #include <string.h>
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned) throw();
-}
 struct RefObj
 {
     int unk0[3];
@@ -452,10 +450,6 @@ Value *__fastcall FUN_009A9CE0(Value *self, void *, const Value *other)
 #include <string.h>
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct StringData
 {
     int unk0, unk4;
@@ -556,10 +550,6 @@ template <> void TextStyleParserHandler<char>::FUN_009AA9E0(Token *token, Args *
 
 #include <windows.h>
 #include <string.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct Data
 {
     unsigned length, capacity;
@@ -595,10 +585,6 @@ void use(int a, const char *s, unsigned n)
 }
 
 #include <windows.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct GValue
 {
     int type;
@@ -739,25 +725,6 @@ GASExternalInterface::GASExternalInterface(Input *input) : GASObject(0)
         ref->unk8->unk4(ref, 0);
 }
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
-template <class T> class GArrayDataBase
-{
-  public:
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    GArrayDataBase() : data(0), size(0), capacity(0)
-    {
-    }
-    void *operator new(unsigned int n)
-    {
-        return GMemory::Alloc(n);
-    }
-    void Resize(unsigned);
-};
 class GTextureImplNode
 {
   public:
@@ -780,15 +747,15 @@ void GTextureImplNode::FUN_00A27730(void *value)
             unk18 = a;
             if (!a)
                 return;
-            unsigned n = a->size + 1;
+            unsigned n = a->Size + 1;
             a->Resize(n);
-            a->data[n - 1] = value;
+            a->Data[n - 1] = value;
             unk14 = true;
         }
         GArrayDataBase<void *> *a = unk18;
-        unsigned n = a->size + 1;
+        unsigned n = a->Size + 1;
         a->Resize(n);
-        a->data[n - 1] = value;
+        a->Data[n - 1] = value;
     }
     else
         unk18 = (GArrayDataBase<void *> *)value;

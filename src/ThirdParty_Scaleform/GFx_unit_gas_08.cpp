@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "GRefCountBaseImpl.h"  // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include <new>
@@ -55,11 +56,6 @@ struct GASObject : GRefCountBaseImpl, GASObjectInterface
         FUN_00980BF0(&unk1C);
         unk18.FUN_00924F90();
     }
-};
-template <class T> struct GArrayDataBase
-{
-    int data[3];
-    void Clear();
 };
 struct GArray
 {

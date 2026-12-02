@@ -1,3 +1,5 @@
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
 
 // best attempt, score 5 (0 = match), GPT-6 Luna (Codex): Score 5; mismatches
 // remain at +0x0, +0x4, +0x7, +0xb, +0xe, mainly output pointer in edx instead
@@ -43,19 +45,6 @@ struct Collection
 };
 // Copies the entries from another collection after resizing.
 
-class GArrayDataBase
-{
-  public:
-    unsigned int **data;
-    unsigned int count;
-    void Resize(unsigned int newSize);
-};
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
-
 struct GArrayElem
 {
     unsigned char kind;
@@ -66,7 +55,7 @@ class GArrayOwner
 {
   public:
     char pad0[0x34];
-    GArrayDataBase items; // 0x34
+    GArrayDataBase<unsigned int *> items; // 0x34
     void FUN_009B6A50();
 };
 
@@ -75,10 +64,6 @@ class GArrayOwner
 
 class Ctx;
 class StrNode;
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 class GASValue
 {
   public:
@@ -110,10 +95,6 @@ class GASArrayObject
     GASObject object;
     void FUN_009B67F0(int);
 };
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 // Assigns an indexed array value or delegates to the object implementation.
 
 // From src/ThirdParty_Scaleform/0x009B6780_FUN_009B6780.cpp
@@ -137,20 +118,20 @@ void Collection::FUN_009B6780(const Collection &other)
 // FUNCTION: 0x009B6A50
 void GArrayOwner::FUN_009B6A50()
 {
-    if (items.count != 0)
+    if (items.Size != 0)
     {
-        GArrayDataBase *arr = &items;
-        GArrayElem *e = (GArrayElem *)*arr->data;
+        GArrayDataBase<unsigned int *> *arr = &items;
+        GArrayElem *e = (GArrayElem *)*arr->Data;
         if (e)
         {
             if (e->kind >= 5)
                 e->FUN_00983360();
             GMemory::Free(e);
         }
-        for (unsigned int i = 1; i < items.count; i++)
-            arr->data[i - 1] = arr->data[i];
-        arr->data[items.count - 1] = 0;
-        arr->Resize(items.count - 1);
+        for (unsigned int i = 1; i < items.Size; i++)
+            arr->Data[i - 1] = arr->Data[i];
+        arr->Data[items.Size - 1] = 0;
+        arr->Resize(items.Size - 1);
     }
 }
 

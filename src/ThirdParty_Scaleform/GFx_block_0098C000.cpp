@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <string.h>
 
@@ -60,12 +61,6 @@ struct Node
     int unk0, unk4;
     NodeOps *ops;
 };
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, packedCapacity;
-    void FUN_00986B80(unsigned);
-};
 struct Entry
 {
     int unk0, unk4, unk8;
@@ -120,9 +115,9 @@ void Data::FUN_0098C1B0(unsigned count)
         Entry *p = ptr[i];
         if (p)
         {
-            p->array.FUN_00986B80(0);
-            if (p->array.data)
-                GMemory::Free(p->array.data);
+            p->array.Resize(0);
+            if (p->array.Data)
+                GMemory::Free(p->array.Data);
             Node *node = p->node;
             if (node)
                 node->ops->release(node, 0);

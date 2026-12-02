@@ -1,3 +1,4 @@
+#include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include "GASDoInitAction.h"
 
@@ -22,19 +23,6 @@ struct ActionOwner
 {
     int unk0;
     void *unk4;
-};
-
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size, capacity;
-    void Resize(unsigned);
-    __forceinline void Append(T value)
-    {
-        unsigned n = size + 1;
-        Resize(n);
-        data[n - 1] = value;
-    }
 };
 
 struct Loader
@@ -128,5 +116,5 @@ void __stdcall GASDoInitAction::FUN_00938180(Loader *loader, int *tag)
         action = 0;
     s = loader->streamPtr ? loader->streamPtr : &loader->stream;
     action->FUN_00937ED0(s);
-    loader->actions.Append(action);
+    loader->actions.PushBack(action);
 }

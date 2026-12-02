@@ -1,14 +1,8 @@
+#include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include "GFxStyledText.h"
 
 struct Entry;
-
-template <class T> struct GArrayDataBase
-{
-    T *unk0;
-    unsigned unk4, unk8;
-    void FUN_00986B80(unsigned);
-};
 
 struct ScaleformUnknown
 {
@@ -62,9 +56,9 @@ void Owner::Release()
     ScaleformUnknown *p = unk0;
     if (p)
     {
-        p->unk10.FUN_00986B80(0);
-        if (p->unk10.unk0)
-            GMemory::Free(p->unk10.unk0);
+        p->unk10.Resize(0);
+        if (p->unk10.Data)
+            GMemory::Free(p->unk10.Data);
         GFxTextParagraphFormat *format = p->unkC;
         if (format)
             format->Release();
@@ -118,9 +112,9 @@ __declspec(noinline) Owner &Owner::FUN_0098B8D0(Owner &other)
     ScaleformUnknown *p = unk0;
     if (p != other.unk0 && p)
     {
-        p->unk10.FUN_00986B80(0);
-        if (p->unk10.unk0)
-            GMemory::Free(p->unk10.unk0);
+        p->unk10.Resize(0);
+        if (p->unk10.Data)
+            GMemory::Free(p->unk10.Data);
         GFxTextParagraphFormat *format = p->unkC;
         if (format)
             format->Release();
@@ -179,8 +173,8 @@ void __fastcall FUN_0098C4A0(GFxStyledText *object, void *, const ScaleformUnkno
     if (arg)
     {
         GArrayDataBase<Entry> *ranges = &arg->unk10;
-        ranges->FUN_00986B80(0);
-        void *p = ranges->unk0;
+        ranges->Resize(0);
+        void *p = ranges->Data;
         if (p)
             GMemory::Free(p);
         ScaleformUnknown *p2 = (ScaleformUnknown *volatile &)arg;
@@ -220,8 +214,8 @@ ScaleformUnknown *__fastcall FUN_0098C630(GFxStyledText *self, void *, const Ite
     if (remaining)
     {
         GArrayDataBase<Entry> *ranges = &remaining->unk10;
-        ranges->FUN_00986B80(0);
-        void *mem = ranges->unk0;
+        ranges->Resize(0);
+        void *mem = ranges->Data;
         if (mem)
             GMemory::Free(mem);
         GFxTextParagraphFormat *cb = remaining->unkC;
