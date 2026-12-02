@@ -128,13 +128,6 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
     return name.EndsWithNoCase(suffix, 4);
 }
 
-// From src/Animation/0x0069F620_AnimBase_SetWeightRequest.cpp
-// FUNCTION: 0x0069F620
-void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
-{
-    weightRequests.SetRequest(slot, mode, value, blend);
-}
-
 // From src/Animation/0x006A1180_AnimBase_LoadAppearanceModels.cpp
 // FUNCTION: 0x006A1180
 bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused, void *appearance)
