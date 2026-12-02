@@ -87,6 +87,21 @@ void GASEnvironment::LogScriptError(const char *format, ...) const
     va_end(args);
 }
 
+// FUNCTION: 0x00933510
+void GASEnvironment::LogScriptWarning(const char *format, ...) const
+{
+    va_list args;
+    va_start(args, format);
+    if (pASLogger)
+    {
+        if (pASLogger->GetLog())
+            pASLogger->LogScriptMessageVarg(Log_ScriptWarning, format, args);
+    }
+    else if (GetLog())
+        GetLog()->LogMessageVarg(Log_ScriptWarning, format, args);
+    va_end(args);
+}
+
 // FUNCTION: 0x00933730
 bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *resultArg,
                                        const GTL::garray<GASWithStackEntry> *withStackArg) const
