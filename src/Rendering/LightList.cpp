@@ -107,13 +107,6 @@ void Renderer::LightList::RefreshBrightness()
     }
 }
 
-// FUNCTION: 0x004632D0
-Renderer::LightList::~LightList()
-{
-    score = 0;
-    count = 0;
-}
-
 // FUNCTION: 0x00463E40
 void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
                                     bool requireOwnerFlag, int room, int otherRoom, unsigned mask, void *subsetStorage)
