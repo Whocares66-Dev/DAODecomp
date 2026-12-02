@@ -1,21 +1,3 @@
-#include "NXU/SchemaStream.h"
-
-#include "NXU/TiXmlBase.h"
-
-// Caller in the same file so the compiler gives ToLower its register
-// convention.
-bool NXU_StringEqualNoCase(const char *a, const char *b)
-{
-    while (*a && *b)
-    {
-        if (ToLower(*a) != ToLower(*b))
-            return false;
-        a++;
-        b++;
-    }
-    return *a == *b;
-}
-
 // 3x3 matrix helpers of NxuStream's hull library (Open Dynamics Framework
 // vecmath): the determinant and the cofactor-method inverse of a row-major
 // float3x3, returned by value (hidden result pointer).
