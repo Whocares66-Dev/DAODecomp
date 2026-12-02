@@ -7,6 +7,7 @@
 extern unsigned char DAT_00C2C108;
 extern NameEntryPool DAT_00C30178;
 
+// NONMATCHING: 175 bytes differ; VC8 colours entry/count the other way round (ebx/edi) and the exe's two inline size computations of the final entries[id] are not shared (219 vs 236 bytes)
 // FUNCTION: 0x004E7EF0
 void ScriptVariableNames::RegisterEntry(Entry *entry)
 {
@@ -16,17 +17,16 @@ void ScriptVariableNames::RegisterEntry(Entry *entry)
     int count = s_instance.entries.size();
     if (count <= entry->id)
     {
-        Entry *e = entry;
-        entry = 0;
+        Entry *empty = 0;
         do
         {
-            s_instance.entries.push_back(entry);
+            s_instance.entries.push_back(empty);
             ++count;
-        } while (count <= e->id);
-        entry = e;
+        } while (count <= entry->id);
     }
     s_instance.entries[entry->id] = entry;
 }
+
 // FUNCTION: 0x004E8560
 ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames *table, wchar_t *name, unsigned id,
                                                              Entry *next)
