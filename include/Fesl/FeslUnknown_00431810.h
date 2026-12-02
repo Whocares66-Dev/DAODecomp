@@ -27,20 +27,20 @@ class FeslUnknown_00431810 : public FeslUnknown_004311A0
     virtual void vf04();
     virtual unsigned vf05(); // 0x00431810: the dispatcher's +0x130
     virtual void vf06();
-    virtual void vf07();
-    virtual void vf08(); // 0x00432490: the active handler's slot 7
+    virtual void vf07(const char *text); // 0x00432440: into the session's +0x8AC, then the active handler's vf18
+    virtual void vf08();                 // 0x00432490: the active handler's slot 7
     virtual void vf09();
     virtual void vf10();
     virtual void vf11();
-    virtual void vf12();
+    virtual void vf12(); // 0x004324B0: the active handler's vf24
     virtual void vf13();
     virtual void vf14();
     virtual void vf15();
     virtual void vf16();
-    virtual void vf17(bool value); // 0x00432550: forwards to the dispatcher's active handler (slot 11)
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
+    virtual void vf17(bool value);          // 0x00432550: forwards to the dispatcher's active handler (slot 11)
+    virtual void vf18();                    // 0x00432570: the active handler's vf30
+    virtual void vf19(int value);           // 0x004325C0: the active handler's vf38(0, 0, value, 0)
+    virtual void vf20(int a, int b, int c); // 0x00432590: the active handler's vf38(a, b, 0, c)
     virtual void vf21();
     virtual void vf22(const char *value); // 0x004325E0: forwards to the dispatcher's active handler (slot 16)
     virtual void vf23();
@@ -52,9 +52,9 @@ class FeslUnknown_00431810 : public FeslUnknown_004311A0
     // 0x004318B0: like GetServerTime but through _gmtime64/_mktime64 (local
     // zone, plus an hour under DST), into localServerTime.
     virtual FeslDateTime *GetLocalServerTime();
-    virtual __int64 vf30(); // 0x004339E0: serverTimeOffset
-    virtual char *vf31();   // 0x00431A10: the session settings' locale
-    virtual ~FeslUnknown_00431810();
+    virtual __int64 vf30();          // 0x004339E0: serverTimeOffset
+    virtual char *vf31();            // 0x00431A10: the session settings' locale
+    virtual ~FeslUnknown_00431810(); // 0x004339F0 (scalar deleting 0x00433DE0)
     virtual void vf33() = 0;
     // 0x004319A0: serverTimeOffset = the given UTC time - now.
     virtual void SetServerTimeFields(int month, int day, int year, int hour, int minute, int second);
@@ -68,13 +68,15 @@ class FeslUnknown_00431810 : public FeslUnknown_004311A0
 
     // Clears listener from stateListeners (+0x48); called by ~FeslUnknown_0041E4B0.
     void FUN_00433310(FeslUnknown_0041CC70 *listener); // 0x00433310
+    // 0x004323C0: network idle unless flag bit 1, the active handler's vf0C, then vf40 (called by 0x0042EBD0).
+    void FUN_004323C0();
     void FUN_004362B0(FeslUnknown_0041CC70 *listener); // 0x004362B0: adds listener to stateListeners (+0x48)
     // The registered state listeners (+0x48); 0x004340E0 and 0x00434B90 walk them.
     __forceinline FeslUnknown_00433210 *GetStateListeners()
     {
         return &stateListeners;
     }
-    FeslUnknown_00432220 *FUN_00431850();              // 0x00431850: the session settings (+0x10 of the session)
+    FeslUnknown_00432220 *FUN_00431850(); // 0x00431850: the session settings (+0x10 of the session)
     // 0x00433E30: FeslUnknown_00431AA0::FUN_00433B10 when a dispatcher is set.
     void FUN_00433E30(int error, int severity, int category, const char *message);
 

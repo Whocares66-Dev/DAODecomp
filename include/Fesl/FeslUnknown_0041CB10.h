@@ -28,6 +28,8 @@ class FeslUnknown_0041CB10
     static __forceinline FeslUnknown_0041CB10 *GetInstance();
 };
 
+FeslUnknown_0041CB10 *FUN_00425C00(); // 0x00425C00: the out-of-line GetInstance
+
 } // namespace Fesl
 
 extern Fesl::FeslUnknown_0041CB10 *PTR_DAT_00BF1DEC;

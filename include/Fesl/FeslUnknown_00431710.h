@@ -18,6 +18,9 @@ class FeslUnknown_00431710
         name[0] = 0;
     }
 
+    FeslUnknown_00431710(const char *name, bool flag, const char **strings, int count); // 0x00432360
+    ~FeslUnknown_00431710(); // 0x004323B0: FUN_00431710(0, 0)
+
     // Frees the current strings, then copies up to four of the given ones.
     void FUN_00431710(const char **source, int count); // 0x00431710
 

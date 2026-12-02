@@ -18,7 +18,7 @@ class FeslUnknown_004311A0
     virtual void vf04() = 0;
     virtual unsigned vf05() = 0;
     virtual void vf06() = 0;
-    virtual void vf07() = 0;
+    virtual void vf07(const char *text) = 0;
     virtual void vf08() = 0;
     virtual void vf09() = 0;
     virtual void vf10() = 0;
@@ -30,8 +30,8 @@ class FeslUnknown_004311A0
     virtual void vf16() = 0;
     virtual void vf17(bool value) = 0;
     virtual void vf18() = 0;
-    virtual void vf19() = 0;
-    virtual void vf20() = 0;
+    virtual void vf19(int value) = 0;
+    virtual void vf20(int a, int b, int c) = 0;
     virtual void vf21() = 0;
     virtual void vf22(const char *value) = 0;
     virtual void vf23() = 0;

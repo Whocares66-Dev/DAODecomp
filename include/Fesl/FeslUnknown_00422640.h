@@ -45,12 +45,14 @@ struct FeslUnknown_00422640
     MemberCallback statusCallback;  // +0x08
     MemberCallback callback;        // +0x20
     FeslUnknown_0041F960 *response; // +0x38 (blocking requests)
-    void *context;                  // +0x3C
-    int unk40[3];                   // +0x40
-    int unk4C;                      // +0x4C
-    int unk50;                      // +0x50
-    FeslUnknown_004226B0 *block;    // +0x54
-    int debugError;                 // +0x58
+    union {
+        void *context;             // +0x3C
+        unsigned char payload[16]; // +0x3C, Nonblock (0x00430840) copies up to 16 bytes
+    };
+    int unk4C;                   // +0x4C, the payload size
+    int unk50;                   // +0x50
+    FeslUnknown_004226B0 *block; // +0x54
+    int debugError;              // +0x58
 };
 
 typedef char FeslUnknown_00422640_off_callback[offsetof(FeslUnknown_00422640, callback) == 0x20 ? 1 : -1];

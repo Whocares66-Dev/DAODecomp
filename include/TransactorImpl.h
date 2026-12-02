@@ -38,9 +38,10 @@ class TransactorImpl : public Fesl::FeslUnknown_00423180,
     virtual int FUN_00430A30(Fesl::FeslUnknown_0041F960 *request);                          // 0x00430A30
     virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
     virtual void FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
-                              void *context);                      // 0x00424F80
-    virtual void FUN_0042E340(int value);                          // 0x0042E340
-    virtual int Nonblock(void *a, int b, void *c, void *d, int e); // 0x00430840
+                              void *context); // 0x00424F80
+    virtual void FUN_0042E340(int value);     // 0x0042E340
+    virtual void Nonblock(Fesl::FeslUnknown_0041F960 *request, const Fesl::MemberCallback *callback,
+                          const void *payload, unsigned size, int timeout); // 0x00430840
 
     virtual void OnConnected();                           // 0x00420820 (+4 base)
     virtual void OnClosed();                              // 0x00420850 (+4 base)

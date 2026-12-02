@@ -9,7 +9,15 @@ namespace Fesl
 // handler at +0x10 with the out-of-line assignment 0x00431D70, then passes countryCode to 0x00435560.
 struct FeslUnknown_00431D70
 {
-    FeslUnknown_00431D70 &operator=(const FeslUnknown_00431D70 &other); // 0x00431D70
+    // The inline default construction in 0x00432A00.
+    __forceinline FeslUnknown_00431D70() : type(4)
+    {
+        countryCode[0] = 0;
+        mode = 0;
+        unk4B4 = 0;
+    }
+    FeslUnknown_00431D70(int mode, const FeslUnknown_004311F0 &data, bool unk4B4, int unk4B8); // 0x004321C0
+    FeslUnknown_00431D70 &operator=(const FeslUnknown_00431D70 &other);                        // 0x00431D70
 
     int type;                  // +0x000, 4
     FeslUnknown_004311F0 data; // +0x004
