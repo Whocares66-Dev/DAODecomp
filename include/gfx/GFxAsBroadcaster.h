@@ -70,6 +70,8 @@ class GASAsBroadcasterCtorFunction : public GASCFunctionObject
   public:
     static GASFunctionRef Register(GASGlobalContext *gc); // 0x009A4D40
     GASAsBroadcasterCtorFunction(GASStringContext *psc);
+
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009A4CD0
 };
 
 #endif

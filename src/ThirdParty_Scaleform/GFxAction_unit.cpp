@@ -48,6 +48,15 @@
 #include "gfx/GFxCapabilities.h"
 #include "gfx/GFxLoadVars.h"
 #include "gfx/GASLoadVarsLoaderCtorFunction.h"
+#include "gfx/GASSoundCtorFunction.h"
+#include "gfx/GASColorCtorFunction.h"
+#include "gfx/GASButtonCtorFunction.h"
+#include "gfx/GASTextFieldCtorFunction.h"
+#include "gfx/GASTransformCtorFunction.h"
+#include "gfx/GASMatrixCtorFunction.h"
+#include "gfx/GASRectangleCtorFunction.h"
+#include "gfx/GASColorTransformCtorFunction.h"
+#include "gfx/GASImeCtorFunction.h"
 
 #ifdef GFC_XML_EXPOSED
 #ifdef GFC_USE_XML
@@ -125,8 +134,11 @@ GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffi
     }
 }
 
+// The exe's callers (0x0092FDD0, 0x0092FED0) test pLog first.
 GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList)
 {
+    if (!pLog)
+        return;
     if (UseSuffix)
     {
         char FmtBuffer[256];
@@ -140,6 +152,7 @@ GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, c
         pLog->LogMessageVarg(messageType, pfmt, argList);
 }
 
+// FUNCTION: 0x0092FDD0
 void GFxActionLogger::LogScriptError(const char *fmtArg, ...)
 {
     va_list argListVar;
@@ -148,6 +161,7 @@ void GFxActionLogger::LogScriptError(const char *fmtArg, ...)
     va_end(argListVar);
 }
 
+// FUNCTION: 0x0092FED0
 void GFxActionLogger::LogScriptWarning(const char *fmtArg, ...)
 {
     va_list argListVar;
@@ -1348,35 +1362,35 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "setTimeout", GASValue(GASIntervalTimer::SetTimeout));
     pGlobal->SetConstMemberRaw(&sc, "clearTimeout", GASValue(GASIntervalTimer::ClearTimeout));
 
-    FUN_0093AD80(&sc, pGlobal);
-    FUN_0093AE20(&sc, pGlobal);
-    FUN_0093AEC0(&sc, pGlobal);
-    FUN_0093AF60(&sc, pGlobal);
-    FUN_0093B000(&sc, pGlobal);
-    FUN_0093B0A0(&sc, pGlobal);
-    FUN_0093B140(&sc, pGlobal);
-    FUN_0093B1E0(&sc, pGlobal);
-    FUN_0093B280(&sc, pGlobal);
-    FUN_0093B320(&sc, pGlobal);
-    FUN_0093B3C0(&sc, pGlobal);
-    FUN_0093B460(&sc, pGlobal);
-    FUN_0093B500(&sc, pGlobal);
-    FUN_0093B5A0(&sc, pGlobal);
-    FUN_0093B640(&sc, pGlobal);
-    FUN_0093B6E0(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Array, GASArrayCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Number, GASNumberCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_String, GASStringCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Boolean, GASBooleanCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Sound, GASSoundCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Color, GASColorCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Button, GASButtonCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_MovieClipLoader, GASMovieClipLoaderCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_LoadVars, GASLoadVarsLoaderCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Stage, GASStageCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Selection, GASSelectionCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_AsBroadcaster, GASAsBroadcasterCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Mouse, GASMouseCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_TextField, GASTextFieldCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_TextFormat, GASTextFormatCtorFunction>(&sc, pGlobal);
+    AddBuiltinClassRegistry<GASBuiltin_Date, GASDateCtorFunction>(&sc, pGlobal);
     FlashGeomPackage = AddPackage(&sc, pGlobal, objectProto, "flash.geom");
-    FUN_0093B780(&sc, FlashGeomPackage);
-    FUN_0093B820(&sc, FlashGeomPackage);
-    FUN_0093B8C0(&sc, FlashGeomPackage);
-    FUN_0093B960(&sc, FlashGeomPackage);
-    FUN_0093BA00(&sc, FlashGeomPackage);
+    AddBuiltinClassRegistry<GASBuiltin_Transform, GASTransformCtorFunction>(&sc, FlashGeomPackage);
+    AddBuiltinClassRegistry<GASBuiltin_Matrix, GASMatrixCtorFunction>(&sc, FlashGeomPackage);
+    AddBuiltinClassRegistry<GASBuiltin_Point, GASPointCtorFunction>(&sc, FlashGeomPackage);
+    AddBuiltinClassRegistry<GASBuiltin_Rectangle, GASRectangleCtorFunction>(&sc, FlashGeomPackage);
+    AddBuiltinClassRegistry<GASBuiltin_ColorTransform, GASColorTransformCtorFunction>(&sc, FlashGeomPackage);
     SystemPackage = AddPackage(&sc, pGlobal, objectProto, "System");
-    FUN_0093BAA0(&sc, SystemPackage);
-    FUN_0093BB40(&sc, SystemPackage);
+    AddBuiltinClassRegistry<GASBuiltin_Capabilities, GASCapabilitiesCtorFunction>(&sc, SystemPackage);
+    AddBuiltinClassRegistry<GASBuiltin_IME, GASImeCtorFunction>(&sc, SystemPackage);
     FlashExternalPackage = AddPackage(&sc, pGlobal, objectProto, "flash.external");
-    FUN_0093BBE0(&sc, FlashExternalPackage);
+    AddBuiltinClassRegistry<GASBuiltin_ExternalInterface, GASExternalInterfaceCtorFunction>(&sc, FlashExternalPackage);
     FlashDisplayPackage = AddPackage(&sc, pGlobal, objectProto, "flash.display");
-    FUN_0093BC80(&sc, FlashDisplayPackage);
+    AddBuiltinClassRegistry<GASBuiltin_BitmapData, GASBitmapDataCtorFunction>(&sc, FlashDisplayPackage);
     InitStandardMembers();
     struct MemberVisitor : GASObjectInterface::MemberVisitor
     {
@@ -5313,3 +5327,65 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
 template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunctionObject *>(GASFunctionObject *const &,
                                                                                              size_t) const;
+
+// FUNCTION: 0x0092F9F0 GASValue::TypesMatch
+// FUNCTION: 0x0092FCD0 GFxDisasm::Log
+
+// FUNCTION: 0x00930010 GAS_Math_acos
+// FUNCTION: 0x00930060 GAS_Math_asin
+// FUNCTION: 0x009300B0 GAS_Math_atan
+// FUNCTION: 0x00930150 GAS_Math_cos
+// FUNCTION: 0x00930AD0 GASGlobalContext::Escape
+// FUNCTION: 0x00930D20 GASEnvironment::IsPath
+// FUNCTION: 0x00931880 GFxSprite::GetFrameCount
+// FUNCTION: 0x009332A0 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::Visit
+// FUNCTION: 0x00933330 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933370 GASWithStackEntry::GASWithStackEntry
+// FUNCTION: 0x00933C10 GFxLogBase<GFxActionLogger>::LogAction
+// FUNCTION: 0x00933D90 GASEnvironment::Top
+// FUNCTION: 0x00933E20 GASSuperObject::SetAltProto
+// FUNCTION: 0x00934A90 std::garray_cc<GASString>::resize_impl
+// FUNCTION: 0x00934E40 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString::NoCaseKey>
+// FUNCTION: 0x00935150 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
+// FUNCTION: 0x00935810 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
+// FUNCTION: 0x00935940 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::set_raw_capacity
+// FUNCTION: 0x009361D0 std::garray_base<GASWithStackEntry,std::garray<GASWithStackEntry> >::push_back
+// FUNCTION: 0x009367C0 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> > >
+// FUNCTION: 0x00936D10 std::garray<GASWithStackEntry>::~garray<GASWithStackEntry>
+// FUNCTION: 0x00936FC0 GASEnvironment::Push<GASObject *>
+// FUNCTION: 0x00936FF0 GASEnvironment::Push<float>
+// FUNCTION: 0x00937030 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::add<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_ref>
+// FUNCTION: 0x00937ED0 GASDoAction::Read
+// FUNCTION: 0x009386A0 GASStringHash<GASFunctionRef>::get_CaseInsensitive
+// FUNCTION: 0x00938EC0 GASStringHash<GASFunctionRef>::find_CaseCheck
+// FUNCTION: 0x0096B440 GASPagedStack<GASValue,32>::GASPagedStack<GASValue,32>
+// FUNCTION: 0x00922D40 std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::operator=
+// FUNCTION: 0x00930AF0 GASGlobalContext::EscapePath
+// FUNCTION: 0x00939190 GASGlobalContext::UnregisterAllClasses
+
+// FUNCTION: 0x0093AD80 GASGlobalContext::AddBuiltinClassRegistry<GASArrayCtorFunction>
+// FUNCTION: 0x0093AE20 GASGlobalContext::AddBuiltinClassRegistry<GASNumberCtorFunction>
+// FUNCTION: 0x0093AEC0 GASGlobalContext::AddBuiltinClassRegistry<GASStringCtorFunction>
+// FUNCTION: 0x0093AF60 GASGlobalContext::AddBuiltinClassRegistry<GASBooleanCtorFunction>
+// FUNCTION: 0x0093B000 GASGlobalContext::AddBuiltinClassRegistry<GASSoundCtorFunction>
+// FUNCTION: 0x0093B0A0 GASGlobalContext::AddBuiltinClassRegistry<GASColorCtorFunction>
+// FUNCTION: 0x0093B140 GASGlobalContext::AddBuiltinClassRegistry<GASButtonCtorFunction>
+// FUNCTION: 0x0093B1E0 GASGlobalContext::AddBuiltinClassRegistry<GASMovieClipLoaderCtorFunction>
+// FUNCTION: 0x0093B280 GASGlobalContext::AddBuiltinClassRegistry<GASLoadVarsLoaderCtorFunction>
+// FUNCTION: 0x0093B320 GASGlobalContext::AddBuiltinClassRegistry<GASStageCtorFunction>
+// FUNCTION: 0x0093B3C0 GASGlobalContext::AddBuiltinClassRegistry<GASSelectionCtorFunction>
+// FUNCTION: 0x0093B460 GASGlobalContext::AddBuiltinClassRegistry<GASAsBroadcasterCtorFunction>
+// FUNCTION: 0x0093B500 GASGlobalContext::AddBuiltinClassRegistry<GASMouseCtorFunction>
+// FUNCTION: 0x0093B5A0 GASGlobalContext::AddBuiltinClassRegistry<GASTextFieldCtorFunction>
+// FUNCTION: 0x0093B640 GASGlobalContext::AddBuiltinClassRegistry<GASTextFormatCtorFunction>
+// FUNCTION: 0x0093B6E0 GASGlobalContext::AddBuiltinClassRegistry<GASDateCtorFunction>
+// FUNCTION: 0x0093B780 GASGlobalContext::AddBuiltinClassRegistry<GASTransformCtorFunction>
+// FUNCTION: 0x0093B820 GASGlobalContext::AddBuiltinClassRegistry<GASMatrixCtorFunction>
+// FUNCTION: 0x0093B8C0 GASGlobalContext::AddBuiltinClassRegistry<GASPointCtorFunction>
+// FUNCTION: 0x0093B960 GASGlobalContext::AddBuiltinClassRegistry<GASRectangleCtorFunction>
+// FUNCTION: 0x0093BA00 GASGlobalContext::AddBuiltinClassRegistry<GASColorTransformCtorFunction>
+// FUNCTION: 0x0093BAA0 GASGlobalContext::AddBuiltinClassRegistry<GASCapabilitiesCtorFunction>
+// FUNCTION: 0x0093BB40 GASGlobalContext::AddBuiltinClassRegistry<GASImeCtorFunction>
+// FUNCTION: 0x0093BBE0 GASGlobalContext::AddBuiltinClassRegistry<GASExternalInterfaceCtorFunction>
+// FUNCTION: 0x0093BC80 GASGlobalContext::AddBuiltinClassRegistry<GASBitmapDataCtorFunction>
+// FUNCTION: 0x009351F0 GAS_Invoke0

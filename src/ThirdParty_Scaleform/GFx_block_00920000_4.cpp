@@ -189,17 +189,3 @@ bool GFxEditTextCharacter::TextDocumentListener::FUN_009208F0(int, Info *p)
     }
     return false;
 }
-
-// From src/ThirdParty_Scaleform/0x00922DC0_FUN_00922DC0.cpp
-// FUNCTION: 0x00922DC0
-Object::Object(const Object &other)
-{
-    unk0 = other.unk0;
-    unk4 = other.unk4;
-    ++unk4->count;
-    unk8 = other.unk8;
-    Callback *p = other.unkC;
-    if (p)
-        p->vtable->call(p);
-    unkC = other.unkC;
-}

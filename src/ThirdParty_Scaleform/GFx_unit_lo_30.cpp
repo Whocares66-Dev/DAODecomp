@@ -385,61 +385,6 @@ template <class T> static __forceinline void ReleaseIfPresent(T *ptr)
         ptr->GetOps()->release(ptr, 0);
 }
 
-// Lets the handler adjust the selection, then notifies listeners if the old
-// object accepts the change.
-// From src/ThirdParty_Scaleform/0x00951320_FUN_00951320.cpp
-// FUNCTION: 0x00951320
-void LookupData::FUN_00951320(GFxASCharacter *value, GFxASCharacter *arg, int flags)
-{
-    if (unkAC8 && !unkAC4->flag)
-    {
-        Ref *ref = unkAC4;
-        if (ref && --ref->count == 0)
-            GMemory::Free(ref);
-        unkAC4 = 0;
-        unkAC8 = 0;
-    }
-
-    GFxASCharacter *old = unkAC8;
-    if (old)
-    {
-        old->GetOps()->add(old);
-        old->GetOps()->add(old);
-        old->GetOps()->release(old, 0);
-    }
-    if (old == value)
-    {
-        ReleaseIfPresent(old);
-        return;
-    }
-
-    Object *handler = allocator.vfC(0x1a);
-    if (handler)
-    {
-        value = handler->FUN_009AE890(this, old, value, arg);
-        if (old == value)
-        {
-            handler->GetOps()->release(handler, 0);
-            ReleaseIfPresent(old);
-            return;
-        }
-    }
-    if (old && old->unk24 && !old->vfC8(value, flags))
-    {
-        ReleaseIfPresent(handler);
-        old->GetOps()->release(old, 0);
-        return;
-    }
-
-    if (value)
-        value->vfC4();
-    Result *result = FUN_0094E080(0);
-    FUN_009BF040(result->vf5C(), value, flags);
-
-    ReleaseIfPresent(handler);
-    ReleaseIfPresent(old);
-}
-
 struct Key
 {
     int unk0, unk4, unk8, unkC;

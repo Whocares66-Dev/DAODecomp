@@ -324,31 +324,3 @@ int DAOHashOwner::FUN_009D83D0(const unsigned char *key)
     } while (i > 0);
     return FUN_009D8190(key, t->mask & h);
 }
-
-// From src/ThirdParty_Scaleform/0x009D8820_FUN_009D8820.cpp
-// FUNCTION: 0x009D8820
-void ChunkedByteBuffer::Push(const unsigned char *p)
-{
-    unsigned int idx = m_size >> 0xc;
-    if (idx >= m_chunkCount)
-    {
-        FUN_009D79A0(idx);
-    }
-    m_chunks[idx][m_size & 0xfff] = *p;
-    m_size = m_size + 1;
-}
-
-// From src/ThirdParty_Scaleform/0x009DB160_FUN_009DB160.cpp
-// FUNCTION: 0x009DB160
-Pair *__fastcall FUN_009DB160(Pair *self, void *, const Pair *other)
-{
-    self->unk4 = 0;
-    self->unk0 = other->unk0;
-    RefObject *ref = other->unk4;
-    if (ref)
-        ref->unk8->addRef(ref);
-    if (self->unk4)
-        self->unk4->unk8->release(self->unk4, 0);
-    self->unk4 = other->unk4;
-    return self;
-}

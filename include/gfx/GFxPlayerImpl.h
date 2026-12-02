@@ -1025,7 +1025,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         return pKeyboardState;
     }
 
-  protected:
+  public: // the focus-key processing is driven from Selection.moveFocus too
     // 0x1C bytes on Advance's stack (0x00959A63): the constructor zeroes the
     // pointer at +0, the word at +0x18 and the byte at +0x1B and nothing else;
     // FinalizeProcessFocusKey 0x009533A0 reads the index at +4, four floats at
@@ -1073,6 +1073,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     void SetFocusTo(GFxASCharacter *);
     void SetModalClip(GFxSprite *pmovie); // 0x00950D30 (Selection.modalClip)
+    GFxSprite *GetModalClip();            // 0x0094EB00 (Selection.modalClip)
 
     void ResetFocus()
     {

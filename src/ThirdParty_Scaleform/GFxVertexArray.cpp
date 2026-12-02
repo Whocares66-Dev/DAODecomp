@@ -232,3 +232,7 @@ bool GFxVertexArray::SetFormat(VertexFormat vfArg)
     AllocSize = oldSizeVar / pVertexDesc->VertexSize;
     return 1;
 }
+
+// FUNCTION: 0x00AD9230 `GFxVertexArray::GetFormatDesc'::`2'::`dynamic atexit destructor for 'viNone''
+// FUNCTION: 0x00AD9260 `GFxVertexArray::GetFormatDesc'::`2'::`dynamic atexit destructor for 'viXY16iC32''
+// FUNCTION: 0x00AD9280 `GFxVertexArray::GetFormatDesc'::`2'::`dynamic atexit destructor for 'viXY16i''

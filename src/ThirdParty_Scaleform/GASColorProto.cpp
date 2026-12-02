@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxColor.h"
+#include "gfx/GASColorCtorFunction.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -9,10 +10,10 @@ template <>
 void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B520AC[];
 
-// FUNCTION: 0x009B9E50
-void GASColorObject::FUN_009B9E50(GFxASCharacter *character)
+// FUNCTION: 0x009B9E50 GASColorObject::SetTarget
+void GASColorObject::SetTarget(GFxASCharacter *target)
 {
-    pCharacter = character;
+    pCharacter = target;
 }
 
 // FUNCTION: 0x009B9EA0
@@ -160,7 +161,7 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Color)
     {
         object = static_cast<GASColorObject *>(fn.ThisPtr);
-        object->FUN_009B9E50(target);
+        object->SetTarget(target);
     }
     else
         object = *new GASColorObject(fn.Env, target);
@@ -173,3 +174,23 @@ GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
     pCharacter = character;
     Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Color));
 }
+
+// FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject
+GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASColorObject(env, 0);
+}
+
+// FUNCTION: 0x009BABA0 GASColorCtorFunction::Register
+GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASColorCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASColorProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Color, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Color), GASValue(ctor));
+    return ctor;
+}
+
+// FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
+template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;

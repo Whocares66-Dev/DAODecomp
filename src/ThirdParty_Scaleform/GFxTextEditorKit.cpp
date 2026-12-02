@@ -1588,3 +1588,8 @@ GFxTextCompositionString::~GFxTextCompositionString()
     }
     String.FreeText(GetAllocator());
 }
+
+// FUNCTION: 0x00998690 GFxTextIMEStyle::Unite
+// FUNCTION: 0x00998CF0 CachedValue<GRect<float> >::SetValue
+// FUNCTION: 0x0099A040 GFxTextEditorKit::SetCursorPos
+// FUNCTION: 0x0099AD00 GFxTextEditorKit::CreateCompositionString

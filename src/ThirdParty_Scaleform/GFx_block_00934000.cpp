@@ -2,11 +2,6 @@
 #include "gfx/GFxAction.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 
-// The inline GAS_Invoke0 is called out of line; its copy is emitted here.
-// From src/ThirdParty_Scaleform/0x009351F0_FUN_009351F0.cpp
-// FUNCTION: 0x009351F0 GAS_Invoke0
-bool (*EmitInvoke0)(const GASValue &, GASValue *, GASObjectInterface *, GASEnvironment *) = &GAS_Invoke0;
-
 // GASEnvironment::RecursionGuardHash's container::remove_alt<const void *>. Written on the real template
 // (`template void GASEnvironment::RecursionGuardHash::container::remove_alt<const void *>(const void *const &);`)
 // it compiles to the same bytes, but its entry copy (ghashset_entry's copy constructor) is folded into
@@ -66,7 +61,3 @@ void RecursionGuardSet::FUN_009364A0(const unsigned *key)
     reinterpret_cast<int &>(entry->x) = -2;
     --table->count;
 }
-
-// From src/ThirdParty_Scaleform/0x00936610_FUN_00936610.cpp
-// FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
-template void GASStringHash<GASFunctionRef>::container::check_expand();

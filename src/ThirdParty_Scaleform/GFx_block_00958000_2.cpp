@@ -249,22 +249,3 @@ void __fastcall FUN_0095BA00(Array *array)
     array->items = 0;
     array->count = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x0095BB00_FUN_0095BB00.cpp
-// FUNCTION: 0x0095BB00
-void Owner_0095BB00::FUN_0095BB00(Wrapper *obj)
-{
-    int a1 = a - 1;
-    FUN_009D6050((Object *)obj, a1, a1, b - 1, c - 1, x, y);
-    unsigned n = count;
-    if (n > 0)
-    {
-        int off = 0;
-        do
-        {
-            ((Vec *)((char *)vecs + off))->FUN_0095BA50(obj);
-            off += 16;
-            n--;
-        } while (n != 0);
-    }
-}

@@ -156,3 +156,11 @@ GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
 {
     commonInit(env);
 }
+
+// FUNCTION: 0x009A4940 std::garray<GASAsBroadcaster::ListenerObject>::resize_impl
+
+// FUNCTION: 0x009A4120
+void GASAsBroadcaster::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_AsBroadcaster));
+}

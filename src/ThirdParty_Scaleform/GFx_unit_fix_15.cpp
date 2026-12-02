@@ -104,29 +104,6 @@ static __forceinline unsigned hash_9DD520(const Key_9DD520 &k)
 {
     return (k.h & 0xffu) ^ (k.f * 2u) ^ k.g ^ k.e ^ k.d ^ k.c ^ k.b ^ (k.a >> 6) ^ k.a;
 }
-// Finds a key in a hash_9DD520 bucket's chain.
-// FUNCTION: 0x009DD520
-unsigned HashTable::FUN_009DD520(const Key_9DD520 *key, unsigned index)
-{
-    unsigned result = index;
-    Table_9DD520 *t = table;
-    Entry_9DD520 *e = &t->entries[result];
-    if (e->next != -2 && (hash_9DD520(e->key) & t->mask) == index)
-    {
-        do
-        {
-            if ((hash_9DD520(e->key) & t->mask) == index && e->key.a == key->a && e->key.b == key->b &&
-                e->key.c == key->c && e->key.d == key->d && e->key.e == key->e && e->key.f == key->f &&
-                e->key.g == key->g && e->key.h == key->h)
-                return result;
-            result = e->next;
-            if (result == -1)
-                break;
-            e = &t->entries[result];
-        } while (true);
-    }
-    return -1;
-}
 
 // From src/ThirdParty_Scaleform/0x009DED20_FUN_009DED20.cpp
 struct Value_9DED20
@@ -160,51 +137,6 @@ struct Holder
     void FUN_009DD3C0(unsigned);
     void FUN_009DED20(const Value_9DED20 &, unsigned);
 };
-// Inserts an entry into a chained hash table.
-// FUNCTION: 0x009DED20
-void Holder::FUN_009DED20(const Value_9DED20 &value, unsigned hash)
-{
-    if (!table)
-        FUN_009DD3C0(8);
-    else if (table->count * 5 > table->mask * 4 + 4)
-        FUN_009DD3C0(table->mask * 2 + 2);
-    hash &= table->mask;
-    ++table->count;
-    Table_9DED20 *t = table;
-    Entry_9DED20 *entry = &t->entries[hash];
-    if (entry->next == 0xfffffffe)
-    {
-        entry->next = 0xffffffff;
-        entry->value = value;
-        return;
-    }
-    unsigned freeIndex = hash;
-    do
-    {
-        freeIndex = (freeIndex + 1) & t->mask;
-    } while (t->entries[freeIndex].next != 0xfffffffe);
-    Entry_9DED20 *freeEntry = &t->entries[freeIndex];
-    Value_9DED20 &v = entry->value;
-    unsigned home = Hash_9DED20(v) & t->mask;
-    if (home == hash)
-    {
-        if (freeEntry)
-            freeEntry->Entry_9DED20::Entry_9DED20(*entry);
-        entry->value = value;
-        entry->next = freeIndex;
-    }
-    else
-    {
-        Entry_9DED20 *prev = &t->entries[Hash_9DED20(entry->value) & t->mask];
-        while (prev->next != hash)
-            prev = &t->entries[prev->next];
-        if (freeEntry)
-            freeEntry->Entry_9DED20::Entry_9DED20(*entry);
-        prev->next = freeIndex;
-        entry->value = value;
-        entry->next = 0xffffffff;
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x009E3DF0_FUN_009E3DF0.cpp
 struct Entry_9E3DF0

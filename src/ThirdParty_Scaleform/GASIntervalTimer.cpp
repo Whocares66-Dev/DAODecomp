@@ -4,6 +4,45 @@
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxNumber.h"
 
+// FUNCTION: 0x009CBD50 GASIntervalTimer::Start
+void GASIntervalTimer::Start(GFxMovieRoot *root)
+{
+    Float start = root->GetTimer();
+    InvokeTime = start + Interval * 0.001f;
+}
+
+// FUNCTION: 0x009CBD70 GASIntervalTimer::GetNextInterval
+Float GASIntervalTimer::GetNextInterval(Float now, Float frame) const
+{
+    int step;
+    if (Interval < frame * 1000 / 10)
+        step = int(frame * 1000.f / 10.f);
+    else
+        step = Interval;
+    if (step == 0)
+        return 0;
+    return (int((now - InvokeTime) * 1000.f + step) / step) * step * 0.001f;
+}
+
+// FUNCTION: 0x009CBE80 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(const GASFunctionRef &function, GASStringContext *sc)
+    : Function(function), MethodName(sc->GetBuiltin(GASBuiltin_empty_)), Interval(0), InvokeTime(0), Id(0),
+      Active(true), Timeout(false)
+{
+}
+
+// FUNCTION: 0x009CBEE0 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(GASObject *object, const GASString &methodName)
+    : Object(object), MethodName(methodName), Interval(0), InvokeTime(0), Id(0), Active(true), Timeout(false)
+{
+}
+
+// FUNCTION: 0x009CBF60 GASIntervalTimer::GASIntervalTimer
+GASIntervalTimer::GASIntervalTimer(GFxASCharacter *character, const GASString &methodName)
+    : Character(character), MethodName(methodName), Interval(0), InvokeTime(0), Id(0), Active(true), Timeout(false)
+{
+}
+
 // Invokes a scheduled ActionScript interval/timeout timer and updates its next
 // invoke time.
 // FUNCTION: 0x009CBFE0

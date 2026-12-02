@@ -19,7 +19,7 @@ class GASSoundCtorFunction : public GASCFunctionObject
     GASSoundCtorFunction(GASStringContext *) : GASCFunctionObject(GASSoundProto::GlobalCtor)
     {
     }
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009B9AE0
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B9AE0
 };
 
 typedef char GASSoundCtorFunction_size_check[sizeof(GASSoundCtorFunction) == 0x34 ? 1 : -1];

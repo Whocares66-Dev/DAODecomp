@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxButton.h"
+#include "gfx/GASButtonCtorFunction.h"
 
 extern const GASNameFunction DAT_00B4DB6C[];
 template <> GASPrototype<GASButtonObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
@@ -16,3 +17,14 @@ GASButtonProto::GASButtonProto(GASStringContext *context, GASObject *prototype, 
 }
 
 // FUNCTION: 0x009BA9C0 GASPrototype<GASButtonObject>::AddInterface
+
+// FUNCTION: 0x00972340
+GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASButtonCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASButtonProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Button, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Button), GASValue(ctor));
+    return ctor;
+}

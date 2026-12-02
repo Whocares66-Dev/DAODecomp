@@ -4,6 +4,7 @@
 #include "gfx/GFxPoint.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxString.h"
+#include "gfx/GASRectangleCtorFunction.h"
 
 extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties];
 extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties];
@@ -449,4 +450,21 @@ GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
     SetProperties(penv->GetSC(), DAT_00C1A410);
+}
+
+// FUNCTION: 0x009A8440
+GASObject *GASRectangleCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASRectangleObject(penv);
+}
+
+// FUNCTION: 0x009A8930
+GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASRectangleCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASRectangleProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Rectangle, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
+    return ctor;
 }

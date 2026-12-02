@@ -102,16 +102,3 @@ void *GFxEditTextCharacter::TextDocumentListener::vfunction10(TextDocument *docu
     ((GFxEditTextCharacter *)((char *)this - 0xd4))->FUN_0097B3D0(document);
     return document;
 }
-
-// From src/ThirdParty_Scaleform/0x00922D40_FUN_00922D40.cpp
-// FUNCTION: 0x00922D40
-void Data::FUN_00922D40(Source *src)
-{
-    unk0 = *src->unk0;
-    Ref **p = src->unk4;
-    if (*p)
-        (*p)->unk8->add(*p);
-    if (unk4)
-        unk4->unk8->release(unk4, 0);
-    unk4 = *p;
-}

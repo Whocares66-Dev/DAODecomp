@@ -993,3 +993,11 @@ void GFxLineStyle::Apply(GRenderer *rendererArg) const
 {
     rendererArg->LineStyleColor(Color);
 }
+
+// FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
+// FUNCTION: 0x009CE2C0 GFxGradientData::CreateGradientKey
+// FUNCTION: 0x009CF450 GFxFillStyle::GFxFillStyle
+// FUNCTION: 0x009CFAA0 GFxLineStyle::SetComplexFill
+// FUNCTION: 0x009D0350 GFxFillStyle::GetFillTexture
+
+// FUNCTION: 0x009CEF90 GFxLineStyle::CreateComplexFill

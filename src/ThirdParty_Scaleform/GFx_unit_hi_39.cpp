@@ -16,19 +16,6 @@ class GASDateCtorFunction
   public:
     GASDate *vfunction13(int arg);
 };
-// From src/ThirdParty_Scaleform/0x009C3670_FUN_009C3670.cpp
-// FUNCTION: 0x009C3670
-GASDate *GASDateCtorFunction::vfunction13(int arg)
-{
-    GASDate *p = (GASDate *)GMemory::Alloc(0x60);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASDate(arg);
-    }
-    return 0;
-}
 
 struct RefState
 {

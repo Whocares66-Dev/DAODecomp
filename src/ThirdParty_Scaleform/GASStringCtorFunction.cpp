@@ -31,3 +31,22 @@ void GASStringCtorFunction::GlobalCtor(const GASFnCall &fn)
     else
         fn.Result->SetString(fn.Arg(0).ToString(fn.Env));
 }
+
+// FUNCTION: 0x009B5700
+GASObject *GASStringCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    GASStringObject *pobj = new GASStringObject(penv);
+    pobj->SetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_length), GASValue(GASValue::UNSET));
+    return pobj;
+}
+
+// FUNCTION: 0x009B5AB0
+GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASStringCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASStringProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_String, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_String), GASValue(ctor));
+    return ctor;
+}

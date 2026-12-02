@@ -175,21 +175,3 @@ void GFxStaticTextCharacter::Display(DisplayContext *ctx)
         data.flags &= ~2;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00943D70_FUN_00943D70.cpp
-// FUNCTION: 0x00943D70
-Data *GFxStaticTextRecordList::AddRecord()
-{
-    Data *p = (Data *)GMemory::Alloc(0x28);
-    if (p)
-    {
-        p = p->Init();
-        if (p)
-            Records.PushBack(p);
-    }
-    else
-    {
-        p = (Data *)0;
-    }
-    return p;
-}

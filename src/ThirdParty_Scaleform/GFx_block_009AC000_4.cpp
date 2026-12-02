@@ -47,27 +47,3 @@ void Object::FUN_009AE9C0(int a, int b, int c)
     if (vf28(a) && unk14->unk4 && c == unk14->unk4)
         FUN_009AE860();
 }
-
-// From src/ThirdParty_Scaleform/0x009AF220_FUN_009AF220.cpp
-// FUNCTION: 0x009AF220
-int __stdcall FUN_009AF220(Data *p, float value)
-{
-    float start = (float)p->unk10;
-    bool flag = (p->flags >> 31) != 0;
-    if (value >= start)
-    {
-        int width;
-        try
-        {
-            width = flag ? p->unk16 : p->unk18;
-        }
-        catch (...)
-        {
-            throw;
-        }
-        float extra = (float)(flag ? p->unk1D : p->unk28);
-        if (value < (double)width + start + extra)
-            return 0;
-    }
-    return (int)(start - value);
-}

@@ -14,3 +14,5 @@ GASBitmapDataProto::GASBitmapDataProto(GASStringContext *sc, GASObject *prototyp
 }
 
 // FUNCTION: 0x009B9590 GASPrototype<GASBitmapData>::GetMemberRaw
+
+// FUNCTION: 0x009A54E0 GASPrototype<GASBitmapData,GASEnvironment>::DoesImplement

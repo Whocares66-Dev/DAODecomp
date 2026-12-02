@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAction.h"
+#include "gfx/GASTransformCtorFunction.h"
 #include "gfx/GFxTransform.h"
 
 // Defines the enumerable transform properties on the prototype.
@@ -35,7 +36,24 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
             object = static_cast<GASTransformObject *>(fn.ThisPtr);
         else
             object = *new GASTransformObject(fn.Env, 0);
-        object->FUN_009C3870(target);
+        object->SetTarget(target);
         fn.Result->SetAsObject(object);
     }
+}
+
+// FUNCTION: 0x009C4780 GASTransformCtorFunction::CreateNewObject
+GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASTransformObject(env, 0);
+}
+
+// FUNCTION: 0x009C49B0 GASTransformCtorFunction::Register
+GASFunctionRef GASTransformCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASTransformCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTransformProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_Transform, proto);
+    gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Transform), GASValue(ctor));
+    return ctor;
 }

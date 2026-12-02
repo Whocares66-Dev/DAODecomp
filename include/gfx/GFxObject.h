@@ -498,8 +498,8 @@ class GASCFunctionObject : public GASFunctionObject
     GASCFunctionPtr pFunction;
 
   public:
-    GASCFunctionObject(GASStringContext *psc = 0);                                                  // 0x00981860
-    GASCFunctionObject(GASEnvironment *penv); // the same code as the GASStringContext one (0x00981860)
+    GASCFunctionObject(GASStringContext *psc = 0); // 0x00981860
+    GASCFunctionObject(GASEnvironment *penv);      // the same code as the GASStringContext one (0x00981860)
     GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw(); // 0x00981890
     GASCFunctionObject(GASCFunctionPtr func);                                                       // 0x00981920
     virtual ~GASCFunctionObject();

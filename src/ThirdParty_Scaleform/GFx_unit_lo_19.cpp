@@ -57,51 +57,6 @@ __forceinline void ClearBuffer(Data *self, unsigned n, unsigned value)
     self->items = 0;
 }
 
-// Resizes the array, freeing discarded entries and initializing new ones.
-// From src/ThirdParty_Scaleform/0x00936DD0_FUN_00936DD0.cpp
-// FUNCTION: 0x00936DD0
-void __fastcall FUN_00936DD0(Data *self, void *, unsigned n)
-{
-    unsigned initial = self->size;
-    volatile unsigned old = initial;
-    self->size = n;
-    unsigned i = n;
-    if (i < initial)
-        do
-        {
-            int **slot = (int **)&self->items[i];
-            int *p = *slot;
-            if (p)
-            {
-                int count = p[1];
-                for (unsigned j = 0; j <= (unsigned)count; ++j)
-                {
-                    int *q = (int *)((char *)*slot + j * 16 + 8);
-                    if (*q != -2)
-                        *q = -2;
-                }
-                GMemory::Free(*slot);
-                *slot = 0;
-            }
-        } while (++i < (unsigned &)old);
-    unsigned cap = self->capacity;
-    unsigned c = cap & 0x3fffffff;
-    if (!n)
-    {
-        ClearBuffer(self, 0, cap);
-    }
-    else if (self->size > c || self->size <= (c >> 1))
-    {
-        self->FUN_00985E80((self->size >> 2) + self->size);
-    }
-    for (unsigned j = old; j < n; ++j)
-    {
-        void **p = self->items + j;
-        if (p)
-            *p = 0;
-    }
-}
-
 #include <intrin.h>
 
 struct Object;
@@ -474,18 +429,6 @@ class GFxAllocOwner
     void *FUN_0098B930(int param_1);
 };
 
-// From src/ThirdParty_Scaleform/0x0098B930_FUN_0098B930.cpp
-// FUNCTION: 0x0098B930
-void *GFxAllocOwner::FUN_0098B930(int param_1)
-{
-    void *mem = GMemory::Alloc(0x28);
-    if (mem != 0)
-    {
-        return ((GFxAllocated *)mem)->FUN_0098B550(param_1, this);
-    }
-    return 0;
-}
-
 #include <windows.h>
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
@@ -646,73 +589,6 @@ struct Run
             format->unk8->release(format, 0);
     }
 };
-// Applies a text format to a range of runs.
-// From src/ThirdParty_Scaleform/0x0098B960_FUN_0098B960.cpp
-// FUNCTION: 0x0098B960
-void Owner_009898A0::FUN_0098B960(Owner_009898A0 *owner, GFxTextFormat *format, unsigned start, unsigned end)
-{
-    Owner_009898A0 *volatile self = this;
-    Target_009898A0 cursor;
-    FUN_009898A0(&cursor, start);
-    if (end < start)
-        end = start;
-    int remaining;
-    if (end == 0xffffffff)
-        remaining = 0x7fffffff;
-    else
-    {
-        remaining = end - start;
-        if (remaining <= 0)
-            goto finish;
-    }
-    do
-    {
-        if (cursor.cursor >= (unsigned)cursor.fallback->count)
-            break;
-        CursorState::Item *item = cursor.FUN_00987770();
-        unsigned pos = item->start, length = item->length;
-        unsigned from = start;
-        if (from <= pos)
-            from = pos;
-        int storage[11];
-        GFxTextFormat &temp = *(GFxTextFormat *)storage;
-        temp.GFxTextFormat::GFxTextFormat();
-        RefObject *result;
-        if (item->format)
-        {
-            int mergedStorage[11];
-            GFxTextFormat *merged = (GFxTextFormat *)mergedStorage;
-            temp.FUN_00925AC0(*item->format->FUN_009A0EE0(merged, *format));
-            merged->GFxTextFormat::~GFxTextFormat();
-            result = (RefObject *)owner->FUN_0098B7D0(&temp);
-        }
-        else
-            result = (RefObject *)owner->FUN_0098B7D0(format);
-        unsigned count = remaining;
-        unsigned available = length - from + pos;
-        if (available < count)
-            count = available;
-        {
-            Run run;
-            run.start = from;
-            run.length = count;
-            if (result)
-                result->unk8->add(result);
-            run.format = result;
-            Owner_009898A0 &destination = *self;
-            destination.list.FUN_0098A5B0(&run);
-            run.Cleanup();
-        }
-        remaining -= count;
-        cursor.FUN_00987850(length + pos);
-        if (result)
-            result->unk8->release(result, 0);
-        temp.GFxTextFormat::~GFxTextFormat();
-    } while (remaining > 0);
-finish:
-    ++self->version;
-    cursor.Cleanup();
-}
 
 #include <new>
 
@@ -787,61 +663,3 @@ struct Hash
     void FUN_0099BD00(unsigned);
     void FUN_0099C2F0(const Src &, unsigned);
 };
-// Inserts a value into the hash table, resolving collisions.
-// From src/ThirdParty_Scaleform/0x0099C2F0_FUN_0099C2F0.cpp
-// FUNCTION: 0x0099C2F0
-void Hash::FUN_0099C2F0(const Src &src, unsigned hash)
-{
-    volatile int dummy = 0;
-    if (!table)
-        FUN_0099BD00(8);
-    else if (table->count * 5 > table->mask * 4 + 4)
-        FUN_0099BD00(table->mask * 2 + 2);
-    unsigned &h = hash;
-    h &= table->mask;
-    unsigned index = h;
-    ++table->count;
-    Table *t = table;
-    Obj *entry = &t->entries[index];
-    if (entry->next == -2)
-    {
-        Temp temp(src);
-        entry->next = -1;
-        entry->value.Holder::Holder(temp);
-        if (temp.val.type >= 5)
-            temp.val.FUN_00983360();
-        RefObj *r = temp.ref.p;
-        --r->refs;
-        if (r->refs == 0)
-            r->FUN_009802B0();
-    }
-    else
-    {
-        unsigned freeIndex = index;
-        do
-        {
-            freeIndex = (freeIndex + 1) & t->mask;
-        } while (t->entries[freeIndex].next != -2);
-        Obj *dest = &t->entries[freeIndex];
-        unsigned home = entry->value.ptr->hash & t->mask;
-        Holder *holder = &entry->value;
-        if (home == index)
-        {
-            if (dest)
-                new (dest) Obj(*entry);
-            holder->Set(src);
-            entry->next = freeIndex;
-        }
-        else
-        {
-            Obj *prev = &t->entries[home];
-            while (prev->next != index)
-                prev = &t->entries[prev->next];
-            if (dest)
-                new (dest) Obj(*entry);
-            prev->next = freeIndex;
-            holder->Set(src);
-            entry->next = -1;
-        }
-    }
-}

@@ -95,60 +95,6 @@ struct ListNode
 };
 // Inserts an allocated node into the object's linked list under its lock.
 
-// From src/ThirdParty_Scaleform/0x00910130_FUN_00910130.cpp
-// FUNCTION: 0x00910130
-void Holder::FUN_00910130(float *p)
-{
-    if (!rect)
-        rect = (float *)GMemory::Alloc(0x10);
-    float *dst = rect;
-    dst[0] = p[0];
-    dst[1] = p[1];
-    dst[2] = p[2] - p[0];
-    dst[3] = p[3] - p[1];
-}
-
-// From src/ThirdParty_Scaleform/0x009105B0_FUN_009105B0.cpp
-// FUNCTION: 0x009105B0
-void FUN_009105B0(char *p, int a, int b)
-{
-    Outer *o = p ? (Outer *)(p - 0x1c) : 0;
-    Listener *l = o->inner->listener;
-    if (l)
-        l->OnMessage(0x11, a, &b);
-}
-
-// From src/ThirdParty_Scaleform/0x00912F70_FUN_00912F70.cpp
-// FUNCTION: 0x00912F70
-Block *__fastcall FUN_00912F70(Context *context)
-{
-    FUN_00917220 *pool = &context->allocator->pool;
-    unsigned remaining = pool->remaining;
-    Block *p;
-    if (remaining >= 0x1c)
-    {
-        p = (Block *)pool->current;
-        pool->current += 0x1c;
-        pool->remaining = remaining - 0x1c;
-    }
-    else
-    {
-        p = (Block *)pool->FUN_00917640(0x1c);
-    }
-    if (p)
-    {
-        p->a = 0;
-        p->b = 0;
-        p->c = 0;
-        FUN_0090F280((int **)&p->init);
-        p->d = 0;
-        p->e = 0;
-        p->f = 0;
-        return p;
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
 // FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
 #pragma inline_depth(1)

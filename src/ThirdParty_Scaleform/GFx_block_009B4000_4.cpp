@@ -6,19 +6,6 @@
 template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
     const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
 
-// FUNCTION: 0x009B6A50
-void GASArrayObject::PopFront()
-{
-    if (Elements.size())
-    {
-        delete Elements[0];
-        for (unsigned i = 1; i < Elements.size(); i++)
-            Elements[i - 1] = Elements[i];
-        Elements[Elements.size() - 1] = 0;
-        Elements.resize(Elements.size() - 1);
-    }
-}
-
 // FUNCTION: 0x009B6D50
 bool GASArrayObject::SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
                                const GASPropFlags &flags)

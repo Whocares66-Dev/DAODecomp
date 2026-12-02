@@ -232,3 +232,6 @@ GFxButtonCharacterDef::~GFxButtonCharacterDef()
 // FUNCTION: 0x00910220 GFxLoadProcess::Tell
 
 // FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
+
+// FUNCTION: 0x0096F3B0 std::garray<GFxButtonRecord>::resize_impl
+// FUNCTION: 0x0096FA80 GFxButtonCharacterDef::GFxButtonSoundDef::GFxButtonSoundDef

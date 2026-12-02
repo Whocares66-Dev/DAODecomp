@@ -125,58 +125,6 @@ struct Holder
 
 void __fastcall FUN_00933BA0(Holder *);
 
-// Resizes a hash table and reinserts its occupied entries.
-// From src/ThirdParty_Scaleform/0x00935A90_FUN_00935A90.cpp
-// FUNCTION: 0x00935A90
-void Holder::FUN_00935A90(unsigned n)
-{
-    if (n <= 0)
-    {
-        FUN_00933BA0(this);
-        return;
-    }
-
-    unsigned size;
-    if (n < 8)
-    {
-        size = 8;
-    }
-    else
-    {
-        n--;
-        float f = (float)log((float)n);
-        f = (float)(f / 0.6931471824645996);
-        f = (float)(f + 1.0);
-        size = 1 << (unsigned)f;
-    }
-
-    n = 0;
-    Holder ref;
-    ref.table = 0;
-    ref.table = (Table *)GMemory::Alloc(size * 16 + 8);
-    Table *&t = ref.table;
-    t->count = 0;
-    t->mask = size - 1;
-    for (unsigned i = 0; i < size; ++i)
-        t->entries[i].key = -2;
-
-    if (table)
-    {
-        unsigned mask = table->mask;
-        for (unsigned j = 0; j <= mask; ++j)
-        {
-            Entry *e = &table->entries[j];
-            if (e->key != 0xfffffffe)
-            {
-                ref.FUN_00936910(&e->value, e->value);
-                e->key = -2;
-            }
-        }
-        GMemory::Free(table);
-    }
-    table = t;
-}
-
 struct Data
 {
     struct Item
@@ -290,22 +238,3 @@ struct Object
     Tail unk10;
     Object *FUN_009537F0(const Object *other);
 };
-// Copies the fields and increments their associated references.
-// From src/ThirdParty_Scaleform/0x009537F0_FUN_009537F0.cpp
-// FUNCTION: 0x009537F0
-Object *Object::FUN_009537F0(const Object *other)
-{
-    unk0 = other->unk0;
-    unk4 = other->unk4;
-    ++unk4->count;
-    Item *item = other->unk8;
-    if (item)
-        item->table[0](item);
-    unk8 = other->unk8;
-    int *count = other->unkC;
-    if (count)
-        ++*count;
-    unkC = other->unkC;
-    unk10.FUN_00980E00(&other->unk10, 0);
-    return this;
-}

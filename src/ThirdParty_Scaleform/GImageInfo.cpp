@@ -114,6 +114,20 @@ GImageInfo::~GImageInfo() throw()
 {
 }
 
+// Drops the image and moves the change handler to the new texture.
+// FUNCTION: 0x0090D3B0
+void GImageInfo::SetTexture(GTexture *ptexture)
+{
+    if (pTexture == ptexture)
+        return;
+    pImage = 0;
+    if (pTexture)
+        pTexture->RemoveChangeHandler(this);
+    if (ptexture)
+        ptexture->AddChangeHandler(this);
+    pTexture = ptexture;
+}
+
 // From src/ThirdParty_Scaleform/0x0090D440_GImageInfo_SetTexture.cpp
 // FUNCTION: 0x0090D440
 void GImageInfo::SetTexture(GTexture *ptexture, UInt targetWidth, UInt targetHeight)

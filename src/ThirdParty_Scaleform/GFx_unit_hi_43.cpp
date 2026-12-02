@@ -49,44 +49,6 @@ template <class T, class E> class GASPrototype
     Array *entries;
     bool FUN_009C7880(void *, GASPrototype *);
 };
-// Searches the prototype entries for a matching object.
-// From src/ThirdParty_Scaleform/0x009C7880_FUN_009C7880.cpp
-// FUNCTION: 0x009C7880
-template <> bool GASPrototype<GASObject, GASEnvironment>::FUN_009C7880(void *a, GASPrototype *b)
-{
-    if (this == b)
-        return true;
-    if (entries)
-    {
-        unsigned count = entries->size;
-        for (unsigned i = 0; i < count; ++i)
-        {
-            Entry *e = &entries->entries[i];
-            if (e->item && !e->ref->flag)
-            {
-                Ref *ref = e->ref;
-                if (ref && --ref->count == 0)
-                    GMemory::Free(ref);
-                e->ref = 0;
-                e->item = 0;
-            }
-            Item *p = e->item;
-            if (p)
-            {
-                p->ops->acquire(p);
-                p->ops->acquire(p);
-                p->ops->release(p, 0);
-                if (p->object.ops->check(&p->object, a, b, 1))
-                {
-                    p->ops->release(p, 0);
-                    return true;
-                }
-                p->ops->release(p, 0);
-            }
-        }
-    }
-    return false;
-}
 
 #include <string.h>
 #include <intrin.h>

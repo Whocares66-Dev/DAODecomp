@@ -88,22 +88,6 @@ class ScaleformState
     void FUN_009165C0(float *out);
 };
 
-namespace GUI
-{
-class ScaleformResourceFile
-{
-  public:
-    virtual ~ScaleformResourceFile();
-    virtual void GetFilePath();
-    virtual bool IsValid() const;
-    virtual void vf0C();
-    virtual int Tell();
-    virtual __int64 LTell();
-};
-} // namespace GUI
-
-extern "C" int __cdecl inflateInit_(ZStream *, const char *, int);
-// Initializes the decompression stream for the supplied file.
 
 // From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
 // FUNCTION: 0x00914F10
@@ -164,52 +148,4 @@ void Buffer::FUN_00914F10(RefObject **value, unsigned hash)
         entry->unk4 = hash;
         entry->unk0 = 0xffffffff;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00916B00_FUN_00916B00.cpp
-// FUNCTION: 0x00916B00
-__int64 GUI::ScaleformResourceFile::LTell()
-{
-    return Tell();
-}
-
-// From src/ThirdParty_Scaleform/0x00916BC0_FUN_00916BC0.cpp
-// FUNCTION: 0x00916BC0
-SInt64 GZLibFile::LSeek(SInt64 offset, SInt origin)
-{
-    return Seek(static_cast<SInt>(offset), origin);
-}
-
-// From src/ThirdParty_Scaleform/0x00916BE0_FUN_00916BE0.cpp
-// FUNCTION: 0x00916BE0
-StreamState *StreamState::FUN_00916BE0(GFile *f)
-{
-    file = 0;
-    if (f)
-    {
-        f->AddRef();
-        if (file)
-            file->Release();
-    }
-    file = f;
-    compressedStart = f->Tell();
-    inflatedPosition = 0;
-    ended = 0;
-    inflateError = 0;
-    zStream.zalloc = 0;
-    zStream.zfree = 0;
-    zStream.opaque = 0;
-    zStream.nextIn = 0;
-    zStream.avail_in = 0;
-    zStream.next_out = 0;
-    zStream.avail_out = 0;
-    if (inflateInit_(&zStream, "1.2.3", 0x38))
-    {
-        inflateError = 1;
-        return this;
-    }
-    historySize = 0;
-    historyWriteOffset = 0;
-    readPosition = 0;
-    return this;
 }

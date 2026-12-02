@@ -22,7 +22,8 @@ class GASStringObject : public GASObject
     GASStringObject(GASStringContext *scArg) : GASObject(), Value(scArg->GetBuiltin(GASBuiltin_empty_))
     {
     }
-    GASStringObject(GASStringContext *psc, GASObject *pprototype) : GASObject(), Value(psc->GetBuiltin(GASBuiltin_empty_))
+    GASStringObject(GASStringContext *psc, GASObject *pprototype)
+        : GASObject(), Value(psc->GetBuiltin(GASBuiltin_empty_))
     {
         Set__proto__(psc, pprototype);
     }
@@ -87,7 +88,7 @@ class GASStringCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *gc); // 0x009B5AB0
     GASStringCtorFunction(GASStringContext *psc);
 
-    virtual GASObject *CreateNewObject(GASStringContext *psc) const;
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009B5700
 
     static void GlobalCtor(const GASFnCall &fn);
 };

@@ -203,24 +203,3 @@ int Obj::FUN_009461D0(Arg *arg)
         Select(arg, result);
     return result;
 }
-
-// From src/ThirdParty_Scaleform/0x00947120_FUN_00947120.cpp
-// FUNCTION: 0x00947120
-void __fastcall FUN_00947120(unsigned *p)
-{
-    if (p[6] < p[7])
-    {
-        unsigned char *__restrict data = (unsigned char *)p[1];
-        if ((*data & 7) == 0)
-        {
-            ++data;
-            ++(volatile unsigned &)p[6];
-            p[1] = (unsigned)data;
-            FUN_00945E70(p);
-            return;
-        }
-        FUN_00946CF0();
-        ++(volatile unsigned &)p[6];
-        FUN_00945E70(p);
-    }
-}

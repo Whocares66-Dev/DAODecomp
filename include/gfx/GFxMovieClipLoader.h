@@ -72,7 +72,8 @@ class GASMovieClipLoaderProto : public GASPrototype<GASMovieClipLoader>
 class GASMovieClipLoaderCtorFunction : public GASCFunctionObject
 {
   public:
-    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009BC050
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009BBFD0
+    static GASFunctionRef Register(GASGlobalContext *gc);           // 0x009BC050
     GASMovieClipLoaderCtorFunction(GASStringContext *psc);
 
     static void GlobalCtor(const GASFnCall &fn);

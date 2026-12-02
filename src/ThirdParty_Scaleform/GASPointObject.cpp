@@ -2,6 +2,21 @@
 #include "gfx/GFxPoint.h"
 #include <math.h>
 
+// FUNCTION: 0x009C66E0 GFxObject_GetPointProperties
+void GFxObject_GetPointProperties(GASEnvironment *env, GASObject *object, GASValue props[GFxPoint_NumProperties])
+{
+    GASStringContext *sc = env->GetSC();
+    object->GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), &props[GFxPoint_X]);
+    object->GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), &props[GFxPoint_Y]);
+}
+
+// FUNCTION: 0x009C6770 GASPointObject::SetProperties
+void GASPointObject::SetProperties(GASStringContext *sc, const GASValue props[GFxPoint_NumProperties])
+{
+    SetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), props[GFxPoint_X]);
+    SetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), props[GFxPoint_Y]);
+}
+
 // FUNCTION: 0x009C67D0
 void GASPointObject::SetProperties(GASEnvironment *env, const GASPoint &point)
 {
@@ -14,6 +29,26 @@ void GASPointObject::SetProperties(GASEnvironment *env, const GASPoint &point)
         const GASValue value(point.y);
         SetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), value);
     }
+}
+
+// FUNCTION: 0x009C6A80 GFxObject_GetPointProperties
+void GFxObject_GetPointProperties(GASEnvironment *env, GASObject *object, GASPoint &point)
+{
+    GASStringContext *sc = env->GetSC();
+    GASValue props[GFxPoint_NumProperties];
+    object->GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), &(props[GFxPoint_X]));
+    object->GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), &(props[GFxPoint_Y]));
+    point.SetPoint(props[GFxPoint_X].ToNumber(env), props[GFxPoint_Y].ToNumber(env));
+}
+
+// FUNCTION: 0x009C6B20 GASPointObject::GetProperties
+void GASPointObject::GetProperties(GASEnvironment *env, GASPoint &point)
+{
+    GASStringContext *sc = env->GetSC();
+    GASValue coord[GFxPoint_NumProperties];
+    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), &coord[0]);
+    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), &coord[1]);
+    point.SetPoint(coord[0].ToNumber(env), coord[1].ToNumber(env));
 }
 
 // FUNCTION: 0x009C6F00

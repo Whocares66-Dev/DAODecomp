@@ -380,3 +380,5 @@ void GStroker::generateEquidistant(const GCompoundShape &srcShapeArg, int srcSty
         generateEquidistant(dstShapeArg, bothSidesArg);
     }
 }
+
+// FUNCTION: 0x009CC770 GStrokeVertexType::CalcDistance

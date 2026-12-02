@@ -769,3 +769,6 @@ int GThread::GetCPUCount()
 // FUNCTION: 0x00418C10 GThreadList::AddRunningThread
 // FUNCTION: 0x00418C90 GThreadList::RemoveRunningThread
 // FUNCTION: 0x00418CE0 GThreadList::FinishAllThreads
+
+// FUNCTION: 0x00401D50 GEvent::`default constructor closure'
+// FUNCTION: 0x00401D70 GThread::`default constructor closure'

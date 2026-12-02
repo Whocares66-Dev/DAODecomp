@@ -332,13 +332,3 @@ void S::FUN_009E2FD0(unsigned a, unsigned b)
         node = (unsigned *)(*node + (a & 0xff) * 0x1c);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009E37A0_FUN_009E37A0.cpp
-// FUNCTION: 0x009E37A0
-int FUN_009E37A0(Outer *param_1)
-{
-    Inner *p = param_1->inner;
-    if (p != 0)
-        return p->value;
-    return 0;
-}

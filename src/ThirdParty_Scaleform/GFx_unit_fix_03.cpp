@@ -90,32 +90,6 @@ struct GASFunctionRefBase
     void Assign(const GASFunctionRefBase &orig);
 };
 
-// Assigns a (node, refcount, rest) triple, releasing the old one.
-// FUNCTION: 0x0094F1F0
-Holder *Holder::Assign(const Holder &o)
-{
-    if (o.node)
-        o.node->vt->f0(o.node);
-    if (node)
-        node->vt->f1(node, 0);
-    node = o.node;
-    Counted *n = o.cnt;
-    if (n)
-        n->refCount++;
-    Counted *old = cnt;
-    if (old)
-    {
-        if (--old->refCount <= 0)
-        {
-            ((GFxCharacterHandle *)old)->~GFxCharacterHandle();
-            GMemory::Free(old);
-        }
-    }
-    cnt = o.cnt;
-    ((GASFunctionRefBase *)rest)->Assign(*(const GASFunctionRefBase *)o.rest);
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x0094F360_FUN_0094F360.cpp
 struct FUN_0094F360_t
 {
@@ -425,32 +399,6 @@ struct Object
     GFxCharacterHandle *ptr;
     void FUN_00950D30(Input *);
 };
-// Replaces the retained object obtained from the input.
-// FUNCTION: 0x00950D30
-void Object::FUN_00950D30(Input *input)
-{
-    if (!input)
-    {
-        GFxCharacterHandle *old = ptr;
-        if (old && --old->refs <= 0)
-        {
-            old->~GFxCharacterHandle();
-            GMemory::Free(old);
-        }
-        ptr = 0;
-        return;
-    }
-    GFxCharacterHandle *value = input->FUN_0097DC20();
-    if (value)
-        ++value->refs;
-    GFxCharacterHandle *old = ptr;
-    if (old && --old->refs <= 0)
-    {
-        old->~GFxCharacterHandle();
-        GMemory::Free(old);
-    }
-    ptr = value;
-}
 
 // From src/ThirdParty_Scaleform/0x00951910_FUN_00951910.cpp
 void __fastcall FUN_00980BF0(ObjState *state);
@@ -468,28 +416,6 @@ struct Holder_951910
     GFxCharacterHandle *pair;
     ObjState state;
 };
-
-// Releases the held pair, object and owner reference.
-// FUNCTION: 0x00951910
-void __fastcall FUN_00951910(Holder_951910 *h)
-{
-    FUN_00980BF0(&h->state);
-    GFxCharacterHandle *p = h->pair;
-    if (p)
-    {
-        if (--*(int *)p <= 0)
-        {
-            p->~GFxCharacterHandle();
-            GMemory::Free(p);
-        }
-    }
-    DispObject *o = h->obj;
-    if (o)
-        o->unk8->release(o, 0);
-    Owner *ow = h->owner;
-    if (--ow->refCount == 0)
-        ow->FUN_009802B0();
-}
 
 // From src/ThirdParty_Scaleform/0x00955BD0_FUN_00955BD0.cpp
 void __fastcall FUN_00980BF0(ObjState *state);
@@ -515,38 +441,6 @@ struct FUN_00955BD0_t
     void FUN_00955BD0();
 };
 
-// Clears the table and releases the objects held by its occupied entries.
-// FUNCTION: 0x00955BD0
-void FUN_00955BD0_t::FUN_00955BD0()
-{
-    if (table)
-    {
-        unsigned mask = table->count;
-        for (unsigned i = 0; i <= mask; ++i)
-        {
-            Entry_955BD0 *e = &table->entries[i];
-            if (e->key != -2)
-            {
-                FUN_00980BF0(&e->state);
-                GFxCharacterHandle *pair = e->pair;
-                if (pair && --pair->refs <= 0)
-                {
-                    pair->~GFxCharacterHandle();
-                    GMemory::Free(pair);
-                }
-                if (e->target)
-                    e->target->unk8->release(e->target, 0);
-                RefObj *ref = e->ref;
-                if (--ref->unkC == 0)
-                    ref->FUN_009802B0();
-                e->key = -2;
-            }
-        }
-        GMemory::Free(table);
-        table = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00956050_FUN_00956050.cpp
 struct Array
 {
@@ -567,30 +461,6 @@ struct State
     void FUN_00956050();
 };
 void __fastcall FUN_00980BF0(State *);
-// Releases owned references and storage, then clears the state.
-// FUNCTION: 0x00956050
-void State::FUN_00956050()
-{
-    GFxCharacterHandle *p = unk38;
-    if (p && --p->refs <= 0)
-    {
-        p->~GFxCharacterHandle();
-        GMemory::Free(p);
-    }
-    unk20.FUN_00924320(0);
-    if (unk20.data)
-        GMemory::Free(unk20.data);
-    RefObj *ref = unk1C;
-    if (--ref->unkC == 0)
-        ref->FUN_009802B0();
-    Counted *q = unk14;
-    if (q && --q->refCount == 0)
-        GMemory::Free(q);
-    q = unkC;
-    if (q && --q->refCount == 0)
-        GMemory::Free(q);
-    FUN_00980BF0(this);
-}
 
 // From src/ThirdParty_Scaleform/0x009563F0_FUN_009563F0.cpp
 void __fastcall FUN_00980BF0(ObjState *);
@@ -618,67 +488,6 @@ struct Hash
     void FUN_00957D40(Source *, unsigned);
     void FUN_009563F0(unsigned);
 };
-// Resizes the hash table and transfers its occupied entries.
-// FUNCTION: 0x009563F0
-void Hash::FUN_009563F0(unsigned n)
-{
-    unsigned i = 0;
-    if (n <= i)
-    {
-        FUN_00955BD0();
-        return;
-    }
-    unsigned size;
-    if (n < 8)
-        size = 8;
-    else
-    {
-        float f = (float)log((float)(n - 1));
-        f = (float)(f / 0.6931471824645996);
-        f = (float)(f + 1.0);
-        size = 1 << (unsigned)f;
-    }
-    Hash tmp;
-    tmp.table = 0;
-    tmp.table = (Table_9563F0 *)GMemory::Alloc(size * 28 + 8);
-    tmp.table->count = 0;
-    tmp.table->mask = size - 1;
-    for (unsigned i = 0; i < size; ++i)
-        tmp.table->entries[i].key = -2;
-    if (table)
-    {
-        unsigned count = table->mask + 1;
-
-        do
-        {
-            Entry_9563F0 *e = &table->entries[i];
-            if (e->key != -2)
-            {
-                Source *src = &e->source;
-                tmp.FUN_00957D40(src, src->ref->unk10);
-                FUN_00980BF0(&src->state);
-                GFxCharacterHandle *pair = src->pair;
-                if (pair && --pair->refs <= 0)
-                {
-                    pair->~GFxCharacterHandle();
-                    GMemory::Free(pair);
-                }
-                DispObject *target = src->target;
-                if (target)
-                    target->unk8->release(target, 0);
-                RefObj *ref = src->ref;
-                if (--ref->unkC == 0)
-                    ref->FUN_009802B0();
-                e->key = -2;
-            }
-            ++i;
-        } while (--count);
-        GMemory::Free(table);
-    }
-    table = tmp.table;
-    tmp.table = 0;
-    tmp.FUN_00955BD0();
-}
 
 // From src/ThirdParty_Scaleform/0x00956780_FUN_00956780.cpp
 struct Entry_956780;
@@ -721,34 +530,3 @@ struct FUN_00956780_t
     unsigned count;
     void FUN_00956780(FUN_00927540_t *);
 };
-// Releases an entry's resources and returns it to the cache or frees it.
-// FUNCTION: 0x00956780
-void FUN_00956780_t::FUN_00956780(FUN_00927540_t *p)
-{
-    p->unk4 = 0;
-    _ReadWriteBarrier();
-    if (p->unkC)
-        p->unkC->ops->release(p->unkC, 0);
-    p->unkC = 0;
-    _ReadWriteBarrier();
-    GFxCharacterHandle *ref = p->unk8;
-    if (ref && --ref->refs <= 0)
-    {
-        ref->~GFxCharacterHandle();
-        GMemory::Free(ref);
-    }
-    p->unk8 = 0;
-    FUN_00980BF0(&p->state);
-    p->data.FUN_00924320(0);
-    if (count < 50)
-    {
-        p->next = head;
-        ++count;
-        head = p;
-    }
-    else
-    {
-        FUN_00927540(p);
-        GMemory::Free(p);
-    }
-}

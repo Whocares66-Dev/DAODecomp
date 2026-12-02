@@ -311,16 +311,3 @@ bool FUN_0091DE30_Class::FUN_0091DE30(int arg)
     unk28->FUN_00918AE0((int)&unk274);
     return true;
 }
-
-// From src/ThirdParty_Scaleform/0x0091FAC0_FUN_0091FAC0.cpp
-// FUNCTION: 0x0091FAC0
-unsigned FUN_0091FAC0::f(unsigned value)
-{
-    if (value > unk4)
-    {
-        unk4 = 0;
-        return *(volatile unsigned *)&unk4;
-    }
-    unk4 -= value;
-    return unk4;
-}

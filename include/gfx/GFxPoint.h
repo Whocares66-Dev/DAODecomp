@@ -45,7 +45,7 @@ class GASPointObject : public GASObject
         return Object_Point;
     }
 
-    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]); // 0x009C6730
+    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]);       // 0x009C6730
     void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]); // 0x009C6770
     void GetProperties(GASEnvironment *penv, GASPoint &pt);
     void SetProperties(GASEnvironment *penv, const GASPoint &pt);
@@ -82,7 +82,8 @@ class GASPointCtorFunction : public GASCFunctionObject
     static void polar(const GASFnCall &fn);       // 0x009C7550
 
   public:
-    GASPointCtorFunction(GASStringContext *psc); // 0x009C7BB0
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009C7C60
+    GASPointCtorFunction(GASStringContext *psc);                    // 0x009C7BB0
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C7C90
 };

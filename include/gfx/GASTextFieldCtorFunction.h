@@ -19,7 +19,7 @@ class GASTextFieldCtorFunction : public GASCFunctionObject
     {
     }
 
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x00929B40
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x00929B40
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00929F30
 };

@@ -93,3 +93,6 @@ int GFxEventId::ConvertToButtonKeyCode() const
     }
     return kcVar;
 }
+
+// FUNCTION: 0x0097B6A0 GBitsUtil::Cardinality<unsigned long>
+template UInt8 GBitsUtil::Cardinality<UInt32>(UInt32);

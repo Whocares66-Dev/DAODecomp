@@ -5,6 +5,12 @@ template <> GASPrototype<GASMouse>::GASPrototype(GASStringContext *, GASObject *
 template <> void GASPrototype<GASMouse>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B52F74[];
 
+// The linker folded this with the identical GASSelectionProto::GlobalCtor (0x009BE430); the exe keeps one copy.
+void GASMouseProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
+
 // FUNCTION: 0x009C0A50
 GASMouseProto::GASMouseProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASMouse>(sc, prototype, constructor)

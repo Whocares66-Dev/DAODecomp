@@ -118,17 +118,3 @@ void FUN_009B3010(State *state)
         ref->FUN_009802B0();
     ReleaseText(text);
 }
-
-// From src/ThirdParty_Scaleform/0x009B3D60_FUN_009B3D60.cpp
-// FUNCTION: 0x009B3D60
-void Obj::FUN_009B3D60(int id, int a, int b)
-{
-    if ((unsigned)id <= 0xe4)
-    {
-        int byteIndex = id >> 3;
-        int scaled = byteIndex << 3;
-        int bitIndex = id - scaled;
-        ((unsigned char *)this)[0x65c + byteIndex] &= (unsigned char)~(1 << bitIndex);
-        inner.FUN_009B3B70(id, a, 0, 6, b);
-    }
-}

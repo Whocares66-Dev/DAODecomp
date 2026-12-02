@@ -175,38 +175,6 @@ float __stdcall FUN_00979510(int param_1)
     return (float)value.a * 0.6666666666666666;
 }
 
-// From src/ThirdParty_Scaleform/0x00979560_FUN_00979560.cpp
-// FUNCTION: 0x00979560
-void GFxArrayData::FUN_00979560(unsigned n)
-{
-    unsigned flags = capacity >> 30;
-    if (flags)
-    {
-        if ((unsigned char)(flags >> 1) & 1)
-        {
-            if (n < (capacity & 0x3fffffff))
-                return;
-        }
-        if ((flags & 1) && !n)
-            return;
-    }
-    capacity = (capacity & 0xc0000000) | n;
-    if (!n)
-    {
-        if (data)
-            GMemory::Free(data);
-        data = 0;
-    }
-    else if (data)
-        data = GMemory::Realloc(data, n * 40);
-    else
-    {
-        unsigned size = n * 40;
-        data = GMemory::Alloc(size);
-        memset(data, 0, size);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00979670_FUN_00979670.cpp
 // FUNCTION: 0x00979670
 void Unnamed::FUN_00979670(unsigned int index)

@@ -248,52 +248,6 @@ struct Obj
     bool Run(int a1, Ctx *a2, int a3, StrNode *a4);
 };
 
-// From src/ThirdParty_Scaleform/0x00998690_FUN_00998690.cpp
-// FUNCTION: 0x00998690
-void GFxData::FUN_00998690(const GFxData *other)
-{
-    if (other->flags & 1)
-    {
-        flags |= 1;
-        items[0].a = other->items[0].a;
-        items[0].b = other->items[0].b;
-        items[0].c = other->items[0].c;
-        items[0].d = other->items[0].d;
-    }
-    if (other->flags & 2)
-    {
-        flags |= 2;
-        items[1].a = other->items[1].a;
-        items[1].b = other->items[1].b;
-        items[1].c = other->items[1].c;
-        items[1].d = other->items[1].d;
-    }
-    if (other->flags & 4)
-    {
-        flags |= 4;
-        items[2].a = other->items[2].a;
-        items[2].b = other->items[2].b;
-        items[2].c = other->items[2].c;
-        items[2].d = other->items[2].d;
-    }
-    if (other->flags & 8)
-    {
-        flags |= 8;
-        items[3].a = other->items[3].a;
-        items[3].b = other->items[3].b;
-        items[3].c = other->items[3].c;
-        items[3].d = other->items[3].d;
-    }
-    if (other->flags & 16)
-    {
-        flags |= 16;
-        items[4].a = other->items[4].a;
-        items[4].b = other->items[4].b;
-        items[4].c = other->items[4].c;
-        items[4].d = other->items[4].d;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00998C80_FUN_00998C80.cpp
 // FUNCTION: 0x00998C80
 void __fastcall FUN_00998C80(State *self)
@@ -308,44 +262,4 @@ void __fastcall FUN_00998C80(State *self)
         self->link->p->FUN_00990BB0(entry);
     }
     self->unkC8 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00998CF0_FUN_00998CF0.cpp
-// FUNCTION: 0x00998CF0
-void Vec4Short::Set(const Vec4Short *src, unsigned short v)
-{
-    float fy = src->y;
-    float fz = src->z;
-    float fw = src->w;
-    x = src->x;
-    s = v;
-    y = fy;
-    z = fz;
-    w = fw;
-}
-
-// From src/ThirdParty_Scaleform/0x0099A040_FUN_0099A040.cpp
-// FUNCTION: 0x0099A040
-void ThisObject::FUN_0099A040(unsigned value)
-{
-    unsigned char shifted = flags;
-    shifted >>= 1;
-    unsigned result = shifted & 0xffffff01;
-    FUN_00999880(value, result);
-}
-
-// From src/ThirdParty_Scaleform/0x0099AD70_FUN_0099AD70.cpp
-// FUNCTION: 0x0099AD70
-GFxASCharacter *GASObjectInterface::ToASCharacter()
-{
-    switch (GetObjectType())
-    {
-    case Object_Sprite:
-    case Object_Button:
-    case Object_TextField:
-    case Object_Video:
-        return static_cast<GFxASCharacter *>(this);
-    default:
-        return 0;
-    }
 }

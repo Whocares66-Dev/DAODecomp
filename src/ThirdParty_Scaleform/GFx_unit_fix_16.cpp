@@ -81,68 +81,6 @@ class Holder
     void FUN_009DF1C0(const Pair_9DF1C0 &, unsigned);
 };
 
-// Inserts a key and value, relocating an occupied entry and repairing its
-// collision chain.
-// FUNCTION: 0x009DF1C0
-void Holder::FUN_009DF1C0(const Pair_9DF1C0 &pair, unsigned hash)
-{
-    if (!table)
-    {
-        FUN_009DD3C0(8);
-    }
-    else if (table->count * 5 > table->mask * 4 + 4)
-    {
-        FUN_009DD3C0(table->mask * 2 + 2);
-    }
-
-    hash &= table->mask;
-    ++table->count;
-    Table_9DF1C0 *const t = table;
-    Entry_9DF1C0 *entry = &t->entries[hash];
-    if (entry->next == -2)
-    {
-        Value_9DF1C0 incoming(pair);
-        entry->next = -1;
-        _WriteBarrier();
-        entry->value = incoming;
-        return;
-    }
-
-    unsigned freeIndex = hash;
-    do
-    {
-        freeIndex = (freeIndex + 1) & t->mask;
-    } while (t->entries[freeIndex].next != -2);
-
-    Entry_9DF1C0 *freeEntry = &t->entries[freeIndex];
-    unsigned home = Hash_9DF1C0(entry->value.key) & t->mask;
-    if (home == hash)
-    {
-        if (freeEntry)
-        {
-            freeEntry->Entry_9DF1C0::Entry_9DF1C0(*entry);
-        }
-        entry->value = pair;
-        entry->next = freeIndex;
-    }
-    else
-    {
-        unsigned oldHome = Hash_9DF1C0(entry->value.key) & t->mask;
-        Entry_9DF1C0 *prev = &t->entries[oldHome];
-        while (prev->next != hash)
-        {
-            prev = &t->entries[prev->next];
-        }
-        if (freeEntry)
-        {
-            freeEntry->Entry_9DF1C0::Entry_9DF1C0(*entry);
-        }
-        prev->next = freeIndex;
-        entry->value = pair;
-        entry->next = -1;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009DFED0_FUN_009DFED0.cpp
 namespace GMemory
 {

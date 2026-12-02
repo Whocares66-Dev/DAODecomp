@@ -79,3 +79,9 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
     }
     fn.Result->SetAsObject(format);
 }
+
+// FUNCTION: 0x009A3F70
+GASObject *GASTextFormatCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFormatObject(penv);
+}

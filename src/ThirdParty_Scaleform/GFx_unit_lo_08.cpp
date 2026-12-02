@@ -444,15 +444,6 @@ void GFxMovieRoot::FUN_0095B200()
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxConstShapeNoStyles.h"
 
-// Initializes morph shape state and allocates its two endpoint shapes.
-// From src/ThirdParty_Scaleform/0x0095DB60_FUN_0095DB60.cpp
-// FUNCTION: 0x0095DB60
-GFxMorphCharacterDef::GFxMorphCharacterDef() : LastRatio(-1.0f), pMesh(0)
-{
-    pShape1 = new GFxConstShapeNoStyles();
-    pShape2 = new GFxConstShapeNoStyles();
-}
-
 #include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxAction.h"
 

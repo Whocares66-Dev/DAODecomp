@@ -79,47 +79,4 @@ int FUN_009B2E20(double value, int param1, int param2);
 // FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
 template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
 
-// From src/ThirdParty_Scaleform/0x009B2FF0_FUN_009B2FF0.cpp
-// FUNCTION: 0x009B2FF0
-void ScaleformObject::FUN_009B2FF0(int param1, int param2)
-{
-    FUN_009B2E20(unk30, param1, param2);
-}
-
 extern GFxRandom::Generator DAT_00C3FBE4;
-
-// From src/ThirdParty_Scaleform/0x009B3AB0_FUN_009B3AB0.cpp
-// FUNCTION: 0x009B3AB0
-UInt32 GFxRandom::Generator::NextRandom()
-{
-    I = (I + 1) & 7;
-    unsigned long long value = (unsigned long long)Q[I] * 0x2ab5245eULL + C;
-    unsigned int sum = (unsigned int)(value >> 32) + (unsigned int)value;
-    unsigned int high = (unsigned int)(value >> 32);
-    C = high;
-    if (sum < high)
-    {
-        ++sum;
-        ++C;
-    }
-    unsigned int result = -2 - sum;
-    Q[I] = result;
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x009B3B00_FUN_009B3B00.cpp
-// FUNCTION: 0x009B3B00
-UInt32 GSTDCALL GFxRandom::NextRandom()
-{
-    return DAT_00C3FBE4.NextRandom();
-}
-
-// From src/ThirdParty_Scaleform/0x009B3B40_FUN_009B3B40.cpp
-// FUNCTION: 0x009B3B40
-void __fastcall FUN_009B3B40(void *object)
-{
-    *(int *)((char *)object + 0x640) = 0;
-    *(int *)((char *)object + 0x644) = 0;
-    *(int *)((char *)object + 0x648) = 0;
-    memset(object, 0, 0x640);
-}

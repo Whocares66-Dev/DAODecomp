@@ -145,57 +145,6 @@ int FUN_00985740(const char *, const char *, int);
 // Applies none or underline styling to each object according to the supplied
 // entry.
 
-// From src/ThirdParty_Scaleform/0x009A8280_FUN_009A8280.cpp
-// FUNCTION: 0x009A8280
-void GASObject::FUN_009A8280(Argument *arg, unsigned count, Interface *iface)
-{
-    if (!(unk38 || iface))
-    {
-        ArrayData *p = (ArrayData *)GMemory::Alloc(12);
-        if (p)
-        {
-            p->entries = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->FUN_00924580(count);
-        }
-        else
-            p = 0;
-        unk38 = p;
-        return;
-    }
-    Value v;
-    v.type = 0;
-    Argument *a = arg;
-    char *name = a->unk0 + 0x11c;
-    if (((Interface *)((char *)iface + 0x10))->f34(a, name, &v))
-    {
-        RefThing *obj = v.FUN_00983120(0);
-        if (obj)
-            obj->unk8->addref(obj);
-        ArrayEntry *entry = &unk38->entries[count];
-        entry->Assign(obj);
-        if (obj)
-            obj->unk8->release(obj, 0);
-    }
-    if (v.type >= 5)
-        v.FUN_00983360();
-}
-
-// From src/ThirdParty_Scaleform/0x009A8440_FUN_009A8440.cpp
-// FUNCTION: 0x009A8440
-GASRectangleObject *GASRectangleCtorFunction::vfunction13(int arg)
-{
-    GASRectangleObject *p = (GASRectangleObject *)GMemory::Alloc(0x30);
-    if (p)
-    {
-        *(unsigned int *)((char *)p + 4) = 0x56471e89;
-        *(unsigned int *)((char *)p + 8) = 0x9fe1234a;
-        return new (p) GASRectangleObject(arg);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009A8AC0_FUN_009A8AC0.cpp
 // FUNCTION: 0x009A8AC0
 Token *__fastcall FUN_009A8AC0(State *s, void *, Token *__restrict out)

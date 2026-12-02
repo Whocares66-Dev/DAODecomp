@@ -53,3 +53,11 @@ void GASMovieClipObject::ForceShutdown()
         }
     }
 }
+
+// FUNCTION: 0x0096C8E0
+GASMovieClipObject::GASMovieClipObject(GASGlobalContext *gCtxtArg, GFxSprite *spriteArg) : pSprite(spriteArg)
+{
+    commonInit();
+    GASStringContext *scVar = spriteArg->GetASEnvironment()->GetSC();
+    Set__proto__(scVar, gCtxtArg->GetPrototype(GASBuiltin_MovieClip));
+}

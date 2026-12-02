@@ -80,3 +80,4 @@ void GCompoundShape::flattenQuadraticCurve(GCoordType x1, GCoordType y1, GCoordT
     Vertices.push_back(GPointType(x3, y3));
     ++CurrPath->NumVertices;
 }
+// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock

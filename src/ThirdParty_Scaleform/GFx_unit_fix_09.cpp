@@ -30,20 +30,6 @@ struct Holder
     void FUN_009A0890(unsigned *value);
 };
 
-// Clears or sets the holder's 0x40 flag based on the supplied value.
-// FUNCTION: 0x009A0890
-void Holder::FUN_009A0890(unsigned *value)
-{
-    if (value != 0 && *value > 0)
-    {
-        FUN_009A06C0(value);
-        flags |= 0x40;
-        return;
-    }
-    ((GFxTextParagraphFormat *)this)->FreeTabStops();
-    flags &= 0xffbf;
-}
-
 // From src/ThirdParty_Scaleform/0x009A3F70_FUN_009A3F70.cpp
 struct GASTextFormatCtorFunction
 {
@@ -59,19 +45,6 @@ struct GASTextFormatObject
     int unk10;
     GASTextFormatObject(int arg) throw();
 };
-
-// FUNCTION: 0x009A3F70
-void *GASTextFormatCtorFunction::vfunction13(int arg)
-{
-    GASTextFormatObject *p = (GASTextFormatObject *)GMemory::Alloc(0x88);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASTextFormatObject(arg);
-    }
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x009A5DC0_FUN_009A5DC0.cpp
 struct Obj;
@@ -162,59 +135,6 @@ struct Pair
 __forceinline GASBitmapDataProto *BuildProto(GASBitmapDataProto *p, int *ctx, int parent, int result)
 {
     return new (p) GASBitmapDataProto(ctx, parent, result);
-}
-// Creates and registers the bitmap data constructor and prototype.
-// FUNCTION: 0x009A5DC0
-Unknown980BD0 *FUN_009A5DC0(Unknown980BD0 *result, Context *context)
-{
-    int key;
-    Ptr p;
-    union {
-        Value_9A5DC0 v;
-        struct
-        {
-            Ctx ctx;
-            Pair pair;
-        } data;
-    } u;
-    *(void *volatile *)&u.data.ctx.p = context;
-    u.data.ctx.type = 8;
-    GASBitmapDataCtorFunction *ctor = (GASBitmapDataCtorFunction *)GMemory::Alloc(0x34);
-    if (ctor)
-    {
-        ctor->pad[1] = 0x56471e89;
-        ctor->pad[2] = 0x9fe1234a;
-        ctor = new (ctor) GASBitmapDataCtorFunction(&u.data.ctx);
-    }
-    else
-        ctor = 0;
-    result->FUN_00980BD0((int)ctor, 0);
-    GASBitmapDataProto *proto = (GASBitmapDataProto *)GMemory::Alloc(0x50);
-    proto = proto ? (proto->pad[1] = 0x56471e89, proto->pad[2] = 0x9fe1234a,
-                     BuildProto(proto, (int *)&u.data.ctx, (int)context->FUN_00939640(AutoPtr(), 1)->p, (int)result))
-                  : 0;
-    if (proto)
-        ((Obj *)proto)->ops->add((Obj *)proto);
-    p.p = (Obj *)proto;
-    key = 0x1e;
-    u.data.pair.key = &key;
-    u.data.pair.value = &p;
-    context->table.FUN_00928250(&u.data.pair);
-    if (p.p)
-        p.p->ops->release(p.p, 0);
-    char flag = 0;
-    ValueStorage temp;
-    typedef void(__thiscall * Call)(void *, Value_9A5DC0 *, int *, void *, char *);
-    Context *saved = context;
-    void *vt = saved->manager->vtable;
-call_again:
-    ((Call) * (void **)((char *)vt + 0x30))(&saved->manager->vtable, &u.v, &saved->unk88,
-                                            ::new (&temp) GASValue((int *)result), &flag);
-    if (((Value_9A5DC0 *)&temp)->type >= 5)
-        ((Value_9A5DC0 *)&temp)->FUN_00983360();
-    if (proto)
-        ((Obj *)proto)->ops->release((Obj *)proto, 0);
-    return result;
 }
 
 // From src/ThirdParty_Scaleform/0x009ABDD0_FUN_009ABDD0.cpp
@@ -331,19 +251,6 @@ struct GASStyleSheetCtorFunction
     GASStyleSheetObject *vfunction13(int value);
 };
 
-// FUNCTION: 0x009AE560
-GASStyleSheetObject *GASStyleSheetCtorFunction::vfunction13(int value)
-{
-    GASStyleSheetObject *p = (GASStyleSheetObject *)GMemory::Alloc(0x34);
-    if (p)
-    {
-        p->unk4 = 0x56471e89;
-        p->unk8 = 0x9fe1234a;
-        return new (p) GASStyleSheetObject(value);
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009AE590_FUN_009AE590.cpp
 struct Object_9AE590;
 struct Ops_9AE590
@@ -422,44 +329,6 @@ struct Dispatch_9AE590
     char pad[0x30];
     void(__thiscall *call)(void *, int *, int *, void *, bool *);
 };
-// Creates and registers the StyleSheet constructor and prototype.
-// FUNCTION: 0x009AE590
-Unknown980BD0 *__cdecl FUN_009AE590(Unknown980BD0 *out, Context_9AE590 *context)
-{
-    unsigned used = 0;
-    struct Init
-    {
-        int context;
-        unsigned char type;
-    } init;
-    init.context = (int)context;
-    init.type = 8;
-    GASStyleSheetCtorFunction *ctor = new GASStyleSheetCtorFunction((int)&init);
-    out->FUN_00980BD0((int)ctor, 0);
-    GASStyleSheetProto *proto = new GASStyleSheetProto((int *)&init, (int)context->Get(1), (int)out);
-    Object_9AE590 *obj = (Object_9AE590 *)proto;
-    if (obj)
-        obj->ops->add(obj);
-    Object_9AE590 *copy = obj;
-    int key = 0x21;
-    Args_9AE590 args = {&key, &copy};
-    ((void(__thiscall *)(void *, void *))FUN_00928250)(&context->unk270, &args);
-    if (copy)
-        copy->ops->release(copy, 0);
-    FnRef_9AE590 state;
-    state.FUN_00980E00((FnRef_9AE590 *)((char *)context->Get(10) + 0x3c), 0);
-    void *target = (char *)state.p + 0x10;
-    bool flag = false;
-    void(__thiscall * *slot)(void *, int *, int *, void *, bool *) = &(*(Dispatch_9AE590 *volatile *)target)->call;
-    ValueStorage_9AE590 tmp;
-    (*slot)(target, (int *)&init, &context->unk94, ::new (&tmp) GASValue((int *)out), &flag);
-    if (((Value_9AE590 *)&tmp)->type >= 5)
-        ((Value_9AE590 *)&tmp)->FUN_00983360();
-    FUN_00980BF0((State_9AE590 *)&state);
-    if (obj)
-        obj->ops->release(obj, 0);
-    return out;
-}
 
 // From src/ThirdParty_Scaleform/0x009B2C90_FUN_009B2C90.cpp
 #pragma pack(push, 4)
@@ -620,16 +489,6 @@ struct Owner
     }
     void FUN_009B5ED0();
 };
-// Copies each non-null item into a newly allocated object.
-// FUNCTION: 0x009B5ED0
-void Owner::FUN_009B5ED0()
-{
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        if (At(i))
-            At(i) = new GASValue(*At(i));
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x009B6230_FUN_009B6230.cpp
 class GASArrayObject : public GASObject

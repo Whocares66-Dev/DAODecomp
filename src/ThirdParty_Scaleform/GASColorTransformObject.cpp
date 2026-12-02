@@ -121,6 +121,21 @@ bool GASColorTransformObject::SetMember(GASEnvironment *env, const GASString &na
     return GASObject::SetMember(env, name, value, flags);
 }
 
+// FUNCTION: 0x009C8350 GFxObject_GetColorTransformProperties
+void GFxObject_GetColorTransformProperties(GASEnvironment *env, GASObject *object,
+                                           GASValue props[GFxColorTransform_NumProperties])
+{
+    GASStringContext *sc = env->GetSC();
+    object->GetConstMemberRaw(sc, "redMultiplier", &(props[GFxColorTransform_RedMultiplier]));
+    object->GetConstMemberRaw(sc, "greenMultiplier", &(props[GFxColorTransform_GreenMultiplier]));
+    object->GetConstMemberRaw(sc, "blueMultiplier", &(props[GFxColorTransform_BlueMultiplier]));
+    object->GetConstMemberRaw(sc, "alphaMultiplier", &(props[GFxColorTransform_AlphaMultiplier]));
+    object->GetConstMemberRaw(sc, "redOffset", &(props[GFxColorTransform_RedOffset]));
+    object->GetConstMemberRaw(sc, "greenOffset", &(props[GFxColorTransform_GreenOffset]));
+    object->GetConstMemberRaw(sc, "blueOffset", &(props[GFxColorTransform_BlueOffset]));
+    object->GetConstMemberRaw(sc, "alphaOffset", &(props[GFxColorTransform_AlphaOffset]));
+}
+
 // FUNCTION: 0x009C89F0 GASColorTransformObject::GetObjectType
 #pragma inline_depth(0)
 GASObjectInterface::ObjectType EmitGASColorTransformObjectGetObjectType(const GASColorTransformObject *p)
@@ -128,3 +143,9 @@ GASObjectInterface::ObjectType EmitGASColorTransformObjectGetObjectType(const GA
     return p->GASColorTransformObject::GetObjectType();
 }
 #pragma inline_depth()
+
+// FUNCTION: 0x009C8A00 GASColorTransformObject::GASColorTransformObject
+GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
+{
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_ColorTransform));
+}
