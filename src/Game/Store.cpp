@@ -974,6 +974,7 @@ template <> void MessageFactoryRegistry::RegisterText<CloseStoreMessage>(const E
 
 extern const unsigned char DAT_00B59403;
 
+// NONMATCHING: 694 bytes differ; VC8 declaration-count tie in register allocation: constants -1 and 0 kept in ebp (exe) vs pushed as immediates / xor ebp,ebp (ours), 7 bytes larger
 // FUNCTION: 0x007ED830
 Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),

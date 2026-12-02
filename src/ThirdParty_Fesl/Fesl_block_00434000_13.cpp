@@ -1,5 +1,6 @@
 #include <string.h>
 #include "Fesl/FeslUnknown_0041F960.h"
+#include "Stub.h"
 #include "Fesl/Allocator.h"
 namespace Physics
 {
@@ -48,7 +49,7 @@ extern char DAT_00C1DA14[], DAT_00C1DA15[];
 void __fastcall FUN_004365F0(int *self, void *, Fesl::FeslUnknown_0041F960 *input, int unused)
 {
     self[5] = 0;
-    if (!input->GetStatus())
+    if (!((Stub *)input)->GetDword_0x20())
     {
         FeslContext context;
         context.FUN_00421A30(input);
@@ -114,7 +115,7 @@ void __fastcall FUN_004365F0(int *self, void *, Fesl::FeslUnknown_0041F960 *inpu
     else
     {
         int *ctx = (int *)self[1];
-        unsigned result = input->GetStatus();
+        unsigned result = ((Stub *)input)->GetDword_0x20();
         if (result == 0xa0 || result == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, result);
         ((void(__thiscall *)(int *, void (*)(), int, int, int))FUN_004380E0)(ctx[28] ? (int *)ctx[28] : ctx + 12,
