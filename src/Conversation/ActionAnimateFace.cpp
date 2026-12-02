@@ -116,25 +116,6 @@ LAB_007ceab1: {
 #undef field_0x58
 
 // From
-// src/Conversation/0x007D98D0_EC_Cutscene_Actor_ActionAnimateFace_ActionAnimateFace.cpp
-// FUNCTION: 0x007D98D0
-EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
-{
-    EC::Cutscene::FacialAnimationPlayer *p = actor->GetFacialAnimationPlayer();
-    if (p != 0)
-    {
-        p->StopAnimation(0, actor->player->playedThrough == false);
-        if (actor->player->skipped != false)
-        {
-            p->CancelFadeOut();
-        }
-    }
-    FacialAnimation::FacialAnimationManager *m = FacialAnimation::FacialAnimationManager::Get();
-    m->UnloadAnimSet(&wsA);
-    field_0x60 = 0;
-}
-
-// From
 // src/Conversation/0x007DD1B0_EC_Cutscene_Actor_ActionAnimateFace_ActionAnimateFace.cpp
 // FUNCTION: 0x007DD1B0
 EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gffStruct, EC::Cutscene::Actor *actor)
