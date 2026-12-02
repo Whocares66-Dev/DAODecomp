@@ -229,27 +229,6 @@ class FeslObject
     void FUN_00436290(int p);
 };
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-} // namespace Fesl
-struct Thing
-{
-    int pad0[3];
-    Thing *atC;
-    int pad1[(0x148 - 0x10) / 4];
-    Fesl::FeslDate date;
-    int tail[(0x340 - 0x154) / 4];
-    Thing();
-    void FUN_00436800(int);
-    void FUN_004314F0(const Thing &);
-    void FUN_004362D0();
-};
-
 struct FeslBuffer
 {
     int unk0;
@@ -571,15 +550,6 @@ void FeslObject::FUN_00436290(int p)
 {
     if (p != 0)
         sub.FUN_00440390(p);
-}
-
-// From src/ThirdParty_Fesl/0x00436800_FUN_00436800.cpp
-// FUNCTION: 0x00436800
-void Thing::FUN_00436800(int)
-{
-    Thing *target = *(Thing **)(*(int *)((char *)this + 4) + 0x7c);
-    target->atC->FUN_004314F0(Thing());
-    FUN_004362D0();
 }
 
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp

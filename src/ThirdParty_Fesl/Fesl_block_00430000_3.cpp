@@ -189,15 +189,6 @@ struct FeslReceiver
 };
 // Processes an incoming FESL transaction and its payload.
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    void __thiscall FeslDate_reset();
-};
-} // namespace Fesl
-
 struct NamedItem
 {
     char pad[0x84];
@@ -457,13 +448,6 @@ void FeslReceiver::FUN_00430D70(int *msg)
         ((FUN_00424FC0_Class *)((char *)this - 4))->FUN_00424B90(&data);
     }
     FUN_0041F960(&data);
-}
-
-// From src/ThirdParty_Fesl/0x004314E0_FUN_004314E0.cpp
-// FUNCTION: 0x004314E0
-void Fesl::FeslDate::FeslDate_reset()
-{
-    *(void **)((char *)this + 0x148) = (void *)0x00AE8840;
 }
 
 // From src/ThirdParty_Fesl/0x00431870_FUN_00431870.cpp

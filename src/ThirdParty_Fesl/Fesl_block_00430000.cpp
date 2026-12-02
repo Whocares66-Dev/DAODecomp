@@ -202,27 +202,6 @@ struct Buffer
 
 // Copies the first 0x400 bytes and then the trailing 0x40-byte region.
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int unk4, unk8, unkC;
-    FeslDate();
-};
-} // namespace Fesl
-struct Thing
-{
-    int pad0[0x148 / 4];
-    Fesl::FeslDate date;
-    Thing();
-};
-
-class FeslTextOwner
-{
-  public:
-    int pad[0x49];
-    void SetText(const char *s);
-};
 char *__cdecl strncpy(char *dst, const char *src, size_t count);
 
 struct Data
@@ -835,42 +814,6 @@ char *Buffer::Copy(const char *source)
 
     strncpy(destination, tail, 0x40);
     return data;
-}
-
-// From src/ThirdParty_Fesl/0x00431350_FUN_00431350.cpp
-// FUNCTION: 0x00431350
-Thing::Thing()
-{
-    Thing *p = this;
-    unsigned char *b = (unsigned char *)p;
-    b[0x33c] = 0;
-    b[0x33d] = 0;
-    b[0] = 0;
-    b[0x80] = 0;
-    b[0xa0] = 0;
-    b[0x120] = 0;
-    b[0x124] = 0;
-    b[0x128] = 0;
-    b[0x150] = 0;
-    b[0x183] = 0;
-    b[0x1b6] = 0;
-    b[0x236] = 0;
-    b[0x2b6] = 0;
-    b[0x2f6] = 0;
-    *(int *)(b + 0x338) = 1;
-}
-
-// From src/ThirdParty_Fesl/0x004316E0_FUN_004316E0.cpp
-// FUNCTION: 0x004316E0
-void FeslTextOwner::SetText(const char *s)
-{
-    char *dst = (char *)((int)this + 0x124);
-    if (s == 0)
-    {
-        *dst = '\0';
-        return;
-    }
-    strncpy(dst, s, 4);
 }
 
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
