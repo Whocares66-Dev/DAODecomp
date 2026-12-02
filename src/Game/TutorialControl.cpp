@@ -407,7 +407,6 @@ SmartData::SmartObject *TutorialControl::Clone()
     return (SmartData::SmartObject *)(new TutorialControl(*this));
 }
 
-// FUNCTION: 0x007CD350
 void TutorialControl::ClearPendingFlag()
 {
     b84 = 0;

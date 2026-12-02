@@ -721,7 +721,6 @@ VisualEffectCache::VisualEffectEntry::VisualEffectEntry()
     cessationSoundPitch = 0.0f;
 }
 
-// FUNCTION: 0x007E9840
 void VisualEffectParams::ReleaseTint()
 {
     if (tint)
