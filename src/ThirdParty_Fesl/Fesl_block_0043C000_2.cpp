@@ -166,13 +166,6 @@ struct Fesl43C2OnlineFeatures
 
 #pragma intrinsic(_ReadWriteBarrier)
 extern int DAT_00AE5758, DAT_00AE56F8;
-namespace Fesl
-{
-struct FeslDate
-{
-    void FeslDate_Constructor_or_Destructor(void *, void *);
-};
-} // namespace Fesl
 void __stdcall FUN_0041CEC0(void *, int);
 struct Elem88
 {
@@ -189,6 +182,7 @@ template <class T> struct Vec
     T *end;
     int alloc;
     void FUN_00438ED0(T *, T *);
+    void FUN_0043B2C0(T *, T *);
 };
 struct FeslTail10
 {
@@ -200,7 +194,7 @@ struct FeslTail10
 };
 __forceinline void clear88(Vec<Elem88> *v)
 {
-    ((Fesl::FeslDate *)v)->FeslDate_Constructor_or_Destructor(v->first, v->last);
+    v->FUN_0043B2C0(v->first, v->last);
     if (v->first)
         ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&v->alloc, v->first, (v->end - v->first) * 0x88);
 }
