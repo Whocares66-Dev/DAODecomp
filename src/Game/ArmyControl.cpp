@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x006FC3C0..0x006FE200 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x006FC3C0..0x006FE200 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ArmyControl.h"
 #include <string.h>
 #include <vector>
