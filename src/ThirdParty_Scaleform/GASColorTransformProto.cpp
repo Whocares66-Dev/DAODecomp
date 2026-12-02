@@ -91,3 +91,30 @@ template bool GASPrototype<GASColorTransformObject, GASEnvironment>::SetConstruc
 
 // FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009C8A60 GASPrototype<GASColorTransformObject,GASEnvironment>::GASPrototype
+template GASPrototype<GASColorTransformObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                             const GASFunctionRef &);
+
+// FUNCTION: 0x009C8FF0
+GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject *prototype,
+                                               const GASFunctionRef &constructor)
+    : GASPrototype<GASColorTransformObject>(psc, prototype, constructor)
+{
+    for (int i = 0; FunctionTable[i].Name; ++i)
+    {
+        GASColorTransformObject::SetMemberRaw(
+            psc, psc->CreateConstString(FunctionTable[i].Name),
+            GASFunctionRef(*new GASCFunctionObject(psc, prototype, FunctionTable[i].Function)),
+            GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly);
+    }
+    SetMemberRaw(psc, psc->CreateConstString("redMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("greenMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("blueMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("alphaMultiplier"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("redOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("greenOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("blueOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("alphaOffset"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("rgb"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+}
