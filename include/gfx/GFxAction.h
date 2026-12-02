@@ -811,7 +811,7 @@ bool GAS_Invoke(const char *pmethodName, GASValue *presult, GASObjectInterface *
 inline bool GAS_Invoke0(const GASValue &methodArg, GASValue *resultArg, GASObjectInterface *thisArg,
                         GASEnvironment *envArg)
 {
-    return GAS_Invoke(methodArg, resultArg, thisArg, envArg, 0, envArg->GetTopIndex() + 1);
+    return GAS_Invoke(methodArg, resultArg, thisArg, envArg, 0, envArg->GetTopIndex() + 1, 0);
 }
 
 #ifdef GFC_OS_WIN32

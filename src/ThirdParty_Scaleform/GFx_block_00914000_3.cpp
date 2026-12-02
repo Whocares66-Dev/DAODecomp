@@ -205,11 +205,3 @@ GFxMovieRoot *GFxMovieDefImpl::CreateInstance(bool advance)
     sprite->refs->Release(sprite, 0);
     return root;
 }
-
-// From src/ThirdParty_Scaleform/0x00917E00_FUN_00917E00.cpp
-// FUNCTION: 0x00917E00
-int Unnamed_00917E00::FUN_00917E00(const Unnamed_00917E00 &other)
-{
-    return unk10 == other.unk10 && unk14 == other.unk14 && unk18 == other.unk18 && unk1C == other.unk1C &&
-           unk20 == other.unk20 && unk24 == other.unk24 && unk28 == other.unk28 && unk2C == other.unk2C;
-}

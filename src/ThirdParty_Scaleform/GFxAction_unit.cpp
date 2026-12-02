@@ -5681,3 +5681,5 @@ template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunct
 // FUNCTION: 0x0093BC80 GASGlobalContext::AddBuiltinClassRegistry<GASBitmapDataCtorFunction>
 
 // FUNCTION: 0x00931810 GASObjectInterface::Get_constructor
+
+// FUNCTION: 0x009351F0 GAS_Invoke0

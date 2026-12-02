@@ -173,15 +173,6 @@ struct FUN_00936CD0_Class
 };
 // Removes entries from the current stack.
 
-// From src/ThirdParty_Scaleform/0x009351F0_FUN_009351F0.cpp
-// FUNCTION: 0x009351F0
-void FUN_009351F0(void *a, void *b, void *c, int *p)
-{
-    unsigned count = ((p[2] - p[3]) >> 4) + (p[7] << 5) - 32;
-    _ReadWriteBarrier();
-    FUN_00934040((GASValue *)a, (GASValue *)b, c, p, 0, count + 1, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009364A0_FUN_009364A0.cpp
 // FUNCTION: 0x009364A0
 void HashTable::FUN_009364A0(const unsigned *key)
