@@ -3,9 +3,11 @@
 #include "Animation/ModelAnimationTree.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Gff4/TemplateView.h"     // verified class header (tools/adopt.py)
-#include "Gff4/ListReader.h"       // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h"     // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
+#include "Gff4/ListReader.h"   // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
 #include "Animation/WeightTween.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -44,13 +46,13 @@ __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *value
     Gff4::ListReader *out = (Gff4::ListReader *)field;
     if (valueRef != 0)
     {
-        int idx = *(int *)(dataPtr + *(int *)((char *)valueRef + 8));
+        int idx = *(int *)(dataPtr + ((Gff4::Field *)valueRef)->unk08);
         if (idx != -1)
         {
-            unsigned int count = *(unsigned short *)((char *)valueRef + 4);
+            unsigned int count = (unsigned short)((Gff4::Field *)valueRef)->typeWord;
             unsigned int *img = (unsigned int *)image;
             unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + *(int *)((char *)img + 0x18);
+            out->listAddress = (unsigned int)img + idx + ((Gff4::ImageHeader *)img)->dataBase;
             out->elementType = count;
             out->imageAddress = (unsigned int)img;
             out->imageSize = size;
