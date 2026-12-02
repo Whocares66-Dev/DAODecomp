@@ -754,7 +754,7 @@ bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *this
         if (!V.pProperty->GetterMethod.IsNull())
         {
             GASValue resultVar;
-            V.pProperty->GetterMethod(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
+            V.pProperty->GetterMethod.Invoke(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
             *valueArg = resultVar;
             return true;
         }
