@@ -2,6 +2,7 @@
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00421F70.h"
+#include "Fesl/FeslUnknown_00421FB0.h"
 #include "Fesl/FeslUnknown_004221B0.h"
 #include "Fesl/FeslUnknown_00422280.h"
 #include "Fesl/FeslUnknown_0041DD20.h"
@@ -375,6 +376,12 @@ Fesl::FeslUnknown_00421F70::FeslUnknown_00421F70()
 {
     name[0] = 0;
     count = 0;
+}
+
+// FUNCTION: 0x00421FB0
+Fesl::FeslUnknown_00421FB0::FeslUnknown_00421FB0()
+{
+    group[0] = 0;
 }
 
 // FUNCTION: 0x004221B0

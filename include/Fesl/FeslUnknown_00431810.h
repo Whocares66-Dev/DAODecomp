@@ -43,14 +43,17 @@ class FeslUnknown_00431810
     virtual void vf25();
     virtual void vf26();
     virtual void vf27();
-    virtual void vf28();
-    virtual void vf29();
+    virtual FeslDateTime *GetServerTime(); // 0x00431880: now plus serverTimeOffset, into serverTime
+    // 0x004318B0: like GetServerTime but through _gmtime64/_mktime64 (local
+    // zone, plus an hour under DST), into localServerTime.
+    virtual FeslDateTime *GetLocalServerTime();
     virtual void vf30();
     virtual void vf31();
     virtual ~FeslUnknown_00431810();
     virtual void vf33() = 0;
-    virtual void vf34();
-    virtual void vf35();
+    // 0x004319A0: serverTimeOffset = the given UTC time - now.
+    virtual void SetServerTimeFields(int month, int day, int year, int hour, int minute, int second);
+    virtual void SetServerTime(FeslDateTime *time); // 0x00431950: serverTimeOffset = time - now
     virtual int vf36() = 0;
     virtual void vf37() = 0;
     virtual void vf38();
@@ -67,9 +70,9 @@ class FeslUnknown_00431810
     FeslUnknown_00431AA0 *dispatcher;
     FeslUnknown_00433210 listeners;
     FeslUnknown_00433210 stateListeners;
-    FeslDateTime startDate;
-    FeslDateTime endDate;
-    __int64 unkA0;
+    FeslDateTime serverTime;      // +0x88
+    FeslDateTime localServerTime; // +0x94
+    __int64 serverTimeOffset;     // +0xA0: seconds from the local clock to the server's
 };
 
 #pragma pack(pop)

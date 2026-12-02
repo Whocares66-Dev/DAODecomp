@@ -1,21 +1,10 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include <time.h>
 #include <string.h>
 __int64 FUN_00420D40();
-struct FeslValue
-{
-    int pad[6];
-    void FUN_0041DB20(unsigned __int64);
-};
-struct FeslObject
-{
-    int pad0[0x22];
-    FeslValue result;
-    unsigned __int64 value;
-    FeslValue *FUN_00431880();
-};
-
 struct FeslTarget
 {
     virtual void v0();
@@ -237,14 +226,43 @@ void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
     CopyText(language, text, sizeof(language));
 }
 
-// From src/ThirdParty_Fesl/0x00431880_FUN_00431880.cpp
-// Updates the stored value using the current time and returns it.
 // FUNCTION: 0x00431880
-FeslValue *FeslObject::FUN_00431880()
+Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetServerTime()
 {
-    unsigned __int64 time = FUN_00420D40();
-    result.FUN_0041DB20(value + time);
-    return &result;
+    __int64 now = FUN_00420D40();
+    serverTime.FUN_0041DB20(serverTimeOffset + now);
+    return &serverTime;
+}
+
+// FUNCTION: 0x004318B0
+Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetLocalServerTime()
+{
+    __time64_t now = _time64(0);
+    tm utc = *_gmtime64(&now);
+    __time64_t local = _mktime64(&utc);
+    int offset = (int)_difftime64(local, now);
+    __int64 result = serverTimeOffset - offset + now;
+    if (utc.tm_isdst)
+        result += 3600;
+    localServerTime.FUN_0041DB20(result);
+    return &localServerTime;
+}
+
+// FUNCTION: 0x00431950
+void Fesl::FeslUnknown_00431810::SetServerTime(FeslDateTime *time)
+{
+    FeslDateTime now;
+    now.FUN_0041DB20(FUN_00420D40());
+    serverTimeOffset = time->ToTime64() - now.ToTime64();
+}
+
+// FUNCTION: 0x004319A0
+void Fesl::FeslUnknown_00431810::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
+{
+    FeslDateTime date;
+    date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
+                      (unsigned char)second);
+    serverTimeOffset = date.ToTime64() - FUN_00420D40();
 }
 
 // From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp

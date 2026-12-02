@@ -152,46 +152,7 @@ extern Other *DAT_00C1DA20;
 
 // Initializes fields and copies optional strings and date.
 
-class FeslClock
-{
-  public:
-    int FUN_0041DB20(__time64_t);
-};
 // Computes an adjusted clock value from the current UTC and local time.
-
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int pad[3];
-    FeslDateTime();
-    __int64 ToTime64();
-    void FUN_0041DB20(__int64);
-};
-struct FeslOwner
-{
-    int pad[40];
-    __int64 unkA0;
-    void FUN_00431950(FeslDateTime *);
-};
-} // namespace Fesl
-__int64 FUN_00420D40();
-// Computes the difference between the supplied date and the current time.
-
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    __int64 ToTime64();
-    void FUN_0041D9F0(int, int, int, int, int, int);
-};
-
-struct Owner
-{
-    int pad[0x28];
-    __int64 unkA0;
-    void FUN_004319A0(int, int, int, int, int, int);
-};
 
 struct FeslService
 {
@@ -503,41 +464,6 @@ void *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
                0x84;
     }
     return 0;
-}
-
-// From src/ThirdParty_Fesl/0x004318B0_FUN_004318B0.cpp
-// FUNCTION: 0x004318B0
-FeslClock *__fastcall FUN_004318B0(char *self)
-{
-    __time64_t now = _time64(0);
-    tm utc = *_gmtime64(&now);
-    __time64_t local = _mktime64(&utc);
-    int offset = (int)_difftime64(local, now);
-    __int64 result = *(__int64 *)(self + 0xa0) - offset + now;
-    if (utc.tm_isdst)
-        result += 3600;
-    FeslClock *clock = (FeslClock *)(self + 0x94);
-    clock->FUN_0041DB20(result);
-    return clock;
-}
-
-// From src/ThirdParty_Fesl/0x00431950_FUN_00431950.cpp
-// FUNCTION: 0x00431950
-void Fesl::FeslOwner::FUN_00431950(FeslDateTime *other)
-{
-    FeslDateTime local;
-    local.FUN_0041DB20(FUN_00420D40());
-    unkA0 = other->ToTime64() - local.ToTime64();
-}
-
-// From src/ThirdParty_Fesl/0x004319A0_FUN_004319A0.cpp
-// FUNCTION: 0x004319A0
-void Owner::FUN_004319A0(int a, int b, int c, int d, int e, int f)
-{
-    FeslDateTime date;
-    date.FUN_0041D9F0(a, b, c, d, e, f);
-    __int64 value = date.ToTime64() - FUN_00420D40();
-    unkA0 = value;
 }
 
 // From src/ThirdParty_Fesl/0x00431A10_FUN_00431A10.cpp
