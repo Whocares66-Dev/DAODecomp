@@ -47,11 +47,6 @@ template <> std::vector<int>::vector(unsigned int);
 template <> void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);
 template <> void std::vector<std::vector<EdgeRecord> >::resize(unsigned, std::vector<EdgeRecord>);
 
-// FUNCTION: 0x00A48870
-MapAbstractionBuilder::~MapAbstractionBuilder()
-{
-}
-
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int *record)
 {

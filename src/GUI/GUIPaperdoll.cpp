@@ -97,7 +97,7 @@ extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 namespace Graphics
 {
@@ -5309,7 +5309,7 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 inline Resources::~Resources()
 {
     Release();

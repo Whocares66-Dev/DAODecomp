@@ -38,7 +38,7 @@ class ExtensionResult
 };
 } // namespace GUI
 
-extern const unsigned DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 inline Resources::~Resources()
 {

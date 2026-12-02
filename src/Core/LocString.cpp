@@ -15,11 +15,6 @@ static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned cha
     return table->GetString(id, text, 0);
 }
 
-// FUNCTION: 0x00401C90
-LocString::~LocString()
-{
-}
-
 // From src/Core/0x004D1B80_LocString_Reset.cpp
 // FUNCTION: 0x004D1B80
 void LocString::Reset()

@@ -72,7 +72,7 @@ template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
 
 extern CVirtualMachine *g_pVirtualMachine;
 extern CClientExoApp *g_clientExoApp;
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 struct EngineStructure
 {

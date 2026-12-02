@@ -7,10 +7,7 @@ namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 }
-namespace Stub
-{
-int ReturnMaxInt();
-}
+#include "Stub.h"
 void _invalid_parameter_noinfo();
 typedef AnimModelLod::Entry Entry;
 #define first _Myfirst

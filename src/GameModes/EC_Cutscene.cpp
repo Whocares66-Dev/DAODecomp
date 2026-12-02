@@ -12,7 +12,7 @@
 #include "EC/Cutscene/Curve.h"
 #include "Math/Vector4f.h"
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 extern wchar_t DAT_00ADEF14[];
 

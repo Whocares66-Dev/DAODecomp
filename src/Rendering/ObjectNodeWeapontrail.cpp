@@ -1,23 +1,69 @@
+// The original translation unit of the object 0x005B0CB0..0x005B1E80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Graphics/IRenderableNode.h"
+#include "ECBase/ECString.h"
+#include "Graphics/Batch.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
+
+extern const wchar_t DAT_00adef14[];
+
+bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
+
 #include <new>
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
-
 #include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
-#include "Graphics/MaterialObjectInstance.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include <dao_x87.h>
+#include <xmmintrin.h>
+
+template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
+
+template <> std::wostream &std::wostream::operator<<(float);
+
+static __forceinline float Len2(Vector3 v)
+{
+    return v.y * v.y + v.x * v.x + v.z * v.z;
+}
+
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+{
+    out = a * b;
+}
+
+#include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 
 namespace GraphicsStructures
 {
+using namespace Graphics;
 
-// FUNCTION: 0x005B0C70
-void ObjectNodeWeapontrail::RenderPasses(void *context, void *pass, void *index)
+// FUNCTION: 0x005B0CB0
+bool ObjectNodeMesh::RemoveTextureParameter(unsigned int name)
 {
-    if (enabled || fading)
+    MaterialObjectInstance *instance = materialInstance;
+    if (instance != 0)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(1),
-                                       static_cast<Graphics::MaterialPass *>(pass),
-                                       reinterpret_cast<unsigned int>(index));
+        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
     }
+    return true;
 }
 
 // FUNCTION: 0x005B0CD0
@@ -59,187 +105,11 @@ void ObjectNodeWeapontrail::CollectResourceFootprint(void *visitor)
     }
 }
 
-// FUNCTION: 0x005B0E20
-ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
-{
-    ::operator delete(segments);
-    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyStream(static_cast<D3DDriver::D3DVertexStream *volatile &>(field1b4));
-    driver->DestroyStream(field1b8);
-}
-
-// FUNCTION: 0x005B1820
-void ObjectNodeWeapontrail::UpdateBonePalette()
-{
-    if (enabled == 0 && fading == 0)
-    {
-        return;
-    }
-    UpdateTrail();
-}
-
-// FUNCTION: 0x005B1840
-void ObjectNodeWeapontrail::Render(void *context)
-{
-    if (enabled || fading)
-    {
-        UpdateTrail();
-        materialInstance->Render(drawBatch, context, reinterpret_cast<void *>(1));
-    }
-}
-
 } // namespace GraphicsStructures
 
-namespace GraphicsStructures
-{
-// FUNCTION: 0x005B1A00
-void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBlueprint *blueprint)
-{
-    return new (mem) ObjectNodeWeapontrail(owner, blueprint);
-}
-} // namespace GraphicsStructures
-
-// FUNCTION: 0x005B1900
-GraphicsStructures::ObjectNodeWeapontrail::ObjectNodeWeapontrail(Object *owner, ObjectNodeBlueprint *blueprint)
-    : ObjectNode(owner, blueprint), previousRotation(0.0f, 0.0f, 0.0f, 1.0f)
-{
-    enabled = false;
-    resetPending = false;
-    fadeProgress = 0.0f;
-    fading = false;
-}
-
-#include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
-#include "GraphicsStructures/ObjectNodeWeapontrail.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Math/Vector3f.h"
-#include "Renderer/VertexStreamList.h"
-#include "GraphicsStructures/Object.h"
-
-namespace
-{
-struct TrailSegment
-{
-    Vector3f start;
-    Vector3f end;
-};
-
-struct TrailVertex
-{
-    D3DCOLOR color;
-    float u;
-    float v;
-};
-
-__forceinline void SetElement(GraphicsStructures::VertexElement &element, int stream, int type, int usage, int offset)
-{
-    element.stream = stream;
-    element.type = type;
-    element.usage = usage;
-    element.usageIndex = 0;
-    element.offset = offset;
-    element.method = D3DDECLMETHOD_DEFAULT;
-}
-
-// Builds the trail's vertex streams and draw batch and registers the node for
-// rendering. Kept as an inline helper: inside it `node` is a parameter, so the
-// compiler knows it cannot point at the local declaration array, which decides
-// the instruction order before the segment allocation.
-__forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapontrailBlueprint *blueprint,
-                                      GraphicsStructures::ObjectNodeWeapontrail *node,
-                                      GraphicsStructures::Object *owner, Graphics::GraphicsDriver *driver)
-{
-    using namespace GraphicsStructures;
-    VertexElement decl[4];
-    SetElement(decl[0], 0, D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 0);
-    SetElement(decl[1], 1, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 0);
-    SetElement(decl[2], 1, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, sizeof(D3DCOLOR));
-    decl[3].stream = -1;
-    const unsigned segments = static_cast<unsigned>(blueprint->unk134 * 120.0);
-
-    node->segmentCount = segments;
-    node->segments = new TrailSegment[segments];
-
-    node->field1b4 = static_cast<D3DDriver::D3DVertexStream *>(
-        driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false));
-
-    TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
-    for (int i = 0; i < node->segmentCount; ++i)
-    {
-        verts[i * 2].u = static_cast<float>(i) / (node->segmentCount - 1);
-        verts[i * 2].color = 0xffffffff;
-        verts[i * 2].v = 0.0f;
-        verts[i * 2 + 1].u = static_cast<float>(i) / (node->segmentCount - 1);
-        verts[i * 2 + 1].color = 0xffffffff;
-        verts[i * 2 + 1].v = 1.0f;
-    }
-    node->field1b8 = static_cast<D3DDriver::D3DVertexStream *>(
-        driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
-    ::operator delete(verts);
-
-    Renderer::VertexStreamEntry positions(node->field1b4, sizeof(Vector3f));
-    Renderer::VertexStreamEntry attributes;
-    attributes.stream = node->field1b8;
-    attributes.number = 1;
-    attributes.byteOffset = 0;
-    attributes.stride = sizeof(TrailVertex);
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-    streams.push_back(positions);
-    streams.push_back(attributes);
-
-    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, reinterpret_cast<int>(decl), 1);
-    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
-}
-} // namespace
-
-// FUNCTION: 0x005B1A60
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *driverArg)
-{
-    Graphics::GraphicsDriver *driver = reinterpret_cast<Graphics::GraphicsDriver *>(driverArg);
-    ObjectNodeWeapontrail *node =
-        static_cast<ObjectNodeWeapontrail *>(ObjectNodeWeapontrail_Construct(*cursor, owner, this));
-    *cursor += sizeof(ObjectNodeWeapontrail);
-    InitNode(owner, auxiliary, node, driver);
-
-    Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    delete node->materialInstance;
-    node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(&name2));
-    node->length = unk130;
-
-    unsigned count = children.InlineSize();
-    for (unsigned i = 0; i < count; ++i)
-    {
-        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driverArg);
-        if (child != 0)
-        {
-            node->AddChild(child);
-        }
-    }
-
-    BuildTrailGeometry(this, node, owner, driver);
-    return node;
-}
-
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "GraphicsStructures/ObjectNodeWeapontrail.h"
-#include "GraphicsStructures/Object.h"
-#include "Graphics/Batch.h"
-#include "Animation/AnimationManager.h"
-#include <math.h>
-#include <string.h>
-
-namespace Math
-{
-float __cdecl FastSqrt(float x);
-}
-
-// Same-TU visibility lets VC8 see that interpolation leaves the endpoints intact.
-inline __declspec(noinline) float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
+// From src/Core/0x005B0DB0_Vector3_Lerp.cpp
+// FUNCTION: 0x005B0DB0
+float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
 {
     __declspec(align(16)) float s1[4];
     __declspec(align(16)) float s2[4];
@@ -255,6 +125,36 @@ inline __declspec(noinline) float *__cdecl Vector3::Lerp(float *out, float *a, f
     return out;
 }
 
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005B0E20
+ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
+{
+    ::operator delete(segments);
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
+    driver->DestroyStream(static_cast<D3DDriver::D3DVertexStream *volatile &>(field1b4));
+    driver->DestroyStream(field1b8);
+}
+
+// FUNCTION: 0x005B0EE0
+float *ObjectNodeMesh::GetModelWorldMatrix()
+{
+    return reinterpret_cast<float *>(&objectWorldMatrix);
+}
+
+} // namespace GraphicsStructures
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "GraphicsStructures/Object.h"
+#include "Animation/AnimationManager.h"
+#include <string.h>
+
+namespace Math
+{
+float __cdecl FastSqrt(float x);
+
+}
+
 namespace
 {
 using Math::Vector4f;
@@ -266,15 +166,18 @@ __forceinline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, 
     offset.y = y * bend;
     offset.z = z * bend;
 }
+
 __forceinline __m128 AddPositions(const Vector4f *a, const Vector4f *b)
 {
     return _mm_add_ps(a->v, b->v);
 }
+
 __forceinline void ShiftTrailHistory(Vector4f *history, int steps, int retained)
 {
     if (retained > 0)
         memmove(history + steps * 2, history, retained * 2 * sizeof(Vector4f));
 }
+
 __forceinline void TransformPoint(Vector4f &out, Math::Matrix4x4f &matrix, float z)
 {
     Vector4f point(0.0f, 0.0f, z, 1.0f);
@@ -310,6 +213,7 @@ __forceinline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
     const float *p = Vector3::Lerp(&result.x, &a.x, &b.x, fraction);
     return _mm_load_ps(p);
 }
+
 } // namespace
 
 // FUNCTION: 0x005B0F60
@@ -461,4 +365,174 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
         driver->UnlockBuffer(field1b4);
         drawBatch->SetElementCount(segmentCount * 2);
     }
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005B1820
+void ObjectNodeWeapontrail::UpdateBonePalette()
+{
+    if (enabled == 0 && fading == 0)
+    {
+        return;
+    }
+    UpdateTrail();
+}
+
+// FUNCTION: 0x005B1840
+void ObjectNodeWeapontrail::Render(void *context)
+{
+    if (enabled || fading)
+    {
+        UpdateTrail();
+        materialInstance->Render(drawBatch, context, reinterpret_cast<void *>(1));
+    }
+}
+
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x005B18A0
+void GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetMemoryFootprint(int *size, int *shared)
+{
+    int a;
+    int b;
+    *size = 0;
+    *shared = 0;
+    *size = *size + 0x180;
+    int sizeWithFirstName = *size + name_138.size() * sizeof(wchar_t);
+    *size = sizeWithFirstName;
+    *size = sizeWithFirstName + name2.size() * sizeof(wchar_t);
+    ObjectNodeBlueprint::GetMemoryFootprint(&a, &b);
+    *size = *size + a;
+    *shared = *shared + b;
+}
+
+// FUNCTION: 0x005B1900
+GraphicsStructures::ObjectNodeWeapontrail::ObjectNodeWeapontrail(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), previousRotation(0.0f, 0.0f, 0.0f, 1.0f)
+{
+    enabled = false;
+    resetPending = false;
+    fadeProgress = 0.0f;
+    fading = false;
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005B1A00
+void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBlueprint *blueprint)
+{
+    return new (mem) ObjectNodeWeapontrail(owner, blueprint);
+}
+
+} // namespace GraphicsStructures
+
+#include "GraphicsStructures/VertexElement.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Renderer/VertexStreamList.h"
+
+namespace
+{
+struct TrailSegment
+{
+    Vector3f start;
+    Vector3f end;
+};
+
+struct TrailVertex
+{
+    D3DCOLOR color;
+    float u;
+    float v;
+};
+
+__forceinline void SetElement(GraphicsStructures::VertexElement &element, int stream, int type, int usage, int offset)
+{
+    element.stream = stream;
+    element.type = type;
+    element.usage = usage;
+    element.usageIndex = 0;
+    element.offset = offset;
+    element.method = D3DDECLMETHOD_DEFAULT;
+}
+
+// Builds the trail's vertex streams and draw batch and registers the node for
+// rendering. Kept as an inline helper: inside it `node` is a parameter, so the
+// compiler knows it cannot point at the local declaration array, which decides
+// the instruction order before the segment allocation.
+__forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapontrailBlueprint *blueprint,
+                                      GraphicsStructures::ObjectNodeWeapontrail *node,
+                                      GraphicsStructures::Object *owner, Graphics::GraphicsDriver *driver)
+{
+    using namespace GraphicsStructures;
+    VertexElement decl[4];
+    SetElement(decl[0], 0, D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 0);
+    SetElement(decl[1], 1, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 0);
+    SetElement(decl[2], 1, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, sizeof(D3DCOLOR));
+    decl[3].stream = -1;
+    const unsigned segments = static_cast<unsigned>(blueprint->unk134 * 120.0);
+
+    node->segmentCount = segments;
+    node->segments = new TrailSegment[segments];
+
+    node->field1b4 = static_cast<D3DDriver::D3DVertexStream *>(
+        driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false));
+
+    TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
+    for (int i = 0; i < node->segmentCount; ++i)
+    {
+        verts[i * 2].u = static_cast<float>(i) / (node->segmentCount - 1);
+        verts[i * 2].color = 0xffffffff;
+        verts[i * 2].v = 0.0f;
+        verts[i * 2 + 1].u = static_cast<float>(i) / (node->segmentCount - 1);
+        verts[i * 2 + 1].color = 0xffffffff;
+        verts[i * 2 + 1].v = 1.0f;
+    }
+    node->field1b8 = static_cast<D3DDriver::D3DVertexStream *>(
+        driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
+    ::operator delete(verts);
+
+    Renderer::VertexStreamEntry positions(node->field1b4, sizeof(Vector3f));
+    Renderer::VertexStreamEntry attributes;
+    attributes.stream = node->field1b8;
+    attributes.number = 1;
+    attributes.byteOffset = 0;
+    attributes.stride = sizeof(TrailVertex);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    streams.push_back(positions);
+    streams.push_back(attributes);
+
+    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, reinterpret_cast<int>(decl), 1);
+    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
+}
+
+} // namespace
+
+// FUNCTION: 0x005B1A60
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBlueprint::Instantiate(
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *driverArg)
+{
+    Graphics::GraphicsDriver *driver = reinterpret_cast<Graphics::GraphicsDriver *>(driverArg);
+    ObjectNodeWeapontrail *node =
+        static_cast<ObjectNodeWeapontrail *>(ObjectNodeWeapontrail_Construct(*cursor, owner, this));
+    *cursor += sizeof(ObjectNodeWeapontrail);
+    InitNode(owner, auxiliary, node, driver);
+
+    Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
+    delete node->materialInstance;
+    node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(&name2));
+    node->length = unk130;
+
+    unsigned count = children.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driverArg);
+        if (child != 0)
+        {
+            node->AddChild(child);
+        }
+    }
+
+    BuildTrailGeometry(this, node, owner, driver);
+    return node;
 }

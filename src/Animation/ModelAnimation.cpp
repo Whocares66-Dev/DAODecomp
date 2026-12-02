@@ -31,29 +31,6 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
     return p ? *p : 0;
 }
 
-// FUNCTION: 0x00815800
-void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)
-{
-    Gff4::GenericRef *ref = static_cast<Gff4::GenericRef *>(out);
-    if (arg != 0)
-    {
-        Gff4::StructReader *reader = (Gff4::StructReader *)this;
-        unsigned tmp;
-        unsigned typeWord = *(unsigned short *)reader->GetFieldTypeWord(&tmp, (Gff4::Field *)arg);
-        unsigned raw = reader->GetFieldRawDword((Gff4::Field *)arg);
-        ref->block = reinterpret_cast<Block *>(reader->image);
-        ref->unkC = typeWord;
-        ref->imageSize = reader->imageSize;
-        ref->a = raw;
-        return out;
-    }
-    ref->block = 0;
-    ref->imageSize = 0;
-    ref->unkC = 0xffffffff;
-    ref->a = 0xffffffff;
-    return out;
-}
-
 // FUNCTION: 0x008158E0
 void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
 {

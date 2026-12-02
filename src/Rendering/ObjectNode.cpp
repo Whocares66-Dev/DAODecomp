@@ -205,17 +205,6 @@ void GraphicsStructures::ObjectNode::ClearPhysicsActor()
     physicsActor = 0;
 }
 
-// FUNCTION: 0x00550090
-void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
-{
-    if (drawBatch != 0)
-    {
-        Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-        driver->DestroyBatch(drawBatch);
-        drawBatch = 0;
-    }
-}
-
 // FUNCTION: 0x0055D760
 void *GraphicsStructures::ObjectNode::GetName()
 {

@@ -84,11 +84,4 @@ int __cdecl GetExportValueId(ECBase::ECString *name)
     return name->EqualsNoCase(L"SplatColorMultiplier") ? 37 : -1;
 }
 
-// FUNCTION: 0x0055F340
-const Math::Vector4f *__cdecl GetZeroVector4()
-{
-    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero;
-}
-
 } // namespace GraphicsStructures

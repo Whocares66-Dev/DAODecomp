@@ -17,7 +17,7 @@ class ModelBase
 
 extern unsigned int __security_cookie;
 
-extern int g_graphicsThreadId;
+extern unsigned int g_graphicsThreadId;
 
 // From src/Rendering/0x00A67B00_ModelDeleteTask_Queue.cpp
 // FUNCTION: 0x00A67B00

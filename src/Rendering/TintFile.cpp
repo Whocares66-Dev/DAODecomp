@@ -19,7 +19,7 @@ void *__cdecl GetZeroVector4();
 }
 
 extern CRules *g_rules;
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00748860
 ECBase::ECString __cdecl TintFile::GetFileNameFromGdaRow(int row, int table)

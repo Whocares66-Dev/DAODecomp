@@ -143,7 +143,7 @@ extern ECBase::ECDynArray<CCCreature *> g_paperdollCreatures;
 
 extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 namespace Graphics
 {

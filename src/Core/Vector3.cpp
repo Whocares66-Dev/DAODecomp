@@ -309,24 +309,6 @@ Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
 extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
 
-// From src/Core/0x005B0DB0_Vector3_Lerp.cpp
-// FUNCTION: 0x005B0DB0
-float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
-{
-    __declspec(align(16)) float s1[4];
-    __declspec(align(16)) float s2[4];
-    s1[0] = b[0] * t;
-    s1[1] = b[1] * t;
-    s1[2] = b[2] * t;
-    float omt = 1.0f - t;
-    s2[0] = a[0] * omt;
-    s2[1] = a[1] * omt;
-    s2[2] = a[2] * omt;
-    __m128 r = _mm_add_ps(_mm_load_ps(s2), _mm_load_ps(s1));
-    _mm_store_ps(out, r);
-    return out;
-}
-
 // From src/Core/0x00679FB0_Vector3_Length2D.cpp
 // FUNCTION: 0x00679FB0
 float Vector3::Length2D(float *v)

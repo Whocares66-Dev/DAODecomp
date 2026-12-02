@@ -13,7 +13,10 @@
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
 
-class String;
+namespace ECBase
+{
+class ECString;
+}
 
 namespace ECResMan
 {
@@ -42,7 +45,7 @@ class ResourceSource
     virtual void *Find(void *name); // 0x004E6880
     virtual bool Empty(bool a, bool b) = 0;
     virtual bool Add(void *resource, unsigned int a) = 0;
-    virtual bool ListNames(NameList *names, String *type, unsigned char loaded,
+    virtual bool ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded,
                            unsigned int unread); // 0x004E6A90
     virtual bool Decrypt(void *bytes, unsigned int size);
     virtual void Close(); // 0x004E6740

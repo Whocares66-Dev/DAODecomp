@@ -15,7 +15,7 @@
 namespace Multithreading
 {
 void Yield();
-DWORD GetCurrentThreadId();
+unsigned int GetCurrentThreadId();
 } // namespace Multithreading
 struct ResName
 {
@@ -25,7 +25,7 @@ struct ResName
 extern int DAT_00AF0464;
 class CClientExoApp; // the real class: CClientExoApp.h, included where its
                      // members are used
-extern DWORD g_graphicsThreadId;
+extern unsigned int g_graphicsThreadId;
 extern CClientExoApp *g_clientExoApp;
 #include "AddInsManager.h"
 void FUN_004C35F0(void *, const wchar_t *, void *);

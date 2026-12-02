@@ -26,7 +26,7 @@ extern int DAT_00B58DE4;
 
 extern int DAT_00B58DE8;
 
-extern int DAT_00B58E08;
+extern unsigned int DAT_00B58E08;
 
 extern unsigned int DAT_00B58DF4;
 

@@ -1,7 +1,8 @@
+#include "ECBase/ECString.h"
 #include <string.h>
 #include "SmartData/Attribute.h"
 
-extern int g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 unsigned int __cdecl Crc32Wide(void *data, int length);
 

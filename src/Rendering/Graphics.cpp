@@ -1344,13 +1344,6 @@ void Graphics::SetFogOverride(const void *fog_or_null)
     g_fogOverrideZenith = ((const float *)fog_or_null)[6];
 }
 
-// From src/Rendering/0x00572610_Graphics_SetMaterialGlobalFlag.cpp
-// FUNCTION: 0x00572610
-void __stdcall Graphics::SetMaterialGlobalFlag(int flag)
-{
-    SetMaterialGlobalFlag(static_cast<unsigned>(flag));
-}
-
 // The element, or s_default past the end: out of line in the exe for this
 // element type, with Graphics' code.
 // FUNCTION: 0x004F8DC0

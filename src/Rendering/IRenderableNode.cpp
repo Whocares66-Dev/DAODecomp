@@ -204,23 +204,6 @@ int ObjectNodeMesh::GetRoomId()
     return GetAssignedRoomId();
 }
 
-// FUNCTION: 0x005B0CB0
-bool ObjectNodeMesh::RemoveTextureParameter(unsigned int name)
-{
-    MaterialObjectInstance *instance = materialInstance;
-    if (instance != 0)
-    {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
-    }
-    return true;
-}
-
-// FUNCTION: 0x005B0EE0
-float *ObjectNodeMesh::GetModelWorldMatrix()
-{
-    return reinterpret_cast<float *>(&objectWorldMatrix);
-}
-
 // FUNCTION: 0x005B2260
 bool ObjectNodeCloth::SetTextureParameter(void *name, void *texture)
 {

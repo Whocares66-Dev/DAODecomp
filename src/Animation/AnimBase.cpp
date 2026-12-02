@@ -84,7 +84,7 @@ static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const
 
 extern CRules *g_rules;
 
-extern const unsigned int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 static __forceinline const Vector3 &GetZeroVector()
 {

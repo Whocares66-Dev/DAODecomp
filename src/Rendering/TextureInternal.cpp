@@ -1,9 +1,12 @@
+// The original translation unit of the object 0x00554430..0x00554D70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Graphics/LockedRect.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
 #include "ECBase/ECString.h"
-
 #include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include <new>
 
@@ -12,11 +15,14 @@ int Graphics::TextureInternal::s_totalTextureBytes;
 namespace Graphics
 {
 void *GetSubmitDriver();
+
 }
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-__declspec(noinline) Graphics::LockedRect::LockedRect()
+// From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
+// FUNCTION: 0x00554430
+Graphics::LockedRect::LockedRect()
 {
     pitch = 0;
     bits = 0;

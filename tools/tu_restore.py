@@ -456,6 +456,10 @@ def plan_object(start, end, idx, obj=None):
 
 
 # ------------------------------------------------------------------------------------------------------ merging
+# objects whose merged includes bring windows.h in before a header that turns the min/max macros off
+NOMINMAX = {0x0054FEE0, 0x0055D280, 0x00840B00}
+
+
 def merge(plan, target, late=False):
     """(text of the merged file, {old file: its new text or None to delete}, problems). late: every file's preamble
     but the first goes right before that file's first function instead of at the top (an earlier function then
@@ -579,6 +583,59 @@ def merge(plan, target, late=False):
         items += [(sc, adapt(u, ff)) for sc, u, fold, ff in glue_units if keep(sc, u, fold, ff)]
         if text:
             items.append((scope, text))
+    _mc = {}
+
+    def cmask(t):
+        r = _mc.get(t)
+        if r is None:
+            r = _mc[t] = mask(t)
+        return r
+    # a function defined twice in the unit (an unannotated copy in some file's glue, and the annotated definition):
+    # the glue copy goes; the annotated definition is the one the exe has
+    def pkey(params):
+        out = []
+        for q in params.split(','):
+            q = ' '.join(q.split())
+            m2 = re.match(r'(.*?[\s\*&])(\w+)$', q)
+            out.append(m2.group(1).strip() if m2 and m2.group(1).strip() not in ('const', 'unsigned', 'struct') else q)
+        return ','.join(out)
+
+    def head_key(code):
+        code = ' '.join(cmask(code).split())
+        hd = code.split('{')[0]
+        hd = re.sub(r'\b(inline|__forceinline|static|__declspec\(noinline\)|extern)\b', '', hd)
+        mm = re.search(r'([~\w:<>]+)\s*\(([^)]*)\)\s*(const)?\s*(:|$)', hd.strip())
+        return ('::'.join(mm.group(1).split('::')[-2:]), pkey(mm.group(2)), bool(mm.group(3))) if mm else None
+    annotated = set()
+    for sc, u in items:
+        if '// FUNCTION:' in u:
+            k = head_key(re.sub(r'(?m)^\s*//.*$', '', u))
+            if k:
+                annotated.add(k)
+
+    def dup_copy(sc, u):
+        code = cmask(u)
+        if '// FUNCTION:' in u or '{' not in code or code.lstrip().startswith(('#', 'template', 'class', 'struct')):
+            return False
+        k = head_key(u)
+        return bool(k) and k in annotated
+    items = [(sc, u) for sc, u in items if not dup_copy(sc, u)]
+    # a file-local helper defined after an earlier-sorted function that calls it (its own file had it first): hoist
+    # it right before that first caller
+    for _ in range(12):
+        moved = False
+        for k in range(len(items)):
+            sc, u = items[k]
+            code = cmask(u).lstrip()
+            nm = defined_name(u) if code.startswith('static ') and '(' in code.split('{')[0] else None
+            if nm and not nm.startswith('~'):
+                pat = re.compile(r'(?<![\w:])%s\s*\(' % re.escape(nm))
+                j = next((j for j in range(k) if pat.search(cmask(items[j][1]))), None)
+                if j is not None:
+                    items.insert(j, items.pop(k))
+                    moved = True
+        if not moved:
+            break
     # emit with namespace transitions
     out, cur, prev_pp = ['// The original translation unit of the object %s..%s (tools/tu_map.py), functions in exe '
                          'order (tools/tu_restore.py).\n' % (plan['start'], plan['end'])], (), False
@@ -599,6 +656,8 @@ def merge(plan, target, late=False):
     out += ['}\n'] * len(cur)
     text = ''.join(out)
     text = re.sub(r'\n{3,}', '\n\n', text).lstrip('\n')
+    if int(plan['start'], 16) in NOMINMAX:  # PhysX NxMath.h: #error min or max is #defined (windows.h came first)
+        text = text.replace('\n', '\n#define NOMINMAX\n', 1)
     # what is left of the old files
     rest = {}
     for f in files:

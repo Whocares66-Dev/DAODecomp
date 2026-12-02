@@ -103,7 +103,7 @@ namespace Renderer
 void *CreateAffinityDirective(int a, void *b);
 }
 
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 #include "Resources.h"
 

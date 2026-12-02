@@ -15,7 +15,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const short DAT_00B58D3C;
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 static __forceinline const wchar_t *WideChars(const ECBase::ECString &text)
 {

@@ -10,7 +10,10 @@
 #include "ECResMan/RimMap.h"
 
 class Resource;
-class String;
+namespace ECBase
+{
+class ECString;
+}
 
 namespace ECResMan
 {
@@ -42,8 +45,6 @@ class ResMan
     Source *MakeSource(ResMan *owner, int key, int c, int d, int e);                                   // 0x004C5BA0
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
     Resource *FindResource(ECBase::ECString *name, int type, void *arg3,
-                           bool wait); // 0x004C5C80
-    Resource *FindResource(String *name, int type, void *arg3,
                            bool wait);                               // 0x004C5C80
     void *FindResource(void *name, void *type, int arg3, bool wait); // 0x004C5C80
     void *FindResource();

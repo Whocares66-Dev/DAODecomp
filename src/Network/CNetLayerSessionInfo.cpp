@@ -5,7 +5,7 @@
 #include "CNetLayerSessionInfo.h"
 #include "CNetLayerSessionListEntry.h"
 
-extern int DAT_00B58DF4;
+extern unsigned int DAT_00B58DF4;
 
 // From src/Network/0x00A32B50_CNetLayerSessionInfo_CNetLayerSessionInfo.cpp
 // FUNCTION: 0x00A32B50

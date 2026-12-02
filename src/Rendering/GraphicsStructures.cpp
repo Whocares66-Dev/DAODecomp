@@ -1374,7 +1374,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 extern ECBase::ECString DAT_00C31D8C;
 extern ECBase::ECString g_xmlExtension;
 extern ECBase::ECString g_emptyString;
-extern int DAT_00AF046C;
+extern unsigned int DAT_00AF046C;
 
 __forceinline Resources::~Resources()
 {
