@@ -7,6 +7,8 @@
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "GUI/GUIScene.h"
+#include "GUI/GUITactics.h"
+#include "GUI/GUICredits.h"
 #include "SaveGameMessage.h"
 #include "LoadExternalSaveMessage.h"
 #include "CProjectileManager.h"
@@ -513,7 +515,7 @@ void CClientExoApp::SendShutdownTelemetry()
             if (src != 0)
             {
                 ECBase::ECString a;
-                void *val = *(void **)((char *)src + 0xc0);
+                void *val = (void *)static_cast<GUI::GUITactics *>(src)->showCount;
                 ECBase::ECString::Format(&a, L"%d", val);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, &a, 0);
             }
@@ -2103,7 +2105,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
             GUI::GUIScene *r = guiSystem->Scene(0x3e);
             if (r != 0)
             {
-                *(ECBase::ECString *)((char *)r + 0xf8) = a;
+                static_cast<GUI::GUICredits *>(r)->credits = a;
             }
         }
         GameModePregameData *p = static_cast<GameModePregameData *>(::operator new(sizeof(GameModePregameData)));
