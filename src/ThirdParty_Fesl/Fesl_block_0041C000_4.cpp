@@ -1,96 +1,32 @@
-#include "Physics/IPhysicsTriggerReport.h"
-#include "Physics/ISimulatable.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdarg.h>
-#include <time.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_0041D1C0.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
+#include "ServiceHubImpl.h"
+#include <stdio.h>
 
-void operator delete(void *) throw();
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern const char DAT_00AE1B1C[];
-extern unsigned char DAT_00BF1DE8;
-
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
-{
-}
-
-extern "C" int __cdecl printf(const char *, ...);
-class FeslObject
-{
-  public:
-    void FUN_00436AA0(unsigned short);
-};
-class FeslUnknown
-{
-  public:
-    void FUN_00436E40(const char *);
-};
-typedef unsigned(__thiscall *V0)(void *);
-typedef unsigned(__thiscall *V1)(void *);
-typedef bool(__thiscall *Next)(void *, unsigned *, char *, unsigned);
-typedef void(__thiscall *Read)(void *, char *, char *, unsigned);
-// Copies key/value entries into the destination object.
-
-struct NetCrit;
-namespace DirtySDK
-{
-void NetCritEnter(NetCrit *);
-void NetCritLeave(NetCrit *);
-} // namespace DirtySDK
-struct FUN_0041DDF0_context
-{
-    int unk0;
-    void(__cdecl *unk4)(int, char *);
-    int unk8;
-    int unkC;
-    char *unk10;
-    unsigned unk14;
-    char unk18[1];
-    void FUN_0041DDF0(unsigned);
-};
-extern "C" int __cdecl vsprintf(char *, const char *, va_list);
-// Formats a message into a protected buffer and invokes its callback.
-
-char *__cdecl strncpy(char *dst, const char *src, unsigned int count);
-struct Buffer40
-{
-    char data[0x40];
-    Buffer40 *FUN_0041E130(const char *src);
-};
-
-struct FUN_0041E300
-{
-    int pad0[2];
-    int entries[16];
-    void Remove(int value);
-};
-
-// Searches the 16 slots at +8 and clears the first slot equal to value.
 
 // From src/ThirdParty_Fesl/0x0041CF20_FUN_0041CF20.cpp
+// Writes the entry count, then each key and value.
 // FUNCTION: 0x0041CF20
-int __fastcall FUN_0041CF20(void *self, void *, FeslObject *out)
+int Fesl::FeslUnknown_0041D1C0::vf04(void *output)
 {
-
-    out->FUN_00436AA0(((V0)(*(void ***)self)[4])(self));
+    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(output);
+    archive->FUN_00436AA0(GetCount());
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    Fesl::Allocator *allocator = DAT_00C1D9E0;
-    char *key = (char *)allocator->vf07_Allocate(((V1)(*(void ***)self)[6])(self), 2);
+    Allocator *allocator = DAT_00C1D9E0;
+    char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
-    char *value = (char *)allocator->vf07_Allocate(((V1)(*(void ***)self)[7])(self), 2);
-    unsigned it = ((V1)(*(void ***)self)[18])(self);
-    while (((Next)(*(void ***)self)[19])(self, &it, key, ((V1)(*(void ***)self)[6])(self)))
+    char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
+    unsigned char *it = reinterpret_cast<unsigned char *>(FUN_0041D2B0());
+    while (FUN_0041D2C0(&it, key, FUN_0041D1C0()))
     {
-        ((FeslUnknown *)out)->FUN_00436E40(key);
-        ((Read)(*(void ***)self)[8])(self, key, value, ((V1)(*(void ***)self)[7])(self));
-        ((FeslUnknown *)out)->FUN_00436E40(value);
+        archive->FUN_00436E40(key);
+        FUN_00425DA0(key, reinterpret_cast<unsigned char *>(value), vf1C());
+        archive->FUN_00436E40(value);
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -98,18 +34,19 @@ int __fastcall FUN_0041CF20(void *self, void *, FeslObject *out)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(value, 2);
-    return *(int *)(*(char **)((char *)out + 4) + 0x414);
+    return archive->stream->error;
 }
 
 // From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
+// Clears the slot holding listener, if any.
 // FUNCTION: 0x0041E300
-void FUN_0041E300::Remove(int value)
+void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
 {
     for (int i = 0; i < 16; ++i)
     {
-        if (entries[i] == value)
+        if (listeners[i] == listener)
         {
-            entries[i] = 0;
+            listeners[i] = 0;
             return;
         }
     }

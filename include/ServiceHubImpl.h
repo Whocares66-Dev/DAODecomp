@@ -26,6 +26,7 @@ class ServiceHubImpl
     void RemoveListener(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E300
     void FUN_0041E330();                                       // 0x0041E330
     void Idle();                                               // 0x0042D310
+    void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener);   // 0x0041E2D0, out-of-line AddListener
 
     // Registers listener in the first free slot (inlined by its callers, e.g. 0x004281D0).
     __forceinline void AddListener(Fesl::FeslUnknown_0041D440 *listener)

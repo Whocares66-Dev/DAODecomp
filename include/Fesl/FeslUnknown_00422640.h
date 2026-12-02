@@ -21,8 +21,8 @@ struct FeslUnknown_00422640
     ~FeslUnknown_00422640(); // 0x00426F60
 
     void Invoke(FeslUnknown_0041F960 *response); // 0x00422640
-    bool HasCallback() const;                    // 0x0041D460: callback.dispatch or its first storage word set
-    bool HasStatusCallback() const;              // 0x0041D480: the same test on statusCallback
+    int HasCallback() const;                     // 0x0041D460: callback.dispatch or its first storage word set
+    int HasStatusCallback() const;               // 0x0041D480: the same test on statusCallback
 
     __forceinline void Reset()
     {

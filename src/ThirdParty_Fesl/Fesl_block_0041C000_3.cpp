@@ -1,77 +1,29 @@
-#include "Physics/IPhysicsTriggerReport.h"
-#include "Physics/ISimulatable.h"
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-
-void operator delete(void *) throw();
-extern bool __fastcall FUN_0041D4A0(int year);
-
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
-{
-}
-
-struct FeslObject
-{
-    virtual ~FeslObject();
-};
-struct FUN_0041E300
-{
-    char pad0[4];
-    FeslObject *unk04;
-    char pad08[0xd4];
-    FeslObject *unkDC;
-    FeslObject *unkE0;
-    void Remove(int value);
-    void FUN_0041E330();
-};
-
-struct FeslRes
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void Release(int flag);
-};
-struct FeslMgr
-{
-    char pad0[0x6c];
-    FeslRes *unk6C;
-    char pad70[0xc];
-    FeslRes *unk7C;
-    char pad80[4];
-    FeslRes *unk84;
-    char pad88[0x44];
-    FeslObject *unkCC;
-    void FUN_0041E330();
-};
-extern FeslMgr *DAT_00C1D9E4;
-
-static __forceinline void FreeRes(FeslRes *&p)
-{
-    if (p)
-        p->Release(1);
-    p = 0;
-}
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/FeslUnknown_00426A80.h"
+#include "Fesl/FeslUnknown_00427EC0.h"
+#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/FeslUnknown_0041F700.h"
 
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
 // FUNCTION: 0x0041D480
-int __fastcall FUN_0041D460(void *self)
+int Fesl::FeslUnknown_00422640::HasStatusCallback() const
 {
-    if (*(int *)((char *)self + 0x8) == 0 && *(int *)((char *)self + 0x10) == 0)
+    if (statusCallback.dispatch == 0 && statusCallback.storage.words[0] == 0)
         return 0;
     return 1;
 }
 
 // From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
-// Removes the registered object and releases three owned objects.
+// Removes the transactor's idle listener and releases the transactor, the transport and the lookup manager.
 // FUNCTION: 0x0041E330
-void FUN_0041E300::FUN_0041E330()
+void ServiceHubImpl::FUN_0041E330()
 {
     if (unkDC)
     {
-        Remove(unkE0 ? (int)unkE0 + 8 : 0);
+        RemoveListener(unkE0);
         delete unkE0;
         unkE0 = 0;
         delete unkDC;
@@ -82,16 +34,25 @@ void FUN_0041E300::FUN_0041E330()
 }
 
 // From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
-// Tears down the global Fesl manager's owned objects.
+// Tears down the core services (chunk, account, user manager).
 // FUNCTION: 0x0041F700
-void FUN_0041F700()
+void Fesl::FeslUnknown_0041F700::Shutdown()
 {
     DAT_00C1D9E4->FUN_0041E330();
-    FeslObject *&a = DAT_00C1D9E4->unkCC;
-    if (a)
-        delete a;
-    a = 0;
-    FreeRes(DAT_00C1D9E4->unk6C);
-    FreeRes(DAT_00C1D9E4->unk7C);
-    FreeRes(DAT_00C1D9E4->unk84);
+    FeslUnknown_00442710 *&manager = reinterpret_cast<FeslUnknown_00442710 *&>(DAT_00C1D9E4->managers[5]);
+    if (manager)
+        delete manager;
+    manager = 0;
+    FeslUnknown_00431180 *&account = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[0]);
+    if (account)
+        delete account;
+    account = 0;
+    FeslUnknown_00431180 *&chunk = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[4]);
+    if (chunk)
+        delete chunk;
+    chunk = 0;
+    FeslUnknown_00431180 *&system = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[6]);
+    if (system)
+        delete system;
+    system = 0;
 }
