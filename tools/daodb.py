@@ -183,7 +183,7 @@ _OPS = {'0': None, '1': None, '2': 'operator new', '3': 'operator delete', '4': 
         'V': 'operator&&', 'W': 'operator||', 'X': 'operator*=', 'Y': 'operator+=', 'Z': 'operator-=',
         '_0': 'operator/=', '_1': 'operator%=', '_2': 'operator>>=', '_3': 'operator<<=', '_4': 'operator&=',
         '_5': 'operator|=', '_6': 'operator^=', '_7': 'vftable', '_8': 'vbtable', '_E': 'vector deleting destructor',
-        '_G': 'scalar deleting destructor', '_U': 'operator new[]', '_V': 'operator delete[]'}
+        '_G': 'scalar deleting destructor', '_F': 'default constructor closure', '_U': 'operator new[]', '_V': 'operator delete[]'}
 
 
 def _skip_number(s, i):
