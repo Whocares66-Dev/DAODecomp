@@ -98,24 +98,24 @@ void GASPointCtorFunction::polar(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009C7660 GASPointProto::GlobalCtor
-void GASPointProto::GlobalCtor(const GASFnCall &fn)
+void GASPointProto::GlobalCtor(const GASFnCall &call)
 {
-    GPtr<GASPointObject> ppt;
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Point && !fn.ThisPtr->IsBuiltinPrototype())
-        ppt = static_cast<GASPointObject *>(fn.ThisPtr);
+    GPtr<GASPointObject> point;
+    if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_Point && !call.ThisPtr->IsBuiltinPrototype())
+        point = static_cast<GASPointObject *>(call.ThisPtr);
     else
-        ppt = *new GASPointObject(fn.Env);
-    fn.Result->SetAsObject(ppt.GetPtr());
+        point = *new GASPointObject(call.Env);
+    call.Result->SetAsObject(point.GetPtr());
 
-    if (fn.NArgs > 0)
+    if (call.NArgs > 0)
     {
-        GASValue params[GFxPoint_NumProperties];
-        params[GFxPoint_X] = fn.Arg(0);
-        if (fn.NArgs > 1)
+        GASValue props[GFxPoint_NumProperties];
+        props[GFxPoint_X] = call.Arg(0);
+        if (call.NArgs > 1)
         {
-            params[GFxPoint_Y] = fn.Arg(1);
+            props[GFxPoint_Y] = call.Arg(1);
         }
-        ppt->SetProperties(fn.Env->GetSC(), params);
+        point->SetProperties(call.Env->GetSC(), props);
     }
 }
 
@@ -130,7 +130,7 @@ GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc) : GASCFunction
 }
 
 // FUNCTION: 0x009C7C60 GASPointCtorFunction::CreateNewObject
-GASObject *GASPointCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASPointCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASPointObject(penv);
+    return new GASPointObject(env);
 }

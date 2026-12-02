@@ -5,6 +5,12 @@ template <>
 void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B54C48[];
 
+// FUNCTION: 0x009CB7B0 GASExternalInterface::GASExternalInterface
+GASExternalInterface::GASExternalInterface(GASEnvironment *env)
+{
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_ExternalInterface));
+}
+
 // FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
 
 // FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype
@@ -75,7 +81,7 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 // FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
 
 // FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
-GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASExternalInterface(penv);
+    return new GASExternalInterface(env);
 }

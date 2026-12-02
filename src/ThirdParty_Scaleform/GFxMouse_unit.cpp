@@ -137,19 +137,19 @@ bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, U
 }
 
 // FUNCTION: 0x009BF730 GASMouseCtorFunction::SetCursorType
-void GASMouseCtorFunction::SetCursorType(const GASFnCall &fn)
+void GASMouseCtorFunction::SetCursorType(const GASFnCall &call)
 {
-    fn.Result->SetUndefined();
-    GFxMovieRoot *root = fn.Env->GetMovieRoot();
+    call.Result->SetUndefined();
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
     unsigned cursorType = 0;
-    if (fn.NArgs > 0)
-        cursorType = static_cast<unsigned>(fn.Arg(0).ToNumber(fn.Env));
-    unsigned mouseIndex = 0;
-    if (fn.NArgs >= 2)
-        mouseIndex = static_cast<unsigned>(fn.Arg(1).ToNumber(fn.Env));
-    if (!SetCursorType(root, mouseIndex, cursorType))
-        fn.Env->LogScriptWarning("Warning: no user event handler interface is "
-                                 "installed; Mouse.setCursorType failed.\n");
+    if (call.NArgs > 0)
+        cursorType = static_cast<unsigned>(call.Arg(0).ToNumber(call.Env));
+    unsigned mouse = 0;
+    if (call.NArgs >= 2)
+        mouse = static_cast<unsigned>(call.Arg(1).ToNumber(call.Env));
+    if (!SetCursorType(root, mouse, cursorType))
+        call.Env->LogScriptWarning("Warning: no user event handler interface is "
+                                   "installed; Mouse.setCursorType failed.\n");
 }
 
 // Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y
@@ -205,21 +205,21 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009BFA00 GASMouseCtorFunction::GetPosition
-void GASMouseCtorFunction::GetPosition(const GASFnCall &fn)
+void GASMouseCtorFunction::GetPosition(const GASFnCall &call)
 {
-    fn.Result->SetUndefined();
-    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-    UInt mouseIndex = 0;
-    if (fn.NArgs > 0)
-        mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
-    if (mouseIndex < proot->GetMouseCursorCount())
+    call.Result->SetUndefined();
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    UInt mouse = 0;
+    if (call.NArgs > 0)
+        mouse = (UInt)call.Arg(0).ToNumber(call.Env);
+    if (mouse < root->GetMouseCursorCount())
     {
-        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
-        GPointF mousePos = pms->GetLastPosition();
-        GPtr<GASPointObject> pptObj = *new GASPointObject(fn.Env);
-        GASPoint pt(TwipsToPixels(floor(mousePos.x + 0.5)), TwipsToPixels(floor(mousePos.y + 0.5)));
-        pptObj->SetProperties(fn.Env, pt);
-        fn.Result->SetAsObject(pptObj.GetPtr());
+        const GFxMouseState *state = root->GetMouseState(mouse);
+        GPointF position = state->GetLastPosition();
+        GPtr<GASPointObject> pointObject = *new GASPointObject(call.Env);
+        GASPoint point(TwipsToPixels(floor(position.x + 0.5)), TwipsToPixels(floor(position.y + 0.5)));
+        pointObject->SetProperties(call.Env, point);
+        call.Result->SetAsObject(pointObject.GetPtr());
     }
 }
 

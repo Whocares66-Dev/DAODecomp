@@ -676,21 +676,6 @@ class GASExternalInterface : public GASObject
     static int vftable_at_10;
     GASExternalInterface(Input *);
 };
-// Initializes an external interface from the input's source and releases the
-// acquired reference.
-// From src/ThirdParty_Scaleform/0x009CB7B0_FUN_009CB7B0.cpp
-// FUNCTION: 0x009CB7B0
-GASExternalInterface::GASExternalInterface(Input *input) : GASObject(0)
-{
-    *(int *)this = (int)&GASExternalInterface::vftable;
-    *(int *)((char *)this + 0x10) = (int)&GASExternalInterface::vftable_at_10;
-    Source **source = &input->unk78;
-    (*source)->FUN_00939640((Ref **)&input, 0x1c);
-    ((GASObject *)((char *)this + 0x10))->vfunction16(source, (Ref *)input);
-    Ref *ref = (Ref *)input;
-    if (ref)
-        ref->unk8->unk4(ref, 0);
-}
 
 class GTextureImplNode
 {

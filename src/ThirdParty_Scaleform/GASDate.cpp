@@ -8,9 +8,9 @@ const char *GASDate::GetTextValue(GASEnvironment *) const
 }
 
 // FUNCTION: 0x009C2C90 GASDate::commonInit
-void GASDate::commonInit(GASEnvironment *penv)
+void GASDate::commonInit(GASEnvironment *env)
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Date));
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Date));
 }
 
 // FUNCTION: 0x009C2CE0 GASDate::GetObjectType

@@ -3,59 +3,60 @@
 #include "gfx/GFxNumber.h"
 
 // FUNCTION: 0x009C7E10 GASColorTransformObject::GetMember
-bool GASColorTransformObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+bool GASColorTransformObject::GetMember(GASEnvironment *env, const GASString &prop, GASValue *out)
 {
-    if (name == "redMultiplier")
+    const GASColorTransform &cx = ColorTransform;
+    if (prop == "redMultiplier")
     {
-        *val = ColorTransform.M_[0][0];
+        *out = cx.M_[0][0];
         return true;
     }
-    else if (name == "greenMultiplier")
+    else if (prop == "greenMultiplier")
     {
-        *val = ColorTransform.M_[1][0];
+        *out = cx.M_[1][0];
         return true;
     }
-    else if (name == "blueMultiplier")
+    else if (prop == "blueMultiplier")
     {
-        *val = ColorTransform.M_[2][0];
+        *out = cx.M_[2][0];
         return true;
     }
-    else if (name == "alphaMultiplier")
+    else if (prop == "alphaMultiplier")
     {
-        *val = ColorTransform.M_[3][0];
+        *out = cx.M_[3][0];
         return true;
     }
-    else if (name == "redOffset")
+    else if (prop == "redOffset")
     {
-        *val = ColorTransform.M_[0][1];
+        *out = cx.M_[0][1];
         return true;
     }
-    else if (name == "greenOffset")
+    else if (prop == "greenOffset")
     {
-        *val = ColorTransform.M_[1][1];
+        *out = cx.M_[1][1];
         return true;
     }
-    else if (name == "blueOffset")
+    else if (prop == "blueOffset")
     {
-        *val = ColorTransform.M_[2][1];
+        *out = cx.M_[2][1];
         return true;
     }
-    else if (name == "alphaOffset")
+    else if (prop == "alphaOffset")
     {
-        *val = ColorTransform.M_[3][1];
+        *out = cx.M_[3][1];
         return true;
     }
-    else if (name == "rgb")
+    else if (prop == "rgb")
     {
         GASValue ro, go, bo;
-        UInt8 rc = (UInt8)ColorTransform.M_[0][1];
-        UInt8 gc = (UInt8)ColorTransform.M_[1][1];
-        UInt8 bc = (UInt8)ColorTransform.M_[2][1];
+        UInt8 rc = (UInt8)cx.M_[0][1];
+        UInt8 gc = (UInt8)cx.M_[1][1];
+        UInt8 bc = (UInt8)cx.M_[2][1];
         UInt32 p = (rc << 16) | (gc << 8) | bc;
-        *val = GASNumber(p);
+        *out = GASNumber(p);
         return true;
     }
-    return GASObject::GetMember(penv, name, val);
+    return GASObject::GetMember(env, prop, out);
 }
 
 // FUNCTION: 0x009C8060
@@ -132,22 +133,22 @@ GASObjectInterface::ObjectType EmitGASColorTransformObjectGetObjectType(const GA
 #pragma inline_depth()
 
 // FUNCTION: 0x009C8350 GFxObject_GetColorTransformProperties
-void GFxObject_GetColorTransformProperties(GASEnvironment *penv, GASObject *pobj,
-                                           GASValue params[GFxColorTransform_NumProperties])
+void GFxObject_GetColorTransformProperties(GASEnvironment *env, GASObject *object,
+                                           GASValue props[GFxColorTransform_NumProperties])
 {
-    GASStringContext *psc = penv->GetSC();
-    pobj->GetConstMemberRaw(psc, "redMultiplier", &(params[GFxColorTransform_RedMultiplier]));
-    pobj->GetConstMemberRaw(psc, "greenMultiplier", &(params[GFxColorTransform_GreenMultiplier]));
-    pobj->GetConstMemberRaw(psc, "blueMultiplier", &(params[GFxColorTransform_BlueMultiplier]));
-    pobj->GetConstMemberRaw(psc, "alphaMultiplier", &(params[GFxColorTransform_AlphaMultiplier]));
-    pobj->GetConstMemberRaw(psc, "redOffset", &(params[GFxColorTransform_RedOffset]));
-    pobj->GetConstMemberRaw(psc, "greenOffset", &(params[GFxColorTransform_GreenOffset]));
-    pobj->GetConstMemberRaw(psc, "blueOffset", &(params[GFxColorTransform_BlueOffset]));
-    pobj->GetConstMemberRaw(psc, "alphaOffset", &(params[GFxColorTransform_AlphaOffset]));
+    GASStringContext *sc = env->GetSC();
+    object->GetConstMemberRaw(sc, "redMultiplier", &(props[GFxColorTransform_RedMultiplier]));
+    object->GetConstMemberRaw(sc, "greenMultiplier", &(props[GFxColorTransform_GreenMultiplier]));
+    object->GetConstMemberRaw(sc, "blueMultiplier", &(props[GFxColorTransform_BlueMultiplier]));
+    object->GetConstMemberRaw(sc, "alphaMultiplier", &(props[GFxColorTransform_AlphaMultiplier]));
+    object->GetConstMemberRaw(sc, "redOffset", &(props[GFxColorTransform_RedOffset]));
+    object->GetConstMemberRaw(sc, "greenOffset", &(props[GFxColorTransform_GreenOffset]));
+    object->GetConstMemberRaw(sc, "blueOffset", &(props[GFxColorTransform_BlueOffset]));
+    object->GetConstMemberRaw(sc, "alphaOffset", &(props[GFxColorTransform_AlphaOffset]));
 }
 
 // FUNCTION: 0x009C8A00 GASColorTransformObject::GASColorTransformObject
-GASColorTransformObject::GASColorTransformObject(GASEnvironment *penv)
+GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_ColorTransform));
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_ColorTransform));
 }

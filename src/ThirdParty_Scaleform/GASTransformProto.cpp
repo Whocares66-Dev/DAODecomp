@@ -42,9 +42,9 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009C4780 GASTransformCtorFunction::CreateNewObject
-GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASTransformObject(penv, 0);
+    return new GASTransformObject(env, 0);
 }
 
 // FUNCTION: 0x009C49B0 GASTransformCtorFunction::Register

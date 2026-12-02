@@ -17,12 +17,12 @@ GASObjectInterface::ObjectType EmitGASTransformObjectGetObjectType(const GASTran
 #pragma inline_depth()
 
 // FUNCTION: 0x009C3870 GASTransformObject::SetTarget
-void GASTransformObject::SetTarget(GFxASCharacter *pcharacter)
+void GASTransformObject::SetTarget(GFxASCharacter *character)
 {
-    if (pcharacter)
+    if (character)
     {
-        TargetHandle = pcharacter->GetCharacterHandle();
-        MovieRoot = pcharacter->GetMovieRoot();
+        TargetHandle = character->GetCharacterHandle();
+        MovieRoot = character->GetMovieRoot();
     }
     else
     {
@@ -32,7 +32,7 @@ void GASTransformObject::SetTarget(GFxASCharacter *pcharacter)
 }
 
 // FUNCTION: 0x009C3950 GASTransformObject::SetMember
-bool GASTransformObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+bool GASTransformObject::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
                                    const GASPropFlags &flags)
 {
     if (name == "pixelBounds")
@@ -41,21 +41,21 @@ bool GASTransformObject::SetMember(GASEnvironment *penv, const GASString &name, 
     }
     else if (name == "colorTransform")
     {
-        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
-        if (movieRoot)
+        GPtr<GFxMovieRoot> rootMovie = MovieRoot;
+        if (rootMovie)
         {
-            GPtr<GFxASCharacter> ch = TargetHandle->ResolveCharacter(movieRoot);
-            if (ch)
+            GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie);
+            if (character)
             {
-                GPtr<GASObject> obj = val.ToObject(penv);
-                if (obj && obj->GetObjectType() == GASObject::Object_ColorTransform)
+                GPtr<GASObject> object = value.ToObject(env);
+                if (object && object->GetObjectType() == GASObject::Object_ColorTransform)
                 {
-                    GASColorTransformObject *ctobj = (GASColorTransformObject *)obj.GetPtr();
-                    if (ctobj)
+                    GASColorTransformObject *cxformObject = (GASColorTransformObject *)object.GetPtr();
+                    if (cxformObject)
                     {
-                        GASColorTransform *ct = ctobj->GetColorTransform();
-                        ch->SetCxform(*ct);
-                        ch->SetAcceptAnimMoves(false);
+                        GASColorTransform *cxform = cxformObject->GetColorTransform();
+                        character->SetCxform(*cxform);
+                        character->SetAcceptAnimMoves(false);
                     }
                 }
             }
@@ -64,29 +64,29 @@ bool GASTransformObject::SetMember(GASEnvironment *penv, const GASString &name, 
     }
     else if (name == "matrix")
     {
-        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
-        if (movieRoot)
+        GPtr<GFxMovieRoot> rootMovie = MovieRoot;
+        if (rootMovie)
         {
-            GPtr<GFxASCharacter> ch = TargetHandle->ResolveCharacter(movieRoot);
-            if (ch)
+            GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie);
+            if (character)
             {
-                GPtr<GASObject> obj = val.ToObject(penv);
-                if (obj && obj->GetObjectType() == GASObject::Object_Matrix)
+                GPtr<GASObject> object = value.ToObject(env);
+                if (object && object->GetObjectType() == GASObject::Object_Matrix)
                 {
-                    GASMatrixObject *mobj = (GASMatrixObject *)obj.GetPtr();
-                    if (mobj)
+                    GASMatrixObject *matrixObject = (GASMatrixObject *)object.GetPtr();
+                    if (matrixObject)
                     {
-                        GMatrix2D m = mobj->GetMatrix(penv);
+                        GMatrix2D m = matrixObject->GetMatrix(env);
                         m.M_[0][2] = PixelsToTwips(m.M_[0][2]);
                         m.M_[1][2] = PixelsToTwips(m.M_[1][2]);
-                        ch->SetMatrix(m);
+                        character->SetMatrix(m);
                     }
                 }
             }
         }
         return true;
     }
-    return GASObject::SetMember(penv, name, val, flags);
+    return GASObject::SetMember(env, name, value, flags);
 }
 
 // FUNCTION: 0x009C3B60

@@ -8,12 +8,13 @@ template <>
 void GASPrototype<GASLoadVarsObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
 // FUNCTION: 0x009BC410 GASLoadVarsProto::GlobalCtor
-void GASLoadVarsProto::GlobalCtor(const GASFnCall &fn)
+void GASLoadVarsProto::GlobalCtor(const GASFnCall &call)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_LoadVars && !fn.ThisPtr->IsBuiltinPrototype())
-        fn.Result->SetAsObject(static_cast<GASLoadVarsObject *>(fn.ThisPtr));
+    if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_LoadVars &&
+        !call.ThisPtr->IsBuiltinPrototype())
+        call.Result->SetAsObject(static_cast<GASLoadVarsObject *>(call.ThisPtr));
     else
-        fn.Result->SetNull();
+        call.Result->SetNull();
 }
 
 // FUNCTION: 0x009BC250
@@ -57,44 +58,44 @@ void GASLoadVarsProto::load(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009BC620 GASLoadVarsProto::LoadVariables
-bool GASLoadVarsProto::LoadVariables(GASEnvironment *penv, GASObjectInterface *pchar, const GFxString &data)
+bool GASLoadVarsProto::LoadVariables(GASEnvironment *env, GASObjectInterface *object, const GFxString &text)
 {
     GFxString name, value;
 
-    if (data.GetSize() == 0)
+    if (text.GetSize() == 0)
         return false;
 
-    bool parseName = true;
+    bool inName = true;
 
-    const char *pstr;
-    UInt32 c = data.GetFirstCharAt(0, &pstr);
-    while (c)
+    const char *cursor;
+    UInt32 chr = text.GetFirstCharAt(0, &cursor);
+    while (chr)
     {
-        if ((UInt32)'\r' == c)
+        if ((UInt32)'\r' == chr)
         {
-            c = '\n';
+            chr = '\n';
         }
-        if ((UInt32)'&' == c)
+        if ((UInt32)'&' == chr)
         {
-            pchar->SetMember(penv, penv->CreateString(name), penv->CreateString(value));
+            object->SetMember(env, env->CreateString(name), env->CreateString(value));
             name.Clear();
             value.Clear();
-            parseName = true;
+            inName = true;
         }
-        else if (parseName)
+        else if (inName)
         {
-            if ((UInt32)'=' == c)
-                parseName = false;
+            if ((UInt32)'=' == chr)
+                inName = false;
             else
-                name.AppendChar(c);
+                name.AppendChar(chr);
         }
         else
-            value.AppendChar(c);
-        c = data.GetNextChar(&pstr);
+            value.AppendChar(chr);
+        chr = text.GetNextChar(&cursor);
     }
 
     if (name.GetLength() > 0)
-        pchar->SetMember(penv, penv->CreateString(name), penv->CreateString(value));
+        object->SetMember(env, env->CreateString(name), env->CreateString(value));
     return true;
 }
 

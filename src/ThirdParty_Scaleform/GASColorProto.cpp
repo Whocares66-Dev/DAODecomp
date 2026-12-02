@@ -11,9 +11,9 @@ void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext *, const
 extern const GASNameFunction DAT_00B520AC[];
 
 // FUNCTION: 0x009B9E50 GASColorObject::SetTarget
-void GASColorObject::SetTarget(GFxASCharacter *ptarget)
+void GASColorObject::SetTarget(GFxASCharacter *target)
 {
-    pCharacter = ptarget;
+    pCharacter = target;
 }
 
 // FUNCTION: 0x009B9EA0
@@ -176,9 +176,9 @@ GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
 }
 
 // FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject
-GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASColorObject(penv, 0);
+    return new GASColorObject(env, 0);
 }
 
 // FUNCTION: 0x009BABA0 GASColorCtorFunction::Register

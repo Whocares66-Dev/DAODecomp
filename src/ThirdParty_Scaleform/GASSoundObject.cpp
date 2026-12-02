@@ -3,10 +3,10 @@
 #include "gfx/GASSoundCtorFunction.h"
 
 // FUNCTION: 0x009B9A00 GASSoundObject::GASSoundObject
-GASSoundObject::GASSoundObject(GASEnvironment *penv) : SoundId(0)
+GASSoundObject::GASSoundObject(GASEnvironment *env) : SoundId(0)
 {
-    GASStringContext *psc = penv->GetSC();
-    Set__proto__(psc, penv->GetPrototype(GASBuiltin_Sound));
+    GASStringContext *sc = env->GetSC();
+    Set__proto__(sc, env->GetPrototype(GASBuiltin_Sound));
 }
 
 // FUNCTION: 0x009B9A70 GASSoundObject::~GASSoundObject
@@ -16,9 +16,9 @@ template GASPrototype<GASSoundObject, GASEnvironment>::GASPrototype(GASStringCon
                                                                     const GASFunctionRef &);
 
 // FUNCTION: 0x009B9AE0 GASSoundCtorFunction::CreateNewObject
-GASObject *GASSoundCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASSoundCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASSoundObject(penv);
+    return new GASSoundObject(env);
 }
 
 // FUNCTION: 0x009B9CE0 GASSoundCtorFunction::Register

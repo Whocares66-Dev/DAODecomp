@@ -5,23 +5,23 @@
 #include "gfx/GFxNumber.h"
 
 // FUNCTION: 0x009CBD50 GASIntervalTimer::Start
-void GASIntervalTimer::Start(GFxMovieRoot *proot)
+void GASIntervalTimer::Start(GFxMovieRoot *root)
 {
-    Float startTime = proot->GetTimer();
-    InvokeTime = startTime + Interval * 0.001f;
+    Float start = root->GetTimer();
+    InvokeTime = start + Interval * 0.001f;
 }
 
 // FUNCTION: 0x009CBD70 GASIntervalTimer::GetNextInterval
-Float GASIntervalTimer::GetNextInterval(Float currentTime, Float frameTime) const
+Float GASIntervalTimer::GetNextInterval(Float now, Float frame) const
 {
-    int interval;
-    if (Interval < frameTime * 1000 / 10)
-        interval = int(frameTime * 1000.f / 10.f);
+    int step;
+    if (Interval < frame * 1000 / 10)
+        step = int(frame * 1000.f / 10.f);
     else
-        interval = Interval;
-    if (interval == 0)
+        step = Interval;
+    if (step == 0)
         return 0;
-    return (int((currentTime - InvokeTime) * 1000.f + interval) / interval) * interval * 0.001f;
+    return (int((now - InvokeTime) * 1000.f + step) / step) * step * 0.001f;
 }
 
 // FUNCTION: 0x009CBE00 GASIntervalTimer::ClearInterval
@@ -43,8 +43,8 @@ void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009CBE80 GASIntervalTimer::GASIntervalTimer
-GASIntervalTimer::GASIntervalTimer(const GASFunctionRef &function, GASStringContext *psc)
-    : Function(function), MethodName(psc->GetBuiltin(GASBuiltin_empty_)), Interval(0), InvokeTime(0), Id(0),
+GASIntervalTimer::GASIntervalTimer(const GASFunctionRef &function, GASStringContext *sc)
+    : Function(function), MethodName(sc->GetBuiltin(GASBuiltin_empty_)), Interval(0), InvokeTime(0), Id(0),
       Active(true), Timeout(false)
 {
 }
@@ -168,43 +168,43 @@ void GASIntervalTimer::SetTimeout(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009CC4C0 GASIntervalTimer::SetInterval
-void GASIntervalTimer::SetInterval(const GASFnCall &fn)
+void GASIntervalTimer::SetInterval(const GASFnCall &call)
 {
-    fn.Result->SetUndefined();
-    if (fn.NArgs < 2)
+    call.Result->SetUndefined();
+    if (call.NArgs < 2)
         return;
-    GASIntervalTimer *timer;
-    int nextArg = 1;
-    if (fn.Arg(0).IsFunction())
+    GASIntervalTimer *entry;
+    int argIndex = 1;
+    if (call.Arg(0).IsFunction())
     {
-        timer = new GASIntervalTimer(fn.Arg(0).ToFunction(fn.Env), fn.Env->GetSC());
+        entry = new GASIntervalTimer(call.Arg(0).ToFunction(call.Env), call.Env->GetSC());
     }
-    else if (fn.Arg(0).IsObject())
+    else if (call.Arg(0).IsObject())
     {
-        timer = new GASIntervalTimer(fn.Arg(0).ToObject(fn.Env), fn.Arg(1).ToString(fn.Env));
-        ++nextArg;
+        entry = new GASIntervalTimer(call.Arg(0).ToObject(call.Env), call.Arg(1).ToString(call.Env));
+        ++argIndex;
     }
-    else if (fn.Arg(0).IsCharacter())
+    else if (call.Arg(0).IsCharacter())
     {
-        timer = new GASIntervalTimer(fn.Arg(0).ToASCharacter(fn.Env), fn.Arg(1).ToString(fn.Env));
-        ++nextArg;
+        entry = new GASIntervalTimer(call.Arg(0).ToASCharacter(call.Env), call.Arg(1).ToString(call.Env));
+        ++argIndex;
     }
     else
         return;
 
-    if (fn.NArgs <= nextArg)
+    if (call.NArgs <= argIndex)
     {
-        delete timer;
+        delete entry;
         return;
     }
-    if (fn.Env->GetTarget())
-        timer->LevelHandle = fn.Env->GetTarget()->GetASRootMovie()->GetCharacterHandle();
-    timer->Interval = int(fn.Arg(nextArg++).ToNumber(fn.Env));
-    for (int i = nextArg; i < fn.NArgs; ++i)
-        timer->Params.push_back(fn.Arg(i));
+    if (call.Env->GetTarget())
+        entry->LevelHandle = call.Env->GetTarget()->GetASRootMovie()->GetCharacterHandle();
+    entry->Interval = int(call.Arg(argIndex++).ToNumber(call.Env));
+    for (int n = argIndex; n < call.NArgs; ++n)
+        entry->Params.push_back(call.Arg(n));
 
-    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-    int id = proot->AddIntervalTimer(timer);
-    fn.Result->SetNumber((GASNumber)id);
-    timer->Start(proot);
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    int id = root->AddIntervalTimer(entry);
+    call.Result->SetNumber((GASNumber)id);
+    entry->Start(root);
 }

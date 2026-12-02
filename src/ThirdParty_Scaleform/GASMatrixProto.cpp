@@ -311,9 +311,9 @@ void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
 template GASPrototype<GASMatrixObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009C6500 GASMatrixCtorFunction::CreateNewObject
-GASObject *GASMatrixCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASMatrixCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASMatrixObject(penv);
+    return new GASMatrixObject(env);
 }
 
 // FUNCTION: 0x009C6570 GASMatrixCtorFunction::Register

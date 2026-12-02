@@ -36,18 +36,18 @@ void GASLoadVarsObject::NotifyOnLoad(GASEnvironment *penv, bool success)
 }
 
 // FUNCTION: 0x009BCD60 GASLoadVarsObject::GASLoadVarsObject
-GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
+GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *env)
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_LoadVars));
-    GASAsBroadcaster::Initialize(penv->GetSC(), this);
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_LoadVars));
+    GASAsBroadcaster::Initialize(env->GetSC(), this);
 
     CommonInit();
 
-    GASAsBroadcaster::AddListener(penv, this, this);
+    GASAsBroadcaster::AddListener(env, this, this);
 
-    GASObject::SetMemberRaw(penv->GetSC(), penv->CreateConstString("contentType"),
-                            penv->CreateConstString("application/x-www-form-urlencoded"),
+    GASObject::SetMemberRaw(env->GetSC(), env->CreateConstString("contentType"),
+                            env->CreateConstString("application/x-www-form-urlencoded"),
                             GASPropFlags::PropFlag_DontEnum);
-    GASObject::SetMemberRaw(penv->GetSC(), penv->CreateConstString("loaded"), GASValue(GASValue::UNDEFINED),
+    GASObject::SetMemberRaw(env->GetSC(), env->CreateConstString("loaded"), GASValue(GASValue::UNDEFINED),
                             GASPropFlags::PropFlag_DontEnum);
 }

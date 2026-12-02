@@ -121,9 +121,9 @@ GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject 
 }
 
 // FUNCTION: 0x009C8FC0 GASColorTransformCtorFunction::CreateNewObject
-GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASColorTransformCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASColorTransformObject(penv);
+    return new GASColorTransformObject(env);
 }
 
 // FUNCTION: 0x009C95B0 GASColorTransformCtorFunction::Register

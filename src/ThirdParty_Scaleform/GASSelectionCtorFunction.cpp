@@ -5,11 +5,11 @@
 #include "gfx/GFxSprite.h"
 
 // FUNCTION: 0x009BE3E0 GASSelection::DoTransferFocus
-void GASSelection::DoTransferFocus(const GASFnCall &fn)
+void GASSelection::DoTransferFocus(const GASFnCall &call)
 {
-    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-    GFxFocusMovedType fmt = GFxFocusMovedType(int(fn.Arg(1).ToNumber(fn.Env)));
-    proot->TransferFocus(fn.Arg(0).ToASCharacter(fn.Env), fmt);
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    GFxFocusMovedType fmt = GFxFocusMovedType(int(call.Arg(1).ToNumber(call.Env)));
+    root->TransferFocus(call.Arg(0).ToASCharacter(call.Env), fmt);
 }
 
 // FUNCTION: 0x009BE430
@@ -47,36 +47,36 @@ static __forceinline bool FindPathVariable(GASEnvironment *penv, const GASString
 }
 
 // FUNCTION: 0x009BE500 GASSelectionCtorFunction::SetFocus
-void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
+void GASSelectionCtorFunction::SetFocus(const GASFnCall &call)
 {
-    fn.Result->SetBool(false);
-    if (fn.NArgs < 1 || !fn.Env)
+    call.Result->SetBool(false);
+    if (call.NArgs < 1 || !call.Env)
         return;
 
-    GPtr<GFxASCharacter> newFocus;
-    if (fn.Arg(0).IsString())
+    GPtr<GFxASCharacter> focus;
+    if (call.Arg(0).IsString())
     {
-        GASValue val;
-        bool retVal = FindPathVariable(fn.Env, fn.Arg(0).ToString(fn.Env), &val);
-        if (retVal && val.IsCharacter())
+        GASValue value;
+        bool found = FindPathVariable(call.Env, call.Arg(0).ToString(call.Env), &value);
+        if (found && value.IsCharacter())
         {
-            newFocus = val.ToASCharacter(fn.Env);
+            focus = value.ToASCharacter(call.Env);
         }
     }
     else
-        newFocus = fn.Arg(0).ToASCharacter(fn.Env);
-    if (newFocus)
+        focus = call.Arg(0).ToASCharacter(call.Env);
+    if (focus)
     {
-        if (newFocus->IsFocusEnabled())
+        if (focus->IsFocusEnabled())
         {
-            fn.Env->GetMovieRoot()->SetKeyboardFocusTo(newFocus);
-            fn.Result->SetBool(true);
+            call.Env->GetMovieRoot()->SetKeyboardFocusTo(focus);
+            call.Result->SetBool(true);
         }
     }
     else
     {
-        fn.Env->GetMovieRoot()->SetKeyboardFocusTo(NULL);
-        fn.Result->SetBool(true);
+        call.Env->GetMovieRoot()->SetKeyboardFocusTo(NULL);
+        call.Result->SetBool(true);
     }
 }
 
@@ -150,130 +150,130 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009BE990 GASSelectionCtorFunction::CaptureFocus
-void GASSelectionCtorFunction::CaptureFocus(const GASFnCall &fn)
+void GASSelectionCtorFunction::CaptureFocus(const GASFnCall &call)
 {
-    fn.Result->SetUndefined();
+    call.Result->SetUndefined();
 
-    bool capture;
-    if (fn.NArgs >= 1)
-        capture = fn.Arg(0).ToBool(fn.Env);
+    bool grab;
+    if (call.NArgs >= 1)
+        grab = call.Arg(0).ToBool(call.Env);
     else
-        capture = true;
-    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-    GPtr<GFxASCharacter> focusedChar = proot->GetFocusedCharacter();
-    if (!focusedChar)
+        grab = true;
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    GPtr<GFxASCharacter> focused = root->GetFocusedCharacter();
+    if (!focused)
     {
-        proot->ActivateFocusCapture();
-        focusedChar = proot->GetFocusedCharacter();
+        root->ActivateFocusCapture();
+        focused = root->GetFocusedCharacter();
     }
-    if (capture)
+    if (grab)
     {
-        if (focusedChar && focusedChar->IsFocusEnabled())
+        if (focused && focused->IsFocusEnabled())
         {
-            proot->SetKeyboardFocusTo(focusedChar);
+            root->SetKeyboardFocusTo(focused);
         }
     }
     else
     {
-        proot->HideFocusRect();
+        root->HideFocusRect();
     }
-    if (focusedChar)
-        fn.Result->SetAsCharacter(focusedChar);
+    if (focused)
+        call.Result->SetAsCharacter(focused);
 }
 
 // FUNCTION: 0x009BEA70 GASSelectionCtorFunction::MoveFocus
-void GASSelectionCtorFunction::MoveFocus(const GASFnCall &fn)
+void GASSelectionCtorFunction::MoveFocus(const GASFnCall &call)
 {
-    fn.Result->SetUndefined();
-    if (fn.NArgs == 0)
+    call.Result->SetUndefined();
+    if (call.NArgs == 0)
         return;
-    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-    GPtr<GFxASCharacter> startChar =
-        (fn.NArgs >= 2) ? fn.Arg(1).ToASCharacter(fn.Env) : proot->GetFocusedCharacter().GetPtr();
-    GASString keyName = fn.Arg(0).ToString(fn.Env);
-    GFxSpecialKeysState specialKeys;
-    short keycode;
-    if (keyName == "up")
-        keycode = GFxKey::Up;
-    else if (keyName == "down")
-        keycode = GFxKey::Down;
-    else if (keyName == "left")
-        keycode = GFxKey::Left;
-    else if (keyName == "right")
-        keycode = GFxKey::Right;
-    else if (keyName == "tab")
-        keycode = GFxKey::Tab;
-    else if (keyName == "shifttab")
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    GPtr<GFxASCharacter> start =
+        (call.NArgs >= 2) ? call.Arg(1).ToASCharacter(call.Env) : root->GetFocusedCharacter().GetPtr();
+    GASString key = call.Arg(0).ToString(call.Env);
+    GFxSpecialKeysState keys;
+    short code;
+    if (key == "up")
+        code = GFxKey::Up;
+    else if (key == "down")
+        code = GFxKey::Down;
+    else if (key == "left")
+        code = GFxKey::Left;
+    else if (key == "right")
+        code = GFxKey::Right;
+    else if (key == "tab")
+        code = GFxKey::Tab;
+    else if (key == "shifttab")
     {
-        specialKeys.SetShiftPressed(true);
-        keycode = GFxKey::Tab;
+        keys.SetShiftPressed(true);
+        code = GFxKey::Tab;
     }
     else
         return;
-    GFxMovieRoot::ProcessFocusKeyInfo focusInfo;
-    proot->FUN_00952810(&focusInfo);
-    focusInfo.CurFocused = startChar;
-    focusInfo.unk1A = 1;
-    proot->ProcessFocusKey(keycode, GFxEvent::KeyDown, specialKeys, &focusInfo);
-    proot->FinalizeProcessFocusKey(&focusInfo);
-    fn.Result->SetAsCharacter(focusInfo.CurFocused);
+    GFxMovieRoot::ProcessFocusKeyInfo info;
+    root->FUN_00952810(&info);
+    info.CurFocused = start;
+    info.unk1A = 1;
+    root->ProcessFocusKey(code, GFxEvent::KeyDown, keys, &info);
+    root->FinalizeProcessFocusKey(&info);
+    call.Result->SetAsCharacter(info.CurFocused);
 }
 
 // FUNCTION: 0x009BECA0 GASSelectionCtorFunction::GetMember
-bool GASSelectionCtorFunction::GetMember(GASEnvironment *penv, const GASString &name, GASValue *pval)
+bool GASSelectionCtorFunction::GetMember(GASEnvironment *env, const GASString &name, GASValue *out)
 {
-    if (penv->CheckExtensions())
+    if (env->CheckExtensions())
     {
-        GFxMovieRoot *proot = penv->GetMovieRoot();
+        GFxMovieRoot *root = env->GetMovieRoot();
         if (name == "captureFocus")
         {
-            *pval = GASValue(GASSelectionCtorFunction::CaptureFocus);
+            *out = GASValue(GASSelectionCtorFunction::CaptureFocus);
             return true;
         }
         else if (name == "disableFocusAutoRelease")
         {
-            if (proot->DisableFocusAutoRelease.IsDefined())
-                pval->SetBool(proot->DisableFocusAutoRelease.IsTrue());
+            if (root->DisableFocusAutoRelease.IsDefined())
+                out->SetBool(root->DisableFocusAutoRelease.IsTrue());
             else
-                pval->SetUndefined();
+                out->SetUndefined();
             return true;
         }
         else if (name == "alwaysEnableArrowKeys")
         {
-            if (proot->AlwaysEnableFocusArrowKeys.IsDefined())
-                pval->SetBool(proot->AlwaysEnableFocusArrowKeys.IsTrue());
+            if (root->AlwaysEnableFocusArrowKeys.IsDefined())
+                out->SetBool(root->AlwaysEnableFocusArrowKeys.IsTrue());
             else
-                pval->SetUndefined();
+                out->SetUndefined();
             return true;
         }
         else if (name == "disableFocusRolloverEvent")
         {
-            if (proot->DisableFocusRolloverEvent.IsDefined())
-                pval->SetBool(proot->DisableFocusRolloverEvent.IsTrue());
+            if (root->DisableFocusRolloverEvent.IsDefined())
+                out->SetBool(root->DisableFocusRolloverEvent.IsTrue());
             else
-                pval->SetUndefined();
+                out->SetUndefined();
             return true;
         }
         else if (name == "disableFocusKeys")
         {
-            if (proot->DisableFocusKeys.IsDefined())
-                pval->SetBool(proot->DisableFocusKeys.IsTrue());
+            if (root->DisableFocusKeys.IsDefined())
+                out->SetBool(root->DisableFocusKeys.IsTrue());
             else
-                pval->SetUndefined();
+                out->SetUndefined();
             return true;
         }
         else if (name == "modalClip")
         {
-            pval->SetAsCharacter(proot->GetModalClip());
+            out->SetAsCharacter(root->GetModalClip());
             return true;
         }
         else if (name == "moveFocus")
         {
-            *pval = GASValue(GASSelectionCtorFunction::MoveFocus);
+            *out = GASValue(GASSelectionCtorFunction::MoveFocus);
             return true;
         }
     }
-    return GASObject::GetMember(penv, name, pval);
+    return GASObject::GetMember(env, name, out);
 }
 
 // FUNCTION: 0x009BE260
@@ -319,25 +319,25 @@ bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &
 #pragma inline_depth()
 
 // FUNCTION: 0x009BEE80 GASSelection::BroadcastOnSetFocus
-void GASSelection::BroadcastOnSetFocus(GASEnvironment *penv, GFxASCharacter *pOldFocus, GFxASCharacter *pNewFocus)
+void GASSelection::BroadcastOnSetFocus(GASEnvironment *env, GFxASCharacter *oldFocused, GFxASCharacter *newFocused)
 {
-    GASValue selectionCtorVal;
-    if (penv->GetGC()->pGlobal->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_Selection), &selectionCtorVal))
+    GASValue selectionValue;
+    if (env->GetGC()->pGlobal->GetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_Selection), &selectionValue))
     {
-        GASObjectInterface *pselectionObj = selectionCtorVal.ToObject(penv);
-        if (pselectionObj)
+        GASObjectInterface *selection = selectionValue.ToObject(env);
+        if (selection)
         {
-            if (pNewFocus)
-                penv->Push(GASValue(pNewFocus));
+            if (newFocused)
+                env->Push(GASValue(newFocused));
             else
-                penv->Push(GASValue::NULLTYPE);
-            if (pOldFocus)
-                penv->Push(GASValue(pOldFocus));
+                env->Push(GASValue::NULLTYPE);
+            if (oldFocused)
+                env->Push(GASValue(oldFocused));
             else
-                penv->Push(GASValue::NULLTYPE);
-            GASAsBroadcaster::BroadcastMessage(penv, pselectionObj, penv->CreateConstString("onSetFocus"), 2,
-                                               penv->GetTopIndex());
-            penv->Drop(2);
+                env->Push(GASValue::NULLTYPE);
+            GASAsBroadcaster::BroadcastMessage(env, selection, env->CreateConstString("onSetFocus"), 2,
+                                               env->GetTopIndex());
+            env->Drop(2);
         }
     }
 }

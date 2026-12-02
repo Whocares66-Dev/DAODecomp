@@ -9,10 +9,10 @@ void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext *, c
 extern const GASNameFunction DAT_00B52328[];
 
 // FUNCTION: 0x009BAD80 GASMovieClipLoader::commonInit
-void GASMovieClipLoader::commonInit(GASEnvironment *penv)
+void GASMovieClipLoader::commonInit(GASEnvironment *env)
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_MovieClipLoader));
-    GASAsBroadcaster::Initialize(penv->GetSC(), this);
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_MovieClipLoader));
+    GASAsBroadcaster::Initialize(env->GetSC(), this);
 }
 
 // FUNCTION: 0x009BADD0

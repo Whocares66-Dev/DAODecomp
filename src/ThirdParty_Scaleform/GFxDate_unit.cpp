@@ -126,63 +126,63 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009C2D20 GASDateCtorFunction::GlobalCtor
-void GASDateCtorFunction::GlobalCtor(const GASFnCall &fn)
+void GASDateCtorFunction::GlobalCtor(const GASFnCall &call)
 {
-    GPtr<GASDate> DateObj;
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Date)
-        DateObj = static_cast<GASDate *>(fn.ThisPtr);
+    GPtr<GASDate> date;
+    if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_Date)
+        date = static_cast<GASDate *>(call.ThisPtr);
     else
-        DateObj = *new GASDate(fn.Env);
+        date = *new GASDate(call.Env);
 
-    if (fn.NArgs == 1)
-        DateObj->SetDate((SInt64)fn.Arg(0).ToNumber(fn.Env));
-    else if (fn.NArgs >= 2)
+    if (call.NArgs == 1)
+        date->SetDate((SInt64)call.Arg(0).ToNumber(call.Env));
+    else if (call.NArgs >= 2)
     {
-        SInt i = (SInt)fn.Arg(0).ToNumber(fn.Env);
-        SInt y = i > 99 || i < 0 ? i : 1900 + i;
-        SInt32 days = StartOfYear(y), ms = 0;
-        i = (SInt)fn.Arg(1).ToNumber(fn.Env);
-        if (i)
-            days += months[IsLeapYear(y)][i - 1];
-        if (fn.NArgs >= 3)
-            days += (SInt)fn.Arg(2).ToNumber(fn.Env) - 1;
+        SInt n = (SInt)call.Arg(0).ToNumber(call.Env);
+        SInt year = n > 99 || n < 0 ? n : 1900 + n;
+        SInt32 dayCount = StartOfYear(year), msecs = 0;
+        n = (SInt)call.Arg(1).ToNumber(call.Env);
+        if (n)
+            dayCount += months[IsLeapYear(year)][n - 1];
+        if (call.NArgs >= 3)
+            dayCount += (SInt)call.Arg(2).ToNumber(call.Env) - 1;
 
-        if (fn.NArgs >= 4)
-            ms += (SInt)fn.Arg(3).ToNumber(fn.Env) * 3600000;
-        if (fn.NArgs >= 5)
-            ms += (SInt)fn.Arg(4).ToNumber(fn.Env) * 60000;
-        if (fn.NArgs >= 6)
-            ms += (SInt)fn.Arg(5).ToNumber(fn.Env) * 1000;
-        if (fn.NArgs >= 7)
-            ms += (SInt)fn.Arg(6).ToNumber(fn.Env);
+        if (call.NArgs >= 4)
+            msecs += (SInt)call.Arg(3).ToNumber(call.Env) * 3600000;
+        if (call.NArgs >= 5)
+            msecs += (SInt)call.Arg(4).ToNumber(call.Env) * 60000;
+        if (call.NArgs >= 6)
+            msecs += (SInt)call.Arg(5).ToNumber(call.Env) * 1000;
+        if (call.NArgs >= 7)
+            msecs += (SInt)call.Arg(6).ToNumber(call.Env);
 
-        DateObj->LJDate = days - StartOfYear(y);
-        DateObj->LYear = y;
-        DateObj->LTime = ms;
-        DateObj->LDate = SInt64(days) * SInt64(86400000) + ms;
-        DateObj->UpdateGMT();
-        DateObj->SetDate(DateObj->Date);
+        date->LJDate = dayCount - StartOfYear(year);
+        date->LYear = year;
+        date->LTime = msecs;
+        date->LDate = SInt64(dayCount) * SInt64(86400000) + msecs;
+        date->UpdateGMT();
+        date->SetDate(date->Date);
     }
     else
     {
-        struct __timeb64 t;
-        _ftime64_s(&t);
-        TIME_ZONE_INFORMATION tz;
-        DWORD r = GetTimeZoneInformation(&tz);
-        long bias = tz.Bias;
-        if (r == TIME_ZONE_ID_STANDARD)
+        struct __timeb64 now;
+        _ftime64_s(&now);
+        TIME_ZONE_INFORMATION zone;
+        DWORD zoneId = GetTimeZoneInformation(&zone);
+        long offset = zone.Bias;
+        if (zoneId == TIME_ZONE_ID_STANDARD)
         {
-            bias += tz.StandardBias;
+            offset += zone.StandardBias;
         }
-        else if (r == TIME_ZONE_ID_DAYLIGHT)
+        else if (zoneId == TIME_ZONE_ID_DAYLIGHT)
         {
-            bias += tz.DaylightBias;
+            offset += zone.DaylightBias;
         }
-        DateObj->LocalOffset = -60000 * bias;
-        DateObj->SetDate(SInt64(t.time) * 1000 + t.millitm);
+        date->LocalOffset = -60000 * offset;
+        date->SetDate(SInt64(now.time) * 1000 + now.millitm);
     }
-    fn.Result->SetAsObject(DateObj.GetPtr());
-    fn.Result->SetString(fn.Result->ToString(fn.Env));
+    call.Result->SetAsObject(date.GetPtr());
+    call.Result->SetString(call.Result->ToString(call.Env));
 }
 #else
 #endif

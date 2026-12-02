@@ -3,17 +3,17 @@
 #include "gfx/GFxAsBroadcaster.h"
 
 // FUNCTION: 0x009BAD10 GASMovieClipLoaderCtorFunction::GlobalCtor
-void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &fn)
+void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &call)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_MovieClipLoader &&
-        !fn.ThisPtr->IsBuiltinPrototype())
+    if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_MovieClipLoader &&
+        !call.ThisPtr->IsBuiltinPrototype())
     {
-        GASMovieClipLoader *ab = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
-        GASAsBroadcaster::AddListener(fn.Env, ab, ab);
-        fn.Result->SetAsObject(ab);
+        GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(call.ThisPtr);
+        GASAsBroadcaster::AddListener(call.Env, loader, loader);
+        call.Result->SetAsObject(loader);
     }
     else
-        fn.Result->SetNull();
+        call.Result->SetNull();
 }
 
 // FUNCTION: 0x009BB0F0
@@ -22,9 +22,9 @@ GASMovieClipLoaderCtorFunction::GASMovieClipLoaderCtorFunction(GASStringContext 
 }
 
 // FUNCTION: 0x009BBFD0 GASMovieClipLoaderCtorFunction::CreateNewObject
-GASObject *GASMovieClipLoaderCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASMovieClipLoaderCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASMovieClipLoader(penv);
+    return new GASMovieClipLoader(env);
 }
 
 // FUNCTION: 0x009BC050 GASMovieClipLoaderCtorFunction::Register

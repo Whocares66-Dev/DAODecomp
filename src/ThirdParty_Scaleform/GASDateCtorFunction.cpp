@@ -15,9 +15,9 @@ GASDateCtorFunction::GASDateCtorFunction(GASStringContext *context) : GASCFuncti
 }
 
 // FUNCTION: 0x009C3670 GASDateCtorFunction::CreateNewObject
-GASObject *GASDateCtorFunction::CreateNewObject(GASEnvironment *penv) const
+GASObject *GASDateCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
-    return new GASDate(penv);
+    return new GASDate(env);
 }
 
 // FUNCTION: 0x009C36A0 GASDateCtorFunction::Register
