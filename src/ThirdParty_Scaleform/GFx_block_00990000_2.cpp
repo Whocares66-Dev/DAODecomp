@@ -199,22 +199,3 @@ unsigned __fastcall FUN_009917C0(UnknownObject *self)
     value = result;
     return (unsigned)value;
 }
-
-// From src/ThirdParty_Scaleform/0x00991C00_FUN_00991C00.cpp
-// FUNCTION: 0x00991C00
-bool ObjectView::FUN_00991C00(unsigned value)
-{
-    bool changed = false;
-    unsigned max = FUN_00991880();
-    if (value > max)
-        value = max;
-    if (count != value)
-    {
-        field2c.SetDword_0x28(value);
-        ObjectListener *l = listener;
-        if (l)
-            l->OnChanged(this, value);
-        changed = true;
-    }
-    return changed;
-}

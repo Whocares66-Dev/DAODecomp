@@ -202,6 +202,15 @@ void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const c
     Trace(pinfo, s1, s2, s3, s4, s5, flags);
 }
 
+
+// The font used when no other matches, with a reference for the caller.
+// FUNCTION: 0x0099E950
+GFxFontHandle *GFxFontManager::GetEmptyFont()
+{
+    pEmptyFont->AddRef();
+    return pEmptyFont;
+}
+
 // FUNCTION: 0x0099E960 std::ghash_set<NodePtr>::clear
 
 // FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++

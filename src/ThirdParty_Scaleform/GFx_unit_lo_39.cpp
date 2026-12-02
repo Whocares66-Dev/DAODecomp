@@ -748,16 +748,3 @@ struct Wrap
     FUN_00980D20 member;
     void Do(int **p1, Arg2 *p2);
 };
-
-// Calls a virtual on the member, collects state and runs it, then releases.
-// From src/ThirdParty_Scaleform/0x00980D80_FUN_00980D80.cpp
-// FUNCTION: 0x00980D80
-void Wrap::Do(int **p1, Arg2 *p2)
-{
-    State st;
-    member.v15(p1, (int *)p2);
-    p2->sub.FUN_00931810(&st, p1);
-    if (st.unk0)
-        member.Run(p1, (int *)&st);
-    FUN_00980BF0(&st);
-}
