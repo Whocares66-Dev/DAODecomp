@@ -142,7 +142,7 @@ void GFxKeyboardState::SetKeyUp(int code, UByte ascii, GFxSpecialKeysState speci
         int byteIndex = code >> 3;
         int scaled = byteIndex << 3;
         int bitIndex = code - scaled;
-        Keymap[byteIndex] &= (UByte)~(1 << bitIndex);
+        Keymap[byteIndex] &= (UByte) ~(1 << bitIndex);
         KeyQueue.Put((short)code, ascii, 0, GFxEvent::KeyUp, specialKeysState);
     }
 }

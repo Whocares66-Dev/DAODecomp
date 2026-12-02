@@ -4,7 +4,8 @@
 #include "gfx/GFxText.h"
 
 // FUNCTION: 0x009AE540
-GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *) : GASCFunctionObject(GASStyleSheetProto::GlobalCtor)
+GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *)
+    : GASCFunctionObject(GASStyleSheetProto::GlobalCtor)
 {
 }
 

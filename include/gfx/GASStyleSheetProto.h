@@ -114,7 +114,7 @@ class GFxCSSFileLoaderAndParserImpl : public GFxASCSSFileLoader
     virtual ~GFxCSSFileLoaderAndParserImpl(); // 0x009AC610
 
     virtual void Load(const char *filename, GFxFileOpener *pfo); // 0x009AC640
-    virtual void Init(GASEnvironment *penv, GASObject *ptarget);  // 0x009ADFE0
+    virtual void Init(GASEnvironment *penv, GASObject *ptarget); // 0x009ADFE0
 };
 
 class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironment>

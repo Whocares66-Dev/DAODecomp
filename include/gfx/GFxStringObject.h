@@ -22,7 +22,8 @@ class GASStringObject : public GASObject
     GASStringObject(GASStringContext *scArg) : GASObject(), Value(scArg->GetBuiltin(GASBuiltin_empty_))
     {
     }
-    GASStringObject(GASStringContext *psc, GASObject *pprototype) : GASObject(), Value(psc->GetBuiltin(GASBuiltin_empty_))
+    GASStringObject(GASStringContext *psc, GASObject *pprototype)
+        : GASObject(), Value(psc->GetBuiltin(GASBuiltin_empty_))
     {
         Set__proto__(psc, pprototype);
     }

@@ -14,7 +14,7 @@
 class GASStyleSheetCtorFunction : public GASCFunctionObject
 {
   public:
-    explicit GASStyleSheetCtorFunction(GASStringContext *context); // 0x009AE540
+    explicit GASStyleSheetCtorFunction(GASStringContext *context);  // 0x009AE540
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009AE560
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009AE590

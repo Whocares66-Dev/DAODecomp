@@ -521,7 +521,6 @@ class GASNumberCtorFunction
     GASNumberObject *vfunction13(int arg);
 };
 
-
 class GASEnvironment;
 class RefObj
 {

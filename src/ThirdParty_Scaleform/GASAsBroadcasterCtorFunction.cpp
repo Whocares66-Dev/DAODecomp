@@ -2,7 +2,8 @@
 #include "gfx/GFxAsBroadcaster.h"
 
 // FUNCTION: 0x009A4840
-GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *context) : GASCFunctionObject(GASAsBroadcasterProto::GlobalCtor)
+GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *context)
+    : GASCFunctionObject(GASAsBroadcasterProto::GlobalCtor)
 {
     GASStringContext *__restrict saved = context;
     GASObjectInterface *__restrict object = this;
