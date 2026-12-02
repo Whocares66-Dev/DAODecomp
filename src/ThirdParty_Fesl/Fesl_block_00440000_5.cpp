@@ -1,19 +1,12 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include <string.h>
 #include <new>
 #include <intrin.h>
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004384C0.h"
 
 int __fastcall FUN_00443630(void *, __int64, __int64);
 
-namespace Physics
-{
-struct Fesl4405MemoryReadStream
-{
-    int data[2];
-    void vfunction8(const char *);
-};
-} // namespace Physics
 struct Fesl4405Record
 {
     char pad0[0x28];
@@ -139,24 +132,6 @@ struct TimeValue
     {
     }
 };
-struct RecordList
-{
-    RecordList *next;
-    RecordList *prev;
-    int allocator;
-    RecordList()
-    {
-        memset(&next, 0, 2 * sizeof(RecordList *));
-        ((Physics::Fesl4405MemoryReadStream *)&allocator)->vfunction8("EASTL list");
-        next = this;
-        prev = this;
-    }
-};
-struct BaseC
-{
-    virtual ~BaseC() throw();
-    RecordList list;
-};
 #pragma pack(push, 4)
 struct Derived
 {
@@ -166,7 +141,7 @@ struct Derived
     int value;
     TimeValue time;
     Fesl::FeslDateTime date;
-    BaseC member;
+    Fesl::FeslUnknown_004384C0 member;
     Derived()
     {
         ((char *)text1)[0] = 0;

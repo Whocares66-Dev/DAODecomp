@@ -21,9 +21,11 @@ class FeslUnknown_004384C0Base
 class FeslUnknown_004384C0 : public FeslUnknown_004384C0Base
 {
   public:
-    virtual ~FeslUnknown_004384C0();       // 0x00438F80 (scalar deleting)
-    virtual unsigned Count() const;        // 0x0043FB10
-    virtual FeslUnknown_00437920 *At(int); // 0x00438D40
+    virtual ~FeslUnknown_004384C0() // inlined; scalar deleting 0x00438F80
+    {
+    }
+    virtual unsigned Count() const;                                                                // 0x0043FB10
+    virtual FeslUnknown_00437920 *At(int);                                                         // 0x00438D40
     virtual void Sort(int(__cdecl *)(const FeslUnknown_00437920 *, const FeslUnknown_00437920 *)); // 0x004383A0
     eastl::list<FeslUnknown_00437920> history;
 };

@@ -1,5 +1,6 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004384C0.h"
 #include <intrin.h>
 
 struct FeslNode;
@@ -205,23 +206,6 @@ struct List
         prev = next;
     }
 };
-struct BaseB
-{
-    virtual ~BaseB() throw()
-    {
-    }
-};
-struct BaseC : BaseB
-{
-    List list;
-    __forceinline BaseC() throw()
-    {
-    }
-    virtual ~BaseC() throw();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0C();
-};
 struct Derived
 {
     virtual ~Derived() throw();
@@ -239,7 +223,7 @@ struct Derived
     unsigned low, high;
     int valid, unk54;
     Fesl::FeslDateTime date;
-    BaseC member;
+    Fesl::FeslUnknown_004384C0 member;
     __forceinline Derived() throw() : low(0), high(0), valid(0)
     {
         nameFirst = 0;

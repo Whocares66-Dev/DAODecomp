@@ -78,10 +78,6 @@ static __forceinline FeslUnknown_00429F00 *Transactions()
     return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
 }
 
-__forceinline FeslUnknown_004384C0::~FeslUnknown_004384C0()
-{
-}
-
 // Cancels the award's pending transactions, then destroys its history and date.
 // FUNCTION: 0x00438FB0
 FeslUnknown_00436F30::~FeslUnknown_00436F30()

@@ -63,10 +63,6 @@ template <> ErrorMap::fixed_map();
 template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
-Fesl::FeslUnknown_004384C0::~FeslUnknown_004384C0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_0043AED0::~FeslUnknown_0043AED0()
 {
 }
@@ -702,6 +698,10 @@ void FeslUnknown_00437630::FUN_00441450(FeslUnknown_0041F960 *reply, int)
 
 // The award types instantiated above emit the base deleting destructor.
 // FUNCTION: 0x00436F10 Fesl::FeslUnknown_00436F10::`scalar deleting destructor'
+
+// The award history and attribute record tables (inlined above) emit their deleting destructors here too.
+// FUNCTION: 0x00438F80 Fesl::FeslUnknown_004384C0::`scalar deleting destructor'
+// FUNCTION: 0x0043A4C0 Fesl::FeslUnknown_00439950::`scalar deleting destructor'
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();

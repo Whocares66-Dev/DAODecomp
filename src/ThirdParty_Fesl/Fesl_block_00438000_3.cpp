@@ -97,24 +97,8 @@ template AttributeCursor eastl::uninitialized_copy_impl(AttributeCursor, Attribu
 // FUNCTION: 0x00438F30 eastl::ListBase<eastl::basic_string<char>>::DoClear
 template void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 
-template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
-
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
-{
-}
-
-// The out-of-line default constructor carries the attribute record's table (0x00AE56F8) and its scalar deleting
-// destructor into this unit.
-FeslUnknown_00439950::FeslUnknown_00439950()
-{
-    *name = 0;
-    displayName = 0;
-}
-
-// FUNCTION: 0x0043A4C0 Fesl::FeslUnknown_00439950::`scalar deleting destructor'
-
 // Looks up an attribute of the entry with the given index.
 // FUNCTION: 0x00439A80
 bool FeslUnknown_0043C330::FUN_00439A80(int index, const char *key, char *out, unsigned size)
