@@ -4326,6 +4326,7 @@ bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resul
     return false;
 }
 
+// FUNCTION: 0x0093DA90
 bool GASEnvironment::SetVariable(const GASString &varnameArg, const GASValue &valArg,
                                  const GTL::garray<GASWithStackEntry> *withStackArg, bool doDisplayErrorsArg)
 {
