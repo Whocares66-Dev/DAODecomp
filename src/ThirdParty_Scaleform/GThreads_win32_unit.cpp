@@ -86,6 +86,7 @@ bool GMutexImpl::TryLock()
     return 1;
 }
 
+// FUNCTION: 0x004189B0
 void GMutexImpl::Unlock(GMutex *mutexArg)
 {
     UInt lockCountVar;
@@ -115,6 +116,7 @@ bool GMutexImpl::IsLockedByAnotherThread(GMutex *mutexArg)
     return 0;
 }
 
+// FUNCTION: 0x00418210
 bool GMutexImpl::IsSignaled() const
 {
     return LockCount == 0;
@@ -237,6 +239,7 @@ GWaitConditionImpl::GWaitConditionImpl()
     pQueueHead = pQueueTail = 0;
 }
 
+// FUNCTION: 0x004182E0
 GWaitConditionImpl::~GWaitConditionImpl()
 {
 
@@ -440,10 +443,12 @@ void GWaitConditionImpl::NotifyAll()
     }
 }
 
+// FUNCTION: 0x004185B0
 GWaitCondition::GWaitCondition() throw()
 {
     pImpl = new GWaitConditionImpl;
 }
+// FUNCTION: 0x00418710
 GWaitCondition::~GWaitCondition() throw()
 {
     delete pImpl;
@@ -466,6 +471,7 @@ void GWaitCondition::NotifyAll()
     pImpl->NotifyAll();
 }
 
+// FUNCTION: 0x00418AE0
 GThread::GThread(UPInt stackSizeArg, int rocessorArg) throw() : GWaitable(1)
 {
 
@@ -480,6 +486,7 @@ GThread::GThread(UPInt stackSizeArg, int rocessorArg) throw() : GWaitable(1)
     UserHandle = 0;
 }
 
+// FUNCTION: 0x00418EE0
 GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg, UPInt stackSizeArg, int rocessorArg,
                  GThread::ThreadState initialStateArg) throw()
     : GWaitable(1)
@@ -499,6 +506,7 @@ GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg, UPInt
         Start(initialStateArg);
 }
 
+// FUNCTION: 0x00418730
 GThread::~GThread() throw()
 {
 
@@ -506,6 +514,7 @@ GThread::~GThread() throw()
     ThreadHandle = 0;
 }
 
+// FUNCTION: 0x00418610
 SInt GThread::Run()
 {
 
@@ -515,6 +524,7 @@ void GThread::OnExit()
 {
 }
 
+// FUNCTION: 0x00418B40
 void GThread::FinishAndRelease()
 {
 
@@ -632,11 +642,13 @@ SInt GThread::PRun()
     return ExitCode;
 }
 
+// FUNCTION: 0x00418760
 bool GThread::GetExitFlag() const
 {
     return (ThreadFlags & GFC_THREAD_EXIT) != 0;
 }
 
+// FUNCTION: 0x00418950
 void GThread::SetExitFlag(bool exitFlagArg)
 {
 
@@ -646,16 +658,19 @@ void GThread::SetExitFlag(bool exitFlagArg)
         ThreadFlags &= (UInt32)~GFC_THREAD_EXIT;
 }
 
+// FUNCTION: 0x00418770
 bool GThread::IsFinished() const
 {
     return (ThreadFlags & GFC_THREAD_FINISHED) != 0;
 }
 
+// FUNCTION: 0x00418780
 bool GThread::IsSuspended() const
 {
     return SuspendCount > 0;
 }
 
+// FUNCTION: 0x00418790
 GThread::ThreadState GThread::GetThreadState() const
 {
     if (IsSuspended())
@@ -665,6 +680,7 @@ GThread::ThreadState GThread::GetThreadState() const
     return NotRunning;
 }
 
+// FUNCTION: 0x00418D50
 unsigned WINAPI GThread_Win32StartFn(void *handleArg)
 {
     GThread *threadVar = (GThread *)handleArg;
@@ -688,6 +704,7 @@ unsigned WINAPI GThread_Win32StartFn(void *handleArg)
     return (unsigned)resultVar;
 }
 
+// FUNCTION: 0x00418DC0
 bool GThread::Start(ThreadState initialStateArg)
 {
     if (initialStateArg == NotRunning)
@@ -717,6 +734,7 @@ bool GThread::Start(ThreadState initialStateArg)
     return 1;
 }
 
+// FUNCTION: 0x00418980
 bool GThread::Suspend()
 {
 
@@ -731,6 +749,7 @@ bool GThread::Suspend()
     return 0;
 }
 
+// FUNCTION: 0x004188B0
 bool GThread::Resume()
 {
 
@@ -753,6 +772,7 @@ bool GThread::Resume()
     return 0;
 }
 
+// FUNCTION: 0x00418E80
 void GThread::Exit(SInt exitCodeArg)
 {
 
@@ -774,17 +794,20 @@ void GThread::CleanupSystemThread()
     }
 }
 
+// FUNCTION: 0x00418650
 bool GThread::Sleep(UInt secsArg)
 {
     ::Sleep(secsArg * 1000);
     return 1;
 }
+// FUNCTION: 0x00418670
 bool GThread::MSleep(UInt msecsArg)
 {
     ::Sleep(msecsArg);
     return 1;
 }
 
+// FUNCTION: 0x00418680
 int GThread::GetCPUCount()
 {
 #if defined(GFC_OS_WIN32)
@@ -799,3 +822,12 @@ int GThread::GetCPUCount()
 }
 
 #endif
+
+// Instances and in-class members the exe emits out of line from this file.
+// FUNCTION: 0x004186A0 ghash_set<GThread *,GThreadList::ThreadHashOp>::size
+// FUNCTION: 0x004188F0 GAtomicInt<unsigned long>::operator&=
+// FUNCTION: 0x00418920 GAtomicInt<unsigned long>::operator|=
+// FUNCTION: 0x00418BD0 GThreadList::finishAllThreads
+// FUNCTION: 0x00418C10 GThreadList::AddRunningThread
+// FUNCTION: 0x00418C90 GThreadList::RemoveRunningThread
+// FUNCTION: 0x00418CE0 GThreadList::FinishAllThreads
