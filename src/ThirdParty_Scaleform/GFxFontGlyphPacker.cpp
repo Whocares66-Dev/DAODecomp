@@ -100,18 +100,17 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
 // FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
-// NONMATCHING: 4 bytes differ; the constant ctor argument is pushed before the glyph-count call (exe: after)
 // FUNCTION: 0x0097A8E0
 void GFxFontGlyphPacker::generateGlyphInfo(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f)
 {
-    if (f->GetFont()->GetGlyphShapeCount())
+    if (f->GetGlyphShapeCount())
     {
-        GPtr<GFxTextureGlyphData> tgd = *new GFxTextureGlyphData(f->GetFont()->GetGlyphShapeCount(), false);
+        GPtr<GFxTextureGlyphData> tgd = *new GFxTextureGlyphData(f->GetGlyphShapeCount(), false);
         tgd->SetTextureConfig(PackTextureConfig);
         f->SetTextureGlyphData(tgd);
 
         Float scale = Float(PackTextureConfig.NominalSize / 1536.0);
-        UInt n = f->GetFont()->GetGlyphShapeCount();
+        UInt n = f->GetGlyphShapeCount();
         for (UInt i = 0; i < n; i++)
         {
             const GFxTextureGlyph &tg = tgd->GetTextureGlyph(i);
