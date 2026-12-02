@@ -47,6 +47,7 @@ daodb = L.daodb
 TU_MAP = L.ROOT / 'build' / 'tu' / 'map.json'
 IMAGE_SCN_LNK_COMDAT = 0x1000
 RUN_MIN = 16  # a run of one displacement this long counts as placed relative to its neighbours
+TRACE = set()  # names order_file reports on (debugging)
 ORDER_NAME_MAX = 2047  # link.exe 8.0 crashes (LNK1000 in IMAGE::BuildImage) on an /ORDER name longer than this
 
 
@@ -322,7 +323,7 @@ def refute(lists, known, cls):
     return {n for n, (good, bad) in score.items() if bad > good}
 
 
-def known_by_name(lists, known, cls, ex, skip=()):
+def known_by_name(lists, known, cls, ex, skip=(), held=None):
     """Proven addresses for COMDATs nothing calls (exported default constructor closures, functions reached from data
     only): the address library's function of the same name (last two components, linklib.alias_table; an overload or
     template instance among several: the candidates) whose bytes equal ours outside the relocations, the one such
@@ -344,7 +345,7 @@ def known_by_name(lists, known, cls, ex, skip=()):
         body, rels = bodies[name]
         good = []
         for a in cands:
-            if not ex['lo'] <= a < ex['text_x'] or a in taken:
+            if not ex['lo'] <= a < ex['text_x'] or a in taken or (held or {}).get(a, cls.get(name)) != cls.get(name):
                 continue
             tg = _targets(body, rels, a, t0, text)
             if tg is not None and all(known.get(t, d) == d for t, d in tg):
@@ -354,7 +355,7 @@ def known_by_name(lists, known, cls, ex, skip=()):
     return out
 
 
-def known_from_code(lists, known, cls, ex):
+def known_from_code(lists, known, cls, ex, held=None):
     """More proven addresses, from code that is not annotated: a COMDAT of ours whose exe address is known (its name,
     or a COMDAT it folds with) and whose bytes equal the exe's there outside its relocations proves the targets of its
     calls and jumps (rel32) and its absolute references into .text: ~string at its address proves _Tidy, which only
@@ -377,7 +378,7 @@ def known_from_code(lists, known, cls, ex):
                 if a is None:
                     continue
                 for tgt, d in _targets(body, rels, a, t0, text) or ():
-                    if tgt not in known and not tgt.startswith('__') and ex['lo'] <= d < ex['text_x']:
+                    if tgt not in known and not tgt.startswith('__') and ex['lo'] <= d < ex['text_x'] and                             (held or {}).get(d, cls.get(tgt, tgt)) == cls.get(tgt, tgt):
                         votes[tgt][d] += 1
         added = 0
         for n, c in votes.items():
@@ -437,16 +438,20 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=())
     # std::string's assign(const char *) where the exe calls the StringAllocator string's: its one vote put
     # std::string's at the other's address); such a name is unproven, its place left to the code that proves one
     refuted = refute(lists, known, cls) - set(trusted)  # library members placed by their bytes: their calls are the evidence
+    # and one an annotated function holds: a name proven at an annotated function's address that does not fold with
+    # it is another copy (CCObject.cpp's inline LocString::operator= next to IGUISystem.cpp's annotated one)
+    dao_at = {int(n[6:], 16): cls.get(n, n) for c in lists for n, *_ in c if n.startswith('__dao_')}
+    refuted |= {n for n, a in known.items() if a in dao_at and cls.get(n, n) != dao_at[a] and not n.startswith('__dao_')}
     for n in refuted:
         known.pop(n, None)
-    stats['proven address refuted by the code at it'] = len(refuted)
+    stats['proven address refuted (by the code at it, or an annotated function holds it)'] = len(refuted & set(fallback))
     ex = exe_text()
     dao = {n: int(n[6:], 16) for c in lists for n, *_ in c if n.startswith('__dao_')}
     named = known_by_name(lists, {**known, **dao}, cls, ex,
-                          skip={r for r, o in enumerate(ordered) if o in members})
+                          skip={r for r, o in enumerate(ordered) if o in members}, held=dao_at)
     stats['other external, at the address of its name whose bytes are ours'] = len(named)
     known.update(named)
-    more = known_from_code(lists, {**known, **dao}, cls, ex)
+    more = known_from_code(lists, {**known, **dao}, cls, ex, held=dao_at)
     stats['other external, at an address proven by matching code that is not annotated'] = len(more)
     known.update(more)
     for row in rows:
@@ -473,6 +478,11 @@ def order_file(ordered, objs2, jobs, path, known=None, members=None, trusted=())
         if lead[cls.get(row[3], row[3])][0] == 2 and ordered[int(row[1])] not in members:
             row[0] = far
             stats['unproven, after all proven ones'] += 1
+    for row in rows:
+        if row[3] in TRACE:
+            c = cls.get(row[3], row[3])
+            print('[trace]', row, 'known', known.get(row[3]), 'lead', lead[c],
+                  'class', [n for n, k in cls.items() if k == c][:8])
     rows.sort()
     # link.exe adds the C prefix '_' to a name without '?': give C names without it
     path.write_text('\n'.join(n if n.startswith('?') else n[1:] for *_, n in rows) + '\n', encoding='ascii',

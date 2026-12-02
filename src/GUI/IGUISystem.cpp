@@ -48,6 +48,12 @@ IGUISystem *MakeIGUISystem()
     return new IGUISystem();
 }
 
+// FUNCTION: 0x00401E40
+int IGUISystem::SceneIdByName(const ECBase::ECString &)
+{
+    return -1;
+}
+
 // FUNCTION: 0x00401E90
 LocString &LocString::operator=(const LocString &other)
 {
