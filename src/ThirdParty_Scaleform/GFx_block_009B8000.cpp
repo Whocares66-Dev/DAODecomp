@@ -142,17 +142,6 @@ struct Args
 void FUN_009A42A0(int, Object *, Object *);
 // Updates the state based on the attached object's type and status.
 
-// From src/ThirdParty_Scaleform/0x009B93E0_FUN_009B93E0.cpp
-// FUNCTION: 0x009B93E0
-void Target::FUN_009B93E0(Arg *arg)
-{
-    Node *n;
-    arg->src->FUN_00939640(&n, 5);
-    h10.Apply(&arg->src, n);
-    if (n)
-        n->owner->release(n, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009BAD10_FUN_009BAD10.cpp
 // FUNCTION: 0x009BAD10
 void FUN_009BAD10(Args *a)

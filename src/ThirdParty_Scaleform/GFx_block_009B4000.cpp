@@ -246,17 +246,6 @@ int *FUN_009B4810(int **out, Owner *owner, char *text, char *end)
     return (int *)out;
 }
 
-// From src/ThirdParty_Scaleform/0x009B4C10_FUN_009B4C10.cpp
-// FUNCTION: 0x009B4C10
-void FUN_009B4C10_Class::FUN_009B4C10(Source *source)
-{
-    Ref *ref;
-    source->value->FUN_00939640(&ref, 3);
-    target.f3c(&source->value, ref);
-    if (ref)
-        ref->vt->release(ref, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C70_FUN_009B5C70.cpp
 // FUNCTION: 0x009B5C70
 void *FUN_009B5C70(int index)

@@ -215,17 +215,6 @@ __declspec(nothrow) void FUN_009B2D20(State *s)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009B2FA0_FUN_009B2FA0.cpp
-// FUNCTION: 0x009B2FA0
-void FUN_009B2FA0_Class::FUN_009B2FA0(Source *source)
-{
-    Ref *ref;
-    source->value->FUN_00939640(&ref, 4);
-    target.f3c(&source->value, ref);
-    if (ref)
-        ref->vt->release(ref, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x009B3B70_FUN_009B3B70.cpp
 // FUNCTION: 0x009B3B70
 void Unk009B3B70::FUN_009B3B70(short a, char b, int c, int d, char e)

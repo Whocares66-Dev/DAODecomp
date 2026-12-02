@@ -26,3 +26,9 @@ GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
 {
     CommonInit(env);
 }
+
+// FUNCTION: 0x009B2FA0
+void GASNumberObject::CommonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Number));
+}

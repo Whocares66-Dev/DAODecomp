@@ -27,3 +27,9 @@ GASStringObject::GASStringObject(GASEnvironment *env) : GASObject(), Value(env->
 {
     commonInit(env);
 }
+
+// FUNCTION: 0x009B4C10
+void GASStringObject::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_String));
+}
