@@ -81,6 +81,12 @@ void Endian::SwapUInt64Array(void *p, int count)
     }
 }
 
+// FUNCTION: 0x004E9A50
+void Endian::SwapQWordArray(void *p, int count)
+{
+    SwapUInt64Array(p, count);
+}
+
 // From src/Core/0x004E9A60_Endian_SwapUInt32Array.cpp
 // FUNCTION: 0x004E9A60
 void Endian::SwapUInt32Array(void *p, int count)
@@ -97,6 +103,12 @@ void Endian::SwapUInt32Array(void *p, int count)
     }
 }
 
+// FUNCTION: 0x004E9A90
+void Endian::SwapDWordArray(void *p, int count)
+{
+    SwapUInt32Array(p, count);
+}
+
 // From src/Core/0x004E9AA0_Endian_SwapUInt16Array.cpp
 // FUNCTION: 0x004E9AA0
 void Endian::SwapUInt16Array(void *p, int count)
@@ -111,6 +123,12 @@ void Endian::SwapUInt16Array(void *p, int count)
             count = count - 1;
         } while (count != 0);
     }
+}
+
+// FUNCTION: 0x004E9AD0
+void Endian::SwapWordArray(void *p, int count)
+{
+    SwapUInt16Array(p, count);
 }
 
 // From src/Messaging/0x004EDD00_Endian_SwapColorArray.cpp

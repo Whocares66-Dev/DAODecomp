@@ -216,6 +216,12 @@ __forceinline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
 
 } // namespace
 
+// FUNCTION: 0x005B0F00
+void *GraphicsStructures::ObjectNodeWeapontrail::GetName()
+{
+    return ObjectNode::GetName();
+}
+
 // FUNCTION: 0x005B0F60
 void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
 {

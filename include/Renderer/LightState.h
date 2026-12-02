@@ -45,6 +45,8 @@ class LightState
     LightState();
     ~LightState();
     void Reset(int value);
+    void SetMode(int value); // 0x0046BB70: Reset(value)
+    void Teardown();         // 0x0046BAE0: the destructor out of line
     void EaseSun(float target, char snap);
     void SetDefaultProbeCube();
     void Fill(void *ambient);

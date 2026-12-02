@@ -18,16 +18,27 @@ ECBase::ECString WideStringStream::str() const
     return text;
 }
 
-// FUNCTION: 0x004D2A20
-WideStringStream::WideStringStream()
+// FUNCTION: 0x004D29D0
+bool WideStringStream::AtEnd()
 {
+    bool atEnd;
+    if (stream.eof())
+        atEnd = true;
+    else
+        atEnd = (wint_t)FUN_004D29C0() == WEOF;
+    return atEnd;
 }
 
 // FUNCTION: 0x004D2A30
 WideStringStream *WideStringStream::GetLine(ECBase::ECString &line)
 {
-    std::getline(stream, line.textref(), stream.widen('\n'));
+    std::getline(stream, line, stream.widen(L'\n'));
     return this;
+}
+
+// FUNCTION: 0x004D2A20
+WideStringStream::WideStringStream()
+{
 }
 
 // FUNCTION: 0x0050F440

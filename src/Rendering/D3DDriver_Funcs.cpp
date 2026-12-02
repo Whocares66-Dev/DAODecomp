@@ -215,6 +215,17 @@ namespace D3DDriver
 bool NvapiStatusIsError(int status);
 }
 
+namespace D3DDriver
+{
+unsigned int VertexElementSizeOf(int type);
+} // namespace D3DDriver
+
+// FUNCTION: 0x00869F20
+unsigned int D3DDriver::VertexElementSizeOf(int type)
+{
+    return GetVertexElementTypeSize(type);
+}
+
 // FUNCTION: 0x0086E020
 bool D3DDriver::NvapiStatusIsError(int status)
 {

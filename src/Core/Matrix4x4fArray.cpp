@@ -67,3 +67,9 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
         Clear();
     }
 }
+
+// FUNCTION: 0x00A572D0
+Math::Matrix4x4fArray::~Matrix4x4fArray()
+{
+    Clear();
+}

@@ -123,6 +123,12 @@ CCItem *ItemLocation::GetItemAt(const ItemLocationKey &location)
     return GetItemAtLocation(location);
 }
 
+// FUNCTION: 0x00761270
+int ItemLocation::CountItems()
+{
+    return ItemLocation::GetItemCount();
+}
+
 // FUNCTION: 0x00761280
 void *ItemLocation::GetItemAttributeByIndex(int index)
 {

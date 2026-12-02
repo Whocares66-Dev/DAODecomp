@@ -169,6 +169,12 @@ SmartData::IAttribute *SmartData::TokenManager::Find(const ECBase::ECString &pat
     return ResolvePath(TokenPath(path, 0x2e), trail);
 }
 
+// FUNCTION: 0x005C6F10
+SmartData::IAttribute *SmartData::TokenManager::Resolve(const TokenPath &path, std::vector<IAttribute *> *trail)
+{
+    return ResolvePath(path, trail);
+}
+
 // From src/Data/0x005C6F20_SmartData_TokenManager_ListRootMemberNames.cpp
 // FUNCTION: 0x005C6F20
 void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<ECBase::ECString> &names)

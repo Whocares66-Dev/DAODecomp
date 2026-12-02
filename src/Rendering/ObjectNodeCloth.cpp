@@ -629,6 +629,12 @@ int ObjectNodeMesh::GetRoomId()
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00564980
+float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
+{
+    return static_cast<float *>(Math::Matrix4x4f::GetIdentity());
+}
+
 // FUNCTION: 0x00564EB0
 GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprint)
     : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), unk3D0(false),

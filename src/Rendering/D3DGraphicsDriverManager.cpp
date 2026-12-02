@@ -54,6 +54,12 @@ void D3DGraphicsDriverManager::Shutdown()
     }
 }
 
+// FUNCTION: 0x008653B0
+Graphics::GraphicsDriver *D3DGraphicsDriverManager::GetCurrentDriver()
+{
+    return Graphics::GetCurrentDriver();
+}
+
 // From
 // src/Rendering/0x008653C0_D3DDriver_D3DGraphicsDriverManager_Initialize.cpp
 // FUNCTION: 0x008653C0

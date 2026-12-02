@@ -168,6 +168,12 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     // 0x005793F0` (two vectors, a count at +0x20, a Mutex at +0x24).
     Renderer::LightStatePool lightStatePool;
 };
+
+// The three free entry points of the manager (0x005557F0, 0x00555800, 0x00555810): each jumps to the static
+// member of the same purpose.
+GraphicsStructuresManager *CreateManager();
+void DestroyManager();
+GraphicsStructuresManager *GetManager();
 } // namespace GraphicsStructures
 
 typedef char GraphicsStructures__GraphicsStructuresManager_off_dependencies

@@ -8,6 +8,25 @@ void *__cdecl operator new(size_t size)
     return ECMemory::Allocate(size, -1);
 }
 
+// The source's out-of-line entries into the pool-ID stack (the address library names them like the callees).
+// FUNCTION: 0x00413670 PoolIdTop
+unsigned int __cdecl PoolIdTop()
+{
+    return ECMemory::GetCurrentPoolId();
+}
+
+// FUNCTION: 0x00413680 PoolIdPush
+void __cdecl PoolIdPush(unsigned int id)
+{
+    ECMemory::PushPoolId(id);
+}
+
+// FUNCTION: 0x00413690 PoolIdPop
+void __cdecl PoolIdPop(unsigned int id)
+{
+    ECMemory::PopPoolId(id);
+}
+
 // FUNCTION: 0x004136C0
 void __cdecl operator delete(void *memory) throw()
 {

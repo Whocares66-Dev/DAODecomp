@@ -238,6 +238,12 @@ void MovementPath::SetFailed(bool value, int unused)
     failed = value;
 }
 
+// FUNCTION: 0x00A62880
+MovementPath::~MovementPath()
+{
+    Free();
+}
+
 // From src/AI/0x00A62890_MovementPath_Reset.cpp
 // FUNCTION: 0x00A62890
 void MovementPath::Reset()

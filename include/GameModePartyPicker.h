@@ -42,6 +42,7 @@ class GameModePartyPicker : public GameMode
                      float amount); // 0x00765470 (RefreshTint 0x00765830 copies the
                                     // 12-byte colour onto the stack)
         void RefreshTint();         // 0x00765830
+        void Refresh();             // 0x00765950
         void Update(float dt);      // 0x00765880
         void PlaceEffect();         // 0x00765F90
         unsigned int creature;      // +0x0

@@ -134,6 +134,12 @@ int Pathfinding::FineSearch::NodeState(unsigned int node)
     return 0;
 }
 
+// FUNCTION: 0x00A54B70
+unsigned int &Pathfinding::NodeWordTable::WordAt(unsigned int node)
+{
+    return NodeWordRef(node);
+}
+
 // From src/AI/0x00A54B80_Pathfinding_FineSearch_HeapSiftUp.cpp
 // FUNCTION: 0x00A54B80
 void FineSearch::HeapSiftUp(unsigned int index)

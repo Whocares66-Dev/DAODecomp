@@ -50,6 +50,7 @@ class ItemLocation
                        const ItemLocationKey &location) = 0; // slot 14 (Equipment: AddAt 0x00797AA0)
     virtual void RemoveItem(CCItem *item) = 0;               // slot 15
     virtual int GetItemCount() = 0;                          // slot 16 (a body at 0x00761220 too)
+    int CountItems();                                        // 0x00761270: ItemLocation::GetItemCount, called directly
     virtual unsigned char ContainsItem(void *item) = 0;      // slot 17 (ContainsItemOrFalse is the
                                                              // non-virtual wrapper)
     virtual CCItem *GetItemAtLocation(

@@ -285,6 +285,12 @@ ArmyInfo *ArmyControl::FindArmyInfoById(unsigned int id)
     return result;
 }
 
+// FUNCTION: 0x006FCAD0
+ArmyInfo *ArmyControl::LookupArmyInfo(unsigned int id)
+{
+    return FindArmyInfoById(id);
+}
+
 // FUNCTION: 0x006FCAE0
 void ArmyControl::WriteToSave(void *saveStruct)
 {

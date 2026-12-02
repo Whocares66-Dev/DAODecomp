@@ -295,6 +295,12 @@ void *CCCreatureStats::GetAbilityVector(int abilityType)
     return &talents;
 }
 
+// FUNCTION: 0x007199F0
+void *CCCreatureStats::GetAbilityList(int abilityType)
+{
+    return GetAbilityVector(abilityType);
+}
+
 // FUNCTION: 0x00719A00
 void CCCreatureStats::NotifyPropertyChanged(int property, float oldValue, int flag)
 {

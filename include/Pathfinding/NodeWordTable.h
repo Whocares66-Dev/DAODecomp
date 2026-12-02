@@ -15,6 +15,7 @@ class NodeWordTable
     void Clear();
     void ReadNodeWord(unsigned int node, unsigned int *out);
     unsigned int &NodeWordRef(unsigned int node);
+    unsigned int &WordAt(unsigned int node); // 0x00A54B70
     void WriteNodeWord(unsigned int node, unsigned int *value);
 
     std::map<unsigned int, int> words;

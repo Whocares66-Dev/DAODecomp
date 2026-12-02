@@ -154,6 +154,7 @@ class DADM
     bool Initialize(bool a, bool b, bool c, bool d, bool e); // 0x004A5790
     void UpdateContentProgress(bool isNew, int index);       // 0x004A5980, ret 8
     void RestartToInstall();                                 // 0x004A5C50
+    void ApplyPendingInstall();                              // 0x004A5FE0
     int CountMessagesOfKind(int kind, bool onlyUnknown);     // 0x004A61A0, ret 8
     void RemoveContentEntry(int requestId, int kind);        // 0x004A63D0, ret 8
     void HandleDisconnect();                                 // 0x004A6BA0

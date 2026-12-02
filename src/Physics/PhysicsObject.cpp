@@ -502,6 +502,15 @@ void Physics::PhysicsObject::RemoveActor(void *actor)
     actors.RemoveValue(value);
 }
 
+// FUNCTION: 0x00839C20
+void Physics::PhysicsObject::ReleaseCloth(PhysicsCloth *cloth)
+{
+    PhysicsCloth *value = cloth;
+    cloths.RemoveValue(value);
+    if (cloth)
+        delete cloth;
+}
+
 // From src/Physics/0x00839C50_Physics_PhysicsObject_PhysicsObject.cpp
 // FUNCTION: 0x00839C50
 Physics::PhysicsObject::~PhysicsObject()

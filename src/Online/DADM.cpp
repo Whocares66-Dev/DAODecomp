@@ -582,6 +582,12 @@ bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &ke
     return known;
 }
 
+// FUNCTION: 0x004A5FE0
+void DADM::ApplyPendingInstall()
+{
+    RestartToInstall();
+}
+
 // From src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp
 // FUNCTION: 0x004A61A0
 int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)

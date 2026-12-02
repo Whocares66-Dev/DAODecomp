@@ -154,6 +154,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     int GetChildCount();
     void ResetToRestPose();
     ObjectNode *FindNodeByName(const ECBase::ECString *);
+    ObjectNode *FindDescendant(const ECBase::ECString *); // 0x0055E8D0
     void *FindSimulatableNodeByName(const ECBase::ECString *);
     void AddChild(ObjectNode *);
     void CollectAttachmentEmitters(std::vector<ObjectNode *, std::allocator<ObjectNode *> > *);

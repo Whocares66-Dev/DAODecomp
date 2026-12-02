@@ -228,6 +228,12 @@ void Resources::Release()
     }
 }
 
+// FUNCTION: 0x004D5890
+inline __declspec(noinline) Resources::~Resources()
+{
+    Release();
+}
+
 // From src/Resources/0x004D58A0_Resources_Assign.cpp
 // FUNCTION: 0x004D58A0
 void Resources::Assign(void *other)

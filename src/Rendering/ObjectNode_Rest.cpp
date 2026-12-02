@@ -641,6 +641,12 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     self->owner->modelName = g_emptyString;
 }
 
+// FUNCTION: 0x0055E8D0
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindDescendant(const ECBase::ECString *name)
+{
+    return FindNodeByName(name);
+}
+
 // FUNCTION: 0x0055E8E0
 void *GraphicsStructures::ObjectNode::FindSimulatableNodeByName(const ECBase::ECString *name)
 {

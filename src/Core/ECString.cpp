@@ -33,6 +33,53 @@ __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
 
+// FUNCTION: 0x004C0E80
+bool ECBase::ECString::operator!=(const wchar_t *text) const
+{
+    if (!text)
+        text = s_emptyChars;
+    return compare(0, _Mysize, text, wcslen(text)) != 0;
+}
+
+// FUNCTION: 0x004C0F70
+ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_type offset) const
+{
+    if (offset > _Mysize)
+        return (size_type)-1;
+    size_type n = value._Mysize;
+    return BaseString::find(value.c_str(), offset, n);
+}
+
+// FUNCTION: 0x004C1000
+ECBase::ECString::size_type ECBase::ECString::find(wchar_t ch, size_type offset) const
+{
+    if (offset > _Mysize)
+        return (size_type)-1;
+    return BaseString::find(ch, offset);
+}
+
+// FUNCTION: 0x004C1030
+unsigned ECBase::ECString::rfind(const wchar_t *text)
+{
+    if (!text)
+        text = s_emptyChars;
+    return BaseString::rfind(text, (size_type)-1, wcslen(text));
+}
+
+// FUNCTION: 0x004C1070
+unsigned ECBase::ECString::rfind(wchar_t ch)
+{
+    return BaseString::rfind(ch, (size_type)-1);
+}
+
+// FUNCTION: 0x004C1240
+bool ECBase::ECString::operator>(const ECString &other) const
+{
+    unsigned n = _Mysize;
+    const wchar_t *s = c_str();
+    return other.compare(0, other._Mysize, s, n) < 0;
+}
+
 // FUNCTION: 0x004C2510
 __declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
 {
@@ -327,6 +374,13 @@ ECBase::ECString::ECString(double value, const wchar_t *format)
     assign(buf, wcslen(buf));
 }
 
+// FUNCTION: 0x004C2AB0
+ECBase::ECString &ECBase::ECString::operator=(const ECString &other)
+{
+    BaseString::assign(other, 0, (size_type)-1);
+    return *this;
+}
+
 // From src/Core/0x004C2AD0_ECBase_ECString_Assign.cpp
 // FUNCTION: 0x004C2AD0
 ECBase::ECString *ECBase::ECString::Assign(const wchar_t *value)
@@ -609,6 +663,22 @@ ECBase::ECString ECBase::operator+(const wchar_t *text, const ECBase::ECString &
     return result;
 }
 
+// FUNCTION: 0x004C36A0
+ECBase::ECString &ECBase::ECString::append(const ECString &other)
+{
+    BaseString::append(other, 0, (size_type)-1);
+    return *this;
+}
+
+// FUNCTION: 0x004C36C0
+ECBase::ECString &ECBase::ECString::append(const wchar_t *text)
+{
+    if (!text)
+        text = s_emptyChars;
+    BaseString::append(text, wcslen(text));
+    return *this;
+}
+
 // FUNCTION: 0x004C3700
 ECBase::ECString &ECBase::ECString::append(long value)
 {
@@ -771,6 +841,12 @@ void ECBase::ECString::Assign(const char *s)
 }
 
 #pragma inline_depth(0)
+// FUNCTION: 0x004C4BC0
+std::wostream &ECBase::ECString::WriteTo(std::wostream &stream) const
+{
+    return stream << *this;
+}
+
 // From src/Core/0x004C4C20_ECBase_ECString_Split.cpp
 // FUNCTION: 0x004C4C20
 void ECBase::ECString::Split(void *delims, void *out)
@@ -793,5 +869,13 @@ void ECBase::ECString::Split(void *delims, void *out)
     }
 }
 #pragma inline_depth(8)
+
+// FUNCTION: 0x004C4BE0
+std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
+{
+    if ((stream >> *this).rdstate() & (std::ios_base::failbit | std::ios_base::badbit))
+        BaseString::assign(static_cast<const wchar_t *>(L""), static_cast<size_type>(0));
+    return stream;
+}
 
 wchar_t ECBase::ECString::s_emptyChars[2];

@@ -108,6 +108,12 @@ void MeleeRings::DestroyRings()
     Clear(true);
 }
 
+// FUNCTION: 0x007CCC20
+void MeleeRings::Destroy()
+{
+    DestroyRings();
+}
+
 // From src/Game/0x007CCC30_MeleeRings_At.cpp
 // FUNCTION: 0x007CCC30
 MeleeRing *MeleeRings::At(unsigned int index)

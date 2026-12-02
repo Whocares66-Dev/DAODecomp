@@ -71,6 +71,7 @@ class CCCreatureStats : public SmartData::SmartObject
     bool GetAbilityList(AbilityList *out, unsigned int type,
                         int onlyCooling);    // 0x0071D920
     void *GetAbilityVector(int abilityType); // 0x007199D0
+    void *GetAbilityList(int abilityType);   // 0x007199F0
     unsigned int GetAutoLevelUp();           // 0x0071A1F0
     int GetBackground();                     // 0x0071AFB0
     int GetClass();                          // 0x0071B010
