@@ -1,18 +1,18 @@
 #include "Fesl/FeslDateTime.h"
-struct Node
+struct FeslTreeNode
 {
-    Node *right;
-    Node *left;
-    Node *parent;
+    FeslTreeNode *right;
+    FeslTreeNode *left;
+    FeslTreeNode *parent;
     unsigned char color;
     unsigned value;
 };
-typedef Node TreeNode;
-struct Result
+typedef FeslTreeNode TreeNode;
+struct FeslInsertResult
 {
-    Node *node;
+    FeslTreeNode *node;
     bool inserted;
-    Result(Node *n, bool b) : node(n), inserted(b)
+    FeslInsertResult(FeslTreeNode *n, bool b) : node(n), inserted(b)
     {
     }
 };
@@ -45,13 +45,13 @@ __declspec(noinline) TreeNode *FUN_00421120(TreeNode *node)
 struct Tree
 {
     int unk0;
-    Node *head;
-    Node *first;
-    Node *root;
-    Result FUN_00439F80(unsigned *, int);
+    FeslTreeNode *head;
+    FeslTreeNode *first;
+    FeslTreeNode *root;
+    FeslInsertResult FUN_00439F80(unsigned *, int);
 };
 
-void __fastcall FUN_00439520(Tree *, void *, Node **, Node *, unsigned *, char);
+void __fastcall FUN_00439520(Tree *, void *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
 
 struct FeslState
 {
@@ -96,7 +96,7 @@ struct Elem
 {
     int data[8];
 };
-struct Block
+struct FeslStringVector
 {
     Elem *first, *last, *end;
     int alloc;
@@ -108,12 +108,12 @@ struct FeslRecord
     char *first, *last, *end;
     int alloc;
     int vtable;
-    Block block;
+    FeslStringVector block;
     int pad[(0x78 - 0x24) / 4];
     Fesl::FeslDateTime date;
     void FUN_0043A510();
 };
-__forceinline void clearblock(Block *b)
+__forceinline void clearblock(FeslStringVector *b)
 {
     b->FUN_00438ED0(b->first, b->last);
     if (b->first)
@@ -125,10 +125,10 @@ __forceinline void clearblock(Block *b)
 // through a function pointer without inventing a member function.
 // Searches the tree and inserts the value if it is absent.
 // FUNCTION: 0x00439F80
-Result Tree::FUN_00439F80(unsigned *value, int unused)
+FeslInsertResult Tree::FUN_00439F80(unsigned *value, int unused)
 {
-    Node *x = root;
-    Node *y = (Node *)&head;
+    FeslTreeNode *x = root;
+    FeslTreeNode *y = (FeslTreeNode *)&head;
     bool less = true;
     while (x)
     {
@@ -139,7 +139,7 @@ Result Tree::FUN_00439F80(unsigned *value, int unused)
         else
             x = x->right;
     }
-    Node *parent = y;
+    FeslTreeNode *parent = y;
     if (less)
     {
         if (y != first)
@@ -153,14 +153,14 @@ Result Tree::FUN_00439F80(unsigned *value, int unused)
     }
     if (y->value < *value)
         goto insertParent;
-    return Result(y, false);
+    return FeslInsertResult(y, false);
 insertFirst:
-    typedef void(__thiscall * InsertFn)(Tree *, Node **, Node *, unsigned *, char);
-    ((InsertFn)&FUN_00439520)(this, (Node **)&value, y, value, 0);
-    return Result((Node *)value, true);
+    typedef void(__thiscall * InsertFn)(Tree *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
+    ((InsertFn)&FUN_00439520)(this, (FeslTreeNode **)&value, y, value, 0);
+    return FeslInsertResult((FeslTreeNode *)value, true);
 insertParent:
-    ((InsertFn)&FUN_00439520)(this, (Node **)&value, parent, value, 0);
-    return Result((Node *)value, true);
+    ((InsertFn)&FUN_00439520)(this, (FeslTreeNode **)&value, parent, value, 0);
+    return FeslInsertResult((FeslTreeNode *)value, true);
 }
 
 // From src/ThirdParty_Fesl/0x0043A200_FUN_0043A200.cpp
@@ -185,7 +185,7 @@ void FeslRecord::FUN_0043A510()
 {
     date.Fesl::FeslDateTime::~FeslDateTime();
     _ReadWriteBarrier();
-    Block *b = &block;
+    FeslStringVector *b = &block;
     vtable = (int)&DAT_00AE56F8;
     _ReadWriteBarrier();
     clearblock(b);
