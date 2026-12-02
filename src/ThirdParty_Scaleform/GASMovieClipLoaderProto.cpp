@@ -63,6 +63,27 @@ void GASMovieClipLoaderProto::UnloadClip(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009BB590
+void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        fn.Result->SetUndefined();
+        if (fn.ThisPtr->GetObjectType() != Object_MovieClipLoader)
+            return;
+        GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+        GPtr<GASObject> progress = *new GASObject(fn.Env);
+        GASString path = fn.Arg(0).ToString(fn.Env);
+        const GASMovieClipLoader::ProgressDesc *desc = loader->ProgressInfo.get(path.ToCStr());
+        if (desc)
+        {
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesLoaded", GASValue(desc->LoadedBytes));
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesTotal", GASValue(desc->TotalBytes));
+        }
+        fn.Result->SetAsObject(progress);
+    }
+}
+
 // FUNCTION: 0x009BB4D0
 void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *env, GFxASCharacter *target)
 {

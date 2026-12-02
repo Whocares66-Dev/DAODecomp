@@ -162,6 +162,7 @@ GFxVertexRef GFxVertexArray::AppendVertex()
     return GFxVertexRef(0, &viNone);
 }
 
+// FUNCTION: 0x00AD9270 `GFxVertexArray::GetFormatDesc'::`2'::`dynamic atexit destructor for 'viXY32f''
 // FUNCTION: 0x009E3610
 GFxVertexDesc *GFxVertexArray::GetFormatDesc(VertexFormat vfArg)
 {
