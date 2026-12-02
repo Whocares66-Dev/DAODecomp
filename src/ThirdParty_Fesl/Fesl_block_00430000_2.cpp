@@ -150,67 +150,9 @@ extern Other *DAT_00C1DA20;
 // Starts a connection using the configured host and port or the fallback
 // connection settings.
 
-namespace Fesl
-{
-struct FeslDate
-{
-    int a, b;
-    FeslDate();
-    FeslDate &FUN_0041D9A0(const FeslDate &);
-};
-} // namespace Fesl
-struct FUN_004313C0_Fields
-{
-    char a[128], b[32], c[128], d[4], e[4], f[32];
-    Fesl::FeslDate date;
-    char g[0x338 - 0x150];
-    int h;
-    char i, j;
-    FUN_004313C0_Fields(const char *, const char *, const Fesl::FeslDate *, const char *, const char *, const char *,
-                        char, char);
-};
 // Initializes fields and copies optional strings and date.
 
-class FeslClock
-{
-  public:
-    int FUN_0041DB20(__time64_t);
-};
 // Computes an adjusted clock value from the current UTC and local time.
-
-namespace Fesl
-{
-struct FeslDateTime
-{
-    int pad[3];
-    FeslDateTime();
-    __int64 ToTime64();
-    void FUN_0041DB20(__int64);
-};
-struct FeslOwner
-{
-    int pad[40];
-    __int64 unkA0;
-    void FUN_00431950(FeslDateTime *);
-};
-} // namespace Fesl
-__int64 FUN_00420D40();
-// Computes the difference between the supplied date and the current time.
-
-struct FeslDateTime
-{
-    int data[3];
-    FeslDateTime();
-    __int64 ToTime64();
-    void FUN_0041D9F0(int, int, int, int, int, int);
-};
-
-struct Owner
-{
-    int pad[0x28];
-    __int64 unkA0;
-    void FUN_004319A0(int, int, int, int, int, int);
-};
 
 struct FeslService
 {
@@ -512,40 +454,6 @@ void FeslManager::FUN_00430210()
     }
 }
 
-// From src/ThirdParty_Fesl/0x004313C0_FUN_004313C0.cpp
-// FUNCTION: 0x004313C0
-FUN_004313C0_Fields::FUN_004313C0_Fields(const char *p1, const char *p2, const Fesl::FeslDate *p3, const char *p4,
-                                         const char *p5, const char *p6, char p7, char p8)
-{
-    i = p7;
-    j = p8;
-    a[0] = 0;
-    b[0] = 0;
-    c[0] = 0;
-    d[0] = 0;
-    e[0] = 0;
-    f[0] = 0;
-    if (p1)
-        strncpy(a, p1, 128);
-    if (p2)
-        strncpy(b, p2, 32);
-    if (p6)
-        strncpy(c, p6, 128);
-    if (p5)
-        strncpy(d, p5, 4);
-    if (p3)
-        date.FUN_0041D9A0(*p3);
-    if (p4)
-        strncpy(f, p4, 32);
-    g[0] = 0;
-    g[0x33] = 0;
-    g[0x66] = 0;
-    g[0xe6] = 0;
-    g[0x166] = 0;
-    g[0x1a6] = 0;
-    h = 1;
-}
-
 // From src/ThirdParty_Fesl/0x00431840_FUN_00431840.cpp
 // FUNCTION: 0x00431840
 void *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
@@ -556,41 +464,6 @@ void *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
                0x84;
     }
     return 0;
-}
-
-// From src/ThirdParty_Fesl/0x004318B0_FUN_004318B0.cpp
-// FUNCTION: 0x004318B0
-FeslClock *__fastcall FUN_004318B0(char *self)
-{
-    __time64_t now = _time64(0);
-    tm utc = *_gmtime64(&now);
-    __time64_t local = _mktime64(&utc);
-    int offset = (int)_difftime64(local, now);
-    __int64 result = *(__int64 *)(self + 0xa0) - offset + now;
-    if (utc.tm_isdst)
-        result += 3600;
-    FeslClock *clock = (FeslClock *)(self + 0x94);
-    clock->FUN_0041DB20(result);
-    return clock;
-}
-
-// From src/ThirdParty_Fesl/0x00431950_FUN_00431950.cpp
-// FUNCTION: 0x00431950
-void Fesl::FeslOwner::FUN_00431950(FeslDateTime *other)
-{
-    FeslDateTime local;
-    local.FUN_0041DB20(FUN_00420D40());
-    unkA0 = other->ToTime64() - local.ToTime64();
-}
-
-// From src/ThirdParty_Fesl/0x004319A0_FUN_004319A0.cpp
-// FUNCTION: 0x004319A0
-void Owner::FUN_004319A0(int a, int b, int c, int d, int e, int f)
-{
-    FeslDateTime date;
-    date.FUN_0041D9F0(a, b, c, d, e, f);
-    __int64 value = date.ToTime64() - FUN_00420D40();
-    unkA0 = value;
 }
 
 // From src/ThirdParty_Fesl/0x00431A10_FUN_00431A10.cpp

@@ -2,6 +2,7 @@
 #include <intrin.h>
 #include <stddef.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDateTime.h"
 
 struct Stub
 {
@@ -198,35 +199,7 @@ struct FeslUnknown_00437630
 
 // Returns unk44 * 0x60 + 0x80 when nonzero, else 0.
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual void f();
-    unsigned char a, b;
-    unsigned short c;
-    __forceinline FeslDate(const FeslDate &x) : a(x.a), b(x.b), c(x.c)
-    {
-    }
-};
-class FeslDateTime : public FeslDate
-{
-  public:
-    unsigned char d, e, f;
-    void *FUN_00437920(const void *src);
-    __forceinline FeslDateTime(const FeslDateTime &x) : FeslDate(x), d(x.d), e(x.e), f(x.f)
-    {
-    }
-};
-} // namespace Fesl
 // Copies a record containing two dates and two 32-byte fields.
-
-struct FeslDateTime
-{
-    int year, month, day;
-    FeslDateTime &operator=(const FeslDateTime &rhs);
-};
 
 struct FeslPacketHeader
 {
@@ -236,11 +209,12 @@ struct FeslPacketHeader
 struct FeslPacketCopy
 {
     FeslPacketHeader hdr;
-    FeslDateTime date1;
-    FeslDateTime date2;
+    Fesl::FeslDateTime date1;
+    Fesl::FeslDateTime date2;
     unsigned value;
     unsigned char first[32];
     unsigned char second[32];
+    FeslPacketCopy(const FeslPacketCopy &source);
     FeslPacketCopy *copy(const FeslPacketCopy &source);
 };
 
@@ -447,21 +421,11 @@ int __fastcall FUN_00437650(int *self, int, int code)
 
 // From src/ThirdParty_Fesl/0x00437920_FUN_00437920.cpp
 // FUNCTION: 0x00437920
-void *Fesl::FeslDateTime::FUN_00437920(const void *src)
+FeslPacketCopy::FeslPacketCopy(const FeslPacketCopy &src)
+    : hdr(src.hdr), date1(src.date1), date2(src.date2), value(src.value)
 {
-    void *out = this;
-    int *a = (int *)out;
-    const int *b = (const int *)src;
-    a[0] = b[0];
-    a[1] = b[1];
-    a[2] = b[2];
-    a[3] = b[3];
-    ((Fesl::FeslDateTime *)(a + 4))->FeslDateTime::FeslDateTime(*(const Fesl::FeslDateTime *)(b + 4));
-    ((Fesl::FeslDateTime *)(a + 7))->FeslDateTime::FeslDateTime(*(const Fesl::FeslDateTime *)(b + 7));
-    a[10] = b[10];
-    memcpy(a + 11, b + 11, 32);
-    memcpy(a + 19, b + 19, 32);
-    return out;
+    memcpy(first, src.first, 32);
+    memcpy(second, src.second, 32);
 }
 
 // From src/ThirdParty_Fesl/0x004379D0_FUN_004379D0.cpp

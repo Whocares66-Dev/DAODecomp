@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslDate.h"
 
 void operator delete(void *) throw();
 extern const char *DAT_00BF1084;
@@ -66,18 +67,6 @@ namespace ECMemory
 {
 void __cdecl Free(void *p);
 }
-
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-    FeslDate *DeletingDestructor(unsigned char flags);
-};
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0041CD10_FUN_0041CD10.cpp
 // FUNCTION: 0x0041CD10

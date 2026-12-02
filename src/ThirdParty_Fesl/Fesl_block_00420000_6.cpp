@@ -41,63 +41,6 @@ void TagFieldGetString(int field, char *out, int size, const char *name);
 extern const char DAT_00ADFF52[];
 extern const char DAT_00AE2AAC[];
 
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual void f();
-    unsigned char day, month;
-    unsigned short year;
-    FeslDate() : day(1), month(1), year(1970)
-    {
-    }
-};
-class FeslDateTime : public FeslDate
-{
-  public:
-    virtual void f();
-    unsigned char hour, minute, second;
-    FeslDateTime() : hour(0), minute(0), second(0)
-    {
-    }
-};
-} // namespace Fesl
-struct Fields
-{
-    int a, b, c;
-    Fields() : a(0), b(0), c(0)
-    {
-    }
-};
-class FeslDateTimeData
-{
-  public:
-    unsigned char unk00;
-    char pad01[31];
-    Fields fields;
-    int pad2c;
-    int unk30;
-    Fesl::FeslDateTime data;
-    FeslDateTimeData();
-};
-// Initializes date and time fields and resets the surrounding state.
-
-struct FeslDateTime
-{
-    unsigned char unk00;
-    unsigned char pad01[31];
-    int unk20;
-    int vftablePtr;
-    unsigned char yearFlag;
-    unsigned char monthFlag;
-    unsigned short year;
-    unsigned char day;
-    unsigned char hour;
-    unsigned char minute;
-    FeslDateTime();
-};
-
 void __cdecl operator delete(void *) throw();
 
 namespace Physics
@@ -228,29 +171,6 @@ typedef struct
     void FUN_00423460(short, int);
 } Unknown;
 // Stores connection details and reports the connection result.
-
-// From src/ThirdParty_Fesl/0x00421F70_FUN_00421F70.cpp
-// FUNCTION: 0x00421F70
-FeslDateTimeData::FeslDateTimeData()
-{
-    unk00 = 0;
-    unk30 = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00422280_FUN_00422280.cpp
-// FUNCTION: 0x00422280
-FeslDateTime::FeslDateTime()
-{
-    yearFlag = 1;
-    monthFlag = 1;
-    year = 0x7b2;
-    vftablePtr = 0xae8988;
-    day = 0;
-    hour = 0;
-    minute = 0;
-    unk00 = 0;
-    unk20 = 0;
-}
 
 // From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
 // FUNCTION: 0x00422640

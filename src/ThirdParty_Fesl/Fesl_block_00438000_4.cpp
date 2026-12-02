@@ -1,5 +1,6 @@
 #include <string.h>
 #include <windows.h>
+#include "Fesl/FeslDateTime.h"
 
 struct Callback;
 struct __single_inheritance FUN_0043E110_Class;
@@ -161,17 +162,6 @@ class List
     int data[3];
     ~List() throw();
 };
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate() throw()
-    {
-    }
-    int data[2];
-};
-} // namespace Fesl
 struct BaseA
 {
     virtual ~BaseA() throw()
@@ -194,16 +184,18 @@ struct BaseC : BaseB
 };
 struct Derived : BaseA
 {
-    Fesl::FeslDate date;
+    Fesl::FeslDateTime date;
     BaseC member;
     virtual ~Derived() throw();
 };
 // Unregisters the object and destroys its embedded list and date.
 
-struct FeslDate
+// A list of FeslRecord nodes (header: sentinel pointers and allocator); the
+// assignment is 0x00438E60.
+struct FeslRecordList
 {
     int data[4];
-    FeslDate &operator=(const FeslDate &);
+    FeslRecordList &operator=(const FeslRecordList &);
 };
 typedef struct
 {
@@ -211,9 +203,9 @@ typedef struct
     char a[32], b[32], c[32];
     int unk64;
     int v68, v6c, v70, v74, v78, unk7c;
-    FeslDate date;
+    FeslRecordList records;
 } Record;
-// Copies the record fields and its date.
+// Copies the record fields and its record list.
 
 struct Arg
 {
@@ -420,7 +412,7 @@ Record *__fastcall FUN_00439EF0(Record *self, void *, const Record *other)
     self->v70 = other->v70;
     self->v74 = other->v74;
     self->v78 = other->v78;
-    self->date = other->date;
+    self->records = other->records;
     return self;
 }
 

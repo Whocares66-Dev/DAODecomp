@@ -1,3 +1,4 @@
+#include "Fesl/FeslDateTime.h"
 struct Node
 {
     Node *right;
@@ -90,16 +91,6 @@ FeslState *FUN_0041E260();
 
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Fesl
-{
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
-};
-} // namespace Fesl
 extern int DAT_00AE56F8;
 struct Elem
 {
@@ -119,7 +110,7 @@ struct FeslRecord
     int vtable;
     Block block;
     int pad[(0x78 - 0x24) / 4];
-    Fesl::FeslDate date;
+    Fesl::FeslDateTime date;
     void FUN_0043A510();
 };
 __forceinline void clearblock(Block *b)
@@ -192,7 +183,7 @@ bool __fastcall FUN_0043A200(void *self, void *, char *a, char *b, unsigned c)
 // FUNCTION: 0x0043A510
 void FeslRecord::FUN_0043A510()
 {
-    date.Fesl::FeslDate::~FeslDate();
+    date.Fesl::FeslDateTime::~FeslDateTime();
     _ReadWriteBarrier();
     Block *b = &block;
     vtable = (int)&DAT_00AE56F8;

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Fesl/FeslDate.h"
 #include "Stub.h"
 #include <stdlib.h>
 #include <intrin.h>
@@ -896,15 +897,6 @@ struct Obj5
     virtual void f4();
     virtual ~Obj5();
 };
-namespace Fesl
-{
-struct FeslDate
-{
-    virtual ~FeslDate()
-    {
-    }
-};
-} // namespace Fesl
 struct DateHolder
 {
     char pad[0x148];

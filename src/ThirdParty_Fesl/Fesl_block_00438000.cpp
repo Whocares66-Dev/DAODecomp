@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include <intrin.h>
+#include "Fesl/FeslDateTime.h"
 
 extern char DAT_00AE5504[];
 namespace Physics
@@ -110,23 +111,28 @@ struct FeslList
 // Searches the list for an entry whose virtual name matches the supplied
 // string.
 
-namespace Fesl
+struct FeslRecordHeader
 {
-class FeslDate
-{
-  public:
-    virtual ~FeslDate()
-    {
-    }
+    int a, b, c, d;
 };
-} // namespace Fesl
-typedef struct
+struct FeslRecordBlock
+{
+    int x[8];
+};
+struct FeslRecord
+{
+    FeslRecordHeader hdr;
+    Fesl::FeslDateTime date;
+    int value;
+    FeslRecordBlock first, second;
+};
+struct ListNode
 {
     void *next;
-    int pad04[5];
-    Fesl::FeslDate date;
+    void *prev;
+    FeslRecord value;
     void FUN_0041CEC0(void *, int);
-} ListNode;
+};
 // Destroys each date in a circular list and frees its node.
 
 struct Index
@@ -484,7 +490,7 @@ void __fastcall FUN_00438500(ListNode *list)
     {
         ListNode *old = node;
         node = (ListNode *)node->next;
-        old->date.Fesl::FeslDate::~FeslDate();
+        old->value.date.Fesl::FeslDateTime::~FeslDateTime();
         ((ListNode *)((char *)list + 8))->FUN_0041CEC0(old, 0x68);
     }
 }
