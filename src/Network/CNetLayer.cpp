@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A32E90..0x00A358F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CNetLayer.h"
 #include <winsock2.h>
 #include <windows.h>
@@ -18,23 +21,36 @@
 #include "ZStream.h"
 
 extern unsigned int DAT_00B58DF4;
+
 extern int DAT_00B58E00;
+
 extern unsigned int DAT_00B58E08;
+
 extern unsigned int DAT_00B58E10;
+
 extern unsigned int DAT_00B58E14;
+
 extern unsigned char DAT_00B58E1C;
+
 extern int DAT_00B58E2C;
+
 extern unsigned short DAT_00B58EA8;
+
 extern ECBase::ECString g_emptyString;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
-extern "C" {
-int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
-                       unsigned long sourceLen);
-int __cdecl inflate(ZStream *strm, int flush);
-int __cdecl deflate(ZStream *strm, int flush);
-int __cdecl compress2(unsigned char *dest, unsigned long *destLen, const unsigned char *source, unsigned long sourceLen,
-                      int level);
+
+extern "C"
+{
+    int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
+                           unsigned long sourceLen);
+
+    int __cdecl inflate(ZStream *strm, int flush);
+
+    int __cdecl deflate(ZStream *strm, int flush);
+
+    int __cdecl compress2(unsigned char *dest, unsigned long *destLen, const unsigned char *source,
+                          unsigned long sourceLen, int level);
 }
 
 __forceinline INetLayer::~INetLayer()
@@ -52,6 +68,8 @@ static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEn
 {
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
 }
+
+#include "VC8StringOperations.h"
 
 // FUNCTION: 0x00A32E90
 int CNetLayer::Initialize(void *owner)
@@ -1272,6 +1290,7 @@ static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
 {
     return info->unk28 == 1;
 }
+
 // FUNCTION: 0x00A349D0
 int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int length, unsigned int flags)
 {
@@ -1380,6 +1399,20 @@ void *CNetLayer::GetGameMasterPassword()
     if (sessionOpen != 0)
         result = &gameMasterPassword;
     return result;
+}
+
+// From
+// src/Network/0x00A34C40_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
+// FUNCTION: 0x00A34C40
+CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
+{
+    CNetLayerSessionInfo *info = sessionInfo;
+    if (info != 0)
+    {
+        info->~CNetLayerSessionInfo();
+        ::operator delete(info);
+        sessionInfo = 0;
+    }
 }
 
 // FUNCTION: 0x00A34CC0
