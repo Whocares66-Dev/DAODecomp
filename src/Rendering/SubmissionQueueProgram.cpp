@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x0046C720..0x0046D170 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x0046C720..0x0046D170 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/ADAlways.h"
 #include <new>
@@ -446,5 +449,4 @@ __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
     new (p) ADMultiPassAffinity;
     p->unk4 = b;
 }
-
 } // namespace Renderer

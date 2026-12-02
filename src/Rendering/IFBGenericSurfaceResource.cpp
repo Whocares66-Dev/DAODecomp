@@ -1,7 +1,31 @@
+// The original translation unit of the object 0x0045D8C0..0x0045DD80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Renderer/FBIDumpRenderTarget.h"
+
+namespace Renderer
+{
+struct DumpQuad
+{
+    int a, b, c, d;
+};
+
+class DumpDevice
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5(void *buf, int two, DumpQuad q, int zero);
+};
+
+} // namespace Renderer
+
 #include "VC8StringOperations.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
-
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
@@ -24,19 +48,45 @@ __forceinline unsigned length(const wchar_t *s)
     return p - q;
 }
 
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
 #include <stddef.h>
+
 namespace
 {
 typedef Renderer::IFBGenericSurfaceResource StdLayoutClass0;
+
 typedef char StdOffset0_width[offsetof(StdLayoutClass0, width) == 0x2C ? 1 : -1];
+
 typedef char StdOffset0_height[offsetof(StdLayoutClass0, height) == 0x30 ? 1 : -1];
+
 typedef char StdOffset0_widthScale[offsetof(StdLayoutClass0, widthScale) == 0x34 ? 1 : -1];
+
 typedef char StdOffset0_heightScale[offsetof(StdLayoutClass0, heightScale) == 0x38 ? 1 : -1];
+
 typedef char StdOffset0_surfaceFormat[offsetof(StdLayoutClass0, surfaceFormat) == 0x3C ? 1 : -1];
+
 typedef char StdOffset0_backBufferSettings[offsetof(StdLayoutClass0, backBufferSettings) == 0x40 ? 1 : -1];
+
 } // namespace
+
+// From
+// src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
+// FUNCTION: 0x0045D8C0
+Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void *target, void *path) : FrameBufferInstruction(13)
+{
+    if (target != 0)
+    {
+        this->unkC = (int)target;
+        this->name = *(ECBase::ECString *)path;
+        this->unk4 = 1;
+    }
+}
+
+// From
+// src/Rendering/0x0045D950_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
+// FUNCTION: 0x0045D950
+Renderer::FBIDumpRenderTarget::~FBIDumpRenderTarget()
+{
+}
 
 // From
 // src/Rendering/0x0045D9D0_Renderer_IFBGenericSurfaceResource_ReadBackBufferSize.cpp

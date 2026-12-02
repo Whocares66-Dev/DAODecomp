@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004F6660..0x004F6A60 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // The legacy effects header carries private dependency stand-ins that conflict
 // with the consolidated Graphics class and the standard library.
 #include <intrin.h>
@@ -22,7 +25,6 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/ShadowMaps/Partition.h"
-
 #define Core FrameBufferCore
 #include "Renderer/FrameBufferEffects.h"
 #undef Core
@@ -47,26 +49,20 @@ namespace Renderer
 namespace ShadowMaps
 {
 void *__cdecl GetCurrentPartition();
-}
-} // namespace Renderer
 
-namespace Renderer
-{
-namespace ShadowMaps
-{
 extern char s_shaderBuffer[0x90];
-}
+
+} // namespace ShadowMaps
+
 } // namespace Renderer
 
 namespace SpeedTree
 {
 void __cdecl GetInstanceLeafAngles(void *instance, void **outData, unsigned int *outSize);
-}
 
-namespace SpeedTree
-{
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
-}
+
+} // namespace SpeedTree
 
 #include "GraphicsStructures/Object.h"
 
@@ -77,34 +73,27 @@ namespace Renderer
 namespace ShadowMaps
 {
 void *__cdecl GetNearPartition();
-}
-} // namespace Renderer
 
-namespace Renderer
-{
-namespace ShadowMaps
-{
 void *__cdecl GetFarPartition();
-}
-} // namespace Renderer
 
-namespace Renderer
-{
+} // namespace ShadowMaps
+
 void *__cdecl GetPreallocatedResource(int index);
-}
 
-namespace Renderer
-{
 void *__cdecl GetColorCurveTextureRef();
-}
+
+} // namespace Renderer
 
 #include "ECBase/ECDynArray.h"
 
 namespace std
 {
 template <> vector<Math::Float4>::vector(size_type count);
+
 template <> vector<Math::Float4>::~vector();
+
 template <> void vector<Math::Float4>::resize(size_type count);
+
 } // namespace std
 
 struct VectorStorage
@@ -147,26 +136,27 @@ __forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
     }
 }
 
-bool g_forceSimplePixelShader;
+extern bool g_forceSimplePixelShader;
 
-bool g_materialGlobalFlag;
+extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
+
 }
 
 extern unsigned int g_graphicsThreadId;
 
-bool g_multiProcessorMode;
+extern bool g_multiProcessorMode;
 
-__m128 g_fogOverrideColor;
+extern __m128 g_fogOverrideColor;
 
-float g_fogOverrideIntensity;
+extern float g_fogOverrideIntensity;
 
-float g_fogOverrideCap;
+extern float g_fogOverrideCap;
 
-float g_fogOverrideZenith;
+extern float g_fogOverrideZenith;
 
 // From src/Rendering/0x004F6660_Graphics_ParseMaterialCategory.cpp
 // FUNCTION: 0x004F6660
@@ -258,518 +248,14 @@ __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned 
     return 0;
 }
 
-// From src/Rendering/0x004F7AA0_Graphics_IsValidResourceName.cpp
-// FUNCTION: 0x004F7AA0
-bool __cdecl Graphics::IsValidResourceName(const ECBase::ECString &name)
-{
-    unsigned length = name.GetLength();
-    for (unsigned i = 0; i < length; ++i)
-    {
-        unsigned c = ResourceNameCharAt(name, i);
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '-' ||
-              c == '(' || c == ')' || c == '.'))
-            return false;
-    }
-    return true;
-}
-
 struct __declspec(align(16)) MatrixStorage
 {
     Math::Float4 row0, row1, row2, row3;
 };
 
-// From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
-// FUNCTION: 0x004F85D0
-bool __cdecl Graphics::ProvideMatrixParameter(int usageId, void *renderContext, void *parameter, int arg4)
-{
-    bool bl = false;
-    MatrixStorage local350Value;
-    Math::Matrix4x4f &local350 = *(Math::Matrix4x4f *)&local350Value;
-    MatrixStorage local290Value;
-    Math::Matrix4x4f &local290 = *(Math::Matrix4x4f *)&local290Value;
-    MatrixStorage tempsValue[9];
-    Math::Matrix4x4f *temps = (Math::Matrix4x4f *)tempsValue;
-    MatrixStorage local2d0Value;
-    Math::Matrix4x4f &local2d0 = *(Math::Matrix4x4f *)&local2d0Value;
-    MatrixStorage local310Value;
-    Math::Matrix4x4f &local310 = *(Math::Matrix4x4f *)&local310Value;
-
-    switch (usageId)
-    {
-    case 0x22:
-        bl = true;
-    case 0x21:
-        local350 = *(Math::Matrix4x4f *)renderContext;
-        break;
-    case 0x24:
-        bl = true;
-    case 0x23:
-        local350 = *(Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix();
-        break;
-    case 0x26:
-        bl = true;
-    case 0x25:
-        local350 = *(Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix();
-        local350 = *(Math::Matrix4x4f *)local350.InverseRigid((float *)&temps[3]);
-        break;
-    case 2:
-        bl = true;
-    case 1:
-        local350 = *(Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->objectMatrix;
-        break;
-    case 4:
-        bl = true;
-    case 3:
-        local350 = *(Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix;
-        break;
-    case 6:
-        bl = true;
-    case 5:
-        local350 = *(Math::Matrix4x4f *)((Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix)
-                        ->InverseRigid((float *)&temps[8]);
-        break;
-    case 8:
-        bl = true;
-    case 7:
-        local350 = *Math::Matrix4x4f::Multiply(
-            &temps[0],
-            Math::Matrix4x4f::Multiply(&temps[5], (Math::Matrix4x4f *)renderContext,
-                                       (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix()),
-            (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix);
-        break;
-    case 10:
-        bl = true;
-    case 9:
-        local350 = *Math::Matrix4x4f::Multiply(
-            &temps[7], (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix(),
-            (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix);
-        break;
-    case 12:
-        bl = true;
-    case 11:
-        local350 = *(Math::Matrix4x4f *)Math::Matrix4x4f::Multiply(
-                        &temps[2], (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix(),
-                        (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix)
-                        ->InverseRigid((float *)&temps[1]);
-        break;
-    case 0x27:
-        local350 = *Math::Matrix4x4f::Multiply(
-            &temps[4], (Math::Matrix4x4f *)renderContext,
-            (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix());
-        break;
-    case 14:
-        bl = true;
-    case 13:
-        local2d0 = *Math::Matrix4x4f::Multiply(
-            &temps[6], (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetViewMatrix(),
-            (Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->partMatrix);
-        local310 = *(Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
-        local310.row0.w = local2d0.row0.w;
-        local310.row1.w = local2d0.row1.w;
-        local310.row2.w = local2d0.row2.w;
-        local350 = *Math::Matrix4x4f::Multiply(&local290, (Math::Matrix4x4f *)renderContext, &local310);
-        break;
-    case 0x13:
-        local350 = *(Math::Matrix4x4f *)((Renderer::RenderContext *)renderContext)->GetCurrentShaderParam();
-        break;
-    default:
-        return false;
-    }
-    if (bl)
-    {
-        Math::Matrix4x4f *t = local350.Transpose(&local290);
-        *(__m128 *)&local350.row0 = *(__m128 *)&t->row0;
-        *(__m128 *)&local350.row1 = *(__m128 *)&t->row1;
-        *(__m128 *)&local350.row2 = *(__m128 *)&t->row2;
-        *(__m128 *)&local350.row3 = *(__m128 *)&t->row3;
-    }
-    static_cast<Graphics::MaterialParam *>(parameter)->SetValue(&local350, 0x40, (void *)arg4);
-    return true;
-}
-
-// From src/Rendering/0x004F88C0_Graphics_ProvideFloatParameter.cpp
-// FUNCTION: 0x004F88C0
-bool __cdecl Graphics::ProvideFloatParameter(int usageId, void *renderContext, void *parameter, int arg4)
-{
-    float value;
-    switch (usageId)
-    {
-    case 0x29:
-        value = (float)g_graphics->applicationTime;
-        break;
-    case 0x2a:
-        value = g_sceneFocalPlane;
-        break;
-    case 0x2b:
-        value = g_graphics->frameSeconds;
-        break;
-    case 0xf:
-        value = ((Renderer::RenderContext *)renderContext)->flipbookCoord;
-        break;
-    case 0x13: {
-        Renderer::RenderContext *rc = (Renderer::RenderContext *)renderContext;
-        Renderer::FBFloat32Resource *res = (Renderer::FBFloat32Resource *)rc->GetCurrentShaderParam();
-        value = res->GetValue();
-        break;
-    }
-    default:
-        return false;
-    }
-    static_cast<Graphics::MaterialParam *>(parameter)->SetValue(&value, 4, (void *)arg4);
-    return true;
-}
-
-// From src/Rendering/0x004F8970_Graphics_ProvideColorParameter.cpp
-// FUNCTION: 0x004F8970
-bool Graphics::ProvideColorParameter(int usageId, void *renderContext, void *parameter, int arg4)
-{
-    ColorValue v = {0.0f, 0.0f, 0.0f, 0.0f};
-    switch (usageId)
-    {
-    case 0x10: {
-        char *rc = (char *)renderContext;
-        *(int *)&v.x = *(int *)(rc + 0xd0);
-        *(int *)&v.y = *(int *)(rc + 0xd4);
-        *(int *)&v.z = *(int *)(rc + 0xd8);
-        *(int *)&v.w = *(int *)(rc + 0xdc);
-        break;
-    }
-    case 0x13: {
-        Renderer::RenderContext *rc = (Renderer::RenderContext *)renderContext;
-        int *sp = (int *)rc->GetCurrentShaderParam();
-        *(int *)&v.x = sp[0];
-        *(int *)&v.y = sp[1];
-        *(int *)&v.z = sp[2];
-        *(int *)&v.w = sp[3];
-        break;
-    }
-    default:
-        return false;
-    }
-    static_cast<Graphics::MaterialParam *>(parameter)->SetValue(&v, 0x10, (void *)arg4);
-    return true;
-}
-
-// From src/Rendering/0x004F8A10_Graphics_ProvideBufferParameter.cpp
-// FUNCTION: 0x004F8A10
-bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *renderContext, void **outData,
-                                              unsigned int *outSize)
-{
-    switch (usage)
-    {
-    case 0x12:
-        *outData = (void *)static_cast<GraphicsStructures::ObjectNodeMesh *>(
-                       static_cast<Renderer::RenderContext *>(renderContext)->drawnObject)
-                       ->ptr1B0;
-        *outSize = (unsigned int)static_cast<GraphicsStructures::ObjectNodeMesh *>(
-                       static_cast<Renderer::RenderContext *>(renderContext)->drawnObject)
-                       ->word1B4
-                   << 4;
-        return true;
-    case 0x2c: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetSkyParameters(outData, outSize);
-        return true;
-    }
-    case 0x2d: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetCloudParameters(outData, outSize);
-        return true;
-    }
-    case 0x2e: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetFogParameters(outData, outSize);
-        return true;
-    }
-    case 0x2f: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
-        return true;
-    }
-    case 0x11: {
-        Graphics::IRenderableNode *e8 = static_cast<Renderer::RenderContext *>(renderContext)->currentNode;
-        Renderer::LightState *pLVar2 = (Renderer::LightState *)e8->GetLightState();
-        if (pLVar2 != 0)
-        {
-            pLVar2->ProvideLightParams(static_cast<Renderer::RenderContext *>(renderContext)->currentNode, outData,
-                                       outSize, static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
-            return true;
-        }
-        break;
-    }
-    case 0x1b: {
-        Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(static_cast<Renderer::RenderContext *>(renderContext)->currentNode)
-                ->GetLightState();
-        if (pLVar2 != 0)
-        {
-            pLVar2->ProvideLightProbeIrradiance(static_cast<Renderer::RenderContext *>(renderContext)->currentNode,
-                                                outData, outSize,
-                                                static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
-            return true;
-        }
-        break;
-    }
-    case 0x1c:
-        SpeedTree::GetInstanceWindMatrices(static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance,
-                                           outData, outSize);
-        return true;
-    case 0x1d:
-        SpeedTree::GetInstanceLeafAngles(static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance,
-                                         outData, outSize);
-        return true;
-    case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
-        if (pvVar3 != 0)
-        {
-            *outData = (char *)pvVar3 + 0x40;
-            *outSize = 0x40;
-            return true;
-        }
-        break;
-    }
-    case 0x19:
-        *outData = Renderer::ShadowMaps::s_shaderBuffer;
-        *outSize = 0x90;
-        return true;
-    case 0x14: {
-        void *pvVar3 = (void *)((Renderer::RenderContext *)renderContext)->GetCurrentShaderParam();
-        *outData = pvVar3;
-        return true;
-    }
-    case 0x15: {
-        Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(static_cast<Renderer::RenderContext *>(renderContext)->currentNode)
-                ->GetLightState();
-        Renderer::ShaderControlBooleans *sb =
-            (Renderer::ShaderControlBooleans *)(static_cast<Renderer::RenderContext *>(renderContext)->currentNode)
-                ->GetMaterialInstance();
-        if (pLVar2 != 0)
-        {
-            pLVar2->SetShaderControlBooleans(sb, flag);
-        }
-        Graphics::IBaseObject *owner =
-            (static_cast<Renderer::RenderContext *>(renderContext)->currentNode)->GetOwnerObject();
-        GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
-        sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
-        sb->SetBoolean(5, flag, g_depthPassColorWrite);
-        sb->GetData(outData, outSize);
-        return true;
-    }
-    }
-    return false;
-}
-
-// From src/Rendering/0x004F8CE0_Graphics_ProvideTextureParameter.cpp
-// FUNCTION: 0x004F8CE0
-bool __cdecl Graphics::ProvideTextureParameter(int usage, void *renderContext, void **outData, unsigned int *outSize)
-{
-    void *pvVar1;
-    switch (usage)
-    {
-    case 0x1a: {
-        Renderer::LightState *ls = ((Renderer::RenderContext *)renderContext)->currentNode->GetLightState();
-        if (ls == 0)
-            goto fail;
-        ls->ProvideLightProbeCube(outData, outSize,
-                                  static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
-        return true;
-    }
-    case 0x17:
-        pvVar1 = Renderer::ShadowMaps::GetNearPartition();
-        if (pvVar1 == 0)
-            goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
-        break;
-    case 0x18:
-        pvVar1 = Renderer::ShadowMaps::GetFarPartition();
-        if (pvVar1 == 0)
-            goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
-        break;
-    case 0x14:
-        pvVar1 = (void *)((Renderer::RenderContext *)renderContext)->GetCurrentShaderParam();
-        break;
-    case 0x31:
-        pvVar1 = Renderer::GetPreallocatedResource(1);
-        pvVar1 = &static_cast<Renderer::FBRenderTargetResource *>(pvVar1)->textureHandle;
-        break;
-    case 0x32:
-        pvVar1 = Renderer::GetColorCurveTextureRef();
-        break;
-    default:
-        goto fail;
-    }
-    *outData = pvVar1;
-    *outSize = 8;
-    return true;
-fail:
-    return false;
-}
-
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
 template <> void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n);
-
-// From src/Rendering/0x004F8DF0_Graphics_ProvideVector4Parameter.cpp
-// FUNCTION: 0x004F8DF0
-bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void *renderContext, void *parameter, int arg4)
-{
-    Math::Vector4f v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    Math::Vector4f *pfVar2;
-    switch (usageId)
-    {
-    case 0x28:
-        pfVar2 = (Math::Vector4f *)((Renderer::RenderContext *)renderContext)->GetCameraPosition();
-        v = *pfVar2;
-        break;
-    case 0x13:
-        pfVar2 = (Math::Vector4f *)((Renderer::RenderContext *)renderContext)->GetCurrentShaderParam();
-        v = *pfVar2;
-        break;
-    case 0x30:
-        v.x = (float)(unsigned)Renderer::FrameBufferEffects::s_mainWidth;
-        v.y = (float)(unsigned)Renderer::FrameBufferEffects::s_mainHeight;
-        v.z = Renderer::FrameBufferEffects::s_viewportScaleX;
-        v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
-        break;
-    case 0x1e: {
-        GraphicsStructures::Object *h = static_cast<GraphicsStructures::ObjectNode *>(
-                                            static_cast<Renderer::RenderContext *>(renderContext)->drawnObject)
-                                            ->owner;
-        int uVar3 = h ? h->headBaseNodeIndex : -1;
-        _ReadWriteBarrier();
-        bool valid = uVar3 >= 0;
-        volatile int savedIndex = uVar3;
-        if (valid)
-        {
-            GraphicsStructures::ObjectNode **piVar4 = (GraphicsStructures::ObjectNode **)h->boneNodes.At(uVar3);
-            if (*piVar4 != 0)
-            {
-                (*piVar4)->GetWorldTranslation(&v.x);
-            }
-        }
-        v.w = (float)(int &)savedIndex;
-        break;
-    }
-    default:
-        return false;
-    }
-    static_cast<Graphics::MaterialParam *>(parameter)->SetValue(&v, 0x10, (void *)arg4);
-    return true;
-}
-
-// From src/Rendering/0x004F8F50_Graphics_ProvideRemoteMaterialParams.cpp
-// FUNCTION: 0x004F8F50
-bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, void *renderContext, void *parameter, int arg4)
-{
-    static ECBase::ECDynArray<Math::Float4> s_constants(0u);
-    if (usageId != 0x1f)
-        return false;
-
-    char *src = (char *)static_cast<GraphicsStructures::ObjectNode *>(
-                    static_cast<Renderer::RenderContext *>(renderContext)->drawnObject)
-                    ->owner->appliedRemoteMaterial;
-
-    Math::VectorUA4f local_1c(1.0f, 1.0f, 1.0f, 1.0f);
-    Math::VectorUA4f local_2c(1.0f, 1.0f, 1.0f, 1.0f);
-    float f08 = 1.0f;
-    float &f40 = *(float *)&renderContext;
-    float &f3c = *(float *)&usageId;
-    f40 = 0.0f;
-    f08 = 1.0f;
-    f3c = 0.0f;
-    if (src != 0)
-    {
-        if (*(char **)(src + 0x38) != 0)
-            local_2c.Math::VectorUA4f::VectorUA4f(*(char **)(src + 0x38) + 0x2d4);
-        local_1c.Math::VectorUA4f::VectorUA4f(src);
-        f40 = *(float *)(src + 0x34);
-        f08 = *(float *)(src + 0x2c);
-        if (*(src + 0x30) != 0)
-            f3c = 1.0f;
-        else
-            f3c = 0.0f;
-    }
-
-    s_constants.resize(2);
-
-    ConstAt0(s_constants)[0] = local_1c.x * local_2c.x;
-    ConstAt0(s_constants)[1] = local_1c.y * local_2c.y;
-    ConstAt0(s_constants)[2] = local_1c.z * local_2c.z;
-    ConstAt0(s_constants)[3] = local_2c.w;
-    ConstAt1(s_constants)[0] = f40;
-    ConstAt1(s_constants)[1] = f08;
-    ConstAt1(s_constants)[2] = f3c;
-    ConstAt1(s_constants)[3] = 1.0f;
-
-    Math::Float4 *ptr = Data(s_constants);
-    static_cast<Graphics::MaterialParam *>(parameter)->SetValue(ptr, 0x20, (void *)arg4);
-    return true;
-}
-
-// From src/Rendering/0x004F9250_Graphics_ProvideShaderParameter.cpp
-// FUNCTION: 0x004F9250
-bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Renderer::RenderContext *renderContext,
-                                              Graphics::MaterialParameterBlock *passBlock)
-{
-    void *outData;
-    // The byte flag dies before the callee writes the output size.
-    union {
-        unsigned int size;
-        bool flag;
-    } resourceSize;
-    Graphics::MaterialParam *parameter = param;
-    int usage = parameter->usage;
-    if (usage != 0)
-    {
-        int type = parameter->GetType();
-        void *data = parameter->GetValueReference();
-        renderContext->SetCurrentShaderParam(data);
-        switch (type)
-        {
-        case 5:
-            return Graphics::ProvideMatrixParameter(usage, (Math::Matrix4x4f *)renderContext, parameter,
-                                                    (int)passBlock);
-        case 1:
-            return Graphics::ProvideFloatParameter(usage, (Math::Matrix4x4f *)renderContext, parameter, (int)passBlock);
-        case 4:
-            return Graphics::ProvideColorParameter(usage, (Math::Matrix4x4f *)renderContext, parameter, (int)passBlock);
-        case 2:
-            return Graphics::ProvideVector4Parameter(usage, (Math::Matrix4x4f *)renderContext, parameter,
-                                                     (int)passBlock);
-        case 7: {
-            resourceSize.flag = reinterpret_cast<const bool &>(parameter->flag); // read as the bool it holds
-            if (Graphics::ProvideBufferParameter(usage, resourceSize.flag, (Math::Matrix4x4f *)renderContext, &outData,
-                                                 &resourceSize.size))
-            {
-                parameter->SetValue(outData, resourceSize.size, passBlock);
-                return true;
-            }
-            return false;
-        }
-        case 0: {
-            if (Graphics::ProvideTextureParameter(usage, (Math::Matrix4x4f *)renderContext, &outData,
-                                                  &resourceSize.size))
-            {
-                parameter->SetValue(outData, resourceSize.size, passBlock);
-                return true;
-            }
-            return false;
-        }
-        case 3:
-            return Graphics::ProvideRemoteMaterialParams(usage, (Math::Matrix4x4f *)renderContext, parameter,
-                                                         (int)passBlock);
-        default:
-            return false;
-        }
-    }
-    return false;
-}
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId
@@ -912,444 +398,3 @@ enum SamplerStateValueId
     TEXFILT_PYRAMIDALQUAD = 9,
     TEXFILT_GAUSSIANQUAD = 10,
 };
-
-// From src/Rendering/0x004F93B0_Graphics_ParseDeviceStateName.cpp
-// FUNCTION: 0x004F93B0
-int __stdcall Graphics::ParseDeviceStateName(ECBase::ECString *name)
-{
-    if (*name == L"DS_ZENABLE")
-        return DS_ZENABLE;
-    if (*name == L"DS_FILLMODE")
-        return DS_FILLMODE;
-    if (*name == L"DS_SHADEMODE")
-        return DS_SHADEMODE;
-    if (*name == L"DS_ZWRITEENABLE")
-        return DS_ZWRITEENABLE;
-    if (*name == L"DS_ALPHATESTENABLE")
-        return DS_ALPHATESTENABLE;
-    if (*name == L"DS_SRCBLEND")
-        return DS_SRCBLEND;
-    if (*name == L"DS_DESTBLEND")
-        return DS_DESTBLEND;
-    if (*name == L"DS_CULLMODE")
-        return DS_CULLMODE;
-    if (*name == L"DS_ZFUNC")
-        return DS_ZFUNC;
-    if (*name == L"DS_ALPHAREF")
-        return DS_ALPHAREF;
-    if (*name == L"DS_ALPHAFUNC")
-        return DS_ALPHAFUNC;
-    if (*name == L"DS_ALPHABLENDENABLE")
-        return DS_ALPHABLENDENABLE;
-    if (*name == L"DS_FOGENABLE")
-        return DS_FOGENABLE;
-    if (*name == L"DS_FOGCOLOR")
-        return DS_FOGCOLOR;
-    if (*name == L"DS_FOGTABLEMODE")
-        return DS_FOGTABLEMODE;
-    if (*name == L"DS_FOGSTART")
-        return DS_FOGSTART;
-    if (*name == L"DS_FOGEND")
-        return DS_FOGEND;
-    if (*name == L"DS_FOGDENSITY")
-        return DS_FOGDENSITY;
-    if (*name == L"DS_RANGEFOGENABLE")
-        return DS_RANGEFOGENABLE;
-    if (*name == L"DS_STENCILENABLE")
-        return DS_STENCILENABLE;
-    if (*name == L"DS_STENCILFAIL")
-        return DS_STENCILFAIL;
-    if (*name == L"DS_STENCILZFAIL")
-        return DS_STENCILZFAIL;
-    if (*name == L"DS_STENCILPASS")
-        return DS_STENCILPASS;
-    if (*name == L"DS_STENCILFUNC")
-        return DS_STENCILFUNC;
-    if (*name == L"DS_STENCILREF")
-        return DS_STENCILREF;
-    if (*name == L"DS_STENCILMASK")
-        return DS_STENCILMASK;
-    if (*name == L"DS_STENCILWRITEMASK")
-        return DS_STENCILWRITEMASK;
-    if (*name == L"DS_CLIPPING")
-        return DS_CLIPPING;
-    if (*name == L"DS_FOGVERTEXMODE")
-        return DS_FOGVERTEXMODE;
-    if (*name == L"DS_CLIPPLANEENABLE")
-        return DS_CLIPPLANEENABLE;
-    if (*name == L"DS_MULTISAMPLEANTIALIAS")
-        return DS_MULTISAMPLEANTIALIAS;
-    if (*name == L"DS_MULTISAMPLEMASK")
-        return DS_MULTISAMPLEMASK;
-    if (*name == L"DS_COLORWRITEMASK")
-        return DS_COLORWRITEMASK;
-    if (*name == L"DS_BLENDOP")
-        return DS_BLENDOP;
-    if (*name == L"DS_SCISSORTESTENABLE")
-        return DS_SCISSORTESTENABLE;
-    if (*name == L"DS_SLOPESCALEDEPTHBIAS")
-        return DS_SLOPESCALEDEPTHBIAS;
-    if (*name == L"DS_TWOSIDEDSTENCILMODE")
-        return DS_TWOSIDEDSTENCILMODE;
-    if (*name == L"DS_CCW_STENCILFAIL")
-        return DS_CCW_STENCILFAIL;
-    if (*name == L"DS_CCW_STENCILZFAIL")
-        return DS_CCW_STENCILZFAIL;
-    if (*name == L"DS_CCW_STENCILPASS")
-        return DS_CCW_STENCILPASS;
-    if (*name == L"DS_CCW_STENCILFUNC")
-        return DS_CCW_STENCILFUNC;
-    if (*name == L"DS_COLORWRITEMASK1")
-        return DS_COLORWRITEMASK1;
-    if (*name == L"DS_COLORWRITEMASK2")
-        return DS_COLORWRITEMASK2;
-    if (*name == L"DS_COLORWRITEMASK3")
-        return DS_COLORWRITEMASK3;
-    if (*name == L"DS_BLENDFACTOR")
-        return DS_BLENDFACTOR;
-    if (*name == L"DS_SRGBWRITEENABLE")
-        return DS_SRGBWRITEENABLE;
-    if (*name == L"DS_DEPTHBIAS")
-        return DS_DEPTHBIAS;
-    if (*name == L"DS_SEPARATEALPHABLENDENABLE")
-        return DS_SEPARATEALPHABLENDENABLE;
-    if (*name == L"DS_SRCBLENDALPHA")
-        return DS_SRCBLENDALPHA;
-    if (*name == L"DS_DESTBLENDALPHA")
-        return DS_DESTBLENDALPHA;
-    return (*name == L"DS_BLENDOPALPHA") ? DS_BLENDOPALPHA : -1;
-}
-
-// From src/Rendering/0x004F98B0_Graphics_ParseDeviceStateValue.cpp
-// FUNCTION: 0x004F98B0
-unsigned int __stdcall Graphics::ParseDeviceStateValue(void *value)
-{
-    ECBase::ECString *s = (ECBase::ECString *)value;
-    if (*s == L"ZBUFFERENABLE_FALSE")
-        return ZBUFFERENABLE_FALSE;
-    if (*s == L"ZBUFFERENABLE_TRUE")
-        return ZBUFFERENABLE_TRUE;
-    if (*s == L"ZBUFFER_USEW")
-        return ZBUFFER_USEW;
-    if (*s == L"FILL_POINT")
-        return FILL_POINT;
-    if (*s == L"FILL_WIREFRAME")
-        return FILL_WIREFRAME;
-    if (*s == L"FILL_SOLID")
-        return FILL_SOLID;
-    if (*s == L"SHADE_FLAT")
-        return SHADE_FLAT;
-    if (*s == L"SHADE_GOURAUD")
-        return SHADE_GOURAUD;
-    if (*s == L"BLEND_ZERO")
-        return BLEND_ZERO;
-    if (*s == L"BLEND_ONE")
-        return BLEND_ONE;
-    if (*s == L"BLEND_SRCCOLOR")
-        return BLEND_SRCCOLOR;
-    if (*s == L"BLEND_INVSRCCOLOR")
-        return BLEND_INVSRCCOLOR;
-    if (*s == L"BLEND_SRCALPHA")
-        return BLEND_SRCALPHA;
-    if (*s == L"BLEND_INVSRCALPHA")
-        return BLEND_INVSRCALPHA;
-    if (*s == L"BLEND_DESTALPHA")
-        return BLEND_DESTALPHA;
-    if (*s == L"BLEND_INVDESTALPHA")
-        return BLEND_INVDESTALPHA;
-    if (*s == L"BLEND_DESTCOLOR")
-        return BLEND_DESTCOLOR;
-    if (*s == L"BLEND_INVDESTCOLOR")
-        return BLEND_INVDESTCOLOR;
-    if (*s == L"BLEND_SRCALPHASAT")
-        return BLEND_SRCALPHASAT;
-    if (*s == L"BLEND_BLENDFACTOR")
-        return BLEND_BLENDFACTOR;
-    if (*s == L"BLEND_INVBLENDFACTOR")
-        return BLEND_INVBLENDFACTOR;
-    if (*s == L"CULL_NONE")
-        return CULL_NONE;
-    if (*s == L"CULL_CW")
-        return CULL_CW;
-    if (*s == L"CULL_CCW")
-        return CULL_CCW;
-    if (*s == L"CMP_NEVER")
-        return CMP_NEVER;
-    if (*s == L"CMP_LESS")
-        return CMP_LESS;
-    if (*s == L"CMP_EQUAL")
-        return CMP_EQUAL;
-    if (*s == L"CMP_LESSEQUAL")
-        return CMP_LESSEQUAL;
-    if (*s == L"CMP_GREATER")
-        return CMP_GREATER;
-    if (*s == L"CMP_NOTEQUAL")
-        return CMP_NOTEQUAL;
-    if (*s == L"CMP_GREATEREQUAL")
-        return CMP_GREATEREQUAL;
-    if (*s == L"CMP_ALWAYS")
-        return CMP_ALWAYS;
-    if (*s == L"FOG_NONE")
-        return FOG_NONE;
-    if (*s == L"FOG_EXP")
-        return FOG_EXP;
-    if (*s == L"FOG_EXP2")
-        return FOG_EXP2;
-    if (*s == L"FOG_LINEAR")
-        return FOG_LINEAR;
-    if (*s == L"STENCILOP_KEEP")
-        return STENCILOP_KEEP;
-    if (*s == L"STENCILOP_ZERO")
-        return STENCILOP_ZERO;
-    if (*s == L"STENCILOP_REPLACE")
-        return STENCILOP_REPLACE;
-    if (*s == L"STENCILOP_INCRSAT")
-        return STENCILOP_INCRSAT;
-    if (*s == L"STENCILOP_DECRSAT")
-        return STENCILOP_DECRSAT;
-    if (*s == L"STENCILOP_INVERT")
-        return STENCILOP_INVERT;
-    if (*s == L"STENCILOP_INCR")
-        return STENCILOP_INCR;
-    if (*s == L"STENCILOP_DECR")
-        return STENCILOP_DECR;
-    if (*s == L"BLENDOP_ADD")
-        return BLENDOP_ADD;
-    if (*s == L"BLENDOP_SUBTRACT")
-        return BLENDOP_SUBTRACT;
-    if (*s == L"BLENDOP_REVSUBTRACT")
-        return BLENDOP_REVSUBTRACT;
-    if (*s == L"BLENDOP_MIN")
-        return BLENDOP_MIN;
-    if (*s == L"BLENDOP_MAX")
-        return BLENDOP_MAX;
-    if (*s == L"TRUE")
-        return 1;
-    if (*s == L"FALSE")
-        return 0;
-    int result = ((ECBase::ECString *)value)->WideToLong();
-    if (result == 0)
-    {
-        float f = ((ECBase::ECString *)value)->WideToFloat();
-        if (f != 0.0f)
-            return *(unsigned int *)&f;
-    }
-    return result;
-}
-
-// From src/Rendering/0x004F9DE0_Graphics_ParseSamplerStateName.cpp
-// FUNCTION: 0x004F9DE0
-int __stdcall Graphics::ParseSamplerStateName(void *name)
-{
-    bool bVar1;
-
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSU");
-    if (bVar1)
-    {
-        return SAMP_ADDRESSU;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
-    if (bVar1)
-    {
-        return SAMP_ADDRESSV;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
-    if (bVar1)
-    {
-        return SAMP_ADDRESSW;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
-    if (bVar1)
-    {
-        return SAMP_MAGFILTER;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
-    if (bVar1)
-    {
-        return SAMP_MINFILTER;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
-    if (bVar1)
-    {
-        return SAMP_MIPFILTER;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
-    if (bVar1)
-    {
-        return SAMP_MIPMAPLODBIAS;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
-    if (bVar1)
-    {
-        return SAMP_MAXMIPLEVEL;
-    }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
-    if (!bVar1)
-    {
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
-        if (bVar1)
-        {
-            return SAMP_SRGBTEXTURE;
-        }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
-        if (bVar1)
-        {
-            return SAMP_ELEMENTINDEX;
-        }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
-        if (bVar1)
-        {
-            return SAMP_BORDERCOLOR;
-        }
-    }
-    return -1;
-}
-
-// From src/Rendering/0x004F9F10_Graphics_ParseSamplerStateValue.cpp
-// FUNCTION: 0x004F9F10
-unsigned int __stdcall Graphics::ParseSamplerStateValue(void *value)
-{
-    ECBase::ECString *s = (ECBase::ECString *)value;
-    if (s->operator==((const wchar_t *)L"TEXADD_WRAP"))
-        return TEXADD_WRAP;
-    if (s->operator==((const wchar_t *)L"TEXADD_MIRROR"))
-        return TEXADD_MIRROR;
-    if (s->operator==((const wchar_t *)L"TEXADD_CLAMP"))
-        return TEXADD_CLAMP;
-    if (s->operator==((const wchar_t *)L"TEXADD_BORDER"))
-        return TEXADD_BORDER;
-    if (s->operator==((const wchar_t *)L"TEXADD_MIRRORONCE"))
-        return TEXADD_MIRRORONCE;
-    if (s->operator==((const wchar_t *)L"TEXFILT_NONE"))
-        return TEXFILT_NONE;
-    if (s->operator==((const wchar_t *)L"TEXFILT_POINT"))
-        return TEXFILT_POINT;
-    if (s->operator==((const wchar_t *)L"TEXFILT_LINEAR"))
-        return TEXFILT_LINEAR;
-    if (s->operator==((const wchar_t *)L"TEXFILT_ANISOTROPIC"))
-        return TEXFILT_ANISOTROPIC;
-    if (s->operator==((const wchar_t *)L"TEXFILT_PYRAMIDALQUAD"))
-        return TEXFILT_PYRAMIDALQUAD;
-    if (s->operator==((const wchar_t *)L"TEXFILT_GAUSSIANQUAD"))
-        return TEXFILT_GAUSSIANQUAD;
-    int result = ((ECBase::ECString *)value)->WideToLong();
-    if (result == 0)
-    {
-        float f = ((ECBase::ECString *)value)->WideToFloat();
-        if (f != 0.0f)
-            return *(unsigned int *)&f;
-    }
-    return (unsigned int)result;
-}
-
-// From src/Rendering/0x004FD420_Graphics_SetForceSimplePixelShader.cpp
-// FUNCTION: 0x004FD420
-void Graphics::SetForceSimplePixelShader(bool enable)
-{
-    g_forceSimplePixelShader = enable;
-}
-
-// From src/Rendering/0x00503120_Graphics_SetMaterialGlobalFlag.cpp
-// FUNCTION: 0x00503120
-void Graphics::SetMaterialGlobalFlag(bool value)
-{
-    g_materialGlobalFlag = value;
-}
-
-// From src/Rendering/0x00503130_Graphics_GetMaterialGlobalFlag.cpp
-// FUNCTION: 0x00503130
-bool Graphics::GetMaterialGlobalFlag()
-{
-    return g_materialGlobalFlag;
-}
-
-// From src/Rendering/0x005278B0_Graphics_GetDirectDriver.cpp
-// FUNCTION: 0x005278B0
-Graphics::GraphicsDriver *Graphics::GetDirectDriver(void)
-{
-    return g_graphics->directDriver;
-}
-
-// From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
-// FUNCTION: 0x005278C0
-Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
-{
-    unsigned int tid = Multithreading::GetCurrentThreadId();
-    if (tid == g_graphicsThreadId)
-        return g_graphics->renderThreadDriver;
-    return g_graphics->directDriver;
-}
-
-// From src/Rendering/0x005278F0_Graphics_GetSubmitDriver.cpp
-// FUNCTION: 0x005278F0
-Graphics::GraphicsDriver *Graphics::GetSubmitDriver()
-{
-    return g_graphics->submitDriver;
-}
-
-// From src/Rendering/0x00527900_Graphics_SetMultiProcessorMode.cpp
-// FUNCTION: 0x00527900
-void Graphics::SetMultiProcessorMode(bool multiProcessor)
-{
-    bool m = multiProcessor;
-    Eclipse::IGraphicsInternal *g = g_graphics;
-    g_multiProcessorMode = m;
-    if (m)
-    {
-        g->submitDriver = g->threadedDriver;
-        return;
-    }
-    g->submitDriver = g->directDriver;
-}
-
-// From src/Rendering/0x00527930_Graphics_SelectRenderThreadDriver.cpp
-// FUNCTION: 0x00527930
-void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
-{
-    Eclipse::IGraphicsInternal *g = g_graphics;
-    if (threaded && g_multiProcessorMode)
-    {
-        g->renderThreadDriver = g->threadedDriver;
-        return;
-    }
-    g->renderThreadDriver = g->directDriver;
-}
-
-// From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
-// FUNCTION: 0x005382E0
-bool __cdecl Graphics::CompareRenderablesByZDescending(void *a, void *b)
-{
-    Graphics::Vec3 pa;
-    Graphics::Vec3 pb;
-    Graphics::Vec3 *ra = ((Graphics::Renderable *)a)->GetPosition(&pa);
-    Graphics::Vec3 *rb = ((Graphics::Renderable *)b)->GetPosition(&pb);
-    if (ra->z > rb->z)
-        return true;
-    return false;
-}
-
-// From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
-// FUNCTION: 0x005389B0
-void Graphics::SetFogOverride(const void *fog_or_null)
-{
-    if (fog_or_null == 0)
-    {
-        g_fogOverrideEnabled = false;
-        return;
-    }
-    g_fogOverrideEnabled = true;
-    g_fogOverrideColor = *(const __m128 *)fog_or_null;
-    g_fogOverrideIntensity = ((const float *)fog_or_null)[4];
-    g_fogOverrideCap = ((const float *)fog_or_null)[5];
-    g_fogOverrideZenith = ((const float *)fog_or_null)[6];
-}
-
-// The element, or s_default past the end: out of line in the exe for this
-// element type, with Graphics' code.
-// FUNCTION: 0x004F8DC0
-template <> __declspec(noinline) void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n)
-{
-    if (n < this->size())
-        return &std::vector<GraphicsStructures::ObjectNode *>::operator[](n);
-    return &s_default;
-}

@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x0045E110..0x0045E820 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x0045E110..0x0045E820 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "VC8StringOperations.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBVector4fResource.h"

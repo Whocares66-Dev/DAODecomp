@@ -29,16 +29,3 @@ static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::
     }
     return dest;
 }
-
-// FUNCTION: 0x004FA350
-Graphics::MaterialStateEntry &Graphics::MaterialStateEntry::operator=(const MaterialStateEntry &other)
-{
-    samplerStage = other.samplerStage;
-    samplerState = other.samplerState;
-    samplerStateValue = other.samplerStateValue;
-    useSamplerName = other.useSamplerName;
-    samplerIndex = other.samplerIndex;
-    AssignSamplerIndices(samplerIndicesByShader, other.samplerIndicesByShader);
-    samplerName = other.samplerName;
-    return *this;
-}

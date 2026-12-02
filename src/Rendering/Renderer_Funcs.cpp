@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x004560D0..0x00456140 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x004560D0..0x00456140 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <wchar.h>
 #include "Stub.h"
 #include "Multithreading/Mutex.h"

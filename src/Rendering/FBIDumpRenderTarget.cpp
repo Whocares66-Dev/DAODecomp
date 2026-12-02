@@ -22,26 +22,6 @@ class DumpDevice
 };
 } // namespace Renderer
 
-// From
-// src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
-// FUNCTION: 0x0045D8C0
-Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void *target, void *path) : FrameBufferInstruction(13)
-{
-    if (target != 0)
-    {
-        this->unkC = (int)target;
-        this->name = *(ECBase::ECString *)path;
-        this->unk4 = 1;
-    }
-}
-
-// From
-// src/Rendering/0x0045D950_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
-// FUNCTION: 0x0045D950
-Renderer::FBIDumpRenderTarget::~FBIDumpRenderTarget()
-{
-}
-
 // From src/Rendering/0x0045F5B0_Renderer_FBIDumpRenderTarget_Execute.cpp
 // FUNCTION: 0x0045F5B0
 void Renderer::FBIDumpRenderTarget::Execute()

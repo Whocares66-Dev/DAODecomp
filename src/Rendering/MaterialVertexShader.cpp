@@ -1,13 +1,13 @@
+// The original translation unit of the object 0x004FD030..0x004FD420 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/GraphicsDriver.h"
 
 namespace Graphics
 {
 class VertexParams;
-} // namespace Graphics
 
-namespace Graphics
-{
 class VertexParams
 {
   public:
@@ -23,6 +23,75 @@ class VertexParams
     virtual void unkSlot09();
     virtual void ApplyParameters(void *visitor);
 };
+
+} // namespace Graphics
+
+#include "Graphics/MaterialPixelShader.h"
+
+namespace Graphics
+{
+// the driver's pixel shader object (D3DDriver::D3DPixelShader): slot 9 tests
+// it, slot 11 applies its parameters
+class ShaderParameterSet
+{
+  public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual bool IsValid();
+    virtual void vf10();
+    virtual void ApplyParameters(void *visitor);
+};
+
+class Driver
+{
+  public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual ShaderParameterSet *vf33(void *data);
+    virtual void vf34();
+    virtual void vf35();
+    virtual void vf36(void *handle);
+    virtual void SetStateValue(ShaderParameterSet *value);
+};
+
 } // namespace Graphics
 
 // From src/Rendering/0x004FD030_Graphics_MaterialVertexShader_Create.cpp
@@ -57,6 +126,20 @@ void Graphics::MaterialVertexShader::ApplyParameters(void *arg)
     {
         deviceShader->ApplyParameters(arg);
     }
+}
+
+// From
+// src/Rendering/0x004FD110_Graphics_MaterialPixelShader_GetMemoryFootprint.cpp
+// FUNCTION: 0x004FD110
+void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
+{
+    *total = 0;
+    *video = 0;
+    *total += GetListByteSize() + sizeof(MaterialPixelShader);
+    unsigned int t = *total + name.size() * 2;
+    *total = t;
+    *total = byteSize + t;
+    *video += byteSize;
 }
 
 // From
