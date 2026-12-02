@@ -53,11 +53,11 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
         return -0x27f;
     CCObject *o1 = (CCObject *)g_clientExoApp->GetGameObjectById(id1);
     CCObject *o2 = (CCObject *)g_clientExoApp->GetGameObjectById(id2);
-    if (o1 != 0 && o1->vf18() != 0 && o2 != 0 && o2->vf18() != 0)
+    if (o1 != 0 && o1->AsObject() != 0 && o2 != 0 && o2->AsObject() != 0)
     {
-        o1 = (CCObject *)o1->vf18();
-        o2 = (CCObject *)o2->vf18();
-        if (o1 != 0 && o2 != 0 && o1->vf18() != 0 && o2->vf18() != 0)
+        o1 = (CCObject *)o1->AsObject();
+        o2 = (CCObject *)o2->AsObject();
+        if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
         {
             __declspec(align(16)) Math::Vector4f diff;
             *(__m128 *)&diff = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
