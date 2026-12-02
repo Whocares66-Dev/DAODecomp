@@ -51,8 +51,8 @@ class TiXmlElement : public TiXmlNode
     TiXmlElement(const char *value);                           // 0x004B6D90
     void SetAttribute(const char *name, const char *value);    // 0x004B5DE0
     void SetAttribute(const char *name, int value);            // 0x004B6E90
-    const char *GetText();                                     // 0x004B5690
-    const char *Attribute(const char *name);                   // 0x004B5D80
+    const char *GetText() const;                                  // 0x004B5690
+    const char *Attribute(const char *name) const;                 // 0x004B5D80
     const char *Attribute(const char *name, int *value) const; // 0x004B5DA0
     __forceinline NXU::TiXmlAttribute *FirstAttribute()
     {

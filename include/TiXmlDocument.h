@@ -50,8 +50,8 @@ class TiXmlDocument : public TiXmlNode
     virtual void Accept();                   // slot 16, 0x004B5750
 
     bool LoadFile(FILE *file, int encoding); // 0x004B61D0
-    bool SaveFile(const char *filename);     // 0x004B63B0
-    bool SaveFile(FILE *fp);                 // 0x004B56B0
+    bool SaveFile(const char *filename) const; // 0x004B63B0
+    bool SaveFile(FILE *fp) const;             // 0x004B56B0
     void SetError(int err, const char *loc, TiXmlParsingData *data,
                   int enc); // 0x004B7410
 
