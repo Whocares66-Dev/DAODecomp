@@ -456,6 +456,10 @@ def plan_object(start, end, idx, obj=None):
 
 
 # ------------------------------------------------------------------------------------------------------ merging
+# objects whose merged includes bring windows.h in before a header that turns the min/max macros off
+NOMINMAX = {0x0054FEE0, 0x0055D280, 0x00840B00}
+
+
 def merge(plan, target, late=False):
     """(text of the merged file, {old file: its new text or None to delete}, problems). late: every file's preamble
     but the first goes right before that file's first function instead of at the top (an earlier function then
@@ -652,6 +656,8 @@ def merge(plan, target, late=False):
     out += ['}\n'] * len(cur)
     text = ''.join(out)
     text = re.sub(r'\n{3,}', '\n\n', text).lstrip('\n')
+    if int(plan['start'], 16) in NOMINMAX:  # PhysX NxMath.h: #error min or max is #defined (windows.h came first)
+        text = text.replace('\n', '\n#define NOMINMAX\n', 1)
     # what is left of the old files
     rest = {}
     for f in files:

@@ -226,7 +226,6 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 }
 } // namespace GraphicsStructures
 
-
 template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 
 template <> void std::vector<void *>::resize(size_type newSize);
@@ -4532,14 +4531,6 @@ void *GraphicsStructures::Object::CreateCopy(void *arg)
         }
     }
     return 0;
-}
-
-// From src/Rendering/0x005502D0_GraphicsStructures_Object_GetFrameDelta.cpp
-// FUNCTION: 0x005502D0
-double GraphicsStructures::Object::GetFrameDelta()
-{
-    Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
-    return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
 }
 
 // From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
