@@ -1,7 +1,12 @@
+// The original translation unit of the object 0x00525440..0x00525590 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/SetCursorMessage.h"
 
-Messages::ClassInfo GUI::SetCursorMessage::s_classInfo = {-1, 0};
-unsigned int GUI::SetCursorMessage::GetType::s_guard;
+#include "Messages/DataStream.h"
+#include "GUI/PrintToConsoleMessage.h"
+
+extern ECBase::ECString g_emptyString;
 
 // From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00525440
@@ -16,39 +21,9 @@ GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage &other) : Message
 {
 }
 
-// From src/GUI/0x005257C0_GUI_SetCursorMessage_CreateDefault.cpp
-// FUNCTION: 0x005257C0
-void *GUI::SetCursorMessage::Create()
+// From src/GUI/0x00525510_GUI_PrintToConsoleMessage_Create.cpp
+// FUNCTION: 0x00525510
+void *GUI::PrintToConsoleMessage::Create()
 {
-    return new SetCursorMessage();
-}
-
-// From src/GUI/0x00525E30_GUI_SetCursorMessage_GetType.cpp
-// FUNCTION: 0x00525E30
-void *GUI::SetCursorMessage::GetType()
-{
-    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::SetCursorMessage::s_classInfo;
-}
-
-// From src/GUI/0x00525E60_GUI_SetCursorMessage_Clone.cpp
-// FUNCTION: 0x00525E60
-void *GUI::SetCursorMessage::Clone()
-{
-    return new SetCursorMessage(*this);
-}
-
-// From src/GUI/0x00525ED0_GUI_SetCursorMessage_InitType.cpp
-// FUNCTION: 0x00525ED0
-void GUI::SetCursorMessage::InitType()
-{
-    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
 }
