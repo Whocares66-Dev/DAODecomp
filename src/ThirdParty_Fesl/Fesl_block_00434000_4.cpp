@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include "Fesl/Debug.h"
 #include "Stub.h"
 #include <stddef.h>
@@ -13,6 +13,7 @@
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_00431B50.h"
 
 void operator delete(void *) throw();
 
@@ -226,23 +227,7 @@ __forceinline FeslDerived *CreateService(int a, int b)
 }
 // Initializes the Fesl service and reports its status.
 
-struct FeslRecord
-{
-    int data[32];
-    int name[4];
-};
-struct FeslCollection
-{
-    virtual unsigned count();
-    virtual FeslRecord *at(unsigned);
-    int **items;
-    void FUN_00435C60(const char *name, unsigned destination);
-};
-void __fastcall FUN_00434ED0(int **, void *, int *, int *);
-__forceinline void CopyRecords(int *first, int *last, int *dest)
-{
-    memmove(dest, first, (char *)last - (char *)first);
-}
+void __fastcall FUN_00434ED0(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
 // Finds a named record and moves it to a new allocation.
 
 namespace Physics
@@ -477,46 +462,50 @@ int FUN_00435AA0(int a, int b)
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
 // FUNCTION: 0x00435C60
-void FeslCollection::FUN_00435C60(const char *name, unsigned destination)
+void Fesl::FeslUnknown_00431B50::vf10(const char *code, int destination)
 {
-    FeslRecord record;
+    Entry record;
     unsigned index = 0;
-    for (unsigned i = 0; i < count(); ++index, ++i)
+    for (unsigned i = 0; i < GetCount(); ++index, ++i)
     {
-        FeslRecord *p = at(i);
-        if (strcmp((const char *)p->name, name) == 0)
+        Entry *p = GetAt(i);
+        if (strcmp(p->code, code) == 0)
         {
             record = *p;
             break;
         }
     }
-    if (index < count())
+    if (index < GetCount())
     {
-        int **v = items;
+        // HACK(0x00435C60): eastl's erase written out on the vector's pointers; the exe re-reads begin and end after
+        // the bounds check, which eastl::vector::erase does not.
+        int **v = reinterpret_cast<int **>(entries); // HACK(0x00435C60)
         if (v && (int)index < v[1] - v[0] && (int)index >= 0)
         {
-            int *pos = ((int *volatile *)v)[0] + index;
+            int *pos = ((int *volatile *)v)[0] + index; // HACK(0x00435C60)
             int value = *pos;
-            int *last = ((int *volatile *)v)[1];
+            int *last = ((int *volatile *)v)[1]; // HACK(0x00435C60)
             if (pos + 1 < last)
-                CopyRecords(pos + 1, last, pos);
-            --v[1];
+                eastl::copy(pos + 1, last, pos);
+            --v[1]; // HACK(0x00435C60)
             Fesl::Allocator::GetInstance()->vf08_Free((void *)value, 0);
         }
-        if (items)
+        if (entries)
         {
-            FeslRecord *p = (FeslRecord *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0);
+            Entry *p = (Entry *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0);
             int value = (int)p;
             if (p)
                 memset(p, 0, 0x90);
             *p = record;
-            int **v = items;
-            int *pos = v[0] + destination;
-            if (v[1] == v[2] || pos != v[1])
-                FUN_00434ED0(v, pos, pos, &value);
+            // HACK(0x00435C60): the vector's insert written out on its three pointers (eastl's insert keeps p out
+            // of ebx); the slow path is the shared out-of-line insert body 0x00434ED0.
+            int **v = reinterpret_cast<int **>(entries); // HACK(0x00435C60)
+            int *pos = v[0] + destination;               // HACK(0x00435C60)
+            if (v[1] == v[2] || pos != v[1])             // HACK(0x00435C60)
+                FUN_00434ED0(v, pos, pos, &value);       // HACK(0x00435C60)
             else
             {
-                int *last = v[1]++;
+                int *last = v[1]++; // HACK(0x00435C60)
                 if (last)
                     *last = (int)p;
             }

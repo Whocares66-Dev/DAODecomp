@@ -12,6 +12,8 @@
 #include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/FeslUnknown_00431810.h"
 #include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/FeslUnknown_00433E60.h"
 #include "Fesl/FeslUnknown_00431E30.h"
 #include "Fesl/FeslUnknown_00432A00.h"
 #include "Fesl/FeslUnknown_00432B50.h"
@@ -134,29 +136,8 @@ struct FeslConnection
     void Run(int);
 };
 
-extern char *g_localeCodes[];
-extern int DAT_00AE5394, DAT_00AE5494;
+extern const char *g_localeCodes[];
 void *FUN_0041E210(size_t);
-struct Thing
-{
-    char data[0x340];
-    Thing() throw();
-};
-
-// Initializes locale, service objects, and buffers.
-
-namespace FESL
-{
-void Free(void *, unsigned);
-}
-struct FESLSub
-{
-    void FUN_00433890();
-};
-struct FESLObject
-{
-    void *Dispose(unsigned char flags);
-};
 
 extern int DAT_00AE1A8C, DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC;
 struct Fesl_Buffer
@@ -329,66 +310,22 @@ void FeslConnection::Run(int)
 
 // From src/ThirdParty_Fesl/0x00435070_FUN_00435070.cpp
 // FUNCTION: 0x00435070
-char *__fastcall FUN_00435070(char *p)
+Fesl::FeslUnknown_00435070::FeslUnknown_00435070() : settings(g_localeCodes[0])
 {
-    char *src = g_localeCodes[0];
-    *(int *)(p + 0x10) = 2;
-    *(int *)(p + 0x14) = 0;
-    p[0x18] = 0;
-    p[0x418] = 0;
-    *(volatile char *)(p + 0x458) = 0;
-    *(volatile char *)(p + 0x459) = 0;
-    p[0x45a] = 0;
-    if (!src)
-        p[0x45a] = 0;
-    else
-        strncpy((p + 0x45a), src, 16);
-    int *a = (int *)FUN_0041E210(8);
-    if (a)
-    {
-        a[1] = 0;
-        a[0] = (int)&DAT_00AE5394;
-    }
-    else
-        a = 0;
-    *(int **)(p + 0) = a;
-    a = (int *)FUN_0041E210(8);
-    if (a)
-    {
-        a[1] = 0;
-        a[0] = (int)&DAT_00AE5494;
-    }
-    else
-        a = 0;
-    *(int **)(p + 4) = a;
-    a = (int *)FUN_0041E210(8);
-    if (a)
-    {
-        a[1] = 0;
-        a[0] = (int)&DAT_00AE5494;
-    }
-    else
-        a = 0;
-    *(int **)(p + 8) = a;
-    void *mem = ::operator new(0x340);
-    *(Thing **)(p + 0xc) = mem ? new (mem) Thing : 0;
-    p[0x46c] = 0;
-    p[0x86c] = 0;
-    *(int *)(p + 0x92c) = 0;
-    return p;
+    void *memory = FUN_0041E210(sizeof(FeslUnknown_00431B50));
+    countries = memory ? new (memory) FeslUnknown_00431B50 : 0;
+    memory = FUN_0041E210(sizeof(FeslUnknown_00433E60));
+    list04 = memory ? new (memory) FeslUnknown_00433E60 : 0;
+    memory = FUN_0041E210(sizeof(FeslUnknown_00433E60));
+    list08 = memory ? new (memory) FeslUnknown_00433E60 : 0;
+    account = new FeslUnknown_00431350;
+    text46C[0] = 0;
+    name86C[0] = 0;
+    termsOfService = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00435150_FUN_00435150.cpp
-// FUNCTION: 0x00435150
-void *FESLObject::Dispose(unsigned char flags)
-{
-    FESLSub *sub = this ? (FESLSub *)((char *)this + 4) : 0;
-    sub->FUN_00433890();
-    *(int *)this = 0x00AE4B7C;
-    if (flags & 1)
-        FESL::Free(this, 8);
-    return this;
-}
+// FUNCTION: 0x00435150 Fesl::FeslUnknown_00433E60::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x00435190_FUN_00435190.cpp
 // FUNCTION: 0x00435190

@@ -13,6 +13,9 @@ class FeslUnknown_00433800
   public:
     typedef eastl::vector<FeslUnknown_00431160::Entry *> Entries;
 
+    __forceinline FeslUnknown_00433800() : entries(0)
+    {
+    }
     __forceinline ~FeslUnknown_00433800()
     {
         FUN_00433800();
