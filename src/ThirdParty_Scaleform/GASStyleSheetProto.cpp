@@ -4,6 +4,7 @@
 #include "GFxFileOpener.h"
 #include "gfx/GFile.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxArray.h"
 
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
 {
@@ -265,6 +266,35 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
     CSSTextFormatLoader loader(fn.Env, static_cast<GASTextFormatObject *>(ptf.GetPtr()));
     pobj->VisitMembers(fn.Env->GetSC(), &loader, 0);
     fn.Result->SetAsObject(ptf);
+}
+
+static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
+{
+    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
+}
+
+// FUNCTION: 0x009ADD70
+void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
+    GASStyleSheetObject *pthis = (GASStyleSheetObject *)fn.ThisPtr;
+    if (!pthis)
+        return;
+
+    GPtr<GASArrayObject> parr = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    GASStringContext *psc = fn.Env->GetSC();
+    GFxString keystr;
+    const GFxTextStyleManager::StyleHash &styles = pthis->GetTextStyleManager()->GetStyles();
+    for (GFxTextStyleManager::StyleHash::const_iterator iter = styles.begin();
+         iter != pthis->GetTextStyleManager()->GetStyles().end(); ++iter)
+    {
+        keystr.Clear();
+        if (iter->first.Type == GFxTextStyleKey::CSS_Class)
+            keystr.AppendChar('.');
+        keystr += iter->first.Value;
+        parr->PushBack(psc->CreateString(keystr));
+    }
+    fn.Result->SetAsObject(parr);
 }
 
 // FUNCTION: 0x009AC5E0

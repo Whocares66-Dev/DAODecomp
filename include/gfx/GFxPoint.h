@@ -45,7 +45,7 @@ class GASPointObject : public GASObject
         return Object_Point;
     }
 
-    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]);
+    void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]); // 0x009C6730
     void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]); // 0x009C6770
     void GetProperties(GASEnvironment *penv, GASPoint &pt);
     void SetProperties(GASEnvironment *penv, const GASPoint &pt);

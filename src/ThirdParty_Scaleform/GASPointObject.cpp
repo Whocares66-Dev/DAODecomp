@@ -38,3 +38,10 @@ GASPointObject::GASPointObject(GASEnvironment *penv) : GASObject()
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Point));
     SetProperties(penv->GetSC(), GASPointDefaults);
 }
+
+// FUNCTION: 0x009C6730
+void GASPointObject::GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties])
+{
+    GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_x), &params[0]);
+    GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_y), &params[1]);
+}

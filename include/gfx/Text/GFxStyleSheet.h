@@ -49,6 +49,8 @@ class GFxTextStyleManager
     bool ParseCSS(const char *buffer, UPInt len);    // 0x009AC050
     bool ParseCSS(const wchar_t *buffer, UPInt len); // 0x009AC060
 
+    const StyleHash &GetStyles() const; // out of line: getStyleNames (0x009ADD70) calls it
+
   protected:
     StyleHash Styles;
 };

@@ -522,6 +522,12 @@ GFxTextStyleManager::~GFxTextStyleManager()
     ClearStyles();
 }
 
+// The same code as every other return-this function; the linker keeps one copy.
+const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
+{
+    return Styles;
+}
+
 // FUNCTION: 0x009AC050
 bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
 {
