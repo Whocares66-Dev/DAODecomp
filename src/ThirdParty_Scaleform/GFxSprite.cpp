@@ -68,18 +68,25 @@ GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *mdArg) : pMovieDef(mdArg), FrameCoun
     GASSERT(pMovieDef);
 }
 
+// FUNCTION: 0x0096C980
 void GFxSpriteDef::AddFrameName(const char *nameArg, GFxLog *logArg)
 {
     GASSERT(LoadingFrame >= 0 && LoadingFrame < FrameCount);
 
     GFxString nVar = nameArg;
     UInt currentlyAssignedVar = 0;
-    if (NamedFrames.get(nVar, &currentlyAssignedVar) == true)
+    if (NamedFrames.get(nVar, &currentlyAssignedVar) == true && logArg)
+        logArg->LogError("AddFrameName(%d, '%s') -- frame name already assigned "
+                         "to frame %d; overriding\n",
+                         LoadingFrame, nameArg, currentlyAssignedVar);
+    if (nVar.GetLength() > 0 && nVar.ToCStr()[0] == '_')
     {
-        if (logArg)
-            logArg->LogError("AddFrameName(%d, '%s') -- frame name already assigned "
-                             "to frame %d; overriding\n",
-                             LoadingFrame, nameArg, currentlyAssignedVar);
+        if (nVar == "_up")
+            ButtonFrameFlags |= 1;
+        else if (nVar == "_down")
+            ButtonFrameFlags |= 2;
+        else if (nVar == "_over")
+            ButtonFrameFlags |= 4;
     }
     NamedFrames.set(nVar, LoadingFrame);
 }
