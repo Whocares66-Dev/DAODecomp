@@ -3,7 +3,7 @@
 class NxForceFieldShapeDesc
 {
   public:
-    virtual ~NxForceFieldShapeDesc();
+    virtual ~NxForceFieldShapeDesc() {}
     virtual void setToDefault();
     virtual bool isValid() const;
 };

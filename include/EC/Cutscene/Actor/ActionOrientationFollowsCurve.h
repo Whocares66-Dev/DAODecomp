@@ -10,9 +10,6 @@ class Actor::ActionOrientationFollowsCurve : public Actor::Action
 {
   public:
     ActionOrientationFollowsCurve(void *gffStruct, void *actor);
-    virtual ~ActionOrientationFollowsCurve()
-    {
-    }
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene
