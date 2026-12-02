@@ -48,7 +48,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
-        StreamDataXMLBuilder *sb = child ? (StreamDataXMLBuilder *)((char *)child - 8) : 0;
+        StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>((XMLParser3000::XMLNodeBuilder *)child);
         bool flag = sb->isEmpty;
         unsigned int obj = (unsigned int)sb;
         if (!flag && sb->HasSemantic())
@@ -81,7 +81,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     }
     if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
     {
-        nodeInfo.material = *(Graphics::MaterialObject **)((char *)child + 0x10);
+        nodeInfo.material = (Graphics::MaterialObject *)((MaterialObjectInstancePropertiesBuilder *)child)->pad[0];
         *done = true;
         return true;
     }
@@ -360,7 +360,7 @@ void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *
         StreamDataXMLBuilder::SetFullPrecisionPositions(true);
         StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attributeMap);
         if (b)
-            obj = (XMLParser3000::XMLNodeBuilder *)((char *)b + 8);
+            obj = b;
         if (!obj)
             return 0;
         obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
