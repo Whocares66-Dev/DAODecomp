@@ -52,6 +52,8 @@ class GASStageCtorFunction : public GASCFunctionObject
   public:
     GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot *movieRoot);
 
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009BE0C0
+
     bool GetMemberRaw(GASStringContext *psc, const GASString &name,
                       GASValue *val); // 0x009BD560
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val); // 0x009BD890 (slot 6)

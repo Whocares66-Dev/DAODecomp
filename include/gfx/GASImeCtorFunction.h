@@ -20,6 +20,8 @@ class GASImeCtorFunction : public GASCFunctionObject
   public:
     GASImeCtorFunction(GASStringContext *psc); // 0x009CAB10
 
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009CB160
+
     virtual void *vf14_009BD510(void *arg); // slot 14, 0x009BD510
 
     // Natives from the library:

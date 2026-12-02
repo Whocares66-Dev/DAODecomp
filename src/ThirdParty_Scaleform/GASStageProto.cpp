@@ -15,3 +15,14 @@ GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const G
 
 // FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASStageObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BE0C0
+GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASStageCtorFunction(&sc, pgc->GetMovieRoot()));
+    GPtr<GASObject> proto = *new GASStageProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Stage, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Stage), GASValue(ctor));
+    return ctor;
+}

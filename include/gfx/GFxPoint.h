@@ -83,6 +83,8 @@ class GASPointCtorFunction : public GASCFunctionObject
 
   public:
     GASPointCtorFunction(GASStringContext *psc); // 0x009C7BB0
+
+    static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C7C90
 };
 
 void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxPoint_NumProperties]);

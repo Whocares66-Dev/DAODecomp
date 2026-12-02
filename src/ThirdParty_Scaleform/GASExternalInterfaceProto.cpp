@@ -60,3 +60,14 @@ void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
         fn.Result->SetUndefined();
     }
 }
+
+// FUNCTION: 0x009CBBF0
+GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASExternalInterfaceCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASExternalInterfaceProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_ExternalInterface, proto);
+    pgc->FlashExternalPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_ExternalInterface), GASValue(ctor));
+    return ctor;
+}

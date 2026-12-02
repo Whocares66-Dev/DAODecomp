@@ -191,3 +191,14 @@ template GASPrototype<GASPointObject, GASEnvironment>::~GASPrototype();
 
 template GASPrototype<GASPointObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                     const GASFunctionRef &);
+
+// FUNCTION: 0x009C7C90
+GASFunctionRef GASPointCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASPointCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASPointProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Point, proto);
+    pgc->FlashGeomPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Point), GASValue(ctor));
+    return ctor;
+}
