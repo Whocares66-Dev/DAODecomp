@@ -36,7 +36,7 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
             object = static_cast<GASTransformObject *>(fn.ThisPtr);
         else
             object = *new GASTransformObject(fn.Env, 0);
-        object->FUN_009C3870(target);
+        object->SetTarget(target);
         fn.Result->SetAsObject(object);
     }
 }

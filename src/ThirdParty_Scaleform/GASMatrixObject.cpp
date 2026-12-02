@@ -2,6 +2,25 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxMatrix.h"
 
+// FUNCTION: 0x009C4B20 GASMatrixObject::GetMatrixAsValuesArray
+GASMatrixObject::GASMatrixArray *GASMatrixObject::GetMatrixAsValuesArray(GASStringContext *psc,
+                                                                         GASMatrixObject::GASMatrixArray *marr)
+{
+    if (!GetConstMemberRaw(psc, "a", &(*marr)[0]))
+        (*marr)[0] = 1;
+    if (!GetConstMemberRaw(psc, "b", &(*marr)[1]))
+        (*marr)[1] = 0;
+    if (!GetConstMemberRaw(psc, "c", &(*marr)[2]))
+        (*marr)[2] = 0;
+    if (!GetConstMemberRaw(psc, "d", &(*marr)[3]))
+        (*marr)[3] = 1;
+    if (!GetConstMemberRaw(psc, "tx", &(*marr)[4]))
+        (*marr)[4] = 0;
+    if (!GetConstMemberRaw(psc, "ty", &(*marr)[5]))
+        (*marr)[5] = 0;
+    return marr;
+}
+
 // From src/ThirdParty_Scaleform/0x009C4CB0_FUN_009C4CB0.cpp
 // FUNCTION: 0x009C4CB0
 GMatrix2D GASMatrixObject::GetMatrix(GASEnvironment *env)

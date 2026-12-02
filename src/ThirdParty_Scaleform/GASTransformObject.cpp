@@ -16,6 +16,79 @@ GASObjectInterface::ObjectType EmitGASTransformObjectGetObjectType(const GASTran
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x009C3870 GASTransformObject::SetTarget
+void GASTransformObject::SetTarget(GFxASCharacter *pcharacter)
+{
+    if (pcharacter)
+    {
+        TargetHandle = pcharacter->GetCharacterHandle();
+        MovieRoot = pcharacter->GetMovieRoot();
+    }
+    else
+    {
+        MovieRoot = 0;
+        TargetHandle = 0;
+    }
+}
+
+// FUNCTION: 0x009C3950 GASTransformObject::SetMember
+bool GASTransformObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                   const GASPropFlags &flags)
+{
+    if (name == "pixelBounds")
+    {
+        return true;
+    }
+    else if (name == "colorTransform")
+    {
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot)
+        {
+            GPtr<GFxASCharacter> ch = TargetHandle->ResolveCharacter(movieRoot);
+            if (ch)
+            {
+                GPtr<GASObject> obj = val.ToObject(penv);
+                if (obj && obj->GetObjectType() == GASObject::Object_ColorTransform)
+                {
+                    GASColorTransformObject *ctobj = (GASColorTransformObject *)obj.GetPtr();
+                    if (ctobj)
+                    {
+                        GASColorTransform *ct = ctobj->GetColorTransform();
+                        ch->SetCxform(*ct);
+                        ch->SetAcceptAnimMoves(false);
+                    }
+                }
+            }
+        }
+        return true;
+    }
+    else if (name == "matrix")
+    {
+        GPtr<GFxMovieRoot> movieRoot = MovieRoot;
+        if (movieRoot)
+        {
+            GPtr<GFxASCharacter> ch = TargetHandle->ResolveCharacter(movieRoot);
+            if (ch)
+            {
+                GPtr<GASObject> obj = val.ToObject(penv);
+                if (obj && obj->GetObjectType() == GASObject::Object_Matrix)
+                {
+                    GASMatrixObject *mobj = (GASMatrixObject *)obj.GetPtr();
+                    if (mobj)
+                    {
+                        GMatrix2D m = mobj->GetMatrix(penv);
+                        m.M_[0][2] = PixelsToTwips(m.M_[0][2]);
+                        m.M_[1][2] = PixelsToTwips(m.M_[1][2]);
+                        ch->SetMatrix(m);
+                    }
+                }
+            }
+        }
+        return true;
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
 // FUNCTION: 0x009C3B60
 bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
 {
@@ -140,7 +213,7 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
 // FUNCTION: 0x009C4250
 GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter) : GASObject()
 {
-    FUN_009C3870(pcharacter);
+    SetTarget(pcharacter);
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Transform));
     Matrix = *static_cast<GASMatrixObject *>(
         penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Matrix)));
