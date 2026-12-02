@@ -31,7 +31,7 @@ bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void *message)
         }
     }
     OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-    if (f->unkED != 0)
+    if (f->prcRebootFlag != 0)
     {
         EclipseGame::Get()->GetOnlineFeatures()->SetPrcRebootFlag(0);
     }
