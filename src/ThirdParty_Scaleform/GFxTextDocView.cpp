@@ -3208,3 +3208,5 @@ GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *f
 // FUNCTION: 0x00993F00 GFxParagraphFormatter::CheckWordWrap
 // FUNCTION: 0x00994650 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf> >::set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_ref>
 // FUNCTION: 0x009966F0 GFxTextDocView::GetCharIndexAtPoint
+
+// FUNCTION: 0x00990ED0 GFxTextDocView::ParseHtml

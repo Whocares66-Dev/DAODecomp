@@ -3304,3 +3304,5 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 // FUNCTION: 0x0098C630 GFxStyledText::InsertCopyOfParagraph
 // FUNCTION: 0x0098D5D0 GFxStyledText::CopyStyledText
 // FUNCTION: 0x0098D650 GFxStyledText::RemoveParagraph
+
+// FUNCTION: 0x0098B8D0 GFxStyledText::ParagraphPtrWrapper::operator=

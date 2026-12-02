@@ -290,21 +290,6 @@ template <> void TextStyleParserHandler<char>::FUN_009AC070(Input *input, GArray
         GMemory::Free(q);
 }
 
-// From src/ThirdParty_Scaleform/0x009AC540_FUN_009AC540.cpp
-// FUNCTION: 0x009AC540
-bool __fastcall FUN_009AC540(char *self, void *, int *context, GASValue *value)
-{
-    GASValue local;
-    ((GASValue *)(self + 0x34))->FUN_00980E50(value->FUN_00983020(&local, 0));
-    FUN_00980BF0((State *)&local);
-    *(unsigned char *)&value = 3;
-    local.type = 10;
-    ((GASObject *)(self + 0x10))->SetMemberRaw(context, (char *)*context + 0x124, &local, &value);
-    if (local.type >= 5)
-        local.FUN_00983360();
-    return true;
-}
-
 // From src/ThirdParty_Scaleform/0x009AE730_FUN_009AE730.cpp
 // FUNCTION: 0x009AE730
 bool __fastcall FUN_009AE730(Object *self)

@@ -891,16 +891,6 @@ class FUN_00990ED0_Class
     unsigned char flag : 1;
     void FUN_00990ED0(unsigned short *, int, char, int *, int);
 };
-// Processes text and notifies the object of the change.
-// FUNCTION: 0x00990ED0
-void FUN_00990ED0_Class::FUN_00990ED0(unsigned short *text, int length, char a, int *b, int c)
-{
-    unk10->Clear();
-    if (length == -1)
-        length = FUN_0091F8A0(text);
-    unk10->FUN_009907F0(text, length, b, flag, a, c);
-    vf1(0x106);
-}
 
 // From src/ThirdParty_Scaleform/0x00993F00_FUN_00993F00.cpp
 struct Packed
