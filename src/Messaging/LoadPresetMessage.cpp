@@ -43,13 +43,6 @@ void LoadPresetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007AC4E0_LoadPresetMessage_Create.cpp
-// FUNCTION: 0x007AC4E0
-void *LoadPresetMessage::Create()
-{
-    return new LoadPresetMessage();
-}
-
 // From src/Messaging/0x007AC840_LoadPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC840
 void *LoadPresetMessage::Clone()
