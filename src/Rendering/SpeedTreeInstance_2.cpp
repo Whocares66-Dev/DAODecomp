@@ -8,12 +8,7 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Stub.h"
-
-class CSpeedWind
-{
-  public:
-    ~CSpeedWind();
-};
+#include "CSpeedWind.h"
 
 extern float g_treeLodDistances;
 
@@ -134,12 +129,11 @@ void GraphicsStructures::SpeedTreeInstance::SetLodDistances()
     {
         fVar1 = s_maxLodSize;
     }
-    int iVar2 = drawDistanceStep * 4;
     float t = (float)(((double)fVar1 - 2.0) / s_sizeRange);
     float nearLerp = (DAT_00bf73e4 - g_treeLodDistances) * t + g_treeLodDistances;
-    float nearD = nearLerp * *(float *)((char *)s_nearDistanceScaleByDrawDistance + iVar2);
+    float nearD = nearLerp * s_nearDistanceScaleByDrawDistance[drawDistanceStep];
     float farLerp = (DAT_00bf73ec - DAT_00bf73e8) * t + DAT_00bf73e8;
-    float farD = farLerp * *(float *)((char *)s_farDistanceScaleByDrawDistance + iVar2);
+    float farD = farLerp * s_farDistanceScaleByDrawDistance[drawDistanceStep];
     nearDistanceSquared = nearD * nearD;
     farDistanceSquared = farD * farD;
 }
