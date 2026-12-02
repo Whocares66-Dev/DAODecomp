@@ -2,6 +2,7 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GFxCharacter.h"
 
 // FUNCTION: 0x0099B5D0
 GASObjectInterface::GASObjectInterface()
@@ -378,6 +379,35 @@ bool GASObject::Unwatch(GASStringContext *context, const GASString &name)
             delete pWatchpoints;
             pWatchpoints = 0;
         }
+        return true;
+    }
+    return false;
+}
+
+// Calls the watchpoint callback registered for prop with (prop, oldValue, newVal, userData) and returns its result.
+// FUNCTION: 0x0099D3C0
+bool GASObject::InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, const GASValue &newVal,
+                                 GASValue *resultVal)
+{
+    GASValue oldVal;
+    GetMember(penv, prop, &oldVal);
+    GASValue result;
+    const Watchpoint *wp = pWatchpoints->get_CaseCheck(prop, penv->IsCaseSensitive());
+    if (wp && pWatchpoints && penv)
+    {
+        penv->Push(wp->UserData);
+        penv->Push(newVal);
+        penv->Push(oldVal);
+        penv->Push(GASValue(prop));
+        GPtr<GFxASCharacter> ch = GetASCharacter();
+        GASObjectInterface *pthis;
+        if (ch)
+            pthis = ch;
+        else
+            pthis = this;
+        wp->Callback.Invoke(GASFnCall(&result, pthis, penv, 4, penv->GetTopIndex()));
+        penv->Drop(4);
+        *resultVal = result;
         return true;
     }
     return false;
