@@ -17,7 +17,7 @@ const GFxFillStyle *GFxShapeBase::vf10_00944580(UInt *count) const
 // FUNCTION: 0x009471C0
 void GFxShapeBase::AddRef()
 {
-    InterlockedExchangeAdd(&RefCount, 1);
+    RefCount.ExchangeAdd_NoSync(1);
 }
 
 // FUNCTION: 0x00948960
@@ -61,8 +61,17 @@ void GFxShapeBase::vf01_00948970(GRectF *__restrict out) const
 // FUNCTION: 0x00948990
 void GFxShapeBase::Release()
 {
-    if (InterlockedExchangeAdd(&RefCount, -1) - 1 == 0)
+    if (RefCount.ExchangeAdd_NoSync(-1) - 1 == 0)
         delete this;
+}
+
+// FUNCTION: 0x0094B950
+GFxShapeBase::GFxShapeBase() : RefCount(1)
+{
+    Bound = GRectF(0, 0, 0, 0);
+    Flags2C = 0;
+    unk2D = 0;
+    PreTessellatedScaleKey = GFC_MAX_SINT32;
 }
 
 // FUNCTION: 0x0094B9A0
