@@ -70,6 +70,24 @@ bool GASObject::GetMember(GASEnvironment *env, const GASValue &name, GASValue *v
     return GetMember(env, name.ToString(env), value);
 }
 
+// Walks the prototype chain: an object is an instance of a prototype on it
+// (or one implementing it, with interfaces).
+// FUNCTION: 0x0099B640
+bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces) const
+{
+    for (const GASObject *proto = this; proto; proto = proto->pProto)
+    {
+        if (inclInterfaces)
+        {
+            if (proto->DoesImplement(penv, prototype))
+                return true;
+        }
+        else if (proto == prototype)
+            return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x0099B690 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
 template void GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(
     const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &);
