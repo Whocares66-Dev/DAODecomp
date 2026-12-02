@@ -7197,12 +7197,12 @@ bool CCCreature::HandleMessage_ShowAbilityHeaderMessage(AbilityMessage *msg)
     if (m->abilityType == 3)
     {
         SmartData::Attribute<short> attr(m->abilityHeaderId);
-        reinterpret_cast<MinimizedAbilityHeaderList *>(minimizedSkillHeaders.GetValueAddress())->Remove(&attr);
+        reinterpret_cast<MinimizedAbilityHeaderList *>(minimizedSkillHeaders.GetValueAddress())->Remove(attr);
     }
     else
     {
         SmartData::Attribute<short> attr(m->abilityHeaderId);
-        reinterpret_cast<MinimizedAbilityHeaderList *>(minimizedTalentHeaders.GetValueAddress())->Remove(&attr);
+        reinterpret_cast<MinimizedAbilityHeaderList *>(minimizedTalentHeaders.GetValueAddress())->Remove(attr);
     }
     return true;
 }
@@ -8887,7 +8887,7 @@ bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
     {
         SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
-        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(reinterpret_cast<AbilityHeader *>(&attr)) ==
+        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) ==
             -1)
             list->push_back(attr);
     }
@@ -8895,7 +8895,7 @@ bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
     {
         SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
-        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(reinterpret_cast<AbilityHeader *>(&attr)) ==
+        if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) ==
             -1)
             list->push_back(attr);
     }
