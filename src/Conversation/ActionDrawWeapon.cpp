@@ -6,37 +6,6 @@
 #include "CRules.h"
 
 // From
-// src/Conversation/0x007CFDB0_EC_Cutscene_Actor_ActionDrawWeapon_AttachSlot.cpp
-// FUNCTION: 0x007CFDB0
-void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned int slot, unsigned int columnHash)
-{
-    unsigned int local8;
-    AnimBaseWield *w = 0;
-    AnimBase *inptr = static_cast<AnimBase *>(actor->GetEntity());
-    if (inptr != 0 && (inptr->flags & 2) != 0)
-    {
-        w = dynamic_cast<AnimBaseWield *>(inptr);
-        if (w != 0)
-        {
-            CAppearance *app = actor->GetAppearanceRecord();
-            if (app != 0)
-            {
-                unsigned int base = app->GetSlotBaseItem((unsigned char)slot);
-                local8 = 0xffffffff;
-                bool ok = g_rules->GetInt(6, base, columnHash, (int *)&local8);
-                if (ok)
-                {
-                    unsigned char gender = app->gender;
-                    unsigned short appType = app->appearanceType;
-                    unsigned int base0 = app->GetSlotBaseItem(0);
-                    w->AttachWeaponToNode(slot & 0xff, local8, appType, gender, base0, base);
-                }
-            }
-        }
-    }
-}
-
-// From
 // src/Conversation/0x007D1210_EC_Cutscene_Actor_ActionDrawWeapon_Update.cpp
 // FUNCTION: 0x007D1210
 void EC::Cutscene::Actor::ActionDrawWeapon::Update(float dt, float tLocal)
