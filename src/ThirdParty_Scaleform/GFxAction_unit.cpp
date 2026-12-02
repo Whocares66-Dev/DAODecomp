@@ -979,6 +979,8 @@ static void GAS_GlobalIsFinite(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
+// FUNCTION: 0x009343E0
 static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 {
     UInt versionVar = fnArg.Env->GetVersion();
@@ -1000,7 +1002,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
     }
     else if (arg1Var.IsObject())
     {
-        GASObject *_propsVar = fnArg.Arg(1).ToObject();
+        GASObject *_propsVar = fnArg.Arg(1).ToObject(fnArg.Env);
         if (_propsVar == NULL)
         {
             GASSERT(fnArg.Arg(1).GetType() == GASValue::NULLTYPE);
@@ -1036,6 +1038,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
             {
             }
 
+            // FUNCTION: 0x00930980
             virtual void Visit(const GASString &nameArg, const GASValue &, UByte flagsArg)
             {
                 GASPropFlags flVar(flagsArg);
@@ -1514,7 +1517,6 @@ void FUN_00932500(const GASFnCall &);
 void FUN_00933190(const GASFnCall &);
 void FUN_009330D0(const GASFnCall &);
 void FUN_00933150(const GASFnCall &);
-void FUN_009343E0(const GASFnCall &);
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
@@ -1551,7 +1553,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Function), GASValue(functionCtor));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_MovieClip), GASValue(movieCtor));
-    pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(FUN_009343E0));
+    pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(GAS_GlobalASSetPropFlags));
     pGlobal->SetConstMemberRaw(&sc, "ASnative", GASValue(GAS_GlobalASnative));
     GPtr<GASObject> math = *GFxAction_CreateMathGlobalObject(&sc);
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Math), math.GetPtr());
