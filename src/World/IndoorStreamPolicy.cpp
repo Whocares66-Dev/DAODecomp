@@ -1,12 +1,7 @@
 #include "EC/IndoorStreamPolicy.h"
 
-class GameModeController
-{
-  public:
-    int GetGameMode();
-};
-
 #include "CClientExoApp.h"
+#include "GameModeController.h"
 
 // From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
 // FUNCTION: 0x005D3F20

@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <xmmintrin.h>
 #include "EclipseGame.h"
+#include "Math/Vector4f.h"
+#include "Rect.h"
 
 // From src/World/0x0065C7D0_IsObjectInArea.cpp
 // Candidate for 0x0065C7D0 IsObjectInArea. Check: python tools/daocheck.py
@@ -75,16 +77,6 @@ bool __stdcall IsObjectInArea(unsigned int objectId, void *area)
 }
 
 // From src/World/0x007C4D20_IsObjectOnScreen.cpp
-__declspec(align(16)) struct Vec4
-{
-    float x, y, z, w;
-    Vec4 &operator+=(const Vec4 &o)
-    {
-        *(__m128 *)this = _mm_add_ps(*(__m128 *)this, *(const __m128 *)&o);
-        return *this;
-    }
-};
-
 class WorldObject
 {
   public:
@@ -130,10 +122,10 @@ class Projector
     virtual void vf3C();
     virtual void vf40();
     virtual void vf44();
-    virtual void vf48(Vec4 *v, int *sx, int *sy, bool *ok);
-    void Project(const Vec4 &p, int *sx, int *sy, bool *ok)
+    virtual void vf48(Math::Vector4f *v, int *sx, int *sy, bool *ok);
+    void Project(const Math::Vector4f &p, int *sx, int *sy, bool *ok)
     {
-        Vec4 q;
+        Math::Vector4f q;
         q.x = p.x;
         q.y = p.y;
         q.z = p.z;
@@ -144,18 +136,13 @@ class Projector
 
 extern GfxDevice *g_graphics;
 
-class Rect
-{
-  public:
-    bool ContainsPointWithMargin(int *point, int marginX, int marginY);
-};
 
 // FUNCTION: 0x007C4D20
-unsigned char IsObjectOnScreen(WorldObject *object, const Vec4 *offset, int marginX, int marginY)
+unsigned char IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset, int marginX, int marginY)
 {
     if (object != 0)
     {
-        Vec4 p;
+        Math::Vector4f p;
         p.x = object->posX;
         p.y = object->posY;
         p.z = object->posZ;
@@ -175,7 +162,7 @@ unsigned char IsObjectOnScreen(WorldObject *object, const Vec4 *offset, int marg
             int pt[2];
             pt[0] = sx;
             pt[1] = sy;
-            Vec4 r;
+            Math::Vector4f r;
             return ((Rect *)EclipseGame::Get()->GetClientRect(&r))->ContainsPointWithMargin(pt, marginX, marginY);
         }
     }

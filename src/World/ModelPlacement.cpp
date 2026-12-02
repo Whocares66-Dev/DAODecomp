@@ -27,11 +27,11 @@ template <> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const
 typedef stdext::hash_map<ECBase::ECString, Math::VectorUA4f> PlacementColors;
 template <> Math::VectorUA4f &PlacementColors::operator[](const ECBase::ECString &);
 #define unkC4 objectParams.name.size()
-#define unkCC (*(ECBase::ECString *)((char *)&objectParams + 0x1c))
-#define unkE8 (*(int *)((char *)&objectParams + 0x38))
-#define unkF4 (*(ECBase::ECString *)((char *)&objectParams + 0x44))
-#define unk110 (*(ECBase::ECString *)((char *)&objectParams + 0x60))
-#define atlases (*(std::vector<LightmapAtlas> *)((char *)&objectParams + 0x7c))
+#define unkCC objectParams.name2
+#define unkE8 objectParams.unk38
+#define unkF4 objectParams.word
+#define unk110 objectParams.pool
+#define atlases reinterpret_cast<std::vector<LightmapAtlas> &>(objectParams.meshes)
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
 void *EC::ModelPlacement::CreateObject(void *placement)
