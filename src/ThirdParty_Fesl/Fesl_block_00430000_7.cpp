@@ -68,20 +68,20 @@ struct FeslHolder
     void FUN_004324D0(int, int);
 };
 
-struct Callback
+struct FeslCallbackThunk
 {
     virtual void unused();
     virtual void invoke(int, void *);
 };
-struct Data
+struct FeslData
 {
     int a, b, c, d;
     bool e;
 };
-struct Object
+struct LocalObject
 {
     int pad0;
-    Callback *callback;
+    FeslCallbackThunk *callback;
     int pad8[303];
     bool flag;
     int value;
@@ -89,7 +89,7 @@ struct Object
 
 void __stdcall FUN_0041CEC0(void *, int);
 
-struct Entry
+struct FeslEntry
 {
     char *first;
     char *last;
@@ -98,9 +98,9 @@ struct Entry
 };
 struct List
 {
-    Entry **first;
-    Entry **last;
-    Entry **end;
+    FeslEntry **first;
+    FeslEntry **last;
+    FeslEntry **end;
     int unkC;
 };
 
@@ -159,11 +159,11 @@ void FeslHolder::FUN_004324D0(int a, int b)
 // From src/ThirdParty_Fesl/0x00432B00_FUN_00432B00.cpp
 // Dispatches a callback with the current value when enabled.
 // FUNCTION: 0x00432B00
-void __fastcall FUN_00432B00(Object *self)
+void __fastcall FUN_00432B00(LocalObject *self)
 {
     if (self->flag)
     {
-        Data data = {0, 0, 0, self->value, true};
+        FeslData data = {0, 0, 0, self->value, true};
         self->callback->invoke(0x12, &data);
     }
     else
@@ -180,10 +180,10 @@ void __fastcall FUN_00433890(List **self)
     if (*self)
     {
         List *list = *self;
-        Entry **end = list->last;
-        for (Entry **p = list->first; p != end; ++p)
+        FeslEntry **end = list->last;
+        for (FeslEntry **p = list->first; p != end; ++p)
         {
-            Entry *entry = *p;
+            FeslEntry *entry = *p;
             char *first = entry->first;
             if (entry->end - first > 1 && first)
                 ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&entry->unkC, first, entry->end - first);
