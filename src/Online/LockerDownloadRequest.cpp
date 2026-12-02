@@ -1,4 +1,5 @@
 #include "LockerDownloadRequest.h"
+#include "LockerManager.h"
 
 // From
 // src/Online/0x00491280_LockerDownloadRequest_LockerDownloadRequest_constLockerDownloadRequest.cpp
@@ -34,21 +35,16 @@ class IA;
 
 #include "Stub.h"
 
-class Result
+class DownloadResultText
 {
   public:
     int unk0;
     char text[256];
-    Result *FUN_00421E00(OnlineDownload *d);
-};
-
-class OnlineFeatures
-{
-  public:
-    ECBase::ECString GetFeslErrorText(int code, int count, void *entries);
+    DownloadResultText *FUN_00421E00(OnlineDownload *d);
 };
 
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
 
 class OnlineDownload
 {
@@ -90,18 +86,6 @@ class IA
 IA *FUN_0041E250();
 extern char DAT_00AEBE94;
 
-class LockerManager
-{
-  public:
-    int unk0;
-    ECBase::ECString wname4;
-    char pad[0x2924 - 0x20];
-    OnlineDownload *download2924;
-    OnlineDownload *download2928;
-
-    bool AcquireLockerUrl();
-};
-
 // FUNCTION: 0x004914C0
 bool LockerManager::AcquireLockerUrl()
 {
@@ -123,7 +107,7 @@ bool LockerManager::AcquireLockerUrl()
                 }
                 else
                 {
-                    Result buf;
+                    DownloadResultText buf;
                     buf.FUN_00421E00(download2928);
                     wname4 = buf.text;
                     return true;

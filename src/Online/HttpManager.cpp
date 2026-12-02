@@ -1,6 +1,8 @@
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
+#include "EclipseGame.h"
 #include "Online/HttpRequest.h"
+#include "OnlineFeatures.h"
 namespace DirtySDK
 {
 void ProtoHttpAbort(ProtoHttpRef *);
@@ -16,23 +18,6 @@ void ProtoHttpUpdate(ProtoHttpRef *);
 int ProtoHttpRecv(ProtoHttpRef *, void *, int, int);
 void ProtoHttpDestroy(ProtoHttpRef *) throw();
 } // namespace DirtySDK
-namespace Stub
-{
-void NoOp(int, const char *);
-void NoOp(int, void *);
-void NoOp(int, const wchar_t *);
-} // namespace Stub
-class OnlineFeatures
-{
-  public:
-    ECBase::ECString GetResultText(int);
-};
-class EclipseGame
-{
-  public:
-    static EclipseGame *Get();
-    OnlineFeatures *GetOnlineFeatures();
-};
 __forceinline void LOG(ECBase::ECString &s)
 {
     Stub::NoOp(0, s.ToNarrow().c_str());
