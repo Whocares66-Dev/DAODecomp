@@ -41,13 +41,13 @@ typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
 
 extern CClientOptions *g_ClientOptions;
 
-extern InputMapper::KeyRecordMap g_keyboardKeyTexts;
+extern Map<int, LocString> g_keyboardKeyTexts;
 
-extern InputMapper::KeyRecordMap g_mouseKeyTexts;
+extern Map<int, LocString> g_mouseKeyTexts;
 
-extern InputMapper::KeyRecordMap g_axisTexts;
+extern Map<int, LocString> g_axisTexts;
 
-extern InputMapper::KeyRecordMap g_triggerTexts;
+extern Map<int, LocString> g_triggerTexts;
 
 extern LocString g_shiftPrefixText;
 
@@ -167,7 +167,7 @@ ECBase::ECString InputWord::ToDisplayText() const
     {
     case 0x10000000: {
         int code = value & 0xFFFF;
-        text = *g_keyboardKeyTexts.Get(&code)->GetText();
+        text = *g_keyboardKeyTexts.GetOrDefault(code).GetText();
         break;
     }
     case 0x20000000:
@@ -176,29 +176,29 @@ ECBase::ECString InputWord::ToDisplayText() const
             if (const_cast<InputWord *>(this)->GetCode() == 13)
             {
                 int code = 12;
-                text = *g_mouseKeyTexts.Get(&code)->GetText();
+                text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
                 break;
             }
             if (const_cast<InputWord *>(this)->GetCode() == 12)
             {
                 int code = 13;
-                text = *g_mouseKeyTexts.Get(&code)->GetText();
+                text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
                 break;
             }
         }
         {
             int code = const_cast<InputWord *>(this)->GetCode();
-            text = *g_mouseKeyTexts.Get(&code)->GetText();
+            text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
         }
         break;
     case 0x30000000: {
         int code = value & 0xFFFF;
-        text = *g_axisTexts.Get(&code)->GetText();
+        text = *g_axisTexts.GetOrDefault(code).GetText();
         break;
     }
     case 0x40000000: {
         int code = value & 0xFFFF;
-        text = *g_triggerTexts.Get(&code)->GetText();
+        text = *g_triggerTexts.GetOrDefault(code).GetText();
         break;
     }
     }
