@@ -8,7 +8,7 @@
 
 #include "ECMemory/Pools.h"
 #include "Gff4/ListPtr.h"
-#include "Stub.h"
+#include "IntLimits.h"
 #include <string.h>
 #include <intrin.h>
 #pragma intrinsic(_ReadBarrier)
@@ -46,7 +46,7 @@ static __forceinline Graphics::IBaseObject *CreateParticleModel(GraphicsStructur
                                                                 const ECBase::ECString &objectName)
 {
     return static_cast<Graphics::IBaseObject *>(
-        mgr->CreateObjectDirect(&meshName, const_cast<ECBase::ECString *>(&objectName), Stub::ReturnMaxInt(),
+        mgr->CreateObjectDirect(&meshName, const_cast<ECBase::ECString *>(&objectName), GetMaxInt(),
                                 ECMemory::GetCurrentPoolId(), -1, -1, 0, &g_emptyString, &g_emptyString, 0));
 }
 

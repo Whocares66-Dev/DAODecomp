@@ -1,3 +1,4 @@
+#include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
@@ -364,13 +365,13 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, Stub::ReturnMaxInt(),
+        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, GetMaxInt(),
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void *)s_task.unk18;
     }
-    return this->CreateMergeObjectDirect(a, (void *)&name, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+    return this->CreateMergeObjectDirect(a, (void *)&name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }
 
 #include "Geometry.h"
@@ -538,13 +539,13 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+        s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void *)s_task.unk18;
     }
     ObjectParams *o = static_cast<ObjectParams *>(objectParams);
-    return this->CreateObjectDirect(objectParams, &o->name2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(),
+    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(),
                                     o->unk38, o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 

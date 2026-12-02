@@ -1,5 +1,6 @@
 // Keep each header's private support declarations separate.
 #define NOMINMAX
+#include "IntLimits.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include <new>
@@ -116,7 +117,7 @@ void __cdecl ChunkTile::ReplaceModelResource(void *model, void *detailRecord)
         // slot 14 (ApplyLightmapToExistingModel): the original loads the slot's address first
         void **slot = &(*(void ***)mgr)[14];
         ((void(__thiscall *)(void *, void *, void *, int, unsigned int))(*slot))(
-            mgr, model, &rec->objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            mgr, model, &rec->objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
 }
 
@@ -373,7 +374,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
-            &waitEvent, &records[d].objectParams, oldModel, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
         if (!((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
             ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())
                 ->QueueTask((Multithreading::Task *)task, 0);
@@ -389,7 +390,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
-            &waitEvent, &records[d].objectParams, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
+            &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
     if (((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
