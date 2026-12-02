@@ -11,7 +11,7 @@ class FeslUnknown_0041F960;
 struct LegacyCommand;
 
 // The FESL system ("fsys") transaction handler: Hello, Ping, Goodbye, Suicide, MemCheck and GetPingSites (command
-// table 0x00422740). The factory 0x00427400 allocates 0x14 bytes: primary vftable 0x00AE3A20 (13 slots), the
+// table 0x00422740). The factory 0x00427400 allocates 0x14 bytes: primary vftable 0x00AE3A20 (9 slots), the
 // FeslUnknown_00421660 base at +4 (vftable 0x00AE3A10, hub at +8), the FeslUnknown_0041D440 base at +0xC (vftable
 // 0x00AE3A08) and two flags at +0x10. 0x0042EB10 (slot 3) registers 0x00427480/0x00427490 with the transactor.
 class FeslUnknown_00427090 : public FeslUnknown_00431180, public FeslUnknown_00421660, public FeslUnknown_0041D440
@@ -24,6 +24,9 @@ class FeslUnknown_00427090 : public FeslUnknown_00431180, public FeslUnknown_004
     virtual void FUN_004271B0(int a, int b, int c, int d, int e, int f, int g, int h); // slot 4, 0x004271B0 (ret 0x20)
     // slot 5, 0x004272A0: builds the "fsys" Goodbye request (reason 5 selects a second reason string).
     virtual void FUN_004272A0(FeslUnknown_0041F960 *request, int reason, const char *message);
+    virtual void vf18(FeslUnknown_0041F960 *fields); // slot 6, 0x00427360
+    virtual void vf1C(FeslUnknown_0041F960 *fields); // slot 7, 0x00427300
+    virtual void vf20(FeslUnknown_0041F960 *fields); // slot 8, 0x00427330 (Ping)
 
     void FUN_00427090(void *value);                    // 0x00427090
     void FUN_00427130(void *value);                    // 0x00427130
