@@ -10,7 +10,6 @@
 
 void operator delete(void *) throw();
 extern const char *DAT_00BF1084;
-extern char DAT_00ADFF52;
 typedef void(__cdecl *Callback)(int, int);
 extern "C" void *__cdecl malloc(size_t size);
 

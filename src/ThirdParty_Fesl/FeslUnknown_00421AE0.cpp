@@ -3,8 +3,6 @@
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
 
-extern unsigned char DAT_00ADFF52[];
-
 namespace Fesl
 {
 
@@ -27,7 +25,7 @@ bool FeslUnknown_00421AE0::FUN_00421B20(char *out, int size)
     unsigned char *value = owner->FUN_0041FC40(key);
     if (value != 0)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
         ++index;
         return true;
     }

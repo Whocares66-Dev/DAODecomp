@@ -9,7 +9,6 @@ extern const char *DAT_00BF1490;
 
 extern unsigned char DAT_00c1da04;
 extern int DAT_00bf13a8;
-extern char DAT_00adff52;
 
 extern Fesl::LegacyCommand DAT_00bf1b70[51];
 
@@ -104,7 +103,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004238B0()
     if (!DAT_00c1da04)
     {
         int v = DAT_00bf13a8;
-        const char *p = &DAT_00adff52;
+        const char *p = "";
         DAT_00bf1b70[0].context = v;
         DAT_00bf1b70[0].code = 0x434f4e4e;
         DAT_00bf1b70[0].name = p;
@@ -289,7 +288,7 @@ bool __stdcall FUN_00425280(Fesl::FeslUnknown_0041F960 *fields, unsigned char *o
     unsigned char *value = fields->FUN_0041FC40(PTR_s_localizedMessage_00bf1488);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char *>(&DAT_00adff52));
+        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char *>(""));
         return true;
     }
     *out = 0;

@@ -40,7 +40,6 @@ namespace DirtySDK
 {
 void TagFieldGetString(int field, char *out, int size, const char *name);
 }
-extern const char DAT_00ADFF52[];
 extern const char DAT_00AE2AAC[];
 
 void __cdecl operator delete(void *) throw();

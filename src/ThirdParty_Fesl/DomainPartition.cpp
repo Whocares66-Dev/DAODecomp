@@ -31,8 +31,6 @@ void Fesl::DomainPartition::FUN_0041E010(char *out)
     }
 }
 
-extern unsigned char DAT_00ADFF52[];
-
 #pragma pack(push, 1)
 struct ComponentBuffer
 {
@@ -47,17 +45,17 @@ void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::FeslUnknown_0041F960 *fields
     ComponentBuffer a = {0}, b = {0}, c = {0};
     unsigned char *p = fields->FUN_0041FC40("domainPartition.domain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&a), 33, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&a), 33, (unsigned char *)"");
     else
         a.first = 0;
     p = fields->FUN_0041FC40("domainPartition.subDomain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&b), 33, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&b), 33, (unsigned char *)"");
     else
         b.first = 0;
     p = fields->FUN_0041FC40("domainPartition.Key");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&c), 33, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&c), 33, (unsigned char *)"");
     else
         c.first = 0;
     strncpy(out->components[0], &a.first, 33);

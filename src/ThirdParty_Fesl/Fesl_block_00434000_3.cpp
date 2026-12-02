@@ -25,7 +25,6 @@
 #include "TransactorImpl.h"
 
 void operator delete(void *) throw();
-extern char DAT_00ADFF52[];
 int FUN_0041E7E0(int, int, int);
 extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
 Fesl::FeslUnknown_0041E810 *FUN_0041E850(); // 0x0041E850
@@ -156,7 +155,7 @@ void Fesl::FeslUnknown_00432A00::FUN_00434530(FeslUnknown_0041F960 *response, in
         FeslUnknown_00435070 *__restrict session = owner->session;
         char *terms = session->termsOfService;
         if (!terms)
-            terms = DAT_00ADFF52;
+            terms = "";
         NotifyTermsOfServiceReceived(owner, terms);
     }
     else

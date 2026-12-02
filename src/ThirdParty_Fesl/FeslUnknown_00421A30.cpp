@@ -4,8 +4,6 @@
 #include <intrin.h>
 #include <stdio.h>
 
-extern unsigned char DAT_00ADFF52[];
-
 namespace Fesl
 {
 
@@ -41,7 +39,7 @@ bool FeslUnknown_00421A30::FUN_00421A70(char *out, int size)
     unsigned char *value = owner->FUN_0041FC40(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
         ++index;
         return true;
     }

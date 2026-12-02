@@ -201,7 +201,6 @@ struct FeslOwnerId
 };
 extern char *DAT_00BF197C;
 extern void __cdecl FUN_0042C2E0(Fesl::FeslUnknown_0041F960 *, const char *, int, int);
-extern char DAT_00ADFF52[];
 // Builds a message with session and owner information and sends it.
 
 extern char *DAT_00BF19B8;
@@ -367,7 +366,7 @@ void __stdcall FUN_0042C910(Fesl::FeslUnknown_0041F960 *msg, char *session, Fesl
     msg->FUN_00424580("ownerType", owner->type);
     sprintf((char *)&buffer, "%I64d", *(__int64 *)&owner->lo);
     msg->FUN_00424690("ownerId", (char *)&buffer);
-    FUN_0042C2E0(msg, DAT_00ADFF52, a, b);
+    FUN_0042C2E0(msg, "", a, b);
 }
 
 // From src/ThirdParty_Fesl/0x0042CCB0_FUN_0042CCB0.cpp

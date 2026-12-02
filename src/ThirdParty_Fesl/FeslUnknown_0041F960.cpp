@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern unsigned char DAT_00ADFF52[];
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::TitleParameters *DAT_00C1DA08;
@@ -319,7 +318,7 @@ bool FeslUnknown_0041F960::FUN_0041FDE0(const char *key, unsigned char *out, int
     unsigned char *value = FUN_0041FC40(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
         return true;
     }
     *out = 0;
@@ -556,7 +555,7 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char *key, void *out, int size)
     unsigned char *field = FUN_0041FC40(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, buf, n, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(field, buf, n, (unsigned char *)"");
         if (n & 1)
         {
             DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
@@ -657,7 +656,7 @@ __int64 FeslUnknown_0041F960::FUN_00424630(const char *key, __int64 fallback)
     unsigned char *value = FUN_0041FC40(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
         sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
     }
     return result;

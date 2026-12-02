@@ -10,7 +10,6 @@
 #include <new>
 
 extern Fesl::LegacyCommand *DAT_00BF1008[];
-extern unsigned char DAT_00ADFF52[];
 extern const char *DAT_00bf14a8;
 extern char *DAT_00BF14C0;
 
@@ -54,7 +53,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
         return true;
     }
     return false;

@@ -6,8 +6,6 @@ namespace DirtySDK
 {
 extern const unsigned char DAT_00AE5C50[256];
 
-extern unsigned char DAT_00ADFF52[];
-
 int g_tagFieldSeparatorEnabled = 1;
 
 extern const unsigned char DAT_00AE5B50[256];
@@ -109,7 +107,7 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
     if (!name)
     {
         *record = 0;
-        name = DAT_00ADFF52;
+        name = (unsigned char *)"";
         field.hasName = 0;
     }
 

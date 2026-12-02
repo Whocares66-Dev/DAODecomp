@@ -260,7 +260,6 @@ __declspec(noinline) void __fastcall FUN_009B5D80(FUN_009B5D70 *value)
 }
 bool __fastcall FUN_009B6520(int param_1);
 extern int DAT_00AE32F0;
-extern char DAT_00ADFF52;
 struct GASArrayObject
 {
     char *vfunction2(int *param);
