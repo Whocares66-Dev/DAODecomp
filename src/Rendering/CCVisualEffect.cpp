@@ -1,6 +1,9 @@
 // The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CClientExoApp.h"
 #include "SoundManager.h"
 #include "SoundPlayParams.h"
@@ -22,7 +25,6 @@ extern VisualEffectCache g_visualEffectCache;
 #include "Stub.h"
 
 extern ECBase::ECString g_emptyWString;
-
 
 namespace
 {
@@ -59,8 +61,6 @@ __forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
 } // namespace
 
 #include "ECBase/ECDynArray.h"
-
-extern ECBase::ECString g_emptyWString;
 
 // FUNCTION: 0x007E9860
 CCVisualEffect::CCVisualEffect(unsigned int ownerId) : CCObject(0x12, ownerId), owner(ownerId), crustTarget(-1)
