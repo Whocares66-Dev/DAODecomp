@@ -22,6 +22,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Gff4/Field.h"
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "Gff4/ValueRef.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
 #include "CCPlayer.h"
@@ -281,7 +282,7 @@ int Conversation::HasConvHeader()
 // FUNCTION: 0x007EF310
 unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, void *dlgName)
 {
-    if (*(int *)((char *)dlgName + 0x14) == 0)
+    if (((ECBase::ECString *)dlgName)->empty())
         return false;
     this->ownerId = ownerId;
     passedLineCount = 0;
@@ -502,7 +503,7 @@ bool Conversation::LineHasCut(int line)
     int local10[4];
     void *v = reinterpret_cast<Gff4::StructReader *>(GetLine(local10, line))
                   ->GetValueRefById(local20, Gff4::FieldId::ConversationLineCut);
-    return *(int *)((char *)v + 8) != -1;
+    return ((Gff4::ValueRef *)v)->offset != -1;
 }
 
 // From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
@@ -977,7 +978,7 @@ bool Conversation::WasLineSeenInGame(int line)
         if (party != 0)
         {
             void *t = reinterpret_cast<Conversation *>(&dlgImage.data)->GetLineText(text, line_00);
-            bool b = ContainsUInt(party->seenLines, *(unsigned int *)((char *)t + 4));
+            bool b = ContainsUInt(party->seenLines, ((LocString *)t)->stringId);
             reinterpret_cast<ECBase::ECString *>((char *)text + 8)->~ECString();
             return b;
         }
@@ -1759,6 +1760,7 @@ class Curve;
 } // namespace EC
 
 #include "ECBase/ECDynArray.h"
+#include "CutscenePlayer.h"
 extern float g_shadowRangeOverrideSq;
 
 __forceinline void InitializePosition(Math::Vector4f &v)
@@ -1768,98 +1770,19 @@ __forceinline void InitializePosition(Math::Vector4f &v)
     v.z = 0;
 }
 
-class CutscenePlayer
+static __forceinline void ClearActions(Gff4::ListPtr &actions)
 {
-  public:
-    struct BindRecord
-    {
-        char pad[0x3C];
-        ECBase::ECDynArray<ECBase::ECString> animationTreeNames;
-    };
-
-    CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name);
-    void Load(Gff4::StructReader *gff4Struct, bool loadResources);
-
-    CCArea *area;
-    float fps;
-    float runTime;
-    float clock;
-    float accumulator;
-    int lastFrame;
-    bool ended;
-    Graphics::ISceneInstance *scene;
-    Graphics::ISceneInstance *savedScene;
-    float savedShadowRangeSq;
-    bool lightOcclusion;
-    ECBase::ECString unk2C;
-    ECBase::ECString stageResRef;
-    __declspec(align(16)) Math::Vector4f viewPosition;
-    Quaternion viewOrientation;
-    float viewFov;
-    int state;
-    unsigned char ownsScene;
-    unsigned char flags;
-    __declspec(align(16)) Math::Vector4f stagePosition;
-    Quaternion stageOrientation;
-    Resources field0xC0;
-    void *stageData;
-    unsigned int stageSize;
-    ECBase::ECString endScript;
-    int speakingLines;
-    ECBase::ECDynArray<BindRecord> bindRecords;
-    ECBase::ECDynArray<unsigned int> usedObjectIds;
-    Resources cutsceneResource;
-    bool holdAtEnd;
-    bool yieldWhileBinding;
-    int warmUp;
-    bool seekMode;
-    bool playedThrough;
-    bool showLoadingScene;
-    bool animSoundEvents;
-    bool playUntilVoCompletes;
-    bool stageAtCurrentLocation;
-    bool periodicRealignment;
-    unsigned int stageSpeakerId;
-    ECBase::ECString animatic;
-    ECBase::ECString blendtree;
-    ECBase::ECString blendtreeName;
-    int unk178;
-    int henchmanCounter;
-    __declspec(align(16)) Math::Vector4f conversationTurnOffset;
-    ECBase::ECDynArray<float> skipMarkers;
-    ECBase::ECDynArray<ECBase::ECString> soundProjects;
-    float jumpTarget;
-    bool skipped;
-    ECBase::ECDynArray<ResourceHandle> preloads;
-    ECBase::ECDynArray<EC::Cutscene::Actor *> actors;
-    EC::Cutscene::Actor *cameraActor;
-    ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves;
-    __declspec(align(16)) Math::Vector4f lodOriginPos;
-    Quaternion lodOriginOri;
-    ECBase::ECString henchmanTag;
-    EC::Cutscene::Actor *henchmanActor;
-    struct
-    {
-        unsigned int *entries;
-        unsigned int image[2]; // The action table stores only the image prefix.
-        __forceinline void Clear()
-        {
-            entries = 0;
-            reinterpret_cast<Gff4::ImageView *>(image)->unk0 = 0;
-            reinterpret_cast<Gff4::ImageView *>(image)->unk4 = 0;
-        }
-    } henchmanActions;
-    Conversation *conversation;
-    int lineId;
-    unsigned int ownerId;
-};
+    actions.list = 0;
+    actions.block = 0;
+    actions.imageSize = 0;
+}
 
 // FUNCTION: 0x007E2A70
 CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
-      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), unk2C(), stageResRef(),
+      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
       viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1), field0xC0(), stageData(0), stageSize(0),
+      stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1), stageResource(), stageData(0), stageSize(0),
       endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
       yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
       periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
@@ -1867,7 +1790,7 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
       preloads(), actors(), cameraActor(0), lodCurves(), lodOriginOri((InitializePosition(lodOriginPos), 0), 0, 0, 1),
       henchmanTag(), henchmanActor(0)
 {
-    henchmanActions.Clear();
+    ClearActions(henchmanActions);
     conversation = 0;
     lineId = -1;
     ownerId = 0xffffffff;
@@ -1878,7 +1801,7 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
             fps = EclipseGame::Get()->captureFrameRate;
         }
     }
-    unk2C = name;
+    this->name = name;
     Load(gff4Struct, true);
 }
 
