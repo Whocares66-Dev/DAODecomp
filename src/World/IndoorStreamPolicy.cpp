@@ -3,17 +3,6 @@
 #include "CClientExoApp.h"
 #include "GameModeController.h"
 
-// From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
-// FUNCTION: 0x005D3F20
-EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance) : ILayoutPolicy(4)
-{
-    nearSq = nearDistance * nearDistance;
-    nearDistance = farDistance - 4.0;
-    farInnerSq = nearDistance * nearDistance;
-    nearDistance = farDistance + 4.0;
-    farOuterSq = nearDistance * nearDistance;
-}
-
 // From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0
 void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, Chunk *c, int *out)
