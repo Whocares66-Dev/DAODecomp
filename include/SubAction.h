@@ -15,6 +15,7 @@ class SubAction
     void Write(Gff4::BlockRef *structRef);
     static int __cdecl BuildSaveTemplate(void *builder);
     static int __stdcall RemainingMs(SubAction *self);
+    void SetStartDelayMs(int value); // folded setter of +0x18
     int type;                      // +0x0 own, 3 files; also: int id (used, 1 files)
     unsigned char uninterruptible; // +0x4 own, 3 files; also: uint8_t
                                    // uninterruptible (structs.csv, 1 files)

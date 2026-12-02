@@ -394,7 +394,7 @@ struct ScopedVisualEffectParams
     }
     __forceinline ~ScopedVisualEffectParams()
     {
-        reinterpret_cast<Stub *>(&value)->FreeBuffer_0xC();
+        value.ReleaseTint();
     }
 };
 
@@ -4318,7 +4318,7 @@ void CCCreature::SetRacialType(int race)
     }
     if (appearance != 0)
     {
-        ((Stub *)appearance)->SetDword_0x54(race);
+        appearance->SetUnk54(race);
     }
 }
 

@@ -87,6 +87,17 @@ __forceinline unsigned MaxU(unsigned a, unsigned b)
 }
 } // namespace
 
+// 0x00844F90 and 0x00844FA0 (folded getters), out of line but visible to the callers below.
+__declspec(noinline) inline int TexManager::TextureManager::GetMipSkip()
+{
+    return mipSkip;
+}
+
+__declspec(noinline) inline TexManager::TexturePool *TexManager::TextureManager::GetTexturePool()
+{
+    return texturePool;
+}
+
 __declspec(noinline) inline Graphics::TextureInternal *Graphics::Texture::GetNativeTexture()
 {
     return reinterpret_cast<Graphics::TextureInternal *>(nativeTexture);
@@ -294,7 +305,7 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
     }
     else if (existing)
     {
-        reinterpret_cast<Stub *>(existing->Get())->SetDword_0x10(0);
+        existing->Get()->SetOverrideTexture(0);
     }
     path = name;
     int fmt = GetImageFormat(&path);
@@ -313,8 +324,8 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
                     if (existing->Get()->GetNativeTexture() != result.Get()->GetNativeTexture())
                     {
                         existing->Get()->ReleaseNative();
-                        reinterpret_cast<Stub *>(existing->Get())->SetDword_0xC(result.Get()->GetNativeTexture());
-                        reinterpret_cast<Stub *>(result.Get())->SetDword_0xC(0);
+                        existing->Get()->SetNativeTexture(result.Get()->GetNativeTexture());
+                        result.Get()->SetNativeTexture(0);
                         result = (*existing);
                     }
                 }
@@ -675,7 +686,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHe
 Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, const void *data,
                                                         Graphics::GraphicsDriver *device, const DDSFormat *fi, int arg5)
 {
-    int maxSkip = ((Stub *)TextureManager::Get())->GetDword_0xAC();
+    int maxSkip = TextureManager::Get()->GetMipSkip();
     unsigned int width = h->width;
     unsigned int height = h->height;
     unsigned int mips = 1;
@@ -700,9 +711,9 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     }
     if (width != 0 && height != 0)
     {
-        Stub *mgr = (Stub *)TextureManager::Get();
+        TextureManager *mgr = TextureManager::Get();
         Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
-            static_cast<Graphics::TextureInternal *>(reinterpret_cast<TexturePool *>(mgr->GetDword_0xA0())
+            static_cast<Graphics::TextureInternal *>(mgr->GetTexturePool()
                                                          ->AcquireTexture(width, height, mips, fi->format, arg5)));
         if (tex != 0)
         {
@@ -933,7 +944,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
     unsigned int size = ((MaxU(fi->blockDim, W) / fi->blockDim) * MaxU(fi->blockDim, H) / fi->blockDim) * fi->dstBpp;
 
     TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-    n = static_cast<Stub *>(static_cast<void *>(tm))->GetDword_0xAC();
+    n = tm->GetMipSkip();
     int lw = (int)W << (n - 1);
     int lh = (int)H << (n - 1);
     Graphics::GraphicsDriver *dev = device;

@@ -116,8 +116,8 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
 void ItemPossessor::OnItemAdded(void *item)
 {
     int value = unk14();
-    Stub *s = (Stub *)((char *)item + 0x440);
-    s->SetDword_0x8(value);
+    CItem *s = (CItem *)((char *)item + 0x440);
+    s->SetOwnerId(value);
     RaiseInventoryAddedEvent(item);
 }
 
@@ -125,8 +125,8 @@ void ItemPossessor::OnItemAdded(void *item)
 // FUNCTION: 0x007633C0
 void ItemPossessor::OnItemRemoved(void *item)
 {
-    Stub *s = (Stub *)((char *)item + 0x440);
-    s->SetDword_0x8(-1);
+    CItem *s = (CItem *)((char *)item + 0x440);
+    s->SetOwnerId(-1);
     RaiseInventoryRemovedEvent(item);
 }
 

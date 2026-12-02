@@ -37,6 +37,7 @@ template <> void std::vector<unsigned int>::_Tidy() throw();
 #include "SaveGame.h"
 #include "SmartData/TokenManager.h"
 #include "SoundManager.h"
+#include "CProjectileManager.h"
 #include "Stub.h"
 #include "WorldMap.h"
 #include <vector>
@@ -475,7 +476,7 @@ void GameModeLoading::SwitchToArrivalArea()
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
                         if (room != 0)
                         {
-                            float *p = ((Stub *)room)->GetVector3_0xF0(&zneg.x);
+                            float *p = room->GetLayoutBoundsCenter(&zneg.x);
                             *(__m128 *)&arrPos = *(__m128 *)p;
                         }
                     }
@@ -510,9 +511,7 @@ void GameModeLoading::ResetWorldForLoad()
         }
     }
     VfxManager::Get()->DestroyAllEffects();
-    // 0x00442940: a shared stub calling slot 1
-    // (CProjectileManager::RemoveAllProjectiles) of its this
-    reinterpret_cast<Stub *>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
+    g_clientExoApp->projectileManager->ClearProjectiles();
     CAmbientDialogManager::Get()->Clear(0xffffffff, true, 1);
     g_clientExoApp->guiSystem->vf12C();
 }
@@ -676,12 +675,12 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
         return true;
     case LoadWriteSave:
         state->Begin();
-        ((Stub *)state)->SetDword_0x70(SaveWaitForKeyFrame);
+        state->SetSaveStep(SaveWaitForKeyFrame);
         SetScreen(ScriptConst::GUI_SAVING);
         return true;
     case LoadAreaListSwap:
         state->Begin();
-        ((Stub *)state)->SetDword_0x6C(ListSwapPrepare);
+        state->SetListSwapStep(ListSwapPrepare);
         if (!UseWorldMapAsScreen())
         {
             SetScreen(ScriptConst::GUI_LOADING);
@@ -689,7 +688,7 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
         break;
     case LoadLightAreaTransition:
         state->Begin();
-        ((Stub *)state)->SetDword_0x6C(ListSwapPrepare);
+        state->SetListSwapStep(ListSwapPrepare);
         if (!UseWorldMapAsScreen())
         {
             SetScreen(ScriptConst::GUI_LIGHT_LOADING);

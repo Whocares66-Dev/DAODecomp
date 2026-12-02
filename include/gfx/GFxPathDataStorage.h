@@ -9,9 +9,8 @@ template <class ContainerType> class GFxPathDataEncoder
   public:
     ContainerType *Data;
 
-    GFxPathDataEncoder(ContainerType &data) : Data(&data)
-    {
-    }
+    // Out of line (every instantiation folds to 0x008C9290: store the pointer).
+    GFxPathDataEncoder(ContainerType &data);
     GFxPathDataEncoder() : Data(0)
     {
     }
@@ -70,6 +69,10 @@ template <class ContainerType> class GFxPathDataDecoder
         return SInt16(ReadUInt16fixlen(pos));
     }
 };
+
+template <class ContainerType> GFxPathDataEncoder<ContainerType>::GFxPathDataEncoder(ContainerType &data) : Data(&data)
+{
+}
 
 template <class ContainerType>
 GFxPathDataDecoder<ContainerType>::GFxPathDataDecoder(const ContainerType &data) : Data(&data)

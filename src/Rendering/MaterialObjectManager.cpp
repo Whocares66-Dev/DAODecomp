@@ -131,8 +131,8 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
     }
     if (!obj.target)
         return obj;
-    if (*(ECBase::ECString *)((Stub *)((Stub *)&obj)->GetDword_0x0())->GetAddress_0x1C() != (ECBase::ECString *)&name2)
-        ((Stub *)((Stub *)&obj)->GetDword_0x0())->AssignWString_0x1C(&name2);
+    if (*(ECBase::ECString *)&obj.Get()->GetName() != (ECBase::ECString *)&name2)
+        obj.Get()->SetName(name2);
     return obj;
 }
 
@@ -171,7 +171,7 @@ void Graphics::MaterialObjectManager::Register(void *object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    const ECBase::ECString &name = *(ECBase::ECString *)((Stub *)((Stub *)object)->GetDword_0x0())->GetAddress_0x1C();
+    const ECBase::ECString &name = ((Handle *)object)->Get()->GetName();
     Handle &h = materials.map[name];
     h = *(const Handle *)object;
     materials.map[name].MakeWeak();

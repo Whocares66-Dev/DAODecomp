@@ -20,6 +20,7 @@ class MaterialTechnique : public IMemoryFootprint
     virtual void *GetPass(unsigned int);
     bool ValidatePasses();
     bool Validate();
+    bool IsValid(); // folded getter of +0x20
     void VisitShaders(void *);
     MaterialTechnique();
     void AddPass(MaterialPass *);

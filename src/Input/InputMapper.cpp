@@ -150,6 +150,11 @@ InputMapper::InputMapper()
     BuildKeyNames();
 }
 
+void InputMapper::SetReceiver(Messages::MessageReceiver *target)
+{
+    receiver = target;
+}
+
 // FUNCTION: 0x0087D320
 InputMapper *InputMapper::Get()
 {

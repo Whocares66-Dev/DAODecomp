@@ -276,6 +276,12 @@ void CClientExoApp::DestroyGUISystem()
     }
 }
 
+// FUNCTION: 0x005D4540
+int CClientExoApp::DeliverFrame(int, void *, unsigned int, int)
+{
+    return 1;
+}
+
 // From src/App/0x005D4770_CClientExoApp_NewSaveGame.cpp
 // FUNCTION: 0x005D4770
 void CClientExoApp::NewSaveGame()

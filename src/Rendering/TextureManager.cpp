@@ -315,7 +315,7 @@ void TexManager::TextureManager::AssignDefaultTexture(TexturePtr &texture)
         defaultTexture.MakeWeak();
     }
     Graphics::TextureInternal *native = defaultTexture.Get()->GetNativeTexture();
-    reinterpret_cast<Stub *>(texture.Get())->SetDword_0x10(native);
+    texture.Get()->SetOverrideTexture(native);
 }
 
 // FUNCTION: 0x00846680

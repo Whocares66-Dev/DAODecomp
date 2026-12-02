@@ -33,6 +33,7 @@ class TutorialControl : public SmartData::SmartObject
     void RefreshPopup();                           // 0x006931E0
     void RegisterHandler_ConsumeTutorialMessage(); // 0x006938D0
     void SendEvent(int type, CScriptEvent *ev);    // 0x00693290
+    void ClearPendingFlag(); // 0x007CD350 (folded setter: b84 = 0)
     void SetEnabled(bool enabled);                 // 0x00692E60
 
     SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,

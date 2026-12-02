@@ -627,3 +627,13 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *param_1, int param_2,
         }
     }
 }
+
+// FUNCTION: 0x00A2CFF0
+CVirtualMachineStack::CVirtualMachineStack() throw()
+{
+    sp = 0;
+    bp = 0;
+    capacity = 0;
+    tags = 0;
+    values = 0;
+}

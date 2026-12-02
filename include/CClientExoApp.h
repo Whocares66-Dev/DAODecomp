@@ -103,6 +103,7 @@ class CClientExoApp : public SmartData::SmartObject
     void UpdateSoundListener();              // 0x005D6610
     bool SetGUISystem(IGUISystem *sys);      // 0x005D4F20
     void DestroyGUISystem();                 // 0x005D4500
+    int DeliverFrame(int sender, void *data, unsigned int size, int unconnected); // 0x005D4540 (returns 1)
     __forceinline IGUISystem *GetGUISystem()
     {
         return guiSystem;

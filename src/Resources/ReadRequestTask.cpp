@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E9B20..0x004EA390 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "IntLimits.h"
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ReadRequestTask.h"
 #include "ECResMan/TaskPool.h"
@@ -37,12 +38,6 @@ class PoolGuard
 };
 
 } // namespace ECMemory
-
-namespace Stub
-{
-int __cdecl ReturnMaxInt();
-
-}
 
 namespace ECResMan
 {
@@ -398,7 +393,7 @@ void *ECResMan::ReadRequestTask::CreateForFile(void *file, int a, int b, int c)
     ReadRequestTask *self = (ReadRequestTask *)s_taskPool.NewReadRequestTask();
     if (self != 0)
     {
-        self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), Stub::ReturnMaxInt());
+        self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
     }
     return self;
 }
@@ -411,7 +406,7 @@ void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b,
     if (task != 0)
     {
         task->InitWithPath(*(const ECBase::ECString *)path, a, b, c, ECMemory::GetCurrentPoolId(),
-                           Stub::ReturnMaxInt());
+                           GetMaxInt());
     }
     return task;
 }

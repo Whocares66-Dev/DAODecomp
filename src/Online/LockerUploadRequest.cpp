@@ -4,6 +4,7 @@
 void __cdecl operator delete(void *) throw();
 
 #include "LockerUploadRequest.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <stddef.h>
 
 namespace
@@ -63,7 +64,6 @@ LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
 // From src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp
 #include "ECBase/ECString.h"
 
-class OnlineDownload;
 
 class IC;
 
@@ -78,23 +78,17 @@ class DownloadResultText
   public:
     int unk0;
     char text[256];
-    DownloadResultText *FUN_00421E00(OnlineDownload *d);
+    DownloadResultText *FUN_00421E00(Fesl::FeslUnknown_0041F960 *d);
 };
 
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 
-class OnlineDownload
-{
-  public:
-    char FUN_0041FCE0();
-};
-
 class IC
 {
   public:
     virtual void vf00();
-    virtual void vf04(OnlineDownload *a, OnlineDownload *b, int c);
+    virtual void vf04(Fesl::FeslUnknown_0041F960 *a, Fesl::FeslUnknown_0041F960 *b, int c);
 };
 
 class IB
@@ -111,7 +105,7 @@ class IB
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(OnlineDownload *d);
+    virtual void vf2C(Fesl::FeslUnknown_0041F960 *d);
 };
 
 class IA

@@ -7,7 +7,10 @@
 #include <stddef.h>
 class DirectoryEntry;
 class LockerRef;
-class OnlineDownload;
+namespace Fesl
+{
+class FeslUnknown_0041F960;
+}
 namespace ECFileAccess
 {
 class FileAccess;
@@ -68,8 +71,8 @@ class LockerManager
     int maxBufferedUploads;                                  // +0x2900
     ECBase::ECDynArray<LockerUploadRequest> uploadQueue;     // +0x2904
     ECBase::ECDynArray<LockerDownloadRequest> downloadQueue; // +0x2914
-    OnlineDownload *download2924;                            // +0x2924
-    OnlineDownload *download2928;                            // +0x2928
+    Fesl::FeslUnknown_0041F960 *download2924;                            // +0x2924
+    Fesl::FeslUnknown_0041F960 *download2928;                            // +0x2928
     int transferDelay;                                       // +0x292C
     int transferDelayCounter;                                // +0x2930
     int unk2934;                                             // +0x2934

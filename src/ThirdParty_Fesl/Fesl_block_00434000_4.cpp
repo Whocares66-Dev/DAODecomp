@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Debug.h"
-#include "Stub.h"
 #include <stddef.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
@@ -60,7 +60,7 @@ struct FUN_00435730_Class
     int unk08, unk0c;
     RecordData *record;
     int unk14, unk18;
-    void FUN_00434880(Stub *, int);
+    void FUN_00434880(Fesl::FeslUnknown_0041F960 *, int);
 };
 // Handles a request result and dispatches it to the context.
 
@@ -90,7 +90,7 @@ struct Dispatcher
     Node *node;
     char pad8[0x14];
     int unk1C;
-    void Run(Stub *s, int);
+    void Run(Fesl::FeslUnknown_0041F960 *s, int);
 };
 
 void *FUN_0041E210(size_t);
@@ -380,10 +380,10 @@ namespace footprint_header
 
 // From src/ThirdParty_Fesl/0x00434880_FUN_00434880.cpp
 // FUNCTION: 0x00434880
-void FUN_00435730_Class::FUN_00434880(Stub *result, int unused)
+void FUN_00435730_Class::FUN_00434880(Fesl::FeslUnknown_0041F960 *result, int unused)
 {
     unk18 = 0;
-    unsigned code = result->GetDword_0x20();
+    unsigned code = result->GetStatus();
     if (!code)
     {
         context->v04(12, 0);
@@ -406,10 +406,10 @@ void FUN_00435730_Class::FUN_00434880(Stub *result, int unused)
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
 // FUNCTION: 0x00434A70
-void Dispatcher::Run(Stub *s, int)
+void Dispatcher::Run(Fesl::FeslUnknown_0041F960 *s, int)
 {
     unk1C = 0;
-    unsigned int code = s->GetDword_0x20();
+    unsigned int code = s->GetStatus();
     if (code == 0)
     {
         node->v1(0xc, 0);
@@ -515,12 +515,12 @@ void Fesl::FeslUnknown_00431B50::vf10(const char *code, int destination)
 
 // From src/ThirdParty_Fesl/0x00436410_FUN_00436410.cpp
 // FUNCTION: 0x00436410
-void __fastcall FUN_00436410(FeslResponse *self, int, Stub *input, int unused)
+void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::FeslUnknown_0041F960 *input, int unused)
 {
     FeslTagHolder tags;
     tags.FUN_00421AE0(input);
     FeslState *state = self->connection->context->state;
-    unsigned error = input->GetDword_0x20();
+    unsigned error = input->GetStatus();
     if (error)
     {
         Fesl::Debug::GetInstance()->Printf(0x80, DAT_00AE54D0, error);

@@ -22,7 +22,8 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     void UnlockMutex();
     void ReleaseNative();
     TextureInternal *GetNativeTexture(); // 0x0053CC40 (folded getter)
-    void SetNativeTexture(TextureInternal *tex);
+    void SetNativeTexture(TextureInternal *tex); // 0x00423ED0 (folded setter)
+    void SetOverrideTexture(void *tex);          // folded setter of +0x10
     bool ownsNative;
     NativeTexture *nativeTexture;
     void *overrideTexture;

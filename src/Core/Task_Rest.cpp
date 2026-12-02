@@ -2,7 +2,7 @@
 #include "Multithreading/TaskQueue.h"
 #include "ECMemory/Pools.h"
 
-#include "Stub.h"
+#include "IntLimits.h"
 
 // From src/Core/0x004C4DA0_Multithreading_Task_Task.cpp
 // FUNCTION: 0x004C4DA0
@@ -12,7 +12,13 @@ Multithreading::Task::Task(int kind)
     unk8 = 0;
     priority = kind;
     unk10[0] = ECMemory::GetCurrentPoolId();
-    unk10[1] = Stub::ReturnMaxInt();
+    unk10[1] = GetMaxInt();
+}
+
+// FUNCTION: 0x004C4E10
+unsigned int Multithreading::TaskKeyOf::operator()(const Task *task) const
+{
+    return task->unk4;
 }
 
 // FUNCTION: 0x004C4E20

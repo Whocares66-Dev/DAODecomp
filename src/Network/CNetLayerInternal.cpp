@@ -974,3 +974,8 @@ void CNetLayerInternal::SetResolvedHost(void *hostent)
     Network::FormatLastWinSockError();
     resolveMutex.Unlock();
 }
+
+unsigned int CNetLayerInternal::GetUdpSocket()
+{
+    return sockets[3];
+}

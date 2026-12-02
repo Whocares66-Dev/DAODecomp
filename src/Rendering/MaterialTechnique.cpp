@@ -186,3 +186,9 @@ ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPa
 {
     return &passes;
 }
+
+// FUNCTION: 0x00506E30
+bool Graphics::MaterialTechnique::IsValid()
+{
+    return isValid;
+}

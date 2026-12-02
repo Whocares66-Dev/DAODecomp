@@ -338,7 +338,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
     }
     ~ScopedVisualEffectParams()
     {
-        ((Stub *)this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 
