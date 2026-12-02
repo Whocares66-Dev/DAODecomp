@@ -5,8 +5,6 @@
 void *jpeg_std_error(void *);
 void jpeg_CreateCompress(void *, int, int);
 void FUN_0090AEB0(void *, void *);
-extern "C" void jpeg_finish_compress(void *);
-extern "C" void jpeg_destroy_compress(void *);
 
 struct TableEntry
 {

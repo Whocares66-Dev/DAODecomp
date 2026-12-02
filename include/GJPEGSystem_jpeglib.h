@@ -6,6 +6,9 @@
 #include "GJPEGSystem.h"
 #include <new>
 
+extern "C" void jpeg_finish_compress(void *);
+extern "C" void jpeg_destroy_compress(void *);
+
 struct GJPEGErrorMgr
 {
     void (*error_exit)(void *);
@@ -95,7 +98,12 @@ class GJPEGOutputImpl_jpeglib : public GJPEGOutput
         return GMemory::Alloc(size);
     }
 
-    virtual ~GJPEGOutputImpl_jpeglib();                        // inlined into the scalar deleting destructor 0x0090AFC0
+    // inlined into the scalar deleting destructor 0x0090AFC0
+    virtual ~GJPEGOutputImpl_jpeglib()
+    {
+        jpeg_finish_compress(&CInfo);
+        jpeg_destroy_compress(&CInfo);
+    }
     virtual void WriteScanline(unsigned char *prgbData);       // 0x0090AF60
     virtual void WriteRawData(const void *prawData);           // 0x0090AF80
     virtual void CopyCriticalParams(void *pSrcDecompressInfo); // 0x0090AFA0
