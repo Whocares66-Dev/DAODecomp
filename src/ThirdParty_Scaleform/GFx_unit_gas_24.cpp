@@ -73,20 +73,6 @@ template <class T, class U> struct GASPrototype : T
     Hash *hash2;
     virtual ~GASPrototype() throw();
 };
-// Releases the prototype's owned tables and state.
-// FUNCTION: 0x009827C0
-template <> GASPrototype<GASObject, GASEnvironment>::~GASPrototype() throw()
-{
-    Hash *p = hash2;
-    if (p)
-    {
-        p->FUN_00924580(0);
-        if (p->table)
-            GMemory::Free(p->table);
-        GMemory::Free(p);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009BC050_FUN_009BC050.cpp
 struct Obj;
 struct Ops

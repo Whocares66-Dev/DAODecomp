@@ -12,3 +12,6 @@ GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype,
 {
     InitFunctionMembers(sc, DAT_00B52C20, prototype);
 }
+
+// FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
+template GASPrototype<GASSelection, GASEnvironment>::~GASPrototype();

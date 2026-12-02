@@ -155,3 +155,9 @@ GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &const
 {
     InitFunctionMembers(sc, DAT_00B4F618);
 }
+
+// FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009CB2C0 GASPrototype<GASObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);

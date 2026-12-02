@@ -15,3 +15,6 @@ GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASOb
 {
     InitFunctionMembers(sc, DAT_00B54C48, prototype);
 }
+
+// FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
+template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();

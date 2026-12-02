@@ -84,3 +84,10 @@ void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
         }
     }
 }
+
+// FUNCTION: 0x009C82E0 GASPrototype<GASColorTransformObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASColorTransformObject, GASEnvironment>::SetConstructor(GASStringContext *,
+                                                                                    const GASValue &);
+
+// FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();

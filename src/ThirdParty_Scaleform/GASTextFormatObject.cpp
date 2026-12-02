@@ -256,3 +256,9 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
     else
         SetConstMemberRaw(psc, "tabStops", nullValue);
 }
+
+// FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
