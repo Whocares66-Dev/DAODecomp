@@ -28,13 +28,6 @@ void SetOfferSeenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B31A0_SetOfferSeenMessage_Create.cpp
-// FUNCTION: 0x004B31A0
-void *SetOfferSeenMessage::Create()
-{
-    return new SetOfferSeenMessage();
-}
-
 // From src/Messaging/0x004B3950_SetOfferSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3950
 void *SetOfferSeenMessage::Clone()

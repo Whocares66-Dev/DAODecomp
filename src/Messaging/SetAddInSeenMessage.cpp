@@ -28,13 +28,6 @@ void SetAddInSeenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3220_SetAddInSeenMessage_Create.cpp
-// FUNCTION: 0x004B3220
-void *SetAddInSeenMessage::Create()
-{
-    return new SetAddInSeenMessage();
-}
-
 // From src/Messaging/0x004B3A30_SetAddInSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3A30
 void *SetAddInSeenMessage::Clone()

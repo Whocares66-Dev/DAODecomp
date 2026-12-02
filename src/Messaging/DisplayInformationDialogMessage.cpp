@@ -28,13 +28,6 @@ void DisplayInformationDialogMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3040_DisplayInformationDialogMessage_Create.cpp
-// FUNCTION: 0x004B3040
-void *DisplayInformationDialogMessage::Create()
-{
-    return new DisplayInformationDialogMessage();
-}
-
 // From src/Messaging/0x004B3790_DisplayInformationDialogMessage_Clone.cpp
 // FUNCTION: 0x004B3790
 void *DisplayInformationDialogMessage::Clone()

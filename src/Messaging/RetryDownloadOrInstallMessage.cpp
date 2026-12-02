@@ -28,13 +28,6 @@ void RetryDownloadOrInstallMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B30C0_RetryDownloadOrInstallMessage_Create.cpp
-// FUNCTION: 0x004B30C0
-void *RetryDownloadOrInstallMessage::Create()
-{
-    return new RetryDownloadOrInstallMessage();
-}
-
 // From src/Messaging/0x004B3870_RetryDownloadOrInstallMessage_Clone.cpp
 // FUNCTION: 0x004B3870
 void *RetryDownloadOrInstallMessage::Clone()
