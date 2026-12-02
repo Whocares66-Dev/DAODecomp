@@ -1,6 +1,9 @@
 #include "InstallContentMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo InstallContentMessage::s_classInfo = {-1, 0};
+unsigned int InstallContentMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B26B0_InstallContentMessage_GetType.cpp
 // FUNCTION: 0x004B26B0
 void *InstallContentMessage::GetType()

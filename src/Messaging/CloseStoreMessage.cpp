@@ -1,6 +1,9 @@
 #include "CloseStoreMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
+unsigned int CloseStoreMessage::GetType::s_guard;
+
 // From src/Messaging/0x00729290_CloseStoreMessage_GetType.cpp
 // FUNCTION: 0x00729290
 void *CloseStoreMessage::GetType()

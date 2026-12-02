@@ -1,6 +1,9 @@
 #include "AddInStatusMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
+unsigned int AddInStatusMessage::GetType::s_guard;
+
 // From src/Messaging/0x007229D0_AddInStatusMessage_AddInStatusMessage.cpp
 // FUNCTION: 0x007229D0
 AddInStatusMessage::AddInStatusMessage()

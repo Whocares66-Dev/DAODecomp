@@ -1,6 +1,9 @@
 #include "ClearPartyPickerMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ClearPartyPickerMessage::s_classInfo = {-1, 0};
+unsigned int ClearPartyPickerMessage::GetType::s_guard;
+
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x00765650
 void *ClearPartyPickerMessage::GetType()

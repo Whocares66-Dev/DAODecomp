@@ -63,7 +63,7 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 extern unsigned int DAT_00C36A4C;
 extern CRules *g_rules;
 
-Messages::ClassInfo GUI::GUICharGen::s_classInfo;
+Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

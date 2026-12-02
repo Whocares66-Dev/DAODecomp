@@ -4704,6 +4704,8 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParameters.h"
 
+Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
+
 using ECBase::ECString;
 
 extern CClientOptions *g_ClientOptions;

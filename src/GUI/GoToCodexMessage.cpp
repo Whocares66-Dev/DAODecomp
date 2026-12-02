@@ -2,6 +2,9 @@
 #include "GUI/GoToCodexMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToCodexMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToCodexMessage::GetType::s_guard;
+
 // From src/GUI/0x00605990_GUI_GoToCodexMessage_GoToCodexMessage.cpp
 // FUNCTION: 0x00605990
 GUI::GoToCodexMessage::GoToCodexMessage() : Messages::Message()

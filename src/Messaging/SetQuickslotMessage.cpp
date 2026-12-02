@@ -1,6 +1,9 @@
 #include "ECBase/ECString.h"
 #include "SetQuickslotMessage.h"
 
+Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
+unsigned int SetQuickslotMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 class Archive

@@ -1,6 +1,9 @@
 #include "CenterOnObjectUnderCursorMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CenterOnObjectUnderCursorMessage::s_classInfo = {-1, 0};
+unsigned int CenterOnObjectUnderCursorMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007740F0_CenterOnObjectUnderCursorMessage_GetType.cpp

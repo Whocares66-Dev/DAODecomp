@@ -1,6 +1,9 @@
 #include "HideAlertMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
+unsigned int HideAlertMessage::GetType::s_guard;
+
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
 void *HideAlertMessage::GetType()

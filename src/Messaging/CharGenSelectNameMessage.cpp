@@ -1,6 +1,9 @@
 #include "CharGenSelectNameMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenSelectNameMessage::s_classInfo = {-1, 0};
+unsigned int CharGenSelectNameMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007351A0_CharGenSelectNameMessage_GetType.cpp

@@ -146,6 +146,8 @@
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
 
+Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo = {-1, 0};
+
 namespace
 {
 enum InternalSceneId
@@ -196,9 +198,9 @@ struct InventoryMessage
     }
 };
 
-Messages::ClassInfo Messages::Message::s_classInfo;
-Messages::ClassInfo Messages::GameMessage::s_classInfo;
-Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo;
+Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
+Messages::ClassInfo Messages::GameMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 unsigned int Messages::GameMessage::GetType::s_guard;
 unsigned int SetFullScreenGUIMessage::GetType::s_guard;
 inline Messages::Private::MessageHandler::MessageHandler()

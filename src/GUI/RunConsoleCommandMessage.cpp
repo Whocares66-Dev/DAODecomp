@@ -1,5 +1,8 @@
 #include "GUI/RunConsoleCommandMessage.h"
 
+Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};
+unsigned int GUI::RunConsoleCommandMessage::GetType::s_guard;
+
 namespace
 {
 class Archive

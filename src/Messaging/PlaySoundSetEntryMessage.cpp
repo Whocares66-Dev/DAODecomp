@@ -1,6 +1,9 @@
 #include "PlaySoundSetEntryMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
+unsigned int PlaySoundSetEntryMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00606510_PlaySoundSetEntryMessage_GetType.cpp

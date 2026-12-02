@@ -56,6 +56,12 @@
 #include <intrin.h>
 #include <xmmintrin.h>
 
+Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
+Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
+unsigned int PanCameraLeftMessage::GetType::s_guard;
+unsigned int PanCameraRightMessage::GetType::s_guard;
+
 extern Vector3 g_partyPickerMouseOverTint;
 extern LodManager g_lodManager;
 

@@ -1,6 +1,8 @@
 #include "GUI/ShowJournalGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::ShowJournalGUIMessage::s_classInfo = {-1, 0};
+
 namespace Messages
 {
 extern int s_classInfo[1];

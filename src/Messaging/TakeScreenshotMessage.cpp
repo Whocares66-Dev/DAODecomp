@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
+unsigned int TakeScreenshotMessage::GetType::s_guard;
+
 namespace
 {
 class Archive

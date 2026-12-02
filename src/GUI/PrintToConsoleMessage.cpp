@@ -1,6 +1,9 @@
 #include "Messages/DataStream.h"
 #include "GUI/PrintToConsoleMessage.h"
 
+Messages::ClassInfo GUI::PrintToConsoleMessage::s_classInfo = {-1, 0};
+unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
+
 extern ECBase::ECString g_emptyString;
 
 extern unsigned int DAT_00C313B8;

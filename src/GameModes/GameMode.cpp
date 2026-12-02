@@ -41,6 +41,8 @@
 #include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
 
+Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
+
 #undef GameModeData
 
 extern LodManager g_lodManager;

@@ -1,6 +1,9 @@
 #include "GUI/HideInventoryGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::HideInventoryGUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::HideInventoryGUIMessage::GetType::s_guard;
+
 // From src/GUI/0x00607020_GUI_HideInventoryGUIMessage_Create.cpp
 // FUNCTION: 0x00607020
 Messages::Message *GUI::HideInventoryGUIMessage::Create()

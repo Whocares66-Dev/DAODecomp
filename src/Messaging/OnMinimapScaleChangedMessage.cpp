@@ -1,6 +1,9 @@
 #include "OnMinimapScaleChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
+unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;
+
 // From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
 void *OnMinimapScaleChangedMessage::GetType()

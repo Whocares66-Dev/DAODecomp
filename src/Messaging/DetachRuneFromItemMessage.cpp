@@ -1,6 +1,9 @@
 #include "DetachRuneFromItemMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
+unsigned int DetachRuneFromItemMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00606300_DetachRuneFromItemMessage_GetType.cpp

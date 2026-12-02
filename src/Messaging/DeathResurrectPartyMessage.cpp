@@ -1,6 +1,9 @@
 #include "DeathResurrectPartyMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DeathResurrectPartyMessage::s_classInfo = {-1, 0};
+unsigned int DeathResurrectPartyMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007755D0_DeathResurrectPartyMessage_GetType.cpp

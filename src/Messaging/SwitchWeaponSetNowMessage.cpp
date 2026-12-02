@@ -1,6 +1,9 @@
 #include "SwitchWeaponSetNowMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
+unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00773950_SwitchWeaponSetNowMessage_GetType.cpp

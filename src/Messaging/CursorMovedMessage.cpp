@@ -1,6 +1,9 @@
 #include "CursorMovedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CursorMovedMessage::s_classInfo = {-1, 0};
+unsigned int CursorMovedMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007719A0_CursorMovedMessage_GetType.cpp

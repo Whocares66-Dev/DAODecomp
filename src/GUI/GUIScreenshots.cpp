@@ -20,6 +20,8 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
+Messages::ClassInfo GUI::GUIScreenshots::s_classInfo = {-1, 0};
+
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
 {
 }

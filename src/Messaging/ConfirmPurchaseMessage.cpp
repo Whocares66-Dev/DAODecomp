@@ -1,6 +1,9 @@
 #include "ConfirmPurchaseMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
+unsigned int ConfirmPurchaseMessage::GetType::s_guard;
+
 // From src/Messaging/0x00724630_ConfirmPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724630
 ConfirmPurchaseMessage *ConfirmPurchaseMessage::Create()

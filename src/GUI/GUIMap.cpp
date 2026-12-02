@@ -21,6 +21,8 @@
 #include "ExploredAreaMap.h"
 #include <stdlib.h>
 
+Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
+
 #pragma warning(disable : 4716)
 
 namespace Renderer

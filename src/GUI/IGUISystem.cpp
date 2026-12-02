@@ -8,6 +8,8 @@
 #include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
 
+Messages::ClassInfo IGUISystem::s_classInfo = {-1, 0};
+
 // From src/GUI/0x00401DB0_IGUISystem_StaticClassIdPtr.cpp
 // FUNCTION: 0x00401DB0
 Messages::ClassInfo *IGUISystem::StaticClassIdPtr() throw(){

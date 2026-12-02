@@ -1,6 +1,9 @@
 #include "HideFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
+unsigned int HideFullScreenGUIMessage::GetType::s_guard;
+
 int __cdecl atexit(void(__cdecl *func)(void));
 
 // From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp

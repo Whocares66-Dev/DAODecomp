@@ -1,6 +1,9 @@
 #include "CharGenEndMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenEndMessage::s_classInfo = {-1, 0};
+unsigned int CharGenEndMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp

@@ -1,6 +1,9 @@
 #include "HideUberAlertMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
+unsigned int HideUberAlertMessage::GetType::s_guard;
+
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
 void *HideUberAlertMessage::GetType()

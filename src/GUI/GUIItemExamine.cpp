@@ -10,6 +10,8 @@
 #include <stddef.h>
 #include <string.h>
 
+Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
+
 template <> void MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>(const ECBase::ECString &);
 
 inline Messages::Private::MessageHandler::MessageHandler()

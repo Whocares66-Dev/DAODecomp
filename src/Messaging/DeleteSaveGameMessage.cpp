@@ -1,6 +1,9 @@
 #include "DeleteSaveGameMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
+unsigned int DeleteSaveGameMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp

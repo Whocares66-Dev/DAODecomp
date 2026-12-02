@@ -1,6 +1,9 @@
 #include "RotatePaperdollRightMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
+unsigned int RotatePaperdollRightMessage::GetType::s_guard;
+
 namespace Messages
 {
 extern int s_classInfo[1];

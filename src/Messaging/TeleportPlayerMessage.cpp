@@ -1,6 +1,9 @@
 #include "TeleportPlayerMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo TeleportPlayerMessage::s_classInfo = {-1, 0};
+unsigned int TeleportPlayerMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp

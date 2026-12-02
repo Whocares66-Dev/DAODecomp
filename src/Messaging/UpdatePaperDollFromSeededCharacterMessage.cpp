@@ -1,6 +1,9 @@
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UpdatePaperDollFromSeededCharacterMessage::s_classInfo = {-1, 0};
+unsigned int UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard;
+
 // From
 // src/Messaging/0x007FBC70_UpdatePaperDollFromSeededCharacterMessage_Create.cpp
 // FUNCTION: 0x007FBC70

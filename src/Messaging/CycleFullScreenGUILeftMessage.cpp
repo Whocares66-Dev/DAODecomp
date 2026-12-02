@@ -1,6 +1,9 @@
 #include "CycleFullScreenGUILeftMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
+unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00606180_CycleFullScreenGUILeftMessage_GetType.cpp

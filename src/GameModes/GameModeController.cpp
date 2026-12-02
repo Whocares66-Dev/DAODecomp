@@ -73,6 +73,8 @@
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
 
+Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
+
 // The request queue as the engine array it is used as (the header declares the
 // std::vector it derives from).
 typedef ECBase::ECDynArray<GameModeRequest> RequestArray;

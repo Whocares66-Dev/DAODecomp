@@ -1,6 +1,9 @@
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
+unsigned int LoadGameMessage::GetType::s_guard;
+
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
 void *LoadGameMessage::GetType()

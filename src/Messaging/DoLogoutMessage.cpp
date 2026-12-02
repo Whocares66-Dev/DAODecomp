@@ -1,6 +1,9 @@
 #include "DoLogoutMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DoLogoutMessage::s_classInfo = {-1, 0};
+unsigned int DoLogoutMessage::GetType::s_guard;
+
 // From src/Messaging/0x006195B0_DoLogoutMessage_Create.cpp
 // FUNCTION: 0x006195B0
 void *DoLogoutMessage::Create()

@@ -1,6 +1,9 @@
 #include "ToggleHoldPartyMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ToggleHoldPartyMessage::s_classInfo = {-1, 0};
+unsigned int ToggleHoldPartyMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp

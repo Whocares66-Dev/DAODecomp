@@ -1,6 +1,9 @@
 #include "FindAbilityChainsMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
+unsigned int FindAbilityChainsMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36278;

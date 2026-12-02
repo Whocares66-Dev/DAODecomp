@@ -712,7 +712,7 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
     SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
 }
 
-Messages::ClassInfo CCArea::s_classInfo;
+Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 extern bool DAT_00B59409;
 
 // ============================================================================

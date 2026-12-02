@@ -13,6 +13,8 @@
 #include "ScriptDialogResultMessage.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
+
 template <class T, template <class> class Lookup>
 static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
                                             typename SmartData::AttributeArg<T>::Type value)

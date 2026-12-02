@@ -1,6 +1,9 @@
 #include "GUI/ShowDialogBoxMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::ShowDialogBoxMessage::s_classInfo = {-1, 0};
+unsigned int GUI::ShowDialogBoxMessage::GetType::s_guard;
+
 // From src/GUI/0x00607960_GUI_ShowDialogBoxMessage_CreateDefault.cpp
 // FUNCTION: 0x00607960
 void *GUI::ShowDialogBoxMessage::Create()

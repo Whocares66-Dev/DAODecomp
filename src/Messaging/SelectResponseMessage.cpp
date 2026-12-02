@@ -1,6 +1,9 @@
 #include "SelectResponseMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SelectResponseMessage::s_classInfo = {-1, 0};
+unsigned int SelectResponseMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp

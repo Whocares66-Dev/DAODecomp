@@ -1,6 +1,9 @@
 #include "CharGenResetCreatureMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenResetCreatureMessage::s_classInfo = {-1, 0};
+unsigned int CharGenResetCreatureMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007346E0_CharGenResetCreatureMessage_GetType.cpp

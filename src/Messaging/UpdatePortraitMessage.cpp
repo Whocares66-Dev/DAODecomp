@@ -1,6 +1,8 @@
 #include "UpdatePortraitMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
+
 namespace Messages
 {
 extern int s_classInfo[1];

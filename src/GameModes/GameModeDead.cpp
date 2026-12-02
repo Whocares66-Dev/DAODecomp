@@ -20,6 +20,8 @@
 #include "OnlineFeatures.h"
 #include "SaveLoadProxy.h"
 
+Messages::ClassInfo GameModeDead::s_classInfo = {-1, 0};
+
 CCCreature *GetControlledCreature(); // 0x00694990
 
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)

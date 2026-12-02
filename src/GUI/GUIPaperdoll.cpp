@@ -83,6 +83,8 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
+Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
+
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
 extern "C" void _ReadWriteBarrier();

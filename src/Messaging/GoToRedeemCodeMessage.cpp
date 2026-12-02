@@ -1,6 +1,9 @@
 #include "GoToRedeemCodeMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GoToRedeemCodeMessage::s_classInfo = {-1, 0};
+unsigned int GoToRedeemCodeMessage::GetType::s_guard;
+
 // From src/Messaging/0x00722CF0_GoToRedeemCodeMessage_Create.cpp
 // FUNCTION: 0x00722CF0
 void *GoToRedeemCodeMessage::Create()

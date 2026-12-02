@@ -12,6 +12,8 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 
+Messages::ClassInfo Eclipse::GroupedInputMappings::s_classInfo = {-1, 0};
+
 inline IniFile::~IniFile()
 {
     Clear();

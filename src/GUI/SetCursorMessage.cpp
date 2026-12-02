@@ -1,5 +1,8 @@
 #include "GUI/SetCursorMessage.h"
 
+Messages::ClassInfo GUI::SetCursorMessage::s_classInfo = {-1, 0};
+unsigned int GUI::SetCursorMessage::GetType::s_guard;
+
 // From src/GUI/0x00525440_GUI_SetCursorMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00525440
 GUI::SetCursorMessage::SetCursorMessage()

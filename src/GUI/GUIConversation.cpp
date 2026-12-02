@@ -1,6 +1,6 @@
 #include "GUI/GUIConversation.h"
 #include "GUI/GUISystem.h"
-Messages::ClassInfo GUI::GUIConversation::s_classInfo;
+Messages::ClassInfo GUI::GUIConversation::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x007336E0
 GUI::GUIConversation::GUIConversation() : GUIScene(L"Conversation", L"conversation", 5, 0, 0)

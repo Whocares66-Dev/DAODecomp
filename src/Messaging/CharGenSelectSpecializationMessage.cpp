@@ -1,6 +1,8 @@
 #include "CharGenSelectSpecializationMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenSelectSpecializationMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36A4C;

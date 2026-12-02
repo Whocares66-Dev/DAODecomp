@@ -1,6 +1,6 @@
 #include "GUI/GUITactics.h"
 
-Messages::ClassInfo GUI::GUITactics::s_classInfo;
+Messages::ClassInfo GUI::GUITactics::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x0072DA00
 GUI::GUITactics::GUITactics() : GUIScene(L"Tactics", L"Tactics", 3, 8, 0)

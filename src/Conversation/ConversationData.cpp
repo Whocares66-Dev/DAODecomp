@@ -9,6 +9,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 inline Messages::Private::MessageHandler::MessageHandler()

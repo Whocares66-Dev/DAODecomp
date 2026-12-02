@@ -1,6 +1,9 @@
 #include "CharGenUploadInfoMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CharGenUploadInfoMessage::s_classInfo = {-1, 0};
+unsigned int CharGenUploadInfoMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp

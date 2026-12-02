@@ -2,6 +2,8 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
+
 // From
 // src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp
 // FUNCTION: 0x0051B200

@@ -1,6 +1,9 @@
 #include "LoadModuleSkipUnauthorizedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo LoadModuleSkipUnauthorizedMessage::s_classInfo = {-1, 0};
+unsigned int LoadModuleSkipUnauthorizedMessage::GetType::s_guard;
+
 // From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
 void *LoadModuleSkipUnauthorizedMessage::GetType()

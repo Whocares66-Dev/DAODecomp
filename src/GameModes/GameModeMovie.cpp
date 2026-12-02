@@ -13,6 +13,8 @@
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
 
+Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
+
 static __forceinline void PlayMovieDuckCue(const ECBase::ECString &cue)
 {
     SoundManager::Get()->PlayOneShot(const_cast<ECBase::ECString *>(&cue), 0, false, 0);

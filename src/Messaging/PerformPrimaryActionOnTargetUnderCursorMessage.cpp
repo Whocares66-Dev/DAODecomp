@@ -1,6 +1,9 @@
 #include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
+unsigned int PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From

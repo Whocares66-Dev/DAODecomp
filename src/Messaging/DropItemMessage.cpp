@@ -1,6 +1,9 @@
 #include "DropItemMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
+unsigned int DropItemMessage::GetType::s_guard;
+
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
 void *DropItemMessage::GetType()

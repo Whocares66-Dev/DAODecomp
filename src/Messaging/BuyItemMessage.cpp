@@ -2,6 +2,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
+unsigned int BuyItemMessage::GetType::s_guard;
+
 // FUNCTION: 0x00773BD0
 void BuyItemMessage::Read(void *stream)
 {

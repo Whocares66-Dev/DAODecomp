@@ -1,6 +1,9 @@
 #include "ReConnectMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo ReConnectMessage::s_classInfo = {-1, 0};
+unsigned int ReConnectMessage::GetType::s_guard;
+
 int __cdecl atexit(void(__cdecl *func)(void));
 
 // From src/Messaging/0x004744B0_ReConnectMessage_GetType.cpp

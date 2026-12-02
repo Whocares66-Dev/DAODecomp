@@ -1,5 +1,8 @@
 #include "BuyDownloadMessage.h"
 
+Messages::ClassInfo BuyDownloadMessage::s_classInfo = {-1, 0};
+unsigned int BuyDownloadMessage::GetType::s_guard;
+
 // From src/Messaging/0x004B2590_BuyDownloadMessage_BuyDownloadMessage.cpp
 // FUNCTION: 0x004B2590
 BuyDownloadMessage::BuyDownloadMessage()

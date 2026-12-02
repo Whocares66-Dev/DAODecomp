@@ -1,6 +1,9 @@
 #include "CenterOnMainPartyMemberMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo CenterOnMainPartyMemberMessage::s_classInfo = {-1, 0};
+unsigned int CenterOnMainPartyMemberMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00774190_CenterOnMainPartyMemberMessage_GetType.cpp

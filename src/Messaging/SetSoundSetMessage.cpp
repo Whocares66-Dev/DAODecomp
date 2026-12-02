@@ -1,6 +1,9 @@
 #include "SetSoundSetMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
+unsigned int SetSoundSetMessage::GetType::s_guard;
+
 // From src/Messaging/0x006063A0_SetSoundSetMessage_SetSoundSetMessage.cpp
 // FUNCTION: 0x006063A0
 SetSoundSetMessage::SetSoundSetMessage()

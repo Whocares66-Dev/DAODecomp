@@ -1,6 +1,9 @@
 #include "FocusCameraOnObject.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
+unsigned int FocusCameraOnObject::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp

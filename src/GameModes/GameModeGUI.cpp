@@ -30,6 +30,8 @@
 #include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
 
+Messages::ClassInfo GameModeGUI::s_classInfo = {-1, 0};
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

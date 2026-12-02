@@ -1,6 +1,9 @@
 #include "GUICursorRightButtonDownMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorRightButtonDownMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp

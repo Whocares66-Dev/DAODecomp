@@ -2,6 +2,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GiftItemMessage::s_classInfo = {-1, 0};
+unsigned int GiftItemMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007726C0_GiftItemMessage_GetType.cpp

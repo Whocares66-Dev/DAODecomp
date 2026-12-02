@@ -27,6 +27,8 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
 
+Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
+
 namespace SmartData
 {
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,

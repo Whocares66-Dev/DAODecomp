@@ -1,6 +1,8 @@
 #include "GUICursorMiddleButtonUpMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
+
 extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp

@@ -1,6 +1,9 @@
 #include "GUI/GoToItemMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo GUI::GoToItemMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToItemMessage::GetType::s_guard;
+
 // From src/GUI/0x00607670_GUI_GoToItemMessage_CreateDefault.cpp
 // FUNCTION: 0x00607670
 void *GUI::GoToItemMessage::Create()

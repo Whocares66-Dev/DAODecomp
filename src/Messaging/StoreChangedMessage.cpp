@@ -1,6 +1,9 @@
 #include "StoreChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo StoreChangedMessage::s_classInfo = {-1, 0};
+unsigned int StoreChangedMessage::GetType::s_guard;
+
 // From src/Messaging/0x00729160_StoreChangedMessage_GetType.cpp
 // FUNCTION: 0x00729160
 void *StoreChangedMessage::GetType()

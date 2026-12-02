@@ -1,6 +1,9 @@
 #include "OpenStoreMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
+unsigned int OpenStoreMessage::GetType::s_guard;
+
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
 void *OpenStoreMessage::GetType()

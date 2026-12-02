@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo GUI::GoToGuiWithFollowerMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToGuiWithFollowerMessage::GetType::s_guard;
+
 // FUNCTION: 0x00605B30
 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
 {

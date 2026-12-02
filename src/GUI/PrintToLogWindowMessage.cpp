@@ -2,6 +2,9 @@
 #include "GUI/PrintToLogWindowMessage.h"
 #include "VC8StringOperations.h"
 
+Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
+unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C313B8;
 
 extern std::wstring g_emptyString;

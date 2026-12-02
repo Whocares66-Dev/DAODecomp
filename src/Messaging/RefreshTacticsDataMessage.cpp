@@ -1,6 +1,9 @@
 #include "RefreshTacticsDataMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo RefreshTacticsDataMessage::s_classInfo = {-1, 0};
+unsigned int RefreshTacticsDataMessage::GetType::s_guard;
+
 extern unsigned int DAT_00C1D264;
 
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));

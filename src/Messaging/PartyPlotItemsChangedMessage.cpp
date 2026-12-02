@@ -1,6 +1,9 @@
 #include "PartyPlotItemsChangedMessage.h"
 #include "ECBase/ECString.h"
 
+Messages::ClassInfo PartyPlotItemsChangedMessage::s_classInfo = {-1, 0};
+unsigned int PartyPlotItemsChangedMessage::GetType::s_guard;
+
 int __cdecl atexit(void(__cdecl *func)(void));
 
 void __cdecl FUN_00ad7850();
