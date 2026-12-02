@@ -1,6 +1,15 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <string.h>
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00428460.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 
 void operator delete(void *) throw();
 typedef int(__thiscall *CountFn)(void *);
@@ -170,116 +179,6 @@ struct FUN_00434B90_Class
 };
 // Processes connection states and notifies listeners.
 
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-    void FUN_004244C0();
-};
-struct FUN_00435840_Class;
-typedef void (FUN_00435840_Class::*Callback)();
-struct FUN_00433700_Class
-{
-    void FUN_00433700(FeslFields *, FUN_00435840_Class *, Callback, int, int);
-};
-struct FeslManager;
-struct FeslRequest
-{
-    virtual FUN_00433700_Class *Create();
-};
-struct FeslService
-{
-    virtual void f0();
-    virtual FeslRequest *Request();
-    char pad[0x68];
-    void *unk6c;
-};
-struct FeslManager
-{
-    char pad[0x80];
-    FeslService *unk80;
-};
-struct FUN_00435840_Class
-{
-    int unk00;
-    FeslManager *unk04;
-    char pad08[12];
-    int unk14;
-    char pad18[8];
-    char unk20[64];
-    void FUN_00435840(char *);
-    void FUN_00434950();
-};
-// Creates a request using the supplied string when none is pending.
-
-// Stand-in: the object's +8 sub-object, whose method FUN_00440390 takes one
-// stack argument.
-class FeslSubObject
-{
-  public:
-    void FUN_00440390(int p);
-};
-
-// Stand-in object: its first 8 bytes are unknown; the sub-object sits at +8.
-class FeslObject
-{
-  public:
-    int pad0[2];
-    FeslSubObject sub;
-    void FUN_00436290(int p);
-};
-
-struct FeslBuffer
-{
-    int unk0;
-    unsigned char *unk4;
-    int pad8[256];
-    unsigned unk408;
-    int unk40C;
-    unsigned unk410;
-    int unk414;
-};
-struct FeslReader
-{
-    int unk0;
-    FeslBuffer *unk4;
-};
-__forceinline void ReadValue(FeslBuffer *b, __int64 &value)
-{
-    if (*(volatile unsigned *)&b->unk410 + 4 > b->unk408)
-    {
-        b->unk414 = -1004;
-        return;
-    }
-    unsigned char *data = b->unk4;
-    if (b->unk414 == 0)
-    {
-        value = (__int64)data[b->unk410++] << 24;
-        value |= (__int64)data[b->unk410++] << 16;
-        value |= (__int64)data[b->unk410++] << 8;
-        value |= data[b->unk410++];
-    }
-}
-// Reads a big-endian four-byte value from the buffer.
-
-struct FeslStream
-{
-    virtual void vf0();
-    virtual void seek(__int64, int);
-    virtual void write(const void *, int);
-    int pad[257];
-    unsigned unk408, unk40C, unk410;
-    int unk414;
-};
-struct FeslWrapper
-{
-    int unk0;
-    FeslStream *unk4;
-    void FUN_00436D30(const void *, int);
-};
-// Writes data at a displaced stream position and restores the saved offsets.
-
 struct Source
 {
     int a, b, c, d;
@@ -304,6 +203,26 @@ __forceinline void copyText(char *dst, const char *src)
         strncpy(dst, src, 32);
 }
 // Initializes fields and copies dates and strings from the source.
+
+// Reads a big-endian four-byte value from the stream.
+static __forceinline void ReadBigEndian32(Fesl::FeslUnknown_00436A50 *b, __int64 &value)
+{
+    if (*(volatile unsigned *)&b->position + 4 > b->capacity)
+    {
+        b->error = -1004;
+        return;
+    }
+    unsigned char *data = b->data;
+    if (b->error == 0)
+    {
+        value = (__int64)data[b->position++] << 24;
+        value |= (__int64)data[b->position++] << 16;
+        value |= (__int64)data[b->position++] << 8;
+        value |= data[b->position++];
+    }
+}
+
+#pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // From src/ThirdParty_Fesl/0x00434530_FUN_00434530.cpp
 // FUNCTION: 0x00434530
@@ -512,68 +431,67 @@ void FUN_00434B90_Class::FUN_00434B90()
 
 // From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
 // FUNCTION: 0x00435840
-void FUN_00435840_Class::FUN_00435840(char *text)
+void Fesl::FeslUnknown_004337B0::FUN_00435840(const char *text)
 {
-    if (!unk14)
+    if (!nameTransaction)
     {
-        char *dest = unk20;
+        char *dest = name;
         if (!text)
             *dest = 0;
         else
             strncpy(dest, text, 64);
         int buffer[64];
-        FeslFields fields;
-        fields.FUN_00424460((unsigned char *)buffer, 256);
-        typedef void(__thiscall * Parse)(void *, FeslFields *, char *);
-        void *parser = unk04->unk80->unk6c;
-        (*(Parse **)parser)[19](parser, &fields, text);
-        Callback cb = &FUN_00435840_Class::FUN_00434950;
+        FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+        static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+            ->vf4C(&request, text);
+        void (FeslUnknown_004337B0::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_004337B0::FUN_00434950;
         int zero = 0;
-        FeslRequest *req = unk04->unk80->Request();
-        req->Create()->FUN_00433700(&fields, this, cb, zero, 10000);
-        unk14 = fields.data[9];
-        fields.FUN_004244C0();
+        FeslUnknown_00428460 *account =
+            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->GetService0());
+        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
+        nameTransaction = request.GetUnk24();
     }
 }
 
 // From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
 // FUNCTION: 0x00436290
-void FeslObject::FUN_00436290(int p)
+void Fesl::FeslUnknown_00431810::AddConnectionListener(ConnectionListener *listener)
 {
-    if (p != 0)
-        sub.FUN_00440390(p);
+    if (listener != 0)
+        listeners.FUN_00440390(listener);
 }
 
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp
 // FUNCTION: 0x00436B80
-void __fastcall FUN_00436B80(FeslReader *self, void *, unsigned *out)
+void Fesl::FeslUnknown_00436AA0::FUN_00436B80(unsigned *out)
 {
     __int64 value = 0;
-    ReadValue(self->unk4, value);
+    ReadBigEndian32(stream, value);
     *out = (unsigned)value;
 }
 
 // From src/ThirdParty_Fesl/0x00436D30_FUN_00436D30.cpp
 // FUNCTION: 0x00436D30
-void FeslWrapper::FUN_00436D30(const void *data, int size)
+void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 {
-    unsigned a = unk4->unk408;
-    unsigned b = unk4->unk410;
+    unsigned savedCapacity = stream->capacity;
+    unsigned savedPosition = stream->position;
+    int size = length;
     if (size < 0)
-        unk4->seek((unsigned)(size + 0x80000000u), 4);
+        stream->Write((unsigned)(size + 0x80000000u), 4);
     else
-        unk4->seek((__int64)size + 0x80000000i64, 4);
-    unk4->write(data, size);
-    if (unk4->unk414)
+        stream->Write((__int64)size + 0x80000000i64, 4);
+    stream->WriteBytes(text, size);
+    if (stream->error)
     {
-        if (b > unk4->unk40C)
-            unk4->unk414 = -1002;
+        if (savedPosition > (unsigned)stream->unk40C)
+            stream->error = -1002;
         else
-            unk4->unk410 = b;
-        if (a > unk4->unk40C)
-            unk4->unk414 = -1002;
+            stream->position = savedPosition;
+        if (savedCapacity > (unsigned)stream->unk40C)
+            stream->error = -1002;
         else
-            unk4->unk408 = a;
+            stream->capacity = savedCapacity;
     }
 }
 

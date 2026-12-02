@@ -10,7 +10,8 @@ class FeslUnknown_00436A50
 {
   public:
     virtual void vf00();
-    virtual void Write(__int64 value, int size); // slot 1
+    virtual void Write(__int64 value, int size);          // slot 1
+    virtual void WriteBytes(const void *bytes, int size); // slot 2 (0x00436D30 writes the text with it)
 
     void FUN_00436A50(void *out, unsigned size); // 0x00436A50
 
