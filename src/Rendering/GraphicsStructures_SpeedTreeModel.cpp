@@ -9,7 +9,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Renderer/RenderContext.h"
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 bool g_inUmbraDepthPass;
 extern float g_cutoffFade;

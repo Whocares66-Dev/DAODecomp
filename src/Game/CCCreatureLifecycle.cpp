@@ -45,7 +45,7 @@ static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const E
 }
 
 // the object type the creature constructors pass to CCObject
-extern unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B593FC;
 
 // LockedQueue uses the 8-byte pool specialization. Keeping its destructor here
 // lets the checker resolve the destructor call from CCCreature's lifecycle code.

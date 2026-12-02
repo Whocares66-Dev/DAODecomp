@@ -876,7 +876,7 @@ __forceinline Resources::~Resources()
     Release();
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 namespace XMLParser2
 {

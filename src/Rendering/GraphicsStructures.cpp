@@ -34,14 +34,13 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 
 int g_primitiveSegments;
-Graphics::GraphicsDriver * g_primitiveGraphicsDriver;
+Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
 bool g_primitiveMaterialNoD;
 bool g_primitiveMaterialW;
 inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
 {
     return destination;
 }
-
 
 extern float DAT_00BF8468[24];
 extern unsigned short DAT_00BF84C8[36];
@@ -58,10 +57,10 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiv
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh(0);
-Graphics::RenderStream * g_primitiveSphereVertexBuffer;
-Graphics::RenderStream * g_primitiveBoxVertexBuffer;
-Graphics::RenderStream * g_primitiveSphereIndexBuffer;
-Graphics::RenderStream * g_primitiveBoxIndexBuffer;
+Graphics::RenderStream *g_primitiveSphereVertexBuffer;
+Graphics::RenderStream *g_primitiveBoxVertexBuffer;
+Graphics::RenderStream *g_primitiveSphereIndexBuffer;
+Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 extern int DAT_00c31aa8;
 
 bool g_primitiveMaterialText;
@@ -1374,7 +1373,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 extern ECBase::ECString DAT_00C31D8C;
 extern ECBase::ECString g_xmlExtension;
 extern ECBase::ECString g_emptyString;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 __forceinline Resources::~Resources()
 {

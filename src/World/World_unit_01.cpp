@@ -56,7 +56,7 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
 #include "CGameObjectArray.h"
 #include <stdlib.h>
 
-extern bool DAT_00B59409;
+extern const bool DAT_00B59409;
 
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
 // FUNCTION: 0x00684DD0

@@ -100,7 +100,7 @@ inline Resources::~Resources()
 extern ECBase::ECString g_emptyString;
 ECBase::ECString g_mmhExtension(L".mmh");
 ECBase::ECString g_xmlExtension(L".xml");
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 extern bool g_vfxModelLoadInProgress;
 
 namespace XMLParser2
@@ -833,7 +833,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
         lower.find(*(ECBase::ECString *)s_mshExtension, 0) != -1 ? g_emptyString : *(ECBase::ECString *)s_mshExtension;
     ECBase::ECString t1 = lower + right;
     Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);
-    Resources res = Resources::Find(t1 + g_xmlExtension, DAT_00af046c);
+    Resources res = Resources::Find(t1 + g_xmlExtension, DAT_00AF046C);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
@@ -957,7 +957,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     ECBase::ECString path = lower + ext;
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    Resources res = Resources::Find(path + g_xmlExtension, DAT_00af046c);
+    Resources res = Resources::Find(path + g_xmlExtension, DAT_00AF046C);
     if (res.resource != 0)
     {
         unsigned char *mmhData = 0;

@@ -18,8 +18,6 @@
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 
-extern const wchar_t DAT_00adef14[];
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 #include <new>

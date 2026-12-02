@@ -3,8 +3,6 @@
 // All seven members call the engine pool string constructor/destructor.
 #include "CNetLayerPlayerInfo.h"
 
-extern wchar_t DAT_00adef14;
-
 // From src/Network/0x00A32DE0_CNetLayerPlayerInfo_CNetLayerPlayerInfo.cpp
 // FUNCTION: 0x00A32DE0
 CNetLayerPlayerInfo::~CNetLayerPlayerInfo()
@@ -16,7 +14,7 @@ CNetLayerPlayerInfo::~CNetLayerPlayerInfo()
 void CNetLayerPlayerInfo::Clear()
 {
     this->inUse = 0;
-    this->name4.Assign(&DAT_00adef14);
+    this->name4.Assign(L"");
     this->unk20 = 0;
     this->unk28 = 0;
     this->unk2c = 0;
@@ -24,11 +22,11 @@ void CNetLayerPlayerInfo::Clear()
     this->unk54 = 0;
     this->unk58 = 0;
     this->unk5c = 0;
-    this->str60.Assign(&DAT_00adef14);
-    this->str98.Assign(&DAT_00adef14);
-    this->strD8.Assign(&DAT_00adef14);
+    this->str60.Assign(L"");
+    this->str98.Assign(L"");
+    this->strD8.Assign(L"");
     this->unkF8 = 0;
-    this->str7c.Assign(&DAT_00adef14);
+    this->str7c.Assign(L"");
     this->unkF4 = 0;
     this->unkB4 = 0;
     this->unkB8 = 0;

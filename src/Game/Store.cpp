@@ -972,11 +972,11 @@ template <> void MessageFactoryRegistry::RegisterText<BuyItemMessage>(const ECBa
 template <> void MessageFactoryRegistry::RegisterText<SellItemMessage>(const ECBase::ECString &name);
 template <> void MessageFactoryRegistry::RegisterText<CloseStoreMessage>(const ECBase::ECString &name);
 
-extern unsigned char DAT_00b59403;
+extern const unsigned char DAT_00B59403;
 
 // FUNCTION: 0x007ED830
 Store::Store()
-    : CCObject(DAT_00b59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),
+    : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),
       maxBuyPrice(-1), willNotBuy(), willOnlyBuy()
 {
     inventory.Set(new ItemRepository(CGameObject_data.Get()));

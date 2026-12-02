@@ -18,7 +18,7 @@ template <> Handle &std::map<ECBase::ECString, Handle>::operator[](const ECBase:
 
 extern int DAT_00c3092c;
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 class Resource;
 

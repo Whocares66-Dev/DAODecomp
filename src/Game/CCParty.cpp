@@ -141,9 +141,9 @@ extern unsigned int g_inventoryFlags;
 
 extern ECBase::ECString g_partyPickerName;
 
-extern bool DAT_00AF1110;
+extern const bool DAT_00AF1110;
 
-extern bool DAT_00AF1111;
+extern const bool DAT_00AF1111;
 
 namespace SaveSchema
 {
@@ -405,7 +405,7 @@ template <> __forceinline Map<unsigned int, PartyStoredItem>::Map()
     defaultValue.weaponSet = 0;
 }
 
-extern unsigned char DAT_00B59405;
+extern const unsigned char DAT_00B59405;
 
 // The count as these callers read it: the start tested, a compiler barrier on
 // the empty path.

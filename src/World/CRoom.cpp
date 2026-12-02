@@ -26,9 +26,9 @@ bool CRoom::EnsurePoolId(int index)
     return true;
 }
 
-extern float DAT_00AFFFAC;
+extern const float DAT_00AFFFAC;
 
-extern float DAT_00B58750;
+extern const float DAT_00B58750;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -667,7 +667,7 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
 #include <string.h>
 #include <xmmintrin.h>
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // The exe calls these out of line.
 template <> void std::vector<unsigned int>::resize(size_type);                 // 0x0063D330
@@ -921,12 +921,12 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-GraphicsStructures::SpeedTreeForest * CRoom::GetCollisionTreeForest()
+GraphicsStructures::SpeedTreeForest *CRoom::GetCollisionTreeForest()
 {
     return 0;
 }
 
-GraphicsStructures::SpeedTreeForest * CRoom::GetPlainTreeForest()
+GraphicsStructures::SpeedTreeForest *CRoom::GetPlainTreeForest()
 {
     return 0;
 }

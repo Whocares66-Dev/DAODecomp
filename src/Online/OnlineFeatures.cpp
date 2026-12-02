@@ -74,8 +74,8 @@ extern ECBase::ECString g_emptyString;
 const char *g_localeCodes[24] = {"en_US", "en_UK", "zh_CN", "zh_TW", "cs", "da", "nl", "fi",
                                  "fr_FR", "de",    "el",    "hu",    "it", "ja", "ko", "no",
                                  "pl",    "pt_PT", "pt_BR", "ru",    "es", "sv", "th", "fpla"};
-extern int DAT_00AF0440;
-extern int DAT_00AF0454;
+extern const unsigned int DAT_00AF0440;
+extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 #include "Fesl/FeslUnknown_00431810.h"
@@ -3349,8 +3349,8 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
 #undef DeleteFile
 #endif
 
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 
 namespace ECFileAccess
 {

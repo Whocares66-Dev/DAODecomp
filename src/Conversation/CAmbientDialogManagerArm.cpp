@@ -19,7 +19,7 @@ inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-extern unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF0468;
 
 static __forceinline float MagnitudeXYZ(const __m128 &delta)
 {

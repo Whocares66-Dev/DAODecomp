@@ -6,11 +6,11 @@ void __cdecl operator delete(void *) throw();
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
 
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
-extern int DAT_00af0458;
+extern const unsigned int DAT_00AF0458;
 
-extern int DAT_00af0444;
+extern const unsigned int DAT_00AF0444;
 
 namespace XMLParser2
 {
@@ -61,7 +61,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
     xmlParser = 0;
     if (fromResources == true)
     {
-        xmlResource = Resources::Find(name, DAT_00af046c);
+        xmlResource = Resources::Find(name, DAT_00AF046C);
         if (xmlResource.ptr != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());
@@ -69,7 +69,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
     }
     else
     {
-        ECFileAccess::FileAccess f(name, DAT_00af0444, DAT_00af0458, 2);
+        ECFileAccess::FileAccess f(name, DAT_00AF0444, DAT_00AF0458, 2);
         if (f.handle != (void *)-1)
         {
             unsigned int sz = f.Size();

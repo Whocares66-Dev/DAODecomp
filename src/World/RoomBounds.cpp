@@ -1,11 +1,8 @@
 #include "EC/RoomBounds.h"
 
-extern const wchar_t DAT_00ADEF14[];
-
 // From src/World/0x005C8CE0_EC_RoomBounds_RoomBounds.cpp
 // FUNCTION: 0x005C8CE0
-EC::RoomBounds::RoomBounds()
-    : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(DAT_00ADEF14)
+EC::RoomBounds::RoomBounds() : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
 {
 }
 

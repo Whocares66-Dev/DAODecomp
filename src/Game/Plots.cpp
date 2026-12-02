@@ -13,7 +13,6 @@
 #include <new>
 
 extern CRules *g_rules;
-extern int DAT_00ADEF14;
 
 // FUNCTION: 0x0075BC40
 void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
@@ -230,11 +229,11 @@ const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
-        flagId = (int)&DAT_00ADEF14;
+        flagId = (int)L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32ca);
         return (const wchar_t *)local.ReadStringPtr(field, &flagId);
     }
-    return (const wchar_t *)&DAT_00ADEF14;
+    return (const wchar_t *)L"";
 }
 
 // FUNCTION: 0x0075C660
@@ -260,11 +259,11 @@ void *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
-        flagId = (int)&DAT_00ADEF14;
+        flagId = (int)L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32da);
         return local.ReadStringPtr(field, &flagId);
     }
-    return &DAT_00ADEF14;
+    return L"";
 }
 
 // FUNCTION: 0x0075C720
@@ -303,11 +302,11 @@ void *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
     FindFlagStruct(&local, plot, flag);
     if (local.dataPtr != 0)
     {
-        flag = (int)&DAT_00ADEF14;
+        flag = (int)L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32e0);
         return local.ReadStringPtr(field, &flag);
     }
-    return &DAT_00ADEF14;
+    return L"";
 }
 
 // FUNCTION: 0x0075C920

@@ -118,7 +118,7 @@ extern ECBase::ECString g_mmhExtension;
 
 extern ECBase::ECString g_xmlExtension;
 
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
 extern bool g_vfxModelLoadInProgress;
 

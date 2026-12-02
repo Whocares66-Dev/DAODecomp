@@ -73,7 +73,6 @@ class IA
 };
 
 IA *FUN_0041E250();
-extern char DAT_00AEBE94;
 
 // FUNCTION: 0x004914C0
 bool LockerManager::AcquireLockerUrl()
@@ -92,7 +91,7 @@ bool LockerManager::AcquireLockerUrl()
                     ECBase::ECString w130;
                     w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(
                         ((Stub *)download2928)->GetDword_0x20(), 0, 0);
-                    Stub::NoOp(0, &DAT_00AEBE94);
+                    Stub::NoOp(0, "GetStats() Failed to obtain Locker URL!\n");
                 }
                 else
                 {

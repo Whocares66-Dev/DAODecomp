@@ -312,7 +312,7 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
 #include "Quaternion.h" // verified class header (tools/adopt.py)
 
 extern float g_shadowRangeOverrideSq;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 class CCArea;
 class Conversation;
 namespace Gff4

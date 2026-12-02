@@ -22,7 +22,7 @@ struct ResName
     int pad0[5];
     int unk14;
 };
-extern int DAT_00AF0464;
+extern const int DAT_00AF0464;
 class CClientExoApp; // the real class: CClientExoApp.h, included where its
                      // members are used
 extern unsigned int g_graphicsThreadId;

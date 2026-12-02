@@ -630,7 +630,7 @@ done:
 #include "Gff4/TemplateView.h"
 
 #include <string.h>
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
 {

@@ -14,8 +14,7 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern const short DAT_00B58D3C;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline const wchar_t *WideChars(const ECBase::ECString &text)
 {
@@ -255,7 +254,7 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
 int ScriptDebugger::FindFunctionVariable(int file, int n)
 {
     int result = functionParameterCounts[file] - n;
-    if (functionReturnTypes[file] != (const wchar_t *)&DAT_00B58D3C)
+    if (functionReturnTypes[file] != (const wchar_t *)L"v")
     {
         result = result + 1;
     }
@@ -742,7 +741,7 @@ int ScriptDebugger::GetFrameLocalsSize(int file, int offset)
                 cVar2 = functionNames[iVar4].EqualsNoCase(L"main");
                 if (cVar2 == 1)
                 {
-                    cVar2 = functionReturnTypes[iVar4].EqualsNoCase((const wchar_t *)&DAT_00B58D3C);
+                    cVar2 = functionReturnTypes[iVar4].EqualsNoCase((const wchar_t *)L"v");
                     if (cVar2 == 1)
                         break;
                 }
@@ -1395,8 +1394,7 @@ success:
 // FUNCTION: 0x00A3FF30
 void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
 {
-    extern const wchar_t DAT_00ADEF14[];
-    if (text == DAT_00ADEF14)
+    if (text == L"")
     {
         SendStringLists();
     }

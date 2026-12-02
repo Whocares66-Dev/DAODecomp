@@ -61,8 +61,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
 
-extern unsigned short DAT_00adef14;
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
 template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
 
@@ -132,7 +131,7 @@ static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::Str
 // FUNCTION: 0x0068CFD0
 void *Conversation::GetVOBank()
 {
-    void *defaultValue = &DAT_00adef14;
+    void *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     reinterpret_cast<Gff4::ImageView *>(reinterpret_cast<char *>(this) + 0x20)->GetRootStructReader(&root);

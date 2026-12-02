@@ -34,7 +34,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 extern CTlkTable *g_tlkTable;
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline unsigned ListCount(Gff4::ListReader &l)
 {

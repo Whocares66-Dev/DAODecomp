@@ -72,9 +72,9 @@ ECBase::ECString g_ddsExtension(L"dds");
 extern int g_textureQuality;
 extern unsigned char g_textureManagerCreated;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0458;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF046C;
 
 // From src/Rendering/0x00844F10_TexManager_TextureManager_DestroyInstance.cpp
 // FUNCTION: 0x00844F10

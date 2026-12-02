@@ -595,7 +595,7 @@ EC::ChunkTile::ChunkTile(void *owner)
     coarseDetailModel = 0;
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 template <> bool std::vector<EC::ChunkTile *>::empty() const;
 
 static __forceinline int ReadListOffset(unsigned int offset, char *data)

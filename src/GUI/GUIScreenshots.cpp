@@ -80,9 +80,9 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
 
 extern const unsigned int DAT_00AF0444;
 
-extern unsigned int DAT_00AF0448;
+extern const unsigned int DAT_00AF0448;
 
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0458;
 
 inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {

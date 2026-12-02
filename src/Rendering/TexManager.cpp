@@ -54,8 +54,8 @@ ECBase::ECString g_imageExtensionDds(L".dds");
 ECBase::ECString g_imageExtensionTga(L".tga");
 ECBase::ECString g_imageExtensionPng(L".png");
 ECBase::ECString g_imageExtensionJpg(L".jpg");
-extern unsigned int DAT_00b2b3e0[];
-extern int DAT_00b2b4c0;
+extern const unsigned int DAT_00B2B3E0[50];
+extern const int DAT_00B2B4C0;
 
 namespace TexManager
 {
@@ -565,42 +565,42 @@ unsigned int *__cdecl DDS::GetFormatInfo(const void *pixelFormat)
 {
     if (IsDXT1(pixelFormat))
     {
-        return DAT_00b2b3e0;
+        return const_cast<unsigned int *>(DAT_00B2B3E0);
     }
     if (IsDXT3(pixelFormat))
     {
-        return DAT_00b2b3e0 + 5;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 5);
     }
     if (IsDXT5(pixelFormat))
     {
-        return DAT_00b2b3e0 + 10;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 10);
     }
     if (IsATI2(pixelFormat))
     {
-        return DAT_00b2b3e0 + 15;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 15);
     }
     if (IsA8R8G8B8(pixelFormat))
     {
-        return DAT_00b2b3e0 + 20;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 20);
     }
     if (IsR8G8B8(pixelFormat))
     {
-        return DAT_00b2b3e0 + 25;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 25);
     }
     if (IsX8R8G8B8(pixelFormat))
     {
-        return DAT_00b2b3e0 + 30;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 30);
     }
     if (IsA4R4G4B4(pixelFormat))
     {
-        return DAT_00b2b3e0 + 35;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 35);
     }
     if (IsFloatFourCC(pixelFormat))
     {
-        return DAT_00b2b3e0 + 40;
+        return const_cast<unsigned int *>(DAT_00B2B3E0 + 40);
     }
     unsigned int mask = IsL8(pixelFormat) ? 0xffffffffu : 0u;
-    return (unsigned int *)(mask & (unsigned int)(DAT_00b2b3e0 + 45));
+    return (unsigned int *)(mask & (unsigned int)(DAT_00B2B3E0 + 45));
 }
 } // namespace TexManager
 
@@ -1255,7 +1255,7 @@ const void *__cdecl TGA::GetFormatInfo(void *header)
         return s_formatInfo;
     }
     unsigned mask = Is32BitTrueColor(header) ? 0xffffffffu : 0u;
-    return (const void *)(mask & (unsigned)&DAT_00b2b4c0);
+    return (const void *)(mask & (unsigned)&DAT_00B2B4C0);
 }
 } // namespace TexManager
 

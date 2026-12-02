@@ -6,7 +6,7 @@
 #include <list>
 #include <string.h>
 
-extern int DAT_00B588F0;
+extern const int DAT_00B588F0;
 
 int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
 
@@ -18,18 +18,18 @@ int __cdecl inflateReset(void *strm);
 
 unsigned int FUN_0041E870();
 
-extern int DAT_00B588B4;
+extern const int DAT_00B588B4;
 
-extern unsigned int DAT_00B58DF4;
-extern int DAT_00B588C0;
-extern int DAT_00B588C4;
-extern int DAT_00B58904;
-extern unsigned short DAT_00B58EA8;
-extern unsigned int DAT_00B58E08;
-extern unsigned int DAT_00B58E10;
-extern unsigned int DAT_00B58E18;
-extern unsigned char DAT_00B58E1C;
-extern unsigned int DAT_00B58E20;
+extern const unsigned int DAT_00B58DF4;
+extern const int DAT_00B588C0;
+extern const int DAT_00B588C4;
+extern const int DAT_00B58904;
+extern const unsigned short DAT_00B58EA8;
+extern const unsigned int DAT_00B58E08;
+extern const unsigned int DAT_00B58E10;
+extern const unsigned int DAT_00B58E18;
+extern const unsigned char DAT_00B58E1C;
+extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
 template <> __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, bool>::pair();

@@ -218,8 +218,8 @@ extern ECBase::ECString g_emptyString;
 bool AttachWeaponPart(AnimBaseWield *param_1, CAppearance *param_2, unsigned char param_3,
                       unsigned char param_4); // 0x006A1350 (no header yet)
 extern CTlkTable *g_tlkTable;
-extern bool DAT_00AF1111;
-extern bool DAT_00AF1110;
+extern const bool DAT_00AF1111;
+extern const bool DAT_00AF1110;
 extern CClientOptions *g_ClientOptions;
 extern AppearanceCache g_appearanceCache; // 0x00C0CB78
 class ItemLocation;
@@ -257,7 +257,6 @@ __forceinline void PopInputMode(const ECBase::ECString &name)
 class SoundPlayParams;
 
 extern CRules *g_rules;
-extern wchar_t DAT_00ADEE0C;
 
 float g_defaultCreatureHeight = 1.75f;
 
@@ -860,7 +859,7 @@ bool CCCreature::BuildMovementSoundKey(void *event, void *key)
     if (Audio::ShouldPlayMovementSound(this))
     {
         const wchar_t *name = static_cast<AnimEvent *>(event)->value;
-        unsigned int crc = ECBase::ECString(name).Trim(&DAT_00ADEE0C).ToLowerAscii().Crc32();
+        unsigned int crc = ECBase::ECString(name).Trim(L" \t").ToLowerAscii().Crc32();
         ((int *)key)[0] = 2;
         ((int *)key)[2] = bodySoundMaterial;
         ((int *)key)[1] = crc;
@@ -1430,7 +1429,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     }
     if (name.size() == 0 || name == "INVALID")
         name = ECBase::ECString("Unknown");
-    unsigned int crc = name.Trim(&DAT_00ADEE0C).ToLowerAscii().Crc32();
+    unsigned int crc = name.Trim(L" \t").ToLowerAscii().Crc32();
     ECBase::ECString result;
     table = g_rules->gdaStore->FindTable(0x9a);
     if (table != 0)
@@ -1642,10 +1641,10 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     {
         ECBase::ECString name1("Unknown");
         g_rules->GetString(2, appearanceType, 0xda48e219, &name1);
-        field950 = name1.Trim(&DAT_00ADEE0C).ToLowerAscii().Crc32();
+        field950 = name1.Trim(L" \t").ToLowerAscii().Crc32();
         ECBase::ECString name2("Unknown");
         g_rules->GetString(2, appearanceType, 0xc7cb6561, &name2);
-        field934 = name2.Trim(&DAT_00ADEE0C).ToLowerAscii().Crc32();
+        field934 = name2.Trim(L" \t").ToLowerAscii().Crc32();
     }
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
@@ -11672,7 +11671,7 @@ void CCCreature::UpdatePerception()
     }
 }
 
-extern unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF0468;
 
 template <>
 CCCreature::SoundSetMap::size_type CCCreature::SoundSetMap::_Mybase::count(const ECBase::ECString &key) const;

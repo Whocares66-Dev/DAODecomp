@@ -17,9 +17,9 @@
 #include <math.h>
 
 double g_cameraYawOffsetDegrees = 270.0;
-extern double DAT_00AF14C0;
-extern float DAT_00AF2670;
-extern float DAT_00B24554;
+extern const double DAT_00AF14C0;
+extern const float DAT_00AF2670;
+extern const float DAT_00B24554;
 
 template <> void std::list<unsigned int>::push_back(const unsigned int &value);
 template <> void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int *value);

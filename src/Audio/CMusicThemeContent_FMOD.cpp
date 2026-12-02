@@ -10,7 +10,6 @@ extern template __declspec(noinline) std::vector<void *>::vector(std::vector<voi
 extern template __declspec(noinline) void std::vector<void *>::push_back(void *const &);
 extern template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
 
-extern const wchar_t DAT_00adef14[];
 __forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
@@ -112,7 +111,7 @@ static __forceinline void LogMusicWarning(const ECBase::ECString &)
 // FUNCTION: 0x005BFDF0
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(ECBase::ECString *name, bool p2, bool p3)
 {
-    if (pendingTrack == DAT_00adef14 && currentTrack == *name && playState == 8)
+    if (pendingTrack == L"" && currentTrack == *name && playState == 8)
         return true;
     if (p3 || *name == L"death")
         returnToMainOnEnd = 0;
@@ -364,7 +363,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
 {
     StopAllEvents(0);
     playState = 1;
-    pendingTrack.Assign(DAT_00adef14);
+    pendingTrack.Assign(L"");
     themeDelay = 0;
 }
 

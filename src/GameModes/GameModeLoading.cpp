@@ -208,8 +208,8 @@ void *GetControlledCreature();
 
 extern "C" DWORD __stdcall GetTickCount();
 extern CTlkTable *g_tlkTable;
-extern bool DAT_00AF1110;
-extern bool DAT_00AF1111;
+extern const bool DAT_00AF1110;
+extern const bool DAT_00AF1111;
 
 namespace EC
 {

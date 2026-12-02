@@ -85,7 +85,7 @@ extern CClientExoApp *g_clientExoApp;
 
 extern unsigned int g_inventoryFlags;
 
-extern unsigned char DAT_00B593FD;
+extern const unsigned char DAT_00B593FD;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -1248,7 +1248,7 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
     }
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00755820
 int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)

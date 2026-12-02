@@ -2,8 +2,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/Object.h"
 
-extern const wchar_t DAT_00adef14;
-
 // From src/Rendering/0x00542CE0_GraphicsStructures_Dependency_Dependency.cpp
 // FUNCTION: 0x00542CE0
 GraphicsStructures::Dependency::Dependency() : target(0), targetNode(0)
@@ -38,7 +36,7 @@ void GraphicsStructures::Dependency::Clear()
 {
     this->target = 0;
     this->targetNode = 0;
-    this->targetNodeName.Assign(&DAT_00adef14);
+    this->targetNodeName.Assign(L"");
 }
 
 // From src/Rendering/0x00568C20_GraphicsStructures_Dependency_IsBoundToNode.cpp

@@ -71,9 +71,7 @@ extern int DAT_00bf4ab8;
 
 extern int DAT_00bf4abc;
 
-extern unsigned char DAT_00af0460;
-
-extern unsigned int DAT_00af10c0, DAT_00af10c4, DAT_00af10c8, DAT_00af10cc, DAT_00af10d0;
+extern const unsigned char DAT_00AF0460;
 
 extern unsigned char DAT_00bf4ab2;
 
@@ -154,9 +152,9 @@ extern ECBase::ECString g_emptyString;
 
 extern const char *g_localeCodes[24];
 
-extern int DAT_00AF0440;
+extern const unsigned int DAT_00AF0440;
 
-extern int DAT_00AF0454;
+extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 
@@ -1064,9 +1062,9 @@ struct AchievementLess
 #undef DeleteFile
 #endif
 
-extern unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0444;
 
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0458;
 
 namespace ECFileAccess
 {
@@ -1274,7 +1272,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
     unsigned int fileSize = Size();
     unsigned int writeLen = fileSize;
     unsigned char *buffer;
-    Seek(DAT_00af0460, 0, 0);
+    Seek(DAT_00AF0460, 0, 0);
     unsigned char flag = isDragonAgeImage;
     if (flag == 0)
     {
@@ -1289,22 +1287,18 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
         fileSize = fileSize - len;
         buffer = (unsigned char *)::operator new(fileSize + sz + 0x60);
         __int64 distance = (int)len;
-        Seek(DAT_00af0460, (long)distance, (long)((unsigned __int64)distance >> 32));
+        Seek(DAT_00AF0460, (long)distance, (long)((unsigned __int64)distance >> 32));
         Read(buffer + sz + 0x60, fileSize, 1);
         writeLen = fileSize + 2;
     }
     memcpy(buffer, s_exifTemplate, 0x32);
 
-    *(unsigned int *)(buffer + 0x32) = DAT_00af10c0;
-    *(unsigned int *)(buffer + 0x36) = DAT_00af10c4;
-    *(unsigned int *)(buffer + 0x3a) = DAT_00af10c8;
-    *(unsigned int *)(buffer + 0x3e) = DAT_00af10cc;
-    *(unsigned int *)(buffer + 0x42) = DAT_00af10d0;
+    memcpy(buffer + 0x32, "Dragon Age: Origins", 20);
     memcpy(buffer + 0x46, &DAT_00bf4ab2, 0x1a);
 
     const void *src = info.c_str();
     memcpy(buffer + 0x60, src, sz);
-    Seek(DAT_00af0460, 0, 0);
+    Seek(DAT_00AF0460, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);
     ::operator delete(buffer);
     return true;
@@ -1488,7 +1482,7 @@ bool ECFileAccess::JPGFileAccess::ReadExifBlock(unsigned int size)
 bool ECFileAccess::JPGFileAccess::ReadExif()
 {
     unsigned char buf[12];
-    Seek(DAT_00af0460, 0, 0);
+    Seek(DAT_00AF0460, 0, 0);
     Read(buf, 0xc, 1);
     if (*(int *)&buf[0] == (int)0xe1ffd8ff && *(int *)&buf[6] == 0x66697845)
     {

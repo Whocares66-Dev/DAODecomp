@@ -96,7 +96,7 @@ static __forceinline void PushInputMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
-extern unsigned short DAT_00AF02C0;
+extern const unsigned short DAT_00AF02C0;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

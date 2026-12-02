@@ -1,7 +1,7 @@
 #include "CNetLayerIdQueue.h"
 #include "CNetLayerWindow.h"
 
-extern unsigned int DAT_00B58E18;
+extern const unsigned int DAT_00B58E18;
 
 // FUNCTION: 0x00A41FE0
 CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)

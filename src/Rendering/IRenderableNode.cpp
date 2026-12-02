@@ -16,7 +16,6 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
-extern const wchar_t DAT_00adef14[];
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace Graphics
@@ -25,7 +24,7 @@ namespace Graphics
 // FUNCTION: 0x00533060
 void IRenderableNode::GetUserParamName(void *out)
 {
-    static_cast<ECBase::ECString *>(out)->Assign(DAT_00adef14);
+    static_cast<ECBase::ECString *>(out)->Assign(L"");
 }
 
 // FUNCTION: 0x0053AD40

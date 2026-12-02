@@ -1285,7 +1285,7 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
 #include "ECLog.h"
 #include "ECFileAccess/Aliases.h"
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
 

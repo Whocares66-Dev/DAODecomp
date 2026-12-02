@@ -122,5 +122,3 @@ class IA
 };
 
 IA *FUN_0041E250();
-
-extern char DAT_00AEBE94;

@@ -34,13 +34,13 @@ void FUN_00A1D850(int p);
 
 extern LockerManager *g_lockerManager;
 
-extern int DAT_00AF0448;
+extern const unsigned int DAT_00AF0448;
 
-extern unsigned int DAT_00AF0440;
-extern unsigned int DAT_00AF0444;
-extern unsigned int DAT_00AF0450;
-extern unsigned int DAT_00AF0454;
-extern unsigned int DAT_00AF0458;
+extern const unsigned int DAT_00AF0440;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0450;
+extern const int DAT_00AF0454;
+extern const unsigned int DAT_00AF0458;
 
 int FUN_00A1DF70(int v);
 

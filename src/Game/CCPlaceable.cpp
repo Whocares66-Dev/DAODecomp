@@ -107,10 +107,9 @@ extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;
 extern LodManager g_lodManager;
 extern unsigned int g_inventoryFlags;
-extern wchar_t DAT_00ADEE0C;
-extern unsigned int DAT_00AF046C;
-extern float DAT_00B0F268;
-extern unsigned char DAT_00B59400;
+extern const unsigned int DAT_00AF046C;
+extern const float DAT_00B0F268;
+extern const unsigned char DAT_00B59400;
 extern int DAT_00C36E90;
 
 namespace ECBase
@@ -627,7 +626,7 @@ int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
 #pragma inline_depth(0)
 static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 {
-    return ((ECBase::ECString *)&material.Trim(&DAT_00ADEE0C))->ToLowerAscii().Crc32();
+    return ((ECBase::ECString *)&material.Trim(L" \t"))->ToLowerAscii().Crc32();
 }
 #pragma inline_depth()
 
@@ -681,8 +680,7 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
         CRules *rules = g_rules;
         C2DASource *table = rules->gdaStore->FindTable(0x5d);
         ECBase::ECString sound;
-        bool found =
-            table != 0 && table->GetStringByRowId(appearance, key.Trim(&DAT_00ADEE0C).ToLowerAscii().Crc32(), &sound);
+        bool found = table != 0 && table->GetStringByRowId(appearance, key.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
         if (found)
         {
             __declspec(align(16)) Vector3f pos;

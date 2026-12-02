@@ -8,11 +8,11 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 
-extern int DAT_00AF0444;
+extern const unsigned int DAT_00AF0444;
 
-extern int DAT_00AF0458;
+extern const unsigned int DAT_00AF0458;
 
-extern unsigned char DAT_00AF0460;
+extern const unsigned char DAT_00AF0460;
 
 namespace ECMemory
 {

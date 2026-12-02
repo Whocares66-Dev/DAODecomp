@@ -74,11 +74,9 @@ class CookedStream
     virtual ~CookedStream();
 };
 
+extern int DAT_00B57F90;
 
-
-extern int DAT_00b57f90;
-
-extern int DAT_00b57fa0;
+extern int DAT_00B57FA0;
 
 extern void *DAT_00bf9384;
 
@@ -1189,7 +1187,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 // FUNCTION: 0x005AEA10
 GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1), jointType(-1)
 {
-    CoCreateInstance(*(const IID *)&DAT_00b57f90, 0, 0x17, *(const IID *)&DAT_00b57fa0, (void **)&obj4);
+    CoCreateInstance(*(const IID *)&DAT_00B57F90, 0, 0x17, *(const IID *)&DAT_00B57FA0, (void **)&obj4);
     void *out;
     CreateElement(obj4, 0, DAT_00bf9384, &out);
     void *element = out;

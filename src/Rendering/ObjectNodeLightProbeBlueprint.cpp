@@ -9,7 +9,7 @@
 #include <intrin.h>
 #include <new>
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // The executable calls the float extractor out of line at 0x00454300.
 template <> std::wistream &std::wistream::operator>>(float &value);

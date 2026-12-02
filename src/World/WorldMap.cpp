@@ -37,7 +37,7 @@ Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
-extern int DAT_00af046c;
+extern const unsigned int DAT_00AF046C;
 
 // The exe calls empty out of line (0x0086BEE0, folded across pointer element types).
 template <> bool std::vector<MapObject *>::empty() const;
@@ -673,7 +673,7 @@ void WorldMap::LoadMapResources()
             do
             {
                 ECBase::ECString &name = *it.first;
-                Resources res = Resources::Find(name, DAT_00af046c);
+                Resources res = Resources::Find(name, DAT_00AF046C);
                 if (res.resource == 0)
                     continue;
                 MapObject *map = new MapObject(&name);
@@ -722,20 +722,16 @@ WorldMap::WorldMap()
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void HideGUIScreenMessage::vf1C()
 {
-
 }
 
 void HideGUIScreenMessage::vf20()
 {
-
 }
 
 void HideGUIScreenMessage::vf24()
 {
-
 }
 
 void HideGUIScreenMessage::vf28()
 {
-
 }

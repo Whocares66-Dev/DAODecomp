@@ -75,8 +75,8 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
     colorSurface = out;
 }
 
-extern const DWORD DAT_00AF0448;
-extern const DWORD DAT_00AF0458;
+extern const unsigned int DAT_00AF0448;
+extern const unsigned int DAT_00AF0458;
 
 inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {

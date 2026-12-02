@@ -14,7 +14,7 @@ inline Resources::~Resources()
     Release();
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 template <>
 DependencyEntry &stdext::hash_map<const wchar_t *, DependencyEntry, ECBase::ECHashParams<const wchar_t *> >::operator[](

@@ -168,10 +168,10 @@ namespace Geometry
 char InCone2D(const Math::Vector4f *, float, const Math::Vector4f *, const Math::Vector4f *, float, float);
 }
 
-extern int DAT_00B5940C;
-extern unsigned char DAT_00B593FC;
-extern unsigned char DAT_00B59400;
-extern unsigned char DAT_00B59403;
+extern const int DAT_00B5940C;
+extern const unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B59400;
+extern const unsigned char DAT_00B59403;
 extern float g_lineOfSightEyeHeight;
 extern int g_invalidTeamId;
 
@@ -212,7 +212,7 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 template <> void std::vector<int>::resize(size_type newSize);
 
-extern bool DAT_00B59409;
+extern const bool DAT_00B59409;
 extern int g_timeBeforeDecay;
 extern unsigned int g_inventoryFlags;
 

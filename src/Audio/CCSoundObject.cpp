@@ -32,7 +32,7 @@ namespace std
 template <> basic_string<wchar_t>::~basic_string();
 }
 
-extern unsigned char DAT_00B59404;
+extern const unsigned char DAT_00B59404;
 extern ECBase::ECString DAT_00C38BE8;
 
 __forceinline float DecibelToLinear(float v)

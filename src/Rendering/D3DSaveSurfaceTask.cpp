@@ -3,9 +3,9 @@
 #include "ECFileAccess/PNGFileAccess.h"
 #include "ECFileAccess/JPGFileAccess.h"
 
-extern const DWORD DAT_00AF0448;
+extern const unsigned int DAT_00AF0448;
 
-extern const DWORD DAT_00AF0458;
+extern const unsigned int DAT_00AF0458;
 
 enum D3DXIMAGE_FILEFORMAT
 {

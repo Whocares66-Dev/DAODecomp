@@ -29,7 +29,7 @@ struct WStringBox
     ECBase::ECString str;
 };
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 static __forceinline const wchar_t *StringData(const ECBase::ECString &s)
 {

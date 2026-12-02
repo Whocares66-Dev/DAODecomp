@@ -1,12 +1,12 @@
 #include "CNetLayerBufferPage.h"
 
-extern unsigned int DAT_00b58df4;
+extern const unsigned int DAT_00B58DF4;
 
-extern unsigned int DAT_00b58e08;
+extern const unsigned int DAT_00B58E08;
 
-extern unsigned int DAT_00b58dfc;
+extern const unsigned int DAT_00B58DFC;
 
-extern unsigned int DAT_00B58E08;
+extern const unsigned int DAT_00B58E08;
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
@@ -20,13 +20,13 @@ CNetLayerBufferPage::CNetLayerBufferPage()
     int n = 64;
     do
     {
-        p[-64] = DAT_00b58df4;
+        p[-64] = DAT_00B58DF4;
         *p = 0;
         p[64] = 0;
         ++p;
         --n;
     } while (n != 0);
-    buffers = ::operator new(DAT_00b58e08 << 6);
+    buffers = ::operator new(DAT_00B58E08 << 6);
 }
 
 // From src/Network/0x00A42F50_CNetLayerBufferPage_CNetLayerBufferPage.cpp
@@ -92,8 +92,8 @@ unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)
         else
         {
             uVar2 += delta;
-            if ((int)uVar2 > (int)DAT_00b58dfc)
-                uVar2 = DAT_00b58dfc;
+            if ((int)uVar2 > (int)DAT_00B58DFC)
+                uVar2 = DAT_00B58DFC;
         }
         *count = uVar2;
         if (uVar1 != 0)
@@ -136,7 +136,7 @@ void *CNetLayerBufferPage::GetBuffer(unsigned char slot)
 {
     if (slot < 0x40)
     {
-        return (void *)((unsigned int)slot * DAT_00b58e08 + (unsigned int)buffers);
+        return (void *)((unsigned int)slot * DAT_00B58E08 + (unsigned int)buffers);
     }
     return 0;
 }
@@ -150,7 +150,7 @@ int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int
     if (slot < 0x40)
     {
         unsigned int s = slot;
-        *buffer = (char *)buffers + (unsigned int)(slot * DAT_00b58e08);
+        *buffer = (char *)buffers + (unsigned int)(slot * DAT_00B58E08);
         *length = sizes[s];
         *tag = endpointIds[s];
         ok = 1;

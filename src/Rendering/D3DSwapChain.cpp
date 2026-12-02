@@ -168,8 +168,8 @@ void D3DDriver::D3DSwapChain::OnDeviceLost(int unused)
 #include "ECFileAccess/PNGFileAccess.h"
 #include "ECFileAccess/ImageTextInfo.h"
 
-extern const DWORD DAT_00AF0448;
-extern const DWORD DAT_00AF0458;
+extern const unsigned int DAT_00AF0448;
+extern const unsigned int DAT_00AF0458;
 
 namespace D3DDriver
 {

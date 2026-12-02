@@ -32,7 +32,7 @@ template <>
 __declspec(noalias) Map<unsigned int, Math::Float4>::Iterator Map<unsigned int, Math::Float4>::Find(
     const unsigned int &key);
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 

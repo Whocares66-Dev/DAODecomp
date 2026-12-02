@@ -60,7 +60,6 @@ extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
-extern const wchar_t DAT_00AEC7B4[];
 
 // Out-of-line STL/container instantiations present in DAOrigins.exe.
 template <> std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
@@ -1385,7 +1384,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
             }
             else
             {
-                chanterBoard.Get()->field74.GetValueAddress()->AssignText(DAT_00AEC7B4 + description);
+                chanterBoard.Get()->field74.GetValueAddress()->AssignText(L"?" + description);
             }
             chanterBoard.Get()->fieldA8.GetValueAddress()->operator=(boardName);
             chanterBoard.Get()->field58.GetValueAddress()->DestroyAll(0);

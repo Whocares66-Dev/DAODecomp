@@ -3,8 +3,8 @@
 #include "ECFileAccess/Aliases.h"
 #include "dao_vc8_intrin.h"
 
-extern int DAT_00AF0444;
-extern int DAT_00AF0458;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
 
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/ReadRequestTask.h"
@@ -18,7 +18,7 @@ extern int DAT_00AF0458;
 #include "Stub.h"
 
 int g_one = 1;
-extern unsigned char DAT_00AF0460;
+extern const unsigned char DAT_00AF0460;
 template <> void ECBase::ECDynArray<Resource>::Clear(bool);
 template <>
 ECResMan::ResourceMap::Cursor ECBase::ECHashMap<ECBase::ECString *, Resource *>::erase(ECResMan::ResourceMap::Cursor *);

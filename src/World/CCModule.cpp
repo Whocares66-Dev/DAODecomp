@@ -90,10 +90,10 @@ __forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &othe
 
 void __cdecl _invalid_parameter_noinfo();
 
-extern unsigned char DAT_00B593FA;
-extern unsigned char DAT_00B59402;
-extern bool DAT_00B59409;
-extern int DAT_00AF0468;
+extern const unsigned char DAT_00B593FA;
+extern const unsigned char DAT_00B59402;
+extern const bool DAT_00B59409;
+extern const unsigned int DAT_00AF0468;
 extern unsigned int g_timeBeforeDecay;
 extern ECBase::ECString g_emptyString;
 

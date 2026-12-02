@@ -82,8 +82,6 @@ __forceinline const wchar_t *NameText(const LocString *name)
     return str->c_str();
 }
 
-extern int DAT_00adef14;
-
 // From src/App/0x006C9760_CKeyboardLCD_CKeyboardLCD.cpp
 // FUNCTION: 0x006C9760
 CKeyboardLCD::CKeyboardLCD()
@@ -251,8 +249,8 @@ void CKeyboardLCD::ShowLoading()
         wchar_t buf[256];
         FormatText(buf, L"%ls...", iVar3);
         lcd->SetText(characterNameText, (int)buf);
-        lcd->SetText(healthText, (int)&DAT_00adef14);
-        lcd->SetText(manaOrStaminaText, (int)&DAT_00adef14);
+        lcd->SetText(healthText, (int)L"");
+        lcd->SetText(manaOrStaminaText, (int)L"");
         lcd->SetBitmap(rightStatBitmapControl, reinterpret_cast<int>(rightStatBitmap));
         lcd->SetBitmap(leftStatBitmapControl, reinterpret_cast<int>(leftStatBitmap));
         lcd->SetVisible(rightStatBitmapControl, 0);

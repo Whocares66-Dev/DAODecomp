@@ -23,7 +23,7 @@ unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 // out of line in the exe (0x004DEC40)
 template <> void std::vector<Gff4::Template>::push_back(const Gff4::Template &value);
 
-extern unsigned int DAT_00AF0F9C;
+extern const unsigned int DAT_00AF0F9C;
 
 namespace
 {

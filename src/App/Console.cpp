@@ -48,7 +48,9 @@ static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsign
     return s[s.length()];
 }
 
-extern int DAT_00B190A4;
+extern const int DAT_00B190A4;
+extern const wchar_t DAT_00AF02B8[]; // "["
+extern const wchar_t DAT_00AF02BC[]; // "]"
 extern CVirtualMachine *g_pVirtualMachine;
 
 static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
@@ -288,9 +290,6 @@ void Console::Console::ExtendToCommonPrefix()
         ++pos;
     } while (more);
 }
-
-extern const wchar_t DAT_00AF02B8[]; // "["
-extern const wchar_t DAT_00AF02BC[]; // "]"
 
 static __forceinline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
 {
@@ -804,7 +803,7 @@ void *Console::Console::Get()
     return &s_instance;
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 typedef const wchar_t *(*WideCommand)(const wchar_t *);
 
@@ -992,7 +991,7 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
     return StoreMessage(this, s, x, y, seconds);
 }
 
-extern unsigned short DAT_00AF02C0;
+extern const unsigned short DAT_00AF02C0;
 
 // From src/App/0x00844420_Console_Console_OnCharacter.cpp
 // FUNCTION: 0x00844420

@@ -11,7 +11,7 @@
 #include "ECResMan/ResMan.h"
 #include "Resource.h"
 
-extern int DAT_00AF0464;
+extern const int DAT_00AF0464;
 
 // FUNCTION: 0x004E45D0
 TlkFile::TlkFile(ECBase::ECString name) : data(0), size(0)

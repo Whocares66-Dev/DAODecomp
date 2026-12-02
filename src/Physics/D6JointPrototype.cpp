@@ -7,7 +7,7 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern float DAT_00B2740C;
+extern const float DAT_00B2740C;
 
 namespace Physics
 {

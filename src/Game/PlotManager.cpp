@@ -254,7 +254,7 @@ void PlotManager::Clear()
     resources.Clear(false);
 }
 
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 extern ECBase::ECString g_emptyString;
 

@@ -63,7 +63,7 @@ template <> bool std::vector<float>::empty() const;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00691CF0
 ECBase::ECString CutscenePlayer::GetEndScript()

@@ -39,7 +39,7 @@ typedef int(__thiscall *ReceiveTcpSocketFn)(CNetLayer *, int *, void *, void *);
 
 CTlkTable *g_tlkTable;
 
-extern unsigned char DAT_00AF1110;
+extern const bool DAT_00AF1110;
 
 __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {

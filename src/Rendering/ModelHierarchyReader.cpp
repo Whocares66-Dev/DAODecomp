@@ -57,7 +57,7 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
 // out of line in the exe (0x0058E170)
 template <>
 void std::vector<GraphicsStructures::ClothAttachment>::push_back(const GraphicsStructures::ClothAttachment &val);
-extern unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00576060
 GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
