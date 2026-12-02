@@ -810,8 +810,8 @@ bool CCCreature::OnAttachPointEvent(void *event)
     static int s_syncAlignAttachPointEnabled = 1;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
     {
-        bool flag = *(int *)event == 0x25;
-        const wchar_t *str = *(const wchar_t **)((char *)event + 0x1c);
+        bool flag = static_cast<AnimEvent *>(event)->type == 0x25;
+        const wchar_t *str = static_cast<AnimEvent *>(event)->value;
         ECBase::ECString s(str);
         float f = ((ECBase::ECString *)&s)->WideToFloat();
         float zero = 0.0f;
@@ -3001,12 +3001,12 @@ bool CCCreature::CanCorpseDecay()
 // FUNCTION: 0x006A3B90
 void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
 {
-    if (*(unsigned int *)((char *)effect + 0x44) != 0)
+    if (static_cast<CGameEffect *>(effect)->abilityId != 0)
     {
         CastRecord *record = GetCastRecord();
         if (record != 0)
         {
-            record->ability = *(int *)((char *)effect + 0x44);
+            record->ability = static_cast<CGameEffect *>(effect)->abilityId;
             record->targetId = (unsigned int)effect->GetObject(1);
         }
     }
@@ -3836,20 +3836,21 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
 // FUNCTION: 0x006A6080
 void CCCreature::RaiseAttackImpact(void *swing, void *impact)
 {
-    if (swing == 0 || impact == 0 || *(int *)impact == 0)
+    AttackRecord *rec = static_cast<AttackRecord *>(impact);
+    if (swing == 0 || impact == 0 || rec->result == 0)
         return;
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
     ev->type = ScriptConst::EVENT_TYPE_ATTACK_IMPACT;
     ev->creator = id;
     ev->SetObject(0, id);
-    ev->SetObject(1, *(int *)((char *)impact + 4));
-    ev->target = *(unsigned int *)((char *)impact + 4);
-    ev->SetInteger(0, *(int *)impact);
-    ev->SetInteger(1, *(int *)((char *)impact + 8));
+    ev->SetObject(1, rec->targetId);
+    ev->target = rec->targetId;
+    ev->SetInteger(0, rec->result);
+    ev->SetInteger(1, rec->effectId);
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
                                                 (int)ev);
-    if (*(int *)impact == 0 || *(int *)impact == 3)
+    if (rec->result == 0 || rec->result == 3)
         return;
     Equipment *eq = equipment.Get();
     CCItem *pc = eq->slots.ItemIn(0xd);
@@ -3861,13 +3862,13 @@ void CCCreature::RaiseAttackImpact(void *swing, void *impact)
     }
     if (pc != 0)
         pc->QueueOnHitEvents((unsigned int)impact, CGameObject_data.Get());
-    CCCreature *other = g_clientExoApp->GetCreatureById(*(unsigned int *)((char *)impact + 4));
+    CCCreature *other = g_clientExoApp->GetCreatureById(rec->targetId);
     if (other != 0)
     {
         Equipment *oq = other->equipment.Get();
         CCItem *pc2 = oq->slots.ItemIn(4);
         if (pc2 != 0)
-            pc2->QueueOnHitEvents((unsigned int)impact, *(unsigned int *)((char *)impact + 4));
+            pc2->QueueOnHitEvents((unsigned int)impact, rec->targetId);
     }
 }
 
@@ -5434,7 +5435,7 @@ bool CCCreature::BuildFootDownSoundKey(void *event, void *key)
     int st = movementController.state;
     soundMovementState = (unsigned char)st;
     int found = 0;
-    wchar_t *text = *(wchar_t **)((char *)event + 0x1c);
+    wchar_t *text = (wchar_t *)static_cast<AnimEvent *>(event)->value;
     ECBase::ECString s(text);
     if (s.Find(L"|Scuff", 0) != -1)
         found = 1;
