@@ -15,11 +15,6 @@ class XMLAttributesPair
 };
 } // namespace Online
 
-// FUNCTION: 0x00484AE0
-Online::XMLAttributesPair::~XMLAttributesPair()
-{
-}
-
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
 // FUNCTION: 0x00489640
 Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
