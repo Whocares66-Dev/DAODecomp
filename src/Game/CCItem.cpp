@@ -633,16 +633,19 @@ int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
         char res1[0x43];
     } buffers;
     char *tmp = buffers.tmp, *out = buffers.out, *res2 = buffers.res2, *res1 = buffers.res1;
+    typedef ResRef *(CResGFF::*ReadFieldCResRefOutFn)(ResRef *, unsigned int *, char *, int *, const CResRef &);
+    const ReadFieldCResRefOutFn readCResRef = reinterpret_cast<ReadFieldCResRefOutFn>(
+        static_cast<ResRef (CResGFF::*)(void *, char *, int *, const CResRef &)>(&CResGFF::ReadFieldCResRef));
     typedef void (CResRef::*CopyLoweredOutFn)(CResRef *, const CResRef *);
     const CopyLoweredOutFn copyLowered =
         reinterpret_cast<CopyLoweredOutFn>(static_cast<CResRef (CResRef::*)(const CResRef &)>(&CResRef::CopyLowered));
     ((CResRef *)tmp)->FromCString("");
-    gff->ReadFieldCResRef((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
+    (gff->*readCResRef)((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
     if (success == 0)
     {
         ((CResRef *)tmp)->FromCString("");
         void *src =
-            gff->ReadFieldCResRef((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
+            (gff->*readCResRef)((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
         (((CResRef *)res1)->*copyLowered)((CResRef *)out, (const CResRef *)src);
         if (success == 0)
             goto fields;
