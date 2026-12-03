@@ -450,11 +450,28 @@ def measure_objects(a):
     vft, _ = L.vftable_map({n for n in all_def if n.startswith('??_7')})
     for n, ad in vft.items():
         sp.name.setdefault(n, (int(ad, 16), 'address library vftable'))
+    # dynamic initializers code_coverage pairs as identical (the previous run's pairs): their exe address is proven by the
+    # pairing, so their references (string and vftable literals) are learned from the exe's bytes like a matched function's
+    init_names = set()
+    pairs_file = L.LINK.parent / 'exe' / 'code_pairs.jsonl'
+    if pairs_file.exists():
+        at = defaultdict(set)
+        for line in pairs_file.read_text(encoding='utf-8').splitlines():
+            if '"initializer / atexit"' not in line:
+                continue
+            r = json.loads(line)
+            if r.get('status') == 'identical':
+                for n in r['names']:
+                    at[n].add(int(r['exe'], 16))
+        for n, ads in at.items():
+            if len(ads) == 1:
+                init_names.add(n)
+                sp.name.setdefault(n, (next(iter(ads)), 'code pair'))
     proven_names = len(sp.name)
     # code sections whose function matched per file: their absolute references are proven by the exe's bytes
     matched = {(src, r['symbol']) for src, addr, sym, r in funcs if r.get('match') or r.get('byte_diffs') == 0}
     code_units = [(key, rel) for src, key, syms, rel in code_units
-                  if rel and any((src, n) in matched for n, v, st in syms)]
+                  if rel and any((src, n) in matched or n in init_names for n, v, st in syms)]
     print('[data] %d data sections (%d COMDAT copies folded, %d with differing copies); %d names bound before data '
           '(%d learned names voted two ways)' % (len(units), sum(copies.values()), len(variants), proven_names,
                                                  learned_conflicts), flush=True)
