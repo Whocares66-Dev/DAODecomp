@@ -37,9 +37,6 @@ namespace GraphicsStructures
 extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
 }
 
-// This executable symbol takes its sphere receiver in ECX.
-void TransformPositionInPlace();
-
 __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {
     const float *xyz = (const float *)point;
@@ -324,8 +321,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
         GetBounds(sphere, &aabb);
         Graphics::IRenderableNode *render = reinterpret_cast<Graphics::IRenderableNode *>((char *)this + 0x180);
         float *matrix = render->GetWorldMatrix();
-        typedef void(__thiscall * PositionTransform)(Math::Sphere *, float *);
-        reinterpret_cast<PositionTransform>(&TransformPositionInPlace)(sphere, matrix);
+        sphere->TransformPositionInPlace(matrix);
     }
     return 1;
 }
