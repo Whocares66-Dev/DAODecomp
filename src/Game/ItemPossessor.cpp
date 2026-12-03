@@ -66,7 +66,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
         return;
     if (obj->IsEventEnabled(6) != 1)
         return;
-    if (((Stub *)((char *)item + 0x5d0))->GetByte_0xC())
+    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 6;
@@ -94,7 +94,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
         return;
     if (obj->IsEventEnabled(7) != 1)
         return;
-    if (((Stub *)((char *)item + 0x5d0))->GetByte_0xC())
+    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 7;
