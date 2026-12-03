@@ -55,12 +55,6 @@ RenderContext s_renderContext;
 } // namespace Renderer
 
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
-namespace Renderer
-{
-// The render context the filter quads draw with, built at startup (0x00ACE530).
-static RenderContext s_renderContext;
-} // namespace Renderer
-
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {

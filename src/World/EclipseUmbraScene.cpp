@@ -47,9 +47,9 @@ extern const double DAT_00AE7D48;
 
 float g_cutoffFade = 1.0f;
 
-inline void *Math::CollisionObject::operator=(void *source)
+inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
-    const CollisionObject *src = static_cast<const CollisionObject *>(source);
+    const CollisionObject *src = &source;
     __m128 *m = reinterpret_cast<__m128 *>(matrices);
     const __m128 *sm = reinterpret_cast<const __m128 *>(src->matrices);
     m[0] = sm[0];
@@ -68,17 +68,17 @@ inline void *Math::CollisionObject::operator=(void *source)
     m[13] = sm[13];
     m[14] = sm[14];
     m[15] = sm[15];
-    return this;
+    return *this;
 }
 
-inline void *Math::AABB::operator=(void *source)
+inline Math::AABB &Math::AABB::operator=(const AABB &source)
 {
-    const Math::AABB *s = static_cast<const Math::AABB *>(source);
+    const Math::AABB *s = &source;
     CollisionObject::operator=(source);
     min.v = s->min.v;
     max.v = s->max.v;
     center.v = s->center.v;
-    return this;
+    return *this;
 }
 
 namespace SpeedTree
@@ -783,7 +783,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             return;
         }
         Math::AABB bounds;
-        bounds = &forest->cameraBounds;
+        bounds = forest->cameraBounds;
         model = CreateObbModel(bounds);
         object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
         enabled = true;

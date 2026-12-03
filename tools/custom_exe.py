@@ -160,6 +160,12 @@ def make_plan(jobs, source_ranges=None):
     import final_link as F
     import linklib as L
     import measure_link as M
+    # a unit that failed to compile has no object: its functions would silently be the exe's
+    manifest = json.loads((L.LINK / 'plain' / 'manifest.json').read_text(encoding='utf-8'))
+    failed = sorted(s for s, r in manifest.items() if isinstance(r, dict) and r.get('ok') is False)
+    if failed:
+        raise SystemExit('custom_exe: %d units failed to compile (fix them, then extract again): %s' % (
+            len(failed), ', '.join(failed)))
     LINKDIR.mkdir(parents=True, exist_ok=True)
     if F.PSDK.is_dir():
         L.PRIORITY_LIB_DIRS.append(F.PSDK)
