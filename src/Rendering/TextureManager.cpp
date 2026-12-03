@@ -250,6 +250,33 @@ SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size
     return local;
 }
 
+// NONMATCHING: 43 bytes differ; same instructions, the exe's frame holds an extra 8-byte slot so every stack offset above it shifts
+// FUNCTION: 0x00845A50
+void TexManager::TextureManager::FUN_00845A50()
+{
+    typedef TextureMap::Map::iterator MapIterator;
+    SSP missing = FindCachedTexture(g_defaultMissingTextureName);
+    TextureMap::Iterator entry;
+    for (BeginTextureMap(textures, entry); entry.valid;)
+    {
+        const SSP &texture = textures.Value(entry);
+        TextureMap::Map::const_iterator current = entry.it;
+        bool currentValid = entry.valid;
+        textures.Next(entry);
+        if (texture.target == 0)
+        {
+            if (currentValid)
+                textures.map.erase(static_cast<MapIterator &>(current));
+        }
+        else if (texture == missing)
+        {
+            const ECBase::ECString &key = currentValid ? current->first : textures.name;
+            if (!const_cast<ECBase::ECString &>(key).EqualsNoCase(&g_defaultMissingTextureName) && currentValid)
+                textures.map.erase(static_cast<MapIterator &>(current));
+        }
+    }
+}
+
 // FUNCTION: 0x00845C30
 TexManager::TextureManager::~TextureManager()
 {

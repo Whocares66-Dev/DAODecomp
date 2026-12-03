@@ -53,3 +53,21 @@ void GFxShapeCharacterDef::SetToImage(GFxImageResource *image, bool bilinear)
 {
     shape.SetToImage(image, bilinear);
 }
+
+// FUNCTION: 0x00948CD0
+void GFxShapeCharacterDef::vf11_00948CD0(GRectF *out) const
+{
+    shape.FUN_009482B0(out);
+}
+
+// FUNCTION: 0x00948CE0
+UInt32 GFxShapeCharacterDef::vf13_00948CE0() const
+{
+    return shape.ComputeGeometryHash();
+}
+
+// FUNCTION: 0x0094D0B0
+bool GFxShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    return shape.GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+}
