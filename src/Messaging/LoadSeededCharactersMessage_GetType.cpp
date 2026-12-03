@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x007FBCF0..0x007FBE40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "LoadSeededCharactersMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
+
 unsigned int LoadSeededCharactersMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FBCF0_LoadSeededCharactersMessage_GetType.cpp
