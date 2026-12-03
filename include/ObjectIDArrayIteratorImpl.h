@@ -16,7 +16,7 @@ class ObjectIDArrayIteratorImpl : public SmartData::MemberIteratorImpl
                                       SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned
                                       int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned
                                       int>>>::MoveNext */
-    virtual int IsValid();         // override slot 2, matched, 0x007267D0
+    virtual bool IsValid();        // override slot 2, matched, 0x007267D0
     virtual unsigned int GetKey(); /* override slot 3, not yet matched, named after
                                       SmartData::MapMemberIteratorImpl<ECBase::ECHashMap<unsigned
                                       int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned

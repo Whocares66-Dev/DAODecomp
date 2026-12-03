@@ -397,18 +397,11 @@ float *CameraControllerExplore::GetPivotOffset(float *out)
 }
 
 // FUNCTION: 0x0076F6E0
-int CameraControllerExplore::IsCameraAboveRoofCutoff()
+bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 {
     __declspec(align(16)) Math::Vector4f diff;
     *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&rig->finalPosition, *(__m128 *)&focus);
-    if (diff.z > roofCutoffHeight)
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    return diff.z > roofCutoffHeight;
 }
 
 // FUNCTION: 0x0076F750
@@ -1350,6 +1343,7 @@ float CameraControllerExplore::s_sidewaysFocusFactor;
 
 void CameraControllerExplore::vf18()
 {
+    CameraControllerBase::vf18();
 }
 
 CameraControllerExplore::Point2i CameraControllerExplore::s_noPanDragPoint(-2147483647 - 1, -2147483647 - 1);

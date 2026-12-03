@@ -16,7 +16,7 @@ class ADNoShadowCastNode
 
 // From src/Rendering/0x0046E650_Renderer_ADNoShadowCastAffinity_Matches.cpp
 // FUNCTION: 0x0046E650
-bool Renderer::ADNoShadowCastAffinity::Matches(void *node) const
+bool Renderer::ADNoShadowCastAffinity::Matches(void *node)
 {
     return !((ADNoShadowCastNode *)node)->vslot8();
 }

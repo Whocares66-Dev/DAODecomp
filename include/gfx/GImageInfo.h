@@ -61,7 +61,7 @@ class GImageInfo : public GImageInfoBaseImpl
 
     GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight);
 
-    virtual inline ~GImageInfo();
+    virtual ~GImageInfo();
 
     void SetImage(GImage *pimage);
 

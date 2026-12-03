@@ -135,7 +135,7 @@ static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const EC
 // From
 // src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttributeMap *attributeMap)
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
 {
-    morphName = (*attributeMap)[g_morphNameAttribute];
+    morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
 }

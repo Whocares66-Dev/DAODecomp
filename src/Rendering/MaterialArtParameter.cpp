@@ -266,6 +266,14 @@ int Graphics::MaterialArtMatrix4x4f::GetType()
     return 5;
 }
 
+Graphics::MaterialArtFloat::~MaterialArtFloat()
+{
+}
+
+Graphics::MaterialArtMatrix4x4f::~MaterialArtMatrix4x4f()
+{
+}
+
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
 int Graphics::MaterialArtFloat::GetType()
 {
@@ -280,32 +288,37 @@ int Graphics::MaterialArtTexture::GetType()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetDefault(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetMax(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetMin(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetSamplerName(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetStage(unsigned short)
-{}
+{
+}
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-void * Graphics::MaterialArtFloat::GetValuePointer()
+void *Graphics::MaterialArtFloat::GetValuePointer()
 {
     return &value;
 }
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-void * Graphics::MaterialArtMatrix4x4f::GetValuePointer()
+void *Graphics::MaterialArtMatrix4x4f::GetValuePointer()
 {
     return &matrix;
 }

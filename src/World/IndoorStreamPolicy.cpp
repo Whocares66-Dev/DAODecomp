@@ -53,3 +53,7 @@ void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, Chunk *c, int *ou
             *out = 1;
     }
 }
+
+EC::IndoorStreamPolicy::~IndoorStreamPolicy()
+{
+}

@@ -10,7 +10,7 @@ namespace SmartData
 {
 class NullAttribute;
 extern NullAttribute g_nullAttribute;
-}
+} // namespace SmartData
 
 // From src/Data/0x00631A60_ObjectIDArrayIteratorImpl_GetValue.cpp
 // FUNCTION: 0x00631A60
@@ -34,11 +34,9 @@ void ObjectIDArrayIteratorImpl::MoveNext()
     ++index;
 }
 
-int ObjectIDArrayIteratorImpl::IsValid()
+bool ObjectIDArrayIteratorImpl::IsValid()
 {
-    if (index >= 0 && index < (int)arr->size())
-        return 1;
-    return 0;
+    return index >= 0 && index < (int)arr->size();
 }
 
 unsigned int ObjectIDArrayIteratorImpl::GetKey()

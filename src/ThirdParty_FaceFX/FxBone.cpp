@@ -52,6 +52,8 @@ FxClass *CreateFxBoneClass()
                        sizeof(FxBone), FUN_00A149D0);
 }
 
+// FUNCTION: 0x00A14AE0 OC3Ent::Face::FxBone::`scalar deleting destructor'
+
 // FUNCTION: 0x00A14B10
 FxClass *FxBone::vf00()
 {

@@ -184,4 +184,9 @@ MyHitOut *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShap
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 void Physics::PhysicsControllerCapsule::vf08()
-{}
+{
+}
+
+Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
+{
+}

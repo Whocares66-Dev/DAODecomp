@@ -8,8 +8,11 @@ struct lgLcdBitmap160x43x1;
 class CLCDGfx
 {
   public:
-    CLCDGfx();          // 0x0089B680
-    virtual ~CLCDGfx(); // slot 0, 0x0089B960
+    CLCDGfx(); // 0x0089B680
+    virtual ~CLCDGfx()
+    {
+        Shutdown();
+    } // slot 0, 0x0089B960
     void Shutdown();
     HRESULT Initialize(int width, int height);
     int bitmapWidth;                // +0x4

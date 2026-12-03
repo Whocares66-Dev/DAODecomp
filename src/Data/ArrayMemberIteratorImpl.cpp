@@ -3,15 +3,9 @@
 
 // From src/Data/0x005DFF20_SmartData_ArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x005DFF20
-template <> int SmartData::ArrayMemberIteratorImpl<SmartData::StringArray>::IsValid()
+template <> bool SmartData::ArrayMemberIteratorImpl<SmartData::StringArray>::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)container->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)container->size();
 }
 
 // From src/Data/0x005E0040_SmartData_ArrayMemberIteratorImpl_GetValue.cpp
@@ -51,28 +45,16 @@ template <> void *SmartData::ArrayMemberIteratorImpl<Arr>::GetValue()
 
 // From src/Data/0x006B01A0_SmartData_ArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x006B01A0
-template <> int SmartData::ArrayMemberIteratorImpl<SmartData::IntArray>::IsValid()
+template <> bool SmartData::ArrayMemberIteratorImpl<SmartData::IntArray>::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)container->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)container->size();
 }
 
 // From src/Data/0x006F0D80_SmartData_ArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x006F0D80
-template <> int SmartData::ArrayMemberIteratorImpl<SmartData::TlkArray>::IsValid()
+template <> bool SmartData::ArrayMemberIteratorImpl<SmartData::TlkArray>::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)container->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)container->size();
 }
 
 // From src/Data/0x006F0E70_SmartData_ArrayMemberIteratorImpl_GetValue.cpp
@@ -98,11 +80,9 @@ template <> void *SmartData::ArrayMemberIteratorImpl<SmartData::FloatArray>::Get
 
 namespace SmartData
 {
-template <class T> int ArrayMemberIteratorImpl<T>::IsValid()
+template <class T> bool ArrayMemberIteratorImpl<T>::IsValid()
 {
-    if (index >= 0 && index < (int)container->size())
-        return 1;
-    return 0;
+    return index >= 0 && index < (int)container->size();
 }
 template class ArrayMemberIteratorImpl<StringArray>;
 template class ArrayMemberIteratorImpl<IntArray>;

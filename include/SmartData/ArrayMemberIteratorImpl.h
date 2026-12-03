@@ -35,7 +35,7 @@ template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
     {
         ++index;
     }
-    virtual int IsValid();
+    virtual bool IsValid();
     virtual unsigned int GetKey()
     {
         return index;

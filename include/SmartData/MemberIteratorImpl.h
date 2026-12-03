@@ -13,7 +13,7 @@ class MemberIteratorImpl
     {
     }
     virtual void MoveNext() = 0;
-    virtual int IsValid() = 0;
+    virtual bool IsValid() = 0;
     virtual unsigned int GetKey() = 0;
     virtual void *GetValue() = 0;
 };

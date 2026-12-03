@@ -269,27 +269,28 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(void *parserFactory, void *
 // From
 // src/Rendering/0x0055D520_GraphicsStructures_FontBuilderXML2_StartElement.cpp
 // FUNCTION: 0x0055D520
-void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
+void GraphicsStructures::FontBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
 {
-    if (_wcsicmp(name, L"Meta") == 0)
+    const wchar_t *wname = reinterpret_cast<const wchar_t *>(name);
+    if (_wcsicmp(wname, L"Meta") == 0)
     {
         insideMeta = true;
     }
     else
     {
-        ECBase::ECString tmp(name);
+        ECBase::ECString tmp(wname);
         items.push_back(tmp);
-        _wcsicmp(name, L"Font");
-        ReadAttributes(attrs);
+        _wcsicmp(wname, L"Font");
+        ReadAttributes((const wchar_t **)attrs);
     }
 }
 
 // From
 // src/Rendering/0x0055D5E0_GraphicsStructures_FontBuilderXML2_EndElement.cpp
 // FUNCTION: 0x0055D5E0
-void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
+void GraphicsStructures::FontBuilderXML2::EndElement(unsigned short *name)
 {
-    if (_wcsicmp(name, L"Meta") == 0)
+    if (_wcsicmp(reinterpret_cast<const wchar_t *>(name), L"Meta") == 0)
     {
         insideMeta = false;
         return;

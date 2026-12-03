@@ -43,10 +43,6 @@ KDCreatureBranch::KDCreatureBranch() throw()
     roomMask[3] = 0;
 }
 
-KDCreatureBranch::~KDCreatureBranch()
-{
-}
-
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
 NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)

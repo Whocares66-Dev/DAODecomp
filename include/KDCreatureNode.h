@@ -5,8 +5,12 @@
 class KDCreatureNode : public IKDNode
 {
   public:
-    virtual inline ~KDCreatureNode(); // slot 0, 0x0067B830
-    virtual int vf04();        /* override slot 1, not yet matched */
+    virtual ~KDCreatureNode()
+    {
+        nextByX = 0;
+        nextByY = 0;
+    } // slot 0, 0x0067B830
+    virtual int vf04(); /* override slot 1, not yet matched */
     static void LinkSorted(void *nodes, unsigned int count, int axis);
     void SetCreature(void *creature, int unused);
     void GetEntry(unsigned int *out);

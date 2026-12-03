@@ -22,15 +22,17 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     virtual unsigned char SetFloatParameter(void *name,
                                             float value) = 0;        // slot 21
     virtual bool SetTextureParameter(void *name, void *texture) = 0; // slot 22
-    virtual inline ~IObjectNodeTerrain();                                   // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
+    virtual ~IObjectNodeTerrain()
+    {
+    } // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
                             void *vertexDeclaration, int indexSize,
-                            int unread) = 0;                                                               // slot 35
-    virtual void *LockVertexBuffer(unsigned int flags) = 0;                                                // slot 36
-    virtual void *LockIndexBuffer(unsigned int flags) = 0;                                                 // slot 37
-    virtual void UnlockVertexBuffer() = 0;                                                                 // slot 38
-    virtual void UnlockIndexBuffer() = 0;                                                                  // slot 39
-    virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA, void *nameA2) = 0;    // slot 40
+                            int unread) = 0;                                                                  // slot 35
+    virtual void *LockVertexBuffer(unsigned int flags) = 0;                                                   // slot 36
+    virtual void *LockIndexBuffer(unsigned int flags) = 0;                                                    // slot 37
+    virtual void UnlockVertexBuffer() = 0;                                                                    // slot 38
+    virtual void UnlockIndexBuffer() = 0;                                                                     // slot 39
+    virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA, void *nameA2) = 0;       // slot 40
     virtual void SetMaskTexture(void *name, Multithreading::SynchSafePointer<Graphics::Texture> texture) = 0; // slot 41
     virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
                                   void **bitsA2) = 0; // slot 42

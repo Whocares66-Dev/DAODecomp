@@ -7,10 +7,33 @@
 #include "Gff4/StructReader.h"
 
 template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
-template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](unsigned int);
+template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
+    unsigned int);
 template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
 
-inline MapLocationConnection::~MapLocationConnection()
+// FUNCTION: 0x007F6860
+MapLocationConnection::MapLocationConnection()
+{
+}
+
+// FUNCTION: 0x007F6870
+MapLocationConnection::MapLocationConnection(unsigned int otherPin, unsigned int route, unsigned int cost)
+{
+    otherPinIndex = otherPin;
+    trailIndex = route;
+    this->cost = cost;
+}
+
+// FUNCTION: 0x007F6890
+MapLocationConnection::MapLocationConnection(const MapLocationConnection &other)
+{
+    otherPinIndex = other.otherPinIndex;
+    trailIndex = other.trailIndex;
+    cost = other.cost;
+}
+
+// FUNCTION: 0x007F68C0
+MapLocationConnection::~MapLocationConnection()
 {
 }
 

@@ -20,8 +20,12 @@ struct NodeMask8
 class KDCreatureBranch : public IKDNode
 {
   public:
-    virtual inline ~KDCreatureBranch(); // slot 0, 0x0067E3F0
-    virtual int vf04();          /* override slot 1, not yet matched */
+    virtual ~KDCreatureBranch()
+    {
+        left = 0;
+        right = 0;
+    } // slot 0, 0x0067E3F0
+    virtual int vf04(); /* override slot 1, not yet matched */
     void GetSplit(int *outAxis, float *outSplit) const;
     KDCreatureBranch() throw();
     NodeMask8 *GetNodeMasks(NodeMask8 *out, void *node);

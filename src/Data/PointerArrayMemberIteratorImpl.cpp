@@ -363,16 +363,9 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 
 // From src/Data/0x007267D0_SmartData_PointerArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x007267D0
-template <> int SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid()
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        ECBase::ECDynArray<PRCInstalledContent *> *a = view;
-        int count = (int)a->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
 
 // From
@@ -399,14 +392,9 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<G
 
 // From src/Data/0x007293F0_SmartData_PointerArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x007293F0
-template <> int SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::IsValid()
+template <> bool SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < view->GetEntryCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < view->GetEntryCount();
 }
 
 // From
@@ -479,14 +467,9 @@ void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Appearan
 
 // From src/Data/0x0073F8F0_SmartData_PointerArrayMemberIteratorImpl_IsValid.cpp
 // FUNCTION: 0x0073F8F0
-template <> int SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
+template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < location->ItemLocation::GetItemCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < location->ItemLocation::GetItemCount();
 }
 
 // From
@@ -547,474 +530,202 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<M
 
 namespace SmartData
 {
-template <> int PointerArrayMemberIteratorImpl<Backpack>::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < location->GetItemCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < location->ItemLocation::GetItemCount();
 }
 template <> void *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
 template <>
-int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::IsValid()
+bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIScreenshotInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
 {
-    if (index >= 0)
-    {
-        int count = (int)view->size();
-        if (index < count)
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < (int)view->size();
 }
-template <> int PointerArrayMemberIteratorImpl<Inventory>::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < location->GetItemCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < location->ItemLocation::GetItemCount();
 }
 template <> void *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
-template <> int PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < location->GetItemCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < location->ItemLocation::GetItemCount();
 }
 template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
-template <> int PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
+template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
 {
-    if (index >= 0)
-    {
-        if (index < location->GetItemCount())
-            return 1;
-    }
-    return 0;
+    return index >= 0 && index < location->ItemLocation::GetItemCount();
 }
 template <> void *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
 {

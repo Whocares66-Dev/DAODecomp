@@ -23,9 +23,7 @@ class NxController;
 class PhysicsControllerBox : public Physics::IPhysicsControllerBox
 {
   public:
-    virtual ~PhysicsControllerBox()
-    {
-    } // slot 0, 0x008386E0
+    virtual ~PhysicsControllerBox(); // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int *size,
                                     int *extra); // override slot 1, matched, 0x00837CC0
     virtual int GetType();                       // slot 2, 0x0079B310 (box type 1)

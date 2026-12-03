@@ -105,3 +105,7 @@ int Physics::PhysicsControllerBox::GetType()
 {
     return 1;
 }
+
+Physics::PhysicsControllerBox::~PhysicsControllerBox()
+{
+}

@@ -904,8 +904,9 @@ bool GraphicsStructures::ObjectNodeBlueprint::IsWeapontrail()
     return false;
 }
 
-void GraphicsStructures::ObjectNodeBlueprint::vf20()
+bool GraphicsStructures::ObjectNodeBlueprint::vf20()
 {
+    return false;
 }
 
 GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBlueprint::vf68()

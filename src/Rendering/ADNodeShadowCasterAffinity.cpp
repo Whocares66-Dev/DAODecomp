@@ -77,7 +77,7 @@ Renderer::ADNodeShadowCasterAffinity::ADNodeShadowCasterAffinity(int partition)
 
 // From src/Rendering/0x0046E6F0_Renderer_ADNodeShadowCasterAffinity_Matches.cpp
 // FUNCTION: 0x0046E6F0
-bool Renderer::ADNodeShadowCasterAffinity::Matches(void *node) const
+bool Renderer::ADNodeShadowCasterAffinity::Matches(void *node)
 {
     if (unk4 & ((ADNodeShadowCasterNode *)node)->unk4)
         return true;
@@ -97,7 +97,7 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 // From
 // src/Rendering/0x0046E750_Renderer_ADNodeInvisibleShadowCasterAffinity_Matches.cpp
 // FUNCTION: 0x0046E750
-bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node) const
+bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node)
 {
     if (unk4 & ((ADNodeInvisibleShadowCasterNode *)node)->unk4)
     {
@@ -126,4 +126,5 @@ bool Renderer::ADNodeInvisibleShadowCasterAffinity::vf08()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Renderer::ADNodeInvisibleShadowCasterAffinity::Merge(void *)
-{}
+{
+}

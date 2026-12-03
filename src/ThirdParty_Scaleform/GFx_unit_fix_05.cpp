@@ -234,16 +234,7 @@ class GFxSprite
 };
 void __fastcall FUN_00964E90(GFxSprite *self);
 
-// FUNCTION: 0x0096B8B0
-void GFxSprite::OnEventUnload()
-{
-    int iVar1 = FUN_00966C20();
-    if (-1 < iVar1)
-        p9c->sub.FUN_0096B5A0(iVar1);
-    FUN_00964E90(this);
-    values.FUN_009DB3F0();
-    ((GFxASCharacter *)this)->OnEventUnload();
-}
+// 0x0096B8B0 (GFxSprite::OnEventUnload) consolidated into src/ThirdParty_Scaleform/GFxSprite.cpp.
 
 // From src/ThirdParty_Scaleform/0x0096BB70_FUN_0096BB70.cpp
 struct Object;

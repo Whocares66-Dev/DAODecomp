@@ -80,7 +80,7 @@ void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short ti
 // From
 // src/Animation/0x00818640_Animation_ModelAnimationNode_GetMemoryFootprint.cpp
 // FUNCTION: 0x00818640
-void Animation::ModelAnimationNode::GetMemoryFootprint(unsigned int *bytes, unsigned int *other)
+void Animation::ModelAnimationNode::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes = 0;
     *other = 0;

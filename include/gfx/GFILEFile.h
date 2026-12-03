@@ -27,6 +27,10 @@ class GFILEFile : public GFile
     GFILEFile(const char *path, int flags, int mode);
     virtual ~GFILEFile()
     {
+        if (Opened)
+            Close();
+        if (Name)
+            GFREE(Name);
     }
 
     virtual const char *GetFilePath();                           // 1: returns Name (0x41F050)

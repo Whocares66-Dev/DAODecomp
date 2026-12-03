@@ -533,16 +533,28 @@ class MemberFunctionMessageHandler : public MessageHandler
     {
     }
     virtual bool Handle(void *receiver, void *message);
+
+  private:
+    static __forceinline bool Dispatch(MessageHandler *self, GUI::ScaleformManager *, void *receiver, void *message)
+    {
+        return self->scaleformHandlerFn(receiver, message);
+    }
+    template <class OtherReceiver>
+    static __forceinline bool Dispatch(MessageHandler *self, OtherReceiver *, void *receiver, void *message)
+    {
+        OtherReceiver *object = static_cast<OtherReceiver *>(static_cast<MessageReceiver *>(receiver));
+        return (((Target *)((char *)object + self->adjust))->*self->handlerFn)(message);
+    }
 };
 
 // The registry passes the receiver as its MessageReceiver: the handler converts it to the receiver class and calls
 // the member stored at registration. One body per offset of that base (the linker folds the rest): offset 0 is
-// MessageHandler::Handle's 0x0060C480, offset 8 0x004785A0.
+// MessageHandler::Handle's 0x0060C480, offset 8 0x004785A0; ScaleformManager uses the single-word member pointer
+// stored in scaleformHandlerFn (0x00511350).
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
 bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *receiver, void *message)
 {
-    Receiver *object = static_cast<Receiver *>(static_cast<MessageReceiver *>(receiver));
-    return (((Target *)((char *)object + adjust))->*handlerFn)(message);
+    return Dispatch(this, static_cast<Receiver *>(0), receiver, message);
 }
 } // namespace Private
 } // namespace Messages

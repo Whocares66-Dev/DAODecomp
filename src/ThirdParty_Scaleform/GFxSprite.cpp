@@ -504,8 +504,12 @@ bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GAS
     return false;
 }
 
+// FUNCTION: 0x0096B8B0
 void GFxSprite::OnEventUnload()
 {
+    SPInt idx = GetHitAreaIndex();
+    if (idx > -1)
+        pRoot->SpritesWithHitArea.remove(idx);
     SetDirtyFlag();
 
     DisplayList.Clear();

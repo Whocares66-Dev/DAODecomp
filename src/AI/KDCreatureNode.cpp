@@ -67,10 +67,6 @@ KDCreatureNode::KDCreatureNode() throw()
     nextByY = 0;
 }
 
-KDCreatureNode::~KDCreatureNode()
-{
-}
-
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 int KDCreatureNode::vf04()
 {

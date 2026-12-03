@@ -48,7 +48,7 @@ template <class T> class MapMemberIteratorImpl : public MemberIteratorImpl
     {
     }
     virtual void MoveNext();
-    virtual int IsValid()
+    virtual bool IsValid()
     {
         return valid;
     }

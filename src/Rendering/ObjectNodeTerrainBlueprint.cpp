@@ -61,10 +61,7 @@ void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *siz
     *extraSize = *extraSize + (int)extra;
 }
 
-// The inline body this unit expands (0x005B1FD0 is annotated in ObjectNodeTerrainBlueprint_GetNodeSize.cpp).
-inline GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain()
-{
-}
+// FUNCTION: 0x005B1FD0 GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain
 
 // FUNCTION: 0x005B2300
 GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()

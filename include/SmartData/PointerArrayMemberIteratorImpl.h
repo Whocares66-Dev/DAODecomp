@@ -72,7 +72,7 @@ template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorI
     {
         ++index;
     }
-    virtual int IsValid();
+    virtual bool IsValid();
     virtual unsigned int GetKey()
     {
         return index;

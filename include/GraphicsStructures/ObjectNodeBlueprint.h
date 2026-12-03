@@ -52,7 +52,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     virtual void ApplyMorph(void *morphHandle, const void *weights,
                             char apply); // new: slot 7 (+0x1C) of the table for
                                          // Graphics::IMemoryFootprint at 0x00572290;
-    virtual void vf20();                 // new: slot 8 (+0x20) of the table for Graphics::IMemoryFootprint at
+    virtual bool vf20();                 // new: slot 8 (+0x20) of the table for Graphics::IMemoryFootprint at
                                          // 0x005C5E80; no name known (folded return false);
     // The mesh override retains this signature. Callers supply a vector of
     // ECStrings.
@@ -65,37 +65,39 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                                  // at 0x0057CF00;
     virtual void CollectResourceFootprint(void *collector); // new: slot 11 (+0x2C) of the table for
                                                             // Graphics::IMemoryFootprint at 0x00571520;
-    virtual bool IsMesh();         // new: slot 12 (+0x30) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeMeshBlueprint's table (folded return true);
-    virtual bool IsBone();         // new: slot 13 (+0x34) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeBoneBlueprint's table (folded return true);
-    virtual bool IsPointLight();   // new: slot 14 (+0x38) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodePointLightBlueprint's table (folded return true);
+    virtual bool IsMesh();       // new: slot 12 (+0x30) of the table for Graphics::IMemoryFootprint at
+                                 // 0x005C5E80; true only in ObjectNodeMeshBlueprint's table (folded return true);
+    virtual bool IsBone();       // new: slot 13 (+0x34) of the table for Graphics::IMemoryFootprint at
+                                 // 0x005C5E80; true only in ObjectNodeBoneBlueprint's table (folded return true);
+    virtual bool IsPointLight(); // new: slot 14 (+0x38) of the table for Graphics::IMemoryFootprint at
+                                 // 0x005C5E80; true only in ObjectNodePointLightBlueprint's table (folded return true);
     virtual bool IsAmbientLight(); // new: slot 15 (+0x3C) of the table for Graphics::IMemoryFootprint at
                                    // 0x005C5E80; true only in ObjectNodeAmbientLightBlueprint's table
                                    // (folded return true);
     virtual bool IsLightProbe();   // new: slot 16 (+0x40) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeLightProbeBlueprint's table (folded return true);
-    virtual bool IsEmitter();      // new: slot 17 (+0x44) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeEmitterBlueprint's table (folded return true);
-    virtual bool IsTerrain();      // new: slot 18 (+0x48) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeTerrainBlueprint's table (folded return true);
-    virtual bool IsCloth();        // new: slot 19 (+0x4C) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeClothBlueprint's table (folded return true);
-    virtual bool IsCrust();        // new: slot 20 (+0x50) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeCrustBlueprint's table (folded return true);
-    virtual bool IsUsePoint();     // new: slot 21 (+0x54) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeUsePointBlueprint's table (folded return true);
-    virtual bool IsSnaptoPoint();  // new: slot 22 (+0x58) of the table for Graphics::IMemoryFootprint at
-                                  // 0x005C5E80; true only in ObjectNodeSnaptoPointBlueprint's table (folded return true);
+                                 // 0x005C5E80; true only in ObjectNodeLightProbeBlueprint's table (folded return true);
+    virtual bool IsEmitter();     // new: slot 17 (+0x44) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeEmitterBlueprint's table (folded return true);
+    virtual bool IsTerrain();     // new: slot 18 (+0x48) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeTerrainBlueprint's table (folded return true);
+    virtual bool IsCloth();       // new: slot 19 (+0x4C) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeClothBlueprint's table (folded return true);
+    virtual bool IsCrust();       // new: slot 20 (+0x50) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeCrustBlueprint's table (folded return true);
+    virtual bool IsUsePoint();    // new: slot 21 (+0x54) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeUsePointBlueprint's table (folded return true);
+    virtual bool IsSnaptoPoint(); // new: slot 22 (+0x58) of the table for Graphics::IMemoryFootprint at
+                                  // 0x005C5E80; true only in ObjectNodeSnaptoPointBlueprint's table (folded return
+                                  // true);
     virtual bool IsEmitterTarget(); // new: slot 23 (+0x5C) of the table for Graphics::IMemoryFootprint at
                                     // 0x005C5E80; true only in ObjectNodeEmitterTargetBlueprint's table
                                     // (folded return true);
     virtual bool IsWeapontrail();   // new: slot 24 (+0x60) of the table for Graphics::IMemoryFootprint at
-                                  // 0x005C5E80; true only in ObjectNodeWeapontrailBlueprint's table (folded return true);
-    virtual bool IsEmitterGroup(); // new: slot 25 (+0x64) of the table for Graphics::IMemoryFootprint at
-                                   // 0x005C5E80; true only in ObjectNodeEmitterGroupBlueprint's table
-                                   // (folded return true);
+                                    // 0x005C5E80; true only in ObjectNodeWeapontrailBlueprint's table (folded return
+                                    // true);
+    virtual bool IsEmitterGroup();  // new: slot 25 (+0x64) of the table for Graphics::IMemoryFootprint at
+                                    // 0x005C5E80; true only in ObjectNodeEmitterGroupBlueprint's table
+                                    // (folded return true);
     // Slot 26 returns null on the base and this on mesh nodes. ApplyMorph (0x0057DD72)
     // uses the returned pointer to read the mesh blueprint's material name and bounding shape.
     virtual ObjectNodeMeshBlueprint *vf68();
@@ -105,56 +107,56 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     virtual ObjectNodeBlueprint *GetBoneBlueprint(); // new: slot 28 (+0x70) of the table for Graphics::IMemoryFootprint
                                                      // at 0x004137B0; ObjectNodeBoneBlueprint's table returns this
                                                      // (folded return this);
-    virtual ObjectNodeBlueprint *GetPointLightBlueprint(); // new: slot 29 (+0x74) of the table for
-                                                           // Graphics::IMemoryFootprint at 0x004137B0;
-                                                           // ObjectNodePointLightBlueprint's table returns this
-                                                           // (folded return this);
-    virtual ObjectNodeBlueprint *GetAmbientLightBlueprint(); // new: slot 30 (+0x78) of the table for
-                                                             // Graphics::IMemoryFootprint at 0x004137B0;
-                                                             // ObjectNodeAmbientLightBlueprint's table returns this
-                                                             // (folded return this);
-    virtual ObjectNodeBlueprint *GetLightProbeBlueprint(); // new: slot 31 (+0x7C) of the table for
-                                                           // Graphics::IMemoryFootprint at 0x004137B0;
-                                                           // ObjectNodeLightProbeBlueprint's table returns this
-                                                           // (folded return this);
-    virtual ObjectNodeBlueprint *GetEmitterBlueprint(); // new: slot 32 (+0x80) of the table for
-                                                        // Graphics::IMemoryFootprint at 0x004137B0;
-                                                        // ObjectNodeEmitterBlueprint's table returns this
-                                                        // (folded return this);
-    virtual ObjectNodeBlueprint *GetTerrainBlueprint(); // new: slot 33 (+0x84) of the table for
-                                                        // Graphics::IMemoryFootprint at 0x004137B0;
-                                                        // ObjectNodeTerrainBlueprint's table returns this
-                                                        // (folded return this);
-    virtual ObjectNodeClothBlueprint *GetClothBlueprint(); // new: slot 34 (+0x88) of the table for
-                                                           // Graphics::IMemoryFootprint at 0x004137B0; no name
-                                                           // known (folded return zero);
-    virtual ObjectNodeBlueprint *GetCrustBlueprint();      // new: slot 35 (+0x8C) of the table for
-                                                      // Graphics::IMemoryFootprint at 0x004137B0;
-                                                      // ObjectNodeCrustBlueprint's table returns this
-                                                      // (folded return this);
-    virtual ObjectNodeBlueprint *GetUsePointBlueprint(); // new: slot 36 (+0x90) of the table for
-                                                         // Graphics::IMemoryFootprint at 0x004137B0;
-                                                         // ObjectNodeUsePointBlueprint's table returns this
-                                                         // (folded return this);
-    virtual ObjectNodeBlueprint *GetSnaptoPointBlueprint(); // new: slot 37 (+0x94) of the table for
-                                                            // Graphics::IMemoryFootprint at 0x004137B0;
-                                                            // ObjectNodeSnaptoPointBlueprint's table returns this
-                                                            // (folded return this);
+    virtual ObjectNodeBlueprint *GetPointLightBlueprint();    // new: slot 29 (+0x74) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodePointLightBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetAmbientLightBlueprint();  // new: slot 30 (+0x78) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeAmbientLightBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetLightProbeBlueprint();    // new: slot 31 (+0x7C) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeLightProbeBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetEmitterBlueprint();       // new: slot 32 (+0x80) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeEmitterBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetTerrainBlueprint();       // new: slot 33 (+0x84) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeTerrainBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeClothBlueprint *GetClothBlueprint();    // new: slot 34 (+0x88) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0; no name
+                                                              // known (folded return zero);
+    virtual ObjectNodeBlueprint *GetCrustBlueprint();         // new: slot 35 (+0x8C) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeCrustBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetUsePointBlueprint();      // new: slot 36 (+0x90) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeUsePointBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetSnaptoPointBlueprint();   // new: slot 37 (+0x94) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeSnaptoPointBlueprint's table returns this
+                                                              // (folded return this);
     virtual ObjectNodeBlueprint *GetEmitterTargetBlueprint(); // new: slot 38 (+0x98) of the table for
                                                               // Graphics::IMemoryFootprint at 0x004137B0;
                                                               // ObjectNodeEmitterTargetBlueprint's table returns this
                                                               // (folded return this);
-    virtual ObjectNodeBlueprint *GetWeapontrailBlueprint(); // new: slot 39 (+0x9C) of the table for
-                                                            // Graphics::IMemoryFootprint at 0x004137B0;
-                                                            // ObjectNodeWeapontrailBlueprint's table returns this
-                                                            // (folded return this);
-    virtual ObjectNodeBlueprint *GetEmitterGroupBlueprint(); // new: slot 40 (+0xA0) of the table for
-                                                             // Graphics::IMemoryFootprint at 0x004137B0;
-                                                             // ObjectNodeEmitterGroupBlueprint's table returns this
-                                                             // (folded return this);
-    virtual ~ObjectNodeBlueprint();                  // 0x00571CA0
-    virtual void GetMemoryFootprint(int *a, int *b); // 0x00571990
-    Math::VectorUA4f rotation;                       // +0x4, the rest rotation (ObjectNode copies it)
+    virtual ObjectNodeBlueprint *GetWeapontrailBlueprint();   // new: slot 39 (+0x9C) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeWeapontrailBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ObjectNodeBlueprint *GetEmitterGroupBlueprint();  // new: slot 40 (+0xA0) of the table for
+                                                              // Graphics::IMemoryFootprint at 0x004137B0;
+                                                              // ObjectNodeEmitterGroupBlueprint's table returns this
+                                                              // (folded return this);
+    virtual ~ObjectNodeBlueprint();                           // 0x00571CA0
+    virtual void GetMemoryFootprint(int *a, int *b);          // 0x00571990
+    Math::VectorUA4f rotation;                                // +0x4, the rest rotation (ObjectNode copies it)
     char pad14[0x20 - 0x14];
     Math::Vector4f translation; // +0x20, the rest translation
                                 // (ComputeBindMatrices 0x005718C3)

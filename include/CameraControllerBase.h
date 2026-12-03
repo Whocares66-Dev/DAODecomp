@@ -31,7 +31,7 @@ class CameraControllerBase
     virtual ECBase::ECString GetModeName() = 0;          // new slot 11, 0x008E17D6
     virtual Vector3f GetFocus() const = 0;               // new slot 12, 0x008E17D6
     virtual float *GetPivotOffset(float *out);           // new slot 13, 0x007EDC40
-    virtual int IsCameraAboveRoofCutoff();               // new slot 14, 0x005C5E80
+    virtual bool IsCameraAboveRoofCutoff();              // new slot 14, 0x005C5E80
     virtual bool vf3C();                                 // new slot 15, 0x005C5E80 (slot name unproven; exe
                                                          // target is the shared ReturnFalse)
     virtual bool vf40();                                 // new slot 16, Stub::ReturnTrue 0x004137C0

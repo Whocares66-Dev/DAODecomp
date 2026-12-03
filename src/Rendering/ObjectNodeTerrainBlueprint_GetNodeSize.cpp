@@ -86,11 +86,6 @@ void GraphicsStructures::ObjectNodeTerrain::GetMemoryFootprint(int *size, int *s
     *h = *h + b;
 }
 
-// FUNCTION: 0x005B1FD0
-inline GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain()
-{
-}
-
 // FUNCTION: 0x005B2010
 void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
 {

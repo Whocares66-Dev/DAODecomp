@@ -10,16 +10,8 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
     virtual ~FontBuilderXML2();
-    virtual void StartElement(unsigned short *name, unsigned short **attrs)
-    {
-        StartElement(reinterpret_cast<const wchar_t *>(name), (const wchar_t **)attrs);
-    }
-    void StartElement(const wchar_t *name, const wchar_t **attrs);
-    virtual void EndElement(unsigned short *name)
-    {
-        EndElement(reinterpret_cast<const wchar_t *>(name));
-    }
-    void EndElement(const wchar_t *name);
+    virtual void StartElement(unsigned short *name, unsigned short **attrs);
+    virtual void EndElement(unsigned short *name);
     virtual void CharacterData(const wchar_t *text, int count);
     virtual void ReadAttributes(const wchar_t **attrs);
     virtual void *TakeResult();

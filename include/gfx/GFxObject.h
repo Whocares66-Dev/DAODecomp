@@ -427,7 +427,7 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     virtual GASValue GetValue() const; // 0x0099AE00
 
     virtual bool InstanceOf(GASEnvironment *penv, const GASObject *prototype,
-                            bool inclInterfaces = true) const;                        // 0x0099B640
+                            bool inclInterfaces = true) const;                       // 0x0099B640
     virtual bool DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const // 0x00920690
     {
         return this == rototypeArg;
@@ -600,9 +600,9 @@ class GASObjectCtorFunction : public GASCFunctionObject
   public:
     GASObjectCtorFunction(GASStringContext *psc); // 0x0099D600
 
-    virtual GASObject *CreateNewObject(GASEnvironment *) const
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const
     {
-        return 0;
+        return new GASObject(penv);
     }
 };
 

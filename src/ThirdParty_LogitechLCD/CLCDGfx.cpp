@@ -2,11 +2,16 @@
 #include "lgLcdBitmap160x43x1.h"
 
 // From src/ThirdParty_LogitechLCD/0x0089B7F0_FUN_0089B7F0.cpp
-// FUNCTION: 0x0089B7F0
-CLCDGfx::~CLCDGfx()
+// FUNCTION: 0x0089B7F0 CLCDGfx::~CLCDGfx
+#pragma inline_depth(0)
+namespace
 {
-    Shutdown();
+void EmitCLCDGfxDtor(CLCDGfx *p)
+{
+    p->CLCDGfx::~CLCDGfx();
 }
+} // namespace
+#pragma inline_depth()
 
 // From src/ThirdParty_LogitechLCD/0x0089B800_CLCDGfx_Initialize.cpp
 // FUNCTION: 0x0089B800

@@ -617,9 +617,9 @@ void CameraControllerBase::SetObjectFollowed(unsigned int objectId, bool follow)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-int CameraControllerBase::IsCameraAboveRoofCutoff()
+bool CameraControllerBase::IsCameraAboveRoofCutoff()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
@@ -654,12 +654,15 @@ bool CameraControllerBase::vf44()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CameraControllerBase::SendCameraTelemetry()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CameraControllerBase::SnapToTarget()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CameraControllerBase::vf18()
-{}
+{
+}
