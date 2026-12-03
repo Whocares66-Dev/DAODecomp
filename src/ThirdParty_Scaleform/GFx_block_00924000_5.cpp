@@ -6,11 +6,6 @@
 #include "GRefCountBaseImpl.h"
 #include "GFxLog.h"
 
-inline void *operator new(size_t n)
-{
-    return GMemory::Alloc(n);
-}
-
 class GStream
 {
   public:

@@ -80,15 +80,15 @@ struct Record
     };
 };
 
-inline void *operator new(unsigned int size)
-{
-    return GMemory::Alloc(size);
-}
 struct ListNode
 {
     ListNode *next;
     ListNode *prev;
     int value;
+    static void *operator new(unsigned int size)
+    {
+        return GMemory::Alloc(size);
+    }
     ListNode(int v) : value(v)
     {
     }

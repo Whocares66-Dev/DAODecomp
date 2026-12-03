@@ -641,6 +641,8 @@ class Coverage:
         for u in sorted({u for (u, v), r in results.items() if r['status'] == 'differs'}):
             if u in paired or u in self._copy_done or self.origin.get(u) != 'src':
                 continue
+            if kind_of(self.names[u], 'src') == 'initializer / atexit':
+                continue
             self._copy_done.add(u)
             seen = set()
             for n in self.names[u]:

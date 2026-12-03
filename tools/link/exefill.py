@@ -776,6 +776,7 @@ class Plan:
         # 2. compiler-produced functions code_coverage pairs as identical; an EH funclet or handler stub only with its
         # function (it lives in that function's section, and only that function's EH table refers to it)
         self._build_call_tables(pair_rows)
+        self._build_data_targets()
         coff_cache = {}
         source_names = {sym for src, addr, sym, r in ctx['funcs'] if label(addr) in defined and
                         (self.compare.get('0x%08X' % addr) or {}).get('status') in ('identical', 'equivalent')}
@@ -849,10 +850,15 @@ class Plan:
                     if is_funclet and not inline_parent_ok(a, anc):
                         self.stats['code pairs: EH funclets of a function the exe supplies'] += 1
                         continue
-                    cands.append((r, anc, place))
+                    dgood, dbad, dunk = self._dir32_writable_check(
+                        a, a + r['size'], place[:3] if place else self._anchor_place(anc), coff_cache)
+                    if dbad or (not place and r['kind'] == 'initializer / atexit' and dunk):
+                        self.stats['code pairs refused: writable DIR32 data target differs or unproven'] += 1
+                        continue
+                    cands.append((r, anc, place, dgood))
                 if len(cands) > 1:
-                    cands.sort(key=lambda item: self._candidate_score(a, item[0], item[1], coff_cache))
-                for r, anc, place in cands:
+                    cands.sort(key=lambda item: self._candidate_score(a, item[0], item[1], coff_cache, item[3]))
+                for r, anc, place, _dgood in cands:
                     if self.claim(a, a + r['size'], dict(what='%s %s' % (r['kind'], r['names'][0]), kind='code', anchor=anc,
                                                          exact=True, key=('pair', r['names'][0]))):
                         source_names.update(r['names'])
@@ -1120,13 +1126,96 @@ class Plan:
             return 'differing'
         return 'unknown'
 
-    def _candidate_score(self, lo, r, anc, coff_cache):
+    def _build_data_targets(self):
+        """Known exe addresses of data symbols from data_compare (items.json), per-unit learned bindings, and
+        inferred_names, used to verify DIR32 writable-data relocations of candidate code claims."""
+        self._ext_data_at = defaultdict(set)
+        self._static_data_items = defaultdict(list)
+        for it in self.items:
+            if not it.get('address') or not it['size']:
+                continue
+            if not (it.get('direct', True) or it['status'] == 'identical'):
+                continue
+            a = int(it['address'], 16)
+            if it['external']:
+                at = (a + it['value'] - it['offset']) & 0xFFFFFFFF
+                self._ext_data_at[it['name']].add(at)
+                sym = self.renamed(it['obj'], it['name'])
+                if sym != it['name']:
+                    self._ext_data_at[sym].add(at)
+            else:
+                self._static_data_items[(it['obj'], it['idx'])].append((it['offset'], it['offset'] + it['size'], a))
+        self._learned_by_src = {
+            s: {k: int(v, 16) for k, v in binds.items()}
+            for s, binds in self.ctx['learned'].items()
+        }
+        ext_names = set(self.ext_def) | set(self.undef_users)
+        self._learned_ext = defaultdict(set)
+        for binds in self._learned_by_src.values():
+            for k, a in binds.items():
+                if k in ext_names:
+                    self._learned_ext[k].add(a)
+
+    def _dir32_writable_check(self, lo, hi, place, coff_cache):
+        """Check every DIR32 relocation in candidate `place` claiming exe [lo, hi) whose exe immediate is in a
+        writable section (.data / .tls). Returns (good, bad, unknown):
+          good     our relocation's known exe address agrees with the exe's immediate;
+          bad      our relocation resolves to known exe address(es) that differ from the exe's immediate;
+          unknown  the exe immediate is writable data, and our relocation's target has no known exe address."""
+        if not place:
+            return 0, 0, 0
+        src, k, v = place
+        c = self._get_coff(src, coff_cache)
+        sec = c.sections[k]
+        good = bad = unknown = 0
+        for o, i, typ in sec['relocs']:
+            off = o - v
+            if typ != DIR32 or off < 0 or lo + off + 4 > hi:
+                continue
+            site = lo + off
+            if site not in self.exe.relocs:
+                continue
+            exe_imm = self.exe.relocs[site]
+            if self.exe.section_of(exe_imm) not in ('.data', '.tls'):
+                continue
+            rs = c.symbols[i]
+            add, = struct.unpack_from('<I', sec['data'], o)
+            rn = rs['name']
+            known = set()
+            if re.fullmatch(r'__dao_[0-9A-F]{8}', rn):
+                known.add((int(rn[6:], 16) + add) & 0xFFFFFFFF)
+            elif rs['storage'] == 3:
+                off_s = rs['value'] + add
+                for it_lo, it_hi, it_exe in self._static_data_items.get((src, rs['section']), ()):
+                    if it_lo <= off_s < it_hi:
+                        known.add((it_exe + (off_s - it_lo)) & 0xFFFFFFFF)
+                if not known:
+                    la = self._learned_by_src.get(src, {}).get(rn)
+                    if la is not None:
+                        known.add((la + add) & 0xFFFFFFFF)
+            elif rs['storage'] == 2:
+                for a in self._ext_data_at.get(rn, ()):
+                    known.add((a + add) & 0xFFFFFFFF)
+                for a in self._learned_ext.get(rn, ()):
+                    known.add((a + add) & 0xFFFFFFFF)
+                if rn in self.inferred:
+                    known.add((self.inferred[rn] + add) & 0xFFFFFFFF)
+            if known:
+                if exe_imm in known:
+                    good += 1
+                else:
+                    bad += 1
+            else:
+                unknown += 1
+        return good, bad, unknown
+
+    def _candidate_score(self, lo, r, anc, coff_cache, dgood=0):
         """Score competing identical candidates for exe address `lo`: prefer candidates with zero differing calls,
-        more calls matching the exe's callees, and stronger pairing provenance."""
+        more DIR32 writable-data targets and calls matching the exe, and stronger pairing provenance."""
         weak = 0 if any(h in self.STRONG_PAIR_HOW for h in r.get('how', ())) else 1
         place = self._anchor_place(anc)
         if not place:
-            return (0, 0, 0, weak)
+            return (0, 0, -dgood, 0, weak)
         src, k, v = place
         hi = lo + r['size']
         c = self._get_coff(src, coff_cache)
@@ -1145,7 +1234,7 @@ class Plan:
                 bad += 1
             elif st == 'match':
                 good += 1
-        return (bad > 0, bad, -good, weak)
+        return (bad > 0, bad, -dgood, -good, weak)
 
     def withdraw_differing_callers(self):
         """A function of ours placed at its exe address whose call reaches a copy of ours that code_coverage finds
@@ -1196,8 +1285,16 @@ class Plan:
                 removed_los.add(lo)
                 self.source.remove(lo)
                 if lo == base_lo:
-                    self.redirected[lo] = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
-                        pay['what'][:60], target[:60], t)
+                    anc_name = pay['anchor'][0]
+                    what = ('annotated %s' % ann_sym[anc_name]) if anc_name in ann_sym else pay['what']
+                    reason = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
+                        what[:60], target[:60], t)
+                    if anc_name != 'alias' and pay['anchor'][1] == 0 \
+                            and re.fullmatch(r'__dao_[0-9A-F]{8}', anc_name) \
+                            and int(anc_name[6:], 16) == lo and anc_name not in self.redirected_names:
+                        self.redirect_ext(anc_name, anc_name, lo, reason)
+                    else:
+                        self.redirected[lo] = reason
                 self.stats['source withdrawn: calls a differing copy of ours where the exe calls its own'] += 1
                 if pay['key'][0] == 'pair':
                     removed_names.add(pay['key'][1])
@@ -1452,9 +1549,9 @@ class Plan:
         funclet = re.compile(r'^__(?:unwindfunclet|catch|ehhandler)\$(.+?)(?:\$\d+)?$')
         dropped = {}
         for _round in range(12):
-            at_of, majority = self._claim_state(coffs, starts)
+            at_of, majority, ext_data = self._claim_state(coffs, starts)
             bad = {(src, ci) for src, c in coffs.items() for ci, cl in enumerate(self.member_claims.get(src, ()))
-                   if self._claim_faults(src, c, cl, at_of, majority, starts)}
+                   if self._claim_faults(src, c, cl, at_of, majority, starts, ext_data)}
             gone = {(src, self.member_claims[src][ci][4]) for src, ci in bad}
             for src, claims in self.member_claims.items():
                 for ci, (k, v, lo, hi, n) in enumerate(claims):
@@ -1478,8 +1575,14 @@ class Plan:
 
     def _claim_state(self, coffs, starts):
         """({(src, symbol index): exe addresses of its claims}, {(src, data section, object start): the majority place
-        of that writable or relocated object, or None})."""
+        of that writable or relocated object, or None}, {external data symbol name: (src, section, item, value)})."""
         at_of, votes = defaultdict(set), defaultdict(Counter)
+        ext_data = {}
+        for src, c in coffs.items():
+            for sym in c.symbols.values():
+                if sym['storage'] == 2 and sym['section'] > 0 and self._variable(c.sections[sym['section']]):
+                    m, item, _end, _off = self._ref_item(src, c, sym, 0, starts)
+                    ext_data.setdefault(sym['name'], (src, m, item, sym['value']))
         for src, c in coffs.items():
             places = defaultdict(set)
             for k, v, lo, hi, n in self.member_claims.get(src, ()):
@@ -1488,15 +1591,20 @@ class Plan:
                 if (sym['section'], sym['value']) in places:
                     at_of[(src, sym['index'])] |= places[(sym['section'], sym['value'])]
             for cl in self.member_claims.get(src, ()):
-                for s, t, d, f, site in self._claim_refs(c, cl):
-                    m, item, end, off = self._ref_item(src, c, s, f, starts)
-                    if t == DIR32 and self._variable(c.sections[m]):
-                        votes[(src, m, item)][(d - off + item) & 0xFFFFFFFF] += 1
+                for s, t, d, f, site in self._claim_refs(c, cl, ext_data):
+                    if s['section'] > 0:
+                        m, item, end, off = self._ref_item(src, c, s, f, starts)
+                        if t == DIR32 and self._variable(c.sections[m]):
+                            votes[(src, m, item)][(d - off + item) & 0xFFFFFFFF] += 1
+                    elif t == DIR32 and s['name'] in ext_data:
+                        dsrc, dm, ditem, dval = ext_data[s['name']]
+                        off = dval + f
+                        votes[(dsrc, dm, ditem)][(d - off + ditem) & 0xFFFFFFFF] += 1
         majority = {}
         for key, cnt in votes.items():
             (b, k), *rest = cnt.most_common()
             majority[key] = b if k > sum(x for _, x in rest) else None
-        return at_of, majority
+        return at_of, majority, ext_data
 
     @staticmethod
     def _variable(sec):
@@ -1516,25 +1624,36 @@ class Plan:
         end = st[i] if i < len(st) else len(c.sections[m]['data'])
         return m, item, end, off
 
-    def _claim_refs(self, c, claim):
+    def _claim_refs(self, c, claim, ext_data=None):
         """(symbol, type, exe dword, our field, exe site) for each relocation of a claimed function that names a
-        symbol the member defines."""
+        symbol the member defines (or, when ext_data is given, a writable/relocated external data symbol defined by
+        another linked library member)."""
         k, v, lo, hi, _n = claim
         sec = c.sections[k]
         for o, j, t in sec['relocs']:
             s = c.symbols.get(j)
-            if not (v <= o and o + 4 <= v + hi - lo) or not s or s['section'] <= 0 or t not in (DIR32, REL32):
+            if not (v <= o and o + 4 <= v + hi - lo) or not s or t not in (DIR32, REL32):
+                continue
+            if s['section'] <= 0 and not (ext_data and t == DIR32 and s['name'] in ext_data):
                 continue
             site = lo + o - v
             d, = struct.unpack('<I', self.exe.read(site, 4))
             f, = struct.unpack_from('<I', sec['data'], o)
             yield s, t, d, f, site
 
-    def _claim_faults(self, src, c, claim, at_of, majority, starts):
+    def _claim_faults(self, src, c, claim, at_of, majority, starts, ext_data=None):
         """Whether a claimed function names something the exe's code at that place does not: a member function
         another place than its piece's, a variable another place than most claims prove, a constant other bytes (an
         address past the object, such as an end pointer, is only placed with it)."""
-        for s, t, d, f, site in self._claim_refs(c, claim):
+        for s, t, d, f, site in self._claim_refs(c, claim, ext_data):
+            if s['section'] <= 0:
+                if t == DIR32 and ext_data and s['name'] in ext_data:
+                    dsrc, dm, ditem, dval = ext_data[s['name']]
+                    off = dval + f
+                    key = (dsrc, dm, ditem)
+                    if key in majority and majority[key] != (d - off + ditem) & 0xFFFFFFFF:
+                        return True
+                continue
             m = s['section']
             ms = c.sections[m]
             if ms['flags'] & SCN_CODE:
@@ -1566,12 +1685,12 @@ class Plan:
         text = self.exe.sections['.text']
         if not hasattr(self, '_text_bytes'):
             self._text_bytes = self.exe.read(text['lo'], text['hi'] - text['lo'])
-        at_of, majority = self._claim_state(coffs, starts)
+        at_of, majority, ext_data = self._claim_state(coffs, starts)
         added = 0
         for x in list(self.member_waiting):
             src, k, v, lo, hi, n, anc = x
             if src not in coffs or self.source.overlap(lo, hi) or self._claim_faults(src, coffs[src], (k, v, lo, hi, n),
-                                                                                    at_of, majority, starts):
+                                                                                    at_of, majority, starts, ext_data):
                 continue
             if self.claim(lo, hi, dict(what='library %s' % n, kind='code', anchor=anc, exact=True, key=('pair', n))):
                 self.member_waiting.remove(x)
@@ -1599,7 +1718,7 @@ class Plan:
                 a = text['lo'] + mt.start()
                 if self.source.overlap(a, a + end - v):
                     continue
-                if not self._claim_faults(src, c, (k, v, a, a + end - v, n), at_of, majority, starts):
+                if not self._claim_faults(src, c, (k, v, a, a + end - v, n), at_of, majority, starts, ext_data):
                     hits.append(a)
                 if len(hits) > 1:
                     break
