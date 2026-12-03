@@ -58,18 +58,12 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
     return 7;
 }
 
-// FUNCTION: 0x00550040
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(void *a,
-                                                                                                           void *b,
-                                                                                                           void *c)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(void *a, void *b, void *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
 
-// FUNCTION: 0x00550050
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(int *a, int *b)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemoryFootprint(int *a, int *b)
 {
     int *pb = b;
     int *pa = a;
@@ -97,8 +91,7 @@ template <class T> __declspec(noinline) int GraphicsStructures::ObjectNodeEmitte
     return stride;
 }
 
-// FUNCTION: 0x005500E0
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(void *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -117,10 +110,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
     }
 }
 
-// FUNCTION: 0x00550160
-template <>
-bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration(
-    VertexElement *e)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexDeclaration(VertexElement *e)
 {
     e[0].stream = 0;
     e[0].type = D3DDECLTYPE_FLOAT3;
@@ -181,8 +171,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     return true;
 }
 
-// FUNCTION: 0x00550260
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill()
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
 {
     unk50C = false;
     FillSplats();
@@ -283,8 +272,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     array->SetSize(last);
 }
 
-// FUNCTION: 0x00552260
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement()
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorldPlacement()
 {
     float inv;
     Math::Vector4f c;
@@ -973,10 +961,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Fill();
 }
 
-// FUNCTION: 0x00553E50
-template <>
-bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
-    void *vertexDeclaration)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(void *vertexDeclaration)
 {
     ReleaseDrawBatch();
     void *vb;
@@ -1006,10 +991,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     return true;
 }
 
-// FUNCTION: 0x005847F0
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses(void *a, void *b,
-                                                                                                   void *c)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -1038,8 +1020,7 @@ static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Grap
         manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
 }
 
-// FUNCTION: 0x00553C90
-template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch()
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
 {
     VertexElement standard[4];
     VertexElement tangent[7];
@@ -1096,10 +1077,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 
 #include "Physics/MaterialPrototype.h"
 
-// FUNCTION: 0x00550370
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
-    void *physicsWorld)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(void *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -1425,3 +1403,70 @@ template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::Sp
 // FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
 template void GraphicsStructures::ObjectNodeEmitterSprite<
     GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex();
+
+// The members both particle types share: one body each, and one copy in the exe.
+// FUNCTION: 0x00550040 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(
+    void *a, void *b, void *c);
+// folded with 0x00550040
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::UpdateWorldTransform(void *a, void *b, void *c);
+
+// FUNCTION: 0x00550050 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(
+    int *a, int *b);
+// folded with 0x00550050
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::GetMemoryFootprint(int *a, int *b);
+
+// FUNCTION: 0x005500E0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context);
+// folded with 0x005500E0
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Render(
+    void *context);
+
+// FUNCTION: 0x00550260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill();
+// folded with 0x00550260
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Fill();
+
+// FUNCTION: 0x00552260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement();
+// folded with 0x00552260
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::BakeWorldPlacement();
+
+// FUNCTION: 0x00553E50 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch
+template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
+    void *vertexDeclaration);
+// folded with 0x00553E50
+template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::CreateDrawBatch(
+    void *vertexDeclaration);
+
+// FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses(void *a,
+                                                                                                            void *b,
+                                                                                                            void *c);
+// folded with 0x005847F0
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RenderPasses(
+    void *a, void *b, void *c);
+
+// FUNCTION: 0x00553C90 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch
+template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch();
+// folded with 0x00553C90
+template bool GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::InitializeDrawBatch();
+
+// FUNCTION: 0x00550370 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
+    void *physicsWorld);
+// folded with 0x00550370
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RegisterPhysics(
+    void *physicsWorld);
+
+// FUNCTION: 0x00550160 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration
+template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration(
+    GraphicsStructures::VertexElement *e);
+// folded with 0x00550160
+template bool GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::GetVertexDeclaration(GraphicsStructures::VertexElement *e);

@@ -16,8 +16,7 @@ template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpr
     ReleaseDrawBatch();
 }
 
-// FUNCTION: 0x00584760
-template <> unsigned int ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetParticleCount()
+template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = unk524;
     unsigned int head = unk520;
@@ -33,8 +32,7 @@ template <> unsigned int ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetParti
     return count;
 }
 
-// FUNCTION: 0x00584790
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Render(void *context)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
 {
     float zero = 0.0f;
     if (opacity > zero)
@@ -47,8 +45,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Render(void *con
     }
 }
 
-// FUNCTION: 0x00584860
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetMemoryFootprint(int *a, int *b)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int *a, int *b)
 {
     int *otherBytes = b;
     int *ownBytes = a;
@@ -56,7 +53,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetMemoryFootpri
     *otherBytes = 0;
     *ownBytes += sizeof(*this);
     int own, other;
-    ObjectNodeEmitterSprite<SpriteParticle>::GetMemoryFootprint(&own, &other);
+    ObjectNodeEmitterSprite<T>::GetMemoryFootprint(&own, &other);
     *ownBytes += own;
     *otherBytes += other;
 }
@@ -557,3 +554,25 @@ template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructur
 // NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill();
+
+// The members both particle types share: one body each, and one copy in the exe.
+// FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
+template unsigned int GraphicsStructures::ObjectNodeEmitterSpriteLinked<
+    GraphicsStructures::SpriteParticle>::GetParticleCount();
+// folded with 0x00584760
+template unsigned int GraphicsStructures::ObjectNodeEmitterSpriteLinked<
+    GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount();
+
+// FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
+template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render(
+    void *context);
+// folded with 0x00584790
+template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Render(
+    void *context);
+
+// FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(
+    int *a, int *b);
+// folded with 0x00584860
+template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<
+    GraphicsStructures::PhysicsSpriteParticle>::GetMemoryFootprint(int *a, int *b);

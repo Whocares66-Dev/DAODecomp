@@ -121,6 +121,9 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Cr
 
 template bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
     void *declaration);
+// folded with 0x005861A0
+template bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<
+    GraphicsStructures::PhysicsSpriteParticle>::CreateDrawBatch(void *declaration);
 
 // From
 // src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
