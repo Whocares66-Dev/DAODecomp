@@ -2790,9 +2790,7 @@ Messages::ClassInfo *CCParty::GetClassInfo()
 // FUNCTION: 0x00639DA0
 unsigned int CCParty::GetOwnerId()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this - 0x6C))
-        ->Get();
+    return CGameObject_data.Get();
 }
 
 // FUNCTION: 0x00639DB0
@@ -3119,7 +3117,8 @@ int CCParty::RegisterClass()
 
 extern CRules *g_rules;
 
-template __declspec(noinline) void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+template __declspec(noinline) void std::_Tree<
+    std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 // FUNCTION: 0x00631F30
 void CCParty::UpdateSurvival()
@@ -3210,7 +3209,7 @@ void CCParty::UpdateSurvival()
 // unsigned specialisation's body must stay unseen here (0x006341C0 and
 // 0x00636F50 match only so).
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }

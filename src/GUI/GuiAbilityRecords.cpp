@@ -1,10 +1,10 @@
 #include "GuiAbilityRecords.h"
 #include "Ability.h"
 #include "CRules.h"
-#include "Map.h"
+#include "DeletingMap.h"
 
 extern CRules *g_rules;
-extern Map<unsigned int, Ability *> g_guiAbilityRecords;
+extern DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
 // The pointer-valued lookup is the folded body at 0x0051F4F0.
 template <> inline __declspec(noinline) Ability *&Map<unsigned int, Ability *>::FindValue(const unsigned int &key)

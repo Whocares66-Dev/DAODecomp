@@ -16,9 +16,10 @@ template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
 template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
 template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
+extern "C" const GUID IID_IDirectDraw7; // <ddraw.h>, defined by dxguid.lib
+
 namespace D3DDriver
 {
-extern GUID DAT_00B47EB4;
 
 int GetFormatColorBits(int format);
 bool __stdcall IsShaderModel2Capable(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT, D3DFORMAT, bool);
@@ -233,7 +234,8 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
             if (enumEx != 0)
             {
                 typedef HRESULT(WINAPI * CreateEx)(GUID *, void **, REFIID, IUnknown *);
-                if (SUCCEEDED(reinterpret_cast<CreateEx>(createEx)(0, reinterpret_cast<void **>(&dd), DAT_00B47EB4, 0)))
+                if (SUCCEEDED(
+                        reinterpret_cast<CreateEx>(createEx)(0, reinterpret_cast<void **>(&dd), IID_IDirectDraw7, 0)))
                 {
                     dd->SetCooperativeLevel(0, 8);
                     total = 0;
@@ -1306,3 +1308,8 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
 
 unsigned int g_multisampleLimit;
 unsigned int g_multisampleRequest;
+
+unsigned int D3DDriver::D3DGraphicsDriverManager::vf24()
+{
+    return videoMemoryMiB;
+}

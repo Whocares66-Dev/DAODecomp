@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <stdio.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
@@ -185,7 +186,6 @@ struct FeslManager
     virtual void vf5c();
     virtual FeslInterface *vf60();
 };
-extern FeslManager *DAT_00C1D9E4;
 int __fastcall FUN_00437650(FeslLookup *, void *, int);
 void __fastcall FUN_00438470(Fesl43C9Class *, void *, int, Fesl43C9ClassA *, Method, int, int);
 struct Fesl43C9ClassA
@@ -244,14 +244,14 @@ int FeslObject::FUN_0043E780(char *data, int size)
 void Fesl43C9ClassA::FUN_0043F720()
 {
     unk78 = vfC();
-    FeslLookup *first = DAT_00C1D9E4->vf3c();
+    FeslLookup *first = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
     Fesl43C9Container *c = first->FUN_00439C00(key);
     if (c)
     {
         if (unk78 >= (c->end - c->begin) / 0x88 - 1)
         {
-            Fesl43C9Class *p = DAT_00C1D9E4->vf60()->vf0();
-            FeslLookup *l = DAT_00C1D9E4->vf3c();
+            Fesl43C9Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0();
+            FeslLookup *l = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
             p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &Fesl43C9ClassA::FUN_0043E500, 0);
             return;
         }
@@ -263,18 +263,18 @@ void Fesl43C9ClassA::FUN_0043F720()
             fields.FUN_00424460((unsigned char *)buffer, 256);
             void *value = entry + 0x3c;
             FeslInterface *iface;
-            FeslLookup *lookup = DAT_00C1D9E4->vf3c();
-            iface = DAT_00C1D9E4->vf60();
+            FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
+            iface = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60();
             typedef void(__thiscall * Submit)(FeslInterface *, FeslFields *, void *, void *, int, int);
             Submit *submit = (Submit *)*(void **)iface + 10;
             (*submit)(iface, &fields, unk68, &value, 1, lookup->vf68());
-            DAT_00C1D9E4->vf60()->vf0()->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
+            reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0()->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
             fields.FUN_004244C0();
             return;
         }
     }
-    Fesl43C9Class *p = DAT_00C1D9E4->vf60()->vf0();
-    FeslLookup *l = DAT_00C1D9E4->vf3c();
+    Fesl43C9Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0();
+    FeslLookup *l = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
     int status = l->FUN_00437650(-0x2ca);
     Fesl43C9Callback cb(this, &Fesl43C9ClassA::FUN_0043E500);
     p->callbacks.Add(status, cb, 0);

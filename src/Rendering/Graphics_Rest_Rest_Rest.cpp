@@ -54,7 +54,8 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-extern char s_shaderBuffer[0x90];
+struct ShaderBuffer;
+extern ShaderBuffer s_shaderBuffer;
 }
 } // namespace Renderer
 
@@ -429,7 +430,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
         break;
     }
     case 0x19:
-        *outData = Renderer::ShadowMaps::s_shaderBuffer;
+        *outData = &Renderer::ShadowMaps::s_shaderBuffer;
         *outSize = 0x90;
         return true;
     case 0x14: {

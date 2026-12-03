@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include <intrin.h>
 #include <string.h>
 #include <new>
@@ -22,7 +24,6 @@ class Fesl_Buffer
     int unk0[0x34 / 4];
     Fesl_Buffer *Reset() throw();
 };
-extern FeslObject *DAT_00C1D9E4, *DAT_00C1DA20;
 namespace Physics
 {
 class Fesl440MemoryReadStream
@@ -373,8 +374,8 @@ FeslObjectCtor::FeslObjectCtor(int value)
     unk44 = 0;
     unk4C = 0;
     unk48 = 1;
-    DAT_00C1DA20->FUN_004362B0((int)(FeslInterfaces::Fesl440TableB *)this);
-    DAT_00C1D9E4->FUN_0041E2D0((int)(FeslInterfaces::Fesl440TableA *)this);
+    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_004362B0((int)(FeslInterfaces::Fesl440TableB *)this);
+    reinterpret_cast<FeslObject *>(DAT_00C1D9E4)->FUN_0041E2D0((int)(FeslInterfaces::Fesl440TableA *)this);
 }
 
 // From src/ThirdParty_Fesl/0x00440240_FUN_00440240.cpp
@@ -465,8 +466,8 @@ int FUN_004405D0(int param)
 // Unregisters both receivers and clears the counters (0x00440450).
 FeslObjectCtor::~FeslObjectCtor() throw()
 {
-    DAT_00C1D9E4->FUN_0041E300((int)(FeslInterfaces::Fesl440TableA *)this);
-    DAT_00C1DA20->FUN_00433310((int)(FeslInterfaces::Fesl440TableB *)this);
+    reinterpret_cast<FeslObject *>(DAT_00C1D9E4)->FUN_0041E300((int)(FeslInterfaces::Fesl440TableA *)this);
+    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_00433310((int)(FeslInterfaces::Fesl440TableB *)this);
     unk38 = 0;
     unk3C = 0;
     unk40 = 0;

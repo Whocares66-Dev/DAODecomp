@@ -8,22 +8,22 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslTransactionTransport.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431160.h"
-#include "Fesl/FeslUnknown_004311F0.h"
-#include "Fesl/FeslUnknown_00431E30.h"
-#include "Fesl/FeslUnknown_00431280.h"
-#include "Fesl/FeslUnknown_00431300.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/CountryTableInterface.h"
+#include "Fesl/LoginCredentials.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/LoginReply.h"
+#include "Fesl/SessionNames.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431E40.h"
-#include "Fesl/FeslUnknown_00431F10.h"
-#include "Fesl/FeslUnknown_004328C0.h"
-#include "Fesl/FeslUnknown_004337B0.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/DefaultConnectionManager.h"
+#include "Fesl/ConnectionState9.h"
+#include "Fesl/ConnectionState12.h"
+#include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
@@ -34,9 +34,7 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
@@ -64,7 +62,7 @@ void EmitConnectionInterfaceDestructor(ConnectionManager *connection)
     connection->ConnectionManager::~ConnectionManager();
 }
 
-__forceinline FeslUnknown_00431E40::~FeslUnknown_00431E40()
+__forceinline ConnectionState13::~ConnectionState13()
 {
     if (record)
     {
@@ -80,10 +78,8 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (
     FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
-template void TransactorImpl::FUN_00433700<FeslUnknown_004337B0>(TxnPacket *, FeslUnknown_004337B0 *,
-                                                                 void (FeslUnknown_004337B0::*)(TxnPacket *, int), int,
-                                                                 int);
+template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
+                                                              void (ConnectionState12::*)(TxnPacket *, int), int, int);
 
-template void TransactorImpl::FUN_00433700<FeslUnknown_00431E30>(TxnPacket *, FeslUnknown_00431E30 *,
-                                                                 void (FeslUnknown_00431E30::*)(TxnPacket *, int), int,
-                                                                 int);
+template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
+                                                             void (ConnectionState8::*)(TxnPacket *, int), int, int);

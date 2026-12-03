@@ -8,10 +8,9 @@ unsigned int PerformDefaultActionOnTargetMessage::GetType::s_guard;
 // FUNCTION: 0x007715E0
 void *PerformDefaultActionOnTargetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((PerformDefaultActionOnTargetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        PerformDefaultActionOnTargetMessage::GetType::s_guard = PerformDefaultActionOnTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

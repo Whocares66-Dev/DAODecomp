@@ -425,3 +425,5 @@ void GFxFontCompactor::EndGlyph(bool mergeContours)
 // FUNCTION: 0x009D8420 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::set_raw_capacity
 // FUNCTION: 0x009D86C0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::find_index_core<GFxFontCompactor::ContourKeyType>
 // FUNCTION: 0x009D9A30 std::ghash_set<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType,std::ghashset_cached_entry<GFxFontCompactor::GlyphKeyType,GFxFontCompactor::GlyphKeyType> >::find_index_core<GFxFontCompactor::GlyphKeyType>
+// FUNCTION: 0x009D8570 std::ghash_set<unsigned short>::set_raw_capacity
+template void GTL::ghash_set<UInt16>::set_raw_capacity(size_t);

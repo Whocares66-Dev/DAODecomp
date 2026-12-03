@@ -1409,9 +1409,9 @@ void RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
 
-extern IdMap<ECBase::ECString> g_messageNamesById;
+IdMap<ECBase::ECString> g_messageNamesById;
 
-extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
+StringMap<unsigned int, ECBase::ECString> g_messageIdsByName(0);
 
 // FUNCTION: 0x00A37E10
 void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)

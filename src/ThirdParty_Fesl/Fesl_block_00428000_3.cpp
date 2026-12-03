@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
 #include <string.h>
 #include <stdlib.h>
 #include "Fesl/DebugImpl.h"
@@ -9,95 +11,14 @@
 #include "Fesl/TheaterService.h"
 #include "DirtySDK/SocketLookup.h"
 #include "ServiceHubImpl.h"
+// The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "Fesl/ConnectionManagerImpl.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF1AF0;
-
-// Finishes completed hostname lookups: reports each result and frees the slot.
-// FUNCTION: 0x00428290
-void Fesl::HostResolverImpl::Idle(int)
-{
-    for (int i = 0; i < 4; ++i)
-    {
-        Entry &entry = entries[i];
-        if ((entry.callbacks.callback || entry.callbacks.payload.fallback) && entry.lookup &&
-            entry.lookup->done(entry.lookup))
-        {
-            --count;
-            if (count < 1)
-                hub->RemoveListener(this);
-            unsigned address = entry.lookup->address;
-            int port = entry.port;
-            if (entry.callbacks.callback)
-                entry.callbacks.callback(&entry.callbacks, port, address);
-            else if (entry.callbacks.payload.fallback)
-                entry.callbacks.payload.fallback(port, address);
-            Fesl::Debug *logger = DAT_00C1D9E8;
-            logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
-                           entry.lookup->address);
-            entry.lookup->release(entry.lookup);
-            entry.callbacks.Clear();
-            entry.port = 0;
-            entry.lookup = 0;
-        }
-    }
-}
-
-// FUNCTION: 0x00428730
-void Fesl::RankingService::FUN_00428730(TxnPacket *request, const char *key, int minRank, int maxRank,
-                                              unsigned periodId, int periodPast, int rankOrder)
-{
-    const char *txn = DAT_00BF1AF0;
-    request->Clear();
-    request->SetMessageType(0x72616e6b);
-    request->SetString("TXN", txn);
-    FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
-    request->SetNumber("includeUser", 1);
-}
-
-// Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
-// FUNCTION: 0x00428F80
-void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid,
-                                              const char *name, TagFieldReader *attrs, int status, const char *rt)
-{
-    fields->Clear();
-    fields->SetMessageType(0x5547414d);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    fields->SetString("NAME", name);
-    if (attrs)
-        attrs->vf58(fields, "B-U-", "");
-    FUN_00428E90(fields, status);
-    if (rt)
-        fields->SetString("RT", rt);
-}
-
-// FUNCTION: 0x00429020
-void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid,
-                                              TagFieldReader *attrs)
-{
-    fields->Clear();
-    fields->SetMessageType(0x55474445);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    attrs->vf58(fields, "D-", "");
-}
-
-// FUNCTION: 0x00429080
-void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid,
-                                              TagFieldReader *attrs, int hostMode)
-{
-    fields->Clear();
-    fields->SetMessageType(0x55504c41);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    fields->SetNumber("PID", pid);
-    fields->SetNumber("HMO", hostMode);
-    attrs->vf58(fields, "P-", "");
-}
 
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
 // transactor); it stays on its local view until the hub's member-pointer representation is settled.
@@ -200,8 +121,6 @@ struct Manager
     char *FUN_00431850();
 };
 
-extern Provider *DAT_00C1DA08;
-extern Manager *DAT_00C1DA20;
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslObject
@@ -257,7 +176,7 @@ void FeslObject::FUN_00428940()
     vf6C()->vf0C();
     context->controller->vf08(1, 0);
 
-    Connection *connection = DAT_00C1DA08->vf0C();
+    Connection *connection = reinterpret_cast<Provider *>(DAT_00C1DA08)->vf0C();
     const char *host = connection->vf24();
     int port = connection->vf0C();
 
@@ -270,7 +189,7 @@ void FeslObject::FUN_00428940()
         return;
     }
 
-    const char *locale = DAT_00C1DA20->FUN_00431850() + 0x44A;
+    const char *locale = reinterpret_cast<Manager *>(DAT_00C1DA20)->FUN_00431850() + 0x44A;
     method = &FeslObject::FUN_00423460;
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));

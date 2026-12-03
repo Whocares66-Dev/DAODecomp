@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "DirtySDK/Net.h"
@@ -14,8 +15,6 @@
 extern "C" void __cdecl __debugbreak();
 #pragma intrinsic(__debugbreak)
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char DAT_00AE1B1C[];
 extern unsigned char DAT_00BF1DE8;
 void __cdecl FUN_0041DF70(int context, const char *text);

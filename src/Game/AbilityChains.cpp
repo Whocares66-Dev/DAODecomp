@@ -14,7 +14,11 @@
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
-extern DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+AbilityTreeNode AbilityChains::s_skillRoot;
+AbilityTreeNode AbilityChains::s_spellRoot;
+AbilityTreeNode AbilityChains::s_talentRoot;
+Elem8 AbilityChains::s_outOfRangeEntry = {0, 0xFFFFFFFF};
 
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
 {
@@ -32,12 +36,12 @@ template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetFirst(Cu
 template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetNext_0xC(Cursor *cursor);
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

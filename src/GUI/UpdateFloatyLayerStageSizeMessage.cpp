@@ -9,10 +9,9 @@ unsigned int GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard;
 // FUNCTION: 0x00608F50
 void *GUI::UpdateFloatyLayerStageSizeMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard = GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

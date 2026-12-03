@@ -291,7 +291,6 @@ struct Event
     int lparam;
     void *hwnd;
 };
-extern const int DAT_00ADEF14;
 Item **__fastcall FUN_00966F30(GFxMovieRoot *, void *, Item **);
 // Handles Korean IME composition messages.
 
@@ -421,161 +420,6 @@ struct Decoder
 };
 // Skips the encoded records and returns the resulting byte offset.
 
-// From src/ThirdParty_Scaleform/0x009D4D50_FUN_009D4D50.cpp
-// FUNCTION: 0x009D4D50
-void FUN_009D4D50_Context::FUN_009D4D50()
-{
-    for (unsigned i = 0; i < count; ++i)
-    {
-        Rect *r = &rects[i];
-        if (r->x1 < r->x2 && r->y1 < r->y2)
-        {
-            struct Points
-            {
-                float x1, y1, x2, y2, x3, y3;
-            } points;
-            points.x1 = r->x1;
-            points.y1 = r->y1;
-            points.x2 = r->x2;
-            points.y2 = r->y1;
-            points.x3 = r->x2;
-            points.y3 = r->y2;
-            FUN_009D42A0(&points.x1, &points.y1);
-            FUN_009D42A0(&points.x2, &points.y2);
-            FUN_009D42A0(&points.x3, &points.y3);
-            r->context.FUN_00977FE0(r->x1, r->y1, r->x2, r->y2, &points.x1);
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D5140_FUN_009D5140.cpp
-// FUNCTION: 0x009D5140
-void ScaleformState::FUN_009D5140(Runs *runs, Entry *volatile flags, unsigned n)
-{
-    for (unsigned i = 0; i < runs->count; ++i)
-    {
-        PointRun *run = &runs->pages[i >> 6][i & 63];
-        if (run->unkC >= 0)
-        {
-            Entry *e = &flags[run->unkC];
-            if (*(unsigned char *)e & 0x50)
-            {
-                if (!bounds.count)
-                {
-                    bounds.FUN_009D5070(n);
-                }
-                e = &bounds.entries[run->unkC];
-                FUN_009D5D20(run, &e->x, &e->y, &e->z, &e->w);
-            }
-        }
-        if (run->unk10 >= 0)
-        {
-            Entry *e = &flags[run->unk10];
-            if (*(unsigned char *)e & 0x50)
-            {
-                if (!bounds.count)
-                {
-                    bounds.FUN_009D5070(n);
-                }
-                e = &bounds.entries[run->unk10];
-                FUN_009D5D20(run, &e->x, &e->y, &e->z, &e->w);
-            }
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D5810_FUN_009D5810.cpp
-// FUNCTION: 0x009D5810
-void ScaleformValue::FUN_009D5810(float value)
-{
-    this->value = value;
-    float scaled = value * 0.25;
-    this->squaredQuarter = scaled * scaled;
-}
-
-// From src/ThirdParty_Scaleform/0x009D5860_FUN_009D5860.cpp
-// FUNCTION: 0x009D5860
-void __fastcall FUN_009D5860(PointArray *self, void *, float *minX, float *minY, float *maxX, float *maxY)
-{
-    *minX = 1.0f;
-    *minY = 1.0f;
-    *maxX = 0.0f;
-    *maxY = 0.0f;
-    if (self->count)
-    {
-        float x = self->pages[0][0].x;
-        *maxX = x;
-        *minX = x;
-        float y = self->pages[0][0].y;
-        *maxY = y;
-        *minY = y;
-        for (unsigned i = 1; i < self->count; ++i)
-        {
-            Point *p = &self->pages[i >> 8][i & 255];
-            if (p->x < *minX)
-                *minX = p->x;
-            if (p->y < *minY)
-                *minY = p->y;
-            if (p->x > *maxX)
-                *maxX = p->x;
-            if (p->y > *maxY)
-                *maxY = p->y;
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D5FB0_FUN_009D5FB0.cpp
-// FUNCTION: 0x009D5FB0
-void FUN_009D5FB0::Run(int a, int b, unsigned c)
-{
-    int first = a;
-    unsigned record[6];
-    record[0] = (unsigned)this;
-    record[1] = 0;
-    record[2] = unk08;
-    record[3] = first;
-    record[4] = b;
-    record[5] = c;
-    FUN_009E5F10 *list = &unk1C;
-    list->Add(record);
-    unsigned index = list->count - 1;
-    unk30 = list->blocks[index >> 6] + (index & 63) * 24;
-    if (first >= 0)
-    {
-        if (first < unk34)
-            unk34 = first;
-        if (first > unk38)
-            unk38 = first;
-    }
-    if (b >= 0)
-    {
-        if (b < unk34)
-            unk34 = b;
-        if (b > unk38)
-            unk38 = b;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D60D0_FUN_009D60D0.cpp
-// FUNCTION: 0x009D60D0
-void __fastcall FUN_009D60D0(int *self)
-{
-    Source *source = (Source *)self[12];
-    if (source && source->count > 1)
-    {
-        Pair value;
-        value.x = source->array->pages[source->index >> 8][source->index & 255].x;
-        value.y = source->array->pages[source->index >> 8][source->index & 255].y;
-        ArrayData *dest = (ArrayData *)(self + 2);
-        unsigned page = dest->count >> 8;
-        if (page >= dest->capacity)
-            dest->FUN_00947070(page);
-        dest->pages[page][dest->count & 255] = value;
-        ++dest->count;
-        ++((Source *)self[12])->count;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009D64C0_FUN_009D64C0.cpp
 // FUNCTION: 0x009D64C0
 int GFxMovieRoot::HandleKoreanIME(void *p)
@@ -646,7 +490,7 @@ int GFxMovieRoot::HandleKoreanIME(void *p)
             item->ref->add(item);
             if (item->get140())
             {
-                item->set13c(&DAT_00ADEF14, item->get12c(), item->get130(), -1);
+                item->set13c(L"", item->get12c(), item->get130(), -1);
                 item->call144();
             }
         }

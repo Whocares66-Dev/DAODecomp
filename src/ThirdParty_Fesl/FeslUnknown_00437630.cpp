@@ -22,10 +22,10 @@
 #include <string.h>
 #include <Fesl/UserManagerImpl.h>
 #include <Fesl/FeslUnknown_0041E270.h>
+#include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00426370.h"
 extern const char *DAT_00BF1E14;
 extern const char *DAT_00BF1088;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 
@@ -63,9 +63,6 @@ template <> ErrorMap::fixed_map();
 template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
-__forceinline Fesl::FeslUnknown_0043AED0::~FeslUnknown_0043AED0()
-{
-}
 int FUN_0041E7B0(int type, int key, const char *text);
 
 template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffer))
@@ -241,7 +238,8 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
     }
 }
 
-static __forceinline FeslUnknown_0043C3A0 *FindAward(AchievementManagerImpl &manager, const char *name, const char *group)
+static __forceinline FeslUnknown_0043C3A0 *FindAward(AchievementManagerImpl &manager, const char *name,
+                                                     const char *group)
 {
     FeslUnknown_0043C330 *entries = manager.FUN_00439C00(group);
     if (!entries)
@@ -280,7 +278,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
             FeslUnknown_00436F30 *award = list->Find(achievement.name);
             award->count = achievement.count;
             award->date = achievement.date;
-            FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetText(), award->vf08()));
+            FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetName(), award->vf08()));
             if (!copy.unk74 && award->FUN_00436F30())
             {
                 ++copy.unk64;
@@ -338,6 +336,36 @@ static __forceinline void CopyName(char *out, const char *name)
         strncpy(out, name, 32);
 }
 
+// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
+// user) and returns it.
+// FUNCTION: 0x00440B50
+void *FeslUnknown_00437050::vf0C()
+{
+    awards.values.clear();
+    FeslUnknown_0043C330 definitions;
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+    if (group)
+        definitions = *group;
+    for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = definitions.entries.begin();
+         it != definitions.entries.end();)
+    {
+        FeslUnknown_00436F30 award;
+        CopyName(award.key, it->second.name);
+        CopyName(award.name, it->second.key);
+        award.count = it->second.unk64;
+        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+            award.owner =
+                AchievementService::Owner(static_cast<FeslUnknown_0041E270 *>(
+                                              static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
+                                              ->GetUnk88());
+        if (&it->second.date)
+            award.date = it->second.date;
+        awards.values.push_back(award);
+        ++it;
+    }
+    return &awards;
+}
+
 // Collects local achievement records and reports or submits the request.
 // FUNCTION: 0x0043E900
 void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
@@ -368,7 +396,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     for (int i = 0; i < static_cast<int>(list->Count()); ++i)
     {
         FeslUnknown_00436F30 *selected = list->At(i);
-        FeslUnknown_0043C3A0 copy(*FindDefinition(groups, selected->GetText()));
+        FeslUnknown_0043C3A0 copy(*FindDefinition(groups, selected->GetName()));
         if (copy.unk74)
         {
             if (!copy.unk64)
@@ -445,10 +473,6 @@ void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
     int status = response->GetStatus();
     AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     error = manager->FUN_00437650(status);
-}
-
-__forceinline FeslUnknown_00438300::~FeslUnknown_00438300()
-{
 }
 
 // The dispatcher stores the x86 virtual member thunk as a single function pointer.
@@ -702,9 +726,18 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // The award history and attribute record tables (inlined above) emit their deleting destructors here too.
 // FUNCTION: 0x00438F80 Fesl::FeslUnknown_004384C0::`scalar deleting destructor'
 // FUNCTION: 0x0043A4C0 Fesl::FeslUnknown_00439950::`scalar deleting destructor'
+// FUNCTION: 0x0043C0A0 Fesl::FeslUnknown_0043AED0::`scalar deleting destructor'
+// FUNCTION: 0x0043C0D0 Fesl::FeslUnknown_00438300::`scalar deleting destructor'
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
 
 const char *DAT_00BF1E14 = "display_name";
 const char *DAT_00BF1088 = "gclient";
+
+// The group definition record: an empty attribute map and name, an empty entry map.
+// FUNCTION: 0x0043C330
+Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330()
+{
+    unk3C = 0;
+}

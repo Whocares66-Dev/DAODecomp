@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "GraphicsStructures/EmitterSplatParameters.h"
+#include "Math/Float4.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/PointUA4f.h"

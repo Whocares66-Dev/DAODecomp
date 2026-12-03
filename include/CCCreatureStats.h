@@ -151,8 +151,8 @@ class CCCreatureStats : public SmartData::SmartObject
     CreatureAbilities *creatureAbilities;            // +0x1B4
     int appliedStyleCondition;                       // +0x1B8
     int quickbarCursor;                              // +0x1BC
-    static unsigned char s_abilityListEnabled[4];
-    static unsigned int s_abilityListFieldIds[4];
+    static const unsigned char s_abilityListEnabled[4];
+    static const unsigned int s_abilityListFieldIds[4];
 };
 
 typedef char CCCreatureStats_regenerationAccumulatorMs_at_0x58

@@ -1,6 +1,6 @@
 #include "SmartData/Attribute.h"
 
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
 }
@@ -728,6 +728,7 @@ SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMe
 // FUNCTION: 0x0053CC40
 template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage>::Get()
+    const
 {
     return value;
 }
@@ -830,6 +831,12 @@ SmartData::Attribute<float, SmartData::NoMemberLookup> *SmartData::Attribute<flo
         (static_cast<ObserverNotification *>(this)->*notify)(this);
     }
     return this;
+}
+
+// FUNCTION: 0x005DDC00
+template <> double SmartData::Attribute<float, SmartData::NoMemberLookup>::GetNumber()
+{
+    return Get();
 }
 
 // FUNCTION: 0x005DDC10
@@ -1833,14 +1840,8 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::No
 {
 }
 
-// FUNCTION: 0x006334D0
-bool operator==(SmartData::Attribute<bool, SmartData::NoMemberLookup> &a,
-                SmartData::Attribute<bool, SmartData::NoMemberLookup> &b)
-{
-    char x = ((Stub *)&a)->GetByte_0xC();
-    char y = ((Stub *)&b)->GetByte_0xC();
-    return x == y;
-}
+// FUNCTION: 0x006334D0 SmartData::operator==<bool>
+template bool SmartData::operator==(const SmartData::Attribute<bool> &, const SmartData::Attribute<bool> &);
 
 // FUNCTION: 0x00633570
 template <>
@@ -2900,12 +2901,8 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartDat
 {
 }
 
-// FUNCTION: 0x006F0C40
-bool operator==(const SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &a, void *b)
-{
-    return ((LocString *)((Stub *)(void *)&a)->GetAddress_0xC())
-        ->operator==(*(const LocString *)((Stub *)b)->GetAddress_0xC());
-}
+// FUNCTION: 0x006F0C40 SmartData::operator==<TlkString>
+template bool SmartData::operator==(const SmartData::Attribute<TlkString> &, const SmartData::Attribute<TlkString> &);
 
 // FUNCTION: 0x006F0D30
 template <>
@@ -3581,7 +3578,7 @@ SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
 // FUNCTION: 0x007359F0
 template <>
 float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::Get() throw()
+                           SmartData::ObserverNotification>::Get() const throw()
 {
     return getter->Call();
 }
@@ -3599,6 +3596,14 @@ SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
         (this->*notify)(this);
     }
     return this;
+}
+
+// FUNCTION: 0x00735A50
+template <>
+double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                            SmartData::ObserverNotification>::GetNumber()
+{
+    return Get();
 }
 
 // FUNCTION: 0x00735A60

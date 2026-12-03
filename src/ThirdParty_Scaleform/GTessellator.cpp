@@ -27,18 +27,21 @@ inline bool GTessellator::reverseMax(int idxArg, int startArg) const
 // rule, a parity flip of both styles under even-odd.
 inline void GTessellator::addStyles(const MonoChainType *mcArg)
 {
+    unsigned lsVar = mcArg->leftStyle;
+    unsigned rsVar = mcArg->rightStyle;
     if (FillRule == FillNonZero)
     {
-        StyleCounts[mcArg->leftStyle] += mcArg->dir;
-        StyleCounts[mcArg->rightStyle] -= mcArg->dir;
+        StyleCounts[lsVar] += mcArg->dir;
+        StyleCounts[rsVar] -= mcArg->dir;
     }
     else
     {
-        StyleCounts[mcArg->leftStyle] ^= 1;
-        StyleCounts[mcArg->rightStyle] ^= 1;
+        StyleCounts[lsVar] ^= 1;
+        StyleCounts[rsVar] ^= 1;
     }
 }
 
+// FUNCTION: 0x009E3DF0
 void GTessellator::perceiveStyles(const ChainPtrStorage &aetArg)
 {
     unsigned iVar, jVar;

@@ -132,8 +132,10 @@ def crt_absolutes(L, names):
     return out
 
 
-def build(a):
-    t0 = time.time()
+def make_plan(jobs):
+    """The plan build() links and tools/link/codegate.py measures: the measurements read, exefill's decisions made
+    (what our source supplies, what is redirected to the exe's copy, what the exe fills) up to our_references.
+    Returns (plan, ctx, exe, facts, libs, implibs, syslibs)."""
     meta = json.loads((OUT / 'extract.json').read_text(encoding='utf-8')) if (OUT / 'extract.json').exists() else None
     if not meta:
         raise SystemExit('custom_exe: run `python tools/custom_exe.py extract` first')
@@ -145,22 +147,18 @@ def build(a):
     import final_link as F
     import linklib as L
     import measure_link as M
-    for stale in (OUT / RUNNABLE, OUT / 'DAOrigins.map', OUT / 'DAOrigins.pdb', OUT / 'audit.json'):
-        stale.unlink(missing_ok=True)
     LINKDIR.mkdir(parents=True, exist_ok=True)
-    for stale in (LINKDIR / (NAME + '.exe'), LINKDIR / (NAME + '.map')):
-        stale.unlink(missing_ok=True)
     if F.PSDK.is_dir():
         L.PRIORITY_LIB_DIRS.append(F.PSDK)
     implibs, syslibs, static = import_libraries(L)
     print('[custom-exe] import libraries: %d from the exe, %d system; static libraries left out: %s' % (
         len(implibs), len(syslibs), static), flush=True)
     facts = F.exe_facts()
-    ns = argparse.Namespace(only=None, jobs=a.jobs)
+    ns = argparse.Namespace(only=None, jobs=jobs)
     ctx = M.prepare(ns, LINKDIR, only_exports=set(facts['exports']), exe_vftables=False, libraries=(implibs, syslibs))
     compare, pairs, items, inferred = X.load_measurements()
     exe = X.Exe(image)
-    plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=a.jobs,
+    plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=jobs,
                   log=lambda s: print(s, flush=True))
     plan.library_sources()
     plan.build_source()
@@ -178,6 +176,16 @@ def build(a):
     plan.decode()
     plan.liveness()
     plan.our_references()
+    return plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M
+
+
+def build(a):
+    t0 = time.time()
+    for stale in (OUT / RUNNABLE, OUT / 'DAOrigins.map', OUT / 'DAOrigins.pdb', OUT / 'audit.json'):
+        stale.unlink(missing_ok=True)
+    for stale in (LINKDIR / (NAME + '.exe'), LINKDIR / (NAME + '.map')):
+        stale.unlink(missing_ok=True)
+    plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M = make_plan(a.jobs)
     # the exe's exports no object of ours exports: by an alternate name onto the symbol at that address
     export_flags, added = F.added_exports(ctx, facts['exports'])
     fixed = []

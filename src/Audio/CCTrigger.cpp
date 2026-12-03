@@ -9,7 +9,6 @@
 #include "Gff4/BlockRef.h"
 
 extern unsigned int DAT_00c34aa0;
-extern unsigned int DAT_00C34AA0[];
 
 namespace Gff4
 {
@@ -57,7 +56,7 @@ void CCTriggerAudioVolume::SetLocation(CCArea *area, void *position, int flag)
         {
             unsigned int *p;
             if (i >= sounds.Size())
-                p = &DAT_00C34AA0[0];
+                p = &DAT_00c34aa0;
             else
                 p = &sounds.Data()[i];
             CCSoundObject *so = g_clientExoApp->GetSoundObjectById(*p);

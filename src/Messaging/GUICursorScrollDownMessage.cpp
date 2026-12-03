@@ -2,15 +2,15 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorScrollDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260
 void *GUICursorScrollDownMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorScrollDownMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorScrollDownMessage::GetType::s_guard = GUICursorScrollDownMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

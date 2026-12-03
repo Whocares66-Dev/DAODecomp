@@ -1,5 +1,11 @@
 #include "SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
 
+// FUNCTION: 0x00736040
+template <> float SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Call()
+{
+    return ((float(__thiscall *)(void *))function)((char *)object + adjust);
+}
+
 // From
 // src/Data/0x007380A0_SmartData_CustomPolicyHelpers_MemberGetterFunctor_Create.cpp
 // FUNCTION: 0x007380A0

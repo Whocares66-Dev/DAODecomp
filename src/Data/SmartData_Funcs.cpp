@@ -9,13 +9,8 @@ typedef SmartData::Attribute<struct AbilityInstance *, SmartData::PointerMemberL
                              SmartData::ObserverNotification>
     AbilityAttr;
 
-// FUNCTION: 0x0062BA50
-bool operator==(AbilityAttr &a, AbilityAttr &b)
-{
-    void *x = a.Get();
-    void *y = b.Get();
-    return x == y;
-}
+// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup>
+template bool SmartData::operator==(const AbilityAttr &, const AbilityAttr &);
 
 namespace SmartData
 {
@@ -38,7 +33,8 @@ void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *o
 } // namespace SmartData
 
 template <>
-__declspec(noinline) inline unsigned char SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::Get() throw()
+__declspec(noinline) inline unsigned char SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::Get() const
+    throw()
 {
     return value;
 }

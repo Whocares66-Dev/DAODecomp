@@ -41,6 +41,11 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
     }
 }
 
+// FUNCTION: 0x0052A310
+inline GuiMovieEntry::GuiMovieEntry() : unk4(-1), safePtr(0)
+{
+}
+
 // FUNCTION: 0x00528F30
 inline GuiMovieEntry::~GuiMovieEntry()
 {
@@ -111,3 +116,5 @@ DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &i
     }
     return result;
 }
+
+GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;

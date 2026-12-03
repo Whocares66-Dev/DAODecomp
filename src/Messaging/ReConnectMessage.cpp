@@ -10,10 +10,9 @@ int __cdecl atexit(void(__cdecl *func)(void));
 // FUNCTION: 0x004744B0
 void *ReConnectMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ReConnectMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

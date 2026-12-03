@@ -25,10 +25,9 @@ class Archive
 // FUNCTION: 0x007343E0
 void *UpdateHeroAppearanceMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UpdateHeroAppearanceMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UpdateHeroAppearanceMessage::GetType::s_guard = UpdateHeroAppearanceMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -43,10 +42,9 @@ void *UpdateHeroAppearanceMessage::GetType()
 // FUNCTION: 0x00734420
 void *ImportHeroMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ImportHeroMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ImportHeroMessage::GetType::s_guard = ImportHeroMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

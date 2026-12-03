@@ -268,3 +268,5 @@ void GMatrix2D::EncloseTransform(GRectF *out, const GRectF &rect) const
 }
 
 // FUNCTION: 0x00402AB0 GMatrix2D::Swap
+
+GMatrix2D GMatrix2D::Identity;

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/AchievementManagerParametersImpl.h"
 #include "Fesl/AssociationManagerParametersImpl.h"
 #include "Fesl/ClubManagerParametersImpl.h"
@@ -14,10 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // FUNCTION: 0x0041CB90 Fesl::TitleInfo::`scalar deleting destructor'
 

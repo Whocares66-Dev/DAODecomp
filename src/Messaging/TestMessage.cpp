@@ -16,10 +16,9 @@ void *TestMessage::Create()
 // FUNCTION: 0x0072A340
 void *TestMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((TestMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        TestMessage::GetType::s_guard = TestMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

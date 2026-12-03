@@ -5,7 +5,7 @@
 
 namespace SpeedTree
 {
-extern Math::VectorUA4f CameraAngles; // 0x00C31708
+Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
 
 // From src/Rendering/0x0052D810_SpeedTree_UpdateCameraAngles.cpp
 // FUNCTION: 0x0052D810

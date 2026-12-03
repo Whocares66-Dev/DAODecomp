@@ -47,7 +47,7 @@ unsigned char g_gameRenderingEnabled;
 extern ECBase::ECString g_emptyString;
 unsigned int g_streamingThreadId = 0xffffffff;
 Graphics::MaterialPass *g_lastAppliedMaterialPass;
-double g_aspectRatioSixteenByNine = 1.7777778f;
+extern const double g_aspectRatioSixteenByNine = 1.7777778f;
 GUI::ScaleformManager *g_scaleformManager;
 extern bool g_multiProcessorMode;
 bool g_fullscreen;
@@ -693,8 +693,7 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result =
-            mgr->CreateMergeObjectDirect(names, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
+        result = mgr->CreateMergeObjectDirect(names, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
     }
     else
     {
@@ -1368,7 +1367,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
 {
     static int s_scenesRendered;
     unsigned char fbFlagSaved;
-    unsigned char frameEffectsSaved;
+    bool frameEffectsSaved;
     unsigned char dat1ead4Saved;
     bool shadowsWere;
     bool scenesFlag;
@@ -1590,3 +1589,14 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
 }
 
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
+
+// FUNCTION: 0x0086B4C0
+bool Eclipse::IGraphicsInternal::GetByte_0x16C()
+{
+    return loadingScreenOn;
+}
+
+int Eclipse::IGraphicsInternal::vf40()
+{
+    return field50;
+}

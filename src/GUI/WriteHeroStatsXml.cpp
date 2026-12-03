@@ -27,7 +27,7 @@ extern CRules *g_rules;
 
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
 // the unit, so the stored-ID loop keeps the range in registers across the call.
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

@@ -379,3 +379,13 @@ GZLibFile::~GZLibFile() throw()
         }
     }
 }
+
+SInt GZLibFile::Write(const UByte *, SInt)
+{
+    return 0;
+}
+
+SInt GZLibFile::CopyFromStream(GFile *, SInt)
+{
+    return 0;
+}

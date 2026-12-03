@@ -62,7 +62,7 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
     return &value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return value;
 }
@@ -179,10 +179,9 @@ template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
 
 inline void *GUI::ForceInventoryRefreshMessage::GetType()
 {
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard |= 1;
+        GUI::ForceInventoryRefreshMessage::GetType::s_guard |= 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

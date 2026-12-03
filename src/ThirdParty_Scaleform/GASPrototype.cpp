@@ -110,6 +110,8 @@ template GASPrototype<GASTextFieldObject, GASEnvironment>::GASPrototype(GASStrin
 template GASPrototype<GASMovieClipObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                         const GASFunctionRef &);
 
+// FUNCTION: 0x0096EE10 GASPrototype<GASButtonObject,GASEnvironment>::SetConstructor
+
 // FUNCTION: 0x00971EE0 GASPrototype<GASButtonObject,GASEnvironment>::GASPrototype
 template GASPrototype<GASButtonObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                      const GASFunctionRef &);

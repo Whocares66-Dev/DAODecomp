@@ -365,3 +365,9 @@ ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
 {
     return samplerName;
 }
+
+// FUNCTION: 0x0050FA70
+unsigned short Graphics::MaterialParam::GetSamplerIndex()
+{
+    return 0xFFFF;
+}

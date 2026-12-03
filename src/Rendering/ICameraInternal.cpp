@@ -61,6 +61,8 @@ struct Zero
         return s_vector;
     }
 };
+float Zero::s_vector[3];
+int Zero::s_guard;
 } // namespace Vector3
 
 // From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
@@ -415,4 +417,9 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[2] = 0.0f;
     q[3] = 1.0f;
     SetPositionOrientation(Vector3::Zero::Get(), q);
+}
+
+int Graphics::ICamera::vf68()
+{
+    return 3;
 }
