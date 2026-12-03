@@ -21,7 +21,7 @@ class TwoDimArrayCache
     }
     // The three global caches pass their entry limit (20, 20, 50): the exe keeps the
     // base vftable and the limit as static data of g_appearanceCache and its siblings.
-    explicit TwoDimArrayCache(unsigned int limit) : entryLimit(limit), entryList(0)
+    explicit __forceinline TwoDimArrayCache(unsigned int limit) : entryLimit(limit), entryList(0)
     {
     }
     virtual Entry *CreateEntry() = 0;        // slot 0

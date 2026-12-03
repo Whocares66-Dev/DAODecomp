@@ -614,7 +614,7 @@ __declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
     forceUpdate = force;
 }
 
-unsigned char DAT_00bf7b74;
+unsigned char DAT_00bf7b74 = 1;
 
 // The setter IGraphicsInternal::SetFlag_BF7B74 calls.
 // FUNCTION: 0x00542970
