@@ -1,86 +1,17 @@
 {
  "initorder": {
-  "by_kind": {
-   "initializer object: function-local static": 5,
-   "initializer object: smaller than the class": 1
-  },
-  "errors": 6,
-  "keys": [
-   "initializer object: function-local static|0x00ACE550 |0x00C1E8D8 Renderer::FrameBufferEffects::Startup::s_smartObject (exe) = `Renderer::FrameBufferEffects::Startup'::`2'::s_smartObject (ours, src/Rendering/FrameBufferEffects_Rest.cpp)",
-   "initializer object: function-local static|0x00ACFA20 |0x00C31DC4 GraphicsStructures::GraphicsStructuresManager::LoadMesh::s_mshExtension (exe) = `GraphicsStructures::GraphicsStructuresManager::LoadMesh'::`2'::s_mshExtension (ours, src/Rendering/GraphicsStructuresManager_Rest.cpp)",
-   "initializer object: function-local static|0x00AD20C0 |0x00C36DE0 CAppearance::HeadPartName::s_headPartNames (exe) = `CAppearance::HeadPartName'::`2'::s_headPartNames (ours, src/Game/CAppearance.cpp)",
-   "initializer object: function-local static|0x00AD49C0 |0x00C4C248 AnimBase::ApplyMaterialOverrides::s_chestNodeNames (exe) = `AnimBase::ApplyMaterialOverrides'::`2'::s_chestNodeNames (ours, src/Animation/AnimBase.cpp)",
-   "initializer object: function-local static|0x00AD4B20 |0x00C4C29C AnimBase::AddModelByName::s_m1Suffix (exe) = `AnimBase::AddModelByName'::`2'::s_m1Suffix (ours, src/Animation/AnimBase.cpp)",
-   "initializer object: smaller than the class|0x00ACE550 |0x00C1E8D8 Renderer::FrameBufferEffects::Startup::s_smartObject (exe) = `Renderer::FrameBufferEffects::Startup'::`2'::s_smartObject (ours, src/Rendering/FrameBufferEffects_Rest.cpp)"
-  ]
+  "by_kind": {},
+  "errors": 0,
+  "keys": []
  },
  "layout": {
-  "by_kind": {
-   "minimum size": 7,
-   "our code's size": 2
-  },
-  "errors": 9,
-  "keys": [
-   "D3DDriver::D3DResetable|minimum size|occupied extent",
-   "GTexture|minimum size|occupied extent",
-   "GUI::GUIScene|our code's size|sizeof",
-   "General::Token|minimum size|occupied extent",
-   "Gff4::File|minimum size|occupied extent",
-   "Graphics::Shader|minimum size|occupied extent",
-   "GraphicsStructures::ObjectNodeLight|minimum size|occupied extent",
-   "Stub|minimum size|occupied extent"
-  ]
+  "by_kind": {},
+  "errors": 0,
+  "keys": []
  },
  "vftables": {
-  "by_kind": {
-   "copies differ": 6,
-   "slot count": 1,
-   "unverified target": 30,
-   "wrong target": 4
-  },
-  "errors": 41,
-  "keys": [
-   "?Editor_OnChanged@DocumentListener@GFxTextDocView@@UAEXAAVGFxTextEditorKit@@@Z|unverified target|8|GFxEditTextCharacter::TextDocumentListener::`vftable'",
-   "?GetLayoutChunk@IAreaLayout@@UAEPAXXZ|unverified target|5|IAreaLayout::`vftable'",
-   "?GetLeafAngleMatrixCount@WindInstance@CSpeedTreeWind@GraphicsStructures@@UAEIXZ|unverified target|5|GraphicsStructures::CSpeedTreeWind::WindInstance::`vftable'",
-   "?GetMode@PhysicsParticleActor@Physics@@UAEHXZ|unverified target|13|Physics::PhysicsParticleActor::`vftable'",
-   "?GetName@PhysicsActor@Physics@@UAEPAVECString@ECBase@@XZ|unverified target|33|Physics::PhysicsActor::`vftable'",
-   "?GetStrength@WindInstance@CSpeedTreeWind@GraphicsStructures@@UAEMXZ|unverified target|1|GraphicsStructures::CSpeedTreeWind::WindInstance::`vftable'",
-   "?GetUnk10@PhysicsParticleActor@Physics@@UAEHXZ|unverified target|26|Physics::PhysicsParticleActor::`vftable'",
-   "?GetUnk48@PhysicsActor@Physics@@UAEHXZ|unverified target|26|Physics::PhysicsActor::`vftable'",
-   "?GetWindMatrixCount@WindInstance@CSpeedTreeWind@GraphicsStructures@@UAEIXZ|unverified target|3|GraphicsStructures::CSpeedTreeWind::WindInstance::`vftable'",
-   "?IsFocusEnabled@GFxSprite@@UBE_NXZ|unverified target|45|GFxSprite::`vftable'",
-   "?Restore@SelectionBox@GraphicsStructures@@UAEXXZ|unverified target|2|GraphicsStructures::SelectionBox::`vftable'",
-   "?ReturnsTrue@PhysicsParticleActor@Physics@@UAE_NXZ|unverified target|17|Physics::PhysicsParticleActor::`vftable'",
-   "?Serialize@FxRefObject@Face@OC3Ent@@UAEXAAVFxArchive@23@@Z|unverified target|3|OC3Ent::Face::FxRefObject::`vftable'",
-   "?Serialize@FxRefObject@Face@OC3Ent@@UAEXAAVFxArchive@23@@Z|unverified target|3|OC3Ent::Face::FxRefString::`vftable'",
-   "?SetMemberRaw@GFxSprite@@UAE_NPAVGASStringContext@@ABVGASString@@ABVGASValue@@ABVGASPropFlags@@@Z|unverified target|12|GFxSprite::`vftable'",
-   "?SetUnk1C@PhysicsActor@Physics@@UAEXPAX@Z|unverified target|19|Physics::PhysicsActor::`vftable'",
-   "?Slot18@PhysicsParticleActor@Physics@@UAEHXZ|unverified target|18|Physics::PhysicsParticleActor::`vftable'",
-   "?Slot19@PhysicsParticleActor@Physics@@UAEXPAX@Z|unverified target|19|Physics::PhysicsParticleActor::`vftable'",
-   "?Slot20@PhysicsParticleActor@Physics@@UAEHXZ|unverified target|20|Physics::PhysicsParticleActor::`vftable'",
-   "?Slot29@PhysicsParticleActor@Physics@@UAEXXZ|unverified target|29|Physics::PhysicsParticleActor::`vftable'",
-   "?Slot30@PhysicsParticleActor@Physics@@UAEXXZ|unverified target|30|Physics::PhysicsParticleActor::`vftable'",
-   "?Slot32@PhysicsActor@Physics@@UAEHXZ|unverified target|32|Physics::PhysicsActor::`vftable'",
-   "?Slot32@PhysicsParticleActor@Physics@@UAEXPAX@Z|unverified target|32|Physics::PhysicsParticleActor::`vftable'",
-   "?vf0C@PureResourceHelper@EC@@UAEXXZ|unverified target|3|EC::PureResourceHelper::`vftable'",
-   "?vf10@FxLinkFn@Face@OC3Ent@@UBEABVFxString@23@XZ|unverified target|4|OC3Ent::Face::FxLinkFn::`vftable'",
-   "?vf14@FxLinkFn@Face@OC3Ent@@UAEIXZ|unverified target|5|OC3Ent::Face::FxLinkFn::`vftable'",
-   "?vf18@FxCurrentTimeNode@Face@OC3Ent@@UAE_NABVFxFaceGraphNodeLink@23@@Z|unverified target|6|OC3Ent::Face::FxCurrentTimeNode::`vftable'",
-   "?vfunction6@FxCurrentTimeNode@Face@OC3Ent@@UAEXPAVFxFaceGraphNode@23@@Z|unverified target|5|OC3Ent::Face::FxCurrentTimeNode::`vftable'",
-   "?vfunction6@FxDeltaNode@Face@OC3Ent@@UAEXPAVFxFaceGraphNode@23@@Z|unverified target|5|OC3Ent::Face::FxDeltaNode::`vftable'",
-   "?vfunction6@FxEmotionsWeightNode@Face@OC3Ent@@UAEXPAVFxFaceGraphNode@23@@Z|unverified target|5|OC3Ent::Face::FxEmotionsWeightNode::`vftable'",
-   "Fesl::FeslDate::`vftable'|copies differ||Fesl::FeslDate::`vftable'",
-   "GFxConstShapeNoStyles::`vftable'|copies differ||GFxConstShapeNoStyles::`vftable'",
-   "GFxMovieRoot::`vftable'|slot count||GFxMovieRoot::`vftable'",
-   "GFxShapeWithStyles::`vftable'|copies differ||GFxShapeWithStyles::`vftable'",
-   "GFxSharedState::`vftable'|copies differ||GFxSharedState::`vftable'",
-   "Physics::PhysicsAllocator::`vftable'|copies differ||Physics::PhysicsAllocator::`vftable'",
-   "Physics::SphereShapePrototype::`vftable'|copies differ||Physics::SphereShapePrototype::`vftable'",
-   "__dao_0094C540|wrong target|3|GFxConstShapeNoStyles::`vftable'",
-   "__dao_0096CFA0|wrong target|54|GFxSprite::`vftable'",
-   "__dao_0097EF20|wrong target|3|GFxEditTextCharacter::`vftable'",
-   "__dao_0097EF20|wrong target|3|GFxSprite::`vftable'"
-  ]
+  "by_kind": {},
+  "errors": 0,
+  "keys": []
  }
 }
