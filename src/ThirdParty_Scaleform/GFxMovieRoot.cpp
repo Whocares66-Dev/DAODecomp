@@ -98,6 +98,62 @@ SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end, bool sensitiv
     return -1;
 }
 
+// FUNCTION: 0x0094D510
+void GFxMovieRoot::AddLoadQueueEntry(GFxLoadQueueEntry *pentry)
+{
+    if (!pLoadQueueHead)
+    {
+        pLoadQueueHead = pentry;
+        return;
+    }
+    GFxLoadQueueEntry *pnode = pLoadQueueHead;
+    while (pnode->pNext)
+        pnode = pnode->pNext;
+    pnode->pNext = pentry;
+}
+
+// Moves the onLoad queues into the frame queue at its insertion point.
+// FUNCTION: 0x0094D540
+void GFxMovieRoot::ActionQueueType::FlushOnLoadQueues()
+{
+    if (Entries[AP_ClipEventLoad].pActionRoot || Entries[AP_Load].pActionRoot)
+    {
+        ActionQueueEntry &frameQueue = Entries[AP_Frame];
+        if (Entries[AP_ClipEventLoad].pActionRoot)
+        {
+
+            if (!frameQueue.pInsertEntry)
+            {
+                Entries[AP_ClipEventLoad].pLastEntry->pNextEntry = frameQueue.pActionRoot;
+                frameQueue.pActionRoot = Entries[AP_ClipEventLoad].pActionRoot;
+            }
+            else
+            {
+                Entries[AP_ClipEventLoad].pLastEntry->pNextEntry = frameQueue.pInsertEntry->pNextEntry;
+                frameQueue.pInsertEntry->pNextEntry = Entries[AP_ClipEventLoad].pActionRoot;
+            }
+            frameQueue.pInsertEntry = Entries[AP_ClipEventLoad].pLastEntry;
+            Entries[AP_ClipEventLoad].Reset();
+        }
+        if (Entries[AP_Load].pActionRoot)
+        {
+
+            if (!frameQueue.pInsertEntry)
+            {
+                Entries[AP_Load].pLastEntry->pNextEntry = frameQueue.pActionRoot;
+                frameQueue.pActionRoot = Entries[AP_Load].pActionRoot;
+            }
+            else
+            {
+                Entries[AP_Load].pLastEntry->pNextEntry = frameQueue.pInsertEntry->pNextEntry;
+                frameQueue.pInsertEntry->pNextEntry = Entries[AP_Load].pActionRoot;
+            }
+            frameQueue.pInsertEntry = Entries[AP_Load].pLastEntry;
+            Entries[AP_Load].Reset();
+        }
+    }
+}
+
 // FUNCTION: 0x0094D5E0
 UInt GFxMovieRoot::ActionQueueType::StartNewSession(UInt *previous)
 {
@@ -214,6 +270,24 @@ bool GFxMovieRoot::IsAvailable(const char *name) const
     GASEnvironment *env = pLevel0Movie->GetASEnvironment();
     GASString path = env->CreateString(name);
     return env->IsAvailable(path);
+}
+
+// FUNCTION: 0x0094D8A0
+void GFxMovieRoot::SetIMECandidateListStyle(const GFxIMECandidateListStyle &st)
+{
+    if (!pIMECandidateListStyle)
+        pIMECandidateListStyle = new GFxIMECandidateListStyle(st);
+    else
+        *pIMECandidateListStyle = st;
+}
+
+// FUNCTION: 0x0094D900
+void GFxMovieRoot::GetIMECandidateListStyle(GFxIMECandidateListStyle *pst) const
+{
+    if (pIMECandidateListStyle)
+        *pst = *pIMECandidateListStyle;
+    else
+        *pst = GFxIMECandidateListStyle();
 }
 
 // FUNCTION: 0x0094D930
@@ -1593,6 +1667,18 @@ bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *fo
     return false;
 }
 
+// FUNCTION: 0x00958050
+void GFxMovieRoot::CheckMouseCursorType(UInt mouseIndex, GFxASCharacter *ptopMouseCharacter)
+{
+    if (MouseState[mouseIndex].IsTopmostEntityChanged())
+    {
+        UInt cursorType = 0;
+        if (ptopMouseCharacter)
+            cursorType = ptopMouseCharacter->GetCursorType();
+        ChangeMouseCursorType(mouseIndex, cursorType);
+    }
+}
+
 // FUNCTION: 0x00958090
 void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &val, SetVarType setType)
 {
@@ -2092,7 +2178,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                     }
                 }
 
-                FUN_00958050(mouseIndex, ptopMouseCharacter);
+                CheckMouseCursorType(mouseIndex, ptopMouseCharacter);
 
                 if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
                 {
@@ -2126,7 +2212,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                     GPointF pos = MouseState[i].LastPosition;
                     GPtr<GFxASCharacter> ptop = GetTopMostEntity(pos, false, 0);
                     MouseState[i].SetActiveEntity(ptop);
-                    FUN_00958050(i, ptop);
+                    CheckMouseCursorType(i, ptop);
                     GFx_GenerateMouseEvents(i, &MouseState[i]);
                 }
             }
@@ -2913,6 +2999,29 @@ void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
         AddLoadQueueEntryMT(pentry);
     else
         AddLoadQueueEntry(pentry);
+}
+
+// FUNCTION: 0x00954610
+void GFxMovieRoot::AddVarLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
+{
+    if (!ptarget)
+        return;
+    GFxSprite *psprite = ptarget->ToSprite();
+    SInt level = -1;
+    if (psprite)
+        level = psprite->GetLevel();
+    GFxLoadQueueEntry *pentry;
+    if (level == -1)
+        pentry = new GFxLoadQueueEntry(ptarget->GetCharacterHandle(), purl, method, true);
+    else
+        pentry = new GFxLoadQueueEntry(level, purl, method, true);
+    if (pentry)
+    {
+        if (GetTaskManager())
+            AddLoadQueueEntryMT(pentry);
+        else
+            AddLoadQueueEntry(pentry);
+    }
 }
 
 // FUNCTION: 0x00954760

@@ -832,9 +832,10 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     // context and a version-8 string context to state 0x1B when one is installed.
     void FUN_0094E020();
 
-    // 0x00958050: called by Advance for each mouse after its entity is known;
-    // calls the keyboard-focus helper 0x00956C00.
-    void FUN_00958050(UInt mouseIndex, GFxASCharacter *ptopMouseCharacter);
+    // Called by Advance for each mouse after its entity is known: when the topmost
+    // entity changed, sets that mouse's cursor to the entity's cursor type.
+    void CheckMouseCursorType(UInt mouseIndex, GFxASCharacter *ptopMouseCharacter); // 0x00958050
+    void ChangeMouseCursorType(UInt mouseIndex, UInt newCursorType);                // 0x00956C00
 
     void DoActionsForSession(UInt sessionId);
 

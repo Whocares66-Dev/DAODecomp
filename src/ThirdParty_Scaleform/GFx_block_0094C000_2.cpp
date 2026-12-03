@@ -1,7 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 
-
 struct Wrapper
 {
     void FUN_00949740(int, int, int, int, int, int, int);
@@ -90,13 +89,6 @@ struct ScaleformOwner
 };
 // Returns the result of forwarding the argument through the object at +0x24.
 
-struct LinkHolder
-{
-    int pad0[0xb14 / 4];
-    int *unkB14;
-    void FUN_0094D510(int *link);
-};
-
 // Appends the supplied link to the chain at +0xb14.
 
 // From src/ThirdParty_Scaleform/0x0094C440_FUN_0094C440.cpp
@@ -157,21 +149,6 @@ int ScaleformOwner::FUN_0094D400(void *p)
     if (!unk24)
         return 0;
     return unk24->f5c()->FUN_00934930(p, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x0094D510_FUN_0094D510.cpp
-// FUNCTION: 0x0094D510
-void LinkHolder::FUN_0094D510(int *link)
-{
-    int *node = unkB14;
-    if (node == 0)
-    {
-        unkB14 = link;
-        return;
-    }
-    while (*node != 0)
-        node = (int *)*node;
-    *node = (int)link;
 }
 
 float DAT_00AE752C = 100.0f;
