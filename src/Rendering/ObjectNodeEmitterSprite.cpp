@@ -1122,6 +1122,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 const float g_particleSubstepSeconds = 0.0666f;
 const double g_particleSubstepDivisor = 0.0666f;
 
+#include <fvec.h>
 #include "GraphicsStructures/ParticleVertexStandard.h"
 #include "GraphicsStructures/ParticleVertexTangent.h"
 #include "Math/PointUA4f.h"
@@ -1131,23 +1132,6 @@ const double g_particleSubstepDivisor = 0.0666f;
 namespace
 {
 using namespace GraphicsStructures;
-
-static __forceinline float ParticlePercentLifeElapsed(const SpriteParticle &particle)
-{
-    double fraction;
-    if (particle.inverseLife == -1.0f)
-        return 0.0f;
-    if (particle.age < 0.0f)
-        goto expired;
-
-    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
-    if (fraction >= 1.0f)
-        goto expired;
-    return static_cast<float>(fraction);
-
-expired:
-    return 1.0f;
-}
 
 static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
 {
@@ -1167,7 +1151,7 @@ static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Math::Vector4f &p, const Math::Float4 &uv,
+static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
                                             unsigned int color)
 {
     float z = p.z;
@@ -1179,154 +1163,175 @@ static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Mat
     float t = uv.z;
     float u = uv.y;
     v->texcoord.x = uv.x;
-    v->colour = color;
     v->texcoord.y = u;
     v->texcoord.z = t;
     v->texcoord.w = w;
+    v->colour = color;
 }
 
-template <class T, bool MarkTouched> static __forceinline void FillStandardQuads(ObjectNodeEmitterSprite<T> *self)
+template <class T> static __forceinline float Age(const T &particle)
 {
-    unsigned int count = self->GetParticleCount();
+    return particle.age;
+}
+
+// A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
+template <class T> static __forceinline float PercentLifeElapsed(const T &particle)
+{
+    float zero = 0.0f;
+    float r;
+    double p;
+    if (particle.inverseLife == -1.0f)
+        r = zero;
+    else if (particle.age < zero)
+        goto dead;
+    else if ((p = Age(particle) * particle.inverseLife) >= 1.0f)
+    {
+    dead:
+        r = 1.0f;
+    }
+    else
+        r = (float)p;
+    return r;
+}
+
+// What a particle that has hit the world puts in its vertices' fourth texture coordinate (the physics particles only).
+static __forceinline float TouchedWorld(const SpriteParticle &)
+{
+    return 0.0f;
+}
+
+static __forceinline float TouchedWorld(const PhysicsSpriteParticle &particle)
+{
+    return particle.touchedWorld ? 1.0f : 0.0f;
+}
+
+// The physics particles' actors follow the size their quads are drawn with.
+static __forceinline void SetActorRadius(SpriteParticle &, float)
+{
+}
+
+static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
+{
+    particle.SetActorRadius(radius);
+}
+
+} // namespace
+// One quad per particle, facing along its two axes, in the standard vertex format.
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsStandardVertex()
+{
+    unsigned int count = GetParticleCount();
     if (count > 0)
     {
         unsigned int quads = count;
         Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
         unsigned int base = 0;
+        float scaleX, scaleY;
         Math::Vector4f lowest;
         Math::Vector4f highest;
-        highest.x = self->boundsMin.x;
-        highest.y = self->boundsMin.y;
-        highest.z = self->boundsMin.z;
-        lowest.x = self->boundsMax.x;
-        lowest.y = self->boundsMax.y;
-        lowest.z = self->boundsMax.z;
+        highest.x = boundsMin.x;
+        highest.y = boundsMin.y;
+        highest.z = boundsMin.z;
+        lowest.x = boundsMax.x;
+        lowest.y = boundsMax.y;
+        lowest.z = boundsMax.z;
         float margin = 0.05f;
         ParticleVertexStandard *vertices =
             static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
         if (vertices)
         {
-            self->drawBatch->SetStartIndex(0);
-            self->drawBatch->SetFirstVertex(base);
-            self->drawBatch->SetMinVertexIndex(0);
-            self->drawBatch->SetElementCount(quads * 6);
-            self->drawBatch->SetVertexCount((quads * 2) * 2);
-            float viewScale = self->owner->GetScale();
-            Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier);
-            float mulX = self->params.ageMapScaleXMultiplier;
-            float mulY = self->params.ageMapScaleYMultiplier;
-            ECBase::ECDynArray<AgeMapKey> *ageMap = &self->emitterBlueprint->unk1D4;
-            float alpha = self->distanceFade * self->opacity;
-            for (unsigned int i = 0; i < quads; ++i)
+            drawBatch->SetStartIndex(0);
+            drawBatch->SetFirstVertex(base);
+            drawBatch->SetMinVertexIndex(0);
+            drawBatch->SetElementCount(quads * 6);
+            drawBatch->SetVertexCount((quads * 2) * 2);
+            float viewScale = owner->GetScale();
+            ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->unk1D4;
+            Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier);
+            float mulX = params.ageMapScaleXMultiplier;
+            float mulY = params.ageMapScaleYMultiplier;
+            float alpha = distanceFade * opacity;
+            for (unsigned int i = 0; i < quads; ++i, vertices += 4)
             {
-                T &particle = self->particles[i];
-                float touched = 0.0f;
-                if (MarkTouched)
-                {
-                    if (particle.touchedWorld == 0)
-                        touched = 0.0f;
-                    else
-                        touched = 1.0f;
-                }
-                float flip = particle.flipbookPosition;
-                float scaleX, scaleY;
-                float percent;
-                double fraction;
-                if (particle.inverseLife == -1.0f)
-                    percent = 0.0f;
-                else if (particle.age < 0.0f)
-                    goto expired;
-                else if ((fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife) >= 1.0f)
-                {
-                expired:
-                    percent = 1.0f;
-                }
-                else
-                    percent = static_cast<float>(fraction);
-                self->emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
-                                                       particle.scale);
+                T &particle = particles[i];
+                float touched = TouchedWorld(particle);
+                float size = particle.scale;
+                float percent = PercentLifeElapsed(particle);
+                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
+                                                 size);
                 colour.w = colour.w * alpha;
                 reinterpret_cast<Math::Vector4f &>(colour).Saturate();
                 unsigned int packed = PackParticleColor(colour);
-                scaleX = viewScale * scaleX;
+                scaleX = scaleX * viewScale;
                 scaleY = scaleY * viewScale;
-                float rightScale = scaleX * viewScale;
-                Math::Vector4f right;
-                right.x = rightScale * particle.axisA.m128_f32[0];
-                right.y = particle.axisA.m128_f32[1] * rightScale;
-                right.z = particle.axisA.m128_f32[2] * rightScale;
-                float upScale = viewScale * scaleY;
-                Math::Vector4f up;
-                up.x = particle.axisB.m128_f32[0] * upScale;
-                up.y = particle.axisB.m128_f32[1] * upScale;
-                up.z = particle.axisB.m128_f32[2] * upScale;
-                __m128 position = particle.position;
-                __m128 lower = _mm_sub_ps(position, up.v);
-                __m128 upper = _mm_add_ps(position, up.v);
-                Math::Vector4f corner;
+                Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * (scaleX * viewScale);
+                Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * (viewScale * scaleY);
+                Vector3f position(particle.position);
+                Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
+                Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
+                float flip = particle.flipbookPosition;
                 Math::Float4 uv;
                 uv.x = 0.0f;
                 uv.y = 0.0f;
                 uv.z = flip;
                 uv.w = touched;
-                corner.v = _mm_sub_ps(lower, right.v);
+                Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
                 SetStandardVertex(&vertices[0], corner, uv, packed);
                 uv.y = 1.0f;
-                corner.v = _mm_add_ps(lower, right.v);
+                corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
                 SetStandardVertex(&vertices[1], corner, uv, packed);
                 uv.x = 1.0f;
-                corner.v = _mm_add_ps(upper, right.v);
+                corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
                 SetStandardVertex(&vertices[2], corner, uv, packed);
                 uv.y = 0.0f;
-                corner.v = _mm_sub_ps(upper, right.v);
+                corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
                 SetStandardVertex(&vertices[3], corner, uv, packed);
-                float larger = scaleY;
-                if (scaleY < scaleX)
-                    larger = scaleX;
-                if (margin <= larger)
-                    margin = larger;
-                vertices += 4;
-                highest.v = _mm_max_ps(highest.v, position);
-                lowest.v = _mm_min_ps(lowest.v, position);
+                float larger = scaleX > scaleY ? scaleX : scaleY;
+                margin = margin > larger ? margin : larger;
+                highest.v = _mm_max_ps(highest.v, position.simd);
+                lowest.v = _mm_min_ps(lowest.v, position.simd);
+                SetActorRadius(particle, larger);
             }
-            self->unk50C = true;
+            unk50C = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
-        self->collision.max.v = _mm_add_ps(marginVector.v, highest.v);
-        self->collision.min.v = _mm_sub_ps(lowest.v, marginVector.v);
-        self->b4ec = true;
+        collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
+        Math::AABB *box = &collision;
+        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
+        b4ec = true;
     }
 }
-template <class T> static __forceinline void FillTangentQuads(ObjectNodeEmitterSprite<T> *self)
+// The same quads with a tangent frame per vertex.
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsTangentVertex()
 {
-    unsigned int count = self->GetParticleCount();
+    unsigned int count = GetParticleCount();
     if (count > 0)
     {
         unsigned int quads = count;
-        Math::Vector4f colour(0.0f, 0.0f, 0.0f);
+        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
         Vector3f tangent(0.0f, 0.0f, 0.0f);
         Vector3f binormal(0.0f, 0.0f, 0.0f);
         Vector3f normal(0.0f, 0.0f, 0.0f);
         unsigned int base = 0;
-        Math::Vector4f highest;
+        float scaleX, scaleY;
         Math::Vector4f lowest;
-        highest.x = self->boundsMin.x;
-        highest.y = self->boundsMin.y;
-        highest.z = self->boundsMin.z;
-        lowest.x = self->boundsMax.x;
-        lowest.y = self->boundsMax.y;
-        lowest.z = self->boundsMax.z;
+        Math::Vector4f highest;
+        highest.x = boundsMin.x;
+        highest.y = boundsMin.y;
+        highest.z = boundsMin.z;
+        lowest.x = boundsMax.x;
+        lowest.y = boundsMax.y;
+        lowest.z = boundsMax.z;
         float margin = 0.05f;
         ParticleVertexTangent *vertices =
             static_cast<ParticleVertexTangent *>(g_particleTangentVertexPool->Allocate(&quads, &base));
         if (vertices)
         {
-            self->drawBatch->SetStartIndex(0);
-            self->drawBatch->SetFirstVertex(base);
-            self->drawBatch->SetMinVertexIndex(0);
-            self->drawBatch->SetElementCount(quads * 6);
-            self->drawBatch->SetVertexCount((quads * 2) * 2);
-            float alpha = self->distanceFade * self->opacity;
+            drawBatch->SetStartIndex(0);
+            drawBatch->SetFirstVertex(base);
+            drawBatch->SetMinVertexIndex(0);
+            drawBatch->SetElementCount(quads * 6);
+            drawBatch->SetVertexCount((quads * 2) * 2);
+            float alpha = distanceFade * opacity;
             unsigned int i = 0;
             if (quads > 0)
             {
@@ -1345,117 +1350,78 @@ template <class T> static __forceinline void FillTangentQuads(ObjectNodeEmitterS
                 uv3.w = 1.0f;
                 do
                 {
-                    T &particle = self->particles[i];
+                    T &particle = particles[i];
                     float size = particle.scale;
-                    float scaleX, scaleY;
-                    float percent;
-                    double fraction;
-                    if (particle.inverseLife == -1.0f)
-                        percent = 0.0f;
-                    else if (particle.age < 0.0f)
-                        goto expired;
-                    else if ((fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife) >=
-                             1.0f)
-                    {
-                    expired:
-                        percent = 1.0f;
-                    }
-                    else
-                        percent = static_cast<float>(fraction);
-                    self->emitterBlueprint->EvaluateAgeMap(
-                        reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY, &self->emitterBlueprint->unk1D4,
-                        percent, *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier),
-                        self->params.ageMapScaleXMultiplier, self->params.ageMapScaleYMultiplier, size);
+                    float percent = PercentLifeElapsed(particle);
+                    emitterBlueprint->EvaluateAgeMap(
+                        colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                        *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                        params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, size);
                     colour.w = colour.w * alpha;
-                    colour.Saturate();
-                    *reinterpret_cast<Math::Float4 *>(&colour) = colour.Scaled(255.0f);
-                    unsigned int packed = PackScaledColor(reinterpret_cast<Math::PointUA4f &>(colour));
-                    Math::Vector4f right;
-                    right.x = scaleX * particle.axisA.m128_f32[0];
-                    right.y = particle.axisA.m128_f32[1] * scaleX;
-                    right.z = particle.axisA.m128_f32[2] * scaleX;
-                    Math::Vector4f up;
-                    up.x = scaleY * particle.axisB.m128_f32[0];
-                    up.y = particle.axisB.m128_f32[1] * scaleY;
-                    up.z = particle.axisB.m128_f32[2] * scaleY;
-                    Math::Vector4f position(particle.position);
-                    Math::Vector4f lower(_mm_sub_ps(position.v, up.v));
-                    Math::Vector4f upper(_mm_add_ps(position.v, up.v));
+                    reinterpret_cast<Math::Vector4f &>(colour).Saturate();
+                    *reinterpret_cast<Math::Float4 *>(&colour) =
+                        reinterpret_cast<Math::Vector4f &>(colour).Scaled(255.0f);
+                    unsigned int packed = PackScaledColor(colour);
+                    Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * scaleX;
+                    Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * scaleY;
+                    Vector3f position(particle.position);
+                    Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
+                    Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
                     float flip = particle.flipbookPosition;
-                    tangent = particle.GetAxisA();
-                    binormal = particle.GetAxisB();
-                    normal = particle.GetNormal();
-                    Math::Vector4f corner;
+                    particle.GetAxisA(tangent);
+                    particle.GetAxisB(binormal);
+                    particle.GetNormal(normal);
                     uv0.z = flip;
-                    corner.v = _mm_sub_ps(lower.v, right.v);
+                    Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
                     vertices[0].SetParticleVertexTangent(
                         reinterpret_cast<Vector3 &>(corner), uv0, packed, reinterpret_cast<Vector3 &>(tangent),
                         reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     uv1.z = flip;
-                    corner.v = _mm_add_ps(lower.v, right.v);
+                    corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
                     vertices[1].SetParticleVertexTangent(
                         reinterpret_cast<Vector3 &>(corner), uv1, packed, reinterpret_cast<Vector3 &>(tangent),
                         reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     uv2.z = flip;
-                    corner.v = _mm_add_ps(upper.v, right.v);
+                    corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
                     vertices[2].SetParticleVertexTangent(
                         reinterpret_cast<Vector3 &>(corner), uv2, packed, reinterpret_cast<Vector3 &>(tangent),
                         reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
-                    corner.v = _mm_sub_ps(upper.v, right.v);
+                    corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
                     uv3.z = flip;
                     vertices[3].SetParticleVertexTangent(
                         reinterpret_cast<Vector3 &>(corner), uv3, packed, reinterpret_cast<Vector3 &>(tangent),
                         reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
-                    float larger = scaleY;
-                    if (scaleY < scaleX)
-                        larger = scaleX;
-                    if (margin <= larger)
-                        margin = larger;
-                    highest.v = _mm_max_ps(highest.v, position.v);
+                    float larger = scaleX > scaleY ? scaleX : scaleY;
+                    margin = margin > larger ? margin : larger;
+                    highest.v = _mm_max_ps(highest.v, position.simd);
+                    lowest.v = _mm_min_ps(lowest.v, position.simd);
+                    SetActorRadius(particle, larger);
                     ++i;
                     vertices += 4;
-                    lowest.v = _mm_min_ps(lowest.v, position.v);
                 } while (i < quads);
             }
-            self->unk50C = true;
+            unk50C = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
-        self->collision.max.v = _mm_add_ps(marginVector.v, highest.v);
-        self->collision.min.v = _mm_sub_ps(lowest.v, marginVector.v);
-        self->b4ec = true;
+        Math::AABB *box = &collision;
+        box->max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
+        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
+        b4ec = true;
     }
 }
+// FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex();
 
-} // namespace
+// FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex();
 
-// NONMATCHING: 963 bytes differ; stack slot numbering of the locals and x87 operand order of the first axis multiply; the instruction stream is the exe one
-// FUNCTION: 0x00550860
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex()
-{
-    FillStandardQuads<SpriteParticle, false>(this);
-}
+// NONMATCHING: 1249 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
+// FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
+template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex();
 
-// NONMATCHING: 937 bytes differ; stack slot numbering of the locals and x87 operand order of the first axis multiply; the instruction stream is the exe one
-// FUNCTION: 0x00551450
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex()
-{
-    FillStandardQuads<PhysicsSpriteParticle, true>(this);
-}
-
-// NONMATCHING: 1350 bytes differ; stack slot numbering, the tangent/binormal/normal getter results copied through a temporary (exe: written in place), x87 operand order of the first axis multiply
-// FUNCTION: 0x00550D80
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex()
-{
-    FillTangentQuads(this);
-}
-
-// NONMATCHING: 1355 bytes differ; stack slot numbering, getter results copied through a temporary, x87 operand order of the first axis multiply
-// FUNCTION: 0x00551990
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex()
-{
-    FillTangentQuads(this);
-}
+// NONMATCHING: 939 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
+// FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
+template void GraphicsStructures::ObjectNodeEmitterSprite<
+    GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex();
