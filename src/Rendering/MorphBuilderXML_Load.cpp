@@ -29,8 +29,6 @@ extern ECBase::ECString g_morphNameAttribute;
 
 extern ECBase::ECString g_morphBuilderMorExtension;
 
-extern ECBase::ECString g_morphNameAttribute;
-
 // From src/Rendering/0x00589B20_GraphicsStructures_MorphBuilderXML_Load.cpp
 // FUNCTION: 0x00589B20
 bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
