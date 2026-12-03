@@ -3,9 +3,7 @@
 
 #include "UserTogglePauseMessage.h"
 #include "ECBase/ECString.h"
-
 #include "RefreshCreditEntriesMessage.h"
-
 #include "ShowCreditsMessage.h"
 
 // From src/Messaging/0x007748A0_UserTogglePauseMessage_InitType.cpp
