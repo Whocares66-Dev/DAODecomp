@@ -69,7 +69,7 @@ class GFxInputEventsQueue
     void PushMouseButtons(UInt index, const GPointF &pos, UInt16 buttons,
                           UInt8 flags); // 0x0094DC30
     void PushMouseWheel(SInt index, const GPointF &pos,
-                        UInt8 wheel); // 0x0094DC90
+                        SInt wheel); // 0x0094DC90
     void PushKey(UInt16 key, UInt8 ascii, UInt character, UInt8 down,
                  GFxSpecialKeysState flags); // 0x0094DCF0
     Entry *Pop();                            // 0x0094DD30

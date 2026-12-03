@@ -2441,7 +2441,7 @@ GFxFillStyle *GFxSprite::CreateLineComplexFill()
 void GFxSprite::EndFill()
 {
     AcquirePath(true);
-    pDrawingAPI->ResetFill();
+    pDrawingAPI->SetNoFill();
 }
 
 // FUNCTION: 0x00969210

@@ -372,6 +372,106 @@ void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue &value)
     GFxValue2ASValue(value, &ExternalIntfRetVal);
 }
 
+// FUNCTION: 0x009503F0
+UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
+{
+    if (!IsMovieFocused() && event.Type != GFxEvent::SetFocus)
+        return 0;
+
+    if (pKeyboardState && event.SpecialKeysState.States)
+    {
+        pKeyboardState->SetKeyToggled(0x90, event.SpecialKeysState.IsNumToggled());
+        pKeyboardState->SetKeyToggled(0x14, event.SpecialKeysState.IsCapsToggled());
+        pKeyboardState->SetKeyToggled(0x91, event.SpecialKeysState.IsScrollToggled());
+    }
+
+    int type = event.Type;
+    if (type == GFxEvent::SetFocus)
+    {
+        OnMovieFocus(true);
+        return 1;
+    }
+
+    const GFxMouseEvent &mouse = static_cast<const GFxMouseEvent &>(event);
+    GPointF pos;
+    pos.x = FUN_00920110(ViewScaleX * mouse.x + ViewOffsetX);
+    pos.y = FUN_00920110(ViewScaleY * mouse.y + ViewOffsetY);
+
+    switch (type)
+    {
+    case GFxEvent::MouseMove: {
+        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
+        if (me.MouseIndex < MouseCursorCount)
+        {
+            unkF8.PushMouseMove(me.MouseIndex, pos);
+            return 3;
+        }
+        break;
+    }
+    case GFxEvent::MouseUp: {
+        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
+        if (me.MouseIndex < MouseCursorCount)
+        {
+            unkF8.PushMouseButtons(me.MouseIndex, pos, UInt16(1 << me.Button), 0x80);
+            return 3;
+        }
+        break;
+    }
+    case GFxEvent::MouseDown: {
+        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
+        if (me.MouseIndex < MouseCursorCount)
+        {
+            unkF8.PushMouseButtons(me.MouseIndex, pos, UInt16(1 << me.Button), 0);
+            return 3;
+        }
+        break;
+    }
+    case GFxEvent::MouseWheel: {
+        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
+        if (me.MouseIndex < MouseCursorCount)
+        {
+            unkF8.PushMouseWheel(me.MouseIndex, pos, SInt(me.ScrollDelta));
+            return 3;
+        }
+        break;
+    }
+    case GFxEvent::KeyDown: {
+        const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
+        if (pKeyboardState)
+            pKeyboardState->SetKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
+        unkF8.PushKeyDown(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        if (ke.WcharCode >= 32 && ke.WcharCode != 127)
+            unkF8.PushCharacter(ke.WcharCode);
+        return 3;
+    }
+    case GFxEvent::KeyUp: {
+        const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
+        if (pKeyboardState)
+            pKeyboardState->SetKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
+        unkF8.PushKeyUp(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        return 3;
+    }
+    case GFxEvent::CharEvent:
+        unkF8.PushCharacter(static_cast<const GFxCharEvent &>(event).WcharCode);
+        return 3;
+    case GFxEvent::IMEEvent: {
+        const GFxIMEEvent &ime = static_cast<const GFxIMEEvent &>(event);
+        GFxIMEManager *pime = (GFxIMEManager *)GetStateAddRef(GFxState::State_IMEManager);
+        if (pime)
+        {
+            UInt handled = pime->HandleIMEEvent(this, ime);
+            pime->Release();
+            return handled;
+        }
+        return HandleKoreanIME(ime);
+    }
+    case GFxEvent::KillFocus:
+        OnMovieFocus(false);
+        break;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x009506F0
 void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
 {
@@ -2316,6 +2416,11 @@ void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot *self, void *data)
 }
 #pragma inline_depth()
 
+GFxMovieDef *GFxMovieRoot::GetMovieDef() const
+{
+    return pLevel0Def;
+}
+
 // FUNCTION: 0x0095B060 GFxMovieRoot::SetUserData
 
 // FUNCTION: 0x0095B070 GFxMovieRoot::IsMovieFocused
@@ -3103,6 +3208,75 @@ GFxMovieRoot::~GFxMovieRoot()
     *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
 
     delete (GFxMovieRootUnk9EC *)pInvokeAliases;
+}
+
+// Restarts the movie: releases every level, reloads the level-0 definition into a new root sprite and replays
+// the mouse cursor state to the user event handler.
+// FUNCTION: 0x0095B200
+void GFxMovieRoot::Restart()
+{
+    if (!pLevel0Movie)
+        return;
+
+    bool imeWasActive = false;
+    GPtr<GFxIMEManager> pimeManager = GetIMEManager();
+    if (pimeManager && pimeManager->IsMovieActive(this))
+    {
+        imeWasActive = true;
+        pimeManager->SetActiveMovie(0);
+    }
+
+    delete pIMECandidateListStyle;
+    pIMECandidateListStyle = 0;
+
+    GPtr<GFxMovieDefImpl> pdef = pLevel0Movie->GetResourceMovieDef();
+
+    ReleaseLevelMovie(0);
+    pGlobalContext->UnregisterAllClasses();
+    ModalClip = 0;
+    if (unkAB5)
+    {
+        unkAB8.resize(0);
+        unkAB5 = false;
+    }
+    unkAD0 = 0;
+    DisableFocusKeys = Bool3W();
+    DisableFocusRolloverEvent = Bool3W();
+    AlwaysEnableFocusArrowKeys = Bool3W();
+    DisableFocusAutoRelease = Bool3W();
+
+    GPtr<GFxSprite> pmovie = *new GFxSprite(pdef->GetDataDef(), pdef, this, 0, GFxResourceId(0x40000), false);
+    if (!pmovie)
+        return;
+
+    if (pUserEventHandler)
+    {
+        for (UInt i = 0; i < MouseCursorCount; i++)
+        {
+            GFxMouseCursorEvent showEvent;
+            showEvent.Type = GFxEvent::DoShowMouse;
+            showEvent.CursorShape = GFxMouseCursorEvent::ARROW;
+            showEvent.MouseIndex = i;
+            pUserEventHandler->HandleEvent(this, showEvent);
+            GFxMouseCursorEvent cursorEvent(GFxMouseCursorEvent::ARROW, i);
+            pUserEventHandler->HandleEvent(this, cursorEvent);
+        }
+    }
+
+    pKeyboardState->ResetState();
+
+    delete (GFxMovieRootUnk9EC *)pInvokeAliases;
+    pInvokeAliases = 0;
+
+    pmovie->SetLevel(0);
+    SetLevelMovie(0, pmovie);
+    ResolveStickyVariables(pmovie);
+
+    if (imeWasActive)
+        pimeManager->SetActiveMovie(this);
+
+    Advance(0.0f, 0);
+    DirtyFlag = true;
 }
 
 typedef GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> GFxEventHandlerNode;
