@@ -16,6 +16,77 @@ void GFxShapeCharacterDef::vf09_00910930(const GRectF *bounds)
     shape.vf02_00455850(bounds);
 }
 
+// FUNCTION: 0x0094D0C0
+void GFxShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
+{
+    shape.FUN_0094C8F0(context, inst);
+}
+
+// FUNCTION: 0x0094D0B0
+bool GFxShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    return shape.GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+}
+
+// Shared with GFxConstShapeCharacterDef::GetBoundsLocal (0x00918370).
+GRectF GFxShapeCharacterDef::GetBoundsLocal() const
+{
+    return shape.Bound;
+}
+
+// Shared with every constant-zero virtual (0x004137B0).
+UInt GFxShapeCharacterDef::GetVersion() const
+{
+    return 0;
+}
+
+// FUNCTION: 0x0094C4C0
+void GFxShapeCharacterDef::vf10_0094C4C0(Float masterScale, const GFxRenderConfig &config)
+{
+    shape.FUN_0094A830(masterScale, config, 100.0f);
+}
+
+// FUNCTION: 0x00948CD0
+void GFxShapeCharacterDef::vf11_00948CD0(GRectF *out) const
+{
+    shape.FUN_009482B0(out);
+}
+
+// FUNCTION: 0x0094C4A0
+void GFxShapeCharacterDef::vf12_0094C4A0(int value, Float amount)
+{
+    shape.FUN_0094A7D0(value, amount);
+}
+
+// FUNCTION: 0x00948CE0
+UInt32 GFxShapeCharacterDef::vf13_00948CE0() const
+{
+    return shape.ComputeGeometryHash();
+}
+
+// Shared with every getter of the shape member's address (0x00818630).
+GFxShapeWithStyles *GFxShapeCharacterDef::vf15_00818630()
+{
+    return &shape;
+}
+
+const GFxShapeWithStyles *GFxShapeCharacterDef::vf16_00818630() const
+{
+    return &shape;
+}
+
+// Shared with GFxConstShapeCharacterDef's slot 17 (0x00945EB0).
+void *GFxShapeCharacterDef::vf17_00945EB0() const
+{
+    return shape.GetPathsIterator();
+}
+
+// Shared with GFxConstShapeCharacterDef's slot 18 (0x00910940).
+const UByte *GFxShapeCharacterDef::vf18_00910940() const
+{
+    return shape.vf16();
+}
+
 // FUNCTION: 0x00910950
 UInt GFxShapeCharacterDef::vf19_00910950() const
 {

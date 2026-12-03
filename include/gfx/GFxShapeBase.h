@@ -148,6 +148,9 @@ class GFxShapeBase : public GNewOverrideBase
     void Display(GFxDisplayParams &params, bool edgeAADisabled,
                  GFxCharacter *inst); // 0x0094B9A0
 
+    // The display call GFxShapeCharacterDef's slot 3 forwards to.
+    void FUN_0094C8F0(GFxDisplayContext &context, GFxCharacter *inst); // 0x0094C8F0
+
   public:
     GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them
                                 // out
