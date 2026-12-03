@@ -6,6 +6,8 @@
 #include <list>
 #include <string.h>
 
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
+
 extern const int DAT_00B588F0;
 
 extern "C" int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
@@ -15,8 +17,6 @@ extern "C" int __cdecl deflateReset(void *strm);
 extern "C" int __cdecl inflateInit_(void *strm, const char *version, int stream_size);
 
 extern "C" int __cdecl inflateReset(void *strm);
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
 
 extern const int DAT_00B588B4;
 
@@ -400,6 +400,7 @@ int CNetLayerWindow::HasQueuedOutgoing()
     return 1;
 }
 
+// NONMATCHING: 5 bytes differ; the exe calls GetTickCount as a C++ function, so Reset may throw and the constructor sets its last EH state (mov byte [esp+0x18],3) before the Reset call; our extern "C" import call makes Reset nothrow
 // FUNCTION: 0x00A42060
 CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
 {
