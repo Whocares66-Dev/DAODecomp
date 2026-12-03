@@ -151,6 +151,12 @@ class Spans:
                 out.append(x)
         return out
 
+    def remove(self, lo):
+        k = bisect.bisect_left(self.los, lo)
+        if k < len(self.los) and self.los[k] == lo:
+            del self.los[k]
+            del self.items[k]
+
     def add(self, lo, hi, payload):
         if hi <= lo or self.overlap(lo, hi):
             return False
@@ -652,10 +658,13 @@ class Plan:
         # (a symbol whose own address is proven first; one only its section's layout places takes what is left)
         direct = lambda it: it.get('direct', True)  # noqa: E731
         starts = sorted({int(it['address'], 16) for it in self.items if it.get('address') and direct(it)})
+        start_set = set(starts)
         for it in sorted(self.items, key=lambda it: not direct(it)):
             if not it.get('address') or not it['size'] or it['section'].startswith(('.CRT$', '.tls')):
                 continue
             a = int(it['address'], 16)
+            if not direct(it) and a in start_set:
+                continue  # a place another symbol's own address proves
             k = bisect.bisect_right(starts, a)
             if k < len(starts) and starts[k] < a + it['size']:
                 it = dict(it, size=starts[k] - a)
@@ -663,6 +672,22 @@ class Plan:
             src = it['obj']
             sym = self.renamed(src, it['name']) if it['external'] else it['name']
             fits = not self.cuts_pointer(a, a + it['size'])
+            # alignment is part of the object: where the exe's address is 16-aligned (SSE loads and stores rely on it),
+            # ours must be at a 16-aligned offset of its section, and the section is then aligned to 16
+            # and so is writability: what the exe keeps writable (code writes it) must not be read-only in ours
+            if self.exe.section_of(a) in ('.data', '.tls') and not it['section'].startswith(('.data', '.bss', '.tls')):
+                if fits:
+                    self.stats['data refused: writable in the exe, read-only in ours'] += 1
+                fits = False
+            raise16 = []
+            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')):
+                places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
+                          if it['external'] else [(src, it['idx'], it['offset'])])
+                if any(off % 16 for s, k, off in places):
+                    if fits:
+                        self.stats['data refused: the exe aligns it to 16, our section offset does not'] += 1
+                    fits = False
+                raise16 = [(s, k) for s, k, off in places if (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
             twin = self.source.find(a)
             if twin and twin[0] == a and it['status'] in ('identical', 'unresolved') and fits and direct(it) \
                     and it['section'].startswith(('.data', '.bss')) and it.get('placed_by') not in ('inferred', None):
@@ -685,10 +710,14 @@ class Plan:
                     self.stats['data: no nameable definition'] += 1
                     continue
                 key = ('ext', sym) if it['external'] else ('static', src, it['name'])
+                place = None if it['external'] else (src, it['idx'], it['offset'])
                 if self.claim(a, a + it['size'], dict(what='%s %s' % (it['category'], it['name']), kind='data',
-                                                      anchor=anc, exact=True, key=key)):
+                                                      anchor=anc, exact=True, key=key, place=place)):
                     self.stats['source: data symbols'] += 1
                     self.stats['source: data bytes'] += it['size']
+                    for s, k in raise16:
+                        self.ops[s].append(('align16', k))
+                        self.stats['data sections aligned to 16 as the exe places them'] += 1
             elif (it['status'] == 'differs' or not fits) and direct(it) and it.get('placed_by') not in ('inferred', None):
                 at = a + it['value'] - it['offset']
                 if it['external']:
@@ -701,6 +730,17 @@ class Plan:
                     self.new_refs[a + it['value'] - it['offset']].add(src)
                     self.redirected[a] = '%s %s (differs)' % (it['category'], it['name'])
                     self.stats['redirected: static data'] += 1
+        # a claim named through a symbol this plan redirected (the section's first external, say) names it no more:
+        # an alias in its object where that holds, else the exe's bytes
+        for lo, hi, pay in list(self.source.items):
+            if pay['anchor'][0] in self.redirected_names:
+                place = pay.get('place')
+                info = self.index[place[0]]['sections'].get(place[1]) if place else None
+                if info and not info[1] & SCN_COMDAT:
+                    pay['anchor'] = ('alias',) + tuple(place)
+                else:
+                    self.source.remove(lo)
+                    self.stats['source claims withdrawn: named through a redirected symbol'] += 1
         # a definition of ours named by its exe address (an annotated function, a global bound by name) that supplies
         # no source piece (its claim overlapped another, or no measurement placed it) is not used: the exe's bytes are
         claimed = {pay['anchor'][0] for _lo, _hi, pay in self.source.items if pay['anchor'][0] != 'alias'}
@@ -1483,6 +1523,11 @@ class Plan:
                     p.empty_slots(op[1])
                 elif kind == 'strip':
                     p.strip_relocs(op[1])
+                elif kind == 'align16':
+                    s = p.secs[op[1] - 1]
+                    s['flags'] = (s['flags'] & ~0x00F00000) | ALIGN16
+                    struct.pack_into('<I', p.data, s['h'] + 36, s['flags'])
+                    p.changed = True
                 elif kind == 'rename_undef':
                     _, old, new = op
                     for i, value, sec, typ, storage in by_name.get(old, []):
