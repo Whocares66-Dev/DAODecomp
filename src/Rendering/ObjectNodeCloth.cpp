@@ -55,7 +55,6 @@ template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
 }
 
-
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
@@ -837,16 +836,3 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObjec
 }
 
 float GraphicsStructures::ObjectNodeCloth::s_updateDistanceSq = 10000.0f;
-
-// FUNCTION: 0x0055B420
-Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
-{
-    return this;
-}
-
-// Folded with ObjectNodeTerrain::slot1E, 0x005B2450 (the annotation is on that one): the renderable table's slot
-// forwards to the node's virtual.
-bool GraphicsStructures::ObjectNodeCloth::slot1E()
-{
-    return IsWorldPlacementBaked();
-}
