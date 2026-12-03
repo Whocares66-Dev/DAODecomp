@@ -120,9 +120,3 @@ GraphicsStructures::TriangleIndices16 *GraphicsStructures::SpawnVolumeMesh::GetT
 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), tris(0)
 {
 }
-
-// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-bool GraphicsStructures::SpawnVolumeMesh::vf04()
-{
-    return true;
-}

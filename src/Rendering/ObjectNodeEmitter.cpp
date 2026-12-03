@@ -68,7 +68,7 @@ float __cdecl RandomUnitFloat();
 
 float __cdecl RandomSignedUnitFloat();
 
-extern unsigned int g_randomState;
+unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -134,6 +134,8 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 {
     out = a * b;
 }
+
+extern unsigned int g_randomState;
 
 // From
 // src/Rendering/0x0053DAB0_GraphicsStructures_EmitterFlipbook_EmitterFlipbook.cpp
@@ -226,26 +228,11 @@ bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
     return splatObject->vertexPool->Unlock();
 }
 
-// FUNCTION: 0x0053DCB0
-void GraphicsStructures::ObjectNodeEmitter::FadeOut()
-{
-    if (distanceFade > 0.0f)
-    {
-        distanceFadeDirection = -1.0f;
-    }
-}
-
-// FUNCTION: 0x0053DCD0
-void GraphicsStructures::ObjectNodeEmitter::FadeIn()
-{
-    if (distanceFade < 1.0f)
-    {
-        distanceFadeDirection = 1.0f;
-    }
-}
-
 namespace GraphicsStructures
 {
+template <> Array<Vector3>::~Array() throw();
+
+template <> Array<Vector3f>::~Array() throw();
 
 template <class T> T &Array<T>::operator[](unsigned int index)
 {
@@ -253,8 +240,6 @@ template <class T> T &Array<T>::operator[](unsigned int index)
 }
 
 } // namespace GraphicsStructures
-
-extern unsigned int g_randomState;
 
 namespace
 {
@@ -336,6 +321,30 @@ static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
     unsigned green = DAO_FloatToInt(color.y);
     unsigned blue = DAO_FloatToInt(color.z);
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+// FUNCTION: 0x0053DCA0
+const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const
+{
+    return *(const std::wstring *)&text;
+}
+
+// FUNCTION: 0x0053DCB0
+void GraphicsStructures::ObjectNodeEmitter::FadeOut()
+{
+    if (distanceFade > 0.0f)
+    {
+        distanceFadeDirection = -1.0f;
+    }
+}
+
+// FUNCTION: 0x0053DCD0
+void GraphicsStructures::ObjectNodeEmitter::FadeIn()
+{
+    if (distanceFade < 1.0f)
+    {
+        distanceFadeDirection = 1.0f;
+    }
 }
 
 // From src/Core/0x0053DD30_Math_Vector4f_UnitZW.cpp

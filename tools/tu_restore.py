@@ -81,6 +81,7 @@ SEPARATE_FILES = {
     'src/Rendering/SpeedTreeFadedInstances.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/KindGeometry.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/SpeedTreeForest_Ctor.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpawnVolumeMesh.cpp': 'compiled apart (same-unit aliasing knowledge)',
     'src/Rendering/SpeedTreeLibrary.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/XMLToGff4Converter_Dtor.cpp': 'compiled apart (EH nothrow inference)',
 }
