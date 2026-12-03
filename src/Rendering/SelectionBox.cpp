@@ -166,30 +166,10 @@ namespace GraphicsStructures
 unsigned int GetVertexStride(void *elements);
 }
 
-namespace GraphicsStructures
-{
-struct VertexElemEntry
-{
-    void *vb;
-    int z1;
-    int z2;
-    unsigned int stride;
-};
-} // namespace GraphicsStructures
+#include "GraphicsStructures/VertexElemEntry.h"
 
-// 0x0087EBD0 is folded with std::vector<ECInput::Event>::push_back (annotated in RawInputWin32.cpp)
 template <>
-void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &_Val)
-{
-    if (size() < capacity())
-    {
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    }
-    else
-    {
-        insert(end(), _Val);
-    }
-}
+void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &);
 
 // Integer backing storage retains the original function's non-GS stack frame.
 struct LiteralWString
@@ -282,7 +262,6 @@ void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight
 // src/Rendering/0x00555000_GraphicsStructures_SelectionBox_CreateGraphics.cpp
 namespace GraphicsStructures
 {
-// NONMATCHING: 26 bytes differ; stack slot packing only (frame 0x30 vs 0x40: the string and vertex-entry temporaries get other slots), a declaration-count tie moved by dropping the body-less push_back declaration
 // FUNCTION: 0x00555000
 bool SelectionBox::CreateGraphics()
 {

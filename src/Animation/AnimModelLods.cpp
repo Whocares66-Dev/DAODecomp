@@ -21,8 +21,8 @@ __forceinline bool IsFlag2(const AnimModelLod *lod)
     return ((lod->flags >> 2) & 1) != 0;
 }
 
-template __declspec(noinline) 
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 extern ECBase::ECString g_emptyString;
 
@@ -593,13 +593,6 @@ bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void *crus
     return true;
 }
 
-// The exe's body is the folded std::map<int,void*>::count (0x005329D0); this unit keeps its own copy of it.
-template <> bool Map<int, Graphics::IBaseObject *>::Contains(const int &key)
-{
-    return entries.find(key) != entries.end();
-}
-
-// NONMATCHING: 195 bytes differ; stack slot and register allocation (the exe keeps b and the model in other slots, frame 0x1c vs 0x18)
 // FUNCTION: 0x00A686E0
 void AnimModelLods::FUN_00A686E0(int level, bool role, bool flag)
 {
@@ -618,7 +611,7 @@ void AnimModelLods::FUN_00A686E0(int level, bool role, bool flag)
     }
     if (currentModel == 0)
         return;
-    if (mapA.Contains(level))
+    if (static_cast<unsigned char>(mapA.entries.count(level)) != 0)
         return;
     int b = currentModel->slot15();
     // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
@@ -632,7 +625,7 @@ void AnimModelLods::FUN_00A686E0(int level, bool role, bool flag)
     else
     {
         ModelMap::Iterator found = mapB.TryFind(level);
-        if (found.valid)
+        if (found.valid == true)
         {
             model = mapB.ValueOrDefault(found);
             mapB.Erase(found);
@@ -652,11 +645,13 @@ void AnimModelLods::FUN_00A686E0(int level, bool role, bool flag)
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
-                model = static_cast<Graphics::IBaseObject *>(g_graphics->CreateModelNodeFromNames(names, name, b, c, d));
+                model =
+                    static_cast<Graphics::IBaseObject *>(g_graphics->CreateModelNodeFromNames(names, name, b, c, d));
             }
-            else if (names->size() != 0)
+            else if (names->size() > 0)
             {
-                model = g_graphics->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *name, b, c, d);
+                Eclipse::IGraphicsInternal *gfx = g_graphics;
+                model = gfx->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *name, b, c, d);
             }
             else
             {

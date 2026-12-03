@@ -175,6 +175,10 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
 template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
@@ -1897,7 +1901,6 @@ void CCObject::UpdateMovement(float dt)
     }
 }
 
-// NONMATCHING: 314 bytes differ; size 1217 vs 1214; in the struct-list loop VC8 picks edx/eax where the exe keeps the index in edi (register-allocator declaration-order tie)
 // FUNCTION: 0x00697EE0
 void CCObject::SaveToStruct(void *p)
 {

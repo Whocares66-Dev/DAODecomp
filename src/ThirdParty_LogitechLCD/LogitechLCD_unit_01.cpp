@@ -139,30 +139,14 @@ void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *sr
 }
 
 #include <new>
-// The verified header omits the runtime constructor. This call interface
-// supplies its thiscall ABI without redefining std::bad_alloc.
-struct BadAllocConstructor
+// Emit the exe's out-of-line std::bad_alloc::bad_alloc(const char *) COMDAT.
+#pragma inline_depth(0)
+// FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
+void Emit_bad_alloc_ctor(const char *message)
 {
-    void FUN_00401040(int);
-};
-// The exe's out-of-line std::bad_alloc::bad_alloc(const char *) (the stock header's is inline). Constructed in
-// place without the null test the stock placement new carries (its operator new may not return null).
-struct InPlace
-{
-};
-inline void *operator new(size_t, InPlace, void *where)
-{
-    return where;
+    std::bad_alloc e(message);
 }
-inline void operator delete(void *, InPlace, void *)
-{
-}
-// NONMATCHING: 35 bytes differ; the stock bad_alloc constructor is inline in <exception>, so it cannot be emitted standalone: placement construction adds a null test of this and copies the message argument before passing its address
-// FUNCTION: 0x00401040
-void BadAllocConstructor::FUN_00401040(int message)
-{
-    new (InPlace(), this) std::bad_alloc((const char *)message);
-}
+#pragma inline_depth()
 
 // Candidate for 0x00899830 FUN_00899830.
 // From src/ThirdParty_LogitechLCD/0x00899830_FUN_00899830.cpp
