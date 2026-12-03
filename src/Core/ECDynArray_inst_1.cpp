@@ -119,18 +119,6 @@ template void *ECBase::ECDynArray<ECBase::AddInItem>::At(unsigned int n);
 // From src/Core/0x00478240_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase
-{
-struct Achievement
-{
-    int pad[73];
-};
-
-} // namespace ECBase
-
-// FUNCTION: 0x00478240 ECBase::ECDynArray<ECBase::Achievement>::At
-template void *ECBase::ECDynArray<ECBase::Achievement>::At(unsigned int n);
-
 // From src/Core/0x004782A0_ECBase_ECDynArray_At.cpp
 // ECDynArray<AddInRecord>::At, the header's template body instantiated here.
 
@@ -139,19 +127,15 @@ template void *ECBase::ECDynArray<AddInRecord>::At(unsigned int);
 
 // From src/Core/0x00491DA0_ECBase_ECDynArray_At.cpp
 // ECDynArray<LockerUploadRequest>::At: the header's At body; the out-of-range
-// element is the array's s_default, which the address library names
-// g_defaultLockerUploadRequest (0x00C2AFC8; its sibling 0x00C2B030 is
-// ECDynArray<LockerDownloadRequest>::s_default). Spelled out under the
-// library's name until it is renamed.
-
-extern LockerUploadRequest g_defaultLockerUploadRequest;
+// element is the array's s_default (0x00C2AFC8; its sibling 0x00C2B030 is
+// ECDynArray<LockerDownloadRequest>::s_default).
 
 // FUNCTION: 0x00491DA0
 template <> void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int n)
 {
     if (n < this->size())
         return &std::vector<LockerUploadRequest>::operator[](n);
-    return &g_defaultLockerUploadRequest;
+    return &s_default;
 }
 
 // From src/Core/0x00491DE0_ECBase_ECDynArray_At.cpp

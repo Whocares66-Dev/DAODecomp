@@ -290,16 +290,6 @@ class GUICursorLeftButtonDblClickMessage
 };
 } // namespace GUI
 
-namespace GUI
-{
-struct SharedMapEntry
-{
-    int a;
-    int b;
-    int c;
-};
-} // namespace GUI
-
 namespace Messages
 {
 typedef void *(__cdecl *Creator)();
@@ -324,8 +314,8 @@ template void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECBas
 // FUNCTION: 0x00489BC0
 MessageFactoryRegistry *MessageFactoryRegistry::Get()
 {
-    static stdext::hash_map<unsigned int, GUI::SharedMapEntry> s_instance;
-    return (MessageFactoryRegistry *)(&s_instance);
+    static MessageFactoryRegistry s_instance;
+    return &s_instance;
 }
 
 // From src/Messaging/0x004B4700_MessageFactoryRegistry_RegisterText.cpp

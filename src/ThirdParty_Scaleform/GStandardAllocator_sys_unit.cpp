@@ -18,6 +18,7 @@
 #include "gfx/GStandardAllocator.h"
 #include "gfx/GMemory.h"
 #include "gfx/GFunctions.h"
+#include "gfx/GCheckedStaticLock.h"
 
 #define GFC_MEMORY_TRACKSIZES
 
@@ -616,29 +617,6 @@ struct GAllocList;
 
 static GAllocList *GFC_pAllocList = 0;
 static GAllocator *GFC_pBaseAllocator = 0;
-
-class CheckedStaticLock
-{
-  public:
-    GLock Lock;
-    bool Initialized;
-
-    CheckedStaticLock()
-    {
-        Initialized = 1;
-    }
-    ~CheckedStaticLock()
-    {
-        Initialized = 0;
-    }
-
-    inline GLock *GetLock()
-    {
-
-        GASSERT(Initialized == 1);
-        return &Lock;
-    }
-};
 
 CheckedStaticLock AllocListLock;
 

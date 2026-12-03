@@ -21,7 +21,7 @@ extern LodManager g_lodManager;
 
 extern CClientExoApp *g_clientExoApp;
 
-extern int g_paperCreatureTag;
+extern ECBase::ECString g_paperCreatureTag;
 
 namespace GraphicsStructures
 {
@@ -138,7 +138,7 @@ extern CRules *g_rules;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern int g_paperCreatureTag;
+extern ECBase::ECString g_paperCreatureTag;
 
 extern ECBase::ECDynArray<CCCreature *> g_paperdollCreatures;
 

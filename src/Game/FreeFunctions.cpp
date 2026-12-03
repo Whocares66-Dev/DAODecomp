@@ -67,14 +67,12 @@ void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void 
 }
 
 // From src/Game/0x006A1090_FindEquipmentPartNode.cpp
+// Built at startup (0x00AD1310).
+static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+
 // FUNCTION: 0x006A1090
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj, unsigned char part)
 {
-    struct ChestName
-    {
-        int pad[7];
-    };
-    static ChestName s_chestNodeNames[3];
     ECBase::ECString name;
     Graphics::IRenderableNode *node = 0;
     if (obj != 0 && obj->modelLods->currentModel != 0)
@@ -84,7 +82,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
         {
             if (((ECBase::ECString *)&name)->operator==(L"<chest>"))
             {
-                ECBase::ECString *p = (ECBase::ECString *)s_chestNodeNames;
+                ECBase::ECString *p = s_chestNodeNames;
                 unsigned i = 0;
                 do
                 {

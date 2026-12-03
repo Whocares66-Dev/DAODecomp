@@ -24,6 +24,11 @@ GASObject *GFxButtonCharacter::GetASObject()
     return pASButtonObj;
 }
 
+GASObject *GFxButtonCharacter::GetASObject() const
+{
+    return pASButtonObj;
+}
+
 // FUNCTION: 0x0096EBF0
 void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
 {

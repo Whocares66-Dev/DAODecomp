@@ -5207,6 +5207,8 @@ template AchievementT *std::_Copy_opt<AchievementT *, AchievementT *>(Achievemen
                                                                       RandomTag, NonscalarTag, CheckedTag);
 // FUNCTION: 0x00479BC0 std::copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
 template AchievementT *std::copy<AchievementT *, AchievementT *>(AchievementT *, AchievementT *, AchievementT *);
+// FUNCTION: 0x00478240 ECBase::ECDynArray<OnlineFeatures::Achievement>::At
+template void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
 
 // FUNCTION: 0x00475300 std::_Allocate<Online::DatedRecord>
 template Online::DatedRecord *std::_Allocate<Online::DatedRecord>(unsigned int, Online::DatedRecord *);

@@ -261,6 +261,13 @@ class Checker:
             self.learned_where[name] = where
         self.learned.setdefault(name, guess)
         agree = daodb.names_agree(name, guess)
+        if agree is False and sym['storage'] == 3 and sym['section'] > 0:
+            # a unit static carries no scope in the object: the library may qualify it by the function or class that
+            # uses it (Renderer::FrameBufferEffects::Startup::s_smartObject); its own name is what can be compared
+            want = (daodb.table().get(guess, {}).get('name') or '').split('::')[-1]
+            own = (daodb.demangle(name) or name).split('::')[-1].lstrip('_')
+            if want and want == own:
+                agree = True
         if agree is False:
             t = daodb.table().get(guess, {})
             want = t.get('name') or ''

@@ -36,13 +36,12 @@ extern const unsigned int DAT_00AF0458;
 
 int FUN_00A1DF70(int v);
 
-LockerUploadRequest g_defaultLockerUploadRequest;
 
 static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.size())
         return arr.ElementAt(n);
-    return g_defaultLockerUploadRequest;
+    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
 static __forceinline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
@@ -384,7 +383,7 @@ static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerU
     {
         return requests.CheckedAt(0);
     }
-    return g_defaultLockerUploadRequest;
+    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
 // FUNCTION: 0x00494230
@@ -418,7 +417,7 @@ static __forceinline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<Lock
         _ReadWriteBarrier();
         return requests.RawFirst()[i];
     }
-    return g_defaultLockerUploadRequest;
+    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
 }
 
 // FUNCTION: 0x00494400

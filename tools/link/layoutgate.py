@@ -703,6 +703,30 @@ class Reach:
             return ('data', ('exe', self.data_starts[k] if k >= 0 else a))
         return (None, None)
 
+    def where(self, a):
+        """(object, section, offset) holding exe address a among our placed definitions, or None."""
+        r = self.plan.resolve(a)
+        if r[0] != 'bind':
+            return None
+        piece = self.plan.source.find(a)
+        if piece and piece[2].get('place'):
+            s, k, v = piece[2]['place']
+            return (s, k, v + a - piece[0])
+        name = r[1]
+        hits = [self.alias[name]] if name in self.alias else self.plan.ext_def.get(name)
+        if hits:
+            s, k, v = hits[0]
+            return (s, k, v + r[2])
+        return None
+
+    def symbol_size(self, src, k, v):
+        """Bytes from our symbol at offset v of section k to the next symbol there (or the section's end)."""
+        self.locate(src, k, v)
+        st = self.starts[(src, k)]
+        i = bisect.bisect_right(st, v)
+        end = st[i] if i < len(st) else len(self.coff(src).sections[k]['data'])
+        return end - v
+
     def locate(self, src, k, off):
         """A global of ours by where it is: (object, section, offset of the symbol holding offset off)."""
         key = (src, k)
@@ -989,16 +1013,22 @@ def constructed_object(R, names, a, ours_build=()):
         row['ours'], row['src'] = R.global_name(ident[1])
     else:
         row['ours'] = r[1]
-    row['extent'] = piece[1] - piece[0] if piece else None
+    at = R.where(obj)  # (object, section, offset) of the address in our objects
+    size = inner = None
+    if at and ident and ident[0] == 'ours' and not isinstance(ident[1], str):
+        size = R.symbol_size(*ident[1])
+        inner = at[2] - ident[1][2]
+    row['extent'] = size
     out = []
-    if piece and piece[0] != obj:
-        out.append(dict(row, kind='starts elsewhere', detail='our definition holding it starts at 0x%08X' % piece[0]))
-    elif LOCAL_STATIC.match(row['ours'] or ''):
+    if inner and need and size is not None and inner + need > size:
+        out.append(dict(row, kind='starts elsewhere', detail='inside our %s at +0x%X: 0x%X bytes do not fit its 0x%X' % (
+            _undecorate(row['ours'] or '')[:80], inner, need, size)))
+    if not inner and LOCAL_STATIC.match(row['ours'] or ''):
         out.append(dict(row, kind='function-local static',
                         detail='built on first use; the exe builds it at startup: %s' % qualified(row['ours'])[:120]))
-    if need and piece and piece[0] == obj and row['extent'] < need:
-        out.append(dict(row, kind='smaller than the class', detail='ours (%s) holds 0x%X bytes, the class 0x%X' % (
-            _undecorate_full(row['ours'])[:100], row['extent'], need)))
+    if not inner and need and size is not None and size < need:
+        out.append(dict(row, kind='smaller than the class', detail='ours (%s) is 0x%X bytes, the class 0x%X' % (
+            _undecorate_full(row['ours'])[:100], size, need)))
     if ident and ident[0] == 'ours' and not isinstance(ident[1], str) and needs16(owner):
         src, k, _v = ident[1]
         al = (R.coff(src).sections[k]['flags'] >> 20) & 0xF
