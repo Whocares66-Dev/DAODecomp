@@ -1,3 +1,4 @@
+#include <limits>
 #include "EclipseGame.h"
 #include "Input/DeviceStates.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -1565,7 +1566,7 @@ ECBase::ECString EclipseGame::GetStartupScript()
 
 int EclipseGame::s_exitCode;
 
-float EclipseGame::s_infinity;
+float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0054F810
 bool EclipseGame::IsConsoleEnabled()

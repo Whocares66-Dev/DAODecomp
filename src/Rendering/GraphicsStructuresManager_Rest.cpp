@@ -1,3 +1,4 @@
+#include <limits>
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
@@ -372,7 +373,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
 #include "GraphicsStructures/Array.h"
 #include "ECBase/ECDynArray.h"
 
-float g_triangulateInfinity;
+float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
 template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
 {
@@ -539,8 +540,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         return (void *)s_task.unk18;
     }
     ObjectParams *o = static_cast<ObjectParams *>(objectParams);
-    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(),
-                                    o->unk38, o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
+    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->unk38,
+                                    o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
 // FUNCTION: 0x005784A0
