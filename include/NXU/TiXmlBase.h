@@ -18,6 +18,7 @@ class TiXmlBase
         char chr;
     };
     static Entity entity[5];
+    static const int utf8ByteTable[256]; // the library's (nxustream2)
 
     TiXmlBase();
     virtual ~TiXmlBase();
@@ -36,6 +37,7 @@ class TiXmlBase
     void *userData;
 
   protected:
+    static const char *errorString[]; // the library's (nxustream2)
     static const char *SkipWhiteSpace(const char *p, TiXmlEncoding encoding);
     static bool StringEqual(const char *p, const char *tag, bool ignoreCase, TiXmlEncoding encoding);
 };

@@ -160,11 +160,11 @@ float3 TriNormal(const float3 &v0, const float3 &v1, const float3 &v2)
     return cp * (1.0f / m);
 }
 
-extern float DAT_00C14F14;
+extern float planetestepsilon; // NXU_hull.cpp
 int PlaneTest(const Plane &p, const REAL3 &v)
 {
     REAL a = dot(v, p.normal) + p.dist;
-    int flag = (a > DAT_00C14F14) ? OVER : ((a < -DAT_00C14F14) ? UNDER : COPLANAR);
+    int flag = (a > planetestepsilon) ? OVER : ((a < -planetestepsilon) ? UNDER : COPLANAR);
     return flag;
 }
 

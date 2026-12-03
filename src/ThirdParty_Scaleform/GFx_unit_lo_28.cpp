@@ -251,7 +251,7 @@ __forceinline void *GetObjectHolder(Receiver *receiver)
     return receiver ? (char *)receiver + 16 : 0;
 }
 extern int DAT_00C3FB94;
-extern Value DAT_00C3FB84;
+Value DAT_00C3FB84; // SetMember's guarded "not set" value (guard DAT_00C3FB94)
 void __cdecl FUN_00AD90E0();
 // Sets an object's property, invoking inherited setters and special property
 // handling.

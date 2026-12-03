@@ -73,8 +73,6 @@ __forceinline void AssignString(NXU::TiXmlString &a, const NXU::TiXmlString &b)
 {
     a.assign(b.data(), b.length());
 }
-extern const int DAT_00B39A68[];
-extern const char *DAT_00c14f60[];
 
 namespace NXU
 {
@@ -142,7 +140,7 @@ void TiXmlParsingData::Stamp(const char *now, int encoding)
             default:
                 if (encoding == 1)
                 {
-                    int n = DAT_00B39A68[*p];
+                    int n = TiXmlBase::utf8ByteTable[*p];
                     if (n == 0)
                         n = 1;
                     p += n;
@@ -170,7 +168,7 @@ void TiXmlDocument::SetError(int err, const char *loc, TiXmlParsingData *data, i
     {
         errorId = err;
         error = true;
-        const char *description = DAT_00c14f60[err];
+        const char *description = errorString[err];
         errorDesc.assign(description, strlen(description));
         errorLocation.col = -1;
         errorLocation.row = -1;

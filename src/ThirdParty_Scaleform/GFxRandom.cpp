@@ -50,3 +50,5 @@ GFxRandom::Generator::Generator()
     I = Random_SeedCount - 1;
     SeedRandom((UInt32)GTimer::GetTicks());
 }
+
+GFxRandom::Generator DAT_00C3FBE4; // the shared generator GFxRandom::NextRandom draws from

@@ -42,8 +42,11 @@ class ImportMemoryReadBuffer
 
 } // namespace NXU
 
-extern float DAT_00C14F18;
-extern float DAT_00C14F14;
+namespace NXU
+{
+extern float minadjangle;      // NXU_hull.cpp
+extern float planetestepsilon; // NXU_hull.cpp
+} // namespace NXU
 namespace
 {
 class Vector3
@@ -127,7 +130,7 @@ int FUN_008DA530(Plane *planes, int planes_count, ConvexH *convex, float epsilon
     int p = -1;
     float md = 0;
     int i, j;
-    float maxdot_minang = cosf((float)(0.01745329238474369 * DAT_00C14F18));
+    float maxdot_minang = cosf((float)(0.01745329238474369 * NXU::minadjangle));
     for (i = 0; i < planes_count; i++)
     {
         float d = 0;
@@ -139,7 +142,7 @@ int FUN_008DA530(Plane *planes, int planes_count, ConvexH *convex, float epsilon
             dmin = FUN_008DA000(dmin, dot(convex->vertices[j], planes[i].normal) + planes[i].dist);
         }
         float dr = dmax - dmin;
-        if (dr < DAT_00C14F14)
+        if (dr < NXU::planetestepsilon)
             dr = 1.0f; // shouldn't happen.
         d = dmax / dr;
         if (d <= md)

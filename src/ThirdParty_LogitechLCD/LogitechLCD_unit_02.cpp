@@ -247,7 +247,8 @@ int CEzLcdPage::FUN_00898460(int objectId, int indexType)
 
 #include <intrin.h>
 extern int DAT_00C3FAD4;
-extern int (*volatile *DAT_00C4DAE4)();
+struct LcdFunctions;
+extern LcdFunctions *DAT_00C4DAE4;
 extern int FUN_00908ED7();
 // Initializes the LCD interface when available.
 // From src/ThirdParty_LogitechLCD/0x00908F6F_FUN_00908F6F.cpp
@@ -260,7 +261,7 @@ int FUN_00908F6F()
     {
         DAT_00C3FAD4 = 1;
         _ReadWriteBarrier();
-        int (*f)() = *DAT_00C4DAE4;
+        int (*f)() = *reinterpret_cast<int (*volatile *)()>(DAT_00C4DAE4);
         return f();
     }
     return 0x6ba;
