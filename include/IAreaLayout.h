@@ -19,7 +19,7 @@
 #include "Math/PointUA4f.h"
 #include "Math/Vector3.h"
 #include "ECBase/ECString.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "FixedArray.h"
 #include "Map.h"
 #include "EC/RoomBoundsMap.h"

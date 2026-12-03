@@ -57,7 +57,7 @@ template __forceinline void std::vector<unsigned int>::push_back(const unsigned 
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "Core/Vector.h"
 #include "CCArea.h"
 

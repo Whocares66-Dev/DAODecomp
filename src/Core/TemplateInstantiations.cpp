@@ -7,7 +7,7 @@
 #include "Map.h"
 #include "DefaultSet.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "Math/Float4.h"
 #include <map>
 #include "Math/VectorUA4f.h"
@@ -164,13 +164,15 @@ template void ECBase::ECDynArray<std::pair<int, int> >::Clear(bool release);
 template const int &DefaultSet<int>::Begin(Iterator &i);
 
 // From src/Core/0x0074BF90_ECBase_ECStaticArray_At.cpp
-// FUNCTION: 0x0074BF90
-Math::Vector4f *ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index)
+template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
 {
     if (index >= count)
         return &s_default;
     return static_cast<Math::Vector4f *>(data) + index;
 }
+// FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
+extern __declspec(selectany) Math::Vector4f *(FixedArray<Math::Vector4f>::*const g_vector4ArrayAt)(unsigned int) const =
+    &FixedArray<Math::Vector4f>::At;
 
 // NONMATCHING: 4 bytes differ; the copy of the fallback string pushes its source address before loading the destination into ecx (exe: lea ecx first)
 // FUNCTION: 0x00482350

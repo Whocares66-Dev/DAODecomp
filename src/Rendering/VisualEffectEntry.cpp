@@ -1,7 +1,7 @@
 #include "ECBase/ECDynArray.h"
 #include "VisualEffectCache.h"
 #include "CRules.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 
 extern CRules *g_rules;
 

@@ -272,7 +272,7 @@ void MeleeRing::MarkDisabledArc(float facing)
             unsigned int w = WrapPlaceIndex(index);
             Place **pp;
             if (w >= places.count)
-                pp = &ECBase::ECStaticArray<Place *>::s_default;
+                pp = &FixedArray<Place *>::s_default;
             else
                 pp = ((Place **)places.data) + w;
             (*pp)->disabled = true;
@@ -326,7 +326,7 @@ void MeleeRing::BuildPlaces()
             }
             Math::Vector4f **pp;
             if (i >= corners.count)
-                pp = &ECBase::ECStaticArray<Math::Vector4f *>::s_default;
+                pp = &FixedArray<Math::Vector4f *>::s_default;
             else
                 pp = ((Math::Vector4f **)corners.data) + i;
             ++i;
@@ -360,7 +360,7 @@ void MeleeRing::BuildPlaces()
             }
             MeleeRing::Place **pp;
             if (j >= placeArray->count)
-                pp = &ECBase::ECStaticArray<Place *>::s_default;
+                pp = &FixedArray<Place *>::s_default;
             else
                 pp = ((Place **)placeArray->data) + j;
             ++j;
@@ -384,7 +384,7 @@ void MeleeRing::BuildPlaces()
         pl = 0;
     }
     Place **pp =
-        last >= placeArray->count ? &ECBase::ECStaticArray<Place *>::s_default : ((Place **)placeArray->data) + last;
+        last >= placeArray->count ? &FixedArray<Place *>::s_default : ((Place **)placeArray->data) + last;
     *pp = pl;
 }
 
@@ -395,14 +395,14 @@ void *MeleeRing::PlaceMiddle(void *param_1, unsigned int *param_2)
     Math::Vector4f a, b, r;
     Math::Vector4f **pp;
     if (*param_2 >= (unsigned int)corners.count)
-        pp = (Math::Vector4f **)&ECBase::ECStaticArray<Math::Vector4f *>::s_default;
+        pp = (Math::Vector4f **)&FixedArray<Math::Vector4f *>::s_default;
     else
         pp = ((Math::Vector4f **)corners.data) + *param_2;
     (*pp)->Add(&a, (const Math::Vector4f *)this);
 
     unsigned int i1 = param_2[1];
     if (i1 >= (unsigned int)corners.count)
-        pp = (Math::Vector4f **)&ECBase::ECStaticArray<Math::Vector4f *>::s_default;
+        pp = (Math::Vector4f **)&FixedArray<Math::Vector4f *>::s_default;
     else
         pp = ((Math::Vector4f **)corners.data) + i1;
     (*pp)->Add(&b, (const Math::Vector4f *)this);
@@ -446,10 +446,10 @@ bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, void *circle, float radius)
 {
     __declspec(align(16)) Math::Vector4f a, b;
-    (*(idx[0] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f *>::s_default
+    (*(idx[0] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default
                                : &((Math::Vector4f **)corners.data)[idx[0]]))
         ->Add(&a, (const Math::Vector4f *)this);
-    (*(idx[1] >= corners.count ? &ECBase::ECStaticArray<Math::Vector4f *>::s_default
+    (*(idx[1] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default
                                : &((Math::Vector4f **)corners.data)[idx[1]]))
         ->Add(&b, (const Math::Vector4f *)this);
     if (Geometry::SegmentMeetsCircle(this, &a, circle, radius))
@@ -517,7 +517,7 @@ void MeleeRing::MarkMargin(int low, int high, unsigned int id)
 // FUNCTION: 0x007CB9E0
 unsigned int MeleeRing::WidthInPlaces(float width)
 {
-    MeleeRing::Place **pp = &ECBase::ECStaticArray<Place *>::s_default;
+    MeleeRing::Place **pp = &FixedArray<Place *>::s_default;
     if (places.Size() > 0)
         pp = ((Place **)places.data);
     float r = radius;
@@ -556,7 +556,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     Math::Vector4f *o = out;
     MeleeRing::Place **pp;
     if (index >= places.count)
-        pp = &ECBase::ECStaticArray<Place *>::s_default;
+        pp = &FixedArray<Place *>::s_default;
     else
         pp = ((Place **)places.data) + index;
 
@@ -718,7 +718,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
             iteration = ++step;
             index = WrapPlaceIndex((step >> 1) * direction + centrePlace);
             Place *&place =
-                *(index >= places.count ? &ECBase::ECStaticArray<Place *>::s_default : &((Place **)places.data)[index]);
+                *(index >= places.count ? &FixedArray<Place *>::s_default : &((Place **)places.data)[index]);
             unsigned int claimant = (volatile unsigned int &)id;
             if (PlaceFree(place, claimant, nearOK) && RunFree(index, (volatile unsigned int &)span, claimant, nearOK) &&
                 StandPoint(out, index, areaId, distance, standRadius, space, nearOK))
@@ -735,7 +735,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
                         do
                         {
                             unsigned int slot = WrapPlaceIndex(index + width);
-                            Place *claimedPlace = *(slot >= places.count ? &ECBase::ECStaticArray<Place *>::s_default
+                            Place *claimedPlace = *(slot >= places.count ? &FixedArray<Place *>::s_default
                                                                          : &((Place **)places.data)[slot]);
                             ++index;
                             claimedPlace->claimId = id;
@@ -767,7 +767,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
         unsigned int w = WrapPlaceIndex(index);
         Place **pp;
         if (w >= places.count)
-            pp = &ECBase::ECStaticArray<Place *>::s_default;
+            pp = &FixedArray<Place *>::s_default;
         else
             pp = ((Place **)places.data) + w;
         Place *place = *pp;
@@ -799,7 +799,7 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<unsigned int> *out, Math::Vec
         do
         {
             v = WrapPlaceIndex(index + k);
-            Place *p = *(v >= places.count ? &ECBase::ECStaticArray<Place *>::s_default : &((Place **)places.data)[v]);
+            Place *p = *(v >= places.count ? &FixedArray<Place *>::s_default : &((Place **)places.data)[v]);
             if (p->nearOnly || PlaceFacesAway(p, point) || !PlaceCoveredByCircle(p, point, radius))
                 break;
             out->push_back(v);
@@ -813,7 +813,7 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<unsigned int> *out, Math::Vec
         do
         {
             v = WrapPlaceIndex(index - k);
-            Place *p = *(v >= places.count ? &ECBase::ECStaticArray<Place *>::s_default : &((Place **)places.data)[v]);
+            Place *p = *(v >= places.count ? &FixedArray<Place *>::s_default : &((Place **)places.data)[v]);
             if (p->nearOnly || PlaceFacesAway(p, *(Math::Vector4f *volatile *)&point) ||
                 !PlaceCoveredByCircle(p, *(Math::Vector4f *volatile *)&point, radius))
                 break;

@@ -20,7 +20,7 @@ VisualEffectCache g_visualEffectCache;
 
 #include "VisualEffectParams.h"
 #include "AnimBase.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "Graphics/IBaseObject.h"
 #include "Stub.h"
 
@@ -43,7 +43,7 @@ __forceinline float &ArrayElement(FixedArray<float> &array, unsigned index)
 {
     if (index >= array.count)
     {
-        return ECBase::ECStaticArray<float>::s_default;
+        return FixedArray<float>::s_default;
     }
     return static_cast<float *>(array.data)[index];
 }
@@ -364,11 +364,11 @@ void VisualEffectCache::VisualEffectEntry::Load()
         if (m->count > 0)
             w = m->items;
         t->GetStringByRowId(key, 0xe2c28829, w);
-        float *f = &ECBase::ECStaticArray<float>::s_default;
+        float *f = &FixedArray<float>::s_default;
         if (s->count > 0)
             f = s->Data();
         t->GetFloatByRowId(key, 0x514cc359, f);
-        f = &ECBase::ECStaticArray<float>::s_default;
+        f = &FixedArray<float>::s_default;
         if (s->count > 0)
             f = s->Data();
         if (*f > 0.0f)
@@ -379,7 +379,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
                 w = m->items + 1;
             t->GetStringByRowId(key, 0xc9efdbea, w);
             if (s->count <= 1)
-                f = &ECBase::ECStaticArray<float>::s_default;
+                f = &FixedArray<float>::s_default;
             else
                 f = s->Data() + 1;
             t->GetFloatByRowId(key, 0x7a61909a, f);
@@ -389,7 +389,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
                 w = m->items + 2;
             t->GetStringByRowId(key, 0xd0f4eaab, w);
             if (s->count <= 2)
-                f = &ECBase::ECStaticArray<float>::s_default;
+                f = &FixedArray<float>::s_default;
             else
                 f = s->Data() + 2;
             t->GetFloatByRowId(key, 0x637aa1db, f);

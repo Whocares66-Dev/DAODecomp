@@ -12479,7 +12479,7 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 
 #include "IRoomLayout.h"
 #include "ClusterEntry.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "RandomGenerator.h"
 #include "Math/Sphere.h"
 
@@ -12495,7 +12495,7 @@ template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::ope
 // Its out-of-range result is the float array default at 0x00C34AA4.
 template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
 {
-    return index >= count ? &ECBase::ECStaticArray<float>::s_default : Data() + index;
+    return index >= count ? &FixedArray<float>::s_default : Data() + index;
 }
 
 static __forceinline float PerceptionRange(CCCreature &creature)
@@ -12515,7 +12515,7 @@ static __forceinline float ClusterDistance(const Math::Vector4f &center, const C
 
 template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
 {
-    return index >= array.count ? &ECBase::ECStaticArray<T>::s_default : static_cast<T *>(array.data) + index;
+    return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
 }
 
 // FUNCTION: 0x00671980
@@ -12644,7 +12644,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 if (!hostility->IsCreatureHostile(source->GetCreature(), target))
                 {
                     ++cluster.unk4;
-                    flags.At(j) = 1;
+                    *flags.At(j) = 1;
                 }
             }
             int friendly = cluster.unk4;

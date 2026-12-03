@@ -10,7 +10,7 @@ template __declspec(noinline) unsigned int std::list<unsigned>::size() const;
 
 template <class T> static __forceinline T &RingElement(FixedArray<T> &values, unsigned index)
 {
-    return index >= values.Size() ? ECBase::ECStaticArray<T>::s_default : values.Data()[index];
+    return index >= values.Size() ? FixedArray<T>::s_default : values.Data()[index];
 }
 
 // Snapshot a computed corner and select the place slot for the following query.
@@ -23,7 +23,7 @@ static __forceinline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeR
         if (ordered)
             _ReadWriteBarrier();
         corner.v = result.v;
-        return ECBase::ECStaticArray<MeleeRing::Place *>::s_default;
+        return FixedArray<MeleeRing::Place *>::s_default;
     }
     if (ordered)
         _ReadWriteBarrier();
@@ -98,7 +98,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                         int triangleArea = areaId;
                         high.v = secondCorner.v;
                         MeleeRing::Place *&place =
-                            oob ? ECBase::ECStaticArray<MeleeRing::Place *>::s_default : placesPtr->Data()[i];
+                            oob ? FixedArray<MeleeRing::Place *>::s_default : placesPtr->Data()[i];
                         place->nearOnly = !world->TriangleClear(triangleArea, &centre.x, &low, &high);
                     }
                 }

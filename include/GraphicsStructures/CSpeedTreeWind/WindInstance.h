@@ -8,7 +8,6 @@
 #include "Math/Matrix4x4fArray.h"
 #include "Math/VectorUA4f.h"
 #include "Graphics/IWindInstance.h"
-#include "ECBase/ECStaticArray.h"
 #include "FixedArray.h"
 #include "GraphicsStructures/CSpeedTreeWind.h"
 namespace GraphicsStructures
@@ -29,9 +28,9 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
         Oscillation() : phase(0.0f), angles(0)
         {
         }
-        ECBase::ECStaticArray<float> &Values()
+        FixedArray<float> &Values()
         {
-            return *(ECBase::ECStaticArray<float> *)&angles;
+            return *(FixedArray<float> *)&angles;
         }
         void Fill(void *, float, float);
     };

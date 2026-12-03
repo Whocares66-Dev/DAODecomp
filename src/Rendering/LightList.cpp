@@ -6,7 +6,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -33,10 +33,10 @@ inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) 
 }
 } // namespace Renderer
 
-static inline bool ContainsLightId(const ECBase::ECStaticArray<int> &subset, int id)
+static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
 {
     unsigned total = subset.count;
-    const int *ids = subset.data;
+    const int *ids = subset.Data();
     for (unsigned i = 0; i < total; ++i)
     {
         int candidate = ids[i];
@@ -121,7 +121,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
 
     LightRef *lights = references.Begin();
 
-    const ECBase::ECStaticArray<int> *subset = static_cast<const ECBase::ECStaticArray<int> *>(subsetStorage);
+    const FixedArray<int> *subset = static_cast<const FixedArray<int> *>(subsetStorage);
     for (unsigned n = 0; n < count; ++n)
     {
         GraphicsStructures::ObjectNodeLight *light =
