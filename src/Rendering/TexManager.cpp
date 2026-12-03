@@ -1417,3 +1417,5 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
     return 0;
 }
 } // namespace TexManager
+
+extern const unsigned int DAT_00B2B3E0[50] = {0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3, 1, 4, 4, 4, 4, 1, 3, 4, 5, 4, 1, 4, 4, 6, 0x25, 1, 2, 2, 7, 0x21, 1, 8, 8, 8, 0xC, 1, 1, 1};

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Renderer/ISubmissionOperation.h"
 #include "Renderer/SOSemanticOverride.h"
 #include "ECBase/ECString.h"
@@ -18,7 +19,6 @@
 #include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Stub.h"
-#include <algorithm>
 
 class EffectName : public ECBase::ECString
 {
@@ -72,7 +72,6 @@ class IRenderable
 };
 
 void __cdecl _invalid_parameter_noinfo();
-void __cdecl _Sort(void **first, void **last, int ideal, Renderer::CameraDistanceGreater pred);
 
 class EyeTarget
 {
@@ -108,16 +107,11 @@ class ISortable
     virtual Graphics::MaterialObjectInstance *GetMaterial();
 };
 
-struct SOMaterialSortLess
-{
-    char unk0;
-};
-
 struct SOMaterialSortNodes
 {
     int unk0;
-    void **first;
-    void **last;
+    SQObject **first;
+    SQObject **last;
 };
 
 namespace ShadowMaps
@@ -130,10 +124,6 @@ void BindBackbuffer();
 
 void *GetViewState();
 } // namespace Renderer
-
-template <>
-void std::_Sort<void **, int, Renderer::SOMaterialSortLess>(void **first, void **last, int count,
-                                                            Renderer::SOMaterialSortLess pred);
 
 #include <stddef.h>
 namespace
@@ -384,7 +374,7 @@ void Renderer::SOSMResetInvisibles::ExecuteOnObject(void *object)
 
 // From src/Rendering/0x0046F760_Renderer_SOMaterialSort_Less.cpp
 // FUNCTION: 0x0046F760
-bool Renderer::SOMaterialSort::Less(void *a, void *b) const
+bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 {
     Graphics::MaterialObjectInstance *x = ((ISortable *)a)->GetMaterial();
     Graphics::MaterialObjectInstance *y = ((ISortable *)b)->GetMaterial();
@@ -542,22 +532,32 @@ Renderer::ISubmissionOperation *Renderer::ISubmissionOperation::Create(int type,
     return result;
 }
 
+// SOFBEffectStage.h limits inline depth for the rest of the unit; the sorts the original compiled here expand fully.
+#pragma inline_depth()
+template void std::_Sort(Graphics::IRenderableNode **, Graphics::IRenderableNode **, int,
+                         Renderer::CameraDistanceGreater);
+template void std::_Sort(Renderer::SQObject **, Renderer::SQObject **, int, Renderer::SOMaterialSort::Less);
+
+// FUNCTION: 0x00471E30 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::CameraDistanceGreater>
+
+// FUNCTION: 0x00471F20 std::_Sort<Renderer::SQObject * *,int,Renderer::SOMaterialSort::Less>
+
 // From src/Rendering/0x00472060_Renderer_SODistanceSort_SortFarthestFirst.cpp
 // FUNCTION: 0x00472060
 void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
 {
-    void **last = (void **)unk8;
-    if ((void **)unk4 > last)
+    Graphics::IRenderableNode **last = (Graphics::IRenderableNode **)unk8;
+    if ((Graphics::IRenderableNode **)unk4 > last)
     {
         _invalid_parameter_noinfo();
     }
-    void **first = (void **)unk4;
-    if (first > (void **)unk8)
+    Graphics::IRenderableNode **first = (Graphics::IRenderableNode **)unk4;
+    if (first > (Graphics::IRenderableNode **)unk8)
     {
         _invalid_parameter_noinfo();
     }
     CameraDistanceGreater tmp = pred;
-    _Sort(first, last, (int)((char *)last - (char *)first) >> 2, tmp);
+    std::_Sort(first, last, (int)((char *)last - (char *)first) >> 2, tmp);
 }
 
 // From src/Rendering/0x004721C0_Renderer_SODistanceSort_Execute.cpp
@@ -588,10 +588,13 @@ void Renderer::SODistanceSort::Execute(void *nodes)
 void Renderer::SOMaterialSort::Execute(void *nodes)
 {
     ::Renderer::SOMaterialSortNodes *n = (::Renderer::SOMaterialSortNodes *)nodes;
-    ::Renderer::SOMaterialSortLess pred;
-    void **last;
-    void **first;
-    pred.unk0 = 0;
+    union {
+        unsigned char c;
+        int i;
+    } flag;
+    ::Renderer::SQObject **last;
+    ::Renderer::SQObject **first;
+    flag.c = 0;
     last = n->last;
     if (n->first > last)
     {
@@ -602,5 +605,7 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(first, last, ((int)last - (int)first) >> 2, pred);
+    std::_Sort(first, last, ((int)last - (int)first) >> 2,
+               reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
 }
+

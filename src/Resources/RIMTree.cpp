@@ -147,6 +147,16 @@ bool RIMTree::HasNoChildren() const
 }
 
 // From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
+// FUNCTION: 0x00A58D90
+template <> void WStringMap<RIMTree *>::ClearAndDeleteValues()
+{
+    for (Map::iterator it = map.begin(); it != map.end(); ++it)
+    {
+        delete it->second;
+    }
+    map.clear();
+}
+
 // FUNCTION: 0x00A58E30
 RIMTree *RIMTree::FindNode(void *key)
 {

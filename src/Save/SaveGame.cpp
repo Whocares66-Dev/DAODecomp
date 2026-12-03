@@ -1985,3 +1985,11 @@ void *SaveGame::s_areaTemplate;
 int CCTrigger::s_saveTemplate;
 int CreaturePropertySimple::s_saveTemplate;
 int CreaturePropertyDepletable::s_saveTemplate;
+
+// The executable's front() of the directory list is the ECList cursor operation behind a default cursor.
+// FUNCTION: 0x00645630 std::list<ECFileAccess::DirectoryEntry>::front
+template <> __declspec(noinline) ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front()
+{
+    std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool> cursor;
+    return *static_cast<ECBase::ECList<ECFileAccess::DirectoryEntry> *>(this)->front(&cursor);
+}
