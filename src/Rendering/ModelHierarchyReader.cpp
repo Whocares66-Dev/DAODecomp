@@ -1252,9 +1252,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
             {
                 TriangleIndices16 *t = mesh->tris.GetOrDefault(i);
                 unsigned char *data = reinterpret_cast<unsigned char *>(list.data);
-                t->unk0 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 4);
-                t->unk2 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 6);
-                t->unk4 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 8);
+                t->i0 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 4);
+                t->i1 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 6);
+                t->i2 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 8);
             } while (++i < triangleCount);
         }
     }
@@ -1293,12 +1293,12 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     {
         float def = 0;
         void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailSegmentLength);
-        node->unk130 = reader->ReadFloat(f, &def);
+        node->length = reader->ReadFloat(f, &def);
     }
     {
         float def = 0;
         void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailDuration);
-        node->unk134 = reader->ReadFloat(f, &def);
+        node->duration = reader->ReadFloat(f, &def);
     }
     {
         unsigned char b = 0;
@@ -1566,7 +1566,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         node->splat.flip.flag0 = reader->ReadByte(field, &scratch.b);
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond);
-        node->splat.flip.unk4 = reader->ReadFloat(field, &scratch.f);
+        node->splat.flip.framesPerSecond = reader->ReadFloat(field, &scratch.f);
         scratch.b = 0;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows);
         node->splat.flip.flag1 = reader->ReadByte(field, &scratch.b);
@@ -2939,15 +2939,15 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->meshName = reader->ReadWStringById(Gff4::FieldId::MMHID, ECBase::ECString());
     node->materialName = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
 
-    node->unk1A4 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
-    node->unk1A5 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastBakedShadow);
-    node->unk1A6 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveRuntimeShadow);
-    node->unk1A7 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveBakedShadow);
-    node->unk1A8 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCutAway);
-    node->unk1A9 = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshPunchThrough);
+    node->castRuntimeShadow = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
+    node->castBakedShadow = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCastBakedShadow);
+    node->receiveRuntimeShadow = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveRuntimeShadow);
+    node->receiveBakedShadow = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshReceiveBakedShadow);
+    node->cutAway = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshCutAway);
+    node->punchThrough = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshPunchThrough);
     node->isVFXMesh = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshIsVFXMesh);
     node->useVariationTint = ReadMeshFlag(reader, Gff4::FieldId::MMHUseVariationTint);
-    node->unk1AB = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
+    node->defaultHidden = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
     if (node->isVFXMesh)
     {
         Math::Float4 fallback;
@@ -2967,7 +2967,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         {
             unsigned *words = reinterpret_cast<unsigned *>(indices.data + indices.offset);
             if (*words > 0)
-                AssignUIntVectorFromArray(&node->unk1C0, indices.data, words + 1, *words);
+                AssignUIntVectorFromArray(&node->boneIndices, indices.data, words + 1, *words);
         }
     }
 

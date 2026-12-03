@@ -152,12 +152,6 @@ void __cdecl ClearAuxRenderTargets(void);
 #include "Math/VectorUA4f.h"
 #undef FindResource
 
-namespace SpeedTree
-{
-void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
-
-}
-
 namespace Renderer
 {
 void ReleaseRenderTargets(unsigned char release);

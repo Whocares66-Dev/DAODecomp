@@ -179,11 +179,11 @@ void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, un
 void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
                         Array<Math::Vector4f> *out);
 
-void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
+Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
 void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant);
 
-void *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1);
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *volatile corner0, void *corner1);
 
 } // namespace GraphicsStructures
 

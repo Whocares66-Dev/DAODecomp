@@ -84,12 +84,14 @@ namespace GraphicsStructures
 __forceinline void WriteVertexDeclaratorElement(const VertexDeclarator &e, Gff4::FlatRef &ref, unsigned int &value,
                                                 Gff4::VertexDeclarationViews &views)
 {
-    ref.SetDwordField(ref.GetTemplateView(&views.stream)->FindFieldById(0x1f5a), e.stream);
-    ref.SetDwordField(ref.GetTemplateView(&views.offset)->FindFieldById(0x1f5b), e.offset);
-    ref.SetDwordField(ref.GetTemplateView(&views.type)->FindFieldById(0x1f5c), (value = e.type));
-    ref.SetDwordField(ref.GetTemplateView(&views.usage)->FindFieldById(0x1f5d), (value = e.usage));
-    ref.SetDwordField(ref.GetTemplateView(&views.usageIndex)->FindFieldById(0x1f5e), e.usageIndex);
-    ref.SetDwordField(ref.GetTemplateView(&views.method)->FindFieldById(0x1f5f), e.method);
+    ref.SetDwordField(ref.GetTemplateView(&views.stream)->FindFieldById(0x1f5a), &e.stream);
+    ref.SetDwordField(ref.GetTemplateView(&views.offset)->FindFieldById(0x1f5b), &e.offset);
+    value = e.type;
+    ref.SetDwordField(ref.GetTemplateView(&views.type)->FindFieldById(0x1f5c), &value);
+    value = e.usage;
+    ref.SetDwordField(ref.GetTemplateView(&views.usage)->FindFieldById(0x1f5d), &value);
+    ref.SetDwordField(ref.GetTemplateView(&views.usageIndex)->FindFieldById(0x1f5e), &e.usageIndex);
+    ref.SetDwordField(ref.GetTemplateView(&views.method)->FindFieldById(0x1f5f), &e.method);
 }
 } // namespace GraphicsStructures
 

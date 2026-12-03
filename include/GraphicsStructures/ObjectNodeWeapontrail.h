@@ -15,10 +15,13 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
 {
   public:
     ObjectNodeWeapontrail(Object *owner,
-                          ObjectNodeBlueprint *blueprint);   // 0x005B1900
-    virtual ~ObjectNodeWeapontrail();                        // 0x005B0E20
-    virtual void *GetName();                                 // 0x005B0F00
-    virtual int GetKind() { return 21; }                                   // 0x005B0EF0
+                          ObjectNodeBlueprint *blueprint); // 0x005B1900
+    virtual ~ObjectNodeWeapontrail();                      // 0x005B0E20
+    virtual void *GetName();                               // 0x005B0F00
+    virtual int GetKind()
+    {
+        return 21;
+    }                                                        // 0x005B0EF0
     virtual void CollectResourceFootprint(void *visitor);    // 0x005B0D50
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B0CD0
     virtual float *GetWorldMatrix();                         // 0x0055B430
@@ -33,28 +36,28 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     virtual Graphics::IRenderable *GetOwnerRenderable();    // 0x0053D9A0
     void UpdateTrail();                                     // 0x005B0F60
 
-    float length;                         // +0x1AC
-    void *segments;                       // +0x1B0
-    D3DDriver::D3DVertexStream *field1b4; // +0x1B4
-    D3DDriver::D3DVertexStream *field1b8; // +0x1B8
-    int segmentCount;                     // +0x1BC
-    bool enabled;                         // +0x1C0
-    bool resetPending;                    // +0x1C1
-    bool fading;                          // +0x1C2
-    bool curved;                          // +0x1C3
-    Quaternion previousRotation;          // +0x1C4 structs.csv
-    float fadeProgress;                   // +0x1D4
-    char pad_01D8[0x8];                   // +0x1D8 to the end, nothing proves a field
+    float length;                                // +0x1AC
+    void *segments;                              // +0x1B0
+    D3DDriver::D3DVertexStream *positionStream;  // +0x1B4
+    D3DDriver::D3DVertexStream *attributeStream; // +0x1B8
+    int segmentCount;                            // +0x1BC
+    bool enabled;                                // +0x1C0
+    bool resetPending;                           // +0x1C1
+    bool fading;                                 // +0x1C2
+    bool curved;                                 // +0x1C3
+    Quaternion previousRotation;                 // +0x1C4 structs.csv
+    float fadeProgress;                          // +0x1D4
+    char pad_01D8[0x8];                          // +0x1D8 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__ObjectNodeWeapontrail_off_length
     [offsetof(GraphicsStructures::ObjectNodeWeapontrail, length) == 0x1AC ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeWeapontrail_off_segments
     [offsetof(GraphicsStructures::ObjectNodeWeapontrail, segments) == 0x1B0 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_field1b4
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, field1b4) == 0x1B4 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_field1b8
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, field1b8) == 0x1B8 ? 1 : -1];
+typedef char GraphicsStructures__ObjectNodeWeapontrail_off_positionStream
+    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, positionStream) == 0x1B4 ? 1 : -1];
+typedef char GraphicsStructures__ObjectNodeWeapontrail_off_attributeStream
+    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, attributeStream) == 0x1B8 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeWeapontrail_off_segmentCount
     [offsetof(GraphicsStructures::ObjectNodeWeapontrail, segmentCount) == 0x1BC ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeWeapontrail_off_enabled

@@ -14,14 +14,6 @@ extern "C"
     void __cdecl XML_SetCharacterDataHandler(void *, void *);
     bool __cdecl XML_ParserReset(void *, void *);
 }
-namespace Core
-{
-class WideIostream
-{
-  public:
-    void *WideIostreamClearAndWrite(wchar_t *);
-};
-} // namespace Core
 
 // From
 // src/Rendering/0x00507700_Graphics_MaterialObjectBuilderXML2_TakeMaterialObject.cpp
@@ -279,7 +271,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
             if (p->EqualsNoCase(ECBase::ECString(L"Vector4fArray")))
             {
                 WideStringStream stream;
-                ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
+                stream.WideIostreamClearAndWrite(attributes[i + 1]);
                 v0c0.Clear(false);
                 while (stream.AtEnd() != 1)
                 {
@@ -296,7 +288,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
             else if (p->EqualsNoCase(ECBase::ECString(L"Vector4f")))
             {
                 WideStringStream stream;
-                ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
+                stream.WideIostreamClearAndWrite(attributes[i + 1]);
                 std::basic_istream<wchar_t> &in = stream.stream;
                 in >> vec[0];
                 in >> vec[1];
@@ -307,7 +299,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
             else if (p->EqualsNoCase(ECBase::ECString(L"Matrix4x4f")))
             {
                 WideStringStream stream;
-                ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
+                stream.WideIostreamClearAndWrite(attributes[i + 1]);
                 std::basic_istream<wchar_t> &in = stream.stream;
                 in >> matrix[0];
                 in >> matrix[1];
@@ -343,5 +335,6 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *,int)
-{}
+void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *, int)
+{
+}

@@ -16,8 +16,8 @@ class SOSemanticOverride : public ISubmissionOperation
     SOSemanticOverride(wchar_t *semantic);
     virtual void ExecuteOnObject(void *object);
     virtual int Get();
-    int fieldC;
-    int field10;
-    int field14;
+    int semanticSlot;
+    int overrideMaterial;
+    int semanticId;
 };
 } // namespace Renderer

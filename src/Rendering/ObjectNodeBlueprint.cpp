@@ -100,18 +100,19 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
 }
 
 // FUNCTION: 0x005718A0
-void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float *parentRotation4,
-                                                                  const float *parentPosition4)
+void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::VectorUA4f &parentRotation,
+                                                                  const Vector3 &parentPosition)
 {
     Quaternion local_80;
-    Quaternion::Multiply(&local_80, *(const Quaternion *)parentRotation4, *(const Quaternion *)&rotation);
+    Quaternion::Multiply(&local_80, reinterpret_cast<const Quaternion &>(parentRotation),
+                         *(const Quaternion *)&rotation);
     Math::Vector4f local_70;
     Math::Vector4f local_60;
 
-    Vector3 *pfVar4 = Quaternion::RotateVector((Vector3 *)&local_60, (const Quaternion *)parentRotation4,
-                                               (const Vector3 *)&translation);
+    Vector3 *pfVar4 = Quaternion::RotateVector(
+        (Vector3 *)&local_60, reinterpret_cast<const Quaternion *>(&parentRotation), (const Vector3 *)&translation);
     __m128 rot = *(__m128 *)pfVar4;
-    __m128 pos = *(__m128 *)parentPosition4;
+    __m128 pos = *reinterpret_cast<const __m128 *>(&parentPosition);
     *(__m128 *)&local_70 = _mm_add_ps(pos, rot);
     Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix, (float *)&local_80, (float *)&local_70);
     struct
@@ -129,7 +130,8 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float *p
     for (unsigned i = 0; i < n; i++)
     {
         (*(ObjectNodeBlueprint **)children.GetOrDefault(i))
-            ->ComputeBindMatrices((const float *)&local_80, (const float *)&local_70);
+            ->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80),
+                                  *reinterpret_cast<const Vector3 *>(&local_70));
     }
 }
 
@@ -384,5 +386,6 @@ unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *,void *)
-{}
+void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
+{
+}

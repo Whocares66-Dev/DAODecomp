@@ -691,7 +691,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     {
         Gff4::TemplateView view;
         ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(4), &position.x);
-        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), 0u);
+        unsigned int zero = 0u;
+        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), &zero);
         if (vertexStream && hasVertexDeltas)
         {
             VertexElement *element = vertexDeclaration;

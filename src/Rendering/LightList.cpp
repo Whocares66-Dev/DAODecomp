@@ -31,8 +31,7 @@ typedef General::SafePointer<ObjectNodeLightReference> LightRef;
 
 inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) const
 {
-    return LightList::LightBefore(reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(left.Get()->unk18),
-                                  reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(right.Get()->unk18));
+    return LightList::LightBefore(left.Get()->node, right.Get()->node);
 }
 
 } // namespace Renderer
@@ -330,4 +329,3 @@ int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
 {
     return group.AdvanceFades(atOnce);
 }
-

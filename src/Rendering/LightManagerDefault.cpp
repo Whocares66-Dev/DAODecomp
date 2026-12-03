@@ -311,8 +311,7 @@ typedef General::SafePointer<ObjectNodeLightReference> LightRef;
 
 inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) const
 {
-    return LightList::LightBefore(reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(left.Get()->unk18),
-                                  reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(right.Get()->unk18));
+    return LightList::LightBefore(left.Get()->node, right.Get()->node);
 }
 
 } // namespace Renderer
@@ -492,8 +491,7 @@ struct LightSlotLess
 {
     bool operator()(LightSlot *left, LightSlot *right) const
     {
-        return LightList::LightBefore(reinterpret_cast<void *>(left->light.Get()->unk18),
-                                      reinterpret_cast<void *>(right->light.Get()->unk18));
+        return LightList::LightBefore(left->light.Get()->node, right->light.Get()->node);
     }
 };
 
@@ -638,9 +636,9 @@ Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
 bool __cdecl Renderer::LightList::ScoreGreater(const void *a, const void *b)
 {
     const ObjectNodeLightReference *first = static_cast<LightPointer *>(const_cast<void *>(a))->Get();
-    double score = reinterpret_cast<const GraphicsStructures::ObjectNodeLight *>(first->unk18)->score;
+    double score = first->node->score;
     const ObjectNodeLightReference *second = static_cast<LightPointer *>(const_cast<void *>(b))->Get();
-    if (reinterpret_cast<const GraphicsStructures::ObjectNodeLight *>(second->unk18)->score < score)
+    if (second->node->score < score)
         return true;
     return false;
 }
@@ -923,8 +921,8 @@ void Renderer::LightList::RefreshBrightness()
         do
         {
             LightPointer &entry = AtOrEmpty(references, i);
-            if (entry.Get()->unk18)
-                reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(entry.Get()->unk18)->RefreshBrightness();
+            if (entry.Get()->node)
+                entry.Get()->node->RefreshBrightness();
             ++i;
         } while (i < count);
     }
@@ -995,8 +993,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
     const FixedArray<int> *subset = static_cast<const FixedArray<int> *>(subsetStorage);
     for (unsigned n = 0; n < count; ++n)
     {
-        GraphicsStructures::ObjectNodeLight *light =
-            reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(lights[n].Get()->unk18);
+        GraphicsStructures::ObjectNodeLight *light = lights[n].Get()->node;
         if (subset && light->canBeOccluded && !ContainsLightId(*subset, light->mmhId))
         {
             light->score = 0.0f;
@@ -1015,7 +1012,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
     }
 
     unsigned chosenCount = 0;
-    if (reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(lights->Get()->unk18)->score > 0.0f)
+    if (lights->Get()->node->score > 0.0f)
         chosenCount = 1;
     if (count > 1)
     {
@@ -1025,10 +1022,10 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
         chosenCount = 0;
         for (unsigned n = 0; n < count; ++n)
         {
-            if (reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(lights[n].Get()->unk18)->score > 0.0f)
+            if (lights[n].Get()->node->score > 0.0f)
                 ++chosenCount;
         }
-        if (reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(lights->Get()->unk18)->priority == true)
+        if (lights->Get()->node->priority == true)
             priorityReset = true;
     }
 
@@ -1107,7 +1104,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
             }
             LightSlot *slot = *sref;
             ObjectNodeLightReference *candidateRef = lights[n].Get();
-            if (candidateRef->unk18 == slot->light.Get()->unk18)
+            if (candidateRef->node == slot->light.Get()->node)
             {
                 slot->chosen = true;
                 if (slot->fadeState == 3)
@@ -1327,7 +1324,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         General::SafePointer<ObjectNodeLightReference> *handle =
             static_cast<General::SafePointer<ObjectNodeLightReference> *>(figureStatic.references.At(1));
         GraphicsStructures::ObjectNodePointLight *light =
-            (GraphicsStructures::ObjectNodePointLight *)handle->Get()->unk18;
+            (GraphicsStructures::ObjectNodePointLight *)handle->Get()->node;
         Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;
@@ -1389,7 +1386,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
     {
         if (found)
             break;
-        if (AtOrEmpty(references, i).Get()->unk18 == reinterpret_cast<int>(light))
+        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
             found = true;
     }
     if (!found)
@@ -1401,12 +1398,12 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
 }
 
 // FUNCTION: 0x00464B50
-void Renderer::LightList::Erase(int id)
+void Renderer::LightList::Erase(GraphicsStructures::ObjectNodePointLight *light)
 {
     unsigned count = references.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        if (AtOrEmpty(references, i).Get()->unk18 == id)
+        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
         {
             AtOrEmpty(references, i) = 0;
             references.RemoveAtSwap(i);

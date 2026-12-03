@@ -108,7 +108,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position
 {
     unsigned int cur = unk524;
     unsigned int ring = NextRingIndex(cur);
-    unsigned int cnt = emitterBlueprint->unk2B0;
+    unsigned int cnt = emitterBlueprint->ribbonCycleLength;
     if (cnt > 0)
     {
         unk528 = (unk528 + 1) % cnt;
@@ -236,7 +236,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
 {
     unsigned int idx = unk524;
     unsigned int next = NextRingIndex(idx);
-    unsigned int count = emitterBlueprint->unk2B0;
+    unsigned int count = emitterBlueprint->ribbonCycleLength;
     if (count > 0)
     {
         unk528 = (unk528 + 1) % count;
@@ -412,15 +412,15 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Cr
     this->ReleaseDrawBatch();
     int stride = this->GetVertexStride();
     D3DDriver::VertexStreamBinding elem;
-    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->unk24);
+    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->vertexBuffer);
     elem.number = 0;
     elem.offset = 0;
     elem.stride = stride;
     ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
     batch.push_back(elem);
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    this->drawBatch =
-        CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->unk28), &batch, declaration);
+    this->drawBatch = CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->indexBuffer),
+                                          &batch, declaration);
     return true;
 }
 
@@ -444,7 +444,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
     {
         unsigned int count = GetParticleCount();
         float alpha = distanceFade * opacity;
-        unsigned int cycle = emitterBlueprint->unk2B0;
+        unsigned int cycle = emitterBlueprint->ribbonCycleLength;
         if (count > 0)
         {
             unsigned int segment;
@@ -464,7 +464,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
             if (emitterBlueprint->flip.flag0)
             {
                 unsigned int columns = emitterBlueprint->flip.flag1;
-                float rate = emitterBlueprint->flip.unk4;
+                float rate = emitterBlueprint->flip.framesPerSecond;
                 unsigned int rows = emitterBlueprint->flip.flag2;
                 flipStep = (float)((owner->GetFrameDelta() * rate) / (double)(rows * columns));
             }
@@ -481,7 +481,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
                 float scaleX, scaleY;
                 blueprint->EvaluateAgeMap(reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
-                                          &blueprint->unk1D4, first->GetPercentLifeElapsed(),
+                                          &blueprint->ageMap, first->GetPercentLifeElapsed(),
                                           *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
                                           params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, first->scale);
                 Math::Vector4f previousPosition(first->position);
@@ -546,7 +546,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(
                                 reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
-                                &emitterBlueprint->unk1D4, next->GetPercentLifeElapsed(),
+                                &emitterBlueprint->ageMap, next->GetPercentLifeElapsed(),
                                 *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
                                 params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
                             *reinterpret_cast<Math::Float4 *>(&colour) = colour.Scaled(255.0f);

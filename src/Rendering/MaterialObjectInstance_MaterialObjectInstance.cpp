@@ -169,7 +169,7 @@ void Graphics::MaterialStateOverride::Rebuild()
                 count = 1;
             }
             MaterialPassStateArray *pb = &passBindings;
-            ((const MaterialPassStateArray *)pb)->Clear();
+            ((MaterialPassStateArray *)pb)->Clear();
             pb->Resize(count);
             {
                 for (unsigned int i = 0; i < count; i = i + 1)

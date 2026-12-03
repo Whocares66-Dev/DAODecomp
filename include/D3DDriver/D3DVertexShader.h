@@ -42,7 +42,7 @@ class VertexShader : public Shader
     virtual void SetParameterBool(unsigned int, int) = 0;
     virtual void SetParameterMatrix(int, int) = 0;
     virtual void SetParameterVector(unsigned int, unsigned int) = 0;
-    virtual void SetParameterVector(unsigned int, int) = 0;
+    virtual void SetParameterVector2(unsigned int, int) = 0;
     virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
     virtual bool IsValid() const = 0;
     virtual void GetMemoryFootprint(void *) = 0;
@@ -64,7 +64,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual void SetParameterBool(unsigned int, int);
     virtual void SetParameterMatrix(int, int);
     virtual void SetParameterVector(unsigned int, unsigned int);
-    virtual void SetParameterVector(unsigned int, int);
+    virtual void SetParameterVector2(unsigned int, int);
     virtual void SetParameterScalar(unsigned int, unsigned int);
     virtual bool IsValid() const;
     virtual void GetMemoryFootprint(void *);
@@ -74,10 +74,6 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     void SetFloatConstant(ShaderParameter *, unsigned int, unsigned int);
     void SetIntConstant(ShaderParameter *, unsigned int, unsigned int);
     void SetBoolConstant(ShaderParameter *, int, int);
-    void SetFloatConstant(unsigned int, unsigned int, unsigned int);
-    void SetBoolConstant(unsigned int, const int *, unsigned int);
-    void SetFloatConstant(unsigned int, unsigned int, int);
-    void SetFloatConstant(int, int, int);
 
     ID3DXBuffer *compiledBytecode;
     IDirect3DVertexShader9 *shader;

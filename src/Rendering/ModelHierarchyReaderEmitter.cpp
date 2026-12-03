@@ -78,8 +78,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->initialSpeedRange = ReadSpawnFloat(structReader, 0x1781, 0.0f);
     bp->acceleration = ReadSpawnFloat(structReader, 0x1782, 0.0f);
     bp->gravityMultiplier = ReadSpawnFloat(structReader, 0x178f, 0.0f);
-    bp->unk19C = ReadSpawnFloat(structReader, 0x189b, 0.0f);
-    bp->unk1A0 = ReadSpawnFloat(structReader, 0x189c, 0.0f);
+    bp->initialRollBase = ReadSpawnFloat(structReader, 0x189b, 0.0f);
+    bp->initialRollRange = ReadSpawnFloat(structReader, 0x189c, 0.0f);
     bp->initialRotationSpeed = ReadSpawnFloat(structReader, 0x1783, 0.0f);
     bp->initialRotationSpeedRange = ReadSpawnFloat(structReader, 0x1784, 0.0f);
     bp->rotationalAcceleration = ReadSpawnFloat(structReader, 0x1785, 0.0f);
@@ -123,18 +123,18 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->b130_1 = ReadSpawnByte(structReader, 0x1863, 0) != 0;
     bp->b131_5 = ReadSpawnByte(structReader, 0x189a, 0) != 0;
 
-    bp->unk16C = ReadEmitterDword(structReader, 0x1795, 0);
-    bp->unk170 = ReadEmitterDword(structReader, 0x1796, 0);
+    bp->orientationMode = ReadEmitterDword(structReader, 0x1795, 0);
+    bp->alignmentMode = ReadEmitterDword(structReader, 0x1796, 0);
     bp->i174 = ReadSpawnByte(structReader, 0x185a, 0);
 
     bp->f2A4 = ReadSpawnFloat(structReader, 0x188a, 0.0f);
     bp->f2A8 = ReadSpawnFloat(structReader, 0x188b, 0.0f);
-    bp->unk2B0 = ReadEmitterDword(structReader, 0x18a4, 1);
+    bp->ribbonCycleLength = ReadEmitterDword(structReader, 0x18a4, 1);
     bp->f2B4 = ReadSpawnByte(structReader, 0x18a5, 0) != 0;
     bp->i2B8 = ReadSpawnByte(structReader, 0x18b3, 0);
 
-    bp->unk2D0 = ReadSpawnVector(structReader, 0x189e, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
-    bp->unk2E0 = ReadSpawnVector(structReader, 0x189f, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+    bp->defaultNormal = ReadSpawnVector(structReader, 0x189e, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+    bp->defaultTangent = ReadSpawnVector(structReader, 0x189f, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
 
     ECBase::ECString meshName = structReader->ReadWStringById(0x188c, ECBase::ECString());
     bp->meshParticleModel = 0;
@@ -145,7 +145,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
 
     bp->flip.flag0 = ReadSpawnByte(structReader, 0x182d, 0);
-    bp->flip.unk4 = ReadSpawnFloat(structReader, 0x1824, 0.0f);
+    bp->flip.framesPerSecond = ReadSpawnFloat(structReader, 0x1824, 0.0f);
     bp->flip.flag1 = ReadSpawnByte(structReader, 0x1825, 0);
     bp->flip.flag2 = ReadSpawnByte(structReader, 0x1826, 0);
     bp->flip.flag3 = ReadSpawnByte(structReader, 0x1827, 0) != 0;
@@ -211,7 +211,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadTerrainBlueprint(&childReader);
             break;
         case 0x70616d61: // amap
-            ReadNodeAgeMaps(&childReader, bp, &bp->unk1D4);
+            ReadNodeAgeMaps(&childReader, bp, &bp->ageMap);
             break;
         case 0x70616e73: // snap
             child = ReadSnaptoPointBlueprint(&childReader);

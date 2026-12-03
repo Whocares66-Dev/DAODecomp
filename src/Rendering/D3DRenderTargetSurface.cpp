@@ -132,7 +132,8 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)),
+                                        (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(info);

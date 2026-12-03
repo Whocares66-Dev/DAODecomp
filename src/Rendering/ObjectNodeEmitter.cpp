@@ -142,7 +142,7 @@ extern unsigned int g_randomState;
 // FUNCTION: 0x0053DAB0
 GraphicsStructures::EmitterFlipbook::EmitterFlipbook()
 {
-    unk4 = 0.0f;
+    framesPerSecond = 0.0f;
     flag0 = 0;
     flag1 = 1;
     flag2 = 1;
@@ -458,4 +458,5 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GraphicsStructures::ObjectNodeEmitter::vf94()
-{}
+{
+}

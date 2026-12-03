@@ -30,8 +30,8 @@ class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
     virtual unsigned GetNodeSize();                   // 0x005B0C60
     virtual unsigned char GetUseVariationTint();      // 0x0058C170
 
-    float unk130;              // +0x130
-    float unk134;              // +0x134
+    float length;              // +0x130
+    float duration;            // +0x134
     ECBase::ECString name_138; // +0x138
     ECBase::ECString name2;    // +0x154
     bool flag170;              // +0x170

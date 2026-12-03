@@ -48,11 +48,11 @@ __forceinline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECStr
 }
 namespace Graphics
 {
-unsigned __int64 ParseMaterialCategory(unsigned short *);
+unsigned __int64 ParseMaterialCategory(const wchar_t *);
 }
 namespace Renderer
 {
-int __cdecl ParseFBEffectEvent(void *);
+int __cdecl ParseFBEffectEvent(const wchar_t *);
 }
 
 // From
@@ -327,7 +327,7 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(void *parser, void *program
     stage = 0;
     int zero = 0;
     items.push_back(zero);
-    field40 = 0;
+    errorCode = 0;
 }
 
 // From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
@@ -345,7 +345,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
         {
             attrs = (unsigned short **)3;
             items.push_back((const int &)attrs);
-            field40 = 2;
+            errorCode = 2;
             return;
         }
         name = (unsigned short *)1;
@@ -359,7 +359,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
         {
             attrs = (unsigned short **)3;
             items.push_back((const int &)attrs);
-            field40 = 2;
+            errorCode = 2;
             return;
         }
         name = (unsigned short *)2;
@@ -379,7 +379,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
         {
             attrs = (unsigned short **)3;
             items.push_back((const int &)attrs);
-            field40 = 2;
+            errorCode = 2;
             return;
         }
         name = (unsigned short *)2;
@@ -405,12 +405,12 @@ void *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, unsigned s
     switch (kind)
     {
     case 1: {
-        unsigned __int64 cat = Graphics::ParseMaterialCategory(text);
+        unsigned __int64 cat = Graphics::ParseMaterialCategory(reinterpret_cast<const wchar_t *>(text));
         if (!cat)
         {
             text = (unsigned short *)3;
             items.push_back((const int &)text);
-            field40 = 4;
+            errorCode = 4;
             return 0;
         }
         else
@@ -428,7 +428,7 @@ void *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, unsigned s
         {
             text = (unsigned short *)3;
             items.push_back((const int &)text);
-            field40 = 4;
+            errorCode = 4;
             return 0;
         }
         else
@@ -515,7 +515,7 @@ void Renderer::SQProgramBuilderXML2::ParseForce(unsigned short *text)
         _ReadWriteBarrier();
         text = (unsigned short *)3;
         items.push_back((const int &)text);
-        field40 = 4;
+        errorCode = 4;
         return;
     }
     if (state == 2)
@@ -526,7 +526,7 @@ void Renderer::SQProgramBuilderXML2::ParseForce(unsigned short *text)
     }
     text = (unsigned short *)3;
     items.push_back((const int &)text);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From src/Rendering/0x00473110_Renderer_SQProgramBuilderXML2_ParseEffect.cpp
@@ -561,7 +561,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(unsigned short *text)
     }
     text = (unsigned short *)3;
     items.push_back((const int &)text);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From src/Rendering/0x00473210_Renderer_SQProgramBuilderXML2_ParseRequires.cpp
@@ -593,7 +593,7 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(unsigned short *text)
         {
             text = (unsigned short *)3;
             items.push_back((const int &)text);
-            field40 = 4;
+            errorCode = 4;
             goto fallback;
         }
     }
@@ -606,7 +606,7 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(unsigned short *text)
 fallback:
     text = (unsigned short *)3;
     items.push_back((const int &)text);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From src/Rendering/0x00473360_Renderer_SQProgramBuilderXML2_ParseTrigger.cpp
@@ -618,7 +618,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(unsigned short *text)
     if (text == 0)
         eventName = (unsigned short *)wcstok(0, L" \t");
     this->text.Assign(L"trigger");
-    int b = ParseFBEffectEvent(eventName);
+    int b = ParseFBEffectEvent(reinterpret_cast<const wchar_t *>(eventName));
     switch (b)
     {
     case 2:
@@ -637,7 +637,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(unsigned short *text)
     {
         int v = 3;
         items.push_back(v);
-        field40 = 4;
+        errorCode = 4;
         return;
     }
     ISubmissionOperation *op =
@@ -715,7 +715,7 @@ void Renderer::SQProgramBuilderXML2::ParseSort(unsigned short *text)
     {
         text = (unsigned short *)3;
         items.push_back((const int &)text);
-        field40 = 4;
+        errorCode = 4;
     }
     else
     {
@@ -732,7 +732,7 @@ void Renderer::SQProgramBuilderXML2::ParseSelect()
     if (name == 0)
     {
         items.push_back(3);
-        field40 = 1;
+        errorCode = 1;
     }
     SelectStage((unsigned short *)name);
     text = g_emptyString;
@@ -799,7 +799,7 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
     }
     int local = 3;
     items.push_back(local);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From
@@ -821,7 +821,7 @@ void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
     {
         int s = 3;
         items.push_back(s);
-        field40 = 4;
+        errorCode = 4;
     }
 }
 
@@ -849,7 +849,7 @@ void Renderer::SQProgramBuilderXML2::ParseShadows()
             }
             v = 3;
             items.push_back(v);
-            field40 = 3;
+            errorCode = 3;
             return;
         }
         if (!_wcsicmp(tok, L"blurpartition"))
@@ -882,12 +882,12 @@ void Renderer::SQProgramBuilderXML2::ParseShadows()
         }
         v = 3;
         items.push_back(v);
-        field40 = 3;
+        errorCode = 3;
         return;
     }
     v = 3;
     items.push_back(v);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From
@@ -932,7 +932,7 @@ void Renderer::SQProgramBuilderXML2::ParseAffinityKind(wchar_t *token, int *out)
     }
     int v = 3;
     items.push_back(v);
-    field40 = 4;
+    errorCode = 4;
     *out = 10;
 }
 
@@ -988,7 +988,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(int arg)
                 {
                     arg = 3;
                     items.push_back(arg);
-                    field40 = 4;
+                    errorCode = 4;
                     return;
                 }
                 parseState = 3;
@@ -1005,7 +1005,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(int arg)
     {
         arg = 3;
         items.push_back(arg);
-        field40 = 4;
+        errorCode = 4;
         return;
     }
     if (parseState == 2)
@@ -1021,7 +1021,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(int arg)
     {
         arg = 3;
         items.push_back(arg);
-        field40 = 4;
+        errorCode = 4;
     }
 }
 
@@ -1076,7 +1076,7 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(int arg)
             {
                 arg = 3;
                 items.push_back(arg);
-                field40 = 4;
+                errorCode = 4;
             }
             group->AddExclusion(directive);
             return;
@@ -1084,7 +1084,7 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(int arg)
     }
     arg = 3;
     items.push_back(arg);
-    field40 = 4;
+    errorCode = 4;
 }
 
 // From
@@ -1199,7 +1199,7 @@ void Renderer::SQProgramBuilderXML2::ParseInstruction(unsigned short *text)
             {
                 text = (unsigned short *)3;
                 items.push_back(*(int *)&text);
-                field40 = 4;
+                errorCode = 4;
                 return;
             }
         }
@@ -1226,7 +1226,7 @@ void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t *text, int len)
     {
         len = 3;
         items.push_back(len);
-        field40 = 3;
+        errorCode = 3;
         count = 0x1fe;
     }
     memcpy(s_characterData, text + i, count);

@@ -163,7 +163,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace GraphicsStructures
 {
-unsigned int GetVertexStride(void *elements);
+unsigned int GetVertexStride(VertexElement *elements);
 }
 
 #include "GraphicsStructures/VertexElemEntry.h"
@@ -300,7 +300,7 @@ bool SelectionBox::CreateGraphics()
                         VertexElemEntry e;
                         e.z1 = 0;
                         e.z2 = 0;
-                        e.stride = GraphicsStructures::GetVertexStride(ptr);
+                        e.stride = GraphicsStructures::GetVertexStride(reinterpret_cast<VertexElement *>(ptr));
                         e.vb = this->vertexBuffer;
                         std::vector<VertexElemEntry> vec(0);
                         vec.push_back(e);

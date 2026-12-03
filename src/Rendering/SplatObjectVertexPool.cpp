@@ -27,12 +27,12 @@ struct SplatVertex
 // FUNCTION: 0x00562640
 bool GraphicsStructures::SplatObjectVertexPool::Unlock()
 {
-    if (unk30 != 0)
+    if (lockedVertices != 0)
     {
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        dev->UnlockBuffer((void *)unk24);
-        unk30 = 0;
+        dev->UnlockBuffer((void *)vertexBuffer);
+        lockedVertices = 0;
         return true;
     }
     return false;
@@ -82,11 +82,11 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     unsigned capacity = (const volatile unsigned &)slots;
     slotCapacity = capacity;
 
-    unk2C = 0x20;
+    vertexStride = 0x20;
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     verticesPerSlot = columns * rows;
     indicesPerSlot = (rows - 1) * (columns - 1) * 6;
-    unk30 = 0;
+    lockedVertices = 0;
     unsigned int indexCapacity = indicesPerSlot * capacity * 2;
     unsigned short *indices = new unsigned short[indexCapacity];
     unsigned short *p = indices;
@@ -139,8 +139,9 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
             }
         }
     }
-    unk24 = reinterpret_cast<unsigned int>(dev->CreateVertexStream(sourceVertices, unk2C * total, 3, 1, false, false));
-    unk28 = reinterpret_cast<unsigned int>(dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0));
+    vertexBuffer = reinterpret_cast<unsigned int>(
+        dev->CreateVertexStream(sourceVertices, vertexStride * total, 3, 1, false, false));
+    indexBuffer = reinterpret_cast<unsigned int>(dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0));
     usedSlotCount = 0;
     firstSlot = 0;
     nextSlot = 0;
@@ -164,7 +165,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
         *outId = 0;
         return 0;
     }
-    unsigned int stride = verticesPerSlot * unk2C;
+    unsigned int stride = verticesPerSlot * vertexStride;
     if (nextSlot >= slotCapacity)
     {
         unsigned int key;
@@ -219,13 +220,13 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
 // FUNCTION: 0x00562C90
 void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, unsigned int argb, float frame)
 {
-    if (!unk30)
+    if (!lockedVertices)
         return;
 
     void *&slot = slotById.entries[id];
-    unsigned int bytes = unk2C * verticesPerSlot;
+    unsigned int bytes = vertexStride * verticesPerSlot;
     unsigned int offset = (unsigned int)slot * bytes;
-    unsigned char *dst = (unsigned char *)unk30 + offset;
+    unsigned char *dst = (unsigned char *)lockedVertices + offset;
     memcpy(dst, sourceVertices + offset, bytes);
 
     float red = (float)((argb >> 16) & 0xFF);

@@ -46,8 +46,6 @@ extern int g_graphicsDetailLevel;
 
 extern float g_emitterLodDistance0[3];
 
-
-
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
@@ -295,7 +293,7 @@ extern unsigned int ClothWindRandomSeed;
 }
 
 // FUNCTION: 0x00586770
-float __stdcall RandomFloatInRange(float lo, float hi)
+float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *, float lo, float hi)
 {
     GraphicsStructures::ClothWindRandomSeed = GraphicsStructures::ClothWindRandomSeed * 0x343fd + 0x269ec3;
     unsigned int r = (GraphicsStructures::ClothWindRandomSeed >> 0x10) & 0x7fff;
@@ -357,8 +355,6 @@ namespace GraphicsStructures
 extern unsigned int ClothWindRandomSeed;
 
 }
-
-float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *wind, float lo, float hi);
 
 static __forceinline unsigned int NextWindSeed(unsigned int seed)
 {

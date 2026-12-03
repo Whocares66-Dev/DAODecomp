@@ -15,8 +15,9 @@
 
 namespace TexManager
 {
-Graphics::TextureInternal *MakeTexture(const void *header, int size, Graphics::GraphicsDriver *driver, int flags);
-Graphics::TextureInternal *CreateTextureFromTGA(const void *header, Graphics::GraphicsDriver *driver);
+struct DDSFileHeader;
+void *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
+Graphics::Texture2D *CreateTextureFromTGA(void *header, Graphics::GraphicsDriver *driver);
 } // namespace TexManager
 
 typedef TexManager::TextureManager::TexturePtr SSP;
@@ -170,35 +171,34 @@ SSP TexManager::TextureManager::FindCachedTexture(const ECBase::ECString &name)
 
 // From src/Rendering/0x008456D0_TexManager_MakeTextureHandle.cpp
 // FUNCTION: 0x008456D0
-void *TexManager::TextureManager::MakeTextureHandle(void *outHandle, const void *ddsData, int size,
-                                                    void *existingHandle, int flag)
+SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned int size, void *existingHandle,
+                                                  int flag)
 {
-    volatile int tmp = 0;
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (existingHandle == 0)
     {
         SSP local(existingHandle);
-        Graphics::TextureInternal *r = MakeTexture(ddsData, size, device, flag);
+        Graphics::TextureInternal *r = static_cast<Graphics::TextureInternal *>(MakeTexture(
+            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag));
         if (r != 0)
         {
             Graphics::Texture *target = new Graphics::Texture();
             local = target;
             local.Get()->SetNativeTexture(r);
         }
-        static_cast<SSP *>(outHandle)->SSP::SynchSafePointer(local);
-        return outHandle;
+        return local;
     }
     else
     {
         ((SSP *)existingHandle)->Get()->ReleaseNative();
-        Graphics::TextureInternal *r = MakeTexture(ddsData, size, device, flag);
+        Graphics::TextureInternal *r = static_cast<Graphics::TextureInternal *>(MakeTexture(
+            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag));
         ((SSP *)existingHandle)->Get()->SetNativeTexture(r);
         if (r == 0)
         {
             *(SSP *)existingHandle = (Graphics::Texture *)0;
         }
-        static_cast<SSP *>(outHandle)->SSP::SynchSafePointer(*static_cast<SSP *>(existingHandle));
-        return outHandle;
+        return *static_cast<SSP *>(existingHandle);
     }
 }
 
@@ -210,12 +210,12 @@ SSP TexManager::TextureManager::LoadTGA(const void *data, TexturePtr *existing, 
     if (existing == 0)
     {
         Graphics::Texture *texture = new Graphics::Texture();
-        Graphics::TextureInternal *native = CreateTextureFromTGA(data, driver);
+        Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
         texture->SetNativeTexture(native);
         return SSP(texture);
     }
     existing->Get()->ReleaseNative();
-    Graphics::TextureInternal *native = CreateTextureFromTGA(data, driver);
+    Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
     existing->Get()->SetNativeTexture(native);
     return *existing;
 }
@@ -563,7 +563,8 @@ TexManager::TextureManager *TexManager::TextureManager::s_instance;
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void TexManager::TextureManager::NoOp()
-{}
+{
+}
 // From
 // src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
 // FUNCTION: 0x00845BE0

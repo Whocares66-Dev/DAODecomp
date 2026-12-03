@@ -73,11 +73,8 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned);
-    void SetBoolConstant(unsigned, const bool *, int);
     void SetFloatConstant(ShaderParameter *, unsigned, unsigned);
     void SetIntConstant(ShaderParameter *, unsigned, unsigned);
-    void SetFloatConstant(int, int, int);
-    void SetFloatConstant(unsigned, const float *, unsigned);
     ID3DXBuffer *compiledCode;
     IDirect3DPixelShader9 *d3dResource;
     bool unk1c;

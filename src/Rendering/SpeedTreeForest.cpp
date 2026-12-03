@@ -2896,10 +2896,11 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void *context, ModelGro
 // From
 // src/Rendering/0x005331C0_GraphicsStructures_SpeedTreeWorld_DestroyWindProxy.cpp
 // FUNCTION: 0x005331C0
-void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(WindProxy *proxy)
+void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(void *proxy)
 {
-    WindProxy *p = proxy;
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(windProxies).RemoveValue(proxy);
+    WindProxy *p = static_cast<WindProxy *>(proxy);
+    void *value = p;
+    reinterpret_cast<ECBase::ECDynArray<void *> &>(windProxies).RemoveValue(value);
     if (p != 0)
     {
         delete p;

@@ -230,9 +230,9 @@ int Renderer::FrameBufferEffect::LoadEffectFile(const ECBase::ECString &name,
     Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource != 0)
     {
-        XMLParserBase *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         builder = new Renderer::FBEffectBuilderXML2(parser, &effects);
-        parser->vf04();
+        parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
         delete builder;
     }

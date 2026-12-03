@@ -123,37 +123,22 @@ unsigned D3DDriver::GetFormatStencilBits(unsigned format)
 // From src/Rendering/0x008655B0_D3DDriver_IsShaderModel2Capable.cpp
 namespace D3DDriver
 {
-struct Adapter
-{
-    int field0;         // +0x00
-    int field4;         // +0x04
-    char pad8[0xbc];    // +0x08
-    unsigned vsVersion; // +0xc4
-    char padc8[4];      // +0xc8
-    unsigned psVersion; // +0xcc
-    char padd0[0x48];   // +0xd0
-    int field118;       // +0x118
-};
-struct Interface
-{
-    void **vtbl;
-};
-bool __stdcall IsShaderModel2Capable(Interface *d3d, Adapter *a2, int a3, int a4, int a5);
+bool __stdcall IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps, D3DFORMAT adapterFormat,
+                                     D3DFORMAT backBufferFormat, bool windowed);
 } // namespace D3DDriver
 
-typedef int(__stdcall *CheckDeviceFormatFn)(void *self, int a, int b, int c, unsigned d, int e, int f);
-
 // FUNCTION: 0x008655B0
-bool __stdcall D3DDriver::IsShaderModel2Capable(Interface *d3d, Adapter *a2, int a3, int a4, int a5)
+bool __stdcall D3DDriver::IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps, D3DFORMAT adapterFormat,
+                                                D3DFORMAT backBufferFormat, bool windowed)
 {
-    if (a2->vsVersion < D3DVS_VERSION(2, 0))
+    if (caps->VertexShaderVersion < D3DVS_VERSION(2, 0))
         return false;
-    if (a2->psVersion < D3DPS_VERSION(2, 0))
+    if (caps->PixelShaderVersion < D3DPS_VERSION(2, 0))
         return false;
-    if (a2->field118 < 0x80)
+    if (caps->PS20Caps.NumInstructionSlots < 0x80)
         return false;
-    ((CheckDeviceFormatFn)d3d->vtbl[10])(d3d, a2->field4, a2->field0, a3, D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING,
-                                         D3DRTYPE_TEXTURE, a4);
+    d3d->CheckDeviceFormat(caps->AdapterOrdinal, caps->DeviceType, adapterFormat,
+                           D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING, D3DRTYPE_TEXTURE, backBufferFormat);
     return true;
 }
 
@@ -208,7 +193,7 @@ unsigned int D3DDriver::GetVertexElementTypeSize(int type)
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
-void FUN_00A1E7A4(int status, char *buf);
+int FUN_00A1E7A4(int status, char *buf);
 
 namespace D3DDriver
 {
@@ -287,10 +272,10 @@ IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3
 } // namespace D3DDriver
 
 // Out of line in the exe: find 0x00875690, operator[] 0x00876050.
-template __declspec(noinline)
-D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
-template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](const D3DDriver::ScratchTextureKey &key);
+template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
+    const D3DDriver::ScratchTextureKey &key);
 
 // FUNCTION: 0x008761A0
 IDirect3DTexture9 *D3DDriver::GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device)

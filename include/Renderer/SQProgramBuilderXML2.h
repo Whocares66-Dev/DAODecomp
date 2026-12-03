@@ -62,7 +62,7 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
     SubmissionStage *stage;          // +0x10
     Core::ListQueue<int> items;      // +0x14
     ECBase::ECString text;           // +0x24
-    int field40;                     // +0x40
+    int errorCode;                   // +0x40
 };
 } // namespace Renderer
 
@@ -72,5 +72,5 @@ typedef char SQProgramBuilderXML2_off_group[offsetof(Renderer::SQProgramBuilderX
 typedef char SQProgramBuilderXML2_off_stage[offsetof(Renderer::SQProgramBuilderXML2, stage) == 0x10 ? 1 : -1];
 typedef char SQProgramBuilderXML2_off_items[offsetof(Renderer::SQProgramBuilderXML2, items) == 0x14 ? 1 : -1];
 typedef char SQProgramBuilderXML2_off_text[offsetof(Renderer::SQProgramBuilderXML2, text) == 0x24 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_field40[offsetof(Renderer::SQProgramBuilderXML2, field40) == 0x40 ? 1 : -1];
+typedef char SQProgramBuilderXML2_off_errorCode[offsetof(Renderer::SQProgramBuilderXML2, errorCode) == 0x40 ? 1 : -1];
 typedef char SQProgramBuilderXML2_size[sizeof(Renderer::SQProgramBuilderXML2) == 0x44 ? 1 : -1];

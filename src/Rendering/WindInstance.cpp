@@ -194,7 +194,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         if ((double)rand() / 32767.0 < chance)
         {
             float r = (float)((double)rand() / 32767.0);
-            gustStrength = ((owner->unk14 - owner->unk10) * r + owner->unk10) * owner->strength;
+            gustStrength =
+                ((owner->gustStrengthMax - owner->gustStrengthMin) * r + owner->gustStrengthMin) * owner->strength;
             r = (float)((double)rand() / 32767.0);
             float duration = (owner->gustDurationMax - owner->gustDurationMin) * r + owner->gustDurationMin;
             gustEndTime = duration + time;
@@ -213,8 +214,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
     ((Smoother *)&v54)->Advance(dt, owner->response, owner->limit);
     ((Smoother *)&v64)->Advance(dt, owner->response, owner->limit);
     ((Smoother *)&v74)->Advance(dt, owner->response, owner->limit);
-    float p1 = (float)pow(((Smoother *)&v44)->value, owner->unk24);
-    float p2 = (float)pow(((Smoother *)&v44)->value, owner->unk28);
+    float p1 = (float)pow(((Smoother *)&v44)->value, owner->bendExponent);
+    float p2 = (float)pow(((Smoother *)&v44)->value, owner->leafExponent);
     float len = ((Smoother *)&v64)->value * ((Smoother *)&v64)->value +
                 ((Smoother *)&v54)->value * ((Smoother *)&v54)->value +
                 ((Smoother *)&v74)->value * ((Smoother *)&v74)->value;

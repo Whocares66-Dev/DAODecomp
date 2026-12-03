@@ -23,8 +23,8 @@ void Renderer::ADClassAffinity::Merge(void *other)
     Renderer::IAffinityDirective *p = (Renderer::IAffinityDirective *)other;
     if (p->GetKind() == 1)
     {
-        unk8 |= ((Renderer::ADClassAffinity *)other)->unk8;
-        unkC |= ((Renderer::ADClassAffinity *)other)->unkC;
+        maskLow |= ((Renderer::ADClassAffinity *)other)->maskLow;
+        maskHigh |= ((Renderer::ADClassAffinity *)other)->maskHigh;
     }
 }
 

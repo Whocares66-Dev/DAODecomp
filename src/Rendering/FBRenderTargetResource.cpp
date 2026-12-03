@@ -49,12 +49,6 @@ void RemoveAutoClearTarget(void *target);
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
-namespace Renderer
-{
-void *GetSharedTarget(void *name);
-
-}
-
 // 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
 // library names it Core::WideIostreamClearAndWrite, and the reference check
 // wants that name: called under it until the library takes the member's name.
@@ -76,9 +70,9 @@ __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 
 namespace Renderer
 {
-void RegisterSharedTarget(void *name, Multithreading::SynchSafePointer<int> *handle);
+void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
 
-void AddClearedResource(FBRenderTargetResource *effect);
+void AddClearedResource(void *effect);
 
 } // namespace Renderer
 
@@ -115,6 +109,16 @@ void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
     }
 }
 
+static __forceinline void AssignTargetCanon(Renderer::FBRenderTargetResource *self, TexManager::TextureManager *tm,
+                                            const ECBase::ECString &n, unsigned char fB, unsigned char fA)
+{
+    int mode = self->surfaceFormat;
+    int targetHeight = self->height;
+    int targetWidth = self->width;
+    *reinterpret_cast<TexManager::TextureManager::TexturePtr *>(&self->textureHandle) =
+        tm->CreateRenderTarget(&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
+}
+
 // From src/Rendering/0x00461C00_Renderer_FBRenderTargetResource_Create.cpp
 // FUNCTION: 0x00461C00
 bool Renderer::FBRenderTargetResource::Create()
@@ -141,7 +145,7 @@ bool Renderer::FBRenderTargetResource::Create()
         unsigned char fA = (unsigned char)((flags >> 2) & 1);
         unsigned cnt = s_anonymousCount;
         s_anonymousCount = cnt + 1;
-        AssignTarget(tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
+        AssignTargetCanon(this, tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
         if (textureHandle.target != 0)
         {
             Graphics::TextureInternal *o =
@@ -160,7 +164,7 @@ bool Renderer::FBRenderTargetResource::Create()
         }
         if (configurationFlags & 0x10)
         {
-            RegisterSharedTarget(&GetName(), &textureHandle);
+            RegisterSharedTarget(GetName(), &textureHandle);
         }
         if (dirty && (configurationFlags & 0x80) != 0)
         {

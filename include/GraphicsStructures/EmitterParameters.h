@@ -18,8 +18,8 @@ class EmitterParameters
     unsigned char flags1;                 // +0x1
     unsigned char flags2;                 // +0x2
     unsigned char flags3;                 // +0x3
-    int unk04;                            // +0x4
-    int unk08;                            // +0x8
+    int orientationMode;                  // +0x4
+    int alignmentMode;                    // +0x8
     float birthrate;                      // +0xC
     float birthrateRange;                 // +0x10
     float life;                           // +0x14
@@ -55,18 +55,18 @@ class EmitterParameters
         __m128 worldAcceleration; // +0xA0
         struct
         {
-            float unkA0; // +0xA0
-            float unkA4; // +0xA4
-            float unkA8; // +0xA8
-            float unkAC; // +0xAC
+            float worldAccelerationX; // +0xA0
+            float worldAccelerationY; // +0xA4
+            float worldAccelerationZ; // +0xA8
+            float worldAccelerationW; // +0xAC
         };
     };
-    float unkB0;        // +0xB0
-    float unkB4;        // +0xB4
-    float unkB8;        // +0xB8
-    float unkBC;        // +0xBC
-    Math::Vector4f vC0; // +0xC0
-    Math::Vector4f vD0; // +0xD0
+    float restitution;     // +0xB0
+    float dynamicFriction; // +0xB4
+    float unkB8;           // +0xB8
+    float unkBC;           // +0xBC
+    Math::Vector4f vC0;    // +0xC0
+    Math::Vector4f vD0;    // +0xD0
 };
 } // namespace GraphicsStructures
 typedef char EmitterParameters_size_0xE0[sizeof(GraphicsStructures::EmitterParameters) == 0xE0 ? 1 : -1];

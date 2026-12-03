@@ -20,8 +20,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, int *readerWord)
 {
-    ObjectNodeEmitterTarget *node = static_cast<ObjectNodeEmitterTarget *>(
-        ObjectNodeEmitterTarget::Create(*cursor, owner, this));
+    ObjectNodeEmitterTarget *node =
+        static_cast<ObjectNodeEmitterTarget *>(ObjectNodeEmitterTarget::Create(*cursor, owner, this));
     *cursor += sizeof(*node);
     InitNode(owner, auxiliary, node, readerWord);
     node->instantiated = true;
@@ -125,12 +125,12 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     SetElement(decl[1], 1, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 0);
     SetElement(decl[2], 1, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, sizeof(D3DCOLOR));
     decl[3].stream = -1;
-    const unsigned segments = static_cast<unsigned>(blueprint->unk134 * 120.0);
+    const unsigned segments = static_cast<unsigned>(blueprint->duration * 120.0);
 
     node->segmentCount = segments;
     node->segments = new TrailSegment[segments];
 
-    node->field1b4 = static_cast<D3DDriver::D3DVertexStream *>(
+    node->positionStream = static_cast<D3DDriver::D3DVertexStream *>(
         driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false));
 
     TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
@@ -143,13 +143,13 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
         verts[i * 2 + 1].color = 0xffffffff;
         verts[i * 2 + 1].v = 1.0f;
     }
-    node->field1b8 = static_cast<D3DDriver::D3DVertexStream *>(
+    node->attributeStream = static_cast<D3DDriver::D3DVertexStream *>(
         driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
     ::operator delete(verts);
 
-    Renderer::VertexStreamEntry positions(node->field1b4, sizeof(Vector3f));
+    Renderer::VertexStreamEntry positions(node->positionStream, sizeof(Vector3f));
     Renderer::VertexStreamEntry attributes;
-    attributes.stream = node->field1b8;
+    attributes.stream = node->attributeStream;
     attributes.number = 1;
     attributes.byteOffset = 0;
     attributes.stride = sizeof(TrailVertex);

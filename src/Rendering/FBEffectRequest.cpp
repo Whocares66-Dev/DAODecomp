@@ -248,6 +248,8 @@ static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
     }
 }
 
+namespace Renderer
+{
 // FUNCTION: 0x00455980
 int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 {
@@ -280,6 +282,7 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
     }
     return 0xb;
 }
+} // namespace Renderer
 
 // FUNCTION: 0x00455AC0
 void *__cdecl Renderer::GetPreallocatedResource(int index)

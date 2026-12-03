@@ -17,7 +17,7 @@ class SplatObject
   public:
     SplatObject(int, unsigned int, unsigned int, unsigned int, void *);
     void *materialInstance;
-    Graphics::Batch *unk4;
+    Graphics::Batch *drawBatch;
     SplatObjectVertexPool *vertexPool;
     // +0xC, the splats: Array<?>::SetSize 0x00540480 destroys 0x50-byte elements
     // (sizeof Splat); ObjectNodeEmitterSprite< PhysicsSpriteParticle>::Clear

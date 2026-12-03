@@ -38,16 +38,16 @@ unsigned int __cdecl GetPartitionMask(int index);
 
 struct ADNodeShadowCasterNode
 {
-    int unk0;
-    unsigned unk4;
+    int vtable;
+    unsigned partitionMask;
 };
 
 #include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
 
 struct ADNodeInvisibleShadowCasterNode
 {
-    int unk0;
-    unsigned unk4;
+    int vtable;
+    unsigned partitionMask;
     int pad8[7];
     unsigned flags24;
 };
@@ -60,7 +60,7 @@ struct ADNodeInvisibleShadowCasterNode
 bool Renderer::ADMultiPassAffinity::Matches(void *node)
 {
     char c = ((ADMultiPassNode *)node)->vslot15();
-    return c == unk4;
+    return c == multiPass;
 }
 
 inline Renderer::ADMultiPassAffinity::ADMultiPassAffinity()
@@ -79,7 +79,7 @@ Renderer::ADNodeShadowCasterAffinity::ADNodeShadowCasterAffinity(int partition)
 // FUNCTION: 0x0046E6F0
 bool Renderer::ADNodeShadowCasterAffinity::Matches(void *node)
 {
-    if (unk4 & ((ADNodeShadowCasterNode *)node)->unk4)
+    if (unk4 & ((ADNodeShadowCasterNode *)node)->partitionMask)
         return true;
     return false;
 }
@@ -99,7 +99,7 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 // FUNCTION: 0x0046E750
 bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node)
 {
-    if (unk4 & ((ADNodeInvisibleShadowCasterNode *)node)->unk4)
+    if (unk4 & ((ADNodeInvisibleShadowCasterNode *)node)->partitionMask)
     {
         if (((ADNodeInvisibleShadowCasterNode *)node)->flags24 & 0x10000)
             return true;

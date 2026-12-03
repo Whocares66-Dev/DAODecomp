@@ -33,9 +33,9 @@ void __cdecl ProcessFBEffectRequests();
 }
 
 // FUNCTION: 0x004558F0
-int __cdecl Renderer::LoadFrameBufferEffects(void *fileName, void *effectsOut)
+int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut)
 {
-    int result = FrameBufferEffect::LoadEffectFile(*static_cast<const ECBase::ECString *>(fileName),
+    int result = FrameBufferEffect::LoadEffectFile(fileName,
                                                    *static_cast<ECBase::ECDynArray<FrameBufferEffect *> *>(effectsOut));
     ProcessFBEffectRequests();
     return result;

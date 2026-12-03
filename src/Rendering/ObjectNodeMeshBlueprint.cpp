@@ -110,19 +110,19 @@ unsigned ObjectNodeMeshBlueprint::GetNodeSize()
 // FUNCTION: 0x0057CED0
 unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A4()
 {
-    return unk1A4;
+    return castRuntimeShadow;
 }
 
 // FUNCTION: 0x0057CEE0
 unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A8()
 {
-    return unk1A8;
+    return cutAway;
 }
 
 // FUNCTION: 0x0057CEF0
 unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A9()
 {
-    return unk1A9;
+    return punchThrough;
 }
 
 // FUNCTION: 0x0057CF00
@@ -194,7 +194,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         *cursor += sizeof(ObjectNodeVFXMesh);
         memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0), &vfxColor, sizeof(vfxColor));
     }
-    node->byte1C8 = unk1A4;
+    node->byte1C8 = castRuntimeShadow;
 
     if (!boundingShape)
     {
@@ -202,7 +202,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     }
     else
     {
-        if (unk1AB)
+        if (defaultHidden)
         {
             Graphics::IRenderableNode *render = node;
             unsigned int old = node->flags;
@@ -269,9 +269,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
                 material->SetTextureParameterFromHandle(&s_heraldryMapName, &heraldryMap);
         }
 
-        if (unk1C0.InlineSize() != 0)
+        if (boneIndices.InlineSize() != 0)
         {
-            unsigned int n = 3 * unk1C0.InlineSize();
+            unsigned int n = 3 * boneIndices.InlineSize();
             node->ptr1B0 = reinterpret_cast<int>(new Math::Float4[n]);
             node->word1B4 = static_cast<unsigned short>(n);
         }
@@ -313,12 +313,12 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     tint.w = 1.0f;
     boundingShape = 0;
     vertexCount = 0;
-    unk1A4 = 0;
-    unk1A5 = 0;
-    unk1A6 = 0;
-    unk1A7 = 0;
-    unk1A8 = 0;
-    unk1A9 = 0;
+    castRuntimeShadow = 0;
+    castBakedShadow = 0;
+    receiveRuntimeShadow = 0;
+    receiveBakedShadow = 0;
+    cutAway = 0;
+    punchThrough = 0;
     meshIndex = 0;
     isVFXMesh = 0;
     // Copy the tint as four ordered 32-bit stores.
@@ -329,7 +329,7 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     destination[2] = source[2];
     destination[3] = source[3];
     useVariationTint = 0;
-    unk1AB = 0;
+    defaultHidden = 0;
 }
 
 } // namespace GraphicsStructures
@@ -341,7 +341,7 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 namespace GraphicsStructures
 {
-void *GroupVertexElementsByStream(VertexElement *, unsigned);
+VertexElement *GroupVertexElementsByStream(VertexElement *, unsigned);
 unsigned GetVertexStride(VertexElement *);
 } // namespace GraphicsStructures
 

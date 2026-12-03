@@ -11,6 +11,6 @@ class ADAttributeAffinity : public IAffinityDirective
     virtual bool vf08();
     virtual void Merge(void *other);
     virtual int GetKind();
-    unsigned int unk4;
+    unsigned int attributeMask;
 };
 } // namespace Renderer

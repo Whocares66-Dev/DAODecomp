@@ -138,7 +138,7 @@ void Renderer::SubmissionQueueProgram::Clear()
         base[i]->ClearObjects();
         ++i;
     }
-    unk34 = 0;
+    groupCount = 0;
 }
 
 // From
@@ -165,7 +165,7 @@ void Renderer::SubmissionQueueProgram::RemoveObject(void *obj)
     {
         if (items[i]->RemoveObject(obj))
         {
-            --self->unk34;
+            --self->groupCount;
             return;
         }
     }
@@ -284,7 +284,7 @@ void Renderer::SubmissionQueueProgram::Submit(void *obj)
         SubmissionQueueGroup *g = (SubmissionQueueGroup *)data[i];
         g->items.push_back((int)obj);
     }
-    unk34++;
+    groupCount++;
 }
 
 // From src/Rendering/0x0046CC80_Renderer_SubmissionQueueProgram_AddGroup.cpp
@@ -305,7 +305,7 @@ void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
     reinterpret_cast<SubmissionQueueProgram *>(&groupsA)->DeleteGroups(releaseStorage);
     reinterpret_cast<Core::VectorHolder *>(&groupsB)->VectorClear<unsigned>(false);
     SetActiveList(0);
-    unk34 = 0;
+    groupCount = 0;
     BumpVersion();
 }
 
@@ -359,11 +359,11 @@ bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString &name)
     Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource != 0)
     {
-        XMLParserBase *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         SQProgramBuilderXML2 *builder = new SQProgramBuilderXML2(parser, this);
-        ok = parser->vf04();
+        ok = parser->Parse();
         if (ok == 1)
-            ok = builder->field40 == 0;
+            ok = builder->errorCode == 0;
         XMLParser2::DestroyXMLParser(parser);
         if (builder)
             delete builder;
@@ -392,7 +392,7 @@ void Renderer::SubmissionQueueProgram::UpdateFilteredPasses()
 // src/Rendering/0x0046CFF0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CFF0
 Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
-    : SubmissionQueue(1), groupsA(0), unk34(0), flags38(0), unk3C(0), groupsB(0)
+    : SubmissionQueue(1), groupsA(0), groupCount(0), flags38(0), unk3C(0), groupsB(0)
 {
     version = s_nextSerial << 16;
     s_nextSerial = (s_nextSerial + 1) & 0xffff;
@@ -431,19 +431,19 @@ inline ADMultiPassAffinity::ADMultiPassAffinity()
 __forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
 {
     new (p) ADClassAffinity;
-    p->unk8 = b;
-    p->unkC = a;
+    p->maskLow = b;
+    p->maskHigh = a;
 }
 
 __forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
 {
     new (p) ADAttributeAffinity;
-    p->unk4 = a;
+    p->attributeMask = a;
 }
 
 __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 {
     new (p) ADMultiPassAffinity;
-    p->unk4 = b;
+    p->multiPass = b;
 }
 } // namespace Renderer

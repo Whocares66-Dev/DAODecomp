@@ -80,7 +80,7 @@ namespace ECBase
 
 namespace Renderer
 {
-void *__cdecl FindFrameBufferEffect(void *name);
+FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl ProcessFBEffectRequests();
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
@@ -1765,55 +1765,61 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Graphics::MaterialBuilderXML2::CharacterData(wchar_t const *,int)
-{}
+void Graphics::MaterialBuilderXML2::CharacterData(wchar_t const *, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialEffectStageTemp::Build()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialLogicTestTemp::Build()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialParamSetRef::Build()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialParamSetTemp::Build()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialRequiredStreamTemp::Build()
-{}
+{
+}
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
-ECBase::ECString const * Graphics::MaterialPassTemp::GetName()
+ECBase::ECString const *Graphics::MaterialPassTemp::GetName()
 {
     return &name;
 }
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
-ECBase::ECString const * Graphics::MaterialRequiredStreamTemp::GetName()
+ECBase::ECString const *Graphics::MaterialRequiredStreamTemp::GetName()
 {
     return &name;
 }
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
-ECBase::ECString const * Graphics::MaterialSemanticTemp::GetName()
+ECBase::ECString const *Graphics::MaterialSemanticTemp::GetName()
 {
     return &name;
 }
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
-ECBase::ECString const * Graphics::MaterialTechniqueTemp::GetName()
+ECBase::ECString const *Graphics::MaterialTechniqueTemp::GetName()
 {
     return &name;
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-Graphics::MaterialTechnique * Graphics::MaterialTechniqueTemp::GetTechnique()
+Graphics::MaterialTechnique *Graphics::MaterialTechniqueTemp::GetTechnique()
 {
     return technique;
 }

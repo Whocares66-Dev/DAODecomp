@@ -6,11 +6,15 @@
 
 // FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
 // The exe expands the destructor inside the unit's loops over ShaderParameter ranges.
-inline D3DDriver::ShaderParameter::~ShaderParameter() {}
+inline D3DDriver::ShaderParameter::~ShaderParameter()
+{
+}
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
 // FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
-template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter, std::allocator<D3DDriver::ShaderParameter> >(
-    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &, std::_Nonscalar_ptr_iterator_tag);
+template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
+                                                       std::allocator<D3DDriver::ShaderParameter> >(
+    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
+    std::_Nonscalar_ptr_iterator_tag);
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
 
@@ -85,7 +89,7 @@ int *D3DDriver::D3DPixelShader::GetConstants()
 // FUNCTION: 0x008714F0
 void D3DDriver::D3DPixelShader::SetParameterBool(unsigned reg, bool value)
 {
-    SetBoolConstant(reg, &value, 1);
+    SetBoolConstant(reinterpret_cast<ShaderParameter *>(reg), &value, 1u);
 }
 
 // From src/Rendering/0x00871790_D3DDriver_D3DPixelShader_SetFloatConstant.cpp
@@ -126,7 +130,7 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, unsigned 
 // FUNCTION: 0x00871880
 void D3DDriver::D3DPixelShader::SetParameterScalar(int a, int b)
 {
-    this->SetFloatConstant(a, b, 4);
+    this->SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), static_cast<unsigned int>(b), 4u);
 }
 
 // From src/Rendering/0x008718A0_D3DDriver_D3DPixelShader_SetParameterData.cpp
@@ -154,14 +158,14 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 // FUNCTION: 0x00871900
 void D3DDriver::D3DPixelShader::SetParameterVector(unsigned int reg, const float *data)
 {
-    SetFloatConstant(reg, data, 0x10);
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(reg), reinterpret_cast<unsigned int>(data), 0x10u);
 }
 
 // From src/Rendering/0x00871920_D3DDriver_D3DPixelShader_SetParameterMatrix.cpp
 // FUNCTION: 0x00871920
 void D3DDriver::D3DPixelShader::SetParameterMatrix(int param1, int param2)
 {
-    SetFloatConstant(param1, param2, 0x40);
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(param1), static_cast<unsigned int>(param2), 0x40u);
 }
 
 // From src/Rendering/0x00873330_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
@@ -244,7 +248,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9
 }
 
 // folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
-IDirect3DPixelShader9 * D3DDriver::D3DPixelShader::GetD3DPixelShader()
+IDirect3DPixelShader9 *D3DDriver::D3DPixelShader::GetD3DPixelShader()
 {
     return d3dResource;
 }

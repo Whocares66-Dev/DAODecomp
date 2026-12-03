@@ -45,10 +45,10 @@ GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 // FUNCTION: 0x00562250
 GraphicsStructures::VertexPool::VertexPool() : mutex(true, 0)
 {
-    unk24 = 0;
-    unk28 = 0;
-    unk2C = 0;
-    unk30 = 0;
+    vertexBuffer = 0;
+    indexBuffer = 0;
+    vertexStride = 0;
+    lockedVertices = 0;
 }
 
 // From src/Rendering/0x00562280_GraphicsStructures_VertexPool_VertexPool.cpp
@@ -56,12 +56,12 @@ GraphicsStructures::VertexPool::VertexPool() : mutex(true, 0)
 GraphicsStructures::VertexPool::~VertexPool()
 {
     SubmitDriver *d = (SubmitDriver *)Graphics::GetSubmitDriver();
-    if (unk24 != 0)
-        d->vf5C(unk24);
-    if (unk28 != 0)
-        d->vf5C(unk28);
-    unk24 = 0;
-    unk28 = 0;
+    if (vertexBuffer != 0)
+        d->vf5C(vertexBuffer);
+    if (indexBuffer != 0)
+        d->vf5C(indexBuffer);
+    vertexBuffer = 0;
+    indexBuffer = 0;
 }
 
 // From
@@ -71,7 +71,7 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
                                                            unsigned int mostPerAllocation)
 {
     unsigned short *p;
-    unk2C = stride;
+    vertexStride = stride;
     unsigned int bytes = mostPerAllocation * 6;
     this->capacityQuads = capacityQuads;
     this->mostQuadsPerAllocation = mostPerAllocation;
@@ -98,10 +98,10 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
         } while (uVar7 < this->mostQuadsPerAllocation * 4);
     }
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    unk24 =
-        reinterpret_cast<unsigned int>(dev->CreateVertexStream(0, this->capacityQuads * this->unk2C * 4, 3, 1, 0, 0));
-    unk28 = reinterpret_cast<unsigned int>(dev->CreateIndexStream(p, bytes, 2, 0));
-    unk30 = 0;
+    vertexBuffer = reinterpret_cast<unsigned int>(
+        dev->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0));
+    indexBuffer = reinterpret_cast<unsigned int>(dev->CreateIndexStream(p, bytes, 2, 0));
+    lockedVertices = 0;
     ::operator delete(p);
 }
 
@@ -111,10 +111,10 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
 GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(unk24));
-    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(unk28));
-    unk24 = 0;
-    unk28 = 0;
+    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(vertexBuffer));
+    dev->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(indexBuffer));
+    vertexBuffer = 0;
+    indexBuffer = 0;
 }
 
 // From src/Rendering/0x005624D0_GraphicsStructures_ParticleVertexPool_Lock.cpp
@@ -122,7 +122,7 @@ GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 void GraphicsStructures::ParticleVertexPool::Lock()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    unk30 = dev->LockBuffer(reinterpret_cast<void *>(unk24), 0, 0, 1);
+    lockedVertices = dev->LockBuffer(reinterpret_cast<void *>(vertexBuffer), 0, 0, 1);
 }
 
 // From
@@ -130,13 +130,13 @@ void GraphicsStructures::ParticleVertexPool::Lock()
 // FUNCTION: 0x00562500
 bool GraphicsStructures::ParticleVertexPool::Unlock()
 {
-    if (unk30 != 0)
+    if (lockedVertices != 0)
     {
         Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        dev->UnlockBuffer(reinterpret_cast<void *>(unk24));
+        dev->UnlockBuffer(reinterpret_cast<void *>(vertexBuffer));
         unsigned int quads = quadsAsked;
         unsigned int cap = capacityQuads;
-        unk30 = 0;
+        lockedVertices = 0;
         if (quads <= cap)
         {
             sharePercent = 100;
@@ -178,7 +178,7 @@ void *GraphicsStructures::ParticleVertexPool::Allocate(unsigned int *quads, unsi
         }
         else
         {
-            void *p = (char *)unk30 + unk2C * granted * 4;
+            void *p = (char *)lockedVertices + vertexStride * granted * 4;
             *baseVertex = granted * 4;
             quadsGranted = granted + n;
             return p;

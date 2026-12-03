@@ -15,8 +15,8 @@ class ADClassAffinity : public IAffinityDirective
         unsigned long long mask;
         struct
         {
-            unsigned int unk8;
-            unsigned int unkC;
+            unsigned int maskLow;
+            unsigned int maskHigh;
         };
     };
 };

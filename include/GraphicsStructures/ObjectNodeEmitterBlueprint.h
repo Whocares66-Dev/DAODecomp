@@ -108,8 +108,8 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     char pad133[0x1];
     ECBase::ECString materialName;         // +0x134
     ECBase::ECString wsB;                  // +0x150
-    int unk16C;                            // +0x16C
-    int unk170;                            // +0x170
+    int orientationMode;                   // +0x16C
+    int alignmentMode;                     // +0x170
     int i174;                              // +0x174
     float birthrate;                       // +0x178
     float birthrateRange;                  // +0x17C
@@ -120,11 +120,11 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     float initialSpeedRange;               // +0x190
     float acceleration;                    // +0x194
     float gravityMultiplier;               // +0x198
-    float unk19C;                          // +0x19C, the particle roll base
+    float initialRollBase;                 // +0x19C, the particle roll base
                                            // (ObjectNodeEmitterSprite<T>::SpawnParticle
                                            // 0x005525B0/0x00552AF0 pass it to
                                            // SpriteParticle::InitOrientation)
-    float unk1A0;                          // +0x1A0, the roll range (same calls)
+    float initialRollRange;                // +0x1A0, the roll range (same calls)
     float initialRotationSpeed;            // +0x1A4
     float initialRotationSpeedRange;       // +0x1A8
     float rotationalAcceleration;          // +0x1AC
@@ -134,7 +134,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     float movementSpreadX;                 // +0x1C8
     float movementSpreadY;                 // +0x1CC
     float invMovementSpreadUpdateDelay;    // +0x1D0
-    ECBase::ECDynArray<AgeMapKey> unk1D4;  // +0x1D4
+    ECBase::ECDynArray<AgeMapKey> ageMap;  // +0x1D4
     Math::PointUA4f ageMapColorMultiplier; // +0x1E4 (copied dword-wise to EmitterParameters::ageMapColorMultiplier)
     float ageMapScaleXMultiplier;          // +0x1F4
     float ageMapScaleYMultiplier;          // +0x1F8
@@ -148,19 +148,19 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     float f2A4;                                                  // +0x2A4
     float f2A8;                                                  // +0x2A8
     char pad2AC[0x4];
-    unsigned int unk2B0; // +0x2B0, the ribbon's cycle length
-                         // (ObjectNodeEmitterSpriteLinked<T>::SpawnParticle
-                         // 0x00584A90/0x00584E10: unsigned modulus of +0x528,
-                         // skipped when 0)
-    unsigned char f2B4;  // +0x2B4
+    unsigned int ribbonCycleLength; // +0x2B0, the ribbon's cycle length
+                                    // (ObjectNodeEmitterSpriteLinked<T>::SpawnParticle
+                                    // 0x00584A90/0x00584E10: unsigned modulus of +0x528,
+                                    // skipped when 0)
+    unsigned char f2B4;             // +0x2B4
     char pad2B5[0x3];
     int i2B8;           // +0x2B8
     unsigned char b2BC; // +0x2BC
     char pad2BD[0x3];
     Graphics::IBaseObject *meshParticleModel; // +0x2C0
     char pad2C4[0xC];
-    Vector3f unk2D0;      // +0x2D0 (built from Vector3f::UnitZ())
-    Vector3f unk2E0;      // +0x2E0 (built from Vector3f::UnitX())
-    ECBase::ECString wsD; // +0x2F0
+    Vector3f defaultNormal;  // +0x2D0 (built from Vector3f::UnitZ())
+    Vector3f defaultTangent; // +0x2E0 (built from Vector3f::UnitX())
+    ECBase::ECString wsD;    // +0x2F0
 };
 } // namespace GraphicsStructures

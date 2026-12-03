@@ -325,7 +325,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     if (ep->flip.flag0 != 0)
     {
         unsigned int frameCount = ep->flip.flag2 * ep->flip.flag1;
-        rate = (ep->flip.unk4 * dt) / (float)frameCount;
+        rate = (ep->flip.framesPerSecond * dt) / (float)frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -433,7 +433,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
-        p->InitOrientation(updateContext, &params, emitterBlueprint->unk19C, emitterBlueprint->unk1A0, &worldRotation);
+        p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
+                           emitterBlueprint->initialRollRange, &worldRotation);
     }
 }
 
@@ -457,7 +458,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     ObjectNodeEmitterBlueprint *prm = emitterBlueprint;
     if (prm->flip.flag0)
     {
-        rate = (prm->flip.unk4 * dt) / (float)(unsigned)(prm->flip.flag2 * prm->flip.flag1);
+        rate = (prm->flip.framesPerSecond * dt) / (float)(unsigned)(prm->flip.flag2 * prm->flip.flag1);
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -602,7 +603,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
                 static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
-        p->InitOrientation(updateContext, &params, emitterBlueprint->unk19C, emitterBlueprint->unk1A0, &worldRotation);
+        p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
+                           emitterBlueprint->initialRollRange, &worldRotation);
     }
 }
 
@@ -682,10 +684,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
             if (params.flags1 & 0x20)
             {
                 Math::Vector4f rotated;
-                acceleration =
-                    Quaternion::RotateVector(&rotated, &static_cast<const Quaternion &>(owner->GetOrientation()),
-                                             (Vector3 *)&params.worldAxisAcceleration)
-                        ->v;
+                acceleration = *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(
+                    reinterpret_cast<Vector3 *>(&rotated), &static_cast<const Quaternion &>(owner->GetOrientation()),
+                    (Vector3 *)&params.worldAxisAcceleration));
             }
             else
             {
@@ -720,12 +721,12 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             continue;
                         NxShape *nx = *shape;
                         float volume = Physics::GetShapeVolume(nx);
-                        float accumulated = (float)count * (volume / f4d4) + it->unk4;
-                        it->unk4 = accumulated;
+                        float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
+                        it->spawnAccumulator = accumulated;
                         if (accumulated > 1.0f)
                         {
-                            unsigned int n = DAO_FloatToInt(it->unk4);
-                            it->unk4 = it->unk4 - (float)n;
+                            unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
+                            it->spawnAccumulator = it->spawnAccumulator - (float)n;
                             for (unsigned int k = 0; k < n; ++k)
                             {
                                 if (it->spawnOnSurface)
@@ -854,10 +855,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (params.flags1 & 0x20)
             {
                 Math::Vector4f rotated;
-                acceleration =
-                    Quaternion::RotateVector(&rotated, &static_cast<const Quaternion &>(owner->GetOrientation()),
-                                             (Vector3 *)&params.worldAxisAcceleration)
-                        ->v;
+                acceleration = *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(
+                    reinterpret_cast<Vector3 *>(&rotated), &static_cast<const Quaternion &>(owner->GetOrientation()),
+                    (Vector3 *)&params.worldAxisAcceleration));
             }
             else
             {
@@ -892,12 +892,12 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             continue;
                         NxShape *nx = *shape;
                         float volume = Physics::GetShapeVolume(nx);
-                        float accumulated = (float)count * (volume / f4d4) + it->unk4;
-                        it->unk4 = accumulated;
+                        float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
+                        it->spawnAccumulator = accumulated;
                         if (accumulated > 1.0f)
                         {
-                            unsigned int n = DAO_FloatToInt(it->unk4);
-                            it->unk4 = it->unk4 - (float)n;
+                            unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
+                            it->spawnAccumulator = it->spawnAccumulator - (float)n;
                             for (unsigned int k = 0; k < n; ++k)
                             {
                                 if (it->spawnOnSurface)
@@ -973,14 +973,14 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
     if (unk510 == 0)
     {
         ParticleVertexPool *pool = g_particleStandardVertexPool;
-        vb = reinterpret_cast<void *>(pool->unk24);
-        ib = reinterpret_cast<void *>(pool->unk28);
+        vb = reinterpret_cast<void *>(pool->vertexBuffer);
+        ib = reinterpret_cast<void *>(pool->indexBuffer);
     }
     else
     {
         ParticleVertexPool *pool = g_particleTangentVertexPool;
-        vb = reinterpret_cast<void *>(pool->unk24);
-        ib = reinterpret_cast<void *>(pool->unk28);
+        vb = reinterpret_cast<void *>(pool->vertexBuffer);
+        ib = reinterpret_cast<void *>(pool->indexBuffer);
     }
     D3DDriver::VertexStreamBinding elem;
     int stride = GetVertexStride();
@@ -1093,9 +1093,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Register
             text = local;
         }
         m = new Physics::MaterialPrototype();
-        m->dynamicFriction = params.unkB4;
+        m->dynamicFriction = params.dynamicFriction;
         m->staticFriction = 0.5f;
-        m->restitution = params.unkB0;
+        m->restitution = params.restitution;
         m->name = text;
         static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
     }
@@ -1227,7 +1227,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
             drawBatch->SetElementCount(quads * 6);
             drawBatch->SetVertexCount((quads * 2) * 2);
             float viewScale = owner->GetScale();
-            ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->unk1D4;
+            ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->ageMap;
             Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier);
             float mulX = params.ageMapScaleXMultiplier;
             float mulY = params.ageMapScaleYMultiplier;
@@ -1336,7 +1336,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     float size = particle.scale;
                     float percent = PercentLifeElapsed(particle);
                     emitterBlueprint->EvaluateAgeMap(
-                        colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                        colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                         *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
                         params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, size);
                     colour.w = colour.w * alpha;

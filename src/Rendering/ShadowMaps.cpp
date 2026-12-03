@@ -34,7 +34,7 @@ extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
 {
-void __cdecl SetLightDirection(float *direction);
+void __cdecl SetLightDirection(const float *direction);
 }
 
 namespace Renderer

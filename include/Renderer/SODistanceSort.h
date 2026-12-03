@@ -27,7 +27,7 @@ class SODistanceSort : public ISubmissionOperation
 };
 struct CameraDistanceGreater
 {
-    unsigned char unk0;
+    unsigned char dummy;
     bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
     {
         return SODistanceSort::DistanceSquaredToEye(a) > SODistanceSort::DistanceSquaredToEye(b);

@@ -12,9 +12,7 @@ inline D3DTextureMixIn::~D3DTextureMixIn()
 {
 }
 
-void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
-
-void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
+IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
 
 } // namespace D3DDriver
 
@@ -30,22 +28,10 @@ typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, u
 
 typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
 
-namespace D3DDriver
-{
-void *GetScratchTexture(int w, int h, unsigned format, unsigned usage);
-
-}
-
 __forceinline unsigned CubeFaceFlags(unsigned a)
 {
     return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
            ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
-}
-
-namespace D3DDriver
-{
-void *GetScratchTexture(int w, int h, unsigned format, void *device);
-
 }
 
 #include "D3DDriver/D3DTextureVolume.h"
@@ -70,8 +56,8 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, int *rect, Graphics::LockedRe
         void *m = D3DGraphicsDriverManager::Get();
         typedef void *(__thiscall * VFn)(void *);
         void *dev = ((VFn)(*(void ***)m)[7])(m);
-        unsigned fmt2 = (unsigned)(size_t)((VFn)(*(void ***)dev)[62])(dev);
-        void *scratch = GetScratchTexture(w, h, format, fmt2);
+        IDirect3DDevice9 *d3dDev = (IDirect3DDevice9 *)((VFn)(*(void ***)dev)[62])(dev);
+        void *scratch = GetScratchTexture(w, h, (int)format, d3dDev);
         unsigned flags = mask & 1;
         flags += flags;
         flags |= mask & 0xc;
@@ -113,8 +99,8 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, unsigned a
         }
         void *mgr = D3DGraphicsDriverManager::Get();
         void *drv = ((ManagerVfn)(*(void ***)mgr)[7])(mgr);
-        unsigned v = (unsigned)((ManagerVfn)(*(void ***)drv)[62])(drv);
-        void *tex = GetScratchTexture(size, size, format, v);
+        IDirect3DDevice9 *d3dDev = (IDirect3DDevice9 *)((ManagerVfn)(*(void ***)drv)[62])(drv);
+        void *tex = GetScratchTexture(size, size, (int)format, d3dDev);
         unsigned f = CubeFaceFlags(a5);
         ((LockFace5Fn)(*(void ***)tex)[19])(tex, 0, a4, 0, f);
         return;
@@ -142,7 +128,7 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
         D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
         void *a = ((void *(__thiscall *)(void *))(*(void ***)mgr)[7])(mgr);
         IDirect3DDevice9 *dev = (IDirect3DDevice9 *)((void *(__thiscall *)(void *))(*(void ***)a)[62])(a);
-        IDirect3DTexture9 *scratch = (IDirect3DTexture9 *)GetScratchTexture(w, h, format, dev);
+        IDirect3DTexture9 *scratch = GetScratchTexture(w, h, (int)format, dev);
         ((void(__stdcall *)(IDirect3DTexture9 *, unsigned))(*(void ***)scratch)[20])(scratch, 0);
         void *scratchSurf;
         ((void(__stdcall *)(IDirect3DTexture9 *, unsigned, void **))(*(void ***)scratch)[18])(scratch, 0, &scratchSurf);
@@ -173,8 +159,8 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
         }
         D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
         void *drv = ((void *(__thiscall *)(void *))(*(void ***)mgr)[7])(mgr);
-        void *dev = ((void *(__thiscall *)(void *))(*(void ***)drv)[62])(drv);
-        void *scratch = GetScratchTexture(size, size, format, dev);
+        IDirect3DDevice9 *dev = (IDirect3DDevice9 *)((void *(__thiscall *)(void *))(*(void ***)drv)[62])(drv);
+        void *scratch = GetScratchTexture(size, size, (int)format, dev);
         ((void(__stdcall *)(void *, int))(*(void ***)scratch)[20])(scratch, 0);
         void *scratchSurf;
         ((int(__stdcall *)(void *, unsigned, void **))(*(void ***)scratch)[18])(scratch, 0, &scratchSurf);

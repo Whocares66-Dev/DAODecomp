@@ -48,8 +48,8 @@ void operator delete(void *) throw();
 // FUNCTION: 0x005BDE60
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)
 {
-    unk10 = a;
-    unk14 = b;
+    gustStrengthMin = a;
+    gustStrengthMax = b;
 }
 // FUNCTION: 0x00A55D60
 void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
@@ -313,8 +313,9 @@ void GraphicsStructures::CSpeedTreeWind::Advance(float time, void *cameraDirecti
 // src/Rendering/0x00A57490_GraphicsStructures_CSpeedTreeWind_CSpeedTreeWind.cpp
 // FUNCTION: 0x00A57490
 GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
-    : maxBendAngle(35.0f), response(0.4f), limit(0.01f), unk10(0.0f), unk14(1.0f), gustDurationMin(0.0f),
-      gustDurationMax(1.0f), gustFrequency(10.0f), unk24(1.0f), unk28(1.0f), strength(1.0f), windInstances(0)
+    : maxBendAngle(35.0f), response(0.4f), limit(0.01f), gustStrengthMin(0.0f), gustStrengthMax(1.0f),
+      gustDurationMin(0.0f), gustDurationMax(1.0f), gustFrequency(10.0f), bendExponent(1.0f), leafExponent(1.0f),
+      strength(1.0f), windInstances(0)
 {
     unsigned int i = 0;
     SetNumWindMatricesAndLeafAngles(1, 1);

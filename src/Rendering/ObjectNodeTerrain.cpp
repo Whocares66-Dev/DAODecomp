@@ -90,7 +90,7 @@ template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDy
 
 namespace GraphicsStructures
 {
-unsigned int GetVertexStride(void *declaration);
+unsigned int GetVertexStride(VertexElement *declaration);
 
 }
 
@@ -116,7 +116,7 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
     Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
     if (terrainMesh.IsValid())
         terrainMesh.MakeWeak();
-    unsigned stride = GetVertexStride(declaration);
+    unsigned stride = GetVertexStride(static_cast<VertexElement *>(declaration));
     bool wide = vertexCount >= 0x10000;
     if (!wide && indexSize == 4)
         wide = true;

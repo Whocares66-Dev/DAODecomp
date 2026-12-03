@@ -85,13 +85,13 @@ void ObjectNodeWeapontrail::CollectResourceFootprint(void *visitor)
 {
     Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
     ObjectNode::CollectResourceFootprint(visitor);
-    if (field1b4 != 0)
+    if (positionStream != 0)
     {
-        field1b4->CollectResourceFootprint(tally);
+        positionStream->CollectResourceFootprint(tally);
     }
-    if (field1b8 != 0)
+    if (attributeStream != 0)
     {
-        field1b8->CollectResourceFootprint(tally);
+        attributeStream->CollectResourceFootprint(tally);
     }
     if (drawBatch != 0)
     {
@@ -126,8 +126,8 @@ ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
 {
     ::operator delete(segments);
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyStream(static_cast<D3DDriver::D3DVertexStream *volatile &>(field1b4));
-    driver->DestroyStream(field1b8);
+    driver->DestroyStream(static_cast<D3DDriver::D3DVertexStream *volatile &>(positionStream));
+    driver->DestroyStream(attributeStream);
 }
 
 // FUNCTION: 0x005B0EE0
@@ -360,9 +360,9 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
     if (enabled || fading)
     {
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        void *dst = driver->LockBuffer(field1b4, 0, segmentCount * (2 * sizeof(Vector4f)), 1);
+        void *dst = driver->LockBuffer(positionStream, 0, segmentCount * (2 * sizeof(Vector4f)), 1);
         memcpy(dst, segments, segmentCount * (2 * sizeof(Vector4f)));
-        driver->UnlockBuffer(field1b4);
+        driver->UnlockBuffer(positionStream);
         drawBatch->SetElementCount(segmentCount * 2);
     }
 }
@@ -470,12 +470,12 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     SetElement(decl[1], 1, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 0);
     SetElement(decl[2], 1, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, sizeof(D3DCOLOR));
     decl[3].stream = -1;
-    const unsigned segments = static_cast<unsigned>(blueprint->unk134 * 120.0);
+    const unsigned segments = static_cast<unsigned>(blueprint->duration * 120.0);
 
     node->segmentCount = segments;
     node->segments = new TrailSegment[segments];
 
-    node->field1b4 = static_cast<D3DDriver::D3DVertexStream *>(
+    node->positionStream = static_cast<D3DDriver::D3DVertexStream *>(
         driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false));
 
     TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
@@ -488,13 +488,13 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
         verts[i * 2 + 1].color = 0xffffffff;
         verts[i * 2 + 1].v = 1.0f;
     }
-    node->field1b8 = static_cast<D3DDriver::D3DVertexStream *>(
+    node->attributeStream = static_cast<D3DDriver::D3DVertexStream *>(
         driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
     ::operator delete(verts);
 
-    Renderer::VertexStreamEntry positions(node->field1b4, sizeof(Vector3f));
+    Renderer::VertexStreamEntry positions(node->positionStream, sizeof(Vector3f));
     Renderer::VertexStreamEntry attributes;
-    attributes.stream = node->field1b8;
+    attributes.stream = node->attributeStream;
     attributes.number = 1;
     attributes.byteOffset = 0;
     attributes.stride = sizeof(TrailVertex);
@@ -521,7 +521,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
     node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(&name2));
-    node->length = unk130;
+    node->length = length;
 
     unsigned count = children.InlineSize();
     for (unsigned i = 0; i < count; ++i)

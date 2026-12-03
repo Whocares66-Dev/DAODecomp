@@ -105,7 +105,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
                 else
                     percent = (float)p;
                 emitterBlueprint->EvaluateAgeMap(
-                    colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                    colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                     *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
                     params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
@@ -165,7 +165,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 else
                     percent = (float)p;
                 emitterBlueprint->EvaluateAgeMap(
-                    colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                    colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                     *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
                     params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
@@ -239,8 +239,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         }
         Birth(&p->position.x, static_cast<const float *>(position), static_cast<const float *>(direction),
               directionGiven);
-        p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->unk19C,
-                    emitterBlueprint->unk1A0, &worldRotation);
+        p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->initialRollBase,
+                    emitterBlueprint->initialRollRange, &worldRotation);
         ++unk564;
     }
 }
@@ -327,7 +327,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         float flipRate = zero;
         if (emitterBlueprint->flip.flag0)
         {
-            flipRate = (emitterBlueprint->flip.unk4 * g_graphics->frameSeconds) /
+            flipRate = (emitterBlueprint->flip.framesPerSecond * g_graphics->frameSeconds) /
                        (float)(unsigned)(emitterBlueprint->flip.flag2 * emitterBlueprint->flip.flag1);
         }
         for (unsigned int i = 0; i < count; ++i)
@@ -382,12 +382,12 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(*shape);
-                    float accumulated = (float)spawnCount * (volume / f4d4) + it->unk4;
-                    it->unk4 = accumulated;
+                    float accumulated = (float)spawnCount * (volume / f4d4) + it->spawnAccumulator;
+                    it->spawnAccumulator = accumulated;
                     if (accumulated > 1.0f)
                     {
-                        unsigned int n = DAO_FloatToInt(it->unk4);
-                        it->unk4 = it->unk4 - (float)n;
+                        unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
+                        it->spawnAccumulator = it->spawnAccumulator - (float)n;
                         for (unsigned int k = 0; k < n; ++k)
                         {
                             if (it->spawnOnSurface)

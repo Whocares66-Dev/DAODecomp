@@ -17,9 +17,9 @@ class VertexPool
     virtual bool Unlock() = 0;
     VertexPool();
     Multithreading::Mutex mutex; // +0x4 own, 3 files [width from tsv]
-    unsigned int unk24;          // +0x24 the vertex buffer (the device's handle)
-    unsigned int unk28;          // +0x28 the index buffer (the device's handle)
-    unsigned int unk2C;          // +0x2C the vertex stride
-    void *unk30;                 // +0x30 the locked vertices, or 0
+    unsigned int vertexBuffer;   // +0x24 the vertex buffer (the device's handle)
+    unsigned int indexBuffer;    // +0x28 the index buffer (the device's handle)
+    unsigned int vertexStride;   // +0x2C the vertex stride
+    void *lockedVertices;        // +0x30 the locked vertices, or 0
 };
 } // namespace GraphicsStructures

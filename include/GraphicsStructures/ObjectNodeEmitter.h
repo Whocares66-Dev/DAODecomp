@@ -37,11 +37,11 @@ class SpriteParticle;
 // struct has a constructor; a value-initialized aggregate zeroes all 12 bytes.
 struct EmitterAttachmentShape
 {
-    EmitterAttachmentShape() : actor(0), unk4(0.0f), spawnOnSurface(false), useNormalForVelocity(false)
+    EmitterAttachmentShape() : actor(0), spawnAccumulator(0.0f), spawnOnSurface(false), useNormalForVelocity(false)
     {
     }
     void *actor;               // +0x0
-    float unk4;                // +0x4
+    float spawnAccumulator;    // +0x4
     bool spawnOnSurface;       // +0x8
     bool useNormalForVelocity; // +0x9
 };

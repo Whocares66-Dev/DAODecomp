@@ -35,20 +35,20 @@ inline ADMultiPassAffinity::ADMultiPassAffinity()
 __forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
 {
     new (p) ADClassAffinity;
-    p->unk8 = b;
-    p->unkC = a;
+    p->maskLow = b;
+    p->maskHigh = a;
 }
 
 __forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
 {
     new (p) ADAttributeAffinity;
-    p->unk4 = a;
+    p->attributeMask = a;
 }
 
 __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 {
     new (p) ADMultiPassAffinity;
-    p->unk4 = b;
+    p->multiPass = b;
 }
 
 // FUNCTION: 0x0046E400 Renderer::IAffinityDirective::~IAffinityDirective

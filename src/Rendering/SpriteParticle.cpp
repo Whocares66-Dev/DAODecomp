@@ -144,9 +144,9 @@ void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, flo
         initialVelocity.v = velocity;
         float accelerationStep = settings->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        forceStep.x = settings->unkA0 * dt;
-        forceStep.y = settings->unkA4 * dt;
-        forceStep.z = settings->unkA8 * dt;
+        forceStep.x = settings->worldAccelerationX * dt;
+        forceStep.y = settings->worldAccelerationY * dt;
+        forceStep.z = settings->worldAccelerationZ * dt;
         motion.sum.x = forceStep.x * 0.5;
         motion.sum.y = forceStep.y * 0.5;
         motion.sum.z = forceStep.z * 0.5;
@@ -248,7 +248,7 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
     {
         Math::Vector4f axis(0.0f, 0.0f, 0.0f);
         Math::Vector4f secondAxis(0.0f, 0.0f, 0.0f);
-        switch (params->unk04)
+        switch (params->orientationMode)
         {
         case 0:
         case 1:
@@ -305,7 +305,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
     roll = t * range + base;
 
     Math::Vector4f res;
-    switch (params->unk04)
+    switch (params->orientationMode)
     {
     case 0: {
         Math::Vector4f &tmp = l.tmp;
@@ -324,9 +324,9 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
         Quaternion *q = (Quaternion *)frame;
         q->GetXAxis((float *)&l.x);
         axisA = l.x.v;
-        q->GetYAxis((float *)&l.y);
+        q->GetYAxis(reinterpret_cast<Vector3 *>(&l.y));
         axisB = l.y.v;
-        q->GetZAxis((float *)&l.diff);
+        q->GetZAxis(reinterpret_cast<Vector3 *>(&l.diff));
         res.v = l.diff.v;
         break;
     }
@@ -401,8 +401,10 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
                        Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
         Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
         *axis = basis.v;
-        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
-        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
+        p.axisA = *reinterpret_cast<const __m128 *>(
+            Quaternion::RotateVector(VectorOutput(rotatedA), &rotation, &AsVector3(p.axisA)));
+        p.axisB = *reinterpret_cast<const __m128 *>(
+            Quaternion::RotateVector(VectorOutput(rotatedB), &rotation, &AsVector3(p.axisB)));
     }
     else
     {
@@ -449,7 +451,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     Math::Vector4f side;
     Math::Vector4f basis;
 
-    switch (settings.unk04)
+    switch (settings.orientationMode)
     {
     case 0: {
         Vector3f tmp(-context.vectors[2].x, -context.vectors[2].y, -context.vectors[2].z);
@@ -479,8 +481,8 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     case 3:
     case 4: {
         __declspec(align(16)) Vector3 direction =
-            settings.unk04 == 3 ? *Vector3::Normalized(VectorOutput(unitVelocity), &AsVector3(velocity))
-                                : reinterpret_cast<const Vector3 &>(Vector3f::UnitZ());
+            settings.orientationMode == 3 ? *Vector3::Normalized(VectorOutput(unitVelocity), &AsVector3(velocity))
+                                          : reinterpret_cast<const Vector3 &>(Vector3f::UnitZ());
         bool aligned = AlignParticleAxes(*this, context, direction, axis, dt, basis, spinAxesRight, spinAxesUp, inner,
                                          rotatedA, rotatedB, side);
         if (!aligned)

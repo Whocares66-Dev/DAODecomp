@@ -6,10 +6,14 @@
 #include <string.h>
 
 // The exe expands the destructor inside the unit's loops over ShaderParameter ranges.
-inline D3DDriver::ShaderParameter::~ShaderParameter() {}
+inline D3DDriver::ShaderParameter::~ShaderParameter()
+{
+}
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
-template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter, std::allocator<D3DDriver::ShaderParameter> >(
-    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &, std::_Nonscalar_ptr_iterator_tag);
+template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
+                                                       std::allocator<D3DDriver::ShaderParameter> >(
+    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
+    std::_Nonscalar_ptr_iterator_tag);
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
 
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
@@ -80,14 +84,14 @@ void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, int a, 
 // FUNCTION: 0x008741F0
 void D3DDriver::D3DVertexShader::SetParameterScalar(unsigned int reg, unsigned int value)
 {
-    SetFloatConstant(reg, value, 4);
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(reg), value, 4u);
 }
 
 // From src/Rendering/0x00874210_D3DDriver_D3DVertexShader_SetParameterBool.cpp
 // FUNCTION: 0x00874210
 void D3DDriver::D3DVertexShader::SetParameterBool(unsigned int reg, int value)
 {
-    SetBoolConstant(reg, &value, 1);
+    SetBoolConstant(reinterpret_cast<ShaderParameter *>(reg), reinterpret_cast<int>(&value), 1);
 }
 
 // From src/Rendering/0x00874230_D3DDriver_D3DVertexShader_SetParameterData.cpp
@@ -116,7 +120,7 @@ void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, unsign
 // FUNCTION: 0x00874290
 void D3DDriver::D3DVertexShader::SetParameterVector(unsigned int a, unsigned int b)
 {
-    SetFloatConstant(a, b, 0x10);
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), b, 0x10u);
 }
 
 // From
@@ -124,7 +128,7 @@ void D3DDriver::D3DVertexShader::SetParameterVector(unsigned int a, unsigned int
 // FUNCTION: 0x008742B0
 void D3DDriver::D3DVertexShader::SetParameterMatrix(int a, int b)
 {
-    SetFloatConstant(a, b, 0x40);
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), static_cast<unsigned int>(b), 0x40u);
 }
 
 // From src/Rendering/0x008742D0_D3DDriver_D3DVertexShader_D3DVertexShader.cpp

@@ -33,7 +33,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     }
     std::vector<unsigned> groupsA; // +0x08
     ECBase::ECString name;         // +0x18
-    unsigned unk34, flags38;
+    unsigned groupCount, flags38;
     int unk3C;
     unsigned version;                  // +0x40: serial in the high word, revision in the low word
     std::vector<unsigned> groupsB;     // +0x44
@@ -104,22 +104,12 @@ void *CreateAffinityDirective(int a, void *b);
 extern const unsigned int DAT_00AF046C;
 
 #include "Resources.h"
-
-class XMLParserBase
-{
-  public:
-    virtual void vf00();
-    virtual bool vf04();
-};
+#include "XMLParser2/IXMLParser.h"
 
 namespace XMLParser2
 {
-XMLParserBase *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-}
-
-namespace XMLParser2
-{
-void __cdecl DestroyXMLParser(XMLParserBase *parser);
-}
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+} // namespace XMLParser2
 
 #include "Renderer/SQProgramBuilderXML2.h"

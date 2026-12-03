@@ -721,7 +721,7 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
 
 namespace GraphicsStructures
 {
-unsigned int __cdecl GetVertexStride(void *elements);
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
 

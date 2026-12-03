@@ -599,11 +599,11 @@ template <> void Array<Splat>::SetCapacity(unsigned int n)
         Splat *d = &data[i];
         Splat *s = &old[i];
         *reinterpret_cast<__m128 *>(&d->positionX) = *reinterpret_cast<const __m128 *>(&s->positionX);
-        *reinterpret_cast<__m128 *>(&d->unk10) = *reinterpret_cast<const __m128 *>(&s->unk10);
+        *reinterpret_cast<__m128 *>(&d->normalX) = *reinterpret_cast<const __m128 *>(&s->normalX);
         d->age = s->age;
         d->inverseLife = s->inverseLife;
-        d->unk28 = s->unk28;
-        d->unk2C = s->unk2C;
+        d->scaleX = s->scaleX;
+        d->scaleY = s->scaleY;
         d->flipbookPosition = s->flipbookPosition;
         d->poolSlot = s->poolSlot;
     }

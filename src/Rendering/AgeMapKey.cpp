@@ -219,7 +219,7 @@ namespace Renderer
 {
 struct VertexStream
 {
-    unsigned int index, unk4, unk8, unkC;
+    unsigned int index, offset, baseVertex, stride;
 };
 
 } // namespace Renderer
@@ -258,7 +258,7 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext,
     *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
     *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
     *(__m128 *)&ctx->vectors[0] = *(const __m128 *)v0;
-    if (params.unk08 != 0 && (params.flags1 & 8) == 0)
+    if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
         ctx->inheritPosition.v = inheritPosition.v;
@@ -347,7 +347,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void *drawContext)
         // +0 is the MaterialObjectManager::CreateInstance result
         // (SplatObject::SplatObject 0x00541C49)
         static_cast<Graphics::MaterialObjectInstance *>(splats->materialInstance)
-            ->Render(splats->unk4, drawContext, (void *)1);
+            ->Render(splats->drawBatch, drawContext, (void *)1);
     }
 }
 
@@ -385,8 +385,8 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.movementSpreadY = bp->movementSpreadY;
     this->params.invMovementSpreadUpdateDelay = bp->invMovementSpreadUpdateDelay;
     this->params.scaleRange = bp->scaleRange;
-    this->params.unk04 = bp->unk16C;
-    this->params.unk08 = bp->unk170;
+    this->params.orientationMode = bp->orientationMode;
+    this->params.alignmentMode = bp->alignmentMode;
     this->params.targetAttraction = bp->targetAttraction;
     this->params.targetRadius = bp->targetRadius;
     int *p39C = (int *)&this->params.ageMapColorMultiplier[0];
@@ -399,9 +399,9 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
     __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
-    *p3F0 = bp->unk2E0.simd;
+    *p3F0 = bp->defaultTangent.simd;
     bp = this->emitterBlueprint;
-    this->params.vD0.v = bp->unk2D0.simd;
+    this->params.vD0.v = bp->defaultNormal.simd;
 }
 
 // FUNCTION: 0x0053F070
@@ -686,11 +686,11 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
     if (!emitterBlueprint->splat.spawnOnContact || !(splatObject->arr.size > 0))
         return;
 
-    splatObject->unk4->SetFirstVertex(0);
-    splatObject->unk4->SetMinVertexIndex(splatObject->vertexPool->GetFirstVertex());
-    splatObject->unk4->SetVertexCount(splatObject->vertexPool->GetVertexCount());
-    splatObject->unk4->SetStartIndex(splatObject->vertexPool->GetFirstIndex());
-    splatObject->unk4->SetElementCount(splatObject->vertexPool->GetIndexCount());
+    splatObject->drawBatch->SetFirstVertex(0);
+    splatObject->drawBatch->SetMinVertexIndex(splatObject->vertexPool->GetFirstVertex());
+    splatObject->drawBatch->SetVertexCount(splatObject->vertexPool->GetVertexCount());
+    splatObject->drawBatch->SetStartIndex(splatObject->vertexPool->GetFirstIndex());
+    splatObject->drawBatch->SetElementCount(splatObject->vertexPool->GetIndexCount());
 
     if (!emitterBlueprint->splat.list.InlineSize())
         return;
@@ -1027,7 +1027,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             unsigned int numFrames =
                 (unsigned int)blueprint->splat.flip.flag2 * (unsigned int)blueprint->splat.flip.flag1;
             float frames = (float)numFrames;
-            delta = blueprint->splat.flip.unk4 * dt / frames;
+            delta = blueprint->splat.flip.framesPerSecond * dt / frames;
             lastFrame = frames / (float)(numFrames + 1);
         }
 
@@ -1119,10 +1119,10 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     vertexPool =
         new SplatObjectVertexPool((volatile unsigned int &)w, (volatile unsigned int &)h, (volatile unsigned int &)d);
     Renderer::VertexStream stride;
-    stride.index = vertexPool->unk24;
-    stride.unk4 = 0;
-    stride.unk8 = 0;
-    stride.unkC = 32;
+    stride.index = vertexPool->vertexBuffer;
+    stride.offset = 0;
+    stride.baseVertex = 0;
+    stride.stride = 32;
     std::vector<Renderer::VertexStream> verts(0);
     verts.push_back(stride);
     VertexElement elems[4];
@@ -1145,8 +1145,9 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     elems[2].offset = elems[1].offset + D3DDriver::GetVertexElementTypeSize(elems[1].type);
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    void *indices = reinterpret_cast<void *>(vertexPool->unk28);
-    unk4 = driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, 0, 0, 0, 0, elems, w * h * d, 0, 1);
+    void *indices = reinterpret_cast<void *>(vertexPool->indexBuffer);
+    drawBatch =
+        driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, 0, 0, 0, 0, elems, w * h * d, 0, 1);
 }
 
 // FUNCTION: 0x00541E00
@@ -1189,7 +1190,7 @@ bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(void *actor, boo
                 unsigned int bindingIndex = shapes.size();
                 shapes.ResizeZeroFilled(bindingIndex + 1);
                 shapes[bindingIndex].actor = actor;
-                shapes[bindingIndex].unk4 = 0.0f;
+                shapes[bindingIndex].spawnAccumulator = 0.0f;
                 shapes[bindingIndex].spawnOnSurface = spawnOnSurface;
                 shapes[bindingIndex].useNormalForVelocity = useNormalForVelocity;
                 f4d4 += Physics::GetShapeVolume(shape);
@@ -1273,7 +1274,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&worldPosition.x);
     volatile Quaternion *wr = &worldRotation;
     GetWorldRotation((float *)wr);
-    switch (params.unk08)
+    switch (params.alignmentMode)
     {
     case 1:
         inheritPosition.v = worldPosition.v;

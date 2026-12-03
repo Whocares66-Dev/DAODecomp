@@ -163,8 +163,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.movementSpreadY = movementSpreadY;
     node->params.invMovementSpreadUpdateDelay = invMovementSpreadUpdateDelay;
     node->params.scaleRange = scaleRange;
-    node->params.unk04 = unk16C;
-    node->params.unk08 = unk170;
+    node->params.orientationMode = orientationMode;
+    node->params.alignmentMode = alignmentMode;
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
     int *colour = (int *)&node->params.ageMapColorMultiplier[0];
@@ -175,8 +175,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     colour[3] = c1E4[3];
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
-    node->params.vC0.v = unk2E0.simd;
-    node->params.vD0.v = unk2D0.simd;
+    node->params.vC0.v = defaultTangent.simd;
+    node->params.vD0.v = defaultNormal.simd;
     node->index = i2B8;
     if (f2B4 == 1)
     {
@@ -266,8 +266,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     Math::Vector4f direction;
     direction.v = worldAxisAcceleration.simd;
     node->params.worldAxisAcceleration.v = direction.v;
-    node->params.unk04 = unk16C;
-    node->params.unk08 = unk170;
+    node->params.orientationMode = orientationMode;
+    node->params.alignmentMode = alignmentMode;
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
     int *colour = reinterpret_cast<int *>(&node->params.ageMapColorMultiplier[0]);
@@ -278,8 +278,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     colour[3] = c1E4[3];
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
-    node->params.unkB0 = f2A4;
-    node->params.unkB4 = f2A8;
+    node->params.restitution = f2A4;
+    node->params.dynamicFriction = f2A8;
     node->index = i2B8;
     if (f2B4 == 1)
     {
@@ -369,14 +369,15 @@ unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTin
 
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
-    : unk16C(0), unk170(0), i174(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f), lifeRange(0.0f),
-      scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f), gravityMultiplier(0.0f),
-      unk19C(0.0f), unk1A0(0.0f), initialRotationSpeed(0.0f), initialRotationSpeedRange(0.0f),
-      rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f),
-      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0),
+    : orientationMode(0), alignmentMode(0), i174(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f),
+      lifeRange(0.0f), scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f),
+      gravityMultiplier(0.0f), initialRollBase(0.0f), initialRollRange(0.0f), initialRotationSpeed(0.0f),
+      initialRotationSpeedRange(0.0f), rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f),
+      movementSpreadX(0.0f), movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), ageMap(0),
       ageMapColorMultiplier(Math::PointUA4f::GetOne()), ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f),
       spawnVolume(0), physicsBindRules(0), targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f),
-      unk2B0(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())
+      ribbonCycleLength(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), defaultNormal(Vector3f::UnitZ()),
+      defaultTangent(Vector3f::UnitX())
 {
     *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
@@ -390,7 +391,7 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticNam
 }
 
 // folded in the exe with Stub::GetDword_0x2C0 (0x00560070)
-Graphics::IBaseObject * GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshParticleModel()
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshParticleModel()
 {
     return meshParticleModel;
 }

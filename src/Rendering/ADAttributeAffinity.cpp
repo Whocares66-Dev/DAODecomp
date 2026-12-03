@@ -8,7 +8,7 @@ void Renderer::ADAttributeAffinity::Merge(void *other)
     Renderer::IAffinityDirective *p = (Renderer::IAffinityDirective *)other;
     if (p->GetKind() == 2)
     {
-        unk4 |= ((Renderer::ADAttributeAffinity *)other)->unk4;
+        attributeMask |= ((Renderer::ADAttributeAffinity *)other)->attributeMask;
     }
 }
 
@@ -16,7 +16,7 @@ void Renderer::ADAttributeAffinity::Merge(void *other)
 // FUNCTION: 0x0046E9F0
 bool Renderer::ADAttributeAffinity::Matches(void *node)
 {
-    return (unk4 & ((Graphics::IRenderableNode *)node)->flags) ? true : false;
+    return (attributeMask & ((Graphics::IRenderableNode *)node)->flags) ? true : false;
 }
 
 Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification()
@@ -37,7 +37,6 @@ int Renderer::IAffinityDirective::GetKind()
 
 void Renderer::IAffinityDirective::Merge(void *)
 {
-
 }
 
 bool Renderer::ADAttributeAffinity::vf08()

@@ -10,6 +10,6 @@ class SOFBEffectEventTrigger : public ISubmissionOperation
     SOFBEffectEventTrigger(int kind, int event);
     virtual void Execute(void *objects);
     virtual int Get();
-    int unk0C;
+    int eventId;
 };
 } // namespace Renderer

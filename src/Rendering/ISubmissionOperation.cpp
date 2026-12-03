@@ -150,10 +150,10 @@ Renderer::ISubmissionOperation::ISubmissionOperation(void *arg)
 // FUNCTION: 0x0046F130
 Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissionOperation((void *)1)
 {
-    field10 = 0;
-    fieldC = -1;
+    overrideMaterial = 0;
+    semanticSlot = -1;
     ECBase::ECString name(semantic);
-    field14 = Graphics::MaterialSemantic::NameToId(name);
+    semanticId = Graphics::MaterialSemantic::NameToId(name);
 }
 
 // From src/Rendering/0x0046F1E0_Renderer_SOSemanticOverride_ExecuteOnObject.cpp
@@ -166,13 +166,13 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
         typedef int (MaterialObjectRef::*SlotQuery)();
         SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
         int slot = (r->*query)();
-        int cur = this->fieldC;
+        int cur = this->semanticSlot;
         if (cur == -1 || cur != slot)
         {
-            this->fieldC = slot;
-            this->field10 = (int)r->FindMaterialById(this->field14);
+            this->semanticSlot = slot;
+            this->overrideMaterial = (int)r->FindMaterialById(this->semanticId);
         }
-        void *m = (void *)this->field10;
+        void *m = (void *)this->overrideMaterial;
         if (m != 0)
         {
             ((Graphics::MaterialObjectInstance *)r)->SetSemanticOverride(m, 1);
@@ -236,14 +236,14 @@ Renderer::SOMaterialObjectInstanceOverride::~SOMaterialObjectInstanceOverride()
 // FUNCTION: 0x0046F420
 Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event) : ISubmissionOperation((void *)kind)
 {
-    this->unk0C = event;
+    this->eventId = event;
 }
 
 // From src/Rendering/0x0046F440_Renderer_SOFBEffectEventTrigger_Execute.cpp
 // FUNCTION: 0x0046F440
 void Renderer::SOFBEffectEventTrigger::Execute(void *objects)
 {
-    ::Renderer::FrameBufferEffects::TriggerEvent(this->unk0C);
+    ::Renderer::FrameBufferEffects::TriggerEvent(this->eventId);
 }
 
 // From src/Rendering/0x0046F450_Renderer_SODistanceSort_SODistanceSort.cpp
@@ -575,7 +575,7 @@ void Renderer::SODistanceSort::Execute(void *nodes)
     }
     case 1: {
         CameraDistanceGreater pred;
-        pred.unk0 = 0;
+        pred.dummy = 0;
         ((SODistanceSort *)nodes)->SortFarthestFirst(pred);
         break;
     }

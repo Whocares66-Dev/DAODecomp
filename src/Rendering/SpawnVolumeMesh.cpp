@@ -41,9 +41,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f sc, sb, sa;
         unsigned count = tris.size();
         unsigned idx = Rand15(g_randomState) % count;
-        unsigned ia = tris.GetOrDefault(idx)->unk0;
-        unsigned ib = tris.GetOrDefault(idx)->unk2;
-        unsigned ic = tris.GetOrDefault(idx)->unk4;
+        unsigned ia = tris.GetOrDefault(idx)->i0;
+        unsigned ib = tris.GetOrDefault(idx)->i1;
+        unsigned ic = tris.GetOrDefault(idx)->i2;
         Math::Vector4f *a = &verts[ia];
         Math::Vector4f *b = &verts[ib];
         Math::Vector4f *c = &verts[ic];

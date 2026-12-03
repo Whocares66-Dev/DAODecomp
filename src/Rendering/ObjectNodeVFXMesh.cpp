@@ -731,7 +731,8 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
         unsigned int stamp = s_frameStamp;
         if (word1B6 != (unsigned short)stamp)
         {
-            ECBase::ECDynArray<unsigned int> &boneIndices = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->unk1C0;
+            ECBase::ECDynArray<unsigned int> &boneIndices =
+                static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boneIndices;
             unsigned int boneCount = boneIndices.InlineSize();
             unsigned int *bones = boneIndices.Begin();
             BonePaletteEntry *palette = reinterpret_cast<BonePaletteEntry *>(ptr1B0);

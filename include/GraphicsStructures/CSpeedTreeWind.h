@@ -59,7 +59,8 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void SetFloatPair_0x10(float, float);
     void SetFloat_0x20(float);
     void SetFloat2_0x24(float, float);
-    float maxBendAngle, response, limit, unk10, unk14, gustDurationMin, gustDurationMax, gustFrequency, unk24, unk28;
+    float maxBendAngle, response, limit, gustStrengthMin, gustStrengthMax, gustDurationMin, gustDurationMax,
+        gustFrequency, bendExponent, leafExponent;
     int windMatrixCount, leafAngleCount;
     float strength;
     char pad38[8];

@@ -181,9 +181,9 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         Math::Vector4f oldVelocity(velocity.v);
         float accelerationStep = properties->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        work.forceStep.x = properties->unkA0 * dt;
-        work.forceStep.y = properties->unkA4 * dt;
-        work.forceStep.z = properties->unkA8 * dt;
+        work.forceStep.x = properties->worldAccelerationX * dt;
+        work.forceStep.y = properties->worldAccelerationY * dt;
+        work.forceStep.z = properties->worldAccelerationZ * dt;
         midpoint.x = work.forceStep.x * 0.5;
         midpoint.y = work.forceStep.y * 0.5;
         midpoint.z = work.forceStep.z * 0.5;

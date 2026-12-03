@@ -164,10 +164,10 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
 {
     Math::Vector4f unitNormal, zero(0.0f, 0.0f, 0.0f), edgeAB, edgeCB, faceOrVertexNormal;
 
-    this->PrepareAgeMap(&unk1D4);
+    this->PrepareAgeMap(&ageMap);
     if (splat.width > 0.0f)
         this->PrepareAgeMap(&splat.list);
-    if (!unk170 && (flags131 & 8))
+    if (!alignmentMode && (flags131 & 8))
         flags131 &= ~8;
     if ((flags131 & 128) && !(flags131 & 64))
         flags131 &= ~128;
@@ -189,9 +189,9 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
     for (unsigned i = 0; i < triangles; ++i)
     {
         const TriangleIndices16 *t = mesh->GetTriangle(i);
-        unsigned ia = t->unk0;
-        unsigned ib = t->unk2;
-        unsigned ic = t->unk4;
+        unsigned ia = t->i0;
+        unsigned ib = t->i1;
+        unsigned ic = t->i2;
         adjacency[ia].FindOrAppend(i);
         adjacency[ib].FindOrAppend(i);
         adjacency[ic].FindOrAppend(i);

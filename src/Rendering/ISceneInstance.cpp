@@ -667,7 +667,7 @@ void Graphics::ISceneInstance::RemoveObject(void *param_1, bool flag)
         Graphics::IBaseObject *iface = (Graphics::IBaseObject *)((char *)obj + 8);
         if ((iface->GetFlags() & 0x40) == 0)
         {
-            ((Core::Vector *)&updateObjects)->VectorRemoveValue<void *>((void *)&local);
+            reinterpret_cast<ECBase::ECDynArray<void *> &>(updateObjects).RemoveValue(local);
         }
         ((Core::Vector *)&objects)->ListRemoveValue((unsigned int *)&local);
         this->OnObjectRemoved(iface);
@@ -714,7 +714,7 @@ void Graphics::ISceneInstance::OnObjectRemoved(void *objectInterface)
     }
     void *object = objectInterface ? (char *)objectInterface - 8 : 0;
     objectInterface = object ? (char *)object + 4 : 0;
-    ((Core::Vector *)&pendingObjects)->VectorRemoveValue<void *>(&objectInterface);
+    reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(objectInterface);
 }
 
 // FUNCTION: 0x005397A0

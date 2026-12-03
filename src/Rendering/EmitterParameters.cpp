@@ -32,9 +32,9 @@ GraphicsStructures::EmitterParameters::EmitterParameters()
     worldAxisAcceleration.x = 0.0f;
     worldAxisAcceleration.y = 0.0f;
     worldAxisAcceleration.z = 0.0f;
-    unkA0 = 0.0f;
-    unkA4 = 0.0f;
-    unkA8 = 0.0f;
+    worldAccelerationX = 0.0f;
+    worldAccelerationY = 0.0f;
+    worldAccelerationZ = 0.0f;
     vC0.x = 0.0f;
     vC0.y = 0.0f;
     vC0.z = 0.0f;
@@ -50,8 +50,8 @@ namespace GraphicsStructures
 // FUNCTION: 0x0053E310
 Splat::Splat()
 {
-    flipbookPosition = unk2C = unk28 = inverseLife = age = unk18 = unk14 = unk10 = positionZ = positionY = positionX =
-        0.0f;
+    flipbookPosition = scaleY = scaleX = inverseLife = age = normalZ = normalY = normalX = positionZ = positionY =
+        positionX = 0.0f;
 }
 
 } // namespace GraphicsStructures

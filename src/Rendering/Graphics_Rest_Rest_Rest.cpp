@@ -60,9 +60,15 @@ extern ShaderBuffer s_shaderBuffer;
 } // namespace ShadowMaps
 } // namespace Renderer
 
+namespace GraphicsStructures
+{
+class SpeedTreeInstance;
+}
+
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(void *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
 }
 
 namespace SpeedTree
@@ -417,7 +423,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
                                            outData, outSize);
         return true;
     case 0x1d:
-        SpeedTree::GetInstanceLeafAngles(static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance,
+        SpeedTree::GetInstanceLeafAngles(static_cast<GraphicsStructures::SpeedTreeInstance *>(
+                                             static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance),
                                          outData, outSize);
         return true;
     case 0x16: {
@@ -881,9 +888,15 @@ void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
     g->renderThreadDriver = g->directDriver;
 }
 
+namespace Graphics
+{
+class IRenderable;
+bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
+} // namespace Graphics
+
 // From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
 // FUNCTION: 0x005382E0
-bool __cdecl Graphics::CompareRenderablesByZDescending(void *a, void *b)
+bool __cdecl Graphics::CompareRenderablesByZDescending(IRenderable *a, IRenderable *b)
 {
     Graphics::Vec3 pa;
     Graphics::Vec3 pb;

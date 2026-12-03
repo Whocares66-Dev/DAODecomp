@@ -75,8 +75,6 @@ static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
     return p;
 }
 
-void SetRenderTarget(void *target, int slot);
-
 void BindMainRenderTarget(unsigned char flag);
 
 } // namespace Renderer
@@ -84,7 +82,7 @@ void BindMainRenderTarget(unsigned char flag);
 // FUNCTION: 0x00456000
 void __cdecl Renderer::BindMainRenderTarget(unsigned char flag)
 {
-    SetRenderTarget(g_mainRenderTarget, 0);
+    SetRenderTarget(g_mainRenderTarget, 0u);
     if (flag != 0)
     {
         Graphics::IViewport *viewport = g_mainRenderTarget->viewport;
