@@ -283,3 +283,6 @@ id	address	subsystem	proposed_name	evidence	model	when
 1599	0x00433E40	ThirdParty:Fesl	Fesl::CountryTable::GetCount	class CountryTable: the session's country list (vftable 0x00AE5394): entries with code and two age limits	Claude Opus 5.5	2026-12-02T22:00:00
 1601	0x00433E80	ThirdParty:Fesl	Fesl::CountryTable::`scalar deleting destructor'	class CountryTable: the session's country list (vftable 0x00AE5394): entries with code and two age limits	Claude Opus 5.5	2026-12-02T22:00:00
 1639	0x00435C60	ThirdParty:Fesl	Fesl::CountryTable::vf10	class CountryTable: the session's country list (vftable 0x00AE5394): entries with code and two age limits	Claude Opus 5.5	2026-12-02T22:00:00
+1456	0x00431280	ThirdParty:Fesl	Fesl::LoginReply::LoginReply	class LoginReply: the login reply fields (lkey, userId, encryptedLoginInfo) state 8's reply handler reads (constructor 0x00431280)	Claude Opus 5.5	2026-12-02T22:00:00
+1517	0x00432150	ThirdParty:Fesl	Fesl::LoginActivation::LoginActivation	class LoginActivation: the type-3 activation record (0x4AC bytes) passed to state 8 with the login credentials	Claude Opus 5.5	2026-12-02T22:00:00
+1686	0x00437540	ThirdParty:Fesl	Fesl::AchievementDefinition::FUN_00437540	class AchievementDefinition: an achievement definition (0x44 bytes): OnlineFeatures keeps 400 of them	Claude Opus 5.5	2026-12-02T22:00:00

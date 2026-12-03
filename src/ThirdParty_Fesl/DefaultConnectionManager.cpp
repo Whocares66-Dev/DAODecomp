@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/DefaultConnectionManager.h"
+#include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/NameRequest.h"
@@ -252,8 +253,8 @@ void ConnectionState7::vf4C()
 // FUNCTION: 0x00433420
 void ConnectionState8::OnActivate(int value)
 {
-    const Activation *activation = reinterpret_cast<const Activation *>(value);
-    data = (activation ? (activation->type == 3 ? activation : 0) : 0)->login;
+    const LoginActivation *activation = reinterpret_cast<const LoginActivation *>(value);
+    data = (activation ? (activation->type == 3 ? activation : 0) : 0)->data;
     static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->FUN_00433210(&ConnectionListener::vf50);
 }
 

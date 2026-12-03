@@ -25,7 +25,7 @@ __forceinline Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
 }
 
-__forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &other)
+__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
 {
 }
 

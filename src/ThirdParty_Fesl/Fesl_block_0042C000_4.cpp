@@ -38,7 +38,7 @@ TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, Transact
                                                                                              eastl::false_type);
 
 // The deferred-call vector's allocator copy is inline here.
-__forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &other)
+__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
 {
 }
 
@@ -73,17 +73,17 @@ void FUN_0042EBD0()
 
 // Destroys the transactions and frees the storage unless it is the inline buffer.
 // From src/ThirdParty_Fesl/0x0042ED10_FUN_0042ED10.cpp
-// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::~vector
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
 template TransactionVector::~vector();
 
 // Inserts a transaction record, growing the array when it is full.
 // From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
-// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
 template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
 
 // Appends a cleared transaction record.
 // From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
-// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::push_back
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
 template void TransactionVector::push_back();
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp

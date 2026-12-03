@@ -163,3 +163,18 @@ Claude Opus 5.5, branch claude/other-exe-fesl2.
   EASTL allocator's allocate/deallocate (called with the allocator in ecx), 0x00421FB0 `FeslDateTime::FeslDateTime`
   is the achievement reader record's constructor, 0x004314F0 `FeslDate::FromString` is the 0x340-byte account
   record's assignment (it copies every field, the FeslDate at +0x148 among them). To go to the address-library agent.
+- Counts (this pass, by build/tmp's counter: address-named `Fesl_block_*`/`Fesl_unit_*`/`FeslUnknown_*` files,
+  include/Fesl/FeslUnknown_*.h, top-level struct/class/union definitions in src/ThirdParty_Fesl): fragments
+  151 -> 140, FeslUnknown headers 90 -> 49, private structs 1,116 -> 1,041, functions in fragments 704 -> 499.
+  Measuring link 24,658 -> 24,664 identical (16 equivalent, 1 differs, 3 unresolved); the duplicate count went 2 ->
+  12 when the shared NxuStream2 library was rebuilt at 18:58 (NXU_hull.obj symbols), not from these changes.
+
+### Left to do
+
+- The rest of the state-handler reply code (0x00434480, 0x00434530, 0x004346A0, 0x00434950, 0x00435360, 0x00435620,
+  0x00436380 ...) still sits in fragments: moved as text it compiles but differs, because it depends on the
+  fragment's local declarations (stand-in types, forceinline copies); each needs rewriting against the real types.
+- UserManagerImpl's 21 members stay in FeslUnknown_00442710.cpp (/GS-): 0x004438B0's UserInfoRecord local has no
+  cookie in the exe, while the one member in UserManagerImpl.cpp matches only under /GS.
+- The achievement and user managers' EASTL containers (0x00437..0x00443) are the bulk of what is left: template
+  instantiations and their private element types.

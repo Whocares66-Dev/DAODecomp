@@ -14,7 +14,7 @@
 #include "Fesl/CountryTableInterface.h"
 #include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
-#include "Fesl/FeslUnknown_00431280.h"
+#include "Fesl/LoginReply.h"
 #include "Fesl/SessionNames.h"
 #include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
@@ -160,7 +160,7 @@ LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 
 // From src/ThirdParty_Fesl/0x00431280_FUN_00431280.cpp
 // FUNCTION: 0x00431280
-FeslUnknown_00431280::FeslUnknown_00431280(TxnPacket *packet)
+LoginReply::LoginReply(TxnPacket *packet)
 {
     reply = packet;
     reply->GetString("lkey", (unsigned char *)lkey, 128);

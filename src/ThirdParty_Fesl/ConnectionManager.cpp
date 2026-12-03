@@ -14,7 +14,7 @@
 #include "Fesl/CountryTableInterface.h"
 #include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
-#include "Fesl/FeslUnknown_00431280.h"
+#include "Fesl/LoginReply.h"
 #include "Fesl/SessionNames.h"
 #include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"

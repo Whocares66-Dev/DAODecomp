@@ -8,7 +8,7 @@
 #include <EASTL/fixed_vector.h>
 #include "Fesl/ServiceHub.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include <Fesl/TitleParametersImpl.h>
 
@@ -113,7 +113,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
         int unk00;
         const RegistrationTarget *target;
     };
-    typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, Fesl::FeslUnknown_0041CE70> Registrations;
+    typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, Fesl::ContainerAllocator> Registrations;
 
     // The constructor (0x0042FE80) installs vftable 0x00AE19D0 at +0xE4 and +0xF8; the destructor (0x0042F830)
     // frees the vector's overflow storage and resets both to 0x00AE5558.
@@ -130,7 +130,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
         void(__cdecl *callback)(DeferredCall *); // +0x4C
     };
     // +0x104: begin/end/capacity, overflow allocator, pool begin, then eight inline records.
-    eastl::fixed_vector<DeferredCall, 8, true, Fesl::FeslUnknown_0041CE70> unk104;
+    eastl::fixed_vector<DeferredCall, 8, true, Fesl::ContainerAllocator> unk104;
     Registrations registrations; // +0x398, with its sentinel at +0x39C
     int unk760;
 };

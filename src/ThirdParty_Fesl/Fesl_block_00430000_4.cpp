@@ -14,7 +14,7 @@
 #include "Fesl/ConnectionState17.h"
 #include "Fesl/ConnectionState0.h"
 #include "Fesl/ConnectionState4.h"
-#include "Fesl/FeslUnknown_00432150.h"
+#include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/MemberCallback.h"
@@ -115,7 +115,7 @@ Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const cha
 
 // From src/ThirdParty_Fesl/0x00432150_FUN_00432150.cpp
 // FUNCTION: 0x00432150
-Fesl::FeslUnknown_00432150::FeslUnknown_00432150(const char *a, const char *b, const char *c, char flag) : type(3)
+Fesl::LoginActivation::LoginActivation(const char *a, const char *b, const char *c, char flag) : type(3)
 {
     data = LoginCredentials(a, b, c, flag);
 }

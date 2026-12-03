@@ -41,7 +41,7 @@
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_004221B0.h"
 #include "Fesl/ConnectionState8.h"
-#include "Fesl/FeslUnknown_00437540.h"
+#include "Fesl/AchievementDefinition.h"
 #include "Fesl/ConnectionState9.h"
 
 namespace Fesl

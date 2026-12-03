@@ -6,10 +6,10 @@ class TxnPacket;
 
 // The login reply fields handler 8 reads (0x004341F0 builds one on the stack): the constructor 0x00431280 copies
 // lkey, userId, encryptedLoginInfo and nuid out of the reply packet.
-class FeslUnknown_00431280
+class LoginReply
 {
   public:
-    explicit FeslUnknown_00431280(TxnPacket *reply); // 0x00431280
+    explicit LoginReply(TxnPacket *reply); // 0x00431280
 
     TxnPacket *reply;
     char lkey[128];                // +0x004

@@ -41,7 +41,7 @@
 #include "Fesl/ConnectionState17.h"
 #include "Fesl/ConnectionState0.h"
 #include "Fesl/ConnectionState4.h"
-#include "Fesl/FeslUnknown_00432150.h"
+#include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/MemberCallback.h"
 extern Fesl::FeslUnknown_00420780 DAT_00BF175C;

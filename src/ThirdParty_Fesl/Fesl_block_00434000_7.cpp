@@ -10,7 +10,7 @@
 #include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437540.h"
+#include "Fesl/AchievementDefinition.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
@@ -138,7 +138,7 @@ void FeslUnknown_00436AA0::FUN_00436AA0(unsigned short value)
 
 // From src/ThirdParty_Fesl/0x00437540_FUN_00437540.cpp
 // FUNCTION: 0x00437540
-void FeslUnknown_00437540::FUN_00437540(const char *source)
+void AchievementDefinition::FUN_00437540(const char *source)
 {
     if (source == 0)
     {

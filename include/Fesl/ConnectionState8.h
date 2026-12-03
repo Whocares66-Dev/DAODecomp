@@ -11,13 +11,6 @@ class TxnPacket;
 class ConnectionState8 : public ConnectionStateHandler
 {
   public:
-    // The OnActivate argument: type 3 with the login to keep.
-    struct Activation
-    {
-        int type; // 3
-        LoginCredentials login;
-    };
-
     explicit __forceinline ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
     {
     }
