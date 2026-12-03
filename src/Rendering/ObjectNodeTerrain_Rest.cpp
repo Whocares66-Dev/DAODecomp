@@ -204,3 +204,9 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
 GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
 {
 }
+
+// FUNCTION: 0x005B2450
+bool GraphicsStructures::ObjectNodeTerrain::slot1E()
+{
+    return IsWorldPlacementBaked();
+}

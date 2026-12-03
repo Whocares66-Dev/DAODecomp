@@ -79,5 +79,5 @@ class M2DA : public C2DASource
     ECBase::ECDynArray<G2DA *> ownedParts;
     int columnCount;
     int rowCount;
-    unsigned char isLoaded;
+    bool isLoaded;
 };
