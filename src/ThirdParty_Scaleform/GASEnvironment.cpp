@@ -26,6 +26,9 @@ extern int (GASEnvironment::*const EmitEnvironmentGetTopIndex)() const = &GASEnv
 // FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
 extern GASString (GASEnvironment::*const MakeActionStringFromBytes)(const char *) const = &GASEnvironment::CreateString;
 
+// FUNCTION: 0x0092FD10 GASEnvironment::CreateString
+extern GASString (GASEnvironment::*const MakeActionStringFromWide)(const wchar_t *) const = &GASEnvironment::CreateString;
+
 // FUNCTION: 0x00930C90
 void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *target)
 {
