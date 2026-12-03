@@ -387,3 +387,8 @@ void PlayerSteering::Update(float dt)
     }
     changed = 0;
 }
+
+// Folded with Stub::NoOp (0x005BDCF0) — referenced by CCCreatureLifecycle.cpp.
+PlayerSteering::~PlayerSteering()
+{
+}

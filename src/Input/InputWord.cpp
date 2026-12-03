@@ -105,7 +105,7 @@ unsigned int *InputWord::StripModifiers(unsigned int *out) const
 // FUNCTION: 0x00880610
 int InputWord::GetCode()
 {
-    return unk0;
+    return code;
 }
 
 // From src/Input/0x00880620_InputWord_GetModifiers.cpp
@@ -422,4 +422,10 @@ __declspec(noinline) InputWord *InputWord::CopyDword(const InputWord *src)
 {
     value = src->value;
     return this;
+}
+
+// Folded with Stub::CopyDword (0x00A12A40) — used by InputRegisterActions.cpp.
+__declspec(noinline) InputWord::InputWord(const unsigned int &encoded)
+{
+    value = encoded;
 }

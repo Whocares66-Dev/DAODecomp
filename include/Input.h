@@ -41,7 +41,6 @@ class Input
     bool IsDown(int *key);                                   // 0x00892340
     bool IsDown(const int &key);                             // 0x00892340
     int IntValue(int *key);                                  // 0x008924F0
-    int IntValue(const int &key);                            // 0x008924F0
     float FloatValue(int *key);                              // 0x008925B0
     int *AxisPair(int *out, int *key);                       // 0x00892670
     int *AxisPair(int *out, const int &key);                 // 0x00892670

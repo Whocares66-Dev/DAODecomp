@@ -30,7 +30,6 @@ class InputMapper
         {
         }
         KeyWord(const unsigned int *first, const unsigned int *second);
-        void *StripModifiers(void *out);
         KeyWord StripModifiers();                       // 0x008807B0
         int operator<(const unsigned int *other) const; // 0x00880BE0
         __forceinline bool operator<(const KeyWord &other) const
@@ -38,7 +37,6 @@ class InputMapper
             return static_cast<unsigned char>(operator<(&other.word)) != 0;
         }
         int operator==(const unsigned int *other) const;
-        bool operator==(const unsigned int *other);
         bool operator!=(const unsigned int *other);
         unsigned int word;  // +0x0
         unsigned int state; // +0x4
@@ -73,7 +71,7 @@ class InputMapper
     static KeyWord __cdecl MergeEvent(const unsigned *keyWord,
                                       const unsigned *volatile event); // 0x008807E0
     int IsKeyValidForEntry(unsigned index, unsigned *key);             // 0x0087B970
-    void SetReceiver(Messages::MessageReceiver *target); // folded setter of +0x0 (0x00867F40)
+    void SetReceiver(Messages::MessageReceiver *target);               // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,
                          const void *key); // 0x0087D5A0 (key: InputWord)
 

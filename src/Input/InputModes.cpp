@@ -27,7 +27,7 @@ bool InputModeGroup::AllowsInput(unsigned int *key)
 // FUNCTION: 0x0088EC40
 int InputModeGroup::BarsInput(unsigned int *key)
 {
-    if (!unk1 || AllowsInput(key))
+    if (!barUnlistedInputs || AllowsInput(key))
     {
         if (p2.entries.find(*reinterpret_cast<const int *>(key)) == p2.entries.end())
         {
@@ -99,7 +99,7 @@ int InputModeGroup::AllowsText(const ECBase::ECString &text)
 {
     if (!allowAllText)
     {
-        if (unkText30.map.find(text) == unkText30.map.end())
+        if (allowedText.map.find(text) == allowedText.map.end())
         {
             return false;
         }
@@ -111,9 +111,9 @@ int InputModeGroup::AllowsText(const ECBase::ECString &text)
 // FUNCTION: 0x0088F220
 int InputModeGroup::BarsText(const ECBase::ECString &text)
 {
-    if (!unk0 || (unsigned char)AllowsText(text))
+    if (!barUnlistedText || (unsigned char)AllowsText(text))
     {
-        if (unkText5c.map.find(text) == unkText5c.map.end())
+        if (barredText.map.find(text) == barredText.map.end())
         {
             return 0;
         }
@@ -199,10 +199,10 @@ void InputModeGroup::BarInput(const unsigned int &input)
 // FUNCTION: 0x0088F810
 void InputModeGroup::Allow(const ECBase::ECString &text)
 {
-    if (unkText30.map.find(text) == unkText30.map.end())
+    if (allowedText.map.find(text) == allowedText.map.end())
     {
         unsigned char flag = 1;
-        unkText30.Insert(text, flag);
+        allowedText.Insert(text, flag);
     }
 }
 
@@ -210,10 +210,10 @@ void InputModeGroup::Allow(const ECBase::ECString &text)
 // FUNCTION: 0x0088F860
 void InputModeGroup::Bar(const ECBase::ECString &text)
 {
-    if (unkText5c.map.find(text) == unkText5c.map.end())
+    if (barredText.map.find(text) == barredText.map.end())
     {
         unsigned char flag = 1;
-        unkText5c.Insert(text, flag);
+        barredText.Insert(text, flag);
     }
 }
 
@@ -249,13 +249,13 @@ template <> WStringMap<unsigned char>::WStringMap(unsigned char defaultValue)
 // FUNCTION: 0x0088FA20
 InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
 {
-    unk0 = other.unk0;
-    unk1 = other.unk1;
+    barUnlistedText = other.barUnlistedText;
+    barUnlistedInputs = other.barUnlistedInputs;
     p1 = other.p1;
     p2 = other.p2;
     allowAllText = other.allowAllText;
-    unkText30 = other.unkText30;
-    unkText5c = other.unkText5c;
+    allowedText = other.allowedText;
+    barredText = other.barredText;
     return *this;
 }
 
@@ -263,14 +263,15 @@ InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
 // src/Input/0x0088FB30_InputModeGroup_InputModeGroup_constInputModeGroup.cpp
 // FUNCTION: 0x0088FB30
 InputModeGroup::InputModeGroup(const InputModeGroup &other)
-    : unk0(other.unk0), unk1(other.unk1), p1(other.p1), p2(other.p2), allowAllText(other.allowAllText),
-      unkText30(other.unkText30), unkText5c(other.unkText5c)
+    : barUnlistedText(other.barUnlistedText), barUnlistedInputs(other.barUnlistedInputs), p1(other.p1), p2(other.p2),
+      allowAllText(other.allowAllText), allowedText(other.allowedText), barredText(other.barredText)
 {
 }
 
 // From src/Input/0x0088FBF0_InputModeGroup_InputModeGroup.cpp
 // FUNCTION: 0x0088FBF0
-InputModeGroup::InputModeGroup() : unk0(0), unk1(0), p1(), p2(), allowAllText(0), unkText30(false), unkText5c(false)
+InputModeGroup::InputModeGroup()
+    : barUnlistedText(0), barUnlistedInputs(0), p1(), p2(), allowAllText(0), allowedText(false), barredText(false)
 {
 }
 
@@ -393,4 +394,9 @@ InputModes *InputModes::Get()
         g_inputModes = new InputModes();
     }
     return g_inputModes;
+}
+
+// Folded with WStringMap<?>::~WStringMap (0x00461370).
+template <> inline __declspec(noinline) WStringMap<unsigned char>::~WStringMap()
+{
 }

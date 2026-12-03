@@ -54,8 +54,8 @@ void __cdecl Input::AllowInputModes(const unsigned int &input, const ECBase::ECS
 void __cdecl Input::RegisterInputMessages()
 {
     InputModes::Get()->DefineGroup(L"DisableAll");
-    InputModes::Get()->Group(L"DisableAll").unk0 = 1;
-    InputModes::Get()->Group(L"DisableAll").unk1 = 1;
+    InputModes::Get()->Group(L"DisableAll").barUnlistedText = 1;
+    InputModes::Get()->Group(L"DisableAll").barUnlistedInputs = 1;
     InputModes::Get()->DefineGroup(L"GameModeCombat");
     InputModes::Get()->DefineGroup(L"GameModeCutscene");
     InputModes::Get()->Group(L"GameModeCutscene").Allow(L"SkipCutsceneMessage");
@@ -268,8 +268,8 @@ void __cdecl Input::RegisterInputMessages()
     InputModes::Get()->Group(L"ResGraph").Allow(L"NextPageMessage");
     InputModes::Get()->Group(L"ResGraph").Allow(L"PrevPageMessage");
     InputModes::Get()->DefineGroup(L"Console");
-    InputModes::Get()->Group(L"Console").unk0 = 1;
-    InputModes::Get()->Group(L"Console").unk1 = 1;
+    InputModes::Get()->Group(L"Console").barUnlistedText = 1;
+    InputModes::Get()->Group(L"Console").barUnlistedInputs = 1;
     InputModes::Get()->Group(L"Console").AllowInput(0x2bu);
     InputModes::Get()->DefineGroup(L"TutorialActive");
     InputModes::Get()->DefineGroup(L"TrainingTutorialMode");
@@ -278,11 +278,11 @@ void __cdecl Input::RegisterInputMessages()
     InputModes::Get()->DefineGroup(L"GUITextInput");
     InputModes::Get()->Group(L"GUITextInput").Allow(L"CursorMovedMessage");
     InputModes::Get()->Group(L"GUITextInput").AllowInput(0x2bu);
-    InputModes::Get()->Group(L"GUITextInput").unk0 = 1;
+    InputModes::Get()->Group(L"GUITextInput").barUnlistedText = 1;
     InputModes::Get()->DefineGroup(L"GUIPopup");
     InputModes::Get()->Group(L"GUIPopup").Allow(L"CursorMovedMessage");
     InputModes::Get()->Group(L"GUIPopup").AllowInput(0x2bu);
-    InputModes::Get()->Group(L"GUIPopup").unk0 = 1;
+    InputModes::Get()->Group(L"GUIPopup").barUnlistedText = 1;
     ECBase::ECString modes2[2] = {L"GameModeExplore", L"GameModeCombat"};
     AllowModes(L"UnpauseMessage", modes2, 2);
     AllowModes(L"ActivateLinearTargetModeMessage", modes2, 2);
@@ -1236,4 +1236,40 @@ void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const 
     Input::Get()->AppendBindingPair(reinterpret_cast<int *>(const_cast<unsigned int *>(&key1.value)),
                                     reinterpret_cast<int *>(const_cast<unsigned int *>(&key2.value)),
                                     const_cast<int *>(&input));
+}
+
+// Folded ICF bodies for unsigned int list/queue operations (0x004DF670, 0x0071C190, 0x007D7B80).
+template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
+{
+    if (empty())
+    {
+        cursor->second = false;
+        return &unkC;
+    }
+    cursor->first = begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
+template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &unkC;
+}
+
+template <>
+inline __declspec(noinline) Core::ListQueue<unsigned int>::ListQueue(const ListQueue &other)
+    : ECBase::ECList<unsigned int>(other)
+{
 }

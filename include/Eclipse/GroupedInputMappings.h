@@ -88,7 +88,6 @@ class GroupedInputMappings : public SmartData::SmartObject
     GroupedInputMappings();                                  // 0x00895330
     GroupedInputMappings(const GroupedInputMappings &other); // 0x008951B0
     static GroupedInputMappings *Get();                      // 0x00895DC0
-    void AddAction(void *key, int a, int b, int c);          // 0x00894530
     void AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
                    bool hidden); // 0x00894530
     void AddInputMapping(const ECBase::ECString &name,

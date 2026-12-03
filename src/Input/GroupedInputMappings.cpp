@@ -315,7 +315,7 @@ bool Eclipse::GroupedInputMappings::SetKey(const ECBase::ECString &key, unsigned
             else
             {
                 GroupedInputs *g2 = GetAction(keyName);
-                attrString.Set(*g2->description.Get() + L" " + *LocString(0x5eab5).GetText());
+                attrString.Set(*g2->description.GetValueAddress() + L" " + *LocString(0x5eab5).GetText());
             }
         }
         return true;
@@ -519,6 +519,27 @@ Eclipse::GroupedInputMappings::GroupedInputMappings()
     {
         SmartData::SmartObject::RegisterClass();
         Eclipse::GroupedInputMappings::RegisterMessageHandlers();
+    }
+}
+
+// Folded with ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0).
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<Eclipse::GroupedInputMappings::GroupedInputs *>::DeleteAll(
+    bool freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        delete ElementAt(i);
+    }
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<Eclipse::GroupedInputMappings::GroupedInputs *>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
     }
 }
 
