@@ -1,6 +1,7 @@
 #include <new>
 #include "GDebugAllocator.h"
 #include "gfx/GAtomic.h"
+#include "gfx/GCheckedStaticLock.h"
 struct GDebugTracker
 {
     void FUN_0041B280(void *, int);
@@ -18,7 +19,6 @@ struct GSysAlloc
 GSysAlloc *FUN_004191C0();
 extern GDebugTracker *DAT_00C1D998;
 extern GSysAlloc *DAT_00C1D99C;
-GLock DAT_00C1D9A0(0); // the debug allocator's lock
 int *FUN_0041B560(int *, int, int, int, int, int);
 int *FUN_0041B5C0(int, int *, int, int, int, int, int);
 extern GDebugAllocator DAT_00BF0DE8; // GMemory.cpp
@@ -42,10 +42,10 @@ void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
     if (a)
     {
         char *blk = (char *)a - 8;
-        DAT_00C1D9A0.Lock();
+        AllocListLock.GetLock()->Lock();
         if (DAT_00C1D998)
             DAT_00C1D998->FUN_0041B280(blk, b);
-        DAT_00C1D9A0.Unlock();
+        AllocListLock.GetLock()->Unlock();
         if (!DAT_00C1D99C)
             DAT_00C1D99C = FUN_004191C0();
         DAT_00C1D99C->Free(blk);
@@ -58,10 +58,10 @@ void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const ch
     if (a)
     {
         char *blk = (char *)a - 8;
-        DAT_00C1D9A0.Lock();
+        AllocListLock.GetLock()->Lock();
         if (DAT_00C1D998)
             DAT_00C1D998->FUN_0041B280(blk, b);
-        DAT_00C1D9A0.Unlock();
+        AllocListLock.GetLock()->Unlock();
         if (!DAT_00C1D99C)
             DAT_00C1D99C = FUN_004191C0();
         DAT_00C1D99C->FreeAligned(blk);
@@ -71,8 +71,8 @@ void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const ch
 // FUNCTION: 0x0041B540
 void GDebugAllocator::Dump()
 {
-    DAT_00C1D9A0.Lock();
-    DAT_00C1D9A0.Unlock();
+    AllocListLock.GetLock()->Lock();
+    AllocListLock.GetLock()->Unlock();
 }
 
 // FUNCTION: 0x0041B620
@@ -100,10 +100,10 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int 
     if (!size)
     {
         int *base = p - 2;
-        DAT_00C1D9A0.Lock();
+        AllocListLock.GetLock()->Lock();
         if (DAT_00C1D998)
             DAT_00C1D998->FUN_0041B280(base, a);
-        DAT_00C1D9A0.Unlock();
+        AllocListLock.GetLock()->Unlock();
         DAT_00C1D99C->Free(base);
         return 0;
     }
