@@ -51,7 +51,7 @@ class AddInItem
     bool HasFlag(unsigned int mask) const;             // 0x00497560
     bool CheckGameVersion();                           // 0x00497570
     bool IsComplete();                                 // 0x00498D90
-    void *operator=(void *other);                      // 0x0049CDA0
+    AddInItem &operator=(const AddInItem &other);      // 0x0049CDA0
     void ParsePRCItem(NXU::TiXmlAttribute *attribute); // 0x0049E130
     void ParsePrereqItem(NXU::TiXmlAttribute *attribute,
                          TiXmlElement *element); // 0x0049E290
