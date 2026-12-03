@@ -1304,7 +1304,10 @@ float Quaternion::Roll(Quaternion q)
                                                   (float)(-Pitch(&q) * 0.017453279346227646)),
                       q);
     }
-    float r = (float)atan2((double)-q.GetXAxis().z, (double)q.GetXAxis().x);
+    typedef AxisVector3 (Quaternion::*GetXAxisByVal)();
+    GetXAxisByVal getXAxis =
+        reinterpret_cast<GetXAxisByVal>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis));
+    float r = (float)atan2((double)-(q.*getXAxis)().z, (double)(q.*getXAxis)().x);
     return (float)(r * 57.29582595825195);
 }
 

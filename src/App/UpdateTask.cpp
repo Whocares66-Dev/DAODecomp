@@ -83,9 +83,9 @@ void EclipseGame::CreateScenes()
 {
     ISceneInstance *s = (ISceneInstance *)(CreateScene(true, true));
     mainScene = (Graphics::ISceneInstance *)(s);
-    ((Stub *)s)->NoOp_4(L"MainScene");
+    ((Stub *)s)->NoOp_4(reinterpret_cast<int>(L"MainScene"));
     void *g = ((Stub *)mainScene)->GetDword_0xC0();
     guiScene = ((GuiObject *)g)->GetScene();
-    ((Stub *)guiScene)->NoOp_4(L"GUIScene");
+    ((Stub *)guiScene)->NoOp_4(reinterpret_cast<int>(L"GUIScene"));
     g_graphics->SetCurrentScene(mainScene);
 }

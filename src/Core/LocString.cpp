@@ -141,13 +141,13 @@ int LocString::HasText()
 
 // From src/Core/0x004D1F00_LocString_operator.cpp
 // FUNCTION: 0x004D1F00
-bool LocString::operator==(LocString &other)
+bool LocString::operator==(const LocString &other) const
 {
     if (other.stringId == 0xffffffff || isLiteral || other.isLiteral)
     {
         if (other.tlkFlag == tlkFlag)
         {
-            if (other.GetText()->operator==(*GetText()))
+            if (const_cast<LocString *>(&other)->GetText()->operator==(*const_cast<LocString *>(this)->GetText()))
                 return true;
         }
     }

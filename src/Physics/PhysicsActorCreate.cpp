@@ -37,9 +37,9 @@ namespace Physics
 {
 NxVec3 __cdecl ToNxVec3(const float *v);
 NxMat34 __cdecl ToNxMat34(const float *m);
-void __cdecl SetActorObjectId(NxActor *actor, unsigned int id);
-void __cdecl SetActorOwner(NxActor *actor, PhysicsActor *owner);
-void __cdecl SetShapeOwner(NxShape *shape, PhysicsActor *owner);
+void __cdecl SetActorObjectId(NxActor *actor, int id);
+void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetShapeOwner(NxShape *shape, void *owner);
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 } // namespace Physics

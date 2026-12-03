@@ -226,7 +226,11 @@ struct TreeName
     __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
     TreeName(Gff4::StructReader &reader, unsigned int fieldId, const ECBase::ECString &fallback)
     {
-        reader.ReadWStringById(storage, fieldId, const_cast<ECBase::ECString *>(&fallback));
+        typedef void *(Gff4::StructReader::*ReadWStringInto)(void *, unsigned int, const ECBase::ECString &);
+        ReadWStringInto fn = reinterpret_cast<ReadWStringInto>(
+            static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                &Gff4::StructReader::ReadWStringById));
+        (reader.*fn)(storage, fieldId, fallback);
     }
     ~TreeName()
     {

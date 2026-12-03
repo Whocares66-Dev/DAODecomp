@@ -70,7 +70,7 @@ int NameRegistry::RemoveEntry(int kind, int index)
     }
     else if (kind == 2)
     {
-        hash = HashName((const unsigned short *)slots[index].name.c_str());
+        hash = HashName((unsigned short *)slots[index].name.c_str());
     }
     else if (kind == 3)
     {

@@ -4,6 +4,7 @@
 #endif
 #include <NxPhysics.h>
 #include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include "Physics/PhysicsActor.h"
 
 namespace Physics
@@ -12,7 +13,7 @@ PhysicsActor *__cdecl GetActorOwner(NxActor *actor);   // 0x0081C4C0
 int __cdecl GetActorSoundMaterial(NxActor *actor);     // 0x0081C4F0
 int __cdecl GetActorRoomId(NxActor *actor);            // 0x0081C560
 unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
-Vector3f ToNxVec3(const NxVec3 &v);                    // 0x00837A40
+NxVec3 __cdecl ToNxVec3(const float *v);               // 0x00837A40
 } // namespace Physics
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
@@ -48,8 +49,8 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
             rec->writtenFields |= 8;
             rec->ownerSimulatable = v;
         }
-        SetHitPoint(result, ToNxVec3(hit.worldImpact));
-        SetHitNormal(result, ToNxVec3(hit.worldNormal));
+        SetHitPoint(result, reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(hit.worldImpact));
+        SetHitNormal(result, reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(hit.worldNormal));
         Math::CollisionOutputParameter *rec;
         unsigned cv = hit.shape->getGroupsMask().bits0;
         rec = result;

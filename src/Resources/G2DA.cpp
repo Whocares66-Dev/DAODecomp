@@ -298,7 +298,8 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
 {
     unsigned int listOffset;
     unsigned int fieldOffset;
-    Gff4::StructReader root = imageData->GetRootStructReader();
+    Gff4::StructReader root;
+    imageData->GetRootStructReader(&root);
     const Gff4::Field *field = root.GetTemplateView().FindFieldById(0x2713);
     Gff4::ListReader list;
     const char *data = root.dataPtr;

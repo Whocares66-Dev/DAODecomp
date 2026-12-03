@@ -38,7 +38,7 @@ template void AddInsManager::VectorClear<AddInXmlEntry>(bool);
 
 // From src/Resources/0x00A2AEE0_Gff4_FlatFile_GetOffsetFirstRefAt.cpp
 // FUNCTION: 0x00A2AEE0
-void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
+Gff4::FlatListRef *Gff4::FlatFile::GetOffsetFirstRefAt(Gff4::FlatListRef *__restrict out, unsigned int offset)
 {
     unsigned int k = *(volatile unsigned int *)&offset;
     offset = k;

@@ -863,7 +863,8 @@ void EclipseGame::PauseWhileChunksPending()
 void EclipseGame::ProcessCommandIni()
 {
     ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(
-        (void *)&static_cast<const ECBase::ECString &>(L".\\command.ini"), DAT_00AF0444, DAT_00AF0458, 2);
+        const_cast<ECBase::ECString &>(static_cast<const ECBase::ECString &>(L".\\command.ini")), DAT_00AF0444,
+        DAT_00AF0458, 2);
     ECBase::ECString text;
     ECBase::ECString key;
     ECBase::ECString value;
@@ -1065,7 +1066,8 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
       voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0), unk25A(0),
       shutdownStarted(0), frameCount(0), f270(0)
 {
-    EngineServices::CreateServices(this);
+    reinterpret_cast<bool(__fastcall *)(EclipseGame *)>(
+        static_cast<bool(__cdecl *)()>(&EngineServices::CreateServices))(this);
     reinterpret_cast<Stub *>(this)->NoOp();
     tickCount = GetTickCount();
     Eclipse::CreateGraphics();

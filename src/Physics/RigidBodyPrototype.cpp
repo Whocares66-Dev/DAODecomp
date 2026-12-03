@@ -90,7 +90,7 @@ Physics::ShapePrototype *Physics::SphereShapePrototype::Clone()
 {
     Physics::SphereShapePrototype *dest = new Physics::SphereShapePrototype(0.0f);
     CopyCommonFieldsTo(dest);
-    dest->unkE0 = this->unkE0;
+    dest->radius = this->radius;
     return dest;
 }
 

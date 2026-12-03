@@ -3,8 +3,8 @@
 
 namespace Physics
 {
-class PhysicsObject;
-void *__cdecl GetActorOwner(PhysicsObject *obj);
+class PhysicsActor;
+PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 } // namespace Physics
 
 namespace Physics
@@ -36,7 +36,7 @@ class JointOwner
     virtual void unk54();
     virtual void unk58();
     virtual void unk5C();
-    virtual class JointBody *unk60();
+    virtual class JointBody *GetBody();
 };
 } // namespace Physics
 
@@ -55,7 +55,7 @@ class JointBody
     virtual void unk1C();
     virtual void unk20();
     virtual void unk24();
-    virtual void unk28(void *owner);
+    virtual void SetOwner(void *owner);
 };
 } // namespace Physics
 
@@ -77,9 +77,9 @@ void Joint::GetActors(void **out1, void **out2)
         NxActor *b;
         nxJoint->getActors(&a, &b);
         if (a)
-            *out1 = GetActorOwner((PhysicsObject *)a);
+            *out1 = GetActorOwner(a);
         if (b)
-            *out2 = GetActorOwner((PhysicsObject *)b);
+            *out2 = GetActorOwner(b);
     }
 }
 } // namespace Physics
@@ -96,8 +96,8 @@ Physics::Joint::Joint(void *owner)
 // FUNCTION: 0x0083A6D0
 Physics::Joint::~Joint()
 {
-    Physics::JointBody *body = field4->unk60();
-    body->unk28(field4);
+    Physics::JointBody *body = field4->GetBody();
+    body->SetOwner(field4);
 }
 
 // From src/Physics/0x0083A740_Physics_Joint_scalardeletingdestructor.cpp

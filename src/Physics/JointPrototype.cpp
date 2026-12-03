@@ -18,7 +18,7 @@ namespace Physics
 {
 
 NxVec3 ToNxVec3(const float *value);
-NxQuat ToNxQuat(const float *value);
+void *__cdecl ToNxQuat(void *out, void *in);
 NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
 NxJointDriveDesc ToNxJointDriveDesc(const void *value);
 int ToNxD6JointMotion(int *motion);
@@ -259,7 +259,7 @@ void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.twistDrive = ToNxJointDriveDesc(&twistDrive);
     desc.slerpDrive = ToNxJointDriveDesc(&slerpDrive);
     desc.drivePosition = ToNxVec3(&drivePosition.x);
-    desc.driveOrientation = ToNxQuat(&driveOrientation.x);
+    desc.driveOrientation = reinterpret_cast<NxQuat(__cdecl *)(const float *)>(&ToNxQuat)(&driveOrientation.x);
     desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
     desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));

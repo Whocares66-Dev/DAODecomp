@@ -6,7 +6,7 @@
 
 namespace Physics
 {
-NxVec3 ToNxVec3(const JointVec3 &v);
+NxVec3 __cdecl ToNxVec3(const float *v);
 }
 
 // The executable folds this override into JointPrototype::GetMemoryFootprint.
@@ -41,12 +41,12 @@ void *Physics::PrismaticJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = physicsScene->nxScene;
     desc.actor[1] = actorB;
     desc.actor[0] = actorA;
-    desc.localNormal[0] = Physics::ToNxVec3(localAxisA);
-    desc.localNormal[1] = Physics::ToNxVec3(localAxisB);
-    desc.localAxis[0] = Physics::ToNxVec3(localNormalA);
-    desc.localAxis[1] = Physics::ToNxVec3(localNormalB);
-    desc.localAnchor[0] = Physics::ToNxVec3(localAnchorA);
-    desc.localAnchor[1] = Physics::ToNxVec3(localAnchorB);
+    desc.localNormal[0] = Physics::ToNxVec3(&localAxisA.x);
+    desc.localNormal[1] = Physics::ToNxVec3(&localAxisB.x);
+    desc.localAxis[0] = Physics::ToNxVec3(&localNormalA.x);
+    desc.localAxis[1] = Physics::ToNxVec3(&localNormalB.x);
+    desc.localAnchor[0] = Physics::ToNxVec3(&localAnchorA.x);
+    desc.localAnchor[1] = Physics::ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
     desc.maxTorque = maxTorque;
     desc.jointFlags |= (collisionEnabled == 1);

@@ -105,9 +105,10 @@ static __forceinline void AppendSpace(ECBase::ECString &t, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x005B4F70
-void XML_Document_Node::AppendText(const wchar_t *src, unsigned int len)
+void XML_Document_Node::AppendText(void *src, int len)
 {
-    ECBase::ECString b = ECBase::ECString(src, len).Trim(L" \t\n");
+    ECBase::ECString b =
+        ECBase::ECString(static_cast<const wchar_t *>(src), static_cast<unsigned int>(len)).Trim(L" \t\n");
     if (b.length() > 0)
     {
         if (text.length() != 0)
@@ -195,13 +196,13 @@ void XML_Document_Node::ReadAttributes(void *attributeList)
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(wchar_t *name, void *attributeList)
+void *XML_Document_Node::StartChildElement(const wchar_t *name, void *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     {
         child->XML_Document_Node_data = name;
     }
-    name = (wchar_t *)child;
+    name = (const wchar_t *)child;
     if (child != 0)
     {
         children.push_back((XML_Document_Node *&)name);

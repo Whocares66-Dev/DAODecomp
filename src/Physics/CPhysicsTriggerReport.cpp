@@ -40,15 +40,13 @@ struct PhysicsCtrlUser
 
 #include "CClientExoApp.h"
 
-namespace Physics
-{
-unsigned int __cdecl GetActorObjectId(void *p);
-}
+class NxActor;
 
 namespace Physics
 {
-void *__cdecl GetControllerUser(void *actor);
-}
+unsigned int __cdecl GetActorObjectId(NxActor *actor);
+void *__cdecl GetControllerUser(NxActor *actor);
+} // namespace Physics
 
 // From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0
@@ -64,11 +62,11 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
             a->vf04();
             b->vf04();
             CClientExoApp *app = g_clientExoApp;
-            unsigned int oid = Physics::GetActorObjectId(b->f10);
+            unsigned int oid = Physics::GetActorObjectId((NxActor *)b->f10);
             CCPlaceable *pl = (CCPlaceable *)app->GetPlaceableById(oid);
             if (pl != 0)
             {
-                void *pv = Physics::GetControllerUser(a->f10);
+                void *pv = Physics::GetControllerUser((NxActor *)a->f10);
                 if (pv != 0)
                 {
                     pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get(),
@@ -81,11 +79,11 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
         {
             a->vf04();
             b->vf04();
-            void *pv = Physics::GetControllerUser(a->f10);
+            void *pv = Physics::GetControllerUser((NxActor *)a->f10);
             if (pv != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCPlaceable *pl = (CCPlaceable *)app->GetPlaceableById(Physics::GetActorObjectId(b->f10));
+                CCPlaceable *pl = (CCPlaceable *)app->GetPlaceableById(Physics::GetActorObjectId((NxActor *)b->f10));
                 if (pl != 0 && pl->baseType == 1 && pl->doorMoving == 0)
                 {
                     ((PhysicsCtrlUser *)pv)->vf7C((char *)pv + 0x120, 1);
@@ -106,12 +104,12 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
         a->vf04();
         b->vf04();
         CClientExoApp *app = g_clientExoApp;
-        CCPlaceable *pl = (CCPlaceable *)app->GetPlaceableById(Physics::GetActorObjectId(a->f10));
+        CCPlaceable *pl = (CCPlaceable *)app->GetPlaceableById(Physics::GetActorObjectId((NxActor *)a->f10));
         if (pl == 0)
             return;
         if (b->f10 == 0)
             return;
-        void *pv = Physics::GetControllerUser(b->f10);
+        void *pv = Physics::GetControllerUser((NxActor *)b->f10);
         if (pv == 0)
             return;
         unsigned int id = ((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get();

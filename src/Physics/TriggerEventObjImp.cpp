@@ -1,8 +1,10 @@
 #include "Physics/TriggerEventObjImp.h"
 
+class NxVec3;
+
 namespace Physics
 {
-float *ToNxVec3(float *dst, const float *src);
+NxVec3 __cdecl ToNxVec3(const float *src);
 }
 
 // From src/Physics/0x00838CF0_Physics_TriggerEventObjImp_ReadShape.cpp
@@ -19,7 +21,8 @@ void Physics::TriggerEventObjImp::ReadShape()
     if (shape->GetActor()->IsDynamic())
     {
         float *r = shape->GetActor()->GetLinearVelocity(&out1);
-        _mm_store_ps((float *)&linearVelocity, *(__m128 *)ToNxVec3((float *)&v1, r));
+        _mm_store_ps((float *)&linearVelocity, *(__m128 *)reinterpret_cast<float *(__cdecl *)(float *, const float *)>(
+                                                   &ToNxVec3)((float *)&v1, r));
     }
     else
     {
@@ -29,7 +32,8 @@ void Physics::TriggerEventObjImp::ReadShape()
     }
     groupsMaskBits0 = *shape->GetGroupsMask(&v1);
     float *r2 = shape->GetActor()->GetGlobalPosition(&out1);
-    _mm_store_ps((float *)&globalPosition, *(__m128 *)ToNxVec3((float *)&v1, r2));
+    _mm_store_ps((float *)&globalPosition,
+                 *(__m128 *)reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)((float *)&v1, r2));
 }
 
 // From src/Physics/0x00838E80_Physics_TriggerEventObjImp_GetActorUserData.cpp

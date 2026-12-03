@@ -221,7 +221,7 @@ void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset
 {
     this->file = file;
     this->index = index;
-    this->field8 = offset;
+    this->field8ptr = reinterpret_cast<unsigned char *>(offset);
     return this;
 }
 
@@ -285,7 +285,7 @@ void Gff4::FlatRef::SetOffsetField(void *field, unsigned int value)
 
 // From src/Resources/0x00A2AA80_Gff4_FlatRef_SetGenericRef.cpp
 // FUNCTION: 0x00A2AA80
-void Gff4::FlatRef::SetGenericRef(void *field, unsigned int a, unsigned int b)
+void Gff4::FlatRef::SetGenericRef(void *field, TypeWord a, unsigned int b)
 {
     if (field != 0)
     {
@@ -296,7 +296,7 @@ void Gff4::FlatRef::SetGenericRef(void *field, unsigned int a, unsigned int b)
             if ((flags & 0xffff) == 0xffff)
             {
                 unsigned int *p = (unsigned int *)GetFieldPtr(field);
-                p[0] = a;
+                p[0] = a.value;
                 p[1] = b;
             }
         }

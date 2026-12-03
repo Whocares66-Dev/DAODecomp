@@ -527,20 +527,22 @@ float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 namespace Gff4
 {
 // FUNCTION: 0x00589CB0
-Math::PointUA4f CopyFloatVector4At(void *data, int offset)
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 {
     const char *base = static_cast<const char *>(data);
-    return Math::PointUA4f(
-        *reinterpret_cast<const float *>(base + offset), *reinterpret_cast<const float *>(base + offset + 4),
-        *reinterpret_cast<const float *>(base + offset + 8), *reinterpret_cast<const float *>(base + offset + 12));
+    float *__restrict dst = static_cast<float *>(out);
+    float x = *reinterpret_cast<const float *>(base + offset);
+    dst[0] = x;
+    dst[1] = *reinterpret_cast<const float *>(base + offset + 4);
+    dst[2] = *reinterpret_cast<const float *>(base + offset + 8);
+    dst[3] = *reinterpret_cast<const float *>(base + offset + 12);
+    return dst;
 }
 } // namespace Gff4
 
 // From src/Resources/0x00589CE0_Gff4_ReadFloatVector4At.cpp
 namespace Gff4
 {
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
-
 // FUNCTION: 0x00589CE0
 void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 {

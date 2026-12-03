@@ -1,5 +1,6 @@
 #include "Gff4/Block.h"
 #include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
 #include "Gff4/File.h"
 #include "LocString.h"
 #include "Quaternion.h"
@@ -22,18 +23,13 @@ enum FieldTypeCode
 namespace Data
 {
 float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
-
-namespace StructAccessor
-{
-void *ReadFieldNameSet(void *out, void *block, unsigned int offset);
-}
 } // namespace Data
 
 namespace Gff4
 {
 void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
-void __cdecl CopyVector3(void *out, void *block, unsigned int offset);
+void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
@@ -646,15 +642,14 @@ bool Gff4::Block::FUN_004DC930(unsigned int pos, int delta)
                 kept->Insert(key, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
                 continue;
             }
-        dropEntry:
+        dropEntry: {
+            Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
+            if (child)
             {
-                Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
-                if (child)
-                {
-                    child->Clear();
-                    delete child;
-                }
+                child->Clear();
+                delete child;
             }
+        }
         }
         delete static_cast<BlockChildMap *>(children);
         children = kept;

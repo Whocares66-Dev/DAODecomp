@@ -252,17 +252,19 @@ float Vector3::SignedAngleBetween(void *a, void *b)
     return r * 57.29582595825195;
 }
 
+class WideStringStream;
+
 // FUNCTION: 0x004D4D40
-void *__cdecl operator<<(void *stream, Vector3 &vec)
+WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &vec)
 {
-    void *p = stream ? (char *)stream + 8 : 0;
+    void *p = &stream ? (char *)&stream + 8 : 0;
     std::operator<<(*(std::wostream *)p, L"[");
-    float *v = &vec.x;
-    void *esi = (char *)stream + 8;
+    const float *v = &vec.x;
+    void *esi = (char *)&stream + 8;
     std::operator<<(((std::wostream *)esi)->operator<<(v[0]), L" ");
     std::operator<<(((std::wostream *)esi)->operator<<(v[1]), L" ");
     ((std::wostream *)esi)->operator<<(v[2]);
-    std::operator<<(*(std::wostream *)(stream ? esi : 0), L"]");
+    std::operator<<(*(std::wostream *)(&stream ? esi : 0), L"]");
     return stream;
 }
 

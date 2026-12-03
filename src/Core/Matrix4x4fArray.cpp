@@ -1,9 +1,5 @@
 #include "Math/Matrix4x4fArray.h"
-
-namespace Stub
-{
-void NoOp(void *self);
-}
+#include "Stub.h"
 
 void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
@@ -30,7 +26,8 @@ void Math::Matrix4x4fArray::Clear()
     if (this->data != 0)
     {
         unsigned int *base = (unsigned int *)((char *)this->data - 4);
-        __ehvec_dtor(this->data, 0x40, base[0], (void(__thiscall *)(void *))Stub::NoOp);
+        void (Stub::*noop)() = &Stub::NoOp;
+        __ehvec_dtor(this->data, 0x40, base[0], *reinterpret_cast<void(__thiscall **)(void *)>(&noop));
         ::operator delete((void *)base);
     }
     this->data = 0;
@@ -56,7 +53,8 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
         if (this->data != 0)
         {
             unsigned int *base = (unsigned int *)((char *)this->data - 4);
-            __ehvec_dtor(this->data, 0x40, base[0], (void(__thiscall *)(void *))Stub::NoOp);
+            void (Stub::*noop)() = &Stub::NoOp;
+            __ehvec_dtor(this->data, 0x40, base[0], *reinterpret_cast<void(__thiscall **)(void *)>(&noop));
             ::operator delete((void *)base);
         }
         this->count = count;

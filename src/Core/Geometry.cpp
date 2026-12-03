@@ -306,7 +306,7 @@ bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr con
     if (angle >= zero && angle <= 180.0f &&
         (char)WithinRadius2D((const Math::Vector4f *)point, radius, (const Math::Vector4f *)origin, reach))
     {
-        float heading = Vector3::ToAngle(*facing);
+        float heading = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(facing));
         float halfAngle = (float)(angle * 0.5);
         Math::Vector4f leftEnd;
         float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);

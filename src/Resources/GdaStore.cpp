@@ -91,7 +91,6 @@ C2DASource *GdaStore::FindTable(unsigned int tableId)
     return tableSlots[row];
 }
 
-
 // FUNCTION: 0x004DF700
 template <> bool TableMap::Contains(const unsigned int &key)
 {
@@ -216,7 +215,12 @@ void GdaStore::Load()
     Sleep(100);
     DeleteIndexedTables();
     ECResMan::NameList names((ECBase::ECString()));
-    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, g_emptyString);
+    typedef bool (ECResMan::ResMan::*ListNamesRef)(void *, const ECBase::ECString &, const ECBase::ECString &, void *,
+                                                   const ECBase::ECString &);
+    ListNamesRef listNames = reinterpret_cast<ListNamesRef>(
+        static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *, ECBase::ECString *)>(
+            &ECResMan::ResMan::ListNames));
+    (ECResMan::Manager()->*listNames)(&names, L"", L"GDA", 0, g_emptyString);
     if (names.size() != 0)
     {
         M2DA *table = new M2DA(L"M2DA_");
@@ -255,7 +259,12 @@ int GdaStore::LoadEnvironmentTables()
 {
     Sleep(100);
     ECResMan::NameList names((ECBase::ECString()));
-    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, L"ENV:");
+    typedef bool (ECResMan::ResMan::*ListNamesRef)(void *, const ECBase::ECString &, const ECBase::ECString &, void *,
+                                                   const ECBase::ECString &);
+    ListNamesRef listNames = reinterpret_cast<ListNamesRef>(
+        static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *, ECBase::ECString *)>(
+            &ECResMan::ResMan::ListNames));
+    (ECResMan::Manager()->*listNames)(&names, L"", L"GDA", 0, L"ENV:");
     names.sort();
     ECResMan::NameList::Cursor position;
     names.GetFirst(&position);

@@ -763,7 +763,13 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
                     cur = *next;
                 }
                 if (pr2.second)
-                    owner->sourceList.Insert(&pr, other, pr2);
+                    (owner->sourceList.*
+                     reinterpret_cast<ECBase::ECList<ResourceSource *>::Cursor *(
+                         ECBase::ECList<ResourceSource *>::*)(void *, ResourceSource *const &,
+                                                              const ECBase::ECList<ResourceSource *>::Cursor &)>(
+                         static_cast<ECBase::ECList<ResourceSource *>::Cursor (ECBase::ECList<ResourceSource *>::*)(
+                             ResourceSource *const &, const ECBase::ECList<ResourceSource *>::Cursor &)>(
+                             &ECBase::ECList<ResourceSource *>::Insert)))(&pr, other, pr2);
                 else
                     owner->sourceList.push_back(other);
                 owner = self;

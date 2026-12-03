@@ -20,7 +20,7 @@ struct FilterData
 
 namespace Physics
 {
-float *__cdecl ToNxVec3(float *dst, const float *src);
+NxVec3 __cdecl ToNxVec3(const float *src);
 }
 
 namespace Physics
@@ -265,7 +265,8 @@ void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3
         scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask *>(&f),
                           *reinterpret_cast<const NxGroupsMask *>(&f));
         scene->PushFilterOps(0, 0, 0);
-        shape->Move(ToNxVec3((float *)&tmp, p), a2, a3, a4, a5, &f.a);
+        shape->Move(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)((float *)&tmp, p), a2, a3,
+                    a4, a5, &f.a);
         collidingDown = (*a4 >> 2) & 1;
         collidingSides = *a4 & 1;
         collidingUp = (*a4 >> 1) & 1;

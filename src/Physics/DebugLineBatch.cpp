@@ -30,7 +30,7 @@ static __forceinline bool SelectSemanticNamed(MaterialObjectRef *m, const ECBase
 
 namespace GraphicsStructures
 {
-unsigned int __cdecl GetVertexStride(void *elements);
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
 
@@ -99,7 +99,7 @@ void Renderer::VertexStreamList::AddStream(unsigned int stream, unsigned int str
     entry.stream = reinterpret_cast<void *>(stream);
     entry.stride = stride;
     entry.offset = 0;
-    entry.unk8 = 0;
+    entry.byteOffset = 0;
     static_cast<ECBase::ECDynArray<VertexStreamEntry> *>(streams)->push_back(entry);
 }
 

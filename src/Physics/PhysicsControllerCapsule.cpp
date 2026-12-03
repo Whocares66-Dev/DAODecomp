@@ -14,7 +14,7 @@ namespace Physics
 {
 int __cdecl ToNxControllerAction(int *action);
 
-void *__cdecl FromNxControllerShapeHit(void *out, void *hit);
+void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 
 } // namespace Physics
 
@@ -28,7 +28,7 @@ class NxControllerHitTarget
 
 namespace Physics
 {
-unsigned long long __cdecl FromNxControllersHit(void *hit);
+unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 }
 
@@ -77,7 +77,7 @@ NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxContr
     {
         return NX_ACTION_NONE;
     }
-    FromNxControllerShapeHit(out, (void *)&hit);
+    FromNxControllerShapeHit(out, &hit);
     action = unk4->onShapeHit(out);
     return (NxControllerAction)ToNxControllerAction(&action);
 }
@@ -91,7 +91,7 @@ NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const Nx
     {
         return NX_ACTION_NONE;
     }
-    unsigned long long hit = FromNxControllersHit((void *)&param_1);
+    unsigned long long hit = FromNxControllersHit(&param_1);
     int action = ((NxControllerHitTarget *)unk4)->vf08(&hit);
     return (NxControllerAction)ToNxControllerAction(&action);
 }

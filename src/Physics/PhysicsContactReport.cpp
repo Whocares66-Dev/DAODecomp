@@ -7,8 +7,9 @@
 
 namespace Physics
 {
-void *__cdecl GetActorOwner(NxActor *actor);           // 0x0081C4C0
-float *__cdecl ToNxVec3(float *dst, const float *src); // 0x00837A40
+class PhysicsActor;
+PhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
+NxVec3 __cdecl ToNxVec3(const float *src);           // 0x00837A40
 } // namespace Physics
 
 // From
@@ -43,7 +44,8 @@ void Physics::PhysicsContactReport::onContactNotify(NxContactPair &pair, NxU32 e
         {
             Contact rec;
             float normal[3];
-            const float *n = ToNxVec3(normal, &it.getPatchNormal().x);
+            const float *n =
+                reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)(normal, &it.getPatchNormal().x);
             rec.normal.x = n[0];
             rec.normal.y = n[1];
             rec.normal.z = n[2];
@@ -52,7 +54,8 @@ void Physics::PhysicsContactReport::onContactNotify(NxContactPair &pair, NxU32 e
                 rec.ownerA = GetActorOwner(pair.actors[0]);
                 rec.ownerB = GetActorOwner(pair.actors[1]);
                 float point[3];
-                const float *p = ToNxVec3(point, &it.getPoint().x);
+                const float *p =
+                    reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)(point, &it.getPoint().x);
                 rec.point.x = p[0];
                 rec.point.y = p[1];
                 rec.point.z = p[2];

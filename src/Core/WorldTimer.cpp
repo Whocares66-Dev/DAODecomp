@@ -409,7 +409,7 @@ int EC::WorldTimer::Load(void *reader)
     int day = r->GetRawDword(0x413d, &a);
     unsigned int b = 0;
     int ms = r->GetRawDword(0x413e, &b);
-    SetWorldTime(day, ms, 0);
+    SetWorldTime(day, ms, false);
     Advance();
     Advance();
     return 1;

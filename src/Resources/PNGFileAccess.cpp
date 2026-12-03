@@ -160,8 +160,8 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
 }
 
 // FUNCTION: 0x00A39A00
-ECFileAccess::PNGFileAccess::PNGFileAccess(void *a1, void *a2, void *a3, void *a4)
-    : FileAccess(a1, (unsigned int)a2, (unsigned int)a3, (int)a4)
+ECFileAccess::PNGFileAccess::PNGFileAccess(const ECBase::ECString &a1, unsigned int a2, unsigned int a3, int a4)
+    : FileAccess(const_cast<ECBase::ECString &>(a1), a2, a3, a4)
 {
     BuildCrcTable();
     ReadDescriptionChunk();

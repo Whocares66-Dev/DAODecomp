@@ -249,7 +249,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                         {
                             result = true;
                         }
-                        reinterpret_cast<Stub *>(manager)->NoOp_4(&item.name);
+                        reinterpret_cast<Stub *>(manager)->NoOp_4(reinterpret_cast<int>(&item.name));
                     }
                 }
                 item = *files.GetNext(&pos);
@@ -292,7 +292,7 @@ void DirectorySource::Rescan()
         do
         {
             ECBase::ECString *name = NextKey(map, pos);
-            reinterpret_cast<Stub *>(Manager())->NoOp_4(name);
+            reinterpret_cast<Stub *>(Manager())->NoOp_4(reinterpret_cast<int>(name));
             Remove(name);
         } while (pos.second);
     }
@@ -463,7 +463,7 @@ bool DirectorySource::Add(void *name, unsigned int size)
 } // namespace ECResMan
 
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
-bool ECResMan::DirectorySource::Decrypt(void *,unsigned int)
+bool ECResMan::DirectorySource::Decrypt(void *, unsigned int)
 {
     return 1;
 }

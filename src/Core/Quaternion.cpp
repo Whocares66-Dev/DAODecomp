@@ -457,20 +457,22 @@ void Quaternion::GetXAxis(float *out)
 
 // From src/Core/0x004CBD30_Quaternion_GetYAxis.cpp
 // FUNCTION: 0x004CBD30
-void Quaternion::GetYAxis(float *out)
+Vector3 *Quaternion::GetYAxis(Vector3 *out)
 {
-    out[0] = (x * y - w * z) * 2.0;
-    out[1] = 1.0 - (x * x + z * z) * 2.0;
-    out[2] = (z * y + x * w) * 2.0;
+    out->x = (x * y - w * z) * 2.0;
+    out->y = 1.0 - (x * x + z * z) * 2.0;
+    out->z = (z * y + x * w) * 2.0;
+    return out;
 }
 
 // From src/Core/0x004CBD80_Quaternion_GetZAxis.cpp
 // FUNCTION: 0x004CBD80
-void Quaternion::GetZAxis(float *out)
+Vector3 *Quaternion::GetZAxis(Vector3 *out)
 {
-    out[0] = (w * y + z * x) * 2.0;
-    out[1] = (z * y - x * w) * 2.0;
-    out[2] = 1.0 - (x * x + y * y) * 2.0;
+    out->x = (w * y + z * x) * 2.0;
+    out->y = (z * y - x * w) * 2.0;
+    out->z = 1.0 - (x * x + y * y) * 2.0;
+    return out;
 }
 
 // From src/Core/0x004CBDD0_Quaternion_FromDirectionZUp.cpp

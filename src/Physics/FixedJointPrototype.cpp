@@ -12,7 +12,7 @@ void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
 
 namespace Physics
 {
-NxVec3 ToNxVec3(const __m128 &v);
+NxVec3 __cdecl ToNxVec3(const float *v);
 
 // From
 // src/Physics/0x005AF270_Physics_FixedJointPrototype_FixedJointPrototype.cpp
@@ -37,12 +37,12 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     void *raw1 = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
     NxScene *scene = physicsScene->nxScene;
-    desc.localNormal[0] = ToNxVec3(localAxisA);
-    desc.localNormal[1] = ToNxVec3(localAxisB);
-    desc.localAxis[0] = ToNxVec3(localNormalA);
-    desc.localAxis[1] = ToNxVec3(localNormalB);
-    desc.localAnchor[0] = ToNxVec3(localAnchorA);
-    desc.localAnchor[1] = ToNxVec3(localAnchorB);
+    desc.localNormal[0] = ToNxVec3((const float *)&localAxisA);
+    desc.localNormal[1] = ToNxVec3((const float *)&localAxisB);
+    desc.localAxis[0] = ToNxVec3((const float *)&localNormalA);
+    desc.localAxis[1] = ToNxVec3((const float *)&localNormalB);
+    desc.localAnchor[0] = ToNxVec3((const float *)&localAnchorA);
+    desc.localAnchor[1] = ToNxVec3((const float *)&localAnchorB);
     desc.maxForce = maxForce;
     desc.maxTorque = maxTorque;
     desc.actor[0] = a0;

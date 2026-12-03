@@ -149,7 +149,7 @@ struct Vec3
 
 namespace Physics
 {
-NxVec3 ToNxVec3(const Vec3 &);
+NxVec3 __cdecl ToNxVec3(const float *v);
 }
 
 namespace Math
@@ -163,11 +163,6 @@ struct __declspec(align(16)) Matrix4x4
 namespace Physics
 {
 NxMat34 __cdecl ToNxMat34(const float *src);
-}
-
-namespace Physics
-{
-NxVec3 ToNxVec3(const Vec3 &v);
 }
 
 namespace Physics
@@ -187,7 +182,7 @@ struct ClothDescription
     int unk5C;
     float wakeUpCounter, sleepLinearVelocity;
     int unk68;
-    unsigned unk6C;
+    unsigned collisionMask;
     unsigned flags;
 };
 } // namespace Physics
@@ -396,7 +391,7 @@ void Physics::PhysicsCloth::GetBoundingSphere(Math::Sphere *outSphere)
     b.getExtents(half);
     b.getCenter(center);
     float r = half.magnitude();
-    outSphere->Set((const __m128 *)&ToNxVec3(*(Vec3 *)&center), &r);
+    outSphere->Set((const __m128 *)&ToNxVec3(&center.x), &r);
 }
 
 // From src/Physics/0x008308B0_Physics_PhysicsCloth_CreateNxCloth.cpp
@@ -421,11 +416,12 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.attachmentResponseCoefficient = description->attachmentResponseCoefficient;
     desc.attachmentTearFactor = description->attachmentTearFactor;
     desc.solverIterations = description->solverIterations;
-    desc.externalAcceleration = ToNxVec3(Vec3(&description->accelerationX));
+    desc.externalAcceleration =
+        reinterpret_cast<NxVec3(__cdecl *)(const Vec3 &)>(&ToNxVec3)(Vec3(&description->accelerationX));
     desc.wakeUpCounter = description->wakeUpCounter;
     desc.sleepLinearVelocity = description->sleepLinearVelocity;
     desc.groupsMask = *reinterpret_cast<NxGroupsMask *>(
-        Math::Vector4f::Copy(&Math::Vector4f(), (const Math::Vector4f *)&GroupMaskVector(description->unk6C)));
+        Math::Vector4f::Copy(&Math::Vector4f(), (const Math::Vector4f *)&GroupMaskVector(description->collisionMask)));
     desc.flags = (description->flags & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);
     desc.collisionGroup = (NxCollisionGroup)collisionGroup;

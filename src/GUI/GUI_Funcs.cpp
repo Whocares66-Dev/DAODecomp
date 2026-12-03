@@ -11,12 +11,15 @@
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
 // tools/daocheck.py <this file>
 
-namespace GMemory
+class GAllocator;
+class GDebugAllocator;
+class GMemory
 {
-void __stdcall SetAllocator(void *allocator);
-void __stdcall SetDebugAllocator(void *allocator);
-void __stdcall SetSystemAllocator(void *allocator);
-} // namespace GMemory
+  public:
+    static void __stdcall SetAllocator(GAllocator *allocator);
+    static void __stdcall SetDebugAllocator(GDebugAllocator *allocator);
+    static void __stdcall SetSystemAllocator(GAllocator *allocator);
+};
 
 namespace GUI
 {
@@ -28,9 +31,9 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x005108E0
 void __cdecl InstallScaleformAllocators()
 {
-    GMemory::SetAllocator(&g_scaleformAllocator);
-    GMemory::SetSystemAllocator(&g_scaleformAllocator);
-    GMemory::SetDebugAllocator(&g_scaleformDebugAllocator);
+    GMemory::SetAllocator(reinterpret_cast<GAllocator *>(&g_scaleformAllocator));
+    GMemory::SetSystemAllocator(reinterpret_cast<GAllocator *>(&g_scaleformAllocator));
+    GMemory::SetDebugAllocator(reinterpret_cast<GDebugAllocator *>(&g_scaleformDebugAllocator));
 }
 } // namespace GUI
 

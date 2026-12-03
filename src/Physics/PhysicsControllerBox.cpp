@@ -15,7 +15,7 @@ struct FilterData
     unsigned int a, b, c, d;
 };
 
-float *__cdecl ToNxVec3(float *dst, const float *src);
+NxVec3 __cdecl ToNxVec3(const float *src);
 double *ToNxExtendedVec3(double *out, const float *in);
 float *ToNxVec3FromDoubles(float *dst, const double *src);
 
@@ -90,7 +90,7 @@ float *Physics::PhysicsControllerBox::GetExtents(float *dst)
     src[2] = e[2];
     Physics::PhysicsManager::Get()->Unlock();
     d->mutex.Unlock();
-    Physics::ToNxVec3(dst, src);
+    reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&Physics::ToNxVec3)(dst, src);
     return dst;
 }
 
@@ -103,7 +103,7 @@ bool PhysicsControllerBox::SetExtents(float *extents)
     float v[3];
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    bool r = controller->vf3C(ToNxVec3(v, extents));
+    bool r = controller->vf3C(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)(v, extents));
     PhysicsScene *h = scene;
     PhysicsManager::Get()->Unlock();
     h->mutex.Unlock();
@@ -275,7 +275,9 @@ void Physics::PhysicsControllerBox::Move(float *p, unsigned int a2, float a3, un
         scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask *>(&f),
                           *reinterpret_cast<const NxGroupsMask *>(&f));
         scene->PushFilterOps(0, 0, 0);
-        ((IPhysicsControllerShape *)shape)->Move(ToNxVec3((float *)&tmp, p), a2, a3, a4, a5, &f.a);
+        ((IPhysicsControllerShape *)shape)
+            ->Move(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)((float *)&tmp, p), a2, a3,
+                   a4, a5, &f.a);
         collidingDown = ((*a4 >> 2) & 1) != 0;
         collidingSides = (*a4 & 1) != 0;
         collidingUp = ((*a4 >> 1) & 1) != 0;

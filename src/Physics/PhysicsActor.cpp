@@ -41,7 +41,7 @@ NxVec3 ToNxVec3(const float *v);
 
 namespace Physics
 {
-NxForceMode ToNxEnum(int *mode);
+int ToNxEnum(int *mode);
 }
 
 // VC8 returns ToNarrow's string through a caller-provided result slot.
@@ -50,11 +50,6 @@ typedef ECBase::PoolCharString *(ECBase::ECString::*NarrowInto)(ECBase::PoolChar
 namespace Physics
 {
 NxMat34 __cdecl ToNxMat34(const float *);
-}
-
-namespace Physics
-{
-NxMat34 *__cdecl ToNxMat34(void *, const float *);
 }
 
 template __declspec(noinline) void std::vector<NxShape *>::push_back(NxShape *const &value);
@@ -94,11 +89,6 @@ void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 namespace Physics
 {
 void __cdecl SetShapeOwner(NxShape *shape, void *owner);
-}
-
-namespace Physics
-{
-NxMat34 *__cdecl ToNxMat34(NxMat34 *out, const float *matrix);
 }
 
 namespace Physics
@@ -182,7 +172,6 @@ template <class V> __forceinline void ScaleInto(Math::Vector4f &r, const V &v, f
 namespace Physics
 {
 GeodesicSphere *GetGeodesicSphere();
-Vector3f ToNxVec3(const NxVec3 &v); // 0x00837A40
 } // namespace Physics
 
 // FUNCTION: 0x0081CE60
@@ -199,8 +188,11 @@ float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
     if (shape->isBox())
     {
         NxBoxShape *p = shape->isBox();
-        Vector3f lo = ToNxVec3(p->getGlobalPosition());
-        Vector3f hi = ToNxVec3(p->getDimensions());
+        Math::Vector4f lo, hi;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &lo, p->getGlobalPosition());
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&hi,
+                                                                                                   p->getDimensions());
         unsigned int s1 = s_randomSeed * 0x343fd + 0x269ec3, s2 = s1 * 0x343fd + 0x269ec3, s3 = s2 * 0x343fd + 0x269ec3;
         s_randomSeed = s3;
         int x = (s3 >> 16) & 0x7fff, y = (s2 >> 16) & 0x7fff, z = (s1 >> 16) & 0x7fff;
@@ -213,13 +205,15 @@ float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
     {
         NxCapsule cap;
         shape->isCapsule()->getWorldCapsule(cap);
-        Vector3f lo = ToNxVec3(cap.p0), hi = ToNxVec3(cap.p1);
+        Math::Vector4f lo, hi;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&lo, cap.p0);
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&hi, cap.p1);
         float a = RandomUnitFloat();
         float b = RandomUnitFloat() * cap.radius;
         float c = 1.0f - a;
         Math::Vector4f v40;
-        ScaleInto(v40, hi, c);
-        Math::Vector4f v50 = Scale(lo, a);
+        ScaleInto(v40, *(const Vector3f *)&hi, c);
+        Math::Vector4f v50 = Scale(*(const Vector3f *)&lo, a);
         const Vector3 *v = (const Vector3 *)GetGeodesicSphere()->GetRandomVertex();
         Math::Vector4f v30 = Scale(*v, b);
         *(__m128 *)out = _mm_add_ps(_mm_add_ps(*(__m128 *)&v50, *(__m128 *)&v40), *(__m128 *)&v30);
@@ -229,7 +223,9 @@ float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
     {
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        Vector3f center = ToNxVec3(sphere.center);
+        Math::Vector4f center;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&center,
+                                                                                                   sphere.center);
         float radius = sphere.radius;
         float a = RandomUnitFloat();
         const Vector3 *v = (const Vector3 *)GetGeodesicSphere()->GetRandomVertex();
@@ -264,7 +260,7 @@ void Physics::PhysicsActor::AddForceAtPos(const float *force, const float *pos, 
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -281,7 +277,7 @@ void Physics::PhysicsActor::AddForceAtLocalPos(const float *force, const float *
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -298,7 +294,7 @@ void Physics::PhysicsActor::AddLocalForceAtPos(const float *force, const float *
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addLocalForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -315,7 +311,7 @@ void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float *force, const fl
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addLocalForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -331,7 +327,7 @@ void Physics::PhysicsActor::AddForce(const float *force, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -347,7 +343,7 @@ void Physics::PhysicsActor::AddLocalForce(const float *force, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addLocalForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -362,7 +358,7 @@ void Physics::PhysicsActor::AddTorque(const float *torque, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -377,7 +373,7 @@ void Physics::PhysicsActor::AddLocalTorque(const float *torque, int mode)
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = ToNxEnum(&mode);
+    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
     nxActors[0]->addLocalTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -515,7 +511,7 @@ void Physics::PhysicsActor::SetGlobalPose(const float *pose)
         if (scene->simulationEnabled)
         {
             NxActor **p = &nxActors[i];
-            NxMat34 *m = ToNxMat34(&buffer, pose);
+            NxMat34 *m = reinterpret_cast<NxMat34 *(__cdecl *)(NxMat34 *, const float *)>(&ToNxMat34)(&buffer, pose);
             PhysicsScene *s = ((PhysicsScene *volatile &)scene);
             _ReadWriteBarrier();
             s->MoveActorGlobalPose(*p, *m);
@@ -524,7 +520,7 @@ void Physics::PhysicsActor::SetGlobalPose(const float *pose)
         else
         {
             NxActor **p = &nxActors[i];
-            NxMat34 *m = ToNxMat34(&buffer, pose);
+            NxMat34 *m = reinterpret_cast<NxMat34 *(__cdecl *)(NxMat34 *, const float *)>(&ToNxMat34)(&buffer, pose);
             PhysicsScene *s = ((PhysicsScene *volatile &)scene);
             _ReadWriteBarrier();
             s->SetActorGlobalPose(*p, *m);
@@ -681,7 +677,8 @@ Physics::PhysicsActor::~PhysicsActor()
 bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
     BoxShapePrototype *box = static_cast<BoxShapePrototype *>(proto);
-    if (!(box->unkE0 <= 0.0f) && !(box->unkE4 <= 0.0f) && !(box->unkE8 <= 0.0f))
+    const Vector3 &dims = *(const Vector3 *)&box->vec0E0;
+    if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
         if (static_cast<int>(proto->name8.size()) > 0)
@@ -704,7 +701,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
             }
         }
         p->shapeFlags |= unk20 ? 7u : 0u;
-        p->dimensions = ToNxVec3(&box->unkE0);
+        p->dimensions = ToNxVec3(&dims.x);
         Math::Matrix4x4f pose;
         p->localPose =
             ToNxMat34((float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
@@ -750,7 +747,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             }
             desc->radius = capsule->radius;
             desc->height = capsule->height;
-            desc->localPose = *ToNxMat34(
+            desc->localPose = *reinterpret_cast<NxMat34 *(__cdecl *)(void *, const float *)>(&ToNxMat34)(
                 raw, (float *)(proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
                                            &ShapePrototype::GetLocalPose))(&pose));
             desc->shapeFlags |= unk20 ? 7 : 0;
@@ -831,9 +828,9 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxTriangleMesh *mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
     Math::Matrix4x4f pose;
-    desc->localPose =
-        *ToNxMat34(raw, (float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
-                                               &ShapePrototype::GetLocalPose))(&pose)));
+    desc->localPose = *reinterpret_cast<NxMat34 *(__cdecl *)(void *, const float *)>(&ToNxMat34)(
+        raw, (float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
+                                    &ShapePrototype::GetLocalPose))(&pose)));
     desc->meshData = mesh;
     triangleMeshes.push_back(mesh);
     out->push_back((NxShapeDesc *const &)desc);
@@ -875,9 +872,9 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
     Math::Matrix4x4f pose;
-    desc->localPose =
-        *ToNxMat34(raw, (float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
-                                               &ShapePrototype::GetLocalPose))(&pose)));
+    desc->localPose = *reinterpret_cast<NxMat34 *(__cdecl *)(void *, const float *)>(&ToNxMat34)(
+        raw, (float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
+                                    &ShapePrototype::GetLocalPose))(&pose)));
     desc->meshData = mesh;
     convexMeshes.push_back(mesh);
     out->push_back((NxShapeDesc *const &)desc);
@@ -1111,11 +1108,17 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        Vector3f center = ToNxVec3(box->getGlobalPosition());
-        Vector3f extent = ToNxVec3(box->getDimensions());
-        Vector3f axisX = ToNxVec3(box->getGlobalOrientation().getColumn(0));
-        Vector3f axisY = ToNxVec3(box->getGlobalOrientation().getColumn(1));
-        Vector3f axisZ = ToNxVec3(box->getGlobalOrientation().getColumn(2));
+        Math::Vector4f center, extent, axisX, axisY, axisZ;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &center, box->getGlobalPosition());
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &extent, box->getDimensions());
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &axisX, box->getGlobalOrientation().getColumn(0));
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &axisY, box->getGlobalOrientation().getColumn(1));
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
+            &axisZ, box->getGlobalOrientation().getColumn(2));
         unsigned int side = Random15();
         float u = (float)(Random15() * 6.103701889514923e-05 - 1.0);
         float v = (float)((float)Random15() * 6.103701889514923e-05 - 1.0);
@@ -1125,37 +1128,37 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
             outPoint->x = center.x - extent.x;
             outPoint->y = extent.y * u + center.y;
             outPoint->z = extent.z * v + center.z;
-            *outNormal = NegatedNormal(axisX);
+            *outNormal = NegatedNormal(*(const Vector3f *)&axisX);
             return;
         case 1:
             outPoint->x = extent.x + center.x;
             outPoint->y = extent.y * u + center.y;
             outPoint->z = extent.z * v + center.z;
-            *outNormal = Normal(axisX);
+            *outNormal = Normal(*(const Vector3f *)&axisX);
             return;
         case 2:
             outPoint->x = extent.x * u + center.x;
             outPoint->y = center.y - extent.y;
             outPoint->z = extent.z * v + center.z;
-            *outNormal = NegatedNormal(axisY);
+            *outNormal = NegatedNormal(*(const Vector3f *)&axisY);
             return;
         case 3:
             outPoint->x = extent.x * u + center.x;
             outPoint->y = extent.y + center.y;
             outPoint->z = extent.z * v + center.z;
-            *outNormal = Normal(axisY);
+            *outNormal = Normal(*(const Vector3f *)&axisY);
             return;
         case 4:
             outPoint->x = extent.x * u + center.x;
             outPoint->y = extent.y * v + center.y;
             outPoint->z = center.z - extent.z;
-            *outNormal = NegatedNormal(axisZ);
+            *outNormal = NegatedNormal(*(const Vector3f *)&axisZ);
             return;
         case 5:
             outPoint->x = extent.x * u + center.x;
             outPoint->y = extent.y * v + center.y;
             outPoint->z = extent.z + center.z;
-            *outNormal = Normal(axisZ);
+            *outNormal = Normal(*(const Vector3f *)&axisZ);
             return;
         }
     }
@@ -1163,13 +1166,15 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     {
         NxCapsule capsule;
         shape->isCapsule()->getWorldCapsule(capsule);
-        Vector3f p0 = ToNxVec3(capsule.p0), p1 = ToNxVec3(capsule.p1);
+        Math::Vector4f p0, p1;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&p0, capsule.p0);
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&p1, capsule.p1);
         float capsuleRadius = capsule.radius;
-        float segmentLength = Length(p1 - p0);
+        float segmentLength = Length(*(const Vector3f *)&p1 - *(const Vector3f *)&p0);
         float t = RandomUnit();
         float radius = RandomUnit() * capsule.radius;
         Vector3f point = *static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()) * radius +
-                         (p0 * t + Scaled(p1, 1.0f - t));
+                         (*(const Vector3f *)&p0 * t + Scaled(*(const Vector3f *)&p1, 1.0f - t));
         Vector3f normal;
         if (segmentLength > 0.0f)
         {
@@ -1188,7 +1193,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
         }
         else
         {
-            normal = Vector3::Normalized(point - p0);
+            normal = Vector3::Normalized(point - *(const Vector3f *)&p0);
         }
         *outPoint = point;
         *outNormal = normal;
@@ -1197,11 +1202,13 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     {
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        Vector3f center = ToNxVec3(sphere.center);
-        Vector3f point =
-            center + Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), sphere.radius);
+        Math::Vector4f center;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(&center,
+                                                                                                   sphere.center);
+        Vector3f point = *(const Vector3f *)&center +
+                         Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), sphere.radius);
         *outPoint = point;
-        *outNormal = Vector3::Normalized(point - center);
+        *outNormal = Vector3::Normalized(point - *(const Vector3f *)&center);
     }
     else
     {

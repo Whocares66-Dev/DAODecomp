@@ -18,7 +18,8 @@ struct Vec3T
 Physics::BoxShapePrototype::BoxShapePrototype()
     : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
 {
-    this->unkE0 = 1.0f;
-    this->unkE4 = 1.0f;
-    this->unkE8 = 1.0f;
+    float *dims = reinterpret_cast<float *>(&this->vec0E0);
+    dims[0] = 1.0f;
+    dims[1] = 1.0f;
+    dims[2] = 1.0f;
 }

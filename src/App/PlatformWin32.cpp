@@ -772,8 +772,12 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.hotkeyCode = 0xb7;
             ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
                                  &input.hotkeyState.value, 0, 0);
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
-                ->SetPendingEvent(event);
+            typedef void (RawInputWin32::*SetPendingEventByVal)(ECInput::Event);
+            SetPendingEventByVal setPending = reinterpret_cast<SetPendingEventByVal>(
+                static_cast<void (RawInputWin32::*)(unsigned int, unsigned int, unsigned int, unsigned int)>(
+                    &RawInputWin32::SetPendingEvent));
+            (static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                 ->*setPending)(event);
         }
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;
@@ -801,8 +805,12 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.releaseCode = 0xb7;
             ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
                                  &input.releaseState.value, 0, 0);
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
-                ->SetPendingEvent(event);
+            typedef void (RawInputWin32::*SetPendingEventByVal)(ECInput::Event);
+            SetPendingEventByVal setPending = reinterpret_cast<SetPendingEventByVal>(
+                static_cast<void (RawInputWin32::*)(unsigned int, unsigned int, unsigned int, unsigned int)>(
+                    &RawInputWin32::SetPendingEvent));
+            (static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                 ->*setPending)(event);
         }
         else
             self->QueueKeyEvent(wp, lp, false);

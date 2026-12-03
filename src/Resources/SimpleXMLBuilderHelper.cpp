@@ -69,7 +69,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
     }
     else
     {
-        ECFileAccess::FileAccess f(name, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess f(*reinterpret_cast<ECBase::ECString *>(name), DAT_00AF0444, DAT_00AF0458, 2);
         if (f.handle != (void *)-1)
         {
             unsigned int sz = f.Size();

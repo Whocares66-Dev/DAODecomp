@@ -283,7 +283,7 @@ ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, unsigned char *fla
 }
 
 // FUNCTION: 0x005CB780
-int __cdecl GdaTables::GetAnimId(const ECBase::ECString *name)
+int __cdecl GdaTables::GetAnimId(const ECBase::ECString &name)
 {
     if (g_animNamesLoaded == 0)
     {
@@ -292,7 +292,7 @@ int __cdecl GdaTables::GetAnimId(const ECBase::ECString *name)
             return 0;
         }
     }
-    int id = *s_animIdByName.FindOrDefault(name->ToLowerAscii());
+    int id = *s_animIdByName.FindOrDefault(name.ToLowerAscii());
     return id;
 }
 
@@ -310,4 +310,3 @@ template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
 }
 
 template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
-

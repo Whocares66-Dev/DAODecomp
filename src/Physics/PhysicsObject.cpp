@@ -519,7 +519,7 @@ void Physics::PhysicsObject::ReleaseCloth(PhysicsCloth *cloth)
 Physics::PhysicsObject::~PhysicsObject()
 {
     while (actors.size())
-        scene->QueueObjectRelease(actors.front());
+        scene->QueueObjectRelease((void *)actors.front());
     for (PhysicsCloth **it = cloths.GetData(); it != cloths.GetEnd(); ++it)
         scene->QueueClothRelease(*it);
     cloths.Clear(false);

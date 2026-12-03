@@ -12,11 +12,6 @@ namespace Physics
 int __cdecl ToNxControllerAction(int *action);
 }
 
-namespace Physics
-{
-void *__cdecl FromNxControllerShapeHit(void *out, void *hit);
-}
-
 class NxControllerHitTarget
 {
   public:
@@ -24,11 +19,6 @@ class NxControllerHitTarget
     virtual void vf04();
     virtual int vf08(void *hit);
 };
-
-namespace Physics
-{
-unsigned long long __cdecl FromNxControllersHit(void *hit);
-}
 
 // From src/Physics/0x00837970_Physics_FromNxControllerShapeHit.cpp
 #include <xmmintrin.h>
@@ -66,22 +56,27 @@ struct MyHitOut
 
 namespace Physics
 {
-MyNxVec3 __cdecl ToNxVec3FromDoubles(const double *src);
-MyNxVec3 __cdecl ToNxVec3(const float *src);
-MyHitOut *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit);
+float *__cdecl ToNxVec3FromDoubles(float *dst, const double *src);
+NxVec3 __cdecl ToNxVec3(const float *src);
+void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 } // namespace Physics
 
 // FUNCTION: 0x00837970
-MyHitOut *__cdecl Physics::FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit)
+void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxControllerShapeHit *hit)
 {
+    MyHitOut *out = static_cast<MyHitOut *>(outRaw);
     unsigned int *__restrict puVar5 = (unsigned int *)hit->controller->getUserData();
     out->worldPos.Zero();
     out->worldNormal.Zero();
     out->dir.Zero();
     out->id = *puVar5;
-    out->worldPos = ToNxVec3FromDoubles((const double *)&hit->worldPos);
-    out->worldNormal = ToNxVec3((const float *)&hit->worldNormal);
-    out->dir = ToNxVec3((const float *)&hit->dir);
+    MyNxVec3 tmp;
+    out->worldPos = *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const double *)>(&ToNxVec3FromDoubles)(
+        &tmp, (const double *)&hit->worldPos);
+    out->worldNormal = *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const float *)>(&ToNxVec3)(
+        &tmp, (const float *)&hit->worldNormal);
+    out->dir =
+        *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const float *)>(&ToNxVec3)(&tmp, (const float *)&hit->dir);
     out->length = hit->length;
     return out;
 }

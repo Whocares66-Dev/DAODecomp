@@ -16,9 +16,9 @@ unsigned int Multithreading::GetCurrentThreadId()
 namespace Multithreading
 {
 // FUNCTION: 0x004E6160
-int Yield()
+void Yield()
 {
-    return ::SwitchToThread();
+    ::SwitchToThread();
 }
 } // namespace Multithreading
 

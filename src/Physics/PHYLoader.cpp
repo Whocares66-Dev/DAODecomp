@@ -82,7 +82,11 @@ class RootName
   public:
     __forceinline explicit RootName(Gff4::StructReader &reader, const ECBase::ECString &fallback = ECBase::ECString())
     {
-        reader.ReadWStringById(storage, 6000, const_cast<ECBase::ECString *>(&fallback));
+        typedef void *(Gff4::StructReader::*ReadWStringInto)(void *, unsigned int, const ECBase::ECString &);
+        ReadWStringInto fn = reinterpret_cast<ReadWStringInto>(
+            static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                &Gff4::StructReader::ReadWStringById));
+        (reader.*fn)(storage, 6000, fallback);
     }
 
     __forceinline ~RootName()
@@ -254,7 +258,11 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         fallback.w = 1.0f;
         reader->ReadFloatVector4(&position, reader->GetTemplateView().FindFieldById(0x17ad), &fallback.x);
     }
-    Quaternion rotation = reader->ReadFloatVector4ById(0x17ac, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f));
+    Quaternion rotation;
+    {
+        Math::Vector4f defRot(0.0f, 0.0f, 0.0f, 1.0f);
+        reader->ReadFloatVector4ById(&rotation, 0x17ac, &defRot);
+    }
     ECBase::ECString materialName = reader->ReadWStringById(0x17ab, ECBase::ECString());
     const float volume = ReadPhyFloatField(reader, 0x1860, 0.0f);
     const unsigned int collisionGroup = ReadPhyDwordField(reader, 0x1865, 0x1f);
