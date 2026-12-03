@@ -55,9 +55,6 @@ template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
 }
 
-inline Math::Sphere::~Sphere()
-{
-}
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {

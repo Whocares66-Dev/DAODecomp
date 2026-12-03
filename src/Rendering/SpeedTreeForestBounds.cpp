@@ -3,10 +3,6 @@
 #include "Math/Vector3.h"
 #include <math.h>
 
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 extern float g_treeLodFactor;
 
 inline __declspec(noinline) Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)

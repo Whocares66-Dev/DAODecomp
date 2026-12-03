@@ -38,9 +38,6 @@ static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
     *(__m128 *)&dest.center = *(const __m128 *)&world->center;
 }
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
 inline Math::Plane::~Plane()
 {
 }

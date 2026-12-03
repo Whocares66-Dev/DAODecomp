@@ -349,13 +349,6 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout *layout)
     }
 }
 
-namespace Math
-{
-inline CollisionObject::~CollisionObject()
-{
-}
-} // namespace Math
-
 // FUNCTION: 0x00A290E0
 IRoomLayout::~IRoomLayout()
 {

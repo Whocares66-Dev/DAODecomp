@@ -44,10 +44,6 @@ Fesl::FeslUnknown_00442710 *FUN_00443550(ServiceHubImpl *hub);           // 0x00
 void FUN_0042EBD0();                                                     // 0x0042EBD0: idles the FESL services
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x0042F070: logs a packet
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960()
 {
     data = 0;

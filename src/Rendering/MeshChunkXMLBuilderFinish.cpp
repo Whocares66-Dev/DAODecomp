@@ -75,13 +75,6 @@ __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
     radius = *static_cast<const float *>(r);
 }
 
-inline Math::Sphere::~Sphere()
-{
-}
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIterator &it)

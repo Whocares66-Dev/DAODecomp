@@ -10,13 +10,6 @@
 
 // Inline in the original: the unwind map calls the out-of-line copies, the
 // normal path destroys the locals with no call.
-__forceinline Math::Sphere::~Sphere()
-{
-}
-__forceinline Math::CollisionObject::~CollisionObject()
-{
-}
-
 namespace GraphicsStructures
 {
 static __forceinline Gff4::FlatRef NullRef()

@@ -8,10 +8,6 @@
 
 extern const unsigned char DAT_00B593FC;
 
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 namespace Geometry
 {
 // 0x004EB3B0, also called by the scripting unit.

@@ -47,10 +47,6 @@ extern const double DAT_00AE7D48;
 
 float g_cutoffFade;
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 inline void *Math::CollisionObject::operator=(void *source)
 {
     const CollisionObject *src = static_cast<const CollisionObject *>(source);
@@ -83,10 +79,6 @@ inline void *Math::AABB::operator=(void *source)
     max.v = s->max.v;
     center.v = s->center.v;
     return this;
-}
-
-inline Math::Sphere::~Sphere()
-{
 }
 
 namespace SpeedTree

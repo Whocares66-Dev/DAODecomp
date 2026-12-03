@@ -8,7 +8,7 @@ namespace Fesl
 class FeslUnknown_0041CB10
 {
   public:
-    virtual ~FeslUnknown_0041CB10(); // 0x0041CB30
+    virtual ~FeslUnknown_0041CB10() {} // 0x0041CB30
     virtual bool vf04(int, int, int);
     virtual void vf08(int);
     virtual void vf0C();

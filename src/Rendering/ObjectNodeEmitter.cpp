@@ -86,14 +86,6 @@ __forceinline bool IsExpired(const Splat &splat)
 } // namespace GraphicsStructures
 
 // Preserve the executable's out-of-line library calls.
-inline Math::Sphere::~Sphere()
-{
-}
-
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "ECMemory/ECMemory.h"

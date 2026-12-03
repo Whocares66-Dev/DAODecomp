@@ -200,10 +200,6 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
                                       0, true);
 }
 
-inline Math::Sphere::~Sphere()
-{
-}
-
 // FUNCTION: 0x005B2300
 GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
 {

@@ -15,10 +15,6 @@ extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::TitleParameters *DAT_00C1DA08;
 int FUN_0042F420(FeslUnknown_0041F960 *packet, const char *direction, Fesl::FeslUnknown_00426A80 *transport);
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960()
 {
     data = 0;

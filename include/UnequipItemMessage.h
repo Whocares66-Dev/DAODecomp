@@ -11,9 +11,6 @@ class UnequipItemMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~UnequipItemMessage()
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf20();

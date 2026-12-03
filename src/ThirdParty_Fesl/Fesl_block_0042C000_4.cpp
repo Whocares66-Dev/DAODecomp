@@ -124,10 +124,6 @@ template void TransactionVector::push_back();
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp
 // The packet's field list is destroyed inline here.
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 // Logs and sends one request through the transport, then frees the packet's payload.
 // FUNCTION: 0x0042F420
 int FUN_0042F420(Fesl::FeslUnknown_0041F960 *request, const char *direction, Fesl::FeslUnknown_00426A80 *transport)

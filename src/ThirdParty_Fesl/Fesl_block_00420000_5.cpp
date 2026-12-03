@@ -12,10 +12,6 @@
 extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
 
-__forceinline Fesl::FeslUnknown_0041CC30::~FeslUnknown_0041CC30()
-{
-}
-
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
 }

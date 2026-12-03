@@ -52,10 +52,6 @@ struct FeslObject
     char unk40;
     void FUN_0041F960();
 };
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *buffer, int size)
 {
     data = reinterpret_cast<char *>(buffer);

@@ -40,12 +40,6 @@ extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0
 // This executable symbol takes its sphere receiver in ECX.
 void TransformPositionInPlace();
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-__forceinline Math::Sphere::~Sphere()
-{
-}
 __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {
     const float *xyz = (const float *)point;

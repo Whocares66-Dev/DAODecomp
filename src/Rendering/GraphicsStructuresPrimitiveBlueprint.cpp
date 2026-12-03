@@ -27,6 +27,7 @@ namespace GraphicsStructures
 {
 const wchar_t *__cdecl GetPrimitiveMaterial(bool, bool, bool);
 
+// NONMATCHING: 4 bytes differ; two independent loads swap at +0xff (mov edi,[esp+0x18] / mov edi,[esp+0x18] scheduling), the known VC8 declaration-count tie
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
                                                                                   float *values, int count,

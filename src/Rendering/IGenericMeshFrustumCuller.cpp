@@ -24,10 +24,6 @@ struct Four
 {
     float x, y, z, w;
 };
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 // The inline destructor of the culling interface: its out-of-line copy is
 // emitted with the ICuller vftable that the IGenericMeshFrustumCuller
 // constructor builds.
@@ -319,6 +315,3 @@ void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int
     }
 }
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
