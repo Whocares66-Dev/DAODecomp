@@ -146,10 +146,7 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &value)
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
 
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
+#include "ECBase/ECDynArrayOps.h"
 
 template <class T> unsigned int ECBase::ECDynArray<T>::GetSize()
 {
@@ -162,16 +159,6 @@ template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
     {
         this->erase(this->begin() + index, this->begin() + index + 1);
     }
-}
-
-template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return it - this->begin();
 }
 
 template <class T> void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
@@ -191,14 +178,6 @@ template <class T> bool ECBase::ECDynArray<T>::IsEmpty()
     return this->InlineSize() == 0;
 }
 
-template <class T> void ECBase::ECDynArray<T>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
-
 template <class T> void ECBase::ECDynArray<T>::Reserve(unsigned int n)
 {
     if (n > this->size())
@@ -214,11 +193,6 @@ template <class T> void *ECBase::ECDynArray<T>::GetAt(unsigned int index)
         return &this->CheckedAt(index);
     }
     return &s_default;
-}
-
-template <class T> void ECBase::ECDynArray<T>::Resize(unsigned int count)
-{
-    this->resize(count);
 }
 
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
@@ -727,26 +701,6 @@ template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00635180 ECBase::ECDynArray<Attribute<bool> >::Resize
 template void ECBase::ECDynArray<Attribute<bool> >::Resize(unsigned int);
-
-// CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
-template <class T> void ECDynArray<T>::DeleteAll(bool release)
-{
-    const size_t count = size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        T member = ElementAt(i);
-        delete member;
-    }
-    if (release)
-    {
-        clear();
-        std::vector<T>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
 
 // FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
 template void ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll(bool);

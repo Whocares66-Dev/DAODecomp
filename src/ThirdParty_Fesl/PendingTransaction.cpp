@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TitleParametersImpl.h"
+#include "DirtySDK/TagField.h"
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,12 +17,6 @@ void __cdecl operator delete(void *) throw();
 
 // Initializes the two 32-byte strings and counts the entries by enumeration.
 
-namespace DirtySDK
-{
-char *TagFieldSplit(char *, char *, int);
-
-}
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -33,21 +28,9 @@ char *TagFieldSplit(char *, char *, int);
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/MemberCallback.h"
 
-namespace DirtySDK
-{
-void TagFieldGetString(int field, char *out, int size, const char *name);
-
-}
-
 extern int sprintf(char *, const char *, ...);
 
 extern const char DAT_00AE2AAC[];
-
-namespace DirtySDK
-{
-void TagFieldGetString(int, char *, int, const char *);
-
-}
 
 // Looks up a tag by key (optionally prefixed/suffixed) and copies its string
 // value to out, or clears out.
@@ -58,12 +41,6 @@ __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int conte
         callback->dispatch(callback, value, context);
     else if (callback->storage.plain)
         callback->storage.plain(value, context);
-}
-
-namespace DirtySDK
-{
-int TagFieldGetNumber(int value, int defaultValue);
-
 }
 
 struct Object48

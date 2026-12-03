@@ -193,3 +193,6 @@ CommandPool::CommandPool(unsigned int initialBlocks) : blocks(0), records(0), us
         AddBlock(initialBlocks);
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

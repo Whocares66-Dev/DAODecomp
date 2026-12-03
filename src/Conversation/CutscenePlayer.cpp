@@ -1293,3 +1293,6 @@ bool CutscenePlayer::Update(float dt)
         g_clientExoApp->guiSystem->ShowScene(0x21);
     return true;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -370,3 +370,6 @@ FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
     filters.entries.insert(FilterEntries::value_type(7, new ItemFilterBuybackSellback()));
     filters.entries.insert(FilterEntries::value_type(5, new ItemFilterCrafting()));
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
