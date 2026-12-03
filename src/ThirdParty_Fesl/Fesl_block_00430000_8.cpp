@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
@@ -87,8 +88,6 @@ struct Globals
     char pad[0x48];
     Registry reg;
 };
-extern Provider *DAT_00C1DA08;
-extern Globals *DAT_00C1DA20;
 
 void __fastcall FUN_0041F5C0(List *list);
 unsigned __fastcall FUN_00433250(Registry *self);

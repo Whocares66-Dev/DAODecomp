@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
@@ -68,7 +69,6 @@ struct Manager
     virtual void a14();
     virtual Service *get();
 };
-extern Manager *DAT_00C1D9E4;
 class FeslObjectImpl
 {
     char pad[0x80];
@@ -210,18 +210,18 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
                 head->prev = node;
             } while (flag.FUN_00426790(&record));
         }
-        Service *service = DAT_00C1D9E4->get();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         code = service->FUN_00437650(0);
-        Service *notify = DAT_00C1D9E4->get();
+        Service *notify = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
                                        code);
     }
     else
     {
         unsigned v = owner->GetStatus();
-        Service *service = DAT_00C1D9E4->get();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         code = service->FUN_00437650(v);
-        Service *notify = DAT_00C1D9E4->get();
+        Service *notify = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
                                        code);
     }

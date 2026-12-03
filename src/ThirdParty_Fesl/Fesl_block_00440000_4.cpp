@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <intrin.h>
 #include "Stub.h"
 #include <string.h>
@@ -179,7 +180,6 @@ struct Manager
     virtual void v23();
     virtual Service *v24();
 };
-extern Manager *DAT_00C1D9E4;
 extern int DAT_00BF1690;
 struct Fesl4404OnlineFeatures
 {
@@ -427,11 +427,11 @@ void Fesl4404ClassA::FUN_004420E0()
                 __int64 value;
                 int valid;
             } key = {0, 0};
-            key.value = ((V1 *)DAT_00C1D9E4->v18())->k()->c();
+            key.value = ((V1 *)reinterpret_cast<Manager *>(DAT_00C1D9E4)->v18())->k()->c();
             key.valid = 1;
-            Service *service = DAT_00C1D9E4->v24();
+            Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24();
             service->v12(&fields, &key, data, length);
-            DAT_00C1D9E4->v24()->v0()->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
+            reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24()->v0()->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
             Fesl::Allocator::GetInstance()->vf08_Free(data, 2);
             fields.Init();
             return;

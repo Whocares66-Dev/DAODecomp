@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "Fesl/AllocatorImpl.h"
@@ -24,8 +25,6 @@ struct Context
     char pad[0xd4];
     Object *unkD4;
 };
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Context *DAT_00C1D9E4;
 static __forceinline Object *Make(Context *context)
 {
     void *p;
@@ -107,10 +106,10 @@ class FeslUnknown_0042B840 : public FeslBase1_0042B840, public FeslBase2_0042B84
 // FUNCTION: 0x00429B90
 void FUN_00429B90()
 {
-    Context *context = DAT_00C1D9E4;
+    Context *context = reinterpret_cast<Context *>(DAT_00C1D9E4);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    DAT_00C1D9E4->unkD4 = Make(context);
+    reinterpret_cast<Context *>(DAT_00C1D9E4)->unkD4 = Make(context);
 }
 
 // From src/ThirdParty_Fesl/0x0042B840_FUN_0042B840.cpp

@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/DebugImpl.h"
 #include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
@@ -30,10 +33,7 @@ struct FeslCallbacks
     void (*b)();
 };
 extern int DAT_00AE2DD4;
-extern FeslCallbacks *DAT_00C1D9E0;
-extern int DAT_00C1D9E4, DAT_00C1D9E8;
 extern char DAT_00C1D9FC, DAT_00C1D9FD;
-extern FeslObject *DAT_00C1DA08;
 void FUN_0041CDD0();
 void FUN_0041CDE0();
 
@@ -111,7 +111,7 @@ struct List
 int FUN_004310B0(FeslObject *p)
 {
     int status;
-    if (!p || p != DAT_00C1DA08)
+    if (!p || p != reinterpret_cast<FeslObject *>(DAT_00C1DA08))
         status = -114;
     else
     {
@@ -123,7 +123,7 @@ int FUN_004310B0(FeslObject *p)
                 c->table = &DAT_00AE2DD4;
                 c->a = FUN_0041CDD0;
                 c->b = FUN_0041CDE0;
-                DAT_00C1D9E0 = c;
+                DAT_00C1D9E0 = reinterpret_cast<Fesl::AllocatorImpl *>(c);
             }
             else
                 DAT_00C1D9E0 = 0;
@@ -136,8 +136,8 @@ int FUN_004310B0(FeslObject *p)
         }
         FUN_00430B10();
         FeslResult *result = p->vtable->get(p);
-        int x = DAT_00C1D9E4;
-        status = Fesl::DefaultConnectionManager::FUN_00435AA0(reinterpret_cast<ServiceHubImpl *>(x),
+        ServiceHubImpl *x = DAT_00C1D9E4;
+        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x,
                                                               result->vtable->get(result));
         if (status)
         {

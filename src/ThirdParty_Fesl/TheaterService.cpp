@@ -10,8 +10,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 void FUN_00420C20(const __int64 *, unsigned, char *, unsigned, char);
 extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];

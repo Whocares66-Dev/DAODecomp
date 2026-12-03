@@ -34,8 +34,6 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 

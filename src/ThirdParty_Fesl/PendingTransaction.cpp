@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +11,6 @@ void __cdecl operator delete(void *) throw();
 
 // Copies two fields into the supplied Fesl object and returns its result state.
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // The connection state words tested by 0x0041D460.
 
@@ -97,7 +97,6 @@ struct ObjectGlobal
     virtual Object48 *f0c();
 };
 
-extern ObjectGlobal *DAT_00c1da08;
 
 struct ObjectCallback
 {

@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/AllocatorImpl.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
@@ -7,8 +9,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 namespace DirtySDK
 {
 int __cdecl NetConnStatus(int, int, void *, int);
@@ -68,7 +68,6 @@ struct Interface
 {
     int **table;
 };
-extern Interface *DAT_00C1D9E4;
 Interface *__cdecl FUN_0041E260();
 __forceinline int kind(Interface *p)
 {
@@ -149,7 +148,7 @@ void __fastcall FUN_0043B390(FeslU07State *self)
                 data.value = entry->value;
                 if (FUN_0041E260() && (kind(FUN_0041E260()) == 5 || kind(FUN_0041E260()) == 4))
                 {
-                    Interface *p = get(get(DAT_00C1D9E4, 18), 10);
+                    Interface *p = get(get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 18), 10);
                     data.stamp = stamp(p);
                 }
                 if (&entry->date)
@@ -164,10 +163,10 @@ void __fastcall FUN_0043B390(FeslU07State *self)
                 list->prev = node;
                 data.tag = DAT_00AE5684;
                 ++entry;
-                Interface *p = get(DAT_00C1D9E4, 24);
+                Interface *p = get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 24);
                 if ((p ? get(p, 0) : 0) != 0)
                 {
-                    p = get(DAT_00C1D9E4, 24);
+                    p = get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 24);
                     ((FeslContext *)(p ? get(p, 0) : 0))->FUN_0042E390((int)&data);
                 }
                 data.listTag = DAT_00AE5664;

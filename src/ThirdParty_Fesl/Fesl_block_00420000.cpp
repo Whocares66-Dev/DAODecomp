@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/TxnPacket.h"
 #include "TransactorImpl.h"
 #include "ServiceHubImpl.h"
@@ -7,7 +8,6 @@
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/ConnectionStateNotifier.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 // From src/ThirdParty_Fesl/0x00420A70_FUN_00420A70.cpp

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <string.h>
 #include <new>
 #include "Fesl/AllocatorImpl.h"
@@ -126,7 +127,6 @@ typedef struct
     virtual void f38();
     virtual FeslResult *f3c();
 } FeslInterface;
-extern FeslInterface *DAT_00C1D9E4;
 typedef struct
 {
     char pad[0x64];

@@ -11,7 +11,6 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionStateHandler.h"
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 #include <string.h>
 #include <stdio.h>

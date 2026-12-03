@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
@@ -124,9 +125,7 @@ struct Context
     Object *unkD4;
 };
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-extern Context *DAT_00C1D9E4;
 
 static __forceinline Object *Make(Context *context)
 {

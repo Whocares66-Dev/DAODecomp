@@ -25,7 +25,6 @@
 #include "Fesl/FeslUnknown_00426370.h"
 extern const char *DAT_00BF1E14;
 extern const char *DAT_00BF1088;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 

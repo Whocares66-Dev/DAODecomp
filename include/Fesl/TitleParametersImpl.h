@@ -21,7 +21,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {
@@ -94,3 +93,6 @@ typedef char
 typedef char Fesl__TitleParameters_size[sizeof(TitleParametersImpl) == 0x274 ? 1 : -1];
 
 } // namespace Fesl
+
+// The title parameters the library was initialized with (0x004310B0).
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;

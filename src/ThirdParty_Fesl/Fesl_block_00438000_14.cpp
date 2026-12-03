@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 struct FeslIdPair
 {
@@ -145,7 +146,6 @@ struct FeslRoot
     virtual void f14();
     virtual FeslManager *f15();
 };
-extern FeslRoot *DAT_00C1D9E4;
 extern FeslObject *FUN_0041E260();
 bool __fastcall FUN_00436F30(char *);
 

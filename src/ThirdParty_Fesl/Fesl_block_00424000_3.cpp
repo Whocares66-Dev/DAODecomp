@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "DirtySDK/TagField.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/TxnPacket.h"
@@ -7,7 +8,6 @@
 #include "Fesl/MemberCallback.h"
 #include "TransactorImpl.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF148C;
 extern const char *DAT_00BF1490;
 extern const char *DAT_00BF1494;

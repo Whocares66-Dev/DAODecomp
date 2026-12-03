@@ -78,7 +78,6 @@ static __forceinline void NotifyAccountCreated(ConnectionStateMachine *owner, in
 }
 
 int FUN_0041E7E0(int, int, int);
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 // The exe passes three arguments (include/DirtySDK/NetConn.h declares NetConnConnect without them).
 namespace DirtySDK

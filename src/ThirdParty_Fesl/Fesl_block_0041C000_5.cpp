@@ -4,6 +4,12 @@
 #include <windows.h>
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
+// The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "Fesl/ConnectionManagerImpl.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
 void operator delete(void *) throw();
 typedef void(__thiscall *Callback)(void *, int, int *);
@@ -29,7 +35,6 @@ class FeslBufferOwner
     void FUN_00436AE0(unsigned short *);
     void FUN_00436DE0(char *, int);
 };
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 typedef int(__thiscall *Size)(void *);
 typedef void(__thiscall *Insert)(void *, char *, char *);
 // Reads pairs of strings and inserts them into the object.
@@ -85,7 +90,6 @@ struct Interface
     virtual void unused();
     virtual void send(int, int, const void *);
 };
-extern void *DAT_00C1DA20;
 extern char *__fastcall FUN_00431850(void *);
 // Sends connection and local hardware data through the interface.
 

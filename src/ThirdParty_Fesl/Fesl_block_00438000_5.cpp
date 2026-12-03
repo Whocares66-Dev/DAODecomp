@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <string.h>
 
@@ -94,7 +95,6 @@ struct FeslService
     virtual void v38();
     virtual FeslNode *v3C();
 };
-extern FeslService *DAT_00C1D9E4;
 struct FeslRequest
 {
     int unk0;

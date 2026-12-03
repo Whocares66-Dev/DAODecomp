@@ -48,7 +48,6 @@ struct FeslHolder
 };
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace ECMemory
 {

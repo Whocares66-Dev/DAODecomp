@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
 #include <string.h>
 #include <stdlib.h>
 #include "Fesl/DebugImpl.h"
@@ -9,8 +11,13 @@
 #include "Fesl/TheaterService.h"
 #include "DirtySDK/SocketLookup.h"
 #include "ServiceHubImpl.h"
+// The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "Fesl/ConnectionManagerImpl.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF1AF0;
 
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
@@ -114,8 +121,6 @@ struct Manager
     char *FUN_00431850();
 };
 
-extern Provider *DAT_00C1DA08;
-extern Manager *DAT_00C1DA20;
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslObject
@@ -171,7 +176,7 @@ void FeslObject::FUN_00428940()
     vf6C()->vf0C();
     context->controller->vf08(1, 0);
 
-    Connection *connection = DAT_00C1DA08->vf0C();
+    Connection *connection = reinterpret_cast<Provider *>(DAT_00C1DA08)->vf0C();
     const char *host = connection->vf24();
     int port = connection->vf0C();
 
@@ -184,7 +189,7 @@ void FeslObject::FUN_00428940()
         return;
     }
 
-    const char *locale = DAT_00C1DA20->FUN_00431850() + 0x44A;
+    const char *locale = reinterpret_cast<Manager *>(DAT_00C1DA20)->FUN_00431850() + 0x44A;
     method = &FeslObject::FUN_00423460;
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));

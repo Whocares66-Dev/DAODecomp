@@ -20,8 +20,6 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 namespace Fesl
 {

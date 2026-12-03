@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <string.h>
 namespace Physics
@@ -160,7 +161,6 @@ struct Manager
     virtual void v5C();
     virtual FeslInterface *v60();
 };
-extern Manager *DAT_00C1D9E4;
 __forceinline Fesl43C7Class *GetDispatcher(FeslInterface *p)
 {
     return p->lpVtbl->vf0(p);

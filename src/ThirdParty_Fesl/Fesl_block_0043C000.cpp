@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include <string.h>
@@ -184,7 +185,6 @@ struct Fesl43CState
     virtual void f1();
     virtual int status();
 };
-extern Manager *DAT_00C1D9E4;
 Fesl43CState *FUN_0041E260();
 int __fastcall FUN_00437650(int *, int, int);
 typedef void(__thiscall *Callback)(void *, int);
@@ -451,7 +451,7 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     }
     if (!ready)
     {
-        int *err = DAT_00C1D9E4->errors();
+        int *err = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
         ((void(__thiscall *)(int *, Callback, int))FUN_00438090)(
             callbacks, (Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
             ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
@@ -459,8 +459,8 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     }
     Fesl43CType storage;
     FeslFields &fields = *(FeslFields *)&storage;
-    DAT_00C1D9E4->service()->fill(&fields, a, b, c, d, 0);
-    DAT_00C1D9E4->service()->request()->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->fill(&fields, a, b, c, d, 0);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->request()->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
     ((Fesl43CClass *)&fields)->Init();
 }
 

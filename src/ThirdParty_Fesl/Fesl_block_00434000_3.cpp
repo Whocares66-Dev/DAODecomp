@@ -26,7 +26,6 @@
 
 void operator delete(void *) throw();
 int FUN_0041E7E0(int, int, int);
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 Fesl::CriticalSection *FUN_0041E850(); // 0x0041E850
 
 // One rejected field of a reply (0x004346A0 hands the array to the listeners' slot 9).

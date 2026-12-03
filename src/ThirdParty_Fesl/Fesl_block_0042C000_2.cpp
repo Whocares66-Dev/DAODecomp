@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/AllocatorImpl.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
@@ -113,7 +116,6 @@ struct Manager
     virtual void f0();
     virtual Service *f1();
 };
-extern Manager *DAT_00C1D9E4;
 
 // Initializes a temporary message and submits a request with a telemetry
 // callback.
@@ -140,7 +142,6 @@ struct Logger
 {
     LoggerVTable *vtable;
 };
-extern Logger *DAT_00C1D9E8;
 typedef struct
 {
     char pad0[0x2c];
@@ -181,7 +182,6 @@ struct Allocator
     virtual void f7();
     virtual void deallocate(void *, int);
 };
-extern Allocator *DAT_00c1d9e0;
 class FeslNodePool
 {
   public:
@@ -242,10 +242,10 @@ void FeslNodePool::FUN_0042E5A0(FeslPoolNode *node)
         }
         else
         {
-            if (!DAT_00c1d9e0)
+            if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
                 printf("no FESL allocator defined\n");
-            if (DAT_00c1d9e0)
-                DAT_00c1d9e0->deallocate(node, 0);
+            if (reinterpret_cast<Allocator *>(DAT_00C1D9E0))
+                reinterpret_cast<Allocator *>(DAT_00C1D9E0)->deallocate(node, 0);
             else
                 free(node);
         }

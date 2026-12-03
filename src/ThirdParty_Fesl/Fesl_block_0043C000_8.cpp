@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <string.h>
 namespace Physics
 {
@@ -153,7 +154,6 @@ struct FeslInterface
     virtual void f5c();
     virtual Service *f60();
 };
-extern FeslInterface *DAT_00C1D9E4;
 struct Fesl43C8State
 {
     virtual void f0();

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 struct Fesl4389Node
 {
     Fesl4389Node *next;
@@ -155,7 +156,6 @@ struct FeslProvider
     }
     virtual FeslRegistry *GetRegistry();
 };
-extern FeslProvider *DAT_00C1D9E4;
 
 struct FeslKey
 {

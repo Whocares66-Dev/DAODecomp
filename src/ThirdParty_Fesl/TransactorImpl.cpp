@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "TransactorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AllocatorImpl.h"
@@ -52,9 +53,6 @@ extern Fesl::FeslUnknown_00420780 DAT_00BF1738;
 extern Fesl::FeslUnknown_00420780 DAT_00BF1744;
 
 using Fesl::TxnPacket;
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
 __forceinline Fesl::TxnPacket::TxnPacket()

@@ -22,7 +22,6 @@ void __cdecl TelemApiUpdate(TelemApiRef *telemetry); // 0x00445900
 }
 
 const char *FUN_0041E700();
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 #pragma pack(push, 1)
 struct TelemetryValueText

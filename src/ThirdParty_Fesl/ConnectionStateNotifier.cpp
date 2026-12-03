@@ -7,8 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 // FUNCTION: 0x0041E260
 Fesl::ConnectionManagerImpl *FUN_0041E260()

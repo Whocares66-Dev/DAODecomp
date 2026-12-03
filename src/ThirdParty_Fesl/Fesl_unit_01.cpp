@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 struct FeslU01Callback
 {
     virtual void f0();
@@ -209,7 +210,6 @@ struct Manager
     virtual Service *f24();
 };
 FeslU01State *FUN_0041E260();
-extern Manager *DAT_00C1D9E4;
 // Sends a constructed request through the Fesl service when its state permits.
 // From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
 // FUNCTION: 0x004377D0
@@ -219,8 +219,8 @@ void __stdcall FUN_004377D0(int a, int b, int c)
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
         ((FeslU01Type *)buffer)->FeslU01Type::FeslU01Type();
-        DAT_00C1D9E4->f24()->f13(buffer, a, b, c);
-        DAT_00C1D9E4->f24()->f0()->f3(buffer);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(buffer, a, b, c);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(buffer);
         ((FeslU01Class *)buffer)->Init();
     }
 }

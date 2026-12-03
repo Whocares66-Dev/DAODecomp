@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TheaterService.h"
 #include <stdio.h>
 #include <string.h>
@@ -79,7 +81,6 @@ struct FeslService
     virtual void f35(void *);
     void FUN_00433E30(int, int, int, const char *);
 };
-extern FeslService *DAT_00C1DA20;
 struct Log
 {
     virtual void f0();
@@ -89,7 +90,6 @@ struct Log
     virtual void f4();
     virtual void __cdecl f5(int, const char *, ...);
 };
-extern Log *DAT_00C1D9E8;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 struct FeslConnection
 {
@@ -209,7 +209,7 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
     if (fields->error == 0)
     {
         FeslConnectContext context(fields);
-        DAT_00C1DA20->f35(&context.date);
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f35(&context.date);
         FeslConnection *connection = state->connection;
         connection->f5((char *)context.theaterIp, context.theaterPort);
         connection->f6((char *)context.messengerIp, context.messengerPort);
@@ -238,16 +238,16 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
         diffBuf.first = 0;
         memset(diffBuf.data, 0, 64);
         char *diff = (char *)&diffBuf;
-        DAT_00C1DA20->f29()->format((char *)&local, 32);
-        DAT_00C1DA20->f28()->format((char *)&utc, 32);
-        sprintf(diff, "%I64d", DAT_00C1DA20->f30());
-        DAT_00C1D9E8->f5(128, "Adjusted Local Time (Local Timezone): %s\n", &local);
-        DAT_00C1D9E8->f5(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", &utc);
-        DAT_00C1D9E8->f5(128, "Time Difference (Seconds): %s\n", diff);
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f29()->format((char *)&local, 32);
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f28()->format((char *)&utc, 32);
+        sprintf(diff, "%I64d", reinterpret_cast<FeslService *>(DAT_00C1DA20)->f30());
+        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Adjusted Local Time (Local Timezone): %s\n", &local);
+        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", &utc);
+        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Time Difference (Seconds): %s\n", diff);
         initialized = true;
     }
     else
-        DAT_00C1DA20->FUN_00433E30(fields->error, 2, 5, "Hello txn is in error.");
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->FUN_00433E30(fields->error, 2, 5, "Hello txn is in error.");
 }
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
@@ -273,7 +273,7 @@ void ServiceHubImpl::Idle()
     unsigned now = clock.GetTickCount();
     unsigned elapsed = now - unk68;
     if (elapsed > 10000 && unk68 > 0)
-        DAT_00C1D9E8->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
+        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
     unk68 = now;
     FUN_00428900();
     Fesl::FeslUnknown_0041D440 **p = listeners;

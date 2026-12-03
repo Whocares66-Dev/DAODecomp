@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/MemberCallback.h"
 #include "Fesl/PendingTransaction.h"
 #include <stdlib.h>
@@ -7,7 +8,6 @@
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include "Fesl/AllocatorImpl.h"
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
 namespace DirtySDK
@@ -82,7 +82,6 @@ struct ObjectGlobal
     virtual void f08();
     virtual Object48 *f0c();
 };
-extern ObjectGlobal *DAT_00c1da08;
 struct ObjectCallback
 {
     virtual void f00();
@@ -123,7 +122,7 @@ void FeslConnector::FUN_00423460(short a, int b)
         unkE8 = b;
         unkEC = a;
         unkE0->unk33c0->f08(2, 0);
-        *(bool *)&b = !DAT_00c1da08->f0c()->f48();
+        *(bool *)&b = !reinterpret_cast<ObjectGlobal *>(DAT_00C1DA08)->f0c()->f48();
         int result = unkDC->f10(&unkE4, b);
         if (!result)
             return;

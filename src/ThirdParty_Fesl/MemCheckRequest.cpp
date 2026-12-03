@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include <stdio.h>
 #include <string.h>
 #include "TransactorImpl.h"
@@ -11,7 +12,6 @@
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 static __forceinline int FieldNumber(unsigned char *field, int fallback)
 {

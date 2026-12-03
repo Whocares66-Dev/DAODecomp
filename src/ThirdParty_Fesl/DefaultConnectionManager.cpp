@@ -46,8 +46,6 @@
 #include "DirtySDK/Socket.h"
 typedef unsigned(__cdecl *NetConnStartupCall)(const char *);
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // The header declares the DirtySDK entry point without the (unused) parameters its callers push.
 typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);

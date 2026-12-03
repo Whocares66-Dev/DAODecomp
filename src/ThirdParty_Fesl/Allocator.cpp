@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/DebugImpl.h"
@@ -10,10 +11,7 @@
 
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 
 // FUNCTION: 0x0041CB70 Fesl::AllocatorImpl::`scalar deleting destructor'

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 struct FeslRequestState
 {
@@ -35,7 +36,6 @@ struct Service
     virtual void f14();
     virtual Manager *f15();
 };
-extern Service *DAT_00C1D9E4;
 FeslRequestState *FUN_0041E260();
 __forceinline bool ready()
 {
@@ -92,7 +92,7 @@ int __fastcall FUN_0043A260(char *self)
 {
     if (!ready())
         return -1;
-    Manager *manager = DAT_00C1D9E4->f15();
+    Manager *manager = reinterpret_cast<Service *>(DAT_00C1D9E4)->f15();
     FeslGroupEntry *entry = manager->FUN_00439C00(self + 4);
     if (entry)
         return (entry->end - entry->begin) / 0x88;

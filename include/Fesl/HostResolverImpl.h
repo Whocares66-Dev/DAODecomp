@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace DirtySDK
 {

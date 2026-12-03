@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
@@ -103,7 +104,6 @@ struct Object18
     virtual void f17();
     virtual Object10 *get();
 };
-extern Object18 *DAT_00C1D9E4;
 extern Object2 *__cdecl FUN_0041E260();
 struct FeslContext
 {
@@ -154,7 +154,7 @@ int __fastcall FUN_004371B0(FeslContext *self)
 {
     if (FUN_0041E260() && (FUN_0041E260()->get() == 5 || FUN_0041E260()->get() == 4))
     {
-        ObjectId *obj = DAT_00C1D9E4->get()->get();
+        ObjectId *obj = reinterpret_cast<Object18 *>(DAT_00C1D9E4)->get()->get();
         __int64 value = self->value;
         return value == obj->get();
     }

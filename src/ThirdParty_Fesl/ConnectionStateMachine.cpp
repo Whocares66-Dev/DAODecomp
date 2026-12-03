@@ -43,8 +43,6 @@
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState15.h"
 #include "Fesl/NameActivation.h"
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 using namespace Fesl;
 
 // From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp

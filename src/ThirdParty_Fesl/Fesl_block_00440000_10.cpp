@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
+#include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
@@ -152,7 +153,6 @@ struct Manager
     virtual void v23();
     virtual Service *service();
 };
-extern Manager *DAT_00C1D9E4;
 
 struct FeslContext;
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -309,10 +309,10 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
         FUN_00440600(&out, &count);
         FeslFields fields;
         fields.FUN_00424420();
-        Service *firstService = DAT_00C1D9E4->service();
+        Service *firstService = reinterpret_cast<Manager *>(DAT_00C1D9E4)->service();
         firstService->submit(&fields, out, count, 0);
         MemberCallback callback = &FeslContext::FUN_00441450;
-        Service *service = DAT_00C1D9E4->service();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->service();
         service->request()->FUN_00433700(&fields, this, callback, 0, 10000);
         Fesl::Allocator::GetInstance()->vf08_Free(out, 2);
         fields.FUN_004244C0();
@@ -322,7 +322,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
     {
         status = 5;
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
+        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
         error = errors->FUN_00437650(code);
     }
 }
