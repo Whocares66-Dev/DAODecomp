@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00724720..0x00724850 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ConfirmPurchaseMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
+
 unsigned int ConfirmPurchaseMessage::GetType::s_guard;
 
 // From src/Messaging/0x00724720_ConfirmPurchaseMessage_GetType.cpp
