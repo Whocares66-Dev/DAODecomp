@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0045EC30..0x0045ED90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "VC8StringOperations.h"
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/FBEclipseResource.h"
@@ -33,15 +36,13 @@ template <class T> struct LinkedStringOperation
 namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
-}
 
-namespace Renderer
-{
 struct FBTextureParam
 {
     int pad0[3];
     float value;
 };
+
 } // namespace Renderer
 
 void RemoveAutoClearTarget(void *target);
@@ -51,11 +52,13 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 namespace Renderer
 {
 void *GetSharedTarget(void *name);
+
 }
 
 // 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
 // library names it Core::WideIostreamClearAndWrite, and the reference check
 // wants that name: called under it until the library takes the member's name.
+
 namespace Core
 {
 class WideIostream
@@ -63,6 +66,7 @@ class WideIostream
   public:
     WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
 };
+
 } // namespace Core
 
 __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
@@ -73,51 +77,10 @@ __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 namespace Renderer
 {
 void RegisterSharedTarget(void *name, Multithreading::SynchSafePointer<int> *handle);
-}
 
-namespace Renderer
-{
 void AddClearedResource(FBRenderTargetResource *effect);
-}
 
-// From src/Rendering/0x0045DD80_Renderer_FBRenderTargetResource_InitFields.cpp
-// FUNCTION: 0x0045DD80
-void Renderer::FBRenderTargetResource::InitFields()
-{
-    configurationFlags = 0;
-    depthFormat = 0x1b;
-    renderTarget = 0;
-}
-
-// From src/Rendering/0x0045DD90_Renderer_FBRenderTargetResource_SetFormat.cpp
-// FUNCTION: 0x0045DD90
-void Renderer::FBRenderTargetResource::SetFormat(int format)
-{
-    configurationFlags |= 1;
-    surfaceFormat = format;
-}
-
-// From
-// src/Rendering/0x0045DDA0_Renderer_FBRenderTargetResource_SetDepthFormat.cpp
-// FUNCTION: 0x0045DDA0
-void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
-{
-    configurationFlags |= 2;
-    depthFormat = format;
-}
-
-// From
-// src/Rendering/0x0045DDB0_Renderer_FBRenderTargetResource_ReleaseTexture.cpp
-// FUNCTION: 0x0045DDB0
-void Renderer::FBRenderTargetResource::ReleaseTexture()
-{
-    if (renderTarget != 0 && ownsRenderTarget == 1)
-    {
-        Graphics::GetSubmitDriver()->DestroyRenderTarget(renderTarget);
-    }
-    renderTarget = 0;
-    ownsRenderTarget = 0;
-}
+} // namespace Renderer
 
 // From
 // src/Rendering/0x0045EC30_Renderer_FBRenderTargetResource_ApplyProperties.cpp
@@ -168,92 +131,4 @@ void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
 {
     configurationFlags |= 0x80;
     (*(Color4 *)&autoClearColor) = *(Color4 *)color;
-}
-
-// From
-// src/Rendering/0x0045FC40_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
-// FUNCTION: 0x0045FC40
-Renderer::FBRenderTargetResource::~FBRenderTargetResource()
-{
-    bool d = dirty;
-    if (d && (configurationFlags & 0x80) != 0)
-    {
-        RemoveAutoClearTarget(this);
-    }
-    ReleaseTexture();
-}
-
-// From
-// src/Rendering/0x00461640_Renderer_FBRenderTargetResource_SetAttribute.cpp
-// FUNCTION: 0x00461640
-void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const wchar_t *value)
-{
-    ((Renderer::IFBGenericSurfaceResource *)this)->Renderer::IFBGenericSurfaceResource::SetAttribute(name, value);
-    if (_wcsicmp(name, L"format") == 0)
-    {
-        configurationFlags |= 1;
-    }
-    else if (_wcsicmp(name, L"depth") == 0)
-    {
-        int fmt = 0x1c;
-        if (_wcsicmp(value, L"d24x8") == 0)
-        {
-            fmt = 0x1d;
-        }
-        depthFormat = fmt;
-        if (_wcsicmp(value, L"backbuffer") == 0)
-        {
-            configurationFlags |= 4;
-        }
-        else
-        {
-            configurationFlags |= 2;
-        }
-    }
-    else if (_wcsicmp(name, L"width") == 0)
-    {
-        if (_wcsicmp(value, L"backbuffer_width") == 0)
-        {
-            configurationFlags |= 0x20;
-        }
-    }
-    else if (_wcsicmp(name, L"height") == 0)
-    {
-        if (_wcsicmp(value, L"backbuffer_height") == 0)
-        {
-            configurationFlags |= 0x40;
-        }
-    }
-    else
-    {
-        if (_wcsicmp(name, L"shared") == 0)
-        {
-            if (_wcsicmp(value, L"true") == 0)
-            {
-                configurationFlags |= 0x10;
-                return;
-            }
-        }
-        if (_wcsicmp(name, L"properties") == 0)
-        {
-            ApplyProperties(value);
-        }
-        else if (_wcsicmp(name, L"autoclear") == 0)
-        {
-            configurationFlags |= 0x80;
-            WideStringStream ss;
-            reinterpret_cast<Core::WideIostream *>(&ss)->WideIostreamClearAndWrite(value);
-            float *p = (float *)&autoClearColor;
-            if (!ss.AtEnd())
-            {
-                do
-                {
-                    if (p > &autoClearColor.color.a)
-                        break;
-                    ss.stream >> *p;
-                    p = p + 1;
-                } while (!ss.AtEnd());
-            }
-        }
-    }
 }
