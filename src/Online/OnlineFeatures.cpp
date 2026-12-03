@@ -58,7 +58,6 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "ECLog.h"
 #include "LocString.h"
 #include "PopupData.h"
-#include "Stub.h"
 bool IsLogSuppressed();
 void OnlineDebugOutput(int, const char *);
 #include "ReConnectMessage.h"
@@ -2219,12 +2218,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
     return false;
 }
 
-class FeslTextOwner
-{
-  public:
-    void SetText(const char *s);
-};
-
 namespace
 {
 
@@ -2812,7 +2805,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
                         table->GetStringByRowId(rowId, 0x781b98a7, &description) && rowId <= 399 && name.size() < 32)
                     {
                         row->FUN_00437540(name.ToNarrow().c_str());
-                        ((::FeslTextOwner *)row)->SetText(description.ToNarrow().c_str());
+                        row->FUN_00437560(description.ToNarrow().c_str());
                         ++okCount;
                         ++row;
                     }
@@ -4626,7 +4619,6 @@ ECBase::ECString OnlineFeatures::GetSku()
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslStatService.h"
 #include "ATL/CW2AEX.h"
-#include "Stub.h"
 
 ServiceHubImpl *FUN_0041E250();
 
@@ -4939,7 +4931,6 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "ReConnectMessage.h"
 #include "EngineServices.h"
 #include "ECLog.h"
-#include "Stub.h"
 #include "IniFile.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/AllocatorImpl.h"

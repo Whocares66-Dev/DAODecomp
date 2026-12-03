@@ -380,7 +380,7 @@ int CClientExoApp::UnloadModuleResources()
         delete pm;
         this->projectileManager = 0;
     }
-    Stub *u = (Stub *)moduleSubsystem;
+    void *u = moduleSubsystem;
     if (u != 0)
     {
         typedef void(__thiscall * Slot3Fn)(void *, int);

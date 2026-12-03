@@ -9,8 +9,6 @@
 #include "EngineServices.h"
 #include "Eclipse/IPlatform.h"
 
-#include "Stub.h"
-
 bool IsLogSuppressed();
 
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)

@@ -39,7 +39,6 @@
 #include "OnlineFeatures.h"
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include "WorldDatabase.h"

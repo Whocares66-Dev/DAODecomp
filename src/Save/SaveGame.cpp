@@ -125,7 +125,6 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
 #include "Gff4/RootedFile.h"
 #include "ECBase/ECString.h"
 #include "Gff4/BlockRef.h"
-#include "Stub.h"
 #include "CClientExoApp.h"
 #include "SaveLoadProxy.h"
 #include "Gff4/TemplateView.h"
@@ -970,7 +969,7 @@ ECBase::ECString __stdcall SaveGame::MakeNewHeroFolderName()
         return ECBase::ECString(L"");
     CClientExoApp *app = g_clientExoApp;
     CCObject *object = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
-    ECBase::ECString hero(*((LocString *)(((Stub *)&object->nameAttribute)->GetAddress_0xC()))->GetText());
+    ECBase::ECString hero(*reinterpret_cast<LocString *>(object->nameAttribute.GetValueAddress())->GetText());
     hero.RemoveInvalidCharacters(false, false, false);
     if (!hero.size())
         hero.Assign(L"Hero");
@@ -1334,8 +1333,7 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
         CCCreature *creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
         if (root.HasField(Gff4::FieldId::SavegameMetaName) && creature != 0)
         {
-            Stub *s = reinterpret_cast<Stub *>(&creature->nameAttribute);
-            LocString *name = static_cast<LocString *>(s->GetAddress_0xC());
+            LocString *name = reinterpret_cast<LocString *>(creature->nameAttribute.GetValueAddress());
             root.SetStringById(Gff4::FieldId::SavegameMetaName, name->GetText());
         }
         if (root.HasField(Gff4::FieldId::SavegameMetaSaveName))

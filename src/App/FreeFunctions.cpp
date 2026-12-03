@@ -142,3 +142,15 @@ __declspec(noinline) int BuildVersion::GetBuildNumber() const
 {
     return buildNumber;
 }
+
+// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
+template <> __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
+{
+    if (!this->empty())
+    {
+        void *value = this->std::list<void *>::front();
+        this->erase(this->begin());
+        return value;
+    }
+    return unkC;
+}

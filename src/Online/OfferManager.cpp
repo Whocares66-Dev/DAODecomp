@@ -13,7 +13,6 @@
 #include "Offer.h"
 #include "AddInsManager.h"
 #include "MD5.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include "CClientOptions.h"

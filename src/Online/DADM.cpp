@@ -22,7 +22,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dao_vc8_intrin.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include <string>

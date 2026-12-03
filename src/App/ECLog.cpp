@@ -11,7 +11,6 @@
 #include <stddef.h>
 #include <time.h>
 #include "IniFile.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 

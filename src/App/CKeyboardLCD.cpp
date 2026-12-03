@@ -1,5 +1,4 @@
 #include "CEzLcd.h"
-#include "Stub.h"
 #include "CreatureProperty.h"
 #include "CreatureProperties.h"
 #include "CCCreature.h"

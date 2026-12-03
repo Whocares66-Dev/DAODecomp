@@ -58,7 +58,6 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 }
 
 #include "AddInRecord.h"
-#include "Stub.h"
 #include "CClientOptions.h"
 
 // 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an

@@ -12,7 +12,6 @@
 #include "GUI/GUICommunityFeatures.h"
 #include "CClientExoApp.h"
 #include "ECFileAccess/FileAccess.h"
-#include "Stub.h"
 
 void OnlineDebugOutput(int, const char *);
 #include <string.h>

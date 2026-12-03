@@ -4,7 +4,6 @@
 #include "OfferManager.h"
 #include "PRCDownloadingContent.h"
 #include "PRCInstalledContent.h"
-#include "Stub.h"
 #include "PRCOffer.h"
 #include "AddInItem.h"
 #include "AddInRecord.h"
@@ -186,8 +185,7 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                                 dc->a88.Set(item->isBioWare);
                                 dc->a218.Set(item->w184);
                                 dc->aA8.Set(item->w8c);
-                                unsigned *p =
-                                    static_cast<unsigned *>(reinterpret_cast<Stub &>(dc->a68).GetAddress_0xC());
+                                unsigned *p = reinterpret_cast<unsigned *>(dc->a68.GetValueAddress());
                                 *p = *p | 1;
                                 dc->a68.NotifyObservers();
                                 found = true;

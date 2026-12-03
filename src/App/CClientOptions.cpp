@@ -1,6 +1,5 @@
 #include <new>
 #include "CClientOptions.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include "SetClientOptionMessage.h"
