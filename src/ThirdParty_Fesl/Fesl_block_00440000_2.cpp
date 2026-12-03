@@ -3,7 +3,6 @@
 #include <windows.h>
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
-#include "Physics/SphereShapePrototype.h"
 
 // A list sentinel; 0x0043A900 frees its nodes.
 struct FeslRecordList
@@ -308,12 +307,3 @@ void Fesl4402Class::FUN_00441FE0()
     ((Fesl4402ClassA *)&fields)->Init();
 }
 
-// From src/ThirdParty_Fesl/0x00442550_FUN_00442550.cpp
-// FUNCTION: 0x00442550
-Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsigned int flags)
-{
-    this->SphereShapePrototype::~SphereShapePrototype();
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
-}

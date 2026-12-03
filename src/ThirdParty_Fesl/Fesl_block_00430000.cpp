@@ -40,12 +40,6 @@ extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
 Fesl::AriesConnection *FUN_00426D60(int size);             // 0x00426D60
 
-namespace DirtySDK
-{
-// The exe pushes the shutdown flags (0x00431F40); NetConn.h declares the call without them.
-int __cdecl NetConnShutdown(int flags);
-} // namespace DirtySDK
-
 __forceinline Fesl::StateHandler::~StateHandler()
 {
 }

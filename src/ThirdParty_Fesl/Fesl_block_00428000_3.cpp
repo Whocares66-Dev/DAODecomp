@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
+#include "DirtySDK/NetConn.h"
 #include "Fesl/TitleParametersImpl.h"
 #include <string.h>
 #include <stdlib.h>
@@ -22,11 +23,6 @@ extern const char *DAT_00BF1AF0;
 
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
 // transactor); it stays on its local view until the hub's member-pointer representation is settled.
-
-namespace DirtySDK
-{
-char *NetConnGetMacAddressString();
-}
 
 struct FeslObject;
 struct Callback;

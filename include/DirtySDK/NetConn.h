@@ -11,12 +11,12 @@ namespace DirtySDK
 typedef void(__cdecl *NetConnIdleCallback)(void *, unsigned int);
 
 int __cdecl NetConnGetMacAddressNetbios(unsigned char *buffer); // 0x00444CC0
-unsigned int __cdecl NetConnStartup();                          // 0x00444D80
-unsigned int __cdecl NetConnConnect();                          // 0x00444DE0
+unsigned int __cdecl NetConnStartup(const char *params);        // 0x00444D80
+int __cdecl NetConnConnect(const void *config, const char *options, int flags); // 0x00444DE0
 int __cdecl NetConnDisconnect();                                // 0x00444E20
 int __cdecl NetConnStatus(int selector, int value, void *buffer,
                           int length);                           // 0x00444E40
-int __cdecl NetConnShutdown();                                   // 0x00444F20
+int __cdecl NetConnShutdown(unsigned int shutdownFlags);           // 0x00444F20
 char *__cdecl NetConnGetMacAddressString();                      // 0x00447F60
 int __cdecl NetConnIdleAdd(NetConnIdleCallback proc, void *ref); // 0x00448090
 int __cdecl NetConnIdleDel(NetConnIdleCallback proc, void *ref); // 0x004480E0
