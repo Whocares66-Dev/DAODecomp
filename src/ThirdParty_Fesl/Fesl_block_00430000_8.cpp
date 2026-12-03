@@ -213,17 +213,6 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
     CopyText(language, text, sizeof(language));
 }
 
-// From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp
-// Forwards the argument to virtual slot 15 of the inner object's target, if
-// any.
-// FUNCTION: 0x00432510
-void FeslHolder::FUN_00432510(int arg)
-{
-    FeslInner *i = inner;
-    if (i != 0)
-        i->target->Forward(arg);
-}
-
 // From src/ThirdParty_Fesl/0x00433370_FUN_00433370.cpp
 // FUNCTION: 0x00433370
 int __fastcall FUN_00433370(FeslCompletionSink *self)

@@ -192,6 +192,16 @@ void Fesl::ConnectionManagerImpl::FUN_004323C0()
     vf40();
 }
 
+// FUNCTION: 0x00432400
+void ConnectionManagerImpl::vf04(int value)
+{
+    if (GetConnectionState() != 5 && dispatcher && value != dispatcher->unk130)
+    {
+        dispatcher->unk130 = value;
+        stateListeners.FUN_00438090(&FeslUnknown_0041CC70::vf08, value);
+    }
+}
+
 // From src/ThirdParty_Fesl/0x00432440_FUN_00432440.cpp
 // FUNCTION: 0x00432440
 void Fesl::ConnectionManagerImpl::vf07(const char *text)
@@ -228,6 +238,38 @@ void Fesl::ConnectionManagerImpl::vf12()
     ConnectionStateMachine *owner = dispatcher;
     if (owner)
         owner->activeHandler->vf24();
+}
+
+// FUNCTION: 0x004324D0
+void ConnectionManagerImpl::vf13(int a, int b)
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf34(a, b);
+}
+
+// FUNCTION: 0x004324F0
+void ConnectionManagerImpl::vf14()
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf10();
+}
+
+// FUNCTION: 0x00432510
+void ConnectionManagerImpl::vf15(int value)
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf3C(value);
+}
+
+// FUNCTION: 0x00432530
+void ConnectionManagerImpl::vf16(const char *countryCode)
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf28(countryCode);
 }
 
 // From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
@@ -277,6 +319,46 @@ void Fesl::ConnectionManagerImpl::vf22(const char *value)
         owner->activeHandler->vf40(value);
 }
 
+// FUNCTION: 0x00432600
+void ConnectionManagerImpl::vf21(const NameRequest *request)
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf44(request);
+}
+
+// FUNCTION: 0x00432620
+void ConnectionManagerImpl::vf23(int value)
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf48(value);
+}
+
+// FUNCTION: 0x00432640
+void ConnectionManagerImpl::vf09()
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf4C();
+}
+
+// FUNCTION: 0x00432660
+void ConnectionManagerImpl::vf10()
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf50();
+}
+
+// FUNCTION: 0x00432680
+void ConnectionManagerImpl::vf11()
+{
+    ConnectionStateMachine *owner = dispatcher;
+    if (owner != 0)
+        owner->activeHandler->vf54();
+}
+
 // Searches the listener list and clears the matching entry.
 // From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp
 // FUNCTION: 0x004332E0
@@ -323,6 +405,16 @@ void ConnectionManagerImpl::FUN_00433310(FeslUnknown_0041CC70 *listener)
             }
             *p = 0;
         }
+    }
+}
+
+// FUNCTION: 0x00433340
+void ConnectionManagerImpl::vf06(const SessionSettings *settings)
+{
+    if (dispatcher)
+    {
+        dispatcher->session->settings = *settings;
+        dispatcher->activeHandler->vf14();
     }
 }
 

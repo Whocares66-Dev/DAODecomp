@@ -468,18 +468,6 @@ void __fastcall FUN_0042EB10(Object *self)
     p->reg(&PTR_DAT_00bf1870, FUN_0042c2c0, self);
 }
 
-// From src/ThirdParty_Fesl/0x0042EC30_FUN_0042EC30.cpp
-// FUNCTION: 0x0042EC30
-void __fastcall FUN_0042EC30(FeslState *state)
-{
-    DirtySDK::TelemApiStop(state->unk4);
-    if (DAT_00C1D9E4->Get() && DAT_00C1D9E4->Get()->Get())
-    {
-        DAT_00C1D9E4->Get()->Get()->FUN_0042E390((char *)state - 8);
-    }
-    state->unk8 = 2;
-}
-
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp
 // FUNCTION: 0x0042ECE0
 void Wrapper::FUN_0042ECE0(const char *s)

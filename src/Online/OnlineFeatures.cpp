@@ -80,6 +80,8 @@ extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/TextList.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
 
@@ -258,27 +260,6 @@ struct FeslRecordLocal
     FeslRecordLocal();
     __int64 value;
     int flag;
-};
-
-class FeslTextInit
-{
-  public:
-    char buf[0x40];
-    FeslTextInit(char *s);
-};
-
-class FeslPersonaOut
-{
-  public:
-    int pad0[3];
-    ~FeslPersonaOut();
-};
-
-class FeslPersonaSource
-{
-  public:
-    virtual void vf00();
-    virtual char *vf04(int a, int b, int c, int d);
 };
 
 class FeslTosResponse
@@ -611,11 +592,8 @@ void OnlineFeatures::OnAccountCreated(int a)
 // FUNCTION: 0x004749F0
 void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 {
-    FeslPersonaSource *src = (FeslPersonaSource *)a;
-    FeslTextInit text(src->vf04(0, 1, 0, 0));
-    FeslPersonaOut out;
-    FeslConnectTarget *mgr = (FeslConnectTarget *)FUN_0041E260();
-    mgr->vf54(&out);
+    Fesl::NameRequest request(static_cast<Fesl::TextListInterface *>(a)->GetAt(0), true, 0, 0);
+    FUN_0041E260()->vf21(&request);
 }
 
 // FUNCTION: 0x00474A90

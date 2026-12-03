@@ -195,39 +195,6 @@ class FeslNodePool
 // Recursively releases the left branches and iterates through the right
 // branches.
 
-// From src/ThirdParty_Fesl/0x0042D3B0_FUN_0042D3B0.cpp
-// FUNCTION: 0x0042D3B0
-void __fastcall FUN_0042D3B0(void *self)
-{
-    int buffer[64];
-    FeslData message(buffer);
-    DAT_00C1D9E4->f1()->f13(&message);
-    Method method = &Interface::FUN_004236F0;
-    Request *request = DAT_00C1D9E4->f1()->f0();
-    request->f2(&message, FeslTagCallback((Interface *)((char *)self - 8), method), 0, 10000);
-    FUN_0041F960(&message);
-}
-
-// From src/ThirdParty_Fesl/0x0042E390_FUN_0042E390.cpp
-// FUNCTION: 0x0042E390
-void FeslContext::FUN_0042E390(int object)
-{
-    int count = last - first;
-    if (count)
-    {
-        for (int i = 0; i != count; ++i)
-        {
-            Transaction *transaction = (Transaction *)((char *)first + i * 0x5c);
-            if (transaction->unk24 == object)
-            {
-                DAT_00C1D9E8->vtable->log(DAT_00C1D9E8, 0x100, "canceling transaction %i due to object deletion.\n",
-                                          transaction->id);
-                FUN_00429F00(transaction, -104);
-            }
-        }
-    }
-}
-
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
 // FUNCTION: 0x0042E400
 void __fastcall FUN_0042E400(float *self, void *, FeslGrowResult *__restrict result, unsigned int count, float a,

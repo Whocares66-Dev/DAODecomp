@@ -15,8 +15,6 @@ class DefaultConnectionManager : public ConnectionManagerImpl
     virtual void RegisterStates(); // 0x00432E20
     virtual int vf36();            // 0x00431F10
     virtual void vf37();           // 0x00431F40
-    virtual void vf42();
-    virtual void vf43();
 };
 typedef char ConnectionImplSize[sizeof(DefaultConnectionManager) == 0xA8 ? 1 : -1];
 } // namespace Fesl

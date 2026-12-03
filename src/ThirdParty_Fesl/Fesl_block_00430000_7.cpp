@@ -147,16 +147,6 @@ int FUN_004310B0(FeslObject *p)
     return status;
 }
 
-// From src/ThirdParty_Fesl/0x004324D0_FUN_004324D0.cpp
-// Forwards two arguments to the inner target's virtual function when present.
-// FUNCTION: 0x004324D0
-void FeslHolder::FUN_004324D0(int a, int b)
-{
-    FeslInner *i = inner;
-    if (i != 0)
-        i->target->Forward(a, b);
-}
-
 // From src/ThirdParty_Fesl/0x00432B00_FUN_00432B00.cpp
 // Dispatches a callback with the current value when enabled.
 // FUNCTION: 0x00432B00

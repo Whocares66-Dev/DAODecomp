@@ -172,13 +172,3 @@ void __fastcall FUN_0041E430(char *self)
     }
 }
 
-// From src/ThirdParty_Fesl/0x0041E6A0_FUN_0041E6A0.cpp
-// FUNCTION: 0x0041E6A0
-void __fastcall FUN_0041E6A0(Interface *self)
-{
-    int state = *(int *)FUN_00431850(DAT_00C1DA20);
-    if (state == 0 || state == 1)
-        self->send(0x434f4e4e, 0x45564e53, 0);
-    char *data = FUN_00431850(DAT_00C1DA20);
-    self->send(0x48445752, 0x4c4f434c, data + 0x44a);
-}

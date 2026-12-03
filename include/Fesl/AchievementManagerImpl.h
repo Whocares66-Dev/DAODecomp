@@ -24,7 +24,7 @@ class FeslUnknown_0043AED0;
 class AchievementManagerImpl : public AchievementManager, public FeslUnknown_0041D440, public FeslUnknown_0041CC70
 {
   public:
-    virtual ~AchievementManagerImpl();                           // 0x00440450 (scalar deleting 0x00440880)
+    virtual ~AchievementManagerImpl();                         // 0x00440450 (scalar deleting 0x00440880)
     virtual void AddListener(AchievementManagerListener *);    // 0x00440400
     virtual void RemoveListener(AchievementManagerListener *); // 0x00440240
     virtual int GetStatus() const;                             // 0x00870300
@@ -56,7 +56,7 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
 
     virtual void Idle(int value);     // 0x00455850 (+4 base)
-    virtual void vf08(void *context); // 0x00455850 (+8 base)
+    virtual void vf08(int value);     // 0x00455850 (+8 base)
     virtual void vf0C();              // 0x005BDCF0
     virtual void vf10();              // 0x004420E0
     virtual void vf14();              // 0x005BDCF0
@@ -69,23 +69,23 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     virtual int vf30();               // 0x004137B0
     virtual void vf04();              // 0x00441F80 (slot 1 of the +8 base)
     int FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *ids, unsigned count); // 0x004419B0
-    int FUN_00437650(int status);                                                      // 0x00437650
+    int FUN_00437650(int status);                                                              // 0x00437650
     // 0x00437C20: unless state is 3, resets every group definition's unk60 (-1) and unk64 (0).
     void FUN_00437C20(int unused);
-    void FUN_00441FE0();                                           // 0x00441FE0
+    void FUN_00441FE0();                                // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
     FeslUnknown_0043C330 *FUN_00439C00(const char *group);                  // 0x00439C00
     __declspec(noalias) void FUN_00440600(const char ***names, int *count); // 0x00440600
-    void FUN_00441450(TxnPacket *response, int unused);          // 0x00441450
+    void FUN_00441450(TxnPacket *response, int unused);                     // 0x00441450
     void FUN_00441330(const FeslUnknown_0043C3A0 &entry);                   // 0x00441330
     void FUN_0043D000(const FeslUnknown_0043C3A0 &entry);                   // 0x0043D000
 
     void FUN_0043C940(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043C940
     void FUN_0043D0E0(TxnPacket *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(TxnPacket *response, int unused);     // 0x0043AF50
-    void FUN_0043B6F0();                                               // 0x0043B6F0
-    void FUN_0043B390();                                               // 0x0043B390
+    void FUN_0043B6F0();                                    // 0x0043B6F0
+    void FUN_0043B390();                                    // 0x0043B390
     void FUN_0043D390(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
 

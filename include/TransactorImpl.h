@@ -84,13 +84,15 @@ class TransactorImpl : public Fesl::Transactor,
         int context;                    // +0x28
     };
 
-    Slot *FUN_00420960();                                                     // 0x00420960
-    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                      // 0x004209A0
-    Slot *FUN_00424A80(const char *name);                                     // 0x00424A80
-    bool FUN_00424B90(Fesl::TxnPacket *fields);                               // 0x00424B90
-    Fesl::PendingTransaction *FUN_00425020(int id);                           // 0x00425020
-    void FUN_00425060(Fesl::PendingTransaction *transaction);                 // 0x00425060
-    void FUN_00429F00(Fesl::PendingTransaction *transaction, int status);     // 0x00429F00
+    Slot *FUN_00420960();                                                 // 0x00420960
+    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                  // 0x004209A0
+    Slot *FUN_00424A80(const char *name);                                 // 0x00424A80
+    bool FUN_00424B90(Fesl::TxnPacket *fields);                           // 0x00424B90
+    Fesl::PendingTransaction *FUN_00425020(int id);                       // 0x00425020
+    void FUN_00425060(Fesl::PendingTransaction *transaction);             // 0x00425060
+    void FUN_00429F00(Fesl::PendingTransaction *transaction, int status); // 0x00429F00
+    // 0x0042E390: times out (-104) every pending transaction whose callback receiver is owner.
+    void FUN_0042E390(const void *owner);
     int FUN_00424F10(const Fesl::TxnPacket &other);                           // 0x00424F10
     void FUN_004250D0();                                                      // 0x004250D0
     int FUN_00429C00(Fesl::TxnPacket *input);                                 // 0x00429C00

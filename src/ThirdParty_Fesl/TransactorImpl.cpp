@@ -436,6 +436,24 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
     }
 }
 
+// FUNCTION: 0x0042E390
+void TransactorImpl::FUN_0042E390(const void *owner)
+{
+    int count = transactions.size();
+    if (count)
+    {
+        for (int i = 0; i != count; ++i)
+        {
+            Fesl::PendingTransaction *transaction = &transactions[i];
+            if (transaction->callback.receiver == owner)
+            {
+                DAT_00C1D9E8->Printf(0x100, "canceling transaction %i due to object deletion.\n", transaction->id);
+                FUN_00429F00(transaction, -104);
+            }
+        }
+    }
+}
+
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
 // FUNCTION: 0x0042EFF0
