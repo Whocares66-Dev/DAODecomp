@@ -1,0 +1,15 @@
+{
+ "count": 2937,
+ "by_kind": {
+  "code": 2777,
+  "code: several names": 2305,
+  "code: undefined name": 2527,
+  "const data": 54,
+  "const data: several names": 54,
+  "const data: undefined name": 10,
+  "writable data": 106,
+  "writable data: several addresses": 16,
+  "writable data: several names": 90,
+  "writable data: undefined name": 6
+ }
+}
