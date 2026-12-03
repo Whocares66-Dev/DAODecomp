@@ -103,7 +103,7 @@ char *ConnectionManagerImpl::vf26()
 
 // From src/ThirdParty_Fesl/0x00431850_FUN_00431850.cpp
 // FUNCTION: 0x00431850
-SessionSettings *ConnectionManagerImpl::FUN_00431850()
+SessionSettings *ConnectionManagerImpl::GetSessionSettings()
 {
     if (dispatcher != 0)
     {
@@ -158,8 +158,8 @@ void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
 void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
 {
     FeslDateTime date;
-    date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
-                      (unsigned char)second);
+    date.SetDateTime(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
+                     (unsigned char)second);
     serverTimeOffset = date.ToTime64() - FUN_00420D40();
 }
 
@@ -179,7 +179,7 @@ char *ConnectionManagerImpl::vf31()
 
 // From src/ThirdParty_Fesl/0x004323C0_FUN_004323C0.cpp
 // FUNCTION: 0x004323C0
-void Fesl::ConnectionManagerImpl::FUN_004323C0()
+void Fesl::ConnectionManagerImpl::Tick()
 {
     if (dispatcher)
     {
@@ -198,7 +198,7 @@ void ConnectionManagerImpl::vf04(int value)
     if (GetConnectionState() != 5 && dispatcher && value != dispatcher->connectionMode)
     {
         dispatcher->connectionMode = value;
-        stateListeners.FUN_00438090(&FeslUnknown_0041CC70::vf08, value);
+        stateListeners.Notify1(&ConnectionLifecycleListener::vf08, value);
     }
 }
 
@@ -385,7 +385,7 @@ void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listene
 // From src/ThirdParty_Fesl/0x00433310_FUN_00433310.cpp
 // Clears a matching listener from the state listeners.
 // FUNCTION: 0x00433310
-void ConnectionManagerImpl::RemoveStateListener(FeslUnknown_0041CC70 *listener)
+void ConnectionManagerImpl::RemoveStateListener(ConnectionLifecycleListener *listener)
 {
     void *value = listener;
     if (value != 0)
@@ -466,15 +466,15 @@ void ConnectionManagerImpl::ReportError(int error, int severity, int category, c
 void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *listener)
 {
     if (listener != 0)
-        listeners.FUN_00440390(listener);
+        listeners.Add(listener);
 }
 
 // From src/ThirdParty_Fesl/0x004362B0_FUN_004362B0.cpp
 // FUNCTION: 0x004362B0
-void Fesl::ConnectionManagerImpl::AddStateListener(FeslUnknown_0041CC70 *listener)
+void Fesl::ConnectionManagerImpl::AddStateListener(ConnectionLifecycleListener *listener)
 {
     if (listener != 0)
-        stateListeners.FUN_00440390(listener);
+        stateListeners.Add(listener);
 }
 
 // FUNCTION: 0x00433DE0 Fesl::ConnectionManagerImpl::`scalar deleting destructor'

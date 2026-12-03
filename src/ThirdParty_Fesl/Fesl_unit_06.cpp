@@ -5,25 +5,25 @@
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
-inline FeslUnknown_00439280::~FeslUnknown_00439280()
+inline AwardHistoryList::~AwardHistoryList()
 {
 }
 
 inline FeslUnknown_004371B0::~FeslUnknown_004371B0()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 } // namespace Fesl
 
 // Scalar deleting destructor of FeslUnknown_00439280 (vftable 0x00AE5674, base 0x00AE1A0C).
-// FUNCTION: 0x00439280 Fesl::FeslUnknown_00439280::`scalar deleting destructor'
+// FUNCTION: 0x00439280 Fesl::AwardHistoryList::`scalar deleting destructor'
 
 // Destroys the nodes in a Fesl list and their nested date nodes.
 // From src/ThirdParty_Fesl/0x0043A900_FUN_0043A900.cpp

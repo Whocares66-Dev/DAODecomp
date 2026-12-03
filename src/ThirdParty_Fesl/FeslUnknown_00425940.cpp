@@ -5,9 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 // FUNCTION: 0x00421550
-void *Fesl::FeslUnknown_00425940::FUN_00421550(size_t size)
+void *Fesl::CharBuffer::FUN_00421550(size_t size)
 {
     if (DAT_00C1D9E0 == 0)
         printf("no FESL allocator defined\n");
@@ -17,7 +16,7 @@ void *Fesl::FeslUnknown_00425940::FUN_00421550(size_t size)
 }
 
 // FUNCTION: 0x00425940
-void Fesl::FeslUnknown_00425940::FUN_00425940()
+void Fesl::CharBuffer::FUN_00425940()
 {
     char *p = first;
     if (end - p > 1 && p)
@@ -43,7 +42,7 @@ static __forceinline char *CopyRange(const char *first, const char *last, char *
 }
 
 // FUNCTION: 0x00425AB0
-Fesl::FeslUnknown_00425940 *Fesl::FeslUnknown_00425940::FUN_00425AB0(const char *begin, const char *finish)
+Fesl::CharBuffer *Fesl::CharBuffer::FUN_00425AB0(const char *begin, const char *finish)
 {
     if (begin != finish)
     {
@@ -75,7 +74,7 @@ Fesl::FeslUnknown_00425940 *Fesl::FeslUnknown_00425940::FUN_00425AB0(const char 
     return this;
 }
 
-__forceinline void Fesl::FeslUnknown_00425940::Erase(char *dest, char *begin, char *finish)
+__forceinline void Fesl::CharBuffer::Erase(char *dest, char *begin, char *finish)
 {
     if (dest != begin)
     {
@@ -85,7 +84,7 @@ __forceinline void Fesl::FeslUnknown_00425940::Erase(char *dest, char *begin, ch
 }
 
 // FUNCTION: 0x0042A250
-Fesl::FeslUnknown_00425940 *Fesl::FeslUnknown_00425940::FUN_0042A250(const char *begin, const char *finish)
+Fesl::CharBuffer *Fesl::CharBuffer::Assign(const char *begin, const char *finish)
 {
     unsigned count = finish - begin;
     if (count <= static_cast<unsigned>(last - first))

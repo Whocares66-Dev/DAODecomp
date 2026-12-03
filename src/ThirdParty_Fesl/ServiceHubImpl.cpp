@@ -27,7 +27,7 @@ ServiceHubImpl *FUN_0041E250()
 }
 
 // FUNCTION: 0x0041E2D0
-void ServiceHubImpl::FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener)
+void ServiceHubImpl::AddIdleListener(Fesl::IdleListener *listener)
 {
     AddListener(listener);
 }
@@ -35,7 +35,7 @@ void ServiceHubImpl::FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener)
 // From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
 // Clears the slot holding listener, if any.
 // FUNCTION: 0x0041E300
-void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
+void ServiceHubImpl::RemoveListener(Fesl::IdleListener *listener)
 {
     for (int i = 0; i < 16; ++i)
     {
@@ -50,7 +50,7 @@ void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
 // From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
 // Removes the transactor's idle listener and releases the transactor, the transport and the lookup manager.
 // FUNCTION: 0x0041E330
-void ServiceHubImpl::FUN_0041E330()
+void ServiceHubImpl::ShutdownTransport()
 {
     if (feslConnection)
     {
@@ -221,7 +221,7 @@ template __forceinline RegistrationIterator RegistrationTree::find(const int &);
 // FUNCTION: 0x00430B70
 void ServiceHubImpl::RemoveRegistrations(int value)
 {
-    Fesl::FeslUnknown_0042A320 keys;
+    Fesl::IntVector keys;
     for (Registrations::iterator it = registrations.begin(); it != registrations.end(); ++it)
     {
         if (it->second.target->value == value)

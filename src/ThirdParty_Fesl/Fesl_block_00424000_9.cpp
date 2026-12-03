@@ -50,7 +50,7 @@ class FeslHistoryReader
 // stack.
 struct FeslObject
 {
-    void FUN_00427130(void *value);
+    void HandleGoodbye(void *value);
 };
 
 // From src/ThirdParty_Fesl/0x00426520_FUN_00426520.cpp
@@ -111,5 +111,5 @@ bool FeslHistoryReader::ReadNextHistory(History *h)
 // FUNCTION: 0x00427490
 void __cdecl FUN_00427490(void *value, FeslObject *object)
 {
-    object->FUN_00427130(value);
+    object->HandleGoodbye(value);
 }

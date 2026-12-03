@@ -33,7 +33,7 @@
 
 using namespace Fesl;
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub);                 // 0x0042B8B0
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub);                // 0x00443550
@@ -59,7 +59,7 @@ __forceinline Fesl::TxnPacket::TxnPacket()
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // From src/ThirdParty_Fesl/0x00430430_FUN_00430430.cpp
@@ -92,7 +92,7 @@ void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsig
     response->SetUnk24(entry->id);
     entry->state = 1;
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
-    FeslUnknown_0041CB10 *log = FUN_00425C00();
+    NullLogger *log = FUN_00425C00();
     entry->debugError = log->vf24((int)request, (int)transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!entry->debugError)
     {
@@ -126,7 +126,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
 {
     const char *payload = packet->payload;
     TxnPacket data;
-    data.FUN_0041F960();
+    data.Reset();
     data.data = const_cast<char *>(payload);
     data.chunkCount = 1;
     data.capacity = packet->size;
@@ -186,7 +186,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
             else if (entry->HasStatusCallback())
             {
                 ++dispatchDepth;
-                entry->FUN_00422670(&data);
+                entry->InvokeStatusCallback(&data);
                 --dispatchDepth;
             }
             FUN_00425060(entry);

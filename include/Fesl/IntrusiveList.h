@@ -13,7 +13,7 @@ class IntrusiveList
     void *Append(unsigned payloadSize); // 0x00420DC0
     void PopFront();                    // 0x00420E20
 
-    void FUN_00425620(); // 0x00425620
+    void ReleaseAll(); // 0x00425620
 
     __forceinline int Size() const
     {

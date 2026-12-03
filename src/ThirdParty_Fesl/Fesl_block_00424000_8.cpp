@@ -1,11 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 #include "DirtySDK/TagField.h"
-class TagFieldOwner
-{
-  public:
-    const char *Find(const char *);
-};
+#include "Fesl/TxnPacket.h"
 typedef struct
 {
     virtual void unused();
@@ -22,7 +18,7 @@ typedef struct
 } Achievement;
 typedef struct
 {
-    TagFieldOwner *owner;
+    Fesl::TxnPacket *owner;
     int index;
     bool ReadNextAchievement(Achievement *);
 } FeslIterator;
@@ -52,10 +48,10 @@ bool FeslIterator::ReadNextAchievement(Achievement *out)
     char *date = (char *)&datebuf;
     sprintf(key, "achievements.%d.ownerId", index);
     unsigned __int64 id = -1;
-    const char *field = owner->Find(key);
+    unsigned char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)value, 64, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, (unsigned char *)value, 64, (unsigned char *)"");
         sscanf(value, "%I64d", &id);
     }
     if (id == (unsigned __int64)-1)
@@ -69,14 +65,14 @@ bool FeslIterator::ReadNextAchievement(Achievement *out)
     sprintf(key, "achievements.%d.name", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)out->name, 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, (unsigned char *)out->name, 32, (unsigned char *)"");
     else
         out->name[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)date, 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, (unsigned char *)date, 32, (unsigned char *)"");
     else
         date[0] = 0;
     out->date.Set(date);

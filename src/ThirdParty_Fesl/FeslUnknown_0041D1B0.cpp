@@ -2,10 +2,10 @@
 #include "Fesl/FeslUnknown_0041D1B0.h"
 
 // Emit the shared inline destructor for independent byte verification.
-// FUNCTION: 0x0041D1B0 Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0
+// FUNCTION: 0x0041D1B0 Fesl::Serializable::~Serializable
 #pragma inline_depth(0)
-void DestroyFeslUnknown_0041D1B0(Fesl::FeslUnknown_0041D1B0 *object)
+void DestroyFeslUnknown_0041D1B0(Fesl::Serializable *object)
 {
-    object->Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0();
+    object->Fesl::Serializable::~Serializable();
 }
 #pragma inline_depth()

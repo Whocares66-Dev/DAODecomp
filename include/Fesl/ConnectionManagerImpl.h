@@ -9,7 +9,7 @@ namespace Fesl
 {
 class ConnectionListener;
 class ConnectionStateMachine;
-class FeslUnknown_0041CC70;
+class ConnectionLifecycleListener;
 class NameRequest;
 class SessionSettings;
 
@@ -77,16 +77,16 @@ class ConnectionManagerImpl : public ConnectionManager
     }
 
     // Clears listener from stateListeners (+0x48); called by ~TelemetryManagerImpl.
-    void RemoveStateListener(FeslUnknown_0041CC70 *listener); // 0x00433310
+    void RemoveStateListener(ConnectionLifecycleListener *listener); // 0x00433310
     // 0x004323C0: network idle unless flag bit 1, the active handler's vf0C, then vf40 (called by 0x0042EBD0).
-    void FUN_004323C0();
-    void AddStateListener(FeslUnknown_0041CC70 *listener); // 0x004362B0: adds listener to stateListeners (+0x48)
+    void Tick();
+    void AddStateListener(ConnectionLifecycleListener *listener); // 0x004362B0: adds listener to stateListeners (+0x48)
     // The registered state listeners (+0x48); 0x004340E0 and 0x00434B90 walk them.
     __forceinline ListenerList *GetStateListeners()
     {
         return &stateListeners;
     }
-    SessionSettings *FUN_00431850(); // 0x00431850: the session settings (+0x10 of the session)
+    SessionSettings *GetSessionSettings(); // 0x00431850: the session settings (+0x10 of the session)
     // 0x00433E30: ConnectionStateMachine::FUN_00433B10 when a dispatcher is set.
     void ReportError(int error, int severity, int category, const char *message);
 

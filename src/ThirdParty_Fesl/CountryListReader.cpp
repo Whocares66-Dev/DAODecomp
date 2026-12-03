@@ -7,7 +7,7 @@
 namespace Fesl
 {
 // FUNCTION: 0x00421930
-CountryListReader *CountryListReader::FUN_00421930(TxnPacket *fields)
+CountryListReader *CountryListReader::Init(TxnPacket *fields)
 {
     owner = fields;
     const char *value = reinterpret_cast<const char *>(fields->Find("countryList.[]"));
@@ -17,9 +17,9 @@ CountryListReader *CountryListReader::FUN_00421930(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00425C30
-bool CountryListReader::FUN_00425C30(CountryRecord *record)
+bool CountryListReader::ReadNext(CountryRecord *record)
 {
-    bool result = record->FUN_00421B90(owner, index);
+    bool result = record->ReadFromPacket(owner, index);
     if (!result)
         return result;
     ++index;

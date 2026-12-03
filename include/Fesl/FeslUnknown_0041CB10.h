@@ -5,10 +5,10 @@ namespace Fesl
 
 // The default interface at 0x00AE16D4 contains 14 slots. The no-op
 // signatures below use the stack widths of their actual slot targets.
-class FeslUnknown_0041CB10
+class NullLogger
 {
   public:
-    virtual ~FeslUnknown_0041CB10()
+    virtual ~NullLogger()
     {
     } // 0x0041CB30
     // The default logger does nothing: its slots fold into the exe's empty and zero-returning stubs.
@@ -55,17 +55,17 @@ class FeslUnknown_0041CB10
 
     // The logger behind PTR_DAT_00BF1DEC; the fallback instance is constructed on
     // first use (out-of-line copy at 0x00425C00).
-    static __forceinline FeslUnknown_0041CB10 *GetInstance();
+    static __forceinline NullLogger *GetInstance();
 };
 
-FeslUnknown_0041CB10 *FUN_00425C00(); // 0x00425C00: the out-of-line GetInstance
+NullLogger *FUN_00425C00(); // 0x00425C00: the out-of-line GetInstance
 
 } // namespace Fesl
 
-extern Fesl::FeslUnknown_0041CB10 *PTR_DAT_00BF1DEC;
+extern Fesl::NullLogger *PTR_DAT_00BF1DEC;
 
-__forceinline Fesl::FeslUnknown_0041CB10 *Fesl::FeslUnknown_0041CB10::GetInstance()
+__forceinline Fesl::NullLogger *Fesl::NullLogger::GetInstance()
 {
-    static FeslUnknown_0041CB10 fallback;
+    static NullLogger fallback;
     return PTR_DAT_00BF1DEC;
 }

@@ -7,7 +7,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00421E00
-FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(TxnPacket *fields)
+TagBufferReader *TagBufferReader::FUN_00421E00(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *out = value;

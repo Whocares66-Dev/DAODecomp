@@ -5,7 +5,7 @@
 
 // Sorts dated entries first, then compares by date or by case-insensitive text.
 // FUNCTION: 0x004372D0
-int FUN_004372D0(Fesl::FeslUnknown_00436F10 *left, Fesl::FeslUnknown_00436F10 *right)
+int FUN_004372D0(Fesl::AchievementGrantBase *left, Fesl::AchievementGrantBase *right)
 {
     if (left->HasDate() && !right->HasDate())
         return -1;

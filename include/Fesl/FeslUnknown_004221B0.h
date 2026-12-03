@@ -11,9 +11,9 @@
 
 namespace Fesl
 {
-struct FeslUnknown_004221B0
+struct AchievementHistoryPacket
 {
-    FeslUnknown_004221B0(); // 0x004221B0
+    AchievementHistoryPacket(); // 0x004221B0
 
     int ownerIdLow;
     int ownerIdHigh;
@@ -25,10 +25,10 @@ struct FeslUnknown_004221B0
     FeslDateTime date5C;
     int count;
     int reserved6C;
-    FeslUnknown_0041CCB0 source;
+    AchievementSource source;
 };
 } // namespace Fesl
 
-typedef char Fesl__FeslUnknown_004221B0_off_date50[offsetof(Fesl::FeslUnknown_004221B0, date50) == 0x50 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004221B0_off_source[offsetof(Fesl::FeslUnknown_004221B0, source) == 0x70 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004221B0_size[sizeof(Fesl::FeslUnknown_004221B0) == 0x98 ? 1 : -1];
+typedef char Fesl__FeslUnknown_004221B0_off_date50[offsetof(Fesl::AchievementHistoryPacket, date50) == 0x50 ? 1 : -1];
+typedef char Fesl__FeslUnknown_004221B0_off_source[offsetof(Fesl::AchievementHistoryPacket, source) == 0x70 ? 1 : -1];
+typedef char Fesl__FeslUnknown_004221B0_size[sizeof(Fesl::AchievementHistoryPacket) == 0x98 ? 1 : -1];

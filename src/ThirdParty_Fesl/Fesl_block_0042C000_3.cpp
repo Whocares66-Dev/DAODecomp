@@ -96,7 +96,7 @@ extern LegacyCommand g_fsysCmdMemCheck;
 struct Wrapper
 {
     void FUN_0042E6E0(const char *, const char *);
-    void FUN_0042ECE0(const char *);
+    void Append(const char *);
 };
 
 struct FeslRecord
@@ -234,7 +234,7 @@ static __forceinline const char *ClientPlatform(::ServiceHubImpl *hub)
 // This unit calls the packet constructor 0x00424460 but expands the destructor.
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // FUNCTION: 0x0042E9D0
@@ -250,11 +250,11 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         TitleInfoImpl *title = static_cast<TitleInfoImpl *>(DAT_00C1DA08->GetTitleInfo());
         const char *clientString = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetClientString();
         const char *clientType = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetUnk30();
-        const char *locale = DAT_00C1DA20->FUN_00431850()->locale;
+        const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
               clientType);
-        reinterpret_cast<TransactorImpl *>(vf00())->FUN_00424EC0(
+        reinterpret_cast<TransactorImpl *>(vf00())->SendRaw(
             reinterpret_cast<int>(&request), reinterpret_cast<int>(FUN_0042C2B0), reinterpret_cast<int>(this), 10000);
     }
 }
@@ -267,10 +267,10 @@ static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::L
 
 // From src/ThirdParty_Fesl/0x0042EB10_FUN_0042EB10.cpp
 // FUNCTION: 0x0042EB10
-void Fesl::SystemService::FUN_0042EB10()
+void Fesl::SystemService::RegisterHandlers()
 {
     TransactorImpl *p = reinterpret_cast<TransactorImpl *>(vf00());
-    p->unk33C0->FUN_00423550(this, 0);
+    p->stateNotifier->AddListener(this, 0);
     RegisterSystemCommand(p, &g_fsysCmdPing, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427480), this);
     RegisterSystemCommand(p, &g_fsysCmdGoodbye, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427490), this);
     RegisterSystemCommand(p, &g_fsysCmdMemCheck, FUN_0042C2C0, this);
@@ -278,7 +278,7 @@ void Fesl::SystemService::FUN_0042EB10()
 
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp
 // FUNCTION: 0x0042ECE0
-void Wrapper::FUN_0042ECE0(const char *s)
+void Wrapper::Append(const char *s)
 {
     FUN_0042E6E0(s, s + strlen(s));
 }

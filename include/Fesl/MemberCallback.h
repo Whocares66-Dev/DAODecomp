@@ -16,7 +16,7 @@ struct MemberCallback
     typedef void(__thiscall *Method)(void *, int, int);
     typedef void(__cdecl *PlainCallback)(int, int);
 
-    void FUN_004213E0(TxnPacket *fields, int status); // 0x004213E0
+    void Invoke(TxnPacket *fields, int status); // 0x004213E0
 
     MemberCallback()
     {

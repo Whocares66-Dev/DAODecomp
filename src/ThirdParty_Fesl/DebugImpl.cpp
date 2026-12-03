@@ -16,10 +16,10 @@ int Fesl::DebugImpl::vf18(const char *expr, const char *file, int line)
     int buffer[96];
     sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", expr, file, (long)line);
     Write((char *)buffer);
-    if (FeslUnknown_0041CB10::GetInstance()->vf04(6, 0, 0))
+    if (NullLogger::GetInstance()->vf04(6, 0, 0))
     {
-        FeslUnknown_0041CB10::GetInstance()->vf18(line, reinterpret_cast<int>(""), reinterpret_cast<int>(file),
-                                                  reinterpret_cast<int>(expr), reinterpret_cast<int>(expr));
+        NullLogger::GetInstance()->vf18(line, reinterpret_cast<int>(""), reinterpret_cast<int>(file),
+                                        reinterpret_cast<int>(expr), reinterpret_cast<int>(expr));
     }
     if (flushCallback)
         reinterpret_cast<void(__cdecl *)(const char *, const char *, int)>(flushCallback)(expr, file, line);
@@ -32,10 +32,10 @@ int Fesl::DebugImpl::vf1C(const char *expr, const char *file, int line)
 {
     int buf[96];
     sprintf((char *)buf, "verify '%.128s' at %.128s:%ld failed\n", expr, file, (long)line);
-    if (FeslUnknown_0041CB10::GetInstance()->vf04(6, 0, 0))
+    if (NullLogger::GetInstance()->vf04(6, 0, 0))
     {
-        FeslUnknown_0041CB10::GetInstance()->vf18(line, reinterpret_cast<int>(""), reinterpret_cast<int>(file),
-                                                  reinterpret_cast<int>(expr), reinterpret_cast<int>(expr));
+        NullLogger::GetInstance()->vf18(line, reinterpret_cast<int>(""), reinterpret_cast<int>(file),
+                                        reinterpret_cast<int>(expr), reinterpret_cast<int>(expr));
     }
     Write((char *)buf);
     return 0;

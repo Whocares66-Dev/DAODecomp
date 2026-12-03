@@ -19,16 +19,16 @@ template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::st
     return lower != upper ? lower : last;
 }
 
-void __fastcall FUN_0043CF10(Fesl::GroupMap::mapped_type *self, void *, const Fesl::FeslUnknown_0043C3A0 *entry);
+void __fastcall FUN_0043CF10(Fesl::GroupMap::mapped_type *self, void *, const Fesl::AchievementDefinitionEntry *entry);
 
 // From src/ThirdParty_Fesl/0x0043D000_FUN_0043D000.cpp
 // Looks up a string key and updates the corresponding record.
 // FUNCTION: 0x0043D000
-void Fesl::AchievementManagerImpl::FUN_0043D000(const FeslUnknown_0043C3A0 &entry)
+void Fesl::AchievementManagerImpl::UpsertEntry(const AchievementDefinitionEntry &entry)
 {
     eastl::string key(entry.name);
     GroupMap::iterator it = groups.find(key);
     if (it != groups.end())
-        ((void(__thiscall *)(Fesl::GroupMap::mapped_type *, const Fesl::FeslUnknown_0043C3A0 *))FUN_0043CF10)(
+        ((void(__thiscall *)(Fesl::GroupMap::mapped_type *, const Fesl::AchievementDefinitionEntry *))FUN_0043CF10)(
             &it->second, &entry);
 }

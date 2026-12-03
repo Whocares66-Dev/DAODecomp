@@ -91,7 +91,7 @@ void ConnectionState10::FUN_00435560(const char *code)
     void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 30000);
+    transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
 }
 
 // From src/ThirdParty_Fesl/0x00435730_FUN_00435730.cpp
@@ -113,7 +113,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
+    transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     recordTransaction = request.GetUnk24();
 }
 
@@ -172,7 +172,7 @@ void ConnectionState9::FUN_004362D0()
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
+    transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
@@ -224,7 +224,7 @@ void ConnectionState13::OnActivate(int value)
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
+    transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     pendingRequestId = request.GetUnk24();
 }
 

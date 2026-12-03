@@ -33,10 +33,10 @@ struct PendingTransaction
     }
     ~PendingTransaction(); // 0x00426F60
 
-    void Invoke(TxnPacket *response);       // 0x00422640
-    void FUN_00422670(TxnPacket *response); // 0x00422670: hands the response to statusCallback
-    bool HasCallback() const;               // 0x0041D460: callback.dispatch or its first storage word set
-    bool HasStatusCallback() const;         // 0x0041D480: the same test on statusCallback
+    void Invoke(TxnPacket *response);               // 0x00422640
+    void InvokeStatusCallback(TxnPacket *response); // 0x00422670: hands the response to statusCallback
+    bool HasCallback() const;                       // 0x0041D460: callback.dispatch or its first storage word set
+    bool HasStatusCallback() const;                 // 0x0041D480: the same test on statusCallback
 
     __forceinline void Reset()
     {
@@ -63,10 +63,10 @@ struct PendingTransaction
         void *context;             // +0x3C
         unsigned char payload[16]; // +0x3C, Nonblock (0x00430840) copies up to 16 bytes
     };
-    int payloadSize;             // +0x4C, the payload size
-    int timeout;                 // +0x50
-    FeslUnknown_004226B0 *block; // +0x54
-    int debugError;              // +0x58
+    int payloadSize;           // +0x4C, the payload size
+    int timeout;               // +0x50
+    TransactionPayload *block; // +0x54
+    int debugError;            // +0x58
 };
 
 typedef char FeslUnknown_00422640_off_callback[offsetof(PendingTransaction, callback) == 0x20 ? 1 : -1];

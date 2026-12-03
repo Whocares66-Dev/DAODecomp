@@ -7,20 +7,20 @@
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
 __forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 } // namespace Fesl
 
-typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 template <>
 template <>
 void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNodeBase *, HistoryList::const_iterator,

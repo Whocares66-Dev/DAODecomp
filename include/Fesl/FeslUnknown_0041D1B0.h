@@ -8,15 +8,17 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041D1B0
+class Serializable
 {
   public:
-    virtual ~FeslUnknown_0041D1B0() {}    // slot 0, 0x00436EF0 (scalar deleting; body
+    virtual ~Serializable()
+    {
+    }                                   // slot 0, 0x00436EF0 (scalar deleting; body
                                         // 0x0041D1B0)
     virtual int vf04(void *output) = 0; // slot 1, _purecall
     virtual int vf08(void *input) = 0;  // slot 2, _purecall
 };
 
-typedef char Fesl__FeslUnknown_0041D1B0_size[sizeof(FeslUnknown_0041D1B0) == 0x4 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041D1B0_size[sizeof(Serializable) == 0x4 ? 1 : -1];
 
 } // namespace Fesl

@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -7,19 +7,11 @@
 #include "Fesl/NextChunkReader.h"
 #include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/FeslUnknown_0043C330.h"
-
-struct FeslRecord
-{
-    int data[38];
-};
-
-struct Dest
-{
-    int data[28];
-    Dest *FUN_004373D0(const FeslRecord *record);
-    void *FUN_00437920(const Dest *src);
-};
+#include "Fesl/ContainerAllocator.h"
+#include <new>
 
 struct Links
 {
@@ -30,15 +22,13 @@ struct Links
 struct FeslHistoryNode
 {
     Links links;
-    Dest value;
+    Fesl::AchievementHistoryEntry value;
 };
 
 struct HistoryList
 {
     Links head;
-    struct
-    {
-    } allocator;
+    Fesl::ContainerAllocator allocator;
 };
 
 // The destructor at 0x00438FB0 clears this object's list at +0x68.
@@ -82,12 +72,9 @@ struct Manager
     virtual ManagerResult *f15();
 };
 
-void *__stdcall FUN_0041CE80(unsigned size, int flags);
-FeslRecord *__fastcall FUN_004221B0(FeslRecord *record);
-int __fastcall FUN_00437650(int *self, int, int status);
+int __fastcall TranslateError(int *self, int, int status);
 
 // These calls pass the object in ECX and the arguments on the stack.
-typedef void *(__thiscall *Allocate)(void *, unsigned, int);
 typedef int(__thiscall *MapStatus)(ManagerResult *, int);
 
 #include "dao_vc8_intrin.h"
@@ -101,32 +88,29 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
     if (!owner->HasError())
     {
         Fesl::NextChunkReader flag(owner);
-        FeslRecord record;
-        FUN_004221B0(&record);
-        if (flag.ReadNextHistory(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
+        Fesl::AchievementHistoryPacket record;
+        if (flag.ReadNextHistory(&record))
         {
             HistoryList *list = &history;
-            void *allocator = &list->allocator;
+            Fesl::ContainerAllocator *allocator = &list->allocator;
             do
             {
-                Dest entry;
-                entry.FUN_004373D0(&record);
-                FeslHistoryNode *node = static_cast<FeslHistoryNode *>(
-                    reinterpret_cast<Allocate>(FUN_0041CE80)(allocator, sizeof(FeslHistoryNode), 0));
+                Fesl::AchievementHistoryEntry entry(&record);
+                FeslHistoryNode *node = static_cast<FeslHistoryNode *>(allocator->Allocate(sizeof(FeslHistoryNode), 0));
                 if (&node->value)
-                    node->value.FUN_00437920(&entry);
+                    new (&node->value) Fesl::AchievementHistoryEntry(entry);
 
                 node->links.next = &list->head;
                 node->links.prev = list->head.prev;
                 list->head.prev->next = &node->links;
                 list->head.prev = &node->links;
-            } while (flag.ReadNextHistory(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
+            } while (flag.ReadNextHistory(&record));
         }
 
         ManagerResult *result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
-        int status = reinterpret_cast<MapStatus>(FUN_00437650)(result, 0);
+        int status = reinterpret_cast<MapStatus>(TranslateError)(result, 0);
         result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
-        result->container.FUN_00437E20(
+        result->container.Notify2(
             (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf10), (int)this,
             status);
     }
@@ -134,9 +118,9 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
     {
         int status = owner->GetStatus();
         ManagerResult *result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
-        status = reinterpret_cast<MapStatus>(FUN_00437650)(result, status);
+        status = reinterpret_cast<MapStatus>(TranslateError)(result, status);
         result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
-        result->container.FUN_00437E20(
+        result->container.Notify2(
             (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf10), (int)this,
             status);
     }
@@ -144,18 +128,18 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 
 // From src/ThirdParty_Fesl/0x0043A570_FUN_0043A570.cpp
 // The out-of-line default constructor; the base part (string map, name, display name) is inline.
-__forceinline Fesl::FeslUnknown_00439950::FeslUnknown_00439950()
+__forceinline Fesl::AttributedRecord::AttributedRecord()
 {
     *name = 0;
     displayName = 0;
 }
 
 // FUNCTION: 0x0043A570
-Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
+Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
 {
     *key = 0;
     points = -1;
-    unk60 = -1;
+    awardIndex = -1;
     count = 0;
     binary = false;
 }

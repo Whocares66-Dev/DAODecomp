@@ -27,7 +27,7 @@ GroupEntry *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::d
                                                                                        GroupEntry *);
 
 void __fastcall FUN_004407C0(GroupValue *);
-void __fastcall FUN_00442970(Fesl::FeslUnknown_00420B10 *, int, const Fesl::FeslUnknown_00420B10 *);
+void __fastcall FUN_00442970(Fesl::UserInfoImpl *, int, const Fesl::UserInfoImpl *);
 ServiceHubImpl *FUN_0041E250();
 
 // From src/ThirdParty_Fesl/0x00441010_FUN_00441010.cpp
@@ -52,11 +52,11 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
 // FUNCTION: 0x00443B80
 void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
 {
-    int *out = static_cast<int *>(callbacks.FUN_00442CE0(-1, 0));
+    int *out = static_cast<int *>(callbacks.SetAt(-1, 0));
     void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
     AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(service->vf00());
-    transactor->FUN_004305B0(request, MemberCallback(this, method), 0, 10000);
+    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
     out[6] = request->GetUnk24();
     const int *p = values;
     out[0] = p[0];
@@ -69,15 +69,14 @@ void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
 
 // From src/ThirdParty_Fesl/0x00443C30_FUN_00443C30.cpp
 // FUNCTION: 0x00443C30
-void Fesl::FeslUnknown_00443A90::SetValue(const void *input)
+void Fesl::RecordPoolNode::SetValue(const void *input)
 {
-    FeslUnknown_00443450 *state = reinterpret_cast<FeslUnknown_00443450 *>(storage);
-    new (state) FeslUnknown_00443450();
+    UserRecordEntry *state = reinterpret_cast<UserRecordEntry *>(storage);
+    new (state) UserRecordEntry();
     if (input)
     {
-        const FeslUnknown_00443450 *src = static_cast<const FeslUnknown_00443450 *>(input);
-        ((void(__thiscall *)(FeslUnknown_00420B10 *, const FeslUnknown_00420B10 *))FUN_00442970)(&state->user,
-                                                                                                 &src->user);
+        const UserRecordEntry *src = static_cast<const UserRecordEntry *>(input);
+        ((void(__thiscall *)(UserInfoImpl *, const UserInfoImpl *))FUN_00442970)(&state->user, &src->user);
         state->keys = src->keys;
     }
 }

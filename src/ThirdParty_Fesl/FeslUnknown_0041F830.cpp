@@ -6,7 +6,11 @@
 #include "Fesl/TxnService.h"
 #include <new>
 
-Fesl::FeslUnknown_0041CC30 *FUN_004405D0(ServiceHubImpl *hub);
+namespace Fesl
+{
+class AchievementManagerImpl;
+}
+Fesl::AchievementManagerImpl *FUN_004405D0(int hub);
 
 namespace Fesl
 {
@@ -14,7 +18,7 @@ namespace Fesl
 // FUNCTION: 0x0041F830
 void AchievementManagerRegistration::Shutdown()
 {
-    FeslUnknown_0041CC30 *&manager = reinterpret_cast<FeslUnknown_0041CC30 *&>(DAT_00C1D9E4->managers[0]);
+    ManagerBase *&manager = reinterpret_cast<ManagerBase *&>(DAT_00C1D9E4->managers[0]);
     if (manager)
         delete manager;
     manager = 0;
@@ -64,7 +68,7 @@ void AchievementManagerRegistration::Initialize()
     hub->services[1] = service;
 
     hub = DAT_00C1D9E4;
-    FeslUnknown_0041CC30 *manager = FUN_004405D0(DAT_00C1D9E4);
+    AchievementManagerImpl *manager = FUN_004405D0(reinterpret_cast<int>(DAT_00C1D9E4));
     hub->managers[0] = manager;
 }
 

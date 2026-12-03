@@ -34,83 +34,52 @@ template <> eastl::string &eastl::string::assign(const char *, const char *);
 int FUN_0041E7B0(int type, int key, const char *text);
 extern int(__cdecl *DAT_00BF1E04)(void *, void *);
 
-struct FeslCopyObject
+typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> FeslRecord;
+typedef eastl::vector<FeslRecord> DefVector;
+typedef eastl::generic_iterator<FeslRecord *, void> FeslIter;
+template <> void eastl::string::RangeInitialize(const char *, const char *);
+template <> eastl::string &eastl::string::assign(const char *, const char *);
+template <>
+inline __declspec(noinline) FeslIter eastl::uninitialized_copy_impl(FeslIter first, FeslIter last, FeslIter dest,
+                                                                    eastl::false_type)
 {
-    int pad0[15];
-    char text[0x20];
-    int flags, index, count;
-    Fesl::FeslDateTime dateTime;
-    unsigned char active;
-    void CopyBase(const FeslCopyObject &);
-    FeslCopyObject &operator=(const FeslCopyObject &rhs);
-    __forceinline void CopyFrom(const FeslCopyObject &rhs)
-    {
-        CopyBase(rhs);
-        strcpy(text, rhs.text);
-        flags = rhs.flags;
-        index = rhs.index;
-        count = rhs.count;
-        dateTime = rhs.dateTime;
-        active = rhs.active;
-    }
-};
-struct FeslRecord
-{
-    eastl::string storage;
-    FeslCopyObject rest;
-    FeslRecord(const FeslRecord &other); // 0x0043CB30
-};
-struct FeslIter
-{
-    FeslRecord *p;
-    __forceinline FeslIter()
-    {
-    }
-    __forceinline FeslIter(FeslRecord *x) : p(x)
-    {
-    }
-    __forceinline FeslRecord *base() const
-    {
-        return p;
-    }
-};
-struct FeslFalseType
-{
-    __forceinline FeslFalseType()
-    {
-    }
-};
-inline __declspec(noinline) FeslIter FUN_0043CB70(FeslIter first, FeslIter last, FeslIter dest, FeslFalseType)
-{
-    FeslIter cur = dest;
-    for (; first.p != last.p; ++first.p, ++cur.p)
-        ::new ((void *)cur.p) FeslRecord(*first.p);
+    FeslIter cur(dest);
+    for (; first != last; ++first, ++cur)
+        ::new (static_cast<void *>(&*cur)) FeslRecord(*first);
     return cur;
 }
-static __forceinline FeslIter ucopy(FeslIter f, FeslIter l, FeslIter d)
-{
-    return FUN_0043CB70(f, l, d, FeslFalseType());
-}
-FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest);
-struct FeslVector
-{
-    FeslRecord *mpBegin;
-    FeslRecord *mpEnd;
-    FeslRecord *mpCapacity;
-    Fesl::ContainerAllocator mAllocator;
-    void FUN_0043B2C0(FeslRecord *first, FeslRecord *last);
-    void FUN_0043FEE0(FeslIter position, const FeslRecord &value);
-};
+template <> void DefVector::DoDestroyValues(DefVector::pointer, DefVector::pointer);
+template <>
+template <>
+FeslRecord *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(FeslRecord *,
+                                                                                                FeslRecord *,
+                                                                                                FeslRecord *);
 
-// FUNCTION: 0x0043CC90
-FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest)
+static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry &dst,
+                                         const Fesl::AchievementDefinitionEntry &rhs)
+{
+    *static_cast<Fesl::AttributedRecord *>(&dst) = rhs;
+    strcpy(dst.key, rhs.key);
+    dst.points = rhs.points;
+    dst.awardIndex = rhs.awardIndex;
+    dst.count = rhs.count;
+    dst.date = rhs.date;
+    dst.binary = rhs.binary;
+}
+
+// FUNCTION: 0x0043CC90 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy
+template <>
+template <>
+FeslRecord *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(FeslRecord *first,
+                                                                                                FeslRecord *last,
+                                                                                                FeslRecord *dest)
 {
     while (last != first)
     {
         --last;
         --dest;
-        dest->storage = last->storage;
-        dest->rest.CopyFrom(last->rest);
+        dest->first = last->first;
+        CopyDefinition(dest->second, last->second);
     }
     return dest;
 }
@@ -152,9 +121,9 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetStatus();
         AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        status = service->FUN_00437650(code);
-        callbacks.FUN_004380E0((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
-                               (int)handler, status, (int)&results);
+        status = service->TranslateError(code);
+        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
+                          (int)handler, status, (int)&results);
     }
     else
     {
@@ -162,16 +131,16 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         if (code == 0x4a4d)
         {
             AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            status = service->FUN_00437650(-711);
+            status = service->TranslateError(-711);
         }
         else
         {
             code = input->GetStatus();
             AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            status = service->FUN_00437650(code);
+            status = service->TranslateError(code);
         }
-        callbacks.FUN_004380E0((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
-                               (int)handler, status, (int)&results);
+        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
+                          (int)handler, status, (int)&results);
     }
     handler->~FeslUnknown_0043AED0();
     Allocator::GetInstance()->vf08_Free(handler, 2);
@@ -180,44 +149,14 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
 // From src/ThirdParty_Fesl/0x0043CD40_FUN_0043CD40.cpp
 // Compares two achievement groups through the configured comparator.
 // FUNCTION: 0x0043CD40
-bool FUN_0043CD40(Fesl::FeslUnknown_00437050 a, Fesl::FeslUnknown_00437050 b) throw()
+bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b) throw()
 {
     return DAT_00BF1E04(&a, &b) < 0;
 }
 
-// FUNCTION: 0x0043CE30 Fesl::FeslUnknown_00437050::`scalar deleting destructor'
+// FUNCTION: 0x0043CE30 Fesl::AchievementGroup::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x0043FEE0_FUN_0043FEE0.cpp
 // Inserts a record at the requested position, growing the buffer when full.
-// FUNCTION: 0x0043FEE0
-void FeslVector::FUN_0043FEE0(FeslIter position, const FeslRecord &value)
-{
-    if (mpEnd != mpCapacity)
-    {
-        const FeslRecord *pValue = &value;
-        FeslRecord *pPosition = position.base();
-        if (pValue >= pPosition && pValue < mpEnd)
-            ++pValue;
-        ::new ((void *)mpEnd) FeslRecord(*(mpEnd - 1));
-        FUN_0043CC90(pPosition, mpEnd - 1, mpEnd);
-        pPosition->storage = pValue->storage;
-        pPosition->rest = pValue->rest;
-        ++mpEnd;
-    }
-    else
-    {
-        unsigned nPrevSize = unsigned(mpEnd - mpBegin);
-        unsigned nNewSize = nPrevSize ? (2 * nPrevSize) : 1;
-        FeslRecord *pNewData =
-            nNewSize ? static_cast<FeslRecord *>(mAllocator.Allocate(nNewSize * sizeof(FeslRecord), 0)) : 0;
-        FeslRecord *pNewEnd = ucopy(FeslIter(mpBegin), position, FeslIter(pNewData)).base();
-        ::new ((void *)pNewEnd) FeslRecord(value);
-        pNewEnd = ucopy(position, FeslIter(mpEnd), FeslIter(++pNewEnd)).base();
-        FUN_0043B2C0(mpBegin, mpEnd);
-        if (mpBegin)
-            mAllocator.Free(mpBegin, (mpCapacity - mpBegin) * sizeof(FeslRecord));
-        mpBegin = pNewData;
-        mpEnd = pNewEnd;
-        mpCapacity = pNewData + nNewSize;
-    }
-}
+// FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue
+template void DefVector::DoInsertValue(DefVector::iterator, const FeslRecord &);

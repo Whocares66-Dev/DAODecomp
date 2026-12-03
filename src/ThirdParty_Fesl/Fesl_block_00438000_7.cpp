@@ -5,9 +5,9 @@
 
 // From src/ThirdParty_Fesl/0x004387A0_FUN_004387A0.cpp
 // Removes nodes in a range and frees their associated entries.
-// FUNCTION: 0x004387A0 eastl::list<Fesl::FeslUnknown_00437A50, eastl::allocator>::erase
-template eastl::list<Fesl::FeslUnknown_00437A50>::iterator eastl::list<Fesl::FeslUnknown_00437A50>::erase(iterator,
-                                                                                                          iterator);
+// FUNCTION: 0x004387A0 eastl::list<Fesl::AwardHistoryRecord, eastl::allocator>::erase
+template eastl::list<Fesl::AwardHistoryRecord>::iterator eastl::list<Fesl::AwardHistoryRecord>::erase(iterator,
+                                                                                                      iterator);
 
 // From src/ThirdParty_Fesl/0x0043A470_FUN_0043A470.cpp
 // Selects an entry when the index is within the retrieved range.
@@ -15,7 +15,7 @@ template eastl::list<Fesl::FeslUnknown_00437A50>::iterator eastl::list<Fesl::Fes
 void Fesl::FeslUnknown_004371B0::SetIndex(int value)
 {
     AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    FeslUnknown_0043C330 *result = service->FindGroup(name);
+    AchievementGroupEntry *result = service->FindGroup(name);
     if (value >= 0 && value < static_cast<int>(result->entries.size()))
         index = value;
 }

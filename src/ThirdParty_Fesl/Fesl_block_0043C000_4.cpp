@@ -10,7 +10,7 @@
 #include <string.h>
 
 typedef eastl::vector<eastl::string> StringVector;
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type Definitions;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type Definitions;
 typedef Definitions::value_type Def;
 typedef eastl::generic_iterator<Def *, void> DefIterator;
 
@@ -86,17 +86,17 @@ struct InlineStringVector : StringVector
 
 struct AchievementGroupQuery : Fesl::AchievementManagerImpl
 {
-    void FUN_0043C480(int **out, int *count);
+    void CollectOfflineGroupNames(int **out, int *count);
 };
 
 // From src/ThirdParty_Fesl/0x0043C480_FUN_0043C480.cpp
 // FUNCTION: 0x0043C480
-void AchievementGroupQuery::FUN_0043C480(int **out, int *count)
+void AchievementGroupQuery::CollectOfflineGroupNames(int **out, int *count)
 {
     InlineStringVector v;
     for (Fesl::GroupMap::iterator g = groups.begin(); g != groups.end(); ++g)
     {
-        for (eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::iterator i = g->second.entries.begin();
+        for (eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::iterator i = g->second.entries.begin();
              i != g->second.entries.end(); ++i)
         {
             if (i->second.count > 0 && i->second.binary)

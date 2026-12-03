@@ -4,16 +4,16 @@
 #include <intrin.h>
 #include <string.h>
 
-extern Fesl::FeslUnknown_00420780 DAT_00BF17C8;
-extern Fesl::FeslUnknown_00420780 DAT_00BF172C;
-extern Fesl::FeslUnknown_00420780 DAT_00BF1738;
-extern Fesl::FeslUnknown_00420780 DAT_00BF1744;
+extern Fesl::HandlerKey DAT_00BF17C8;
+extern Fesl::HandlerKey DAT_00BF172C;
+extern Fesl::HandlerKey DAT_00BF1738;
+extern Fesl::HandlerKey DAT_00BF1744;
 
 namespace Fesl
 {
 
 // FUNCTION: 0x00420780
-bool FeslUnknown_00420780::Matches(const FeslUnknown_00420780 &other)
+bool HandlerKey::Matches(const HandlerKey &other)
 {
     if (strcmp(name, other.name) != 0)
         return false;

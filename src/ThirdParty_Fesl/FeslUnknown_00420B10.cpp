@@ -8,10 +8,10 @@ namespace Fesl
 {
 
 // Clears the cached state.
-// FUNCTION: 0x0042A090 Fesl::FeslUnknown_00420B10::`scalar deleting destructor'
-// FUNCTION: 0x0041E270 Fesl::FeslUnknown_0041E270::`scalar deleting destructor'
+// FUNCTION: 0x0042A090 Fesl::UserInfoImpl::`scalar deleting destructor'
+// FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
 // FUNCTION: 0x00425580
-FeslUnknown_00420B10::~FeslUnknown_00420B10()
+UserInfoImpl::~UserInfoImpl()
 {
     unk04[0] = 0;
     unk88 = 0;
@@ -23,7 +23,7 @@ FeslUnknown_00420B10::~FeslUnknown_00420B10()
 }
 
 // FUNCTION: 0x00420B10
-void FeslUnknown_00420B10::FUN_00420B10(int first, int second)
+void UserInfoImpl::SetSessionId(int first, int second)
 {
     if (!(unk90 | unk94))
     {
@@ -33,7 +33,7 @@ void FeslUnknown_00420B10::FUN_00420B10(int first, int second)
 }
 
 // FUNCTION: 0x00420B40
-unsigned char FeslUnknown_00420B10::FUN_00420B40(unsigned int *out)
+unsigned char UserInfoImpl::GetSessionId(unsigned int *out)
 {
     if (out != 0 && unkB8 != 0)
     {
@@ -43,7 +43,7 @@ unsigned char FeslUnknown_00420B10::FUN_00420B40(unsigned int *out)
 }
 
 // FUNCTION: 0x00420B70
-unsigned char FeslUnknown_00420B10::FUN_00420B70(unsigned *out)
+unsigned char UserInfoImpl::FUN_00420B70(unsigned *out)
 {
     if (out != 0 && active != 0)
         memcpy(out, data, 36);
@@ -51,13 +51,13 @@ unsigned char FeslUnknown_00420B10::FUN_00420B70(unsigned *out)
 }
 
 // FUNCTION: 0x00420BA0
-int FeslUnknown_00420B10::FUN_00420BA0(int index) const
+int UserInfoImpl::FUN_00420BA0(int index) const
 {
     return 0 < unk9C[index];
 }
 
 // FUNCTION: 0x00425500
-FeslUnknown_00420B10::FeslUnknown_00420B10()
+UserInfoImpl::UserInfoImpl()
 {
     unk04[0] = 0;
     unk88 = 0;
@@ -71,19 +71,19 @@ FeslUnknown_00420B10::FeslUnknown_00420B10()
 }
 
 // FUNCTION: 0x00425560
-unsigned __int64 FeslUnknown_00420B10::GetUnk88() const
+unsigned __int64 UserInfoImpl::GetUnk88() const
 {
     return unk88;
 }
 
 // FUNCTION: 0x00425570
-unsigned __int64 FeslUnknown_00420B10::GetUnkB0() const
+unsigned __int64 UserInfoImpl::GetUnkB0() const
 {
     return unkB0;
 }
 
 // FUNCTION: 0x004255D0
-void FeslUnknown_00420B10::FUN_004255D0(const char *source, int first, int second)
+void UserInfoImpl::FUN_004255D0(const char *source, int first, int second)
 {
     if (!unk04[0])
     {

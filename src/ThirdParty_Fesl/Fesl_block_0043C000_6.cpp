@@ -3,26 +3,25 @@
 #include "TransactorImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_0043C330.h"
+#include <EASTL/string.h>
+#include <EASTL/utility.h>
 #include <string.h>
 
-struct FeslStorage
+typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionPair;
+
+template <> eastl::string &eastl::string::assign(const char *, const char *);
+
+static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *output,
+                                         const Fesl::AchievementDefinitionEntry *input)
 {
-    FeslStorage *FUN_0042A250(char *first, char *last);
-};
-struct Input;
-struct Fesl43C6Owner
-{
-    Fesl43C6Owner *FUN_0043C190(const Input *other);
-};
-__forceinline void copyFields(char *output, const char *input)
-{
-    ((Fesl43C6Owner *)output)->FUN_0043C190((const Input *)input);
-    strcpy(output + 0x3c, input + 0x3c);
-    *(int *)(output + 0x5c) = *(const int *)(input + 0x5c);
-    *(int *)(output + 0x60) = *(const int *)(input + 0x60);
-    *(int *)(output + 0x64) = *(const int *)(input + 0x64);
-    *(Fesl::FeslDateTime *)(output + 0x68) = *(const Fesl::FeslDateTime *)(input + 0x68);
-    *(output + 0x74) = *(input + 0x74);
+    *static_cast<Fesl::AttributedRecord *>(output) = *input;
+    strcpy(output->key, input->key);
+    output->points = input->points;
+    output->awardIndex = input->awardIndex;
+    output->count = input->count;
+    output->date = input->date;
+    output->binary = input->binary;
 }
 
 static __forceinline TransactorImpl *Transactions()
@@ -34,21 +33,17 @@ static __forceinline TransactorImpl *Transactions()
 // From src/ThirdParty_Fesl/0x0043CBE0_FUN_0043CBE0.cpp
 // Copies a range of Fesl records to the destination.
 // FUNCTION: 0x0043CBE0
-char *FUN_0043CBE0(char *first, char *last, char *dest)
+DefinitionPair *FUN_0043CBE0(DefinitionPair *first, DefinitionPair *last, DefinitionPair *dest)
 {
     if (first != last)
     {
-        char *output = dest + 0x10;
-        char *text = first + 0x4c;
         do
         {
             if (first != dest)
-                ((FeslStorage *)dest)->FUN_0042A250(*(char **)first, *(char **)(text - 0x48));
-            copyFields(output, text - 0x3c);
-            dest += 0x88;
-            first += 0x88;
-            output += 0x88;
-            text += 0x88;
+                dest->first.assign(first->first.begin(), first->first.end());
+            CopyDefinition(&dest->second, &first->second);
+            ++dest;
+            ++first;
         } while (first != last);
     }
     return dest;
@@ -56,11 +51,11 @@ char *FUN_0043CBE0(char *first, char *last, char *dest)
 
 // From src/ThirdParty_Fesl/0x0043CDA0_FUN_0043CDA0.cpp
 // FUNCTION: 0x0043CDA0
-Fesl::FeslUnknown_00437050::FeslUnknown_00437050()
+Fesl::AchievementGroup::AchievementGroup()
 {
     if (Transactions())
     {
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
     }
     name[0] = 0;
 }

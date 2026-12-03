@@ -16,7 +16,7 @@
 namespace Fesl
 {
 // FUNCTION: 0x0041F450
-void ServiceRegistrar::FUN_0041F450()
+void ServiceRegistrar::Clear()
 {
     RegisteredService *node = first;
     while (node)
@@ -87,14 +87,14 @@ void ServiceRegistrar::FUN_0041F530(RegisteredService *node)
 }
 
 // FUNCTION: 0x0041F5C0
-void ServiceRegistrar::FUN_0041F5C0()
+void ServiceRegistrar::InitializeInitTimeServices()
 {
     for (RegisteredService *node = first; node; node = node->next)
         node->Initialize();
 }
 
 // FUNCTION: 0x0041F5E0
-void ServiceRegistrar::FUN_0041F5E0()
+void ServiceRegistrar::ShutdownInitTimeServices()
 {
     for (RegisteredService *node = last; node; node = node->previous)
         node->Shutdown();
@@ -108,7 +108,7 @@ void ServiceRegistrar::InitializeServices()
 }
 
 // FUNCTION: 0x0041F620
-void ServiceRegistrar::FUN_0041F620()
+void ServiceRegistrar::ShutdownConnectTimeServices()
 {
     for (RegisteredService *node = otherLast; node; node = node->previous)
         node->Shutdown();
@@ -146,7 +146,7 @@ void ServiceRegistrar::Dump() const
 }
 
 // FUNCTION: 0x004241F0
-void ServiceRegistrar::FUN_004241F0()
+void ServiceRegistrar::RegisterCoreServices()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

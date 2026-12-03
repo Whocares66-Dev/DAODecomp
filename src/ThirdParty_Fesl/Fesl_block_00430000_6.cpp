@@ -57,7 +57,7 @@ void ConnectionStateHandler::vf54()
 // Reports the error and tells the listeners which step failed.
 // From src/ThirdParty_Fesl/0x00432700_FUN_00432700.cpp
 // FUNCTION: 0x00432700
-void ConnectionStateMachine::FUN_00432700(int op, int error)
+void ConnectionStateMachine::NotifyOperationError(int op, int error)
 {
     if (error == 0xa0 || error == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, error);
@@ -66,7 +66,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(&ConnectionListener::OnDisconnected, error);
+        p->Notify1(&ConnectionListener::OnDisconnected, error);
         return;
     }
     if (op == 3)
@@ -74,7 +74,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf18), error);
+        p->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf18), error);
         return;
     }
     if (op == 4)
@@ -82,7 +82,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(&ConnectionListener::OnConnectionLost, error);
+        p->Notify1(&ConnectionListener::OnConnectionLost, error);
         return;
     }
     if (op == 5)
@@ -90,19 +90,19 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(&ConnectionListener::OnTermsOfServiceError, error);
+        p->Notify1(&ConnectionListener::OnTermsOfServiceError, error);
         return;
     }
     if (op == 6)
     {
         (overrideListeners ? overrideListeners : &listeners)
-            ->FUN_004380E0(static_cast<ListenerStatus3>(&ConnectionListener::OnLoginFailed), error, 0, 0);
+            ->Notify3(static_cast<ListenerStatus3>(&ConnectionListener::OnLoginFailed), error, 0, 0);
         return;
     }
     if (op == 7)
     {
         (overrideListeners ? overrideListeners : &listeners)
-            ->FUN_004380E0(static_cast<ListenerStatus3>(&ConnectionListener::OnAuthFailed), error, 0, 0);
+            ->Notify3(static_cast<ListenerStatus3>(&ConnectionListener::OnAuthFailed), error, 0, 0);
         return;
     }
     if (op == 8)
@@ -110,7 +110,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(&ConnectionListener::OnPersonaListFailed, error);
+        p->Notify1(&ConnectionListener::OnPersonaListFailed, error);
         return;
     }
     if (op == 9)
@@ -118,7 +118,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(&ConnectionListener::OnLoginError, error);
+        p->Notify1(&ConnectionListener::OnLoginError, error);
         return;
     }
     if (op == 10)
@@ -126,7 +126,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf34), error);
+        p->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf34), error);
     }
 }
 
@@ -139,12 +139,12 @@ void ConnectionState11::vf4C()
     int account = reinterpret_cast<int>(owner->session->account);
     if (clearText != 0)
     {
-        ActiveListeners(owner)->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf4C), account);
+        ActiveListeners(owner)->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf4C), account);
     }
     else
     {
-        ActiveListeners(owner)->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::OnAccountCreated),
-                                             account);
+        ActiveListeners(owner)->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::OnAccountCreated),
+                                        account);
     }
 }
 
@@ -156,8 +156,8 @@ void ConnectionState13::vf4C()
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *list = owner->session->list04;
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
-        ->FUN_00437E20(reinterpret_cast<ListenerPair>(&ConnectionListener::OnPersonaNameSuggested), list,
-                       reinterpret_cast<int>(record));
+        ->Notify2(reinterpret_cast<ListenerPair>(&ConnectionListener::OnPersonaNameSuggested), list,
+                  reinterpret_cast<int>(record));
 }
 
 // Copies a record's text, flag and strings into a type-7 record.

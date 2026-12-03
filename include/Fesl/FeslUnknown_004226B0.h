@@ -4,17 +4,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 namespace Fesl
 {
 
 // A FESL-allocated block owned by a pending transaction (+0x54). The scalar
 // deleting destructor 0x004226B0 frees the block through allocator slot 8,
 // clears the three words and releases the object through the FESL allocator.
-class FeslUnknown_004226B0
+class TransactionPayload
 {
   public:
-    __forceinline ~FeslUnknown_004226B0()
+    __forceinline ~TransactionPayload()
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
@@ -39,6 +38,6 @@ class FeslUnknown_004226B0
     void *data;
 };
 
-typedef char FeslUnknown_004226B0_size[sizeof(FeslUnknown_004226B0) == 0xC ? 1 : -1];
+typedef char FeslUnknown_004226B0_size[sizeof(TransactionPayload) == 0xC ? 1 : -1];
 
 } // namespace Fesl

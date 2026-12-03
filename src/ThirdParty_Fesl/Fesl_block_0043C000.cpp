@@ -22,7 +22,7 @@
 typedef eastl::list<Fesl::FeslUnknown_00436F30> AwardList;
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 typedef Fesl::GroupMap::base_type GroupVector;
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type Definitions;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type Definitions;
 typedef Definitions::value_type Def;
 typedef eastl::generic_iterator<Def *, void> DefIterator;
 
@@ -41,7 +41,7 @@ void AttributeVector::DoAssignFromIterator<const AttributeVector::value_type *>(
 
 template <> DefIterator eastl::uninitialized_copy_impl(DefIterator, DefIterator, DefIterator, eastl::false_type);
 
-extern template void Fesl::ListenerList::FUN_00438090<Fesl::AchievementManagerListener>(
+extern template void Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener>(
     void (Fesl::AchievementManagerListener::*)(int), int);
 
 struct FeslCopyObject
@@ -60,15 +60,15 @@ struct FeslHandler : Fesl::AchievementManagerImpl
     void FUN_0043B9A0(Fesl::TxnPacket *, int);
 };
 
-void __fastcall FUN_0043FB30(Fesl::AchievementManagerImpl *);
+void __fastcall RebuildGroupList(Fesl::AchievementManagerImpl *);
 
 extern int(__cdecl *DAT_00BF1E04)(void *, void *);
-typedef bool(__cdecl *GroupOrder)(Fesl::FeslUnknown_00437050, Fesl::FeslUnknown_00437050);
+typedef bool(__cdecl *GroupOrder)(Fesl::AchievementGroup, Fesl::AchievementGroup);
 template <>
-void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00437050>::iterator,
-                           eastl::list<Fesl::FeslUnknown_00437050>::iterator, GroupOrder);
+void eastl::insertion_sort(eastl::list<Fesl::AchievementGroup>::iterator, eastl::list<Fesl::AchievementGroup>::iterator,
+                           GroupOrder);
 int FUN_004373a0(void *, void *);
-bool FUN_0043CD40(Fesl::FeslUnknown_00437050, Fesl::FeslUnknown_00437050);
+bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 // From src/ThirdParty_Fesl/0x0043C030_FUN_0043C030.cpp
 // FUNCTION: 0x0043C030 eastl::list<Fesl::FeslUnknown_00436F30>::operator=
@@ -76,7 +76,7 @@ template AwardList &AwardList::operator=(const AwardList &);
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
 // FUNCTION: 0x0043C100
-Fesl::FeslUnknown_00439950::FeslUnknown_00439950(const FeslUnknown_00439950 &other) : displayName(other.displayName)
+Fesl::AttributedRecord::AttributedRecord(const AttributedRecord &other) : displayName(other.displayName)
 {
     attributes.reserve(other.attributes.size());
     attributes.assign(other.attributes.begin(), other.attributes.end());
@@ -85,7 +85,7 @@ Fesl::FeslUnknown_00439950::FeslUnknown_00439950(const FeslUnknown_00439950 &oth
 
 // From src/ThirdParty_Fesl/0x0043C190_FUN_0043C190.cpp
 // FUNCTION: 0x0043C190
-Fesl::FeslUnknown_00439950 &Fesl::FeslUnknown_00439950::operator=(const FeslUnknown_00439950 &other)
+Fesl::AttributedRecord &Fesl::AttributedRecord::operator=(const AttributedRecord &other)
 {
     attributes.reserve(other.attributes.size());
     attributes.assign(other.attributes.begin(), other.attributes.end());
@@ -125,28 +125,29 @@ void Fesl::AchievementManagerImpl::PrimarySlot38(const void *owners, unsigned co
     if (!ready)
     {
         AchievementManagerImpl *mgr = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        callbacks.FUN_00438090(&AchievementManagerListener::OnAwardsRetrieved, mgr->FUN_00437650(-707));
+        callbacks.Notify1(&AchievementManagerListener::OnAwardsRetrieved, mgr->TranslateError(-707));
         return;
     }
     TxnPacket fields;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->FUN_0042BBF0(&fields, static_cast<const AchievementService::Owner *>(owners), count, names, nameCount, 0);
+        ->GetOwnerAchievementsByGroup(&fields, static_cast<const AchievementService::Owner *>(owners), count, names,
+                                      nameCount, 0);
     reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
         ->FUN_00433700(&fields, reinterpret_cast<FeslHandler *>(this), &FeslHandler::FUN_0043B9A0, 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x0043F250_FUN_0043F250.cpp
-// FUNCTION: 0x0043F250 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::FeslUnknown_0043C330>>::DoDestroyValues
+// FUNCTION: 0x0043F250 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementGroupEntry>>::DoDestroyValues
 template void GroupVector::DoDestroyValues(GroupVector::pointer, GroupVector::pointer);
 
 // From src/ThirdParty_Fesl/0x0043F290_FUN_0043F290.cpp
-// FUNCTION: 0x0043F290 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::FeslUnknown_0043C3A0>>::DoRealloc
+// FUNCTION: 0x0043F290 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoRealloc
 template Definitions::pointer Definitions::DoRealloc<Definitions::pointer>(Definitions::size_type, Definitions::pointer,
                                                                            Definitions::pointer);
 
 // From src/ThirdParty_Fesl/0x0043FAD0_FUN_0043FAD0.cpp
 // FUNCTION: 0x0043FAD0
-void Fesl::FeslUnknown_00440040::Sort(Compare p)
+void Fesl::AchievementGroupList::Sort(Compare p)
 {
     if (p)
         DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(p);
@@ -158,6 +159,6 @@ void Fesl::FeslUnknown_00440040::Sort(Compare p)
 // FUNCTION: 0x0043FD20
 void *Fesl::AchievementManagerImpl::PrimarySlot24()
 {
-    ((void(__thiscall *)(AchievementManagerImpl *))FUN_0043FB30)(this);
+    RebuildGroupList();
     return &groupList;
 }

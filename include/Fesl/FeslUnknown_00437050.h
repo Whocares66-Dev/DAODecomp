@@ -8,10 +8,10 @@ namespace Fesl
 class TxnPacket;
 
 // The award group's eight-slot abstract table 0x00AE1BA4 (folded empty destructor 0x0041E270).
-class FeslUnknown_00437050Interface
+class AchievementGroupBase
 {
   public:
-    virtual ~FeslUnknown_00437050Interface()
+    virtual ~AchievementGroupBase()
     {
     }
     virtual const char *GetName() const = 0;
@@ -25,11 +25,11 @@ class FeslUnknown_00437050Interface
 
 // A named award group, table 0x00AE5738; its scalar deleting destructor 0x0043CE30 destroys the award list
 // at +0x24 (table 0x00AE570C). The comparator at 0x0043CD40 copies two 0x34-byte groups.
-class FeslUnknown_00437050 : public FeslUnknown_00437050Interface
+class AchievementGroup : public AchievementGroupBase
 {
   public:
-    FeslUnknown_00437050();         // 0x0043CDA0
-    virtual ~FeslUnknown_00437050() // scalar deleting 0x0043CE30
+    AchievementGroup();         // 0x0043CDA0
+    virtual ~AchievementGroup() // scalar deleting 0x0043CE30
     {
     }
     virtual const char *GetName() const;                     // 0x006EF100 (folded, returns +0x04)
@@ -44,6 +44,6 @@ class FeslUnknown_00437050 : public FeslUnknown_00437050Interface
     FeslUnknown_0043AED0 awards;
 };
 
-typedef char FeslUnknown_00437050_awards[offsetof(FeslUnknown_00437050, awards) == 0x24 ? 1 : -1];
-typedef char FeslUnknown_00437050_size[sizeof(FeslUnknown_00437050) == 0x34 ? 1 : -1];
+typedef char FeslUnknown_00437050_awards[offsetof(AchievementGroup, awards) == 0x24 ? 1 : -1];
+typedef char FeslUnknown_00437050_size[sizeof(AchievementGroup) == 0x34 ? 1 : -1];
 } // namespace Fesl

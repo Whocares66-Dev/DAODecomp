@@ -11,7 +11,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041DD20;
+class DateRangeFilter;
 
 class FeslDate
 {
@@ -26,16 +26,16 @@ class FeslDate
                                          // the same range checks as SetDate; 0 on success
     virtual void SetToNow();             // slot 2, 0x0041D8C0: _time64/_localtime64 into the three fields
     virtual int ToString(char *buffer,
-                         unsigned int size);                   // slot 3, 0x0041D920 (ret 8): _snprintf of the
-                                                               // month, day and year
-    virtual bool IsEqual(const FeslUnknown_0041DD20 *range);   // slot 4, 0x00422B60 (ret 4): a
-                                                               // comparison through 0x0041DD20 == 0
-    virtual bool IsLess(const FeslUnknown_0041DD20 *range);    // slot 5, 0x00422B80 (ret 4): the comparison < 0
-    virtual bool IsGreater(const FeslUnknown_0041DD20 *range); // slot 6, 0x00422BA0 (ret 4): the comparison > 0
-    const char *FUN_0041D730(const int *month);                // 0x0041D730: month number -> 3-letter abbreviation
-    int FUN_0041D510(signed char value);                       // 0x0041D510
-    int FUN_0041D590(const char *text, int *month);            // 0x0041D590
-    int SetDate(int month, signed char day, short year);       // 0x0041D7E0
+                         unsigned int size);              // slot 3, 0x0041D920 (ret 8): _snprintf of the
+                                                          // month, day and year
+    virtual bool IsEqual(const DateRangeFilter *range);   // slot 4, 0x00422B60 (ret 4): a
+                                                          // comparison through 0x0041DD20 == 0
+    virtual bool IsLess(const DateRangeFilter *range);    // slot 5, 0x00422B80 (ret 4): the comparison < 0
+    virtual bool IsGreater(const DateRangeFilter *range); // slot 6, 0x00422BA0 (ret 4): the comparison > 0
+    const char *FUN_0041D730(const int *month);           // 0x0041D730: month number -> 3-letter abbreviation
+    int FUN_0041D510(signed char value);                  // 0x0041D510
+    int FUN_0041D590(const char *text, int *month);       // 0x0041D590
+    int SetDate(int month, signed char day, short year);  // 0x0041D7E0
 
   protected:
     __forceinline int SetParsedMonth(int value)

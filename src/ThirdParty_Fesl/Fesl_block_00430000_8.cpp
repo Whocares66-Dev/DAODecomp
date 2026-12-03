@@ -89,31 +89,26 @@ struct Globals
     Registry reg;
 };
 
-void __fastcall FUN_0041F5C0(List *list);
+void __fastcall InitializeInitTimeServices(List *list);
 unsigned __fastcall GetCount(Registry *self);
 
-struct Sub
+struct Obj1
 {
-    void FUN_00433800();
-    void FUN_00433890();
+    void Clear();
+};
+struct Obj2
+{
+    void Clear();
 };
 struct FeslSessionData
 {
-    Sub *a;
-    Sub *b;
-    Sub *c;
+    Obj1 *a;
+    Obj2 *b;
+    Obj2 *c;
     Fesl::AccountInfo *d;
     char pad[0x92c - 0x10];
     void *buf;
     void Reset();
-};
-struct Obj1
-{
-    void FUN_00433800();
-};
-struct Obj2
-{
-    void FUN_00433890();
 };
 
 static __forceinline void CopyText(char *destination, const char *source, size_t size)
@@ -216,9 +211,9 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
 void FeslSessionData::Reset()
 {
     *d = Fesl::AccountInfo();
-    ((Obj1 *)((char *)a + 4))->FUN_00433800();
-    ((Obj2 *)((char *)b + 4))->FUN_00433890();
-    ((Obj2 *)((char *)c + 4))->FUN_00433890();
+    ((Obj1 *)((char *)a + 4))->Clear();
+    ((Obj2 *)((char *)b + 4))->Clear();
+    ((Obj2 *)((char *)c + 4))->Clear();
     if (buf != 0)
     {
         Fesl::Allocator::GetInstance()->vf08_Free(buf, 0);

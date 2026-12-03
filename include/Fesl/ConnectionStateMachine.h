@@ -21,10 +21,11 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     virtual void EnterState(unsigned key, int arg);                                // 0x00431AA0
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error); // 0x00433C50 (slot 1 of 0x00AE54A4)
     void ReportError(int error, int severity, int category, const char *message);  // 0x00433B10
-    void FUN_00432700(int op, int error); // 0x00432700: reports the error and tells the listeners which step failed
-    void FUN_00433EC0();                  // 0x00433EC0: ends an active session, tells the state listeners (slot 7)
+    void NotifyOperationError(int op,
+                              int error); // 0x00432700: reports the error and tells the listeners which step failed
+    void EndSession();                    // 0x00433EC0: ends an active session, tells the state listeners (slot 7)
     // 0x00431A30: keeps text at +0x84 and forwards (name, id) to the hub's managers[5].
-    void FUN_00431A30(const char *text, const char *name, __int64 id);
+    void SetAccountSession(const char *text, const char *name, __int64 id);
     // The listeners the connection events go to: the override list when one is set.
     __forceinline ListenerList *GetListeners()
     {
@@ -34,7 +35,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
 
     // 0x00433370: refreshes the registrar, tells the state listeners (slot 1) and hands over to the listener of
     // kind 5 (its slot 11), or enters state 0.
-    int FUN_00433370();
+    int StartSession();
 
     static __forceinline void *operator new(size_t size)
     {

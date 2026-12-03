@@ -10,8 +10,8 @@ struct CountryRecord;
 class CountryListReader
 {
   public:
-    CountryListReader *FUN_00421930(TxnPacket *fields); // 0x00421930
-    bool FUN_00425C30(CountryRecord *record);                  // 0x00425C30
+    CountryListReader *Init(TxnPacket *fields); // 0x00421930
+    bool ReadNext(CountryRecord *record);       // 0x00425C30
 
   private:
     TxnPacket *owner;

@@ -5,11 +5,11 @@ namespace Fesl
 
 // The abstract interface at 0x00AE199C has the deleting destructor followed
 // by twelve pure virtual slots. Its destructor writes only the primary vptr.
-class FeslUnknown_0041CC70
+class ConnectionLifecycleListener
 {
   public:
     // Inline: the exe has no standalone body, only the scalar deleting destructor 0x0041CC70.
-    virtual ~FeslUnknown_0041CC70()
+    virtual ~ConnectionLifecycleListener()
     {
     }
     virtual void vf04() = 0;

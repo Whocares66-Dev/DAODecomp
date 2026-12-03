@@ -11,12 +11,12 @@
 #include <EASTL/list.h>
 #include <string.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 typedef eastl::fixed_map<Fesl::FeslUnknown_00436F30 *, int, 50, true> ErrorMap;
 typedef ErrorMap::base_type::base_type ErrorTree;
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AwardHistoryRecord, eastl::allocator>::DoClear();
 template <> ErrorTree::rbtree(const allocator_type &);
 
 bool FUN_00436E80();
@@ -27,7 +27,7 @@ struct FeslObjectImpl
 };
 
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
-// FUNCTION: 0x00438740 eastl::list<Fesl::FeslUnknown_00437920>::DoInsert
+// FUNCTION: 0x00438740 eastl::list<Fesl::AchievementHistoryEntry>::DoInsert
 template void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNodeBase *, HistoryList::const_iterator,
                                                                  HistoryList::const_iterator, eastl::false_type);
 
@@ -47,11 +47,12 @@ void Fesl::FeslUnknown_004371B0::vf2C(int arg)
     TxnPacket fields((unsigned char *)buffer, 256);
     const char *p = name;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->FUN_0042BD30(&fields, &owner, &p, 1, reinterpret_cast<AchievementService::DateRange *>(arg), 0);
+        ->GetAchievementHistoriesByGroup(&fields, &owner, &p, 1, reinterpret_cast<AchievementService::DateRange *>(arg),
+                                         0);
     Transactor *service =
         reinterpret_cast<Transactor *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     void (FeslObjectImpl::*method)(TxnPacket *, int) = &FeslObjectImpl::FUN_00438C30;
-    service->FUN_004305B0(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
+    service->SendWithCallback(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x00439420_FUN_00439420.cpp

@@ -110,7 +110,7 @@ Fesl::NameRequest::~NameRequest()
 // Frees each entry, the vector's storage and the vector.
 // From src/ThirdParty_Fesl/0x00433800_FUN_00433800.cpp
 // FUNCTION: 0x00433800
-void Fesl::CountryStore::FUN_00433800()
+void Fesl::CountryStore::Clear()
 {
     if (entries)
     {

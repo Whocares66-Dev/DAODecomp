@@ -59,7 +59,7 @@ __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 #include <stddef.h>
@@ -135,18 +135,18 @@ bool FeslIterator::ReadNextDefinition(FeslAchievement *out)
 // From src/ThirdParty_Fesl/0x00427090_FUN_00427090.cpp
 // Constructs and dispatches a temporary message.
 // FUNCTION: 0x00427090
-void Fesl::SystemService::FUN_00427090(void *)
+void Fesl::SystemService::HandlePing(void *)
 {
     unsigned char buffer[32];
     TxnPacket fields(buffer, 32);
     Ping(&fields);
-    reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
+    reinterpret_cast<TransactorImpl *>(vf00())->SendResponse(&fields);
 }
 
 // From src/ThirdParty_Fesl/0x00427130_FUN_00427130.cpp
 // Maps the goodbye reason to an error and reports it.
 // FUNCTION: 0x00427130
-void __stdcall FUN_00427130(TagFieldOwner *owner)
+void __stdcall HandleGoodbye(TagFieldOwner *owner)
 {
     int buffer[64];
     int field = owner->Find("reason");

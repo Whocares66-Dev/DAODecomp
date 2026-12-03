@@ -23,7 +23,7 @@ __forceinline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 // FUNCTION: 0x0041E4B0
 Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
 {
-    FeslUnknown_0041D440 *listener = this;
+    IdleListener *listener = this;
     ServiceHubImpl *hub = DAT_00C1D9E4;
     int i = 0;
     do
@@ -60,5 +60,5 @@ static __forceinline int ReadSettingNumber(unsigned char *field, int fallback)
 // FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
 
 // Emitted here with the base vftables the destructor above stores.
-// FUNCTION: 0x0041D440 Fesl::FeslUnknown_0041D440::`scalar deleting destructor'
-// FUNCTION: 0x0041CC70 Fesl::FeslUnknown_0041CC70::`scalar deleting destructor'
+// FUNCTION: 0x0041D440 Fesl::IdleListener::`scalar deleting destructor'
+// FUNCTION: 0x0041CC70 Fesl::ConnectionLifecycleListener::`scalar deleting destructor'

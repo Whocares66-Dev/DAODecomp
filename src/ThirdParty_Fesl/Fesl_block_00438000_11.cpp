@@ -9,7 +9,7 @@
 #include <EASTL/utility.h>
 #include <EASTL/vector.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00437A50> RecordList;
+typedef eastl::list<Fesl::AwardHistoryRecord> RecordList;
 template <> RecordList::iterator RecordList::erase(iterator, iterator);
 template <>
 template <>
@@ -17,13 +17,13 @@ void RecordList::DoInsert(eastl::ListNodeBase *, const_iterator, const_iterator,
 
 // From src/ThirdParty_Fesl/0x00438E60_FUN_00438E60.cpp
 // Copies linked records from another list and adjusts the destination length.
-// FUNCTION: 0x00438E60 eastl::list<Fesl::FeslUnknown_00437A50>::operator=
+// FUNCTION: 0x00438E60 eastl::list<Fesl::AwardHistoryRecord>::operator=
 template RecordList &RecordList::operator=(const RecordList &);
 
 template <class T> static __forceinline void CopyEntryCount(int &out, T *entry)
 {
     if (entry)
-        out = entry->unk64;
+        out = entry->count;
 }
 
 // From src/ThirdParty_Fesl/0x0043A0D0_FUN_0043A0D0.cpp
@@ -31,7 +31,7 @@ template <class T> static __forceinline void CopyEntryCount(int &out, T *entry)
 // FUNCTION: 0x0043A0D0
 void Fesl::FeslUnknown_00436F30::FUN_0043A0D0()
 {
-    if (!FUN_00436F30() && FUN_0041E260())
+    if (!IsOffline() && FUN_0041E260())
     {
         if (FUN_0041E260()->GetConnectionState() == 5)
             return;
@@ -41,7 +41,7 @@ void Fesl::FeslUnknown_00436F30::FUN_0043A0D0()
     AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     GroupMap::mapped_type *group = manager->FindGroup(key);
     if (group)
-        CopyEntryCount(count, group->FUN_00439AD0(name));
+        CopyEntryCount(count, group->FindEntry(name));
 }
 
 typedef eastl::pair<eastl::string, eastl::string> AttributePair;

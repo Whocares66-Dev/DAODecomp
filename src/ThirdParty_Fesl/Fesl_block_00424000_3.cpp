@@ -14,7 +14,7 @@ extern const char *DAT_00BF1494;
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // FUNCTION: 0x00425450

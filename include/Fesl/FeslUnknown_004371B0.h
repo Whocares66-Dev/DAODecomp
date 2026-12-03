@@ -8,33 +8,33 @@ namespace Fesl
 {
 class TxnPacket;
 // Copy constructor 0x00437A50, assignment 0x00437AD0; list nodes are 0x68 bytes.
-struct FeslUnknown_00437A50
+struct AwardHistoryRecord
 {
-    FeslUnknown_00437A50(const FeslUnknown_00437A50 &);
-    FeslUnknown_00437A50 &operator=(const FeslUnknown_00437A50 &); // 0x00437AD0
+    AwardHistoryRecord(const AwardHistoryRecord &);
+    AwardHistoryRecord &operator=(const AwardHistoryRecord &); // 0x00437AD0
     AchievementService::Owner owner;
     FeslDateTime date;
-    int unk1C;
+    int count;
     char name[32], group[32];
 };
 
 // History list at +0x7C in the award. Its four-entry vftable is 0x00AE5674.
-class FeslUnknown_00439280 : public Collection<FeslUnknown_00437A50>
+class AwardHistoryList : public Collection<AwardHistoryRecord>
 {
   public:
-    virtual ~FeslUnknown_00439280();             // 0x00439280
-    virtual unsigned Count() const;              // 0x0043FB10
-    virtual FeslUnknown_00437A50 *At(int index); // 0x00438D40
-    virtual void Sort(Compare compare);          // 0x004383E0
+    virtual ~AwardHistoryList();               // 0x00439280
+    virtual unsigned Count() const;            // 0x0043FB10
+    virtual AwardHistoryRecord *At(int index); // 0x00438D40
+    virtual void Sort(Compare compare);        // 0x004383E0
 
-    eastl::list<FeslUnknown_00437A50> values;
+    eastl::list<AwardHistoryRecord> values;
 };
 
 // 0x004392B0 restores the fourteen-slot base table 0x00AE55A0.
-class FeslUnknown_00437190
+class AchievementAwardBase
 {
   public:
-    virtual ~FeslUnknown_00437190() // scalar deleting 0x00437190
+    virtual ~AchievementAwardBase() // scalar deleting 0x00437190
     {
     }
     virtual const char *GetName() const = 0;
@@ -48,12 +48,12 @@ class FeslUnknown_00437190
     virtual void vf24() = 0;
     virtual void vf28() = 0;
     virtual void vf2C(int) = 0;
-    virtual FeslUnknown_00439280 *vf30() = 0;
+    virtual AwardHistoryList *vf30() = 0;
     virtual void vf34() = 0;
 };
 
 // 0x00439480 copies the award and its history, and 0x004392B0 destroys them.
-class FeslUnknown_004371B0 : public FeslUnknown_00437190
+class FeslUnknown_004371B0 : public AchievementAwardBase
 {
   public:
     virtual ~FeslUnknown_004371B0(); // 0x004392B0
@@ -75,7 +75,7 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C(int);
-    virtual FeslUnknown_00439280 *vf30() // 0x0089AFB0 (folded, returns +0x7C)
+    virtual AwardHistoryList *vf30() // 0x0089AFB0 (folded, returns +0x7C)
     {
         return &history;
     }
@@ -86,7 +86,7 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     char name[32], text24[32], text44[32];
     AchievementService::Owner owner;
     int index;
-    FeslUnknown_00439280 history;
+    AwardHistoryList history;
 };
 typedef char AwardIndex[offsetof(FeslUnknown_004371B0, index) == 0x78 ? 1 : -1];
 typedef char AwardSize[sizeof(FeslUnknown_004371B0) == 0x90 ? 1 : -1];

@@ -67,8 +67,8 @@ struct HandlerMap
             unsigned count;
         };
 
-        void FUN_0042E400(Result *result, unsigned buckets, unsigned entries,
-                          unsigned added); // 0x0042E400
+        void CalculateBucketCount(Result *result, unsigned buckets, unsigned entries,
+                                  unsigned added); // 0x0042E400
 
         volatile float loadFactor;
         volatile float growthFactor;
@@ -81,10 +81,10 @@ struct HandlerMap
     }
     void FUN_00421420(FeslHandlerNode **table, unsigned count); // 0x00421420
     void FUN_0042A150();                                        // 0x0042A150
-    Iterator FUN_0042A1B0(const unsigned &key);                 // 0x0042A1B0
+    Iterator Find(const unsigned &key);                         // 0x0042A1B0
 
-    InsertResult FUN_0042E620(const InsertValue &value,
-                              InsertHint insertHint); // 0x0042E620
+    InsertResult Insert(const InsertValue &value,
+                        InsertHint insertHint); // 0x0042E620
 
   private:
     FeslHandlerNode *FUN_00425990(const InsertValue &value); // 0x00425990

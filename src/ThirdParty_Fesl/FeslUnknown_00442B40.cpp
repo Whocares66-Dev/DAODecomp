@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include <Fesl/FeslUnknown_00442B40.h>
+#include "Fesl/FeslUnknown_00442B40.h"
 #include "Fesl/FeslUnknown_00422490.h"
 #include "Fesl/FeslUnknown_00442930.h"
 #include "Fesl/FeslUnknown_00442940.h"
@@ -32,7 +32,7 @@ template <class Node> static __forceinline Node *AllocateNodes(IntrusiveList &po
     return first;
 }
 
-static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_00442B40 *list)
+static __forceinline PoolNode *TakeFreeNode(UserCallbackList *list)
 {
     if (!list->freeCount)
     {
@@ -41,28 +41,28 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_00442B40 *li
         list->freeHead = list->CreateNodes(list->growth);
         list->freeCount += list->growth;
     }
-    FeslUnknown_00422490 *node = list->freeHead;
+    PoolNode *node = list->freeHead;
     list->freeHead = node->next;
     return node;
 }
 } // namespace Fesl
 
 // FUNCTION: 0x00442B40
-Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_00442B40::CreateNodes(unsigned count)
+Fesl::PoolNode *Fesl::UserCallbackList::CreateNodes(unsigned count)
 {
     if (ownsValues)
-        return AllocateNodes<FeslUnknown_00442930>(pool, count);
-    return AllocateNodes<FeslUnknown_00442940>(pool, count);
+        return AllocateNodes<PointerPoolNode>(pool, count);
+    return AllocateNodes<CallbackPoolNode>(pool, count);
 }
 
 // FUNCTION: 0x00442CE0
-void *Fesl::FeslUnknown_00442B40::FUN_00442CE0(int index, const void *value)
+void *Fesl::UserCallbackList::SetAt(int index, const void *value)
 {
-    FeslUnknown_00422490 *node = TakeFreeNode(this);
+    PoolNode *node = TakeFreeNode(this);
     if (!node)
         return 0;
 
-    FeslUnknown_00422490 *previous;
+    PoolNode *previous;
     if (index < 0 || index >= count)
     {
         previous = tail;

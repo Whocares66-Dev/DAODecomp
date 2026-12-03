@@ -11,7 +11,7 @@
 
 struct FeslObject
 {
-    int FUN_0042E1F0(int a, int b, int c, int d, int e);
+    int Init(int a, int b, int c, int d, int e);
 };
 void FUN_0042E130();
 
@@ -25,12 +25,12 @@ int FUN_0042ECA0(int a, int b, int c, int d, int e)
         FUN_0042E130();
     }
     FeslObject *object = reinterpret_cast<FeslObject *>(DAT_00C1DA08);
-    object->FUN_0042E1F0(a, b, c, d, e);
+    object->Init(a, b, c, d, e);
     return (int)object;
 }
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
-extern template void Fesl::ListenerList::FUN_00438090<Fesl::AchievementManagerListener>(
+extern template void Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener>(
     void (Fesl::AchievementManagerListener::*)(int), int);
 
 // Clears the pending list and starts a request when the service is ready.
@@ -48,13 +48,13 @@ void Fesl::AchievementManagerImpl::PrimarySlot48(const void *owners, unsigned co
         {
             TxnPacket request;
             static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-                ->FUN_0042BBF0(&request, static_cast<const AchievementService::Owner *>(owners), count, names,
-                               nameCount, 0);
+                ->GetOwnerAchievementsByGroup(&request, static_cast<const AchievementService::Owner *>(owners), count,
+                                              names, nameCount, 0);
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
                 ->FUN_00433700(&request, this, &AchievementManagerImpl::FUN_0043AF50, 0, 10000);
             return;
         }
     } while (false);
     AchievementManagerImpl *e = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    callbacks.FUN_00438090(&AchievementManagerListener::vf24, e->FUN_00437650(-707));
+    callbacks.Notify1(&AchievementManagerListener::vf24, e->TranslateError(-707));
 }

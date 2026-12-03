@@ -5,22 +5,22 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041E270;
+class UserInfo;
 
 // Node allocated by the FESL free-list pool. The constructor installs
 // 0x00AE59D0.
-class FeslUnknown_00442940 : public FeslUnknown_00422490
+class CallbackPoolNode : public PoolNode
 {
   public:
     struct Callback
     {
-        typedef void(__cdecl *Dispatch)(Callback *, int, FeslUnknown_0041E270 **, unsigned);
-        typedef void(__cdecl *Plain)(int, FeslUnknown_0041E270 **, unsigned);
+        typedef void(__cdecl *Dispatch)(Callback *, int, UserInfo **, unsigned);
+        typedef void(__cdecl *Plain)(int, UserInfo **, unsigned);
         Dispatch dispatch;
         void *receiver;
         union {
             Plain plain;
-            void(__thiscall *method)(void *, int, FeslUnknown_0041E270 **, unsigned);
+            void(__thiscall *method)(void *, int, UserInfo **, unsigned);
         };
         unsigned word3, word4, word5;
         unsigned id;
@@ -36,6 +36,6 @@ class FeslUnknown_00442940 : public FeslUnknown_00422490
     Callback value;
 };
 
-typedef char FeslUnknown_00442940_size[sizeof(FeslUnknown_00442940) == 0x24 ? 1 : -1];
+typedef char FeslUnknown_00442940_size[sizeof(CallbackPoolNode) == 0x24 ? 1 : -1];
 
 } // namespace Fesl

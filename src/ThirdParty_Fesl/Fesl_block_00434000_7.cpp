@@ -21,7 +21,7 @@
 static __forceinline void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
 {
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
-        ->FUN_004380E0(&Fesl::ConnectionListener::OnAuthFailed, code, 0, 0);
+        ->Notify3(&Fesl::ConnectionListener::OnAuthFailed, code, 0, 0);
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -40,7 +40,7 @@ struct FeslStorage
         end = reinterpret_cast<char *>(&eastl::gEmptyString);
         capacity = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
     }
-    FeslStorage *FUN_0042A250(char *, char *);
+    FeslStorage *Assign(char *, char *);
 };
 struct List
 {
@@ -51,9 +51,9 @@ struct List
     __forceinline List() : first(0), last(0), end(0), alloc("EASTL vector")
     {
     }
-    void FUN_00434ED0(FeslStorage **, FeslStorage **);
+    void Insert(FeslStorage **, FeslStorage **);
 };
-void __fastcall FUN_00433890(List **);
+void __fastcall Clear(List **);
 
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
@@ -88,7 +88,7 @@ void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
 {
     if (!*self)
     {
-        FUN_00433890(self);
+        Clear(self);
         if (!*self)
         {
             List *newList = (List *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
@@ -102,7 +102,7 @@ void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
     if (entry)
         entry = new (entry) FeslStorage();
     if (source != entry)
-        entry->FUN_0042A250(source->begin, source->end);
+        entry->Assign(source->begin, source->end);
     List *list = *self;
     if (list->last < list->end)
     {
@@ -112,14 +112,14 @@ void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
     }
     else
     {
-        list->FUN_00434ED0(list->last, (FeslStorage **)&copy);
+        list->Insert(list->last, (FeslStorage **)&copy);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00436AA0_FUN_00436AA0.cpp
 // Writes a 16-bit value to the stream.
 // FUNCTION: 0x00436AA0
-void FeslUnknown_00436AA0::FUN_00436AA0(unsigned short value)
+void TagArchive::WriteUInt16(unsigned short value)
 {
     stream->Write(value, 2);
 }
@@ -139,8 +139,8 @@ void AchievementDefinition::FUN_00437540(const char *source)
 // From src/ThirdParty_Fesl/0x00437A50_FUN_00437A50.cpp
 // Copies the owner, the date and time, the count and both names.
 // FUNCTION: 0x00437A50
-FeslUnknown_00437A50::FeslUnknown_00437A50(const FeslUnknown_00437A50 &src)
-    : owner(src.owner), date(src.date), unk1C(src.unk1C)
+AwardHistoryRecord::AwardHistoryRecord(const AwardHistoryRecord &src)
+    : owner(src.owner), date(src.date), count(src.count)
 {
     memcpy(name, src.name, sizeof(name));
     memcpy(group, src.group, sizeof(group));

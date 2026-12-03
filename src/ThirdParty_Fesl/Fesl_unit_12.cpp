@@ -9,20 +9,20 @@ template <>
 template <>
 void AwardList::DoInsert<AwardList::const_iterator>(eastl::ListNodeBase *, AwardList::const_iterator,
                                                     AwardList::const_iterator, eastl::false_type);
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
 __forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 } // namespace Fesl
 
@@ -37,16 +37,16 @@ struct FeslU12Record
 struct FeslU12Obj
 {
     char pad[0x64];
-    eastl::list<Fesl::FeslUnknown_00437050> list;
+    eastl::list<Fesl::AchievementGroup> list;
     char pad70[0x70];
     FeslU12Record *first;
     FeslU12Record *last;
-    void FUN_0043FB30() throw();
+    void RebuildGroupList() throw();
 };
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
-void FeslU12Obj::FUN_0043FB30() throw()
+void FeslU12Obj::RebuildGroupList() throw()
 {
     list.clear();
     for (FeslU12Record *it = first; it != last; ++it)
@@ -55,7 +55,7 @@ void FeslU12Obj::FUN_0043FB30() throw()
         {
             do
             {
-                Fesl::FeslUnknown_00437050 value;
+                Fesl::AchievementGroup value;
                 if (it->name == 0)
                     value.name[0] = 0;
                 else

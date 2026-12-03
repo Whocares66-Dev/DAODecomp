@@ -1,28 +1,28 @@
 // FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_0041CB10.h"
 
-extern Fesl::FeslUnknown_0041CB10 *PTR_DAT_00BF1DEC;
+extern Fesl::NullLogger *PTR_DAT_00BF1DEC;
 
 namespace Fesl
 {
 
 // FUNCTION: 0x0041CB10
-void FeslUnknown_0041CB10::vf10(int, int, int, int, int, int, int, int)
+void NullLogger::vf10(int, int, int, int, int, int, int, int)
 {
 }
 
 // FUNCTION: 0x0041CB20
-void FeslUnknown_0041CB10::vf18(int, int, int, int, int)
+void NullLogger::vf18(int, int, int, int, int)
 {
 }
 
-// FUNCTION: 0x0041CB30 Fesl::FeslUnknown_0041CB10::`scalar deleting destructor'
+// FUNCTION: 0x0041CB30 Fesl::NullLogger::`scalar deleting destructor'
 // FUNCTION: 0x00425C00
-FeslUnknown_0041CB10 *FUN_00425C00()
+NullLogger *FUN_00425C00()
 {
-    return FeslUnknown_0041CB10::GetInstance();
+    return NullLogger::GetInstance();
 }
 
-// FUNCTION: 0x00AD5350 `Fesl::FeslUnknown_0041CB10::GetInstance'::`2'::`dynamic atexit destructor for 'fallback''
+// FUNCTION: 0x00AD5350 `Fesl::NullLogger::GetInstance'::`2'::`dynamic atexit destructor for 'fallback''
 
 } // namespace Fesl

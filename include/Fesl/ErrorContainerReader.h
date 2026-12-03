@@ -15,7 +15,7 @@ class ErrorContainerReader
         index = 0;
         owner = reply;
     }
-    bool FUN_00421970(char *name, int *error, int size); // 0x00421970
+    bool ReadNext(char *name, int *error, int size); // 0x00421970
 
   private:
     TxnPacket *owner;

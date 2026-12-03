@@ -17,17 +17,17 @@ template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attr
 
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
+__forceinline AttributedRecord::~AttributedRecord()
 {
 }
-__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
 } // namespace Fesl
 
 struct FeslData
 {
-    void FUN_00437580(int, char *);
+    void SetField(int, char *);
 };
 __int64 FUN_00420BC0(short *, unsigned int);
 
@@ -55,13 +55,13 @@ int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
         {
             *p = 0;
             int raw[30];
-            Fesl::FeslUnknown_0043C3A0 *d = (Fesl::FeslUnknown_0043C3A0 *)raw;
-            new (d) Fesl::FeslUnknown_0043C3A0();
-            reinterpret_cast<FeslData *>(d)->FUN_00437580(type, s);
-            FUN_0043D000(*d);
+            Fesl::AchievementDefinitionEntry *d = (Fesl::AchievementDefinitionEntry *)raw;
+            new (d) Fesl::AchievementDefinitionEntry();
+            reinterpret_cast<FeslData *>(d)->SetField(type, s);
+            UpsertEntry(*d);
             s = p + 1;
             p = strstr(s, "@");
-            d->Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0();
+            d->Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry();
         }
         return 0;
     }
@@ -75,7 +75,7 @@ void Fesl::FeslUnknown_004371B0::vf24()
 {
     index = vf0C();
     AchievementManagerImpl *mgr = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    FeslUnknown_0043C330 *c = mgr->FindGroup(name);
+    AchievementGroupEntry *c = mgr->FindGroup(name);
     if (c)
     {
         if (index >= static_cast<int>(c->entries.size()) - 1)
@@ -83,10 +83,10 @@ void Fesl::FeslUnknown_004371B0::vf24()
             TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
                 static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
             AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &FeslUnknown_004371B0::FUN_0043E500, 0);
+            p->QueueMemberError(l->TranslateError(-0x2c8), this, &FeslUnknown_004371B0::FUN_0043E500, 0);
             return;
         }
-        FeslUnknown_0043C3A0 *entry = c->FUN_00437BF0(index + 1);
+        AchievementDefinitionEntry *entry = c->GetEntryByIndex(index + 1);
         if (entry)
         {
             int buffer[64];
@@ -100,14 +100,14 @@ void Fesl::FeslUnknown_004371B0::vf24()
             (*submit)(service, &fields, &owner, &value, 1,
                       reinterpret_cast<const AchievementService::Source *>(lookup->GetClient()));
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-                ->FUN_00438470(&fields, this, &FeslUnknown_004371B0::FUN_0043E500, 0, 10000);
+                ->SendToMember(&fields, this, &FeslUnknown_004371B0::FUN_0043E500, 0, 10000);
             return;
         }
     }
     TransactorImpl *p =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    int status = l->FUN_00437650(-0x2ca);
+    int status = l->TranslateError(-0x2ca);
     void (FeslUnknown_004371B0::*method)(TxnPacket *, int) = &FeslUnknown_004371B0::FUN_0043E500;
     TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);
     (p->errors.*queue)(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);

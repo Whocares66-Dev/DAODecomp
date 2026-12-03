@@ -3,16 +3,16 @@
 #include <string.h>
 
 // FUNCTION: 0x00434E40
-void Fesl::FeslUnknown_00434E40::FUN_00434E40(unsigned count)
+void Fesl::PtrVector::Reserve(unsigned count)
 {
     int *old = first;
     if (count > static_cast<unsigned>(end - old))
     {
         int *oldLast = last;
-        int *storage = count ? static_cast<int *>(allocator.FUN_0041CE80(count * sizeof(int), 0)) : 0;
+        int *storage = count ? static_cast<int *>(allocator.Allocate(count * sizeof(int), 0)) : 0;
         memmove(storage, old, reinterpret_cast<char *>(oldLast) - reinterpret_cast<char *>(old));
         if (first)
-            allocator.FUN_0041CEC0(first, (end - first) * sizeof(int));
+            allocator.Free(first, (end - first) * sizeof(int));
         int size = last - first;
         first = storage;
         last = storage + size;
@@ -33,7 +33,7 @@ static __forceinline void MoveElementsBackward(const int *first, const int *last
 }
 
 // FUNCTION: 0x00434ED0
-void Fesl::FeslUnknown_00434E40::FUN_00434ED0(int *position, const int &value)
+void Fesl::PtrVector::Insert(int *position, const int &value)
 {
     int *previousEnd = last;
     if (previousEnd != end)
@@ -51,13 +51,13 @@ void Fesl::FeslUnknown_00434E40::FUN_00434ED0(int *position, const int &value)
     {
         int capacity = previousEnd - first;
         capacity = capacity ? capacity * 2 : 1;
-        int *storage = capacity ? static_cast<int *>(allocator.FUN_0041CE80(capacity * sizeof(int), 0)) : 0;
+        int *storage = capacity ? static_cast<int *>(allocator.Allocate(capacity * sizeof(int), 0)) : 0;
         int *inserted = CopyElements(first, position, storage);
         if (inserted)
             *inserted = value;
         int *finish = CopyElements(position, last, inserted + 1);
         if (first)
-            allocator.FUN_0041CEC0(first, (end - first) * sizeof(int));
+            allocator.Free(first, (end - first) * sizeof(int));
         first = storage;
         last = finish;
         end = storage + capacity;

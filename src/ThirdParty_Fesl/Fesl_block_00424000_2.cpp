@@ -9,4 +9,4 @@
 #include "Fesl/TxnService.h"
 #include "TransactorImpl.h"
 
-extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
+extern Fesl::HandlerKey DAT_00BF175C;

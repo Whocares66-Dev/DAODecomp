@@ -181,7 +181,7 @@ void Fesl::GameSummaryService::AddGameData(TxnPacket *fields, const char *sessio
             sprintf(key, "data.%d.size", i);
             fields->SetNumber(key, data[i].size);
             sprintf(key, "data.%d.content", i);
-            fields->FUN_004249C0(key, data[i].content, data[i].size);
+            fields->SetBinaryField(key, data[i].content, data[i].size);
         }
     }
 }

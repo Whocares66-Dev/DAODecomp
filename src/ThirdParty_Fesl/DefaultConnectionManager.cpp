@@ -100,8 +100,8 @@ void ConnectionState6::OnActivate(int arg)
     ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
     ConnectionStateListener *listener = machine;
     TransactorImpl *connection = static_cast<ConnectionStateMachine *>(dispatcher)->hub->feslTransactor;
-    connection->stateNotifier->FUN_00423550(listener, connection);
-    static_cast<ConnectionStateMachine *>(dispatcher)->hub->FUN_00428940();
+    connection->stateNotifier->AddListener(listener, connection);
+    static_cast<ConnectionStateMachine *>(dispatcher)->hub->ConnectFesl();
 }
 
 // From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
@@ -143,7 +143,7 @@ void ConnectionState12::vf4C()
     {
         targets = &owner->listeners;
     }
-    targets->FUN_00438090(&ConnectionListener::OnPersonaListReceived, personas);
+    targets->Notify1(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
 // NONMATCHING: 17 bytes differ; the dispatcher and the argument swap eax/edx
@@ -192,7 +192,7 @@ void ConnectionState13::vf44(const NameRequest *source)
 // FUNCTION: 0x00433870
 void ConnectionState9::OnDeactivate(unsigned)
 {
-    static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->FUN_00433800();
+    static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->Clear();
 }
 
 // FUNCTION: 0x00433D40
@@ -204,7 +204,7 @@ void ConnectionState12::OnDeactivate(unsigned nextKey)
         Allocator::GetInstance()->vf08_Free(record, 0);
         record = 0;
     }
-    static_cast<ConnectionStateMachine *>(dispatcher)->session->list08->FUN_00433890();
+    static_cast<ConnectionStateMachine *>(dispatcher)->session->list08->Clear();
 }
 
 // FUNCTION: 0x00433D90
@@ -216,7 +216,7 @@ void ConnectionState13::OnDeactivate(unsigned nextKey)
         Allocator::GetInstance()->vf08_Free(record, 0);
         record = 0;
     }
-    static_cast<ConnectionStateMachine *>(dispatcher)->session->list04->FUN_00433890();
+    static_cast<ConnectionStateMachine *>(dispatcher)->session->list04->Clear();
 }
 
 // States 9, 12 and 18 share these bodies with states 8 and 0 (0x00431E30, 0x00431EF0, 0x00431F00).
@@ -271,10 +271,10 @@ void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connectio
     else if (value == 3 && hub->theaterTransactor == connection)
     {
         pending = true;
-        hub->theaterTransactor->stateNotifier->FUN_00423580(this);
+        hub->theaterTransactor->stateNotifier->RemoveListener(this);
         ConnectionStateListener *owner = static_cast<ConnectionStateMachine *>(dispatcher);
         TransactorImpl *transactor = hub->theaterTransactor;
-        transactor->stateNotifier->FUN_00423550(owner, transactor);
+        transactor->stateNotifier->AddListener(owner, transactor);
     }
 }
 
@@ -438,8 +438,8 @@ void ConnectionState14::OnActivate(int arg)
     if (hub->managers[3])
     {
         TransactorImpl *transactor = hub->theaterTransactor;
-        transactor->stateNotifier->FUN_00423550(this, transactor);
-        hub->FUN_00430210();
+        transactor->stateNotifier->AddListener(this, transactor);
+        hub->StartTheaterLookup();
         pending = false;
     }
     else
@@ -543,7 +543,7 @@ void ConnectionState9::vf28(const char *countryCode)
 // FUNCTION: 0x00433580
 void ConnectionState15::OnActivate(int arg)
 {
-    DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf10);
+    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
 }
 
 // From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
@@ -568,18 +568,18 @@ void ConnectionState18::vf0C()
 {
     if (active && static_cast<ConnectionStateMachine *>(dispatcher)->pendingOps <= 0)
     {
-        DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf18);
+        DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf18);
         ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
         if (machine->connectionState || machine->networkState)
         {
             DAT_00C1DA20->vf39();
-            static_cast<ConnectionStateMachine *>(dispatcher)->hub->FUN_0041E430();
+            static_cast<ConnectionStateMachine *>(dispatcher)->hub->DisconnectFesl();
             static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 0;
             static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 0;
         }
         if (!static_cast<ConnectionStateMachine *>(dispatcher)->keepNetworkUp)
             DirtySDK::NetConnDisconnect();
-        static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F620();
+        static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownConnectTimeServices();
         if (!activation.action)
         {
             if (!activation.operation)
@@ -588,7 +588,7 @@ void ConnectionState18::vf0C()
                     ->Notify(&ConnectionListener::OnConnectionClosed);
             else
                 static_cast<ConnectionStateMachine *>(dispatcher)
-                    ->FUN_00432700(activation.operation, activation.errorCode);
+                    ->NotifyOperationError(activation.operation, activation.errorCode);
         }
         static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion[0] = 0;
         static_cast<ConnectionStateMachine *>(dispatcher)->closing = false;
@@ -675,12 +675,12 @@ void DefaultConnectionManager::FUN_00434FD0()
     {
         ConnectionStateMachine *dispatcher = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher;
         if (dispatcher)
-            dispatcher->FUN_00433EC0();
+            dispatcher->EndSession();
         DAT_00C1DA20->vf37();
         delete DAT_00C1DA20;
         DAT_00C1DA20 = 0;
         delete dispatcher;
-        FeslUnknown_0041CB10::GetInstance()->vf20();
+        NullLogger::GetInstance()->vf20();
     }
 }
 
@@ -698,8 +698,8 @@ int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags
         {
             DAT_00C1DA20->RegisterStates();
             static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->listeners.extraEntry =
-                FeslUnknown_0041CB10::GetInstance()->vf30();
-            result = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher->FUN_00433370();
+                NullLogger::GetInstance()->vf30();
+            result = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher->StartSession();
             if (!result)
             {
                 if (DAT_00C1DA20->vf36() < 0)
@@ -716,14 +716,14 @@ int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags
                     DAT_00C1DA08->Dump("Logging TitleParameters.");
                     TelemetryManagerImpl *telemetry = static_cast<TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
                     if (telemetry)
-                        telemetry->FUN_00423840();
+                        telemetry->ReportSystemInfo();
                 }
             }
             if (result != 0)
                 FUN_00434FD0();
         }
     }
-    FeslUnknown_0041CB10::GetInstance()->vf1C(result);
+    NullLogger::GetInstance()->vf1C(result);
     return result;
 }
 } // namespace Fesl

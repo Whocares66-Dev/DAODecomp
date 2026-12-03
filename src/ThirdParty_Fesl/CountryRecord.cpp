@@ -26,7 +26,7 @@ __forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
 }
 
 // FUNCTION: 0x00421B90
-bool CountryRecord::FUN_00421B90(TxnPacket *owner, int index)
+bool CountryRecord::ReadFromPacket(TxnPacket *owner, int index)
 {
     struct
     {

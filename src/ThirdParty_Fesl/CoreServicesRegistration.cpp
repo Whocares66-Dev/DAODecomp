@@ -36,7 +36,7 @@
 
 using namespace Fesl;
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
 
@@ -65,7 +65,7 @@ __forceinline Fesl::TxnPacket::TxnPacket()
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
@@ -73,7 +73,7 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 // FUNCTION: 0x0041F700
 void Fesl::CoreServicesRegistration::Shutdown()
 {
-    DAT_00C1D9E4->FUN_0041E330();
+    DAT_00C1D9E4->ShutdownTransport();
     UserManagerImpl *&manager = reinterpret_cast<UserManagerImpl *&>(DAT_00C1D9E4->managers[5]);
     if (manager)
         delete manager;
@@ -119,5 +119,5 @@ void CoreServicesRegistration::Initialize()
     second->services[0] = FUN_0042B8B0(DAT_00C1D9E4);
     ServiceHubImpl *third = DAT_00C1D9E4;
     third->managers[5] = FUN_00443550(DAT_00C1D9E4);
-    DAT_00C1D9E4->FUN_00430000();
+    DAT_00C1D9E4->InitializeTransport();
 }

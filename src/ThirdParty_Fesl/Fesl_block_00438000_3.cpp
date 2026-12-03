@@ -14,35 +14,35 @@
 
 #pragma function(memcmp)
 
-typedef eastl::list<Fesl::FeslUnknown_00437A50>::iterator RecordIterator;
-typedef bool(__cdecl *RecordOrder)(Fesl::FeslUnknown_00437A50, Fesl::FeslUnknown_00437A50);
+typedef eastl::list<Fesl::AwardHistoryRecord>::iterator RecordIterator;
+typedef bool(__cdecl *RecordOrder)(Fesl::AwardHistoryRecord, Fesl::AwardHistoryRecord);
 template <> void eastl::insertion_sort(RecordIterator, RecordIterator, RecordOrder);
 
 int __cdecl FUN_00437500(void *a, void *b); // 0x00437500 (folded)
 
 namespace Fesl
 {
-bool __cdecl FUN_00437BD0(FeslUnknown_00437A50 a, FeslUnknown_00437A50 b); // 0x00437BD0
-extern int(__cdecl *DAT_00BF1E10)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *);
+bool __cdecl FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b); // 0x00437BD0
+extern int(__cdecl *DAT_00BF1E10)(const AwardHistoryRecord *, const AwardHistoryRecord *);
 
 // Sorts the award history with the given comparator, which the by-value adaptor reads from a global.
 // FUNCTION: 0x004383E0
-void FeslUnknown_00439280::Sort(int(__cdecl *compare)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *))
+void AwardHistoryList::Sort(int(__cdecl *compare)(const AwardHistoryRecord *, const AwardHistoryRecord *))
 {
     if (compare)
         DAT_00BF1E10 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BD0);
     DAT_00BF1E10 =
-        reinterpret_cast<int(__cdecl *)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *)>(::FUN_00437500);
+        reinterpret_cast<int(__cdecl *)(const AwardHistoryRecord *, const AwardHistoryRecord *)>(::FUN_00437500);
 }
 } // namespace Fesl
 
 // FUNCTION: 0x00438530 eastl::ListBase<Fesl::FeslDateTime>::DoClear
 template void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
 
-typedef eastl::list<Fesl::FeslUnknown_00437A50> RecordList;
+typedef eastl::list<Fesl::AwardHistoryRecord> RecordList;
 
-// FUNCTION: 0x00438560 eastl::list<Fesl::FeslUnknown_00437A50>::DoInsert
+// FUNCTION: 0x00438560 eastl::list<Fesl::AwardHistoryRecord>::DoInsert
 template void RecordList::DoInsert(eastl::ListNodeBase *, RecordList::const_iterator, RecordList::const_iterator,
                                    eastl::false_type);
 
@@ -103,14 +103,14 @@ namespace Fesl
 {
 // Looks up an attribute of the entry with the given index.
 // FUNCTION: 0x00439A80
-bool FeslUnknown_0043C330::GetEntryAttribute(int index, const char *key, char *out, unsigned size)
+bool AchievementGroupEntry::GetEntryAttribute(int index, const char *key, char *out, unsigned size)
 {
-    for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = entries.begin(); it != entries.end();
-         ++it)
+    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = entries.begin();
+         it != entries.end(); ++it)
     {
-        FeslUnknown_0043C3A0 &entry = it->second;
-        if (entry.unk60 == index)
-            return entry.FUN_00439950(key, out, size);
+        AchievementDefinitionEntry &entry = it->second;
+        if (entry.awardIndex == index)
+            return entry.GetAttribute(key, out, size);
     }
     return false;
 }
@@ -165,8 +165,8 @@ void *AchievementManagerImpl::PrimarySlot2C(const char *name)
     if (FUN_00436E80())
     {
         UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
-        AchievementService::Owner owner(static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88());
-        award->FUN_00436EC0(&owner);
+        AchievementService::Owner owner(static_cast<UserInfo *>(users->GetCurrentUser())->GetUnk88());
+        award->SetOwner(&owner);
     }
     return award;
 }

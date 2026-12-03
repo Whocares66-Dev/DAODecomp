@@ -7,19 +7,19 @@
 // The lookup options' two tag-selector slots: write and read the address (32 bits) and the port (16 bits) through
 // the archive, then report its stream's error.
 // FUNCTION: 0x0041CD10
-int Fesl::FeslUnknown_0041CD10::vf04(void *output)
+int Fesl::EndpointAddress::vf04(void *output)
 {
-    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(output);
-    archive->FUN_00436AC0(address);
-    archive->FUN_00436AA0(port);
+    TagArchive *archive = static_cast<TagArchive *>(output);
+    archive->WriteUInt32(address);
+    archive->WriteUInt16(port);
     return archive->stream->error;
 }
 
 // FUNCTION: 0x0041CD40
-int Fesl::FeslUnknown_0041CD10::vf08(void *input)
+int Fesl::EndpointAddress::vf08(void *input)
 {
-    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(input);
-    archive->FUN_00436B80(reinterpret_cast<unsigned *>(&address));
+    TagArchive *archive = static_cast<TagArchive *>(input);
+    archive->ReadUInt32(reinterpret_cast<unsigned *>(&address));
     archive->ReadUInt16(reinterpret_cast<unsigned short *>(&port));
     return archive->stream->error;
 }
@@ -32,7 +32,7 @@ void Fesl::FrameworkParametersImpl::SetPS3SysutilCallback(bool enabled, int slot
 }
 
 // FUNCTION: 0x0041EB00
-void Fesl::FrameworkParametersImpl::SetLookupOptions(const FeslUnknown_0041CD10 &other)
+void Fesl::FrameworkParametersImpl::SetLookupOptions(const EndpointAddress &other)
 {
     lookup.address = other.address;
     lookup.port = other.port;

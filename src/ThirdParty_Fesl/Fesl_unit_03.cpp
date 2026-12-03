@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -119,39 +119,16 @@ struct FeslU03ClassA
     void FUN_004365F0();
 };
 
-struct Fesl::TxnPacket;
-struct Source
-{
-    int data[34];
-};
-struct Dest
-{
-    int data[28];
-    Dest *FUN_004373D0(const Source *);
-};
-namespace Fesl
-{
-struct FeslU03FeslDateTime
-{
-    int data[28];
-    void *FUN_00437920(const void *);
-};
-} // namespace Fesl
-struct FeslRecord
-{
-    int data[4];
-    Source source;
-};
-FeslRecord *__fastcall FUN_004221B0(FeslRecord *);
-struct Allocator
-{
-    void *FUN_0041CE80(unsigned, int);
-};
+#include "Fesl/ContainerAllocator.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00437920.h"
+#include <new>
+
 struct FeslU03Node
 {
     FeslU03Node *next;
     FeslU03Node *prev;
-    Fesl::FeslU03FeslDateTime value;
+    Fesl::AchievementHistoryEntry value;
 };
 struct FeslU03Entry
 {
@@ -163,17 +140,17 @@ struct Table
 {
     virtual void v0();
     virtual void v1();
-    virtual FeslU03Entry *v2(Source *);
+    virtual FeslU03Entry *v2(char *);
 };
 struct FeslContainer
 {
-    void FUN_00437E20(void (*)(void), int, int);
+    void Notify2(void (*)(void), int, int);
 };
 struct Manager
 {
     char pad[0xa0];
     FeslContainer container;
-    int FUN_00437650(int);
+    int TranslateError(int);
 };
 struct Global
 {
@@ -215,34 +192,32 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
     {
         v3();
         Fesl::NextChunkReader flag(owner);
-        FeslRecord record;
-        FUN_004221B0(&record);
-        if (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
+        Fesl::AchievementHistoryPacket record;
+        if (flag.ReadNextGroupHistory(&record))
         {
             do
             {
-                Dest dest;
-                dest.FUN_004373D0((Source *)&record);
-                FeslU03Entry *entry = table.v2(&record.source);
+                Fesl::AchievementHistoryEntry dest(&record);
+                FeslU03Entry *entry = table.v2(record.text10);
                 FeslU03Node *head = (FeslU03Node *)&entry->next;
-                FeslU03Node *node = (FeslU03Node *)((Allocator *)((char *)head + 8))->FUN_0041CE80(0x78, 0);
+                FeslU03Node *node = (FeslU03Node *)((Fesl::ContainerAllocator *)((char *)head + 8))->Allocate(0x78, 0);
                 if (&node->value)
-                    node->value.FUN_00437920(&dest);
+                    new (&node->value) Fesl::AchievementHistoryEntry(dest);
                 node->next = head;
                 node->prev = head->prev;
                 head->prev->next = node;
                 head->prev = node;
-            } while (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
+            } while (flag.ReadNextGroupHistory(&record));
         }
         Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
-        result = manager->FUN_00437650(0);
+        result = manager->TranslateError(0);
     }
     else
     {
         int code = owner->GetStatus();
         Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
-        result = manager->FUN_00437650(code);
+        result = manager->TranslateError(code);
     }
     Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
-    manager->container.FUN_00437E20(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
+    manager->container.Notify2(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
 }

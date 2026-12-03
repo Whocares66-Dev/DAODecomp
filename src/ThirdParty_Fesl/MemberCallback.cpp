@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include <Fesl/MemberCallback.h>
+#include "Fesl/MemberCallback.h"
 
 // Calls the contextual dispatch routine or falls back to the plain callback.
 // FUNCTION: 0x004213E0
-void Fesl::MemberCallback::FUN_004213E0(TxnPacket *fields, int status)
+void Fesl::MemberCallback::Invoke(TxnPacket *fields, int status)
 {
     if (dispatch)
     {

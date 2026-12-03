@@ -7,7 +7,7 @@
 namespace Fesl
 {
 // FUNCTION: 0x00421AE0
-PersonaListReader *PersonaListReader::FUN_00421AE0(TxnPacket *fields)
+PersonaListReader *PersonaListReader::Init(TxnPacket *fields)
 {
     owner = fields;
     const char *value = reinterpret_cast<const char *>(fields->Find("personas.[]"));

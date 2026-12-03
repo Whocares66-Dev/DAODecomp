@@ -5,7 +5,7 @@
 #include "Fesl/DebugImpl.h"
 
 // FUNCTION: 0x00420E70
-bool ErrorQueue::FUN_00420E70(ErrorCase *out)
+bool ErrorQueue::Pop(ErrorCase *out)
 {
     --count;
     if (count >= 0 && count < 10)

@@ -16,8 +16,8 @@ TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : connectionSt
     int size =
         static_cast<const FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetMaxTelemetryEvents();
     telemetry = DirtySDK::TelemApiCreate(size, 1);
-    hub->AddListener(static_cast<FeslUnknown_0041D440 *>(this));
-    DAT_00C1DA20->AddStateListener(static_cast<FeslUnknown_0041CC70 *>(this));
+    hub->AddListener(static_cast<IdleListener *>(this));
+    DAT_00C1DA20->AddStateListener(static_cast<ConnectionLifecycleListener *>(this));
 }
 
 } // namespace Fesl

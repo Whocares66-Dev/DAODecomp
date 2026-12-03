@@ -10,7 +10,7 @@ extern "C" void _ReadWriteBarrier();
 struct FeslObject
 {
     int unk00, unk04, unk08, unk0C;
-    FeslObject *FUN_00431D70(const FeslObject &other);
+    FeslObject *CopyFrom(const FeslObject &other);
     void FUN_00435560(const char *data);
     void FUN_00435FE0(const FeslObject *param);
 };
@@ -31,6 +31,6 @@ void FeslObject::FUN_00435FE0(const FeslObject *param)
     {
         value = (FeslObject *)0;
     }
-    ((FeslObject *)((char *)this + 0x10))->FUN_00431D70(*value);
+    ((FeslObject *)((char *)this + 0x10))->CopyFrom(*value);
     FUN_00435560((const char *)this + 0x4c0);
 }

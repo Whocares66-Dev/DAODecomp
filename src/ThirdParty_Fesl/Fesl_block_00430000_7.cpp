@@ -32,7 +32,7 @@ void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
 
 void FUN_00427E20();
-void *FUN_00430B10();
+ServiceHubImpl *FUN_00430B10();
 
 struct FeslTarget
 {
@@ -152,7 +152,7 @@ void __fastcall FUN_00432B00(LocalObject *self)
 // From src/ThirdParty_Fesl/0x00433890_FUN_00433890.cpp
 // Releases each entry, its backing storage, and the containing list.
 // FUNCTION: 0x00433890
-void __fastcall FUN_00433890(List **self)
+void __fastcall Clear(List **self)
 {
     if (*self)
     {

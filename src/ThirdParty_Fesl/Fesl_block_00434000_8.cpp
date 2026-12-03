@@ -46,7 +46,7 @@ struct InlineRecord
 };
 typedef bool(__cdecl *Compare)(InlineRecord, FeslRecord);
 
-static __forceinline bool IsUserId(__int64 id, const FeslUnknown_0041E270 *user)
+static __forceinline bool IsUserId(__int64 id, const UserInfo *user)
 {
     return id == user->GetUnk88();
 }
@@ -54,11 +54,11 @@ static __forceinline bool IsUserId(__int64 id, const FeslUnknown_0041E270 *user)
 // From src/ThirdParty_Fesl/0x00436F30_FUN_00436F30.cpp
 // Checks the current state and compares the stored identifier.
 // FUNCTION: 0x00436F30
-bool FeslUnknown_00436F30::FUN_00436F30()
+bool FeslUnknown_00436F30::IsOffline()
 {
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4) &&
-           IsUserId(owner.id, static_cast<FeslUnknown_0041E270 *>(
-                                  static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0()));
+           IsUserId(owner.id, static_cast<UserInfo *>(
+                                  static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser()));
 }
 
 // From src/ThirdParty_Fesl/0x00437F20_FUN_00437F20.cpp

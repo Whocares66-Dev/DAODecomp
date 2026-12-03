@@ -25,7 +25,7 @@ static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
 }
 
 // FUNCTION: 0x00421970
-bool ErrorContainerReader::FUN_00421970(char *name, int *error, int size)
+bool ErrorContainerReader::ReadNext(char *name, int *error, int size)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

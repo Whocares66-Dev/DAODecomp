@@ -33,10 +33,10 @@ template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attr
 
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
+__forceinline AttributedRecord::~AttributedRecord()
 {
 }
-__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
 } // namespace Fesl
@@ -44,7 +44,7 @@ __forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
 struct FeslRecord
 {
     eastl::string key;
-    Fesl::FeslUnknown_0043C3A0 value;
+    Fesl::AchievementDefinitionEntry value;
     void FUN_0043A510();
 };
 
@@ -97,6 +97,6 @@ insertParent:
 // FUNCTION: 0x0043A510
 void FeslRecord::FUN_0043A510()
 {
-    value.Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0();
+    value.Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry();
     key.~basic_string();
 }

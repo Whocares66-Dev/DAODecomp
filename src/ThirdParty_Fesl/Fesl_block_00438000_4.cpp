@@ -18,10 +18,10 @@
 // parameters, which share the by-value layout.
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
-template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_00436F30 *,
-                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
-template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_004371B0 *,
-                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
+template void TransactorImpl::QueueMemberError(int, Fesl::FeslUnknown_00436F30 *,
+                                               void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
+template void TransactorImpl::QueueMemberError(int, Fesl::FeslUnknown_004371B0 *,
+                                               void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
 
 typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;
@@ -48,10 +48,10 @@ template StringIterator eastl::uninitialized_copy_impl(StringIterator, StringIte
 template Attribute *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(Attribute *, Attribute *,
                                                                                                Attribute *);
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
 
-int FUN_004372D0(Fesl::FeslUnknown_00436F10 *left, Fesl::FeslUnknown_00436F10 *right); // 0x004372D0
+int FUN_004372D0(Fesl::AchievementGrantBase *left, Fesl::AchievementGrantBase *right); // 0x004372D0
 
 typedef bool(__cdecl *GrantOrder)(Fesl::FeslUnknown_00436F30, Fesl::FeslUnknown_00436F30);
 template <>
@@ -60,10 +60,10 @@ void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00436F30>::iterator,
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
 // Cancels the award's pending transactions, then destroys its history and date.
@@ -71,7 +71,7 @@ static __forceinline FeslUnknown_00429F00 *Transactions()
 FeslUnknown_00436F30::~FeslUnknown_00436F30()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 
 // FUNCTION: 0x00439620 Fesl::FeslUnknown_00436F30::`scalar deleting destructor'

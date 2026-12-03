@@ -41,7 +41,7 @@ struct FeslAriesPacket
     const char *payload;
     int size;
     char encrypted;
-    FeslUnknown_0041CD10 fields;
+    EndpointAddress fields;
 };
 
 // The transport interface: a destructor and three pure slots. Its table folds with the other four-slot
@@ -53,7 +53,7 @@ class AriesTransport
     {
     }
     virtual void SetListener(FeslAriesConnectionListener *) = 0;
-    virtual int FUN_00426B80(unsigned now) = 0;
+    virtual int Update(unsigned now) = 0;
     virtual int Send(const FeslAriesPacket *packet) = 0;
 };
 
@@ -65,7 +65,7 @@ class AriesConnection : public AriesTransport
     explicit __forceinline AriesConnection(int size);
     virtual inline ~AriesConnection();                         // 0x00426CF0
     virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
-    virtual int FUN_00426B80(unsigned now);                    // 0x00426B80
+    virtual int Update(unsigned now);                          // 0x00426B80
     virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
     virtual int FUN_00426B10(FeslAriesAddress *, bool secure); // 0x00426B10
     virtual void FUN_00426A80();                               // 0x00426A80

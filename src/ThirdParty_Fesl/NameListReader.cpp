@@ -8,7 +8,7 @@
 namespace Fesl
 {
 // FUNCTION: 0x00421A30
-NameListReader *NameListReader::FUN_00421A30(TxnPacket *fields)
+NameListReader *NameListReader::Init(TxnPacket *fields)
 {
     owner = fields;
     const char *value = reinterpret_cast<const char *>(fields->Find("names.[]"));
@@ -31,7 +31,7 @@ NameListReader *NameListReader::FUN_00421A30(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00421A70
-bool NameListReader::FUN_00421A70(char *out, int size)
+bool NameListReader::ReadNext(char *out, int size)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

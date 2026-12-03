@@ -3,7 +3,7 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041CD10;
+class EndpointAddress;
 
 // Abstract framework-parameters interface at 0x00AE1838. The concrete
 // table at 0x00AE33B8 is installed at TitleParametersImpl + 0x1A4.
@@ -12,7 +12,7 @@ class FrameworkParameters
   public:
     virtual void SetOptions(unsigned value) = 0;
     virtual unsigned GetOptions() const = 0;
-    virtual void SetLookupOptions(const FeslUnknown_0041CD10 &options) = 0;
+    virtual void SetLookupOptions(const EndpointAddress &options) = 0;
     virtual void SetPS3SysutilCallback(bool enabled, int slot) = 0;
     virtual bool vf10() const = 0;
     virtual int GetPS3SysutilCallbackSlot() const = 0;

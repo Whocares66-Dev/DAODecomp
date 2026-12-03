@@ -15,7 +15,7 @@ class ConnectionSession
     ConnectionSession(); // 0x00435070
     void Reset();        // 0x00433A90, called when the dispatcher reports an error (0x00433B10)
     // 0x004326A0: frees the buffer at +0x92C and allocates `size` bytes for it (none when size <= 0).
-    char *FUN_004326A0(int size);
+    char *AllocTermsOfService(int size);
 
     CountryTable *countries;  // +0x000 (vftable 0x00AE5394)
     TextList *list04;         // +0x004, 8-byte string list (vftable 0x00AE5494)

@@ -17,7 +17,7 @@ class TagFieldOwner
     char pad[0x20];
     int error;
 };
-void __fastcall FUN_00422E30(char *, void *, const char *);
+void __fastcall Parse(char *, void *, const char *);
 void FUN_00422CF0(char *, TagFieldOwner *);
 struct FeslWrapper
 {
@@ -83,7 +83,7 @@ struct Log
     virtual void f4();
     virtual void __cdecl f5(int, const char *, ...);
 };
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 struct FeslConnection
 {
     virtual void f0();
@@ -136,7 +136,7 @@ struct FeslHandler
     FeslWrapper wrapper;
     char pad[8];
     bool initialized, enabled;
-    void FUN_0042C050(TagFieldOwner *);
+    void HandleHelloResponse(TagFieldOwner *);
 };
 #pragma pack(push, 1)
 struct TimeBuffer
@@ -154,7 +154,7 @@ struct DiffBuffer
 struct RemapBuffer
 {
     int data[25];
-    void FUN_00422E30(const char *);
+    void Parse(const char *);
 };
 #pragma pack(pop)
 // Applies connection settings from a successful hello transaction.
@@ -196,7 +196,7 @@ extern char *DAT_00BF1AC0;
 
 // From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
 // FUNCTION: 0x0042C050
-void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
+void FeslHandler::HandleHelloResponse(TagFieldOwner *fields)
 {
     FeslState *state = (FeslState *)wrapper.f3();
     if (fields->error == 0)
@@ -213,7 +213,7 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
         remap[0] = 0;
         remap[33] = 0;
         remap[66] = 0;
-        remapBuf.FUN_00422E30("");
+        remapBuf.Parse("");
         FUN_00422CF0(remap, fields);
         state->connection->f10(remap);
         state->timer->f6(context.timeout * 1000);
@@ -249,7 +249,7 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
 // FUNCTION: 0x0042C2B0
 void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
 {
-    object->FUN_0042C050((TagFieldOwner *)arg);
+    object->HandleHelloResponse((TagFieldOwner *)arg);
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
@@ -271,7 +271,7 @@ void ServiceHubImpl::Idle()
         reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
     lastIdleTick = now;
     FUN_00428900();
-    Fesl::FeslUnknown_0041D440 **p = listeners;
+    Fesl::IdleListener **p = listeners;
     for (int i = 16; i; ++p, --i)
         if (*p)
         {

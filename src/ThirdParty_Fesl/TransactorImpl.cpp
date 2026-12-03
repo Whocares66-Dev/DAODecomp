@@ -47,13 +47,13 @@
 #include "Fesl/MemberCallback.h"
 namespace Fesl
 {
-extern FeslUnknown_00420780 g_chunkCmdGetNextChunk;
+extern HandlerKey g_chunkCmdGetNextChunk;
 }
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
-extern Fesl::FeslUnknown_00420780 DAT_00BF17C8;
-extern Fesl::FeslUnknown_00420780 DAT_00BF172C;
-extern Fesl::FeslUnknown_00420780 DAT_00BF1738;
-extern Fesl::FeslUnknown_00420780 DAT_00BF1744;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+extern Fesl::HandlerKey DAT_00BF17C8;
+extern Fesl::HandlerKey DAT_00BF172C;
+extern Fesl::HandlerKey DAT_00BF1738;
+extern Fesl::HandlerKey DAT_00BF1744;
 
 using Fesl::TxnPacket;
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
@@ -77,7 +77,7 @@ __forceinline Fesl::TxnPacket::TxnPacket()
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 __forceinline bool Fesl::TxnPacket::HasChunks() const
@@ -105,7 +105,7 @@ __forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
 void TransactorImpl::OnConnected()
 {
     DAT_00C1D9E8->Write("conn made\n");
-    stateNotifier->FUN_00423500(3, 0);
+    stateNotifier->NotifyStateChange(3, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00420850_FUN_00420850.cpp
@@ -114,7 +114,7 @@ void TransactorImpl::OnClosed()
 {
     Fesl::Debug *logger = DAT_00C1D9E8;
     logger->Write("conn broken\n");
-    stateNotifier->FUN_00423500(0, 0);
+    stateNotifier->NotifyStateChange(0, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00420880_FUN_00420880.cpp
@@ -125,7 +125,7 @@ void TransactorImpl::OnError(int error)
     Fesl::Debug *logger = DAT_00C1D9E8;
     int local = error;
     logger->Printf(0, "conn err %d\n", error);
-    stateNotifier->FUN_00423500(0, &local);
+    stateNotifier->NotifyStateChange(0, &local);
 }
 
 // FUNCTION: 0x00420960
@@ -145,7 +145,7 @@ TransactorImpl::Slot *TransactorImpl::FUN_00420960()
 }
 
 // FUNCTION: 0x004209A0
-TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::FeslUnknown_00420780 *value)
+TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::HandlerKey *value)
 {
     int i = 0;
     if (value)
@@ -208,7 +208,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
         DAT_00C1D9E8->Printf(0, "Received serviceless TXN: %s\n", txn);
         return false;
     }
-    Fesl::FeslUnknown_00420780 *command = reinterpret_cast<Fesl::FeslUnknown_00420780 *>(service->vf04(fields));
+    Fesl::HandlerKey *command = reinterpret_cast<Fesl::HandlerKey *>(service->vf04(fields));
     if (command)
     {
         Slot *slot;
@@ -223,7 +223,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
         if (slot)
         {
             ++dispatchDepth;
-            slot->callback.FUN_004213E0(fields, slot->context);
+            slot->callback.Invoke(fields, slot->context);
             --dispatchDepth;
             return true;
         }
@@ -232,10 +232,10 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00424EC0
-void TransactorImpl::FUN_00424EC0(int a, int b, int c, int d)
+void TransactorImpl::SendRaw(int a, int b, int c, int d)
 {
     Fesl::MemberCallback callback(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(b));
-    FUN_004305B0(reinterpret_cast<Fesl::TxnPacket *>(a), callback, reinterpret_cast<void *>(c), d);
+    SendWithCallback(reinterpret_cast<Fesl::TxnPacket *>(a), callback, reinterpret_cast<void *>(c), d);
 }
 
 // Registers a plain callback for a legacy command through virtual slot 6.
@@ -244,12 +244,12 @@ void TransactorImpl::FUN_00424F80(const Fesl::LegacyCommand *command, void(__cde
                                   void *context)
 {
     Fesl::MemberCallback descriptor(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(callback));
-    FUN_00424FC0(reinterpret_cast<Fesl::FeslUnknown_00420780 *>(const_cast<Fesl::LegacyCommand *>(command)),
-                 reinterpret_cast<const int *>(&descriptor), reinterpret_cast<int>(context));
+    RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(const_cast<Fesl::LegacyCommand *>(command)),
+                    reinterpret_cast<const int *>(&descriptor), reinterpret_cast<int>(context));
 }
 
 // FUNCTION: 0x00424FC0
-void TransactorImpl::FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value)
+void TransactorImpl::RegisterHandler(Fesl::HandlerKey *key, const int *data, int value)
 {
     Slot *slot = FUN_004209A0(key);
     if (!slot)
@@ -338,7 +338,7 @@ int TransactorImpl::FUN_00429C00(TxnPacket *input)
     if (input->HasChunks())
     {
         memset(buf, 0, encoded + 1);
-        input->FUN_00424530(buf, encoded + 1);
+        input->FormatDebugString(buf, encoded + 1);
     }
     else
         DirtySDK::Base64Encode(length, reinterpret_cast<const unsigned char *>(input->GetData()), buf);
@@ -438,7 +438,7 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
 }
 
 // FUNCTION: 0x0042E390
-void TransactorImpl::FUN_0042E390(const void *owner)
+void TransactorImpl::CancelByOwner(const void *owner)
 {
     int count = transactions.size();
     if (count)
@@ -485,7 +485,7 @@ void TransactorImpl::Idle(int now)
     rec.payload[0] = 0;
     rec.statusCallbackContext = 0;
     rec.size = 0;
-    while (errors.FUN_00420E70(&rec))
+    while (errors.Pop(&rec))
     {
         TxnPacket data;
         data.SetStatus(rec.code);
@@ -495,7 +495,7 @@ void TransactorImpl::Idle(int now)
             Dispatch(rec.statusCallback, &data, rec.statusCallbackContext);
     }
 
-    transport->FUN_00426B80(now);
+    transport->Update(now);
     if (deadline && static_cast<unsigned>(now) >= deadline)
         FUN_0042A010(now);
 
@@ -575,7 +575,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
 
 // From src/ThirdParty_Fesl/0x00430A30_FUN_00430A30.cpp
 // FUNCTION: 0x00430A30
-int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
+int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
@@ -590,7 +590,7 @@ int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
     _ReadWriteBarrier();
     Fesl::TxnPacket *saved = request;
     (Fesl::TxnPacket *volatile &)request = 0;
-    Fesl::FeslUnknown_0041CB10 *logger = Fesl::FeslUnknown_0041CB10::GetInstance();
+    Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();
     if (!logger->vf24(reinterpret_cast<int>(saved),
                       reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, saved))))
         return FUN_0042FB90(saved, "->R");

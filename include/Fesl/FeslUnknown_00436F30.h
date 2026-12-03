@@ -3,12 +3,12 @@
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_004384C0.h"
 #include <EASTL/list.h>
-#include <Fesl/AchievementService.h>
+#include "Fesl/AchievementService.h"
 namespace Fesl
 {
 class TxnPacket;
-class FeslUnknown_0043C3A0;
-class FeslUnknown_00436F30 : public FeslUnknown_00436F10
+class AchievementDefinitionEntry;
+class FeslUnknown_00436F30 : public AchievementGrantBase
 {
   public:
     virtual ~FeslUnknown_00436F30();    // 0x00438FB0
@@ -30,7 +30,7 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     virtual bool HasDate();
     virtual const FeslDateTime *GetDate(); // 0x0043A140
     virtual void vf24(int value);
-    virtual Collection<FeslUnknown_00437920> *vf28() // folded to 0x00439020: the history
+    virtual Collection<AchievementHistoryEntry> *vf28() // folded to 0x00439020: the history
     {
         return &history;
     }
@@ -41,19 +41,19 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     FeslUnknown_00436F30();
     // Implicit copy constructor is 0x00439DA0.
     FeslUnknown_00436F30 &operator=(const FeslUnknown_00436F30 &); // 0x00439E70
-    bool FUN_00436F30();                                           // 0x00436F30
+    bool IsOffline();                                              // 0x00436F30
     // 0x0043E0C0: grants an offline award once (definition flag +0x74 set, count +0x64 still 0), or an error.
-    int FUN_0043E0C0(FeslUnknown_0043C3A0 *definition);
-    void FUN_0043E110(TxnPacket *, int);                       // 0x0043E110
-    void FUN_0043E340(TxnPacket *, int);                       // 0x0043E340
-    void FUN_00439050(TxnPacket *response, int);               // 0x00439050
-    void FUN_0043A0D0();                                       // 0x0043A0D0
-    void FUN_00436EC0(const AchievementService::Owner *owner); // 0x00436EC0
+    int FUN_0043E0C0(AchievementDefinitionEntry *definition);
+    void FUN_0043E110(TxnPacket *, int);                   // 0x0043E110
+    void FUN_0043E340(TxnPacket *, int);                   // 0x0043E340
+    void FUN_00439050(TxnPacket *response, int);           // 0x00439050
+    void FUN_0043A0D0();                                   // 0x0043A0D0
+    void SetOwner(const AchievementService::Owner *owner); // 0x00436EC0
     char key[32], name[32];
     int count;
     AchievementService::Owner owner;
     FeslDateTime date;
-    FeslUnknown_004384C0 history;
+    AchievementHistoryList history;
 };
 typedef char AwardDateOffset[offsetof(FeslUnknown_00436F30, date) == 0x58 ? 1 : -1];
 } // namespace Fesl

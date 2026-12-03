@@ -4,10 +4,10 @@
 namespace Fesl
 {
 // Table 0x00AE5720 extends the collection interface with a name/owner lookup.
-class FeslUnknown_00438300 : public NamedCollection<FeslUnknown_004371B0>
+class AchievementAwardList : public NamedCollection<FeslUnknown_004371B0>
 {
   public:
-    virtual ~FeslUnknown_00438300() // scalar deleting 0x0043C0D0
+    virtual ~AchievementAwardList() // scalar deleting 0x0043C0D0
     {
     }
     virtual unsigned Count() const;                                        // 0x0043FB10

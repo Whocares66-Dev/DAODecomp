@@ -34,7 +34,7 @@ class FeslBufferOwner
     int flags;
     FeslBuffer *stream;
     void ReadUInt16(unsigned short *);
-    void FUN_00436DE0(char *, int);
+    void ReadString(char *, int);
 };
 typedef int(__thiscall *Size)(void *);
 typedef void(__thiscall *Insert)(void *, char *, char *);
@@ -70,7 +70,7 @@ struct Interface
     virtual void unused();
     virtual void send(int, int, const void *);
 };
-extern char *__fastcall FUN_00431850(void *);
+extern char *__fastcall GetSessionSettings(void *);
 // Sends connection and local hardware data through the interface.
 
 // Identifies the Windows release using version and system metrics.
@@ -113,8 +113,8 @@ int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
     char *value = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[7])(self), 2);
     for (unsigned short i = 0; i < count; ++i)
     {
-        in->FUN_00436DE0(key, ((Size)(*(void ***)self)[6])(self));
-        in->FUN_00436DE0(value, ((Size)(*(void ***)self)[7])(self));
+        in->ReadString(key, ((Size)(*(void ***)self)[6])(self));
+        in->ReadString(value, ((Size)(*(void ***)self)[7])(self));
         ((Insert)(*(void ***)self)[9])(self, key, value);
     }
     if (!DAT_00C1D9E0)
@@ -137,7 +137,7 @@ unsigned int FeslObject::FUN_0041E2B0()
 
 // From src/ThirdParty_Fesl/0x0041E430_FUN_0041E430.cpp
 // FUNCTION: 0x0041E430
-void __fastcall FUN_0041E430(char *self)
+void __fastcall DisconnectFesl(char *self)
 {
     int result = -205;
     if (*(char **)(self + 0xe0))

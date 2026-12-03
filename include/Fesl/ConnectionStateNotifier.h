@@ -14,9 +14,9 @@ class ConnectionStateNotifier : public ConnectionStateSource
 
     virtual int GetValue() const;
     // 0x00423500: on a change of state, tells every registered listener (OnStateChange).
-    virtual void FUN_00423500(int state, int *error);
-    virtual void FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection); // 0x00423550
-    virtual void FUN_00423580(ConnectionStateListener *listener);                             // 0x00423580
+    virtual void NotifyStateChange(int state, int *error);
+    virtual void AddListener(ConnectionStateListener *listener, TransactorImpl *connection); // 0x00423550
+    virtual void RemoveListener(ConnectionStateListener *listener);                          // 0x00423580
 
     static void operator delete(void *memory);
 

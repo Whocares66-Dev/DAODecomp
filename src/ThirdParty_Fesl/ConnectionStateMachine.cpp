@@ -111,7 +111,7 @@ void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *conn
 // Ends the session when one is active, then tells the state listeners (slot 7) and resets the title's subobject.
 // From src/ThirdParty_Fesl/0x00433EC0_FUN_00433EC0.cpp
 // FUNCTION: 0x00433EC0
-void ConnectionStateMachine::FUN_00433EC0()
+void ConnectionStateMachine::EndSession()
 {
     if (activeHandler && (connectionState || networkState))
     {
@@ -120,19 +120,19 @@ void ConnectionStateMachine::FUN_00433EC0()
         if (handler)
             handler->vf0C();
     }
-    DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf1C);
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
+    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownInitTimeServices();
 }
 
 // FUNCTION: 0x00433370
-int Fesl::ConnectionStateMachine::FUN_00433370()
+int Fesl::ConnectionStateMachine::StartSession()
 {
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5C0();
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeInitTimeServices();
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
-    list->Notify(&FeslUnknown_0041CC70::vf04);
+    list->Notify(&ConnectionLifecycleListener::vf04);
     for (unsigned i = 0; i < list->GetCount(); ++i)
     {
-        FeslUnknown_0041CC70 *listener = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
+        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
         if (listener->vf24() == 5)
             return listener->vf2C();
     }

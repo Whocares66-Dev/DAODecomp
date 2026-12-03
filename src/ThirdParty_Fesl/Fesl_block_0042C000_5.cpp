@@ -46,7 +46,7 @@ struct Wrapper
     char *limit;
     char *unkC;
     char *initial;
-    void FUN_0042ECE0(const char *);
+    void Append(const char *);
 };
 char **__fastcall FUN_0042E6E0(char **, void *, const char *, const char *);
 typedef char **(__thiscall *Append)(Wrapper *, const char *, const char *);
@@ -86,11 +86,10 @@ struct FeslAllocator
     virtual void f7();
     virtual void f8(int, int);
 };
-extern int FUN_0042F420(FeslObject *, int, FeslCallback *);
 struct FeslOwner
 {
     char pad0[0x24];
-    FeslCallback *callback;
+    Fesl::AriesConnection *callback;
     FeslFilter *filter;
     char pad2C[0x3398];
     int count;
@@ -149,16 +148,16 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
     if (packet->subtype & 0x80000000)
     {
         if (packet->subtype & 0x40000000)
-            local.w.FUN_0042ECE0("req ");
+            local.w.Append("req ");
         else
-            local.w.FUN_0042ECE0("res ");
+            local.w.Append("res ");
     }
     char a = (char)((int)packet->type >> 24), c = (char)((int)packet->type >> 16), d = (char)((int)packet->type >> 8),
          e = (char)packet->type;
     if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
     {
         sprintf(((char *)local.b.tempData), "%c%c%c%c ", a, c, d, e);
-        local.w.FUN_0042ECE0(((char *)local.b.tempData));
+        local.w.Append(((char *)local.b.tempData));
     }
     else
     {
@@ -238,7 +237,7 @@ int FeslOwner::FUN_0042FB90(FeslObject *obj, int arg)
     }
     if (count)
         return FUN_00424F10(*obj);
-    if (FUN_0042F420(obj, arg, callback) < 0)
+    if (FUN_0042F420(reinterpret_cast<Fesl::TxnPacket *>(obj), reinterpret_cast<const char *>(arg), callback) < 0)
         return FUN_00424F10(*obj);
     return 0;
 }

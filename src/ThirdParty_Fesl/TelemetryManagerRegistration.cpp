@@ -8,7 +8,7 @@ namespace Fesl
 // FUNCTION: 0x0041F890
 void TelemetryManagerRegistration::Shutdown()
 {
-    FeslUnknown_0041CC30 *&manager = reinterpret_cast<FeslUnknown_0041CC30 *&>(DAT_00C1D9E4->managers[7]);
+    ManagerBase *&manager = reinterpret_cast<ManagerBase *&>(DAT_00C1D9E4->managers[7]);
     if (manager)
         delete manager;
     manager = 0;

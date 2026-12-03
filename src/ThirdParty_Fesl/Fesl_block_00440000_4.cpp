@@ -19,7 +19,7 @@
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type EntryVector;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type EntryVector;
 typedef EntryVector::value_type RecordPair;
 template <> EntryVector &EntryVector::operator=(const EntryVector &x);
 template <>
@@ -29,14 +29,13 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
 
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
+__forceinline AttributedRecord::~AttributedRecord()
 {
 }
-__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
-__forceinline FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other)
-    : FeslUnknown_00439950(other)
+__forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
 {
     indexed = other.indexed;
     entries = other.entries;
@@ -44,7 +43,7 @@ __forceinline FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C
 extern LegacyCommand g_achiCmdAchievementStatusChange;
 } // namespace Fesl
 
-struct EntryGroupHelper : Fesl::FeslUnknown_0043C330
+struct EntryGroupHelper : Fesl::AchievementGroupEntry
 {
     void FUN_004407C0();
 };
@@ -55,14 +54,14 @@ struct GroupEntry
     {
     }
     eastl::string first;
-    Fesl::FeslUnknown_0043C330 second;
+    Fesl::AchievementGroupEntry second;
 };
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 struct AchievementManagerOffline : Fesl::AchievementManagerImpl
 {
-    __declspec(noalias) void FUN_0043C480(void **, unsigned *);
+    __declspec(noalias) void CollectOfflineGroupNames(void **, unsigned *);
 };
 
 template <class Key>
@@ -70,7 +69,7 @@ static __forceinline void RegisterStatusHandler(Fesl::Transactor *t,
                                                 void (Fesl::Transactor::*)(Key *, const int *, int),
                                                 Fesl::LegacyCommand *cmd, const Fesl::MemberCallback &cb)
 {
-    t->FUN_00424FC0(reinterpret_cast<Key *>(cmd), reinterpret_cast<const int *>(&cb), 0);
+    t->RegisterHandler(reinterpret_cast<Key *>(cmd), reinterpret_cast<const int *>(&cb), 0);
 }
 
 struct UserEntryAccessor
@@ -84,15 +83,13 @@ struct FeslTreeCopyHelper
 {
     char pad[0x18];
     Fesl::ContainerAllocator allocator;
-    __forceinline Fesl::FeslUnknown_00442250::Node *DoCreateNode(const Fesl::FeslUnknown_004424B0 &val)
+    __forceinline Fesl::UserKeySet::Node *DoCreateNode(const Fesl::UserKey &val)
     {
-        Fesl::FeslUnknown_00442250::Node *node =
-            static_cast<Fesl::FeslUnknown_00442250::Node *>(allocator.Allocate(sizeof(*node), 0));
-        new (&node->value) Fesl::FeslUnknown_004424B0(val);
+        Fesl::UserKeySet::Node *node = static_cast<Fesl::UserKeySet::Node *>(allocator.Allocate(sizeof(*node), 0));
+        new (&node->value) Fesl::UserKey(val);
         return node;
     }
-    Fesl::FeslUnknown_00442250::Node *FUN_00442E20(Fesl::FeslUnknown_00442250::Node *src,
-                                                   Fesl::FeslUnknown_00442250::Node *parent);
+    Fesl::UserKeySet::Node *CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent);
 };
 
 struct KeyTreeNode : FeslTreeNode
@@ -168,22 +165,22 @@ void Fesl::AchievementManagerImpl::vf10()
             static_cast<AchievementService *>(reinterpret_cast<ServiceHubImpl *>(unk3C)->GetService1())->vf00());
         {
             MemberCallback cb(this, m);
-            RegisterStatusHandler(request, &Transactor::FUN_00424FC0, &g_achiCmdAchievementStatusChange, cb);
+            RegisterStatusHandler(request, &Transactor::RegisterHandler, &g_achiCmdAchievementStatusChange, cb);
         }
         void *data;
         unsigned size = 0;
-        static_cast<AchievementManagerOffline *>(this)->FUN_0043C480(&data, &size);
+        static_cast<AchievementManagerOffline *>(this)->CollectOfflineGroupNames(&data, &size);
         unsigned length = size;
         if (length > 0)
         {
             TxnPacket fields;
             AchievementService::Owner key;
             key.id = static_cast<UserEntryAccessor *>(
-                         static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
+                         static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
                          ->GetId();
             key.type = 1;
             AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-            service->FUN_0042BE90(&fields, &key, static_cast<const char **>(data), length);
+            service->SynchAchievements(&fields, &key, static_cast<const char **>(data), length);
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
                 ->FUN_00433700(&fields, this, &AchievementManagerImpl::FUN_00442090, 0, 10000);
             Allocator::GetInstance()->vf08_Free(data, 2);
@@ -197,13 +194,13 @@ void Fesl::AchievementManagerImpl::vf10()
 // Recursively processes each linked node, invokes its embedded handlers, then releases it.
 // From src/ThirdParty_Fesl/0x00442330_FUN_00442330.cpp
 // FUNCTION: 0x00442330
-void Fesl::FeslUnknown_00442250::FUN_00442330(FeslTreeNode *node)
+void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
 {
     while (node)
     {
         FUN_00442330(node->mpNodeRight);
         FeslTreeNode *next = node->mpNodeLeft;
-        static_cast<Node *>(node)->value.FeslUnknown_004424B0::~FeslUnknown_004424B0();
+        static_cast<Node *>(node)->value.UserKey::~UserKey();
         allocator.Free(node, sizeof(Node));
         node = next;
     }
@@ -213,10 +210,9 @@ void Fesl::FeslUnknown_00442250::FUN_00442330(FeslTreeNode *node)
 // From src/ThirdParty_Fesl/0x00442E20_FUN_00442E20.cpp
 // Allocates and clones a single red-black tree node and its payload, attaching it to parent.
 // FUNCTION: 0x00442E20
-Fesl::FeslUnknown_00442250::Node *FeslTreeCopyHelper::FUN_00442E20(Fesl::FeslUnknown_00442250::Node *src,
-                                                                   Fesl::FeslUnknown_00442250::Node *parent)
+Fesl::UserKeySet::Node *FeslTreeCopyHelper::CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent)
 {
-    Fesl::FeslUnknown_00442250::Node *node = DoCreateNode(src->value);
+    Fesl::UserKeySet::Node *node = DoCreateNode(src->value);
     node->mpNodeRight = 0;
     node->mpNodeLeft = 0;
     node->mpNodeParent = parent;
@@ -292,6 +288,6 @@ void __fastcall FUN_00443A90(void *self)
 {
     typedef unsigned char *(__thiscall * Accessor)(void *);
     unsigned char *object = (*(Accessor **)self)[1](self);
-    reinterpret_cast<Fesl::FeslUnknown_00442250 *>(object + 0xe0)->~FeslUnknown_00442250();
+    reinterpret_cast<Fesl::UserKeySet *>(object + 0xe0)->~UserKeySet();
     FUN_00425580(object);
 }

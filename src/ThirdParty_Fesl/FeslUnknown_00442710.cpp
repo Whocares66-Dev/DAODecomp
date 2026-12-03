@@ -21,7 +21,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00442580
-void UserManagerImpl::FUN_00442580(const char *source, unsigned __int64 id)
+void UserManagerImpl::SetCurrentUser(const char *source, unsigned __int64 id)
 {
     char *name = unk34;
     if (!source)
@@ -33,18 +33,18 @@ void UserManagerImpl::FUN_00442580(const char *source, unsigned __int64 id)
 }
 
 // FUNCTION: 0x00442710
-FeslUnknown_0041E270 *UserManagerImpl::FUN_00442710(__int64 id)
+UserInfo *UserManagerImpl::FUN_00442710(__int64 id)
 {
-    FeslUnknown_0041E270 *result = 0;
+    UserInfo *result = 0;
     if (id <= 0)
         return result;
-    FeslUnknown_00422490 *node = entries.head;
+    PoolNode *node = entries.head;
     while (node && !result)
     {
-        FeslUnknown_0041E270 *entry = 0;
+        UserInfo *entry = 0;
         if (node)
         {
-            entry = static_cast<FeslUnknown_0041E270 *>(node->GetValue());
+            entry = static_cast<UserInfo *>(node->GetValue());
             node = node->next;
         }
         if (entry->GetUnk88() == static_cast<unsigned __int64>(id))
@@ -54,21 +54,21 @@ FeslUnknown_0041E270 *UserManagerImpl::FUN_00442710(__int64 id)
 }
 
 // FUNCTION: 0x00442770
-FeslUnknown_0041E270 *UserManagerImpl::FUN_00442770(const char *name)
+UserInfo *UserManagerImpl::FUN_00442770(const char *name)
 {
-    FeslUnknown_0041E270 *result = 0;
+    UserInfo *result = 0;
     if (!name || !*name)
         return 0;
-    FeslUnknown_00422490 *node = entries.head;
+    PoolNode *node = entries.head;
     if (node)
     {
-        FeslUnknown_00422490 *current = node;
+        PoolNode *current = node;
         while (current && !result)
         {
-            FeslUnknown_0041E270 *entry = 0;
+            UserInfo *entry = 0;
             if (current)
             {
-                entry = static_cast<FeslUnknown_0041E270 *>(current->GetValue());
+                entry = static_cast<UserInfo *>(current->GetValue());
                 current = current->next;
             }
             if (strcmp(entry->GetUnk04(), name) == 0)
@@ -79,22 +79,22 @@ FeslUnknown_0041E270 *UserManagerImpl::FUN_00442770(const char *name)
 }
 
 // FUNCTION: 0x00442810
-FeslUnknown_0041E270 *UserManagerImpl::FUN_00442810(const unsigned *key)
+UserInfo *UserManagerImpl::FUN_00442810(const unsigned *key)
 {
-    FeslUnknown_0041E270 *result = 0;
+    UserInfo *result = 0;
     if (!key)
         return 0;
-    FeslUnknown_00422490 *node = entries.head;
+    PoolNode *node = entries.head;
     while (node && !result)
     {
-        FeslUnknown_0041E270 *entry = 0;
+        UserInfo *entry = 0;
         if (node)
         {
-            entry = static_cast<FeslUnknown_0041E270 *>(node->GetValue());
+            entry = static_cast<UserInfo *>(node->GetValue());
             node = node->next;
         }
         unsigned words[2];
-        entry->FUN_00420B40(words);
+        entry->GetSessionId(words);
         if ((words[1] | words[0]) && words[0] == key[0] && words[1] == key[1])
             result = entry;
     }
@@ -104,15 +104,15 @@ FeslUnknown_0041E270 *UserManagerImpl::FUN_00442810(const unsigned *key)
 // VC8 emits these member deleting destructors when it constructs the manager.
 // FUNCTION: 0x00433920 Fesl::ListenerList::`scalar deleting destructor'
 // FUNCTION: 0x00442550 Fesl::UserManager::`scalar deleting destructor'
-// FUNCTION: 0x00442A50 Fesl::FeslUnknown_004425C0::`scalar deleting destructor'
-// FUNCTION: 0x00442BF0 Fesl::FeslUnknown_00442B40::`scalar deleting destructor'
+// FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
+// FUNCTION: 0x00442BF0 Fesl::UserCallbackList::`scalar deleting destructor'
 
 // Initializes the entry and callback pools with their respective growth counts.
 // FUNCTION: 0x004430B0
 UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 {
-    FeslUnknown_00442A80 *__restrict entryPool = &entries;
-    FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
+    UserRecordList *__restrict entryPool = &entries;
+    UserCallbackList *__restrict callbackPool = &callbacks;
     entryPool->Clear();
     entryPool->ownsValues = false;
     entryPool->compareByValue = false;
@@ -134,15 +134,15 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 // FUNCTION: 0x00443210
 UserManagerImpl::~UserManagerImpl()
 {
-    FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
+    UserCallbackList *__restrict callbackPool = &callbacks;
     callbackPool->Clear();
-    FeslUnknown_00442A80 *__restrict entryPool = &entries;
+    UserRecordList *__restrict entryPool = &entries;
     entryPool->Clear();
     unk30 = 0;
 }
 
 // FUNCTION: 0x004431A0
-void *UserManagerImpl::FUN_004431A0()
+void *UserManagerImpl::GetCurrentUser()
 {
     return unk30;
 }
@@ -186,14 +186,14 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00443790
-void UserManagerImpl::vf10(FeslUnknown_004424B0 *value, FeslUnknown_0041E270 *entry)
+void UserManagerImpl::vf10(UserKey *value, UserInfo *entry)
 {
     if (value->highKey >= 0x10000)
         FUN_004432C0(value, entry);
 }
 
 // FUNCTION: 0x004437C0
-void UserManagerImpl::FUN_004437C0(FeslUnknown_004424B0 *value, __int64 id, const char *name)
+void UserManagerImpl::UpdateUserInfo(UserKey *value, __int64 id, const char *name)
 {
     FUN_00443630(value, id, name);
     _ReadWriteBarrier();
@@ -201,24 +201,24 @@ void UserManagerImpl::FUN_004437C0(FeslUnknown_004424B0 *value, __int64 id, cons
 
 // Searches the user list for a matching user and key.
 // FUNCTION: 0x004437E0
-bool UserManagerImpl::vf14(const FeslUnknown_004424B0 *key, const FeslUnknown_0041E270 *user)
+bool UserManagerImpl::vf14(const UserKey *key, const UserInfo *user)
 {
     if (user && key)
     {
-        FeslUnknown_004422B0 visited((ContainerAllocator("EASTL set")));
-        FeslUnknown_00422490 *node = entries.head;
+        TempIdSet visited((ContainerAllocator("EASTL set")));
+        PoolNode *node = entries.head;
         while (node)
         {
-            FeslUnknown_00443450 *entry = 0;
+            UserRecordEntry *entry = 0;
             if (node)
             {
-                entry = static_cast<FeslUnknown_00443450 *>(node->GetValue());
+                entry = static_cast<UserRecordEntry *>(node->GetValue());
                 node = node->next;
             }
             if (user == &entry->user)
             {
-                FeslUnknown_00442250 keys(entry->keys);
-                FeslUnknown_00442250::Iterator found = keys.FUN_00442250(*key);
+                UserKeySet keys(entry->keys);
+                UserKeySet::Iterator found = keys.Find(*key);
                 if (found.node != keys.EndNode())
                     return true;
             }
@@ -232,25 +232,24 @@ bool UserManagerImpl::vf14(const FeslUnknown_004424B0 *key, const FeslUnknown_00
 void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
 {
     UserInfoListReader list;
-    list.FUN_00421D00(response);
+    list.Init(response);
     unsigned count = list.GetCount();
-    FeslUnknown_0041E270 **users = 0;
+    UserInfo **users = 0;
     unsigned used = 0;
     if (!response->HasError() && count > 0)
     {
-        users =
-            static_cast<FeslUnknown_0041E270 **>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(*users), 2));
+        users = static_cast<UserInfo **>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(*users), 2));
         for (unsigned i = 0; i < count; ++i)
         {
             UserInfoRecord info;
-            if (list.FUN_00425C60(i, &info))
+            if (list.ReadAt(i, &info))
             {
-                FeslUnknown_0041E270 *user = FUN_00442710(info.userId);
+                UserInfo *user = FUN_00442710(info.userId);
                 if (!user)
                 {
-                    FeslUnknown_004424B0 key(7, 0);
+                    UserKey key(7, 0);
                     user = FUN_00443630(&key, info.userId, info.name);
-                    static_cast<FeslUnknown_00420B10 *>(user)->FUN_00420B10(
+                    static_cast<UserInfoImpl *>(user)->SetSessionId(
                         static_cast<int>(info.masterUserId),
                         static_cast<int>(static_cast<unsigned __int64>(info.masterUserId) >> 32));
                 }
@@ -259,11 +258,11 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
             }
         }
     }
-    FeslUnknown_00422490 *node = callbacks.head;
+    PoolNode *node = callbacks.head;
     unsigned id = response->GetUnk24();
     while (node)
     {
-        typedef FeslUnknown_00442940::Callback Callback;
+        typedef CallbackPoolNode::Callback Callback;
         Callback *callback = static_cast<Callback *>(node->GetValue());
         if (callback->id == id)
         {
@@ -278,7 +277,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
                     else if (callback->plain)
                         callback->plain(status, users, used);
                 }
-                callbacks.FUN_004425C0(callback, true);
+                callbacks.Append(callback, true);
             }
             break;
         }
@@ -289,7 +288,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
 }
 
 // FUNCTION: 0x00443AC0
-FeslUnknown_0041E270 *UserManagerImpl::vf0C(FeslUnknown_004424B0 *value, __int64 id, const char *name)
+UserInfo *UserManagerImpl::vf0C(UserKey *value, __int64 id, const char *name)
 {
     if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);
@@ -297,7 +296,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf0C(FeslUnknown_004424B0 *value, __int64
 }
 
 // FUNCTION: 0x00443B00
-FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name, __int64 unused)
+UserInfo *UserManagerImpl::vf08(UserKey *value, __int64 id, const char *name, __int64 unused)
 {
     if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);
@@ -305,7 +304,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64
 }
 
 // FUNCTION: 0x00443B40
-FeslUnknown_0041E270 *UserManagerImpl::vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name, float unused)
+UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, float unused)
 {
     if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);

@@ -34,7 +34,7 @@
 
 ServiceHubImpl *FUN_0041E250();
 int FUN_0041E7E0(int, int, int);
-void FUN_00433800();
+void Clear();
 __int64 FUN_00420BC0(short *, unsigned int);
 void __cdecl operator delete(void *) throw();
 
@@ -51,14 +51,14 @@ __forceinline NameRequest::~NameRequest()
 
 struct LoginStateHelper : Fesl::ConnectionState7
 {
-    void FUN_00433F90(Fesl::TxnPacket *);
+    void CompleteLogin(Fesl::TxnPacket *);
 };
 
 typedef struct
 {
     int data[36];
 } Item;
-typedef Fesl::FeslUnknown_00434E40 Vec;
+typedef Fesl::PtrVector Vec;
 
 struct FeslStream
 {
@@ -70,7 +70,7 @@ struct FeslHolder
 {
     int pad0;
     FeslStream *stream;
-    int FUN_00436AC0(void *buf);
+    int WriteUInt32(void *buf);
 };
 
 struct FeslBuffer
@@ -173,7 +173,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         __assume(dst != 0);
         strncpy(dst, msg.encryptedLoginInfo, 1024);
         UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
-        users->FUN_00442580(msg.nuid, msg.userId);
+        users->SetCurrentUser(msg.nuid, msg.userId);
         char *dst2 = static_cast<ConnectionStateMachine *>(dispatcher)->sessionText;
         __assume(dst2 != 0);
         strncpy(dst2, msg.lkey, 128);
@@ -218,7 +218,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     {
         if (input->GetStatus() == 21)
         {
-            static_cast<LoginStateHelper *>(this)->FUN_00433F90(input);
+            static_cast<LoginStateHelper *>(this)->CompleteLogin(input);
             return;
         }
         ConnectionStateMachine *t = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -226,7 +226,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
         ListenerList *p = t->GetListeners();
-        p->FUN_004380E0((ListenerList::Callback3)Fesl::ListenerSlot(&ConnectionListener::OnAuthFailed), code, 0, 0);
+        p->Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&ConnectionListener::OnAuthFailed), code, 0, 0);
     }
 }
 
@@ -265,7 +265,7 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
 {
     if (!*self)
     {
-        FUN_00433800();
+        Clear();
         if (!*self)
         {
             Vec *p = (Vec *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
@@ -297,12 +297,12 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
             *at = (int)p;
     }
     else
-        v->FUN_00434ED0(v->last, *(const int *)&copy);
+        v->Insert(v->last, *(const int *)&copy);
 }
 
 // From src/ThirdParty_Fesl/0x00436AC0_FUN_00436AC0.cpp
 // FUNCTION: 0x00436AC0
-int FeslHolder::FUN_00436AC0(void *buf)
+int FeslHolder::WriteUInt32(void *buf)
 {
     return stream->Read(buf, 0, 4);
 }
@@ -346,7 +346,7 @@ bool FUN_00436E80()
 // From src/ThirdParty_Fesl/0x00436EC0_FUN_00436EC0.cpp
 // Copies 16 bytes from src into offset +0x48 of self when src is non-null.
 // FUNCTION: 0x00436EC0
-void __fastcall FUN_00436EC0(FeslState *self, int, const FeslBlock16 *src)
+void __fastcall SetOwner(FeslState *self, int, const FeslBlock16 *src)
 {
     if (src != 0)
     {

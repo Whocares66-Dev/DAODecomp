@@ -17,7 +17,7 @@ class TxnPacket;
 
 // 0x00429B90 allocates 0x1C bytes. 0x00428A90 installs vftables
 // 0x00AE1C50, 0x00AE1C48 and 0x00AE1C14 at +0, +4 and +8.
-class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_0041D440, public FeslUnknown_0041CC70
+class TelemetryManagerImpl : public ManagerBase, public IdleListener, public ConnectionLifecycleListener
 {
   public:
     explicit TelemetryManagerImpl(::ServiceHubImpl *hub);            // 0x00428A90
@@ -70,9 +70,9 @@ class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_004
     void FUN_004236F0(TxnPacket *response, int unused);
     // 0x0041E6A0: reports the connection mode (modes 0 and 1) and the session locale.
     void FUN_0041E6A0();
-    int FUN_0041E5B0(int type, int key, int value);    // 0x0041E5B0
+    int SubmitIntEvent(int type, int key, int value);  // 0x0041E5B0
     void FUN_0041E610(int type, int key, float value); // 0x0041E610
-    void FUN_00423840();                               // 0x00423840
+    void ReportSystemInfo();                           // 0x00423840
 
     // The scalar deleting destructor (0x004236A0) frees through the FESL allocator.
     static __forceinline void operator delete(void *memory)

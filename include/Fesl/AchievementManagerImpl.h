@@ -23,7 +23,7 @@ class FeslUnknown_0043AED0;
 
 // 0x00440070 constructs a 0x110-byte manager with its listener bases at
 // +4 and +8. 0x00440230 adjusts the latter by -8 before destruction.
-class AchievementManagerImpl : public AchievementManager, public FeslUnknown_0041D440, public FeslUnknown_0041CC70
+class AchievementManagerImpl : public AchievementManager, public IdleListener, public ConnectionLifecycleListener
 {
   public:
     explicit AchievementManagerImpl(int value);                // 0x00440070
@@ -57,7 +57,7 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     virtual void PrimarySlot5C(int a, int b, int c);                                   // 0x004377D0
     virtual void PrimarySlot60(int a, int b, int c);                                   // 0x00437870
     virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
-    virtual FeslUnknown_0041CCB0 *GetClient()                                          // folded to 0x00818630
+    virtual AchievementSource *GetClient()                                             // folded to 0x00818630
     {
         return &client;
     }
@@ -76,23 +76,24 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     virtual int vf30();               // 0x004137B0
     virtual void vf04();              // 0x00441F80 (slot 1 of the +8 base)
     int FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *ids, unsigned count); // 0x004419B0
-    int FUN_00437650(int status);                                                              // 0x00437650
+    int TranslateError(int status);                                                            // 0x00437650
     // 0x00437C20: unless state is 3, resets every group definition's unk60 (-1) and unk64 (0).
     void FUN_00437C20(int unused);
     void FUN_00441B90(TxnPacket *response, int unused); // 0x00441B90
     void FUN_00441FE0();                                // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
-    FeslUnknown_0043C330 *FindGroup(const char *group);                     // 0x00439C00
+    AchievementGroupEntry *FindGroup(const char *group);                    // 0x00439C00
     __declspec(noalias) void FUN_00440600(const char ***names, int *count); // 0x00440600
     void FUN_00441450(TxnPacket *response, int unused);                     // 0x00441450
-    void FUN_00441330(const FeslUnknown_0043C3A0 &entry);                   // 0x00441330
-    void FUN_0043D000(const FeslUnknown_0043C3A0 &entry);                   // 0x0043D000
+    void FUN_00441330(const AchievementDefinitionEntry &entry);             // 0x00441330
+    void UpsertEntry(const AchievementDefinitionEntry &entry);              // 0x0043D000
 
     void FUN_0043C940(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043C940
     void FUN_0043D0E0(TxnPacket *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(TxnPacket *response, int unused);     // 0x0043AF50
     void FUN_0043B6F0();                                    // 0x0043B6F0
+    void RebuildGroupList();                                // 0x0043FB30
     void FUN_0043B390();                                    // 0x0043B390
     void FUN_0043D390(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
@@ -103,7 +104,7 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     }
 
     char pad0C[4];
-    FeslUnknown_0041CCB0 client;
+    AchievementSource client;
     int lastStatus;
     int unk3C;
     int unk40;
@@ -111,10 +112,10 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     int state;
     int error;
     FeslUnknown_0043AED0 granted;
-    FeslUnknown_00440040 groupList;
-    FeslUnknown_00438300 awards;
+    AchievementGroupList groupList;
+    AchievementAwardList awards;
     FeslUnknown_0043AED0 ownedGrants;
-    FeslUnknown_00438300 ownedAwards;
+    AchievementAwardList ownedAwards;
     ListenerList callbacks;
     GroupMap groups;
     eastl::list<FeslDateTime> dates;

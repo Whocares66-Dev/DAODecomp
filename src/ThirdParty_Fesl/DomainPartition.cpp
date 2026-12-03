@@ -65,7 +65,7 @@ void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00422E30
-void Fesl::DomainPartition::FUN_00422E30(const char *path) throw()
+void Fesl::DomainPartition::Parse(const char *path) throw()
 {
     char *self = components[0];
     int buffer[25];

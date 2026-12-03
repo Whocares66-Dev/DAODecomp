@@ -12,7 +12,7 @@ typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIte
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // Copies a range of pending transactions into uninitialized storage.
@@ -22,7 +22,7 @@ template TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator,
 
 static __forceinline void NotifyConnected(TransactorImpl *transactor)
 {
-    transactor->stateNotifier->FUN_00423500(4, 0);
+    transactor->stateNotifier->NotifyStateChange(4, 0);
 }
 
 // Sends a memory check result and notifies the listener on the first response.
@@ -39,7 +39,7 @@ void Fesl::SystemService::FUN_004274A0(TxnPacket *response)
         fields.SetString("TXN", "MemCheck");
         fields.SetString("result", check.text);
         fields.SetUnk28((unk11 != 0) + 3);
-        reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
+        reinterpret_cast<TransactorImpl *>(vf00())->SendResponse(&fields);
         if (unk10 && !unk11)
             NotifyConnected(reinterpret_cast<TransactorImpl *>(vf00()));
         unk11 = 1;

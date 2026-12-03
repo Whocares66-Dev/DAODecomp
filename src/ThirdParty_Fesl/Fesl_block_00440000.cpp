@@ -8,13 +8,13 @@
 #include <string.h>
 #include <new>
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 template <> void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd);
 template <> eastl::string &eastl::string::assign(const char *pBegin, const char *pEnd);
 
 typedef Fesl::GroupMap::base_type GroupVector;
 typedef GroupVector::value_type GroupPair;
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type EntryVector;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type EntryVector;
 template <> EntryVector &EntryVector::operator=(const EntryVector &);
 
 struct GroupPairCopy : GroupPair
@@ -65,7 +65,7 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(int value)
     error = 0;
     state = 1;
     DAT_00C1DA20->AddStateListener(this);
-    DAT_00C1D9E4->FUN_0041E2D0(this);
+    DAT_00C1D9E4->AddIdleListener(this);
 }
 
 // From src/ThirdParty_Fesl/0x00440240_FUN_00440240.cpp
@@ -97,7 +97,7 @@ void Fesl::AchievementManagerImpl::PrimarySlot10()
 // From src/ThirdParty_Fesl/0x00440280_FUN_00440280.cpp
 // Inserts an element into a growable array.
 // FUNCTION: 0x00440280
-void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value)
+void __fastcall Insert(FeslArray *self, void *, int *pos, int *value)
 {
     int *last = self->last;
     if (last != self->end)
@@ -152,7 +152,7 @@ Fesl::AchievementManagerImpl *FUN_004405D0(int param)
 }
 
 // From src/ThirdParty_Fesl/0x00440880_FUN_00440880.cpp
-// FUNCTION: 0x00440040 Fesl::FeslUnknown_00440040::`scalar deleting destructor'
+// FUNCTION: 0x00440040 Fesl::AchievementGroupList::`scalar deleting destructor'
 // FUNCTION: 0x00440880 Fesl::AchievementManagerImpl::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x00440910_FUN_00440910.cpp
@@ -188,13 +188,11 @@ void TreeDestroyer::FUN_004422B0(FeslTreeNode *node)
 // From src/ThirdParty_Fesl/0x00442370_FUN_00442370.cpp
 // Allocates and inserts a new red-black tree node at position, returning an iterator to it.
 // FUNCTION: 0x00442370
-Fesl::FeslUnknown_00442250::Iterator Fesl::FeslUnknown_00442250::FUN_00442370(FeslTreeNode *parent,
-                                                                              const FeslUnknown_004424B0 &key,
-                                                                              bool forceRight)
+Fesl::UserKeySet::Iterator Fesl::UserKeySet::FUN_00442370(FeslTreeNode *parent, const UserKey &key, bool forceRight)
 {
     int insertLeft = (!forceRight && parent != &sentinel && !(key < static_cast<Node *>(parent)->value)) ? 1 : 0;
     Node *node = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
-    new (&node->value) FeslUnknown_004424B0(key);
+    new (&node->value) UserKey(key);
     FUN_00421200(node, parent, &sentinel, insertLeft);
     ++count;
     return Iterator(node);

@@ -49,14 +49,14 @@ struct ClubParamsFields
 
 struct TitleParametersHelper : Fesl::TitleParametersImpl
 {
-    void FUN_0042E1F0(const char *sku, const char *version, const char *clientString, int port, int environment);
+    void Init(const char *sku, const char *version, const char *clientString, int port, int environment);
 };
 
 // Configures the FESL components, resets the receiver's lists and sets the default flags.
 // From src/ThirdParty_Fesl/0x0042E1F0_FUN_0042E1F0.cpp
 // FUNCTION: 0x0042E1F0
-void TitleParametersHelper::FUN_0042E1F0(const char *sku, const char *version, const char *clientString, int port,
-                                         int environment)
+void TitleParametersHelper::Init(const char *sku, const char *version, const char *clientString, int port,
+                                 int environment)
 {
     Fesl::TitleInfoImpl &first = titleInfo;
     first.SetClientVersion(version);
@@ -91,8 +91,8 @@ void TitleParametersHelper::FUN_0042E1F0(const char *sku, const char *version, c
     third.maxActiveNpIdLookups = 4;
     third.npIdLookupThreadPriority = 0;
 
-    registrar.FUN_0041F450();
-    registrar.FUN_004241F0();
+    registrar.Clear();
+    registrar.RegisterCoreServices();
     achievementManagerParameters.offlineAwardIds = 0;
     achievementManagerParameters.offlineAwardIdCount = 0;
 
@@ -117,7 +117,7 @@ void TitleParametersHelper::FUN_0042E1F0(const char *sku, const char *version, c
     club.clubMemberAttributes = 0;
     club.maxMyClubCount = 1;
     _ReadWriteBarrier();
-    gameManagerParameters.FUN_0041F070();
+    gameManagerParameters.Reset();
 }
 
 // The award's default constructor as the achievement units expand it.
@@ -154,7 +154,7 @@ void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unuse
             Fesl::GroupMap::iterator last = groups.end();
             for (; p != last; ++p)
             {
-                void *found = p->second.FUN_00439AD0(achievement.name);
+                void *found = p->second.FindEntry(achievement.name);
                 if (found)
                 {
                     const char *name = reinterpret_cast<const char *>(found) + 0x18;
@@ -173,16 +173,16 @@ void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unuse
         if (!ownedGrants.Count())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
         Fesl::AchievementManagerImpl *errors = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        callbacks.FUN_00438090(
+        callbacks.Notify1(
             (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
-            errors->FUN_00437650(0));
+            errors->TranslateError(0));
     }
     else
     {
         int code = owner->GetStatus();
         Fesl::AchievementManagerImpl *errors = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        callbacks.FUN_00438090(
+        callbacks.Notify1(
             (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
-            errors->FUN_00437650(code));
+            errors->TranslateError(code));
     }
 }

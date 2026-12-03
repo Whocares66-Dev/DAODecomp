@@ -34,7 +34,7 @@
 
 using namespace Fesl;
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
@@ -66,7 +66,7 @@ template <class Receiver>
 void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (Receiver::*method)(TxnPacket *, int),
                                   int flags, int timeout)
 {
-    FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
+    SendWithCallback(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
 template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,

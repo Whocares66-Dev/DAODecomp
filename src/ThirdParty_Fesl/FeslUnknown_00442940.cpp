@@ -3,7 +3,7 @@
 #include <string.h>
 
 // FUNCTION: 0x00442DA0
-void Fesl::FeslUnknown_00442940::SetValue(const void *input)
+void Fesl::CallbackPoolNode::SetValue(const void *input)
 {
     Callback *destination = &value;
     if (destination)
@@ -20,7 +20,7 @@ void Fesl::FeslUnknown_00442940::SetValue(const void *input)
 }
 
 // FUNCTION: 0x00442940
-void Fesl::FeslUnknown_00442940::ReleaseValue()
+void Fesl::CallbackPoolNode::ReleaseValue()
 {
     GetValue();
 }

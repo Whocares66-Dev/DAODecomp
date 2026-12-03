@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ContainerAllocator.h"
 #include "ServiceHubImpl.h"
 struct FeslRequestContext;
 struct FeslRequestContext
@@ -10,10 +11,6 @@ struct FeslRequestContext
 };
 
 struct FeslAchievementNode;
-struct FeslAllocator
-{
-    void *FUN_0041CE80(unsigned, int);
-};
 // The achievement record copied by 0x00439DA0 (0x78 bytes).
 struct FeslAchievementRecord
 {
@@ -41,7 +38,8 @@ void FeslAchievementList::FUN_00438560(FeslAchievementNode *pos, FeslAchievement
 {
     for (; first != last; first = first->next)
     {
-        FeslAchievementNode *node = (FeslAchievementNode *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x80, 0);
+        FeslAchievementNode *node =
+            (FeslAchievementNode *)((Fesl::ContainerAllocator *)((char *)this + 8))->Allocate(0x80, 0);
         if (&node->value)
             node->value.FeslAchievementRecord::FeslAchievementRecord(first->value);
         node->next = pos;

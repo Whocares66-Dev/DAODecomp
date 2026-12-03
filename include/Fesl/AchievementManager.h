@@ -9,7 +9,7 @@ class AchievementManagerListener;
 
 // Intermediate primary interface at 0x00AE55F0. Its 25 pure slots follow
 // the deleting destructor. The primary concrete table starts at 0x00AE57B0.
-class AchievementManager : public FeslUnknown_0041CC30
+class AchievementManager : public ManagerBase
 {
   public:
     virtual ~AchievementManager() // scalar deleting 0x00437600

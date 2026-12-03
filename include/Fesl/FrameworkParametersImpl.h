@@ -18,10 +18,10 @@ class FrameworkParametersImpl : public FrameworkParameters
     {
         return options;
     }
-    virtual void SetLookupOptions(const FeslUnknown_0041CD10 &other); // 0x0041EB00
-    virtual void SetPS3SysutilCallback(bool enabled, int slot);       // 0x0041EAE0
-    virtual bool vf10() const;                                        // 0x00423EA0
-    virtual int GetPS3SysutilCallbackSlot() const                     // 0x007B51E0 (folded)
+    virtual void SetLookupOptions(const EndpointAddress &other); // 0x0041EB00
+    virtual void SetPS3SysutilCallback(bool enabled, int slot);  // 0x0041EAE0
+    virtual bool vf10() const;                                   // 0x00423EA0
+    virtual int GetPS3SysutilCallbackSlot() const                // 0x007B51E0 (folded)
     {
         return ps3SysutilCallbackSlot;
     }
@@ -80,7 +80,7 @@ class FrameworkParametersImpl : public FrameworkParameters
     bool ps3AutoRegisterSysutilCallback;
 
   public:
-    FeslUnknown_0041CD10 lookup; // +0x20: its +4 is the local address the sockets bind to (0x00435AA0)
+    EndpointAddress lookup; // +0x20: its +4 is the local address the sockets bind to (0x00435AA0)
 
   private:
     int maxActiveNpIdLookups;

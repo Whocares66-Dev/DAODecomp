@@ -33,10 +33,10 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
 
     virtual int vf00();                             // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00426FE0
-    virtual ~SystemService() // slot 2: scalar deleting 0x00427390
+    virtual ~SystemService()                        // slot 2: scalar deleting 0x00427390
     {
     }
-    virtual void FUN_0042EB10(); // slot 3, 0x0042EB10: registers 0x00427480/0x00427490 with the transactor
+    virtual void RegisterHandlers(); // slot 3, 0x0042EB10: registers 0x00427480/0x00427490 with the transactor
     virtual void Hello(TxnPacket *fields, const char *clientString, const char *sku, const char *locale,
                        const char *clientVersion, const char *sdkVersion, const char *clientPlatform,
                        const char *clientType); // slot 4, 0x004271B0 (ret 0x20)
@@ -50,8 +50,8 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error);
 
     void FUN_00422740();                    // 0x00422740: fills the shared "fsys" command table once
-    void FUN_00427090(void *value);         // 0x00427090
-    void FUN_00427130(void *value);         // 0x00427130
+    void HandlePing(void *value);           // 0x00427090
+    void HandleGoodbye(void *value);        // 0x00427130
     void FUN_004274A0(TxnPacket *response); // 0x004274A0 (MemCheck)
 
     bool unk10; // +0x10

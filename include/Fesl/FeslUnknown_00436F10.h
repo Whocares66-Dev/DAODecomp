@@ -3,15 +3,15 @@
 namespace Fesl
 {
 class FeslDateTime;
-struct FeslUnknown_00437920;
+struct AchievementHistoryEntry;
 template <class Element> class Collection;
 
 // The 15-slot abstract interface at 0x00AE5564 is restored by 0x00438FB0.
 // The concrete table at 0x00AE5684 supplies the signatures below.
-class FeslUnknown_00436F10
+class AchievementGrantBase
 {
   public:
-    virtual ~FeslUnknown_00436F10() // 0x00436F10 (scalar deleting)
+    virtual ~AchievementGrantBase() // 0x00436F10 (scalar deleting)
     {
     }
     virtual const char *GetName() const = 0;
@@ -23,7 +23,7 @@ class FeslUnknown_00436F10
     virtual bool HasDate() = 0;
     virtual const FeslDateTime *GetDate() = 0;
     virtual void vf24(int value) = 0;
-    virtual Collection<FeslUnknown_00437920> *vf28() = 0; // the award's history
+    virtual Collection<AchievementHistoryEntry> *vf28() = 0; // the award's history
     virtual void vf2C() = 0;
     virtual void vf30() = 0;
     virtual void vf34() = 0;

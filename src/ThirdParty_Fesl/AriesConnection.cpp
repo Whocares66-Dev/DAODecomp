@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)
 {
@@ -92,7 +92,7 @@ int Fesl::AriesConnection::FUN_00426B10(FeslAriesAddress *__restrict address, bo
 
 // Updates the connection and dispatches received messages and timeout events.
 // FUNCTION: 0x00426B80
-int Fesl::AriesConnection::FUN_00426B80(unsigned now)
+int Fesl::AriesConnection::Update(unsigned now)
 {
     if (!aries)
         return -202;

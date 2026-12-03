@@ -4,7 +4,7 @@ struct FeslInner
 {
     char pad[0x92c];
     void *unk92C;
-    void *FUN_004326A0(int size);
+    void *AllocTermsOfService(int size);
 };
 
 struct FeslEvent
@@ -53,7 +53,7 @@ struct FeslObject
 // From src/ThirdParty_Fesl/0x004326A0_FUN_004326A0.cpp
 // Frees the existing buffer and allocates a replacement for a positive size.
 // FUNCTION: 0x004326A0
-void *FeslInner::FUN_004326A0(int size)
+void *FeslInner::AllocTermsOfService(int size)
 {
     if (unk92C)
     {

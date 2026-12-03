@@ -8,13 +8,13 @@ namespace Fesl
 // The value interface embedded at TitleParametersImpl +0x1C4 has three slots
 // at 0x00AE19D0. The same subobject occupies +0x14..+0x1F
 // in the Aries receive packet at 0x00426B80.
-class FeslUnknown_0041CD10 : public FeslUnknown_0041D1B0
+class EndpointAddress : public Serializable
 {
   public:
-    virtual __forceinline ~FeslUnknown_0041CD10()
+    virtual __forceinline ~EndpointAddress()
     {
     }
-    __forceinline FeslUnknown_0041CD10() : address(0), port(0)
+    __forceinline EndpointAddress() : address(0), port(0)
     {
     }
     virtual int vf04(void *output); // 0x0041CD10
@@ -24,6 +24,6 @@ class FeslUnknown_0041CD10 : public FeslUnknown_0041D1B0
     short port;
 };
 
-typedef char FeslUnknown_0041CD10_size[sizeof(FeslUnknown_0041CD10) == 0xC ? 1 : -1];
+typedef char FeslUnknown_0041CD10_size[sizeof(EndpointAddress) == 0xC ? 1 : -1];
 
 } // namespace Fesl

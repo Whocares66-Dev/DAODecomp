@@ -34,7 +34,7 @@
 
 using namespace Fesl;
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
@@ -46,7 +46,7 @@ __forceinline Fesl::StateHandler::~StateHandler()
 
 // From src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp
 // FUNCTION: 0x00430000
-void ServiceHubImpl::FUN_00430000()
+void ServiceHubImpl::InitializeTransport()
 {
     if (hostResolver)
         return;
@@ -109,7 +109,7 @@ int TransactorImpl::Send(TxnPacket *request)
     request->SetUnk24(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     volatile int result = 0;
-    FeslUnknown_0041CB10 *log = FeslUnknown_0041CB10::GetInstance();
+    NullLogger *log = NullLogger::GetInstance();
     transaction->debugError = log->vf24((int)request, (int)transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError)
         return FUN_0042FB90(request, "->O");
@@ -258,14 +258,14 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *re
     words[3] = callback.storage.words[3];
     callback.dispatch = FUN_00431FA0;
     memcpy(callback.storage.words, words, sizeof(words));
-    FUN_004305B0(request, callback, (void *)flags, timeout);
+    SendWithCallback(request, callback, (void *)flags, timeout);
 }
 
 template <class Receiver>
 void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (Receiver::*method)(TxnPacket *, int),
                                   int flags, int timeout)
 {
-    FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
+    SendWithCallback(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
 template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,

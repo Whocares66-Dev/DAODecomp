@@ -6,7 +6,7 @@
 extern unsigned short DAT_00BF1480;
 
 // FUNCTION: 0x0041F070
-void Fesl::GameManagerParametersImpl::FUN_0041F070()
+void Fesl::GameManagerParametersImpl::Reset()
 {
     GameManagerParametersImpl *__restrict self = this;
     self->flags = 0;

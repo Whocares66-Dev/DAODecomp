@@ -5,9 +5,9 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00442250
-FeslUnknown_00442250::Iterator FeslUnknown_00442250::FUN_00442250(const FeslUnknown_004424B0 &key)
+UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
 {
-    const FeslUnknown_004424B0 *needle = &key;
+    const UserKey *needle = &key;
     FeslTreeNode *end = &sentinel;
     FeslTreeNode *node = sentinel.mpNodeParent;
     FeslTreeNode *found = &sentinel;
@@ -29,7 +29,7 @@ FeslUnknown_00442250::Iterator FeslUnknown_00442250::FUN_00442250(const FeslUnkn
 }
 
 // FUNCTION: 0x00442400
-FeslUnknown_00442250::InsertResult FeslUnknown_00442250::FUN_00442400(const FeslUnknown_004424B0 &key, int unused)
+UserKeySet::InsertResult UserKeySet::Insert(const UserKey &key, int unused)
 {
     FeslTreeNode *node = sentinel.mpNodeParent;
     FeslTreeNode *parent = &sentinel;
@@ -62,7 +62,7 @@ FeslUnknown_00442250::InsertResult FeslUnknown_00442250::FUN_00442400(const Fesl
 }
 
 // FUNCTION: 0x004433C0
-FeslUnknown_00442250 &FeslUnknown_00442250::operator=(const FeslUnknown_00442250 &other)
+UserKeySet &UserKeySet::operator=(const UserKeySet &other)
 {
     if (this != &other)
     {

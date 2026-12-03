@@ -19,19 +19,19 @@ template <> TransactionVector::~vector();
 // award's history and date inline.
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 } // namespace Fesl
 
 __forceinline Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 
 // From src/ThirdParty_Fesl/0x0043F110_FUN_0043F110.cpp
-// FUNCTION: 0x0043F110 eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear
-template void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+// FUNCTION: 0x0043F110 eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear
+template void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();

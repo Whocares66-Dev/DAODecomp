@@ -61,7 +61,7 @@ void ServiceHubImpl::FUN_00430100()
     theaterConnection->SetListener(theaterTransactor);
     theaterTransactor->transport = theaterConnection;
     theaterTransactor->transactionTransport = &DAT_00BF1DE0;
-    FeslUnknown_0041D440 *q = theaterTransactor;
+    IdleListener *q = theaterTransactor;
     for (int i = 0; i < 16; ++i)
     {
         if (!listeners[i])
@@ -94,10 +94,10 @@ static __forceinline void MakeLookupCallbacks(HostResolver::Callbacks &callbacks
 // Starts the theater lookup at the configured host and port, or through the
 // lookup manager's fallback with the session locale.
 // FUNCTION: 0x00430210
-void ServiceHubImpl::FUN_00430210()
+void ServiceHubImpl::StartTheaterLookup()
 {
     FUN_00430100();
-    theaterTransactor->stateNotifier->FUN_00423500(1, 0);
+    theaterTransactor->stateNotifier->NotifyStateChange(1, 0);
 
     const ServerInfoImpl *source = static_cast<const ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo());
     const char *host = source->GetTheaterHostOverride();
@@ -113,7 +113,7 @@ void ServiceHubImpl::FUN_00430210()
     }
     else
     {
-        SessionSettings *settings = DAT_00C1DA20->FUN_00431850();
+        SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
         HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
@@ -124,28 +124,28 @@ void ServiceHubImpl::FUN_00430210()
 
 #pragma inline_depth(0)
 // Verify the out-of-line key methods used by this caller.
-// FUNCTION: 0x00442230 Fesl::FeslUnknown_004424B0::`scalar deleting destructor'
-// FUNCTION: 0x004424B0 Fesl::FeslUnknown_004424B0::FeslUnknown_004424B0
-// FUNCTION: 0x004424E0 Fesl::FeslUnknown_004424B0::~FeslUnknown_004424B0
+// FUNCTION: 0x00442230 Fesl::UserKey::`scalar deleting destructor'
+// FUNCTION: 0x004424B0 Fesl::UserKey::UserKey
+// FUNCTION: 0x004424E0 Fesl::UserKey::~UserKey
 
 // FUNCTION: 0x00431A30
-void ConnectionStateMachine::FUN_00431A30(const char *text, const char *name, __int64 id)
+void ConnectionStateMachine::SetAccountSession(const char *text, const char *name, __int64 id)
 {
     char *dst = text84;
     if (!text)
         *dst = 0;
     else
         strncpy(dst, text, 0x80);
-    typedef FeslUnknown_004424B0 Key;
+    typedef UserKey Key;
     union {
         __int64 alignment;
         unsigned words[sizeof(Key) / sizeof(unsigned)];
     } storage;
     Key *key = reinterpret_cast<Key *>(storage.words);
     // VC8 allows explicit construction in this aligned local storage.
-    key->Key::FeslUnknown_004424B0(0, 0);
+    key->Key::UserKey(0, 0);
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    static_cast<UserManagerImpl *>(hub->GetManager5())->FUN_004437C0(key, id, name);
+    static_cast<UserManagerImpl *>(hub->GetManager5())->UpdateUserInfo(key, id, name);
     key->Key::~Key();
     _ReadWriteBarrier();
 }

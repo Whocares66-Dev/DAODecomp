@@ -5,9 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 // FUNCTION: 0x0042A320
-int *Fesl::FeslUnknown_0042A320::FUN_0042A320(int count)
+int *Fesl::IntVector::FUN_0042A320(int count)
 {
     if (count != 0)
     {
@@ -24,7 +23,7 @@ int *Fesl::FeslUnknown_0042A320::FUN_0042A320(int count)
 }
 
 // FUNCTION: 0x0042FD90
-void Fesl::FeslUnknown_0042A320::FUN_0042FD90(int *position, const int &value)
+void Fesl::IntVector::FUN_0042FD90(int *position, const int &value)
 {
     if (last != end)
     {

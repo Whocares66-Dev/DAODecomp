@@ -16,7 +16,6 @@
 #include "Fesl/TheaterService.h"
 #include "DirtySDK/SocketLookup.h"
 
-
 namespace Fesl
 {
 
@@ -27,7 +26,7 @@ HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
     target->components[0][0] = 0;
     target->components[1][0] = 0;
     target->components[2][0] = 0;
-    target->FUN_00422E30("");
+    target->Parse("");
     hub = owner;
     count = 0;
     defaultHost[0] = 0;
@@ -37,8 +36,8 @@ HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
 }
 
 // FUNCTION: 0x00427F60
-int HostResolverImpl::FUN_00427F60(const char *name, int unused, const char *suffix, int port,
-                                   const Callbacks &callbacks)
+int HostResolverImpl::LookupService(const char *name, int unused, const char *suffix, int port,
+                                    const Callbacks &callbacks)
 {
     int storage[33];
     char *host = reinterpret_cast<char *>(storage);

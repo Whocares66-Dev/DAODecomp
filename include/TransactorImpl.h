@@ -24,21 +24,19 @@ struct PendingTransaction;
 
 // The service hub allocates 0x36D0 bytes at 0x00430071.
 // 0x0042FA30 installs vftables 0x00AE4848 (+0x00), 0x00AE4834 (+0x04), and 0x00AE482C (+0x08).
-class TransactorImpl : public Fesl::Transactor,
-                       public Fesl::FeslAriesConnectionListener,
-                       public Fesl::FeslUnknown_0041D440
+class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnectionListener, public Fesl::IdleListener
 {
   public:
     explicit TransactorImpl(ServiceHubImpl *hub); // 0x0042FA30
     virtual ~TransactorImpl();                    // 0x0042FB40 (scalar deleting)
     virtual void FUN_00430430(Fesl::TxnPacket *request, Fesl::TxnPacket *response,
                               unsigned timeout); // 0x00430430
-    virtual void FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
-                              unsigned timeout);                                            // 0x004305B0
-    virtual int Send(Fesl::TxnPacket *request);                                             // 0x00430720
-    virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
-    virtual int FUN_00430A30(Fesl::TxnPacket *request);                                     // 0x00430A30
-    virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
+    virtual void SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
+                                  unsigned timeout);                                 // 0x004305B0
+    virtual int Send(Fesl::TxnPacket *request);                                      // 0x00430720
+    virtual void SendRaw(int a, int b, int c, int d);                                // 0x00424EC0
+    virtual int SendResponse(Fesl::TxnPacket *request);                              // 0x00430A30
+    virtual void RegisterHandler(Fesl::HandlerKey *key, const int *data, int value); // 0x00424FC0
     virtual void FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                               void *context); // 0x00424F80
     virtual void FUN_0042E340(int value);     // 0x0042E340
@@ -66,8 +64,8 @@ class TransactorImpl : public Fesl::Transactor,
 
     // Queues an error status for a receiver's response method (0x00438420); one body serves every receiver type.
     template <class Receiver>
-    __declspec(noinline) void FUN_00438420(int status, Receiver *receiver,
-                                           void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
+    __declspec(noinline) void QueueMemberError(int status, Receiver *receiver,
+                                               void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
     {
         void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
         QueueStatus queue = reinterpret_cast<QueueStatus>(&ErrorQueue::FUN_00420FF0);
@@ -75,12 +73,12 @@ class TransactorImpl : public Fesl::Transactor,
     }
     // Sends a request whose reply goes to a receiver's response method (0x00438470); one body serves every receiver.
     template <class Receiver>
-    void FUN_00438470(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+    void SendToMember(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
                       void *context, unsigned timeout)
     {
         void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
         Fesl::MemberCallback callback(FUN_00437B40, receiver, &bound, sizeof(bound));
-        FUN_004305B0(request, callback, context, timeout);
+        SendWithCallback(request, callback, context, timeout);
     }
 
     // A registered handler: 32 slots at +0x2E40 (0x2C bytes each); 0x00424FC0 fills one.
@@ -96,21 +94,21 @@ class TransactorImpl : public Fesl::Transactor,
             callback.Reset();
         }
 
-        bool used;                      // +0x00
-        Fesl::FeslUnknown_00420780 key; // +0x04
-        Fesl::MemberCallback callback;  // +0x10
-        int context;                    // +0x28
+        bool used;                     // +0x00
+        Fesl::HandlerKey key;          // +0x04
+        Fesl::MemberCallback callback; // +0x10
+        int context;                   // +0x28
     };
 
     Slot *FUN_00420960();                                                 // 0x00420960
-    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                  // 0x004209A0
+    Slot *FUN_004209A0(Fesl::HandlerKey *key);                            // 0x004209A0
     Slot *FUN_00424A80(const char *name);                                 // 0x00424A80
     bool FUN_00424B90(Fesl::TxnPacket *fields);                           // 0x00424B90
     Fesl::PendingTransaction *FUN_00425020(int id);                       // 0x00425020
     void FUN_00425060(Fesl::PendingTransaction *transaction);             // 0x00425060
     void FUN_00429F00(Fesl::PendingTransaction *transaction, int status); // 0x00429F00
     // 0x0042E390: times out (-104) every pending transaction whose callback receiver is owner.
-    void FUN_0042E390(const void *owner);
+    void CancelByOwner(const void *owner);
     int FUN_00424F10(const Fesl::TxnPacket &other);                           // 0x00424F10
     void FUN_004250D0();                                                      // 0x004250D0
     int FUN_00429C00(Fesl::TxnPacket *input);                                 // 0x00429C00

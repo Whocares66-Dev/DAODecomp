@@ -7,7 +7,7 @@ namespace Fesl
 
 // Node allocated by the FESL free-list pool. The constructor installs
 // 0x00AE59B0.
-class FeslUnknown_00443A90 : public FeslUnknown_00422490
+class RecordPoolNode : public PoolNode
 {
   public:
     virtual __forceinline void *GetValue()
@@ -21,6 +21,6 @@ class FeslUnknown_00443A90 : public FeslUnknown_00422490
     unsigned storage[64];
 };
 
-typedef char FeslUnknown_00443A90_size[sizeof(FeslUnknown_00443A90) == 0x108 ? 1 : -1];
+typedef char FeslUnknown_00443A90_size[sizeof(RecordPoolNode) == 0x108 ? 1 : -1];
 
 } // namespace Fesl

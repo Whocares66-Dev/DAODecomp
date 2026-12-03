@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 namespace DirtySDK
 {
 struct SocketLookupRec;
@@ -21,15 +20,15 @@ namespace Fesl
 
 // Hostname lookup manager. 0x00428400 allocates 0x17C bytes. Its
 // constructor at 0x00427EC0 initializes the four lookup entries.
-class HostResolverImpl : public HostResolver, public FeslUnknown_0041D440
+class HostResolverImpl : public HostResolver, public IdleListener
 {
   public:
     explicit HostResolverImpl(::ServiceHubImpl *hub); // 0x00427EC0
     virtual ~HostResolverImpl();
     virtual int Lookup(const char *host, int port,
                        const Callbacks &callbacks); // 0x004281D0
-    virtual int FUN_00427F60(const char *name, int unused, const char *suffix, int port,
-                             const Callbacks &callbacks); // 0x00427F60
+    virtual int LookupService(const char *name, int unused, const char *suffix, int port,
+                              const Callbacks &callbacks); // 0x00427F60
     virtual void vf0C(int first, int second, int port,
                       const Callbacks &callbacks); // 0x004280D0
     virtual void vf10(int first, int second, int port,

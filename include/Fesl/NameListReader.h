@@ -9,8 +9,8 @@ class TxnPacket;
 class NameListReader
 {
   public:
-    NameListReader *FUN_00421A30(TxnPacket *fields); // 0x00421A30
-    bool FUN_00421A70(char *out, int size);                           // 0x00421A70
+    NameListReader *Init(TxnPacket *fields); // 0x00421A30
+    bool ReadNext(char *out, int size);      // 0x00421A70
 
   private:
     TxnPacket *owner;

@@ -10,7 +10,7 @@ namespace Fesl
 TelemetryToken::TelemetryToken(TxnPacket *fields)
 {
     memset(token, 0, sizeof(token));
-    fields->FUN_004202F0("telemetryToken", token, sizeof(token));
+    fields->GetBinaryField("telemetryToken", token, sizeof(token));
     unsigned char *output = enabled;
     memset(output, 0, sizeof(enabled));
     unsigned char *value = fields->Find("enabled");

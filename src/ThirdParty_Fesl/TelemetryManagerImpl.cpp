@@ -59,7 +59,7 @@ int TelemetryManagerImpl::FUN_0041E560(int type, int value, const char *text)
 
 // Formats an integer for the telemetry event.
 // FUNCTION: 0x0041E5B0
-__declspec(noinline) int TelemetryManagerImpl::FUN_0041E5B0(int type, int key, int value)
+__declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key, int value)
 {
     TelemetryValueText buffer = {0};
     char *text = reinterpret_cast<char *>(&buffer);
@@ -88,10 +88,10 @@ void TelemetryManagerImpl::vf04()
 // FUNCTION: 0x0041E6A0
 void TelemetryManagerImpl::FUN_0041E6A0()
 {
-    int mode = DAT_00C1DA20->FUN_00431850()->mode;
+    int mode = DAT_00C1DA20->GetSessionSettings()->mode;
     if (mode == 0 || mode == 1)
         FUN_0041E560(0x434f4e4e, 0x45564e53, 0);
-    SessionSettings *settings = DAT_00C1DA20->FUN_00431850();
+    SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
     FUN_0041E560(0x48445752, 0x4c4f434c, settings->locale);
 }
 
@@ -111,7 +111,7 @@ int FUN_0041E7E0(int type, int key, int value)
 {
     Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
     if (telemetry)
-        return telemetry->FUN_0041E5B0(type, key, value);
+        return telemetry->SubmitIntEvent(type, key, value);
     return -1;
 }
 
@@ -158,7 +158,7 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
 
 // Reports the operating system and available disk space.
 // FUNCTION: 0x00423840
-void Fesl::TelemetryManagerImpl::FUN_00423840()
+void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 {
     FUN_0041E560(0x48445752, 0x4f505359, FUN_0041E700());
     float space = 0.0f;
@@ -178,7 +178,7 @@ void Fesl::TelemetryManagerImpl::vf10()
     void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
     TransactorImpl *transactor =
         reinterpret_cast<TransactorImpl *>(static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
+    transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
 // Stops telemetry and cancels this manager's pending transactions.
@@ -188,6 +188,6 @@ void Fesl::TelemetryManagerImpl::vf18()
     DirtySDK::TelemApiStop(telemetry);
     if (DAT_00C1D9E4->GetService0() && static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00())
         reinterpret_cast<TransactorImpl *>(static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00())
-            ->FUN_0042E390(this);
+            ->CancelByOwner(this);
     connectionState = 2;
 }

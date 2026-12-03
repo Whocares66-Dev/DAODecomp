@@ -8,7 +8,7 @@
 namespace Fesl
 {
 // FUNCTION: 0x00421D00
-UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
+UserInfoListReader *UserInfoListReader::Init(TxnPacket *fields)
 {
     count = 0;
     owner = fields;
@@ -18,7 +18,7 @@ UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00425C60
-bool UserInfoListReader::FUN_00425C60(unsigned index, UserInfoRecord *out)
+bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
 {
     int buffer[16];
     char *key = reinterpret_cast<char *>(buffer);

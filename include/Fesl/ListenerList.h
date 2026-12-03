@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Fesl/FeslUnknown_00442DD0.h>
+#include "Fesl/FeslUnknown_00442DD0.h"
 #include <intrin.h>
 
 namespace Fesl
@@ -39,7 +39,7 @@ class ListenerList
         --dispatchDepth;
     }
 
-    template <class Listener> __declspec(noinline) void FUN_00438090(void (Listener::*callback)(int), int status)
+    template <class Listener> __declspec(noinline) void Notify1(void (Listener::*callback)(int), int status)
     {
         void **end = entries.last;
         ++dispatchDepth;
@@ -53,7 +53,7 @@ class ListenerList
 
     // The same folded body (0x00438090) for listener slots that take a pointer.
     template <class Listener, class Argument>
-    __declspec(noinline) void FUN_00438090(void (Listener::*callback)(Argument *), Argument *argument)
+    __declspec(noinline) void Notify1(void (Listener::*callback)(Argument *), Argument *argument)
     {
         void **end = entries.last;
         ++dispatchDepth;
@@ -66,7 +66,7 @@ class ListenerList
     }
 
     template <class Listener, class A, class B, class C>
-    __declspec(noinline) void FUN_004380E0(void (Listener::*callback)(A, B, C), A a, B b, C c)
+    __declspec(noinline) void Notify3(void (Listener::*callback)(A, B, C), A a, B b, C c)
     {
         void **end = entries.last;
         ++dispatchDepth;
@@ -83,11 +83,11 @@ class ListenerList
     typedef void(__thiscall *Callback2)(void *, int, int);
     typedef void(__thiscall *Callback3)(void *, int, int, int);
 
-    void FUN_00437E20(Callback2 callback, int a, int b); // 0x00437E20
+    void Notify2(Callback2 callback, int a, int b); // 0x00437E20
 
     // The achievement-listener instantiation folds to the same 0x00437E20 body.
     template <class Listener, class Argument>
-    __declspec(noinline) void FUN_00437E20(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
+    __declspec(noinline) void Notify2(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
     {
         void **end = entries.last;
         ++dispatchDepth;
@@ -99,11 +99,11 @@ class ListenerList
         --dispatchDepth;
     }
 
-    void FUN_00438090(Callback1 callback, int arg);             // 0x00438090
-    void FUN_004380E0(Callback3 callback, int a, int b, int c); // 0x004380E0
-    void FUN_00440390(void *value);                             // 0x00440390
+    void Notify1(Callback1 callback, int arg);             // 0x00438090
+    void Notify3(Callback3 callback, int a, int b, int c); // 0x004380E0
+    void Add(void *value);                                 // 0x00440390
 
-    FeslUnknown_00442DD0 entries;
+    InlinePtrVector entries;
     void *extraEntry;
     unsigned dispatchDepth;
 };

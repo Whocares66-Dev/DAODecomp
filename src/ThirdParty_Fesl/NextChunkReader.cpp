@@ -61,7 +61,7 @@ static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const cha
 // From src/ThirdParty_Fesl/0x00421FF0_FUN_00421FF0.cpp
 // Reads the next achievement definition and advances the index.
 // FUNCTION: 0x00421FF0
-bool Fesl::NextChunkReader::FUN_00421FF0(FeslUnknown_00426370 *out)
+bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
 {
     int storage[16];
     char *key = (char *)storage;
@@ -75,7 +75,7 @@ bool Fesl::NextChunkReader::FUN_00421FF0(FeslUnknown_00426370 *out)
     value = owner->Find(key);
     out->id = value ? FieldNumber(value, -1) : -1;
     sprintf(key, "achiDefs.%d.attribs.{", index);
-    out->fields.FUN_0041D200(owner, key, "}");
+    out->fields.Init(owner, key, "}");
     ++index;
     return true;
 }
@@ -115,7 +115,7 @@ static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *ke
 // From src/ThirdParty_Fesl/0x00422120_FUN_00422120.cpp
 // Reads the next achievement group name and attributes.
 // FUNCTION: 0x00422120
-bool Fesl::NextChunkReader::FUN_00422120(AchievementGroupDefinition *out)
+bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
 {
     int storage[16];
     char *key = (char *)storage;
@@ -123,7 +123,7 @@ bool Fesl::NextChunkReader::FUN_00422120(AchievementGroupDefinition *out)
     if (!ReadGroupString(owner, key, out->name))
         return false;
     sprintf(key, "achiGrpDefs.%d.attribs.{", index);
-    out->fields.FUN_0041D200(owner, key, "}");
+    out->fields.Init(owner, key, "}");
     ++index;
     return true;
 }
@@ -141,7 +141,7 @@ Fesl::NextChunkReader::NextChunkReader(TxnPacket *fields)
 // Reads the next history record from its tag fields.
 // From src/ThirdParty_Fesl/0x00426790_FUN_00426790.cpp
 // FUNCTION: 0x00426790
-bool Fesl::NextChunkReader::FUN_00426790(FeslUnknown_004221B0 *out)
+bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
 {
     struct Buffer64
     {

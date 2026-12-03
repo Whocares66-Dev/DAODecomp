@@ -25,8 +25,8 @@ template <> GroupValue &Fesl::GroupMap::operator[](const eastl::string &);
 struct UserKeysStorage
 {
     UserKeysStorage();
-    Fesl::FeslUnknown_00420B10 user;
-    eastl::set<Fesl::FeslUnknown_004424B0> keys;
+    Fesl::UserInfoImpl user;
+    eastl::set<Fesl::UserKey> keys;
 };
 
 // From src/ThirdParty_Fesl/0x00441B90_FUN_00441B90.cpp
@@ -41,15 +41,15 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         char attribute[32];
         char value[32];
         int count;
-        while (iter.FUN_00422120(&info))
+        while (iter.ReadNextGroupDef(&info))
         {
             GroupValue *lookup = &groups[eastl::string(info.name)];
             strncpy(lookup->name, info.name, 32);
             TagFieldReader *reader = &info.fields;
-            count = reinterpret_cast<int>(reader->FUN_0041D2B0());
-            while (reader->FUN_0041D2C0(reinterpret_cast<unsigned char **>(&count), value, 32))
+            count = reinterpret_cast<int>(reader->GetPrefix());
+            while (reader->ReadNextField(reinterpret_cast<unsigned char **>(&count), value, 32))
                 lookup->SetAttribute(value, attribute);
-            lookup->FUN_00439950(DAT_00BF1E14, attribute, 32);
+            lookup->GetAttribute(DAT_00BF1E14, attribute, 32);
             eastl::string text(attribute);
             names.push_front(text);
             lookup->displayName = &names.front();
@@ -59,7 +59,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         FUN_00440600(&out, &count);
         TxnPacket fields;
         AchievementService *firstService = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        firstService->FUN_00426080(&fields, out, count, 0);
+        firstService->GetAchievementDefinitionsByGroup(&fields, out, count, 0);
         TransactorImpl::DefinitionCallback callback = &AchievementManagerImpl::FUN_00441450;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
         reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00433700(&fields, this, callback, 0, 10000);
@@ -70,7 +70,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         state = 5;
         unsigned code = input->GetStatus();
         AchievementManagerImpl *errors = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        error = errors->FUN_00437650(code);
+        error = errors->TranslateError(code);
     }
 }
 
@@ -82,8 +82,8 @@ void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned
     {
         for (unsigned i = 0; i < count; ++i)
         {
-            FeslUnknown_004424B0 local(7, 0);
-            FUN_004432C0(&local, reinterpret_cast<FeslUnknown_0041E270 *>(const_cast<unsigned char *>(packets[i])));
+            UserKey local(7, 0);
+            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
         }
     }
 }

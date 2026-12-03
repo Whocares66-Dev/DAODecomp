@@ -46,26 +46,26 @@ class AchievementService : public TxnService, public HubService
     virtual int vf00();                             // 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00425EE0
     // 0x0042B840 (folded implicit scalar deleting destructor)
-    virtual void FUN_0042BB70(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
-                              unsigned); // 0x0042BB70
-    virtual void FUN_0042BBF0(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
-                              unsigned); // 0x0042BBF0
+    virtual void GetOwnerAchievements(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
+                                      unsigned); // 0x0042BB70
+    virtual void GetOwnerAchievementsByGroup(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
+                                             unsigned); // 0x0042BBF0
     virtual void FUN_00426020(TxnPacket *, const char **, unsigned,
                               int); // 0x00426020
-    virtual void FUN_00426080(TxnPacket *, const char **, unsigned,
-                              int); // 0x00426080
-    virtual void FUN_004260E0(TxnPacket *, const char **, unsigned,
-                              int); // 0x004260E0
-    virtual void FUN_0042BC70(TxnPacket *, const Owner *, const char **, unsigned, DateRange *,
-                              unsigned); // 0x0042BC70
-    virtual void FUN_0042BD30(TxnPacket *, const Owner *, const char **, unsigned, DateRange *,
-                              unsigned); // 0x0042BD30
-    virtual void FUN_0042BDF0(TxnPacket *, const Owner *, const char **, unsigned,
-                              const Source *); // 0x0042BDF0
-    virtual void FUN_0042BE40(TxnPacket *, const Owner *, const char **, unsigned,
-                              const Source *);                                                 // 0x0042BE40
-    virtual void FUN_0042BE90(TxnPacket *, const Owner *, const char **, unsigned);            // 0x0042BE90
-    virtual void FUN_0042BF20(TxnPacket *, const Owner *, const char **, unsigned);            // 0x0042BF20
+    virtual void GetAchievementDefinitionsByGroup(TxnPacket *, const char **, unsigned,
+                                                  int); // 0x00426080
+    virtual void GetAchievementGroupDefinitions(TxnPacket *, const char **, unsigned,
+                                                int); // 0x004260E0
+    virtual void GetAchievementHistories(TxnPacket *, const Owner *, const char **, unsigned, DateRange *,
+                                         unsigned); // 0x0042BC70
+    virtual void GetAchievementHistoriesByGroup(TxnPacket *, const Owner *, const char **, unsigned, DateRange *,
+                                                unsigned); // 0x0042BD30
+    virtual void SetAchievements(TxnPacket *, const Owner *, const char **, unsigned,
+                                 const Source *); // 0x0042BDF0
+    virtual void UnsetAchievements(TxnPacket *, const Owner *, const char **, unsigned,
+                                   const Source *);                                            // 0x0042BE40
+    virtual void SynchAchievements(TxnPacket *, const Owner *, const char **, unsigned);       // 0x0042BE90
+    virtual void EvalAchievements(TxnPacket *, const Owner *, const char **, unsigned);        // 0x0042BF20
     virtual void EvalAchievementsByGroup(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BFB0
 
   private:

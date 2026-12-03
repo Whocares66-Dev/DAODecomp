@@ -33,14 +33,14 @@ using Fesl::ConnectionStateMachine;
 using Fesl::ListenerList;
 
 // The listener dispatch resolves to the folded out-of-line body 0x00438090.
-extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionListener::*)(int), int);
 
 // Defined before the pragma below: ConnectionListener callbacks keep the one-word form, while the
 // handler callbacks after it use two words.
 static __forceinline void NotifyLoginError(ConnectionStateMachine *owner, int code)
 {
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
-        ->FUN_00438090(&ConnectionListener::OnLoginError, code);
+        ->Notify1(&ConnectionListener::OnLoginError, code);
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -68,7 +68,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
             *dst = 0;
         else
             strncpy(dst, src, 64);
-        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431A30((char *)local.buf, src, local.id);
+        static_cast<ConnectionStateMachine *>(dispatcher)->SetAccountSession((char *)local.buf, src, local.id);
         dispatcher->EnterState(14, 0);
     }
     else if (!FUN_00433F20(response->GetStatus()))
@@ -82,9 +82,9 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x00436160_FUN_00436160.cpp
 // FUNCTION: 0x00436160
-void Fesl::TextStore::FUN_00436160(int count)
+void Fesl::TextStore::Reserve(int count)
 {
-    FUN_00433890();
+    Clear();
     if (!strings)
     {
         strings = (Strings *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Strings), 0);
@@ -98,18 +98,18 @@ void Fesl::TextStore::FUN_00436160(int count)
 
 // From src/ThirdParty_Fesl/0x00436DE0_FUN_00436DE0.cpp
 // Reads a length prefix (0x00436C50) for the text readers.
-static __forceinline unsigned ReadLength(Fesl::FeslUnknown_00436AA0 *archive)
+static __forceinline unsigned ReadLength(Fesl::TagArchive *archive)
 {
     int length = 0;
-    archive->FUN_00436C50(&length);
+    archive->ReadTaggedInt32(&length);
     return length;
 }
 
 // FUNCTION: 0x00436DE0
-void Fesl::FeslUnknown_00436AA0::FUN_00436DE0(char *out, int size)
+void Fesl::TagArchive::ReadString(char *out, int size)
 {
     unsigned length = ReadLength(this);
-    FeslUnknown_00436A50 *source = stream;
+    ByteStream *source = stream;
     if (source->position + length > source->capacity)
     {
         source->error = -1004;
@@ -118,7 +118,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436DE0(char *out, int size)
     unsigned count = length;
     if (length > 0)
     {
-        source->FUN_00436A50(out, length);
+        source->ReadBytes(out, length);
     }
     if ((int)count >= size)
     {
@@ -129,8 +129,8 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436DE0(char *out, int size)
 
 // From src/ThirdParty_Fesl/0x00437920_FUN_00437920.cpp
 // FUNCTION: 0x00437920
-Fesl::FeslUnknown_00437920::FeslUnknown_00437920(const FeslUnknown_00437920 &other)
-    : owner(other.owner), from(other.from), to(other.to), unk28(other.unk28)
+Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryEntry &other)
+    : owner(other.owner), from(other.from), to(other.to), count(other.count)
 {
     memcpy(name, other.name, 32);
     memcpy(group, other.group, 32);
@@ -138,13 +138,13 @@ Fesl::FeslUnknown_00437920::FeslUnknown_00437920(const FeslUnknown_00437920 &oth
 
 // From src/ThirdParty_Fesl/0x004379D0_FUN_004379D0.cpp
 // FUNCTION: 0x004379D0
-Fesl::FeslUnknown_00437920 &Fesl::FeslUnknown_00437920::operator=(const FeslUnknown_00437920 &other)
+Fesl::AchievementHistoryEntry &Fesl::AchievementHistoryEntry::operator=(const AchievementHistoryEntry &other)
 {
-    FeslUnknown_00437920 *self = this;
+    AchievementHistoryEntry *self = this;
     owner = other.owner;
     from = other.from;
     to = other.to;
-    unk28 = other.unk28;
+    count = other.count;
     for (int i = 0; i != 32; ++i)
         name[i] = other.name[i];
     for (int j = 0; j != 32; ++j)
@@ -154,20 +154,20 @@ Fesl::FeslUnknown_00437920 &Fesl::FeslUnknown_00437920::operator=(const FeslUnkn
 
 namespace Fesl
 {
-extern int(__cdecl *PTR_FUN_00BF1E0C)(const FeslUnknown_00437920 *, const FeslUnknown_00437920 *);
-extern int(__cdecl *DAT_00BF1E10)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *);
+extern int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *);
+extern int(__cdecl *DAT_00BF1E10)(const AwardHistoryRecord *, const AwardHistoryRecord *);
 
 // The by-value sort adaptors: they order two history entries by the comparator the sort installed.
 // From src/ThirdParty_Fesl/0x00437BB0_FUN_00437BB0.cpp
 // FUNCTION: 0x00437BB0
-bool __cdecl FUN_00437BB0(FeslUnknown_00437920 a, FeslUnknown_00437920 b)
+bool __cdecl FUN_00437BB0(AchievementHistoryEntry a, AchievementHistoryEntry b)
 {
     return PTR_FUN_00BF1E0C(&a, &b) < 0;
 }
 
 // From src/ThirdParty_Fesl/0x00437BD0_FUN_00437BD0.cpp
 // FUNCTION: 0x00437BD0
-bool __cdecl FUN_00437BD0(FeslUnknown_00437A50 a, FeslUnknown_00437A50 b)
+bool __cdecl FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b)
 {
     return DAT_00BF1E10(&a, &b) < 0;
 }
@@ -175,14 +175,14 @@ bool __cdecl FUN_00437BD0(FeslUnknown_00437A50 a, FeslUnknown_00437A50 b)
 
 // From src/ThirdParty_Fesl/0x00437BF0_FUN_00437BF0.cpp
 // FUNCTION: 0x00437BF0
-Fesl::FeslUnknown_0043C3A0 *Fesl::FeslUnknown_0043C330::FUN_00437BF0(int index)
+Fesl::AchievementDefinitionEntry *Fesl::AchievementGroupEntry::GetEntryByIndex(int index)
 {
-    eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = entries.begin();
-    eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator end = entries.end();
+    eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = entries.begin();
+    eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator end = entries.end();
     while (it != end)
     {
-        FeslUnknown_0043C3A0 *result = &it->second;
-        if (it->second.unk60 == index)
+        AchievementDefinitionEntry *result = &it->second;
+        if (it->second.awardIndex == index)
             return result;
         ++it;
     }

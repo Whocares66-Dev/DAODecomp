@@ -2,22 +2,11 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_0043C3A0.h"
-struct FeslRequestState
-{
-    virtual void f0();
-    virtual void f1();
-    virtual int f2();
-};
-FeslRequestState *FUN_0041E260();
-__forceinline bool ready()
-{
-    return FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4);
-}
 
 struct Payload
 {
-    void FUN_00438FB0();
-    void FUN_0041CEC0(void *p, int unused);
+    void Destroy();
+    void Free(void *p, int unused);
 };
 struct FeslGroupNode
 {
@@ -36,10 +25,10 @@ template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attr
 
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
+__forceinline AttributedRecord::~AttributedRecord()
 {
 }
-__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
 } // namespace Fesl
@@ -47,7 +36,7 @@ __forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
 struct FeslRecord
 {
     eastl::string key;
-    Fesl::FeslUnknown_0043C3A0 value;
+    Fesl::AchievementDefinitionEntry value;
 };
 
 // From src/ThirdParty_Fesl/0x0043A8C0_FUN_0043A8C0.cpp
@@ -61,8 +50,8 @@ void List::FUN_0043A8C0()
     {
         current = node;
         node = current->next;
-        current->payload.FUN_00438FB0();
-        payload.FUN_0041CEC0(current, 0x80);
+        current->payload.Destroy();
+        payload.Free(current, 0x80);
     }
 }
 

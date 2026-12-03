@@ -145,7 +145,8 @@ void AchievementService::FUN_00426020(TxnPacket *fields, const char **names, uns
 }
 
 // FUNCTION: 0x00426080
-void AchievementService::FUN_00426080(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::GetAchievementDefinitionsByGroup(TxnPacket *fields, const char **names, unsigned count,
+                                                          int chunkSize)
 {
     const char *txn = g_achiCmdGetAchievementDefinitionsByGroup.name;
     fields->Clear();
@@ -156,7 +157,8 @@ void AchievementService::FUN_00426080(TxnPacket *fields, const char **names, uns
 }
 
 // FUNCTION: 0x004260E0
-void AchievementService::FUN_004260E0(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::GetAchievementGroupDefinitions(TxnPacket *fields, const char **names, unsigned count,
+                                                        int chunkSize)
 {
     const char *txn = g_achiCmdGetAchievementGroupDefinitions.name;
     fields->Clear();
@@ -225,8 +227,8 @@ void AchievementService::FUN_0042BAC0(TxnPacket *fields, const AchievementServic
 }
 
 // FUNCTION: 0x0042BB70
-void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, unsigned ownerCount, const char **names,
-                                      unsigned nameCount, unsigned chunkSize)
+void AchievementService::GetOwnerAchievements(TxnPacket *fields, const Owner *owners, unsigned ownerCount,
+                                              const char **names, unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = g_achiCmdGetOwnerAchievements.name;
     fields->Clear();
@@ -238,8 +240,8 @@ void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, un
 }
 
 // FUNCTION: 0x0042BBF0
-void AchievementService::FUN_0042BBF0(TxnPacket *fields, const Owner *owners, unsigned ownerCount, const char **names,
-                                      unsigned nameCount, unsigned chunkSize)
+void AchievementService::GetOwnerAchievementsByGroup(TxnPacket *fields, const Owner *owners, unsigned ownerCount,
+                                                     const char **names, unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = g_achiCmdGetOwnerAchievementsByGroup.name;
     fields->Clear();
@@ -251,8 +253,8 @@ void AchievementService::FUN_0042BBF0(TxnPacket *fields, const Owner *owners, un
 }
 
 // FUNCTION: 0x0042BC70
-void AchievementService::FUN_0042BC70(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
-                                      DateRange *range, unsigned chunkSize)
+void AchievementService::GetAchievementHistories(TxnPacket *fields, const Owner *owner, const char **names,
+                                                 unsigned count, DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
     const char *txn = g_achiCmdGetAchievementHistories.name;
@@ -272,8 +274,8 @@ void AchievementService::FUN_0042BC70(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BD30
-void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
-                                      DateRange *range, unsigned chunkSize)
+void AchievementService::GetAchievementHistoriesByGroup(TxnPacket *fields, const Owner *owner, const char **names,
+                                                        unsigned count, DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
     const char *txn = g_achiCmdGetAchievementHistoriesByGroup.name;
@@ -293,8 +295,8 @@ void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BDF0
-void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
-                                      const Source *source)
+void AchievementService::SetAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
+                                         const Source *source)
 {
     const char *txn = g_achiCmdSetAchievements.name;
     fields->Clear();
@@ -304,8 +306,8 @@ void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BE40
-void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
-                                      const Source *source)
+void AchievementService::UnsetAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
+                                           const Source *source)
 {
     const char *txn = g_achiCmdUnsetAchievements.name;
     fields->Clear();
@@ -315,7 +317,7 @@ void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BE90
-void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
+void AchievementService::SynchAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
     int buffer[8];
     const char *txn = g_achiCmdSynchAchievements.name;
@@ -332,7 +334,7 @@ void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BF20
-void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
+void AchievementService::EvalAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
     int buffer[8];
     const char *txn = g_achiCmdEvalAchievements.name;

@@ -7,7 +7,7 @@ namespace Fesl
 
 // The date comparisons at 0x00422B60-0x00422BA0 use this range's flags and two
 // bounds.
-class FeslUnknown_0041DD20
+class DateRangeFilter
 {
   public:
     int CompareDate(const FeslDate *date) const; // 0x0041DD20

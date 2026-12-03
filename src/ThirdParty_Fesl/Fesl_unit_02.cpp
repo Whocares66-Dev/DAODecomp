@@ -21,8 +21,7 @@ static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *ke
 // Initializes the empty tree: zeroed anchor pointing at itself, no nodes.
 // From src/ThirdParty_Fesl/0x004422F0_FUN_004422F0.cpp
 // FUNCTION: 0x004422F0
-Fesl::FeslUnknown_004422B0::FeslUnknown_004422B0(const ContainerAllocator &allocator)
-    : sentinel(), count(0), allocator(allocator)
+Fesl::TempIdSet::TempIdSet(const ContainerAllocator &allocator) : sentinel(), count(0), allocator(allocator)
 {
     sentinel.mpNodeRight = &sentinel;
     sentinel.mpNodeLeft = &sentinel;

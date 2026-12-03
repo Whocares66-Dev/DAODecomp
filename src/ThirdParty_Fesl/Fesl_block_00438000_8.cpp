@@ -47,7 +47,7 @@ class AwardHistoryEntry
 class FeslObjectImpl
 {
     char pad[0x80];
-    eastl::list<Fesl::FeslUnknown_00437A50> list;
+    eastl::list<Fesl::AwardHistoryRecord> list;
 
   public:
     void FUN_00438C30(Fesl::TxnPacket *, int);
@@ -56,9 +56,9 @@ class FeslObjectImpl
 static __forceinline void NotifyHistoryResult(void *self, unsigned status)
 {
     Fesl::AchievementManagerImpl *service = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    unsigned code = service->FUN_00437650(status);
+    unsigned code = service->TranslateError(status);
     Fesl::AchievementManagerImpl *notify = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    notify->callbacks.FUN_00437E20(
+    notify->callbacks.Notify2(
         (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
 }
 
@@ -70,14 +70,14 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
     if (!owner->HasError())
     {
         Fesl::NextChunkReader flag(owner);
-        Fesl::FeslUnknown_004221B0 record;
-        if (flag.FUN_00426790(&record))
+        Fesl::AchievementHistoryPacket record;
+        if (flag.ReadNextGroupHistory(&record))
         {
             do
             {
                 AwardHistoryEntry value(*reinterpret_cast<const AwardRecordSource *>(&record));
-                list.push_back(*reinterpret_cast<const Fesl::FeslUnknown_00437A50 *>(&value));
-            } while (flag.FUN_00426790(&record));
+                list.push_back(*reinterpret_cast<const Fesl::AwardHistoryRecord *>(&value));
+            } while (flag.ReadNextGroupHistory(&record));
         }
         NotifyHistoryResult(this, 0);
     }
@@ -90,7 +90,7 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
 // From src/ThirdParty_Fesl/0x00439950_FUN_00439950.cpp
 // Looks up a key and copies its associated string.
 // FUNCTION: 0x00439950
-bool Fesl::FeslUnknown_00439950::FUN_00439950(const char *key, char *output, unsigned size)
+bool Fesl::AttributedRecord::GetAttribute(const char *key, char *output, unsigned size)
 {
     eastl::string str(key);
     AttributeMap::iterator result = attributes.find(str);

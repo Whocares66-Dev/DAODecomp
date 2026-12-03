@@ -18,8 +18,9 @@ template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
 }
 template <> void TextStore::Strings::reserve(TextStore::Strings::size_type);
-extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
-    void (ConnectionListener::*)(int, int, int), int, int, int);
+extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
+                                                                                                           int),
+                                                                              int, int, int);
 
 int FUN_0041E7E0(int, int, int);
 void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
@@ -29,13 +30,13 @@ void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
 // FUNCTION: 0x004365F0
 void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
 {
-    unk14 = 0;
+    pendingRequestId = 0;
     if (!input->GetStatus())
     {
         NameListReader context;
-        context.FUN_00421A30(input);
+        context.Init(input);
         TextList *owner = static_cast<ConnectionStateMachine *>(dispatcher)->session->list04;
-        owner->FUN_00433890();
+        owner->Clear();
         if (!owner->strings)
         {
             TextStore::Strings *p = static_cast<TextStore::Strings *>(
@@ -47,15 +48,15 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         owner->strings->reserve(4);
         int bufferStorage[64];
         char *buffer = (char *)bufferStorage;
-        while (context.FUN_00421A70(buffer, 256))
+        while (context.ReadNext(buffer, 256))
         {
             eastl::string value(buffer);
             ((void(__thiscall *)(TextStore *, const eastl::string *))FUN_004361C0)(owner, &value);
         }
         static_cast<ConnectionStateMachine *>(dispatcher)
             ->GetListeners()
-            ->FUN_00437E20((ListenerList::Callback2)ListenerSlot(&ConnectionListener::OnPersonaNameSuggested),
-                           (int)owner, (int)record);
+            ->Notify2((ListenerList::Callback2)ListenerSlot(&ConnectionListener::OnPersonaNameSuggested), (int)owner,
+                      (int)record);
     }
     else
     {
@@ -63,6 +64,6 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         unsigned result = input->GetStatus();
         if (result == 0xa0 || result == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, result);
-        machine->GetListeners()->FUN_004380E0(&ConnectionListener::OnLoginFailed, (int)result, 0, 0);
+        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, (int)result, 0, 0);
     }
 }

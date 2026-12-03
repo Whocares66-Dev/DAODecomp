@@ -17,8 +17,8 @@ namespace Fesl
 // FUNCTION: 0x0041CF20
 int Fesl::TagFieldReader::vf04(void *output)
 {
-    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(output);
-    archive->FUN_00436AA0(GetCount());
+    TagArchive *archive = static_cast<TagArchive *>(output);
+    archive->WriteUInt16(GetCount());
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     AllocatorImpl *allocator = DAT_00C1D9E0;
@@ -27,11 +27,11 @@ int Fesl::TagFieldReader::vf04(void *output)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
     char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
-    unsigned char *it = reinterpret_cast<unsigned char *>(FUN_0041D2B0());
-    while (FUN_0041D2C0(&it, key, FUN_0041D1C0()))
+    unsigned char *it = reinterpret_cast<unsigned char *>(GetPrefix());
+    while (ReadNextField(&it, key, FUN_0041D1C0()))
     {
         archive->WriteString(key);
-        FUN_00425DA0(key, reinterpret_cast<unsigned char *>(value), vf1C());
+        GetStringField(key, reinterpret_cast<unsigned char *>(value), vf1C());
         archive->WriteString(value);
     }
     if (!DAT_00C1D9E0)
@@ -68,7 +68,7 @@ int TagFieldReader::FUN_0041D1F0(int)
 }
 
 // FUNCTION: 0x0041D200
-void TagFieldReader::FUN_0041D200(TxnPacket *fields, const char *start, const char *finish)
+void TagFieldReader::Init(TxnPacket *fields, const char *start, const char *finish)
 {
     unsigned char *current;
     int buffer[32];
@@ -84,19 +84,19 @@ void TagFieldReader::FUN_0041D200(TxnPacket *fields, const char *start, const ch
     else
         strncpy(dest, finish, 32);
     count = 0;
-    current = reinterpret_cast<unsigned char *>(FUN_0041D2B0());
-    while (FUN_0041D2C0(&current, reinterpret_cast<char *>(buffer), 128))
+    current = reinterpret_cast<unsigned char *>(GetPrefix());
+    while (ReadNextField(&current, reinterpret_cast<char *>(buffer), 128))
         ++count;
 }
 
 // FUNCTION: 0x0041D2B0
-char *TagFieldReader::FUN_0041D2B0() const
+char *TagFieldReader::GetPrefix() const
 {
     return owner->GetData();
 }
 
 // FUNCTION: 0x0041D2C0
-bool TagFieldReader::FUN_0041D2C0(unsigned char **input, char *volatile output, unsigned size)
+bool TagFieldReader::ReadNextField(unsigned char **input, char *volatile output, unsigned size)
 {
     int storage[64];
     char *buffer = reinterpret_cast<char *>(storage);
@@ -173,7 +173,7 @@ bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
 }
 
 // FUNCTION: 0x00425DA0
-void TagFieldReader::FUN_00425DA0(const char *key, unsigned char *out, int size)
+void TagFieldReader::GetStringField(const char *key, unsigned char *out, int size)
 {
     FUN_00422500(key, out, size, false);
 }

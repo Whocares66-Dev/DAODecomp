@@ -15,13 +15,13 @@
 #include <EASTL/vector_map.h>
 #include <string.h>
 
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0> DefinitionMap;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
 template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
 
@@ -30,17 +30,17 @@ ServiceHubImpl *FUN_0041E250();
 
 namespace Fesl
 {
-__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
+__forceinline AttributedRecord::~AttributedRecord()
 {
 }
-__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
 // FUNCTION: 0x00440D80
-void Fesl::FeslUnknown_0043C330::FUN_00440D80(const FeslUnknown_0043C3A0 &value)
+void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)
 {
     eastl::string key(value.key);
     entries.insert(DefinitionMap::value_type(key, value));
@@ -60,23 +60,23 @@ void Fesl::AchievementManagerImpl::vf18()
     TransactorImpl *ctx =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     if (ctx)
-        ctx->FUN_0042E390(this);
+        ctx->CancelByOwner(this);
     FUN_00441010(this);
     state = 2;
 }
 
 // From src/ThirdParty_Fesl/0x00442E80_FUN_00442E80.cpp
 // FUNCTION: 0x00442E80
-int Fesl::FeslUnknown_00442250::FUN_00442E80(const FeslUnknown_004424B0 &key)
+int Fesl::UserKeySet::Erase(const UserKey &key)
 {
-    Iterator it = FUN_00442250(key);
+    Iterator it = Find(key);
     Node *node = static_cast<Node *>(it.node);
     if (node != &sentinel)
     {
         count = count - 1;
         FUN_004210E0(node);
         FUN_00425630(node, &sentinel);
-        node->value.FeslUnknown_004424B0::~FeslUnknown_004424B0();
+        node->value.UserKey::~UserKey();
         allocator.Free(node, sizeof(Node));
         return 1;
     }

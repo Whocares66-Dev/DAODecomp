@@ -51,7 +51,7 @@ void FUN_0042EBD0()
     ServiceHubImpl *hub = DAT_00C1D9E4;
     DAT_00C1D9FE = true;
     if (DAT_00C1DA20)
-        DAT_00C1DA20->FUN_004323C0();
+        DAT_00C1DA20->Tick();
     else
     {
         if (!hub)

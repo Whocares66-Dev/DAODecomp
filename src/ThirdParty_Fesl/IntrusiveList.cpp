@@ -3,7 +3,6 @@
 #include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 
-
 namespace Fesl
 {
 
@@ -66,7 +65,7 @@ void IntrusiveList::PopFront()
 }
 
 // FUNCTION: 0x00425620
-void IntrusiveList::FUN_00425620()
+void IntrusiveList::ReleaseAll()
 {
     Clear();
 }

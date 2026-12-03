@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 // FUNCTION: 0x0041E260
 Fesl::ConnectionManagerImpl *FUN_0041E260()
 {
@@ -18,7 +17,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00423500
-void ConnectionStateNotifier::FUN_00423500(int value, int *error)
+void ConnectionStateNotifier::NotifyStateChange(int value, int *error)
 {
     if (value != currentValue)
     {
@@ -32,7 +31,7 @@ void ConnectionStateNotifier::FUN_00423500(int value, int *error)
 }
 
 // FUNCTION: 0x00423550
-void ConnectionStateNotifier::FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection)
+void ConnectionStateNotifier::AddListener(ConnectionStateListener *listener, TransactorImpl *connection)
 {
     for (Entry *entry = entries; entry < entries + 8; ++entry)
     {
@@ -46,7 +45,7 @@ void ConnectionStateNotifier::FUN_00423550(ConnectionStateListener *listener, Tr
 }
 
 // FUNCTION: 0x00423580
-void ConnectionStateNotifier::FUN_00423580(ConnectionStateListener *listener)
+void ConnectionStateNotifier::RemoveListener(ConnectionStateListener *listener)
 {
     Entry *entry = entries;
     Entry *end = entries + 8;

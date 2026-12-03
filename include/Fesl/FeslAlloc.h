@@ -16,9 +16,7 @@ namespace FESL
 {
 
 void *__cdecl Alloc(unsigned int size,
-                    ...); // 0x0041CDF0; callers pass (size, tag, group)
-void __cdecl Free(void *p,
-                  unsigned int size); // 0x0041CE30 (2-arg form used by class operator delete)
-void __cdecl Free(void *p, unsigned int tag, unsigned int group); // 0x0041CE30
+                    ...);                           // 0x0041CDF0; callers pass (size, tag, group)
+void __cdecl Free(void *p, unsigned int size, ...); // 0x0041CE30; callers pass (p, size) or (p, tag, group)
 
 } // namespace FESL

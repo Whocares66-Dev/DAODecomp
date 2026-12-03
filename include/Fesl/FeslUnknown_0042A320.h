@@ -7,17 +7,17 @@ namespace Fesl
 
 // Integer array passed in ECX by 0x0042FD90. The compiler-generated
 // storage at 0x00430B70 uses three pointers before the inline elements.
-class FeslUnknown_0042A320
+class IntVector
 {
   public:
-    __forceinline FeslUnknown_0042A320() : allocator(inlineKeys)
+    __forceinline IntVector() : allocator(inlineKeys)
     {
         last = inlineKeys;
         first = inlineKeys;
         end = inlineKeys + 32;
     }
 
-    __forceinline ~FeslUnknown_0042A320()
+    __forceinline ~IntVector()
     {
         if (first)
             allocator.deallocate(first, (end - first) * sizeof(int));
@@ -55,8 +55,8 @@ class FeslUnknown_0042A320
     int *end;
     eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, ContainerAllocator> allocator;
     int inlineKeys[32];
-    FeslUnknown_0042A320(const FeslUnknown_0042A320 &);
-    FeslUnknown_0042A320 &operator=(const FeslUnknown_0042A320 &);
+    IntVector(const IntVector &);
+    IntVector &operator=(const IntVector &);
 };
 
 } // namespace Fesl

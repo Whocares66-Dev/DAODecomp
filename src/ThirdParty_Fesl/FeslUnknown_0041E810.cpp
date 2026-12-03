@@ -2,7 +2,7 @@
 #include "Fesl/CriticalSection.h"
 #include "DirtySDK/Net.h"
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 namespace Fesl
 {

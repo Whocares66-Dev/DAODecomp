@@ -14,17 +14,17 @@
 #include "Fesl/UserManagerImpl.h"
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <>
-void eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C330>, eastl::allocator>::DoDestroyValues(
+void eastl::vector<eastl::pair<eastl::string, Fesl::AchievementGroupEntry>, eastl::allocator>::DoDestroyValues(
     value_type *first, value_type *last);
 template <>
-eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &eastl::
-    vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator>::operator=(
-        const eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &x);
+eastl::vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator> &eastl::
+    vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator>::operator=(
+        const eastl::vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator> &x);
 template <> eastl::string &eastl::string::assign(const char *pBegin, const char *pEnd);
 
 typedef Fesl::GroupMap::value_type GroupEntry;
@@ -120,14 +120,14 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 // From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
 // Copies the base and the embedded vector map.
 // FUNCTION: 0x00440760
-Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other) : FeslUnknown_00439950(other)
+Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
 {
     indexed = other.indexed;
     entries = other.entries;
 }
 
 // From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp
-// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::FeslUnknown_0043C330> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::FeslUnknown_0043C330> *>
+// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
 template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterator_tag>::do_copy<
     GroupEntry *, GroupEntry *>(GroupEntry *, GroupEntry *, GroupEntry *);
 

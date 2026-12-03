@@ -3,7 +3,11 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnService.h"
 
-Fesl::TxnService *FUN_00428870(ServiceHubImpl *hub);
+namespace Fesl
+{
+class RankingService;
+}
+Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub);
 
 namespace Fesl
 {
@@ -25,7 +29,7 @@ const char *RankingServiceRegistration::Name()
 void RankingServiceRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    TxnService *service = FUN_00428870(DAT_00C1D9E4);
+    RankingService *service = FUN_00428870(DAT_00C1D9E4);
     hub->services[16] = service;
 }
 } // namespace Fesl

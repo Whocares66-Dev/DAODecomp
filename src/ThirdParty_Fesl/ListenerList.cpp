@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include <Fesl/ListenerList.h>
+#include "Fesl/ListenerList.h"
 #include <intrin.h>
 
 // Dispatches a callback to live entries and the extra entry.
@@ -32,7 +32,7 @@ unsigned Fesl::ListenerList::GetCount() const
 }
 
 // FUNCTION: 0x00437E20
-void Fesl::ListenerList::FUN_00437E20(Callback2 callback, int a, int b)
+void Fesl::ListenerList::Notify2(Callback2 callback, int a, int b)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -47,7 +47,7 @@ void Fesl::ListenerList::FUN_00437E20(Callback2 callback, int a, int b)
 }
 
 // FUNCTION: 0x00438090
-void Fesl::ListenerList::FUN_00438090(Callback1 callback, int arg)
+void Fesl::ListenerList::Notify1(Callback1 callback, int arg)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -62,7 +62,7 @@ void Fesl::ListenerList::FUN_00438090(Callback1 callback, int arg)
 }
 
 // FUNCTION: 0x004380E0
-void Fesl::ListenerList::FUN_004380E0(Callback3 callback, int a, int b, int c)
+void Fesl::ListenerList::Notify3(Callback3 callback, int a, int b, int c)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -78,7 +78,7 @@ void Fesl::ListenerList::FUN_004380E0(Callback3 callback, int a, int b, int c)
 
 // Registers an entry once, reusing a vacant slot when no dispatch is active.
 // FUNCTION: 0x00440390
-void Fesl::ListenerList::FUN_00440390(void *value)
+void Fesl::ListenerList::Add(void *value)
 {
     void *const entry = value;
     void **slot = entries.first;
@@ -90,7 +90,7 @@ void Fesl::ListenerList::FUN_00440390(void *value)
         ++slot;
     }
 
-    FeslUnknown_00442DD0 *array = &entries;
+    InlinePtrVector *array = &entries;
     if (!dispatchDepth)
     {
         void **end = cursor;
@@ -122,6 +122,6 @@ append:
     }
     else
     {
-        array->FUN_00440280(cursor, value);
+        array->Insert(cursor, value);
     }
 }

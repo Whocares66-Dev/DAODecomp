@@ -103,7 +103,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
 }
 
 // FUNCTION: 0x0041F960
-void TxnPacket::FUN_0041F960()
+void TxnPacket::Reset()
 {
     Chunk *p = first;
     if (p)
@@ -229,7 +229,7 @@ char *TxnPacket::FUN_0041FB90(char *destination, int unused)
 }
 
 // FUNCTION: 0x0041FBE0
-char *TxnPacket::FUN_0041FBE0(char *destination, unsigned size)
+char *TxnPacket::GetTxnName(char *destination, unsigned size)
 {
     unsigned n = GetSize();
     if (!destination || size < n)
@@ -544,7 +544,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x004202F0
-bool TxnPacket::FUN_004202F0(const char *key, void *out, int size)
+bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -592,7 +592,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
             printf("no FESL allocator defined\n");
         unsigned size = length + 1;
         out->payload = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 2));
-        source->FUN_0041FBE0(const_cast<char *>(out->payload), length);
+        source->GetTxnName(const_cast<char *>(out->payload), length);
         const_cast<char *>(out->payload)[length] = 0;
         out->size = size;
         allocated = 1;
@@ -648,11 +648,11 @@ TxnPacket::TxnPacket(unsigned char *buffer, int size)
 // FUNCTION: 0x004244C0
 TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 // FUNCTION: 0x00424530
-char *TxnPacket::FUN_00424530(char *output, unsigned size)
+char *TxnPacket::FormatDebugString(char *output, unsigned size)
 {
     if (first != 0)
     {
@@ -841,7 +841,7 @@ void TxnPacket::FUN_004248C0(const char *key, const char *value, int size)
 }
 
 // FUNCTION: 0x004249C0
-void TxnPacket::FUN_004249C0(const char *key, const unsigned char *value, unsigned size)
+void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsigned size)
 {
     unsigned encodedSize = ((size + 2) / 3) * 4;
     if (!DAT_00C1D9E0)

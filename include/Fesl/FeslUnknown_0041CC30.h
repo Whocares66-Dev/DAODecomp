@@ -10,19 +10,21 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041CC30
+class ManagerBase
 {
   public:
     // Inline everywhere but the units that define FESL_OUT_OF_LINE_0041CC30 (0x0041E4A0 is called, not expanded,
     // by FeslUnknown_00442710's destructor).
 #ifdef FESL_OUT_OF_LINE_0041CC30 // HACK(0x0041CC30): per-unit out-of-line shape (dev/hack-matches.tsv)
-    virtual ~FeslUnknown_0041CC30();
+    virtual ~ManagerBase();
 #else
-    virtual ~FeslUnknown_0041CC30() {}
+    virtual ~ManagerBase()
+    {
+    }
 #endif // 0x0041E4A0 (slot 0: 0x0041CC30 scalar
-                                     // deleting destructor)
+       // deleting destructor)
 };
 
-typedef char Fesl__FeslUnknown_0041CC30_size[sizeof(FeslUnknown_0041CC30) == 4 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041CC30_size[sizeof(ManagerBase) == 4 ? 1 : -1];
 
 } // namespace Fesl

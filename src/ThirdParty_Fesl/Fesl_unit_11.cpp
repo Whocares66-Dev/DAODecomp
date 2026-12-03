@@ -13,9 +13,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern template void TransactorImpl::FUN_00438420<Fesl::FeslUnknown_004371B0>(
+extern template void TransactorImpl::QueueMemberError<Fesl::FeslUnknown_004371B0>(
     int, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
-extern template void TransactorImpl::FUN_00438470<Fesl::FeslUnknown_004371B0>(
+extern template void TransactorImpl::SendToMember<Fesl::FeslUnknown_004371B0>(
     Fesl::TxnPacket *, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int),
     void *, unsigned);
 
@@ -34,14 +34,14 @@ typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacke
 static __forceinline int TranslateError(int code)
 {
     Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    return lookup->FUN_00437650(code);
+    return lookup->TranslateError(code);
 }
 
 static __forceinline void QueueAwardFailure(Fesl::FeslUnknown_004371B0 *self, int code)
 {
     TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
         static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-    p->FUN_00438420(TranslateError(code), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640, 0);
+    p->QueueMemberError(TranslateError(code), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640, 0);
 }
 
 template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_004371B0 *self, T *item)
@@ -59,7 +59,7 @@ template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_00
     operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1,
               reinterpret_cast<const Fesl::AchievementService::Source *>(lookup->GetClient()));
     reinterpret_cast<TransactorImpl *>(static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-        ->FUN_00438470(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640,
+        ->SendToMember(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640,
                        0, 10000);
     reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw)->~TxnPacket();
     return true;
@@ -89,7 +89,7 @@ void Fesl::FeslUnknown_004371B0::vf28()
     }
     AchievementManagerImpl *lookup0 = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     GroupMap::mapped_type *container = lookup0->FindGroup(name);
-    if (container && SendAwardEntry(this, container->FUN_00437BF0(index)))
+    if (container && SendAwardEntry(this, container->GetEntryByIndex(index)))
         return;
     QueueAwardFailure(this, -715);
 }

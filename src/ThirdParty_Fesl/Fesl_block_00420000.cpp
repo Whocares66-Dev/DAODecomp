@@ -8,7 +8,7 @@
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/ConnectionStateNotifier.h"
 
-extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 // From src/ThirdParty_Fesl/0x00420A70_FUN_00420A70.cpp
 // Slot 5 of both transaction transports (vftables 0x00AE2770 and 0x00AE279C): the hub's service 18 handles the packet.

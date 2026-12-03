@@ -5,7 +5,7 @@
 #include <EASTL/utility.h>
 #include <EASTL/vector.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 typedef eastl::pair<eastl::string, eastl::string> AttributePair;
 typedef eastl::vector<AttributePair> AttributeVector;
 typedef eastl::generic_iterator<AttributePair *, void> AttributeIterator;
@@ -23,7 +23,7 @@ AttributePair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
 
 // From src/ThirdParty_Fesl/0x004386F0_FUN_004386F0.cpp
-// FUNCTION: 0x004386F0 eastl::list<Fesl::FeslUnknown_00437920>::erase
+// FUNCTION: 0x004386F0 eastl::list<Fesl::AchievementHistoryEntry>::erase
 template HistoryList::iterator HistoryList::erase(HistoryList::iterator, HistoryList::iterator);
 
 // From src/ThirdParty_Fesl/0x00438D90_FUN_00438D90.cpp

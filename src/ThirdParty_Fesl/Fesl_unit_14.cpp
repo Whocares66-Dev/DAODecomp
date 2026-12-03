@@ -18,8 +18,8 @@ struct FeslTree
 {
     int unk0;
     FeslU14Node *head;
-    FeslU14Node **FUN_00442250(FeslU14Node **, FeslValue *);
-    FeslU14Result *FUN_00442400(FeslU14Result *, FeslValue *, int);
+    FeslU14Node **Find(FeslU14Node **, FeslValue *);
+    FeslU14Result *Insert(FeslU14Result *, FeslValue *, int);
 };
 struct FeslBufferOwner
 {
@@ -40,10 +40,10 @@ struct List
 {
     int pad[5];
     FeslU14Node *head;
-    int FUN_00442C20(int, int);
+    int SetAt(int, int);
 };
 typedef void(__thiscall *Callback)(void *, int, int, int);
-void __fastcall FUN_004380E0(int *, void *, Callback, int, int, int);
+void __fastcall Notify3(int *, void *, Callback, int, int, int);
 // Finds or creates an entry and adds a value to its tree, notifying on
 // insertion.
 // From src/ThirdParty_Fesl/0x00443630_FUN_00443630.cpp
@@ -73,15 +73,15 @@ FeslBufferOwner *__fastcall FUN_00443630(char *self, void *, FeslValue *value, _
                 goto found;
         } while (node);
     }
-    entry = (FeslBufferOwner *)((List *)(self + 4))->FUN_00442C20(-1, 0);
+    entry = (FeslBufferOwner *)((List *)(self + 4))->SetAt(-1, 0);
 found:
     entry->Set(name, id);
-    entry->tree.FUN_00442250((FeslU14Node **)&name, value);
+    entry->tree.Find((FeslU14Node **)&name, value);
     if ((FeslU14Node *)name == (FeslU14Node *)&entry->tree.head)
     {
         *(bool *)&name = false;
         FeslU14Result result;
-        entry->tree.FUN_00442400(&result, value, (int)name);
+        entry->tree.Insert(&result, value, (int)name);
         inserted = true;
     }
     if (!value->highKey)
@@ -89,7 +89,7 @@ found:
     if (inserted)
     {
         name = (const char *)entry;
-        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(
+        ((void(__thiscall *)(int *, Callback, int, int, int))Notify3)(
             (int *)(self + 0xc0), (Callback)Fesl::ListenerSlot(&Fesl::UserManagerListener::vf04), (int)value,
             (int)&name, 1);
     }

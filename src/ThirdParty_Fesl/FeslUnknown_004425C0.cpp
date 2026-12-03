@@ -1,12 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include <Fesl/FeslUnknown_004425C0.h>
+#include "Fesl/FeslUnknown_004425C0.h"
 #include "Fesl/FeslUnknown_00422490.h"
 #include <string.h>
 
 namespace Fesl
 {
 
-static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *list)
+static __forceinline PoolNode *TakeFreeNode(PoolNodeList *list)
 {
     if (!list->freeCount)
     {
@@ -15,17 +15,17 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *li
         list->freeHead = list->CreateNodes(list->growth);
         list->freeCount += list->growth;
     }
-    FeslUnknown_00422490 *node = list->freeHead;
+    PoolNode *node = list->freeHead;
     list->freeHead = node->next;
     return node;
 }
 } // namespace Fesl
 
 // FUNCTION: 0x004425C0
-void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
+void Fesl::PoolNodeList::Append(void *value, bool release)
 {
-    FeslUnknown_00422490 *previous = 0;
-    FeslUnknown_00422490 *node = head;
+    PoolNode *previous = 0;
+    PoolNode *node = head;
     while (node)
     {
         if (!compareByValue && node->GetValue() != value)
@@ -57,10 +57,10 @@ void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
 }
 
 // FUNCTION: 0x004428E0
-void Fesl::FeslUnknown_004425C0::Clear()
+void Fesl::PoolNodeList::Clear()
 {
     while (count > 0)
-        FUN_004425C0(head->GetValue(), true);
+        Append(head->GetValue(), true);
     growth = 0;
     count = 0;
     head = 0;
@@ -71,13 +71,13 @@ void Fesl::FeslUnknown_004425C0::Clear()
 }
 
 // FUNCTION: 0x00442C20
-void *Fesl::FeslUnknown_004425C0::FUN_00442C20(int index, const void *value)
+void *Fesl::PoolNodeList::SetAt(int index, const void *value)
 {
-    FeslUnknown_00422490 *node = TakeFreeNode(this);
+    PoolNode *node = TakeFreeNode(this);
     if (!node)
         return 0;
 
-    FeslUnknown_00422490 *previous;
+    PoolNode *previous;
     if (index < 0 || index >= count)
     {
         previous = tail;

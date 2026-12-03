@@ -14,8 +14,8 @@ class UserInfoListReader
     {
         return count;
     }
-    bool FUN_00425C60(unsigned index, UserInfoRecord *out);     // 0x00425C60
-    UserInfoListReader *FUN_00421D00(TxnPacket *fields); // 0x00421D00
+    bool ReadAt(unsigned index, UserInfoRecord *out); // 0x00425C60
+    UserInfoListReader *Init(TxnPacket *fields);      // 0x00421D00
 
   private:
     int count;

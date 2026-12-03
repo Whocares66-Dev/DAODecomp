@@ -67,10 +67,11 @@ using Fesl::ConnectionStateMachine;
 using Fesl::ListenerList;
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
-extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
-extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
-    void (ConnectionListener::*)(int, int, int), int, int, int);
+extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::Notify1<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
+extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
+                                                                                                           int),
+                                                                              int, int, int);
 
 static __forceinline ListenerList *ListenersOf(ConnectionStateMachine *owner)
 {
@@ -81,25 +82,25 @@ static __forceinline ListenerList *ListenersOf(ConnectionStateMachine *owner)
 // handler callbacks after it use two words.
 static __forceinline void NotifyAuthFailed(ConnectionStateMachine *owner, int code)
 {
-    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnAuthFailed, code, 0, 0);
+    ListenersOf(owner)->Notify3(&ConnectionListener::OnAuthFailed, code, 0, 0);
 }
 static __forceinline void NotifyTermsOfServiceError(ConnectionStateMachine *owner, int code)
 {
-    ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnTermsOfServiceError, code);
+    ListenersOf(owner)->Notify1(&ConnectionListener::OnTermsOfServiceError, code);
 }
 // Slot 19 takes the account (declared without arguments in ConnectionListener).
 static __forceinline void NotifyAccountNeedsParent(ConnectionStateMachine *owner, int account)
 {
-    ListenersOf(owner)->FUN_00438090(reinterpret_cast<void (ConnectionListener::*)(int)>(&ConnectionListener::vf4C),
-                                     account);
+    ListenersOf(owner)->Notify1(reinterpret_cast<void (ConnectionListener::*)(int)>(&ConnectionListener::vf4C),
+                                account);
 }
 static __forceinline void NotifyLoginFailed(ConnectionStateMachine *owner, int code, int count, void *errors)
 {
-    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnLoginFailed, code, count, reinterpret_cast<int>(errors));
+    ListenersOf(owner)->Notify3(&ConnectionListener::OnLoginFailed, code, count, reinterpret_cast<int>(errors));
 }
 static __forceinline void NotifyTermsOfServiceReceived(ConnectionStateMachine *owner, char *text)
 {
-    ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
+    ListenersOf(owner)->Notify1(&ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
 }
 
 // The login notice handed to the listeners' slot 1 (0x00434B90 fills it from the session).
@@ -143,7 +144,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
             version[0] = 0;
         int len = strlen(reply.saved->data);
         ConnectionSession *current = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-        void *text = current->FUN_004326A0(len);
+        void *text = current->AllocTermsOfService(len);
         if (text)
             reply.saved->GetString("tos", (unsigned char *)text, len);
         ConnectionStateMachine *ownerCopy = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -201,7 +202,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
     } storage;
     char *names = (char *)storage.names;
     clearText = false;
-    while (fields.FUN_00421970(names, &status.error, 128))
+    while (fields.ReadNext(names, &status.error, 128))
     {
         if (!_stricmp(names, "parentalEmail"))
             clearText = true;
@@ -263,7 +264,7 @@ void Fesl::ConnectionState15::vf0C()
     unsigned i = 0;
     while (ok && i < c->GetCount())
     {
-        FeslUnknown_0041CC70 *item = static_cast<FeslUnknown_0041CC70 *>(c->entries.first[i]);
+        ConnectionLifecycleListener *item = static_cast<ConnectionLifecycleListener *>(c->entries.first[i]);
         int state = item->vf24();
         if (state == 5)
         {
@@ -305,7 +306,7 @@ void Fesl::ConnectionState15::vf0C()
 
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp
 // FUNCTION: 0x00436B80
-void Fesl::FeslUnknown_00436AA0::FUN_00436B80(unsigned *out)
+void Fesl::TagArchive::ReadUInt32(unsigned *out)
 {
     __int64 value = 0;
     ReadBigEndian32(stream, value);
@@ -314,7 +315,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436B80(unsigned *out)
 
 // From src/ThirdParty_Fesl/0x00436D30_FUN_00436D30.cpp
 // FUNCTION: 0x00436D30
-void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
+void Fesl::TagArchive::FUN_00436D30(const char *text, unsigned length)
 {
     unsigned savedCapacity = stream->capacity;
     unsigned savedPosition = stream->position;
@@ -339,7 +340,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 
 // From src/ThirdParty_Fesl/0x00437150_FUN_00437150.cpp
 // FUNCTION: 0x00437150
-void Fesl::FeslUnknown_00437050::vf1C()
+void Fesl::AchievementGroup::vf1C()
 {
     for (int i = 0; i < (int)awards.Count(); ++i)
         awards.At(i)->vf2C();
@@ -348,20 +349,20 @@ void Fesl::FeslUnknown_00437050::vf1C()
 // From src/ThirdParty_Fesl/0x004373A0_FUN_004373A0.cpp
 // Orders two named entries by name, ignoring case (the default comparator of the named lists).
 // FUNCTION: 0x004373A0
-int FUN_004373A0(Fesl::FeslUnknown_00437190 *left, Fesl::FeslUnknown_00437190 *right)
+int FUN_004373A0(Fesl::AchievementAwardBase *left, Fesl::AchievementAwardBase *right)
 {
     return _stricmp(left->GetName(), right->GetName());
 }
 
 // From src/ThirdParty_Fesl/0x004373D0_FUN_004373D0.cpp
 // FUNCTION: 0x004373D0
-Fesl::FeslUnknown_00437920::FeslUnknown_00437920(const FeslUnknown_004221B0 *record)
+Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryPacket *record)
 {
     // The record's first four dwords are an owner (its constructor clears them as Owner() does).
     owner = *reinterpret_cast<const AchievementService::Owner *>(&record->ownerIdLow);
     copyText(group, record->text10);
     from = record->date50;
     copyText(name, record->text30);
-    unk28 = record->count;
+    count = record->count;
     to = record->date5C;
 }

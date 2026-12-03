@@ -2,7 +2,7 @@
 #include "Fesl/FeslUnknown_0043C330.h"
 #include <EASTL/string.h>
 
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0> DefinitionMap;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
@@ -23,16 +23,16 @@ template <> inline DefinitionMap::iterator DefinitionMap::find(const eastl::stri
 // From src/ThirdParty_Fesl/0x0043CF10_FUN_0043CF10.cpp
 // Finds a record by the input text and copies its payload.
 // FUNCTION: 0x0043CF10
-void __fastcall FUN_0043CF10(Fesl::GroupMap::mapped_type *self, void *, const Fesl::FeslUnknown_0043C3A0 *input)
+void __fastcall FUN_0043CF10(Fesl::GroupMap::mapped_type *self, void *, const Fesl::AchievementDefinitionEntry *input)
 {
     eastl::string key(input->key);
     DefinitionMap::iterator it = self->entries.find(key);
     if (it != self->entries.end())
     {
-        Fesl::FeslUnknown_0043C3A0 *owner = &it->second;
-        *static_cast<Fesl::FeslUnknown_00439950 *>(owner) = *input;
-        owner->unk60 = input->unk60;
-        owner->unk64 = input->unk64;
+        Fesl::AchievementDefinitionEntry *owner = &it->second;
+        *static_cast<Fesl::AttributedRecord *>(owner) = *input;
+        owner->awardIndex = input->awardIndex;
+        owner->count = input->count;
         owner->date = input->date;
     }
 }

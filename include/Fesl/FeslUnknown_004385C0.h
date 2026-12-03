@@ -5,7 +5,7 @@
 
 namespace Fesl
 {
-template <class T> class FeslUnknown_004385C0 : public FeslUnknown_00436EF0<T>
+template <class T> class FeslUnknown_004385C0 : public AwardResultMap<T>
 {
   public:
     virtual ~FeslUnknown_004385C0()

@@ -12,10 +12,10 @@ template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00429F00 *Transactions()
+static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
 __forceinline FeslUnknown_00436F30::FeslUnknown_00436F30()
@@ -28,7 +28,7 @@ __forceinline FeslUnknown_00436F30::FeslUnknown_00436F30()
 __forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
 {
     if (Transactions())
-        Transactions()->FUN_0042E390(this);
+        Transactions()->CancelByOwner(this);
 }
 
 template <class EntryMap, class AwardList>
@@ -45,12 +45,11 @@ static __forceinline void AppendGroupEntries(GroupMap::iterator group, EntryMap 
             data.name[0] = 0;
         else
             strncpy(data.name, entry->second.key, 32);
-        data.count = entry->second.unk64;
+        data.count = entry->second.count;
         if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
         {
             UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
-            data.owner =
-                AchievementService::Owner(static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88());
+            data.owner = AchievementService::Owner(static_cast<UserInfo *>(users->GetCurrentUser())->GetUnk88());
         }
         if (&entry->second.date)
             data.date = entry->second.date;
@@ -67,7 +66,7 @@ void AchievementManagerImpl::FUN_0043B390()
     granted.values.clear();
     for (GroupMap::iterator group = groups.begin(); group != groups.end(); ++group)
     {
-        if (group->second.unk3C != 1)
+        if (group->second.indexed != 1)
             AppendGroupEntries(group, &group->second.entries, granted.values);
     }
 }

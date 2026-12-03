@@ -76,7 +76,7 @@ struct FeslResultRec
     char *data;
     unsigned size;
     char flag;
-    Fesl::FeslUnknown_0041CD10 id;
+    Fesl::EndpointAddress id;
     __forceinline FeslResultRec() : data(0), size(0), flag(0)
     {
     }
@@ -141,7 +141,7 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
 
 // From src/ThirdParty_Fesl/0x00426370_FUN_00426370.cpp
 // FUNCTION: 0x00426370
-Fesl::FeslUnknown_00426370::FeslUnknown_00426370()
+Fesl::AchievementDefPacket::AchievementDefPacket()
 {
     group[0] = 0;
     id = -1;

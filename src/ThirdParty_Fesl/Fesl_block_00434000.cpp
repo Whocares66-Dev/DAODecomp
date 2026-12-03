@@ -38,10 +38,11 @@ using namespace Fesl;
 template <> void CountryStore::Entries::reserve(CountryStore::Entries::size_type);
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
-extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::Notify<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
-extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
-    void (ConnectionListener::*)(int, int, int), int, int, int);
+extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::Notify<ConnectionLifecycleListener>(void (ConnectionLifecycleListener::*)());
+extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
+                                                                                                           int),
+                                                                              int, int, int);
 
 static __forceinline ListenerList *ListenersOf(ConnectionStateMachine *owner)
 {
@@ -49,11 +50,11 @@ static __forceinline ListenerList *ListenersOf(ConnectionStateMachine *owner)
 }
 static __forceinline void NotifyAuthFailed(ConnectionStateMachine *owner, int code)
 {
-    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnAuthFailed, code, 0, 0);
+    ListenersOf(owner)->Notify3(&ConnectionListener::OnAuthFailed, code, 0, 0);
 }
 static __forceinline void NotifyLoginFailed(ConnectionStateMachine *owner, int code)
 {
-    ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnLoginFailed, code, 0, 0);
+    ListenersOf(owner)->Notify3(&ConnectionListener::OnLoginFailed, code, 0, 0);
 }
 // The slot-2 notice is expanded inline (the vcall thunk 0x00437B80 called per entry).
 static __forceinline void NotifyConnectionReady(ListenerList *l)
@@ -75,7 +76,7 @@ static __forceinline void NotifyConnectionReady(ListenerList *l)
 // Slot 18 takes the session's account.
 static __forceinline void NotifyAccountCreated(ConnectionStateMachine *owner, int account)
 {
-    ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnAccountCreated, account);
+    ListenersOf(owner)->Notify1(&ConnectionListener::OnAccountCreated, account);
 }
 
 int FUN_0041E7E0(int, int, int);
@@ -89,13 +90,13 @@ void *FUN_0041E210(size_t);
 void Fesl::ConnectionState5::OnActivate(int unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 1;
-    DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf14);
+    DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
     unsigned i = 0;
     while (ok && i < list->GetCount())
     {
-        FeslUnknown_0041CC70 *p = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
+        ConnectionLifecycleListener *p = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
         int state = p->vf28();
         if (state == 5)
         {
@@ -206,9 +207,9 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x00435990_FUN_00435990.cpp
 // FUNCTION: 0x00435990
-void Fesl::CountryStore::FUN_00435990(int count)
+void Fesl::CountryStore::Reserve(int count)
 {
-    FUN_00433800();
+    Clear();
     if (!entries)
     {
         Entries *p = (Entries *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entries), 0);
@@ -253,7 +254,7 @@ void Fesl::ConnectionState11::OnActivate(int value)
 
 // From src/ThirdParty_Fesl/0x00436A50_FUN_00436A50.cpp
 // FUNCTION: 0x00436A50
-void Fesl::FeslUnknown_00436A50::FUN_00436A50(void *out, unsigned size)
+void Fesl::ByteStream::ReadBytes(void *out, unsigned size)
 {
     if (size != 0)
     {
@@ -278,7 +279,7 @@ void Fesl::FeslUnknown_00436F30::vf38()
         int buffer[64];
         TxnPacket request((unsigned char *)buffer, 256);
         const char *p = name;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BF20(&request, &owner, &p, 1);
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->EvalAchievements(&request, &owner, &p, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
         reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
@@ -286,11 +287,11 @@ void Fesl::FeslUnknown_00436F30::vf38()
 
 // From src/ThirdParty_Fesl/0x00437AD0_FUN_00437AD0.cpp
 // FUNCTION: 0x00437AD0
-Fesl::FeslUnknown_00437A50 &Fesl::FeslUnknown_00437A50::operator=(const FeslUnknown_00437A50 &other)
+Fesl::AwardHistoryRecord &Fesl::AwardHistoryRecord::operator=(const AwardHistoryRecord &other)
 {
     owner = other.owner;
     date = other.date;
-    unk1C = other.unk1C;
+    count = other.count;
     for (int i = 0; i < 0x20; ++i)
         name[i] = other.name[i];
     for (int j = 0; j < 0x20; ++j)
@@ -300,8 +301,8 @@ Fesl::FeslUnknown_00437A50 &Fesl::FeslUnknown_00437A50::operator=(const FeslUnkn
 
 // From src/ThirdParty_Fesl/0x00437E70_FUN_00437E70.cpp
 // Sorts records in a linked range using the supplied comparison.
-typedef eastl::list<Fesl::FeslUnknown_00437920>::iterator HistoryIterator;
-typedef bool(__cdecl *HistoryOrder)(Fesl::FeslUnknown_00437920, Fesl::FeslUnknown_00437920);
+typedef eastl::list<Fesl::AchievementHistoryEntry>::iterator HistoryIterator;
+typedef bool(__cdecl *HistoryOrder)(Fesl::AchievementHistoryEntry, Fesl::AchievementHistoryEntry);
 
 // The award history sort (FeslUnknown_004384C0::Sort, 0x004383A0) with the by-value adaptor 0x00437BB0.
 // FUNCTION: 0x00437E70 eastl::insertion_sort

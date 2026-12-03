@@ -22,7 +22,7 @@ void Fesl::StateMachine::EnterState(unsigned key, int arg)
     }
     unsigned saved = key;
     HandlerMap *map = &table;
-    HandlerMap::Iterator result = map->FUN_0042A1B0(saved);
+    HandlerMap::Iterator result = map->Find(saved);
     ConnectionStateHandler *handler =
         result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<ConnectionStateHandler *>(result.entry->value);
     activeHandler = handler;
@@ -54,7 +54,7 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
     value.handler = handler;
     HandlerMap::InsertHint hint;
     hint.enabled = false;
-    table.FUN_0042E620(value, hint);
+    table.Insert(value, hint);
     handler->key = key;
 }
 

@@ -60,12 +60,12 @@ struct ConnectHub : ServiceHubImpl
 // environment.
 // From src/ThirdParty_Fesl/0x00428940_FUN_00428940.cpp
 // FUNCTION: 0x00428940
-void ServiceHubImpl::FUN_00428940()
+void ServiceHubImpl::ConnectFesl()
 {
     const char *mac = DirtySDK::NetConnGetMacAddressString();
     strncpy(macAddress, mac, sizeof(macAddress) - 1);
-    GetService6()->FUN_0042EB10();
-    unkE0->unk33C0->FUN_00423500(1, 0);
+    GetService6()->RegisterHandlers();
+    feslTransactor->stateNotifier->NotifyStateChange(1, 0);
 
     const Fesl::ServerInfoImpl *serverInfo = static_cast<const Fesl::ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo());
     const char *host = serverInfo->GetFeslHostOverride();
@@ -76,12 +76,13 @@ void ServiceHubImpl::FUN_00428940()
     if (*host)
     {
         method = &ConnectHub::FUN_00423460;
-        unk04->Lookup(host, port, LookupCallback(this, &method, sizeof(method)));
+        hostResolver->Lookup(host, port, LookupCallback(this, &method, sizeof(method)));
         return;
     }
 
-    const char *locale = DAT_00C1DA20->FUN_00431850()->locale;
+    const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
     method = &ConnectHub::FUN_00423460;
-    unk04->FUN_00427F60(serverInfo->GetClientString(), reinterpret_cast<int>(locale),
-                        Environment(serverInfo->environment), port, LookupCallback(this, &method, sizeof(method)));
+    hostResolver->LookupService(serverInfo->GetClientString(), reinterpret_cast<int>(locale),
+                                Environment(serverInfo->environment), port,
+                                LookupCallback(this, &method, sizeof(method)));
 }

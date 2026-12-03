@@ -58,8 +58,8 @@ namespace Fesl
 {
 } // namespace Fesl
 
-// FUNCTION: 0x00438500 eastl::ListBase<Fesl::FeslUnknown_00437A50>::DoClear
-template void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
+// FUNCTION: 0x00438500 eastl::ListBase<Fesl::AwardHistoryRecord>::DoClear
+template void eastl::ListBase<Fesl::AwardHistoryRecord, eastl::allocator>::DoClear();
 
 // The award-result table (0x00AE56FC), its lookup and its scalar deleting destructor; both instantiations fold.
 // FUNCTION: 0x004385C0 GetError
@@ -70,7 +70,7 @@ typedef eastl::vector<eastl::string> StringVector;
 // FUNCTION: 0x00438650 eastl::vector<eastl::basic_string<char>>::DoDestroyValues
 template void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
 
-typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0> DefinitionMap;
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
 typedef DefinitionMap::base_type::iterator DefinitionIterator;
 
 // Finds the first definition whose key is not less than the given key; the key comparison is expanded inline.
@@ -152,7 +152,7 @@ offline: {
     TransactorImpl *transactor =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    int code = manager->FUN_00437650(-707);
+    int code = manager->TranslateError(-707);
     AwardCompletion method = &FeslUnknown_00436F30::FUN_00439050;
     QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
     (transactor->errors.*queue)(code, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
@@ -163,10 +163,11 @@ online: {
     TxnPacket request((unsigned char *)buffer, 256);
     const char *names = name;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->FUN_0042BC70(&request, &owner, &names, 1, reinterpret_cast<AchievementService::DateRange *>(value), 0);
+        ->GetAchievementHistories(&request, &owner, &names, 1, reinterpret_cast<AchievementService::DateRange *>(value),
+                                  0);
     TransactorImpl *dispatcher =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-    dispatcher->FUN_004305B0(&request, AwardCallback(this, &FeslUnknown_00436F30::FUN_00439050), 0, 10000);
+    dispatcher->SendWithCallback(&request, AwardCallback(this, &FeslUnknown_00436F30::FUN_00439050), 0, 10000);
 }
 }
 } // namespace Fesl

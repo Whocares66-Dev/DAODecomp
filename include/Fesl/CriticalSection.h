@@ -25,7 +25,7 @@ namespace Fesl
 class CriticalSection
 {
   public:
-    virtual ~CriticalSection();          // slot 0, 0x00423D00 (scalar deleting
+    virtual ~CriticalSection();               // slot 0, 0x00423D00 (scalar deleting
                                               // destructor)
     virtual void Sleep(unsigned long ms) = 0; // slot 1, _purecall
     virtual unsigned long GetTickCount() = 0; // slot 2, _purecall
@@ -36,7 +36,7 @@ class CriticalSection
     DirtySDK::NetCrit *crit; // +0x04
 };
 
-class FeslUnknown_0041E860 : public CriticalSection
+class GlobalCriticalSection : public CriticalSection
 {
   public:
     virtual void Sleep(unsigned long ms); // slot 1, 0x0041E860
@@ -44,6 +44,6 @@ class FeslUnknown_0041E860 : public CriticalSection
 };
 
 typedef char Fesl__FeslUnknown_0041E810_size[sizeof(CriticalSection) == 8 ? 1 : -1];
-typedef char Fesl__FeslUnknown_0041E860_size[sizeof(FeslUnknown_0041E860) == 8 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041E860_size[sizeof(GlobalCriticalSection) == 8 ? 1 : -1];
 
 } // namespace Fesl

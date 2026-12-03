@@ -28,8 +28,8 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 // Starts an outbound transaction or reports an error.
 // From src/ThirdParty_Fesl/0x004305B0_FUN_004305B0.cpp
 // FUNCTION: 0x004305B0
-void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
-                                  unsigned timeout)
+void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
+                                      unsigned timeout)
 {
     if (!callback.dispatch && !callback.storage.words[0])
     {

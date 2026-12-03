@@ -10,8 +10,8 @@
 #include <EASTL/sort.h>
 
 // The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
-extern Fesl::FeslUnknown_00438300::Compare DAT_00BF1E08;
-int FUN_004373A0(Fesl::FeslUnknown_00437190 *left, Fesl::FeslUnknown_00437190 *right);
+extern Fesl::AchievementAwardList::Compare DAT_00BF1E08;
+int FUN_004373A0(Fesl::AchievementAwardBase *left, Fesl::AchievementAwardBase *right);
 namespace Fesl
 {
 bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b);
@@ -58,7 +58,7 @@ unsigned FeslUnknown_0043AED0::Count() const
     return values.size();
 }
 
-FeslUnknown_004371B0 *FeslUnknown_00438300::Find(const char *name)
+FeslUnknown_004371B0 *AchievementAwardList::Find(const char *name)
 {
     if (!name || !*name)
         return 0;
@@ -70,7 +70,7 @@ FeslUnknown_004371B0 *FeslUnknown_00438300::Find(const char *name)
     return 0;
 }
 
-FeslUnknown_004371B0 *FeslUnknown_00438300::At(int index)
+FeslUnknown_004371B0 *AchievementAwardList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
@@ -87,16 +87,16 @@ FeslUnknown_004371B0 *FeslUnknown_00438300::At(int index)
     return 0;
 }
 
-unsigned FeslUnknown_00438300::Count() const
+unsigned AchievementAwardList::Count() const
 {
     return values.size();
 }
 
-FeslUnknown_00437050 *FeslUnknown_00440040::Find(const char *name)
+AchievementGroup *AchievementGroupList::Find(const char *name)
 {
     if (!name || !*name)
         return 0;
-    for (eastl::list<FeslUnknown_00437050>::iterator it = values.begin(); it != values.end(); ++it)
+    for (eastl::list<AchievementGroup>::iterator it = values.begin(); it != values.end(); ++it)
     {
         if (strcmp(name, it->GetName()) == 0)
             return &*it;
@@ -104,11 +104,11 @@ FeslUnknown_00437050 *FeslUnknown_00440040::Find(const char *name)
     return 0;
 }
 
-FeslUnknown_00437050 *FeslUnknown_00440040::At(int index)
+AchievementGroup *AchievementGroupList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
-        eastl::list<FeslUnknown_00437050>::iterator it = values.begin();
+        eastl::list<AchievementGroup>::iterator it = values.begin();
         if (index > 0)
         {
             int n = index;
@@ -121,16 +121,16 @@ FeslUnknown_00437050 *FeslUnknown_00440040::At(int index)
     return 0;
 }
 
-unsigned FeslUnknown_00440040::Count() const
+unsigned AchievementGroupList::Count() const
 {
     return values.size();
 }
 
-FeslUnknown_00437920 *FeslUnknown_004384C0::At(int index)
+AchievementHistoryEntry *AchievementHistoryList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
-        eastl::list<FeslUnknown_00437920>::iterator it = values.begin();
+        eastl::list<AchievementHistoryEntry>::iterator it = values.begin();
         if (index > 0)
         {
             int n = index;
@@ -143,16 +143,16 @@ FeslUnknown_00437920 *FeslUnknown_004384C0::At(int index)
     return 0;
 }
 
-unsigned FeslUnknown_004384C0::Count() const
+unsigned AchievementHistoryList::Count() const
 {
     return values.size();
 }
 
-FeslUnknown_00437A50 *FeslUnknown_00439280::At(int index)
+AwardHistoryRecord *AwardHistoryList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
-        eastl::list<FeslUnknown_00437A50>::iterator it = values.begin();
+        eastl::list<AwardHistoryRecord>::iterator it = values.begin();
         if (index > 0)
         {
             int n = index;
@@ -165,13 +165,13 @@ FeslUnknown_00437A50 *FeslUnknown_00439280::At(int index)
     return 0;
 }
 
-unsigned FeslUnknown_00439280::Count() const
+unsigned AwardHistoryList::Count() const
 {
     return values.size();
 }
 
 // FUNCTION: 0x0043AF10
-void FeslUnknown_00438300::Sort(Compare compare)
+void AchievementAwardList::Sort(Compare compare)
 {
     if (compare)
         DAT_00BF1E08 = compare;

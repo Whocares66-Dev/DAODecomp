@@ -43,7 +43,7 @@ __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
-    FUN_0041F960();
+    Reset();
 }
 
 __forceinline bool Fesl::TxnPacket::HasChunks() const

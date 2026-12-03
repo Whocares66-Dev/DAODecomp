@@ -43,7 +43,7 @@ template <> GroupIterator GroupMap::insert(GroupMap::const_iterator, const Group
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 
 // Finds or inserts an achievement group by its key.
-// FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char>, Fesl::FeslUnknown_0043C330>::operator[]
+// FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char>, Fesl::AchievementGroupEntry>::operator[]
 template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &key)
 {
     iterator last;

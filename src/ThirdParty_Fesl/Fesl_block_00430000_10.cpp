@@ -26,11 +26,11 @@ struct Fields
     void *input;
     int offset;
 };
-bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
+bool __fastcall ReadNext(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
 #include "Fesl/AllocatorImpl.h"
 typedef void (*Callback)();
-void __fastcall FUN_004380E0(int *, void *, Callback, int, int, void *);
+void __fastcall Notify3(int *, void *, Callback, int, int, void *);
 struct AccountErrorField
 {
     char *name;
@@ -86,7 +86,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
 // From src/ThirdParty_Fesl/0x00433F90_FUN_00433F90.cpp
 // Reads fields, reports a result, and frees the copied field names.
 // FUNCTION: 0x00433F90
-int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *volatile input)
+int __fastcall CompleteLogin(Fesl::StateHandler *self, void *, Fesl::TxnPacket *volatile input)
 {
 
     int count;
@@ -103,7 +103,7 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *v
     char *name = (char *)&buffer;
     char *names[32];
     AccountErrorField pairs[32];
-    while (((bool(__thiscall *)(Fields *, char *, int *, int))FUN_00421970)(&fields, name, &value, 128))
+    while (((bool(__thiscall *)(Fields *, char *, int *, int))ReadNext)(&fields, name, &value, 128))
     {
         int length = strlen(name);
         char *copy = (char *)Fesl::Allocator::GetInstance()->vf07_Allocate(length + 1, 2);
@@ -128,7 +128,7 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *v
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *dispatcher = static_cast<Fesl::ConnectionStateMachine *>(self->dispatcher);
     Fesl::ListenerList *target = dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
-    ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))FUN_004380E0)(
+    ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))Notify3)(
         target, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), input->GetStatus(), count,
         pairs);
     for (int i = 0; i < count; ++i)

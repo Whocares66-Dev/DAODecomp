@@ -8,19 +8,19 @@ namespace Fesl
 
 // Searches the list at +0x18 for the entry whose slot-3 value (GetUnkAC) equals value.
 // FUNCTION: 0x00442890
-FeslUnknown_0041E270 *UserManagerImpl::FUN_00442890(int value)
+UserInfo *UserManagerImpl::FUN_00442890(int value)
 {
-    FeslUnknown_0041E270 *result = 0;
-    FeslUnknown_00422490 *node = entries.head;
+    UserInfo *result = 0;
+    PoolNode *node = entries.head;
     if (node)
     {
-        FeslUnknown_00422490 *current = node;
+        PoolNode *current = node;
         while (current && !result)
         {
-            FeslUnknown_0041E270 *entry = 0;
+            UserInfo *entry = 0;
             if (current)
             {
-                entry = static_cast<FeslUnknown_0041E270 *>(current->GetValue());
+                entry = static_cast<UserInfo *>(current->GetValue());
                 current = current->next;
             }
             if (entry->GetUnkAC() == value)

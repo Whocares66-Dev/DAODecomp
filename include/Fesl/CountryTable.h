@@ -18,11 +18,11 @@ class CountryStore
     }
     __forceinline ~CountryStore()
     {
-        FUN_00433800();
+        Clear();
     }
-    void FUN_00433800(); // 0x00433800: frees every entry and the vector
+    void Clear(); // 0x00433800: frees every entry and the vector
     // 0x00435990: frees the entries, creates the vector when missing and reserves count.
-    void FUN_00435990(int count);
+    void Reserve(int count);
 
     Entries *entries;
 };

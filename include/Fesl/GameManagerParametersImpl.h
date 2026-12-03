@@ -97,8 +97,8 @@ class GameManagerParametersImpl : public GameManagerParameters
     }
     virtual int GetDemanglerType() const; // 0x00424040
 
-    void FUN_0041F070(); // 0x0041F070
-    void Dump();         // 0x0041F250
+    void Reset(); // 0x0041F070
+    void Dump();  // 0x0041F250
 
     unsigned flags;
     int gameNetworkTimeoutMs;

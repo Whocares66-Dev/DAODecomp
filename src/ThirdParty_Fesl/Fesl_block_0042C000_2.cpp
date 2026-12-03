@@ -53,7 +53,7 @@ struct FeslData
         unk3C = 0;
     }
 };
-void __fastcall FUN_0041F960(FeslData *);
+void __fastcall Reset(FeslData *);
 
 struct TagFieldOwner;
 // The callback's owner and signature come from the matched 0x004236F0.
@@ -150,7 +150,7 @@ typedef struct
 
   public:
     void FUN_00429F00(Transaction *, int);
-    void FUN_0042E390(int);
+    void CancelByOwner(int);
 } FeslContext;
 // Cancels transactions associated with the deleted object.
 
@@ -197,8 +197,8 @@ class FeslNodePool
 
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
 // FUNCTION: 0x0042E400
-void __fastcall FUN_0042E400(float *self, void *, FeslGrowResult *__restrict result, unsigned int count, float a,
-                             float b)
+void __fastcall CalculateBucketCount(float *self, void *, FeslGrowResult *__restrict result, unsigned int count,
+                                     float a, float b)
 {
     unsigned int total = (unsigned int &)b + (unsigned int &)a;
     if (total > *(unsigned int *)(self + 2))

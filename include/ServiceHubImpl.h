@@ -10,7 +10,7 @@
 #include "Fesl/FeslUnknown_0041CD10.h"
 #include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
-#include <Fesl/TitleParametersImpl.h>
+#include "Fesl/TitleParametersImpl.h"
 
 class TransactorImpl;
 namespace Fesl
@@ -25,8 +25,8 @@ class ServiceHubImpl : public Fesl::ServiceHub
   public:
     ServiceHubImpl(); // 0x0042FE80
 
-    void RemoveListener(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E300
-    void FUN_0041E330();                                       // 0x0041E330
+    void RemoveListener(Fesl::IdleListener *listener); // 0x0041E300
+    void ShutdownTransport();                          // 0x0041E330
     static __forceinline void operator delete(void *p)
     {
         if (!DAT_00C1D9E0)
@@ -37,21 +37,21 @@ class ServiceHubImpl : public Fesl::ServiceHub
             free(p);
     }
 
-    void FUN_00428900(); // 0x00428900, runs and clears the deferred calls at +0x104
-    void FUN_0041E430(); // 0x0041E430: tells the FESL connection's listeners it closed (-205) and closes it
-    void FUN_00428940(); // 0x00428940: reads the MAC address and looks up the FESL server (or the given host)
-    void Idle();         // 0x0042D310
-    void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E2D0, out-of-line AddListener
-    void FUN_00430000(); // 0x00430000: creates the lookup manager, the FESL connection and its transactor
-    void FUN_00430100(); // 0x00430100: creates the theater connection, its transactor and services[18]
-    void FUN_00430210(); // 0x00430210: starts the theater lookup
+    void FUN_00428900();   // 0x00428900, runs and clears the deferred calls at +0x104
+    void DisconnectFesl(); // 0x0041E430: tells the FESL connection's listeners it closed (-205) and closes it
+    void ConnectFesl();    // 0x00428940: reads the MAC address and looks up the FESL server (or the given host)
+    void Idle();           // 0x0042D310
+    void AddIdleListener(Fesl::IdleListener *listener); // 0x0041E2D0, out-of-line AddListener
+    void InitializeTransport(); // 0x00430000: creates the lookup manager, the FESL connection and its transactor
+    void FUN_00430100();        // 0x00430100: creates the theater connection, its transactor and services[18]
+    void StartTheaterLookup();  // 0x00430210: starts the theater lookup
     void FUN_0041E3B0(int status, void *context); // 0x0041E3B0: the lookup completion callback
 
     // Registers listener in the first free slot (inlined by its callers, e.g. 0x004281D0).
-    __forceinline void AddListener(Fesl::FeslUnknown_0041D440 *listener)
+    __forceinline void AddListener(Fesl::IdleListener *listener)
     {
         int i = 0;
-        Fesl::FeslUnknown_0041D440 **slot = listeners;
+        Fesl::IdleListener **slot = listeners;
         for (; i < 16; ++i, ++slot)
         {
             if (!*slot)
@@ -95,14 +95,14 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual void *GetService14();                            // slot 30, 0x0042F9A0
     virtual void *GetService15();                            // slot 31 (folded getter of +0xA8)
 
-    Fesl::HostResolverImpl *hostResolver;      // +0x004
-    Fesl::FeslUnknown_0041D440 *listeners[16]; // +0x008, idled by Idle; cleared by RemoveListener
-    char macAddress[0x20];                     // +0x048
-    unsigned lastIdleTick;                     // +0x068, GetTickCount() of the last Idle
-    void *services[19];                        // +0x06C..+0x0B7
-    void *managers[9];                         // +0x0B8..+0x0DB
-    Fesl::AriesConnection *feslConnection;     // +0x0DC
-    TransactorImpl *feslTransactor;            // +0x0E0
+    Fesl::HostResolverImpl *hostResolver;  // +0x004
+    Fesl::IdleListener *listeners[16];     // +0x008, idled by Idle; cleared by RemoveListener
+    char macAddress[0x20];                 // +0x048
+    unsigned lastIdleTick;                 // +0x068, GetTickCount() of the last Idle
+    void *services[19];                    // +0x06C..+0x0B7
+    void *managers[9];                     // +0x0B8..+0x0DB
+    Fesl::AriesConnection *feslConnection; // +0x0DC
+    TransactorImpl *feslTransactor;        // +0x0E0
     struct RegistrationTarget
     {
         int header;
@@ -117,10 +117,10 @@ class ServiceHubImpl : public Fesl::ServiceHub
 
     // The constructor (0x0042FE80) installs vftable 0x00AE19D0 at +0xE4 and +0xF8; the destructor (0x0042F830)
     // frees the vector's overflow storage and resets both to 0x00AE5558.
-    Fesl::FeslUnknown_0041CD10 feslFields;    // +0x0E4
+    Fesl::EndpointAddress feslFields;         // +0x0E4
     Fesl::AriesConnection *theaterConnection; // +0x0F0, the theater connection (0x00430100)
     TransactorImpl *theaterTransactor;        // +0x0F4 (its +0x33C0 member is used by 0x00431E50 and 0x00434AF0)
-    Fesl::FeslUnknown_0041CD10 theaterFields; // +0x0F8
+    Fesl::EndpointAddress theaterFields;      // +0x0F8
     // 0x50-byte deferred call record: 0x00428900 points data at payload and calls callback with the record.
     struct DeferredCall
     {

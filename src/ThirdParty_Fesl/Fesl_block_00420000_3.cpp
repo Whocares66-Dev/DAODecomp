@@ -62,7 +62,7 @@ struct FeslObject
     char pad14[0x28];
     int unk3C[4];
     int unk4C;
-    void FUN_00422670(int value);
+    void InvokeStatusCallback(int value);
 };
 __forceinline void dispatch(FeslDataCallback *cb, int value, void *data, int extra)
 {
@@ -75,7 +75,7 @@ __forceinline void dispatch(FeslDataCallback *cb, int value, void *data, int ext
 // From src/ThirdParty_Fesl/0x004222B0_FUN_004222B0.cpp
 // Reads the next change's name, type and date from tag fields.
 // FUNCTION: 0x004222B0
-bool __fastcall FUN_004222B0(FeslTagCursor *self, void *, Change *out)
+bool __fastcall ReadNextChange(FeslTagCursor *self, void *, Change *out)
 {
     Buffer32 d;
     Buffer64 k;
@@ -97,7 +97,7 @@ bool __fastcall FUN_004222B0(FeslTagCursor *self, void *, Change *out)
 // From src/ThirdParty_Fesl/0x00422670_FUN_00422670.cpp
 // Invokes the registered callback, or its fallback, with the object's data.
 // FUNCTION: 0x00422670
-void FeslObject::FUN_00422670(int value)
+void FeslObject::InvokeStatusCallback(int value)
 {
     dispatch(&callback, value, unk3C, unk4C);
 }

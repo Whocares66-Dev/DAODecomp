@@ -3,7 +3,11 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnService.h"
 
-Fesl::TxnService *FUN_00427DB0(ServiceHubImpl *hub);
+namespace Fesl
+{
+class GameSummaryService;
+}
+Fesl::GameSummaryService *FUN_00427DB0(ServiceHubImpl *hub);
 
 namespace Fesl
 {
@@ -25,7 +29,7 @@ const char *GameSummaryServiceRegistration::Name()
 void GameSummaryServiceRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    TxnService *service = FUN_00427DB0(DAT_00C1D9E4);
+    GameSummaryService *service = FUN_00427DB0(DAT_00C1D9E4);
     hub->services[10] = service;
 }
 } // namespace Fesl

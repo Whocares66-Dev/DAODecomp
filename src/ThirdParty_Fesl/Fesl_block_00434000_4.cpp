@@ -23,11 +23,11 @@
 
 using namespace Fesl;
 
-extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
+extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::Notify1<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 
 int FUN_0041E7E0(int, int, int);
-void __fastcall FUN_00434ED0(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
+void __fastcall Insert(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
 void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
 
 struct FeslBuffer
@@ -44,7 +44,7 @@ struct FeslReader
 {
     char pad0[4];
     FeslBuffer *buffer;
-    void FUN_00436C50(int *out);
+    void ReadTaggedInt32(int *out);
 };
 
 struct AwardOwnerFields
@@ -86,7 +86,7 @@ struct FeslData
     int numericValue;
     char pad68[0xc];
     bool hasValue;
-    void FUN_00437580(int, char *);
+    void SetField(int, char *);
 };
 
 // From src/ThirdParty_Fesl/0x00434880_FUN_00434880.cpp
@@ -111,7 +111,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    owner->GetListeners()->FUN_00438090(&ConnectionListener::OnPersonaListFailed, code);
+    owner->GetListeners()->Notify1(&ConnectionListener::OnPersonaListFailed, code);
 }
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
@@ -128,7 +128,7 @@ void Fesl::ConnectionState12::FUN_00434A70(Fesl::TxnPacket *s, int)
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    owner->GetListeners()->FUN_00438090(&ConnectionListener::vf34, code);
+    owner->GetListeners()->Notify1(&ConnectionListener::vf34, code);
 }
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
@@ -173,7 +173,7 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
             int **v = reinterpret_cast<int **>(entries); // HACK(0x00435C60)
             int *pos = v[0] + destination;               // HACK(0x00435C60)
             if (v[1] == v[2] || pos != v[1])             // HACK(0x00435C60)
-                FUN_00434ED0(v, pos, pos, &value);       // HACK(0x00435C60)
+                Insert(v, pos, pos, &value);             // HACK(0x00435C60)
             else
             {
                 int *last = v[1]++; // HACK(0x00435C60)
@@ -189,13 +189,13 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
 void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
 {
     PersonaListReader tags;
-    tags.FUN_00421AE0(input);
+    tags.Init(input);
     TextList *list = static_cast<ConnectionStateMachine *>(dispatcher)->session->list08;
     unsigned error = input->GetStatus();
     if (error)
     {
         Fesl::Debug::GetInstance()->Printf(0x80, "ConnMgr: Error enumerating Personas (%d)\n", error);
-        reinterpret_cast<TextStore *>(&list->strings)->FUN_00433890();
+        reinterpret_cast<TextStore *>(&list->strings)->Clear();
     }
     else
     {
@@ -204,7 +204,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
         char *buffer = (char *)bufferWords;
         while (tags.ReadNext(buffer, 256))
             ++count;
-        reinterpret_cast<TextStore *>(&list->strings)->FUN_00436160(count);
+        reinterpret_cast<TextStore *>(&list->strings)->Reserve(count);
         reinterpret_cast<int *>(&tags)[1] = 0;
         while (tags.ReadNext(buffer, 256))
         {
@@ -215,12 +215,12 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
     }
     static_cast<ConnectionStateMachine *>(dispatcher)
         ->GetListeners()
-        ->FUN_00438090(&ConnectionListener::OnPersonaListReceived, static_cast<void *>(list));
+        ->Notify1(&ConnectionListener::OnPersonaListReceived, static_cast<void *>(list));
 }
 
 // From src/ThirdParty_Fesl/0x00436C50_FUN_00436C50.cpp
 // FUNCTION: 0x00436C50
-void FeslReader::FUN_00436C50(int *out)
+void FeslReader::ReadTaggedInt32(int *out)
 {
     __int64 value = 0;
     FeslBuffer *b = buffer;
@@ -265,7 +265,7 @@ void Fesl::AchievementDefinition::FUN_00437560(const char *s)
 
 // From src/ThirdParty_Fesl/0x00437580_FUN_00437580.cpp
 // FUNCTION: 0x00437580
-void FeslData::FUN_00437580(int type, char *value)
+void FeslData::SetField(int type, char *value)
 {
     if (type == 2 || type == 3)
     {

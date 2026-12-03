@@ -23,11 +23,11 @@ namespace Fesl
 {
 // The definition record's destructors are inline here (the record units expand them; vf30 also calls the
 // out-of-line copy 0x00439BC0 this unit emits).
-inline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+inline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }
 
-inline FeslUnknown_00439950::~FeslUnknown_00439950()
+inline AttributedRecord::~AttributedRecord()
 {
 }
 
@@ -57,12 +57,12 @@ static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
 // FUNCTION: 0x0043A050
 bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
     if (group)
     {
-        FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
+        AchievementDefinitionEntry *definition = group->FindEntry(name);
         if (definition)
-            return definition->FUN_00439950(attribute, out, size);
+            return definition->GetAttribute(attribute, out, size);
     }
     return false;
 }
@@ -70,10 +70,10 @@ bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
 // FUNCTION: 0x0043A090
 bool FeslUnknown_00436F30::vf14()
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
     if (group)
     {
-        FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
+        AchievementDefinitionEntry *definition = group->FindEntry(name);
         if (definition)
             return definition->binary;
     }
@@ -86,12 +86,12 @@ const FeslDateTime *FeslUnknown_00436F30::GetDate()
 {
     if (!IsOnline())
         return 0;
-    if (FUN_00436F30())
+    if (IsOffline())
     {
-        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
+        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
         if (!group)
             return 0;
-        FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
+        AchievementDefinitionEntry *definition = group->FindEntry(name);
         if (!definition)
             return 0;
         return &definition->date;
@@ -100,14 +100,14 @@ const FeslDateTime *FeslUnknown_00436F30::GetDate()
 }
 
 // FUNCTION: 0x0043E0C0
-int FeslUnknown_00436F30::FUN_0043E0C0(FeslUnknown_0043C3A0 *definition)
+int FeslUnknown_00436F30::FUN_0043E0C0(AchievementDefinitionEntry *definition)
 {
     if (definition->binary)
     {
         if (!definition->count)
         {
             definition->count = 1;
-            GetAchievementManager()->FUN_0043D000(*definition);
+            GetAchievementManager()->UpsertEntry(*definition);
             return 0;
         }
         return -712;
@@ -131,16 +131,16 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
     if (!status)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
-        FeslUnknown_0043C330 *group = manager->FindGroup(key);
-        const FeslUnknown_00439950 *entry = group;
+        AchievementGroupEntry *group = manager->FindGroup(key);
+        const AttributedRecord *entry = group;
         if (group)
-            entry = group->FUN_00439AD0(name);
+            entry = group->FindEntry(name);
 
-        FeslUnknown_0043C3A0 record(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
-        if (!record.binary && FUN_00436F30())
+        AchievementDefinitionEntry record(static_cast<const AchievementDefinitionEntry &>(*entry));
+        if (!record.binary && IsOffline())
         {
             ++record.count;
-            GetAchievementManager()->FUN_0043D000(record);
+            GetAchievementManager()->UpsertEntry(record);
         }
         AchievementRecordReader iterator(input);
         AchievementRecord achievement;
@@ -149,33 +149,33 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
             record.date = achievement.date;
             date = achievement.date;
             ServiceHubImpl *service = DAT_00C1D9E4;
-            static_cast<AchievementManagerImpl *>(service->GetManager0())->FUN_0043D000(record);
+            static_cast<AchievementManagerImpl *>(service->GetManager0())->UpsertEntry(record);
         }
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         AchievementManagerImpl *object = GetAchievementManager();
-        result = object->FUN_00437650(0);
+        result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                       reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
+                                  reinterpret_cast<int>(this), result);
     }
     else
     {
         if (input->GetStatus() == 0x4a4c)
         {
             AchievementManagerImpl *object = GetAchievementManager();
-            result = object->FUN_00437650(-710);
+            result = object->TranslateError(-710);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                           reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
+                                      reinterpret_cast<int>(this), result);
         }
         else
         {
             int error = status;
             AchievementManagerImpl *object = GetAchievementManager();
-            result = object->FUN_00437650(error);
+            result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                           reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
+                                      reinterpret_cast<int>(this), result);
         }
     }
 }
@@ -196,43 +196,43 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
     if (!status)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
-        FeslUnknown_0043C330 *group = manager->FindGroup(key);
-        const FeslUnknown_00439950 *entry = group;
+        AchievementGroupEntry *group = manager->FindGroup(key);
+        const AttributedRecord *entry = group;
         if (group)
-            entry = group->FUN_00439AD0(name);
+            entry = group->FindEntry(name);
 
-        FeslUnknown_0043C3A0 record(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
-        if (FUN_00436F30())
+        AchievementDefinitionEntry record(static_cast<const AchievementDefinitionEntry &>(*entry));
+        if (IsOffline())
         {
             if (record.count > 0)
                 --record.count;
-            GetAchievementManager()->FUN_0043D000(record);
+            GetAchievementManager()->UpsertEntry(record);
         }
         FUN_0041E7B0('ACHI', 'EVNR', 0);
         AchievementManagerImpl *object = GetAchievementManager();
-        result = object->FUN_00437650(0);
+        result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                       reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
+                                  reinterpret_cast<int>(this), result);
     }
     else
     {
         if (input->GetStatus() == 0x4a4d)
         {
             AchievementManagerImpl *object = GetAchievementManager();
-            result = object->FUN_00437650(-711);
+            result = object->TranslateError(-711);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                           reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
+                                      reinterpret_cast<int>(this), result);
         }
         else
         {
             int error = status;
             AchievementManagerImpl *object = GetAchievementManager();
-            result = object->FUN_00437650(error);
+            result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                           reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
+                                      reinterpret_cast<int>(this), result);
         }
     }
 }
@@ -242,22 +242,22 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
 // FUNCTION: 0x0043F2E0
 void FeslUnknown_00436F30::vf30()
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
-    const FeslUnknown_00439950 *entry = group;
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
+    const AttributedRecord *entry = group;
     if (group)
-        entry = group->FUN_00439AD0(name);
-    FeslUnknown_0043C3A0 definition(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
+        entry = group->FindEntry(name);
+    AchievementDefinitionEntry definition(static_cast<const AchievementDefinitionEntry &>(*entry));
     if (IsOnline())
     {
-        if (FUN_00436F30() && definition.binary)
+        if (IsOffline() && definition.binary)
         {
             int error = FUN_0043E0C0(&definition);
             if (error)
             {
                 TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
                     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-                transactor->FUN_00438420(GetAchievementManager()->FUN_00437650(error), this,
-                                         &FeslUnknown_00436F30::FUN_0043E110, 0);
+                transactor->QueueMemberError(GetAchievementManager()->TranslateError(error), this,
+                                             &FeslUnknown_00436F30::FUN_0043E110, 0);
                 return;
             }
         }
@@ -266,28 +266,28 @@ void FeslUnknown_00436F30::vf30()
         const char *names = name;
         AchievementManagerImpl *manager = GetAchievementManager();
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-            ->FUN_0042BDF0(&request, &owner, &names, 1, manager->GetClient());
+            ->SetAchievements(&request, &owner, &names, 1, manager->GetClient());
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-            ->FUN_00438470(&request, this, &FeslUnknown_00436F30::FUN_0043E110, 0, 10000);
+            ->SendToMember(&request, this, &FeslUnknown_00436F30::FUN_0043E110, 0, 10000);
     }
     else if (definition.binary)
     {
         int error = FUN_0043E0C0(&definition);
         if (error || definition.points == -1)
         {
-            int result = GetAchievementManager()->FUN_00437650(error);
+            int result = GetAchievementManager()->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                           reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
+                                      reinterpret_cast<int>(this), result);
             return;
         }
     }
     else
     {
-        int result = GetAchievementManager()->FUN_00437650(-707);
+        int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                       reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
+                                  reinterpret_cast<int>(this), result);
     }
 }
 
@@ -297,18 +297,18 @@ void FeslUnknown_00436F30::vf34()
 {
     if (!IsOnline())
     {
-        int result = GetAchievementManager()->FUN_00437650(-707);
+        int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                       reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
+                                  reinterpret_cast<int>(this), result);
         return;
     }
     if (!HasDate())
     {
         TransactorImpl *transactor =
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-        transactor->FUN_00438420(GetAchievementManager()->FUN_00437650(-717), this, &FeslUnknown_00436F30::FUN_0043E340,
-                                 0);
+        transactor->QueueMemberError(GetAchievementManager()->TranslateError(-717), this,
+                                     &FeslUnknown_00436F30::FUN_0043E340, 0);
         return;
     }
     unsigned char buffer[0x100];
@@ -316,19 +316,19 @@ void FeslUnknown_00436F30::vf34()
     const char *names = name;
     AchievementManagerImpl *manager = GetAchievementManager();
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->FUN_0042BE40(&request, &owner, &names, 1, manager->GetClient());
+        ->UnsetAchievements(&request, &owner, &names, 1, manager->GetClient());
     reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-        ->FUN_00438470(&request, this, &FeslUnknown_00436F30::FUN_0043E340, 0, 10000);
+        ->SendToMember(&request, this, &FeslUnknown_00436F30::FUN_0043E340, 0, 10000);
 }
 // The definition record's implicit destructor: vf30 calls its out-of-line copy on its early returns.
-// FUNCTION: 0x00439BC0 Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0
+// FUNCTION: 0x00439BC0 Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry
 } // namespace Fesl
 
-// FUNCTION: 0x00438420 FUN_00438420
-template void TransactorImpl::FUN_00438420<Fesl::FeslUnknown_00436F30>(
+// FUNCTION: 0x00438420 QueueMemberError
+template void TransactorImpl::QueueMemberError<Fesl::FeslUnknown_00436F30>(
     int, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
 
-// FUNCTION: 0x00438470 FUN_00438470
-template void TransactorImpl::FUN_00438470<Fesl::FeslUnknown_00436F30>(
+// FUNCTION: 0x00438470 SendToMember
+template void TransactorImpl::SendToMember<Fesl::FeslUnknown_00436F30>(
     Fesl::TxnPacket *, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int),
     void *, unsigned);

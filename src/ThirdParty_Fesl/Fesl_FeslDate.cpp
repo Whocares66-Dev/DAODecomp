@@ -15,7 +15,7 @@ extern const char *DAT_00BF1084;
 // FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
 
 // FUNCTION: 0x0041CCB0
-Fesl::FeslUnknown_0041CCB0::FeslUnknown_0041CCB0()
+Fesl::AchievementSource::AchievementSource()
 {
     if (!DAT_00BF1084)
         type[0] = 0;
@@ -240,8 +240,8 @@ Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 }
 
 // FUNCTION: 0x0041D9F0
-int Fesl::FeslDateTime::FUN_0041D9F0(int newMonth, signed char newDay, short newYear, unsigned char newHour,
-                                     unsigned char newMinute, unsigned char newSecond)
+int Fesl::FeslDateTime::SetDateTime(int newMonth, signed char newDay, short newYear, unsigned char newHour,
+                                    unsigned char newMinute, unsigned char newSecond)
 {
     int result = SetMonth(newMonth);
     if (!result)
@@ -271,9 +271,9 @@ int Fesl::FeslDateTime::Parse(const char *text)
            &parsedSecond);
     int result = FUN_0041D590(abbreviation, &parsedMonth);
     if (result == 0)
-        result = FUN_0041D9F0(parsedMonth, static_cast<signed char>(parsedDay), static_cast<short>(parsedYear),
-                              static_cast<unsigned char>(parsedHour), static_cast<unsigned char>(parsedMinute),
-                              static_cast<unsigned char>(parsedSecond));
+        result = SetDateTime(parsedMonth, static_cast<signed char>(parsedDay), static_cast<short>(parsedYear),
+                             static_cast<unsigned char>(parsedHour), static_cast<unsigned char>(parsedMinute),
+                             static_cast<unsigned char>(parsedSecond));
     return result;
 }
 
@@ -284,9 +284,9 @@ int Fesl::FeslDateTime::SetFromTime64(__int64 time)
     tm *parts = _gmtime64(&value);
     if (parts == 0)
         return -1;
-    FUN_0041D9F0(parts->tm_mon + 1, static_cast<signed char>(parts->tm_mday), static_cast<short>(parts->tm_year + 1900),
-                 static_cast<unsigned char>(parts->tm_hour), static_cast<unsigned char>(parts->tm_min),
-                 static_cast<unsigned char>(parts->tm_sec));
+    SetDateTime(parts->tm_mon + 1, static_cast<signed char>(parts->tm_mday), static_cast<short>(parts->tm_year + 1900),
+                static_cast<unsigned char>(parts->tm_hour), static_cast<unsigned char>(parts->tm_min),
+                static_cast<unsigned char>(parts->tm_sec));
     return 0;
 }
 
@@ -379,13 +379,13 @@ Fesl::AchievementRecord::AchievementRecord()
 }
 
 // FUNCTION: 0x00421FB0
-Fesl::FeslUnknown_00421FB0::FeslUnknown_00421FB0()
+Fesl::AchievementDefinitionRecord::AchievementDefinitionRecord()
 {
     group[0] = 0;
 }
 
 // FUNCTION: 0x004221B0
-Fesl::FeslUnknown_004221B0::FeslUnknown_004221B0() : ownerIdLow(0), ownerIdHigh(0), ownerType(0)
+Fesl::AchievementHistoryPacket::AchievementHistoryPacket() : ownerIdLow(0), ownerIdHigh(0), ownerType(0)
 {
     text10[0] = 0;
     text30[0] = 0;
@@ -400,19 +400,19 @@ Fesl::ChangeRecord::ChangeRecord()
 }
 
 // FUNCTION: 0x00422B60
-bool Fesl::FeslDate::IsEqual(const FeslUnknown_0041DD20 *range)
+bool Fesl::FeslDate::IsEqual(const DateRangeFilter *range)
 {
     return range->CompareDate(this) == 0;
 }
 
 // FUNCTION: 0x00422B80
-bool Fesl::FeslDate::IsLess(const FeslUnknown_0041DD20 *range)
+bool Fesl::FeslDate::IsLess(const DateRangeFilter *range)
 {
     return range->CompareDate(this) < 0;
 }
 
 // FUNCTION: 0x00422BA0
-bool Fesl::FeslDate::IsGreater(const FeslUnknown_0041DD20 *range)
+bool Fesl::FeslDate::IsGreater(const DateRangeFilter *range)
 {
     return range->CompareDate(this) > 0;
 }

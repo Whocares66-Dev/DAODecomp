@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 // FUNCTION: 0x0041CDD0
 void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)
 {
@@ -36,7 +35,7 @@ void *FESL::Alloc(unsigned size, ...)
 }
 
 // FUNCTION: 0x0041CE30
-void FESL::Free(void *p, unsigned tag, unsigned value)
+void FESL::Free(void *p, unsigned int, ...)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

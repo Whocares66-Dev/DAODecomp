@@ -12,8 +12,7 @@
 int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 {
     unsigned length = strlen(other.GetData()) + 1;
-    Fesl::TxnPacket *copy =
-        static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
+    Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
     *copy = other;
     char *text = reinterpret_cast<char *>(copy + 1);
     copy->AttachBuffer(text);
@@ -24,6 +23,5 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 // FUNCTION: 0x00427480
 void __cdecl FUN_00427480(void *value, Fesl::SystemService *context)
 {
-    context->FUN_00427090(value);
+    context->HandlePing(value);
 }
-

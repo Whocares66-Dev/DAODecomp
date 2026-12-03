@@ -89,7 +89,7 @@ void Fesl::HandlerMap::FUN_0042A150()
 // Scalar deleting destructor emitted for the callback dispatcher.
 
 // FUNCTION: 0x0042A1B0
-Fesl::HandlerMap::Iterator Fesl::HandlerMap::FUN_0042A1B0(const unsigned &key)
+Fesl::HandlerMap::Iterator Fesl::HandlerMap::Find(const unsigned &key)
 {
     unsigned k = key;
     unsigned count = bucketCount;
@@ -127,8 +127,7 @@ unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsig
 }
 
 // FUNCTION: 0x0042E620
-Fesl::HandlerMap::InsertResult Fesl::HandlerMap::FUN_0042E620(const InsertValue &value,
-                                                                                  InsertHint insertHint)
+Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const InsertValue &value, InsertHint insertHint)
 {
     unsigned key = value.key;
     unsigned bucket = key % bucketCount;
@@ -141,7 +140,7 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::FUN_0042E620(const InsertValue 
         node = node->next;
     }
     GrowthPolicy::Result resize;
-    growth.FUN_0042E400(&resize, bucketCount, count, 1);
+    growth.CalculateBucketCount(&resize, bucketCount, count, 1);
     node = FUN_00425990(value);
     if (resize.changed)
     {

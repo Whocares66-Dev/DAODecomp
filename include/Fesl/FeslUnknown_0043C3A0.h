@@ -6,20 +6,20 @@
 namespace Fesl
 {
 // 0x0043C3A0 copies the 0x78-byte mapped value of the inner vector_map.
-class FeslUnknown_0043C3A0 : public FeslUnknown_00439950
+class AchievementDefinitionEntry : public AttributedRecord
 {
   public:
-    FeslUnknown_0043C3A0();
-    FeslUnknown_0043C3A0(const FeslUnknown_0043C3A0 &);            // 0x0043C3A0
-    FeslUnknown_0043C3A0 &operator=(const FeslUnknown_0043C3A0 &); // 0x0043C430
-    virtual ~FeslUnknown_0043C3A0();
+    AchievementDefinitionEntry();
+    AchievementDefinitionEntry(const AchievementDefinitionEntry &);            // 0x0043C3A0
+    AchievementDefinitionEntry &operator=(const AchievementDefinitionEntry &); // 0x0043C430
+    virtual ~AchievementDefinitionEntry();                                     // 0x00439BC0
     char key[32];
-    int unk5C;
-    int unk60;
-    int unk64;
+    int points;
+    int awardIndex;
+    int count;
     FeslDateTime date;
-    bool unk74;
+    bool binary;
 };
 
-typedef char InnerValueSize[sizeof(FeslUnknown_0043C3A0) == 0x78 ? 1 : -1];
+typedef char InnerValueSize[sizeof(AchievementDefinitionEntry) == 0x78 ? 1 : -1];
 } // namespace Fesl

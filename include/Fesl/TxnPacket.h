@@ -38,23 +38,23 @@ class TxnPacket
     TxnPacket &operator=(const TxnPacket &other);          // 0x0041F8D0
     bool HasError() const;                                 // 0x0041FCE0
     int GetStatus() const;                                 // 0x009601A0
-    void FUN_0041F960();                                   // 0x0041F960
+    void Reset();                                          // 0x0041F960
     unsigned FUN_0041F9C0(unsigned offset, unsigned size); // 0x0041F9C0
     void FUN_0041FA20(size_t size);                        // 0x0041FA20
     void FUN_0041FA90(unsigned size);                      // 0x0041FA90
     void FUN_0041FB30();                                   // 0x0041FB30
     char *FUN_0041FB90(char *destination, int unused);     // 0x0041FB90
-    char *FUN_0041FBE0(char *destination, unsigned size);  // 0x0041FBE0
+    char *GetTxnName(char *destination, unsigned size);    // 0x0041FBE0
     unsigned char *Find(const char *key);                  // 0x0041FC40
     unsigned char Delete(unsigned char *key);              // 0x0041FC90
     void AppendData(const void *source, unsigned size);    // 0x0041FCF0
     bool GetString(const char *key, unsigned char *out,
-                   int size);                                // 0x0041FDE0
-    void Clear();                                            // 0x0041FE20
-    bool FUN_004202F0(const char *key, void *out, int size); // 0x004202F0
+                   int size);                                  // 0x0041FDE0
+    void Clear();                                              // 0x0041FE20
+    bool GetBinaryField(const char *key, void *out, int size); // 0x004202F0
 
     int Reserve(unsigned size, const char *key);            // 0x004244D0
-    char *FUN_00424530(char *output, unsigned size);        // 0x00424530
+    char *FormatDebugString(char *output, unsigned size);   // 0x00424530
     void SetNumber(const char *key, int value);             // 0x00424580
     __int64 GetNumber64(const char *key, __int64 fallback); // 0x00424630
     void SetString(const char *key, const char *value);     // 0x00424690
@@ -62,8 +62,8 @@ class TxnPacket
                    int count); // 0x004247C0
 
     void FUN_004248C0(const char *key, const char *value, int size); // 0x004248C0
-    void FUN_004249C0(const char *key, const unsigned char *value,
-                      unsigned size); // 0x004249C0
+    void SetBinaryField(const char *key, const unsigned char *value,
+                        unsigned size); // 0x004249C0
 
     bool HasChunks() const;
 
@@ -117,20 +117,20 @@ class TxnPacket
     }
     __forceinline void AttachBuffer(char *buffer, unsigned size)
     {
-        FUN_0041F960();
+        Reset();
         data = buffer;
         capacity = size;
         chunkCount = 1;
     }
     __forceinline void AttachBuffer(char *buffer)
     {
-        FUN_0041F960();
+        Reset();
         data = buffer;
         chunkCount = 1;
     }
     __forceinline void AttachBufferCapFirst(char *buffer, unsigned size)
     {
-        FUN_0041F960();
+        Reset();
         capacity = size;
         data = buffer;
         chunkCount = 1;
@@ -152,7 +152,7 @@ class TxnPacket
 
     unsigned GetSize() const;
 
-    FeslUnknown_0041CD10 value;
+    EndpointAddress value;
     char *data;
     unsigned capacity;
     unsigned length;
