@@ -528,12 +528,6 @@ void UpdatePartitionCells(void *cell)
     }
 }
 
-static __forceinline Math::PointUA4f &Vector4One()
-{
-    static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
-    return s_vector;
-}
-
 static __forceinline void SetShadowWidth(FBRenderTargetResource *resource, int width)
 {
     resource->width = width;
@@ -577,7 +571,7 @@ void CreateTargets()
                 s_partitions[i].shadowTarget = resource;
                 FBIBindTarget *bind = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), 0, 0);
                 s_partitions[i].clearFilter->AddInstruction(bind);
-                resource->SetAutoClear(&Vector4One().x);
+                resource->SetAutoClear(&Math::PointUA4f::GetOne().x);
                 resource->clearFlags = 3;
                 stage->AddFilter(s_partitions[i].clearFilter);
             }

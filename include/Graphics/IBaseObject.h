@@ -47,7 +47,7 @@ class IRenderableNode;
 class IBaseObject : public IMemoryFootprint
 {
   public:
-    virtual void *slot02();                             // slot  2, 0x00403C70 (Stub::GetAddress_0xC: lea eax,[ecx+0xC])
+    virtual void *slot02();                             // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
     virtual const void *GetModelName();                 // slot  3, 0x00542FC0
     virtual void SetPlace(const Math::Vector4f *place); // slot  4, 0x00543470
     virtual void SetPlaceXYZ(const float *xyz);         // slot  5, 0x00543590
@@ -65,7 +65,7 @@ class IBaseObject : public IMemoryFootprint
                                          // 0x0054F6F0; by value)
     virtual Quaternion GetOrientation(); // slot 14, 0x0054F8D0 (adjustor{4} to IRenderable slot 4,
                                          // Object 0x0054F720; by value)
-    virtual int slot15();                // slot 15, 0x0055CBD0 (Stub::GetDword_0x28: mov eax,[ecx+0x28])
+    virtual int slot15();                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
     virtual void slot16();               // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void *scene); // slot 17, 0x0054F630
     // Slots 18-23: three const/non-const overload pairs, one folded body a pair

@@ -36,11 +36,11 @@ typedef char ObjectNodeLightProbe_size_check[sizeof(ObjectNodeLightProbe) == 0x1
 class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsLightProbe() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsLightProbe() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetLightProbeBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetLightProbeBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

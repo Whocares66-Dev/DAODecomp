@@ -19,22 +19,22 @@
 //
 // Virtual slots, from the vftable (31 slots):
 //   0 0x00A29290 `scalar deleting destructor'        16 0x005CE3A0
-//   Stub::SetVector4_0x50 1 purecall                                       17
+//   folded set vector4 0x50 1 purecall                                       17
 //   0x005CE320 SetFogMaxDistance 2 0x00A28550 EnsureFrameBufferEffects 18
 //   0x005CE330 SetFogMinDistance 3 purecall 19 0x005CE340 SetFogMaxIntensity 4
 //   0x00A28880 GetSceneObject                      20 0x005D33B0 GetState 5
 //   0x00A28B30 GetSceneObjectCount                 21 purecall 6..11 purecall
 //   22 0x00A29220 SetSeen
-//  12 0x00423E70 GetName                             23 0x00455850 Stub::NoOp_4
-//  13 0x005CE2F0 GetFogMaxDistance                   24 0x00738C90 Stub::NoOp_8
+//  12 0x00423E70 GetName                             23 0x00455850 folded no-op (ret 4)
+//  13 0x005CE2F0 GetFogMaxDistance                   24 0x00738C90 folded no op 8
 //  14 0x005CE300 GetFogMinDistance                   25 0x005CE350
 //  GetCollisionTreeForest 15 0x005CE310 GetFogMaxIntensity                  26
 //  0x005CE360 GetPlainTreeForest
 //                                                    27 0x0083A430
-//                                                    Stub::ReturnZeroFloat 28
-//                                                    0x00455850 Stub::NoOp_4 29
+//                                                    folded return zero float 28
+//                                                    0x00455850 folded no-op (ret 4) 29
 //                                                    0x005D33C0 IsLoadPending
-//                                                    30 0x00455850 Stub::NoOp_4
+//                                                    30 0x00455850 folded no-op (ret 4)
 // Slots whose target is a shared stub or a purecall keep their slot name
 // (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
@@ -78,7 +78,7 @@ class IRoomLayout
         name.CopyLowered(value);
     }
     virtual ~IRoomLayout();                           // slot 0, 0x00A29290 (body 0x00A290xx)
-    virtual bool IsLoaded() = 0;                      // slot 1 (CRoom: Stub::ReturnTrue 0x004137C0)
+    virtual bool IsLoaded() = 0;                      // slot 1 (CRoom: folded return true 0x004137C0)
     virtual void EnsureFrameBufferEffects();          // slot 2, 0x00A28550
     virtual bool LoadRml(const CResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
     virtual void *GetSceneObject(unsigned int index); // slot 4, 0x00A28880
@@ -96,7 +96,7 @@ class IRoomLayout
     virtual float GetFogMaxDistance();                     // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();                     // slot 14, 0x005CE300
     virtual float GetFogMaxIntensity();                    // slot 15, 0x005CE310
-    virtual void SetFogColor(const Math::Vector4f &value); // slot 16, Stub::SetVector4_0x50 0x005CE3A0
+    virtual void SetFogColor(const Math::Vector4f &value); // slot 16, folded set vector4 0x50 0x005CE3A0
     virtual void SetFogMaxDistance(float);                 // slot 17, 0x005CE320
     virtual void SetFogMinDistance(float);                 // slot 18, 0x005CE330
     virtual void SetFogMaxIntensity(float);                // slot 19, 0x005CE340
@@ -104,17 +104,17 @@ class IRoomLayout
     virtual bool CanSeeRoom(int roomNumber) = 0;           // slot 21 (CRoom 0x005D22E0)
     virtual void SetSeen(int state, int immediate);        // slot 22, 0x00A29220 (two arguments:
                                                            // CRoom::SetSeen 0x005D2210 overrides it)
-    virtual void UpdateDarkness(float seconds);            // slot 23, Stub::NoOp_4 0x00455850 (CRoom 0x005D2DF0)
+    virtual void UpdateDarkness(float seconds);            // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
-                        void *layout); // slot 24, Stub::NoOp_8 0x00738C90 (CRoom 0x005D2E60)
+                        void *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // slot 25, 0x005CE350
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // slot 26, 0x005CE360
-    virtual float GetDarknessLevel();                                      // slot 27, Stub::ReturnZeroFloat 0x0083A430
+    virtual float GetDarknessLevel();                                      // slot 27, folded return zero float 0x0083A430
                                                                            // (CRoom 0x005D33E0)
-    virtual void SetFadeEnabled(bool lit);                                 // slot 28, Stub::NoOp_4 (CRoom 0x005D2100)
+    virtual void SetFadeEnabled(bool lit);                                 // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
     virtual bool IsLoadPending();                                          // slot 29, 0x005D33C0
-    virtual void CountModelUses(void *counts);                             // slot 30, Stub::NoOp_4 (CRoom 0x005D3430)
-    virtual void Show(bool shown);                                         // slot 31, Stub::NoOp_4 0x00455850 (CRoom
+    virtual void CountModelUses(void *counts);                             // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
+    virtual void Show(bool shown);                                         // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
                                    // 0x005D2360); vftable 0x00B5875C has 32 slots
 
     void QueueFreeLevelMemory(int level);                                     // 0x005D2230
@@ -129,7 +129,7 @@ class IRoomLayout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0
     void *GetSceneObjectsBegin();                   // 0x00A29230: the scene objects' first element
-    // 0x005BDCF0, a folded empty member (Stub::NoOp) called on the room after its
+    // 0x005BDCF0, a folded empty member (folded no op) called on the room after its
     // objects are removed (RemoveLayoutObjects 0x0053A491); its own name is not
     // in the address library
     void NoOp();

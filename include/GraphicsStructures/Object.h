@@ -152,7 +152,7 @@ class Object : public Graphics::IAnimatable,
     virtual int CountPlayingAnimationEntries();             // slot 40, 0x00546A70
     virtual Graphics::ISceneInstance *GetScene();           // slot 41, 0x0054F610
     virtual void SetScene(Graphics::ISceneInstance *scene); // slot 42, 0x0054F620
-    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (Stub::GetAddress_0x40,
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (folded get address 0x40,
                                                                          // folded: lea eax,[ecx+0x40], &blueprint)
     virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
@@ -170,7 +170,7 @@ class Object : public Graphics::IAnimatable,
     virtual void *GetModelNameCopy(void *outName);         // slot 54, 0x00543440
     virtual unsigned char GetByte_0xEF(); // slot 55, 0x0054F760 (mov al,[ecx+0xEF]: flagEF; the library
                                           // reads unsigned char)
-    virtual float GetScale();             // slot 56, 0x0054F7B0 (Stub::GetFloat_0x5C, folded)
+    virtual float GetScale();             // slot 56, 0x0054F7B0 (folded get float 0x5C, folded)
     virtual Multithreading::SynchSafePointer<Morph> *GetMorphSafePointer(); // slot 57, 0x0054F7F0 (&morphRef)
     virtual void CacheSoundMaterial();                                      // slot 58, 0x00543E70
     virtual const void *GetHeadBaseNodeName();                              // slot 59, 0x00543DE0
@@ -183,7 +183,7 @@ class Object : public Graphics::IAnimatable,
         const ECBase::ECString &nodeName); // slot 63, 0x005469C0
 
     // IBaseObject (this at +8): the slots not declared above
-    virtual void *slot02();                     // slot  2, 0x00403C70 (Stub::GetAddress_0xC: lea eax,[ecx+0xC])
+    virtual void *slot02();                     // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
     virtual const void *GetModelName();         // slot  3, 0x00542FC0
     virtual void SetPlaceXYZ(const float *xyz); // slot  5, 0x00543590
     virtual void SetPlaceTeleport(const Math::Vector4f *place);    // slot  6, 0x00547940
@@ -198,7 +198,7 @@ class Object : public Graphics::IAnimatable,
                                        // IRenderable slot 3 0x0054F6F0, by value)
     virtual Quaternion GetOrientation();           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
                                                    // 0x0054F720, by value)
-    virtual int slot15();                          // slot 15, 0x0055CBD0 (Stub::GetDword_0x28: mov eax,[ecx+0x28])
+    virtual int slot15();                          // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
     virtual void slot16();                         // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void *scene);           // slot 17, 0x0054F630
     virtual Graphics::IAnimatable *AsAnimatable(); // slot 19, 0x0054F790 (const/non-const pair: see
@@ -328,8 +328,8 @@ class Object : public Graphics::IAnimatable,
     virtual bool AttachToPhysicsScene(void *scene);   // slot 4, 0x0054E880
     virtual bool DetachFromPhysicsScene(void *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
-    virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (Stub::SetDword_0x28, folded)
-    virtual unsigned int vf20();                       // slot 8, 0x0055CBD0 (Stub::GetDword_0x28, folded)
+    virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
+    virtual unsigned int vf20();                       // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
     virtual void AddGroupsMaskBits(unsigned int bits); // slot 9, 0x005428F0
     virtual unsigned int GetColumnCount();             // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
     virtual void SetGroupsMask(unsigned int mask);     // slot 11, 0x00542920

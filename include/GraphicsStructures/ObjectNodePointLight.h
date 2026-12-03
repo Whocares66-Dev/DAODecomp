@@ -18,11 +18,11 @@ namespace GraphicsStructures
 class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsPointLight() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsPointLight() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetPointLightBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetPointLightBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

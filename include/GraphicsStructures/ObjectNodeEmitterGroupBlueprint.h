@@ -13,15 +13,15 @@ namespace GraphicsStructures
 class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsEmitterGroup() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsEmitterGroup() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetEmitterGroupBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetEmitterGroupBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }
-    virtual void CollectResourceFootprint(void *collector) // Stub::NoOp_4 0x00455850
+    virtual void CollectResourceFootprint(void *collector) // folded no-op (ret 4) 0x00455850
     {
     }
     ObjectNodeEmitterGroupBlueprint();                      // 0x005B3260

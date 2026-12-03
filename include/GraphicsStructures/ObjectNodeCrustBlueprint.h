@@ -12,11 +12,11 @@ class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
     virtual bool IsCrust()
     {
         return true;
-    } // slot 20: the class test (Stub::ReturnTrue 0x004137C0)
+    } // slot 20: the class test (folded return true 0x004137C0)
     virtual ObjectNodeBlueprint *GetCrustBlueprint()
     {
         return this;
-    } // slot 35: the class cast (Stub::ReturnThis 0x0079AF30)
+    } // slot 35: the class cast (folded return this 0x0079AF30)
     virtual ~ObjectNodeCrustBlueprint()
     {
     } // 0x0058C5D0

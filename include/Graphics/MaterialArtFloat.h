@@ -3,9 +3,9 @@
 namespace Graphics
 {
 
-// vftable 0x00AF5000, 12 slots: GetType is Stub::ReturnOne; slot 9 returns min
+// vftable 0x00AF5000, 12 slots: GetType is folded return one; slot 9 returns min
 // (fld [ecx+0x14], folded with GMatrix2D::GetY 0x00977C30), slot 10 GetMax
-// 0x0050F1E0, slot 11 the value's address (Stub::GetAddress_0x10). 0x1C bytes
+// 0x0050F1E0, slot 11 the value's address (folded get address 0x10). 0x1C bytes
 // (GetMemoryFootprint 0x0050F1F0).
 class MaterialArtFloat : public MaterialArtParameter
 {

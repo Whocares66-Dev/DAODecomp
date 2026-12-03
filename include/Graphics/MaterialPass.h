@@ -71,7 +71,7 @@ class MaterialPass : public IMemoryFootprint
     void AddBinding(MaterialParam *parameter);                      // 0x00504DA0
     void SetName(const void *name);                                 // the folded empty 0x00455850
     void InitParameterBlock(MaterialParameterBlock *block);         // 0x005063B0 (ret 4)
-    ECBase::ECDynArray<MaterialArtParameter *> *GetArtParameters(); // 0x00439320 (Stub::GetAddress_0x68)
+    ECBase::ECDynArray<MaterialArtParameter *> *GetArtParameters(); // 0x00439320 (folded get address 0x68)
 
     static void __cdecl ResetFrameStat();                                // 0x005039B0
     static unsigned int __cdecl AllocParameterBytes(unsigned int bytes); // 0x00505C10

@@ -11,11 +11,11 @@ class ObjectNodeSnaptoPointBlueprint : public ObjectNodeBlueprint
     virtual bool IsSnaptoPoint()
     {
         return true;
-    } // slot 22: the class test (Stub::ReturnTrue 0x004137C0)
+    } // slot 22: the class test (folded return true 0x004137C0)
     virtual ObjectNodeBlueprint *GetSnaptoPointBlueprint()
     {
         return this;
-    } // slot 37: the class cast (Stub::ReturnThis 0x0079AF30)
+    } // slot 37: the class cast (folded return this 0x0079AF30)
     virtual ~ObjectNodeSnaptoPointBlueprint()
     {
     } // 0x0058BFF0

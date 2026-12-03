@@ -3,9 +3,9 @@
 namespace Graphics
 {
 
-// vftable 0x00AF5034, 10 slots: GetType is Stub::ReturnFive; Validate
+// vftable 0x00AF5034, 10 slots: GetType is folded return five; Validate
 // 0x0050F2D0 (also the texture's and the vector's); slot 9 the matrix's address
-// (Stub::GetAddress_0x10). 0x60 bytes (GetMemoryFootprint 0x0050F230).
+// (folded get address 0x10). 0x60 bytes (GetMemoryFootprint 0x0050F230).
 class MaterialArtMatrix4x4f : public MaterialArtParameter
 {
   public:

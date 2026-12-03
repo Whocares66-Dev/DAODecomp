@@ -98,8 +98,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual void *GetRenderable(int handle);              // slot 21, 0x005725B0 (ret 4)
     virtual bool DestroyObject(void *objectIface,
                                int batched); // slot 22, 0x00572530 (ret 8)
-    virtual void vf23();                     // slot 23, Stub::NoOp 0x005BDCF0 (a plain ret; the
-                                             // library names it Stub::NoOp)
+    virtual void vf23();                     // slot 23, folded no op 0x005BDCF0 (a plain ret; the
+                                             // address library calls it a folded no-op)
     virtual void *GetUnitSphereDeviceMesh(); // slot 24, 0x00573010: unitSphereDeviceMesh, made
                                              // by CreateSphereDeviceMesh(centre 0, radius 1, 8)
     virtual void *GetUnitBoxDeviceMesh();    // slot 25, 0x00573060: unitBoxDeviceMesh

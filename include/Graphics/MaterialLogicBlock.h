@@ -24,8 +24,8 @@ class MaterialLogicBlock : public IMemoryFootprint
     MaterialLogicBlock();                          // 0x00507650
     void AddChild(MaterialLogicBlock *child);      // 0x005076C0 (the library's signature: void* child)
     // Build calls these two; each is one of the folded tiny bodies: SetName does
-    // nothing (Stub::NoOp_4 0x00455850), SetTestFlags stores +0x1C
-    // (Stub::SetDword_0x1C 0x0081CDD0)
+    // nothing (folded no-op (ret 4) 0x00455850), SetTestFlags stores +0x1C
+    // (folded set dword 0x1C 0x0081CDD0)
     void SetName(const ECBase::ECString &name);
     void SetTestFlags(unsigned int flags);
 

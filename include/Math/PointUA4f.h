@@ -14,7 +14,7 @@
 //   constructor iterator: the constructor 0x00462180 (folded with Point4f's),
 //   the destructor 0x005BDCF0 (a folded no-op) and a count cookie.
 // - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (memcpy dword copy)
-// from Stub::Vector4One::s_vector 0x00C1E884,
+// from the (1, 1, 1, 1) static 0x00C1E884 (GetOne),
 //   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an
 //   empty atexit destructor (also used by RenderContext::RenderContext and
 //   SplatObject's constructor 0x00541BD0).
@@ -42,7 +42,7 @@ class PointUA4f
         w = w_;
     }
     // Copy-built by a memcpy, like operator=: ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint
-    // 0x00561B10 copies Stub::Vector4One into +0x1E4 with its last dword move before the scale
+    // 0x00561B10 copies GetOne() into +0x1E4 with its last dword move before the scale
     // stores that follow (the implicit member-wise copy sinks it after them).
     __forceinline PointUA4f(const PointUA4f &o)
     {
@@ -56,6 +56,12 @@ class PointUA4f
         static PointUA4f s_vector;
         return s_vector;
     } // 0x00456320
+    // The unaligned (1, 1, 1, 1) guarded static 0x00C1E884 (empty atexit destructor).
+    static __forceinline PointUA4f &GetOne()
+    {
+        static PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
+        return s_vector;
+    }
     // Inline memcpy assignment without Vector4f's self check:
     // AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into its color so (its
     // last dword move is ordered before the scale stores; member-wise assignment
