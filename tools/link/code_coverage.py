@@ -616,6 +616,7 @@ class Coverage:
         call leaving the function goes to the function the exe's copy calls (a paired function, or one of its copies):
         the exe's copy of a small function may call an import thunk where ours calls its own helper. Pairs failing are
         marked differs."""
+        dropped = 0
         for _ in range(6):
             sets = defaultdict(set)
             for (u, v), r in results.items():
@@ -640,9 +641,10 @@ class Coverage:
                     bad.append((u, v))
             for key in bad:
                 results[key].update(status='differs', detail="a call goes to a function other than the exe copy's")
+            dropped += len(bad)
             if not bad:
                 break
-        print("[coverage] %d pairs to other exe copies dropped: their calls differ from the exe copy's" % len(bad), flush=True)
+        print("[coverage] %d pairs to exe functions of another instance or another copy dropped: their calls differ from the exe copy's" % dropped, flush=True)
 
     # ---- the run ----------------------------------------------------------------------------------------------
     def run(self, link_dir, manifest):
