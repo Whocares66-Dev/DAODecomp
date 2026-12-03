@@ -311,5 +311,3 @@ template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
 
 template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
 
-IdMap<ECBase::ECString> GdaTables::s_animNameById;
-StringMap<unsigned int, ECBase::ECString> GdaTables::s_animIdByName(0);

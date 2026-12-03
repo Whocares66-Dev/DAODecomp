@@ -645,4 +645,3 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
 
-WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);

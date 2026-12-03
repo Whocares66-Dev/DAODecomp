@@ -164,20 +164,6 @@ void MessageRegistry::FUN_004D8970(int receiver)
     }
 }
 
-// FUNCTION: 0x004D8970
-void MessageRegistry::FUN_004D8970(int receiver)
-{
-    std::deque<Messages::PostedMessage> &queue = *reinterpret_cast<std::deque<Messages::PostedMessage> *>(&pad14[0]);
-    std::deque<Messages::PostedMessage>::iterator it = queue.begin();
-    while (it != queue.end())
-    {
-        if ((int)it->receiver == receiver)
-            it = queue.erase(it);
-        else
-            ++it;
-    }
-}
-
 // FUNCTION: 0x004D9170
 MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 {

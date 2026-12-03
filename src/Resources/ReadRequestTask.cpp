@@ -382,4 +382,3 @@ void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b,
     return task;
 }
 
-ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
