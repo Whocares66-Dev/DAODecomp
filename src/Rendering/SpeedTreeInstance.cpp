@@ -240,104 +240,6 @@ void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
     }
 }
 
-// From
-// src/Rendering/0x0052E0D0_GraphicsStructures_SpeedTreeInstance_SpeedTreeInstance.cpp
-// FUNCTION: 0x0052E0D0
-GraphicsStructures::SpeedTreeInstance::~SpeedTreeInstance()
-{
-    ReleasePhysics();
-    CSpeedWind *w = (CSpeedWind *)ownedBuffer;
-    if (w != 0)
-    {
-        w->~CSpeedWind();
-        operator delete(w);
-        ownedBuffer = 0;
-    }
-}
-
-// From
-// src/Rendering/0x0052E150_GraphicsStructures_SpeedTreeInstance_FindSimulatableNodeByName.cpp
-// FUNCTION: 0x0052E150
-Physics::ISimulatableNode *GraphicsStructures::SpeedTreeInstance::FindSimulatableNodeByName(
-    const ECBase::ECString *name)
-{
-    return simulatableNode;
-}
-
-// From
-// src/Rendering/0x0052E160_GraphicsStructures_SpeedTreeInstance_GetBillboardParams.cpp
-// FUNCTION: 0x0052E160
-void GraphicsStructures::SpeedTreeInstance::GetBillboardParams(float *outPosition, float *outYaw, float *outScale,
-                                                               float *outTint, int *drawDistance)
-{
-    *(__m128 *)outPosition = *(__m128 *)&position;
-    *outYaw = yaw;
-    *outScale = scale;
-    float fVar1 = tint.y;
-    float fVar2 = tint.z;
-    float fVar3 = tint.w;
-    *outTint = tint.x;
-    outTint[1] = fVar1;
-    outTint[2] = fVar2;
-    outTint[3] = fVar3;
-    *drawDistance = (int)(char)drawDistanceStep;
-}
-
-// From
-// src/Rendering/0x0052E1D0_GraphicsStructures_SpeedTreeInstance_SetTint.cpp
-// FUNCTION: 0x0052E1D0
-void GraphicsStructures::SpeedTreeInstance::SetTint(const float *tint)
-{
-    Math::Vector4f v(tint[0], tint[1], tint[2], tint[3]);
-    this->tint = v;
-    this->tintFrond = v;
-    this->tintLeaf = v;
-}
-
-// From
-// src/Rendering/0x0052E350_GraphicsStructures_SpeedTreeInstance_DetachFromPhysicsScene.cpp
-// FUNCTION: 0x0052E350
-bool GraphicsStructures::SpeedTreeInstance::DetachFromPhysicsScene(void *scene)
-{
-    ReleasePhysics();
-    return true;
-}
-
-// From
-// src/Rendering/0x0052E360_GraphicsStructures_SpeedTreeInstance_UpdateBoundingSphere.cpp
-// FUNCTION: 0x0052E360
-void GraphicsStructures::SpeedTreeInstance::UpdateBoundingSphere()
-{
-    float box[6];
-    ((CSpeedTreeRT *)model)->GetBoundingBox(box);
-    Vector4f mn(box[0], box[1], box[2]);
-    Vector4f mx(box[3], box[4], box[5]);
-    Vector4f half = (mx - mn) * 0.5;
-    _mm_store_ps(&sphereCenter.x, (position + (mn + half) * scale).v);
-    Vector4f e = half * scale;
-    size = FastSqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-}
-
-// From
-// src/Rendering/0x0052E490_GraphicsStructures_SpeedTreeInstance_UpdateYawVector.cpp
-// FUNCTION: 0x0052E490
-void GraphicsStructures::SpeedTreeInstance::UpdateYawVector()
-{
-    float angle = yaw;
-    float zero = 0.0f;
-    if (angle < zero)
-    {
-        angle = (float)fmod((double)angle, 6.2831854820251465) + 6.2831854820251465;
-    }
-    float s;
-    float c;
-    DAO_SinCos(angle, &s, &c);
-    yawVector[0] = s;
-    yawVector[1] = c;
-    yawVector[2] = -s;
-    yawVector[3] = 0.0f;
-}
-
 // the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
 unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(void *)
 {
@@ -345,7 +247,7 @@ unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(v
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-Graphics::IAnimatable * GraphicsStructures::SpeedTreeInstance::GetAnimatable()
+Graphics::IAnimatable *GraphicsStructures::SpeedTreeInstance::GetAnimatable()
 {
     return 0;
 }
@@ -357,7 +259,7 @@ unsigned int GraphicsStructures::SpeedTreeInstance::GetColumnCount()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * GraphicsStructures::SpeedTreeInstance::GetSimulatableUserData()
+void *GraphicsStructures::SpeedTreeInstance::GetSimulatableUserData()
 {
     return 0;
 }
@@ -370,16 +272,20 @@ unsigned int GraphicsStructures::SpeedTreeInstance::vf20()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::SpeedTreeInstance::AddGroupsMaskBits(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::SpeedTreeInstance::SetGroupsMask(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::SpeedTreeInstance::SetSimulatableUserData(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
-{}
+{
+}

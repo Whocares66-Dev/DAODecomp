@@ -232,48 +232,5 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
 }
 
-// FUNCTION: 0x0045BDB0
-void Renderer::EclipseUmbraCommander::DrawVisible()
-{
-    if (!g_umbraDrawDisabled)
-    {
-        unsigned int *begin;
-        unsigned int *end;
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-        unsigned int samples = g_multisampleLimit;
-        if (samples >= g_multisampleRequest)
-            samples = g_multisampleRequest;
-        if (samples > 0 || driver->GetCapabilities()->unk14 != 0)
-            driver->SetRenderState(0x1e, 1);
-
-        Graphics::ISceneInstance *scene = static_cast<Eclipse::IGraphics *>(g_graphics)->GetCurrentScene();
-        ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera(scene->GetCamera()));
-        LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
-        lights->BeginUpdate(scene, view);
-        v2.GetRange(&begin, &end);
-        for (unsigned int *it = begin; it < end; ++it)
-            lights->ChooseLightsOf(reinterpret_cast<LightSourceObject *>(*it));
-        if (ShadowMaps::IsEnabled())
-            ShadowMaps::CollectCasters(&v2);
-
-        SubmissionQueue *queue = view->GetSubmissionQueue(0);
-        queue->Clear();
-        queue->AddAll(&v2);
-        queue->Render(&g_viewState);
-        g_pUmbraRenderer->FlushLines();
-        driver->SetRenderState(0x1e, 0);
-    }
-}
-
-// FUNCTION: 0x0045BEE0
-void Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver()
-{
-    if (g_finalScenePass)
-    {
-        Graphics::SelectRenderThreadDriver(true);
-    }
-    DrawVisible();
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

@@ -452,50 +452,8 @@ static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &val
     out.z = value.z;
 }
 
-// From
-// src/Rendering/0x005892C0_GraphicsStructures_MorphNodeXMLBuilder_StartChildElement.cpp
-// FUNCTION: 0x005892C0
-void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, void *attributeMap)
-{
-    XMLParser3000::XMLNodeBuilder *obj = 0;
-    if (_wcsicmp(name, L"Data") == 0)
-    {
-        StreamDataXMLBuilder::SetFullPrecisionPositions(true);
-        StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attributeMap);
-        if (b)
-            obj = b;
-        if (!obj)
-            return 0;
-        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
-        return obj;
-    }
-    if (_wcsicmp(name, L"Translation") == 0)
-    {
-        obj = new TransformBuilder(false, false);
-        if (!obj)
-            return 0;
-        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
-    }
-    else if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
-    {
-        obj = new MaterialObjectInstancePropertiesBuilder(owner);
-        if (!obj)
-            return 0;
-        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
-    }
-    return obj;
-}
-
-// From
-// src/Rendering/0x00589C90_GraphicsStructures_MorphNodeXMLBuilder_ReadAttributes.cpp
-// FUNCTION: 0x00589C90
-void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
-{
-    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(attributeMap))[*(const std::wstring *)&g_morphNameAttribute];
-}
-
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-GraphicsStructures::Morph::NodeInfo * GraphicsStructures::MorphNodeXMLBuilder::vf18()
+GraphicsStructures::Morph::NodeInfo *GraphicsStructures::MorphNodeXMLBuilder::vf18()
 {
     return &nodeInfo;
 }

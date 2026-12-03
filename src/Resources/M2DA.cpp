@@ -438,12 +438,6 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
     return -1;
 }
 
-// FUNCTION: 0x00875210
-unsigned int M2DA::GetColumnCount()
-{
-    return columnCount;
-}
-
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool M2DA::Load()
 {

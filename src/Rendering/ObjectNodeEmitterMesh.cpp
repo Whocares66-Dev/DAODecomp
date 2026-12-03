@@ -579,9 +579,4 @@ float *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
     return reinterpret_cast<float *>(&objectWorldMatrix);
 }
 
-void *GraphicsStructures::ObjectNodeEmitter::GetName()
-{
-    return ObjectNode::GetName();
-}
-
 } // namespace GraphicsStructures

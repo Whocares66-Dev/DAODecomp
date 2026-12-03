@@ -25,88 +25,9 @@ Math::Vector4f *Math::Vector4f::NormalizedW(const float *source)
     return this;
 }
 
-// From src/Core/0x0045B080_Math_Vector4f_DistanceSquared.cpp
-// FUNCTION: 0x0045B080
-float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
-{
-    __m128 va = _mm_load_ps(&a->x);
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 d = _mm_sub_ps(va, vb);
-    __declspec(align(16)) float r[4];
-    _mm_store_ps(r, d);
-    float s = (r[1] * r[1] + r[0] * r[0]) + r[2] * r[2];
-    return s;
-}
-
-// Emit the header's inline assignment COMDAT without retaining the pointer at
-// link time.
-// FUNCTION: 0x00461FA0 Math::Vector4f::operator=
-extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
-    &Math::Vector4f::operator=;
-
 // The header's inline UnitW, emitted here out of line.
 // FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
 extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;
-
-// From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
-// FUNCTION: 0x00462010
-float *__cdecl Math::Vector4f::ScaledXYZ(float *out, const float *v, float s)
-{
-    out[0] = v[0];
-    out[1] = v[1];
-    out[2] = v[2];
-    out[3] = v[3];
-    __declspec(align(16)) float t[4];
-    t[0] = s;
-    t[1] = s;
-    t[2] = s;
-    t[3] = 1.0f;
-    *(__m128 *)out = _mm_mul_ps(*(__m128 *)out, *(__m128 *)t);
-    return out;
-}
-
-// From src/Core/0x00462060_Math_Vector4f_NormalizedXYZ.cpp
-// FUNCTION: 0x00462060
-float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
-{
-    Math::Vector4f local(v[0], v[1], v[2], v[3]);
-    local.NormalizeW();
-    float d = Dot4(local, local);
-    if (d <= 1e-06f)
-    {
-        static int s_guard;
-        static float s_unitX;
-        static float s_unitY;
-        static float s_unitZ;
-        static float s_unitW;
-        if ((s_guard & 1) == 0)
-        {
-            s_guard |= 1;
-            s_unitX = 1.0f;
-            s_unitY = 0.0f;
-            s_unitZ = 0.0f;
-            s_unitW = 0.0f;
-        }
-        out[0] = s_unitX;
-        out[1] = s_unitY;
-        out[2] = s_unitZ;
-        out[3] = s_unitW;
-        return out;
-    }
-    float inv = 1.0f / sqrtf(d);
-    out[0] = local.x;
-    out[1] = local.y;
-    out[2] = local.z;
-    out[3] = local.w;
-    __m128 a = *(__m128 *)out;
-    local.x = inv;
-    local.y = inv;
-    local.z = inv;
-    local.w = 1.0f;
-    __m128 b = *(__m128 *)&local.x;
-    *(__m128 *)out = _mm_mul_ps(a, b);
-    return out;
-}
 
 // From src/Core/0x004D4820_Math_Vector4f_DivideXYZ.cpp
 // FUNCTION: 0x004D4820
