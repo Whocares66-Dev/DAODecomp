@@ -65,3 +65,9 @@ bool GameModeLoading::IsInterruptible()
 {
     return interruptible;
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+int GameModeLoadingData::vf14()
+{
+    return reinterpret_cast<int>(this);
+}

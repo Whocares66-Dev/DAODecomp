@@ -310,7 +310,8 @@ extern CClientExoApp *g_clientExoApp;
 // From src/GUI/0x00A27970_SoftwareResample.cpp
 // Candidate for 0x00A27970 SoftwareResample.
 
-void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
+void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
+                             int srcWidth, int srcHeight, int srcPitch, int mode);
 
 namespace GUI
 {
@@ -336,13 +337,16 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
     switch (bytesPerPixel)
     {
     case 1:
-        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 3);
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 3);
         return;
     case 3:
-        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 2);
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 2);
         return;
     case 4:
-        ResampleImage((int)dst, dstWidth, dstHeight, dstPitch, (int)src, srcWidth, srcHeight, srcPitch, 1);
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 1);
         return;
     }
 }

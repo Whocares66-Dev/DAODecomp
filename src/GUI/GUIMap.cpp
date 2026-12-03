@@ -775,3 +775,14 @@ GUI::GUISpellsTalents::GUISpellsTalents() : GUIScene(L"SpellsTalents", L"", 3, 1
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUISpellsTalents", this);
 }
+
+// the exe folds these bodies with GUI::GUITactics::Close (0x0072DB00)
+void GUI::GUIMap::Close()
+{
+    GUIScene::Close();
+}
+
+void GUI::GUISkills::Close()
+{
+    GUIScene::Close();
+}

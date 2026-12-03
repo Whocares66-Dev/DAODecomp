@@ -89,17 +89,6 @@ struct StampVec4
 
 #include "Geometry.h"
 
-namespace Geometry
-{
-struct Vec4f
-{
-    float x, y, z, w;
-};
-
-int PointWithinRadius2D(const Vec4f *a, const Vec4f *b, float r);
-
-} // namespace Geometry
-
 __declspec(align(16)) struct AlignedVec4Rec
 {
     float x, y, z, w;
@@ -698,7 +687,7 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
 
     if (bounds.lo.x < Grid::s_infinityClear && bounds.hi.x > -Grid::s_infinityClear)
     {
-        __declspec(align(16)) Geometry::Vec4f cell;
+        __declspec(align(16)) AlignedVec4Rec cell;
         cell.z = 0.0f;
         cell.x = bounds.hi.x;
         cell.y = bounds.lo.y;
@@ -714,11 +703,12 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
                 unsigned char kind = grid->CellKind(row, col);
                 if (kind >= 8 || kind == 7 || (flagA && kind == 6) || (flagB && grid->CellCounter(row, col) > 0))
                 {
-                    __declspec(align(16)) Geometry::Vec4f delta;
-                    __declspec(align(16)) Geometry::Vec4f tmp;
+                    __declspec(align(16)) AlignedVec4Rec delta;
+                    __declspec(align(16)) AlignedVec4Rec tmp;
 
                     *(__m128 *)&cell = *(__m128 *)grid->CellPosition((float *)&tmp, row, col, false, 0);
-                    if ((char)Geometry::PointWithinRadius2D(&cell, (Geometry::Vec4f *)spill, radius))
+                    if ((char)Geometry::PointWithinRadius2D(reinterpret_cast<const Math::Vector4f *>(&cell),
+                                                            reinterpret_cast<const Math::Vector4f *>(spill), radius))
                     {
                         return false;
                     }

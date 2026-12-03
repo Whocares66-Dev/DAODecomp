@@ -157,3 +157,9 @@ bool GUI::GUIContentManager::HandleMessage_AddInDetailsMessage(AddInDetailsMessa
 {
     return 1;
 }
+
+// the exe folds this body with GUI::GUITactics::Close (0x0072DB00)
+void GUI::GUIContentManager::Close()
+{
+    GUIScene::Close();
+}

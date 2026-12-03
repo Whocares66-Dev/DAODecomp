@@ -84,7 +84,7 @@ EclipsePrivate::CContent::~CContent()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool EclipsePrivate::CContent::vf3C(int,int,int)
+bool EclipsePrivate::CContent::vf3C(int, int, int)
 {
     return 0;
 }
@@ -102,28 +102,31 @@ int EclipsePrivate::CContent::GetEvent()
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
-bool EclipsePrivate::CContent::GetInfo(float *,int *,int *)
+bool EclipsePrivate::CContent::GetInfo(float *, int *, int *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
-bool EclipsePrivate::CContent::SetParameter(void *,float,bool)
+bool EclipsePrivate::CContent::SetParameter(void *, float, bool)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes c20400cccccc (0x00455850)
 void EclipsePrivate::CContent::SetPitchOffset(float)
-{}
+{
+}
 
 // the exe folds this trivial body with bytes c20400cccccc (0x00455850)
 void EclipsePrivate::CContent::SetReverbPresetName(ECBase::ECString const &)
-{}
+{
+}
 
 // the exe folds this trivial body with bytes c20400cccccc (0x00455850)
 void EclipsePrivate::CContent::SetVolume(float)
-{}
+{
+}
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::ApplyReverbInstance()
@@ -174,12 +177,14 @@ bool EclipsePrivate::CContent::Resume()
 }
 
 // the exe folds this trivial body with bytes c20800cccccc (0x00738C90)
-void EclipsePrivate::CContent::GetSoundDefIndex(int *,ECBase::ECString &)
-{}
+void EclipsePrivate::CContent::GetSoundDefIndex(int *, ECBase::ECString &)
+{
+}
 
 // the exe folds this trivial body with bytes c20800cccccc (0x00738C90)
-void EclipsePrivate::CContent::SetSoundDefIndex(int,ECBase::ECString const &)
-{}
+void EclipsePrivate::CContent::SetSoundDefIndex(int, ECBase::ECString const &)
+{
+}
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::GetGroupName(void *)
@@ -236,31 +241,61 @@ bool EclipsePrivate::CContent::Stop(bool)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetEventProperties(int *,bool)
+bool EclipsePrivate::CContent::GetEventProperties(int *, bool)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetLengthMs(unsigned __int64 *,bool)
+bool EclipsePrivate::CContent::GetLengthMs(unsigned __int64 *, bool)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetParameterInfoByIndex(int,EclipsePrivate::ParamInfo *)
+bool EclipsePrivate::CContent::GetParameterInfoByIndex(int, EclipsePrivate::ParamInfo *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetProperty(ECBase::ECString *,void *)
+bool EclipsePrivate::CContent::GetProperty(ECBase::ECString *, void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CContent::GetCategoryName(ECBase::ECString &) const
+{
+}
+
+// the exe folds this trivial body with Stub::SetFloatPair_0x10 (0x005BDE60)
+void EclipsePrivate::CContent::SetOcclusion(float directOcclusion, float reverbOcclusion)
+{
+    this->directOcclusion = directOcclusion;
+    this->reverbOcclusion = reverbOcclusion;
+}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float EclipsePrivate::CContent::GetPitchOffset()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float EclipsePrivate::CContent::GetVolume()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool EclipsePrivate::CContent::SetPlaybackPositionMs(unsigned long long)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::SetParameterByIndex(int,void const *)
+bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
 {
     return 0;
 }

@@ -1,9 +1,9 @@
 #include <math.h>
 #include "CClientExoApp.h"
+#include "SoundManager.h"
 
 namespace Audio
 {
-float __stdcall DecibelsToGain(float decibels);
 float __stdcall VolumeSliderToDecibels(float slider);
 } // namespace Audio
 
@@ -49,7 +49,7 @@ unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
 
 // From src/Audio/0x005B6110_Audio_DecibelsToGain.cpp
 // FUNCTION: 0x005B6110
-float __stdcall Audio::DecibelsToGain(float decibels)
+float SoundManager::DecibelsToGain(float decibels)
 {
     float t = decibels / 20.0;
     float g = (float)pow(10.0, (double)t);

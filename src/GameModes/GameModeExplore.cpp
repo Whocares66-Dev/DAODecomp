@@ -169,7 +169,7 @@ class WorldObject;
 
 void *__cdecl GetControlledCreature();
 
-unsigned char __cdecl IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset, int marginX, int marginY);
+unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 unsigned int __cdecl RandomBelow(unsigned int max);
 
@@ -1610,7 +1610,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
             Stub *s = (Stub *)&s_targetRadius;
             if ((double)dist <= (double)s->GetFloat_0xC())
             {
-                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(creature), 0, 0, 0) != 0)
+                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(creature), 0, 0, 0) != 0)
                 {
                     return 1;
                 }
@@ -3538,7 +3538,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
             double radius = ((Stub *)&s_targetRadius)->GetFloat_0xC();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3559,7 +3559,7 @@ int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
         {
             if ((double)dist <= ((Stub *)&s_targetRadius)->GetFloat_0xC())
             {
-                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -5913,6 +5913,22 @@ int GameModeExplore::vf7C(int)
 }
 
 bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
+{
+    return true;
+}
+
+// the exe folds these trivial bodies with Stub::ReturnTrue (0x004137C0)
+bool GameModeExplore::IsBaseMode()
+{
+    return true;
+}
+
+bool GameModeExplore::RunsAmbientDialog()
+{
+    return true;
+}
+
+bool GameModeExplore::RunsPerception()
 {
     return true;
 }

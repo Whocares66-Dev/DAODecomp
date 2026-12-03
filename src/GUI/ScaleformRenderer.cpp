@@ -7,6 +7,8 @@
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShaderManager.h"
+#include "Graphics/MaterialVertexShader.h"
+#include "Graphics/MaterialPixelShader.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -625,8 +627,8 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Stub *st = (Stub *)vslot->handle.Get();
-        vslot->shader = (void *)st->GetDword_0x34();
+        Graphics::MaterialVertexShader *vs = reinterpret_cast<Graphics::MaterialVertexShader *>(vslot->handle.Get());
+        vslot->shader = vs->GetDeviceShader();
         vslot->texgenX[0] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx0", 8));
         vslot->texgenY[0] =
@@ -651,8 +653,8 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Stub *st = (Stub *)pslot->handle.Get();
-        pslot->shader = (void *)st->GetDword_0x34();
+        Graphics::MaterialPixelShader *ps = reinterpret_cast<Graphics::MaterialPixelShader *>(pslot->handle.Get());
+        pslot->shader = ps->GetDeviceShader();
         pslot->unkC =
             (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader, &ECBase::PoolCharString("cmul", 4));
         pslot->unk10 =

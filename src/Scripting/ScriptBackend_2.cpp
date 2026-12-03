@@ -14,5 +14,5 @@ EffectFilter::EffectFilter(int param1, int param2, unsigned char param3) : Effec
     rec.fn = (void *)param1;
     rec.arg = param2;
     *(unsigned char *)&rec.flag = param3;
-    PushBack(&rec);
+    push_back(rec);
 }

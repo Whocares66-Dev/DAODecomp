@@ -41,3 +41,11 @@ void *GUI::StopDraggingMessage::GetName()
     static ECBase::ECString s_name(L"StopDraggingMessage");
     return &s_name;
 }
+
+// the exe folds this body with Messages::Message::Read_Bool (0x00774030)
+#include "Messages/DataStream.h"
+
+void GUI::StopDraggingMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadBool(reinterpret_cast<bool *>(&field_0x4));
+}

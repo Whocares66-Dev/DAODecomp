@@ -69,7 +69,6 @@ class MapAbstraction
         return (Storage(blocks).first == 0 ? 0 : Storage(blocks).last - Storage(blocks).first) ==
                blockRows * blockColumns;
     }
-    void Free();
     int BlockOfCell(int column, int row);
     int SuperBlockCells();
     int EntranceCount(int block);

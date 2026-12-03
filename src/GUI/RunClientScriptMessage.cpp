@@ -38,3 +38,8 @@ void GUI::RunClientScriptMessage::Read(void *stream)
 {
     static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }
+
+void GUI::RunScriptMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&scriptText);
+}

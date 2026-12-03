@@ -611,3 +611,18 @@ LAB_show:
 
 // Startup-constructed movie name adjacent to g_floatyLayerMovieName (0x00C372B8).
 ECBase::ECString g_floatyDataMovieName(L"FloatyData");
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Floaty::HasStyle(int)
+{
+    return false;
+}
+
+// the exe folds these trivial bodies with Stub::NoOp_4 (0x00455850)
+void Floaty::SetIcon(const std::wstring *)
+{
+}
+
+void Floaty::OnSignalDamage(void *)
+{
+}

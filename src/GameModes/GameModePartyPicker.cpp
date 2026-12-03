@@ -1513,7 +1513,7 @@ GameModePartyPicker::GameModePartyPicker(int a, void *b)
     modeNumber = 12;
     stageScene = 0;
     SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
-    selectedPartyMember.GetValueAddress()->Resize(4);
+    selectedPartyMember.GetValueAddress()->resize(4);
     selectedPartyMember.NotifyObservers();
     mouseOverName.GetValueAddress()->Assign(L"");
     mouseOverName.NotifyObservers();
@@ -1765,7 +1765,9 @@ void GameModePartyPicker::Update(float dt)
         VfxManager::Get()->Update(dt, false);
         UpdateInputContext();
         CCModule *module = g_clientExoApp->GetModule();
-        module->overrideArea->Update(dt);
+        typedef int (CCArea::*AreaUpdateFloatFn)(float);
+        (module->overrideArea->*reinterpret_cast<AreaUpdateFloatFn>(
+                                    static_cast<int (CCArea::*)(int)>(&CCArea::Update)))(dt);
     }
 }
 
@@ -1871,6 +1873,12 @@ float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 // tint at start-up.
 Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
 Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModePartyPicker::RunsWorld()
+{
+    return false;
+}
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

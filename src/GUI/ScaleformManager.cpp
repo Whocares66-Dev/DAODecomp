@@ -1914,3 +1914,13 @@ void GUI::ScaleformManager::SendKeysAndText()
 
 // Startup-constructed debug movie name (0x00C3134C).
 static ECBase::ECString s_debugMovieName(L"Debug");
+
+// the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
+void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EclipseGFxUserEventHandler::HandleEvent(GFxMovieView *, const GFxEvent &)
+{
+}

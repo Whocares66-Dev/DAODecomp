@@ -6,20 +6,11 @@
 #include "CCArea.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Stub.h"
+#include "GMemory.h"
 
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
 // tools/daocheck.py <this file>
-
-class GAllocator;
-class GDebugAllocator;
-class GMemory
-{
-  public:
-    static void __stdcall SetAllocator(GAllocator *allocator);
-    static void __stdcall SetDebugAllocator(GDebugAllocator *allocator);
-    static void __stdcall SetSystemAllocator(GAllocator *allocator);
-};
 
 namespace GUI
 {

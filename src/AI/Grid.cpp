@@ -622,14 +622,8 @@ bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f 
 
 // From src/AI/0x00A49730_Pathfinding_MapAbstraction_Free.cpp
 // FUNCTION: 0x00A49730
-void Pathfinding::MapAbstraction::Free()
+Pathfinding::MapAbstraction::~MapAbstraction() throw()
 {
-    ((Block3 *)&Storage(savedSuperPlaces).first)->Tidy();
-    ((Block3 *)&Storage(savedPlaces).first)->Tidy();
-    reinterpret_cast<FloodBits &>(floodVisited).bitCount = 0;
-    ((Block3 *)&Storage(reinterpret_cast<FloodBits &>(floodVisited).words).first)->Tidy();
-    ((Block3 *)&Storage(memory).first)->Tidy();
-    ((Block3 *)&Storage(blocks).first)->Tidy();
 }
 
 // From
@@ -644,8 +638,7 @@ void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
     MapAbstraction *old = this->abstraction;
     if (old != 0)
     {
-        old->Free();
-        ::operator delete(old);
+        delete old;
         this->abstraction = 0;
     }
     this->abstraction = (MapAbstraction *)mapAbstraction;
@@ -686,8 +679,7 @@ Pathfinding::Grid::~Grid()
     MapAbstraction *p = abstraction;
     if (p)
     {
-        p->Free();
-        ::operator delete(p);
+        delete p;
         abstraction = 0;
     }
 }

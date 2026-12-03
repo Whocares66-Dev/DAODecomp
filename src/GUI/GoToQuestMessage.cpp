@@ -65,3 +65,13 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 {
     unk20 = other.unk20;
 }
+
+// the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
+#include "Messages/DataStream.h"
+
+void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadString(&name);
+    input->ReadUInt32(reinterpret_cast<unsigned int *>(&unk20));
+}

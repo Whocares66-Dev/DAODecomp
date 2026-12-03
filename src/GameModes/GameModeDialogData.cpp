@@ -39,3 +39,9 @@ int GameModeData::vf0C()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+int GameModeDialogData::vf0C()
+{
+    return reinterpret_cast<int>(this);
+}

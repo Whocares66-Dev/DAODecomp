@@ -63,7 +63,10 @@ bool DeleteFile(const ECBase::ECString &path);
 }
 
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
-bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *info);
+bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
+{
+    return true;
+}
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

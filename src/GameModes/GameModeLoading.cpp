@@ -668,7 +668,7 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
     case LoadFromSave:
     case LoadNewGame:
         state->Begin();
-        ((Stub *)state)->SetDword_0x64(GameLoadPrepare);
+        state->SetGameLoadStep(GameLoadPrepare);
         SetScreen(ScriptConst::GUI_LOADING);
         return true;
     case LoadWriteSave:
@@ -2241,4 +2241,14 @@ bool GameModeLoading::UpdatesModule()
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GameModeLoading::RegisterMessageHandlers()
 {
+}
+
+// the exe folds this body with GameModeExplore::SetLodBandEdges (0x0070AB10)
+#include "LodManager.h"
+extern LodManager g_lodManager;
+
+void GameModeLoading::SetLodBandEdges()
+{
+    GameMode::SetLodBandEdges();
+    g_lodManager.skipDistanceScale = true;
 }

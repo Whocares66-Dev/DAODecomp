@@ -34,7 +34,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
+bool __stdcall OpenWebPage(ECBase::ECString url);
 
 // FUNCTION: 0x004A9570
 bool GUI::GUIContentManager::OpenRedeemCodePage()
@@ -49,7 +49,8 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
     {
         url.append(ECBase::ECString(L"?token=") + token);
     }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+    typedef void(__fastcall * OpenWebPageFastFn)(OnlineFeatures *, ECBase::ECString);
+    reinterpret_cast<OpenWebPageFastFn>(&OpenWebPage)(EclipseGame::Get()->GetOnlineFeatures(), url);
     return true;
 }
 

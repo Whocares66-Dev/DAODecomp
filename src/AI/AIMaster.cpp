@@ -336,7 +336,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
             {
                 unsigned int t = ev->GetSaveStructType();
                 ((Gff4::BlockRef *)&elem)->NewStructBlock(t);
-                rec = *((Gff4::BlockRef *)&elem)->ResolveStruct(&handle);
+                rec = ((Gff4::BlockRef *)&elem)->ResolveStruct();
                 if (rec.block != 0)
                 {
                     ev->WriteToSave(&rec);
@@ -373,8 +373,7 @@ int AIMaster::Load(Gff4::BlockRef *save)
             elem[1] = p[1];
             if (elem[0] != 0)
             {
-                Gff4::Handle resolved;
-                handle = *((Gff4::BlockRef *)elem)->ResolveStruct(&resolved);
+                handle = ((Gff4::BlockRef *)elem)->ResolveStruct();
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();

@@ -496,3 +496,9 @@ bool GameModeMovie::RunsWorld()
 {
     return 0;
 }
+
+// the exe folds this body with GameModeDialog::UpdateCursorShape (0x0068CD50)
+void GameModeMovie::UpdateCursorShape(float dt)
+{
+    GameMode::UpdateIdleCursor(dt);
+}

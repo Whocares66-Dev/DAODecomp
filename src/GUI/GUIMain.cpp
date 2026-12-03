@@ -42,4 +42,16 @@ GUIMain::GUIMain() : GUIScene(L"Main", L"MainUI", 1, 0, 0), GUIMain_data(s_defau
     AddNamedMember(L"MinimapDistance", &GUIMain_data);
 }
 
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUIMain::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// the exe folds this body with GUI::GUITactics::Close (0x0072DB00)
+void GUIMain::Close()
+{
+    GUIScene::Close();
+}
+
 } // namespace GUI

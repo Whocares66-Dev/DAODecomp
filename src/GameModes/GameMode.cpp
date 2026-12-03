@@ -66,7 +66,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const float g_cameraFarClipDistance;
 
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -498,4 +497,82 @@ bool GameMode::HandleMessage_NextPageMessage(void *message)
 bool GameMode::HandleMessage_PrevPageMessage(void *message)
 {
     return true;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void *GameMode::IsInTargetingMode()
+{
+    return 0;
+}
+
+// the exe folds these trivial bodies with Stub::ReturnTrue (0x004137C0)
+bool GameMode::RunsWorld()
+{
+    return true;
+}
+
+bool GameMode::ShouldUpdateLod()
+{
+    return true;
+}
+
+bool GameMode::UpdatesModule()
+{
+    return true;
+}
+
+// the exe folds these trivial bodies with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::IsBaseMode()
+{
+    return false;
+}
+
+bool GameMode::IsFinished()
+{
+    return false;
+}
+
+bool GameMode::IsInterruptible()
+{
+    return false;
+}
+
+bool GameMode::RunsAmbientDialog()
+{
+    return false;
+}
+
+bool GameMode::RunsPerception()
+{
+    return false;
+}
+
+bool GameMode::ShouldShowSelectionRings()
+{
+    return false;
+}
+
+bool GameMode::TakesData()
+{
+    return false;
+}
+
+// the exe folds these trivial bodies with Stub::NoOp (0x005BDCF0)
+void GameMode::RetargetCamera()
+{
+}
+
+void GameMode::vf6C()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GameMode::GetCameraPose(void *, void *)
+{
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool GameMode::SetLoadKind(unsigned short)
+{
+    return false;
 }

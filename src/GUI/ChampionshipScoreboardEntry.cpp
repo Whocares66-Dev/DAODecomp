@@ -19,9 +19,9 @@ void GUI::GUIChampionshipScoreboard::ForScript_SetChampionshipScoreboardEntry(un
     if (index < 0x1f)
     {
         ECBase::ECDynArray<ChampionshipScoreboardEntry *> *arr = GUIChampionshipScoreboard_data.GetValueAddress();
-        (*arr->GetOrDefault(index))->field58.Set(name);
-        (*arr->GetOrDefault(index))->field80.Set(winner);
-        (*arr->GetOrDefault(index))->field90.Set(isPlayer);
+        (*arr->GetOrDefault(index))->name.Set(name);
+        (*arr->GetOrDefault(index))->winner.Set(winner);
+        (*arr->GetOrDefault(index))->isPlayer.Set(isPlayer);
     }
 }
 
@@ -29,11 +29,11 @@ void GUI::GUIChampionshipScoreboard::ForScript_SetChampionshipScoreboardEntry(un
 // src/GUI/0x0072C2D0_GUI_ChampionshipScoreboardEntry_ChampionshipScoreboardEntry.cpp
 // FUNCTION: 0x0072C2D0
 GUI::ChampionshipScoreboardEntry::ChampionshipScoreboardEntry()
-    : field58(ECBase::ECString()), field80(false), field90(false)
+    : name(ECBase::ECString()), winner(false), isPlayer(false)
 {
-    AddNamedMember(L"Name", &field58);
-    AddNamedMember(L"Winner", &field80);
-    AddNamedMember(L"IsPlayer", &field90);
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Winner", &winner);
+    AddNamedMember(L"IsPlayer", &isPlayer);
 }
 
 // From

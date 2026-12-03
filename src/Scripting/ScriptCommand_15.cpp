@@ -19,14 +19,14 @@
 
 // The verified declaration omits the existing default constructor entry point.
 #pragma warning(disable : 4483)
-extern "C" void __cdecl __identifier("??0wstring@std@@QAE@XZ")(void *);
+extern "C" void __cdecl __identifier("??0ECString@ECBase@@QAE@XZ")(void *);
 typedef void(__thiscall *WideStringDefaultCtor)(void *);
 class LocalLocationName
 {
   public:
     __forceinline LocalLocationName()
     {
-        reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0wstring@std@@QAE@XZ"))(storage);
+        reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0ECString@ECBase@@QAE@XZ"))(storage);
     }
     __forceinline ~LocalLocationName()
     {

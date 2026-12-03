@@ -71,16 +71,6 @@ static __forceinline float CubicCoordinate(const float points[4][2], unsigned in
 #include "GameModeController.h"
 #include "GameModeMovie.h"
 
-namespace EC
-{
-namespace Cutscene
-{
-template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
-
-}
-
-} // namespace EC
-
 template __declspec(noinline) bool std::vector<float>::empty() const;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -2174,7 +2164,7 @@ void WStringArray::Resize(unsigned int count)
 
 // From src/Conversation/0x007CEE60_DoubleArray_Resize.cpp
 // FUNCTION: 0x007CEE60
-void DoubleArray::Resize(unsigned int n)
+template <> void FixedArray<double>::Resize(unsigned int n)
 {
     if (n > 0)
     {
@@ -2182,7 +2172,7 @@ void DoubleArray::Resize(unsigned int n)
         unsigned int m = (n < count) ? n : count;
         for (unsigned int i = 0; i < m; ++i)
         {
-            dst[i] = data[i];
+            dst[i] = static_cast<double *>(data)[i];
         }
         ECMemory::Free(data);
         data = dst;
@@ -3368,7 +3358,7 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
         def.z = 0.0f;
         def.w = 1.0f;
         *(__m128 *)position = *(__m128 *)&outv;
-        float *p = (float *)local.ReadFloatVector4ById(tmp, 5, &def);
+        float *p = (float *)local.ReadFloatVector4ById(tmp, 5, (void *)&def);
         orientation[0] = p[0];
         orientation[1] = p[1];
         orientation[2] = p[2];
@@ -5444,7 +5434,7 @@ void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTim
             outTimes.push_back(clock);
         return;
     }
-    append = *EC::Cutscene::VectorBackOrDefault<float>(&outTimes) + 0.0001 < clock;
+    append = reinterpret_cast<ECBase::ECDynArray<float> *>(&outTimes)->Back() + 0.0001 < clock;
     if (append)
         outTimes.push_back(clock);
 }
@@ -5958,7 +5948,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
 {
     ECBase::ECString name(ReadName(*reader, 0x1591));
     ECBase::ECDynArray<Renderer::FrameBufferEffect *> loaded(0);
-    Renderer::LoadFrameBufferEffects(name, &loaded);
+    Renderer::LoadFrameBufferEffects((void *)&name, &loaded);
     for (unsigned i = 0; i < loaded.size(); ++i)
     {
         Renderer::FrameBufferEffect *const *slot = loaded.RawFirst() + i;
@@ -6833,8 +6823,11 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
                 dz = diff + sourceGround;
             else
                 dz = diff + sourceGround;
+            typedef Vector3 *(Quaternion::*YAxisWithResult)(Vector3 *);
             Vector3::ProjectOnto(reinterpret_cast<Vector3 *>(&sourceWorld), reinterpret_cast<Vector3 *>(&toTarget),
-                                 orientation.GetYAxis(reinterpret_cast<Vector3 *>(&work.temp)));
+                                 (orientation.*reinterpret_cast<YAxisWithResult>(
+                                                   static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetYAxis)))(
+                                     reinterpret_cast<Vector3 *>(&work.temp)));
         }
         double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
         float zero = 0;
@@ -7003,7 +6996,8 @@ void CutscenePlayer::ApplyHenchmanActions()
                     if (a == henchmanActor)
                     {
                         EC::Cutscene::Actor::Action *removed = local;
-                        reinterpret_cast<Core::Vector *>(&a->actions)->VectorRemoveValue<void *>(&removed);
+                        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&a->actions)
+                            ->RemoveValue(reinterpret_cast<const unsigned int &>(removed));
                     }
                     else
                     {

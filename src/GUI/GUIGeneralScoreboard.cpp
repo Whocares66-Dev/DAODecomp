@@ -82,3 +82,9 @@ SmartData::SmartObject *GUI::GUIGeneralScoreboard::Clone()
 {
     return new GUIGeneralScoreboard(*this);
 }
+
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUI::GUIGeneralScoreboard::OnShow()
+{
+    GUIScene::OnShow();
+}

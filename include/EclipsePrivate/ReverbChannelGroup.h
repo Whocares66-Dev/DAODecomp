@@ -21,6 +21,7 @@ class ReverbChannelGroup
     ECBase::ECString GetName();                                                                          // 0x005BE1C0
     ReverbChannelGroup();                                                                                // 0x005BF9B0
     ~ReverbChannelGroup();                                                                               // 0x005BFAE0
+    void ReverbChannelGroup_UpdateFade(float dt);                                                        // 0x005C09A0
     bool ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName, float fadeGate, float unused); // 0x005C23E0
 
     FMOD::ChannelGroup *group;       // +0x0
@@ -29,9 +30,9 @@ class ReverbChannelGroup
     FMOD_REVERB_PROPERTIES props24;  // +0x24
     FMOD_REVERB_PROPERTIES propsA0;  // +0xA0
     FMOD_REVERB_PROPERTIES props11C; // +0x11C
-    float unk198;                    // +0x198
+    float fadeRemaining;             // +0x198
     float fadeSeconds;               // +0x19C
-    int unk1A0;                      // +0x1A0
+    int reverbInstance;              // +0x1A0
 };
 } // namespace EclipsePrivate
 typedef char
@@ -48,11 +49,9 @@ typedef char
                                                                                                                  : -1];
 typedef char EclipsePrivate__ReverbChannelGroup_off_props11C
     [offsetof(EclipsePrivate::ReverbChannelGroup, props11C) == 0x11C ? 1 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_unk198[offsetof(EclipsePrivate::ReverbChannelGroup, unk198) == 0x198
-                                                               ? 1
-                                                               : -1];
+typedef char EclipsePrivate__ReverbChannelGroup_off_fadeRemaining
+    [offsetof(EclipsePrivate::ReverbChannelGroup, fadeRemaining) == 0x198 ? 1 : -1];
 typedef char EclipsePrivate__ReverbChannelGroup_off_fadeSeconds
     [offsetof(EclipsePrivate::ReverbChannelGroup, fadeSeconds) == 0x19C ? 1 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_unk1A0[offsetof(EclipsePrivate::ReverbChannelGroup, unk1A0) == 0x1A0
-                                                               ? 1
-                                                               : -1];
+typedef char EclipsePrivate__ReverbChannelGroup_off_reverbInstance
+    [offsetof(EclipsePrivate::ReverbChannelGroup, reverbInstance) == 0x1A0 ? 1 : -1];

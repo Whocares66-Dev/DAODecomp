@@ -81,3 +81,16 @@ GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), 
 }
 
 Messages::ClassInfo GUI::GUILoading::s_classInfo = {-1, 0};
+
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUI::GUILoading::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// the exe folds this body with GUI::GUIDeath::Close (0x0072E250)
+void GUI::GUILoading::Close()
+{
+    GUIScene::Close();
+    GUILoading_data.Set(LocString());
+}

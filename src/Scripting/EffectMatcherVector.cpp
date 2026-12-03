@@ -7,7 +7,7 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
     rule.fn = testFunction;
     rule.arg = value;
     rule.flag = flag;
-    PushBack(&rule);
+    push_back(rule);
 }
 
 // FUNCTION: 0x00A64770

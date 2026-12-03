@@ -18,7 +18,7 @@ class EffectMatchers : public EffectMatcherVector
     __forceinline EffectMatchers(EffectMatcher::Predicate test, int kind, bool inverted) : EffectMatcherVector(0)
     {
         EffectMatcher matcher(test, kind, inverted);
-        PushBack(&matcher);
+        push_back(matcher);
     }
 };
 

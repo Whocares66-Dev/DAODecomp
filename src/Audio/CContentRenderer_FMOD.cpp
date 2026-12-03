@@ -31,7 +31,6 @@ extern const unsigned int DAT_00AF0458;
 void *__cdecl GetReverbChannelGroup(unsigned int index);
 void __cdecl ReleaseAudioCategoryTable();
 bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
-void __fastcall ReverbChannelGroup_UpdateFade(EclipsePrivate::ReverbChannelGroup *group, float dt);
 
 namespace EclipsePrivate
 {
@@ -424,7 +423,7 @@ void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
             if (ReverbGroupAt(i) != 0)
             {
                 ReverbChannelGroup *&slot = ReverbGroupAt(i);
-                ReverbChannelGroup_UpdateFade(slot, dt);
+                slot->ReverbChannelGroup_UpdateFade(dt);
             }
         }
         FMOD::EventSystem *ev = g_fmodEventSystem;

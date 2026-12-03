@@ -1,11 +1,13 @@
 #include "EclipsePrivate/ReverbChannelGroup.h"
 
 #include <intrin.h>
+#include <fmod_event.hpp>
 
 #include "ECBase/ECDynArray.h"
 #include "FMODFileHandle.h"
 
 extern FMOD::System *g_fmodSystem;
+extern FMOD::EventSystem *g_fmodEventSystem;
 extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 namespace EclipsePrivate
@@ -28,7 +30,7 @@ ECBase::ECString ReverbChannelGroup::GetName()
 }
 
 // FUNCTION: 0x005BF9B0
-ReverbChannelGroup::ReverbChannelGroup() : unk198(0.0f)
+ReverbChannelGroup::ReverbChannelGroup() : fadeRemaining(0.0f)
 {
     FMOD_REVERB_PROPERTIES off = FMOD_PRESET_OFF;
     dsp = 0;
@@ -51,7 +53,7 @@ ReverbChannelGroup::~ReverbChannelGroup()
 // FUNCTION: 0x005BFB40
 bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChannelGroup *parent, bool createDSP)
 {
-    unk1A0 = id;
+    reverbInstance = id;
     if (parent == 0)
     {
         if (!createDSP)
@@ -98,14 +100,14 @@ bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChann
 void ReverbChannelGroup::BlendInt(int target, int start, int *out)
 {
     float s = (float)start;
-    s = s + ((float)target - s) * (1.0f - unk198);
+    s = s + ((float)target - s) * (1.0f - fadeRemaining);
     *out = (int)s;
 }
 
 // FUNCTION: 0x005BFC40
 void ReverbChannelGroup::BlendFloat(float target, float start, float *out)
 {
-    *out = (1.0f - unk198) * (target - start) + start;
+    *out = (1.0f - fadeRemaining) * (target - start) + start;
 }
 
 // FUNCTION: 0x005BFC70
@@ -172,6 +174,74 @@ bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLeve
     return true;
 }
 
+// From src/Audio/0x005C09A0_ReverbChannelGroup_UpdateFade.cpp
+// FUNCTION: 0x005C09A0
+void ReverbChannelGroup::ReverbChannelGroup_UpdateFade(float dt)
+{
+    float zero = 0.0f;
+    if (fadeRemaining > zero)
+    {
+        fadeRemaining = fadeRemaining - dt / fadeSeconds;
+        BlendInt(props24.Room, propsA0.Room, &props11C.Room);
+        if (dsp != 0)
+        {
+            if (props11C.Room > -10000)
+                dsp->setBypass(false);
+            else
+                dsp->setBypass(true);
+        }
+        if (fadeRemaining > zero)
+        {
+            BlendFloat(props24.AirAbsorptionHF, propsA0.AirAbsorptionHF, &props11C.AirAbsorptionHF);
+            BlendFloat(props24.DecayHFRatio, propsA0.DecayHFRatio, &props11C.DecayHFRatio);
+            BlendFloat(props24.DecayLFRatio, propsA0.DecayLFRatio, &props11C.DecayLFRatio);
+            BlendFloat(props24.DecayTime, propsA0.DecayTime, &props11C.DecayTime);
+            BlendFloat(props24.Density, propsA0.Density, &props11C.Density);
+            BlendFloat(props24.Diffusion, propsA0.Diffusion, &props11C.Diffusion);
+            BlendFloat(props24.EchoDepth, propsA0.EchoDepth, &props11C.EchoDepth);
+            BlendFloat(props24.EchoTime, propsA0.EchoTime, &props11C.EchoTime);
+            BlendFloat(props24.EnvDiffusion, propsA0.EnvDiffusion, &props11C.EnvDiffusion);
+            BlendInt(props24.Environment, propsA0.Environment, &props11C.Environment);
+            BlendFloat(props24.EnvSize, propsA0.EnvSize, &props11C.EnvSize);
+            BlendFloat(props24.HFReference, propsA0.HFReference, &props11C.HFReference);
+            BlendFloat(props24.LFReference, propsA0.LFReference, &props11C.LFReference);
+            BlendFloat(props24.ModulationDepth, propsA0.ModulationDepth, &props11C.ModulationDepth);
+            BlendFloat(props24.ModulationTime, propsA0.ModulationTime, &props11C.ModulationTime);
+            BlendInt(props24.Reflections, propsA0.Reflections, &props11C.Reflections);
+            BlendFloat(props24.ReflectionsDelay, propsA0.ReflectionsDelay, &props11C.ReflectionsDelay);
+            BlendInt(props24.Reverb, propsA0.Reverb, &props11C.Reverb);
+            BlendFloat(props24.ReverbDelay, propsA0.ReverbDelay, &props11C.ReverbDelay);
+            BlendInt(props24.RoomHF, propsA0.RoomHF, &props11C.RoomHF);
+            BlendInt(props24.RoomLF, propsA0.RoomLF, &props11C.RoomLF);
+            BlendFloat(props24.RoomRolloffFactor, propsA0.RoomRolloffFactor, &props11C.RoomRolloffFactor);
+        }
+        else
+        {
+            FMOD::DSP *old = dsp;
+            fadeRemaining = 0.0f;
+            props11C = props24;
+            if (old != 0)
+            {
+                if (props24.Room <= -10000)
+                    old->setBypass(true);
+                else
+                    old->setBypass(false);
+            }
+        }
+        if (dsp != 0)
+        {
+            ApplyToDSP(&props11C, 0.0f);
+            return;
+        }
+        FMOD::EventSystem *fs = g_fmodEventSystem;
+        if (fs != 0)
+        {
+            props11C.Instance = reverbInstance - 1;
+            fs->setReverbProperties(&props11C);
+        }
+    }
+}
+
 } // namespace EclipsePrivate
 
 // FUNCTION: 0x005C18C0
@@ -224,11 +294,6 @@ bool SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float 
 }
 
 // From src/Audio/0x005C23E0_ReverbChannelGroup_SetPreset.cpp
-#ifndef WIN32
-#define WIN32
-#endif
-#include <fmod_event.hpp>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 // Preserve the original temporary cleanup without the STL destructor reset
 // stores.
 struct Utf8Temporary
@@ -248,21 +313,11 @@ struct Utf8Temporary
             ::operator delete((void *)value().c_str());
     }
 };
-extern FMOD::EventSystem *g_fmodEventSystem;
-class ReverbChannelGroup
-{
-  public:
-    int pad0[2];
-    ECBase::ECString name;
-    FMOD_REVERB_PROPERTIES presetA, presetB, presetC;
-    float fadeTime198;
-    int pad19C;
-    int mode1A0;
-    bool SetPreset(ECBase::ECString *nameWString, float fadeGate, float unused);
-};
 // FUNCTION: 0x005C23E0
-bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate, float unused)
+bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName,
+                                                                      float fadeGate, float unused)
 {
+    ECBase::ECString *nameWString = const_cast<ECBase::ECString *>(&presetName);
     FMOD::EventSystem *fmod = g_fmodEventSystem;
     if (!fmod)
         return false;
@@ -282,24 +337,24 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate
         }
     }
     name = *nameWString;
-    int m = mode1A0;
+    int m = reverbInstance;
     if (m > 0)
     {
         if (m > 3)
             return false;
-        fadeTime198 = 1.0f;
+        fadeRemaining = 1.0f;
         p.Instance = m - 1;
-        presetA = p;
+        props24 = p;
         int result;
         if (fadeGate == 0.0f)
         {
-            presetB = p;
-            presetC = p;
+            propsA0 = p;
+            props11C = p;
             result = fmod->setReverbProperties(&p);
         }
         else
         {
-            presetB = presetC;
+            propsA0 = props11C;
             result = 0;
         }
         return result == 0;

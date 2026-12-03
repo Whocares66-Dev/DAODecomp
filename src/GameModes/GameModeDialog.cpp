@@ -922,7 +922,7 @@ void GameModeDialog::InitDepthOfField()
         {
         }
     } setup(this);
-    if (Renderer::LoadFrameBufferEffects(s_depthOfFieldEffectName, &setup.effects) != 0)
+    if (Renderer::LoadFrameBufferEffects((void *)&s_depthOfFieldEffectName, &setup.effects) != 0)
     {
         depthOfFieldEffect = setup.effects[0];
         setup.effects.RemoveAt(0);

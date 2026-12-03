@@ -1206,7 +1206,7 @@ int ClientScriptCommand::GET2DACOLUMNS(int commandId, int argumentCount)
 int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
 {
     int value = 0;
-    ScriptStackValue local = (reinterpret_cast<Stub *>(&local)->ZeroDwords_0_4_8(), local);
+    ScriptStackValue local;
     if (g_VirtualMachine->StackPopValue(&local) == 0)
         return VMError::StackUnderflow;
     if ((local.tag == ScriptType::IntArray || local.tag == ScriptType::FloatArray ||

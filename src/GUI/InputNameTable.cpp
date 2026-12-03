@@ -16,3 +16,8 @@ Input::InputNameTable *Input::InputNameTable::Get()
     static InputNameTable s_instance;
     return &s_instance;
 }
+
+// the exe folds this body with InputNames::~InputNames (0x008822F0)
+Input::InputNameTable::~InputNameTable()
+{
+}

@@ -479,8 +479,11 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         }
         {
             AxisVector3 axis, unit;
-            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
-                                                   q.GetZAxis(reinterpret_cast<Vector3 *>(&axis))),
+            typedef Vector3 *(Quaternion::*ZAxisWithResult)(Vector3 *);
+            position = Scaled(*Vector3::Normalized(
+                                  reinterpret_cast<Vector3 *>(&unit),
+                                  (q.*reinterpret_cast<ZAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(
+                                          &Quaternion::GetZAxis)))(reinterpret_cast<Vector3 *>(&axis))),
                               verticalOffset) +
                        position;
         }

@@ -4,14 +4,9 @@
 
 namespace GUI
 {
+ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext);
 typedef ECBase::ECString *(__thiscall *ReplaceExtensionProc)(const ScaleformResourceFile *, void *,
                                                              const ECBase::ECString &, const ECBase::ECString &);
-template <class T> struct FunctionType;
-template <class T> struct FunctionType<T *>
-{
-    typedef T type;
-};
-extern FunctionType<ReplaceExtensionProc>::type ReplaceExtension;
 
 // Owns the string constructed in the caller-supplied return buffer.
 class ExtensionResult
@@ -20,7 +15,7 @@ class ExtensionResult
     __forceinline ExtensionResult(ECBase::ECString *&result, const ScaleformResourceFile *file,
                                   const ECBase::ECString &path, const ECBase::ECString &ext)
     {
-        result = ReplaceExtension(file, storage, path, ext);
+        result = reinterpret_cast<ReplaceExtensionProc>(&ReplaceExtension)(file, storage, path, ext);
     }
     __forceinline ~ExtensionResult()
     {
@@ -213,4 +208,16 @@ bool GUI::ScaleformResourceFile::IsWritable()
 bool GUI::ScaleformResourceFile::ChangeSize(int)
 {
     return 0;
+}
+
+// the exe folds this body with GZLibFile::LTell (0x00916B00)
+SInt64 GUI::ScaleformResourceFile::LTell()
+{
+    return Tell();
+}
+
+// the exe folds this body with GZLibFile::LSeek (0x00916BC0)
+SInt64 GUI::ScaleformResourceFile::LSeek(SInt64 offset, SInt origin)
+{
+    return Seek(SInt(offset), origin);
 }

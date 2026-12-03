@@ -126,3 +126,10 @@ void *GUI::ShowItemSplitDialogMessage::Create()
 {
     return new GUI::ShowItemSplitDialogMessage();
 }
+
+// the exe folds this body with GUI::GoToLevelUpMessage::Read (0x00609680)
+void GUI::ShowContainerGUIMessage::Read(void *stream)
+{
+    ((Messages::DataStream *)stream)->ReadUInt32(&container);
+    ((Messages::DataStream *)stream)->ReadBool(reinterpret_cast<bool *>(&canAddItems));
+}

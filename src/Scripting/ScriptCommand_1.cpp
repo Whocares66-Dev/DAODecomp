@@ -109,13 +109,7 @@ struct ECObject
     int areaId;
 };
 
-class EngineStructure
-{
-  public:
-    int pad[8];
-    int areaId;
-    ~EngineStructure();
-};
+#include "CScriptLocation.h"
 
 void ForScript_PreloadCharGen();
 
@@ -1142,14 +1136,14 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
 // FUNCTION: 0x00651000
 int ScriptCommand::SETLOCATIONAREA(int, int)
 {
-    EngineStructure *obj = 0;
+    CScriptLocation *obj = 0;
     int value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
                                                    (void **)(int *)&obj) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return VMError::StackUnderflow;
-    obj->areaId = value;
+    obj->area = value;
     if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
                                                     (void *)(int)obj) == 0)
         return VMError::StackOverflow;

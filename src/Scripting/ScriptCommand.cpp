@@ -5466,7 +5466,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
 int ScriptCommand::GETARRAYSIZE(int, int)
 {
     int value = 0;
-    ScriptStackValue local = (((Stub *)&local)->ZeroDwords_0_4_8(), local);
+    ScriptStackValue local;
     if (g_pVirtualMachine->StackPopValue(&local) == 0)
         return Scripting::VMError::StackUnderflow;
     if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 || local.tag == 0x44 ||
@@ -8211,7 +8211,7 @@ int ScriptCommand::TOSTRING(int, int)
 {
     ECBase::ECString s;
     ECBase::ECString t;
-    ScriptStackValue v = {(((Stub *)&v)->ZeroDwords_0_4_8(), v.tag), v.value, v.owner};
+    ScriptStackValue v;
     if (!g_pVirtualMachine->StackPopValue(&v))
         return Scripting::VMError::StackUnderflow;
     if (v.tag == 3)

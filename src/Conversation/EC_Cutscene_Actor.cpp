@@ -80,7 +80,7 @@ extern const double DAT_00ADE210;
 extern Math::CollisionOutputParameter g_collisionOutputParameter;
 
 class AnimBaseWield;
-bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
+bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, unsigned id);
 
 template <>
@@ -544,10 +544,13 @@ bool EC::Cutscene::Actor::Bind()
                     assembledEntity->LodLevelFromBand(0, 0);
                     unsigned objectId = mappedCreatureId;
                     BuildAppearanceModel(app, assembledEntity, false, objectId);
+                    typedef bool(__cdecl * EquipWeaponModelByteFn)(unsigned char, CAppearance *, AnimBaseWield *,
+                                                                   volatile unsigned);
                     unsigned char slot = 3;
                     do
                     {
-                        EquipWeaponModel(slot, app, (AnimBaseWield *)assembledEntity, ~0u);
+                        reinterpret_cast<EquipWeaponModelByteFn>(&EquipWeaponModel)(
+                            slot, app, (AnimBaseWield *)assembledEntity, ~0u);
                         ++slot;
                     } while (slot < 5);
                     unsigned type = appearance.appearanceType;

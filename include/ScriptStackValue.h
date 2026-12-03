@@ -5,6 +5,7 @@
 class ScriptStackValue
 {
   public:
+    ScriptStackValue();
     void Init(int tag, void *source, CVirtualMachineStack *ownerStack);
     ~ScriptStackValue();
     int tag;                     // +0x0 own, 1 files; also: ? tag (own, 3 files)

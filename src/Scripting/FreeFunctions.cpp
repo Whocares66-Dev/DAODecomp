@@ -30,14 +30,8 @@ void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2)
 // From src/Scripting/0x0066CF60_ScriptBackend_GetCreatureProperty.cpp
 extern CClientExoApp *g_clientExoApp;
 
-class ScriptBackend
-{
-  public:
-    static int __stdcall GetCreatureProperty(float *out);
-};
-
 // FUNCTION: 0x0066CF60
-int __stdcall ScriptBackend::GetCreatureProperty(float *out)
+int __stdcall GetCreatureProperty(float *out)
 {
     int c;
     int mode;

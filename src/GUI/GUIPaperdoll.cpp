@@ -1013,7 +1013,9 @@ void GUI::GUIPaperdoll::Update(float dt)
             }
         }
         CCModule *module = g_clientExoApp->GetModule();
-        module->overrideArea->Update(dt);
+        typedef int (CCArea::*AreaUpdateFloatFn)(float);
+        (module->overrideArea->*reinterpret_cast<AreaUpdateFloatFn>(
+                                    static_cast<int (CCArea::*)(int)>(&CCArea::Update)))(dt);
     }
     VfxManager::Get()->Update(dt, true);
     g_lodManager.Update(dt);

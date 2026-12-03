@@ -388,4 +388,16 @@ GUICharGenBase::GUICharGenBase(const ECBase::ECString &name, int behaviourMask)
     RegisterMessageText<LoadSeededCharactersMessage>(L"LoadSeededCharactersMessage");
     RegisterMessageText<UpdatePaperDollFromSeededCharacterMessage>(L"UpdatePaperDollFromSeededCharacterMessage");
 }
+
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUICharGenBase::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// the exe folds this body with GUI::GUITactics::Close (0x0072DB00)
+void GUICharGenBase::Close()
+{
+    GUIScene::Close();
+}
 } // namespace GUI

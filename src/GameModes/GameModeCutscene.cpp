@@ -49,9 +49,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 void *__cdecl GetControlledCreature();
 
-
-
-
 namespace ECBase
 {
 class ECString;
@@ -543,4 +540,19 @@ int GameModeCutscene::vf9C(int)
 int GameModeCutscene::vfA0(int)
 {
     return 1;
+}
+
+// the exe folds this body with GameModeDialog::UpdateCursorShape (0x0068CD50)
+void GameModeCutscene::UpdateCursorShape(float dt)
+{
+    GameMode::UpdateIdleCursor(dt);
+}
+
+// the exe folds this body with GameModeDialog::ShouldUpdateLod (0x00692200)
+#include "Graphics/IMoviePlayer.h"
+
+bool GameModeCutscene::ShouldUpdateLod()
+{
+    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    return !player->IsPlaying();
 }
