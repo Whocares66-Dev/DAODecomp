@@ -161,7 +161,7 @@ Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub)
 // The service interface's first slot is shared with the account service's (0x00428460).
 int Fesl::RankingService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->unkE0);
+    return reinterpret_cast<int>(GetHub()->feslTransactor);
 }
 
 // FUNCTION: 0x0042C2E0

@@ -17,7 +17,7 @@ template <> template <> Def *eastl::copy_impl<false, std::random_access_iterator
 template <> Definitions &Definitions::operator=(const Definitions &);
 inline Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other) : FeslUnknown_00439950(other)
 {
-    unk3C = other.unk3C;
+    indexed = other.indexed;
     entries = other.entries;
 }
 

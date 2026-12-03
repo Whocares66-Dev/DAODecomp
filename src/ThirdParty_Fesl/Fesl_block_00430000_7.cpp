@@ -89,14 +89,14 @@ struct FeslEntry
     char *first;
     char *last;
     char *end;
-    int unkC;
+    int allocatorTag;
 };
 struct List
 {
     FeslEntry **first;
     FeslEntry **last;
     FeslEntry **end;
-    int unkC;
+    int allocatorTag;
 };
 
 // From src/ThirdParty_Fesl/0x004310B0_FUN_004310B0.cpp
@@ -163,12 +163,12 @@ void __fastcall FUN_00433890(List **self)
             FeslEntry *entry = *p;
             char *first = entry->first;
             if (entry->end - first > 1 && first)
-                ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&entry->unkC, first, entry->end - first);
+                ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&entry->allocatorTag, first, entry->end - first);
             Fesl::Allocator::GetInstance()->vf08_Free(*p, 0);
         }
         list = *self;
         if (list->first)
-            ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&list->unkC, list->first,
+            ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&list->allocatorTag, list->first,
                                                                    (list->end - list->first) * 4);
         Fesl::Allocator::GetInstance()->vf08_Free(*self, 0);
         *self = 0;

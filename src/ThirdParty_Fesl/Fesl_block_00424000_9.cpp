@@ -43,7 +43,7 @@ class FeslHistoryReader
   public:
     TagFieldOwner *owner;
     int index;
-    bool FUN_00426520(History *);
+    bool ReadNextHistory(History *);
 };
 
 // FUN_00427130 is called with the second argument as this and the first on the
@@ -56,7 +56,7 @@ struct FeslObject
 // From src/ThirdParty_Fesl/0x00426520_FUN_00426520.cpp
 // Reads the next history record from tag fields.
 // FUNCTION: 0x00426520
-bool FeslHistoryReader::FUN_00426520(History *h)
+bool FeslHistoryReader::ReadNextHistory(History *h)
 {
     struct Buffer
     {

@@ -4,7 +4,7 @@
 // FUNCTION: 0x004424F0
 bool Fesl::FeslUnknown_004424B0::operator<(const FeslUnknown_004424B0 &other) const
 {
-    if (unk10 < other.unk10)
+    if (highKey < other.highKey)
         return true;
-    return unk10 == other.unk10 && unk08 < other.unk08;
+    return highKey == other.highKey && lowKey < other.lowKey;
 }

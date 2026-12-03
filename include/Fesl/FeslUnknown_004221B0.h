@@ -15,16 +15,16 @@ struct FeslUnknown_004221B0
 {
     FeslUnknown_004221B0(); // 0x004221B0
 
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
+    int ownerIdLow;
+    int ownerIdHigh;
+    int ownerType;
+    int reserved0C;
     char text10[32];
     char text30[32];
     FeslDateTime date50;
     FeslDateTime date5C;
-    int unk68;
-    int unk6C;
+    int count;
+    int reserved6C;
     FeslUnknown_0041CCB0 source;
 };
 } // namespace Fesl

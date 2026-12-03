@@ -24,9 +24,9 @@ struct PendingTransaction
         id = 0;
         response = 0;
         context = 0;
-        unk50 = 0;
+        timeout = 0;
         block = 0;
-        unk4C = 0;
+        payloadSize = 0;
         callback.Clear();
         statusCallback.Clear();
         debugError = 0;
@@ -35,8 +35,8 @@ struct PendingTransaction
 
     void Invoke(TxnPacket *response);       // 0x00422640
     void FUN_00422670(TxnPacket *response); // 0x00422670: hands the response to statusCallback
-    bool HasCallback() const;                          // 0x0041D460: callback.dispatch or its first storage word set
-    bool HasStatusCallback() const;                    // 0x0041D480: the same test on statusCallback
+    bool HasCallback() const;               // 0x0041D460: callback.dispatch or its first storage word set
+    bool HasStatusCallback() const;         // 0x0041D480: the same test on statusCallback
 
     __forceinline void Reset()
     {
@@ -46,25 +46,25 @@ struct PendingTransaction
         id = 0;
         response = 0;
         context = 0;
-        unk50 = 0;
+        timeout = 0;
         block = 0;
-        unk4C = 0;
+        payloadSize = 0;
         callback.Clear();
         statusCallback.Clear();
         debugError = 0;
     }
 
-    int id;                         // +0x00
-    int state;                      // +0x04 (1 pending, 2 done)
-    MemberCallback statusCallback;  // +0x08
-    MemberCallback callback;        // +0x20
-    TxnPacket *response; // +0x38 (blocking requests)
+    int id;                        // +0x00
+    int state;                     // +0x04 (1 pending, 2 done)
+    MemberCallback statusCallback; // +0x08
+    MemberCallback callback;       // +0x20
+    TxnPacket *response;           // +0x38 (blocking requests)
     union {
         void *context;             // +0x3C
         unsigned char payload[16]; // +0x3C, Nonblock (0x00430840) copies up to 16 bytes
     };
-    int unk4C;                   // +0x4C, the payload size
-    int unk50;                   // +0x50
+    int payloadSize;             // +0x4C, the payload size
+    int timeout;                 // +0x50
     FeslUnknown_004226B0 *block; // +0x54
     int debugError;              // +0x58
 };

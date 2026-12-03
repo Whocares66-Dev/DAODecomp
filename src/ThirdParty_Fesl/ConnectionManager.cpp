@@ -34,8 +34,6 @@
 
 using namespace Fesl;
 
-
-
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
@@ -59,7 +57,7 @@ __forceinline ConnectionState13::~ConnectionState13()
 {
     if (record)
     {
-        record->FUN_00431710(0, 0);
+        record->SetStrings(0, 0);
         Allocator::GetInstance()->vf08_Free(record, 0);
     }
 }

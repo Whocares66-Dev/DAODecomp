@@ -52,7 +52,7 @@ namespace Fesl
 void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
                                           const char *tos)
 {
-    if (!unk4B8)
+    if (!pendingRequestId)
     {
         int buffer[256];
         TxnPacket request((unsigned char *)buffer, 0x400);
@@ -73,7 +73,7 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 20000);
-        unk4B8 = request.GetUnk24();
+        pendingRequestId = request.GetUnk24();
         data = LoginCredentials(nuid, password, info, encrypted);
     }
 }
@@ -225,7 +225,7 @@ void ConnectionState13::OnActivate(int value)
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
     transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
-    unk14 = request.GetUnk24();
+    pendingRequestId = request.GetUnk24();
 }
 
 } // namespace Fesl

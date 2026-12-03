@@ -75,7 +75,7 @@ bool FeslUnknown_00436F30::vf14()
     {
         FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
         if (definition)
-            return definition->unk74;
+            return definition->binary;
     }
     return false;
 }
@@ -102,11 +102,11 @@ const FeslDateTime *FeslUnknown_00436F30::GetDate()
 // FUNCTION: 0x0043E0C0
 int FeslUnknown_00436F30::FUN_0043E0C0(FeslUnknown_0043C3A0 *definition)
 {
-    if (definition->unk74)
+    if (definition->binary)
     {
-        if (!definition->unk64)
+        if (!definition->count)
         {
-            definition->unk64 = 1;
+            definition->count = 1;
             GetAchievementManager()->FUN_0043D000(*definition);
             return 0;
         }
@@ -125,7 +125,7 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
     exceptions.index = 0;
     exceptions.owner = input;
     char nameBuffer[32];
-    while (!status && exceptions.FUN_004223B0(nameBuffer, sizeof(nameBuffer), &status))
+    while (!status && exceptions.ReadNext(nameBuffer, sizeof(nameBuffer), &status))
     {
     }
     if (!status)
@@ -137,14 +137,14 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
             entry = group->FUN_00439AD0(name);
 
         FeslUnknown_0043C3A0 record(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
-        if (!record.unk74 && FUN_00436F30())
+        if (!record.binary && FUN_00436F30())
         {
-            ++record.unk64;
+            ++record.count;
             GetAchievementManager()->FUN_0043D000(record);
         }
         AchievementRecordReader iterator(input);
         AchievementRecord achievement;
-        if (iterator.FUN_004263A0(&achievement))
+        if (iterator.ReadNextAchievement(&achievement))
         {
             record.date = achievement.date;
             date = achievement.date;
@@ -190,7 +190,7 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
     exceptions.index = 0;
     exceptions.owner = input;
     char nameBuffer[32];
-    while (!status && exceptions.FUN_004223B0(nameBuffer, sizeof(nameBuffer), &status))
+    while (!status && exceptions.ReadNext(nameBuffer, sizeof(nameBuffer), &status))
     {
     }
     if (!status)
@@ -204,8 +204,8 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
         FeslUnknown_0043C3A0 record(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
         if (FUN_00436F30())
         {
-            if (record.unk64 > 0)
-                --record.unk64;
+            if (record.count > 0)
+                --record.count;
             GetAchievementManager()->FUN_0043D000(record);
         }
         FUN_0041E7B0('ACHI', 'EVNR', 0);
@@ -249,7 +249,7 @@ void FeslUnknown_00436F30::vf30()
     FeslUnknown_0043C3A0 definition(static_cast<const FeslUnknown_0043C3A0 &>(*entry));
     if (IsOnline())
     {
-        if (FUN_00436F30() && definition.unk74)
+        if (FUN_00436F30() && definition.binary)
         {
             int error = FUN_0043E0C0(&definition);
             if (error)
@@ -270,10 +270,10 @@ void FeslUnknown_00436F30::vf30()
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
             ->FUN_00438470(&request, this, &FeslUnknown_00436F30::FUN_0043E110, 0, 10000);
     }
-    else if (definition.unk74)
+    else if (definition.binary)
     {
         int error = FUN_0043E0C0(&definition);
-        if (error || definition.unk5C == -1)
+        if (error || definition.points == -1)
         {
             int result = GetAchievementManager()->FUN_00437650(error);
             AchievementManagerImpl *notify = GetAchievementManager();

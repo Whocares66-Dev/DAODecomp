@@ -5,8 +5,8 @@ void FUN_00432010();
 #include <string.h>
 struct FeslValue
 {
-    int unk0, unk4;
-    __int64 unk8, unk10;
+    int vtable, pad4;
+    __int64 lowKey, highKey;
 };
 struct FeslU14Node;
 struct FeslU14Result
@@ -84,7 +84,7 @@ found:
         entry->tree.FUN_00442400(&result, value, (int)name);
         inserted = true;
     }
-    if (!value->unk10)
+    if (!value->highKey)
         *(FeslBufferOwner **)(self + 0x30) = entry;
     if (inserted)
     {

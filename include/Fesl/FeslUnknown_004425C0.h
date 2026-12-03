@@ -25,18 +25,18 @@ class FeslUnknown_004425C0
     // Scalar deleting destructor 0x00442A50.
     virtual __forceinline ~FeslUnknown_004425C0() throw()
     {
-        FUN_004428E0();
+        Clear();
         pool.FUN_00425620();
     }
 
-    void FUN_004425C0(void *value, bool release);       // 0x004425C0
-    void FUN_004428E0();                                // 0x004428E0
-    FeslUnknown_00422490 *FUN_00442A80(unsigned count); // 0x00442A80
-    void *FUN_00442C20(int index, const void *value);   // 0x00442C20
+    void FUN_004425C0(void *value, bool release);      // 0x004425C0
+    void Clear();                                      // 0x004428E0
+    FeslUnknown_00422490 *CreateNodes(unsigned count); // 0x00442A80
+    void *FUN_00442C20(int index, const void *value);  // 0x00442C20
 
-    bool unk04;
-    bool unk05;
-    char pad06[2];
+    bool ownsValues;
+    bool compareByValue;
+    char reserved06[2];
     int count;
     int freeCount;
     int growth;

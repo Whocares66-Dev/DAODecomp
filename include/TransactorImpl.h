@@ -35,7 +35,7 @@ class TransactorImpl : public Fesl::Transactor,
                               unsigned timeout); // 0x00430430
     virtual void FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
                               unsigned timeout);                                            // 0x004305B0
-    virtual int Send(Fesl::TxnPacket *request);                                     // 0x00430720
+    virtual int Send(Fesl::TxnPacket *request);                                             // 0x00430720
     virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
     virtual int FUN_00430A30(Fesl::TxnPacket *request);                                     // 0x00430A30
     virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
@@ -144,12 +144,12 @@ class TransactorImpl : public Fesl::Transactor,
     // The pending transactions: 128 records inline, overflowing to the FESL allocator. Its destructor (0x0042ED10),
     // DoDestroyValues (0x0042E7F0) and DoInsertValue (0x0042EE30) are out of line.
     typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator> Transactions;
-    Transactions transactions;              // +0x2C
-    Slot slots[32];                         // +0x2E40
-    Fesl::ConnectionStateNotifier *unk33C0; // +0x33C0, created by 0x00423620
-    Fesl::IntrusiveList list;               // +0x33C4
-    ServiceHubImpl *owner;                  // +0x33D0
-    ErrorQueue errors;                      // +0x33D4
+    Transactions transactions;                    // +0x2C
+    Slot slots[32];                               // +0x2E40
+    Fesl::ConnectionStateNotifier *stateNotifier; // +0x33C0, created by 0x00423620
+    Fesl::IntrusiveList list;                     // +0x33C4
+    ServiceHubImpl *owner;                        // +0x33D0
+    ErrorQueue errors;                            // +0x33D4
 };
 
 typedef char TransactorImpl_off_deadline[offsetof(TransactorImpl, deadline) == 0x1C ? 1 : -1];
@@ -157,7 +157,7 @@ typedef char TransactorImpl_off_transactions[offsetof(TransactorImpl, transactio
 typedef char TransactorImpl_off_transport[offsetof(TransactorImpl, transport) == 0x24 ? 1 : -1];
 typedef char TransactorImpl_Slot_size[sizeof(TransactorImpl::Slot) == 0x2C ? 1 : -1];
 typedef char TransactorImpl_off_slots[offsetof(TransactorImpl, slots) == 0x2E40 ? 1 : -1];
-typedef char TransactorImpl_off_unk33C0[offsetof(TransactorImpl, unk33C0) == 0x33C0 ? 1 : -1];
+typedef char TransactorImpl_off_stateNotifier[offsetof(TransactorImpl, stateNotifier) == 0x33C0 ? 1 : -1];
 typedef char TransactorImpl_off_list[offsetof(TransactorImpl, list) == 0x33C4 ? 1 : -1];
 typedef char TransactorImpl_off_errors[offsetof(TransactorImpl, errors) == 0x33D4 ? 1 : -1];
 typedef char TransactorImplSize[sizeof(TransactorImpl) == 0x36D0 ? 1 : -1];

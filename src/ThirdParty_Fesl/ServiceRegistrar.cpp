@@ -13,8 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
-
 namespace Fesl
 {
 // FUNCTION: 0x0041F450
@@ -103,7 +101,7 @@ void ServiceRegistrar::FUN_0041F5E0()
 }
 
 // FUNCTION: 0x0041F600
-void ServiceRegistrar::FUN_0041F600()
+void ServiceRegistrar::InitializeServices()
 {
     for (RegisteredService *node = otherFirst; node; node = node->next)
         node->Initialize();

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include "DirtySDK/TelemApi.h"
-#include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
@@ -31,9 +31,9 @@ struct FeslBuffer
 class FeslBufferOwner
 {
   public:
-    int unk0;
-    FeslBuffer *unk4;
-    void FUN_00436AE0(unsigned short *);
+    int flags;
+    FeslBuffer *stream;
+    void ReadUInt16(unsigned short *);
     void FUN_00436DE0(char *, int);
 };
 typedef int(__thiscall *Size)(void *);
@@ -42,22 +42,22 @@ typedef void(__thiscall *Insert)(void *, char *, char *);
 
 struct FeslInterface
 {
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual unsigned int unk24();
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual unsigned int vf24();
 };
 
 struct FeslObject
 {
-    int unk0;
-    FeslInterface *unk4;
+    int flags;
+    FeslInterface *target;
     unsigned int FUN_0041E2B0();
 };
 
@@ -82,8 +82,8 @@ extern struct
     {
         struct
         {
-            void *unk00;
-            int(__thiscall *unk04)(void *, int, int, int);
+            void *slot0;
+            int(__thiscall *send)(void *, int, int, int);
         } *vtable;
     } *unkD4;
 } *DAT_00C1D9E4;
@@ -91,7 +91,7 @@ extern struct
 template <class T> __forceinline int Forward(T *p, int a, int b, int c)
 {
     if (p)
-        return p->vtable->unk04(p, a, b, c);
+        return p->vtable->send(p, a, b, c);
     return -1;
 }
 
@@ -102,7 +102,7 @@ template <class T> __forceinline int Forward(T *p, int a, int b, int c)
 int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
 {
     unsigned short count = 0;
-    in->FUN_00436AE0(&count);
+    in->ReadUInt16(&count);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     Fesl::AllocatorImpl *allocator = DAT_00C1D9E0;
@@ -123,15 +123,15 @@ int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(value, 2);
-    return in->unk4->error;
+    return in->stream->error;
 }
 
 // From src/ThirdParty_Fesl/0x0041E2B0_FUN_0041E2B0.cpp
 // FUNCTION: 0x0041E2B0
 unsigned int FeslObject::FUN_0041E2B0()
 {
-    if (unk4 != 0)
-        return unk4->unk24();
+    if (target != 0)
+        return target->vf24();
     return 0;
 }
 
@@ -155,4 +155,3 @@ void __fastcall FUN_0041E430(char *self)
         (*(Release **)p)[5](p);
     }
 }
-

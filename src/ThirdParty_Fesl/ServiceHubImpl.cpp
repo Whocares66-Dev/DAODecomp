@@ -20,7 +20,6 @@
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/CoreServicesRegistration.h"
 
-
 // FUNCTION: 0x0041E250
 ServiceHubImpl *FUN_0041E250()
 {
@@ -53,15 +52,15 @@ void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
 // FUNCTION: 0x0041E330
 void ServiceHubImpl::FUN_0041E330()
 {
-    if (unkDC)
+    if (feslConnection)
     {
-        RemoveListener(unkE0);
-        delete unkE0;
-        unkE0 = 0;
-        delete unkDC;
-        unkDC = 0;
-        delete unk04;
-        unk04 = 0;
+        RemoveListener(feslTransactor);
+        delete feslTransactor;
+        feslTransactor = 0;
+        delete feslConnection;
+        feslConnection = 0;
+        delete hostResolver;
+        hostResolver = 0;
     }
 }
 
@@ -111,8 +110,8 @@ void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::TxnPacket *f
 // FUNCTION: 0x00428900
 void ServiceHubImpl::FUN_00428900()
 {
-    DeferredCall *end = unk104.end();
-    for (DeferredCall *p = unk104.begin(); p != end; ++p)
+    DeferredCall *end = deferredCalls.end();
+    for (DeferredCall *p = deferredCalls.begin(); p != end; ++p)
     {
         if (p->callback)
         {
@@ -120,7 +119,7 @@ void ServiceHubImpl::FUN_00428900()
             p->callback(p);
         }
     }
-    unk104.clear();
+    deferredCalls.clear();
 }
 
 // FUNCTION: 0x0042F920

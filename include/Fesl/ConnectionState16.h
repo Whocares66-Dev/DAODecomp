@@ -8,16 +8,16 @@ namespace Fesl
 class ConnectionState16 : public ConnectionStateHandler
 {
   public:
-    // The OnActivate argument: type 1 carries the word kept in unk10.
+    // The OnActivate argument: type 1 carries the word kept in reason.
     struct Activation
     {
         int type;
-        int unk04;
+        int reason;
     };
 
     explicit __forceinline ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
     {
-        unk10 = 0;
+        reason = 0;
         pending = false;
     }
     virtual void OnActivate(int value); // 0x00432D10: enters dispatcher state 3, keeps the activation's +4 word
@@ -27,7 +27,7 @@ class ConnectionState16 : public ConnectionStateHandler
     virtual void vf0C(); // 0x004335A0: tells the listeners once (OnAuthNotReady)
     virtual void vf1C(); // 0x00431ED0: flags the dispatcher (+0x12A) and enters state 7
 
-    int unk10;    // +0x10, from the activation argument
+    int reason;   // +0x10, from the activation argument
     bool pending; // +0x14, set by OnActivate, cleared by vf0C
 };
 

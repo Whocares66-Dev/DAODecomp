@@ -13,10 +13,10 @@ class CountryTableInterface
     struct Entry
     {
         char name[0x80];
-        char code[4];    // +0x80
-        int minimumAge;  // +0x84, checked by 0x00431BC0
-        int minimumAge2; // +0x88, checked by 0x00431C20
-        int unk8C;
+        char code[4];     // +0x80
+        int minimumAge;   // +0x84, checked by 0x00431BC0
+        int minimumAge2;  // +0x88, checked by 0x00431C20
+        int defaultOptIn; // +0x8C
     };
 
     virtual unsigned GetCount() = 0;

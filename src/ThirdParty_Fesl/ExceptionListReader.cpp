@@ -19,7 +19,7 @@ static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, c
 }
 
 // FUNCTION: 0x004223B0
-bool ExceptionListReader::FUN_004223B0(char *name, int size, int *error)
+bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

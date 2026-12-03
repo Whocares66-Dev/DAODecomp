@@ -73,7 +73,7 @@ struct ObjectCallback
 struct ObjectOwner
 {
     char pad[0x33c0];
-    ObjectCallback *unk33c0;
+    ObjectCallback *stateNotifier;
 };
 struct ObjectConnection
 {
@@ -103,7 +103,7 @@ void FeslConnector::FUN_00423460(short a, int b)
     {
         unkE8 = b;
         unkEC = a;
-        unkE0->unk33c0->f08(2, 0);
+        unkE0->stateNotifier->f08(2, 0);
         *(bool *)&b = !reinterpret_cast<ObjectGlobal *>(DAT_00C1DA08)->f0c()->f48();
         int result = unkDC->f10(&unkE4, b);
         if (!result)
@@ -112,5 +112,5 @@ void FeslConnector::FUN_00423460(short a, int b)
     }
     else
         b = -203;
-    unkE0->unk33c0->f08(0, &b);
+    unkE0->stateNotifier->f08(0, &b);
 }

@@ -43,7 +43,7 @@ void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCa
         return;
     }
     int version = request->GetUnk28();
-    if (version != unk33C0->GetValue())
+    if (version != stateNotifier->GetValue())
     {
         (errors.*queue)(-105, callback, context);
         return;
@@ -110,7 +110,7 @@ Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const cha
     CopyText(a ? text04 : text04, a, sizeof(text04));
     CopyText(b ? text84 : text84, b, sizeof(text84));
     CopyText(c ? textA4 : textA4, c, sizeof(textA4));
-    unk4A4 = flag;
+    encrypted = flag;
 }
 
 // From src/ThirdParty_Fesl/0x00432150_FUN_00432150.cpp

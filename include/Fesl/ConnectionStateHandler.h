@@ -14,7 +14,7 @@ class NameRequest;
 class ConnectionStateHandler : public StateHandler
 {
   public:
-    explicit __forceinline ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), unk0C(0)
+    explicit __forceinline ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), stateFlags(0)
     {
     }
     virtual void vf0C()
@@ -76,7 +76,7 @@ class ConnectionStateHandler : public StateHandler
     // or reports error -220; false otherwise. Handler 12 (0x00434950) and the login callback 0x004341F0 call it.
     bool FUN_00433F20(int status);
 
-    int unk0C; // zeroed by every allocation in 0x00432E20
+    int stateFlags; // zeroed by every allocation in 0x00432E20
 };
 
 typedef char ConnectionStateHandler_size[sizeof(ConnectionStateHandler) == 0x10 ? 1 : -1];

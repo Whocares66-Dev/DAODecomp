@@ -159,8 +159,8 @@ extern unsigned int DAT_00AE16A0[];
 unsigned int *LowerBoundU32(unsigned int *, unsigned int *, const unsigned int &);
 struct FeslGrowResult
 {
-    bool unk0;
-    unsigned int unk4;
+    bool changed;
+    unsigned int count;
 };
 // Updates a capacity and reports whether a larger size was selected.
 
@@ -216,15 +216,15 @@ void __fastcall FUN_0042E400(float *self, void *, FeslGrowResult *__restrict res
             unsigned int selected = *LowerBoundU32(DAT_00AE12A0, DAT_00AE16A0, (unsigned int)chosen);
             float size = (float)selected * self[0];
             *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
-            result->unk4 = selected;
-            result->unk0 = true;
+            result->count = selected;
+            result->changed = true;
             return;
         }
         float size = current * self[0];
         *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
     }
-    result->unk4 = 0;
-    result->unk0 = false;
+    result->count = 0;
+    result->changed = false;
 }
 
 // From src/ThirdParty_Fesl/0x0042E5A0_FUN_0042E5A0.cpp

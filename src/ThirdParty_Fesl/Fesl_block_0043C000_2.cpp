@@ -48,7 +48,7 @@ struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 // From src/ThirdParty_Fesl/0x0043C1F0_FUN_0043C1F0.cpp
 // Builds a pair of strings and inserts it into the collection.
 // FUNCTION: 0x0043C1F0
-void Fesl::FeslUnknown_00439950::FUN_0043C1F0(const char *a, const char *b)
+void Fesl::FeslUnknown_00439950::SetAttribute(const char *a, const char *b)
 {
     eastl::string first(a);
     eastl::string second(b);
@@ -59,8 +59,8 @@ void Fesl::FeslUnknown_00439950::FUN_0043C1F0(const char *a, const char *b)
 // Copies the object and its embedded date and time.
 // FUNCTION: 0x0043C3A0
 Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0(const FeslUnknown_0043C3A0 &other)
-    : FeslUnknown_00439950(other), unk5C(other.unk5C), unk60(other.unk60), unk64(other.unk64), date(other.date),
-      unk74(other.unk74)
+    : FeslUnknown_00439950(other), points(other.points), unk60(other.unk60), count(other.count), date(other.date),
+      binary(other.binary)
 {
     strcpy(key, other.key);
 }

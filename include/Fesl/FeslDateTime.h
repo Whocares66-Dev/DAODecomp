@@ -24,7 +24,7 @@ class FeslDateTime : public FeslDate
     // minute and second; 0 on success, else the first failing check's code.
     int FUN_0041D9F0(int newMonth, signed char newDay, short newYear, unsigned char newHour, unsigned char newMinute,
                      unsigned char newSecond);
-    int FUN_0041DB20(__int64 time);                   // 0x0041DB20: _gmtime64 into FUN_0041D9F0
+    int SetFromTime64(__int64 time);                  // 0x0041DB20: _gmtime64 into FUN_0041D9F0
     __int64 ToTime64();                               // 0x0041DB90: _mkgmtime64 of the fields
     FeslDateTime &operator=(const FeslDateTime &rhs); // 0x0041DC30: copies the six fields
     bool operator<(const FeslDateTime &rhs) const;    // 0x0041DC70

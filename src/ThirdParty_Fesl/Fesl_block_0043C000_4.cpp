@@ -99,7 +99,7 @@ void AchievementGroupQuery::FUN_0043C480(int **out, int *count)
         for (eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::iterator i = g->second.entries.begin();
              i != g->second.entries.end(); ++i)
         {
-            if (i->second.unk64 > 0 && i->second.unk74)
+            if (i->second.count > 0 && i->second.binary)
             {
                 InlineString s(i->second.key);
                 v.PushInline(s);

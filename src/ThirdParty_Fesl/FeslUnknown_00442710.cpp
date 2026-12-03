@@ -113,17 +113,17 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 {
     FeslUnknown_00442A80 *__restrict entryPool = &entries;
     FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
-    entryPool->FUN_004428E0();
-    entryPool->unk04 = false;
-    entryPool->unk05 = false;
+    entryPool->Clear();
+    entryPool->ownsValues = false;
+    entryPool->compareByValue = false;
     entryPool->growth = 10;
-    entryPool->freeHead = entryPool->FUN_00442A80(10);
+    entryPool->freeHead = entryPool->CreateNodes(10);
     entryPool->freeCount = 10;
-    callbackPool->FUN_004428E0();
-    callbackPool->unk04 = false;
-    callbackPool->unk05 = false;
+    callbackPool->Clear();
+    callbackPool->ownsValues = false;
+    callbackPool->compareByValue = false;
     callbackPool->growth = 5;
-    callbackPool->freeHead = callbackPool->FUN_00442B40(5);
+    callbackPool->freeHead = callbackPool->CreateNodes(5);
     callbackPool->freeCount = 5;
     unk30 = 0;
     unk34[0] = 0;
@@ -135,9 +135,9 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 UserManagerImpl::~UserManagerImpl()
 {
     FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
-    callbackPool->FUN_004428E0();
+    callbackPool->Clear();
     FeslUnknown_00442A80 *__restrict entryPool = &entries;
-    entryPool->FUN_004428E0();
+    entryPool->Clear();
     unk30 = 0;
 }
 
@@ -188,7 +188,7 @@ namespace Fesl
 // FUNCTION: 0x00443790
 void UserManagerImpl::vf10(FeslUnknown_004424B0 *value, FeslUnknown_0041E270 *entry)
 {
-    if (value->unk10 >= 0x10000)
+    if (value->highKey >= 0x10000)
         FUN_004432C0(value, entry);
 }
 
@@ -291,7 +291,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
 // FUNCTION: 0x00443AC0
 FeslUnknown_0041E270 *UserManagerImpl::vf0C(FeslUnknown_004424B0 *value, __int64 id, const char *name)
 {
-    if (value->unk10 >= 0x10000)
+    if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);
     return 0;
 }
@@ -299,7 +299,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf0C(FeslUnknown_004424B0 *value, __int64
 // FUNCTION: 0x00443B00
 FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name, __int64 unused)
 {
-    if (value->unk10 >= 0x10000)
+    if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);
     return 0;
 }
@@ -307,7 +307,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64
 // FUNCTION: 0x00443B40
 FeslUnknown_0041E270 *UserManagerImpl::vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name, float unused)
 {
-    if (value->unk10 >= 0x10000)
+    if (value->highKey >= 0x10000)
         return FUN_00443630(value, id, name);
     return 0;
 }

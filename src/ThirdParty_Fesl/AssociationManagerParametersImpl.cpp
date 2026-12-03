@@ -9,16 +9,16 @@ void AssociationManagerParametersImpl::FUN_00423F30(unsigned bit, bool enabled)
     if (bit < 0x20)
     {
         if (enabled)
-            unk04 |= 1 << bit;
+            flags04 |= 1 << bit;
         else
-            unk04 &= ~(1 << bit);
+            flags04 &= ~(1 << bit);
     }
 }
 
 // FUNCTION: 0x00423F60
 bool AssociationManagerParametersImpl::FUN_00423F60(unsigned bit)
 {
-    return (1 << (bit & 0x1f) & unk04) != 0;
+    return (1 << (bit & 0x1f) & flags04) != 0;
 }
 
 // FUNCTION: 0x00423F80
@@ -28,9 +28,9 @@ AssociationManagerParametersImpl *AssociationManagerParametersImpl::FUN_00423F80
     {
         unsigned mask = 1 << bit;
         if (enabled)
-            unk08 |= mask;
+            flags08 |= mask;
         else
-            unk08 &= ~mask;
+            flags08 &= ~mask;
     }
     return this;
 }
@@ -38,6 +38,6 @@ AssociationManagerParametersImpl *AssociationManagerParametersImpl::FUN_00423F80
 // FUNCTION: 0x00423FB0
 bool AssociationManagerParametersImpl::FUN_00423FB0(int bit) const
 {
-    return (1 << (bit & 0x1f) & unk08) != 0;
+    return (1 << (bit & 0x1f) & flags08) != 0;
 }
 } // namespace Fesl

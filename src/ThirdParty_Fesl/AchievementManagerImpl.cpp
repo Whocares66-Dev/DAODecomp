@@ -44,7 +44,7 @@ static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
     }
     else
         group = &pos->second;
-    group->unk3C = entry.unk60 >= 0;
+    group->indexed = entry.unk60 >= 0;
     group->FUN_00440D80(entry);
 }
 
@@ -129,7 +129,7 @@ void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
             for (; entry != endEntry; ++entry, ++cursorEntry)
             {
                 cursorEntry->second.unk60 = -1;
-                cursorEntry->second.unk64 = 0;
+                cursorEntry->second.count = 0;
             }
         }
     }

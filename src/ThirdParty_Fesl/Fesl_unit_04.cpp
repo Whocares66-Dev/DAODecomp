@@ -30,7 +30,7 @@ void *__fastcall FUN_00421FB0(char *);
 class FeslIterator
 {
   public:
-    bool FUN_004261B0(FeslU04Achievement *);
+    bool ReadNextDefinition(FeslU04Achievement *);
 };
 struct List
 {
@@ -106,7 +106,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
         int storage[24];
         FUN_00421FB0((char *)storage);
         FeslU04Achievement *a = (FeslU04Achievement *)storage;
-        if (it.FUN_004261B0(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)))
+        if (it.ReadNextDefinition(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)))
         {
             List *head = &list;
             Allocator *alloc = (Allocator *)(head + 1);
@@ -128,7 +128,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
                 d.Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30();
-            } while (it.FUN_004261B0(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)));
+            } while (it.ReadNextDefinition(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)));
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);

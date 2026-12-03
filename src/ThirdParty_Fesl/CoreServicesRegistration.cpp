@@ -36,12 +36,7 @@
 
 using namespace Fesl;
 
-
-
-
-
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
-
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
 
@@ -56,12 +51,12 @@ __forceinline Fesl::TxnPacket::TxnPacket()
     data = 0;
     length = 0;
     capacity = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
-    unk28 = 4;
-    unk2C = 0;
+    packetMode = 4;
+    encrypted = 0;
     last = 0;
     first = 0;
     chunkCount = 0;

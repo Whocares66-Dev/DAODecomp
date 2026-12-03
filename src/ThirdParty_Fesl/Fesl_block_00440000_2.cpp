@@ -100,7 +100,7 @@ struct Elem
     int unk8;
     int unkC;
     Fesl4402Owner owner; // 0x10
-    int unk4C;
+    int payloadSize;
     Sub50 sub; // 0x50
     char flag; // 0x60
     char pad3[3];
@@ -164,8 +164,8 @@ Elem *FUN_00440A60(Elem *src, Elem *srcEnd, Elem *dst)
 {
     if (src != srcEnd)
     {
-        int *d = &dst->unk4C;
-        int *s = &src->unk4C;
+        int *d = &dst->payloadSize;
+        int *s = &src->payloadSize;
         do
         {
             if (src != dst)

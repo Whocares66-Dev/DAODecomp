@@ -48,7 +48,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
             TagFieldReader *reader = &info.fields;
             count = reinterpret_cast<int>(reader->FUN_0041D2B0());
             while (reader->FUN_0041D2C0(reinterpret_cast<unsigned char **>(&count), value, 32))
-                lookup->FUN_0043C1F0(value, attribute);
+                lookup->SetAttribute(value, attribute);
             lookup->FUN_00439950(DAT_00BF1E14, attribute, 32);
             eastl::string text(attribute);
             names.push_front(text);

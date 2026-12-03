@@ -58,7 +58,7 @@ struct Registry
 {
     int unk00;
     FeslRegisteredService **items;
-    void FUN_00433210(Callback callback);
+    void Notify(Callback callback);
 };
 struct FeslCompletionSink
 {
@@ -90,7 +90,7 @@ struct Globals
 };
 
 void __fastcall FUN_0041F5C0(List *list);
-unsigned __fastcall FUN_00433250(Registry *self);
+unsigned __fastcall GetCount(Registry *self);
 
 struct Sub
 {
@@ -105,7 +105,7 @@ struct FeslSessionData
     Fesl::AccountInfo *d;
     char pad[0x92c - 0x10];
     void *buf;
-    void FUN_00433A90();
+    void Reset();
 };
 struct Obj1
 {
@@ -141,7 +141,7 @@ Fesl::AccountInfo::AccountInfo()
     text236[0] = 0;
     text2B6[0] = 0;
     text2F6[0] = 0;
-    unk338 = 1;
+    accountVersion = 1;
 }
 
 // FUNCTION: 0x004313C0
@@ -175,7 +175,7 @@ Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, con
     text236[0] = 0;
     text2B6[0] = 0;
     text2F6[0] = 0;
-    unk338 = 1;
+    accountVersion = 1;
 }
 
 // FUNCTION: 0x004314E0
@@ -201,7 +201,7 @@ Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
     CopyText(text236, other.text236, sizeof(text236));
     CopyText(text2B6, other.text2B6, sizeof(text2B6));
     CopyText(text2F6, other.text2F6, sizeof(text2F6));
-    unk338 = other.unk338;
+    accountVersion = other.accountVersion;
     return *this;
 }
 
@@ -213,7 +213,7 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
 
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp
 // FUNCTION: 0x00433A90
-void FeslSessionData::FUN_00433A90()
+void FeslSessionData::Reset()
 {
     *d = Fesl::AccountInfo();
     ((Obj1 *)((char *)a + 4))->FUN_00433800();

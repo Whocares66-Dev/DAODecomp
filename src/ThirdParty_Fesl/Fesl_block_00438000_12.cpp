@@ -103,7 +103,7 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         Fesl::NextChunkReader flag(owner);
         FeslRecord record;
         FUN_004221B0(&record);
-        if (flag.FUN_00426520(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
+        if (flag.ReadNextHistory(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
         {
             HistoryList *list = &history;
             void *allocator = &list->allocator;
@@ -120,7 +120,7 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
                 node->links.prev = list->head.prev;
                 list->head.prev->next = &node->links;
                 list->head.prev = &node->links;
-            } while (flag.FUN_00426520(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
+            } while (flag.ReadNextHistory(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
         }
 
         ManagerResult *result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
@@ -154,8 +154,8 @@ __forceinline Fesl::FeslUnknown_00439950::FeslUnknown_00439950()
 Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
 {
     *key = 0;
-    unk5C = -1;
+    points = -1;
     unk60 = -1;
-    unk64 = 0;
-    unk74 = false;
+    count = 0;
+    binary = false;
 }

@@ -38,12 +38,13 @@ class AccountInfo
     char text236[0x80];  // +0x236
     char text2B6[0x40];  // +0x2B6
     char text2F6[0x40];  // +0x2F6
-    int unk338;          // +0x338: 1 after construction
+    int accountVersion;  // +0x338: 1 after construction
     char flag33C;        // +0x33C
     char flag33D;        // +0x33D
 };
 } // namespace Fesl
 
 typedef char Fesl__FeslUnknown_00431350_off_birthDate[offsetof(Fesl::AccountInfo, birthDate) == 0x148 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00431350_off_unk338[offsetof(Fesl::AccountInfo, unk338) == 0x338 ? 1 : -1];
+typedef char
+    Fesl__FeslUnknown_00431350_off_accountVersion[offsetof(Fesl::AccountInfo, accountVersion) == 0x338 ? 1 : -1];
 typedef char Fesl__FeslUnknown_00431350_size[sizeof(Fesl::AccountInfo) == 0x340 ? 1 : -1];

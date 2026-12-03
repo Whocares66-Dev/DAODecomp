@@ -63,12 +63,12 @@ __forceinline Fesl::TxnPacket::TxnPacket()
     data = 0;
     length = 0;
     capacity = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
-    unk28 = 4;
-    unk2C = 0;
+    packetMode = 4;
+    encrypted = 0;
     last = 0;
     first = 0;
     chunkCount = 0;
@@ -105,7 +105,7 @@ __forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
 void TransactorImpl::OnConnected()
 {
     DAT_00C1D9E8->Write("conn made\n");
-    unk33C0->FUN_00423500(3, 0);
+    stateNotifier->FUN_00423500(3, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00420850_FUN_00420850.cpp
@@ -114,7 +114,7 @@ void TransactorImpl::OnClosed()
 {
     Fesl::Debug *logger = DAT_00C1D9E8;
     logger->Write("conn broken\n");
-    unk33C0->FUN_00423500(0, 0);
+    stateNotifier->FUN_00423500(0, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00420880_FUN_00420880.cpp
@@ -125,7 +125,7 @@ void TransactorImpl::OnError(int error)
     Fesl::Debug *logger = DAT_00C1D9E8;
     int local = error;
     logger->Printf(0, "conn err %d\n", error);
-    unk33C0->FUN_00423500(0, &local);
+    stateNotifier->FUN_00423500(0, &local);
 }
 
 // FUNCTION: 0x00420960
@@ -157,7 +157,7 @@ TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::FeslUnknown_00420780 *v
             _ReadWriteBarrier();
             if (!value || i >= limit)
                 break;
-            if (record->used && value->FUN_00420780(record->key))
+            if (record->used && value->Matches(record->key))
                 return record;
             ++i;
             ++record;
@@ -173,9 +173,9 @@ void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigne
 {
     Fesl::CriticalSection &clock = DAT_00BF1DD4;
     unsigned now = clock.GetTickCount();
-    transaction->unk50 = now + delay;
-    if (!deadline || transaction->unk50 < deadline)
-        deadline = transaction->unk50;
+    transaction->timeout = now + delay;
+    if (!deadline || transaction->timeout < deadline)
+        deadline = transaction->timeout;
 }
 
 // FUNCTION: 0x00424A80
@@ -212,7 +212,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     if (command)
     {
         Slot *slot;
-        if (command->FUN_00420780(Fesl::g_chunkCmdGetNextChunk))
+        if (command->Matches(Fesl::g_chunkCmdGetNextChunk))
         {
             char chunkTxn[32] = {0};
             fields->GetString("chunkTxn", (unsigned char *)chunkTxn, 32);
@@ -460,8 +460,8 @@ void TransactorImpl::FUN_0042E390(const void *owner)
 // FUNCTION: 0x0042EFF0
 TransactorImpl::~TransactorImpl()
 {
-    delete unk33C0;
-    unk33C0 = 0;
+    delete stateNotifier;
+    stateNotifier = 0;
     list.Clear();
 }
 
@@ -540,7 +540,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
     }
 
     int owner = request->GetUnk28();
-    if (owner != unk33C0->GetValue())
+    if (owner != stateNotifier->GetValue())
     {
         errors.AddNewErrorCase(-0x69, queued, payload, length);
     }
@@ -549,8 +549,8 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         Fesl::PendingTransaction *transaction = FUN_0042FC80();
         FUN_004209F0(transaction, timeout);
         transaction->statusCallback = *callback;
-        transaction->unk4C = length;
-        memcpy(transaction->payload, payload, transaction->unk4C);
+        transaction->payloadSize = length;
+        memcpy(transaction->payload, payload, transaction->payloadSize);
         transaction->state = 1;
 
         transactionTransport->vf04(request, transaction->id);
@@ -579,7 +579,7 @@ int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
-    Fesl::ConnectionStateNotifier *a = unk33C0;
+    Fesl::ConnectionStateNotifier *a = stateNotifier;
     Fesl::TxnPacket *r = request;
     int id = r->GetUnk28();
     int actual = a->GetValue();

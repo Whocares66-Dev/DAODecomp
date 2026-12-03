@@ -16,7 +16,7 @@ class FeslUnknown_00439950
     virtual ~FeslUnknown_00439950();                               // 0x0043A4C0 (scalar deleting)
     eastl::vector_map<eastl::string, eastl::string> attributes;
     bool FUN_00439950(const char *, char *, unsigned); // 0x00439950
-    void FUN_0043C1F0(const char *, const char *);     // 0x0043C1F0
+    void SetAttribute(const char *, const char *);     // 0x0043C1F0
     char name[32];
     eastl::string *displayName;
 };

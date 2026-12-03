@@ -92,10 +92,10 @@ __forceinline FeslUnknown_00439950::FeslUnknown_00439950()
 __forceinline FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
 {
     *key = 0;
-    unk5C = -1;
+    points = -1;
     unk60 = -1;
-    unk64 = 0;
-    unk74 = false;
+    count = 0;
+    binary = false;
 }
 
 __forceinline FeslUnknown_004371B0::FeslUnknown_004371B0()
@@ -120,7 +120,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
     {
         NextChunkReader reader(response);
         FeslUnknown_00421FB0 achievement;
-        while (reader.FUN_004261B0(&achievement))
+        while (reader.ReadNextDefinition(&achievement))
         {
             FeslUnknown_004371B0 *award = ownedAwards.FindOwned(achievement.group, achievement.owner.id);
             if (award)
@@ -176,7 +176,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
     awards.values.clear();
     for (GroupMap::iterator it = groups.begin(); it != groups.end(); ++it)
     {
-        if (it->second.unk3C == 1)
+        if (it->second.indexed == 1)
         {
             FeslUnknown_004371B0 award;
             const char *name = it->second.name;
@@ -201,7 +201,7 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
     {
         NextChunkReader reader(response);
         FeslUnknown_00421FB0 achievement;
-        while (reader.FUN_004261B0(&achievement))
+        while (reader.ReadNextDefinition(&achievement))
         {
             FeslUnknown_0043C3A0 value;
             GroupMap::iterator end = groups.end();
@@ -216,12 +216,12 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
         found:
             value.FeslUnknown_00439950::operator=(*entry);
             strcpy(value.key, entry->key);
-            value.unk5C = entry->unk5C;
+            value.points = entry->points;
             value.unk60 = entry->unk60;
-            value.unk64 = entry->unk64;
+            value.count = entry->count;
             value.date = entry->date;
-            value.unk74 = entry->unk74;
-            value.unk64 = achievement.count;
+            value.binary = entry->binary;
+            value.count = achievement.count;
             dates.push_front(achievement.date);
             const FeslDateTime *date = &dates.front();
             if (date)
@@ -261,7 +261,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
             char name[32];
             name[0] = 0;
             int error = 0;
-            while (errors.FUN_004223B0(name, sizeof(name), &error))
+            while (errors.ReadNext(name, sizeof(name), &error))
             {
                 FeslUnknown_00436F30 *award = list->Find(name);
                 int value = error;
@@ -273,15 +273,15 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
 
         AchievementRecordReader reader(response);
         AchievementRecord achievement;
-        while (reader.FUN_004263A0(&achievement))
+        while (reader.ReadNextAchievement(&achievement))
         {
             FeslUnknown_00436F30 *award = list->Find(achievement.name);
             award->count = achievement.count;
             award->date = achievement.date;
             FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetName(), award->vf08()));
-            if (!copy.unk74 && award->FUN_00436F30())
+            if (!copy.binary && award->FUN_00436F30())
             {
-                ++copy.unk64;
+                ++copy.count;
                 FUN_0043D000(copy);
             }
         }
@@ -352,7 +352,7 @@ void *FeslUnknown_00437050::vf0C()
         FeslUnknown_00436F30 award;
         CopyName(award.key, it->second.name);
         CopyName(award.name, it->second.key);
-        award.count = it->second.unk64;
+        award.count = it->second.count;
         if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
             award.owner =
                 AchievementService::Owner(static_cast<FeslUnknown_0041E270 *>(
@@ -441,12 +441,12 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     {
         FeslUnknown_00436F30 *selected = list->At(i);
         FeslUnknown_0043C3A0 copy(*FindDefinition(groups, selected->GetName()));
-        if (copy.unk74)
+        if (copy.binary)
         {
-            if (!copy.unk64)
+            if (!copy.count)
             {
                 ServiceHubImpl *hub = DAT_00C1D9E4;
-                copy.unk64 = 1;
+                copy.count = 1;
                 static_cast<AchievementManagerImpl *>(hub->GetManager0())->FUN_0043D000(copy);
             }
             else
@@ -609,26 +609,26 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
                         award->index = index;
                     changed.values.push_back(*award);
                     copy.date = change.date;
-                    copy.unk64 = 1;
+                    copy.count = 1;
                     FUN_0043D000(copy);
                 }
                 else if (remove)
                 {
                     award->SetIndex(award->vf0C() - 1);
                     deleted.values.push_back(*award);
-                    copy.unk64 = 0;
+                    copy.count = 0;
                     FUN_0043D000(copy);
                 }
             }
             else
             {
-                bool newValue = found->unk74;
+                bool newValue = found->binary;
                 FeslUnknown_00436F30 *achievement = static_cast<FeslUnknown_00436F30 *>(PrimarySlot2C(found->key));
                 if (add)
                 {
                     int count = newValue ? 1 : achievement->vf18() + 1;
                     added.values.push_back(*achievement);
-                    copy.unk64 = count;
+                    copy.count = count;
                     copy.date = change.date;
                     FUN_0043D000(copy);
                     achievement->count = count;
@@ -641,7 +641,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
                         --count;
                         achievement->count = count;
                     }
-                    copy.unk64 = count;
+                    copy.count = count;
                     FUN_0043D000(copy);
                     removed.values.push_back(*achievement);
                 }
@@ -713,11 +713,11 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
             {
                 record.FeslUnknown_00439950::operator=(*old);
                 strcpy(record.key, old->key);
-                record.unk5C = old->unk5C;
+                record.points = old->points;
                 record.unk60 = old->unk60;
-                record.unk64 = old->unk64;
+                record.count = old->count;
                 record.date = old->date;
-                record.unk74 = old->unk74;
+                record.binary = old->binary;
                 _stricmp(result.group, record.name);
             }
             char value[32];
@@ -726,7 +726,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
             while (fields->FUN_0041D2C0(&cursor, iter.field, sizeof(iter.field)))
             {
                 fields->FUN_00425DA0(iter.field, reinterpret_cast<unsigned char *>(value), sizeof(value));
-                record.FUN_0043C1F0(iter.field, value);
+                record.SetAttribute(iter.field, value);
             }
             record.FUN_00439950(DAT_00BF1E14, value, sizeof(value));
             eastl::string text(value);
@@ -785,5 +785,5 @@ const char *DAT_00BF1088 = "gclient";
 // FUNCTION: 0x0043C330
 Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330()
 {
-    unk3C = 0;
+    indexed = 0;
 }

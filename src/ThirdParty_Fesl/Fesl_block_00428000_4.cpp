@@ -11,13 +11,13 @@ namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00428A90_FUN_00428A90.cpp
 // FUNCTION: 0x00428A90
-TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : unk10(1), unk14(0), state(0)
+TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : connectionState(1), lastError(0), state(0)
 {
     int size =
         static_cast<const FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetMaxTelemetryEvents();
     telemetry = DirtySDK::TelemApiCreate(size, 1);
     hub->AddListener(static_cast<FeslUnknown_0041D440 *>(this));
-    DAT_00C1DA20->FUN_004362B0(static_cast<FeslUnknown_0041CC70 *>(this));
+    DAT_00C1DA20->AddStateListener(static_cast<FeslUnknown_0041CC70 *>(this));
 }
 
 } // namespace Fesl

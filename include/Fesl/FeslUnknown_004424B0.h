@@ -13,7 +13,7 @@ class FeslUnknown_004424B0
 {
   public:
     // 0x004424B0
-    inline FeslUnknown_004424B0(__int64 a, __int64 b) : unk08(b), unk10(a)
+    inline FeslUnknown_004424B0(__int64 a, __int64 b) : lowKey(b), highKey(a)
     {
     }
 
@@ -24,13 +24,13 @@ class FeslUnknown_004424B0
 
     bool operator<(const FeslUnknown_004424B0 &other) const; // 0x004424F0
 
-    // Implicit 4-byte alignment padding at +0x04 before 8-byte-aligned unk08.
-    __int64 unk08; // +0x08
-    __int64 unk10; // +0x10
+    // Implicit 4-byte alignment padding at +0x04 before 8-byte-aligned lowKey.
+    __int64 lowKey;  // +0x08
+    __int64 highKey; // +0x10
 };
 
-typedef char Fesl__FeslUnknown_004424B0_off_unk08[offsetof(FeslUnknown_004424B0, unk08) == 0x08 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004424B0_off_unk10[offsetof(FeslUnknown_004424B0, unk10) == 0x10 ? 1 : -1];
+typedef char Fesl__FeslUnknown_004424B0_off_lowKey[offsetof(FeslUnknown_004424B0, lowKey) == 0x08 ? 1 : -1];
+typedef char Fesl__FeslUnknown_004424B0_off_highKey[offsetof(FeslUnknown_004424B0, highKey) == 0x10 ? 1 : -1];
 typedef char Fesl__FeslUnknown_004424B0_size[sizeof(FeslUnknown_004424B0) == 0x18 ? 1 : -1];
 
 } // namespace Fesl

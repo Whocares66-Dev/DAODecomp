@@ -53,6 +53,6 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
         } while (count);
     }
 
-    unk33C0 = Fesl::FUN_00423620();
+    stateNotifier = Fesl::FUN_00423620();
     dispatchDepth = 0;
 }

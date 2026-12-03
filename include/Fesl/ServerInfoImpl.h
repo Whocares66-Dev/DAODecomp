@@ -32,7 +32,7 @@ class ServerInfoImpl : public ServerInfo
     virtual void SetUnk30(const char *value); // slot 6, 0x00423E50 (copies up to 0x20 into +0x30)
     virtual const char *GetUnk30() const      // slot 7, 0x0050FC90 (returns +0x30)
     {
-        return unk30;
+        return clientType;
     }
     virtual void SetFeslHostOverride(const char *host,
                                      int port); // slot 8, 0x0041E880 (sets +0x04 and +0x50)
@@ -74,18 +74,18 @@ class ServerInfoImpl : public ServerInfo
     int messengerPortOverride;        // +0x008
     int theaterPortOverride;          // +0x00C
     char clientString[0x20];          // +0x010
-    char unk30[0x20];                 // +0x030
+    char clientType[0x20];            // +0x030
     char feslHostOverride[0x40];      // +0x050
     char messengerHostOverride[0x40]; // +0x090
     char theaterHostOverride[0x40];   // +0x0D0
     bool sslDisabled;                 // +0x110
-    char pad111[3];                   // +0x111
+    char reserved111[3];              // +0x111
     int environment;                  // +0x114
     int serviceId360;                 // +0x118
 };
 
 typedef char Fesl__ServerInfo_off_clientString[offsetof(ServerInfoImpl, clientString) == 0x10 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_unk30[offsetof(ServerInfoImpl, unk30) == 0x30 ? 1 : -1];
+typedef char Fesl__ServerInfo_off_clientType[offsetof(ServerInfoImpl, clientType) == 0x30 ? 1 : -1];
 typedef char Fesl__ServerInfo_off_feslHostOverride[offsetof(ServerInfoImpl, feslHostOverride) == 0x50 ? 1 : -1];
 typedef char
     Fesl__ServerInfo_off_messengerHostOverride[offsetof(ServerInfoImpl, messengerHostOverride) == 0x90 ? 1 : -1];

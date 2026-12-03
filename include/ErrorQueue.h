@@ -6,9 +6,9 @@ struct FeslCallback
 {
     struct
     {
-        int dispatchThunk, callbackObject, callbackFunction, unkC, unk10;
+        int dispatchThunk, callbackObject, callbackFunction, word3, word4;
     } prefix;
-    int unk14;
+    int word5;
 
     __forceinline void Clear()
     {

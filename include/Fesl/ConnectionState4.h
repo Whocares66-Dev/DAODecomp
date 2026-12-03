@@ -17,7 +17,7 @@ class ConnectionState4 : public ConnectionStateHandler
     {
     }
 
-    int unk10;
+    int connectArg;
 };
 
 typedef char ConnectionState4_size[sizeof(ConnectionState4) == 0x14 ? 1 : -1];

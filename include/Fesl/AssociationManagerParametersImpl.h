@@ -10,16 +10,16 @@ namespace Fesl
 class AssociationManagerParametersImpl : public AssociationManagerParameters
 {
   public:
-    __forceinline AssociationManagerParametersImpl() : unk04(0), unk08(0)
+    __forceinline AssociationManagerParametersImpl() : flags04(0), flags08(0)
     {
     }
-    virtual void FUN_00423F30(unsigned bit, bool enabled);                          // 0x00423F30
-    virtual bool FUN_00423F60(unsigned bit);                                        // 0x00423F60
+    virtual void FUN_00423F30(unsigned bit, bool enabled);                              // 0x00423F30
+    virtual bool FUN_00423F60(unsigned bit);                                            // 0x00423F60
     virtual AssociationManagerParametersImpl *FUN_00423F80(unsigned bit, bool enabled); // 0x00423F80
-    virtual bool FUN_00423FB0(int bit) const;                                       // 0x00423FB0
+    virtual bool FUN_00423FB0(int bit) const;                                           // 0x00423FB0
 
     union {
-        unsigned unk04;
+        unsigned flags04;
         struct
         {
             unsigned : 3;
@@ -32,7 +32,7 @@ class AssociationManagerParametersImpl : public AssociationManagerParameters
         return recentPlayersPresence ? true : false;
     }
 
-    unsigned unk08;
+    unsigned flags08;
 };
 
 typedef char AssociationManagerParameters_size[sizeof(AssociationManagerParametersImpl) == 0xc ? 1 : -1];

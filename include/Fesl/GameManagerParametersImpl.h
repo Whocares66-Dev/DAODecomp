@@ -77,19 +77,19 @@ class GameManagerParametersImpl : public GameManagerParameters
     virtual void SetUnk4C(int value);                   // 0x00424050
     virtual int GetUnk4C() const                        // 0x00424060
     {
-        return unk4C;
+        return param4C;
     }
     virtual void SetUnk50(float value); // 0x00424070
     virtual float GetUnk50() const;     // 0x00424080
     virtual void SetUnk54(int value)    // 0x00424090
     {
-        unk54 = value;
+        param54 = value;
     }
     // Slot 31 folds with GraphicsStructures::StreamDataXMLBuilder::GetFrequency
     // at 0x00587390.
     virtual int GetUnk54() const
     {
-        return unk54;
+        return param54;
     }
     virtual void SetDemanglerType(int type) // 0x00899FF0
     {
@@ -119,9 +119,9 @@ class GameManagerParametersImpl : public GameManagerParameters
     int playerAttributeCount;
     int demanglerType;
     int dedicatedServerType;
-    int unk4C;
-    float unk50;
-    int unk54;
+    int param4C;
+    float param50;
+    int param54;
 };
 
 typedef char GameManagerParameters_size[sizeof(GameManagerParametersImpl) == 0x58 ? 1 : -1];

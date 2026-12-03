@@ -77,9 +77,9 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         capacity = other.capacity;
         length = other.length;
         messageType = other.messageType;
-        unk1C = other.GetFlags();
+        flags = other.GetFlags();
         status = other.status;
-        unk24 = other.GetUnk24();
+        transactionId = other.GetUnk24();
         if (other.first)
         {
             data = other.data;
@@ -96,8 +96,8 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         }
         chunkCount = other.chunkCount;
         ownsChunks = false;
-        unk28 = other.GetUnk28();
-        unk2C = other.unk2C;
+        packetMode = other.GetUnk28();
+        encrypted = other.encrypted;
     }
     return *this;
 }
@@ -286,7 +286,7 @@ int TxnPacket::GetStatus() const
 }
 
 // FUNCTION: 0x0041FCF0
-void TxnPacket::FUN_0041FCF0(const void *source, unsigned size)
+void TxnPacket::AppendData(const void *source, unsigned size)
 {
     if (!first && chunkCount)
     {
@@ -353,7 +353,7 @@ void TxnPacket::Clear()
         *data = 0;
     length = 0;
     status = 0;
-    unk28 = 4;
+    packetMode = 4;
 }
 
 } // namespace Fesl
@@ -602,7 +602,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
         out->payload = source->data;
         out->size = source->length + 1;
     }
-    out->unk10 = source->unk2C;
+    out->encrypted = source->encrypted;
     out->fields = source->value;
     return allocated;
 }
@@ -613,12 +613,12 @@ TxnPacket::TxnPacket()
     data = 0;
     length = 0;
     capacity = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
-    unk28 = 4;
-    unk2C = false;
+    packetMode = 4;
+    encrypted = false;
     last = 0;
     first = 0;
     chunkCount = 0;
@@ -631,14 +631,14 @@ TxnPacket::TxnPacket(unsigned char *buffer, int size)
     data = reinterpret_cast<char *>(buffer);
     capacity = size;
     length = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
     if (buffer)
         *buffer = 0;
-    unk28 = 4;
-    unk2C = false;
+    packetMode = 4;
+    encrypted = false;
     last = 0;
     first = 0;
     chunkCount = 1;

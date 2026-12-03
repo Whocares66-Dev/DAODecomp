@@ -4,7 +4,6 @@
 
 #include "Fesl/DebugImpl.h"
 
-
 // FUNCTION: 0x00420E70
 bool ErrorQueue::FUN_00420E70(ErrorCase *out)
 {
@@ -34,7 +33,7 @@ bool ErrorQueue::AddNewErrorCase(int code, FeslCallback callback, const void *pa
         FeslCallback &dest = cases[count].callback;
         dest.prefix = callback.prefix;
         unsigned requested = size;
-        dest.unk14 = callback.unk14;
+        dest.word5 = callback.word5;
         unsigned length = requested;
         if (requested > 16)
         {
@@ -74,9 +73,9 @@ bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
     FeslCallback *callback = &cases[i].statusCallback;
     callback->prefix.callbackObject = b;
     callback->prefix.callbackFunction = c;
-    callback->prefix.unkC = d;
-    callback->prefix.unk10 = e;
-    callback->unk14 = f;
+    callback->prefix.word3 = d;
+    callback->prefix.word4 = e;
+    callback->word5 = f;
     cases[count].statusCallbackContext = state;
     ++count;
     return true;

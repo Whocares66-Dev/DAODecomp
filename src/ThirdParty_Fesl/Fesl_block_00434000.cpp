@@ -39,7 +39,7 @@ template <> void CountryStore::Entries::reserve(CountryStore::Entries::size_type
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
 extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::FUN_00433210<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
+extern template void ListenerList::Notify<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
 extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
     void (ConnectionListener::*)(int, int, int), int, int, int);
 
@@ -88,12 +88,12 @@ void *FUN_0041E210(size_t);
 // FUNCTION: 0x004340E0
 void Fesl::ConnectionState5::OnActivate(int unused)
 {
-    static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 1;
-    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf14);
+    static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 1;
+    DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf14);
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
     unsigned i = 0;
-    while (ok && i < list->FUN_00433250())
+    while (ok && i < list->GetCount())
     {
         FeslUnknown_0041CC70 *p = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
         int state = p->vf28();
@@ -101,7 +101,7 @@ void Fesl::ConnectionState5::OnActivate(int unused)
         {
             ConnectionStateMachine *target = static_cast<ConnectionStateMachine *>(dispatcher);
             int value = p->vf30();
-            target->FUN_00433B10(value, 3, 5, "");
+            target->ReportError(value, 3, 5, "");
             return;
         }
         ok = state == 0 || state == 3;
@@ -109,7 +109,7 @@ void Fesl::ConnectionState5::OnActivate(int unused)
     }
     if (ok)
     {
-        static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 2;
+        static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 2;
         NotifyConnectionReady(ListenersOf(static_cast<ConnectionStateMachine *>(dispatcher)));
         dispatcher->EnterState(0x11, 0);
     }
@@ -128,7 +128,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     }
     else
     {
-        LoginCredentials login(data.text04, data.text84, data.textA4, data.unk4A4);
+        LoginCredentials login(data.text04, data.text84, data.textA4, data.encrypted);
         dispatcher->EnterState(7, reinterpret_cast<int>(&login));
     }
 }
@@ -137,13 +137,13 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
 // FUNCTION: 0x00434D90
 void Fesl::ConnectionState3::OnActivate(int unused)
 {
-    static_cast<ConnectionStateMachine *>(dispatcher)->unk74 = 1;
+    static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 1;
     bool success = DirtySDK::NetConnConnect(0, 0, 0) >= 0;
     connected = success;
     if (!success)
     {
         connected = success;
-        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(0xffffff37, 2, 5, "");
+        static_cast<ConnectionStateMachine *>(dispatcher)->ReportError(0xffffff37, 2, 5, "");
     }
 }
 // From src/ThirdParty_Fesl/0x00435070_FUN_00435070.cpp
@@ -168,14 +168,14 @@ Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 // From src/ThirdParty_Fesl/0x00435190_FUN_00435190.cpp
 // FUNCTION: 0x00435190
 Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, unsigned flags)
-    : overrideListeners(0), unk74(0), unk78(0), hub(hubArg), unk124(0), unk128(0), unk129(0), unk12A(0),
-      flags12C(flags), unk130(0), unk1B4(0)
+    : overrideListeners(0), connectionState(0), networkState(0), hub(hubArg), pendingOps(0), closing(0),
+      transportConnected(0), authBypassed(0), flags12C(flags), connectionMode(0), keepNetworkUp(0)
 {
-    unk84 = 0;
+    text84First = 0;
     void *p = FUN_0041E210(sizeof(ConnectionSession));
     session = p ? new (p) ConnectionSession : 0;
-    unk134[0] = 0;
-    unk104[0] = 0;
+    sessionText[0] = 0;
+    tosVersion[0] = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00435620_FUN_00435620.cpp
@@ -183,7 +183,7 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
 void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-    unk10 = 0;
+    pendingRequestId = 0;
     AccountInfo *account = owner->session->account;
     unsigned int result = response->GetStatus();
     if (result == 0)
@@ -229,7 +229,7 @@ void Fesl::CountryStore::FUN_00435990(int count)
 // FUNCTION: 0x00436380
 void Fesl::ConnectionState11::OnActivate(int value)
 {
-    unk10 = 0;
+    pendingRequestId = 0;
     clearText = 0;
     Activation *node = reinterpret_cast<Activation *>(value);
     Activation *p = node ? (node->type == 5 ? node : 0) : 0;
@@ -237,7 +237,7 @@ void Fesl::ConnectionState11::OnActivate(int value)
     AccountInfo *account = owner->session->account;
     if (p)
     {
-        unk14 = p->unk04;
+        createFlags = p->createFlags;
         if (p->send)
         {
             FUN_00436020(account, p->unknown9);
@@ -246,7 +246,7 @@ void Fesl::ConnectionState11::OnActivate(int value)
     }
     else
     {
-        unk14 = 0;
+        createFlags = 0;
     }
     NotifyAccountCreated(owner, reinterpret_cast<int>(account));
 }

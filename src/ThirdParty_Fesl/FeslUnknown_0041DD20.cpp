@@ -20,7 +20,7 @@ bool FUN_0041D960(const FeslDate *left, const FeslDate *right)
 }
 
 // FUNCTION: 0x0041DD20
-int FeslUnknown_0041DD20::FUN_0041DD20(const FeslDate *date) const
+int FeslUnknown_0041DD20::CompareDate(const FeslDate *date) const
 {
     if (!date)
         return 2;

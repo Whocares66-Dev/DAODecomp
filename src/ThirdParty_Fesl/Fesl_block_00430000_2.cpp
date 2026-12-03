@@ -48,8 +48,8 @@ void ServiceHubImpl::FUN_00430100()
 {
     if (services[18])
         goto done;
-    unkF0 = FUN_00426D60(0x1fa0);
-    unkF0->FUN_00426AB0(0);
+    theaterConnection = FUN_00426D60(0x1fa0);
+    theaterConnection->SetTimeout(0);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *p;
@@ -57,11 +57,11 @@ void ServiceHubImpl::FUN_00430100()
         p = DAT_00C1D9E0->vf07_Allocate(0x36d0, 0);
     else
         p = malloc(0x36d0);
-    unkF4 = p ? new (p) TransactorImpl(this) : 0;
-    unkF0->SetListener(unkF4);
-    unkF4->transport = unkF0;
-    unkF4->transactionTransport = &DAT_00BF1DE0;
-    FeslUnknown_0041D440 *q = unkF4;
+    theaterTransactor = p ? new (p) TransactorImpl(this) : 0;
+    theaterConnection->SetListener(theaterTransactor);
+    theaterTransactor->transport = theaterConnection;
+    theaterTransactor->transactionTransport = &DAT_00BF1DE0;
+    FeslUnknown_0041D440 *q = theaterTransactor;
     for (int i = 0; i < 16; ++i)
     {
         if (!listeners[i])
@@ -97,7 +97,7 @@ static __forceinline void MakeLookupCallbacks(HostResolver::Callbacks &callbacks
 void ServiceHubImpl::FUN_00430210()
 {
     FUN_00430100();
-    unkF4->unk33C0->FUN_00423500(1, 0);
+    theaterTransactor->stateNotifier->FUN_00423500(1, 0);
 
     const ServerInfoImpl *source = static_cast<const ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo());
     const char *host = source->GetTheaterHostOverride();
@@ -109,7 +109,7 @@ void ServiceHubImpl::FUN_00430210()
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
         HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
-        unk04->Lookup(host, port, callbacks);
+        hostResolver->Lookup(host, port, callbacks);
     }
     else
     {
@@ -117,7 +117,7 @@ void ServiceHubImpl::FUN_00430210()
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
         HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
-        HostResolverImpl *lookup = unk04;
+        HostResolverImpl *lookup = hostResolver;
         lookup->vf10((int)source->GetClientString(), (int)settings->locale, port, callbacks);
     }
 }

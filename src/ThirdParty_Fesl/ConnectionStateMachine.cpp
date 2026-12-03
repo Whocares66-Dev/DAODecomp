@@ -54,7 +54,7 @@ void ConnectionStateMachine::EnterState(unsigned key, int arg)
 
 // From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
 // FUNCTION: 0x00431AB0
-void ConnectionStateMachine::FUN_00431AB0()
+void ConnectionStateMachine::ReenterState()
 {
     int list[10] = {7, 8, 9, 10, 11, 12, 13, 14, 15, -1};
     for (int i = 0; list[i] != -1; i++)
@@ -79,14 +79,14 @@ void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *conn
 {
     if (state != 0)
     {
-        if (state == 4 && connection == hub->unkE0)
+        if (state == 4 && connection == hub->feslTransactor)
         {
-            unk129 = true;
+            transportConnected = true;
             activeHandler->vf20();
         }
         return;
     }
-    if (unk128)
+    if (closing)
         return;
     if (error)
     {
@@ -96,15 +96,15 @@ void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *conn
         int severity = 4;
         if (e == -201 || e == -203 || e == -202)
             severity = 2;
-        if (connection == hub->unkE0)
+        if (connection == hub->feslTransactor)
             Fesl::Debug::GetInstance()->Write("FeslConn broken\n");
-        else if (connection == hub->unkF4)
+        else if (connection == hub->theaterTransactor)
             Fesl::Debug::GetInstance()->Write("TheaterConn broken\n");
-        FUN_00433B10(e, severity, 5, "");
+        ReportError(e, severity, 5, "");
     }
     else
     {
-        FUN_00433B10(-205, 4, 5, "");
+        ReportError(-205, 4, 5, "");
     }
 }
 
@@ -113,14 +113,14 @@ void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *conn
 // FUNCTION: 0x00433EC0
 void ConnectionStateMachine::FUN_00433EC0()
 {
-    if (activeHandler && (unk74 || unk78))
+    if (activeHandler && (connectionState || networkState))
     {
-        FUN_00433B10(0, 0, 5, "");
+        ReportError(0, 0, 5, "");
         ConnectionStateHandler *handler = activeHandler;
         if (handler)
             handler->vf0C();
     }
-    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf1C);
+    DAT_00C1DA20->GetStateListeners()->Notify(&FeslUnknown_0041CC70::vf1C);
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
 }
 
@@ -129,8 +129,8 @@ int Fesl::ConnectionStateMachine::FUN_00433370()
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5C0();
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
-    list->FUN_00433210(&FeslUnknown_0041CC70::vf04);
-    for (unsigned i = 0; i < list->FUN_00433250(); ++i)
+    list->Notify(&FeslUnknown_0041CC70::vf04);
+    for (unsigned i = 0; i < list->GetCount(); ++i)
     {
         FeslUnknown_0041CC70 *listener = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
         if (listener->vf24() == 5)

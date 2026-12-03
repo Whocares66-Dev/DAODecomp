@@ -20,7 +20,7 @@ struct FeslU03Data
     int unk40;
     int unk44;
     char unk48;
-    void FUN_00431710(int, int);
+    void SetStrings(int, int);
 };
 struct FeslU03Input
 {

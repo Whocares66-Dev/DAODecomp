@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 namespace Fesl
 {
 
@@ -92,12 +91,12 @@ struct HandlerMap
     void FUN_004259F0(unsigned count);                       // 0x004259F0
 
   public:
-    unsigned unk00;
+    unsigned tableHeader;
     FeslHandlerNode **buckets;
     unsigned bucketCount;
     unsigned count;
     GrowthPolicy growth;
-    char pad1C[4];
+    char reserved1C[4];
 };
 
 typedef char HandlerMapSize[sizeof(HandlerMap) == 0x20 ? 1 : -1];

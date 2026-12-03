@@ -14,7 +14,7 @@ class ConnectionState13 : public ConnectionStateHandler
     explicit __forceinline ConnectionState13(StateMachine *owner) : ConnectionStateHandler(owner)
     {
         record = 0;
-        unk14 = 0;
+        pendingRequestId = 0;
     }
     virtual ~ConnectionState13();                 // 0x00433490 (scalar deleting)
     virtual void OnActivate(int value);           // 0x00436920
@@ -27,7 +27,7 @@ class ConnectionState13 : public ConnectionStateHandler
     void FUN_004365F0(TxnPacket *response, int unused);
 
     NameRequest *record; // +0x10
-    int unk14;
+    int pendingRequestId;
 };
 
 typedef char ConnectionState13_size[sizeof(ConnectionState13) == 0x18 ? 1 : -1];

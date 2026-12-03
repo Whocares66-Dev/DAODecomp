@@ -50,7 +50,7 @@ void Fesl::AriesConnection::FUN_00426A80()
 }
 
 // FUNCTION: 0x00426AB0
-void Fesl::AriesConnection::FUN_00426AB0(unsigned value)
+void Fesl::AriesConnection::SetTimeout(unsigned value)
 {
     timeoutEnabled = true;
     timeout = 240000;
@@ -105,7 +105,7 @@ int Fesl::AriesConnection::FUN_00426B80(unsigned now)
     storage[1] = 0;
     storage[2] = 0;
     storage[3] = 0;
-    reinterpret_cast<unsigned char *>(storage)[offsetof(FeslAriesPacket, unk10)] = 0;
+    reinterpret_cast<unsigned char *>(storage)[offsetof(FeslAriesPacket, encrypted)] = 0;
     FeslAriesPacket *packet = new (storage) FeslAriesPacket;
     int size = DirtySDK::ProtoAriesPeek(aries, &packet->type, &packet->subtype, &payload);
     if (size >= 0)

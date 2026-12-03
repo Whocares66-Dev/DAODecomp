@@ -18,7 +18,7 @@ extern const char *PTR_DAT_00bf13ac;
 // FUNCTION: 0x00428B40
 int Fesl::TheaterService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->unkF4);
+    return reinterpret_cast<int>(GetHub()->theaterTransactor);
 }
 
 // FUNCTION: 0x00428B60

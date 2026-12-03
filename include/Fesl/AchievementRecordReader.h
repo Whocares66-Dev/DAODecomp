@@ -13,7 +13,7 @@ class AchievementRecordReader
   public:
     explicit AchievementRecordReader(TxnPacket *owner); // 0x0041CCF0
     bool FUN_004222B0(ChangeRecord *change);            // 0x004222B0
-    bool FUN_004263A0(AchievementRecord *value);             // 0x004263A0
+    bool ReadNextAchievement(AchievementRecord *value); // 0x004263A0
 
   private:
     TxnPacket *owner;

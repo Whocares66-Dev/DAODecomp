@@ -4,7 +4,7 @@
 
 // Dispatches a callback to live entries and the extra entry.
 // FUNCTION: 0x00433210
-void Fesl::ListenerList::FUN_00433210(Callback callback)
+void Fesl::ListenerList::Notify(Callback callback)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -23,7 +23,7 @@ void Fesl::ListenerList::FUN_00433210(Callback callback)
 }
 
 // FUNCTION: 0x00433250
-unsigned Fesl::ListenerList::FUN_00433250() const
+unsigned Fesl::ListenerList::GetCount() const
 {
     unsigned count = 0;
     for (void **entry = entries.first; entry != entries.last; ++entry)

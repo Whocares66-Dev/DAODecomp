@@ -20,46 +20,46 @@ class TxnPacket
     TxnPacket(unsigned char *buffer, int size); // 0x00424460
     __forceinline explicit TxnPacket(const TxnPacket &rhs) : value(rhs.value)
     {
-        unk28 = rhs.unk28;
-        unk2C = rhs.unk2C;
-        unk24 = rhs.unk24;
+        packetMode = rhs.packetMode;
+        encrypted = rhs.encrypted;
+        transactionId = rhs.transactionId;
         messageType = rhs.messageType;
         status = rhs.status;
         data = 0;
         length = 0;
         capacity = 0;
-        unk1C = 0;
+        flags = 0;
         last = 0;
         first = 0;
         chunkCount = 0;
         ownsChunks = false;
     }
-    ~TxnPacket();                                            // 0x004244C0
-    TxnPacket &operator=(const TxnPacket &other); // 0x0041F8D0
-    bool HasError() const;                                              // 0x0041FCE0
-    int GetStatus() const;                                              // 0x009601A0
-    void FUN_0041F960();                                                // 0x0041F960
-    unsigned FUN_0041F9C0(unsigned offset, unsigned size);              // 0x0041F9C0
-    void FUN_0041FA20(size_t size);                                     // 0x0041FA20
-    void FUN_0041FA90(unsigned size);                                   // 0x0041FA90
-    void FUN_0041FB30();                                                // 0x0041FB30
-    char *FUN_0041FB90(char *destination, int unused);                  // 0x0041FB90
-    char *FUN_0041FBE0(char *destination, unsigned size);               // 0x0041FBE0
-    unsigned char *Find(const char *key);                       // 0x0041FC40
-    unsigned char Delete(unsigned char *key);                     // 0x0041FC90
-    void FUN_0041FCF0(const void *source, unsigned size);               // 0x0041FCF0
+    ~TxnPacket();                                          // 0x004244C0
+    TxnPacket &operator=(const TxnPacket &other);          // 0x0041F8D0
+    bool HasError() const;                                 // 0x0041FCE0
+    int GetStatus() const;                                 // 0x009601A0
+    void FUN_0041F960();                                   // 0x0041F960
+    unsigned FUN_0041F9C0(unsigned offset, unsigned size); // 0x0041F9C0
+    void FUN_0041FA20(size_t size);                        // 0x0041FA20
+    void FUN_0041FA90(unsigned size);                      // 0x0041FA90
+    void FUN_0041FB30();                                   // 0x0041FB30
+    char *FUN_0041FB90(char *destination, int unused);     // 0x0041FB90
+    char *FUN_0041FBE0(char *destination, unsigned size);  // 0x0041FBE0
+    unsigned char *Find(const char *key);                  // 0x0041FC40
+    unsigned char Delete(unsigned char *key);              // 0x0041FC90
+    void AppendData(const void *source, unsigned size);    // 0x0041FCF0
     bool GetString(const char *key, unsigned char *out,
-                      int size);                             // 0x0041FDE0
-    void Clear();                                     // 0x0041FE20
+                   int size);                                // 0x0041FDE0
+    void Clear();                                            // 0x0041FE20
     bool FUN_004202F0(const char *key, void *out, int size); // 0x004202F0
 
-    int Reserve(unsigned size, const char *key);        // 0x004244D0
-    char *FUN_00424530(char *output, unsigned size);         // 0x00424530
-    void SetNumber(const char *key, int value);           // 0x00424580
+    int Reserve(unsigned size, const char *key);            // 0x004244D0
+    char *FUN_00424530(char *output, unsigned size);        // 0x00424530
+    void SetNumber(const char *key, int value);             // 0x00424580
     __int64 GetNumber64(const char *key, __int64 fallback); // 0x00424630
-    void SetString(const char *key, const char *value);   // 0x00424690
+    void SetString(const char *key, const char *value);     // 0x00424690
     void SetBinary(const char *key, const unsigned char *bytes,
-                      int count); // 0x004247C0
+                   int count); // 0x004247C0
 
     void FUN_004248C0(const char *key, const char *value, int size); // 0x004248C0
     void FUN_004249C0(const char *key, const unsigned char *value,
@@ -81,19 +81,19 @@ class TxnPacket
     }
     __forceinline int GetUnk24() const
     {
-        return unk24;
+        return transactionId;
     }
     __forceinline void SetUnk24(int value)
     {
-        unk24 = value;
+        transactionId = value;
     }
     __forceinline void SetUnk28(int value)
     {
-        unk28 = value;
+        packetMode = value;
     }
     __forceinline int GetUnk28() const
     {
-        return unk28;
+        return packetMode;
     }
     __forceinline int GetMessageType() const
     {
@@ -101,11 +101,11 @@ class TxnPacket
     }
     __forceinline unsigned GetFlags() const
     {
-        return unk1C;
+        return flags;
     }
-    __forceinline void SetFlags(unsigned flags)
+    __forceinline void SetFlags(unsigned value)
     {
-        unk1C = flags;
+        flags = value;
     }
     __forceinline int GetStatusValue() const
     {
@@ -137,7 +137,7 @@ class TxnPacket
     }
 
   private:
-    friend class ::TransactorImpl;     // 0x00430D70 fills a reply packet's fields directly
+    friend class ::TransactorImpl;  // 0x00430D70 fills a reply packet's fields directly
     friend class ConnectionState10; // 0x00434530 measures `data` directly (the accessor schedules differently)
     friend unsigned char FUN_004208C0(FeslAriesPacket *out,
                                       TxnPacket *source); // 0x004208C0
@@ -157,10 +157,10 @@ class TxnPacket
     unsigned capacity;
     unsigned length;
     unsigned messageType; // +0x18
-    int unk1C;
+    int flags;
     int status;
-    int unk24, unk28;
-    char unk2C;
+    int transactionId, packetMode;
+    char encrypted;
     Chunk *first;
     Chunk *last;
     int chunkCount;

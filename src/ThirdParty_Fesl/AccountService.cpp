@@ -95,7 +95,7 @@ __forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubSer
 // FUNCTION: 0x00428460
 int Fesl::AccountService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->unkE0);
+    return reinterpret_cast<int>(GetHub()->feslTransactor);
 }
 
 // FUNCTION: 0x0042A380

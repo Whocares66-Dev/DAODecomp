@@ -17,7 +17,7 @@ PersonaListReader *PersonaListReader::FUN_00421AE0(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00421B20
-bool PersonaListReader::FUN_00421B20(char *out, int size)
+bool PersonaListReader::ReadNext(char *out, int size)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

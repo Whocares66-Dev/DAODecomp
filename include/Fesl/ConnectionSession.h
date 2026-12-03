@@ -13,7 +13,7 @@ class ConnectionSession
 {
   public:
     ConnectionSession(); // 0x00435070
-    void FUN_00433A90(); // 0x00433A90, called when the dispatcher reports an error (0x00433B10)
+    void Reset();        // 0x00433A90, called when the dispatcher reports an error (0x00433B10)
     // 0x004326A0: frees the buffer at +0x92C and allocates `size` bytes for it (none when size <= 0).
     char *FUN_004326A0(int size);
 
@@ -24,7 +24,7 @@ class ConnectionSession
     SessionSettings settings; // +0x010 (ConnectionManagerImpl::FUN_00431850 returns its address)
     char text46C[0x400];      // +0x46C, the login text handler 15 passes to the listeners (0x00434B90)
     char name86C[0x40];       // +0x86C, the name handler 12 stores on login (0x00434950)
-    char unk8AC[0x80];        // +0x8AC
+    char customText[0x80];    // +0x8AC
     char *termsOfService;     // +0x92C, the terms text handler 10 reads (0x00434530), see FUN_004326A0
 };
 

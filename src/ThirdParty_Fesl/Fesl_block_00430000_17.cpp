@@ -9,10 +9,10 @@ struct FeslInner
 
 struct FeslEvent
 {
-    int unk0;
-    int unk4;
-    char unk8;
-    char unk9;
+    int type;
+    int createFlags;
+    char send;
+    char flag9;
 };
 struct FeslListener
 {
@@ -76,10 +76,10 @@ void FeslObject::FUN_00432A90(bool value)
         if (unk4BC == 1)
         {
             FeslEvent event;
-            event.unk4 = 0;
-            event.unk8 = 0;
-            event.unk9 = 0;
-            event.unk0 = 5;
+            event.createFlags = 0;
+            event.send = 0;
+            event.flag9 = 0;
+            event.type = 5;
             unk4->Notify(11, &event);
         }
         else

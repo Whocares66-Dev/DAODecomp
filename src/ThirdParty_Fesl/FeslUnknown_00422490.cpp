@@ -39,9 +39,9 @@ template <class Node> static __forceinline Node *AllocateNodes(IntrusiveList &po
 } // namespace Fesl
 
 // FUNCTION: 0x00442A80
-Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_004425C0::FUN_00442A80(unsigned count)
+Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_004425C0::CreateNodes(unsigned count)
 {
-    if (unk04)
+    if (ownsValues)
         return AllocateNodes<FeslUnknown_00442930>(pool, count);
     return AllocateNodes<FeslUnknown_00443A90>(pool, count);
 }

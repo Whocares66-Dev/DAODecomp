@@ -64,7 +64,7 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(int value)
     unk44 = 0;
     error = 0;
     state = 1;
-    DAT_00C1DA20->FUN_004362B0(this);
+    DAT_00C1DA20->AddStateListener(this);
     DAT_00C1D9E4->FUN_0041E2D0(this);
 }
 

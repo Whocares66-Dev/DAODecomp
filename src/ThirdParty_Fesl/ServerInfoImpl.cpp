@@ -140,7 +140,7 @@ int ServerInfoImpl::GetEnvironment() const
 // FUNCTION: 0x00423E50
 void ServerInfoImpl::SetUnk30(const char *s)
 {
-    char *dst = unk30;
+    char *dst = clientType;
     if (s == 0)
     {
         *dst = '\0';

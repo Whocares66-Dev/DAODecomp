@@ -11,9 +11,9 @@ void Fesl::FeslUnknown_00442940::SetValue(const void *input)
         destination->dispatch = 0;
         destination->receiver = 0;
         destination->plain = 0;
-        destination->unk0C = 0;
-        destination->unk10 = 0;
-        destination->unk14 = 0;
+        destination->word3 = 0;
+        destination->word4 = 0;
+        destination->word5 = 0;
     }
     if (input)
         memcpy(destination, input, sizeof(value));

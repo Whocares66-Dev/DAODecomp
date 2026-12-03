@@ -79,7 +79,7 @@ int FeslUnknown_004371B0::vf0C()
              it != group->entries.end(); ++it)
         {
             const FeslUnknown_0043C3A0 &definition = it->second;
-            if (definition.unk60 > best && definition.unk64 > 0)
+            if (definition.unk60 > best && definition.count > 0)
                 best = definition.unk60;
         }
         index = best;
@@ -148,7 +148,7 @@ void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
     stream.index = 0;
     stream.owner = input;
     char buffer[32];
-    while (!status && stream.FUN_004223B0(buffer, sizeof(buffer), &status))
+    while (!status && stream.ReadNext(buffer, sizeof(buffer), &status))
     {
     }
 
@@ -165,7 +165,7 @@ void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
                 if (entry)
                 {
                     FeslUnknown_0043C3A0 updated(*entry);
-                    updated.unk64 = 1;
+                    updated.count = 1;
                     GetAchievementManager()->FUN_0043D000(updated);
                 }
             }
@@ -193,7 +193,7 @@ void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
     stream.index = 0;
     stream.owner = input;
     char buffer[32];
-    while (!status && stream.FUN_004223B0(buffer, sizeof(buffer), &status))
+    while (!status && stream.ReadNext(buffer, sizeof(buffer), &status))
     {
     }
 
@@ -210,7 +210,7 @@ void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
                 if (entry)
                 {
                     FeslUnknown_0043C3A0 updated(*entry);
-                    updated.unk64 = 0;
+                    updated.count = 0;
                     GetAchievementManager()->FUN_0043D000(updated);
                 }
             }

@@ -14,14 +14,14 @@ class FeslUnknown_0041CD10 : public FeslUnknown_0041D1B0
     virtual __forceinline ~FeslUnknown_0041CD10()
     {
     }
-    __forceinline FeslUnknown_0041CD10() : unk04(0), unk08(0)
+    __forceinline FeslUnknown_0041CD10() : address(0), port(0)
     {
     }
     virtual int vf04(void *output); // 0x0041CD10
     virtual int vf08(void *input);  // 0x0041CD40
 
-    int unk04;
-    short unk08;
+    int address;
+    short port;
 };
 
 typedef char FeslUnknown_0041CD10_size[sizeof(FeslUnknown_0041CD10) == 0xC ? 1 : -1];

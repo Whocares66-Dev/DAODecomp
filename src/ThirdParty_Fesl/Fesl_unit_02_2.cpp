@@ -17,7 +17,7 @@ namespace Fesl
 // FUNCTION: 0x00436020
 void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
 {
-    if (!unk10)
+    if (!pendingRequestId)
     {
         TxnPacket request;
         flag1A = flag;
@@ -29,15 +29,15 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
         service->vf50(&request, account->name, account->password, *reinterpret_cast<const bool *>(&account->flag33C),
                       *reinterpret_cast<const bool *>(&account->flag33D), account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0,
                       account->text128, account->country, account->language,
-                      static_cast<ConnectionStateMachine *>(dispatcher)->unk104[0]
-                          ? static_cast<ConnectionStateMachine *>(dispatcher)->unk104
+                      static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion[0]
+                          ? static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion
                           : 0);
         void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
         int zero = 0;
         AccountService *accountService =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
         reinterpret_cast<TransactorImpl *>(accountService->vf00())->FUN_00433700(&request, this, method, zero, 20000);
-        unk10 = request.GetUnk24();
+        pendingRequestId = request.GetUnk24();
     }
 }
 

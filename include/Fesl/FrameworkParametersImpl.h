@@ -61,11 +61,11 @@ class FrameworkParametersImpl : public FrameworkParameters
     }
     virtual void vf3C(int value) // 0x004F25A0 (folded)
     {
-        unk18 = value;
+        param18 = value;
     }
     virtual int vf40() const
     {
-        return unk18;
+        return param18;
     }
 
     void Dump() const; // 0x0041EB20
@@ -76,7 +76,7 @@ class FrameworkParametersImpl : public FrameworkParameters
     int packetFragmentationSize;
     int maxTelemetryEvents;
     int maxDefaultSimultaneousTxnCount;
-    int unk18;
+    int param18;
     bool ps3AutoRegisterSysutilCallback;
 
   public:

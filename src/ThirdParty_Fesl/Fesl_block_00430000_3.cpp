@@ -45,12 +45,12 @@ __forceinline Fesl::TxnPacket::TxnPacket()
     data = 0;
     length = 0;
     capacity = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
-    unk28 = 4;
-    unk2C = 0;
+    packetMode = 4;
+    encrypted = 0;
     last = 0;
     first = 0;
     chunkCount = 0;
@@ -74,7 +74,7 @@ void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsig
         return;
     }
     int kind = request->GetUnk28();
-    if (kind != unk33C0->GetValue())
+    if (kind != stateNotifier->GetValue())
     {
         response->SetStatus(-105);
         return;
@@ -130,13 +130,13 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
     data.data = const_cast<char *>(payload);
     data.chunkCount = 1;
     data.capacity = packet->size;
-    data.unk1C = packet->subtype;
+    data.flags = packet->subtype;
     data.messageType = packet->type;
-    data.value.unk04 = packet->fields.unk04;
-    data.value.unk08 = packet->fields.unk08;
+    data.value.address = packet->fields.address;
+    data.value.port = packet->fields.port;
     data.status = transactionTransport->vf0C(&data);
     int key = transactionTransport->vf08(&data);
-    data.unk24 = key;
+    data.transactionId = key;
     if (transactionTransport->vf20(&data))
     {
         if (!FUN_004303C0(&data, key))
@@ -154,16 +154,16 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
         else if (entry->response)
         {
             FUN_0042F070(packet, "<-B");
-            entry->response->unk1C = data.unk1C;
+            entry->response->flags = data.flags;
             entry->response->messageType = data.messageType;
             entry->response->status = data.status;
             TxnPacket *block = entry->response;
             if (!block->chunkCount)
-                block->FUN_0041FCF0(packet->payload, packet->size);
+                block->AppendData(packet->payload, packet->size);
             else if (block->capacity < (unsigned)packet->size)
             {
                 if (block->first)
-                    block->FUN_0041FCF0(packet->payload, packet->size);
+                    block->AppendData(packet->payload, packet->size);
                 else
                     block->status = -100;
             }

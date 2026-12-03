@@ -65,7 +65,7 @@ unsigned ConnectionManagerImpl::vf05()
     ConnectionStateMachine *owner = dispatcher;
     if (owner == 0)
         return 0;
-    return owner->unk130;
+    return owner->connectionMode;
 }
 
 // From src/ThirdParty_Fesl/0x00431820_FUN_00431820.cpp
@@ -74,7 +74,7 @@ int ConnectionManagerImpl::GetConnectionState() const
 {
     if (dispatcher != 0)
     {
-        return dispatcher->unk74;
+        return dispatcher->connectionState;
     }
     return 0;
 }
@@ -85,7 +85,7 @@ int ConnectionManagerImpl::vf03()
 {
     if (dispatcher != 0)
     {
-        return dispatcher->unk78;
+        return dispatcher->networkState;
     }
     return 0;
 }
@@ -119,7 +119,7 @@ char *ConnectionManagerImpl::vf27()
     ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
     {
-        return owner->unk134;
+        return owner->sessionText;
     }
     return 0;
 }
@@ -128,7 +128,7 @@ char *ConnectionManagerImpl::vf27()
 Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetServerTime()
 {
     __int64 now = FUN_00420D40();
-    serverTime.FUN_0041DB20(serverTimeOffset + now);
+    serverTime.SetFromTime64(serverTimeOffset + now);
     return &serverTime;
 }
 
@@ -142,7 +142,7 @@ Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
     __int64 result = serverTimeOffset - offset + now;
     if (utc.tm_isdst)
         result += 3600;
-    localServerTime.FUN_0041DB20(result);
+    localServerTime.SetFromTime64(result);
     return &localServerTime;
 }
 
@@ -150,7 +150,7 @@ Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
 void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
 {
     FeslDateTime now;
-    now.FUN_0041DB20(FUN_00420D40());
+    now.SetFromTime64(FUN_00420D40());
     serverTimeOffset = time->ToTime64() - now.ToTime64();
 }
 
@@ -195,9 +195,9 @@ void Fesl::ConnectionManagerImpl::FUN_004323C0()
 // FUNCTION: 0x00432400
 void ConnectionManagerImpl::vf04(int value)
 {
-    if (GetConnectionState() != 5 && dispatcher && value != dispatcher->unk130)
+    if (GetConnectionState() != 5 && dispatcher && value != dispatcher->connectionMode)
     {
-        dispatcher->unk130 = value;
+        dispatcher->connectionMode = value;
         stateListeners.FUN_00438090(&FeslUnknown_0041CC70::vf08, value);
     }
 }
@@ -208,7 +208,7 @@ void Fesl::ConnectionManagerImpl::vf07(const char *text)
 {
     if (dispatcher)
     {
-        char *dst = dispatcher->session->unk8AC;
+        char *dst = dispatcher->session->customText;
         if (!text)
         {
             *dst = 0;
@@ -385,7 +385,7 @@ void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listene
 // From src/ThirdParty_Fesl/0x00433310_FUN_00433310.cpp
 // Clears a matching listener from the state listeners.
 // FUNCTION: 0x00433310
-void ConnectionManagerImpl::FUN_00433310(FeslUnknown_0041CC70 *listener)
+void ConnectionManagerImpl::RemoveStateListener(FeslUnknown_0041CC70 *listener)
 {
     void *value = listener;
     if (value != 0)
@@ -450,15 +450,15 @@ Fesl::ConnectionManagerImpl::~ConnectionManagerImpl()
 void ConnectionManagerImpl::vf24(int category, const char *message)
 {
     if (dispatcher)
-        dispatcher->FUN_00433B10(0, 0, category, message);
+        dispatcher->ReportError(0, 0, category, message);
 }
 
 // From src/ThirdParty_Fesl/0x00433E30_FUN_00433E30.cpp
 // FUNCTION: 0x00433E30
-void ConnectionManagerImpl::FUN_00433E30(int error, int severity, int category, const char *message)
+void ConnectionManagerImpl::ReportError(int error, int severity, int category, const char *message)
 {
     if (dispatcher)
-        dispatcher->FUN_00433B10(error, severity, category, message);
+        dispatcher->ReportError(error, severity, category, message);
 }
 
 // From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
@@ -471,7 +471,7 @@ void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *list
 
 // From src/ThirdParty_Fesl/0x004362B0_FUN_004362B0.cpp
 // FUNCTION: 0x004362B0
-void Fesl::ConnectionManagerImpl::FUN_004362B0(FeslUnknown_0041CC70 *listener)
+void Fesl::ConnectionManagerImpl::AddStateListener(FeslUnknown_0041CC70 *listener)
 {
     if (listener != 0)
         stateListeners.FUN_00440390(listener);

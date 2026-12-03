@@ -26,8 +26,8 @@ class ListenerList
         entries.last = entries.first;
     }
 
-    void FUN_00433210(Callback callback); // 0x00433210
-    template <class Listener> __declspec(noinline) void FUN_00433210(void (Listener::*callback)())
+    void Notify(Callback callback); // 0x00433210
+    template <class Listener> __declspec(noinline) void Notify(void (Listener::*callback)())
     {
         void **end = entries.last;
         ++dispatchDepth;
@@ -78,7 +78,7 @@ class ListenerList
         --dispatchDepth;
     }
 
-    unsigned FUN_00433250() const; // 0x00433250
+    unsigned GetCount() const; // 0x00433250
     typedef void(__thiscall *Callback1)(void *, int);
     typedef void(__thiscall *Callback2)(void *, int, int);
     typedef void(__thiscall *Callback3)(void *, int, int, int);

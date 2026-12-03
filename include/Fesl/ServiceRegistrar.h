@@ -17,19 +17,19 @@ class ServiceRegistrar : public FeslUnknown_0041CC30
     {
         FUN_0041F450();
     }
-    void FUN_0041F450();                           // 0x0041F450
+    void FUN_0041F450();                        // 0x0041F450
     void FUN_0041F4A0(RegisteredService *node); // 0x0041F4A0
     void FUN_0041F530(RegisteredService *node); // 0x0041F530
-    void FUN_0041F5C0();                           // 0x0041F5C0
-    void FUN_0041F5E0();                           // 0x0041F5E0
-    void FUN_0041F600();                           // 0x0041F600
-    void FUN_0041F620();                           // 0x0041F620
-    void Dump() const;                             // 0x0041F640
-    void FUN_004241F0();                           // 0x004241F0
-    void FUN_00424260();                           // 0x00424260
-    void FUN_004242D0();                           // 0x004242D0
-    void FUN_00424340();                           // 0x00424340
-    void FUN_004243B0();                           // 0x004243B0
+    void FUN_0041F5C0();                        // 0x0041F5C0
+    void FUN_0041F5E0();                        // 0x0041F5E0
+    void InitializeServices();                  // 0x0041F600
+    void FUN_0041F620();                        // 0x0041F620
+    void Dump() const;                          // 0x0041F640
+    void FUN_004241F0();                        // 0x004241F0
+    void FUN_00424260();                        // 0x00424260
+    void FUN_004242D0();                        // 0x004242D0
+    void FUN_00424340();                        // 0x00424340
+    void FUN_004243B0();                        // 0x004243B0
 
   private:
     RegisteredService *first;

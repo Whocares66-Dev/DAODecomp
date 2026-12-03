@@ -17,7 +17,7 @@ Fesl::CountryActivation &Fesl::CountryActivation::operator=(const CountryActivat
     countryCode[1] = other.countryCode[1];
     countryCode[2] = other.countryCode[2];
     countryCode[3] = other.countryCode[3];
-    unk4B4 = other.unk4B4;
-    unk4B8 = other.unk4B8;
+    optInFlag = other.optInFlag;
+    countryFlags = other.countryFlags;
     return *this;
 }

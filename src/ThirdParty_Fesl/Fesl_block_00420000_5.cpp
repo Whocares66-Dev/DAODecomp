@@ -10,7 +10,6 @@
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/TelemApi.h"
 
-
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
 }
@@ -36,7 +35,7 @@ Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
         }
         ++i;
     } while (i < 16);
-    DAT_00C1DA20->FUN_00433310(this);
+    DAT_00C1DA20->RemoveStateListener(this);
     DirtySDK::TelemApiDestroy(telemetry);
 }
 

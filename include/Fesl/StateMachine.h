@@ -17,7 +17,7 @@ class StateMachine
     virtual ~StateMachine();                        // 0x0042C420 (scalar deleting 0x0042EB70)
     virtual void EnterState(unsigned key, int arg); // 0x0042C430
 
-    void FUN_0042EFB0(unsigned key, StateHandler *handler); // 0x0042EFB0
+    void RegisterHandler(unsigned key, StateHandler *handler); // 0x0042EFB0
 
     static __forceinline void operator delete(void *p)
     {

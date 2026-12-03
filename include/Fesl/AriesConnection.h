@@ -25,14 +25,14 @@ class FeslAriesConnectionListener
 
 struct FeslAriesAddress
 {
-    int unk00;
+    int family;
     unsigned ip;
     unsigned short port;
 };
 struct FeslAriesPacket
 {
     // The inline construction in 0x0042F420: the scalars, then the field list.
-    __forceinline FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), unk10(0)
+    __forceinline FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), encrypted(0)
     {
     }
 
@@ -40,7 +40,7 @@ struct FeslAriesPacket
     unsigned subtype;
     const char *payload;
     int size;
-    char unk10;
+    char encrypted;
     FeslUnknown_0041CD10 fields;
 };
 
@@ -63,13 +63,13 @@ class AriesConnection : public AriesTransport
 {
   public:
     explicit __forceinline AriesConnection(int size);
-    virtual inline ~AriesConnection();                           // 0x00426CF0
+    virtual inline ~AriesConnection();                         // 0x00426CF0
     virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
     virtual int FUN_00426B80(unsigned now);                    // 0x00426B80
     virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
     virtual int FUN_00426B10(FeslAriesAddress *, bool secure); // 0x00426B10
     virtual void FUN_00426A80();                               // 0x00426A80
-    virtual void FUN_00426AB0(unsigned timeout);               // 0x00426AB0
+    virtual void SetTimeout(unsigned timeout);                 // 0x00426AB0
     virtual void FUN_00426AD0();                               // 0x00426AD0
 
     // The deleting destructor (0x00426CF0) frees through the FESL allocator.

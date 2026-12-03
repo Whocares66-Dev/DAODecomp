@@ -51,7 +51,7 @@ __forceinline StateHandler::~StateHandler()
 // Folded with vf50 at 0x004322B0.
 void ConnectionStateHandler::vf54()
 {
-    static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
+    static_cast<ConnectionStateMachine *>(dispatcher)->ReenterState();
 }
 
 // Reports the error and tells the listeners which step failed.
@@ -174,7 +174,7 @@ bool ConnectionStateHandler::FUN_00433F20(int status)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unsigned st = LoadStatus(&owner->session->settings.mode);
-    if ((st == 0 || st == 1) && owner->unk12A == 0)
+    if ((st == 0 || st == 1) && owner->authBypassed == 0)
     {
         if (st == 1)
         {
@@ -188,7 +188,7 @@ bool ConnectionStateHandler::FUN_00433F20(int status)
             owner->EnterState(0x10, reinterpret_cast<int>(&m));
             return true;
         }
-        owner->FUN_00433B10(-220, 2, 5, "");
+        owner->ReportError(-220, 2, 5, "");
         return true;
     }
     return false;

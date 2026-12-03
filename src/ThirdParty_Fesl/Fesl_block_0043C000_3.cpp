@@ -134,7 +134,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         name[0] = 0;
         int value = 0;
         it.owner = input;
-        while (it.FUN_004223B0(name, 32, &value))
+        while (it.ReadNext(name, 32, &value))
         {
             FeslUnknown_00436F30 *key = handler->Find(name);
             int saved = value;
@@ -147,7 +147,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         AchievementRecord &achievement = *reinterpret_cast<AchievementRecord *>(achBuf);
         new (&achievement) AchievementRecord();
 
-        while (iter.FUN_004263A0(&achievement))
+        while (iter.ReadNextAchievement(&achievement))
             handler->Find(achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetStatus();

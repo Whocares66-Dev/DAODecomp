@@ -10,8 +10,8 @@
 int Fesl::FeslUnknown_0041CD10::vf04(void *output)
 {
     FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(output);
-    archive->FUN_00436AC0(unk04);
-    archive->FUN_00436AA0(unk08);
+    archive->FUN_00436AC0(address);
+    archive->FUN_00436AA0(port);
     return archive->stream->error;
 }
 
@@ -19,8 +19,8 @@ int Fesl::FeslUnknown_0041CD10::vf04(void *output)
 int Fesl::FeslUnknown_0041CD10::vf08(void *input)
 {
     FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(input);
-    archive->FUN_00436B80(reinterpret_cast<unsigned *>(&unk04));
-    archive->FUN_00436AE0(reinterpret_cast<unsigned short *>(&unk08));
+    archive->FUN_00436B80(reinterpret_cast<unsigned *>(&address));
+    archive->ReadUInt16(reinterpret_cast<unsigned short *>(&port));
     return archive->stream->error;
 }
 
@@ -34,8 +34,8 @@ void Fesl::FrameworkParametersImpl::SetPS3SysutilCallback(bool enabled, int slot
 // FUNCTION: 0x0041EB00
 void Fesl::FrameworkParametersImpl::SetLookupOptions(const FeslUnknown_0041CD10 &other)
 {
-    lookup.unk04 = other.unk04;
-    lookup.unk08 = other.unk08;
+    lookup.address = other.address;
+    lookup.port = other.port;
 }
 
 // FUNCTION: 0x0041EB20

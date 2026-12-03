@@ -12,7 +12,7 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *li
     {
         if (list->growth <= 0)
             return 0;
-        list->freeHead = list->FUN_00442A80(list->growth);
+        list->freeHead = list->CreateNodes(list->growth);
         list->freeCount += list->growth;
     }
     FeslUnknown_00422490 *node = list->freeHead;
@@ -28,11 +28,11 @@ void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
     FeslUnknown_00422490 *node = head;
     while (node)
     {
-        if (!unk05 && node->GetValue() != value)
+        if (!compareByValue && node->GetValue() != value)
         {
             // Continue past a different pointer when pointer comparison is selected.
         }
-        else if (!unk05 || memcmp(node->GetValue(), value, 4) == 0)
+        else if (!compareByValue || memcmp(node->GetValue(), value, 4) == 0)
         {
             break;
         }
@@ -57,7 +57,7 @@ void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
 }
 
 // FUNCTION: 0x004428E0
-void Fesl::FeslUnknown_004425C0::FUN_004428E0()
+void Fesl::FeslUnknown_004425C0::Clear()
 {
     while (count > 0)
         FUN_004425C0(head->GetValue(), true);

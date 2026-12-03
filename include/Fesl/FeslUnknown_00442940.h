@@ -22,7 +22,7 @@ class FeslUnknown_00442940 : public FeslUnknown_00422490
             Plain plain;
             void(__thiscall *method)(void *, int, FeslUnknown_0041E270 **, unsigned);
         };
-        unsigned unk0C, unk10, unk14;
+        unsigned word3, word4, word5;
         unsigned id;
     };
     virtual __forceinline void *GetValue()

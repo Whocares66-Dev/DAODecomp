@@ -12,7 +12,6 @@
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
-
 static __forceinline int FieldNumber(unsigned char *field, int fallback)
 {
     return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
@@ -177,11 +176,11 @@ bool Fesl::NextChunkReader::FUN_00426790(FeslUnknown_004221B0 *out)
     out->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    out->unk08 = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    out->ownerType = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
     __int64 ownerId = owner->GetNumber64(key, -1);
-    out->unk00 = static_cast<int>(ownerId);
-    out->unk04 = static_cast<int>(static_cast<unsigned __int64>(ownerId) >> 32);
+    out->ownerIdLow = static_cast<int>(ownerId);
+    out->ownerIdHigh = static_cast<int>(static_cast<unsigned __int64>(ownerId) >> 32);
     ++index;
     return true;
 }

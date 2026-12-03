@@ -51,7 +51,7 @@ class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_004
     }
     virtual int vf24() // folded to 0x007B51E0
     {
-        return unk10;
+        return connectionState;
     }
     virtual int vf28() // folded to 0x004137B0
     {
@@ -59,7 +59,7 @@ class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_004
     }
     virtual int vf2C() // folded to 0x0053CC40
     {
-        return unk14;
+        return lastError;
     }
     virtual int vf30() // folded to 0x004137B0
     {
@@ -87,8 +87,8 @@ class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_004
 
   private:
     DirtySDK::TelemApiRef *telemetry;
-    int unk10;
-    int unk14;
+    int connectionState;
+    int lastError;
     int state;
 };
 

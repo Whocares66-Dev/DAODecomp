@@ -10,7 +10,7 @@ struct FeslUnknown_00420780
     const char *qualifier;
     int id;
 
-    bool FUN_00420780(const FeslUnknown_00420780 &other); // 0x00420780
+    bool Matches(const FeslUnknown_00420780 &other); // 0x00420780
 };
 
 // 0x00420960 and 0x004209A0 walk 32 slots at +0x2E40, with a 0x2C stride.

@@ -47,7 +47,7 @@ Fesl::StateMachine::StateMachine()
 }
 
 // FUNCTION: 0x0042EFB0
-void Fesl::StateMachine::FUN_0042EFB0(unsigned key, StateHandler *handler)
+void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 {
     HandlerMap::InsertValue value;
     value.key = key;

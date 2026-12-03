@@ -105,7 +105,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
         char storage[sizeof(NameActivation)];
         new (storage) NameActivation(record);
         dispatcher->EnterState(13, reinterpret_cast<int>(storage));
-        reinterpret_cast<NameActivation *>(storage)->record.FUN_00431710(0, 0);
+        reinterpret_cast<NameActivation *>(storage)->record.SetStrings(0, 0);
         return;
     }
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -202,11 +202,11 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
         int count = 0;
         int bufferWords[64];
         char *buffer = (char *)bufferWords;
-        while (tags.FUN_00421B20(buffer, 256))
+        while (tags.ReadNext(buffer, 256))
             ++count;
         reinterpret_cast<TextStore *>(&list->strings)->FUN_00436160(count);
         reinterpret_cast<int *>(&tags)[1] = 0;
-        while (tags.FUN_00421B20(buffer, 256))
+        while (tags.ReadNext(buffer, 256))
         {
             eastl::string value(buffer);
             ((void(__thiscall *)(TextStore *, const eastl::string *))FUN_004361C0)(

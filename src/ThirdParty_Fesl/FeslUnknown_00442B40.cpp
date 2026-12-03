@@ -38,7 +38,7 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_00442B40 *li
     {
         if (list->growth <= 0)
             return 0;
-        list->freeHead = list->FUN_00442B40(list->growth);
+        list->freeHead = list->CreateNodes(list->growth);
         list->freeCount += list->growth;
     }
     FeslUnknown_00422490 *node = list->freeHead;
@@ -48,9 +48,9 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_00442B40 *li
 } // namespace Fesl
 
 // FUNCTION: 0x00442B40
-Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_00442B40::FUN_00442B40(unsigned count)
+Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_00442B40::CreateNodes(unsigned count)
 {
-    if (unk04)
+    if (ownsValues)
         return AllocateNodes<FeslUnknown_00442930>(pool, count);
     return AllocateNodes<FeslUnknown_00442940>(pool, count);
 }

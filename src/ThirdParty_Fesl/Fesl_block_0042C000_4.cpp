@@ -109,13 +109,13 @@ ServiceHubImpl::ServiceHubImpl()
     memset(services, 0, sizeof(services));
     memset(managers, 0, sizeof(managers));
     macAddress[0] = 0;
-    unkE0 = 0;
-    unkF4 = 0;
-    unkDC = 0;
-    unkF0 = 0;
-    unk04 = 0;
-    unk68 = 0;
-    unk760 = 0;
+    feslTransactor = 0;
+    theaterTransactor = 0;
+    feslConnection = 0;
+    theaterConnection = 0;
+    hostResolver = 0;
+    lastIdleTick = 0;
+    reserved760 = 0;
 }
 
 bool DAT_00C1D9FE;

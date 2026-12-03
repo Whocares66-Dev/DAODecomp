@@ -13,7 +13,7 @@ struct LoginCredentials
         text04[0] = 0;
         text84[0] = 0;
         textA4[0] = 0;
-        unk4A4 = 0;
+        encrypted = 0;
     }
     LoginCredentials(const char *a, const char *b, const char *c, char flag); // 0x004320C0
     // 0x004320C0 without the third text, inlined by handler 11's reply (0x00435620).
@@ -29,13 +29,13 @@ struct LoginCredentials
         else
             text84[0] = 0;
         textA4[0] = 0;
-        unk4A4 = flag;
+        encrypted = flag;
     }
     LoginCredentials &operator=(const LoginCredentials &); // 0x004311F0
     int type;
     char text04[0x80];
     char text84[0x20];
     char textA4[0x400];
-    char unk4A4;
+    char encrypted;
 };
 } // namespace Fesl

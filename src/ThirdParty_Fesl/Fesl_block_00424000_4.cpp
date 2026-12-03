@@ -22,7 +22,7 @@ template TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator,
 
 static __forceinline void NotifyConnected(TransactorImpl *transactor)
 {
-    transactor->unk33C0->FUN_00423500(4, 0);
+    transactor->stateNotifier->FUN_00423500(4, 0);
 }
 
 // Sends a memory check result and notifies the listener on the first response.

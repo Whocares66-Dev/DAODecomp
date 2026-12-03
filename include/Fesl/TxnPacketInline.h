@@ -10,12 +10,12 @@ __forceinline Fesl::TxnPacket::TxnPacket()
     data = 0;
     length = 0;
     capacity = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
-    unk28 = 4;
-    unk2C = 0;
+    packetMode = 4;
+    encrypted = 0;
     last = 0;
     first = 0;
     chunkCount = 0;
@@ -27,14 +27,14 @@ __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
     data = reinterpret_cast<char *>(buffer);
     capacity = size;
     length = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
     if (buffer)
         *buffer = 0;
-    unk28 = 4;
-    unk2C = false;
+    packetMode = 4;
+    encrypted = false;
     last = 0;
     first = 0;
     chunkCount = 1;

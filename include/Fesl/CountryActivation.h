@@ -15,9 +15,9 @@ struct CountryActivation
     {
         countryCode[0] = 0;
         mode = 0;
-        unk4B4 = 0;
+        optInFlag = 0;
     }
-    CountryActivation(int mode, const LoginCredentials &data, bool unk4B4, int unk4B8); // 0x004321C0
+    CountryActivation(int mode, const LoginCredentials &data, bool optInFlag, int countryFlags); // 0x004321C0
     // A record carrying only a country code (handler 9's vf28, 0x004328C0).
     __forceinline CountryActivation(int mode, const char *country) : type(4)
     {
@@ -26,8 +26,8 @@ struct CountryActivation
         else
             countryCode[0] = 0;
         this->mode = mode;
-        unk4B4 = false;
-        unk4B8 = 0;
+        optInFlag = false;
+        countryFlags = 0;
     }
     CountryActivation &operator=(const CountryActivation &other); // 0x00431D70
 
@@ -35,8 +35,8 @@ struct CountryActivation
     LoginCredentials data; // +0x004
     int mode;              // +0x4AC
     char countryCode[4];   // +0x4B0
-    bool unk4B4;           // +0x4B4
-    int unk4B8;            // +0x4B8
+    bool optInFlag;        // +0x4B4
+    int countryFlags;      // +0x4B8
 };
 
 typedef char CountryActivation_size[sizeof(CountryActivation) == 0x4BC ? 1 : -1];

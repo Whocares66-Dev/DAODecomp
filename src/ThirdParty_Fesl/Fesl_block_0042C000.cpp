@@ -25,7 +25,7 @@ struct FeslWrapper
     virtual void f1();
     virtual void f2();
     virtual void *f3();
-    void FUN_00433E30(int, int, int, const char *);
+    void ReportError(int, int, int, const char *);
 };
 struct FeslTime
 {
@@ -72,7 +72,7 @@ struct FeslService
     virtual void f33();
     virtual void f34();
     virtual void f35(void *);
-    void FUN_00433E30(int, int, int, const char *);
+    void ReportError(int, int, int, const char *);
 };
 struct Log
 {
@@ -242,7 +242,7 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
         initialized = true;
     }
     else
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->FUN_00433E30(fields->error, 2, 5, "Hello txn is in error.");
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->ReportError(fields->error, 2, 5, "Hello txn is in error.");
 }
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
@@ -266,10 +266,10 @@ void ServiceHubImpl::Idle()
     Fesl::CriticalSection &clock = DAT_00BF1DD4;
     clock.Enter();
     unsigned now = clock.GetTickCount();
-    unsigned elapsed = now - unk68;
-    if (elapsed > 10000 && unk68 > 0)
+    unsigned elapsed = now - lastIdleTick;
+    if (elapsed > 10000 && lastIdleTick > 0)
         reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
-    unk68 = now;
+    lastIdleTick = now;
     FUN_00428900();
     Fesl::FeslUnknown_0041D440 **p = listeners;
     for (int i = 16; i; ++p, --i)

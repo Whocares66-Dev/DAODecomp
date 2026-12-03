@@ -13,7 +13,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00420780
-bool FeslUnknown_00420780::FUN_00420780(const FeslUnknown_00420780 &other)
+bool FeslUnknown_00420780::Matches(const FeslUnknown_00420780 &other)
 {
     if (strcmp(name, other.name) != 0)
         return false;

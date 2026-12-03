@@ -13,7 +13,7 @@ extern const char *DAT_00BF19A0;
 struct FeslItem
 {
     unsigned identifier;
-    int unk4, unk8, unkC;
+    int state, unk8, unkC;
     int unk10[4];
     int unk20, unk24;
     int unk28[4];
@@ -22,7 +22,7 @@ struct FeslItem
 
     __forceinline void Clear()
     {
-        unk4 = 0;
+        state = 0;
         identifier = 0;
         unk38 = 0;
         unk3C = 0;
@@ -131,7 +131,7 @@ FeslItem *Manager::FUN_0042FC80()
                  count, params->GetDefaultMaxSimultaneousTransactionCount());
     }
     unsigned identifier = ++lastIdentifier;
-    result->unk4 = 0;
+    result->state = 0;
     result->identifier = identifier;
     return result;
 }

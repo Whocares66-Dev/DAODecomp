@@ -22,21 +22,21 @@ class ConnectionState18 : public ConnectionStateHandler
     // The OnActivate argument: 0x00433B10 and 0x00432B80 build one (type 0) and pass it with key 0x12.
     struct Activation
     {
-        __forceinline Activation() : type(0), unk04(0), unk08(0), unk0C(0), unk10(0)
+        __forceinline Activation() : type(0), operation(0), errorCode(0), action(0), reopenFlag(0)
         {
         }
         int type; // 0
-        int unk04;
-        int unk08;
-        int unk0C;
-        char unk10;
+        int operation;
+        int errorCode;
+        int action;
+        char reopenFlag;
     };
 
     // The activation vf0C passes to state 1 when the closed connection is to be reopened (type 8).
     struct Reopen
     {
         int type; // 8
-        char unk04;
+        char reopenFlag;
     };
 
     virtual void OnActivate(int value); // 0x00432D80: keeps a copy of the activation (or a cleared one)

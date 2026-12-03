@@ -15,12 +15,12 @@ class FeslUnknown_00436A50
 
     void FUN_00436A50(void *out, unsigned size); // 0x00436A50
 
-    unsigned char *data; // +0x004
-    char pad008[0x400];  // +0x008
-    unsigned capacity;   // +0x408
-    int unk40C;          // +0x40C
-    unsigned position;   // +0x410
-    int error;           // +0x414
+    unsigned char *data;     // +0x004
+    char reserved008[0x400]; // +0x008
+    unsigned capacity;       // +0x408
+    int writtenSize;         // +0x40C
+    unsigned position;       // +0x410
+    int error;               // +0x414
 };
 
 // The archive the tag selectors serialize through (FeslUnknown_0041D1B0 slots 1 and 2: 0x0041CD10, 0x0041CD40,
@@ -30,14 +30,14 @@ class FeslUnknown_00436AA0
   public:
     void FUN_00436AA0(unsigned short value);              // 0x00436AA0
     void FUN_00436AC0(unsigned value);                    // 0x00436AC0
-    void FUN_00436AE0(unsigned short *out);               // 0x00436AE0
+    void ReadUInt16(unsigned short *out);                 // 0x00436AE0
     void FUN_00436B80(unsigned *out);                     // 0x00436B80
     void FUN_00436C50(int *out);                          // 0x00436C50: a 32-bit value stored with a 0x80000000 bias
     void FUN_00436D30(const char *text, unsigned length); // 0x00436D30
     void FUN_00436DE0(char *out, int size);               // 0x00436DE0
-    void FUN_00436E40(const char *text);                  // 0x00436E40
+    void WriteString(const char *text);                   // 0x00436E40
 
-    int unk00;                    // +0x00
+    int flags;                    // +0x00
     FeslUnknown_00436A50 *stream; // +0x04
 };
 

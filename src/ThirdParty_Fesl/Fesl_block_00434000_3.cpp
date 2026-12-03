@@ -147,7 +147,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
         if (text)
             reply.saved->GetString("tos", (unsigned char *)text, len);
         ConnectionStateMachine *ownerCopy = static_cast<ConnectionStateMachine *>(dispatcher);
-        char *__restrict destination = ownerCopy->unk104;
+        char *__restrict destination = ownerCopy->tosVersion;
         strncpy(destination, version, 32);
         ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
         ConnectionSession *__restrict session = owner->session;
@@ -261,7 +261,7 @@ void Fesl::ConnectionState15::vf0C()
     bool ok = true;
     ListenerList *c = DAT_00C1DA20->GetStateListeners();
     unsigned i = 0;
-    while (ok && i < c->FUN_00433250())
+    while (ok && i < c->GetCount())
     {
         FeslUnknown_0041CC70 *item = static_cast<FeslUnknown_0041CC70 *>(c->entries.first[i]);
         int state = item->vf24();
@@ -269,7 +269,7 @@ void Fesl::ConnectionState15::vf0C()
         {
             ConnectionStateMachine *m = static_cast<ConnectionStateMachine *>(dispatcher);
             int x = item->vf2C();
-            m->FUN_00433B10(x, 2, 5, "");
+            m->ReportError(x, 2, 5, "");
             return;
         }
         ok = state == 3 || state == 4;
@@ -279,7 +279,7 @@ void Fesl::ConnectionState15::vf0C()
     }
     if (!ok)
         return;
-    static_cast<ConnectionStateMachine *>(dispatcher)->unk74 = 5;
+    static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 5;
     dispatcher->EnterState(17, 0);
     char *src = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
     if (*src)
@@ -326,11 +326,11 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
     stream->WriteBytes(text, size);
     if (stream->error)
     {
-        if (savedPosition > (unsigned)stream->unk40C)
+        if (savedPosition > (unsigned)stream->writtenSize)
             stream->error = -1002;
         else
             stream->position = savedPosition;
-        if (savedCapacity > (unsigned)stream->unk40C)
+        if (savedCapacity > (unsigned)stream->writtenSize)
             stream->error = -1002;
         else
             stream->capacity = savedCapacity;
@@ -358,10 +358,10 @@ int FUN_004373A0(Fesl::FeslUnknown_00437190 *left, Fesl::FeslUnknown_00437190 *r
 Fesl::FeslUnknown_00437920::FeslUnknown_00437920(const FeslUnknown_004221B0 *record)
 {
     // The record's first four dwords are an owner (its constructor clears them as Owner() does).
-    owner = *reinterpret_cast<const AchievementService::Owner *>(&record->unk00);
+    owner = *reinterpret_cast<const AchievementService::Owner *>(&record->ownerIdLow);
     copyText(group, record->text10);
     from = record->date50;
     copyText(name, record->text30);
-    unk28 = record->unk68;
+    unk28 = record->count;
     to = record->date5C;
 }

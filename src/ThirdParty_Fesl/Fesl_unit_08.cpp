@@ -73,7 +73,7 @@ void TitleParametersHelper::FUN_0042E1F0(const char *sku, const char *version, c
     second.feslPort = port;
     second.sslDisabled = false;
     second.SetClientString(clientString);
-    second.unk30[0] = 0;
+    second.clientType[0] = 0;
     second.SetEnvironment(environment);
     second.feslHostOverride[0] = 0;
     second.messengerHostOverride[0] = 0;
@@ -146,7 +146,7 @@ void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unuse
         // The achievement records are read through the shared record walk (0x004263A0) over the chunk reader.
         Fesl::AchievementRecordReader &iterator = reinterpret_cast<Fesl::AchievementRecordReader &>(chunks);
         Fesl::AchievementRecord achievement;
-        while (iterator.FUN_004263A0(&achievement))
+        while (iterator.ReadNextAchievement(&achievement))
         {
             Fesl::FeslUnknown_00436F30 record;
             strncpy(record.name, achievement.name, 32);

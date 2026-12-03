@@ -24,7 +24,7 @@ struct ErrorStateActivation
 struct Fields
 {
     void *input;
-    int unk4;
+    int offset;
 };
 bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
@@ -44,11 +44,11 @@ namespace Fesl
 {
 }
 using namespace Fesl;
-void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int category, const char *message)
+void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int category, const char *message)
 {
-    if (!unk128)
+    if (!closing)
     {
-        unk128 = true;
+        closing = true;
         SystemService *system = DAT_00C1D9E4->GetService6();
         if (system)
         {
@@ -72,14 +72,14 @@ void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int cat
         }
         ErrorStateActivation event;
         event.c = error;
-        unk84 = 0;
+        text84First = 0;
         event.a = 0;
         event.b = severity;
         event.d = 0;
         event.e = 0;
         EnterState(0x12, (int)&event);
-        session->FUN_00433A90();
-        unk12A = 0;
+        session->Reset();
+        authBypassed = 0;
     }
 }
 
@@ -92,7 +92,7 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *v
     int count;
     int value;
     Fields fields;
-    fields.unk4 = 0;
+    fields.offset = 0;
     fields.input = input;
     count = 0;
     value = 0;

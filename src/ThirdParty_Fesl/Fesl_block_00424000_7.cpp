@@ -34,7 +34,7 @@ class FeslIterator
   public:
     TagFieldOwner *owner;
     int index;
-    bool FUN_004261B0(FeslAchievement *);
+    bool ReadNextDefinition(FeslAchievement *);
 };
 
 extern int DAT_00AE19D0;
@@ -43,14 +43,14 @@ __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
     data = reinterpret_cast<char *>(buffer);
     capacity = size;
     length = 0;
-    unk24 = 0;
+    transactionId = 0;
     status = 0;
-    unk1C = 0;
+    flags = 0;
     messageType = 0;
     if (buffer)
         *buffer = 0;
-    unk28 = 4;
-    unk2C = false;
+    packetMode = 4;
+    encrypted = false;
     last = 0;
     first = 0;
     chunkCount = 1;
@@ -69,7 +69,7 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 // From src/ThirdParty_Fesl/0x004261B0_FUN_004261B0.cpp
 // Reads the next achievement record and advances the iterator.
 // FUNCTION: 0x004261B0
-bool FeslIterator::FUN_004261B0(FeslAchievement *out)
+bool FeslIterator::ReadNextDefinition(FeslAchievement *out)
 {
     struct Buffer64
     {
@@ -157,7 +157,7 @@ void __stdcall FUN_00427130(TagFieldOwner *owner)
     else if (reason == 2)
         error = -204;
     sprintf((char *)buffer, "Goodbye received - code %i, err %i", reason, error);
-    DAT_00C1DA20->FUN_00433E30(error, 4, 5, (char *)buffer);
+    DAT_00C1DA20->ReportError(error, 4, 5, (char *)buffer);
 }
 
 // From src/ThirdParty_Fesl/0x00427DB0_FUN_00427DB0.cpp

@@ -23,13 +23,13 @@ struct Allocator
 struct TagFieldOwner
 {
     char pad[4];
-    int unk4;
-    short unk8;
+    int address;
+    short port;
     char padA[6];
-    unsigned unk10;
+    unsigned capacity;
     char pad14[4];
-    int unk18;
-    int unk1C;
+    int type;
+    int flags;
     int Find(const char *);
 };
 struct FeslBuffer
@@ -112,9 +112,9 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     }
     if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
         printf("no FESL allocator defined\n");
-    unsigned capacity = msg->unk10;
+    unsigned capacity = msg->capacity;
     char *text = (char *)reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(capacity, 0);
-    capacity = *(volatile unsigned *)&msg->unk10;
+    capacity = *(volatile unsigned *)&msg->capacity;
     int field = msg->Find("data");
     if (field)
         DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)text, capacity, (unsigned char *)"");
@@ -129,12 +129,12 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     if (b->used < b->size)
         return false;
     FeslResultRec result;
-    result.a = msg->unk18;
-    result.b = msg->unk1C & 0xdfffffff;
+    result.a = msg->type;
+    result.b = msg->flags & 0xdfffffff;
     result.data = b->data;
     result.size = b->size;
-    result.id.unk04 = msg->unk4;
-    result.id.unk08 = msg->unk8;
+    result.id.address = msg->address;
+    result.id.port = msg->port;
     handler.Handle(&result);
     return true;
 }

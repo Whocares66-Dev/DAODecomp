@@ -24,7 +24,7 @@ typedef struct
 {
     TagFieldOwner *owner;
     int index;
-    bool FUN_004263A0(Achievement *);
+    bool ReadNextAchievement(Achievement *);
 } FeslIterator;
 
 #include <stdlib.h>
@@ -35,7 +35,7 @@ class ServiceHubImpl;
 // From src/ThirdParty_Fesl/0x004263A0_FUN_004263A0.cpp
 // Reads the next achievement's owner, count, name and date.
 // FUNCTION: 0x004263A0
-bool FeslIterator::FUN_004263A0(Achievement *out)
+bool FeslIterator::ReadNextAchievement(Achievement *out)
 {
     struct Buffer64
     {

@@ -18,7 +18,7 @@ class SessionSettings
         names.shortText[0] = 0;
         // HACK(0x00435070): volatile stores keep the locale address computed after the two flags.
         *(volatile bool *)&enabled = false; // HACK(0x00435070)
-        *(volatile bool *)&unk449 = false;  // HACK(0x00435070)
+        *(volatile bool *)&flag449 = false; // HACK(0x00435070)
         locale[0] = 0;
         if (!localeCode)
             locale[0] = 0;
@@ -30,7 +30,7 @@ class SessionSettings
     int flags;
     SessionNames names; // +0x08, copied by 0x00431300
     bool enabled;
-    bool unk449;
+    bool flag449;
     char locale[16];
 };
 typedef char SessionSettings_enabled[offsetof(SessionSettings, enabled) == 0x448 ? 1 : -1];

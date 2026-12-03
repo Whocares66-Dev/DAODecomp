@@ -38,7 +38,7 @@ __forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
 __forceinline FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other)
     : FeslUnknown_00439950(other)
 {
-    unk3C = other.unk3C;
+    indexed = other.indexed;
     entries = other.entries;
 }
 extern LegacyCommand g_achiCmdAchievementStatusChange;
@@ -133,7 +133,7 @@ void EntryGroupHelper::FUN_004407C0()
     RecordPair *p = entries.begin();
     while (p != entries.end())
     {
-        if (!p->second.unk74)
+        if (!p->second.binary)
         {
             entries.EntryVector::erase(p);
         }

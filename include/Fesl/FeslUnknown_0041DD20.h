@@ -10,7 +10,7 @@ namespace Fesl
 class FeslUnknown_0041DD20
 {
   public:
-    int FUN_0041DD20(const FeslDate *date) const; // 0x0041DD20
+    int CompareDate(const FeslDate *date) const; // 0x0041DD20
 
   private:
     unsigned char flags;

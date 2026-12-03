@@ -45,7 +45,7 @@ __forceinline AccountInfo::~AccountInfo()
 }
 __forceinline NameRequest::~NameRequest()
 {
-    FUN_00431710(0, 0);
+    SetStrings(0, 0);
 }
 } // namespace Fesl
 
@@ -106,7 +106,7 @@ __forceinline void ReadValue(FeslBuffer *b, __int64 &value)
 struct TextWriter
 {
     void FUN_00436D30(const char *, unsigned int);
-    void FUN_00436E40(const char *);
+    void WriteString(const char *);
 };
 
 struct FeslBlock16
@@ -131,10 +131,10 @@ static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, Ent
     typename Entries::iterator cursorEntry = entry;
     for (; entry != endEntry; ++entry, ++cursorEntry)
     {
-        if (cursorEntry->second.unk74)
+        if (cursorEntry->second.binary)
         {
             sprintf((char *)storage, "%s;%s;%d@", cursorEntry->second.key, cursorEntry->second.name,
-                    cursorEntry->second.unk64);
+                    cursorEntry->second.count);
             strcat(out + 0x80, (char *)storage);
         }
     }
@@ -147,7 +147,7 @@ static __forceinline void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor
     typename Entries::const_iterator end = cursor->second.entries.end();
     for (; it != end; ++it)
     {
-        if (it->second.unk74)
+        if (it->second.binary)
             ++n;
     }
 }
@@ -161,7 +161,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     {
         int words[0x510 / sizeof(int)];
     } work;
-    unk4B8 = 0;
+    pendingRequestId = 0;
     int *state = &static_cast<ConnectionStateMachine *>(dispatcher)->session->settings.mode;
     if (input->GetStatus() == 0)
     {
@@ -174,10 +174,10 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         strncpy(dst, msg.encryptedLoginInfo, 1024);
         UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
         users->FUN_00442580(msg.nuid, msg.userId);
-        char *dst2 = static_cast<ConnectionStateMachine *>(dispatcher)->unk134;
+        char *dst2 = static_cast<ConnectionStateMachine *>(dispatcher)->sessionText;
         __assume(dst2 != 0);
         strncpy(dst2, msg.lkey, 128);
-        if (!static_cast<ConnectionStateMachine *>(dispatcher)->unk12A)
+        if (!static_cast<ConnectionStateMachine *>(dispatcher)->authBypassed)
         {
             ConnectionSession *session = reinterpret_cast<ConnectionSession *>(reinterpret_cast<char *>(state) - 0x10);
             if (session->settings.names.shortText[0])
@@ -203,7 +203,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     if (input->GetStatus() == 120)
     {
         LoginActivation &out = *reinterpret_cast<LoginActivation *>(&work);
-        new (&out) LoginActivation(data.text04, data.text84, data.textA4, data.unk4A4);
+        new (&out) LoginActivation(data.text04, data.text84, data.textA4, data.encrypted);
         dispatcher->EnterState(8, reinterpret_cast<int>(&out));
         return;
     }
@@ -249,7 +249,7 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
     Fesl::ConnectionSession *h = session;
     if (h)
     {
-        h->FUN_00433A90();
+        h->Reset();
         delete h->account;
         delete h->countries;
         delete h->list04;
@@ -310,7 +310,7 @@ int FeslHolder::FUN_00436AC0(void *buf)
 // From src/ThirdParty_Fesl/0x00436AE0_FUN_00436AE0.cpp
 // Reads a big-endian two-byte value from the buffer.
 // FUNCTION: 0x00436AE0
-void __fastcall FUN_00436AE0(FeslReader *self, void *, unsigned short *out)
+void __fastcall ReadUInt16(FeslReader *self, void *, unsigned short *out)
 {
     __int64 value = 0;
     ReadValue(self->buffer, value);
@@ -320,7 +320,7 @@ void __fastcall FUN_00436AE0(FeslReader *self, void *, unsigned short *out)
 // From src/ThirdParty_Fesl/0x00436E40_FUN_00436E40.cpp
 // Passes a string and its length to the underlying operation.
 // FUNCTION: 0x00436E40
-void TextWriter::FUN_00436E40(const char *s)
+void TextWriter::WriteString(const char *s)
 {
     if (!s)
     {

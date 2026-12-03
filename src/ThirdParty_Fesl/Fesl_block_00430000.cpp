@@ -48,21 +48,21 @@ __forceinline Fesl::StateHandler::~StateHandler()
 // FUNCTION: 0x00430000
 void ServiceHubImpl::FUN_00430000()
 {
-    if (unk04)
+    if (hostResolver)
         return;
-    unk04 = FUN_00428400(this);
-    unkDC = FUN_00426D60(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
-                             ->GetPacketFragmentationSize());
-    unkDC->FUN_00426AB0(0);
+    hostResolver = FUN_00428400(this);
+    feslConnection = FUN_00426D60(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
+                                      ->GetPacketFragmentationSize());
+    feslConnection->SetTimeout(0);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(0x36d0, 0) : malloc(0x36d0);
     TransactorImpl *transactor = mem ? new (mem) TransactorImpl(this) : 0;
-    unkE0 = transactor;
-    unkDC->SetListener(transactor);
-    unkE0->transport = unkDC;
-    unkE0->transactionTransport = &DAT_00BF1DDC;
-    AddListener(unkE0);
+    feslTransactor = transactor;
+    feslConnection->SetListener(transactor);
+    feslTransactor->transport = feslConnection;
+    feslTransactor->transactionTransport = &DAT_00BF1DDC;
+    AddListener(feslTransactor);
 }
 
 // From src/ThirdParty_Fesl/0x004303C0_FUN_004303C0.cpp
@@ -96,12 +96,12 @@ int TransactorImpl::Send(TxnPacket *request)
     if (request->GetStatusValue())
         return -103;
     int kind = request->GetUnk28();
-    if (kind != unk33C0->GetValue())
+    if (kind != stateNotifier->GetValue())
         return -105;
     PendingTransaction *transaction = FUN_0042FC80();
     CriticalSection &clock = DAT_00BF1DD4;
     unsigned timeout = clock.GetTickCount() + 10000;
-    transaction->unk50 = timeout;
+    transaction->timeout = timeout;
     if (!deadline || timeout < deadline)
         deadline = timeout;
     transaction->state = 1;
@@ -146,7 +146,7 @@ LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
         *dst = 0;
     else
         strncpy(dst, src, 0x400);
-    unk4A4 = other.unk4A4;
+    encrypted = other.encrypted;
     return *this;
 }
 
@@ -191,7 +191,7 @@ SessionNames &SessionNames::operator=(const SessionNames &other)
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
 // Frees existing strings and copies up to four input strings.
 // FUNCTION: 0x00431710
-void NameRequest::FUN_00431710(const char **source, int count)
+void NameRequest::SetStrings(const char **source, int count)
 {
     NameRequest *self = this;
     int i = 0;

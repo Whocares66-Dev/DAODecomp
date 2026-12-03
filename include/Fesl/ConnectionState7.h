@@ -11,7 +11,7 @@ class TxnPacket;
 class ConnectionState7 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), unk4B8(0)
+    explicit __forceinline ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), pendingRequestId(0)
     {
     }
     virtual void OnActivate(int value);         // 0x00435DE0
@@ -28,8 +28,8 @@ class ConnectionState7 : public ConnectionStateHandler
     void FUN_004341F0(TxnPacket *response, int unused); // 0x004341F0
 
     LoginCredentials data; // +0x10
-    int unk4B8;            // +0x4B8, cleared by 0x00435DE0
-    int unk4BC;
+    int pendingRequestId;  // +0x4B8, cleared by 0x00435DE0
+    int reserved4BC;
 };
 
 typedef char ConnectionState7_size[sizeof(ConnectionState7) == 0x4C0 ? 1 : -1];

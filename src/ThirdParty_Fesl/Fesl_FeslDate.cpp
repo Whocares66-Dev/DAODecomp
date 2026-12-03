@@ -278,7 +278,7 @@ int Fesl::FeslDateTime::Parse(const char *text)
 }
 
 // FUNCTION: 0x0041DB20
-int Fesl::FeslDateTime::FUN_0041DB20(__int64 time)
+int Fesl::FeslDateTime::SetFromTime64(__int64 time)
 {
     __time64_t value = time;
     tm *parts = _gmtime64(&value);
@@ -385,11 +385,11 @@ Fesl::FeslUnknown_00421FB0::FeslUnknown_00421FB0()
 }
 
 // FUNCTION: 0x004221B0
-Fesl::FeslUnknown_004221B0::FeslUnknown_004221B0() : unk00(0), unk04(0), unk08(0)
+Fesl::FeslUnknown_004221B0::FeslUnknown_004221B0() : ownerIdLow(0), ownerIdHigh(0), ownerType(0)
 {
     text10[0] = 0;
     text30[0] = 0;
-    unk68 = 0;
+    count = 0;
 }
 
 // FUNCTION: 0x00422280
@@ -402,19 +402,19 @@ Fesl::ChangeRecord::ChangeRecord()
 // FUNCTION: 0x00422B60
 bool Fesl::FeslDate::IsEqual(const FeslUnknown_0041DD20 *range)
 {
-    return range->FUN_0041DD20(this) == 0;
+    return range->CompareDate(this) == 0;
 }
 
 // FUNCTION: 0x00422B80
 bool Fesl::FeslDate::IsLess(const FeslUnknown_0041DD20 *range)
 {
-    return range->FUN_0041DD20(this) < 0;
+    return range->CompareDate(this) < 0;
 }
 
 // FUNCTION: 0x00422BA0
 bool Fesl::FeslDate::IsGreater(const FeslUnknown_0041DD20 *range)
 {
-    return range->FUN_0041DD20(this) > 0;
+    return range->CompareDate(this) > 0;
 }
 
 // FUNCTION: 0x00422BC0
@@ -422,5 +422,5 @@ void Fesl::FeslDateTime::SetToNow()
 {
     __int64 now;
     _time64(&now);
-    FUN_0041DB20(now);
+    SetFromTime64(now);
 }

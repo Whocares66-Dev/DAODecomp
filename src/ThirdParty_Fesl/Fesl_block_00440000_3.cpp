@@ -111,7 +111,7 @@ struct UserNamePair
 Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 {
     DAT_00C1D9E4->RemoveListener(this);
-    DAT_00C1DA20->FUN_00433310(this);
+    DAT_00C1DA20->RemoveStateListener(this);
     lastStatus = 0;
     unk3C = 0;
     unk40 = 0;
@@ -122,7 +122,7 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 // FUNCTION: 0x00440760
 Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other) : FeslUnknown_00439950(other)
 {
-    unk3C = other.unk3C;
+    indexed = other.indexed;
     entries = other.entries;
 }
 

@@ -3,7 +3,6 @@
 #include "Fesl/DebugImpl.h"
 #include "Fesl/GameManagerParametersImpl.h"
 
-
 extern unsigned short DAT_00BF1480;
 
 // FUNCTION: 0x0041F070
@@ -218,19 +217,19 @@ int Fesl::GameManagerParametersImpl::GetDemanglerType() const
 // FUNCTION: 0x00424050
 void Fesl::GameManagerParametersImpl::SetUnk4C(int value)
 {
-    unk4C = value;
+    param4C = value;
 }
 
 // FUNCTION: 0x00424070
 void Fesl::GameManagerParametersImpl::SetUnk50(float value)
 {
-    unk50 = value;
+    param50 = value;
 }
 
 // FUNCTION: 0x00424080
 float Fesl::GameManagerParametersImpl::GetUnk50() const
 {
-    return unk50;
+    return param50;
 }
 
 unsigned short DAT_00BF1480 = 9999;

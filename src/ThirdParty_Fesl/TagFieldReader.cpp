@@ -30,9 +30,9 @@ int Fesl::TagFieldReader::vf04(void *output)
     unsigned char *it = reinterpret_cast<unsigned char *>(FUN_0041D2B0());
     while (FUN_0041D2C0(&it, key, FUN_0041D1C0()))
     {
-        archive->FUN_00436E40(key);
+        archive->WriteString(key);
         FUN_00425DA0(key, reinterpret_cast<unsigned char *>(value), vf1C());
-        archive->FUN_00436E40(value);
+        archive->WriteString(value);
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

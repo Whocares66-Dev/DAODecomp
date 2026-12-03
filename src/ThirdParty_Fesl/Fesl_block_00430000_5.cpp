@@ -22,19 +22,19 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-
 // From src/ThirdParty_Fesl/0x004321C0_FUN_004321C0.cpp
 // FUNCTION: 0x004321C0
-Fesl::CountryActivation::CountryActivation(int mode, const LoginCredentials &data, bool unk4B4, int unk4B8) : type(4)
+Fesl::CountryActivation::CountryActivation(int mode, const LoginCredentials &data, bool optInFlag, int countryFlags)
+    : type(4)
 {
     this->data = data;
-    int last = *(volatile int *)&unk4B8;
+    int last = *(volatile int *)&countryFlags;
     int first = mode;
-    bool flag = unk4B4;
-    *(volatile int *)&this->unk4B8 = last;
+    bool flag = optInFlag;
+    *(volatile int *)&this->countryFlags = last;
     *(volatile char *)&countryCode[0] = 0;
     *(volatile int *)&this->mode = first;
-    *(volatile bool *)&this->unk4B4 = flag;
+    *(volatile bool *)&this->optInFlag = flag;
 }
 
 // From src/ThirdParty_Fesl/0x00432220_FUN_00432220.cpp
@@ -56,7 +56,7 @@ Fesl::SessionSettings &Fesl::SessionSettings::operator=(const SessionSettings &o
     else
         strncpy(dst, src, 0x40);
     enabled = other.enabled;
-    unk449 = other.unk449;
+    flag449 = other.flag449;
     for (int i = 0; i < 16; ++i)
         locale[i] = other.locale[i];
     return *this;
@@ -72,7 +72,7 @@ Fesl::SessionSettings::SessionSettings(const char *locale, int mode, int flags, 
     p[0] = 0;
     p[0x400] = 0;
     enabled = 0;
-    unk449 = 0;
+    flag449 = 0;
     if (names)
         this->names = *names;
     char *dst = this->locale;
@@ -97,14 +97,14 @@ Fesl::NameRequest::NameRequest(const char *name, bool flag, const char **strings
         strncpy(this->name, name, 0x3f);
         this->name[0x3f] = 0;
     }
-    FUN_00431710(strings, count);
+    SetStrings(strings, count);
 }
 
 // From src/ThirdParty_Fesl/0x004323B0_FUN_004323B0.cpp
 // FUNCTION: 0x004323B0
 Fesl::NameRequest::~NameRequest()
 {
-    FUN_00431710(0, 0);
+    SetStrings(0, 0);
 }
 
 // Frees each entry, the vector's storage and the vector.
