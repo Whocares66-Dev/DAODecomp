@@ -8,11 +8,11 @@
 #include "EclipseGame.h"
 #include "CCParty.h"
 #include <xutility>
+#include <stdio.h>
+#include <wchar.h>
 // The VC8 SDK supplies the string layout used by LocString in this unit.
 #include "CKeyboardLCD.h"
 #include "Eclipse/PlatformWin32.h"
-
-int _vswprintf_s(wchar_t *buffer, size_t sizeOfBuffer, const wchar_t *format, va_list argptr);
 
 // The exe inlines the property lookups (CreatureProperties::GetTotal 0x00643...
 // / GetCurrent 0x006437A0) here.
@@ -118,7 +118,7 @@ void CKeyboardLCD::FormatText(wchar_t *buffer, const wchar_t *format, ...)
 {
     va_list args;
     va_start(args, format);
-    _vswprintf_s(buffer, 0x100, format, args);
+    vswprintf_s(buffer, 0x100, format, args);
 }
 
 // From src/App/0x006C97F0_CKeyboardLCD_Initialize.cpp

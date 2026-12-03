@@ -76,7 +76,7 @@ class CContentRenderer
     virtual bool GetCPUUsage(float *dsp, float *stream, float *update,
                              float *total); /* new slot 18, not yet matched, named after
                                                EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
-    virtual int GetMemoryStats();           /* new slot 19, not yet matched, named after
+    virtual int GetMemoryStats(int *current, int *maximum);        /* new slot 19, not yet matched, named after
                                                EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
     virtual bool GetWaveBankDebugText(ECBase::ECString *outText,
                                       bool streamsOnly); // slot 20, 0x005C0310 (matched)

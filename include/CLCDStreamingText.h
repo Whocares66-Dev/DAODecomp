@@ -27,6 +27,7 @@ class CLCDStreamingText : public CLCDCollection
     void RemoveAllText();             // 0x0089A230
     void SetFontPointSize(int);       // 0x00899ED0
     void SetFontWeight(int);          // 0x00899F60
+    void SetText(const wchar_t *);    // 0x0089A700
     void SetGapText(const wchar_t *); // 0x0089A780
 
   protected:

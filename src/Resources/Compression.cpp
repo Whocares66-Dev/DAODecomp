@@ -1,6 +1,6 @@
 #include "Compression.h"
 
-int __cdecl uncompress(unsigned char *dest, unsigned long *destLength, const unsigned char *source,
+extern "C" int __cdecl uncompress(unsigned char *dest, unsigned long *destLength, const unsigned char *source,
                        unsigned long sourceLength);
 
 namespace Compression

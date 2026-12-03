@@ -98,3 +98,76 @@ void CLCDStreamingText::OnUpdate(DWORD tickCount)
 {
     elapsedUpdateMs = tickCount - lastUpdateTick;
 }
+
+// Appends an object to the collection.
+// FUNCTION: 0x00899DD0
+BOOL CLCDCollection::AddObject(CLCDBase *pObject)
+{
+    m_Objects.push_back(pObject);
+    return TRUE;
+}
+
+// Returns the object when the page owns it, otherwise null.
+// FUNCTION: 0x00898360
+CLCDBase *CEzLcdPage::GetObjectW(HANDLE hObject)
+{
+    std::list<CLCDBase *>::iterator it = m_Objects.begin();
+    while (it != m_Objects.end())
+    {
+        CLCDBase *pObject = *it;
+        if (pObject == hObject)
+            return pObject;
+        ++it;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00898520
+int CEzLcdPage::SetVisible(int id, int visible)
+{
+    CLCDBase *pObject = GetObjectW((HANDLE)id);
+    if (pObject)
+    {
+        pObject->Show(visible);
+        return S_OK;
+    }
+    return E_FAIL;
+}
+
+// FUNCTION: 0x00899ED0
+void CLCDStreamingText::SetFontPointSize(int nPointSize)
+{
+    LOGFONTW lf;
+    ZeroMemory(&lf, sizeof(LOGFONTW));
+    GetObjectW(m_hFont, sizeof(LOGFONTW), &lf);
+    DeleteObject(m_hFont);
+    m_hFont = 0;
+    lf.lfHeight = -MulDiv(nPointSize, 96, 72);
+    m_hFont = CreateFontIndirectW(&lf);
+}
+
+// FUNCTION: 0x00899F60
+void CLCDStreamingText::SetFontWeight(int nWeight)
+{
+    LOGFONTW lf;
+    ZeroMemory(&lf, sizeof(LOGFONTW));
+    GetObjectW(m_hFont, sizeof(LOGFONTW), &lf);
+    DeleteObject(m_hFont);
+    m_hFont = 0;
+    lf.lfWeight = nWeight;
+    m_hFont = CreateFontIndirectW(&lf);
+}
+
+// FUNCTION: 0x0089A700
+void CLCDStreamingText::SetText(const wchar_t *szText)
+{
+    if (szText)
+    {
+        if (wcscmp(text.c_str(), szText) != 0)
+        {
+            text = szText;
+            needsTextBoxRecalc = 1;
+            ResetUpdate();
+        }
+    }
+}

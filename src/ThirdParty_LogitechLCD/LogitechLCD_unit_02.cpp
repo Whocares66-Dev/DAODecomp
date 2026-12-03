@@ -265,3 +265,17 @@ int FUN_00908F6F()
     }
     return 0x6ba;
 }
+
+extern void FUN_00908EB5();
+// Shuts the LCD interface down when it was started.
+// NONMATCHING: 25 bytes differ; the table slot is loaded into ecx/eax before push esi and called through the register (exe: call [eax+4])
+// FUNCTION: 0x00908F9E
+int FUN_00908F9E()
+{
+    if (!DAT_00C3FAD4)
+        return 0;
+    int result = DAT_00C4DAE4[1]();
+    FUN_00908EB5();
+    DAT_00C3FAD4 = 0;
+    return result;
+}

@@ -11,6 +11,8 @@ typedef SlotEntries::_Mybase SlotTree;
 
 template __declspec(noinline) void SlotTree::clear();
 template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
+// FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
+template __declspec(noinline) SlotTree::iterator SlotTree::find(const SlotTree::key_type &);
 
 struct SlotSearch
 {

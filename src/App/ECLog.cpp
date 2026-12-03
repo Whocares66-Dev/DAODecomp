@@ -13,8 +13,6 @@
 #include "IniFile.h"
 #include "Stub.h"
 
-extern "C" int __cdecl __vsnwprintf(wchar_t *buffer, size_t count, const wchar_t *format, va_list argptr);
-
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF0440;
 extern const unsigned int DAT_00AF045C;
@@ -239,7 +237,7 @@ void ECLog::Log(ECLog *log, const wchar_t *file, int line, unsigned short level,
         {
             va_list args;
             va_start(args, fmt);
-            __vsnwprintf(buf, 0x400, fmt, args);
+            _vsnwprintf(buf, 0x400, fmt, args);
         }
         log->WriteEntry(file, line, level, buf, true);
         log->lock->Unlock();
@@ -261,7 +259,7 @@ void ECLog::LogNoFlush(void *log, const wchar_t *file, int line, int level, cons
         {
             va_list args;
             va_start(args, fmt);
-            __vsnwprintf(buf, 0x400, fmt, args);
+            _vsnwprintf(buf, 0x400, fmt, args);
         }
         self->WriteEntry(file, line, level, buf, false);
         self->lock->Unlock();
