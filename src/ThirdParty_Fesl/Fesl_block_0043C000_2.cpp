@@ -246,56 +246,6 @@ typedef eastl::Fesl43C2Vector<FeslRecord, FeslAllocator> RecordVector;
 
 // Copy-assigns the records, reusing the existing allocation when they fit.
 
-// Scalar deleting destructor of Fesl43C2Fesl43C2Fesl (vftable 0x00AE5720, base
-// 0x00AE1C00).
-
-struct Fesl43C2FeslList
-{
-    void FUN_0043A900();
-    __forceinline ~Fesl43C2FeslList()
-    {
-        FUN_0043A900();
-    }
-    int unk0;
-    int unk4;
-    int unk8;
-};
-
-struct Fesl43C2FeslListInterface
-{
-    virtual ~Fesl43C2FeslListInterface()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-
-struct Fesl43C2Fesl43C2Fesl : Fesl43C2FeslListInterface
-{
-    Fesl43C2Fesl43C2Fesl()
-    {
-    }
-    virtual ~Fesl43C2Fesl43C2Fesl()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    Fesl43C2FeslList list;
-};
-
-// From src/ThirdParty_Fesl/0x0043C0D0_FUN_0043C0D0.cpp
-// Destroys the owned list via FUN_0043A900, restores base vftable 0x00AE1C00,
-// and frees if bit 0 is set.
-// FUNCTION: 0x0043C0D0 Fesl43C2Fesl43C2Fesl::`scalar deleting destructor'
-Fesl43C2Fesl43C2Fesl *Emit_0043C0D0()
-{
-    return new Fesl43C2Fesl43C2Fesl;
-}
-
 // From src/ThirdParty_Fesl/0x0043C1F0_FUN_0043C1F0.cpp
 // FUNCTION: 0x0043C1F0
 void Fesl43C2ObjB::FUN_0043C1F0(const char *a, const char *b)

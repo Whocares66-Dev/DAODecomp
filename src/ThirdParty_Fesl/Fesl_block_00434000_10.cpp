@@ -35,18 +35,6 @@ struct FeslObject
     void FUN_00435FE0(const FeslObject *param);
 };
 
-// From src/ThirdParty_Fesl/0x00434D60_FUN_00434D60.cpp
-// Scalar deleting destructor of DefaultConnectionManager (vftable 0x00AE53F0, slot
-// 32, size 0xA8).
-// FUNCTION: 0x00434D60 Fesl::DefaultConnectionManager::`scalar deleting destructor'
-namespace Fesl
-{
-DefaultConnectionManager::DefaultConnectionManager()
-{
-}
-
-} // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00435FE0_FUN_00435FE0.cpp
 // Filters an optional object pointer, copies it into the embedded FeslObject,
 // then updates the trailing data.

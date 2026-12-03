@@ -30,10 +30,13 @@ class FeslUnknown_00436F30 : public FeslUnknown_00436F10
     virtual bool HasDate();
     virtual const FeslDateTime *GetDate(); // 0x0043A140
     virtual void vf24(int value);
-    virtual Collection<FeslUnknown_00437920> *vf28(); // 0x00439020: the history
-    virtual void vf2C();                              // 0x00439030: clears the award history
-    virtual void vf30();                              // 0x0043F2E0
-    virtual void vf34();                              // 0x0043F5A0
+    virtual Collection<FeslUnknown_00437920> *vf28() // folded to 0x00439020: the history
+    {
+        return &history;
+    }
+    virtual void vf2C(); // 0x00439030: clears the award history
+    virtual void vf30(); // 0x0043F2E0
+    virtual void vf34(); // 0x0043F5A0
     virtual void vf38();
     FeslUnknown_00436F30();
     FeslUnknown_00436F30(const FeslUnknown_00436F30 &);            // 0x00439DA0

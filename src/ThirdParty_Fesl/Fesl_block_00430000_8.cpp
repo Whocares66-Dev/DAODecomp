@@ -213,23 +213,6 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
     CopyText(language, text, sizeof(language));
 }
 
-// From src/ThirdParty_Fesl/0x00433370_FUN_00433370.cpp
-// FUNCTION: 0x00433370
-int __fastcall FUN_00433370(FeslCompletionSink *self)
-{
-    FUN_0041F5C0(DAT_00C1DA08->GetList());
-    Registry *reg = &DAT_00C1DA20->reg;
-    reg->FUN_00433210((Callback)FUN_00442700);
-    for (unsigned i = 0; i < FUN_00433250(reg); ++i)
-    {
-        FeslRegisteredService *it = reg->items[i];
-        if (it->GetKind() == 5)
-            return it->Run();
-    }
-    self->Done(0, 0);
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp
 // FUNCTION: 0x00433A90
 void FeslSessionData::FUN_00433A90()

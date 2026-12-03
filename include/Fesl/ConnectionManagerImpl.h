@@ -90,6 +90,10 @@ class ConnectionManagerImpl : public ConnectionManager
     // 0x00433E30: ConnectionStateMachine::FUN_00433B10 when a dispatcher is set.
     void FUN_00433E30(int error, int severity, int category, const char *message);
 
+    static __forceinline void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
     static void operator delete(void *p, unsigned int size)
     {
         FESL::Free(p, size);

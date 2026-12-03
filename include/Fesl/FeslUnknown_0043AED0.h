@@ -7,7 +7,9 @@ namespace Fesl
 class FeslUnknown_0043AED0 : public NamedCollection<FeslUnknown_00436F30>
 {
   public:
-    virtual ~FeslUnknown_0043AED0();                      // scalar deleting at 0x0043C0A0
+    virtual ~FeslUnknown_0043AED0() // scalar deleting 0x0043C0A0
+    {
+    }
     virtual unsigned Count() const;                       // 0x0043FB10
     virtual FeslUnknown_00436F30 *Find(const char *name); // 0x00438280
     virtual FeslUnknown_00436F30 *At(int index);          // 0x00438D40

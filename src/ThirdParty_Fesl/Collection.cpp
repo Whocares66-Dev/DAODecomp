@@ -160,4 +160,5 @@ unsigned FeslUnknown_00439280::Count() const
 {
     return values.size();
 }
+
 } // namespace Fesl

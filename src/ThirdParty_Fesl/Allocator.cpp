@@ -3,6 +3,7 @@
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "ServiceHubImpl.h"
+#include "Fesl/DefaultConnectionManager.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +15,6 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
-void FUN_00434FD0();
 
 // FUNCTION: 0x0041CB70 Fesl::AllocatorImpl::`scalar deleting destructor'
 
@@ -93,7 +93,7 @@ void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
 // FUNCTION: 0x00427E20
 void FUN_00427E20()
 {
-    FUN_00434FD0();
+    Fesl::DefaultConnectionManager::FUN_00434FD0();
     if (DAT_00C1D9E4)
     {
         delete DAT_00C1D9E4;

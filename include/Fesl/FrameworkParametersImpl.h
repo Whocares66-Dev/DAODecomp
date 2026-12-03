@@ -78,7 +78,11 @@ class FrameworkParametersImpl : public FrameworkParameters
     int maxDefaultSimultaneousTxnCount;
     int unk18;
     bool ps3AutoRegisterSysutilCallback;
-    FeslUnknown_0041CD10 lookup;
+
+  public:
+    FeslUnknown_0041CD10 lookup; // +0x20: its +4 is the local address the sockets bind to (0x00435AA0)
+
+  private:
     int maxActiveNpIdLookups;
     int npIdLookupThreadPriority;
 };

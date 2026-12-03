@@ -333,47 +333,6 @@ struct Fesl43COwnerA
     int *FUN_0043FD20();
 };
 
-// Scalar deleting destructor of Fesl43CFeslA (vftable 0x00AE570C, base
-// 0x00AE1C00).
-
-struct Fesl43CFeslListA
-{
-    void FUN_0043A8C0();
-    __forceinline ~Fesl43CFeslListA()
-    {
-        FUN_0043A8C0();
-    }
-    int unk0;
-    int unk4;
-    int unk8;
-};
-
-struct Fesl43CFeslListInterface
-{
-    virtual ~Fesl43CFeslListInterface()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-
-struct Fesl43CFeslA : Fesl43CFeslListInterface
-{
-    Fesl43CFeslA()
-    {
-    }
-    virtual ~Fesl43CFeslA()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    Fesl43CFeslListA list;
-};
-
 struct FeslElem88
 {
     char data[0x88];
@@ -436,15 +395,6 @@ FeslList &FeslList::FUN_0043C030(const FeslList *rhs)
         }
     }
     return *this;
-}
-
-// From src/ThirdParty_Fesl/0x0043C0A0_FUN_0043C0A0.cpp
-// Destroys the owned list via FUN_0043A8C0, restores base vftable 0x00AE1C00,
-// and frees if bit 0 is set.
-// FUNCTION: 0x0043C0A0 Fesl43CFeslA::`scalar deleting destructor'
-Fesl43CFeslA *Emit_0043C0A0()
-{
-    return new Fesl43CFeslA;
 }
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp

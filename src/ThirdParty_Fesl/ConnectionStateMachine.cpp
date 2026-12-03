@@ -125,3 +125,19 @@ void ConnectionStateMachine::FUN_00433EC0()
     DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf1C);
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
 }
+
+// FUNCTION: 0x00433370
+int Fesl::ConnectionStateMachine::FUN_00433370()
+{
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5C0();
+    ListenerList *list = DAT_00C1DA20->GetStateListeners();
+    list->FUN_00433210(&FeslUnknown_0041CC70::vf04);
+    for (unsigned i = 0; i < list->FUN_00433250(); ++i)
+    {
+        FeslUnknown_0041CC70 *listener = static_cast<FeslUnknown_0041CC70 *>(list->entries.first[i]);
+        if (listener->vf24() == 5)
+            return listener->vf2C();
+    }
+    FUN_0042C430(0, 0);
+    return 0;
+}

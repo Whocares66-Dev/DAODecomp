@@ -2,6 +2,7 @@
 #include "Fesl/DebugImpl.h"
 #include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/DefaultConnectionManager.h"
 struct FeslObject;
 struct FeslResult;
 struct FeslResultVtable
@@ -38,7 +39,6 @@ void FUN_0041CDE0();
 
 void FUN_00427E20();
 void *FUN_00430B10();
-int FUN_00435AA0(int, int);
 
 struct FeslTarget
 {
@@ -137,7 +137,8 @@ int FUN_004310B0(FeslObject *p)
         FUN_00430B10();
         FeslResult *result = p->vtable->get(p);
         int x = DAT_00C1D9E4;
-        status = FUN_00435AA0(x, result->vtable->get(result));
+        status = Fesl::DefaultConnectionManager::FUN_00435AA0(reinterpret_cast<ServiceHubImpl *>(x),
+                                                              result->vtable->get(result));
         if (status)
         {
             FUN_00427E20();

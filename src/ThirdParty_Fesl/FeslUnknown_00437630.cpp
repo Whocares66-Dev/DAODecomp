@@ -63,9 +63,6 @@ template <> ErrorMap::fixed_map();
 template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
-__forceinline Fesl::FeslUnknown_0043AED0::~FeslUnknown_0043AED0()
-{
-}
 int FUN_0041E7B0(int type, int key, const char *text);
 
 template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffer))
@@ -448,10 +445,6 @@ void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
     error = manager->FUN_00437650(status);
 }
 
-__forceinline FeslUnknown_00438300::~FeslUnknown_00438300()
-{
-}
-
 // The dispatcher stores the x86 virtual member thunk as a single function pointer.
 template <class Method> static __forceinline ListenerList::Callback3 ListenerCallback(Method method)
 {
@@ -703,6 +696,8 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // The award history and attribute record tables (inlined above) emit their deleting destructors here too.
 // FUNCTION: 0x00438F80 Fesl::FeslUnknown_004384C0::`scalar deleting destructor'
 // FUNCTION: 0x0043A4C0 Fesl::FeslUnknown_00439950::`scalar deleting destructor'
+// FUNCTION: 0x0043C0A0 Fesl::FeslUnknown_0043AED0::`scalar deleting destructor'
+// FUNCTION: 0x0043C0D0 Fesl::FeslUnknown_00438300::`scalar deleting destructor'
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();

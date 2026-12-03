@@ -53,12 +53,6 @@ static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
     return dispatch;
 }
 
-// FUNCTION: 0x00439020
-Collection<FeslUnknown_00437920> *FeslUnknown_00436F30::vf28()
-{
-    return &history;
-}
-
 // The award definition's attribute (looked up by group and name).
 // FUNCTION: 0x0043A050
 bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
