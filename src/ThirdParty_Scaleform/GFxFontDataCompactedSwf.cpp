@@ -97,7 +97,7 @@ bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
     return GlyphCount != 0;
 }
 
-// FUNCTION: 0x009601A0
+// (same body as 0x009601A0, annotated on FeslUnknown_0041F960::GetStatus)
 GFxTextureGlyphData *GFxFontDataCompactedSwf::GetTextureGlyphData() const
 {
     return pTGData;

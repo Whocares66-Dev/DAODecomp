@@ -6,10 +6,6 @@
 #include "Math/Vector3f.h"
 #include "Physics/PhysicsActor.h"
 
-inline Math::CollisionOutputParameter::~CollisionOutputParameter()
-{
-}
-
 namespace Physics
 {
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);   // 0x0081C4C0

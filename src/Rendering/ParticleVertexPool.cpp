@@ -22,14 +22,6 @@ extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
-inline Graphics::IAnimatableNode::~IAnimatableNode()
-{
-}
-
-inline Physics::ISimulatableNode::~ISimulatableNode()
-{
-}
-
 class OwnerSub
 {
   public:
@@ -609,22 +601,6 @@ static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
 }
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-inline GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor()
-{
-}
-
-inline Graphics::IAnimatable::~IAnimatable()
-{
-}
-
-inline Graphics::IRenderable::~IRenderable()
-{
-}
-
-inline FacialAnimation::IFaceAnimatable::~IFaceAnimatable()
-{
-}
 
 static __forceinline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
 {

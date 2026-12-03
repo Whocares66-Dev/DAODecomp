@@ -48,14 +48,6 @@ typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
-inline Graphics::IAnimatableNode::~IAnimatableNode()
-{
-}
-
-inline Physics::ISimulatableNode::~ISimulatableNode()
-{
-}
-
 class OwnerSub
 {
   public:

@@ -121,7 +121,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
     }
     ~ScopedVisualEffectParams()
     {
-        ((Stub *)this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 
@@ -175,10 +175,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
 template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
@@ -196,13 +192,6 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
 void *CCObject::GetNameText()
 {
     return nameAttribute.GetValueAddress()->GetText();
-}
-
-inline EffectsHolder::~EffectsHolder()
-{
-}
-inline SEffectsHolder::~SEffectsHolder()
-{
 }
 
 template <class T> __forceinline void DeleteAndClear(T *&ptr)
@@ -1908,6 +1897,7 @@ void CCObject::UpdateMovement(float dt)
     }
 }
 
+// NONMATCHING: 314 bytes differ; size 1217 vs 1214; in the struct-list loop VC8 picks edx/eax where the exe keeps the index in edi (register-allocator declaration-order tie)
 // FUNCTION: 0x00697EE0
 void CCObject::SaveToStruct(void *p)
 {
@@ -3431,7 +3421,7 @@ void CCObject::StartNextCommand()
 
 // From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
 // FUNCTION: 0x0073C930
-void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
+void CCObject::ForScript_ClearAllCommands(bool a, bool b)
 {
     CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
     CommandCursor it;
@@ -3447,7 +3437,7 @@ void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
         }
         item = next;
     }
-    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, param_1, param_2);
+    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, a, b);
 }
 
 // From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
@@ -3536,7 +3526,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                     t = elapsed;
                 elapsed = t;
                 int d = delay - dt;
-                ((Stub *)sa)->SetDword_0x18(MaxInt(d, 0));
+                sa->SetStartDelayMs(MaxInt(d, 0));
             }
             if (elapsed < dt && sa->startDelayMs == 0)
             {
@@ -4109,4 +4099,118 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
 int CCObject::IsImmortal()
 {
     return immortal;
+}
+
+// Slots of CCObject's tables whose bodies the exe shares with other classes' trivial functions.
+EffectList *CCObject::vf04()
+{
+    return effectList;
+}
+
+EffectList *CCObject::GetEffectList()
+{
+    return effectList;
+}
+
+unsigned int CCObject::Get()
+{
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification> *)((char *)this + 4))
+        ->Get();
+}
+
+bool CCObject::IsRoomInView()
+{
+    return true;
+}
+
+bool CCObject::IsUsableNow()
+{
+    return interactive;
+}
+
+bool CCObject::ShouldShowInteractiveEffect()
+{
+    return false;
+}
+
+SubActionProgress *CCObject::GetOrCreateSubActionProgress()
+{
+    return 0;
+}
+
+float CCObject::PersonalSpace()
+{
+    return 0.0f;
+}
+
+int CCObject::ContainsPoint(const float *)
+{
+    return 0;
+}
+
+int CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
+{
+    return 1;
+}
+
+short CCObject::GetAction(unsigned int)
+{
+    return 0;
+}
+
+void CCObject::AIUpdate(float)
+{
+}
+
+void CCObject::ConsumeAmmunition()
+{
+}
+
+void CCObject::MoveTo(float, Math::Vector4f *, RootMotion *)
+{
+}
+
+void CCObject::OnAnimEventProjectileLoad()
+{
+}
+
+void CCObject::OnCommandStarted(int)
+{
+}
+
+void CCObject::PlayImpactSound(int, int)
+{
+}
+
+void CCObject::SetCurrentHealth(int, int)
+{
+}
+
+void CCObject::SetGlow(int)
+{
+}
+
+void CCObject::SetMaxHealth(int)
+{
+}
+
+void CCObject::UpdateAILevel()
+{
+}
+
+void CCObject::UpdateInteractionMarker(bool, bool)
+{
+}
+
+void CCObject::vf90()
+{
+}
+
+void CCObject::vfBC()
+{
+}
+
+void CCObject::vfC0()
+{
 }

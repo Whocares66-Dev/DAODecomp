@@ -35,13 +35,13 @@ void CharacterDataCallback();
 
 } // namespace XMLParser2
 
-void __cdecl XML_SetUserData(void *parser, void *userData);
-
-void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
-
-void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
-
-bool __cdecl XML_ParserReset(void *parser, void *encodingName);
+extern "C"
+{
+    void __cdecl XML_SetUserData(void *parser, void *userData);
+    void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
+    void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
+    bool __cdecl XML_ParserReset(void *parser, void *encodingName);
+}
 
 struct ParserFactory
 {
@@ -61,14 +61,6 @@ struct ParserFactory
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
-
-inline Graphics::IAnimatableNode::~IAnimatableNode()
-{
-}
-
-inline Physics::ISimulatableNode::~ISimulatableNode()
-{
-}
 
 class OwnerSub
 {

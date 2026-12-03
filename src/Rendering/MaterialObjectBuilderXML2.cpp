@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include "Math/VectorUA4f.h"
 #include "WideStringStream.h"
-#include "Stub.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
 
@@ -116,8 +115,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
         if (s64.length() > 0)
         {
             materialObject->SetSemantic(
-                ((Graphics::Material *)((Stub *)((Stub *)materialObject)->GetAddress_0x8())->GetDword_0x0())
-                    ->FindSemanticByName(&s64));
+                materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&s64));
             s64.Assign(L"");
         }
     }
