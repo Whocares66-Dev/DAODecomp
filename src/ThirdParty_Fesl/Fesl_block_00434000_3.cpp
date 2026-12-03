@@ -260,25 +260,23 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
 // up (status 3), the dispatcher takes over listening to it.
 // From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
 // FUNCTION: 0x00434AF0
-void Fesl::ConnectionState14::OnValueChanged(int value, int context, int arg)
+void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connection, int *error)
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
     if (!value)
     {
-        const int *error = reinterpret_cast<const int *>(arg);
         int code = -201;
         if (error)
             code = *error;
         static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(code, 2, 5, "");
     }
-    else if (value == 3 && reinterpret_cast<int>(hub->unkF4) == context)
+    else if (value == 3 && hub->unkF4 == connection)
     {
         pending = true;
         hub->unkF4->unk33C0->FUN_00423580(this);
         ConnectionStateListener *owner = static_cast<ConnectionStateMachine *>(dispatcher);
         TransactorImpl *transactor = hub->unkF4;
-        transactor->unk33C0->FUN_00423550(reinterpret_cast<FeslUnknown_004235B0Listener *>(owner),
-                                          reinterpret_cast<int>(transactor));
+        transactor->unk33C0->FUN_00423550(owner, transactor);
     }
 }
 

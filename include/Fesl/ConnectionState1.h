@@ -8,6 +8,12 @@ namespace Fesl
 class ConnectionState1 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState1(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+    }
+    virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
+    {
+    }
     // 0x00431C80: resets the title's registration list, then enters state 3 with arg.
     virtual void OnActivate(int arg);
 };

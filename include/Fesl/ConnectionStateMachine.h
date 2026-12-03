@@ -16,8 +16,8 @@ class ConnectionSession;
 class ConnectionStateMachine : public StateMachine, public ConnectionStateListener
 {
   public:
-    ConnectionStateMachine(::ServiceHubImpl *hub, unsigned flags);                   // 0x00435190
-    virtual ~ConnectionStateMachine();                                               // 0x00435250
+    ConnectionStateMachine(::ServiceHubImpl *hub, unsigned flags);                 // 0x00435190
+    virtual ~ConnectionStateMachine();                                             // 0x00435250
     virtual void FUN_0042C430(unsigned key, int arg);                              // 0x00431AA0
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error); // 0x00433C50 (slot 1 of 0x00AE54A4)
     void FUN_00433B10(int error, int severity, int category, const char *message); // 0x00433B10
@@ -25,6 +25,11 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     void FUN_00433EC0();                  // 0x00433EC0: ends an active session, tells the state listeners (slot 7)
     // 0x00431A30: keeps text at +0x84 and forwards (name, id) to the hub's managers[5].
     void FUN_00431A30(const char *text, const char *name, __int64 id);
+    // The listeners the connection events go to: the override list when one is set.
+    __forceinline ListenerList *GetListeners()
+    {
+        return overrideListeners ? overrideListeners : &listeners;
+    }
     void FUN_00431AB0(); // 0x00431AB0: re-enters state 0x10 or 0x12 from the active handler states 7..15
 
     // The scalar deleting destructor 0x00435C30 frees 0x1B8 bytes through FESL::Free.
@@ -38,7 +43,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     int unk74;
     int unk78;
     ConnectionSession *session; // +0x7C, 0x930 bytes built by 0x00435070
-    ::ServiceHubImpl *hub;         // +0x80, the first constructor argument (DAT_00C1D9E4 from 0x004310B0)
+    ::ServiceHubImpl *hub;      // +0x80, the first constructor argument (DAT_00C1D9E4 from 0x004310B0)
     union {
         char unk84;        // +0x84, cleared by 0x00433B10
         char text84[0x80]; // +0x84, filled by 0x00431A30

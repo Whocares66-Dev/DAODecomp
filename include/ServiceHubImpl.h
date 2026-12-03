@@ -38,6 +38,8 @@ class ServiceHubImpl : public Fesl::ServiceHub
     }
 
     void FUN_00428900();                                     // 0x00428900, runs and clears the deferred calls at +0x104
+    void FUN_0041E430(); // 0x0041E430: tells the FESL connection's listeners it closed (-205) and closes it
+    void FUN_00428940(); // 0x00428940: reads the MAC address and looks up the FESL server (or the given host)
     void Idle();                                             // 0x0042D310
     void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E2D0, out-of-line AddListener
     void FUN_00430000(); // 0x00430000: creates the lookup manager, the FESL connection and its transactor

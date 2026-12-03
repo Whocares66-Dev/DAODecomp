@@ -9,6 +9,9 @@ namespace Fesl
 class ConnectionState5 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState5(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+    }
     // 0x004340E0: asks the connection's state listeners to finish (slot 5); once none is busy, enters state 0x11.
     virtual void OnActivate(int value);
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op

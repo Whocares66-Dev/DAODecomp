@@ -8,6 +8,18 @@ namespace Fesl
 class ConnectionState16 : public ConnectionStateHandler
 {
   public:
+    // The OnActivate argument: type 1 carries the word kept in unk10.
+    struct Activation
+    {
+        int type;
+        int unk04;
+    };
+
+    explicit __forceinline ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+        unk10 = 0;
+        pending = false;
+    }
     virtual void OnActivate(int value); // 0x00432D10: enters dispatcher state 3, keeps the activation's +4 word
     virtual void OnDeactivate(unsigned nextKey)
     {

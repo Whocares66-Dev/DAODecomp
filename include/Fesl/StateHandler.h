@@ -12,9 +12,17 @@ class StateMachine;
 class StateHandler
 {
   public:
+    explicit __forceinline StateHandler(StateMachine *owner) : dispatcher(owner), key(static_cast<unsigned>(-1))
+    {
+    }
     virtual ~StateHandler(); // 0x004311C0 (scalar deleting)
     virtual void OnActivate(int arg) = 0;
     virtual void OnDeactivate(unsigned nextKey) = 0;
+
+    static __forceinline void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
 
     // Every handler's scalar deleting destructor frees through FESL::Free with the object size.
     static void operator delete(void *p, unsigned int size)

@@ -109,18 +109,6 @@ struct FeslSessionData
     void *buf;
     void FUN_00433A90();
 };
-struct FeslSessionOwner
-{
-    char pad[0x7c];
-    FeslSessionData *holder;
-};
-struct FeslSessionClient
-{
-    void *unk0;
-    FeslSessionOwner *owner;
-    void FUN_00436800(int);
-    void FUN_004362D0();
-};
 struct Obj1
 {
     void FUN_00433800();
@@ -271,10 +259,3 @@ void FeslSessionData::FUN_00433A90()
     ((char *)this)[0x86c] = 0;
 }
 
-// FUNCTION: 0x00436800
-void FeslSessionClient::FUN_00436800(int)
-{
-    FeslSessionData *target = owner->holder;
-    *target->d = Fesl::FeslUnknown_00431350();
-    FUN_004362D0();
-}

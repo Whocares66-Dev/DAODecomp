@@ -11,7 +11,7 @@
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/ConnectionState14.h"
 #include "Fesl/ConnectionState16.h"
-#include "Fesl/FeslUnknown_00431F10.h"
+#include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState15.h"
 #include "Fesl/FeslUnknown_00433760.h"
@@ -63,7 +63,7 @@ void ConnectionState14::OnActivate(int arg)
     if (hub->managers[3])
     {
         TransactorImpl *transactor = hub->unkF4;
-        transactor->unk33C0->FUN_00423550(this, reinterpret_cast<int>(transactor));
+        transactor->unk33C0->FUN_00423550(this, transactor);
         hub->FUN_00430210();
         pending = false;
     }
@@ -74,7 +74,7 @@ void ConnectionState14::OnActivate(int arg)
 // Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
 // From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
-int FeslUnknown_00431F10::vf36()
+int DefaultConnectionManager::vf36()
 {
     if ((dispatcher->flags12C & 1) == 0)
     {
@@ -205,12 +205,6 @@ void ConnectionState13::vf4C()
                        reinterpret_cast<int>(record));
 }
 
-// From src/ThirdParty_Fesl/0x00432CA0_FUN_00432CA0.cpp
-// FUNCTION: 0x00432CA0 Fesl::ConnectionState14::`scalar deleting destructor'
-ConnectionState14 *EmitHandler14()
-{
-    return new ConnectionState14;
-}
 
 // From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
 // FUNCTION: 0x00433580

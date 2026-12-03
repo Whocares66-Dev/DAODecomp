@@ -246,7 +246,7 @@ void ConnectionState7::vf10()
 
 // From src/ThirdParty_Fesl/0x00431E30_FUN_00431E30.cpp
 // FUNCTION: 0x00431E30
-void ConnectionState8::FUN_00431E30()
+void ConnectionState8::vf50()
 {
     dispatcher->FUN_0042C430(7, 0);
 }
@@ -281,7 +281,7 @@ void ConnectionState18::OnActivate(int value)
     }
     else
     {
-        Activation temp = {0, 0, 0, 0, 0};
+        Activation temp;
         activation = temp;
     }
     active = 1;

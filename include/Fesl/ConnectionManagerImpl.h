@@ -37,10 +37,11 @@ class ConnectionManagerImpl : public ConnectionManager
     virtual void vf14();
     virtual void vf15();
     virtual void vf16();
-    virtual void vf17(bool value);          // 0x00432550: forwards to the dispatcher's active handler (slot 11)
-    virtual void vf18();                    // 0x00432570: the active handler's vf30
-    virtual void vf19(int value);           // 0x004325C0: the active handler's vf38(0, 0, value, 0)
-    virtual void vf20(int a, int b, int c); // 0x00432590: the active handler's vf38(a, b, 0, c)
+    virtual void vf17(bool value);       // 0x00432550: forwards to the dispatcher's active handler (slot 11)
+    virtual void vf18();                 // 0x00432570: the active handler's vf30
+    virtual void vf19(const char *info); // 0x004325C0: the active handler's vf38(0, 0, info, 0)
+    virtual void vf20(const char *nuid, const char *password,
+                      char encrypted); // 0x00432590: vf38(nuid, password, 0, encrypted)
     virtual void vf21();
     virtual void vf22(const char *value); // 0x004325E0: forwards to the dispatcher's active handler (slot 16)
     virtual void vf23();
@@ -52,10 +53,10 @@ class ConnectionManagerImpl : public ConnectionManager
     // 0x004318B0: like GetServerTime but through _gmtime64/_mktime64 (local
     // zone, plus an hour under DST), into localServerTime.
     virtual FeslDateTime *GetLocalServerTime();
-    virtual __int64 vf30();          // 0x004339E0: serverTimeOffset
-    virtual char *vf31();            // 0x00431A10: the session settings' locale
-    virtual ~ConnectionManagerImpl(); // 0x004339F0 (scalar deleting 0x00433DE0)
-    virtual void vf33() = 0;
+    virtual __int64 vf30();            // 0x004339E0: serverTimeOffset
+    virtual char *vf31();              // 0x00431A10: the session settings' locale
+    virtual ~ConnectionManagerImpl();  // 0x004339F0 (scalar deleting 0x00433DE0)
+    virtual void RegisterStates() = 0; // registers the connection states with the dispatcher
     // 0x004319A0: serverTimeOffset = the given UTC time - now.
     virtual void SetServerTimeFields(int month, int day, int year, int hour, int minute, int second);
     virtual void SetServerTime(FeslDateTime *time); // 0x00431950: serverTimeOffset = time - now

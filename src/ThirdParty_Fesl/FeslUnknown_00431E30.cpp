@@ -5,7 +5,7 @@
 
 // Dispatches slot 20 to the active connection listeners.
 // FUNCTION: 0x00433470
-void Fesl::ConnectionState8::FUN_00433470()
+void Fesl::ConnectionState8::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     ListenerList *listeners = owner->overrideListeners;

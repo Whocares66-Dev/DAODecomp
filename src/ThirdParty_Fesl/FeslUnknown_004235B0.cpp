@@ -20,7 +20,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00423500
-void FeslUnknown_004235B0::FUN_00423500(int value, int arg)
+void FeslUnknown_004235B0::FUN_00423500(int value, int *error)
 {
     if (value != currentValue)
     {
@@ -28,27 +28,27 @@ void FeslUnknown_004235B0::FUN_00423500(int value, int arg)
         for (Entry *entry = entries; entry < entries + 8; ++entry)
         {
             if (entry->listener)
-                entry->listener->OnValueChanged(value, entry->context, arg);
+                entry->listener->OnStateChange(value, entry->connection, error);
         }
     }
 }
 
 // FUNCTION: 0x00423550
-void FeslUnknown_004235B0::FUN_00423550(FeslUnknown_004235B0Listener *listener, int context)
+void FeslUnknown_004235B0::FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection)
 {
     for (Entry *entry = entries; entry < entries + 8; ++entry)
     {
         if (!entry->listener)
         {
             entry->listener = listener;
-            entry->context = context;
+            entry->connection = connection;
             return;
         }
     }
 }
 
 // FUNCTION: 0x00423580
-void FeslUnknown_004235B0::FUN_00423580(FeslUnknown_004235B0Listener *listener)
+void FeslUnknown_004235B0::FUN_00423580(ConnectionStateListener *listener)
 {
     Entry *entry = entries;
     Entry *end = entries + 8;
@@ -63,7 +63,7 @@ loop:
     return;
 clear:
     entry->listener = 0;
-    entry->context = 0;
+    entry->connection = 0;
 }
 
 __forceinline void FeslUnknown_004235B0::operator delete(void *memory)

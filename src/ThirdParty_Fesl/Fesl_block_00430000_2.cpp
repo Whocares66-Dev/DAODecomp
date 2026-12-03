@@ -214,18 +214,4 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
     *mpEnd = 0;
 }
 
-__forceinline ConnectionState12::~ConnectionState12()
-{
-    if (record)
-    {
-        record->FUN_00431710(0, 0);
-        Allocator::GetInstance()->vf08_Free(record, 0);
-    }
-}
 
-// From src/ThirdParty_Fesl/0x004337B0_FUN_004337B0.cpp
-// FUNCTION: 0x004337B0 Fesl::ConnectionState12::`scalar deleting destructor'
-void EmitHandler12Destructor(ConnectionState12 *handler)
-{
-    handler->ConnectionState12::~ConnectionState12();
-}

@@ -14,6 +14,9 @@ class FeslUnknown_00431710;
 class ConnectionStateHandler : public StateHandler
 {
   public:
+    explicit __forceinline ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), unk0C(0)
+    {
+    }
     virtual void vf0C()
     {
     }
@@ -35,7 +38,7 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf24()
     {
     }
-    virtual void vf28(int)
+    virtual void vf28(const char *countryCode)
     {
     }
     virtual void vf2C(bool)
@@ -47,7 +50,8 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf34(int, int)
     {
     }
-    virtual void vf38(int, int, int, int)
+    // Login: by nuid and password, or by the login info (0x00432590 / 0x004325C0).
+    virtual void vf38(const char *nuid, const char *password, const char *info, char encrypted)
     {
     }
     virtual void vf3C(int)

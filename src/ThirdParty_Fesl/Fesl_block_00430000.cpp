@@ -20,7 +20,7 @@
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/ConnectionState13.h"
-#include "Fesl/FeslUnknown_00431F10.h"
+#include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00433E60.h"
@@ -238,7 +238,7 @@ void FeslUnknown_00431710::FUN_00431710(const char **source, int count)
 // From src/ThirdParty_Fesl/0x00431F40_FUN_00431F40.cpp
 // Shuts the network down unless the dispatcher was told to keep it.
 // FUNCTION: 0x00431F40
-void FeslUnknown_00431F10::vf37()
+void DefaultConnectionManager::vf37()
 {
     if ((dispatcher->flags12C & 1) == 0)
     {
@@ -265,21 +265,7 @@ void ConnectionState12::vf4C()
     targets->FUN_00438090(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
-__forceinline ConnectionState13::~ConnectionState13()
-{
-    if (record)
-    {
-        record->FUN_00431710(0, 0);
-        Allocator::GetInstance()->vf08_Free(record, 0);
-    }
-}
 
-// From src/ThirdParty_Fesl/0x00433490_FUN_00433490.cpp
-// FUNCTION: 0x00433490 Fesl::ConnectionState13::`scalar deleting destructor'
-void EmitHandler13Destructor(ConnectionState13 *handler)
-{
-    handler->ConnectionState13::~ConnectionState13();
-}
 
 // From src/ThirdParty_Fesl/0x00433700_FUN_00433700.cpp
 // Wraps the receiver and member callback and forwards the request to virtual

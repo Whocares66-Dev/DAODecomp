@@ -11,10 +11,6 @@ struct FeslFields
     int data[16];
     void *FUN_00424460(unsigned char *, int);
 };
-struct FeslU03Class
-{
-    void Init();
-};
 struct FeslU03Data
 {
     char text[64];
@@ -119,39 +115,6 @@ struct FeslU03ClassA
     void FUN_00436920(FeslU03Input *);
     void FUN_004365F0();
 };
-// Copies the input data and schedules a request.
-// From src/ThirdParty_Fesl/0x00436920_FUN_00436920.cpp
-// FUNCTION: 0x00436920
-void FeslU03ClassA::FUN_00436920(FeslU03Input *input)
-{
-    FeslU03Input *p = input ? (input->kind == 7 ? input : 0) : 0;
-    FeslU03Data *src = &p->data;
-    data = (FeslU03Data *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x4c, 0);
-    FeslU03Data *allocated = data;
-    if (allocated)
-    {
-        allocated->unk40 = 0;
-        allocated->unk44 = 0;
-        allocated->unk48 = 0;
-        allocated->text[0] = 0;
-    }
-    FeslU03Data *dst = data;
-    if (!src)
-        dst->text[0] = 0;
-    else
-        strncpy(dst->text, src->text, 0x40);
-    dst->unk48 = src->unk48;
-    dst->FUN_00431710(src->unk40, src->unk44);
-    int buffer[256];
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)buffer, 0x400);
-    context->iface->writer->write(&fields, src, src->unk40, src->unk44, 4);
-    Method m = &FeslU03ClassA::FUN_004365F0;
-    Scheduler *scheduler = context->iface->get()->get();
-    scheduler->run(&fields, FeslU03Callback(this, m), 0, 10000);
-    result = fields.data[9];
-    ((FeslU03Class *)&fields)->Init();
-}
 
 struct Fesl::TxnPacket;
 struct Source

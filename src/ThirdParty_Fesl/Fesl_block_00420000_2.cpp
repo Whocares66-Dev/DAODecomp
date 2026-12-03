@@ -40,7 +40,7 @@ void TransactorImpl::OnError(int error)
     Fesl::Debug *logger = DAT_00C1D9E8;
     int local = error;
     logger->Printf(0, "conn err %d\n", error);
-    unk33C0->FUN_00423500(0, reinterpret_cast<int>(&local));
+    unk33C0->FUN_00423500(0, &local);
 }
 
 static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)

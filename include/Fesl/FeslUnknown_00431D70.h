@@ -1,6 +1,7 @@
 #pragma once
 #include "Fesl/FeslUnknown_004311F0.h"
 #include <stddef.h>
+#include <string.h>
 
 namespace Fesl
 {
@@ -17,7 +18,18 @@ struct FeslUnknown_00431D70
         unk4B4 = 0;
     }
     FeslUnknown_00431D70(int mode, const FeslUnknown_004311F0 &data, bool unk4B4, int unk4B8); // 0x004321C0
-    FeslUnknown_00431D70 &operator=(const FeslUnknown_00431D70 &other);                        // 0x00431D70
+    // A record carrying only a country code (handler 9's vf28, 0x004328C0).
+    __forceinline FeslUnknown_00431D70(int mode, const char *country) : type(4)
+    {
+        if (country)
+            strncpy(countryCode, country, sizeof(countryCode));
+        else
+            countryCode[0] = 0;
+        this->mode = mode;
+        unk4B4 = false;
+        unk4B8 = 0;
+    }
+    FeslUnknown_00431D70 &operator=(const FeslUnknown_00431D70 &other); // 0x00431D70
 
     int type;                  // +0x000, 4
     FeslUnknown_004311F0 data; // +0x004

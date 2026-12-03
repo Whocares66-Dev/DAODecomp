@@ -20,7 +20,7 @@
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/ConnectionState13.h"
-#include "Fesl/FeslUnknown_00431F10.h"
+#include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00433E60.h"
@@ -250,20 +250,20 @@ void Fesl::ConnectionManagerImpl::vf18()
 
 // From src/ThirdParty_Fesl/0x00432590_FUN_00432590.cpp
 // FUNCTION: 0x00432590
-void ConnectionManagerImpl::vf20(int a, int b, int c)
+void ConnectionManagerImpl::vf20(const char *nuid, const char *password, char encrypted)
 {
     ConnectionStateMachine *owner = dispatcher;
     if (owner)
-        owner->activeHandler->vf38(a, b, 0, c);
+        owner->activeHandler->vf38(nuid, password, 0, encrypted);
 }
 
 // From src/ThirdParty_Fesl/0x004325C0_FUN_004325C0.cpp
 // FUNCTION: 0x004325C0
-void Fesl::ConnectionManagerImpl::vf19(int value)
+void Fesl::ConnectionManagerImpl::vf19(const char *info)
 {
     ConnectionStateMachine *owner = dispatcher;
     if (owner)
-        owner->activeHandler->vf38(0, 0, value, 0);
+        owner->activeHandler->vf38(0, 0, info, 0);
 }
 
 // From src/ThirdParty_Fesl/0x004325E0_FUN_004325E0.cpp

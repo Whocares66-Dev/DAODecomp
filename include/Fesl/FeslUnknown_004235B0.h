@@ -1,20 +1,10 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_00423600.h"
+#include "Fesl/ConnectionStateListener.h"
 
 namespace Fesl
 {
-
-// 0x00423500 invokes the second slot for each non-null entry. Its table is 0x00AE1A8C (folded with
-// FeslUnknown_0041D440's): the inline destructor, then OnValueChanged (handler 14 registers its +0x10 base).
-class FeslUnknown_004235B0Listener
-{
-  public:
-    virtual ~FeslUnknown_004235B0Listener()
-    {
-    }
-    virtual void OnValueChanged(int value, int context, int arg) = 0;
-};
 
 // Vftable 0x00AE32A4, inline table+0x08, eight entries of eight bytes.
 class FeslUnknown_004235B0 : public FeslUnknown_00423600
@@ -23,20 +13,20 @@ class FeslUnknown_004235B0 : public FeslUnknown_00423600
     FeslUnknown_004235B0();
 
     virtual int GetValue() const;
-    virtual void FUN_00423500(int value, int arg); // 0x00423500
-    virtual void FUN_00423550(FeslUnknown_004235B0Listener *listener,
-                              int arg);                                // 0x00423550
-    virtual void FUN_00423580(FeslUnknown_004235B0Listener *listener); // 0x00423580
+    // 0x00423500: on a change of state, tells every registered listener (OnStateChange).
+    virtual void FUN_00423500(int state, int *error);
+    virtual void FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection); // 0x00423550
+    virtual void FUN_00423580(ConnectionStateListener *listener);                             // 0x00423580
 
     static void operator delete(void *memory);
 
   private:
     struct Entry
     {
-        FeslUnknown_004235B0Listener *listener;
-        int context;
+        ConnectionStateListener *listener;
+        TransactorImpl *connection;
 
-        __forceinline Entry() : listener(0), context(0)
+        __forceinline Entry() : listener(0), connection(0)
         {
         }
     };

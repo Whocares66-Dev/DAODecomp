@@ -9,6 +9,9 @@ namespace Fesl
 class ConnectionState4 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState4(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+    }
     virtual void OnActivate(int arg); // 0x00431F70: connects the network unless already in state 5, enters state 5
     virtual void OnDeactivate(unsigned nextKey)
     {

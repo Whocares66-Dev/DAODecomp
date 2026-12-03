@@ -11,6 +11,15 @@ class TxnPacket;
 class ConnectionState7 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), unk4B8(0)
+    {
+    }
+    virtual void OnActivate(int value);         // 0x00435DE0
+    virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
+    {
+    }
+    virtual void vf38(const char *nuid, const char *password, const char *info, char encrypted); // 0x00435EA0
+    virtual void vf4C();                                                                         // 0x00433400
     virtual void vf10(); // 0x00431D60: enters state 9
 
     // 0x00435360: sends the login (by info, else by nuid and password) unless one is pending, keeps the request

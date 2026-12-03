@@ -11,6 +11,15 @@ class FeslUnknown_00431350;
 class ConnectionState11 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState11(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+        unk10 = 0;
+        unk14 = 0;
+        clearText = false;
+        reportError = false;
+        error = 0;
+        flag1A = 0;
+    }
     // The OnActivate argument (type 5): unk04 goes to +0x14; when `send` is set the account request is sent at once.
     struct Activation
     {
@@ -20,7 +29,6 @@ class ConnectionState11 : public ConnectionStateHandler
         bool unknown9; // +0x09, the request's flag (0x00436020)
     };
 
-    virtual ~ConnectionState11();            // 0x00432B50 (scalar deleting)
     virtual void OnActivate(int value);         // 0x00436380
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {

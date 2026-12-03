@@ -171,3 +171,89 @@ id	address	subsystem	proposed_name	evidence	model	when
 1224	0x00428640	ThirdParty:Fesl	Fesl::RankingService::WriteLeaderboard	thiscall helper of GetTopN*: key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder	Claude Opus 5.5	2026-12-02T20:00:00
 1358	0x0042CE70	ThirdParty:Fesl	Fesl::RankingService::WriteOwners	thiscall helper: writes "owners.[]" and owners.%d.ownerId/ownerType	Claude Opus 5.5	2026-12-02T20:00:00
 1359	0x0042CF20	ThirdParty:Fesl	Fesl::RankingService::WriteOwnerQuery	thiscall helper of GetStats/GetRankedStats: owner, ownerType, periodId, periodPast, keys	Claude Opus 5.5	2026-12-02T20:00:00
+973	0x00421420	ThirdParty:Fesl	Fesl::HandlerMap::FUN_00421420	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1132	0x00425990	ThirdParty:Fesl	Fesl::HandlerMap::FUN_00425990	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1133	0x004259F0	ThirdParty:Fesl	Fesl::HandlerMap::FUN_004259F0	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1284	0x0042A150	ThirdParty:Fesl	Fesl::HandlerMap::FUN_0042A150	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1285	0x0042A1B0	ThirdParty:Fesl	Fesl::HandlerMap::FUN_0042A1B0	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1348	0x0042C430	ThirdParty:Fesl	Fesl::StateMachine::FUN_0042C430	class StateMachine: the dispatcher base (vftable 0x00AE4580): its key table and active handler; 0x0042EFB0 registers a handler under a key, slot 1 enters a state	Claude Opus 5.5	2026-12-02T22:00:00
+1388	0x0042E620	ThirdParty:Fesl	Fesl::HandlerMap::FUN_0042E620	class HandlerMap: the dispatcher's key-to-handler hash table (0x0042A150 / 0x0042A1B0 walk its buckets)	Claude Opus 5.5	2026-12-02T22:00:00
+1395	0x0042EB70	ThirdParty:Fesl	Fesl::StateMachine::`scalar deleting destructor'	class StateMachine: the dispatcher base (vftable 0x00AE4580): its key table and active handler; 0x0042EFB0 registers a handler under a key, slot 1 enters a state	Claude Opus 5.5	2026-12-02T22:00:00
+1403	0x0042EF70	ThirdParty:Fesl	Fesl::StateMachine::StateMachine	class StateMachine: the dispatcher base (vftable 0x00AE4580): its key table and active handler; 0x0042EFB0 registers a handler under a key, slot 1 enters a state	Claude Opus 5.5	2026-12-02T22:00:00
+1404	0x0042EFB0	ThirdParty:Fesl	Fesl::StateMachine::FUN_0042EFB0	class StateMachine: the dispatcher base (vftable 0x00AE4580): its key table and active handler; 0x0042EFB0 registers a handler under a key, slot 1 enters a state	Claude Opus 5.5	2026-12-02T22:00:00
+1481	0x00431C80	ThirdParty:Fesl	Fesl::ConnectionState1::OnActivate	class ConnectionState1: the connection state registered under key 1 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1482	0x00431CB0	ThirdParty:Fesl	Fesl::ConnectionState2::OnActivate	class ConnectionState2: the connection state registered under key 2 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1483	0x00431CE0	ThirdParty:Fesl	Fesl::ConnectionState6::OnActivate	class ConnectionState6: the connection state registered under key 6 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1484	0x00431D30	ThirdParty:Fesl	Fesl::ConnectionState6::vf20	class ConnectionState6: the connection state registered under key 6 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1485	0x00431D60	ThirdParty:Fesl	Fesl::ConnectionState7::vf10	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1487	0x00431DF0	ThirdParty:Fesl	Fesl::ConnectionState10::OnDeactivate	class ConnectionState10: the connection state registered under key 10 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1488	0x00431E30	ThirdParty:Fesl	Fesl::ConnectionState8::vf50	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1489	0x00431E40	ThirdParty:Fesl	Fesl::ConnectionState13::vf50	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1490	0x00431E50	ThirdParty:Fesl	Fesl::ConnectionState14::OnActivate	class ConnectionState14: the connection state registered under key 14 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1491	0x00431EA0	ThirdParty:Fesl	Fesl::ConnectionState14::vf0C	class ConnectionState14: the connection state registered under key 14 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1492	0x00431EC0	ThirdParty:Fesl	Fesl::ConnectionState17::vf18	class ConnectionState17: the connection state registered under key 17 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1493	0x00431ED0	ThirdParty:Fesl	Fesl::ConnectionState16::vf1C	class ConnectionState16: the connection state registered under key 16 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1494	0x00431EF0	ThirdParty:Fesl	Fesl::ConnectionState0::vf14	class ConnectionState0: the connection state registered under key 0 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1495	0x00431F00	ThirdParty:Fesl	Fesl::ConnectionState0::vf18	class ConnectionState0: the connection state registered under key 0 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1496	0x00431F10	ThirdParty:Fesl	Fesl::DefaultConnectionManager::vf36	class DefaultConnectionManager: the concrete connection manager 0x00435AA0 creates (vftable 0x00AE53F0, 0xA8 bytes); slot 33 registers the states	Claude Opus 5.5	2026-12-02T22:00:00
+1497	0x00431F40	ThirdParty:Fesl	Fesl::DefaultConnectionManager::vf37	class DefaultConnectionManager: the concrete connection manager 0x00435AA0 creates (vftable 0x00AE53F0, 0xA8 bytes); slot 33 registers the states	Claude Opus 5.5	2026-12-02T22:00:00
+1498	0x00431F70	ThirdParty:Fesl	Fesl::ConnectionState4::OnActivate	class ConnectionState4: the connection state registered under key 4 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1520	0x004322B0	ThirdParty:Fesl	Fesl::ConnectionStateHandler::vf50	class ConnectionStateHandler: the 22-slot handler interface every state table (0x00AE4C38..0x00AE5280) repeats, its no-op defaults folded to 0x005BDCF0/0x00455850/0x00738C90/0x0041D430	Claude Opus 5.5	2026-12-02T22:00:00
+1521	0x004322C0	ThirdParty:Fesl	Fesl::ConnectionState0::`scalar deleting destructor'	class ConnectionState0: the connection state registered under key 0 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1546	0x00432860	ThirdParty:Fesl	Fesl::ConnectionState7::`scalar deleting destructor'	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1547	0x00432890	ThirdParty:Fesl	Fesl::ConnectionState8::`scalar deleting destructor'	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1548	0x004328C0	ThirdParty:Fesl	Fesl::ConnectionState9::vf28	class ConnectionState9: the connection state registered under key 9 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1553	0x00432B50	ThirdParty:Fesl	Fesl::ConnectionState11::`scalar deleting destructor'	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1554	0x00432B80	ThirdParty:Fesl	Fesl::ConnectionState11::vf50	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1555	0x00432C10	ThirdParty:Fesl	Fesl::ConnectionState11::vf4C	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1556	0x00432C50	ThirdParty:Fesl	Fesl::ConnectionState12::vf4C	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1557	0x00432C70	ThirdParty:Fesl	Fesl::ConnectionState13::vf4C	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1558	0x00432CA0	ThirdParty:Fesl	Fesl::ConnectionState14::`scalar deleting destructor'	class ConnectionState14: the connection state registered under key 14 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1559	0x00432CE0	ThirdParty:Fesl	Fesl::ConnectionState16::`scalar deleting destructor'	class ConnectionState16: the connection state registered under key 16 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1560	0x00432D10	ThirdParty:Fesl	Fesl::ConnectionState16::OnActivate	class ConnectionState16: the connection state registered under key 16 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1561	0x00432D50	ThirdParty:Fesl	Fesl::ConnectionState18::`scalar deleting destructor'	class ConnectionState18: the connection state registered under key 18 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1562	0x00432D80	ThirdParty:Fesl	Fesl::ConnectionState18::OnActivate	class ConnectionState18: the connection state registered under key 18 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1563	0x00432DF0	ThirdParty:Fesl	Fesl::ConnectionState3::`scalar deleting destructor'	class ConnectionState3: the connection state registered under key 3 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1564	0x00432E20	ThirdParty:Fesl	Fesl::DefaultConnectionManager::RegisterStates	class DefaultConnectionManager: the concrete connection manager 0x00435AA0 creates (vftable 0x00AE53F0, 0xA8 bytes); slot 33 registers the states	Claude Opus 5.5	2026-12-02T22:00:00
+1572	0x00433400	ThirdParty:Fesl	Fesl::ConnectionState7::vf4C	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1573	0x00433420	ThirdParty:Fesl	Fesl::ConnectionState8::OnActivate	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1574	0x00433470	ThirdParty:Fesl	Fesl::ConnectionState8::vf4C	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1575	0x00433490	ThirdParty:Fesl	Fesl::ConnectionState13::`scalar deleting destructor'	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1576	0x004334E0	ThirdParty:Fesl	Fesl::ConnectionState13::vf44	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1577	0x00433580	ThirdParty:Fesl	Fesl::ConnectionState15::OnActivate	class ConnectionState15: the connection state registered under key 15 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1578	0x004335A0	ThirdParty:Fesl	Fesl::ConnectionState16::vf0C	class ConnectionState16: the connection state registered under key 16 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1579	0x004335D0	ThirdParty:Fesl	Fesl::ConnectionState18::vf0C	class ConnectionState18: the connection state registered under key 18 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1582	0x004337B0	ThirdParty:Fesl	Fesl::ConnectionState12::`scalar deleting destructor'	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1584	0x00433870	ThirdParty:Fesl	Fesl::ConnectionState9::OnDeactivate	class ConnectionState9: the connection state registered under key 9 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1594	0x00433D40	ThirdParty:Fesl	Fesl::ConnectionState12::OnDeactivate	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1595	0x00433D90	ThirdParty:Fesl	Fesl::ConnectionState13::OnDeactivate	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1603	0x00433F20	ThirdParty:Fesl	Fesl::ConnectionStateHandler::FUN_00433F20	class ConnectionStateHandler: the 22-slot handler interface every state table (0x00AE4C38..0x00AE5280) repeats, its no-op defaults folded to 0x005BDCF0/0x00455850/0x00738C90/0x0041D430	Claude Opus 5.5	2026-12-02T22:00:00
+1605	0x004340E0	ThirdParty:Fesl	Fesl::ConnectionState5::OnActivate	class ConnectionState5: the connection state registered under key 5 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1607	0x00434480	ThirdParty:Fesl	Fesl::ConnectionState8::FUN_00434480	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1608	0x00434530	ThirdParty:Fesl	Fesl::ConnectionState10::FUN_00434530	class ConnectionState10: the connection state registered under key 10 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1609	0x004346A0	ThirdParty:Fesl	Fesl::ConnectionState11::FUN_004346A0	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1611	0x00434950	ThirdParty:Fesl	Fesl::ConnectionState12::FUN_00434950	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1613	0x00434AF0	ThirdParty:Fesl	Fesl::ConnectionState14::OnStateChange	class ConnectionState14: the connection state registered under key 14 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1614	0x00434B90	ThirdParty:Fesl	Fesl::ConnectionState15::vf0C	class ConnectionState15: the connection state registered under key 15 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1615	0x00434D60	ThirdParty:Fesl	Fesl::DefaultConnectionManager::`scalar deleting destructor'	class DefaultConnectionManager: the concrete connection manager 0x00435AA0 creates (vftable 0x00AE53F0, 0xA8 bytes); slot 33 registers the states	Claude Opus 5.5	2026-12-02T22:00:00
+1616	0x00434D90	ThirdParty:Fesl	Fesl::ConnectionState3::OnActivate	class ConnectionState3: the connection state registered under key 3 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1617	0x00434DE0	ThirdParty:Fesl	Fesl::ConnectionState3::vf0C	class ConnectionState3: the connection state registered under key 3 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1626	0x00435360	ThirdParty:Fesl	Fesl::ConnectionState7::FUN_00435360	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1627	0x00435480	ThirdParty:Fesl	Fesl::ConnectionState8::vf3C	class ConnectionState8: the connection state registered under key 8 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1629	0x00435560	ThirdParty:Fesl	Fesl::ConnectionState10::FUN_00435560	class ConnectionState10: the connection state registered under key 10 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1630	0x00435610	ThirdParty:Fesl	Fesl::ConnectionState10::vf4C	class ConnectionState10: the connection state registered under key 10 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1631	0x00435620	ThirdParty:Fesl	Fesl::ConnectionState11::FUN_00435620	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1632	0x00435730	ThirdParty:Fesl	Fesl::ConnectionState12::FUN_00435730	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1633	0x00435840	ThirdParty:Fesl	Fesl::ConnectionState12::FUN_00435840	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1634	0x004358F0	ThirdParty:Fesl	Fesl::ConnectionState12::vf48	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1640	0x00435DE0	ThirdParty:Fesl	Fesl::ConnectionState7::OnActivate	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1641	0x00435EA0	ThirdParty:Fesl	Fesl::ConnectionState7::vf38	class ConnectionState7: the connection state registered under key 7 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1645	0x00436140	ThirdParty:Fesl	Fesl::ConnectionState12::vf44	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1646	0x00436150	ThirdParty:Fesl	Fesl::ConnectionState12::vf40	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1651	0x004362D0	ThirdParty:Fesl	Fesl::ConnectionState9::FUN_004362D0	class ConnectionState9: the connection state registered under key 9 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1652	0x00436370	ThirdParty:Fesl	Fesl::ConnectionState9::vf4C	class ConnectionState9: the connection state registered under key 9 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1653	0x00436380	ThirdParty:Fesl	Fesl::ConnectionState11::OnActivate	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1654	0x00436400	ThirdParty:Fesl	Fesl::ConnectionState11::vf34	class ConnectionState11: the connection state registered under key 11 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1658	0x00436800	ThirdParty:Fesl	Fesl::ConnectionState9::OnActivate	class ConnectionState9: the connection state registered under key 9 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1659	0x00436840	ThirdParty:Fesl	Fesl::ConnectionState12::OnActivate	class ConnectionState12: the connection state registered under key 12 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00
+1660	0x00436920	ThirdParty:Fesl	Fesl::ConnectionState13::OnActivate	class ConnectionState13: the connection state registered under key 13 by 0x00432E20	Claude Opus 5.5	2026-12-02T22:00:00

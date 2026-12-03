@@ -13,15 +13,15 @@ class ConnectionState10 : public ConnectionStateHandler
 {
   public:
     explicit ConnectionState10(StateMachine *owner); // 0x00432A00
-    virtual ~ConnectionState10();                            // 0x00432A60 (scalar deleting)
-    virtual void OnActivate(int value);                         // 0x00435FE0
-    virtual void OnDeactivate(unsigned nextKey);                // 0x00431DF0
-    virtual void vf2C(bool value);                              // 0x00432A90
-    virtual void vf4C();                                        // 0x00435610
-    virtual void vf50();                                        // 0x00432B00
+    virtual ~ConnectionState10();                    // 0x00432A60 (scalar deleting)
+    virtual void OnActivate(int value);              // 0x00435FE0
+    virtual void OnDeactivate(unsigned nextKey);     // 0x00431DF0
+    virtual void vf2C(bool value);                   // 0x00432A90
+    virtual void vf4C();                             // 0x00435610
+    virtual void vf50();                             // 0x00432B00
 
     void FUN_00434530(TxnPacket *response, int unused); // 0x00434530
-    void FUN_00435560(const char *code);                           // 0x00435560
+    void FUN_00435560(const char *code);                // 0x00435560
 
     FeslUnknown_00431D70 record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };

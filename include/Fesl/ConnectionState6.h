@@ -8,6 +8,9 @@ namespace Fesl
 class ConnectionState6 : public ConnectionStateHandler
 {
   public:
+    explicit __forceinline ConnectionState6(StateMachine *owner) : ConnectionStateHandler(owner)
+    {
+    }
     virtual void OnActivate(int arg); // 0x00431CE0
     virtual void OnDeactivate(unsigned nextKey)
     {
