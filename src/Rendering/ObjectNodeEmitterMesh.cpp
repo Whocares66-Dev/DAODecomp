@@ -391,6 +391,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                         for (unsigned int k = 0; k < n; ++k)
                         {
                             if (it->spawnOnSurface)
+                                // HACK(0x00583F80): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                 reinterpret_cast<Physics::ShapePointAndNormalSampler>(
                                     &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
                                                                               &spawnDirection);
@@ -398,6 +399,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                             {
                                 Math::Vector4f point;
                                 spawnPosition =
+                                    // HACK(0x00583F80): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                     *reinterpret_cast<const Vector3f *>(reinterpret_cast<Physics::ShapePointSampler>(
                                         &Physics::GetRandomPointInShape)(actor, &point.x, *shape));
                             }

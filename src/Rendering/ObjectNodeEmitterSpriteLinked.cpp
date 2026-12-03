@@ -392,7 +392,37 @@ unsigned int GraphicsStructures::ParticleRandomSeedRibbon;
 #include "dao_x87.h"
 #include <fvec.h>
 
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DBatch.h"
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
+
+// the particle pool's indexed batch: the arguments are evaluated before the
+// call's constant pushes (the exe keeps the zero in a register for them)
+static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
+                                                          void *streams, void *declaration)
+{
+    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
+}
+
+// FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
+{
+    this->ReleaseDrawBatch();
+    int stride = this->GetVertexStride();
+    D3DDriver::VertexStreamBinding elem;
+    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->unk24);
+    elem.number = 0;
+    elem.offset = 0;
+    elem.stride = stride;
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    batch.push_back(elem);
+    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    this->drawBatch =
+        CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->unk28), &batch, declaration);
+    return true;
+}
 
 namespace GraphicsStructures
 {
@@ -549,30 +579,13 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 
 // NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill();
 
 // NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill();
 
 // The members both particle types share: one body each, and one copy in the exe.
 // FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
-template unsigned int GraphicsStructures::ObjectNodeEmitterSpriteLinked<
-    GraphicsStructures::SpriteParticle>::GetParticleCount();
-// folded with 0x00584760
-template unsigned int GraphicsStructures::ObjectNodeEmitterSpriteLinked<
-    GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount();
 
 // FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render(
-    void *context);
-// folded with 0x00584790
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Render(
-    void *context);
 
 // FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(
-    int *a, int *b);
-// folded with 0x00584860
-template void GraphicsStructures::ObjectNodeEmitterSpriteLinked<
-    GraphicsStructures::PhysicsSpriteParticle>::GetMemoryFootprint(int *a, int *b);

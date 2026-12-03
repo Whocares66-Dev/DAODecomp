@@ -730,6 +730,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             {
                                 if (it->spawnOnSurface)
                                 {
+                                    // HACK(0x005534C0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                     reinterpret_cast<Physics::ShapePointAndNormalSampler>(
                                         &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
                                                                                   &spawnDirection);
@@ -739,6 +740,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
                                     spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        // HACK(0x005534C0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                         reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
                                             actor, &point.x, target));
                                 }
@@ -900,6 +902,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             {
                                 if (it->spawnOnSurface)
                                 {
+                                    // HACK(0x00552CF0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                     reinterpret_cast<Physics::ShapePointAndNormalSampler>(
                                         &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
                                                                                   &spawnDirection);
@@ -909,6 +912,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
                                     spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        // HACK(0x00552CF0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
                                         reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
                                             actor, &point.x, target));
                                 }
@@ -1388,85 +1392,32 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
     }
 }
 // FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex();
 
 // FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex();
 
 // NONMATCHING: 1249 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
 // FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex();
 
 // NONMATCHING: 939 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
 // FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex();
 
 // The members both particle types share: one body each, and one copy in the exe.
 // FUNCTION: 0x00550040 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(
-    void *a, void *b, void *c);
-// folded with 0x00550040
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::UpdateWorldTransform(void *a, void *b, void *c);
 
 // FUNCTION: 0x00550050 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(
-    int *a, int *b);
-// folded with 0x00550050
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::GetMemoryFootprint(int *a, int *b);
 
 // FUNCTION: 0x005500E0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context);
-// folded with 0x005500E0
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Render(
-    void *context);
 
 // FUNCTION: 0x00550260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill();
-// folded with 0x00550260
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Fill();
 
 // FUNCTION: 0x00552260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement();
-// folded with 0x00552260
-template void GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::BakeWorldPlacement();
 
 // FUNCTION: 0x00553E50 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch
-template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
-    void *vertexDeclaration);
-// folded with 0x00553E50
-template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::CreateDrawBatch(
-    void *vertexDeclaration);
 
 // FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses(void *a,
-                                                                                                            void *b,
-                                                                                                            void *c);
-// folded with 0x005847F0
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RenderPasses(
-    void *a, void *b, void *c);
 
 // FUNCTION: 0x00553C90 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch
-template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch();
-// folded with 0x00553C90
-template bool GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::InitializeDrawBatch();
 
 // FUNCTION: 0x00550370 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
-    void *physicsWorld);
-// folded with 0x00550370
-template void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RegisterPhysics(
-    void *physicsWorld);
 
 // FUNCTION: 0x00550160 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration
-template bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration(
-    GraphicsStructures::VertexElement *e);
-// folded with 0x00550160
-template bool GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::GetVertexDeclaration(GraphicsStructures::VertexElement *e);
