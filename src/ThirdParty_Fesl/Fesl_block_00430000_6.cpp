@@ -29,7 +29,6 @@ typedef void (ConnectionListener::*ListenerStatus3)(int, int, int);
 typedef void (ConnectionListener::*ListenerPair)(void *, int);
 
 // The header declares the DirtySDK entry point without the (unused) parameter its callers push.
-typedef unsigned(__cdecl *NetConnStartupCall)(const char *);
 
 // The session settings' status, read once.
 static __forceinline unsigned LoadStatus(const int *status)

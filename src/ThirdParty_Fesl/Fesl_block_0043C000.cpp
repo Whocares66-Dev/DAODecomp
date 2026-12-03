@@ -201,80 +201,6 @@ struct Fesl43COnlineFeatures
 };
 // Clears the list and starts a Fesl request when the service is available.
 
-struct Fesl43CFeslList
-{
-    int unk0, unk4, allocator;
-    void FUN_0043A8C0() throw();
-    __forceinline ~Fesl43CFeslList() throw()
-    {
-        FUN_0043A8C0();
-    }
-};
-
-class Fesl43CFeslBase
-{
-  public:
-    virtual ~Fesl43CFeslBase() throw()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-
-class Fesl43CFeslBaseA
-{
-  public:
-    virtual ~Fesl43CFeslBaseA() throw()
-    {
-    }
-    virtual const char *vf04() const = 0;
-    virtual int vf08() = 0;
-    virtual void *vf0C() = 0;
-    virtual bool vf10(char *, char *, unsigned int) = 0;
-    virtual void vf14() = 0;
-    virtual void vf18(int) = 0;
-    virtual void vf1C() = 0;
-};
-
-class Fesl43CFeslSub : public Fesl43CFeslBase
-{
-  public:
-    virtual ~Fesl43CFeslSub() throw()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    Fesl43CFeslList unk4;
-};
-
-// Scalar deleting destructor of a Fesl class (vftable 0x00AE5738) owning a
-// sub-object at +0x24 with a list at +0x28.
-class Fesl43CFesl : public Fesl43CFeslBaseA
-{
-  public:
-    Fesl43CFesl();
-    virtual ~Fesl43CFesl() throw()
-    {
-    }
-    virtual const char *vf04() const;
-    virtual int vf08();
-    virtual void *vf0C();
-    virtual bool vf10(char *, char *, unsigned int);
-    virtual void vf14();
-    virtual void vf18(int);
-    virtual void vf1C();
-    virtual void vf20();
-    int unk4[8];
-    Fesl43CFeslSub unk24;
-};
-
-Fesl43CFesl::Fesl43CFesl()
-{
-}
 
 // Stand-in for the 0x64-byte records this loop walks.
 struct FeslTail10
@@ -466,9 +392,6 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
         ->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
     ((Fesl43CClass *)&fields)->Init();
 }
-
-// From src/ThirdParty_Fesl/0x0043CE30_FUN_0043CE30.cpp
-// FUNCTION: 0x0043CE30 Fesl43CFesl::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x0043CEF0_FUN_0043CEF0.cpp
 // FUNCTION: 0x0043CEF0
