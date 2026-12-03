@@ -12,26 +12,7 @@
 #include "gfx/GFxFontCacheManager.h"
 #include "gfx/GFxTextLineBuffer.h"
 #include "gfx/GFxShapeCharacterDef.h"
-
-struct GFxCharRange
-{
-    UInt16 Start;
-    UInt16 End;
-    GFxCharRange()
-    {
-    }
-    GFxCharRange(UInt16 s, UInt16 e) : Start(s), End(e)
-    {
-    }
-};
-
-struct GFxCharRangeLess
-{
-    bool operator()(const GFxCharRange &a, const GFxCharRange &b) const
-    {
-        return a.Start < b.Start;
-    }
-};
+#include "gfx/GFxFontCompactor.h"
 
 // Formats sorted character code ranges into a comma-separated hex string
 // (truncated after 5 ranges).

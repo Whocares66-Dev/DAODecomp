@@ -9,6 +9,8 @@
 
 class GFxShapeNoStyles : public GFxShapeBase
 {
+    friend class GFxPathData::PathsIterator;
+
   public:
     explicit GFxShapeNoStyles(UInt pageSize); // 0x0094C380
     // slot 0 (the scalar deleting destructor 0x0094C3C0) is the implicit destructor.

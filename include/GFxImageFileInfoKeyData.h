@@ -19,5 +19,5 @@ class GFxImageFileInfoKeyData : public GRefCountBase<GFxImageFileInfoKeyData>
 {
   public:
     GFxImageFileInfoKeyData(Ref *, Ref *, Ref *) throw();
-    GPtr<GRefCountBaseImpl> unk10, unk14, unk18;
+    GPtr<GRefCountBaseImpl> pFileOpener, pImageCreator, pFileInfo;
 };

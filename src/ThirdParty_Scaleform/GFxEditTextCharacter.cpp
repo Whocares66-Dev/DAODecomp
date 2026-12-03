@@ -1493,11 +1493,6 @@ void GFxEditTextCharacter::OnEventLoad()
     }
 }
 
-struct FUN_00925E10_Object
-{
-    void FUN_00925E10(unsigned, unsigned, struct Pair *);
-};
-
 // 0x0092B7C0 is GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
 // kept as FUN_0092B7C0 because daodb.demangle strips the conversion target type.
 struct GWeakPtrTopmostHelper
@@ -1521,8 +1516,8 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
         {
-            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
-            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
         }
         GFxTextEditorKit *editor = pDocument->GetEditorKit();
         if (!editor || !editor->IsMouseCaptured())
@@ -1541,9 +1536,8 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 !(s->GetButtonsState() & 1))
-                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex),
-                                                                            reinterpret_cast<Pair *>(&range));
-            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), &range);
+            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
         }
         if (pDocument->GetEditorKit())
         {
@@ -1562,8 +1556,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 (s->GetButtonsState() & 1))
-                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(0, static_cast<SInt8>(id.MouseIndex),
-                                                                            reinterpret_cast<Pair *>(&range));
+                ApplyLinkStyle(0, static_cast<SInt8>(id.MouseIndex), &range);
         }
         if (pDocument->GetEditorKit())
         {
@@ -1589,13 +1582,11 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
             if (b)
-                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10((s->GetButtonsState() & 1) ? 0 : 2,
-                                                                            static_cast<SInt8>(id.MouseIndex),
-                                                                            reinterpret_cast<Pair *>(&range));
+                ApplyLinkStyle((s->GetButtonsState() & 1) ? 0 : 2, static_cast<SInt8>(id.MouseIndex), &range);
             else
             {
-                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
-                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
             }
             SetHandCursor(b);
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
@@ -1607,7 +1598,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         }
         else if (IsHandCursor())
         {
-            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
             Flags &= ~Flags_HandCursor;
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
         }

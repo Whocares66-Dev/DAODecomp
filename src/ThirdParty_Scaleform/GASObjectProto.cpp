@@ -165,34 +165,6 @@ void GASObjectCtorFunction::RegisterClass(const GASFnCall &fn)
     }
 }
 
-struct Ref
-{
-    int pad[4];
-    unsigned hash;
-};
-struct Obj
-{
-    int next;
-    Ref *ref;
-    int payload[4];
-    Obj(const Obj &);
-};
-struct ScaleformThing
-{
-    void Destroy();
-};
-struct Table
-{
-    int count;
-    unsigned mask;
-    Obj entries[1];
-};
-struct HashTable
-{
-    Table *table;
-    void FUN_0099BB80(Ref **key);
-};
-
 // FUNCTION: 0x0099CDA0
 void GASObjectProto::GlobalCtor(const GASFnCall &fn)
 {

@@ -219,7 +219,7 @@ bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString *itemTag
         do
         {
             QuickslotEntry *entry = bar.Value(cursor);
-            if (entry && entry->unk0 == abilityId && (!itemTag || !itemTag->size() || *itemTag == entry->name))
+            if (entry && entry->abilityId == abilityId && (!itemTag || !itemTag->size() || *itemTag == entry->name))
                 return true;
             if (!cursor.valid)
                 break;
@@ -334,7 +334,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                 {
                     Gff4::BlockRef item;
                     list.GetStructListElement(&item, index);
-                    item.SetUInt32(0x3fb7, &entry->unk0);
+                    item.SetUInt32(0x3fb7, &entry->abilityId);
                     SaveQuickbarString(item, 0x3fb8, entry->name);
                     if (item.HasField(0x3fbf))
                     {
@@ -419,7 +419,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                     if (entryId != 0)
                     {
                         QuickslotEntry *entry = new QuickslotEntry;
-                        entry->unk0 = entryId;
+                        entry->abilityId = entryId;
                         entry->name.Assign(elem.GetWideStringPointer(0x3fb8, (const wchar_t *)0));
                         entry->resRef.SetFromWideCString(elem.GetWideStringPointer(0x3fbf, (const wchar_t *)0));
                         int slot = (int)index;
@@ -543,7 +543,7 @@ void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
         do
         {
             QuickslotEntry *entry = bar.Value(cursor);
-            if (entry && entry->unk0 == abilityId && (!itemTag || *itemTag == entry->name))
+            if (entry && entry->abilityId == abilityId && (!itemTag || *itemTag == entry->name))
             {
                 (*table)[bar.Key(cursor)].Set(0);
                 static_cast<QuickbarSlots &>(bar).Release(cursor);
@@ -617,15 +617,15 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                 QuickbarMap *fallback = bar;
                 QuickbarMap::Tree::iterator end = fallback->entries.end();
                 QuickslotEntry *e = *(it != end ? &it->second : &fallback->defaultValue);
-                if (e != 0 && e->unk0 != 0)
+                if (e != 0 && e->abilityId != 0)
                 {
-                    value = FindInstance(e->unk0, &e->name);
+                    value = FindInstance(e->abilityId, &e->name);
                     if (value == 0)
                     {
                         if (e->resRef.IsNotEmpty())
                         {
                             value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
-                                e->unk0, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
+                                e->abilityId, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
                         }
                     }
                 }

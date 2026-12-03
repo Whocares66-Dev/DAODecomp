@@ -13,6 +13,7 @@
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
+#include <EASTL/list.h>
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
@@ -35,12 +36,7 @@ struct FeslRecord
     FeslRecord(const FeslRecord &);
     FeslRecord &operator=(const FeslRecord &);
 };
-struct Node
-{
-    Node *next;
-    Node *prev;
-    FeslRecord value;
-};
+typedef eastl::ListNode<FeslRecord> RecordListNode;
 struct InlineRecord
 {
     FeslRecordHeader hdr;
@@ -68,22 +64,23 @@ bool FeslUnknown_00436F30::FUN_00436F30()
 // From src/ThirdParty_Fesl/0x00437F20_FUN_00437F20.cpp
 // Sorts records in a linked range using the supplied comparison.
 // FUNCTION: 0x00437F20
-void FUN_00437F20(Node *first, Node *last, Compare compare)
+void FUN_00437F20(RecordListNode *first, RecordListNode *last, Compare compare)
 {
     if (first != last)
     {
-        for (Node *i = first->next; i != last; i = i->next)
+        for (RecordListNode *i = static_cast<RecordListNode *>(first->mpNext); i != last;
+             i = static_cast<RecordListNode *>(i->mpNext))
         {
-            FeslRecord temp(i->value);
-            Node *p = i;
-            Node *prev = i->prev;
-            while (p != first && compare(*(InlineRecord *)&temp, prev->value))
+            FeslRecord temp(i->mValue);
+            RecordListNode *p = i;
+            RecordListNode *prev = static_cast<RecordListNode *>(i->mpPrev);
+            while (p != first && compare(*(InlineRecord *)&temp, prev->mValue))
             {
-                p->value = prev->value;
-                p = p->prev;
-                prev = prev->prev;
+                p->mValue = prev->mValue;
+                p = static_cast<RecordListNode *>(p->mpPrev);
+                prev = static_cast<RecordListNode *>(prev->mpPrev);
             }
-            p->value = temp;
+            p->mValue = temp;
         }
     }
 }

@@ -14,7 +14,7 @@ static __forceinline GFxFontCacheManagerImpl *NewImpl()
 // FUNCTION: 0x009746B0
 GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg)
     : GFxState(GFxState::State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
-      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), unk48(1), pCache(NewImpl())
+      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), NumLockedFrames(1), pCache(NewImpl())
 {
     SetTextureConfig(TextureConfig());
 }

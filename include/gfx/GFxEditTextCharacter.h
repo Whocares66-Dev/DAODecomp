@@ -324,12 +324,13 @@ class GFxEditTextCharacter : public GASTextField
 
     GFxTextEditorKit *CreateEditorKit(); // 0x00920760
     void GetInitialFormats(GFxTextFormat *text,
-                           GFxTextParagraphFormat *paragraph); // 0x009256D0
-    void SetInitialFormatsAsDefault();                         // 0x009267E0
-    void SetTextValue(const char *pnewText, bool html);        // 0x00928BB0
-    void UpdateVariable();                                     // 0x00920A60
-    bool UpdateTextFromVariable();                             // 0x00929B70
-    void NotifyChanged();                                      // 0x00927440
+                           GFxTextParagraphFormat *paragraph);                        // 0x009256D0
+    void SetInitialFormatsAsDefault();                                                // 0x009267E0
+    void SetTextValue(const char *pnewText, bool html);                               // 0x00928BB0
+    void UpdateVariable();                                                            // 0x00920A60
+    bool UpdateTextFromVariable();                                                    // 0x00929B70
+    void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw(); // 0x00925E10
+    void NotifyChanged();                                                             // 0x00927440
     void FUN_009287F0(); // 0x009287F0 (groups the text's link ranges into the style sheet holder)
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0

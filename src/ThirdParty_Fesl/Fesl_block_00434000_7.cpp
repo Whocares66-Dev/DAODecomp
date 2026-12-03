@@ -14,6 +14,7 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include <EASTL/string.h>
+#include <new>
 
 // Defined before the pragma below: ConnectionListener callbacks keep the one-word form, while the
 // handler callbacks after it use two words.
@@ -27,20 +28,18 @@ static __forceinline void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, 
 
 using namespace Fesl;
 
-namespace Physics
-{
-class MemoryReadStream
-{
-  public:
-    void vfunction8(const char *);
-};
-} // namespace Physics
 struct FeslStorage
 {
     char *begin;
     char *end;
     char *capacity;
-    Physics::MemoryReadStream alloc;
+    ContainerAllocator alloc;
+    __forceinline FeslStorage() : begin(0), end(0), capacity(0), alloc("EASTL basic_string")
+    {
+        begin = reinterpret_cast<char *>(&eastl::gEmptyString);
+        end = reinterpret_cast<char *>(&eastl::gEmptyString);
+        capacity = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
+    }
     FeslStorage *FUN_0042A250(char *, char *);
 };
 struct List
@@ -48,7 +47,10 @@ struct List
     FeslStorage **first;
     FeslStorage **last;
     FeslStorage **end;
-    Physics::MemoryReadStream alloc;
+    ContainerAllocator alloc;
+    __forceinline List() : first(0), last(0), end(0), alloc("EASTL vector")
+    {
+    }
     void FUN_00434ED0(FeslStorage **, FeslStorage **);
 };
 void __fastcall FUN_00433890(List **);
@@ -92,26 +94,13 @@ void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
             List *newList = (List *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
             *self = newList;
             if (newList)
-            {
-                newList->first = 0;
-                newList->last = 0;
-                newList->end = 0;
-                newList->alloc.vfunction8("EASTL vector");
-            }
+                new (newList) List();
         }
     }
     FeslStorage *entry = (FeslStorage *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
     FeslStorage *volatile copy = entry;
     if (entry)
-    {
-        entry->begin = 0;
-        entry->end = 0;
-        entry->capacity = 0;
-        entry->alloc.vfunction8("EASTL basic_string");
-        entry->begin = reinterpret_cast<char *>(&eastl::gEmptyString);
-        entry->end = reinterpret_cast<char *>(&eastl::gEmptyString);
-        entry->capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
-    }
+        entry = new (entry) FeslStorage();
     if (source != entry)
         entry->FUN_0042A250(source->begin, source->end);
     List *list = *self;

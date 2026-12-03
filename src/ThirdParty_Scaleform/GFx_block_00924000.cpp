@@ -48,14 +48,9 @@ __forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZ
 #pragma inline_depth()
 } // namespace
 
-struct LinkStyleEditText : GFxEditTextCharacter
-{
-    void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw();
-};
-
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
 // FUNCTION: 0x00925E10
-void LinkStyleEditText::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
+void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
 {
     CSSHolder *s = pCSS.pObject;
     if (!s || !s->pASStyleSheet)

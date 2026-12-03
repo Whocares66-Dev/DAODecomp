@@ -209,6 +209,11 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
     {
         FauxBoldRatio = rArg;
     }
+    void SetNumLockedFrames(UInt nArg)
+    {
+        LockedFrameCount = nArg;
+        NumLockedFrames = nArg;
+    }
 
     void InitTextures(GRenderer *ren);
 
@@ -285,8 +290,8 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
     bool LockAllInFrame;
     bool RasterCacheWarning;
     bool VectorCacheWarning;
-    UInt unk18;
-    UInt unk1C;
+    UInt NumLockedFrames;
+    UInt LockedFrameCount;
     BatchPackageStorageType BatchPackageStorage;
     BatchPackageListType BatchPackageQueue;
 #ifndef GFC_NO_GLYPH_CACHE

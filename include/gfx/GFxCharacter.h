@@ -87,8 +87,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     {
         SetTopmostLevelFlag(false);
     }
-    void SetDirtyFlag();              // 0x0097B020
-    void InvalidatePointTestCache(); // 0x0097B310
+    void SetDirtyFlag();                                // 0x0097B020
+    int CheckPointTestCache(Float x, Float y) const;    // 0x0097B2A0
+    void InvalidatePointTestCache();                    // 0x0097B310
     void SetPointTestCache(Float x, Float y, bool hit); // 0x0097B2E0
     virtual void UpdateAlphaFlag()
     {

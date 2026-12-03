@@ -93,8 +93,6 @@ class GFxFontCacheManager : public GFxState
     UInt MaxVectorCacheSize;
     Float FauxItalicAngle;
     Float FauxBoldRatio;
-    // The game's class has one more member here (its constructor stores 1 at
-    // +0x48); the SDK's has none.
-    int unk48;
+    UInt NumLockedFrames;
     class GFxFontCacheManagerImpl *pCache;
 };

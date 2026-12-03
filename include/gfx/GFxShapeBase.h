@@ -163,9 +163,9 @@ class GFxShapeBase : public GNewOverrideBase
                                 // 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the
                                 // virtual deleting destructor
     GPodVectorAdaptiveBounds<GFxMeshSet *> CachedMeshes; // +0x1C..+0x28
-    UByte Flags2C; // +0x2C, 0; the styled ctors (0x0094CD30, 0x0094CAA0) OR in 0xC0
-    UByte unk2D;   // +0x2D, 0
-                   // +0x2E..+0x2F: padding (the base is 0x30 from the derived allocation sizes)
+    UByte Flags2C;         // +0x2C, 0; the styled ctors (0x0094CD30, 0x0094CAA0) OR in 0xC0
+    UByte HintedGlyphSize; // +0x2D, 0
+                           // +0x2E..+0x2F: padding (the base is 0x30 from the derived allocation sizes)
 };
 
 typedef char GFxShapeBase_size_check[sizeof(GFxShapeBase) == 0x30 ? 1 : -1];

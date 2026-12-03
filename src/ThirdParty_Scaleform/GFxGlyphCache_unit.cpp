@@ -1261,7 +1261,7 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
     Rasterizer.Reset();
     if (!bitmap)
     {
-        if (shape->unk2D == 0)
+        if (shape->HintedGlyphSize == 0)
         {
             int lower = 0, upper = 0;
             bool fit = false;
@@ -1315,7 +1315,7 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
         else
         {
             shape->MakeCompoundShape(&Shape, 10.0f);
-            Float scale = Float(size) / (UInt(shape->unk2D) * SubpixelSizeScale * 20);
+            Float scale = Float(size) / (UInt(shape->HintedGlyphSize) * SubpixelSizeScale * 20);
             Rasterizer.AddShapeScaled(Shape, stretch * scale, scale, 0.0f, 0.0f);
         }
     }

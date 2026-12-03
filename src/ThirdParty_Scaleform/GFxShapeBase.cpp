@@ -91,7 +91,7 @@ GFxShapeBase::GFxShapeBase() : RefCount(1)
 {
     Bound = GRectF(0, 0, 0, 0);
     Flags2C = 0;
-    unk2D = 0;
+    HintedGlyphSize = 0;
     PreTessellatedScaleKey = GFC_MAX_SINT32;
 }
 

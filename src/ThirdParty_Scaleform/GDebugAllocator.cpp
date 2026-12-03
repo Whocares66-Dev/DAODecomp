@@ -2,10 +2,7 @@
 #include "GDebugAllocator.h"
 #include "gfx/GAtomic.h"
 #include "gfx/GCheckedStaticLock.h"
-struct GAllocList
-{
-    void RemoveBlock(UByte *, int);
-};
+#include "gfx/GAllocList.h"
 struct GSysAlloc
 {
     virtual void v0();

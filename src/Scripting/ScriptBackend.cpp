@@ -468,7 +468,7 @@ int CCCreatureStats::ForScript_GetQuickslot(int key)
         Map<int, QuickslotEntry *> *slots = &abilities->quickbars[index];
         QuickslotEntry *entry = slots->FindValue(key);
         if (entry != 0)
-            return entry->unk0;
+            return entry->abilityId;
     }
     return 0;
 }

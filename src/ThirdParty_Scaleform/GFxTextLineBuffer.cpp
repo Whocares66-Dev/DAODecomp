@@ -11,6 +11,8 @@
 #include "gfx/GFxFontCacheManager.h"
 #include "gfx/GFxTextLineBuffer.h"
 #include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GArray.h"
+#include "gfx/GFxRandom.h"
 #include <new>
 
 template __declspec(noinline) void GTL::garray_base<
@@ -132,90 +134,6 @@ void GFxTextLineBuffer::CheckIntegrity() const
     }
 }
 #endif
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GArray.h"
-#include "gfx/GRefCount.h"
-#include "gfx/GFxRandom.h"
-#include <windows.h>
-#include "GFxResource.h" // verified class header (tools/adopt.py)
-#include <string.h>
-#include <stddef.h>
-
-class ScaleformWrapper
-{
-  public:
-    void FUN_0099ED30(int);
-};
-
-struct Ref
-{
-    int unk0;
-    ScaleformWrapper *unk4;
-    int unk8;
-    struct Shared *unkC;
-    int unk10;
-    GFxResource *unk14;
-    GFxResource *unk18;
-};
-
-struct Shared
-{
-    int unk0, unk4;
-    LONG unk8;
-};
-
-struct Entry
-{
-    short unk0, unk2, unk4;
-    unsigned short flags;
-};
-
-struct Object
-{
-    int unk0, unk4;
-    void **unk8;
-};
-
-// Releases resources described by the flag entries and advances the
-// accompanying pointers.
-
-struct DataInit
-{
-    char data[0x64];
-    DataInit();
-};
-
-void *__fastcall FUN_009CED80(void *);
-
-// Initializes a Scaleform data structure and its embedded blocks.
-
-int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
-
-struct RCPtr
-{
-    char *data;
-    void FUN_0090F6E0(const char *);
-};
-
-// Formats an integer in the requested radix and assigns the result.
-
-class GASNumberObject
-{
-  public:
-    char pad0[0x30];
-    double value;
-    float FUN_00983A20(int value);
-    void vfunction2(int a, GASNumberObject *b);
-};
-
-struct ScaleformObject
-{
-    int pad0[12];
-    double unk30;
-    void FUN_009B2FF0(int param1, int param2);
-};
-
-int FUN_009B2E20(double value, int param1, int param2);
 
 // FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 // FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor

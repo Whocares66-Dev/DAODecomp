@@ -264,12 +264,10 @@ void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::Rooted
     AddFieldInline(local, 0x3fbf, 0xe);
     AddFieldInline(local, 0x3fcb, 1);
     unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
-    unsigned int off = 0;
-    do
+    for (unsigned int i = 0; i < 5; ++i)
     {
-        AddFieldInline(*templateDef, *(const unsigned int *)((const char *)g_quickbarFieldIds + off), ref);
-        off += 4;
-    } while (off < 0x14);
+        AddFieldInline(*templateDef, g_quickbarFieldIds[i], ref);
+    }
     AddFieldInline(*templateDef, 0x3fbd, 4);
     AddFieldInline(*templateDef, 0x3fbe, 1);
     AddFieldInline(*templateDef, 0x3fc9, 1);
@@ -1316,9 +1314,9 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
             if (entry)
             {
                 int reason = -1;
-                CanUseAbility(entry->unk0, &reason, reinterpret_cast<std::wstring *>(&entry->name));
-                entry->flag68 = entry->unk64 != reason;
-                entry->unk64 = reason;
+                CanUseAbility(entry->abilityId, &reason, reinterpret_cast<std::wstring *>(&entry->name));
+                entry->flag68 = entry->errorReason != reason;
+                entry->errorReason = reason;
             }
         }
         bar.Next(cursor);
@@ -1346,7 +1344,7 @@ void CCCreatureStats::PublishQuickslotReasons()
     {
         QuickslotEntry *entry = bar.Value(cursor);
         if (entry)
-            creatureAbilities->SetInstanceError(entry->unk0, entry->unk64, &entry->name);
+            creatureAbilities->SetInstanceError(entry->abilityId, entry->errorReason, &entry->name);
         bar.Next(cursor);
     }
 }
@@ -2042,7 +2040,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
             ECBase::ECString oldTag;
             if (entry)
             {
-                oldAbility = entry->unk0;
+                oldAbility = entry->abilityId;
                 oldTag = entry->name;
             }
             else
@@ -2050,7 +2048,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
                 entry = new QuickslotEntry;
                 bar.Insert(reinterpret_cast<const int &>(slot), entry);
             }
-            entry->unk0 = ability;
+            entry->abilityId = ability;
             entry->name = tag;
             entry->resRef.CopyLowered(templ);
             creatureAbilities->quickslotsDirty = true;
