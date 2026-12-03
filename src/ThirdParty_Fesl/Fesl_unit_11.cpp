@@ -1,222 +1,99 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ECFileAccess/ImageTextInfo.h"
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/MemberCallback.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include <intrin.h>
+#include <new>
 #include <stdlib.h>
 #include <string.h>
 
-struct __single_inheritance CallbackTarget;
-typedef void (CallbackTarget::*Method)(int, int);
-struct FeslU11Callback;
-void FUN_00437B40(FeslU11Callback *, int, int);
+extern template void TransactorImpl::FUN_00438420<Fesl::FeslUnknown_004371B0>(
+    int, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
+extern template void TransactorImpl::FUN_00438470<Fesl::FeslUnknown_004371B0>(
+    Fesl::TxnPacket *, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int),
+    void *, unsigned);
 
-struct MethodBinding
+struct NoThrowPlacement
 {
-    CallbackTarget *object;
-    Method method;
-
-    __forceinline MethodBinding(CallbackTarget *target, Method member)
-    {
-        method = member;
-        object = target;
-    }
 };
-
-struct FeslU11Callback
+inline void *operator new(size_t, void *p, NoThrowPlacement) throw()
 {
-    void (*fn)(FeslU11Callback *, int, int);
-    CallbackTarget *object;
-    int data[4];
+    return p;
+}
 
-    __forceinline FeslU11Callback(CallbackTarget *target, Method member) : fn(FUN_00437B40)
-    {
-        memset(data, 0, sizeof(data));
-        MethodBinding binding(target, member);
-        memcpy(&object, &binding, sizeof(binding));
-    }
-};
+typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
+                                      const Fesl::AchievementService::Owner *, const char **, unsigned,
+                                      const Fesl::AchievementService::Source *);
 
-struct FeslU11Obj
+static __forceinline int TranslateError(int code)
 {
-    bool Add(int, FeslU11Callback, unsigned);
-};
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    return lookup->FUN_00437650(code);
+}
 
-struct FeslU11Class
+static __forceinline void QueueAwardFailure(Fesl::FeslUnknown_004371B0 *self, int code)
 {
-    char pad0[0x33d4];
-    FeslU11Obj callbacks;
-    void FUN_00438420(int, CallbackTarget *, Method, unsigned);
-};
+    TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
+        static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    p->FUN_00438420(TranslateError(code), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640, 0);
+}
 
-struct FeslFields
+template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_004371B0 *self, T *item)
 {
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-};
-
-struct FeslU11ClassA
-{
-    void Init();
-};
-
-struct FeslU11Container
-{
-    void *FUN_00437BF0(int);
-};
-
-struct FeslLookup
-{
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vc();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1c();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2c();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3c();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4c();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5c();
-    virtual void v60();
-    virtual void v64();
-    virtual int v68();
-    int FUN_00437650(int);
-    FeslU11Container *FUN_00439C00(const char *);
-};
-
-struct FeslInterface
-{
-    void FUN_00438470(int, CallbackTarget *, Method, int, int);
-};
-
-struct FeslService
-{
-    virtual FeslU11Class *v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vc();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1c();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2c(FeslFields *, void *, void **, int, int);
-};
-
-struct FeslManager
-{
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vc();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1c();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2c();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual FeslLookup *v3c();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4c();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5c();
-    virtual FeslService *v60();
-};
-
-
-struct __single_inheritance CallbackTarget
-{
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual int vc();
-    char key[0x64];
-    int unk68[4];
-    int unk78;
-    void FUN_0043E640(int, int);
-    void FUN_0043F8F0();
-};
-
-typedef void(__thiscall *ServiceCall)(FeslService *, FeslFields *, void *, void **, int, int);
+    if (!item)
+        return false;
+    int buffer[64];
+    int fieldsRaw[sizeof(Fesl::TxnPacket) / sizeof(int)];
+    new (fieldsRaw, NoThrowPlacement()) Fesl::TxnPacket((unsigned char *)buffer, 256);
+    const char *value = item->key;
+    Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
+    // Preserve the slot address across GetClient(), then read the function.
+    ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
+    operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1,
+              reinterpret_cast<const Fesl::AchievementService::Source *>(lookup->GetClient()));
+    reinterpret_cast<TransactorImpl *>(static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+        ->FUN_00438470(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640,
+                       0, 10000);
+    reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw)->~TxnPacket();
+    return true;
+}
 
 // Starts the operation and reports lookup or initialization failures.
 // From src/ThirdParty_Fesl/0x0043F8F0_FUN_0043F8F0.cpp
 // FUNCTION: 0x0043F8F0
-void CallbackTarget::FUN_0043F8F0()
+void Fesl::FeslUnknown_004371B0::vf28()
 {
-    int result = vc();
-    unk78 = result;
-    FeslManager *manager = reinterpret_cast<FeslManager *>(DAT_00C1D9E4);
+    int result = vf0C();
+    index = result;
     if (!result)
     {
-        FeslU11Class *p = manager->v60()->v0();
-        FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
-        int status = lookup->FUN_00437650(-713);
-        p->callbacks.Add(status, FeslU11Callback(this, &CallbackTarget::FUN_0043E640), 0);
+        TransactorImpl *p =
+            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+        int status = TranslateError(-713);
+        void (FeslUnknown_004371B0::*method)(TxnPacket *, int) = &FeslUnknown_004371B0::FUN_0043E640;
+        TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);
+        (p->errors.*queue)(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
         return;
     }
     if (result == -1)
     {
-        FeslU11Class *p = manager->v60()->v0();
-        FeslLookup *failureLookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
-        p->FUN_00438420(failureLookup->FUN_00437650(-717), this, &CallbackTarget::FUN_0043E640, 0);
+        QueueAwardFailure(this, -717);
         return;
     }
-    FeslLookup *lookup0 = manager->v3c();
-    FeslU11Container *container = lookup0->FUN_00439C00(key);
-    if (container)
-    {
-        char *item = (char *)container->FUN_00437BF0(unk78);
-        if (item)
-        {
-            int buffer[64];
-            FeslFields fields;
-            fields.FUN_00424460((unsigned char *)buffer, 256);
-            void *value = item + 0x3c;
-            FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
-            FeslService *service = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60();
-            // Preserve the slot address across v68(), then read the function.
-            ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
-            operation(service, &fields, unk68, &value, 1, lookup->v68());
-            ((FeslInterface *)reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60()->v0())
-                ->FUN_00438470((int)&fields, this, &CallbackTarget::FUN_0043E640, 0, 10000);
-            ((FeslU11ClassA *)&fields)->Init();
-            return;
-        }
-    }
-    FeslU11Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60()->v0();
-    FeslLookup *failureLookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
-    p->FUN_00438420(failureLookup->FUN_00437650(-715), this, &CallbackTarget::FUN_0043E640, 0);
+    AchievementManagerImpl *lookup0 = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    GroupMap::mapped_type *container = lookup0->FindGroup(name);
+    if (container && SendAwardEntry(this, container->FUN_00437BF0(index)))
+        return;
+    QueueAwardFailure(this, -715);
 }
 
-#include "ECFileAccess/ImageTextInfo.h" // verified class header (tools/adopt.py)
-
-namespace ECFileAccess
-{
-}
-#include "Fesl/FeslDateTime.h"
 namespace Online
 {
 class __declspec(novtable) FeslU11DatedRecord : public Fesl::FeslDateTime

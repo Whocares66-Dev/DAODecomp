@@ -1,17 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/AllocatorImpl.h"
-#include "DirtySDK/NetConn.h"
-#include "ServiceHubImpl.h"
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00429F00.h"
 #include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/TagFieldReader.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/TheaterService.h"
-#include "Fesl/GameManagerParametersImpl.h"
-#include "Fesl/TitleParametersImpl.h"
-#include <stdio.h>
+#include "Fesl/UserManagerImpl.h"
+#include "ServiceHubImpl.h"
 #include <string.h>
-#include <new>
+
+template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
 
 namespace Fesl
 {
@@ -33,98 +30,45 @@ __forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
     if (Transactions())
         Transactions()->FUN_0042E390(this);
 }
-} // namespace Fesl
 
-struct List
+template <class EntryMap, class AwardList>
+static __forceinline void AppendGroupEntries(GroupMap::iterator group, EntryMap *, AwardList &out)
 {
-    List *next;
-    List *prev;
-    void FUN_0043A8C0();
-    void *FUN_0041CE80(unsigned, int);
-};
-struct FeslU07Entry
-{
-    int pad[10];
-    int name[9];
-    int name2[10];
-    int value;
-    Fesl::FeslDateTime date;
-    int tail;
-};
-struct Group
-{
-    int pad[19];
-    int kind;
-    FeslU07Entry *first;
-    FeslU07Entry *last;
-    int tail[3];
-};
-struct Interface
-{
-    int **table;
-};
-Interface *__cdecl FUN_0041E260();
-__forceinline int kind(Interface *p)
-{
-    return ((int(__thiscall *)(Interface *))p->table[2])(p);
+    for (typename EntryMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
+    {
+        FeslUnknown_00436F30 data;
+        if (!entry->second.name)
+            data.key[0] = 0;
+        else
+            strncpy(data.key, entry->second.name, 32);
+        if (!entry->second.key)
+            data.name[0] = 0;
+        else
+            strncpy(data.name, entry->second.key, 32);
+        data.count = entry->second.unk64;
+        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+        {
+            UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
+            data.owner =
+                AchievementService::Owner(static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88());
+        }
+        if (&entry->second.date)
+            data.date = entry->second.date;
+        out.push_back(data);
+        ++entry;
+    }
 }
-__forceinline Interface *get(Interface *p, int slot)
-{
-    return ((Interface * (__thiscall *)(Interface *)) p->table[slot])(p);
-}
-__forceinline Fesl::AchievementService::Owner stamp(Interface *p)
-{
-    return Fesl::AchievementService::Owner(((__int64(__thiscall *)(Interface *))p->table[2])(p));
-}
-struct FeslU07State
-{
-    int pad[21];
-    List list;
-    int pad5c[33];
-    Group *first;
-    Group *last;
-};
+
 // Rebuilds the list from the entries in each group.
 // From src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp
 // FUNCTION: 0x0043B390
-void __fastcall FUN_0043B390(FeslU07State *self)
+void AchievementManagerImpl::FUN_0043B390()
 {
-    List *list = &self->list;
-    list->FUN_0043A8C0();
-    list->next = list;
-    list->prev = list;
-    for (Group *group = self->first; group != self->last; ++group)
+    granted.values.clear();
+    for (GroupMap::iterator group = groups.begin(); group != groups.end(); ++group)
     {
-        if (group->kind != 1)
-        {
-            for (FeslU07Entry *entry = group->first; entry != group->last;)
-            {
-                Fesl::FeslUnknown_00436F30 data;
-                if (!entry->name)
-                    data.key[0] = 0;
-                else
-                    strncpy(data.key, (char *)entry->name, 32);
-                if (!entry->name2)
-                    data.name[0] = 0;
-                else
-                    strncpy(data.name, (char *)entry->name2, 32);
-                data.count = entry->value;
-                if (FUN_0041E260() && (kind(FUN_0041E260()) == 5 || kind(FUN_0041E260()) == 4))
-                {
-                    Interface *p = get(get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 18), 10);
-                    data.owner = stamp(p);
-                }
-                if (&entry->date)
-                    data.date = entry->date;
-                List *node = (List *)(list + 1)->FUN_0041CE80(0x80, 0);
-                if (&node[1])
-                    new (&node[1]) Fesl::FeslUnknown_00436F30(data);
-                node->next = list;
-                node->prev = list->prev;
-                list->prev->next = node;
-                list->prev = node;
-                ++entry;
-            }
-        }
+        if (group->second.unk3C != 1)
+            AppendGroupEntries(group, &group->second.entries, granted.values);
     }
 }
+} // namespace Fesl

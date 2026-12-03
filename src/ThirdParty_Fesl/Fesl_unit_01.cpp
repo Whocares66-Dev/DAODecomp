@@ -1,6 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/FeslUnknown_00442250.h"
+#include "Fesl/FeslUnknown_004424B0.h"
+#include "Fesl/Transactor.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
-#include "DirtySDK/TelemApi.h"
+#include <new>
+#include <string.h>
+
 struct FeslU01Callback
 {
     virtual void f0();
@@ -25,9 +35,9 @@ typedef struct
     char pad[0xf0];
     Operation *operation;
     FeslU01Context *context;
-    int unkF8;
-    void *unkFC;
-    short unk100;
+    int pendingValue;
+    void *pendingArg;
+    short pendingCode;
     void FUN_0041E3B0(int, void *);
 } FeslObject;
 // Starts an operation or reports an error when its argument is null.
@@ -38,9 +48,9 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
     if (arg)
     {
         context->callback->f2(2, 0);
-        unk100 = value;
-        unkFC = arg;
-        operation->f4(&unkF8, 0);
+        pendingCode = value;
+        pendingArg = arg;
+        operation->f4(&pendingValue, 0);
     }
     else
     {
@@ -49,59 +59,23 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
     }
 }
 
-#include <string.h>
-#include "Fesl/FeslUnknown_0043C3A0.h"
-#include "Fesl/FeslUnknown_004424B0.h"
-#include "Fesl/TxnPacket.h"
-#include <new>
-struct TagFieldOwner
-{
-    char pad[0x20];
-    int unk20;
-};
-struct TelemApiRef;
-struct TelemApi;
-struct Interface
-{
-    virtual void vf0();
-    virtual void vf4(int, int, char *);
-    char pad4[8];
-    TelemApi *unkC;
-    int unk10, unk14, unk18;
-    void FUN_004236F0(TagFieldOwner *, int);
-};
-void __fastcall FUN_0041E6A0(Interface *);
-struct OwnerArg
-{
-    TagFieldOwner *owner;
-};
-void *__fastcall FUN_00421D40(char *, OwnerArg);
-struct Buffer256
-{
-    int v[64];
-};
-struct Buffer1024
-{
-    int v[256];
-};
-
-struct FeslU01Entry
+struct PendingSlot
 {
     char pad0[4];
-    int unk04;
+    int active;
     char pad08[0x48];
-    unsigned unk50;
+    unsigned deadline;
     char pad54[8];
 };
 class FeslContext
 {
   public:
     char pad0[0x1c];
-    unsigned unk1C;
+    unsigned nextDeadline;
     char pad20[0xc];
-    FeslU01Entry *unk2C;
-    FeslU01Entry *unk30;
-    void FUN_00429F00(FeslU01Entry *, int);
+    PendingSlot *slotsBegin;
+    PendingSlot *slotsEnd;
+    void FUN_00429F00(PendingSlot *, int);
     void FUN_0042A010(unsigned);
 };
 // Processes expired entries and records the earliest remaining deadline.
@@ -111,16 +85,15 @@ void FeslContext::FUN_0042A010(unsigned now)
 {
     bool clean = true;
     unsigned earliest = 0;
-    unsigned count = unk30 - unk2C;
+    unsigned count = slotsEnd - slotsBegin;
     if (count)
     {
         for (unsigned i = 0; i != count; ++i)
         {
-
-            FeslU01Entry *entry = (FeslU01Entry *)((char *)unk2C + i * sizeof(FeslU01Entry));
-            if (entry->unk04)
+            PendingSlot *entry = (PendingSlot *)((char *)slotsBegin + i * sizeof(PendingSlot));
+            if (entry->active)
             {
-                unsigned deadline = entry->unk50;
+                unsigned deadline = entry->deadline;
                 if (now >= deadline)
                 {
                     FUN_00429F00(entry, -102);
@@ -136,82 +109,8 @@ void FeslContext::FUN_0042A010(unsigned now)
         if (!clean)
             return;
     }
-    unk1C = earliest;
+    nextDeadline = earliest;
 }
-
-struct FeslU01State
-{
-    virtual void f0();
-    virtual void f1();
-    virtual int f2();
-};
-struct FeslU01Sink
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3(void *);
-};
-struct Service
-{
-    virtual FeslU01Sink *f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13(void *, int, int, int);
-};
-struct Manager
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual void f18();
-    virtual void f19();
-    virtual void f20();
-    virtual void f21();
-    virtual void f22();
-    virtual void f23();
-    virtual Service *f24();
-};
-FeslU01State *FUN_0041E260();
-// Sends a constructed request through the Fesl service when its state permits.
-// From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
-// FUNCTION: 0x004377D0
-void __stdcall FUN_004377D0(int a, int b, int c)
-{
-    if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
-    {
-        Fesl::TxnPacket packet;
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(&packet, a, b, c);
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(&packet);
-    }
-}
-
-#include <string.h>
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
@@ -245,106 +144,95 @@ __forceinline FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
 __forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
 {
 }
-} // namespace Fesl
 
-struct FeslU01Input
+// Sends a constructed request through the Fesl service when its state permits.
+// From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
+// FUNCTION: 0x004377D0
+void AchievementManagerImpl::PrimarySlot5C(int a, int b, int c)
 {
-    char name[32];
-    char text[32];
-    int value;
-};
-
-struct FeslU01Obj
-{
-    char pad0[0x38];
-    int unk38, unk3C;
-    unsigned positiveCount, totalCount;
-    int unk48, unk4C;
-
-    void FUN_00441330(const Fesl::FeslUnknown_0043C3A0 &) throw();
-    int FUN_00437650(int) throw();
-    int FUN_004419B0(const FeslU01Input *, unsigned);
-};
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+    {
+        TxnPacket packet;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->FUN_0042BF20(&packet, reinterpret_cast<const AchievementService::Owner *>(a),
+                           reinterpret_cast<const char **>(b), c);
+        reinterpret_cast<Transactor *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+            ->Send(&packet);
+    }
+}
 
 // Validates both strings in each record, counts positive values, and inserts
 // the records.
 // From src/ThirdParty_Fesl/0x004419B0_FUN_004419B0.cpp
 // FUNCTION: 0x004419B0
-int FeslU01Obj::FUN_004419B0(const FeslU01Input *input, unsigned count)
+int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *input, unsigned count)
 {
-    positiveCount = 0;
-    totalCount = count;
+    unk40 = 0;
+    unk44 = count;
     for (unsigned i = 0; i < count; ++i)
     {
-        Fesl::FeslUnknown_0043C3A0 record;
-        const char *name = input[i].name;
-        const char *text = input[i].text;
-        if (!input[i].name[0])
+        FeslUnknown_0043C3A0 record;
+        const char *name = input[i].id;
+        const char *text = input[i].group;
+        if (!input[i].id[0])
         {
-            unk38 = -720;
-            unk4C = -720;
-            unk48 = 5;
+            lastStatus = -720;
+            error = -720;
+            state = 5;
             return -720;
         }
         AssignText(record.key, name);
         record.unk74 = true;
-        if (!input[i].text[0])
+        if (!input[i].group[0])
         {
-            unk4C = FUN_00437650(-720);
-            unk48 = 5;
+            error = FUN_00437650(-720);
+            state = 5;
             return -720;
         }
         AssignText(record.name, text);
-        record.unk5C = input[i].value;
+        record.unk5C = input[i].xboxId;
         if (record.unk5C > 0)
-            ++positiveCount;
+            ++unk40;
         FUN_00441330(record);
     }
     return 0;
 }
+} // namespace Fesl
 
-void *__stdcall FUN_0041CE80(unsigned, int);
-// The shared allocator ignores ECX, but this call site supplies its context.
-typedef void *(__thiscall *AllocateCall)(void *, unsigned, int);
-struct FeslU01Node
+struct FeslTreeCopyHelper
 {
-    FeslU01Node *left, *right, *parent;
-    char color;
-    char pad[3];
-    Fesl::FeslUnknown_004424B0 payload;
+    Fesl::FeslUnknown_00442250::Node *FUN_00442E20(Fesl::FeslUnknown_00442250::Node *,
+                                                   Fesl::FeslUnknown_00442250::Node *);
 };
-struct FeslTree
-{
-    char pad[24];
-    FeslU01Node *FUN_00442E20(FeslU01Node *, FeslU01Node *);
-    FeslU01Node *FUN_00442EE0(FeslU01Node *, FeslU01Node *);
-};
+
 // Copies a tree branch and links its nodes to their new parents.
 // From src/ThirdParty_Fesl/0x00442EE0_FUN_00442EE0.cpp
 // FUNCTION: 0x00442EE0
-FeslU01Node *FeslTree::FUN_00442EE0(FeslU01Node *src, FeslU01Node *parent)
+FeslTreeNode *Fesl::FeslUnknown_00442250::FUN_00442EE0(FeslTreeNode *srcNode, FeslTreeNode *parentNode)
 {
-    FeslU01Node *root = FUN_00442E20(src, parent);
-    if (src->left)
-        root->left = FUN_00442EE0(src->left, root);
-    FeslU01Node *p = src->right;
-    FeslU01Node *prev = root;
+    Node *src = static_cast<Node *>(srcNode);
+    Node *parent = static_cast<Node *>(parentNode);
+    Node *root = reinterpret_cast<FeslTreeCopyHelper *>(this)->FUN_00442E20(src, parent);
+    if (src->mpNodeRight)
+        root->mpNodeRight = FUN_00442EE0(src->mpNodeRight, root);
+    Node *p = static_cast<Node *>(src->mpNodeLeft);
+    Node *prev = root;
     if (p)
     {
         do
         {
-            FeslU01Node *n = (FeslU01Node *)reinterpret_cast<AllocateCall>(FUN_0041CE80)((char *)this + 0x18, 0x28, 0);
-            Fesl::FeslUnknown_004424B0 *value = &n->payload;
+            Node *n = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
+            FeslUnknown_004424B0 *value = &n->value;
             if (value)
-                new (value) Fesl::FeslUnknown_004424B0(p->payload);
-            n->left = 0;
-            n->right = 0;
-            n->parent = prev;
-            n->color = p->color;
-            prev->right = n;
-            if (p->left)
-                n->left = FUN_00442EE0(p->left, n);
-            p = p->right;
+                new (value) FeslUnknown_004424B0(p->value);
+            n->mpNodeRight = 0;
+            n->mpNodeLeft = 0;
+            n->mpNodeParent = prev;
+            n->mColor = p->mColor;
+            prev->mpNodeLeft = n;
+            if (p->mpNodeRight)
+                n->mpNodeRight = FUN_00442EE0(p->mpNodeRight, n);
+            p = static_cast<Node *>(p->mpNodeLeft);
             prev = n;
         } while (p);
     }

@@ -18,10 +18,11 @@ typedef eastl::list<Fesl::FeslUnknown_00437A50>::iterator RecordIterator;
 typedef bool(__cdecl *RecordOrder)(Fesl::FeslUnknown_00437A50, Fesl::FeslUnknown_00437A50);
 template <> void eastl::insertion_sort(RecordIterator, RecordIterator, RecordOrder);
 
+int __cdecl FUN_00437500(void *a, void *b); // 0x00437500 (folded)
+
 namespace Fesl
 {
-bool __cdecl FUN_00437BD0(FeslUnknown_00437A50 a, FeslUnknown_00437A50 b);              // 0x00437BD0
-int __cdecl FUN_00437500(const FeslUnknown_00437A50 *a, const FeslUnknown_00437A50 *b); // 0x00437500 (folded)
+bool __cdecl FUN_00437BD0(FeslUnknown_00437A50 a, FeslUnknown_00437A50 b); // 0x00437BD0
 extern int(__cdecl *DAT_00BF1E10)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *);
 
 // Sorts the award history with the given comparator, which the by-value adaptor reads from a global.
@@ -31,7 +32,8 @@ void FeslUnknown_00439280::Sort(int(__cdecl *compare)(const FeslUnknown_00437A50
     if (compare)
         DAT_00BF1E10 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BD0);
-    DAT_00BF1E10 = FUN_00437500;
+    DAT_00BF1E10 =
+        reinterpret_cast<int(__cdecl *)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *)>(::FUN_00437500);
 }
 } // namespace Fesl
 

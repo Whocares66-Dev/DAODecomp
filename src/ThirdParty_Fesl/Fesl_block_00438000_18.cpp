@@ -1,16 +1,16 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/TreeNode.h"
 #include "ServiceHubImpl.h"
 
-struct FeslNode
+struct FeslNode : FeslTreeNode
 {
-    FeslNode *right;
-    FeslNode *left;
-    FeslNode *parent;
-    unsigned char color;
     unsigned key;
 };
-typedef FeslNode TreeNode;
-struct FeslResultRec
+struct FeslHashNode : FeslTreeNode
+{
+    unsigned value;
+};
+struct FeslInsertResult
 {
     FeslNode *node;
     bool inserted;
@@ -23,11 +23,10 @@ struct Tree
     FeslNode *root;
     int unk10;
     int count;
-    FeslResultRec FUN_00439F80(unsigned *, int);
+    FeslInsertResult FUN_00439F80(unsigned *, int);
     FeslNode **FUN_0043ABA0(FeslNode **, FeslNode *, unsigned *, int);
 };
-TreeNode *FUN_004210E0(TreeNode *);
-void __fastcall FUN_00439520(Tree *, void *, FeslNode **, FeslNode *, unsigned *, char);
+void __fastcall FUN_00439520(Tree *, void *, FeslHashNode **, FeslHashNode *, unsigned *, char);
 typedef void(__thiscall *InsertFn)(Tree *, FeslNode **, FeslNode *, unsigned *, char);
 
 // From src/ThirdParty_Fesl/0x0043ABA0_FUN_0043ABA0.cpp
@@ -53,11 +52,11 @@ FeslNode **Tree::FUN_0043ABA0(FeslNode **out, FeslNode *hint, unsigned *valueArg
     }
     else
     {
-        FeslNode *next = FUN_004210E0(hint);
+        FeslNode *next = static_cast<FeslNode *>(FUN_004210E0(hint));
         value = (unsigned *volatile &)valueArg;
         if (hint->key < *value && *value < next->key)
         {
-            if (hint->right)
+            if (hint->mpNodeRight)
             {
                 ((InsertFn)&FUN_00439520)(this, out, next, value, 1);
                 return out;

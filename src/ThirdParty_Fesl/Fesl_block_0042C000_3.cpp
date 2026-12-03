@@ -1,79 +1,44 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TelemApi.h"
-#include "Fesl/ConnectionManagerImpl.h"
-#include "ServiceHubImpl.h"
-#include "Fesl/SystemService.h"
-#include "Fesl/SessionSettings.h"
-#include "Fesl/TxnPacket.h"
-#include "TransactorImpl.h"
-#include <stdio.h>
-#include <string.h>
-#include <stddef.h>
-#include <intrin.h>
-#include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/SystemService.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include <intrin.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-struct FeslPair
+struct PendingEntry
 {
-    const char *key;
-    const char *value;
-};
-class FeslBuf
-{
-  public:
-    void Reset();
-    char pad[0x18];
-    unsigned type;
-};
-class FeslObject : public FeslBuf
-{
-  public:
-    void SetNumber(const char *, unsigned);
-    void SetString(const char *, const char *);
-    void FUN_0042C620(FeslObject *, const char *, struct LocalData *, unsigned *);
-    void FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, FeslPair *, unsigned);
-};
-struct LocalData
-{
-    __int64 user;
-    __int64 clan;
-    char host, invite, playNow, pad;
-    unsigned position, finish, start, score;
-    char team[64];
-    char outcome[32];
-};
-extern const char *DAT_00BF1958;
-extern const char *DAT_00BF12AC;
-void __stdcall FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, FeslPair *, unsigned);
-// Serializes match details and attributes into a Fesl object.
-
-// Sets a tag and two named values on an object (the LID and GID slots).
-
-struct Param
-{
-    int unk00;
+    int id;
     char pad04[0x58];
 };
 struct FeslOwner
 {
     char pad0[0x2c];
-    Param *first;
-    Param *last;
-    void FUN_00429F00(Param *, int);
+    PendingEntry *first;
+    PendingEntry *last;
+    void FUN_00429F00(PendingEntry *, int);
     void FUN_0042E340(int);
-    __forceinline Param *Find(int value)
+    __forceinline PendingEntry *Find(int value)
     {
         unsigned count = last - first;
         unsigned i = 0;
         if (count)
         {
-            Param *start = *(Param *volatile *)&first;
+            PendingEntry *start = *(PendingEntry *volatile *)&first;
 
             do
             {
-                Param *p = start + i;
-                if (p->unk00 == value)
+                PendingEntry *p = start + i;
+                if (p->id == value)
                     return p;
                 ++i;
             } while (i < count);
@@ -81,9 +46,6 @@ struct FeslOwner
         return 0;
     }
 };
-// Finds a request by its identifier and reports a timeout.
-
-// Inserts a node if its key is absent and returns the node and bucket.
 
 void *__stdcall FUN_00421550(size_t);
 void __fastcall FUN_004215A0(void *, void *, void *, int);
@@ -98,7 +60,6 @@ __forceinline char *copyRange(const char *first, const char *last, char *out)
     memmove(out, first, last - first);
     return out + (last - first);
 }
-// Appends a range of characters to the buffer.
 
 extern "C" int __cdecl printf(const char *, ...);
 struct Quad
@@ -117,161 +78,26 @@ struct FeslItem
     FeslBlock *block;
     int last;
 };
-// Clears a range of Fesl records and releases their allocated buffers.
 
-// Fesl: tags the transaction object a1 with 'tcca' at +0x18, sends it with the
-// "TXN" key (value from DAT_00BF15C8), then forwards all 13 stack arguments to
-// the wrapper's own method. Stand-in classes: the names of the classes are not
-// known from the exe.
+struct FeslObject;
+struct FeslHandler;
+void __cdecl FUN_00427480(void *value, Fesl::SystemService *context);
+void __cdecl FUN_00427490(void *value, FeslObject *object);
+void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
+void __cdecl FUN_0042C2C0(void *value, void *userData);
 
-extern const char *DAT_00bf15c8;
-
-struct FeslData
-{
-    int data[16];
-};
-void __fastcall FUN_0041F960(FeslData *);
-struct A;
-struct B;
-struct C;
-struct D;
-struct E;
-struct F;
-struct G;
-struct A
-{
-    virtual void *f0();
-    virtual void f1();
-    virtual void f2();
-    virtual B *f3();
-};
-struct B
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual void f18();
-    virtual void f19();
-    virtual void f20();
-    virtual void f21();
-    virtual C *f22();
-};
-struct C
-{
-    virtual D *f0();
-};
-struct D
-{
-    int x, y, type;
-};
-struct E
-{
-    virtual void f0();
-    virtual F *f1();
-    virtual void f2();
-    virtual G *f3();
-};
-struct F
-{
-    virtual void f0();
-    virtual int f1();
-    virtual void f2();
-    virtual int f3();
-};
-struct G
-{
-    virtual void f0();
-    virtual int f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual int f7();
-};
-struct J;
-struct I
-{
-    virtual J *f0();
-};
-struct J
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4(FeslData *, void (*)(), I *, int);
-};
-char *__fastcall FUN_00431850(void *);
-void FUN_0042C2B0();
-// Handles the connection state and submits a request.
-
-namespace registry_type
-{
-typedef struct
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void setup(void *, int);
-} Type;
-} // namespace registry_type
-namespace context_type
-{
-typedef struct
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void reg(void *, void (*)(), void *);
-    int pad[0x33bc / 4];
-    registry_type::Type *registry;
-} Type;
-} // namespace context_type
-typedef struct
-{
-    virtual context_type::Type *get();
-    int unk04, unk08, unk0c;
-} Object;
 namespace Fesl
 {
-struct LegacyCommand;
 extern LegacyCommand g_fsysCmdPing;
 extern LegacyCommand g_fsysCmdGoodbye;
 extern LegacyCommand g_fsysCmdMemCheck;
 } // namespace Fesl
-void FUN_00427480();
-void FUN_00427490();
-void FUN_0042c2c0();
-// Registers three callbacks with the context returned by the virtual accessor.
-
-// Stops telemetry and updates its state after notifying the service.
 
 struct Wrapper
 {
     void FUN_0042E6E0(const char *, const char *);
     void FUN_0042ECE0(const char *);
 };
-// Scans the string and forwards its bounds.
 
 struct FeslRecord
 {
@@ -288,7 +114,6 @@ struct FeslArray
     void FUN_0042ED70(unsigned);
 };
 FeslRecord **__cdecl FUN_00425BC0(FeslRecord **, FeslRecord *, FeslRecord *, FeslRecord *, unsigned);
-// Reserves space for a range of 92-byte records.
 
 // From src/ThirdParty_Fesl/0x0042E340_FUN_0042E340.cpp
 // FUNCTION: 0x0042E340
@@ -434,15 +259,21 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
     }
 }
 
+static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
+                                                void(__cdecl *cb)(void *, void *), void *ctx)
+{
+    p->FUN_00424F80(cmd, cb, ctx);
+}
+
 // From src/ThirdParty_Fesl/0x0042EB10_FUN_0042EB10.cpp
 // FUNCTION: 0x0042EB10
-void __fastcall FUN_0042EB10(Object *self)
+void Fesl::SystemService::FUN_0042EB10()
 {
-    context_type::Type *p = self->get();
-    p->registry->setup(&self->unk0c, 0);
-    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdPing), FUN_00427480, self);
-    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdGoodbye), FUN_00427490, self);
-    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdMemCheck), FUN_0042c2c0, self);
+    TransactorImpl *p = reinterpret_cast<TransactorImpl *>(vf00());
+    p->unk33C0->FUN_00423550(this, 0);
+    RegisterSystemCommand(p, &g_fsysCmdPing, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427480), this);
+    RegisterSystemCommand(p, &g_fsysCmdGoodbye, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427490), this);
+    RegisterSystemCommand(p, &g_fsysCmdMemCheck, FUN_0042C2C0, this);
 }
 
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp

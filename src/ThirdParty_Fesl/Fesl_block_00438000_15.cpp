@@ -1,60 +1,32 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_0043C3A0.h"
-struct FeslTreeNode
+#include "Fesl/TreeNode.h"
+#include "ServiceHubImpl.h"
+
+struct FeslHashNode : FeslTreeNode
 {
-    FeslTreeNode *right;
-    FeslTreeNode *left;
-    FeslTreeNode *parent;
-    unsigned char color;
     unsigned value;
 };
-typedef FeslTreeNode TreeNode;
 struct FeslInsertResult
 {
-    FeslTreeNode *node;
+    FeslHashNode *node;
     bool inserted;
-    FeslInsertResult(FeslTreeNode *n, bool b) : node(n), inserted(b)
+    FeslInsertResult(FeslHashNode *n, bool b) : node(n), inserted(b)
     {
     }
 };
-__declspec(noinline) TreeNode *FUN_00421120(TreeNode *node)
-{
-    TreeNode *parent = node->parent;
-    if (parent->parent == node && node->color == 0)
-        return node->right;
-
-    TreeNode *r = node->left;
-    if (r != 0)
-    {
-        while (r->right != 0)
-            r = r->right;
-        return r;
-    }
-    TreeNode *p;
-    p = node->parent;
-    if (node == p->left)
-    {
-        do
-        {
-            node = p;
-            p = p->parent;
-        } while (node == p->left);
-    }
-    return p;
-}
 
 struct Tree
 {
     int unk0;
-    FeslTreeNode *head;
-    FeslTreeNode *first;
-    FeslTreeNode *root;
+    FeslHashNode *head;
+    FeslHashNode *first;
+    FeslHashNode *root;
     FeslInsertResult FUN_00439F80(unsigned *, int);
 };
 
-void __fastcall FUN_00439520(Tree *, void *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
+void __fastcall FUN_00439520(Tree *, void *, FeslHashNode **, FeslHashNode *, unsigned *, char);
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
@@ -83,40 +55,41 @@ struct FeslRecord
 // FUNCTION: 0x00439F80
 FeslInsertResult Tree::FUN_00439F80(unsigned *value, int unused)
 {
-    FeslTreeNode *x = root;
-    FeslTreeNode *y = (FeslTreeNode *)&head;
+    unsigned *v = value;
+    FeslHashNode *x = root;
+    FeslHashNode *y = (FeslHashNode *)&head;
     bool less = true;
     while (x)
     {
         y = x;
-        less = *value < x->value;
+        less = *v < x->value;
         if (less)
-            x = x->left;
+            x = static_cast<FeslHashNode *>(x->mpNodeLeft);
         else
-            x = x->right;
+            x = static_cast<FeslHashNode *>(x->mpNodeRight);
     }
-    FeslTreeNode *parent = y;
+    FeslHashNode *parent = y;
     if (less)
     {
         if (y != first)
         {
-            y = FUN_00421120(y);
+            y = static_cast<FeslHashNode *>(FUN_00421120(y));
         }
         else
         {
             goto insertFirst;
         }
     }
-    if (y->value < *value)
+    if (y->value < *v)
         goto insertParent;
     return FeslInsertResult(y, false);
 insertFirst:
-    typedef void(__thiscall * InsertFn)(Tree *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
-    ((InsertFn)&FUN_00439520)(this, (FeslTreeNode **)&value, y, value, 0);
-    return FeslInsertResult((FeslTreeNode *)value, true);
+    typedef void(__thiscall * InsertFn)(Tree *, FeslHashNode **, FeslHashNode *, unsigned *, char);
+    ((InsertFn)&FUN_00439520)(this, (FeslHashNode **)&value, y, v, 0);
+    return FeslInsertResult((FeslHashNode *)value, true);
 insertParent:
-    ((InsertFn)&FUN_00439520)(this, (FeslTreeNode **)&value, parent, value, 0);
-    return FeslInsertResult((FeslTreeNode *)value, true);
+    ((InsertFn)&FUN_00439520)(this, (FeslHashNode **)&value, parent, v, 0);
+    return FeslInsertResult((FeslHashNode *)value, true);
 }
 
 // From src/ThirdParty_Fesl/0x0043A510_FUN_0043A510.cpp
