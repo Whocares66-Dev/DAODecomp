@@ -63,5 +63,5 @@ Checks: >
 #   performance-unnecessary-value-param          By-value vs const-ref changes ABI/mangling and call-site bytes.
 #   performance-unnecessary-copy-init            Copy elision differences alter VC8 codegen.
 
-HeaderFilterRegex: '^(include|src)[/\\]'
+HeaderFilterRegex: '(^|[/\\])(include|src)[/\\]'
 FormatStyle: file

@@ -30,7 +30,7 @@ class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, void *length);
     virtual void vf64();
-    void Register(int index, void *handler, int unused); // 0x0064DD40
-    void **commandTable;                                 // +0xC
+    void Register(int index, void *handler, const char *name); // 0x0064DD40
+    void **commandTable;                                       // +0xC
 };
 typedef char CVirtualMachineCommands_size[sizeof(CVirtualMachineCommands) == 0x10 ? 1 : -1];
