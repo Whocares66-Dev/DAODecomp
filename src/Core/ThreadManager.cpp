@@ -296,3 +296,13 @@ bool Multithreading::ThreadManager::StopWorkerThreads()
 // FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
 
 // FUNCTION: 0x004BE470 std::map<unsigned int,Multithreading::TaskDeque>::operator[]
+
+// FUNCTION: 0x004BDCF0
+Multithreading::TaskQueue::~TaskQueue()
+{
+}
+
+// FUNCTION: 0x004BDE40
+Multithreading::TaskQueue::TaskQueue() : mutex(true, 8), sem(0, 0x7fffffff)
+{
+}

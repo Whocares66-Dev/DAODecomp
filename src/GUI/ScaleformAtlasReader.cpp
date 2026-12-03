@@ -7,11 +7,21 @@
 #include "XMLParser2/XMLAttributes.h"
 
 #include "ECBase/ECString.h"
-#include <map>
+#include "ECBase/ECStringHashParams.h"
+#include <hash_map>
 
-// The atlas table is a std::map<ECString, Range5>; its insert is out of line
+template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+{
+    return ECBase::ECHashParams<ECBase::ECString>()(key);
+}
+
+// The atlas table is a stdext::hash_map<ECString, Range5>; its insert is out of line
 // (0x00526830).
-typedef std::map<ECBase::ECString, Range5> AtlasRecordMap;
+typedef stdext::hash_map<ECBase::ECString, Range5> AtlasRecordMap;
+
+// FUNCTION: 0x00526830 stdext::_Hash::insert
+template __declspec(noinline) std::pair<AtlasRecordMap::iterator, bool>
+    AtlasRecordMap::_Mybase::insert(const AtlasRecordMap::value_type &);
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0

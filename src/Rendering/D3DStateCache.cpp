@@ -512,6 +512,14 @@ void D3DDriver::D3DStateCache::Flush(int unused)
     }
 }
 
+// Unbinds all sixteen texture stages.
+// FUNCTION: 0x0086F420
+void D3DDriver::D3DStateCache::FUN_0086F420()
+{
+    for (unsigned int stage = 0; stage < 16; ++stage)
+        SetTexture(stage, 0, false);
+}
+
 // From src/Rendering/0x0086F440_D3DDriver_D3DStateCache_DrawPrimitive.cpp
 // FUNCTION: 0x0086F440
 void D3DDriver::D3DStateCache::DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount)

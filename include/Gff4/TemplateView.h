@@ -16,6 +16,9 @@ class TemplateView
     int unk4;
     TemplateRecord *record;
     void *fields;
+    // 0x004D5070: sets the four words; all four are cleared when the record or the fields lie outside the image
+    TemplateView *FUN_004D5070(unsigned int base, unsigned int size, unsigned int recordAddress,
+                               unsigned int fieldsAddress);
     int GetLabel();
     int GetFieldCount() const;
     int GetStructSize();

@@ -1202,3 +1202,70 @@ template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsi
     if (count > 0)
         resize(count, GraphicsStructures::ExportValue());
 }
+
+// The executable's folded Clear for 4-byte elements (one body shared by the
+// ECDynArray<int>, <unsigned int> and <void *> callers).
+template <> void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
+{
+    if (releaseMemory)
+    {
+        clear();
+        std::vector<void *>().swap(*this);
+    }
+    else if (!empty())
+    {
+        resize(0);
+    }
+}
+
+template <> void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
+{
+    if (releaseMemory)
+    {
+        clear();
+        std::vector<int>().swap(*this);
+    }
+    else if (!empty())
+    {
+        resize(0);
+    }
+}
+
+template <> void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemory)
+{
+    if (releaseMemory)
+    {
+        clear();
+        std::vector<unsigned int>().swap(*this);
+    }
+    else if (!empty())
+    {
+        resize(0);
+    }
+}
+// FUNCTION: 0x005198D0
+template <> void ECBase::ECDynArray<SoundEventInstance *>::FUN_005198D0(bool releaseMemory)
+{
+    if (releaseMemory)
+    {
+        clear();
+        std::vector<SoundEventInstance *>().swap(*this);
+    }
+    else if (!empty())
+    {
+        resize(0);
+    }
+}
+
+// FUNCTION: 0x0054B380
+template <> int ECBase::ECDynArray<ECString>::FindOrAppend(const ECString &value)
+{
+    int index = IndexOf(value);
+    if (index != -1)
+    {
+        return index;
+    }
+    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
+    this->push_back(value);
+    return result;
+}

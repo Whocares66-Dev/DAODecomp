@@ -332,3 +332,10 @@ done:
 // FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
 
 // FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort
+
+// ECList's constructor for the directory-entry list: the head node, the
+// fallback entry, the size
+// FUNCTION: 0x00408280
+template <> ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : unkC(fallback)
+{
+}

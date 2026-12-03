@@ -171,3 +171,9 @@ Math::Vector4f *ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index)
         return &s_default;
     return static_cast<Math::Vector4f *>(data) + index;
 }
+
+// NONMATCHING: 4 bytes differ; the copy of the fallback string pushes its source address before loading the destination into ecx (exe: lea ecx first)
+// FUNCTION: 0x00482350
+template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : unkC(fallback)
+{
+}

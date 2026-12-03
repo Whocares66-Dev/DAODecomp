@@ -5303,3 +5303,15 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
     }
     return result;
 }
+
+template <> std::pair<std::set<int>::iterator, bool> std::set<int>::insert(const int &);
+template <> std::set<int>::size_type std::set<int>::erase(const int &);
+
+// FUNCTION: 0x00681750
+void CCArea::SetEventEnabled(int event, int enable)
+{
+    if (!enable)
+        disabledEvents.insert(event);
+    else
+        disabledEvents.erase(event);
+}

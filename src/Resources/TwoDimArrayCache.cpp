@@ -15,6 +15,10 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 } // namespace std
 namespace stdext
 {
+// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,unsigned int>::insert
+template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value);
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,unsigned int>::erase
+template __declspec(noinline) EntryHash::size_type EntryHash::erase(const unsigned int &key);
 } // namespace stdext
 
 void TwoDimArrayCache::Entry::Reset()

@@ -244,3 +244,10 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
             PlaceType = Place_Add;
     }
 }
+
+// FUNCTION: 0x009536C0
+void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
+{
+    TagType = GFxTag_PlaceObject;
+    Pos = posInfo;
+}

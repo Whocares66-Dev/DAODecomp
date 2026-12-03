@@ -29,6 +29,25 @@ template <class K> class ECHashParams
     }
 };
 
+// An unsigned key hashes to itself and orders as the signed value.
+template <> class ECHashParams<unsigned int>
+{
+  public:
+    enum
+    {
+        bucket_size = 4,
+        min_buckets = 8
+    };
+    size_t operator()(const unsigned int &key) const
+    {
+        return key;
+    }
+    bool operator()(const unsigned int &left, const unsigned int &right) const
+    {
+        return (int)left < (int)right;
+    }
+};
+
 template <> class ECHashParams<const wchar_t *>
 {
   public:

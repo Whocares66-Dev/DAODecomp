@@ -158,3 +158,16 @@ Gff4::RootedFile::~RootedFile()
 {
     Reset();
 }
+
+// FUNCTION: 0x004DBF40
+bool RootedFile::FUN_004DBF40(ECBase::ECDynArray<unsigned char> &output)
+{
+    unsigned int headerSize = ComputeHeaderSize();
+    unsigned int start;
+    unsigned int end = 0;
+    AssignBlockOffsets(rootBlock, &start, &end);
+    output.resize(end + headerSize, 0xff);
+    WriteHeader(output.Begin());
+    WriteBlock(rootBlock, 0, output.Begin() + headerSize, end);
+    return true;
+}
