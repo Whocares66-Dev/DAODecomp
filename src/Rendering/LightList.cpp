@@ -6,21 +6,9 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
-
-namespace Renderer
-{
-template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
-{
-    if (index < v.size())
-    {
-        return v[index];
-    }
-    return VectorAtOrEmpty<T>::s_default;
-}
-} // namespace Renderer
 
 namespace Renderer
 {
@@ -33,10 +21,10 @@ inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) 
 }
 } // namespace Renderer
 
-static inline bool ContainsLightId(const ECBase::ECStaticArray<int> &subset, int id)
+static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
 {
     unsigned total = subset.count;
-    const int *ids = subset.data;
+    const int *ids = subset.Data();
     for (unsigned i = 0; i < total; ++i)
     {
         int candidate = ids[i];
@@ -98,7 +86,7 @@ void Renderer::LightList::RefreshBrightness()
     {
         do
         {
-            LightPointer &entry = AtOrEmpty(references, i);
+            LightPointer &entry = references[i];
             if (entry.Get()->unk18)
                 reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(entry.Get()->unk18)->RefreshBrightness();
             ++i;
@@ -121,7 +109,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
 
     LightRef *lights = references.Begin();
 
-    const ECBase::ECStaticArray<int> *subset = static_cast<const ECBase::ECStaticArray<int> *>(subsetStorage);
+    const FixedArray<int> *subset = static_cast<const FixedArray<int> *>(subsetStorage);
     for (unsigned n = 0; n < count; ++n)
     {
         GraphicsStructures::ObjectNodeLight *light =
@@ -314,7 +302,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
     {
         if (found)
             break;
-        if (AtOrEmpty(references, i).Get()->unk18 == reinterpret_cast<int>(light))
+        if (references[i].Get()->unk18 == reinterpret_cast<int>(light))
             found = true;
     }
     if (!found)
@@ -331,9 +319,9 @@ void Renderer::LightList::Erase(int id)
     unsigned count = references.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        if (AtOrEmpty(references, i).Get()->unk18 == id)
+        if (references[i].Get()->unk18 == id)
         {
-            AtOrEmpty(references, i) = 0;
+            references[i] = 0;
             references.RemoveAtSwap(i);
             return;
         }

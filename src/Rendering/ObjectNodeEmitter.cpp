@@ -338,13 +338,9 @@ static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-// From src/Core/0x0053DD30_Math_Vector4f_UnitZW.cpp
-// FUNCTION: 0x0053DD30
-const Math::Vector4f *__cdecl Math::Vector4f::UnitZW()
-{
-    static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
-    return &s_vector;
-}
+// The header's inline UnitZW, emitted here out of line.
+// FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
+extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitZW)() = &Math::Vector4f::UnitZW;
 
 // From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
 // FUNCTION: 0x0053DD70

@@ -103,7 +103,6 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual unsigned char IsActive(int index); // slot 30, 0x008139B0
     virtual void DumpDebug(void *outLines);    // slot 31, 0x00814710
 
-    int FindEntryIndex(const void *nameKey);                        // 0x00812320
     void ResizeEntries(unsigned int count);                         // 0x008134B0
     void EntryRange(void **begin, void **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0

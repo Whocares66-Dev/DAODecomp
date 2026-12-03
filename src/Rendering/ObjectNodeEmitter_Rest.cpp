@@ -346,7 +346,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
-        Vector3 *axis = Vector3::UnitX();
+        Vector3 *axis = ((Vector3 *)&Vector3f::UnitX());
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
@@ -424,7 +424,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     }
     else
     {
-        inheritPosition.v = *reinterpret_cast<const __m128 *>(&Vector3::Zero());
+        inheritPosition.v = *reinterpret_cast<const __m128 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
         const Math::VectorUA4f &u = *Math::VectorUA4f::UnitW();
         inheritRotation.x = u.x;
         inheritRotation.y = u.y;
@@ -844,7 +844,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
             ++i;
         } while (i < count);
     }
-    inheritPosition.v = *reinterpret_cast<const __m128 *>(&Vector3::Zero());
+    inheritPosition.v = *reinterpret_cast<const __m128 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
     const float *u = &Math::VectorUA4f::UnitW()->x;
     ((float *)&this->inheritRotation)[0] = u[0];
     ((float *)&this->inheritRotation)[1] = u[1];

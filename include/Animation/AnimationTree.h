@@ -74,8 +74,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     unsigned char GetNodesWithClips(ECBase::ECDynArray<unsigned int> &out); // 0x00812880
     bool GetNodeNames(ECBase::ECDynArray<void *> *out);                     // 0x008128E0
     void Load(void *gff);                                                   // 0x00813140
-    // The node's index, or -1 when no node has this name (the address library
-    // files it under ModelAnimationTree; its callers pass the tree definition).
+    // The node's index, or -1 when no node has this name.
     int FindEntryIndex(const wchar_t *name); // 0x00812320
 
     Resources source;                                        // +0x08

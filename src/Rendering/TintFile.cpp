@@ -7,15 +7,11 @@
 #include "Gff4/StructReader.h"
 #include "Math/Float4.h"
 #include "Math/Vector4f.h"
+#include "GraphicsStructures/ZeroVector4.h"
 
 inline Resources::~Resources()
 {
     Release();
-}
-
-namespace GraphicsStructures
-{
-void *__cdecl GetZeroVector4();
 }
 
 extern CRules *g_rules;
@@ -58,9 +54,9 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
                 view.GetRootStructReader(&locals.reader);
 
                 block->Colour(0).Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)locals.reader.ReadFloatVector4ById(
-                    &locals.one, 0x36b8, GraphicsStructures::GetZeroVector4()));
+                    &locals.one, 0x36b8, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
                 block->Colour(1).Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)locals.reader.ReadFloatVector4ById(
-                    &locals.one, 0x36b9, GraphicsStructures::GetZeroVector4()));
+                    &locals.one, 0x36b9, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
 
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(3).Math::VectorUA4f::VectorUA4f(

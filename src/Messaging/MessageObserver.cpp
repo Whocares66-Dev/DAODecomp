@@ -1,8 +1,7 @@
 #include "Messages/MessageObserver.h"
+#include "SmartData/SmartObject.h"
 
 Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
-
-unsigned int DAT_00C1D1B4;
 
 namespace Messages
 {
@@ -13,12 +12,7 @@ void Send(void *a, void *b);
 // FUNCTION: 0x00402A90
 int Messages::MessageObserver::RegisterClass()
 {
-    unsigned int flag = 1;
-    if ((DAT_00C1D1B4 & flag) == 0)
-    {
-        DAT_00C1D1B4 = DAT_00C1D1B4 | flag;
-        s_classInfo.parent = &MessageReceiver::s_classInfo;
-    }
+    SmartData::MessageObserverClassInfo();
     return 1;
 }
 
@@ -45,13 +39,7 @@ void Messages::MessageObserver::OnNotify(void *message)
 // FUNCTION: 0x004C5170
 Messages::ClassInfo *Messages::MessageObserver::GetClassInfo()
 {
-    unsigned int flag = 1;
-    if ((DAT_00C1D1B4 & flag) == 0)
-    {
-        DAT_00C1D1B4 = DAT_00C1D1B4 | flag;
-        s_classInfo.parent = &MessageReceiver::s_classInfo;
-    }
-    return &s_classInfo;
+    return SmartData::MessageObserverClassInfo();
 }
 
 // From

@@ -2,6 +2,7 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
 #include "Graphics/MaterialState.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
 #include "Multithreading/SynchSafePointer.h"
 
 // SynchSafePointer<T>::operator=: one body for every T whose virtual
@@ -32,3 +33,6 @@ template Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithrea
     GraphicsStructures::Morph>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
 template Multithreading::SynchSafePointer<Graphics::MaterialState> &Multithreading::SynchSafePointer<
     Graphics::MaterialState>::operator=(const Multithreading::SynchSafePointer<Graphics::MaterialState> &);
+// Object.cpp fills a vector of blueprint pointers (std::_Fill) with it.
+template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &Multithreading::SynchSafePointer<
+    GraphicsStructures::ObjectBlueprint>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);

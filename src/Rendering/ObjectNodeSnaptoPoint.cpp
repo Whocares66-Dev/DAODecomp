@@ -70,3 +70,21 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBluepri
     }
     return node;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+void GraphicsStructures::ObjectNodeSnaptoPoint::GetMemoryFootprint(int *size, int *shared)
+{
+    int *puVar1 = size;
+    int *puVar2 = shared;
+    *puVar1 = 0;
+    *puVar2 = 0;
+    *puVar1 += 0x180;
+    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
+    *puVar1 += *(int *)&size;
+    *puVar2 += *(int *)&shared;
+}
+
+} // namespace GraphicsStructures

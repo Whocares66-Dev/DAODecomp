@@ -63,7 +63,6 @@
 #include "Renderer/FrameBufferFilter.h"
 #include <utility>
 
-class AchievementRecord;
 class AbilityInstance;
 class Alert;
 class ArmyInfo;
@@ -140,8 +139,6 @@ std::vector<Attribute<TlkString> > &std::vector<Attribute<TlkString> >::operator
 template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const std::vector<PrereqItem> &other);
 template <> std::pair<unsigned int, float>::pair();
 template <> void std::vector<Resources>::resize(size_type, Resources);
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
-unsigned int DAT_00c33ae4;
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
@@ -369,8 +366,8 @@ template <> ECDynArray<AttachmentShape>::ECDynArray(unsigned int count)
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled
 template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled(unsigned int);
 
-// FUNCTION: 0x00544C60 ECBase::ECDynArray<ExportValue>::At
-template void *ECDynArray<ExportValue>::At(unsigned int);
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At
+template void *ECDynArray<Animation::BlendNode>::At(unsigned int);
 
 // FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 template void *ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust *>::At(unsigned int);
@@ -392,8 +389,8 @@ template GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
 // FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
 template void ECBase::ECDynArray<VisualEffectEntry>::GetRange(VisualEffectEntry **, VisualEffectEntry **);
 
-// FUNCTION: 0x00549A00 ECBase::ECDynArray<ExportValue>::Back
-template ExportValue &ECDynArray<ExportValue>::Back();
+// FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
+template Animation::BlendNode &ECDynArray<Animation::BlendNode>::Back();
 
 // FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int);
@@ -573,15 +570,6 @@ template void ECBase::ECDynArray<TagIndexEntry>::InsertAt(TagIndexEntry const &,
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 template int &ECBase::ECDynArray<int>::Back();
 
-// The out-of-line accessor used by ChunkPool<160> has its own default record.
-// FUNCTION: 0x00616C40 ECBase::ECDynArray<unsigned int>::operator[]
-template <> __declspec(noinline) unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int index)
-{
-    if (index < InlineSize())
-        return CheckedAt(index);
-    return DAT_00c33ae4;
-}
-
 extern __declspec(selectany) unsigned int &(ECDynArray<unsigned int>::*const g_chunkRecordAccessor)(unsigned int) =
     &ECDynArray<unsigned int>::operator[];
 
@@ -590,9 +578,6 @@ template void ECBase::ECDynArray<ECString>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x00618800 ECBase::ECDynArray<std::pair<unsigned int,float> >::Clear
 template void ECBase::ECDynArray<LodBand>::Clear(bool);
-
-// FUNCTION: 0x00621EF0 ECBase::ECDynArray<AchievementRecord* >::At
-template void *ECBase::ECDynArray<AchievementRecord *>::At(unsigned int);
 
 // FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo* >::At
 template void *ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At(unsigned int);
@@ -1127,8 +1112,9 @@ template void ECBase::ECDynArray<int>::Clear(bool);
 // FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char >::At
 template void *ECBase::ECDynArray<char>::At(unsigned int);
 
-// FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<ECString* >::At
-template void *ECBase::ECDynArray<ECString *>::At(unsigned int);
+// the script string array's (ScriptArray::StringArray; ReadArrayElement's string case calls it)
+// FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<std::basic_string<wchar_t>*>::At
+template void *ECBase::ECDynArray<ECBase::PoolString *>::At(unsigned int);
 
 // FUNCTION: 0x00A2E710
 template <> void ECBase::ECDynArray<ECString *>::DeleteAll(bool release)

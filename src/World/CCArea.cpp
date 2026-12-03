@@ -256,10 +256,6 @@ template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray(
 {
 }
 template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<KDCreatureNode *>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
 {
 }
@@ -634,43 +630,43 @@ void *__cdecl MakeWPT1Template(void *a);
 unsigned int __cdecl MakeSTO1Template(void *a);
 } // namespace SaveSchema
 
-static __forceinline const Math::Vector4f &CreatureNodePosition(const KDCreatureNode *node)
+static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
-    return static_cast<const CCCreature *>(node->creature)->position;
+    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
 }
 struct CompareByX
 {
-    bool operator()(const KDCreatureNode *a, const KDCreatureNode *b) const
+    bool operator()(const IKDNode *a, const IKDNode *b) const
     {
         return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
     }
 };
 struct CompareByY
 {
-    bool operator()(const KDCreatureNode *a, const KDCreatureNode *b) const
+    bool operator()(const IKDNode *a, const IKDNode *b) const
     {
         return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
     }
 };
-template <class P> static __forceinline void SortRange(KDCreatureNode **first, KDCreatureNode **last, P pred)
+template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
 {
     std::_Sort(first, last, last - first, pred);
 }
-static __forceinline KDCreatureNode **InlineCheckedBegin(ECBase::ECDynArray<KDCreatureNode *> &v)
+static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
 {
-    KDCreatureNode **p = v.RawFirst();
+    IKDNode **p = v.RawFirst();
     if (p > v.RawLast())
         _invalid_parameter_noinfo();
     return p;
 }
-static __forceinline KDCreatureNode **InlineCheckedEnd(ECBase::ECDynArray<KDCreatureNode *> &v)
+static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
 {
-    KDCreatureNode **p = v.RawLast();
+    IKDNode **p = v.RawLast();
     if (v.RawFirst() > p)
         _invalid_parameter_noinfo();
     return p;
 }
-template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<KDCreatureNode *> &v, P pred)
+template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
 {
     SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
 }
@@ -3352,18 +3348,18 @@ void CCArea::RebuildCreatureTree()
     SortCreatureNodes(treeLeavesByY, CompareByY());
     if (treeLeavesByY.InlineSize())
     {
-        KDCreatureNode **px = InlineData(treeLeavesByX);
+        IKDNode **px = InlineData(treeLeavesByX);
         KDCreatureNode::LinkSorted(px, treeLeavesByX.InlineSize(), 1);
-        KDCreatureNode **py = InlineData(treeLeavesByY);
+        IKDNode **py = InlineData(treeLeavesByY);
         KDCreatureNode::LinkSorted(py, treeLeavesByY.InlineSize(), 0);
         KDCreatureList y;
-        y.head = *InlineGetOrDefault(treeLeavesByY, 0);
-        y.node = *InlineGetOrDefault(treeLeavesByY, treeLeavesByY.InlineSize() - 1);
+        y.head = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByY, 0));
+        y.node = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByY, treeLeavesByY.InlineSize() - 1));
         unsigned ny = treeLeavesByY.InlineSize();
         y.count = ny;
         KDCreatureList x;
-        x.head = *InlineGetOrDefault(treeLeavesByX, 0);
-        x.node = *InlineGetOrDefault(treeLeavesByX, treeLeavesByX.InlineSize() - 1);
+        x.head = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByX, 0));
+        x.node = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByX, treeLeavesByX.InlineSize() - 1));
         unsigned nx = treeLeavesByX.InlineSize();
         x.count = nx;
         creatureTree = BuildCreatureTreeNode(this, &y, &x, 0);
@@ -4735,13 +4731,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     return result;
 }
 
-template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-        return -1;
-    return it - this->begin();
-}
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x0067F660
 int CCArea::ResortObjectByX(CGameObject *object)

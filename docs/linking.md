@@ -17,6 +17,10 @@ program.
    for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
    measurement, not a program.
 
+Before linking, `measure_link.py` checks every object against its unit's content hash (`build_objs.plan`: flags,
+source, project headers, checker) and rebuilds the stale ones; a unit that stays stale (a failed compile) stops the
+link. `--allow-stale` measures the objects as they are and says so in the summary line and `summary.json`.
+
 Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
 splits, unproven references, type mismatches.
 
@@ -54,6 +58,11 @@ The same tool checks the bindings themselves (one wrong address needs no split):
 - **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
   declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
   `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
+
+Rows whose cause cannot be fixed in our source (a vendor SDK header revision that differs from the exe's, documented
+in `BUILD.md`) are listed in `dev/name-splits-exceptions.tsv` (address, decorated name, kind, reason, evidence): they
+are left out of the gated counts and printed separately on every run; the list may only shrink (its length is part
+of the baseline).
 
 `lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
 tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher

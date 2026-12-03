@@ -56,6 +56,7 @@ import daodb  # noqa: E402
 
 BASELINE = ROOT / 'dev' / 'name-splits-baseline.json'
 OUTPUT = ROOT / 'build' / 'link' / 'plain' / 'name_splits.json'
+EXCEPTIONS = ROOT / 'dev' / 'name-splits-exceptions.tsv'
 POOLED = re.compile(r'\?\?_C@|\?\?_8|__real@|__xmm@|\$SG')
 EH = re.compile(r'_{0,2}(?:ehfuncinfo|unwindtable|tryblocktable|catchsym|ehhandler|unwindfunclet|catch)\$')
 WRITABLE = ('.data', '.tls', '.bss')
@@ -442,9 +443,12 @@ CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
 
 def decoration(sym):
     """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
-    for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
+    for what is not read here (a function template ??$, a member of a function-local class, a thunk with an
+    adjustor, data)."""
     if not sym.startswith('?') or sym.startswith('??$'):
         return None
+    if re.search(r'@\?[0-9A-P]+\?\?', sym):
+        return None  # a member of a function-local class (?1??Function...): its scope is not read here
     i = 1
     if sym.startswith('??'):
         i = 4 if sym[2] == '_' else 3
@@ -577,6 +581,45 @@ def type_mismatches(uses, section_of):
     return dict(count=len(rows), by_kind=dict(sorted(counts.items())), rows=rows)
 
 
+def exceptions():
+    """The reviewed exceptions (dev/name-splits-exceptions.tsv: address, name, kind, reason, evidence): rows whose cause
+    cannot be fixed in our source (e.g. a vendor SDK header revision that differs from the exe's). They are left out of
+    the gated counts and listed separately; the list itself may only shrink (gate())."""
+    if not EXCEPTIONS.exists():
+        return []
+    import csv
+    with open(EXCEPTIONS, encoding='utf-8', newline='') as f:
+        return [r for r in csv.DictReader(f, delimiter='	') if (r.get('address') or '').strip()]
+
+
+def apply_exceptions(cur):
+    """Moves the rows the exception list names (address and decorated name) out of cur's counted rows into
+    cur['excepted']; idempotent."""
+    if 'excepted' in cur:
+        return cur
+    listed = exceptions()
+    keys = {(int(r['address'], 16), r['name'].strip()) for r in listed}
+    hit = lambda addrs, names: any((int(a, 16), n) in keys for a in addrs for n in names)  # noqa: E731
+    excepted = []
+    keep = []
+    for r in cur['rows']:
+        (excepted.append(dict(kind='name split', address=r['address'], names=sorted(r['names']))) if
+         hit(r['address'].split(), r['names']) else keep.append(r))
+    if len(keep) != len(cur['rows']):
+        cur.update(summarize(keep))
+        cur['rows'] = keep
+    for key, label in (('unproven_refs', 'unproven ref'), ('type_mismatches', 'type mismatch')):
+        block, keep = cur[key], []
+        for r in block['rows']:
+            (excepted.append(dict(kind=label, address=r['address'], names=[r['name']])) if
+             hit(r['address'].split(), [r['name']]) else keep.append(r))
+        block['count'] -= len(block['rows']) - len(keep)
+        block['rows'] = keep
+    cur['excepted'] = excepted
+    cur['exceptions_listed'] = len(listed)
+    return cur
+
+
 def run(ctx, section_of, outdir, partial=False):
     """The measuring link's checks (tools/link/measure_link.py prepare's ctx). Writes outdir/name_splits.json; returns
     it."""
@@ -590,14 +633,16 @@ def run(ctx, section_of, outdir, partial=False):
     out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined, ctx['learned'],
                                     ctx['objdir'])
     out['type_mismatches'] = type_mismatches(uses, section_of)
+    apply_exceptions(out)
     (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out
 
 
 def line(cur):
     """The summary line's counts."""
-    return 'name_splits %d, unproven_refs %d, type_mismatches %d' % (
-        cur['count'], cur['unproven_refs']['count'], cur['type_mismatches']['count'])
+    return 'name_splits %d, unproven_refs %d, type_mismatches %d%s' % (
+        cur['count'], cur['unproven_refs']['count'], cur['type_mismatches']['count'],
+        ' (excepted by dev/name-splits-exceptions.tsv: %d)' % len(cur['excepted']) if cur.get('excepted') else '')
 
 
 def write_tsv(cur, path):
@@ -634,6 +679,8 @@ def gate(path=OUTPUT):
     cur = json.loads(path.read_text(encoding='utf-8'))
     if cur.get('partial'):
         return None, 'name_splits.json is from a partial link (--only)'
+    if 'unproven_refs' in cur:
+        apply_exceptions(cur)
     if 'unproven_refs' not in cur:
         return None, 'name_splits.json predates the binding checks: run tools/link/measure_link.py plain'
     if not BASELINE.exists():
@@ -645,6 +692,10 @@ def gate(path=OUTPUT):
         parts.append('%s %d (baseline %s)' % (label, get(cur), b))
         if b is None or get(cur) > b:
             worse.append(label)
+    listed, allowed = len(exceptions()), base.get('exceptions', 0)
+    parts.append('exceptions listed %d (baseline %d)' % (listed, allowed))
+    if listed > allowed:
+        worse.append('the exception list (it may only shrink)')
     msg = ', '.join(parts)
     if worse:
         return False, msg + ': grew: %s (build/link/plain/name_splits.json lists them)' % ', '.join(worse)
@@ -660,8 +711,10 @@ def main():
     a = ap.parse_args()
     if not OUTPUT.exists():
         raise SystemExit('no %s: run tools/link/measure_link.py plain' % OUTPUT)
-    cur = json.loads(OUTPUT.read_text(encoding='utf-8'))
+    cur = apply_exceptions(json.loads(OUTPUT.read_text(encoding='utf-8')))
     print(line(cur))
+    for r in cur['excepted']:
+        print('  excepted %s %s %s' % (r['kind'], r['address'], ' '.join(r['names'])))
     print('  splits %s' % json.dumps(cur['by_kind']))
     print('  unproven %s' % json.dumps(cur['unproven_refs']['by_how']))
     print('  types %s' % json.dumps(cur['type_mismatches']['by_kind']))
@@ -676,7 +729,7 @@ def main():
         BASELINE.write_text(json.dumps(dict(
             count=cur['count'], by_kind=cur['by_kind'], unproven_refs=cur['unproven_refs']['count'],
             unproven_by_how=cur['unproven_refs']['by_how'], type_mismatches=cur['type_mismatches']['count'],
-            type_mismatches_by_kind=cur['type_mismatches']['by_kind']), indent=1) + '\n', encoding='utf-8')
+            type_mismatches_by_kind=cur['type_mismatches']['by_kind'], exceptions=len(exceptions())), indent=1) + '\n', encoding='utf-8')
         print('baseline written: %s' % line(cur))
         return
     if a.check:

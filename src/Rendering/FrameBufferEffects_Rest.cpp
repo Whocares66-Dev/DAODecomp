@@ -8,6 +8,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "TexManager/TextureManager.h"
 #include "SmartData/TokenManager.h"
+#include "SmartData/SmartObject.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
 
@@ -649,10 +650,15 @@ static __forceinline void RegisterTokenObject(const ECBase::ECString &name, void
     tm->RegisterToken(name, static_cast<SmartData::SmartObject *>(object));
 }
 
+namespace Renderer
+{
+// 0x00C1E8D8: built before main (dynamic initializer 0x00ACE550); Startup registers it as the "FrameBuffer" token.
+SmartData::SmartObject s_smartObject;
+} // namespace Renderer
+
 // FUNCTION: 0x00458B10
 void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
 {
-    static int s_smartObject;
     if (s_started == 0)
     {
         s_driver = (Graphics::GraphicsDriver *)device;
@@ -684,7 +690,7 @@ void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
 
         CreateFullScreenQuad();
 
-        RegisterTokenObject(L"FrameBuffer", &s_smartObject);
+        RegisterTokenObject(L"FrameBuffer", &::Renderer::s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
         g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(

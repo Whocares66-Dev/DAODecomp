@@ -18,7 +18,7 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 }
 
 // The inline accessor's COMDAT is emitted by NormalizedOrXAxis.
-// FUNCTION: 0x00451960 Vector3::UnitX
+// FUNCTION: 0x00451960 Vector3f::UnitX
 
 // From src/Core/0x00451990_Vector3_Magnitude.cpp
 // FUNCTION: 0x00451990
@@ -34,7 +34,7 @@ Vector3 Vector3::Normalized(const Vector3 &v)
     float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (lenSq <= 0.000001f)
     {
-        const Vector3 *u = UnitX();
+        const Vector3f *u = &Vector3f::UnitX();
         out.x = u->x;
         out.y = u->y;
         out.z = u->z;
@@ -87,8 +87,8 @@ Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
 }
 
 // Take the address of the inline accessor to emit its COMDAT.
-// FUNCTION: 0x00465770 Vector3::Zero
-extern __declspec(selectany) const Vector3 &(*const g_vector3ZeroEntry)() = &Vector3::Zero;
+// FUNCTION: 0x00465770 Vector3f::Zero
+extern __declspec(selectany) const Vector3f &(*const g_vector3fZeroEntry)() = &Vector3f::Zero;
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580

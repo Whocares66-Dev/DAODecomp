@@ -39,7 +39,7 @@ template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
-        Elem8 value = {0, 0xffffffff};
+        Elem8 value(0, 0xffffffff);
         resize(count, value);
     }
 }

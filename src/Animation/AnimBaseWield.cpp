@@ -30,21 +30,20 @@ namespace Math
 bool IsWithinTolerance(float a, float b, float tolerance);
 }
 
-namespace PtrVector_AtOrDefault
-{
-Graphics::IRenderableNode *s_default;
-}
+// the node lists' resize(n) is out of line
+template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 
 // The parameter name is the caller's temporary, built before the material is
 // reached (no /GS buffer cookie).
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<unsigned int> &list,
-                                             unsigned int i, const ECBase::ECString &heraldryMap)
+static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
+                                             ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int i,
+                                             const ECBase::ECString &heraldryMap)
 {
     Graphics::IRenderableNode **pp;
     if (!list.RawFirst() || i >= list.InlineSize())
         pp = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
     else
-        pp = (Graphics::IRenderableNode **)list.RawFirst() + i;
+        pp = list.RawFirst() + i;
     Graphics::IRenderableNode *obj = *pp;
     static_cast<Graphics::MaterialObjectInstance *>(obj->GetMaterialInstance())->SetTextureParameter(name, heraldryMap);
 }
@@ -569,7 +568,7 @@ bool AnimBaseWield::LoadWeapon(void *name, int slot, void *a, void *b, void *c)
         if (loaded)
         {
             AddModelToScene(weaponLods[idx]->currentModel);
-            static ECBase::ECDynArray<unsigned int> s_meshList(0);
+            static ECBase::ECDynArray<Graphics::IRenderableNode *> s_meshList(0);
             s_meshList.resize(0);
             AnimModelLods *lod = weaponLods[idx];
             Graphics::IBaseObject *weapon = lod->currentModel;
@@ -582,7 +581,7 @@ bool AnimBaseWield::LoadWeapon(void *name, int slot, void *a, void *b, void *c)
                 if (s_meshList.RawFirst() != 0)
                 {
                     if (i < s_meshList.InlineSize())
-                        p = (Graphics::IRenderableNode **)s_meshList.RawFirst() + i;
+                        p = s_meshList.RawFirst() + i;
                     else
                         p = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
                 }
@@ -614,12 +613,13 @@ bool AnimBaseWield::ApplyWeaponTint(void *tint, unsigned char slot)
         Graphics::IBaseObject *weapon = GetWeapon((int)slot);
         if (weapon != 0)
         {
-            ECBase::ECDynArray<unsigned int> list(0);
+            ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
             weapon->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); ++i)
             {
-                Graphics::IRenderableNode **p = i < list.InlineSize() ? (Graphics::IRenderableNode **)&list.CheckedAt(i)
-                                                                      : &PtrVector_AtOrDefault::s_default;
+                Graphics::IRenderableNode **p = i < list.InlineSize()
+                                                    ? &list.CheckedAt(i)
+                                                    : &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
                 SetTintMaskColors(*p, tint);
             }
         }
@@ -634,7 +634,7 @@ bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, const ECBase::ECStr
     {
         if (GetWeapon(slot) != 0)
         {
-            ECBase::ECDynArray<unsigned int> list(0);
+            ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
             Graphics::IBaseObject *w = GetWeapon(slot);
             w->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); i++)
@@ -659,14 +659,14 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
                 reinterpret_cast<GraphicsStructures::Object *>(reinterpret_cast<char *>(w) - 8);
             if (weapon != 0)
             {
-                static ECBase::ECDynArray<unsigned int> s_nodeList(0);
+                static ECBase::ECDynArray<Graphics::IRenderableNode *> s_nodeList(0);
                 s_nodeList.resize(0);
                 Graphics::IBaseObject *host =
                     reinterpret_cast<Graphics::IBaseObject *>(reinterpret_cast<char *>(weapon) + 8);
                 host->GetNodesOfKind(0x15, &s_nodeList);
                 for (unsigned j = 0; j < s_nodeList.size(); ++j)
                 {
-                    Graphics::IRenderableNode *elem = reinterpret_cast<Graphics::IRenderableNode *>(s_nodeList[j]);
+                    Graphics::IRenderableNode *elem = s_nodeList[j];
                     GraphicsStructures::ObjectNodeWeapontrail *n =
                         static_cast<GraphicsStructures::ObjectNodeWeapontrail *>(elem);
                     if (n->enabled != enabled)

@@ -519,13 +519,13 @@ static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, Mes
                 float *output = PositionAt(data, vertexIndex * stride + elements->offset);
                 const float *input = PositionAt2(vertexIndex * chunk->vertexSize + position->offset, source);
                 float *prev = previous;
-                duplicates.At(vertexIndex) = 1;
+                *duplicates.At(vertexIndex) = 1;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    duplicates.At(vertexIndex) &= EqualComponent(input[axis], prev[axis]);
+                    *duplicates.At(vertexIndex) &= EqualComponent(input[axis], prev[axis]);
                     output[axis] = prev[axis] = input[axis];
                 }
-                const unsigned char *last = &ECBase::ECStaticArray<unsigned char>::s_default;
+                const unsigned char *last = &FixedArray<unsigned char>::s_default;
                 const bool inRange = static_cast<unsigned>(vertexIndex) < duplicates.count;
                 output[3] = input[3];
                 if (inRange)
@@ -537,14 +537,14 @@ static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, Mes
             else
             {
                 const float *input = PositionAt(source, byteOffset + position->offset);
-                duplicates.At(vertexIndex) = 1;
+                *duplicates.At(vertexIndex) = 1;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    duplicates.At(vertexIndex) &=
+                    *duplicates.At(vertexIndex) &=
                         static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
                     previous[axis] = input[axis];
                 }
-                if (duplicates.At(vertexIndex))
+                if (*duplicates.At(vertexIndex))
                     --uniqueCount;
                 _ReadWriteBarrier();
             }
@@ -688,15 +688,15 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
             while (baseIndex < count && morphIndex < morphCount)
             {
                 if ((*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
-                           ? &ECBase::ECStaticArray<unsigned char>::s_default
+                           ? &FixedArray<unsigned char>::s_default
                            : morphData + morphIndex)) &&
-                    !duplicates.At(baseIndex))
+                    !*duplicates.At(baseIndex))
                 {
                     ++morphIndex;
                     continue;
                 }
-                if (duplicates.At(baseIndex) && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
-                                                        ? &ECBase::ECStaticArray<unsigned char>::s_default
+                if (*duplicates.At(baseIndex) && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
+                                                        ? &FixedArray<unsigned char>::s_default
                                                         : morphData + morphIndex)))
                 {
                     --morphIndex;
@@ -913,4 +913,3 @@ GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBluep
     return 0;
 }
 
-unsigned char ECBase::ECStaticArray<unsigned char>::s_default;

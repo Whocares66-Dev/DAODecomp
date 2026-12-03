@@ -16,6 +16,7 @@
 #include "Quaternion.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Float4.h"
+#include "GraphicsStructures/ZeroVector4.h"
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
@@ -337,11 +338,6 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 #include "Math/Vector3f.h"
 #include <limits>
 
-namespace GraphicsStructures
-{
-Math::Vector4f *__cdecl GetZeroVector4();
-}
-
 namespace
 {
 
@@ -401,13 +397,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c1), &Vector3::UnitX()->x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c1),
+                                 &((Vector3 *)&Vector3f::UnitX())->x);
         *reinterpret_cast<__m128 *>(&vec1) = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c2), &Vector3::UnitX()->x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c2),
+                                 &((Vector3 *)&Vector3f::UnitX())->x);
         *reinterpret_cast<__m128 *>(&vec2) = tmp.v;
     }
     part->SetJointLocalNormals(&vec1, &vec2);
@@ -415,13 +413,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c3), &Vector3::Zero().x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c3),
+                                 &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x);
         *reinterpret_cast<__m128 *>(&vec1) = tmp.v;
     }
     {
         Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c4), &Vector3::Zero().x);
+        reader->ReadFloatVector3(&tmp.x, reader->GetTemplateView(&view)->FindFieldById(0x17c4),
+                                 &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x);
         *reinterpret_cast<__m128 *>(&vec2) = tmp.v;
     }
     part->SetJointLocalAnchors(&vec1, &vec2);
@@ -488,14 +488,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             part->SetD6TwistMotionOrDistanceFlags(jointData.ReadDwordById(0x17f0, &def));
         }
 
-        part->SetD6LinearLimit(jointData.ReadFloatVector4ById(0x17f1, &GraphicsStructures::GetZeroVector4()->x));
+        part->SetD6LinearLimit(
+            jointData.ReadFloatVector4ById(0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
 
-        limitA = jointData.ReadFloatVector4ById(0x17f2, &GraphicsStructures::GetZeroVector4()->x);
-        limitB = jointData.ReadFloatVector4ById(0x17f3, &GraphicsStructures::GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = jointData.ReadFloatVector4ById(0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6SwingLimits(&limitA.x, &limitB.x);
 
-        limitA = jointData.ReadFloatVector4ById(0x17f4, &GraphicsStructures::GetZeroVector4()->x);
-        limitB = jointData.ReadFloatVector4ById(0x17f5, &GraphicsStructures::GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = jointData.ReadFloatVector4ById(0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6TwistLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
@@ -532,9 +533,12 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         fltA = jointData.ReadFloatById(0x180e, &s_unlimited);
         part->SetD6Drive(5, uval, fltB, fltC, fltA);
 
-        part->SetD6DrivePosition(jointData.ReadFloatVector3ById(0x180f, &Vector3::Zero().x));
-        part->SetD6DriveLinearVelocity(jointData.ReadFloatVector3ById(0x1810, &Vector3::Zero().x));
-        part->SetD6DriveAngularVelocity(jointData.ReadFloatVector3ById(0x1811, &Vector3::Zero().x));
+        part->SetD6DrivePosition(
+            jointData.ReadFloatVector3ById(0x180f, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
+        part->SetD6DriveLinearVelocity(
+            jointData.ReadFloatVector3ById(0x1810, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
+        part->SetD6DriveAngularVelocity(
+            jointData.ReadFloatVector3ById(0x1811, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
 
         fltB = ReadFltById(jointData, 0x1812, 0.10000000149011612f);
         fltC = ReadFltById(jointData, 0x1813, 0.08726640045642853f);
@@ -557,15 +561,18 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             unsigned int def = 0;
             part->SetDistanceFlags(jointData.ReadDwordById(0x17e1, &def));
         }
-        part->SetDistanceSpring(jointData.ReadFloatVector3ById(0x17e0, &Vector3::Zero().x));
+        part->SetDistanceSpring(
+            jointData.ReadFloatVector3ById(0x17e0, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
         break;
     }
 
     case 7: {
         Vector3f p1;
         Vector3f p2;
-        *reinterpret_cast<__m128 *>(&p1) = jointData.ReadFloatVector3ById(0x17e2, &Vector3::Zero().x).v;
-        *reinterpret_cast<__m128 *>(&p2) = jointData.ReadFloatVector3ById(0x17e3, &Vector3::Zero().x).v;
+        *reinterpret_cast<__m128 *>(&p1) =
+            jointData.ReadFloatVector3ById(0x17e2, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x).v;
+        *reinterpret_cast<__m128 *>(&p2) =
+            jointData.ReadFloatVector3ById(0x17e3, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x).v;
         part->SetPulleyPoints(reinterpret_cast<const __m128 *>(&p1), reinterpret_cast<const __m128 *>(&p2));
         {
             float def = 0.0f;
@@ -605,7 +612,8 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             unsigned int def = 0;
             part->SetRevoluteFlags(jointData.ReadDwordById(0x17dd, &def));
         }
-        part->SetRevoluteSpring(jointData.ReadFloatVector3ById(0x17d9, &Vector3::Zero().x));
+        part->SetRevoluteSpring(
+            jointData.ReadFloatVector3ById(0x17d9, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
         fltD = jointData.ReadFloatById(0x17da, &s_unlimited);
         motorOrAngle = ReadFltById(jointData, 0x17db, 0.0f);
         unsigned char spinDef = 0;
@@ -623,9 +631,12 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         *reinterpret_cast<__m128 *>(&t2) = jointData.ReadFloatVector3ById(0x17cd, &Vector3f::UnitZ().x).v;
         part->SetSphericalTwistLimits(&t1.x, &t2.x);
         part->SetSphericalSwingLimit(jointData.ReadFloatVector3ById(0x17ce, &Vector3f::UnitZ().x));
-        part->SetSphericalTwistSpring(jointData.ReadFloatVector3ById(0x17cf, &Vector3::Zero().x));
-        part->SetSphericalSwingSpring(jointData.ReadFloatVector3ById(0x17d0, &Vector3::Zero().x));
-        part->SetSphericalJointSpring(jointData.ReadFloatVector3ById(0x17d1, &Vector3::Zero().x));
+        part->SetSphericalTwistSpring(
+            jointData.ReadFloatVector3ById(0x17cf, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
+        part->SetSphericalSwingSpring(
+            jointData.ReadFloatVector3ById(0x17d0, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
+        part->SetSphericalJointSpring(
+            jointData.ReadFloatVector3ById(0x17d1, &reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x));
         {
             unsigned int def = 0;
             part->SetSphericalProjectionMode(projDist, jointData.ReadDwordById(0x17d2, &def));

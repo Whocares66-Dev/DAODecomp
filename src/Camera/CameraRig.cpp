@@ -971,7 +971,7 @@ void CameraRig::RemoveBehaviour(int kind, int key)
             {
                 key = (int)behaviours[index];
                 behaviours.RemoveAt(index);
-                behaviourPool.Release((unsigned int *)&key);
+                behaviourPool.Release((CameraRigBehaviour **)&key);
             }
         }
     }
@@ -1002,7 +1002,7 @@ void CameraRig::ReleaseAllBehaviours()
     unsigned count = arr->size();
     for (unsigned i = 0; i < count; ++i)
     {
-        behaviourPool.Release((unsigned int *)&(*arr)[i]);
+        behaviourPool.Release(&(*arr)[i]);
     }
     ((ECBase::ECDynArray<unsigned int> *)arr)->Clear(false);
 }
@@ -1164,7 +1164,7 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
             {
                 CameraRigBehaviour *removed = BehaviourAt(behaviours, index);
                 behaviours.RemoveAt(index);
-                pool->Release((unsigned int *)&removed);
+                pool->Release(&removed);
             }
             behaviours.InsertAt(rec, index);
             return index;
@@ -1312,7 +1312,7 @@ static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, uns
     }
     if (const_cast<const bool &>(completed))
     {
-        rig->behaviourPool.Release(reinterpret_cast<unsigned int *>(&behaviour));
+        rig->behaviourPool.Release(&behaviour);
         rig->behaviours.RemoveAt(index);
         --index;
     }

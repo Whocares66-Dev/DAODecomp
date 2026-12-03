@@ -11,12 +11,12 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 extern CRules *g_rules;
 
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
+template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
 {
 }
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
 
-template <class M> __forceinline ECBase::ECDynArray<unsigned int> *const &LookupRef(M &m, const unsigned int &k)
+template <class M> __forceinline ECBase::ECDynArray<int> *const &LookupRef(M &m, const unsigned int &k)
 {
     typename M::Tree::const_iterator it = m.entries.find(k);
     return it != m.entries.end() ? it->second : m.defaultValue;
@@ -48,13 +48,13 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
     ComputeColumnWidths(secondIds, &secondWidths, &secondBits, table);
     ComputeColumnWidths(thirdIds, &thirdWidths, &thirdBits, table);
 
-    typedef ECBase::ECDynArray<unsigned int> RowList;
+    typedef ECBase::ECDynArray<int> RowList;
     typedef Map<unsigned int, RowList *> RowMap;
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
     RowMap rowsByRequirement;
     {
-        unsigned int row = 1;
+        int row = 1;
         if (table->vf14() > 1)
         {
             do
@@ -77,13 +77,13 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
                                 std::pair<unsigned int, RowList *>(packedKey, new RowList(0)));
                         }
                         RowList *rows = rowsByRequirement.FindValue(lookupKey);
-                        const unsigned int *rowAddr = &row;
+                        const int *rowAddr = &row;
                         rows->push_back(*rowAddr);
                     }
                 }
-                unsigned int nextRow = row + 1;
+                int nextRow = row + 1;
                 row = nextRow;
-                if ((int)nextRow >= table->vf14())
+                if (nextRow >= table->vf14())
                     break;
             } while (true);
         }
@@ -127,7 +127,7 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
                         SplitKey(requiredThird, &thirdWidths, thirdBits, &requiredColumns);
                         for (unsigned int i = 0; i < candidateColumns.size(); ++i)
                         {
-                            const unsigned int &columnMask = candidateColumns[i];
+                            const int &columnMask = candidateColumns[i];
                             thirdMatches &= ((int)(columnMask & requiredColumns[i]) > 0 ||
                                              requiredColumns[i] == candidateColumns[i] ||
                                              (candidateColumns[i] != 0 && requiredColumns[i] == 0));

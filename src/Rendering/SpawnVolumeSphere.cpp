@@ -178,11 +178,11 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
         {
         case 0:
             outPosition->x = minX;
-            NEG(outNormal, Vector3::UnitX());
+            NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
             break;
         case 1:
             outPosition->x = maxX;
-            CPY(outNormal, Vector3::UnitX());
+            CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
             break;
         case 2:
             outPosition->y = minY;
@@ -211,9 +211,9 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
             {
             case 0:
                 if (outPosition->x - minX < maxX - outPosition->x)
-                    NEG(outNormal, Vector3::UnitX());
+                    NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
                 else
-                    CPY(outNormal, Vector3::UnitX());
+                    CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
                 break;
             case 1:
                 if (outPosition->y - minY < maxY - outPosition->y)

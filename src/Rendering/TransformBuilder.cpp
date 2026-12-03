@@ -73,8 +73,6 @@ template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
-
 extern ECBase::ECString g_morphNameAttribute;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
@@ -82,7 +80,7 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
 {
     if (i < arr.InlineSize())
         return &arr.CheckedAt(i);
-    return &DAT_00c32358;
+    return &arr.s_default;
 }
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.

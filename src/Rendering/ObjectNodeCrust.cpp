@@ -214,3 +214,14 @@ void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector
     out1.y = yProduct1 + r1.x * b.x + r1.z * b.z;
     out1.z = r2.y * b.y + r2.x * b.x + r2.z * b.z;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+void *GraphicsStructures::ObjectNodeCrust::GetName()
+{
+    return ObjectNode::GetName();
+}
+
+} // namespace GraphicsStructures

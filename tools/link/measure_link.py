@@ -16,6 +16,9 @@ Before the link, tools/link/name_splits.py checks that each exe address has one 
 renaming above would hide two declarations of one thing): build/link/plain/name_splits.json, `name_splits N` in the
 summary line, gated against dev/name-splits-baseline.json (`python tools/link/name_splits.py --check`, lint.py).
 
+Before anything else the objects are checked against the sources and headers (build_objs.plan's content hash):
+stale units are rebuilt first, and the link refuses when one stays stale; --allow-stale skips that, loudly.
+
 Outputs build/link/plain/{measure.exe, measure.map, link.log, summary.json, compare.json, name_splits.json}.
 usage: python tools/link/measure_link.py plain [--only REGEX] [--jobs 8]
 """
@@ -363,8 +366,32 @@ def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):
     return rc, log, dropped, absolute, alternates
 
 
+def ensure_current(a):
+    """The objects must match the sources and headers (build_objs.plan's content hash, the rule the build and the
+    shared cache use): the stale ones are rebuilt first; any still stale (a failed compile) stop the link. With
+    --allow-stale nothing is checked and the summary says so. Returns the stale units left (only with --allow-stale)."""
+    import build_objs
+    if a.allow_stale:
+        left = build_objs.stale('plain', a.only)
+        print('[plain] *** --allow-stale: %d units are not current; the numbers below may not be this tree\'s ***' %
+              len(left), flush=True)
+        return left
+    left = build_objs.stale('plain', a.only)
+    if left:
+        print('[plain] %d units are not current (%s%s): rebuilding them first' % (
+            len(left), ', '.join(left[:5]), ' ...' if len(left) > 5 else ''), flush=True)
+        build_objs.build('plain', a.jobs, a.only, False)
+        left = build_objs.stale('plain', a.only)
+    if left:
+        raise SystemExit('[plain] refused: %d units have no current object (compile failed or the source is gone):\n'
+                         '  %s\nfix them, or run with --allow-stale to measure the old objects deliberately' % (
+                             len(left), '\n  '.join(left)))
+    return []
+
+
 def plain_mode(a):
     outdir = L.LINK / 'plain'
+    stale_units = ensure_current(a)
     ctx = prepare(a, outdir)
     splits = name_splits.run(ctx, exe_sections(), outdir, partial=bool(a.only))
     print('[plain] %s: %s; unproven %s; types %s' % (name_splits.line(splits), json.dumps(splits['by_kind']), json.dumps(
@@ -384,7 +411,7 @@ def plain_mode(a):
             causes['a library name that did not resolve'] += 1
         else:
             causes['other'] += 1
-    summary.update(mode='plain', exit=rc, objects=len(ctx['srcs']), rename=dict(ctx['stats']),
+    summary.update(mode='plain', exit=rc, objects=len(ctx['srcs']), stale_units=stale_units, rename=dict(ctx['stats']),
                    bindings=dict(ctx['bind_how']), vftables=dict(ctx['vkinds']), gaps=len(ctx['gaps']),
                    data_definitions=len(ctx['data_addrs']), absolute_library_aliases=absolute,
                    linked_library_aliases=alternates, unresolved_by_cause=dict(causes.most_common()),
@@ -399,7 +426,9 @@ def plain_mode(a):
     summary['compare'] = tally(res.values())
     summary['seconds'] = round(time.time() - ctx['t0'])
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    print('[plain] compared: %s, %s (%d s)' % (summary['compare'], name_splits.line(splits), summary['seconds']))
+    print('[plain] compared: %s, %s (%d s)%s' % (summary['compare'], name_splits.line(splits), summary['seconds'],
+                                                 ' *** STALE: %d units not current (--allow-stale) ***' % len(stale_units)
+                                                 if a.allow_stale else ''))
 
 
 def main():
@@ -407,6 +436,9 @@ def main():
     ap.add_argument('mode', choices=['plain'])
     ap.add_argument('--only', help='a regex on src paths: link only those objects (for trials)')
     ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--allow-stale', action='store_true',
+                    help='link the objects as they are, even those older than their sources or headers (the summary '
+                         'line and summary.json say so)')
     a = ap.parse_args()
     plain_mode(a)
 

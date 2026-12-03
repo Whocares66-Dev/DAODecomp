@@ -1,4 +1,5 @@
 #include "GraphicsStructures/ModelHierarchyReader.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -708,7 +709,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         VisitChildNode(n->GetClothBlueprint());
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
-    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3::Zero());
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
     return true;
 }
 
@@ -3136,3 +3137,32 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
     }
     return true;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+unsigned GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetNodeSize()
+{
+    return 384;
+}
+
+void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int *a, int *b)
+{
+    int &main = *a;
+    int &other = *b;
+    int baseMain, baseOther;
+    main = 0;
+    other = 0;
+    main += sizeof(ObjectNodeUsePointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
+    main += baseMain;
+    other += baseOther;
+}
+
+unsigned GraphicsStructures::ObjectNodeCrustBlueprint::GetNodeSize()
+{
+    return 400;
+}
+
+} // namespace GraphicsStructures

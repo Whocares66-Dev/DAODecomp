@@ -19,7 +19,7 @@ class D3DDeviceCombo
     volatile BOOL Windowed;                                      // +0x10
     ECBase::ECDynArray<D3DFORMAT> depthStencilFormatList;        // +0x14
     ECBase::ECDynArray<D3DMULTISAMPLE_TYPE> multiSampleTypeList; // +0x24
-    ECBase::ECDynArray<DWORD> multiSampleQualityList;            // +0x34
+    ECBase::ECDynArray<UINT> multiSampleQualityList;             // +0x34
     ECBase::ECDynArray<UINT> presentIntervalList;                // +0x44
     ECBase::ECDynArray<D3DDSMSConflict> dsmsConflictList;        // +0x54
     D3DAdapterInfo *adapterInfo;                                 // +0x64

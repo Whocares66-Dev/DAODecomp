@@ -536,3 +536,44 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
     BuildTrailGeometry(this, node, owner, driver);
     return node;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+IRenderable *GraphicsStructures::ObjectNodeWeapontrail::GetOwnerRenderable()
+{
+    return owner;
+}
+
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeWeapontrail::GetOwnerObject()
+{
+    return owner;
+}
+
+float *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
+{
+    return reinterpret_cast<float *>(&worldMatrix);
+}
+
+void *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
+{
+    return materialInstance;
+}
+
+bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(unsigned int name)
+{
+    MaterialObjectInstance *instance = materialInstance;
+    if (instance != 0)
+    {
+        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+    }
+    return true;
+}
+
+float *GraphicsStructures::ObjectNodeWeapontrail::GetModelWorldMatrix()
+{
+    return reinterpret_cast<float *>(&objectWorldMatrix);
+}
+
+} // namespace GraphicsStructures
