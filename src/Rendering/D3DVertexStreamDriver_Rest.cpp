@@ -138,3 +138,15 @@ void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::Memory
 {
     tally->Add((unsigned int)vertexBuffer, bufferSize);
 }
+
+// folded in the exe with Stub::GetDword_0x38 (0x00870300)
+void *D3DDriver::D3DVertexStreamDriver::GetShadowCopy()
+{
+    return shadowCopy;
+}
+
+// folded in the exe with the other +0x30 getters (0x004431A0)
+IDirect3DVertexBuffer9 *D3DDriver::D3DVertexStreamDriver::GetVertexBuffer()
+{
+    return vertexBuffer;
+}
