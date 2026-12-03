@@ -90,10 +90,7 @@ struct FUN_009EB350 : Part
     int padE[4];
     Part e;
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+#include "gfx/GMemory.h"
 // Destroys embedded Scaleform parts and releases the allocation.
 
 float FUN_009EB050(short *, short *, short *);

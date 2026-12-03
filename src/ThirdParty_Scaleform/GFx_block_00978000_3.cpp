@@ -3,10 +3,7 @@
 typedef void(__thiscall *Method)(void *);
 typedef void *(__thiscall *Getter)(void *);
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+#include "gfx/GMemory.h"
 struct FUN_009D0C90
 {
     void Dispose();

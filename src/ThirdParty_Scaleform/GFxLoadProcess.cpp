@@ -3,6 +3,7 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxImageResource.h"
 #include "gfx/GJPEGUtil.h"
+#include "gfx/GFxTaskManager.h"
 
 GFxFontResourceCreator DAT_00C17D28; // the font resources' creator
 
@@ -42,6 +43,14 @@ void GFxLoadStates::BuildURL(GFxString *pdest, const GFxURLBuilder::LocationInfo
         GFxURLBuilder::DefaultBuildURL(pdest, loc);
     else
         pbuilder->BuildURL(pdest, loc);
+}
+
+// FUNCTION: 0x0091DDF0
+bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
+{
+    if (!pTaskManager)
+        return false;
+    return pTaskManager->AddTask(ptask) ? true : false;
 }
 
 GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)

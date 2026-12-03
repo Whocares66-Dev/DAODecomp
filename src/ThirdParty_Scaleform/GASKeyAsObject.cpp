@@ -3,6 +3,7 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxFunction.h"
 #include "gfx/GASKeyAsObject.h"
+#include "gfx/GFxArray.h"
 
 // FUNCTION: 0x00934200
 bool GASKeyAsObject::IsKeyDown(int codeArg)
@@ -118,6 +119,38 @@ GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
 }
 
 // FUNCTION: 0x00939FD0 GASKeyAsObject::~GASKeyAsObject
+
+// FUNCTION: 0x0093BD90
+bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    if (penv && name == penv->GetBuiltin(GASBuiltin__listeners))
+    {
+        GPtr<GASArrayObject> arrayObj = *static_cast<GASArrayObject *>(
+            penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
+        if (arrayObj)
+        {
+            for (UPInt i = 0, n = Listeners.size(); i < n; ++i)
+            {
+                GPtr<GRefCountBaseImpl> listenerRef = ListenerWeakRefs[i];
+                if (listenerRef)
+                {
+                    GASObjectInterface *listener = Listeners[i];
+                    GASValue listenerVal;
+                    if (!listener->IsASCharacter())
+                    {
+                        GASObject *pobj = static_cast<GASObject *>(listener);
+                        listenerVal.SetAsObject(pobj);
+                    }
+                    else
+                        listenerVal.SetAsCharacter(listener->ToASCharacter());
+                    arrayObj->PushBack(listenerVal);
+                }
+            }
+        }
+        val->SetAsObject(arrayObj);
+    }
+    return GASObject::GetMember(penv, name, val);
+}
 
 // FUNCTION: 0x0093A060
 GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot *rootArg)

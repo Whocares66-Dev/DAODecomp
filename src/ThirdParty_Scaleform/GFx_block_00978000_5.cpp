@@ -1,11 +1,6 @@
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-void *__stdcall Alloc(unsigned);
-void *__stdcall Realloc(void *, unsigned);
-} // namespace GMemory
+#include "gfx/GMemory.h"
 struct Font;
 struct FontOps
 {

@@ -85,10 +85,7 @@ struct Owner
     char pad[0xa14];
     Hash hash;
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+#include "gfx/GMemory.h"
 int __fastcall FUN_0097C0A0(Table **, void *, RefObj **, unsigned);
 void __fastcall FUN_00956380(Table **, void *, RefObj ***);
 // Processes a hash chain, retaining marked nodes and releasing the others.

@@ -1,7 +1,4 @@
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
+#include "gfx/GMemory.h"
 
 struct Item;
 struct ItemOps

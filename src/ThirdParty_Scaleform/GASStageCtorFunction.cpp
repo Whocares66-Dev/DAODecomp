@@ -150,6 +150,35 @@ GASValue GFxStage_CreateRectangle(GASEnvironment *penv, const GRectF &rect)
     return result;
 }
 
+// FUNCTION: 0x009BD890
+bool GASStageCtorFunction::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    if (penv->CheckExtensions())
+    {
+        if (penv->GetSC()->CompareConstString_CaseCheck(name, "visibleRect"))
+        {
+            GRectF rect = penv->GetMovieRoot()->GetVisibleFrameRect();
+            *val = GFxStage_CreateRectangle(penv, rect);
+            return true;
+        }
+        if (penv->GetSC()->CompareConstString_CaseCheck(name, "safeRect"))
+        {
+            GRectF safeRect = penv->GetMovieRoot()->GetSafeRect();
+            if (safeRect.IsEmpty())
+                safeRect = penv->GetMovieRoot()->GetVisibleFrameRect();
+            *val = GFxStage_CreateRectangle(penv, safeRect);
+            return true;
+        }
+        if (penv->GetSC()->CompareConstString_CaseCheck(name, "originalRect"))
+        {
+            GRectF rect = penv->GetMovieRoot()->GetMovieDef()->GetFrameRect();
+            *val = GFxStage_CreateRectangle(penv, rect);
+            return true;
+        }
+    }
+    return GASCFunctionObject::GetMember(penv, name, val);
+}
+
 // FUNCTION: 0x009BDA30
 void GASStageCtorFunction::NotifyOnResize(GASEnvironment *penv)
 {
