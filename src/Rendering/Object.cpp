@@ -276,7 +276,8 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
 
 namespace std
 {
-template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(GraphicsStructures::ObjectNode *const &value);
+template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(
+    GraphicsStructures::ObjectNode *const &value);
 }
 
 namespace
@@ -323,7 +324,8 @@ __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IR
     return ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const; // out of line (0x00543F80)
+template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
+    const; // out of line (0x00543F80)
 
 template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy()
 {
@@ -614,7 +616,7 @@ __declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
     forceUpdate = force;
 }
 
-unsigned char DAT_00bf7b74;
+unsigned char DAT_00bf7b74 = 1;
 
 // The setter IGraphicsInternal::SetFlag_BF7B74 calls.
 // FUNCTION: 0x00542970

@@ -1834,7 +1834,7 @@ void CCCreature::SetEffectsActive(bool run)
 // FUNCTION: 0x006A1730
 void CCCreature::CreateCoarseSelectionActor()
 {
-    static const wchar_t s_actorName[] = L"CoarseSelectionActor";
+    static wchar_t s_actorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {

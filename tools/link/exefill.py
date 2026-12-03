@@ -770,12 +770,16 @@ class Plan:
             if a % 16 == 0 and it['section'].startswith(('.data', '.bss')):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
-                if any(off % 16 for s, k, off in places):
+                # a section our compiler aligned to 16 starts at a 16-aligned exe address, so a symbol at an unaligned
+                # offset of it cannot be at a 16-aligned address there; a section aligned less (a 4-byte symbol ahead of
+                # a class-info object, say) was placed where it fell, and the symbol's 16-aligned address is chance
+                if any(off % 16 and (self.index[s]['sections'][k][1] >> 20 & 0xF) >= 5 for s, k, off in places):
                     if fits:
                         self.stats['data refused: the exe aligns it to 16, our section offset does not'] += 1
                         refuse = 'the exe aligns it to 16, our offset does not'
                     fits = False
-                raise16 = [(s, k) for s, k, off in places if (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
+                raise16 = [(s, k) for s, k, off in places
+                           if off % 16 == 0 and (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
             twin = self.source.find(a)
             if twin and twin[0] == a and it['status'] in ('identical', 'unresolved') and fits and direct(it) \
                     and it['section'].startswith(('.data', '.bss')) and it.get('placed_by') not in ('inferred', None):
