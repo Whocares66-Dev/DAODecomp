@@ -16,6 +16,7 @@
 
 #pragma pop_macro("HandleMessage")
 #include <Messages/Private/MessageHandler.h>
+#include "Messages/MessageReceiver.h"
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
@@ -533,5 +534,15 @@ class MemberFunctionMessageHandler : public MessageHandler
     }
     virtual bool Handle(void *receiver, void *message);
 };
+
+// The registry passes the receiver as its MessageReceiver: the handler converts it to the receiver class and calls
+// the member stored at registration. One body per offset of that base (the linker folds the rest): offset 0 is
+// MessageHandler::Handle's 0x0060C480, offset 8 0x004785A0.
+template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
+bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *receiver, void *message)
+{
+    Receiver *object = static_cast<Receiver *>(static_cast<MessageReceiver *>(receiver));
+    return (((Target *)((char *)object + adjust))->*handlerFn)(message);
+}
 } // namespace Private
 } // namespace Messages
