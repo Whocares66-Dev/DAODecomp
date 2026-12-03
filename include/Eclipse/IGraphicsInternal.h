@@ -40,7 +40,7 @@ class IGraphicsInternal : public IGraphics
     virtual Graphics::ISceneInstance *GetCurrentScene();
     virtual void SetPlayerPosition(const Math::Vector4f *position);
     virtual void *CreateSceneCamera(void *name);
-    virtual void vf30();
+    virtual void vf30(void *object);
     virtual Graphics::ISceneInstance *CreateScene();
     virtual void DestroyScene(Graphics::ISceneInstance *scene);
     virtual int GetFrequency();
