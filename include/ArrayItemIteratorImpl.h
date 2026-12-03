@@ -11,7 +11,7 @@ class ArrayItemIteratorImpl : public ItemIteratorImpl
     virtual int IsValid();
     virtual CCItem *Current();
     virtual int CurrentId();
-    virtual ItemLocationKey CurrentLocation();
+    virtual ItemLocationKey CurrentLocation() = 0;
 
   protected:
     ECBase::ECDynArray<CCItem *> items;

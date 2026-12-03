@@ -68,14 +68,14 @@ class ICameraInternal : public Graphics::ICamera
     virtual PerspectiveCamera *AsPerspectiveCamera();                 // slot 30
     virtual void SetProjectionMatrix(const Math::Matrix4x4f *matrix); // new slot 31, matched, 0x004659E0
     virtual void SetViewMatrix(float *matrix);                        // new slot 32, matched, 0x00465960
-    virtual float GetFieldOfView();
+    virtual float GetFieldOfView() = 0;
     virtual Math::Matrix4x4f GetProjectionMatrix();          // new slot 34, matched, 0x00465AA0
     virtual float *GetViewMatrix(float *out);                // new slot 35, matched, 0x00465AF0
     virtual void SetSubmissionQueue(SubmissionQueue *queue); // slot 36
     virtual float GetNear();                                 // new slot 37, matched, 0x00465750
     virtual float GetFloat138();                             // new slot 38, matched, 0x004656A0
     virtual float GetFloat13C();                             // new slot 39, matched, 0x004656B0
-    virtual void BuildProjection();
+    virtual void BuildProjection() = 0;
     void ApplyViewport();
     void LoadSubmissionProgram();
     ICameraInternal(const ECBase::ECString &nm, int queueType);
