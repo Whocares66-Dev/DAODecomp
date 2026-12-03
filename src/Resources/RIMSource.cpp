@@ -680,3 +680,31 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
 }
 
 float ECResMan::RIMSource::s_infinity;
+
+// the exe folds this trivial body with bytes b802000000c3 (0x004CCAE0)
+int ECResMan::RIMSource::GetSortRank()
+{
+    return 2;
+}
+
+// the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
+void ECResMan::RIMSource::vf24()
+{}
+
+// the exe folds this trivial body with bytes b001c20800cc (0x00821560)
+bool ECResMan::RIMSource::Decrypt(void *,unsigned int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
+bool ECResMan::RIMSource::vf28(int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool ECResMan::RIMSource::Add(void *,unsigned int)
+{
+    return 0;
+}
