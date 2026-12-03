@@ -136,50 +136,36 @@ bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, Messages::Me
 // FUNCTION: 0x004D8380
 void MessageRegistry::DeliverPosted()
 {
-    while (count != 0)
+    while (!posted.empty())
     {
-        unsigned int h = head;
-        if (!(h <= count + h))
-            _invalid_parameter_noinfo();
-        unsigned int idx = h >> 1;
-        unsigned int bit = h & 1;
-        if (!(h < count + head))
-            _invalid_parameter_noinfo();
-        if (!(cap > idx))
-            idx -= cap;
-        Messages::PostedMessage *e = blocks[idx] + bit;
-        Messages::Message *target = e->message;
+        Messages::PostedMessage &entry = posted.front();
+        Messages::Message *target = entry.message;
         if (target != 0)
         {
-            Messages::MessageReceiver *handler = e->receiver;
+            Messages::MessageReceiver *handler = entry.receiver;
             if (handler != 0)
                 Messages::Send(target, handler);
         }
-        if (count == 0)
-            break;
+        posted.pop_front();
+    }
+}
 
-        Messages::PostedMessage *e2 = blocks[head >> 1] + (head & 1);
-        Messages::Message *t2 = e2->message;
-        if (t2 != 0)
-            delete t2;
-
-        head = head + 1;
-        if (cap * 2 <= head)
-            head = 0;
-        count = count - 1;
-        if (count == 0)
-            head = 0;
+// FUNCTION: 0x004D8970
+void MessageRegistry::FUN_004D8970(int receiver)
+{
+    std::deque<Messages::PostedMessage>::iterator it = posted.begin();
+    while (it != posted.end())
+    {
+        if ((int)it->receiver == receiver)
+            it = posted.erase(it);
+        else
+            ++it;
     }
 }
 
 // FUNCTION: 0x004D9170
-MessageRegistry::MessageRegistry() : rowVector(0)
+MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 {
-    nextClassId = 0;
-    blocks = 0;
-    cap = 0;
-    head = 0;
-    count = 0;
 }
 
 // From src/Messaging/0x004D9190_MessageRegistry_Register.cpp

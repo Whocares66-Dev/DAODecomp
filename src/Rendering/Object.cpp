@@ -4325,6 +4325,12 @@ unsigned char GraphicsStructures::Object::GetByte_0xEF()
     return flagEF;
 }
 
+// FUNCTION: 0x0054F820
+unsigned char GraphicsStructures::Object::slot33()
+{
+    return flag279;
+}
+
 // From src/Rendering/0x0054F770_GraphicsStructures_Object_AsSimulatable.cpp
 // FUNCTION: 0x0054F770
 Physics::ISimulatable *GraphicsStructures::Object::AsSimulatable()

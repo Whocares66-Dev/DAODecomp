@@ -19,8 +19,7 @@ struct PostedMessage
     // The queue entry owns its cloned message.
     ~PostedMessage()
     {
-        if (message)
-            delete message;
+        delete message;
     }
     static void CopyPostedMessage(PostedMessage *volatile dst, const PostedMessage *src);
 };
