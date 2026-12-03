@@ -12,10 +12,6 @@ extern const char *DAT_00BF148C;
 extern const char *DAT_00BF1490;
 extern const char *DAT_00BF1494;
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
 {
     FUN_0041F960();

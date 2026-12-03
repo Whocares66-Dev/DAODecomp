@@ -11733,10 +11733,6 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
 
 Messages::ClassInfo CCCreature::s_classInfo = {-1, 0};
 
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 __forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
 {
     const float *xyz = static_cast<const float *>(centerPosition);

@@ -70,13 +70,6 @@ __forceinline bool IsExpired(const Splat &splat)
 } // namespace GraphicsStructures
 
 // Preserve the executable's out-of-line library calls.
-inline Math::Sphere::~Sphere()
-{
-}
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 // FUNCTION: 0x0053EB80
 void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void *context)
 {

@@ -2952,13 +2952,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 
 // Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
 // without a call.
-inline Math::Sphere::~Sphere()
-{
-}
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 // Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
 // (out of line at 0x004E4300 and 0x00A485A0).
 inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)

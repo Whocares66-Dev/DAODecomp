@@ -7,6 +7,7 @@
 #include "ErrorQueue.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/FeslUnknown_0041D1C0.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_00422640.h"
@@ -16,10 +17,6 @@
 
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
-
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
 
 __forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
 {
@@ -33,14 +30,6 @@ __forceinline Fesl::FeslUnknown_00428B40::FeslUnknown_00428B40(::ServiceHubImpl 
 
 namespace Fesl
 {
-
-class FeslUnknown_0041CC30
-{
-  public:
-    virtual ~FeslUnknown_0041CC30()
-    {
-    }
-};
 
 class FeslUnknown_00429AF0 : public FeslUnknown_0041CC30
 {

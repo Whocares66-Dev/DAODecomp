@@ -48,10 +48,6 @@ static __forceinline int RandomRange(int low, int high)
 __forceinline Math::Sphere::Sphere() : center()
 {
 }
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 struct ScriptKey
 {
     int b;

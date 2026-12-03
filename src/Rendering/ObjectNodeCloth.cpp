@@ -59,10 +59,6 @@ template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
 }
 
-inline Math::Sphere::~Sphere()
-{
-}
-
 template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)

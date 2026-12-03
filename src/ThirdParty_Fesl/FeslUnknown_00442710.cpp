@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#define FESL_OUT_OF_LINE_0041CC30
 #include "Fesl/FeslUnknown_00442710.h"
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00422490.h"

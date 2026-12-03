@@ -391,14 +391,6 @@ void SetPrimitiveMaterialFlags(int wireframe, int flagB);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-__forceinline Math::CollisionObject::~CollisionObject()
-{
-}
-
-__forceinline Math::Sphere::~Sphere()
-{
-}
-
 template <class T> __forceinline T *NodeData(const ECBase::ECDynArray<T> *nodes)
 {
     if (nodes->size() != 0)

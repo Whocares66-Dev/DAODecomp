@@ -699,14 +699,6 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
 }
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
-inline Math::Sphere::~Sphere()
-{
-}
-
 // FUNCTION: 0x00532EF0
 GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
 {

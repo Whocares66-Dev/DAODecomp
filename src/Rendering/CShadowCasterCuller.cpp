@@ -19,9 +19,6 @@ struct PaddingByte
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-__forceinline Math::Sphere::~Sphere()
-{
-}
 namespace Graphics
 {
 unsigned long long ParseMaterialCategories(const wchar_t *name);
@@ -360,10 +357,6 @@ done:
     return result;
 failed:
     return false;
-}
-
-inline Math::CollisionObject::~CollisionObject()
-{
 }
 
 float Renderer::CShadowCasterCuller::s_defaultCasterDistance = 50.0f;

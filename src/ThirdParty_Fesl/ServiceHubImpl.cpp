@@ -148,10 +148,6 @@ ServiceHubImpl *FUN_00430B10()
     return DAT_00C1D9E4;
 }
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
 // FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'

@@ -12496,9 +12496,6 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 
 extern CRules *g_rules;
 
-inline Math::Sphere::~Sphere()
-{
-}
 template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
 {
 }

@@ -5,9 +5,6 @@
 #include "Gff4/StructReader.h"
 #include <math.h>
 
-inline Math::Sphere::~Sphere()
-{
-}
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
 // FUNCTION: 0x0057E3E0
@@ -89,10 +86,6 @@ void GraphicsStructures::MeshChunk::GetBounds(void *outSphere, void *outBox)
     destination->min.v = box->min.v;
     destination->max.v = box->max.v;
     destination->center.v = box->center.v;
-}
-
-inline Math::CollisionObject::~CollisionObject()
-{
 }
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.

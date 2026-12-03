@@ -74,10 +74,6 @@ void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(void *name,
         this->materialInstance->SetTextureParameterFromHandle(name, &texture);
 }
 
-inline Math::Sphere::~Sphere()
-{
-}
-
 // FUNCTION: 0x005B2720
 GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint), mesh(0)

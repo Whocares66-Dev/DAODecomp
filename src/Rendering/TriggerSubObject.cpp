@@ -2,10 +2,6 @@
 #include <string.h>
 #include "GraphicsStructures/TriggerSubObject.h"
 
-inline Math::CollisionObject::~CollisionObject()
-{
-}
-
 __forceinline void LoadVector3(Math::Vector4f &v, const void *p)
 {
     if (!p)

@@ -24,10 +24,14 @@ bool __cdecl ClipSegmentToAABB(float *a, float *b, float *mn, float *mx, void *h
 }
 
 // From src/Core/0x00451C60_Math_CollisionObject_CollisionObject.cpp
-// FUNCTION: 0x00451C60
-Math::CollisionObject::~CollisionObject()
+// Emit the shared inline destructor for independent byte verification.
+// FUNCTION: 0x00451C60 Math::CollisionObject::~CollisionObject
+#pragma inline_depth(0)
+void DestroyCollisionObject(Math::CollisionObject *object)
 {
+    object->Math::CollisionObject::~CollisionObject();
 }
+#pragma inline_depth()
 
 // From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
 namespace Math

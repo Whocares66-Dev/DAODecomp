@@ -3,9 +3,6 @@
 // These legacy headers each declare their own vector facade.
 #include "Math/Sphere.h"
 #include "Math/Matrix4x4f.h"
-__forceinline Math::Sphere::~Sphere()
-{
-}
 #include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
 

@@ -7,10 +7,6 @@
 #include "Graphics/MaterialSemantic.h"
 #include "SmartData/Attribute.h"
 
-inline Math::Sphere::~Sphere()
-{
-}
-
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Batch.h"
