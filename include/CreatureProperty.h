@@ -18,7 +18,7 @@ class ECString;
 class CreatureProperty
 {
   public:
-    virtual void vf00() = 0;
+    virtual int vf00() = 0;
     virtual inline ~CreatureProperty();
     virtual void *Clone(void *) = 0;
     virtual float GetTotal() = 0;

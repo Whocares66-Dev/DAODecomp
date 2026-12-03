@@ -10,7 +10,7 @@ class CreaturePropertyAttribute : public CreaturePropertySimple
         modifier = 0.0f;
         modifierAsCleared = 0.0f;
     }
-    virtual void vf00();
+    virtual int vf00();
     virtual void *Clone(void *);
     virtual float GetTotal();
     virtual float GetModifier();

@@ -159,9 +159,9 @@ void CreatureProperty::DefineSaveStruct(Gff4::Template *templ)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CreaturePropertySimple::vf00()
+int CreaturePropertySimple::vf00()
 {
-
+    return 2;
 }
 
 float CreatureProperty::GetBase()

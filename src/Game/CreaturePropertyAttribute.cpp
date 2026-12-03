@@ -485,12 +485,16 @@ void CreatureProperty::WriteToSave(void *)
 int CreaturePropertyAttribute::s_saveTemplate;
 
 // the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
-void CreaturePropertyDepletable::vf00()
-{}
+int CreaturePropertyDepletable::vf00()
+{
+    return 3;
+}
 
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
-void CreaturePropertyAttribute::vf00()
-{}
+int CreaturePropertyAttribute::vf00()
+{
+    return 1;
+}
 
 // folded in the exe with Stub::GetFloat_0x5C (0x0054F7B0)
 float CreaturePropertyDepletable::GetCurrent()
