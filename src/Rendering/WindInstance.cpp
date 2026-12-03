@@ -136,7 +136,8 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
     if (n == leafRock.angles.count)
     {
         _ReadWriteBarrier();
-        float *src = (leafRock.angles.count <= 0) ? &ECBase::ECStaticArray<float>::s_default : (float *)leafRock.angles.data;
+        float *src =
+            (leafRock.angles.count <= 0) ? &ECBase::ECStaticArray<float>::s_default : (float *)leafRock.angles.data;
         float *dst = &ECBase::ECStaticArray<float>::s_default;
         if (n > 0)
         {
@@ -277,9 +278,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
 // src/Rendering/0x00A572E0_GraphicsStructures_CSpeedTreeWind_WindInstance_WindInstance.cpp
 // FUNCTION: 0x00A572E0
 GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(void *owner)
-    : owner((CSpeedTreeWind *)owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f),
-      bendAngle(0.0f), windMatrices(0), leafAngleMatrices(0),
-      phase(0.0f)
+    : owner((CSpeedTreeWind *)owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f), bendAngle(0.0f),
+      windMatrices(0), leafAngleMatrices(0), phase(0.0f)
 {
     SetMatrixAndLeafAngleCounts(1, 1);
 }
@@ -302,6 +302,23 @@ GraphicsStructures::CSpeedTreeWind::WindInstance::~WindInstance()
 // The shared out-of-line destructor of the oscillation members (the exception funclets call it).
 inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillation()
 {
+}
+
+// Slots 1, 3 and 5: the exe shares these bodies with identical getters (0x00A55CB0 the float at +0x48, 0x00866CA0 the
+// dword at +0x8C, 0x0086E100 the dword at +0x94).
+float GraphicsStructures::CSpeedTreeWind::WindInstance::GetStrength()
+{
+    return v44.y;
+}
+
+unsigned int GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrixCount()
+{
+    return windMatrices.count;
+}
+
+unsigned int GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrixCount()
+{
+    return leafAngleMatrices.count;
 }
 
 float GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate = 40.0f;

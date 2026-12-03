@@ -16,8 +16,9 @@ class PureResourceHelper
     }
     virtual bool __stdcall LoadResource(void *, unsigned, void **, unsigned *) = 0;
     virtual void FreeResource(void *, unsigned, unsigned) = 0;
-    virtual void vf0C()
+    virtual bool vf0C() // slot 3, the folded `return true` (0x004137C0)
     {
+        return true;
     }
 };
 } // namespace EC
@@ -35,6 +36,6 @@ class DDSResourceHelper : public EC::PureResourceHelper
     }
     virtual bool __stdcall LoadResource(void *ddsBytes, unsigned size, void **outObject, unsigned *outObjectSize);
     virtual void FreeResource(void *holder, unsigned a, unsigned b);
-    virtual void vf0C();
+    virtual bool vf0C(); // slot 3, the folded `return false` (0x005C5E80)
 };
 } // namespace TexManager

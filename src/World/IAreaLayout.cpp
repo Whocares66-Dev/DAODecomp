@@ -382,5 +382,12 @@ bool IAreaLayout::Load(void *name, int arg2)
     return true;
 }
 
-// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into this one.
+// Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
+void *IAreaLayout::GetLayoutChunk()
+{
+    return 0;
+}
+
+// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
+// this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
