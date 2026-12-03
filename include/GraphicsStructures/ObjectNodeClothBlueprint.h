@@ -17,11 +17,11 @@ class MeshChunk;
 class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsCloth() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsCloth() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeClothBlueprint *GetClothBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeClothBlueprint *GetClothBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

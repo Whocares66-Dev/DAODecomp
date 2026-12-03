@@ -4210,7 +4210,7 @@ GraphicsStructures::Object::~Object()
         GraphicsStructuresManager::Get()->ReleaseLightState(lightState);
         lightState = 0;
     }
-    GraphicsStructuresManager *g = Stub::GraphicsStructuresManager_Get_0x555810();
+    GraphicsStructuresManager *g = GraphicsStructuresManager::Get();
     g->UnregisterObject(static_cast<Graphics::IBaseObject *>(this));
 }
 

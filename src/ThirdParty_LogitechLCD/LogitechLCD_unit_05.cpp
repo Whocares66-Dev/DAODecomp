@@ -36,6 +36,7 @@ CEzLcdPage::~CEzLcdPage()
 #include <vector>
 
 // From src/ThirdParty_LogitechLCD/0x00899030_FUN_00899030.cpp
+// FUNCTION: 0x00898B90 std::allocator<unsigned int>::allocate
 // FUNCTION: 0x00899030 std::vector<unsigned int>::_Insert_n
 template class std::vector<unsigned int>;
 

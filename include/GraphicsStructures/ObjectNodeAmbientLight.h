@@ -38,11 +38,11 @@ typedef char ObjectNodeAmbientLight_size_check[sizeof(ObjectNodeAmbientLight) ==
 class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsAmbientLight() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsAmbientLight() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetAmbientLightBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetAmbientLightBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

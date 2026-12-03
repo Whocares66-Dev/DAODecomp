@@ -168,7 +168,7 @@ instead, and reserve decompilation for engine code, BioWare-modified library fun
 
 ## 5. The whole-program build (measuring link)
 
-The exe's custom register conventions are all local to one object file, as VC8 makes them per file (dev/2026-11-24-gl-subset.md). Two tools build and link the whole tree, for measurement:
+The exe's custom register conventions are all local to one object file, as VC8 makes them per file. Two tools build and link the whole tree, for measurement:
 
 - `python tools/link/build_objs.py [--jobs 12]` compiles every `src` unit with its own flags
   (the game's, or the unit's `// FLAGS:` line) into `build/link/plain/objs/` (per file, through `daocheck.py --keep`,
@@ -192,7 +192,10 @@ bindings, output `build/final/DragonAge.exe`): the game's own flags (`/OPT:REF /
 the exe's import-descriptor order, no `/FORCE` (what fails is reported; `--force` writes an image anyway). Our own
 vftables stay ours, references to the exe's import thunks are left to the import libraries, and the export table is
 the exe's. After the link the resources are written with UpdateResource and the load configuration's
-ProcessAffinityMask is set to 3. Results: `dev/2026-12-02-final-link.md`.
+ProcessAffinityMask is set to 3. Every run writes `build/final/gaps.json` (+ `gaps_code.tsv`, `gaps_data.tsv`): the
+references still bound to an exe address (absolute symbols in the gap object), code or data by the exe's section,
+with the exe name and the objects referring to them. `--strict`: no `/FORCE` and no such reference; a success runs
+the post-link steps and writes `build/final/DAOrigins.exe`, ready to run. Recipe and results: `docs/linking.md` section 3; the image it produces: `docs/image.md`.
 
 ## Doing it again
 

@@ -7,7 +7,7 @@
 // destructor at 0x88. Some method annotations name shared implementations used
 // in derived tables, such as ObjectNodeMesh's at +0x180 (0x00AF8E7C). Unnamed
 // slots use slotNN. Data: +4 a dword the constructor clears
-// (Stub::ClearDword_0x0), +0xC the stamp (-1), +0x10 an ECDynArray<unsigned>,
+// (folded clear dword 0x0), +0xC the stamp (-1), +0x10 an ECDynArray<unsigned>,
 // +0x20 the Umbra block (three Umbra references), +0x24 the flags (0x20000),
 // +0x28 -1.
 #include "ECBase/ECDynArray.h"
@@ -89,7 +89,7 @@ class IRenderableNode
 
     struct Head
     { // +4: the umbra partition mark's first word, cleared by
-      // Stub::ClearDword_0x0
+      // folded clear dword 0x0
         unsigned unk4;
         __forceinline Head() throw()
         {

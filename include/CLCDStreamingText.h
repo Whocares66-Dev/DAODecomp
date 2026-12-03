@@ -27,7 +27,13 @@ class CLCDStreamingText : public CLCDCollection
     void RemoveAllText();             // 0x0089A230
     void SetFontPointSize(int);       // 0x00899ED0
     void SetFontWeight(int);          // 0x00899F60
+    void SetText(const wchar_t *);    // 0x0089A700
     void SetGapText(const wchar_t *); // 0x0089A780
+    void SetFontFaceName(const wchar_t *); // 0x00899E40
+    void SetTextAlignment(int);            // 0x00899FE0
+    void SetScrollDelay(int);              // 0x00899FF0
+    void SetScrollSpeed(int);              // 0x00424030 (folded with CGameEffect::SetInvalidWord)
+    void SetScrollStep(int);               // 0x00424050 (folded with Fesl::GameManagerParametersImpl::SetUnk4C)
 
   protected:
     DWORD elapsedUpdateMs;       // +0x40

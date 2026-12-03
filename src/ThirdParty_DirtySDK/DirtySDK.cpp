@@ -10,7 +10,7 @@
 namespace DirtySDK
 {
 
-int __cdecl FUN_008E5E6E(char *buffer, size_t count, const char *format, va_list args);
+extern "C" int __cdecl _vsnprintf(char *buffer, size_t count, const char *format, va_list args);
 
 extern const int DAT_00ae6858[2][12];
 } // namespace DirtySDK
@@ -31,7 +31,7 @@ int ds_snzprintf(char *buffer, int count, const char *format, ...)
     int max = count;
     va_list args;
     va_start(args, format);
-    int result = FUN_008E5E6E(buffer, (size_t)max, format, args);
+    int result = _vsnprintf(buffer, (size_t)max, format, args);
     va_end(args);
     if (result > max || result < 0)
         result = 0;

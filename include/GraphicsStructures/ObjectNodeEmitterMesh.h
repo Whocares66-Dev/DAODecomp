@@ -26,11 +26,11 @@ template <class T> class ObjectNodeEmitterMesh : public ObjectNodeEmitter
     virtual bool InitializeDrawBatch();                    // 0x00583420
     virtual void Update(bool presimulate,
                         float dt);                      // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
-    virtual void RegisterPhysics(void *physicsWorld);   // 0x00455850 (folded Stub::NoOp_4)
-    virtual void UnregisterPhysics(void *physicsWorld); // 0x00455850 (folded Stub::NoOp_4)
+    virtual void RegisterPhysics(void *physicsWorld);   // 0x00455850 (folded no-op (ret 4))
+    virtual void UnregisterPhysics(void *physicsWorld); // 0x00455850 (folded no-op (ret 4))
     virtual unsigned int GetParticleCount();            // 0x00550300 (folded with the sprite emitter)
     virtual void Render(void *context);                 // 0x00583640
-    virtual void UpdateBonePalette();                   // 0x005BDCF0 (folded Stub::NoOp)
+    virtual void UpdateBonePalette();                   // 0x005BDCF0 (folded no op)
     virtual void RenderPasses(void *, void *, void *);  // 0x00583960
     virtual void SpawnParticle(void *position, void *direction, void *updateContext,
                                bool directionGiven); // 0x00583DC0

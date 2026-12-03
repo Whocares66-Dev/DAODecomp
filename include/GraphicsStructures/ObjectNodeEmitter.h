@@ -56,7 +56,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
                       ObjectNodeBlueprint *blueprint); // 0x00541E00
     virtual ~ObjectNodeEmitter();                      // 0x005414E0 (deleting 0x005418B0)
     virtual void *GetName();                           // 0x005B0F00
-    virtual Graphics::IRenderableNode *vf2C();         // Stub::GetThisPlus_0x180_OrNull
+    virtual Graphics::IRenderableNode *vf2C();         // folded get this plus 0x180 or null
     virtual int GetKind() = 0;
     virtual void *GetExportValue(int tag,
                                  unsigned char *isObjectLevel); // 0x0053DAD0
@@ -70,7 +70,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void Update(bool presimulate, float presimulateTime) = 0;
     virtual void RegisterPhysics(void *physicsWorld) = 0;   // 35
     virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
-    virtual void vf94();                                    // 37, Stub::NoOp
+    virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
         void *position, void *direction, void *updateContext,
         bool directionGiven) = 0;            // 38 (bool:
@@ -123,7 +123,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
                                                // (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::UpdateParticles
                                                // 0x00552491 passes a touched particle)
     // the physics material name, text (+0x314): an out-of-line accessor, folded
-    // with Stub::GetAddress_0x314 0x0053DCA0
+    // with folded get address 0x314 0x0053DCA0
     // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its
     // sphere's material name; UnregisterPhysics 0x00550310 releases the scene
     // material of that name)

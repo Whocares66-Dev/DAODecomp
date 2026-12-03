@@ -5,7 +5,7 @@
 namespace Graphics
 {
 
-// vftable 0x00AF5060, 10 slots: GetType is Stub::ReturnZero; slot 9
+// vftable 0x00AF5060, 10 slots: GetType is folded return zero; slot 9
 // HasSameStage 0x0050F130. 0x34 bytes (GetMemoryFootprint 0x0050F160).
 // SetSamplerName 0x0050F3B0 assigns ECString::ToNarrow's pool char string
 // through that string's assign 0x004C1670.

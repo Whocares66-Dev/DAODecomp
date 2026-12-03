@@ -19,7 +19,7 @@ template <class T> class Array
     T &operator[](unsigned int index);
     const T &operator[](unsigned int index) const;
     Array &operator=(const Array &other);
-    unsigned int GetCapacity(); // out of line, folded (Stub::GetDword_0x8 0x007B51E0)
+    unsigned int GetCapacity(); // out of line, folded (folded get dword 0x8 0x007B51E0)
 
     T *data;               // +0x0
     unsigned int size;     // +0x4

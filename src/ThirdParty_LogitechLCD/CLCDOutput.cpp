@@ -19,7 +19,7 @@ DWORD WINAPI lgLcdSetAsLCDForegroundApp(int, BOOL);
 
 extern LONG DAT_00C3BBD4;
 int FUN_00908F6F();
-int FUN_00908F9E();
+DWORD WINAPI lgLcdDeInit();
 DWORD WINAPI lgLcdDisconnect(int);
 DWORD WINAPI lgLcdUpdateBitmap(int device, const lgLcdBitmapHeader *bitmap, DWORD priority);
 DWORD WINAPI lgLcdReadSoftButtons(int, DWORD *);
@@ -134,7 +134,7 @@ void CLCDOutput::Shutdown()
     OnClosingDevice(m_hDevice);
     OnDisconnecting(m_hConnection);
     if (InterlockedDecrement(&DAT_00C3BBD4) == 0)
-        FUN_00908F9E();
+        lgLcdDeInit();
 }
 
 inline void CLCDOutput::HandleButtonState(DWORD state, DWORD button)

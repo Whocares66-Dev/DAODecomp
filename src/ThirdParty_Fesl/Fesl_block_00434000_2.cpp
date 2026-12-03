@@ -7,6 +7,8 @@
 #include <stddef.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_0042A150.h"
 
 typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct FUN_00431280_context
@@ -837,7 +839,7 @@ void __cdecl FUN_00AD5350();
 // Shuts down the active Fesl object and its state.
 
 #pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC, DAT_00AE1A8C;
+extern int DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC, DAT_00AE1A8C, DAT_00AE4580;
 namespace FESL
 {
 void Free(void *, unsigned);
@@ -1266,6 +1268,14 @@ void FeslObject::FUN_00435250()
         allocator.release(first, end);
     vt2 = &DAT_00AE1A8C;
     FUN_0042C420();
+}
+
+// Resets to the base class's vftable, then empties the handler table at +4.
+// FUNCTION: 0x0042C420
+void FeslObject::FUN_0042C420()
+{
+    vt = &DAT_00AE4580;
+    reinterpret_cast<Fesl::FeslUnknown_0042A150 *>(&unk4)->FUN_0042A150();
 }
 
 // From src/ThirdParty_Fesl/0x004359F0_FUN_004359F0.cpp

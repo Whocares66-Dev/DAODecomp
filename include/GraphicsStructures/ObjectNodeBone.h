@@ -41,11 +41,11 @@ class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
     virtual bool IsBone()
     {
         return true;
-    } // slot 13: the class test (Stub::ReturnTrue 0x004137C0)
+    } // slot 13: the class test (folded return true 0x004137C0)
     virtual ObjectNodeBlueprint *GetBoneBlueprint()
     {
         return this;
-    } // slot 28: the class cast (Stub::ReturnThis 0x0079AF30)
+    } // slot 28: the class cast (folded return this 0x0079AF30)
     virtual unsigned GetNodeSize()
     {
         return sizeof(ObjectNodeBone);

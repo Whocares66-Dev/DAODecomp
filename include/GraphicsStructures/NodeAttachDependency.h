@@ -23,7 +23,7 @@ class NodeAttachDependency : public Dependency
     virtual bool IsAttachment()
     {
         return true;
-    } // slot 5, Stub::ReturnTrue
+    } // slot 5, folded return true
     ObjectNode *followerNode; // +0x2C
 };
 } // namespace GraphicsStructures
