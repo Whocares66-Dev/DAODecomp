@@ -47,7 +47,7 @@ void FeslUnknown_004384C0::Sort(int(__cdecl *compare)(const FeslUnknown_00437920
 {
     if (compare)
         PTR_FUN_00BF1E0C = compare;
-    eastl::insertion_sort(history.begin(), history.end(), FUN_00437BB0);
+    eastl::insertion_sort(values.begin(), values.end(), FUN_00437BB0);
     PTR_FUN_00BF1E0C = FUN_00437500;
 }
 } // namespace Fesl
@@ -164,7 +164,7 @@ FeslUnknown_00436F30 &FeslUnknown_00436F30::operator=(const FeslUnknown_00436F30
     count = other.count;
     owner = other.owner;
     date = other.date;
-    history.history = other.history.history;
+    history.values = other.history.values;
     return *this;
 }
 } // namespace Fesl

@@ -60,10 +60,28 @@ class TransactorImpl : public Fesl::Transactor,
     void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
                       int flags,
                       int timeout); // 0x00433700
-    // Queues an error status for a receiver's response method; one body serves every receiver type.
+    // ErrorQueue::FUN_00420FF0 receives the six-word callback by value; ErrorQueue.h spells those words as six
+    // parameters, which share the by-value layout.
+    typedef bool (ErrorQueue::*QueueStatus)(int code, Fesl::MemberCallback callback, unsigned context);
+
+    // Queues an error status for a receiver's response method (0x00438420); one body serves every receiver type.
     template <class Receiver>
-    void FUN_00438420(int status, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
-                      unsigned context); // 0x00438420
+    __declspec(noinline) void FUN_00438420(int status, Receiver *receiver,
+                                           void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
+    {
+        void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
+        QueueStatus queue = reinterpret_cast<QueueStatus>(&ErrorQueue::FUN_00420FF0);
+        (errors.*queue)(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
+    }
+    // Sends a request whose reply goes to a receiver's response method (0x00438470); one body serves every receiver.
+    template <class Receiver>
+    void FUN_00438470(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+                      void *context, unsigned timeout)
+    {
+        void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
+        Fesl::MemberCallback callback(FUN_00437B40, receiver, &bound, sizeof(bound));
+        FUN_004305B0(request, callback, context, timeout);
+    }
 
     // A registered handler: 32 slots at +0x2E40 (0x2C bytes each); 0x00424FC0 fills one.
     struct Slot

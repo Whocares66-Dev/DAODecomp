@@ -241,7 +241,8 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
     }
 }
 
-static __forceinline FeslUnknown_0043C3A0 *FindAward(AchievementManagerImpl &manager, const char *name, const char *group)
+static __forceinline FeslUnknown_0043C3A0 *FindAward(AchievementManagerImpl &manager, const char *name,
+                                                     const char *group)
 {
     FeslUnknown_0043C330 *entries = manager.FUN_00439C00(group);
     if (!entries)
@@ -280,7 +281,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
             FeslUnknown_00436F30 *award = list->Find(achievement.name);
             award->count = achievement.count;
             award->date = achievement.date;
-            FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetText(), award->vf08()));
+            FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetName(), award->vf08()));
             if (!copy.unk74 && award->FUN_00436F30())
             {
                 ++copy.unk64;
@@ -368,7 +369,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     for (int i = 0; i < static_cast<int>(list->Count()); ++i)
     {
         FeslUnknown_00436F30 *selected = list->At(i);
-        FeslUnknown_0043C3A0 copy(*FindDefinition(groups, selected->GetText()));
+        FeslUnknown_0043C3A0 copy(*FindDefinition(groups, selected->GetName()));
         if (copy.unk74)
         {
             if (!copy.unk64)

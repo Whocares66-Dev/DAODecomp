@@ -342,7 +342,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 // FUNCTION: 0x00437150
 void Fesl::FeslUnknown_00437050::vf1C()
 {
-    FeslUnknown_00438280<FeslUnknown_00436F30> *list = &awards;
+    NamedCollection<FeslUnknown_00436F30> *list = &awards;
     for (int i = 0; i < (int)list->Count(); ++i)
         list->At(i)->vf2C();
 }

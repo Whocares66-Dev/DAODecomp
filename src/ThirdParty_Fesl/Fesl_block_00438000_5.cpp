@@ -159,13 +159,6 @@ struct FeslVector
 // Assigns a range of paired buffer entries, reusing vector storage when the
 // range fits.
 
-// From src/ThirdParty_Fesl/0x00438470_FUN_00438470.cpp
-// FUNCTION: 0x00438470
-void __fastcall FUN_00438470(FeslInterface *self, void *, int a, CallbackTarget *b, Method c, int d, int e)
-{
-    self->vf8(a, Fesl4385Callback(b, c), d, e);
-}
-
 // From src/ThirdParty_Fesl/0x004386F0_FUN_004386F0.cpp
 // FUNCTION: 0x004386F0
 Fesl4385Node **__fastcall FUN_004386F0(void *owner, void *, Fesl4385Node **out, Fesl4385Node *first, Fesl4385Node *last)
@@ -201,21 +194,6 @@ Fesl4385Obj *Fesl4385Obj::FUN_00438D90(int *param, int *param2)
     pb->s.vfunction8((char *)param2 + 0xc);
     pb->FUN_00433270((void *)param2[0], param2[1]);
     return this;
-}
-
-// From src/ThirdParty_Fesl/0x0043A050_FUN_0043A050.cpp
-// FUNCTION: 0x0043A050
-bool FeslRequest::FUN_0043A050(char *a, char *b, unsigned c)
-{
-    FeslNode *p = DAT_00C1D9E4->v3C();
-    p = p->FUN_00439C00(unk4);
-    if (p)
-    {
-        p = p->FUN_00439AD0(unk24);
-        if (p)
-            return p->FUN_00439950(a, b, c);
-    }
-    return false;
 }
 
 // From src/ThirdParty_Fesl/0x0043ADA0_FUN_0043ADA0.cpp

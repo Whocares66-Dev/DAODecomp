@@ -37,8 +37,14 @@ class HostResolverImpl : public HostResolver, public FeslUnknown_0041D440
                       const Callbacks &callbacks);            // 0x00428100
     virtual void SetDefaultHost(const char *host, int port);  // 0x00428130
     virtual void SetOverrideHost(const char *host, int port); // 0x00428160
-    virtual const char *GetOverrideHost() const;
-    virtual int GetOverridePort() const;                          // 0x00423E40
+    virtual const char *GetOverrideHost() const               // folded to 0x005B2470
+    {
+        return overrideHost;
+    }
+    virtual int GetOverridePort() const // folded to 0x00423E40
+    {
+        return overridePort;
+    }
     virtual DomainPartition *GetDomainPartition();                // 0x00428190
     virtual void SetDomainPartition(const DomainPartition &path); // 0x004281A0
     virtual void Idle(int value);                                 // 0x00428290: finishes completed lookups

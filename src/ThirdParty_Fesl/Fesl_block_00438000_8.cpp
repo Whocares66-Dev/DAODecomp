@@ -254,14 +254,3 @@ bool FeslLookup::FUN_00439950(const char *key, char *output, size_t size)
                                                                                              str.end - str.first);
     return true;
 }
-
-// From src/ThirdParty_Fesl/0x00439BC0_FUN_00439BC0.cpp
-// Destroys the embedded FeslDate and releases the vector storage.
-// FUNCTION: 0x00439BC0
-void FeslDateTimeObj::FUN_00439BC0()
-{
-    date.Fesl::FeslDate::~FeslDate();
-    _ReadWriteBarrier();
-    vftable = &DAT_00AE56F8;
-    vec.~FeslPairVector();
-}

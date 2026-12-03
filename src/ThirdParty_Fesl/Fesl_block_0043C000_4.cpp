@@ -253,20 +253,3 @@ FeslStringElem **FUN_0043CB70(FeslStringElem **out, FeslStringElem *first, FeslS
     }
     return out;
 }
-
-// From src/ThirdParty_Fesl/0x0043E0C0_FUN_0043E0C0.cpp
-// FUNCTION: 0x0043E0C0
-int __stdcall FUN_0043E0C0(FeslData *data)
-{
-    if (data->unk74)
-    {
-        if (!data->unk64)
-        {
-            data->unk64 = 1;
-            DAT_00C1D9E4->f3c()->FUN_0043D000(data);
-            return 0;
-        }
-        return -712;
-    }
-    return -710;
-}

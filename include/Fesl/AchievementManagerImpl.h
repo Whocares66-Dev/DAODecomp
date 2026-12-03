@@ -11,6 +11,7 @@
 #include "Fesl/FeslUnknown_0043C330.h"
 #include <EASTL/list.h>
 #include "Fesl/FeslUnknown_0043AED0.h"
+#include "Fesl/FeslUnknown_00440040.h"
 #include "Fesl/FeslUnknown_00438300.h"
 #include "Fesl/ListenerList.h"
 
@@ -54,6 +55,10 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     virtual void PrimarySlot5C(int a, int b, int c);                                   // 0x004377D0
     virtual void PrimarySlot60(int a, int b, int c);                                   // 0x00437870
     virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
+    virtual FeslUnknown_0041CCB0 *GetClient()                                          // folded to 0x00818630
+    {
+        return &client;
+    }
 
     virtual void Idle(int value);     // 0x00455850 (+4 base)
     virtual void vf08(int value);     // 0x00455850 (+8 base)

@@ -308,6 +308,17 @@ const char *TextList::GetAt(unsigned index)
     return (*strings)[index]->c_str();
 }
 
+// The same body as CountryTable::GetCount, folded with it at 0x00433E40.
+unsigned TextList::GetCount()
+{
+    Strings *a = strings;
+    if (a != 0)
+    {
+        return a->size();
+    }
+    return 0;
+}
+
 // From src/ThirdParty_Fesl/0x00433E80_FUN_00433E80.cpp
 // Frees the entries (0x00433800), restores the interface table 0x00AE4B64 and
 // frees the list with FESL::Free.

@@ -567,20 +567,6 @@ void Fesl43CSortedList::FUN_0043FAD0(void *p)
     DAT_00BF1E04 = FUN_004373a0;
 }
 
-// From src/ThirdParty_Fesl/0x0043FB10_FUN_0043FB10.cpp
-// FUNCTION: 0x0043FB10
-int __fastcall FUN_0043FB10(int param_1)
-{
-    int count = 0;
-    int *node = *(int **)(param_1 + 4);
-    while (node != (int *)(param_1 + 4))
-    {
-        ++count;
-        node = (int *)*node;
-    }
-    return count;
-}
-
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp
 // FUNCTION: 0x0043FD20
 int *Fesl43COwnerA::FUN_0043FD20()

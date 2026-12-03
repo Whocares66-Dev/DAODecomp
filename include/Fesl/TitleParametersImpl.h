@@ -31,8 +31,14 @@ class TitleParametersImpl : public TitleParameters
   public:
     TitleParametersImpl(); // 0x00429830
 
-    virtual void *GetTitleInfo();                                // slot 0, 0x006EF100 (returns +0x004)
-    virtual const void *GetTitleInfo() const;                    // slot 1, 0x006EF100 (returns +0x004)
+    virtual void *GetTitleInfo() // slot 0, 0x006EF100 (returns +0x004)
+    {
+        return &titleInfo;
+    }
+    virtual const void *GetTitleInfo() const // slot 1, 0x006EF100 (returns +0x004)
+    {
+        return &titleInfo;
+    }
     virtual void *GetServerInfo();                               // slot 2, 0x004298D0 (returns +0x088)
     virtual const void *GetServerInfo() const;                   // slot 3, 0x004298D0 (returns +0x088)
     virtual void *GetFrameworkParameters();                      // slot 4, 0x004298E0 (returns +0x1A4)
@@ -60,14 +66,14 @@ class TitleParametersImpl : public TitleParameters
             free(memory);
     }
 
-    TitleInfoImpl titleInfo;                       // +0x004
-    ServerInfoImpl serverInfo;                     // +0x088
-    FrameworkParametersImpl frameworkParameters;   // +0x1A4
-    ServiceRegistrar registrar;                    // +0x1D8
+    TitleInfoImpl titleInfo;                                       // +0x004
+    ServerInfoImpl serverInfo;                                     // +0x088
+    FrameworkParametersImpl frameworkParameters;                   // +0x1A4
+    ServiceRegistrar registrar;                                    // +0x1D8
     AchievementManagerParametersImpl achievementManagerParameters; // +0x1EC
     AssociationManagerParametersImpl associationManagerParameters; // +0x1F8
-    ClubManagerParametersImpl clubManagerParameters; // +0x204
-    GameManagerParametersImpl gameManagerParameters; // +0x21C
+    ClubManagerParametersImpl clubManagerParameters;               // +0x204
+    GameManagerParametersImpl gameManagerParameters;               // +0x21C
 };
 
 typedef char Fesl__TitleParameters_off_titleInfo[offsetof(TitleParametersImpl, titleInfo) == 0x4 ? 1 : -1];
@@ -80,9 +86,11 @@ typedef char Fesl__TitleParameters_off_achievementManagerParameters
 typedef char Fesl__TitleParameters_off_associationManagerParameters
     [offsetof(TitleParametersImpl, associationManagerParameters) == 0x1F8 ? 1 : -1];
 typedef char
-    Fesl__TitleParameters_off_clubManagerParameters[offsetof(TitleParametersImpl, clubManagerParameters) == 0x204 ? 1 : -1];
+    Fesl__TitleParameters_off_clubManagerParameters[offsetof(TitleParametersImpl, clubManagerParameters) == 0x204 ? 1
+                                                                                                                  : -1];
 typedef char
-    Fesl__TitleParameters_off_gameManagerParameters[offsetof(TitleParametersImpl, gameManagerParameters) == 0x21C ? 1 : -1];
+    Fesl__TitleParameters_off_gameManagerParameters[offsetof(TitleParametersImpl, gameManagerParameters) == 0x21C ? 1
+                                                                                                                  : -1];
 typedef char Fesl__TitleParameters_size[sizeof(TitleParametersImpl) == 0x274 ? 1 : -1];
 
 } // namespace Fesl

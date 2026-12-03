@@ -4233,7 +4233,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list,
                 const Fesl::FeslUnknown_00436F30 *entry = list->At(i);
                 if (entry != 0)
                 {
-                    ECBase::ECString nameW(entry->GetText());
+                    ECBase::ECString nameW(entry->GetName());
                     ECBase::ECString valueW(entry->vf08());
                     if (valueW == L"default" && g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
                     {

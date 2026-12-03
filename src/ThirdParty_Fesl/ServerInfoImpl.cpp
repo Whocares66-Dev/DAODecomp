@@ -119,6 +119,18 @@ void ServerInfoImpl::Dump() const
     log->Printf(0, "\tSSL: %s\n", sslDisabled ? "Disabled" : "Enabled");
 }
 
+// The same body as TitleInfoImpl::SetSKU, folded with it at 0x00423D60.
+void ServerInfoImpl::SetClientString(const char *value)
+{
+    char *dst = clientString;
+    if (value == 0)
+    {
+        *dst = '\0';
+        return;
+    }
+    strncpy(dst, value, 0x20);
+}
+
 // FUNCTION: 0x00423E40
 int ServerInfoImpl::GetEnvironment() const
 {

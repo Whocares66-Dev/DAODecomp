@@ -189,7 +189,7 @@ void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *f
 // FUNCTION: 0x00439030
 void Fesl::FeslUnknown_00436F30::vf2C()
 {
-    history.history.clear();
+    history.values.clear();
 }
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
