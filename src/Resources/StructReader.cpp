@@ -354,18 +354,6 @@ void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRe
     return outVector3;
 }
 
-// From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
-// FUNCTION: 0x00588290
-void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, const float *defaultValue)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return outVector3;
-}
-
 // From src/Resources/0x00589D00_Gff4_StructReader_ReadFloatVector4.cpp
 // FUNCTION: 0x00589D00
 void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *defaultValue)
