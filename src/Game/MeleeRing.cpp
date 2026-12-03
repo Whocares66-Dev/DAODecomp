@@ -27,9 +27,9 @@ float Wrap(float, float, float);
 extern CClientExoApp *g_clientExoApp;
 namespace Geometry
 {
-bool __cdecl SegmentMeetsCircle(void *, void *, void *, float);
-char __cdecl PointInTriangle(void *, void *, void *, void *);
-bool __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *, float);
+bool __cdecl SegmentMeetsCircle(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, float);
+bool __cdecl PointInTriangle(Math::Vector4f *, Math::Vector4f *, Math::Vector4f *, Math::Vector4f *);
+int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *, float);
 } // namespace Geometry
 #include "Stub.h"
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
@@ -449,13 +449,13 @@ bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, void *circle, float radi
         ->Add(&a, (const Math::Vector4f *)this);
     (*(idx[1] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &((Math::Vector4f **)corners.data)[idx[1]]))
         ->Add(&b, (const Math::Vector4f *)this);
-    if (Geometry::SegmentMeetsCircle(this, &a, circle, radius))
+    if (Geometry::SegmentMeetsCircle((const Math::Vector4f *)this, &a, (const Math::Vector4f *)circle, radius))
         return true;
-    if (Geometry::SegmentMeetsCircle(&a, &b, circle, radius))
+    if (Geometry::SegmentMeetsCircle(&a, &b, (const Math::Vector4f *)circle, radius))
         return true;
-    if (Geometry::SegmentMeetsCircle(&b, this, circle, radius))
+    if (Geometry::SegmentMeetsCircle(&b, (const Math::Vector4f *)this, (const Math::Vector4f *)circle, radius))
         return true;
-    return Geometry::PointInTriangle(circle, this, &a, &b) ? true : false;
+    return Geometry::PointInTriangle((Math::Vector4f *)circle, (Math::Vector4f *)this, &a, &b) ? true : false;
 }
 
 // From src/Game/0x007CB870_MeleeRing_MarkClaimMargin.cpp
@@ -519,7 +519,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
         pp = ((Place **)places.data);
     float r = radius;
     float dir[4];
-    float *d = PlaceDirection(dir, (float *)&(*pp)->lowCorner);
+    float *d = (float *)PlaceDirection((Vector3 *)dir, &(*pp)->lowCorner);
     unsigned int result = 1;
     unsigned int i = 1;
     __declspec(align(16)) float tmp[4];
@@ -531,7 +531,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     for (; i < places.Size(); ++i)
     {
         MeleeRing::Place **slot = &PlaceSlot(i);
-        if (!PlaceCoveredByCircle((float *)&(*slot)->lowCorner, sum, width))
+        if (!PlaceCoveredByCircle(&(*slot)->lowCorner, sum, width))
             return result;
         result = result + 2;
     }
@@ -701,7 +701,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         Math::Vector4f point = PointAtRingHeight(*position);
         float standRadius = (radius - 0.10000000149011612) + space + offset;
         unsigned int width = WidthInPlaces((radius / standRadius) * space);
-        unsigned int centrePlace = PlaceOfPoint(point);
+        unsigned int centrePlace = PlaceOfPoint(&point);
         *(__m128 *)&point = _mm_sub_ps(_mm_load_ps(&point.x), *(__m128 *)&centre);
         float distance = sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
         bool nearOK = distance < standRadius;
@@ -784,7 +784,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
 // FUNCTION: 0x007CC730
 void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius)
 {
-    if (!Geometry::WithinRadius2D(point, radius, &centre, this->radius))
+    if (!static_cast<unsigned char>(Geometry::WithinRadius2D(point, radius, &centre, this->radius)))
         return;
     unsigned int index = PlaceOfPoint(point);
     int v = static_cast<int>(index);
@@ -798,7 +798,8 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *po
             v = static_cast<int>(WrapPlaceIndex(index + k));
             Place *p = *(static_cast<unsigned int>(v) >= places.count ? &FixedArray<Place *>::s_default
                                                                       : &((Place **)places.data)[v]);
-            if (p->nearOnly || PlaceFacesAway(p, point) || !PlaceCoveredByCircle(p, point, radius))
+            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, point) ||
+                !PlaceCoveredByCircle(&p->lowCorner, point, radius))
                 break;
             out->push_back(v);
             ++k;
@@ -813,8 +814,8 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *po
             v = static_cast<int>(WrapPlaceIndex(index - k));
             Place *p = *(static_cast<unsigned int>(v) >= places.count ? &FixedArray<Place *>::s_default
                                                                       : &((Place **)places.data)[v]);
-            if (p->nearOnly || PlaceFacesAway(p, *(Math::Vector4f *volatile *)&point) ||
-                !PlaceCoveredByCircle(p, *(Math::Vector4f *volatile *)&point, radius))
+            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, *(Math::Vector4f *volatile *)&point) ||
+                !PlaceCoveredByCircle(&p->lowCorner, *(Math::Vector4f *volatile *)&point, radius))
                 break;
             out->push_back(v);
             ++k;

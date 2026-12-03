@@ -20,9 +20,13 @@
 #include "Multithreading/ScopedLock.h"
 #include "LocString.h"
 
-void FUN_00A1DD60(int a, int b);
-
-void FUN_00A1D850(int p);
+namespace DirtySDK
+{
+struct LockerApiRef;
+void FUN_00A1DD60(LockerApiRef *p, int id);
+void FUN_00A1D850(LockerApiRef *ref);
+int FUN_00A1DF70(LockerApiRef *ref);
+} // namespace DirtySDK
 
 extern LockerManager *g_lockerManager;
 
@@ -33,8 +37,6 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0450;
 extern const int DAT_00AF0454;
 extern const unsigned int DAT_00AF0458;
-
-int FUN_00A1DF70(int v);
 
 static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
 {
@@ -73,7 +75,7 @@ void LockerManager::DeleteFileById(int id)
                 ECBase::ECString s(reinterpret_cast<const DirectoryEntry *>(obj + 0x70 + i * 0x194)->identifier);
                 if (s.WideToLongSigned() == id)
                 {
-                    FUN_00A1DD60(lockerApi, i);
+                    DirtySDK::FUN_00A1DD60(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi), i);
                     break;
                 }
             }
@@ -808,7 +810,7 @@ void LockerManager::Disconnect()
     ClearQueues();
     if (lockerApi != 0)
     {
-        FUN_00A1D850(lockerApi);
+        DirtySDK::FUN_00A1D850(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi));
         lockerApi = 0;
     }
     if (download2924 != 0)
@@ -838,7 +840,7 @@ void LockerManager::Update()
 {
     if (currentOperation == 0 && lockerApi != 0)
     {
-        if (FUN_00A1DF70(lockerApi) != 0)
+        if (DirtySDK::FUN_00A1DF70(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi)) != 0)
         {
             unsigned int n;
             {

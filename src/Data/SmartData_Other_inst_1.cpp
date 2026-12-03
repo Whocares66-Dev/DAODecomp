@@ -113,42 +113,28 @@ void SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *> >(void *text, ECB
 }
 
 // From src/Data/0x005E3C10_SmartData_ArrayFromText.cpp
-namespace SmartData
-{
-// no header declares it: the text parser of array attributes, one instantiation
-// per array type (cdecl)
-template <class T> void ArrayFromText(void *text, T &values);
-} // namespace SmartData
-
 // FUNCTION: 0x005E3C10
 template <>
 void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
     ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
     void *text,
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> > &values)
+                                            SmartData::ObserverNotification> > *values)
 {
-    values = ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                     SmartData::InternalStorage, SmartData::ObserverNotification> >(0);
+    *values = ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
+                                                      SmartData::InternalStorage, SmartData::ObserverNotification> >(0);
 }
 
 // From src/Data/0x005E4B20_SmartData_ArrayFromText.cpp
-namespace SmartData
-{
-// no header declares it: the text parser of array attributes, one instantiation
-// per array type (cdecl)
-template <class T> void ArrayFromText(void *text, T &values);
-} // namespace SmartData
-
 // FUNCTION: 0x005E4B20
 template <>
 void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
     int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
     void *text, ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                        SmartData::ObserverNotification> > &values)
+                                                        SmartData::ObserverNotification> > *values)
 {
-    values = ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                     SmartData::ObserverNotification> >(0);
+    *values = ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                      SmartData::ObserverNotification> >(0);
 }
 
 // From

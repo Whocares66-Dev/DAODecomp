@@ -2,7 +2,7 @@
 #include <new>
 #include "GFxMeshSet.h" // verified class header (tools/adopt.py)
 
-void *__stdcall FUN_00419220(unsigned);
+#include "GMemory.h"
 struct FUN_009D0C90
 {
     void Dispose();
@@ -102,7 +102,7 @@ void ScaleformObject::FUN_0094AA90(float scale, Param *param, float margin)
     work.inv = 20.0 / scale;
     unk14 = key;
     float val = work.inv * 0.75 * param->value;
-    void *mem = FUN_00419220(0x68);
+    void *mem = GMemory::Alloc(0x68);
     GFxMeshSet *mesh = mem ? ::new (mem) GFxMeshSet(work.inv, val, !b, 0) : 0;
     ScaleformSettings00947160 settings;
     FUN_00947160(&settings);

@@ -43,31 +43,34 @@ template <> __forceinline UIntArray::~ECDynArray()
 {
 }
 
-template <class T> void ECBase::ECDynArray<T>::Reset(int, void *destination)
+namespace SmartData
 {
-    *static_cast<ECDynArray<T> *>(destination) = ECDynArray<T>(0);
+template <class A> void ArrayFromText(void *, A *destination)
+{
+    *destination = A(0);
 }
+} // namespace SmartData
 
-// FUNCTION: 0x0062E250 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>>::Reset
-template void AbilityInstanceArray::Reset(int, void *);
+// FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>>>
+template void SmartData::ArrayFromText<AbilityInstanceArray>(void *, AbilityInstanceArray *);
 
-// FUNCTION: 0x006362E0 ECBase::ECDynArray<SmartData::Attribute<bool>>::Reset
-template void BoolAttributeArray::Reset(int, void *);
+// FUNCTION: 0x006362E0 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<bool>>>
+template void SmartData::ArrayFromText<BoolAttributeArray>(void *, BoolAttributeArray *);
 
-// FUNCTION: 0x006B9C40 ECBase::ECDynArray<SmartData::Attribute<short>>::Reset
-template void ShortAttributeArray::Reset(int, void *);
+// FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short>>>
+template void SmartData::ArrayFromText<ShortAttributeArray>(void *, ShortAttributeArray *);
 
-// FUNCTION: 0x006F1B90 ECBase::ECDynArray<SmartData::Attribute<TlkString>>::Reset
-template void TlkAttributeArray::Reset(int, void *);
+// FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString>>>
+template void SmartData::ArrayFromText<TlkAttributeArray>(void *, TlkAttributeArray *);
 
-// FUNCTION: 0x0076B830 ECBase::ECDynArray<SmartData::Attribute<unsigned int>>::Reset
-template void UnsignedAttributeArray::Reset(int, void *);
+// FUNCTION: 0x0076B830 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<unsigned int>>>
+template void SmartData::ArrayFromText<UnsignedAttributeArray>(void *, UnsignedAttributeArray *);
 
-// FUNCTION: 0x007B7960 ECBase::ECDynArray<SmartData::Attribute<float>>::Reset
-template void FloatAttributeArray::Reset(int, void *);
+// FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float>>>
+template void SmartData::ArrayFromText<FloatAttributeArray>(void *, FloatAttributeArray *);
 
 // FUNCTION: 0x00634DB0
-template <> void UIntArray::Reset(int, void *destination)
+template <> void SmartData::ArrayFromText<UIntArray>(void *, UIntArray *destination)
 {
-    *static_cast<UIntArray *>(destination) = UIntArray(0);
+    *destination = UIntArray(0);
 }

@@ -720,14 +720,19 @@ int *Input::AxisPair(int *out, int *key)
 }
 
 // FUNCTION: 0x00892820
-void __stdcall Input::AddMapperEntry(unsigned int *key, unsigned int *state, void *text, unsigned char *flag)
+void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, const unsigned int &state,
+                                                   const ECBase::ECString &text, const bool &flag)
 {
-    InputMapper::Get()->AddEntry(key, state, (ECBase::ECString *)(text), (bool *)(flag));
+    InputMapper::Get()->AddEntry(const_cast<unsigned int *>(&key), const_cast<unsigned int *>(&state),
+                                 const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
 }
 
 // FUNCTION: 0x00892850
-void __stdcall Input::BindWithModifierVariants(unsigned int *key, int *input, char withModifiers)
+void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &keyRef, const int &inputRef,
+                                                             bool withModifiers)
 {
+    unsigned int *key = const_cast<unsigned int *>(&keyRef.value);
+    int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
     struct
     {
@@ -882,9 +887,13 @@ void __stdcall Input::BindWithModifierVariants(unsigned int *key, int *input, ch
 }
 
 // FUNCTION: 0x00892DC0
-void __stdcall Input::BindPairWithModifierVariants(unsigned int *firstKey, int *secondKey, int *input,
-                                                   char withModifiers)
+void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord &firstKeyRef,
+                                                                 const InputWord &secondKeyRef, const int &inputRef,
+                                                                 bool withModifiers)
 {
+    unsigned int *firstKey = const_cast<unsigned int *>(&firstKeyRef.value);
+    int *secondKey = reinterpret_cast<int *>(const_cast<unsigned int *>(&secondKeyRef.value));
+    int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
     struct
     {
@@ -1189,15 +1198,18 @@ void __stdcall Input::BindPairWithModifierVariants(unsigned int *firstKey, int *
 }
 
 // FUNCTION: 0x008937D0
-void __stdcall Input::AddBinding(int *key, int *input)
+void Eclipse::GroupedInputMappings::AddBinding(const InputWord &key, const int &input)
 {
-    Get()->AppendBinding(key, input);
+    Input::Get()->AppendBinding(reinterpret_cast<int *>(const_cast<unsigned int *>(&key.value)),
+                                const_cast<int *>(&input));
 }
 
 // FUNCTION: 0x008937F0
-void __stdcall Input::AddBindingPair(int *key1, int *key2, int *input)
+void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const InputWord &key2, const int &input)
 {
-    Get()->AppendBindingPair(key1, key2, input);
+    Input::Get()->AppendBindingPair(reinterpret_cast<int *>(const_cast<unsigned int *>(&key1.value)),
+                                    reinterpret_cast<int *>(const_cast<unsigned int *>(&key2.value)),
+                                    const_cast<int *>(&input));
 }
 
 // From src/Input/0x00895F10_Input_RegisterInputNames.cpp

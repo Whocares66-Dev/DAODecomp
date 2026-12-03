@@ -27,7 +27,7 @@ struct RouteVectorAccess : std::vector<unsigned int>
             _invalid_parameter_noinfo();
         return _Myfirst[i];
     }
-    void Push(const unsigned int &val)
+    __forceinline void Push(const unsigned int &val)
     {
         if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
             _Mylast = _Ufill(_Mylast, 1, val);

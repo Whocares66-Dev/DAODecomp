@@ -62,7 +62,7 @@ struct CreatureTreeEntry
     };
 };
 class EventListenerEntry;
-class HitInfo;
+struct HitInfo;
 class KDCreatureList;
 class KDCreatureNode;
 // An element of CCArea::pooledVfx: 12 bytes (StopVfxByKey 0x0067D110 divides

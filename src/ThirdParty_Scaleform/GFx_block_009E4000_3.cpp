@@ -1,10 +1,6 @@
 #include <string.h>
+#include "GMemory.h"
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 struct PageTable
 {
     int unk0;
@@ -36,11 +32,6 @@ class BufferThing
     char *data;
     void Resize(unsigned size, unsigned extra);
 };
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
 
 // Sets an indexed byte, filling gaps with ones and clearing byte zero on first
 // growth past it.

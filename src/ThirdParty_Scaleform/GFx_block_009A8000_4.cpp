@@ -1,5 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
+#include "GFxString.h"
 #include <windows.h>
 #include <stdlib.h>
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
@@ -151,7 +152,7 @@ void __stdcall FUN_009A9220(Objects *objects, Entries *entries)
     while (i < count)
     {
         if ((families.data->sizeAndFlags & 0x7fffffff) > 0)
-            families.FUN_0090F450(',');
+            reinterpret_cast<GFxString *>(&families)->AppendChar(',');
 
         if ((*entries)[i].type == 2)
         {
@@ -176,7 +177,7 @@ void __stdcall FUN_009A9220(Objects *objects, Entries *entries)
             ++text;
             length -= 2;
         }
-        families.FUN_0090F610(text, length);
+        reinterpret_cast<GFxString *>(&families)->AppendString(text, (int)length);
 
         while (i < count && (*entries)[i++].type != 5)
         {

@@ -76,7 +76,6 @@ template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 {
 }
 
-
 #include "CCArea.h"
 #include "AreaEntry.h"
 
@@ -302,8 +301,6 @@ __forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray
 template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
     const std::vector<CCArea::StageEntry> &);
 
-
-
 extern int g_graphicsDetailLevel;
 
 extern void *g_pendingFBBind;
@@ -479,15 +476,7 @@ inline __declspec(noinline) float Stub::GetFloat_0xC()
     return reinterpret_cast<float *>(this)[3];
 }
 
-namespace Core
-{
-struct AreaVectorOps
-{
-    template <class T> void VectorReserveIfLarger(unsigned int count);
-    template <class K, class V> void MapEraseDeleteVector(const K &key);
-};
-
-} // namespace Core
+#include "Core/Vector.h"
 
 static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
 {
@@ -502,7 +491,6 @@ namespace RaycastWalk
 __declspec(align(16)) struct Vector3 : ::Vector3
 {
     float w;
-    void *CopyXYZ(void *src);
 };
 
 } // namespace RaycastWalk
@@ -791,7 +779,6 @@ void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBu
         static_cast<FBFloat32Resource *>(resource)->SetValue(value);
     }
 }
-
 
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
@@ -2441,7 +2428,7 @@ ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
         if (list.block)
         {
             unsigned int size = list.GetListCount();
-            ((Core::AreaVectorOps *)&result)->VectorReserveIfLarger<unsigned char>(size);
+            ((Core::Vector *)&result)->VectorReserveIfLarger<unsigned char>(size);
             for (unsigned int i = 0; i < size; ++i)
             {
                 unsigned char value = list.GetListElementByte(i);
@@ -2723,7 +2710,6 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     return 1;
 }
 
-
 namespace Math
 {
 bool __cdecl IsWithinTolerance(float a, float b, float tolerance);
@@ -2826,7 +2812,6 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
     }
     return 1;
 }
-
 
 extern CClientOptions *g_ClientOptions;
 
@@ -3966,7 +3951,6 @@ void *__cdecl CCArea::BuildSaveTemplate(void *definition_arg)
     return SaveGame::s_areaTemplate = (void *)((Gff4::RootedFile *)definition_arg)->AddTemplate(&local);
 }
 
-
 typedef WStringMap<float> PresetWeights;
 
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
@@ -4305,12 +4289,11 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
             members->RemoveValue(id);
             if (members->empty())
             {
-                ((Core::AreaVectorOps *)map)->MapEraseDeleteVector<int, ECBase::ECDynArray<void *> *>(team);
+                map->MapEraseDeleteVector(team);
             }
         }
     }
 }
-
 
 // Loads one trigger (from the save struct when gff is 0, else from the area
 // GFF struct), places it in the area and records its id in the area's reverb,
@@ -4736,8 +4719,8 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
         scene->SetName(text.c_str());
     }
     roomsSeenDirty = 1;
-    ((Core::AreaVectorOps *)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
-    ((Core::AreaVectorOps *)&partyRooms)->VectorReserveIfLarger<unsigned>(4);
+    lastPartyRooms.ReserveIfAboveSize(4);
+    partyRooms.ReserveIfAboveSize(4);
     frameEffects = new Renderer::FrameBufferEffects(3);
     RegisterAreaAttribute(this, L"ResRef", &resRefAttribute);
     RegisterAreaAttribute(this, L"Name", &nameAttribute);
@@ -4876,7 +4859,6 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
         f30 = 0.0f;
     }
 }
-
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
@@ -5079,7 +5061,6 @@ int CCArea::RemoveObject(unsigned int param)
     }
     return 1;
 }
-
 
 extern CClientExoApp *g_clientExoApp;
 

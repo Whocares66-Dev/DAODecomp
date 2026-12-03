@@ -59,12 +59,15 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
         ShapeBase *shape;
         NxController *controller;
     }; // +0x8, the PhysX box controller
-    bool collidingDown;    // +0xC
-    bool collidingSides;   // +0xD
-    bool collidingUp;      // +0xE
-    bool collisionEnabled; // +0xF
-    char pad_0010[4];      // the constructor (0x008381A0) never writes it and no
-                           // virtual reads it; the allocation 0x00821CFE pushes 0x14
+    bool collidingDown;  // +0xC
+    bool collidingSides; // +0xD
+    bool collidingUp;    // +0xE
+    union {
+        unsigned char collisionEnabled;
+        bool isCollisionEnabled;
+    }; // +0xF
+    char pad_0010[4]; // the constructor (0x008381A0) never writes it and no
+                      // virtual reads it; the allocation 0x00821CFE pushes 0x14
 };
 } // namespace Physics
 

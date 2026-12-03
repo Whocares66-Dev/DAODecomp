@@ -4,7 +4,6 @@
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 
-
 namespace Pathfinding
 {
 // Preserve the checked inline operations while size() remains an external call.
@@ -20,7 +19,7 @@ struct RouteVectorAccess : std::vector<unsigned int>
             _invalid_parameter_noinfo();
         return _Myfirst[i];
     }
-    void Push(const unsigned int &val)
+    __forceinline void Push(const unsigned int &val)
     {
         if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
             _Mylast = _Ufill(_Mylast, 1, val);

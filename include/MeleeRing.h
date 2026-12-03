@@ -66,8 +66,6 @@ class MeleeRing
     static unsigned int s_claimMarginPlaces;
     void MarkClaimMargin(int from, int to, unsigned int id);
     void MarkMargin(int low, int high, unsigned int id);
-    float *PlaceDirection(float *out, float *lowCorner);
-    bool PlaceCoveredByCircle(float *lowCorner, float *point, float width);
     unsigned int WidthInPlaces(float width);
     static float s_standPointMinStep;
     bool StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den, float space,
@@ -112,14 +110,9 @@ class MeleeRing
     MeleeRing();
     void ReleaseClaim(unsigned int id);
     __declspec(align(16)) Math::Vector4f centre;
-    unsigned int PlaceOfPoint(const Math::Vector4f &point);
-    bool RunFree(unsigned int index, unsigned int count, unsigned int id, bool nearOK);
     bool Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId, const Math::Vector4f *position, float space,
                float offset, bool claim);
     void GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float start, float end);
-    __declspec(noinline) unsigned int PlaceOfPoint(Math::Vector4f *point);
-    __declspec(noinline) bool PlaceFacesAway(Place *place, Math::Vector4f *point);
-    __declspec(noinline) bool PlaceCoveredByCircle(Place *place, Math::Vector4f *circle, float radius);
     void PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius);
     __forceinline void markPlaces(unsigned int id, Math::Vector4f &p, Math::Vector4f &q, float radius, float dist)
     {

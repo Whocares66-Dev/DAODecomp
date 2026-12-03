@@ -10,8 +10,6 @@
 
 typedef Animation::Animation AnimationController;
 
-void __cdecl FUN_00AD8980(void);
-
 namespace
 {
 __forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
@@ -211,18 +209,8 @@ float *AnimationController::GetNeutralVector4()
 // FUNCTION: 0x008112E0
 float *AnimationController::GetNeutralRotation()
 {
-    static unsigned int s_guard;
-    static float s_identity[4];
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_identity[0] = 0.0f;
-        s_identity[1] = 0.0f;
-        s_identity[2] = 0.0f;
-        s_identity[3] = 1.0f;
-        atexit(FUN_00AD8980);
-    }
-    return s_identity;
+    static Quaternion s_identity(0.0f, 0.0f, 0.0f, 1.0f);
+    return &s_identity.x;
 }
 
 // From src/Animation/0x00811330_Animation_SampleFloatTrack.cpp

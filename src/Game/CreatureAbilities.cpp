@@ -50,11 +50,11 @@ static __forceinline const wchar_t &characterOrTerminator(const ECString &text, 
     return text[text.size()];
 }
 
-unsigned int GetAbilityType(int abilityId, int flag);
+int GetAbilityType(unsigned int abilityId, int flag);
 
 // FUNCTION: 0x00629F90
-SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *CreatureAbilities::GetInstanceList(
-    unsigned int abilityType)
+SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *CreatureAbilities::
+    GetInstanceList(unsigned int abilityType)
 {
     switch (abilityType)
     {
@@ -403,8 +403,8 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     do
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list,
-                                       *(const unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
+        saveStruct->GetStructListField(
+            &list, *(const unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
         if (list.block != 0)
         {
             unsigned int index = 0;
@@ -478,7 +478,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0062CF60
 void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
 {
-    SmartData::Attribute<AbilityInstanceList> *list = GetInstanceList(type);
+    SmartData::Attribute<AbilityInstanceList, SmartData::IndexedPointerMemberLookup> *list = GetInstanceList(type);
     ECString *itemTag = static_cast<ECString *>(tag);
     AbilityInstance *instance =
         reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, list->GetValueAddress(), itemTag);
@@ -595,9 +595,8 @@ CreatureAbilities::CreatureAbilities()
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is a call (0x005DE880)
-template __declspec(noinline) 
-std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<CreatureAbilities::QuickslotAttribute>::size()
-    const;
+template __declspec(noinline) std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<
+    CreatureAbilities::QuickslotAttribute>::size() const;
 
 // FUNCTION: 0x0062E680
 void CreatureAbilities::RebuildMovieQuickSlots()
@@ -736,7 +735,8 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
     if (!instance)
     {
         instance = new AbilityInstance();
-        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *list = GetInstanceList(type);
+        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *list =
+            GetInstanceList(type);
         ECBase::ECDynArray<AbilityInstance *> *values = list->GetValueAddressForChange();
         values->push_back(instance);
         list->NotifyObservers();

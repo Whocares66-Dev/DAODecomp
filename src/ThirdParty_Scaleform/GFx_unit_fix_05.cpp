@@ -1,672 +1,95 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "gfx/GArray.h"
-#include "gfx/GMemory.h"
-#include <string.h>
-#include <intrin.h>
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxSprite.h"
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxFontGlyphPacker.h"
+#include "gfx/GFxObject.h"
+#include "gfx/GFxAction.h"
+
+extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct GFxCharacterHandle
-{
-    int refs;
-    void *owner;
-    ~GFxCharacterHandle();
-};
-struct GFxMovieRoot
-{
-    struct ActionEntry;
-    struct ActionQueueType
-    {
-        ActionEntry *InsertEntry(int);
-    };
-};
-struct Node_9712E0
-{
-};
-struct Result_9712E0;
-struct Movie_9712E0;
-struct Context_9712E0;
-struct Event_9712E0;
-struct GFxASCharacter : Node_9712E0
-{
-    void OnEventUnload();
-    Result_9712E0 *FUN_0097DC20();
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual Movie_9712E0 *v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual Context_9712E0 *v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void v40();
-    virtual void v41();
-    virtual void v42();
-    virtual void v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void v50();
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual bool v56(Event_9712E0 *);
-};
-struct PositionInfo;
-template <class T> struct GArrayDataBase;
-struct FUN_0097ED80_Object;
-
-// From src/ThirdParty_Scaleform/0x00959520_FUN_00959520.cpp
-void __fastcall FUN_00957FD0(void *);
-struct State
-{
-    int x[4];
-};
-void __fastcall FUN_00980BF0(State *);
-struct Node;
-struct Array_959520
-{
-    void *data;
-    void FUN_00924320(int);
-};
-struct CallbackVTable
-{
-    void *unk0;
-    void(__fastcall *release)(void *, int);
-};
-struct Callback_959520
-{
-    int unk0, unk4;
-    CallbackVTable *vtable;
-};
-struct Node
-{
-    Node *next;
-    int unk4;
-    GFxCharacterHandle *pair;
-    Callback_959520 *callback;
-    char pad10[0x10];
-    State state;
-    Array_959520 array;
-};
-struct Owner
-{
-    char pad0[0x58];
-    Node *nodes;
-};
-
-// From src/ThirdParty_Scaleform/0x0096A590_FUN_0096A590.cpp
-struct ActionCallback
-{
-    void(__fastcall *unused)(void *, int);
-    void(__fastcall *release)(void *, int);
-};
-struct ActionObject
-{
-    int pad[2];
-    ActionCallback *ops;
-};
-struct Action_96A590
-{
-    int unk0, type;
-    GFxCharacterHandle *object;
-    ActionObject *callback;
-    int unk10, unk14, unk18, unk1c;
-};
-struct Movie
-{
-    char pad[0xa18];
-    GFxMovieRoot::ActionQueueType root;
-};
-struct FUN_0096A590_t
-{
-    char pad0[0x9c];
-    Movie *movie;
-    char padA0[0x128];
-    unsigned char flags;
-    void FUN_00966FD0(int, int, int, int);
-    GFxCharacterHandle *FUN_0097DC20();
-    void FUN_0096A590();
-};
-// Sets a flag and queues an action for this object.
-// FUNCTION: 0x0096A590
-void FUN_0096A590_t::FUN_0096A590()
-{
-    if (!(flags & 8))
-    {
-        flags |= 8;
-        FUN_00966FD0(0, 0, 0, 4);
-        struct Data
-        {
-            int first, second;
-            short a;
-            char b, c, d, e;
-        };
-        Data value;
-        value.first = 1;
-        value.second = 0;
-        value.a = 0;
-        value.b = 0;
-        value.c = -1;
-        value.d = 0;
-        value.e = 0;
-        Movie *m = movie;
-        Action_96A590 *action = (Action_96A590 *)m->root.InsertEntry(6);
-        action->type = 2;
-        GFxCharacterHandle *obj = FUN_0097DC20();
-        if (obj)
-            ++obj->refs;
-        GFxCharacterHandle *old = action->object;
-        if (old && --old->refs <= 0)
-        {
-            old->~GFxCharacterHandle();
-            GMemory::Free(old);
-        }
-        action->object = obj;
-        _ReadWriteBarrier();
-        if (action->callback)
-            action->callback->ops->release(action->callback, 0);
-        memset(&action->callback, 0, sizeof(action->callback));
-        *(Data *)&action->unk10 = value;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0096B8B0_FUN_0096B8B0.cpp
-
-struct Sub
-{
-    void FUN_0096B5A0(int v);
-};
-struct Data9c
-{
-    int pad[0xa8c / 4];
-    Sub sub;
-};
-struct Values
-{
-    void FUN_009DB3F0();
-};
-class GFxSprite
-{
-  public:
-    int FUN_00966C20();
-    void OnEventUnload();
-    void *AddDisplayObject(PositionInfo *, int, GArrayDataBase<int> *, int, int, int, int, int, FUN_0097ED80_Object *);
-    int pad0[0x9c / 4];
-    Data9c *p9c;
-    int pad1;
-    Values values;
-};
-void __fastcall FUN_00964E90(GFxSprite *self);
-
-// 0x0096B8B0 (GFxSprite::OnEventUnload) consolidated into src/ThirdParty_Scaleform/GFxSprite.cpp.
-
+// Updates the associated hit-area owner and maintains its reference in the root's array.
 // From src/ThirdParty_Scaleform/0x0096BB70_FUN_0096BB70.cpp
-struct Object;
-struct Methods
-{
-    void(__fastcall *addref)(Object *);
-    void(__fastcall *release)(Object *, int);
-};
-struct Array_96BB70
-{
-    void FUN_0096B1B0(Object **);
-    void FUN_0096B5A0(unsigned);
-};
-
-struct Inner
-{
-    char pad[0xa8c];
-    Array_96BB70 array;
-};
-struct Outer_96BB70
-{
-    char pad[0x1c0];
-    Object *unk1C0;
-    GFxCharacterHandle *FUN_0097DC20();
-};
-struct Object
-{
-    int unk0, unk4;
-    Methods *unk8;
-    char padC[0x90];
-    Inner *unk9C;
-    char padA0[0x11c];
-    GFxCharacterHandle *unk1BC;
-    Object *unk1C0;
-    Outer_96BB70 *FUN_00966BF0();
-    int FUN_00966C20();
-    void FUN_0096BB70(Outer_96BB70 *);
-};
-__forceinline void AddRef(Object *p)
-{
-    if (p)
-        p->unk8->addref(p);
-}
-// Widen the pointer test so VC8 preserves the original redundant null check.
-struct Ptr
-{
-    Object *p;
-    __forceinline Ptr(Object *v)
-    {
-        if (((unsigned __int64)(unsigned)v << 32) != 0)
-            v->unk8->addref(v);
-        p = v;
-    }
-};
-// Updates the associated owner and maintains its reference in the owner's
-// array.
 // FUNCTION: 0x0096BB70
-void Object::FUN_0096BB70(Outer_96BB70 *owner)
+void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
 {
-    Outer_96BB70 *old = FUN_00966BF0();
+    GFxSprite *old = FUN_00966BF0();
     if (old)
         old->unk1C0 = 0;
-    int index = FUN_00966C20();
-    if (owner)
+    SPInt idx = GetHitAreaIndex();
+    if (phitArea)
     {
-        GFxCharacterHandle *p = owner->FUN_0097DC20();
-        if (p)
-            ++p->refs;
-        GFxCharacterHandle *q = unk1BC;
-        if (q && --q->refs <= 0)
+        GFxCharacterHandle *h = phitArea->GetCharacterHandle();
+        if (h)
+            h->AddRef();
+        if (pHitArea)
+            pHitArea->Release();
+        pHitArea = h;
+        if (idx == -1)
         {
-            q->~GFxCharacterHandle();
-            GMemory::Free(q);
+            if (((unsigned __int64)(unsigned)this << 32) != 0)
+                AddRef();
+            GPtr<GFxSprite> self = *this;
+            pRoot->SpritesWithHitArea.push_back(self);
         }
-        unk1BC = p;
-        if (index == -1)
-        {
-            Ptr self(this);
-            unk9C->array.FUN_0096B1B0(&self.p);
-            unk8->release(this, 0);
-        }
-        owner->unk1C0 = this;
+        static_cast<GFxSprite *>(phitArea)->unk1C0 = this;
     }
     else
     {
-        GFxCharacterHandle *q = unk1BC;
-        if (q && --q->refs <= 0)
-        {
-            q->~GFxCharacterHandle();
-            GMemory::Free(q);
-        }
-        unk1BC = 0;
-        if (index > -1)
-            unk9C->array.FUN_0096B5A0(index);
+        if (pHitArea)
+            pHitArea->Release();
+        pHitArea = 0;
+        if (idx > -1)
+            pRoot->SpritesWithHitArea.remove(idx);
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
-struct ScaleformInitData
-{
-    int f0, f1;
-    char pad[0x70];
-    ScaleformInitData();
-};
-struct GRasterizer
-{
-    char pad[0x70];
-    GRasterizer();
-};
-struct ScaleformSettings00947160
-{
-    char pad[0x50];
-};
-ScaleformSettings00947160 *__fastcall FUN_00947160(ScaleformSettings00947160 *);
-struct Ref
-{
-    char pad[8];
-    struct VTable
-    {
-        void(__thiscall *addref)(Ref *);
-    } *vt;
-};
-struct Config
-{
-    char pad[0x14];
-    int a, b, c, d;
-};
-struct Object_97A130
-{
-    Config *config;
-    int a, b, c, d, e;
-    Ref *r1, *r2, *r3;
-    ScaleformInitData init;
-    GRasterizer state;
-    ScaleformSettings00947160 settings;
-    int tail;
-    char flag;
-};
 // Initializes settings and retains three optional references.
+// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
 // FUNCTION: 0x0097A130
-Object_97A130 *__fastcall FUN_0097A130(Object_97A130 *p, void *, Config *config, Ref *r1, Ref *r2, Ref *r3, int e,
-                                       char flag)
+GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreator *pimageCreator,
+                                       GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen,
+                                       bool threadedLoading)
+    : pFontPackParams(params), pTextureIdGen(ptextureIdGen), pImageCreator(pimageCreator), pRenderConfig(prenderConfig),
+      pLog(plog), ThreadedLoading(threadedLoading)
 {
-    (Config *volatile &)p->config = config;
-    p->a = 0x30;
-    p->b = 3;
-    p->c = 0x400;
-    p->d = 0x400;
-    p->e = e;
-    Ref *x = (Ref *volatile &)r1;
-    if (x)
-        x->vt->addref(x);
-    p->r1 = x;
-    if (r2)
-        r2->vt->addref(r2);
-    p->r2 = r2;
-    if (r3)
-        r3->vt->addref(r3);
-    p->r3 = r3;
-    p->init.ScaleformInitData::ScaleformInitData();
-    p->state.GRasterizer::GRasterizer();
-    FUN_00947160(&p->settings);
-    (volatile int &)p->tail = 0;
-    p->flag = flag;
-    Config *q = (Config *volatile &)p->config;
-    if (q)
-    {
-        p->a = q->a;
-        p->b = q->b;
-        p->c = q->c;
-        p->d = q->d;
-    }
-    p->init.f0 = p->c;
-    p->init.f1 = p->d;
-    return p;
+    if (pFontPackParams)
+        pFontPackParams->GetTextureConfig(&PackTextureConfig);
+    Packer.SetWidth(PackTextureConfig.TextureWidth);
+    Packer.SetHeight(PackTextureConfig.TextureHeight);
 }
 
+// Adds a display object to the enclosing sprite and returns its associated object.
 // From src/ThirdParty_Scaleform/0x0097ED80_FUN_0097ED80.cpp
-class GFxSprite;
-struct GASObjectInterface
-{
-    GFxSprite *ToSprite();
-};
-struct Outer_97ED80
-{
-    char pad[0x6c];
-    GASObjectInterface inner;
-};
-__forceinline GFxSprite *GetSprite(Outer_97ED80 *p)
-{
-    return p->inner.ToSprite();
-}
-struct FUN_0097ED80_Object;
-struct ReleaseVtbl
-{
-    void *a;
-    void(__fastcall *release)(void *, int);
-};
-struct ReleaseObject
-{
-    int a, b;
-    ReleaseVtbl *vtable;
-};
-struct ResourceId
-{
-    unsigned value;
-    ResourceId(unsigned v) : value(v)
-    {
-    }
-};
-struct Cxform
-{
-    float a, b, c, d, e, f, g, h;
-};
-struct Matrix
-{
-    float a, b, c, d, e, f;
-};
-struct PositionInfo
-{
-    int data[19];
-    ReleaseObject *ref;
-    void FUN_009175B0(ResourceId, unsigned, bool, const Cxform &, bool, const Matrix &, float, unsigned short,
-                      unsigned);
-};
-void *__fastcall FUN_0097B210(void *);
-struct FUN_0097ED80_Object
-{
-    char pad0[0x14];
-    int unk14;
-    char pad18[8];
-    float unk20;
-    Outer_97ED80 *unk24;
-    Cxform unk28;
-    Matrix unk48;
-    int unk60, unk64;
-    unsigned short unk68;
-    __forceinline float GetRatio() const
-    {
-        return unk20;
-    }
-    __forceinline const Cxform &GetCxform() const
-    {
-        return unk28;
-    }
-    __forceinline const Matrix &GetMatrix() const
-    {
-        return unk48;
-    }
-    __forceinline unsigned short GetClipDepth() const
-    {
-        return unk68;
-    }
-    void *FUN_0097ED80(int, unsigned, int);
-};
-// Adds a display object to the enclosing sprite and returns its associated
-// object.
 // FUNCTION: 0x0097ED80
-void *FUN_0097ED80_Object::FUN_0097ED80(int a, unsigned b, int c)
+GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth,
+                                                   const GASObjectInterface *psource)
 {
-    GFxSprite *sprite = GetSprite(unk24);
-    if (sprite && b <= 0x7efffffd)
+    GFxSprite *parent = GetParent()->ToSprite();
+    if (parent && (UInt)depth <= 0x7EFFFFFD)
     {
-        GArrayDataBase<int> array;
-        PositionInfo pos;
-        pos.FUN_009175B0(unk14, b, 1, GetCxform(), 1, GetMatrix(), GetRatio(), GetClipDepth(), 0);
-        void *result = FUN_0097B210(sprite->AddDisplayObject(&pos, a, &array, c, 1, -1, 0, 0, this));
-        if (pos.ref)
-            pos.ref->vtable->release(pos.ref, 0);
-        return result;
+        GTL::garray<GFxSwfEvent *> emptyEvents;
+        GFxCharPosInfo pos(Id, depth, true, GetCxform(), true, GetMatrix(), GetRatio(), GetClipDepth(),
+                           GRenderer::Blend_None);
+        return parent->AddDisplayObject(pos, newname, emptyEvents, psource, true, GFC_MAX_UINT, false, 0, this)
+            ->ToASCharacter();
     }
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0097FA40_FUN_0097FA40.cpp
-struct CopyTarget;
-struct Part88
-{
-    void FUN_0097F8D0(const Part88 &);
-};
-struct Block
-{
-    int v[8];
-};
-struct FUN_0097C210_Class
-{
-    virtual void v0();
-    virtual void v1();
-    char pad04[0x14];
-    int unk18;
-    char pad1c[0xc];
-    Block unk28;
-    float unk48, unk4c, unk50, unk54, unk58, unk5c;
-    char pad60[0x18];
-    GFxCharacterHandle *unk78;
-    char pad7c[8];
-    CopyTarget *unk84;
-    Part88 unk88;
-    void FUN_0097C210(const CopyTarget &);
-    void FUN_0097FA40(FUN_0097C210_Class &);
-};
 // Copies state and transfers the referenced object from the source.
+// From src/ThirdParty_Scaleform/0x0097FA40_FUN_0097FA40.cpp
 // FUNCTION: 0x0097FA40
-void FUN_0097C210_Class::FUN_0097FA40(FUN_0097C210_Class &other)
+void GFxASCharacter::CopyPhysicalProperties(GFxASCharacter *poldChar)
 {
-    unk18 = other.unk18;
-    unk28 = other.unk28;
-    v1();
-    unk48 = other.unk48;
-    unk4c = other.unk4c;
-    unk50 = other.unk50;
-    unk54 = other.unk54;
-    unk58 = other.unk58;
-    unk5c = other.unk5c;
-    unk88.FUN_0097F8D0(other.unk88);
-    if (other.unk84)
-        FUN_0097C210(*other.unk84);
-    if (other.unk78)
-        ++other.unk78->refs;
-    GFxCharacterHandle *p = unk78;
-    if (p && --p->refs <= 0)
-    {
-        p->~GFxCharacterHandle();
-        GMemory::Free(p);
-    }
-    unk78 = other.unk78;
-    p = other.unk78;
-    if (p && --p->refs <= 0)
-    {
-        p->~GFxCharacterHandle();
-        GMemory::Free(p);
-    }
-    other.unk78 = 0;
-    if (unk78)
-        unk78->owner = this;
-}
-
-// From src/ThirdParty_Scaleform/0x00980D20_FUN_00980D20.cpp
-struct GASValueStorage
-{
-    unsigned int type;
-    int a, b, c;
-};
-struct GASValue
-{
-    unsigned int type;
-    int a, b, c;
-    GASValue(int *param);
-    void DropRefs();
-};
-struct FUN_00980D20
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12(int **, void *, void *, unsigned char *);
-    void Run(int **param1, int *param2);
-};
-
-// From src/ThirdParty_Scaleform/0x00981AE0_FUN_00981AE0.cpp
-struct RefObj_981AE0
-{
-    int pad[3];
-    int unkC;
-    void FUN_009802B0();
-};
-struct Array54
-{
-    void *data;
-    char pad[12];
-    void FUN_00934CD0(int);
-};
-struct Array40
-{
-    void *data;
-    char pad[16];
-    void FUN_00934BF0(int);
-};
-struct Callback_981AE0
-{
-    char pad[8];
-    void(__fastcall **functions)(Callback_981AE0 *, int);
-};
-class GASFunctionObject
-{
-  public:
-    char pad[0x30];
-    int *unk30;
-    int unk34;
-    GFxCharacterHandle *unk38;
-    Callback_981AE0 *unk3C;
-    Array40 unk40;
-    Array54 unk54;
-    RefObj_981AE0 *unk64;
-    ~GASFunctionObject();
-    void FUN_00981AE0();
-};
-// Releases the object's references and arrays, then destroys its GASFunctionObject
-// base.
-// FUNCTION: 0x00981AE0
-void GASFunctionObject::FUN_00981AE0()
-{
-    Array54 *a = &unk54;
-    RefObj_981AE0 *ref = unk64;
-    if (--ref->unkC == 0)
-        ref->FUN_009802B0();
-    a->FUN_00934CD0(0);
-    if (a->data)
-        GMemory::Free(a->data);
-    unk40.FUN_00934BF0(0);
-    if (unk40.data)
-        GMemory::Free(unk40.data);
-    Callback_981AE0 *cb = unk3C;
-    if (cb)
-        cb->functions[1](cb, 0);
-    GFxCharacterHandle *pair = unk38;
-    if (pair && --pair->refs <= 0)
-    {
-        pair->~GFxCharacterHandle();
-        GMemory::Free(pair);
-    }
-    int *p = unk30;
-    if (p && --*p == 0)
-        GMemory::Free(p);
-    this->GASFunctionObject::~GASFunctionObject();
+    SetDepth(poldChar->GetDepth());
+    SetCxform(poldChar->GetCxform());
+    SetMatrix(poldChar->GetMatrix());
+    EventHandlers = poldChar->EventHandlers;
+    if (poldChar->pGeomData)
+        SetGeomData(*poldChar->pGeomData);
+    pNameHandle = poldChar->pNameHandle;
+    poldChar->pNameHandle = 0;
+    if (pNameHandle)
+        pNameHandle->pCharacter = this;
 }

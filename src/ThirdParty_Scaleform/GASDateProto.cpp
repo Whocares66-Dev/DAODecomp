@@ -16,7 +16,7 @@ extern const GASNameFunction g_gasDateFunctionTable[];
 
 bool __fastcall FUN_009C0C00(int year);
 int __fastcall FUN_009C0C50(int year);
-int FUN_0090B0D0(char *buffer, size_t size, const char *format, ...);
+unsigned int gfc_sprintf(char *buffer, unsigned int size, const char *format, ...);
 
 // Keep the leap-year body visible where VC8 reuses the date fields across the
 // call.
@@ -661,10 +661,10 @@ void GASDateProto::toString(const GASFnCall &fn)
         }
     }
 
-    FUN_0090B0D0(buffer, sizeof(buffer), "%s %s %2d %02d:%02d:%02d GMT%+03d%02d %d",
-                 g_gasDateDayNames[(self->LDate / 86400000 + 4) % 7], g_gasDateMonthNames[foundMonth], date,
-                 self->LTime / 3600000, (self->LTime % 3600000) / 60000, (self->LTime % 60000) / 1000,
-                 self->LocalOffset / 3600000, (self->LocalOffset % 3600000) / 60000, year);
+    gfc_sprintf(buffer, sizeof(buffer), "%s %s %2d %02d:%02d:%02d GMT%+03d%02d %d",
+                g_gasDateDayNames[(self->LDate / 86400000 + 4) % 7], g_gasDateMonthNames[foundMonth], date,
+                self->LTime / 3600000, (self->LTime % 3600000) / 60000, (self->LTime % 60000) / 1000,
+                self->LocalOffset / 3600000, (self->LocalOffset % 3600000) / 60000, year);
     GASString text = fn.Env->CreateString(buffer);
     fn.Result->SetString(text);
 }

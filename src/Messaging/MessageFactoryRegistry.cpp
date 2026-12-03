@@ -252,60 +252,10 @@
 #include "AutoLevelUpMessage.h"
 #include "LoadSeededCharactersMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "BeginAccountCreationFlowMessage.h"
+#include "UpdateLanguageSelectionMessage.h"
+#include "DoCreateAccountMessage.h"
 #include <hash_map>
-
-namespace GUI
-{
-class BeginAccountCreationFlowMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-namespace GUI
-{
-class UpdateLanguageSelectionMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-namespace GUI
-{
-class DoCreateAccountMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-namespace GUI
-{
-class GUICursorLeftButtonDblClickMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-namespace Messages
-{
-typedef void *(__cdecl *Creator)();
-}
-
-namespace Messages
-{
-class MessageFactory
-{
-  public:
-    void *CreateByHash(unsigned int hash);
-
-  private:
-    stdext::hash_map<unsigned int, Creator> creators;
-};
-} // namespace Messages
 
 // From src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
@@ -354,19 +304,16 @@ template void MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>(const EC
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
 template void MessageFactoryRegistry::RegisterText<UpdateGameMessage>(const ECBase::ECString &name);
 
-namespace Messages
-{
 // FUNCTION: 0x004D22B0
-void *MessageFactory::CreateByHash(unsigned int hash)
+Messages::Message *MessageFactoryRegistry::CreateByHash(unsigned int hash)
 {
-    stdext::hash_map<unsigned int, Creator>::iterator it = creators.find(hash);
-    if (it != creators.end())
+    MessageFactoryEntries::iterator it = entries.find(hash);
+    if (it != entries.end())
     {
-        return it->second();
+        return it->second.create();
     }
     return 0;
 }
-} // namespace Messages
 
 // From src/Messaging/0x00525EF0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
@@ -421,20 +368,20 @@ template void MessageFactoryRegistry::RegisterText<DoCancelLoginMessage>(const E
 template void MessageFactoryRegistry::RegisterText<ErrorResultMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061DC70_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x0061DC70 MessageFactoryRegistry::RegisterText<GUI::BeginAccountCreationFlowMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::BeginAccountCreationFlowMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x0061DC70 MessageFactoryRegistry::RegisterText<BeginAccountCreationFlowMessage>
+template void MessageFactoryRegistry::RegisterText<BeginAccountCreationFlowMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061DD30_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x0061DD30 MessageFactoryRegistry::RegisterText<UpdateCountrySelectionMessage>
 template void MessageFactoryRegistry::RegisterText<UpdateCountrySelectionMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061DDF0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x0061DDF0 MessageFactoryRegistry::RegisterText<GUI::UpdateLanguageSelectionMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::UpdateLanguageSelectionMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x0061DDF0 MessageFactoryRegistry::RegisterText<UpdateLanguageSelectionMessage>
+template void MessageFactoryRegistry::RegisterText<UpdateLanguageSelectionMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061DEB0_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x0061DEB0 MessageFactoryRegistry::RegisterText<GUI::DoCreateAccountMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::DoCreateAccountMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x0061DEB0 MessageFactoryRegistry::RegisterText<DoCreateAccountMessage>
+template void MessageFactoryRegistry::RegisterText<DoCreateAccountMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x0061DF70_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x0061DF70 MessageFactoryRegistry::RegisterText<CancelAccountCreationMessage>
@@ -849,9 +796,8 @@ template void MessageFactoryRegistry::RegisterText<GUICursorLeftButtonDownMessag
 template void MessageFactoryRegistry::RegisterText<GUICursorLeftButtonUpMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00783660_MessageFactoryRegistry_RegisterText.cpp
-// FUNCTION: 0x00783660 MessageFactoryRegistry::RegisterText<GUI::GUICursorLeftButtonDblClickMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::GUICursorLeftButtonDblClickMessage>(
-    const ECBase::ECString &name);
+// FUNCTION: 0x00783660 MessageFactoryRegistry::RegisterText<GUICursorLeftButtonDblClickMessage>
+template void MessageFactoryRegistry::RegisterText<GUICursorLeftButtonDblClickMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x007837E0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x007837E0 MessageFactoryRegistry::RegisterText<GUICursorMiddleButtonDownMessage>
@@ -1268,7 +1214,20 @@ namespace Messages
 {
 BindingTextRegistry *GetBindingTextRegistry();
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
-template <class T> ClassInfo *__cdecl GetType();
+template <class T> inline __declspec(noinline) ClassInfo *__cdecl GetType()
+{
+    if ((T::GetType::s_guard & 1) == 0)
+    {
+        T::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        T::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &T::s_classInfo;
+}
 void __cdecl RegisterFactories();
 } // namespace Messages
 

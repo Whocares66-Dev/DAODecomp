@@ -89,7 +89,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }
-    Free(structure);
+    ::operator delete(structure);
     return 0;
 }
 

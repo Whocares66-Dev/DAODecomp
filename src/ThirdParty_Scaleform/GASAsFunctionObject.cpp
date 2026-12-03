@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxCharacter.h"
@@ -20,10 +21,9 @@ GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GF
 }
 
 // Members release themselves: the argument specs, the with-stack, the action
-// buffer, the target handle and the root reference, in that order.
-GASAsFunctionObject::~GASAsFunctionObject() throw()
-{
-}
+// buffer, the target handle and the root reference, in that order (implicitly
+// generated destructor, emitted via GASAsFunctionObject's vftable).
+// FUNCTION: 0x00981AE0 GASAsFunctionObject::~GASAsFunctionObject
 
 // From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
 // FUNCTION: 0x00981AA0

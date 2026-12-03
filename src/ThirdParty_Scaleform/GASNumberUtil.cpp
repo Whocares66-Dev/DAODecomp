@@ -2,7 +2,7 @@
 #include "gfx/GFxNumber.h"
 #include <float.h>
 
-int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 // FUNCTION: 0x0091FDE0
 // Tests for infinities and NaNs by checking the binary64 exponent.
@@ -121,13 +121,13 @@ const char *GASNumberUtil::IntToString(SInt32 value, GFxString &destStr, int rad
         break;
     }
     case 8:
-        FUN_0090B0D0(buffer, 129, "%o", value);
+        gfc_sprintf(buffer, 129, "%o", value);
         break;
     case 16:
-        FUN_0090B0D0(buffer, 129, "%x", value);
+        gfc_sprintf(buffer, 129, "%x", value);
         break;
     default:
-        FUN_0090B0D0(text, 129, "%d", value);
+        gfc_sprintf(text, 129, "%d", value);
         break;
     }
     destStr = text;
@@ -144,7 +144,7 @@ const char *GASNumberUtil::ToString(GASNumber value, GFxString &destStr, int rad
         format = "%.14g";
     else
     {
-        FUN_0090B0D0(fmt, 20, "%%.%dg", radix >= -14 ? -radix : 14);
+        gfc_sprintf(fmt, 20, "%%.%dg", radix >= -14 ? -radix : 14);
         format = fmt;
         radix = 10;
     }
@@ -159,7 +159,7 @@ const char *GASNumberUtil::ToString(GASNumber value, GFxString &destStr, int rad
         switch (radix)
         {
         case 10:
-            FUN_0090B0D0(buf, 129, format, value);
+            gfc_sprintf(buf, 129, format, value);
             break;
         case 2:
         case 8:

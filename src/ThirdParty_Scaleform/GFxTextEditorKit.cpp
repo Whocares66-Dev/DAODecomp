@@ -309,8 +309,10 @@ GFxTextParagraph *GFxTextCompositionString::GetSourceParagraph()
     return NULL;
 }
 
+// FUNCTION: 0x00998DD0
 void GFxTextCompositionString::SetText(const wchar_t *wstrArg, UPInt ncharsArg)
 {
+    ClearHighlighting();
     String.Clear();
     String.SetText(GetAllocator(), wstrArg, ncharsArg);
     String.SetTextFormat(GetAllocator(), *pDefaultFormat, 0, String.GetSize());
@@ -318,19 +320,6 @@ void GFxTextCompositionString::SetText(const wchar_t *wstrArg, UPInt ncharsArg)
 
     String.CheckIntegrity();
     Reformat();
-
-    if (HasHighlighting())
-    {
-        GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
-        GASSERT(highlighterVar);
-        GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX);
-        GASSERT(descVar);
-        descVar->StartPos = GetPosition();
-        descVar->Offset = 0;
-        descVar->Length = String.GetLength();
-        pEditorKit->GetDocument()->UpdateHighlight(*descVar);
-    }
-    HighlightText(0, 0, GFxTextIMEStyle::SC_CompositionSegment);
 }
 
 void GFxTextCompositionString::SetText(const char *strArg, UPInt ncharsArg)

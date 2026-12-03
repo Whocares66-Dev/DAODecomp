@@ -58,16 +58,6 @@ class Input
     int *AxisPair(int *out, int *key);                       // 0x00892670
     int *AxisPair(int *out, const int &key);                 // 0x00892670
 
-    static void __stdcall AddMapperEntry(unsigned int *key, unsigned int *state, void *text,
-                                         unsigned char *flag); // 0x00892820
-    static void __stdcall BindWithModifierVariants(unsigned int *key, int *input,
-                                                   char flag); // 0x00892850
-    static void __stdcall BindPairWithModifierVariants(unsigned int *key1, int *key2, int *input,
-                                                       char flag); // 0x00892DC0
-    static void __stdcall AddBinding(int *key, int *input);        // 0x008937D0
-    static void __stdcall AddBindingPair(int *key1, int *key2,
-                                         int *input); // 0x008937F0
-
     static void AllowModes(const ECBase::ECString &text, const ECBase::ECString *names,
                            unsigned int count); // 0x006DC880
     static void __cdecl AllowInputModes(const unsigned int &input, const ECBase::ECString *names,

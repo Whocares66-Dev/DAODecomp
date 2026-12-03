@@ -34,17 +34,17 @@ class PixelShader : public Shader
     {
     }
     virtual int vf04();
-    virtual void *GetParameterByName(const char *);
-    virtual void SetParameterData(D3DDriver::ShaderParameter *, const void *, unsigned int);
-    virtual void SetParameterBool(unsigned, bool);
-    virtual void SetParameterMatrix(int, int);
-    virtual void SetParameterVector(unsigned, const float *);
-    virtual void SetParameterVector2(unsigned, float *);
-    virtual void SetParameterScalar(int, int);
-    virtual bool IsValid();
-    virtual int GetParameterRegisterByName(const std::string &);
-    virtual void GetMemoryFootprint(int *);
-    virtual int *GetConstants();
+    virtual void *GetParameterByName(const char *) = 0;
+    virtual void SetParameterData(D3DDriver::ShaderParameter *, const void *, unsigned int) = 0;
+    virtual void SetParameterBool(unsigned, bool) = 0;
+    virtual void SetParameterMatrix(int, int) = 0;
+    virtual void SetParameterVector(unsigned, const float *) = 0;
+    virtual void SetParameterVector2(unsigned, float *) = 0;
+    virtual void SetParameterScalar(int, int) = 0;
+    virtual bool IsValid() = 0;
+    virtual int GetParameterRegisterByName(const std::string &) = 0;
+    virtual void GetMemoryFootprint(int *) = 0;
+    virtual int *GetConstants() = 0;
 };
 } // namespace Graphics
 namespace D3DDriver

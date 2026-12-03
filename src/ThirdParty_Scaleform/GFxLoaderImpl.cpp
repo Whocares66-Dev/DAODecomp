@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxImageResource.h"
-void FUN_00913CB0(const GFxLogBase<GFxLog> *, const char *, ...);
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxMovieDef.h"
@@ -478,10 +477,9 @@ GFxImageResource *GFxLoaderImpl::LoadMovieImage(const char *filename, GFxImageLo
     if (!image)
     {
         if (log)
-            FUN_00913CB0(log,
-                         "Could not load user image \"%s\" - GFxImageLoader failed "
-                         "or not specified\n",
-                         filename);
+            log->LogScriptWarning("Could not load user image \"%s\" - GFxImageLoader failed "
+                                  "or not specified\n",
+                                  filename);
         image = CreateStaticUserImage();
     }
     GFxImageResource *result = image ? new GFxImageResource(image, GFxResource::Use_Bitmap) : 0;

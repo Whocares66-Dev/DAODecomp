@@ -447,13 +447,13 @@ void CNetLayerWindow::ReleaseAllFrames()
     if (deflStream != 0)
     {
         deflateEnd(deflStream);
-        Free(deflStream);
+        ::operator delete(deflStream);
         deflStream = 0;
     }
     if (inflStream != 0)
     {
         inflateEnd(inflStream);
-        Free(inflStream);
+        ::operator delete(inflStream);
         inflStream = 0;
     }
     Reset(layer);

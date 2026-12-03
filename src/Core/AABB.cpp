@@ -18,9 +18,15 @@ struct Vec4
 
 } // namespace Math
 
+namespace Math
+{
+class Vector4f;
+}
+
 namespace Geometry
 {
-bool __cdecl ClipSegmentToAABB(float *a, float *b, float *mn, float *mx, void *hit, int unk);
+bool __cdecl ClipSegmentToAABB(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *mn,
+                               const Math::Vector4f *mx, Math::Vector4f *hit, Math::Vector4f *unk);
 
 }
 
@@ -334,7 +340,10 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
     p.x = v.a.x * invA;
     p.y = v.a.y * invA;
     p.z = v.a.z * invA;
-    bool ok = Geometry::ClipSegmentToAABB(&p.x, &v.q.x, &min.x, &max.x, hit, 0);
+    bool ok = Geometry::ClipSegmentToAABB(
+        reinterpret_cast<const Math::Vector4f *>(&p.x), reinterpret_cast<const Math::Vector4f *>(&v.q.x),
+        reinterpret_cast<const Math::Vector4f *>(&min.x), reinterpret_cast<const Math::Vector4f *>(&max.x),
+        reinterpret_cast<Math::Vector4f *>(hit), 0);
     if (ok)
     {
         v.q.x = ((float *)hit)[0];
@@ -359,7 +368,7 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
 } // namespace Math
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool Math::AABB::vf0C(void *,void *,void *)
+bool Math::AABB::vf0C(void *, void *, void *)
 {
     return 0;
 }

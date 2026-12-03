@@ -83,7 +83,7 @@ int CEzLcd::SetBitmap(int visible, int flags)
 {
     if (page == 0)
         return 0x80004005;
-    return page->SetBitmap(visible, flags);
+    return page->FUN_00898460(visible, reinterpret_cast<HBITMAP>(flags));
 }
 
 // From src/ThirdParty_LogitechLCD/0x00897480_CEzLcd_SetOrigin.cpp
@@ -92,7 +92,7 @@ int CEzLcd::SetOrigin(int x, int y, int flags)
 {
     if (page == 0)
         return 0x80004005;
-    return page->SetOrigin(x, y, flags);
+    return page->FUN_00898490(x, y, flags);
 }
 
 // From src/ThirdParty_LogitechLCD/0x008974A0_CEzLcd_SetVisible.cpp
@@ -167,7 +167,7 @@ int CEzLcd::AddText(int p1, int p2, int p3, int p4)
 {
     if (page == 0)
         return 0;
-    return page->FUN_00897E10(p1, p2, p3, p4, 1);
+    return reinterpret_cast<int>(page->FUN_00897E10(p1, p2, p3, p4, 1));
 }
 
 // From src/ThirdParty_LogitechLCD/0x00897720_CEzLcd_AddBitmap.cpp
@@ -176,7 +176,7 @@ int CEzLcd::AddBitmap()
 {
     if (page == 0)
         return 0;
-    return page->FUN_008980A0(0xA0, 0x2B);
+    return reinterpret_cast<int>(page->FUN_008980A0(0xA0, 0x2B));
 }
 
 // From src/ThirdParty_LogitechLCD/0x00897770_CEzLcd_CEzLcd.cpp
@@ -212,7 +212,7 @@ void CEzLcd::Update()
     {
         for (std::vector<CEzLcdPage *>::iterator it = pages.begin(); it != pages.end(); ++it)
             lcdOutput.AddScreen(*it);
-        ((LogitechLCDState *)&lcdOutput)->Reset();
+        lcdOutput.UnlockScreen();
         lcdOutput.LockScreen(page);
         int a, b;
         if (unk328)
@@ -306,7 +306,7 @@ int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *volatile p4,
 
     AddNewPage();
     ModifyControlsOnPage(0);
-    ((LogitechLCDState *)&lcdOutput)->Reset();
+    lcdOutput.UnlockScreen();
     lcdOutput.LockScreen(page);
 
     lgLcdConnectContextExW s;

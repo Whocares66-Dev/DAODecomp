@@ -183,9 +183,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
     // Message handler overload (used by MemberFunctionMessageHandler) and named
     // implementation
-    bool HandleMessage(const ::ReConnectMessage &message);
-    bool HandleMessage_ReConnectMessage(void *message); // 0x00479610
-    void RegisterHandler_ReConnectMessage();            // 0x00479AD0
+    bool HandleMessage(const ::ReConnectMessage &message); // 0x00479610
+    void RegisterHandler_ReConnectMessage();               // 0x00479AD0
 
     // Non-virtual methods
     void BeginConnect();                                    // 0x004746C0
@@ -388,4 +387,6 @@ extern OnlineFeatures g_onlineFeatures; // 0x00C23998 (EclipseGame.cpp)
 typedef char OnlineFeatures_size[sizeof(OnlineFeatures) == 0x6F14 ? 1 : -1];
 // The achievement array's out-of-range element is constructed by Achievement() (0x00474290, initializer 0x00ACE860),
 // not decompiled yet: only the unit whose matched code calls that constructor instantiates the element.
+#ifndef DAO_DEFINE_ACHIEVEMENT_DEFAULT
 extern template OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
+#endif

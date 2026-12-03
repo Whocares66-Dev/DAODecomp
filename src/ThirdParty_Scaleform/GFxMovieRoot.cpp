@@ -1738,8 +1738,6 @@ void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &
     }
 }
 
-void FUN_00913CB0(const GFxLogBase<GFxLog> *, const char *, ...);
-
 static GFxString GFx_MakeGfxUrl(const GFxString &url)
 {
     GFxString res;
@@ -1822,7 +1820,7 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
             if (pimageRes)
                 pdefImpl = *CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls);
             else if (plog)
-                FUN_00913CB0(plog, "LoadMovieImageCallback failed to load image \"%s\"\n", urlStr.ToCStr());
+                plog->LogScriptWarning("LoadMovieImageCallback failed to load image \"%s\"\n", urlStr.ToCStr());
         }
         else
         {
@@ -1843,7 +1841,7 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
             if (pdefImpl)
                 fileLength = pdefImpl->GetFileBytes();
             else if (plog && !pentry->QueitOpen)
-                FUN_00913CB0(plog, "Error loading URL \"%s\"\n", urlStr.ToCStr());
+                plog->LogScriptWarning("Error loading URL \"%s\"\n", urlStr.ToCStr());
         }
 
         if (pdefImpl)
@@ -1882,7 +1880,7 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
         }
         if (!pLevel0Movie && plog)
         {
-            FUN_00913CB0(plog, "_level0 unloaded - no further playback possible\n");
+            plog->LogScriptWarning("_level0 unloaded - no further playback possible\n");
             return;
         }
     }

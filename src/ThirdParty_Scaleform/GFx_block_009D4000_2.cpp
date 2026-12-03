@@ -344,8 +344,6 @@ static __forceinline float ReadFixed(GFxStream *stream)
     return (float)((int)StreamDword(stream) * (1.0 / 65536.0));
 }
 
-void FUN_00910540(GFxStream *pin, const char *fmt, ...);
-
 struct FilterData
 {
     unsigned char flags;
@@ -608,7 +606,7 @@ Tiny12 &Tiny12::operator=(const Tiny12 &o)
 unsigned int FUN_009D6AF0(GFxStream *pin, FilterData *pfilters)
 {
     unsigned char numFilters = StreamByte(pin);
-    FUN_00910540(pin, "  filter count: %d\n", numFilters);
+    pin->LogParse("  filter count: %d\n", numFilters);
     unsigned int count = 0;
 
     if (numFilters)
@@ -692,7 +690,7 @@ unsigned int FUN_009D6AF0(GFxStream *pin, FilterData *pfilters)
                 skip = StreamByte(pin) * 5 + 19;
                 break;
             default:
-                FUN_00910540(pin, "Unknown filter code %d\n", code);
+                pin->LogParse("Unknown filter code %d\n", code);
                 break;
             }
             while (skip--)

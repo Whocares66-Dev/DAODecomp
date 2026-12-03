@@ -20,7 +20,7 @@ __forceinline float clamp(float x)
 // addresses): compiled together, the constructor knows SetIdentity keeps ecx
 // (call SetIdentity; mov eax, ecx), as the original does.
 
-int __cdecl FUN_0090B0D0(char *buffer, unsigned size, const char *format, ...);
+unsigned int __cdecl gfc_sprintf(char *buffer, unsigned size, const char *format, ...);
 
 // FUNCTION: 0x00978FC0
 void GRenderer::Cxform::Concatenate(const Cxform &other)
@@ -38,11 +38,11 @@ void GRenderer::Cxform::Concatenate(const Cxform &other)
 // FUNCTION: 0x00979020
 void GRenderer::Cxform::Format(char *buffer) const
 {
-    FUN_0090B0D0(buffer, 0x200,
-                 "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f "
-                 "%4.4f|\n| %4.4f %4.4f|\n",
-                 (double)M_[0][0], (double)M_[0][1], (double)M_[1][0], (double)M_[1][1], (double)M_[2][0],
-                 (double)M_[2][1], (double)M_[3][0], (double)M_[3][1]);
+    gfc_sprintf(buffer, 0x200,
+                "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f "
+                "%4.4f|\n| %4.4f %4.4f|\n",
+                (double)M_[0][0], (double)M_[0][1], (double)M_[1][0], (double)M_[1][1], (double)M_[2][0],
+                (double)M_[2][1], (double)M_[3][0], (double)M_[3][1]);
 }
 
 // FUNCTION: 0x00979080

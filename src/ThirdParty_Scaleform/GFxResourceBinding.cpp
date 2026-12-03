@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxResourceHandle.h"
+#include "gfx/GFxMovieDef.h"
+#include "GFxString.h"
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 #include "gfx/GRefCount.h"
 #include "GRefCountBaseImpl.h"             // verified class header (tools/adopt.py)
@@ -314,11 +316,13 @@ void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &valu
     ResourceLock.Unlock();
 }
 
+bool FUN_0090C600(GFxString *);
+
 // From src/ThirdParty_Scaleform/0x0091DCE0_FUN_0091DCE0.cpp
 // FUNCTION: 0x0091DCE0
-void Outer::FUN_0091DCE0(Arg *arg)
+void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
 {
-    ref.FUN_0090F6E0(arg->h->p + 0xc);
-    if (!FUN_0090C600(&ref))
-        FUN_0090FC30((RefData **)&ref);
+    RelativePath = pdef->GetFileURL();
+    if (!FUN_0090C600(&RelativePath))
+        RelativePath.Clear();
 }

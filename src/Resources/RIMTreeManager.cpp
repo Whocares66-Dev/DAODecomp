@@ -60,7 +60,7 @@ void RIMTreeManager::SendRimUnloaded(const ECBase::ECString &rimName)
 // FUNCTION: 0x00A58D50
 bool RIMTreeManager::IsLoaded(unsigned int treeId)
 {
-    bool found = ((Core::Vector *)&loadedTrees)->VectorContains<unsigned int>(&treeId);
+    bool found = loadedTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
     return found ? true : false;
 }
 
@@ -68,7 +68,7 @@ bool RIMTreeManager::IsLoaded(unsigned int treeId)
 // FUNCTION: 0x00A58D70
 bool RIMTreeManager::IsLoading(unsigned int treeId)
 {
-    bool found = ((Core::Vector *)&loadingTrees)->VectorContains<unsigned int>(&treeId);
+    bool found = loadingTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
     return found ? true : false;
 }
 
@@ -106,8 +106,7 @@ bool RIMTreeManager::Update(float seconds)
         RIMTree *tree = static_cast<const ECBase::ECDynArray<RIMTree *> &>(unloadingTrees)[i];
         if (tree && tree->UpdateUnload() == true)
         {
-            ((Core::Vector *)&((ECBase::ECDynArray<RIMTree *> &)unloadingTrees))
-                ->VectorRemoveValue<void *>((void **)&tree);
+            unloadingTrees.RemoveValue(tree);
             --i;
         }
     }
@@ -138,9 +137,7 @@ bool RIMTreeManager::Update(float seconds)
                         (*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j])) != 2)
                     SendRimLoaded((void *)&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j]);
             }
-            ((Core::Vector *)&loadingTrees)
-                ->VectorRemoveValue<void *>(
-                    (void **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
+            loadingTrees.RemoveValue(static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
             --i;
         }
     }
@@ -163,11 +160,11 @@ bool RIMTreeManager::Unload(RIMTree *tree)
             for (unsigned int i = 0; i < count; ++i)
             {
                 RIMTree **p = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
-                ((Core::Vector *)&loadedTrees)->VectorRemoveValue<void *>(p);
+                loadedTrees.RemoveValue(*p);
                 RIMTree **q = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
                 (*q)->UpdateUnload();
                 RIMTree **r = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
-                if (((Core::Vector *)&unloadingTrees)->VectorIndexOf((unsigned int *)r) == -1)
+                if (unloadingTrees.IndexOf(*r) == -1)
                 {
                     unloadingTrees.push_back(*r);
                 }

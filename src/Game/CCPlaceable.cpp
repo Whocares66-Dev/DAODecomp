@@ -696,8 +696,12 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
                 {
                     __declspec(align(16)) Math::Point4f c0, c1, c2, c3, c4, c5, c6, c7;
                     GetAnimCurrentModel(anim)->GetWorldBoundingBoxCorners(&c0, &c1, &c2, &c3, &c4, &c5, &c6, &c7);
-                    Math::Vector4f center = Math::Vector4f::AddHomogeneous(
-                        Math::Vector4f::ScaledXYZ(Math::Vector4f::SubHomogeneous(c0, c6), 0.5f), c6);
+                    Math::Vector4f diff, scaled, center;
+                    Math::Vector4f::AddHomogeneous(
+                        &center,
+                        (const Math::Vector4f *)Math::Vector4f::ScaledXYZ(
+                            &scaled.x, &Math::Vector4f::SubHomogeneous(&diff, &c0, &c6)->x, 0.5f),
+                        &c6);
                     __declspec(align(16)) Vector3f v;
                     v.x = center.x;
                     v.y = center.y;

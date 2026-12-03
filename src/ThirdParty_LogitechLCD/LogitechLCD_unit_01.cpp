@@ -1,56 +1,16 @@
 #include <windows.h>
-typedef struct
-{
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void v60();
-    virtual void v64();
-    virtual void v68();
-    virtual void v6C();
-    virtual void v70(DWORD);
-    void FUN_008985E0(int, int);
-    int FUN_008986E0();
-} LCD;
-typedef struct
-{
-    char pad0[0x214];
-    LCD lcd;
-    int FUN_008974F0(int);
-} Object;
+#include "CEzLcd.h"
+
 // Updates the embedded object and returns its status as an HRESULT.
 // From src/ThirdParty_LogitechLCD/0x008974F0_FUN_008974F0.cpp
 // FUNCTION: 0x008974F0
-int Object::FUN_008974F0(int arg)
+int CEzLcd::FUN_008974F0(int arg)
 {
-    LCD *p = &lcd;
+    CLCDOutput *p = &lcdOutput;
     p->FUN_008985E0(arg, 0);
-    p->v70(GetTickCount());
-    return p->FUN_008986E0() == 1 ? 0 : 0x80004005;
+    p->Update(GetTickCount());
+    return p->IsOpened() == 1 ? 0 : 0x80004005;
 }
-
-#include "CEzLcd.h"
 
 // Tries the requested LCD mode, then tries the fallback modes in priority
 // order.
@@ -123,19 +83,17 @@ int CEzLcd::FUN_008978D0(int index)
     if (index >= unk2F8)
         return 0;
     page = *(pages.begin() + index);
-    ((LogitechLCDState *)&lcdOutput)->Reset();
+    lcdOutput.UnlockScreen();
     lcdOutput.LockScreen(page);
     unk2FC = index;
     return 1;
 }
 
-#include "Graphics/MaterialParameterBlock.h"
-
 // From src/ThirdParty_LogitechLCD/0x00898550_FUN_00898550.cpp
 // FUNCTION: 0x00898550
-void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *src)
+int CEzLcdPage::SetText(int handle, int text)
 {
-    WriteParameter(param, src, 0);
+    return FUN_008983D0(handle, reinterpret_cast<const wchar_t *>(text), 0);
 }
 
 #include <new>

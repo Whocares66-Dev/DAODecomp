@@ -1,7 +1,7 @@
 #include "GColor.h"
 #include <math.h>
 
-int __cdecl FUN_0090B0D0(char *dst, unsigned int size, const char *format, ...);
+unsigned int __cdecl gfc_sprintf(char *dst, unsigned int size, const char *format, ...);
 
 __forceinline unsigned char blend(float a, float b, float t)
 {
@@ -18,7 +18,7 @@ __forceinline float Minimum(float a, float b)
 // FUNCTION: 0x00978290
 void GColor::Format(char *buffer) const
 {
-    FUN_0090B0D0(buffer, 0x200, "RGBA: %d %d %d %d\n", Channels.Red, Channels.Green, Channels.Blue, Channels.Alpha);
+    gfc_sprintf(buffer, 0x200, "RGBA: %d %d %d %d\n", Channels.Red, Channels.Green, Channels.Blue, Channels.Alpha);
 }
 
 // From src/ThirdParty_Scaleform/0x009782C0_GColor_SetHSV.cpp

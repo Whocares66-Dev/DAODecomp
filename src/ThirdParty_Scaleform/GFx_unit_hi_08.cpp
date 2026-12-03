@@ -56,7 +56,7 @@ struct ArrayData
 #include <new>
 #include "GFxResource.h"
 #undef LoadBitmap
-void *FUN_00416D80(unsigned);
+#include "GRefCountBaseImpl.h"
 struct StringData
 {
     unsigned length, capacity;
@@ -84,7 +84,7 @@ struct Log;
 struct Wrapper;
 struct GFxHolder;
 Wrapper *FUN_00914E70(const char *, Image *, Log *);
-void FUN_00933510(GFxHolder *, const char *, ...);
+#include "gfx/GFxAction.h"
 struct Interface
 {
     virtual void f0();
@@ -240,10 +240,10 @@ GASBitmapData *GASBitmapData::LoadBitmap(Holder *holder, Obj *name)
             }
             else
             {
-                FUN_00933510((GFxHolder *)holder,
-                             "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
-                             "to load image \"%s\"\n",
-                             text);
+                reinterpret_cast<const GASEnvironment *>(holder)->LogScriptWarning(
+                    "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
+                    "to load image \"%s\"\n",
+                    text);
             }
         }
         else
@@ -274,7 +274,7 @@ GASBitmapData *GASBitmapData::LoadBitmap(Holder *holder, Obj *name)
                 GFxResource *resource = binding.resource;
                 if (resource)
                 {
-                    void *mem = FUN_00416D80(sizeof(GASBitmapData));
+                    void *mem = GRefCountBaseImpl::operator new(sizeof(GASBitmapData));
                     if (mem)
                         result = new (mem) GASBitmapData((int)holder);
                     else

@@ -144,9 +144,15 @@ class VObj
 
 VObj *FUN_0041E250();
 VObj *FUN_0041E260();
-int FUN_00A1D750(void *a, void (*cb)(void *, int, void *, void *), void *c);
-void FUN_00A1D890(int a, void *b, void *c);
-void FUN_00A1D8D0(int a, void *b, void *c);
+namespace DirtySDK
+{
+struct LockerApiRef;
+struct LockerFile;
+LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
+                           void *userdata);
+void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second);
+void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
+} // namespace DirtySDK
 
 #pragma inline_depth(1)
 // FUNCTION: 0x004970A0
@@ -188,13 +194,17 @@ bool LockerManager::Connect()
         pv = (char *)&wname4 + 4;
     }
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
-    int h = FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);
-    lockerApi = h;
+    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(
+        conv.m_psz,
+        reinterpret_cast<void(__cdecl *)(DirtySDK::LockerApiRef *, int, DirtySDK::LockerFile *, void *)>(
+            StaticLockerCallback),
+        &lockerApi);
+    lockerApi = reinterpret_cast<int>(h);
     unk8e4 = -1;
-    FUN_00A1D890(h, host64, name24);
+    DirtySDK::FUN_00A1D890(h, host64, name24);
     deleteQueue.Clear(false);
     directoryReceived = false;
     cleanupQueued = false;
-    FUN_00A1D8D0(lockerApi, name24, buf);
+    DirtySDK::FUN_00A1D8D0(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi), name24, buf);
     return true;
 }

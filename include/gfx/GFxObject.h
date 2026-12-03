@@ -550,7 +550,6 @@ class GASAsFunctionObject : public GASFunctionObject
   public:
     GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
                         const GTL::garray<GASWithStackEntry> &withStack, int execType) throw(); // 0x00981970
-    virtual ~GASAsFunctionObject() throw();
 
     virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw(); // 0x009811A0
     virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame,

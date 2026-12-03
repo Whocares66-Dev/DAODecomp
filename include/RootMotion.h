@@ -20,9 +20,8 @@ class RootMotion
     void Init(const Math::Vector4f *, const Vector3 *);
     void Reset();
     void SetYawScale(float);
-    void AddRotation(const Math::Vector4f *);
-    void AddRotation(const Quaternion *rotation); // 0x00A65E60 (CCCreature::UpdateMovement 0x006BBB2A passes a
-                                                  // Quaternion::FromYawPitchRoll result)
+    void AddRotation(const Math::Vector4f *); // 0x00A65E60
+                                              // Quaternion::FromYawPitchRoll result)
     bool Update(Math::Vector4f *, Math::Vector4f *, int);
     void Rebase(Math::Vector4f *, Math::Vector4f *);
     Math::Vector4f position;           // +0x00 x, y, z zeroed by the constructor

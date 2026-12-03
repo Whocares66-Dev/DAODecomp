@@ -13,7 +13,8 @@
 using Graphics::DisplayModeEntry;
 
 template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
-template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
+template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(
+    const DisplayModeEntry &);
 template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
 extern "C" const GUID IID_IDirectDraw7; // <ddraw.h>, defined by dxguid.lib
@@ -760,8 +761,7 @@ sizeFound:
     }
 samplesFound:
     if (options[10] == 1 && options[11] == 1 && request[14] &&
-        Core::VectorContains((const std::vector<unsigned> &)combo->depthStencilFormatList,
-                             StackReference<unsigned>((unsigned &)request[14])))
+        combo->depthStencilFormatList.VectorContains(reinterpret_cast<const D3DFORMAT &>(request[14])))
         return false;
     if (options[10] == 1 && request[14])
     {

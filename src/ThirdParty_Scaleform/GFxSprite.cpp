@@ -192,17 +192,6 @@ GFxMovieRoot *GFxSprite::GetMovieRoot() const
 {
     return pRoot;
 }
-void GFxSprite::ExecuteFrame0Events()
-{
-    if (!IsOnEventLoadCalled())
-    {
-
-        SetOnEventLoadCalled();
-
-        ExecuteFrameTags(0);
-        pRoot->InsertEmptyAction(GFxMovieRoot::AP_Load)->SetAction(this, GFxEventId::Event_Load);
-    }
-}
 
 void GFxSprite::OnIntervalTimer(void *timerArg)
 {
@@ -427,22 +416,19 @@ bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bo
     return false;
 }
 
-bool GFxSprite::SetMemberRaw(GASStringContext *scArg, const GASString &nameArg, const GASValue &valArg,
-                             const GASPropFlags &flagsArg)
+// FUNCTION: 0x0096D5B0
+bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                             const GASPropFlags &flags)
 {
-    if (nameArg.IsStandardMember())
+    if (IsStandardMember(name))
     {
-        StandardMember memberVar = GetStandardMemberConstant(nameArg);
-        if (SetStandardMember(memberVar, valArg, 0))
+        StandardMember member = GetStandardMemberConstant(name);
+        if (SetStandardMember(member, val, false))
             return true;
     }
-
-    if (ASMovieClipObj)
-    {
-
-        return ASMovieClipObj->SetMemberRaw(scArg, nameArg, valArg, flagsArg);
-    }
-    return false;
+    if (!ASMovieClipObj && !CreateASObject())
+        return false;
+    return ASMovieClipObj->SetMemberRaw(psc, name, val, flags);
 }
 
 // Built-in properties first, then the clip object (or, before it exists, the
@@ -2844,6 +2830,18 @@ static void GFx_SpriteMoveTo(const GASFnCall &fnArg)
         Float xVar = (Float)(fnArg.Arg(0).ToNumber(fnArg.Env));
         Float yVar = (Float)(fnArg.Arg(1).ToNumber(fnArg.Env));
         spriteVar->MoveTo(xVar, yVar);
+    }
+}
+
+// NONMATCHING: 22 bytes differ; esi/edi register swap between this and ActionEntry pointer
+// FUNCTION: 0x0096A590
+void GFxSprite::ExecuteFrame0Events()
+{
+    if (!IsOnEventLoadCalled())
+    {
+        SetOnEventLoadCalled();
+        ExecuteFrameTags(0);
+        pRoot->InsertEmptyAction(GFxMovieRoot::AP_Load)->SetAction(this, GFxEventId::Event_Load);
     }
 }
 

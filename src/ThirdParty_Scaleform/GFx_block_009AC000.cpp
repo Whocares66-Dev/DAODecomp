@@ -1,255 +1,33 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GArray.h"
-#include "gfx/GMemory.h"
-#include <windows.h>
-#include <new>
+#include "gfx/GFxIMEManager.h"
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxText.h"
 
-void FUN_009AF0B0();
-
-struct Ref
-{
-    unsigned *p;
-    Ref(const Ref &r) : p(r.p)
-    {
-        InterlockedExchangeAdd((LONG *)(p + 2), 1);
-    }
-};
-struct Str
-{
-    unsigned *p;
-    void FUN_0090F280();
-    void FUN_0090F610(const char *, unsigned);
-};
-struct Handle
-{
-    int type;
-    Ref data;
-    unsigned hash;
-    Handle(int, Ref);
-};
-struct GFxTextFormat
-{
-    char pad[0x58];
-    GFxTextFormat() throw();
-};
-void __fastcall FUN_009AB7B0(GFxTextFormat *);
-struct Entry
-{
-    Handle key;
-    GFxTextFormat *value;
-    int next;
-};
-struct TableData
-{
-    unsigned count, mask;
-    int unk8;
-    Entry entries[1];
-};
-struct Pair
-{
-    Handle *first;
-    GFxTextFormat **second;
-};
-struct Table
-{
-    TableData *data;
-    int FUN_009AA900(const Handle &, unsigned);
-    void FUN_009ABAC0(Pair *, unsigned);
-};
-struct Input
-{
-    int unk0;
-    const char *text;
-    unsigned length;
-};
-// Finds or creates a formatting object for a selector and appends it to the
-// array.
-
-struct State;
-struct GASValue
-{
-    unsigned char type;
-    unsigned char b1, b2, b3;
-    int pad1, pad2, pad3;
-    GASValue *FUN_00983020(GASValue *, unsigned int);
-    void FUN_00980E50(GASValue *);
-    void FUN_00983360();
-};
-void __fastcall FUN_00980BF0(State *);
-struct GASObject
-{
-    void SetMemberRaw(void *, void *, GASValue *, void *);
-};
-// Copies a value and invokes the embedded object's operation.
-
-__forceinline unsigned Scan(int *p)
-{
-    unsigned limit = p[1], n = 0;
-    int *q = p + 2;
-    do
-    {
-        if (*q != -2)
-            break;
-        ++n;
-        q += 5;
-    } while (n <= limit);
-    return n;
-}
-struct FUN_009ADD30
-{
-    int *items;
-    int *Function(int *out);
-};
-// Finds the first occupied 20-byte entry and returns its owner and index.
-
-class LookupData
+class GFxIMEManagerImpl : public GNewOverrideBase
 {
   public:
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual bool f30(void *, const char *);
-    int FUN_0094E080(int);
+    GFxMovieRoot *pMovie;
+    GPtr<GASTextField> pTextField;
+    SPInt CursorPosition;
+    GFxString CandidateSwfPath;
+    GFxString StatusWindowSwfPath;
+    GFxString LangBarSwfPath;
+    GFxString CandidateSwfErrorMsg;
+    GFxString StatusWindowErrorMsg;
+    GFxString LangBarErrorMsg;
+    bool IMEDisabled;
 };
-struct Value
-{
-    int type;
-    int unk4;
-    double number;
-};
-typedef struct
-{
-    int pad[5];
-    LookupData **unk14;
-} Object;
-// Checks the candidate list state and looks up its associated entry.
-
-struct Blob44
-{
-    int d[11];
-};
-
-struct UnknownObject
-{
-    void FUN_0094D8A0(const Blob44 &source);
-};
-
-struct Holder
-{
-    virtual void v0();
-    UnknownObject **unk14;
-};
-
-struct Widget
-{
-    int pad04[4];
-    UnknownObject **unk14;
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v0A();
-    virtual void v0B();
-    virtual void v0C();
-    virtual void v0D();
-    virtual void v0E();
-    virtual void v0F();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void Apply(const Blob44 &b);
-    bool FUN_009AE730();
-    bool FUN_009AE7E0(const Blob44 &b);
-};
-
-// Updates the wrapped object with b, then applies it if the check passes.
-
-struct Obj
-{
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void v60(unsigned *);
-    int pad[4];
-    Obj **unk14;
-    bool FUN_009AE730();
-    void Copy(unsigned *);
-    bool FUN_009AE820(unsigned *);
-};
-// Copies through the virtual operation or the referenced object when available.
-
-struct Comparator
-{
-    int FUN_009AF220(int *item, float key);
-};
-struct SearchArray
-{
-    int **items;
-    int count;
-};
-// Binary searches a sorted pointer array by the supplied float key.
-
-struct UnknownAt0
-{
-    int unk0;
-    int unk4;
-};
-int FUN_009AF3F0(UnknownAt0 *, int, int);
 
 // From src/ThirdParty_Scaleform/0x009AE730_FUN_009AE730.cpp
 // FUNCTION: 0x009AE730
-bool __fastcall FUN_009AE730(Object *self)
+bool __fastcall FUN_009AE730(const GFxIMEManager *self)
 {
-    if (*self->unk14)
+    if (self->pImpl->pMovie)
     {
-        Value value;
-        value.type = 0;
-        if (!(*self->unk14)->f30(&value, "_global.gfx_ime_candidate_list_state"))
-        {
-            value.type = 3;
-            value.number = 0.0;
-        }
-        return (*self->unk14)->FUN_0094E080(9999) && value.number == 2.0;
+        GFxValue v;
+        if (!self->pImpl->pMovie->GetVariable(&v, "_global.gfx_ime_candidate_list_state"))
+            v.SetNumber(0.0);
+        return self->pImpl->pMovie->GetLevelMovie(9999) && v.GetNumber() == 2.0;
     }
     return false;
 }

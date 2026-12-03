@@ -1488,6 +1488,132 @@ void GFxEditTextCharacter::OnEventLoad()
     }
 }
 
+struct FUN_00925E10_Object
+{
+    void FUN_00925E10(unsigned, unsigned, struct Pair *);
+};
+
+// 0x0092B7C0 is GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
+// kept as FUN_0092B7C0 because daodb.demangle strips the conversion target type.
+struct GWeakPtrTopmostHelper
+{
+    __declspec(noalias) GPtr<GFxASCharacter> FUN_0092B7C0();
+};
+
+// From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
+// FUNCTION: 0x0092D8C0
+void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
+{
+    GFxMovieRoot *movie = GetMovieRoot();
+    if (!movie)
+        return;
+
+    const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+    GPtr<GFxASCharacter> topMost =
+        reinterpret_cast<GWeakPtrTopmostHelper *>(const_cast<GWeakPtr<GFxASCharacter> *>(&ms->TopmostEntity))
+            ->FUN_0092B7C0();
+    if (topMost.GetPtr() != this)
+    {
+        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
+        {
+            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
+            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+        }
+        GFxTextEditorKit *editor = pDocument->GetEditorKit();
+        if (!editor || !editor->IsMouseCaptured())
+            goto end;
+    }
+
+    if (!GetVisible())
+        return;
+
+    switch (id.Id)
+    {
+    case GFxEventId::Event_MouseUp: {
+        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GRange range;
+            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                !(s->GetButtonsState() & 1))
+                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex),
+                                                                            reinterpret_cast<Pair *>(&range));
+            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
+        }
+        if (pDocument->GetEditorKit())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseUp(p.x, p.y, s->GetButtonsState());
+        }
+        break;
+    }
+    case GFxEventId::Event_MouseDown: {
+        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GRange range;
+            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                (s->GetButtonsState() & 1))
+                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(0, static_cast<SInt8>(id.MouseIndex),
+                                                                            reinterpret_cast<Pair *>(&range));
+        }
+        if (pDocument->GetEditorKit())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseDown(p.x, p.y, s->GetButtonsState());
+        }
+        break;
+    }
+    case GFxEventId::Event_MouseMove: {
+        const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+        if (pDocument->GetEditorKit())
+        {
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseMove(p.x, p.y);
+        }
+        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
+        {
+            GRange range;
+            bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
+            if (b)
+                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10((s->GetButtonsState() & 1) ? 0 : 2,
+                                                                            static_cast<SInt8>(id.MouseIndex),
+                                                                            reinterpret_cast<Pair *>(&range));
+            else
+            {
+                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(1, static_cast<SInt8>(id.MouseIndex), 0);
+                reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+            }
+            SetHandCursor(b);
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        else if (IsHtml() && pDocument->MayHaveUrl())
+        {
+            SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        else if (IsHandCursor())
+        {
+            reinterpret_cast<FUN_00925E10_Object *>(this)->FUN_00925E10(3, static_cast<SInt8>(id.MouseIndex), 0);
+            Flags &= ~Flags_HandCursor;
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        break;
+    }
+    }
+
+end:
+    GFxASCharacter::PropagateMouseEvent(id);
+}
+
 // FUNCTION: 0x0092DDB0
 GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
     : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))

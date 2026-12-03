@@ -12,6 +12,7 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 {
 }
+#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
 #include "ContentManager.h"
@@ -90,8 +91,9 @@ void FUN_0042EBD0();
 
 namespace DirtySDK
 {
-void LockerApiAbort(int p);
-}
+struct LockerApiRef;
+void LockerApiAbort(LockerApiRef *p);
+} // namespace DirtySDK
 
 namespace DateTimeLocalization
 {
@@ -1544,7 +1546,7 @@ void OnlineFeatures::ClearSavedLogin()
 }
 
 // FUNCTION: 0x00479610
-bool OnlineFeatures::HandleMessage_ReConnectMessage(void *message)
+bool OnlineFeatures::HandleMessage(const ::ReConnectMessage &message)
 {
     BeginReconnect();
     return true;
@@ -3461,7 +3463,7 @@ void OnlineFeatures::Shutdown()
             {
                 if (lockerManager->lockerApi != 0)
                 {
-                    DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+                    DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerManager->lockerApi));
                 }
                 lockerManager->Disconnect();
             }
@@ -3569,7 +3571,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     {
         if (lockerManager->lockerApi != 0)
         {
-            DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+            DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerManager->lockerApi));
         }
         lockerManager->Disconnect();
     }
@@ -3624,7 +3626,7 @@ void OnlineFeatures::OnConnectionClosed()
         int v = lockerManager->lockerApi;
         if (v != 0)
         {
-            DirtySDK::LockerApiAbort(v);
+            DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(v));
         }
         lockerManager->Disconnect();
     }
@@ -3859,9 +3861,9 @@ struct FileArgument
 {
     Gff4::RootedFile *file;
 };
-int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures *context, FileArgument file);
-int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, FileArgument file);
-int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, FileArgument file);
+int __fastcall DefineSaveprofileProfileStruct(void *context, void *unused, RootedFile *file);
+int __fastcall DefineSaveprofileAddinStruct(void *context, void *unused, RootedFile *file);
+int __fastcall DefineSaveprofileOfferStruct(void *context, void *unused, RootedFile *file);
 
 static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
 {
@@ -4257,10 +4259,14 @@ void OnlineFeatures::ProcessHttpResponses()
 // FUNCTION: 0x00489E20
 bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 {
+    typedef int(__fastcall * DefineSchemaFn)(OnlineFeatures *, Gff4::FileArgument);
     Gff4::FileArgument argument = {file};
-    unsigned int profile = (unsigned int)Gff4::DefineSaveprofileProfileStruct(this, argument);
-    unsigned int addin = (unsigned int)Gff4::DefineSaveprofileAddinStruct(this, argument);
-    unsigned int offer = (unsigned int)Gff4::DefineSaveprofileOfferStruct(this, argument);
+    unsigned int profile =
+        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileProfileStruct)(this, argument);
+    unsigned int addin =
+        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileAddinStruct)(this, argument);
+    unsigned int offer =
+        (unsigned int)reinterpret_cast<DefineSchemaFn>(&Gff4::DefineSaveprofileOfferStruct)(this, argument);
     Gff4::Template t(0);
     Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
     Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
@@ -4371,7 +4377,7 @@ void OnlineFeatures::Logout()
             int v = lockerManager->lockerApi;
             if (v != 0)
             {
-                DirtySDK::LockerApiAbort(v);
+                DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(v));
             }
             lockerManager->Disconnect();
         }

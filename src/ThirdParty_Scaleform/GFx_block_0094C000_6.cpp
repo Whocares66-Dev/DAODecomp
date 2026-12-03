@@ -3,6 +3,7 @@
 #include "gfx/GRefCount.h"
 #include <windows.h>
 #include "GFile.h" // verified class header (tools/adopt.py)
+#include "GFxString.h"
 
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 struct FUN_009804B0Receiver
@@ -185,7 +186,7 @@ bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
         {
             p[i] = p[i];
         }
-        str.FUN_0090F560(p, n);
+        reinterpret_cast<GFxString *>(&str)->AppendString(reinterpret_cast<const wchar_t *>(p), n);
     }
     else if (bom == 0xfffe)
     {
@@ -193,15 +194,15 @@ bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size)
         int n = length / 2 - 1;
         for (int i = 0; i < n; ++i)
             p[i] = (p[i] << 8) | (p[i] >> 8);
-        str.FUN_0090F560(p, n);
+        reinterpret_cast<GFxString *>(&str)->AppendString(reinterpret_cast<const wchar_t *>(p), n);
     }
     else
     {
         char *p = (char *)data;
         if (length > 2 && (unsigned char)p[0] == 0xef && (unsigned char)p[1] == 0xbb && (unsigned char)p[2] == 0xbf)
-            str.FUN_0090F610(p + 3, length - 3);
+            reinterpret_cast<GFxString *>(&str)->AppendString(p + 3, length - 3);
         else
-            str.FUN_0090F610(p, length);
+            reinterpret_cast<GFxString *>(&str)->AppendString(p, length);
     }
     FUN_00930B10((unsigned char *)(str.p + 3), *str.p & 0x7fffffff, out);
     GMemory::Free(data);

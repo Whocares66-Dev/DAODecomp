@@ -83,22 +83,16 @@ EngineServices::EngineServices()
 }
 
 // From src/App/0x005DF7E0_CClientOptions_VectorIndexOf.cpp
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include <algorithm>
 #include <utility>
-class IntPairListOwner
-{
-  public:
-    std::vector<std::pair<int, int> > records;
-    int VectorIndexOf(const std::pair<int, int> &value);
-};
 // FUNCTION: 0x005DF7E0
-int IntPairListOwner::VectorIndexOf(const std::pair<int, int> &value)
+template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pair<int, int> &value)
 {
-    std::vector<std::pair<int, int> >::iterator it = std::find(records.begin(), records.end(), value);
-    if (it == records.end())
+    std::vector<std::pair<int, int> >::iterator it = std::find(begin(), end(), value);
+    if (it == end())
         return -1;
-    return (int)(it - records.begin());
+    return (int)(it - begin());
 }
 
 // From src/App/0x00840D40_Console_Console_GetLineHeight.cpp

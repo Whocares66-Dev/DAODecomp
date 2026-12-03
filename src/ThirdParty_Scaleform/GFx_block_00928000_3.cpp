@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "gfx/GMemory.h"
+#include "GFxString.h"
 
 struct RefData
 {
@@ -209,7 +210,7 @@ void GFxEditTextCharacter::FUN_009287F0()
                             GFxTextFormat *fmt = allocator->FUN_0098D5D0(start, start + length);
                             values[0] = reinterpret_cast<int>(fmt);
                             unkCC->array.FUN_00928700(start, length, values);
-                            FUN_0090FC30(&name.p);
+                            reinterpret_cast<GFxString *>(&name.p)->Clear();
                             if (fmt)
                                 fmt->ops->release(fmt, 0);
                         }

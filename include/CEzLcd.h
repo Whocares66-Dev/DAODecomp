@@ -22,20 +22,11 @@ class CEzLcdPage : public CLCDManager
     virtual void OnLCDButtonDown(int button);
     virtual void OnLCDButtonUp(int button);
     int SetText(int, int);
-    int SetBitmap(int, int);
-    int SetOrigin(int, int, int);
-    int SetVisible(int, int); // 0x00898520
+    int SetVisible(int, int);  // 0x00898520
     CLCDBase *GetObjectW(int); // 0x00898360
     int FUN_008983D0(int, const wchar_t *, int);
     int FUN_00898460(int, HBITMAP);
     int FUN_00898490(int, int, int);
-    int FUN_00897E10(int, int, int, int, int);
-    int FUN_008980A0(int, int);
-};
-class LogitechLCDState
-{
-  public:
-    void Reset();
 };
 struct Pair
 {

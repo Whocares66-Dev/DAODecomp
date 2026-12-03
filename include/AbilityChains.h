@@ -13,7 +13,8 @@ class AbilityInstance;
 class CCCreatureStats;
 class ResRef;
 
-typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > AbilityChainList;
+typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
+    AbilityChainList;
 
 // A node of the ability chains: an AbilityTreeNode (its children are nodes of the same kind; their array's
 // default element is ECDynArray<AbilityTreeNode*>'s, 0x00C34130) with the chain operations.

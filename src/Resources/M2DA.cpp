@@ -443,3 +443,42 @@ bool M2DA::Load()
 {
     return 0;
 }
+
+// Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
+bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetStringByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}
+
+bool M2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
+    }
+    return false;
+}
+
+bool M2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+        return GetIntByIndices(rowIndex, columnIndex, out);
+    return false;
+}
+
+bool M2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetBoolByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}

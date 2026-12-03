@@ -225,6 +225,7 @@ class GFxIMECandidateListStyle : public GNewOverrideBase
 class GFxIMEManager : public GFxState
 {
     friend class GFxMovieRoot;
+    friend bool __fastcall FUN_009AE730(const GFxIMEManager *self);
 
     class GFxIMEManagerImpl *pImpl;
 

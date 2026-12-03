@@ -1,14 +1,10 @@
 #include "ECBase/ECString.h"
-
-namespace GraphicsStructures
-{
-int __stdcall ParseExportControllerType(void *name);
-}
+#include "GraphicsStructures/XMLToGff4Converter.h"
 
 // FUNCTION: 0x00596980
-int __stdcall GraphicsStructures::ParseExportControllerType(void *name)
+int GraphicsStructures::XMLToGff4Converter::ParseExportControllerType(ECBase::ECString *name)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     if (s->EqualsNoCase(L"Vector3"))
         return 0;
     if (s->EqualsNoCase(L"Vector4"))
@@ -32,15 +28,10 @@ int __stdcall GraphicsStructures::ParseExportControllerType(void *name)
     return s->EqualsNoCase(L"UInt32") ? 0xa : -1;
 }
 
-namespace GraphicsStructures
-{
-int __stdcall ParseShapeType(void *typeName);
-}
-
 // FUNCTION: 0x00596C60
-int __stdcall GraphicsStructures::ParseShapeType(void *typeName)
+int GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typeName)
 {
-    ECBase::ECString *s = (ECBase::ECString *)typeName;
+    ECBase::ECString *s = typeName;
     if (s->EqualsNoCase(L"Box"))
         return 2;
     if (s->EqualsNoCase(L"Capsule"))
@@ -52,15 +43,10 @@ int __stdcall GraphicsStructures::ParseShapeType(void *typeName)
     return s->EqualsNoCase(L"Convex") ? 4 : -1;
 }
 
-namespace GraphicsStructures
-{
-int __stdcall ParseJointType(void *typeName);
-}
-
 // FUNCTION: 0x00596CF0
-int __stdcall GraphicsStructures::ParseJointType(void *typeName)
+int GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typeName)
 {
-    ECBase::ECString *s = (ECBase::ECString *)typeName;
+    ECBase::ECString *s = typeName;
     if (s->EqualsNoCase(L"Cylindrical"))
     {
         return 0;
@@ -100,13 +86,8 @@ int __stdcall GraphicsStructures::ParseJointType(void *typeName)
     return s->EqualsNoCase(L"Spherical") ? 9 : -1;
 }
 
-namespace GraphicsStructures
-{
-int __stdcall ParseClothAttachmentType(void *typeName);
-}
-
 // FUNCTION: 0x00596DF0
-int __stdcall GraphicsStructures::ParseClothAttachmentType(void *typeName)
+int GraphicsStructures::XMLToGff4Converter::ParseClothAttachmentType(void *typeName)
 {
     ECBase::ECString *s = (ECBase::ECString *)typeName;
     if (s->EqualsNoCase(L"CollidingShapes"))
@@ -120,13 +101,6 @@ int __stdcall GraphicsStructures::ParseClothAttachmentType(void *typeName)
     return s->EqualsNoCase(L"Vertex") ? 3 : 0;
 }
 
-// Candidate for 0x00597000 GraphicsStructures::ParseEmitterAttachmentType.
-
-namespace GraphicsStructures
-{
-int __stdcall ParseEmitterAttachmentType(void *name);
-}
-
 // The literal is the caller's temporary (no /GS buffer cookie).
 static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECString &other)
 {
@@ -134,25 +108,25 @@ static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECS
 }
 
 // FUNCTION: 0x00597000
-int __stdcall GraphicsStructures::ParseEmitterAttachmentType(void *name)
+int GraphicsStructures::XMLToGff4Converter::ParseEmitterAttachmentType(ECBase::ECString *name)
 {
     bool bVar1;
-    bVar1 = EqualsNoCase((ECBase::ECString *)name, "AllShapes");
+    bVar1 = EqualsNoCase(name, "AllShapes");
     if (bVar1)
     {
         return 1;
     }
-    bVar1 = EqualsNoCase((ECBase::ECString *)name, "Node");
+    bVar1 = EqualsNoCase(name, "Node");
     if (bVar1)
     {
         return 2;
     }
-    bVar1 = EqualsNoCase((ECBase::ECString *)name, "Shape");
+    bVar1 = EqualsNoCase(name, "Shape");
     if (bVar1)
     {
         return 3;
     }
-    bVar1 = EqualsNoCase((ECBase::ECString *)name, "ParentCrust");
+    bVar1 = EqualsNoCase(name, "ParentCrust");
     return bVar1 ? 4 : 1;
 }
 

@@ -87,8 +87,7 @@ class GFxDisplayContext;
 class GFxFillStyle;
 struct GFxTexture9Grid
 {
-    void Compute(const GFxScale9GridInfo &sg, const GRectF &clipRect, const GMatrix2D &textureMatrix,
-                 Float scaleMultiplier, UInt fillStyleIdx);
+    void Compute(const GFxScale9GridInfo &sg, const GRectF &clipRect, Float scaleMultiplier, UInt fillStyleIdx);
 
     // 0x009D4E40: three stack arguments (ret 0xC); GFxMeshSet::Display 0x009D33E0
     // passes its matrix

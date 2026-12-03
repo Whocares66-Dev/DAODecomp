@@ -87,12 +87,9 @@ class GroupedInputMappings : public SmartData::SmartObject
     static GroupedInputMappings *Get();                      // 0x00895DC0
     void AddAction(void *key, int a, int b, int c);          // 0x00894530
     void AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
-                   bool hidden);                                   // 0x00894530
-    void AddInputMapping(const ECBase::ECString &name, int input); // 0x00894C40
+                   bool hidden); // 0x00894530
     void AddInputMapping(const ECBase::ECString &name,
                          const unsigned int &input); // 0x00894C40
-    void AddMapping(const ECBase::ECString &name, unsigned int *state, ECBase::ECString *text,
-                    bool *flag); // 0x00894BB0
     void AddMapping(const ECBase::ECString &name, unsigned int *state, const ECBase::ECString &text,
                     const bool &flag); // 0x00894BB0
     void AddMapperEntry(const unsigned int &key, const unsigned int &state, const ECBase::ECString &text,

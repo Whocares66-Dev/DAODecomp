@@ -1,16 +1,7 @@
 #include "Eclipse/UpdateTask.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
-
-namespace Eclipse
-{
-class EclipseGame
-{
-  public:
-    static EclipseGame *Get();
-    bool Update();
-};
-} // namespace Eclipse
+#include "EclipseGame.h"
 
 // From src/App/0x00402790_Eclipse_UpdateTask_GetName.cpp
 // FUNCTION: 0x00402790
@@ -36,7 +27,7 @@ int Eclipse::UpdateTask::Execute(float step)
     else
     {
         result = 2;
-        bool updated = Eclipse::EclipseGame::Get()->Update();
+        bool updated = EclipseGame::Get()->Update();
         this->flag18 = updated ? 0 : 1;
     }
     return result;

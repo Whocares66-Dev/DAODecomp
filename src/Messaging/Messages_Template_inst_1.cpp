@@ -32,6 +32,16 @@
 #include "GUI/StopDraggingMessage.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
+#include "ShowCraftingGUIMessage.h"
+#include "RotatePaperdollLeftMessage.h"
+#include "RotatePaperdollRightMessage.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "UpdatePortraitMessage.h"
+#include "RepairItemMessage.h"
+#include "AttachRuneToItemMessage.h"
+#include "DetachRuneFromItemMessage.h"
+#include "SetSoundSetMessage.h"
+#include "PlaySoundSetEntryMessage.h"
 
 // From src/Messaging/0x00611960_Messages_RegisterText.cpp
 // FUNCTION: 0x00611960 MessageFactoryRegistry::RegisterText<GUI::InvokeCallbackMessage>
@@ -70,17 +80,8 @@ template void MessageFactoryRegistry::RegisterText<GUI::ShowCharGenGUIMessage>(c
 template void MessageFactoryRegistry::RegisterText<GUI::HideCharGenGUIMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x006120E0_Messages_RegisterText.cpp
-namespace GUI
-{
-class ShowCraftingGUIMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x006120E0 MessageFactoryRegistry::RegisterText<GUI::ShowCraftingGUIMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::ShowCraftingGUIMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x006120E0 MessageFactoryRegistry::RegisterText<ShowCraftingGUIMessage>
+template void MessageFactoryRegistry::RegisterText<ShowCraftingGUIMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x006121A0_Messages_RegisterText.cpp
 // FUNCTION: 0x006121A0 MessageFactoryRegistry::RegisterText<HideCraftingGUIMessage>
@@ -148,125 +149,44 @@ template void MessageFactoryRegistry::RegisterText<GUI::ShowDialogBoxMessage>(co
 template void MessageFactoryRegistry::RegisterText<GUI::ShowItemSplitDialogMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00612DA0_Messages_RegisterText.cpp
-namespace GUI
-{
-class RotatePaperdollLeftMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00612DA0 MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollLeftMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollLeftMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00612DA0 MessageFactoryRegistry::RegisterText<RotatePaperdollLeftMessage>
+template void MessageFactoryRegistry::RegisterText<RotatePaperdollLeftMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00612E60_Messages_RegisterText.cpp
-namespace GUI
-{
-class RotatePaperdollRightMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00612E60 MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollRightMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollRightMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00612E60 MessageFactoryRegistry::RegisterText<RotatePaperdollRightMessage>
+template void MessageFactoryRegistry::RegisterText<RotatePaperdollRightMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00612F20_Messages_RegisterText.cpp
-namespace GUI
-{
-class RotatePaperdollCameraMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00612F20 MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollCameraMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::RotatePaperdollCameraMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00612F20 MessageFactoryRegistry::RegisterText<RotatePaperdollCameraMessage>
+template void MessageFactoryRegistry::RegisterText<RotatePaperdollCameraMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00612FE0_Messages_RegisterText.cpp
-namespace GUI
-{
-class UpdatePortraitMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00612FE0 MessageFactoryRegistry::RegisterText<GUI::UpdatePortraitMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::UpdatePortraitMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00612FE0 MessageFactoryRegistry::RegisterText<UpdatePortraitMessage>
+template void MessageFactoryRegistry::RegisterText<UpdatePortraitMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x006130A0_Messages_RegisterText.cpp
-namespace GUI
-{
-class RepairItemMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x006130A0 MessageFactoryRegistry::RegisterText<GUI::RepairItemMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::RepairItemMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x006130A0 MessageFactoryRegistry::RegisterText<RepairItemMessage>
+template void MessageFactoryRegistry::RegisterText<RepairItemMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00613160_Messages_RegisterText.cpp
-namespace GUI
-{
-class AttachRuneToItemMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00613160 MessageFactoryRegistry::RegisterText<GUI::AttachRuneToItemMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::AttachRuneToItemMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00613160 MessageFactoryRegistry::RegisterText<AttachRuneToItemMessage>
+template void MessageFactoryRegistry::RegisterText<AttachRuneToItemMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00613220_Messages_RegisterText.cpp
-namespace GUI
-{
-class DetachRuneFromItemMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00613220 MessageFactoryRegistry::RegisterText<GUI::DetachRuneFromItemMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::DetachRuneFromItemMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00613220 MessageFactoryRegistry::RegisterText<DetachRuneFromItemMessage>
+template void MessageFactoryRegistry::RegisterText<DetachRuneFromItemMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x006132E0_Messages_RegisterText.cpp
-namespace GUI
-{
-class SetSoundSetMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x006132E0 MessageFactoryRegistry::RegisterText<GUI::SetSoundSetMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::SetSoundSetMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x006132E0 MessageFactoryRegistry::RegisterText<SetSoundSetMessage>
+template void MessageFactoryRegistry::RegisterText<SetSoundSetMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x006133A0_Messages_RegisterText.cpp
 // FUNCTION: 0x006133A0 MessageFactoryRegistry::RegisterText<GUI::TestSoundSetMessage>
 template void MessageFactoryRegistry::RegisterText<GUI::TestSoundSetMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00613460_Messages_RegisterText.cpp
-namespace GUI
-{
-class PlaySoundSetEntryMessage
-{
-  public:
-    static void *Create();
-};
-} // namespace GUI
-
-// FUNCTION: 0x00613460 MessageFactoryRegistry::RegisterText<GUI::PlaySoundSetEntryMessage>
-template void MessageFactoryRegistry::RegisterText<GUI::PlaySoundSetEntryMessage>(const ECBase::ECString &name);
+// FUNCTION: 0x00613460 MessageFactoryRegistry::RegisterText<PlaySoundSetEntryMessage>
+template void MessageFactoryRegistry::RegisterText<PlaySoundSetEntryMessage>(const ECBase::ECString &name);
 
 // From src/Messaging/0x00613520_Messages_RegisterText.cpp
 // FUNCTION: 0x00613520 MessageFactoryRegistry::RegisterText<GUI::StartDraggingMessage>

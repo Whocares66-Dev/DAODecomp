@@ -41,7 +41,7 @@ struct Vec2f
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const Vec2f *p0, const Vec2f *p1, const Vec2f *q0, const Vec2f *q1, Vec2f *out);
+bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 }
 
 static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
@@ -104,8 +104,14 @@ Vector3f Geometry::NearestPointOnSegment(const Vector3f *a, const Vector3f *b, c
 
 // From src/Core/0x0074BBC0_Geometry_SegmentIntersection2D.cpp
 // FUNCTION: 0x0074BBC0
-bool Geometry::SegmentIntersection2D(const Vec2f *p0, const Vec2f *p1, const Vec2f *q0, const Vec2f *q1, Vec2f *out)
+bool Geometry::SegmentIntersection2D(const float *p0f, const float *p1f, const float *q0f, const float *q1f,
+                                     float *outf)
 {
+    const Vec2f *p0 = reinterpret_cast<const Vec2f *>(p0f);
+    const Vec2f *p1 = reinterpret_cast<const Vec2f *>(p1f);
+    const Vec2f *q0 = reinterpret_cast<const Vec2f *>(q0f);
+    const Vec2f *q1 = reinterpret_cast<const Vec2f *>(q1f);
+    Vec2f *out = reinterpret_cast<Vec2f *>(outf);
     double qy = q1->y - q0->y;
     double px = p1->x - p0->x;
     double py = p1->y - p0->y;

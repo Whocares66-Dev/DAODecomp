@@ -72,7 +72,6 @@ class M2DA : public C2DASource
         }
         return false;
     }
-    bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool reserveRows);
     ECBase::ECString resourcePrefix;
     ECBase::ECDynArray<Gff4::StructReader> rowReaders;

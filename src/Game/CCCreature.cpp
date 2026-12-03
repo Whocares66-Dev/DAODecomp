@@ -431,7 +431,6 @@ extern int g_timeBeforeDecay;
 class CreaturePool;
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float level);
-int __cdecl PickPauseTwitchAnimation();
 void __cdecl ApplyGhostVfxToItem(void *item);
 
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
@@ -577,7 +576,7 @@ __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, Smart
 }
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-unsigned char EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1383,7 +1382,7 @@ void CCCreature::ForScript_EnableWeaponTrail(bool enable)
 }
 
 // FUNCTION: 0x006A01E0
-int __cdecl PickPauseTwitchAnimation(void)
+int CCCreature::PickPauseTwitchAnimation()
 {
     int result = 0;
     int mode = g_clientExoApp->GetGameMode();
@@ -9499,7 +9498,7 @@ void CCCreature::UpdateMovement(float dt)
                 }
                 if (!IsRootMotionClipHeld())
                 {
-                    UpdateController(dt, &u);
+                    UpdateController(dt, reinterpret_cast<const Math::Vector4f *>(&u));
                     SetOrientation(&u.direction.v);
                 }
                 else if (GetAnimation())
@@ -9518,7 +9517,7 @@ void CCCreature::UpdateMovement(float dt)
                         float targetPitch = Vector3::Elevation(&u.direction);
                         Quaternion rotation;
                         Quaternion::FromYawPitchRoll(&rotation, targetYaw - yaw, targetPitch - pitch, 0.0f);
-                        root->AddRotation(&rotation);
+                        root->AddRotation(reinterpret_cast<const Math::Vector4f *>(&rotation));
                     }
                 }
             }

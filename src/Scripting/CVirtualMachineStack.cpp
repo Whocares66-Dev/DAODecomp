@@ -138,7 +138,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             ECBase::ECString *newValue =
-new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
+                new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
             GrowArrayForElement(*elements, element);
             if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
             {
@@ -385,12 +385,12 @@ void CVirtualMachineStack::Clear()
     this->capacity = 0;
     if (this->tags != 0)
     {
-        Free(this->tags);
+        ::operator delete(this->tags);
         this->tags = 0;
     }
     if (this->values != 0)
     {
-        Free(this->values);
+        ::operator delete(this->values);
         this->values = 0;
     }
 }
@@ -481,8 +481,8 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     ScriptArray::ResourceArray *v = arr->GetResourceVector();
                     if (v && elementIndex < v->size())
                     {
-                        ((ECBase::PoolString **)values)[destinationCell] =
-                            new ECBase::ECString(static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
+                        ((ECBase::PoolString **)values)[destinationCell] = new ECBase::ECString(
+                            static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
                         break;
                     }
                     ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");

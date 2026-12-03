@@ -12,27 +12,22 @@ GraphicsStructures::StreamData::~StreamData()
 {
 }
 
-namespace GraphicsStructures
-{
-void __fastcall DeleteAllStreamData(std::vector<StreamData *> &indices, void *, bool freeStorage);
-}
-
 // FUNCTION: 0x0059D260
-void __fastcall GraphicsStructures::DeleteAllStreamData(std::vector<StreamData *> &indices, void *, bool freeStorage)
+template <> void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool freeStorage)
 {
-    unsigned int count = (unsigned int)indices.size();
+    unsigned int count = (unsigned int)size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        delete indices[i];
+        delete std::vector<GraphicsStructures::StreamData *>::operator[](i);
     }
     if (freeStorage)
     {
-        indices.clear();
-        std::vector<StreamData *>().swap(indices);
+        clear();
+        std::vector<GraphicsStructures::StreamData *>().swap(*this);
     }
     else
     {
-        indices.resize(0, 0);
+        resize(0, 0);
     }
 }
 
@@ -143,14 +138,10 @@ GraphicsStructures::StreamData::StreamData()
 {
 }
 
-namespace GraphicsStructures
-{
-void __stdcall ReadVector3FromStream(WideStringStream *stream, float *out);
-}
-
 // FUNCTION: 0x005B4060
-void __stdcall GraphicsStructures::ReadVector3FromStream(WideStringStream *stream, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(void *streamPtr, float *out)
 {
+    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
     int i = 0;
     float *v = out;
     do
@@ -164,13 +155,8 @@ void __stdcall GraphicsStructures::ReadVector3FromStream(WideStringStream *strea
     out[3] = 0.0f;
 }
 
-namespace GraphicsStructures
-{
-void __stdcall ReadMatrix4FromStream(WideStringStream *stream, float *out);
-}
-
 // FUNCTION: 0x005B40E0
-void __stdcall GraphicsStructures::ReadMatrix4FromStream(WideStringStream *stream, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadMatrix4FromStream(WideStringStream *stream, float *out)
 {
     float *p = out;
     int i = 0;
@@ -186,12 +172,10 @@ void __stdcall GraphicsStructures::ReadMatrix4FromStream(WideStringStream *strea
     } while (i < 0x10);
 }
 
-namespace GraphicsStructures
-{
-
 // FUNCTION: 0x005B4120
-void __stdcall ReadIntAndVector3FromStream(std::wistream *stream, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *streamPtr, void *out)
 {
+    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
     float *f = (float *)out;
     *stream >> *(unsigned int *)out;
     *stream >> f[1];
@@ -199,16 +183,10 @@ void __stdcall ReadIntAndVector3FromStream(std::wistream *stream, void *out)
     *stream >> f[3];
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void __stdcall ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *v);
-}
-
 // FUNCTION: 0x005B4160
-void __stdcall GraphicsStructures::ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *v)
+void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, void *listPtr)
 {
+    std::vector<unsigned int> *v = static_cast<std::vector<unsigned int> *>(listPtr);
     unsigned int value;
     while (!stream->AtEnd())
     {
@@ -217,14 +195,10 @@ void __stdcall GraphicsStructures::ReadIntListFromStream(WideStringStream *strea
     }
 }
 
-namespace GraphicsStructures
-{
-void __stdcall ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *v);
-}
-
 // FUNCTION: 0x005B4200
-void __stdcall GraphicsStructures::ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *v)
+void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, void *listPtr)
 {
+    std::vector<float> *v = static_cast<std::vector<float> *>(listPtr);
     float value;
     while (!stream->AtEnd())
     {
@@ -233,12 +207,10 @@ void __stdcall GraphicsStructures::ReadFloatListFromStream(WideStringStream *str
     }
 }
 
-namespace GraphicsStructures
-{
-
 // FUNCTION: 0x005B42A0
-void __stdcall ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *v)
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
 {
+    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
     unsigned short value;
     while (!stream->AtEnd())
     {
@@ -247,16 +219,10 @@ void __stdcall ReadUShortListFromStream(WideStringStream *stream, std::vector<un
     }
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void __stdcall ReadFloatsFromStream(std::wistream *stream, int count, float *out);
-}
-
 // FUNCTION: 0x005B47C0
-void __stdcall GraphicsStructures::ReadFloatsFromStream(std::wistream *stream, int count, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadFloatsFromStream(void *streamPtr, int count, float *out)
 {
+    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
     int n = count;
     if (n > 0)
     {

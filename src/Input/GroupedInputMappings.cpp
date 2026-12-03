@@ -277,23 +277,25 @@ Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
 
 // FUNCTION: 0x00894BB0
 void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, unsigned int *state,
-                                               ECBase::ECString *text, bool *flag)
+                                               const ECBase::ECString &text, const bool &flag)
 {
     unsigned int key = 0;
-    unsigned int first = InputMapper::Get()->AddEntry(&key, state, text, flag);
+    unsigned int first =
+        InputMapper::Get()->AddEntry(&key, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
     unsigned int second = 0;
-    second = InputMapper::Get()->AddEntry(&second, state, text, flag);
+    second =
+        InputMapper::Get()->AddEntry(&second, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
     GetAction(name)->AddMapperEntries(&first, &second);
 }
 
 // FUNCTION: 0x00894C40
-void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name, int input)
+void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name, const unsigned int &input)
 {
     int a = 0;
     int b;
-    a = Input::Get()->AppendBinding(&a, (int *)input);
+    a = Input::Get()->AppendBinding(&a, reinterpret_cast<int *>(const_cast<unsigned int *>(&input)));
     b = 0;
-    b = Input::Get()->AppendBinding(&b, (int *)input);
+    b = Input::Get()->AppendBinding(&b, reinterpret_cast<int *>(const_cast<unsigned int *>(&input)));
     GetAction(name)->AddInputBindingEntries(&a, &b);
 }
 

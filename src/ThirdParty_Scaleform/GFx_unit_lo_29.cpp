@@ -1,16 +1,13 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include "GMemory.h"
 
 struct Ref
 {
     int unk0, unk4;
     LONG count;
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct RefSlot
 {
     Ref *p;
@@ -167,12 +164,8 @@ Result *ScaleformTarget::FUN_0094EB00()
 }
 
 unsigned __int64 FUN_0041A9D0();
-int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 int **__fastcall FUN_0090F280(int **);
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 typedef void *(__thiscall *GetFn)(void *, int);
 typedef void(__fastcall *ResetFn)(void *, int);
 typedef void(__thiscall *ReadFn)(void *, const char *, int **);
@@ -191,7 +184,7 @@ unsigned __int64 __fastcall FUN_0094EB80(char *self)
         if (!*(int *)((char *)p + 0x14))
         {
             result = FUN_0041A9D0() / 1000 - *(unsigned __int64 *)(self + 0xa98);
-            FUN_0090B0D0(buf, 64, "%lld", result);
+            gfc_sprintf(buf, 64, "%lld", result);
             (*(WriteFn **)p)[2](p, "timer", buf);
         }
         else

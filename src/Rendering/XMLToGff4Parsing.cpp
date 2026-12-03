@@ -196,15 +196,12 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
 // The engine's wide-stream byte extractor reads an int and stores its low byte.
 std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
 
-namespace GraphicsStructures
-{
 // From src/Rendering/0x005B3E30_GraphicsStructures_ReadByteFromStream.cpp
 // FUNCTION: 0x005B3E30
-void *__stdcall ReadByteFromStream(std::wistream &stream, unsigned char &out)
+void *GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
 {
     return &FUN_004D29F0(stream, out);
 }
-} // namespace GraphicsStructures
 
 // FUNCTION: 0x005B44A0
 void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECString &text, float *out)

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
+#include "GFxString.h"
 struct Value
 {
     int a, b, c;
@@ -549,7 +550,7 @@ struct FUN_009B5F30_Class
 // FUNCTION: 0x009B5F30
 const char *FUN_009B5F30_Class::FUN_009B5F30(GASEnvironment *env, const char *separator)
 {
-    str.FUN_0090F6E0("");
+    *reinterpret_cast<GFxString *>(&str) = "";
     GASValue empty;
     for (unsigned i = 0; i < count; ++i)
     {

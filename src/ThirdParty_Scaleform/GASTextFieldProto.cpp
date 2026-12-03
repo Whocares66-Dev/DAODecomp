@@ -20,8 +20,7 @@ extern GASNameFunction g_gasTextFieldCharacterFunctionTable[];
 extern const GASNameFunction g_gasTextFieldFunctionTable[];
 
 // Allocates storage and initializes the Scaleform reference-count markers.
-void *FUN_00416D80(unsigned size);
-void __fastcall FUN_0091FE10(GFxEditTextCharacter *);
+#include "GRefCountBaseImpl.h"
 
 static __forceinline bool HasStyleSheet(const GFxEditTextCharacter &field)
 {
@@ -52,7 +51,7 @@ void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
                 GASTextFormatObject *fmt = static_cast<GASTextFormatObject *>(obj);
                 field->pDocument->SetTextFormat(fmt->TextFormat);
                 field->pDocument->SetParagraphFormat(fmt->ParagraphFormat);
-                FUN_0091FE10(field);
+                field->SetDirtyFlag();
             }
         }
         else if (fn.NArgs == 2)
@@ -63,7 +62,7 @@ void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
                 GASTextFormatObject *fmt = static_cast<GASTextFormatObject *>(obj);
                 field->pDocument->SetTextFormat(fmt->TextFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
                 field->pDocument->SetParagraphFormat(fmt->ParagraphFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
-                FUN_0091FE10(field);
+                field->SetDirtyFlag();
             }
         }
         else if (fn.NArgs >= 3)
@@ -78,7 +77,7 @@ void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
                 {
                     field->pDocument->SetTextFormat(fmt->TextFormat, first, last);
                     field->pDocument->SetParagraphFormat(fmt->ParagraphFormat, first, last);
-                    FUN_0091FE10(field);
+                    field->SetDirtyFlag();
                 }
             }
         }
@@ -151,7 +150,7 @@ void GASTextFieldProto::replaceText(const GASFnCall &fn)
                     field->pDocument->SetParagraphFormat(*paragraphFormat, first, first + length);
                 if (textFormat)
                     field->pDocument->SetTextFormat(*textFormat, first, first + length);
-                FUN_0091FE10(field);
+                field->SetDirtyFlag();
             }
         }
     }
@@ -191,7 +190,7 @@ void GASTextFieldProto::replaceSel(const GASFnCall &fn)
                 field->pDocument->SetParagraphFormat(*paragraphFormat, first, first + length);
             if (textFormat)
                 field->pDocument->SetTextFormat(*textFormat, first, first + length);
-            FUN_0091FE10(field);
+            field->SetDirtyFlag();
         }
     }
 }
@@ -322,7 +321,7 @@ void GASTextFieldProto::getLineMetrics(const GASFnCall &fn)
             GFxTextDocView::LineMetrics metrics;
             if (index >= 0 && field->pDocument->GetLineMetrics(UInt(index), &metrics))
             {
-                void *storage = FUN_00416D80(sizeof(GASObject));
+                void *storage = GRefCountBaseImpl::operator new(sizeof(GASObject));
                 GPtr<GASObject> object;
                 object.GetRawRef() = storage ? ::new (storage) GASObject(fn.Env) : 0;
                 {

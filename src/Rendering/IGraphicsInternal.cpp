@@ -68,8 +68,7 @@ void ReleaseDriverManagerObject();
 void SetLowEndHardwareMode(bool enabled);
 void AutoDetectVideoSettings();
 void InitUmbra(bool toolset);
-Renderer *CreateRenderer(Graphics::GraphicsDriver *, HWND, const ECBase::ECString *, unsigned, unsigned, int, int, bool,
-                         bool, bool, int);
+Renderer *CreateRenderer(Graphics::GraphicsDriver *, void *, void *, int, int, int, int, int, int, int, bool);
 Renderer *CreateOverlayRenderer(Renderer *);
 } // namespace Renderer
 
@@ -86,11 +85,12 @@ void AdvanceFrameStamp();
 void ShutdownPrimitives();
 void CreateParticleVertexPools();
 void DestroyParticleVertexPools();
-void InitializePrimitives(Graphics::GraphicsDriver *driver, Font *font, int segments);
+void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segments);
 void __cdecl ResetParticleVertexPools();
-void *__cdecl CreateBoxPrimitive(void *corner, void *size, int physics, int ownerId, int flagA, int flagB,
-                                 float lifetime);
-void *__cdecl CreateTriangleMeshPrimitive(int primitiveType, void *points, void *colours, int physics);
+void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                                 bool flagA, bool flagB, float lifetime);
+Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
+                                                           ECBase::ECDynArray<unsigned int> *colours, bool physics);
 } // namespace GraphicsStructures
 
 namespace TexManager
@@ -575,13 +575,15 @@ void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d,
 // FUNCTION: 0x00527EA0
 void *Eclipse::IGraphicsInternal::CreateDebugBox(void *min, void *max)
 {
-    return GraphicsStructures::CreateBoxPrimitive(min, max, 0, -1, 0, 0, 10.0f);
+    return GraphicsStructures::CreateBoxPrimitive(reinterpret_cast<const Math::Vector4f *>(min),
+                                                  reinterpret_cast<const Math::Vector4f *>(max), false, -1, false,
+                                                  false, 10.0f);
 }
 
 // FUNCTION: 0x00527ED0
 void *Eclipse::IGraphicsInternal::CreateDebugMesh(void *points)
 {
-    return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, 0);
+    return GraphicsStructures::CreateTriangleMeshPrimitive(4, reinterpret_cast<std::vector<float> *>(points), 0, false);
 }
 
 // FUNCTION: 0x00527EF0
@@ -990,11 +992,11 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
     GraphicsStructures::CreateParticleVertexPools();
 
     renderer =
-        Renderer::CreateRenderer(directDriver, reinterpret_cast<HWND>(window), &ECBase::ECString(L"MainRenderTexture"),
-                                 width, height, 0, 0x21, true, true, false, 0);
+        Renderer::CreateRenderer(directDriver, reinterpret_cast<void *>(window),
+                                 &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;
-    GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
+    GraphicsStructures::InitializePrimitives(directDriver, reinterpret_cast<int>(font), 0xf);
     SetClearFlags(renderer, 3);
 
     DisplaySettings settings = directDriver->GetDisplaySettings();
@@ -1605,4 +1607,16 @@ int Eclipse::IGraphicsInternal::vf40()
 Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
 {
     return renderer;
+}
+
+// folded in the exe with GraphicsStructures::StreamDataXMLBuilder::GetFrequency (0x00587390)
+int Eclipse::IGraphicsInternal::GetFrequency()
+{
+    return field54;
+}
+
+// folded in the exe with FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition (0x0084D370)
+void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
+{
+    f_c8 = flag;
 }

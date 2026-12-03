@@ -16,17 +16,9 @@ struct FUN_009E48F0_Target
     FUN_009E48F0_Target &operator=(const FUN_009E48F0_Source &other);
 };
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
+#include "GMemory.h"
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 class BufferThing
 {
   public:
@@ -36,18 +28,8 @@ class BufferThing
     void Resize(unsigned int size, unsigned int extra);
 };
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-void __stdcall Free(void *);
-} // namespace GMemory
 // Copies the contents of a 12-byte-element array.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 struct PageTable
 {
     int unk0;
@@ -59,11 +41,6 @@ struct PageTable
 };
 // Allocates a page at the given index, growing the pointer table if needed.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
 // Allocates a page at the requested slot, expanding the page table when
 // necessary.
 

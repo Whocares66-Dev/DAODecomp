@@ -129,8 +129,6 @@ struct Loader
     }
 };
 
-void FUN_00910540(GFxStream *, const char *, ...);
-
 class FUN_00943DB0_this
 {
   public:
@@ -153,14 +151,14 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
         stream = (GFxStream *)loader->stream;
 
     stream->ReadRect(&rect);
-    FUN_00910540(stream, "  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", (double)rect.Left, (double)rect.Top,
-                 (double)rect.Right, (double)rect.Bottom);
+    stream->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", (double)rect.Left, (double)rect.Top,
+                     (double)rect.Right, (double)rect.Bottom);
     stream->ReadMatrix(&matrix);
-    FUN_00910540(stream, "  mat:\n");
+    stream->LogParse("  mat:\n");
     stream->LogParseClass(matrix);
 
     unsigned glyphBits = stream->ReadU8(), advanceBits = stream->ReadU8();
-    FUN_00910540(stream, "begin text records\n");
+    stream->LogParse("begin text records\n");
 
     bool pending = false;
     float height = 0;
@@ -186,14 +184,14 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
             pending = true;
             bool hasFont = (n >> 3) & 1, hasColor = (n >> 2) & 1;
             bool hasY = (n >> 1) & 1, hasX = n & 1;
-            FUN_00910540(stream, "  text style change\n");
+            stream->LogParse("  text style change\n");
 
             if (hasFont)
             {
                 short raw = stream->ReadU16();
                 unsigned key = (unsigned short)raw;
                 font = raw & 0xffff;
-                FUN_00910540(stream, "  HasFont: font id = %d\n", key);
+                stream->LogParse("  HasFont: font id = %d\n", key);
 
                 ResourceEntry tmp = {0, 0};
                 loader->GetTable()->FUN_0091A880(&tmp, ResourceKey(key));
@@ -211,22 +209,22 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
                     stream->ReadRgb((GColor *)&color);
                 else
                     stream->ReadRgba((GColor *)&color);
-                FUN_00910540(stream, "  HasColor\n");
+                stream->LogParse("  HasColor\n");
             }
             if (hasX)
             {
                 offset.x = (short)stream->ReadU16();
-                FUN_00910540(stream, "  XOffset = %g\n", (double)offset.x);
+                stream->LogParse("  XOffset = %g\n", (double)offset.x);
             }
             if (hasY)
             {
                 offset.y = (short)stream->ReadU16();
-                FUN_00910540(stream, "  YOffset = %g\n", (double)offset.y);
+                stream->LogParse("  YOffset = %g\n", (double)offset.y);
             }
             if (hasFont)
             {
                 height = stream->ReadU16();
-                FUN_00910540(stream, "  TextHeight = %g\n", (double)height);
+                stream->LogParse("  TextHeight = %g\n", (double)height);
             }
         }
         else
@@ -248,11 +246,11 @@ void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
                 run->FUN_00943420(stream, n, glyphBits, advanceBits);
                 offset.x += run->FUN_009431F0();
             }
-            FUN_00910540(stream, "  GlyphRecords: count = %d\n", n);
+            stream->LogParse("  GlyphRecords: count = %d\n", n);
         }
     }
 
-    FUN_00910540(stream, "end text records\n");
+    stream->LogParse("end text records\n");
     if (!current.tag && current.resource)
         current.resource->Release();
 }

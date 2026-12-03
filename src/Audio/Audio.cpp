@@ -40,18 +40,11 @@ class Sub70
     virtual int vf64();
 };
 
-class Creature
-{
-  public:
-    char pad0[0x70];
-    Sub70 unk70;
-    char pad1[0x934 - 0x74];
-    int unk934;
-};
+#include "CCCreature.h"
 
 namespace Audio
 {
-unsigned char __cdecl ShouldPlayMovementSound(Creature *creature);
+unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
 }
 
 // From src/Audio/0x005B6110_Audio_DecibelsToGain.cpp
@@ -76,13 +69,13 @@ float __stdcall Audio::DecibelsToGain(float decibels)
 
 // From src/Audio/0x007C4A80_Audio_ShouldPlayMovementSound.cpp
 // FUNCTION: 0x007C4A80
-unsigned char __cdecl Audio::ShouldPlayMovementSound(Creature *creature)
+unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
 {
     int iVar1;
 
-    if (creature->unk934 == 0xd0ed12a || creature->unk934 == -0x31f5ac98)
+    if (creature->field934 == 0xd0ed12a || creature->field934 == -0x31f5ac98)
     {
-        iVar1 = creature->unk70.vf64();
+        iVar1 = reinterpret_cast<Sub70 *>(static_cast<SEffectsHolder *>(creature))->vf64();
         if (iVar1 == 3)
         {
             if (g_clientExoApp == 0 || (g_clientExoApp->GetGameMode() != 5 && g_clientExoApp->GetGameMode() != 4))

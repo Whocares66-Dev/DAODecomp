@@ -13,13 +13,13 @@ extern "C" int __cdecl inflateEnd(void *);
 
 // From src/ThirdParty_Scaleform/0x0090CD80_FUN_0090CD80.cpp
 // FUNCTION: 0x0090CD80
-void *GFxZlibSupport::vfunction2(int arg)
+GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
 {
     GZLibFile *p = (GZLibFile *)GMemory::Alloc(0x14);
     if (p)
     {
         GRefCountBaseImpl::InitNewRefCountMem(p);
-        return ::new (p) GZLibFile(reinterpret_cast<GFile *>(arg));
+        return ::new (p) GZLibFile(in);
     }
     return 0;
 }

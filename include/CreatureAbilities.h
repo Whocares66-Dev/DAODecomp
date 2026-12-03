@@ -36,7 +36,7 @@ class CreatureAbilities
     void DetachInstanceCooldown(int abilityId, int type,
                                 ECBase::ECString *tag);          // 0x0062AF50
     AbilityInstance *FindInstance(int abilityId, void *itemTag); // 0x0062AF90
-    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *GetInstanceList(
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *GetInstanceList(
         unsigned int abilityType);               // 0x00629F90
     ECBase::ECString GetModuleListWithCurrent(); // 0x0062A3B0
     bool HasItemAbilitySource(int abilityId, void *itemTag,
@@ -66,20 +66,27 @@ class CreatureAbilities
     typedef ECBase::ECDynArray<QuickslotAttribute> QuickslotArray;
     SmartData::Attribute<QuickslotArray, SmartData::IndexedMemberLookup> quickSlots; // +0x10 structs.csv
     bool quickslotsDirty;                                                            // +0x2C
-    char pad_002D[0x3];                                                         // +0x2D nothing proves a field here
-    SmartData::Attribute<int> autoLevelUp;                                      // +0x30
-    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > spells;        // +0x40 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > talents;       // +0x5C structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > skills;        // +0x78 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > itemAbilities; // +0x94 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > talentChains;   // +0xB0 structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > spellChains;    // +0xCC structs.csv
-    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > skillChains;    // +0xE8 structs.csv
-    ECBase::ECString moduleList;                                                // +0x104
-    ECBase::ECString moduleOverrideList;                                        // +0x120
-    QueuedAbilityList lastQueuedAbilities;                                      // +0x13C
-    Map<int, QuickslotEntry *> quickbars[5];                                    // +0x14C
-    int activeQuickbar;                                                         // +0x1B0
+    char pad_002D[0x3];                    // +0x2D nothing proves a field here
+    SmartData::Attribute<int> autoLevelUp; // +0x30
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
+        spells; // +0x40 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
+        talents; // +0x5C structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
+        skills; // +0x78 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
+        itemAbilities; // +0x94 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
+        talentChains; // +0xB0 structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
+        spellChains; // +0xCC structs.csv
+    SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
+        skillChains;                         // +0xE8 structs.csv
+    ECBase::ECString moduleList;             // +0x104
+    ECBase::ECString moduleOverrideList;     // +0x120
+    QueuedAbilityList lastQueuedAbilities;   // +0x13C
+    Map<int, QuickslotEntry *> quickbars[5]; // +0x14C
+    int activeQuickbar;                      // +0x1B0
 };
 typedef char CreatureAbilities_off_quickbarLocked[offsetof(CreatureAbilities, quickbarLocked) == 0x0 ? 1 : -1];
 typedef char CreatureAbilities_off_quickSlots[offsetof(CreatureAbilities, quickSlots) == 0x10 ? 1 : -1];

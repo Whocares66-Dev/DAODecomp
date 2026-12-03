@@ -14,12 +14,6 @@ template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
 
-namespace ECMemory
-{
-void operator_delete(void *p) throw();
-
-}
-
 extern "C"
 {
     void __cdecl XML_SetUserData(void *parser, void *userData);
@@ -217,7 +211,7 @@ void GraphicsStructures::FontBuilderXML2::CharacterData(const wchar_t *text, int
         if (src != 0)
         {
             memcpy(dst, src, characterCount * 2);
-            ECMemory::operator_delete(characterBuffer);
+            ::operator delete(characterBuffer);
         }
         characterBuffer = dst;
     }
@@ -244,7 +238,7 @@ void *GraphicsStructures::FontBuilderXML2::TakeResult()
 // FUNCTION: 0x0055D3C0
 GraphicsStructures::FontBuilderXML2::~FontBuilderXML2()
 {
-    ECMemory::operator_delete(characterBuffer);
+    ::operator delete(characterBuffer);
 }
 
 // From

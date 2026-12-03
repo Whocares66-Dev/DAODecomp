@@ -1350,7 +1350,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal = *new GASGlobalObject(this);
 
     GASFunctionRef objectCtor(*new GASObjectCtorFunction(&sc));
-    GASFunctionRef movieCtor(*new GASMovieClipCtorFunction(FUN_00965C20));
+    GASFunctionRef movieCtor(*new GASMovieClipCtorFunction(GASMovieClipProto::GlobalCtor));
     GASFunctionRef functionCtor(*new GASFunctionCtorFunction(&sc));
     GPtr<GASObject> objectProto = *new GASObjectProto(&sc, objectCtor);
     GPtr<GASObject> movieProto = *new GASMovieClipProto(&sc, objectProto, movieCtor);
@@ -1386,7 +1386,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "escapeSpecialHTML", GASValue(GAS_GlobalEscapeSpecialHTML));
     pGlobal->SetConstMemberRaw(&sc, "unescapeSpecialHTML", GASValue(GAS_GlobalUnescapeSpecialHTML));
     pGlobal->SetConstMemberRaw(&sc, "updateAfterEvent", GASValue(EmptyNativeConstructor));
-    pGlobal->SetConstMemberRaw(&sc, "setInterval", GASValue(FUN_009CC4C0));
+    pGlobal->SetConstMemberRaw(&sc, "setInterval", GASValue(GASIntervalTimer::SetInterval));
     pGlobal->SetConstMemberRaw(&sc, "clearInterval", GASValue(GASIntervalTimer::ClearInterval));
     pGlobal->SetConstMemberRaw(&sc, "setTimeout", GASValue(GASIntervalTimer::SetTimeout));
     pGlobal->SetConstMemberRaw(&sc, "clearTimeout", GASValue(GASIntervalTimer::ClearTimeout));

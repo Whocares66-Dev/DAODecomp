@@ -91,7 +91,8 @@ struct GFxConstShapeNoStyles
 };
 
 // From src/ThirdParty_Scaleform/0x00931890_FUN_00931890.cpp
-int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+#include "GMemory.h"
+unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 int **__fastcall FUN_0090F280(int **);
 struct Value_931890;
 struct ValueVTable_931890
@@ -133,7 +134,7 @@ unsigned long FUN_00931890(Context_931890 *context)
         if (!value->unk14)
         {
             unsigned long result = GFxRandom::NextRandom();
-            FUN_0090B0D0(buf, 64, "%d", result);
+            gfc_sprintf(buf, 64, "%d", result);
             value->vtable->set(value, "random", buf);
             return result;
         }
@@ -576,7 +577,6 @@ void ScaleformValue::FUN_0094A7D0(Source_94A7D0 *source, float value)
 
 // From src/ThirdParty_Scaleform/0x0094A830_FUN_0094A830.cpp
 // GMemory::Alloc, whose declaration is absent from GFxMeshSet.h.
-void *__stdcall FUN_00419220(unsigned);
 struct Object_94A830;
 void __fastcall FUN_009D0B40(GFxMeshSet *, void *, float *, float);
 void __fastcall FUN_009D3B10(GFxMeshSet *, void *, Object_94A830 *, void *, int, int, int);
@@ -656,7 +656,7 @@ void Source::FUN_0094A830(float scale, Input *input, float margin)
     locals.temp = (float)(20.0 / scale);
     unk14 = key;
     locals.tolerance = (float)(locals.temp * 0.75 * input->unk18);
-    GFxMeshSet *mesh = (GFxMeshSet *)FUN_00419220(sizeof(GFxMeshSet));
+    GFxMeshSet *mesh = (GFxMeshSet *)GMemory::Alloc(sizeof(GFxMeshSet));
     if (mesh)
         mesh = ::new (mesh) GFxMeshSet(locals.temp, locals.tolerance, !b, 0);
     else

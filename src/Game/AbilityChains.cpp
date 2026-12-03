@@ -61,7 +61,7 @@ AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, in
         result->refTemplate.GetValueAddress()->Assign(resRef->ToCString());
         result->refTemplate.NotifyObservers();
         reinterpret_cast<AbilityInstance *>(this)->ReadItemDisplay(result, resRef);
-        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *list =
+        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *list =
             reinterpret_cast<CreatureAbilities *>(this)->GetInstanceList(hint);
         list->GetValueAddress()->push_back(result);
         list->NotifyObservers();

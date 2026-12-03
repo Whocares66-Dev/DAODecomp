@@ -101,7 +101,7 @@ void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, Sm
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     ECBase::ECDynArray<int> local(*GetValueAddress());
-    ECBase::ECDynArray<int>::Reset((int)text, &local);
+    ECBase::ECDynArray<unsigned int>::Reset((int)text, &local);
     Set(local);
 }
 
@@ -112,7 +112,7 @@ void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMem
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     ECBase::ECDynArray<ECBase::ECString> value(*GetValueAddress());
-    ArrayFromText(text, &value);
+    ECBase::ECDynArray<ECBase::ECString>::Reset((int)text, &value);
     Set(value);
 }
 

@@ -6,7 +6,7 @@ extern "C" void _ReadWriteBarrier();
 #include <string.h>
 #include <new>
 #include "GFxResource.h"
-void *FUN_00416D80(unsigned);
+#include "GRefCountBaseImpl.h"
 struct RefObj
 {
     char *text;
@@ -34,7 +34,8 @@ struct Image;
 struct Log;
 GFxResource *FUN_00914E70(const char *, Image *, Log *);
 struct GFxHolder;
-void FUN_00933510(GFxHolder *, const char *, ...);
+#include "GFxString.h"
+#include "gfx/GFxAction.h"
 struct Provider
 {
     virtual void f0();
@@ -165,10 +166,10 @@ static __forceinline GASBitmapData *loadBitmap(GFxHolder *holder, Wrapper *name)
         }
         else
         {
-            FUN_00933510(holder,
-                         "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
-                         "to load image \"%s\"\n",
-                         text);
+            reinterpret_cast<const GASEnvironment *>(holder)->LogScriptWarning(
+                "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
+                "to load image \"%s\"\n",
+                text);
         }
     }
     else
@@ -197,7 +198,7 @@ static __forceinline GASBitmapData *loadBitmap(GFxHolder *holder, Wrapper *name)
         GFxResource *resource = pair.resource;
         if (resource)
         {
-            void *mem = FUN_00416D80(0x34);
+            void *mem = GRefCountBaseImpl::operator new(0x34);
             if (mem)
                 result = new (mem) GASBitmapData((int)holder);
             else
@@ -298,7 +299,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A96E0(Objects *objects, Entries *en
     while (i < count)
     {
         if ((families.data->sizeAndFlags & 0x7fffffff) > 0)
-            families.FUN_0090F450(',');
+            reinterpret_cast<GFxString *>(&families)->AppendChar(',');
 
         if ((*entries)[i].type == 2)
         {
@@ -323,7 +324,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A96E0(Objects *objects, Entries *en
             ++text;
             length -= 2;
         }
-        families.FUN_0090F560(text, length);
+        reinterpret_cast<GFxString *>(&families)->AppendString(text, (int)length);
 
         while (i < count && (*entries)[i++].type != 5)
         {

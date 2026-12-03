@@ -42,6 +42,7 @@ namespace SmartData
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include "Stub.h"
 #include "TlkString.h"
+#include "Convert.h"
 #include <intrin.h>
 #include <new>
 #include <string>
@@ -153,6 +154,7 @@ class ChampionshipScoreboardEntry;
 class GeneralScoreboardEntry;
 class Ingredient;
 class Recipe;
+void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *);
 } // namespace GUI
 
 __forceinline void *operator new(size_t size, ECBase::ECDynArray<GUI::HighlightInfo *> *view) throw()
@@ -3047,7 +3049,7 @@ void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, Sma
 template <> void SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::SetFromText(void *text)
 {
     unsigned short value = Get();
-    StringToValue(*static_cast<const ECBase::ECString *>(text), &value);
+    Convert::StringToUint16(*static_cast<const ECBase::ECString *>(text), &value);
     Set(value);
 }
 
@@ -3148,7 +3150,7 @@ void SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::I
     void *text)
 {
     T local(*GetValueAddress());
-    ArrayFromText(text, &local);
+    GUI::ResetDynArray((int)text, &local);
     Set(local);
 }
 

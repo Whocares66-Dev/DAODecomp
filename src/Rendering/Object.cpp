@@ -102,7 +102,8 @@ static __forceinline void Homog(const float *v, float *out)
 
 namespace Geometry
 {
-int __cdecl SegmentIntersectsPolygon(void *verts, int count, void *a, void *b, void *outPoint, void *outNormal);
+int __cdecl SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
+                                     const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal);
 }
 
 ECBase::ECString g_headBaseNodeName(L"headBase");
@@ -136,8 +137,8 @@ __forceinline float Midpoint(float a, float b)
 
 namespace GraphicsStructures
 {
-Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, int physics,
-                                          int ownerId, int flagA, int flagB, float lifetime);
+void *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                         bool flagA, bool flagB, float lifetime);
 }
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -161,7 +162,7 @@ void SetPrimitiveColor(const void *colour);
 
 namespace GraphicsStructures
 {
-void SetPrimitiveMaterialFlags(int wireframe, int flagB);
+void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -182,7 +183,8 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 
 namespace Geometry
 {
-bool ClipSegmentToAABB(void *, void *, void *, void *, float *, float *);
+bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
+                       Math::Vector4f *, Math::Vector4f *);
 }
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -921,8 +923,10 @@ int GraphicsStructures::Object::IntersectTriggerPolygonSegment(void *start, void
     {
         do
         {
-            int hit = Geometry::SegmentIntersectsPolygon(&triggerSubObject->triangleCorners[index], 3, start, endInOut,
-                                                         endInOut, outNormal);
+            int hit = Geometry::SegmentIntersectsPolygon(
+                reinterpret_cast<const Math::Vector4f *>(&triggerSubObject->triangleCorners[index]), 3,
+                reinterpret_cast<const Math::Vector4f *>(start), reinterpret_cast<const Math::Vector4f *>(endInOut),
+                reinterpret_cast<Math::Vector4f *>(endInOut), reinterpret_cast<Math::Vector4f *>(outNormal));
             if (hit)
             {
                 *(__m128 *)outHit = *(__m128 *)endInOut;
@@ -1275,7 +1279,7 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
                 Math::Vector4f size, corner;
             } bounds;
             SetPrimitiveColor(::new (&bounds.corner, inPlace) Math::VectorUA4f(1.0f, 1.0f, 0.0f, 1.0f));
-            SetPrimitiveMaterialFlags(1, 1);
+            SetPrimitiveMaterialFlags(true, true);
             bounds.size.x = boundsMax.x;
             bounds.size.y = boundsMax.y;
             bounds.size.z = boundsMax.z;
@@ -1283,7 +1287,8 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
             bounds.corner.x = boundsMin.x;
             bounds.corner.y = boundsMin.y;
             bounds.corner.z = boundsMin.z;
-            Object *box = static_cast<Object *>(CreateBoxPrimitive(&bounds.corner, &bounds.size, 0, -1, 0, 0, 10.0f));
+            Object *box = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(
+                CreateBoxPrimitive(&bounds.corner, &bounds.size, false, -1, false, false, 10.0f)));
             GraphicsStructures::ObjectNode *node = rootNode;
             boundsBox = box;
             boundsBox->AttachToObjectNode(this, node, static_cast<const ECBase::ECString *>(node->GetName()), 0, 0);
@@ -1513,7 +1518,10 @@ bool GraphicsStructures::Object::IntersectTriggerSegment(void *start, void *end,
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     *(__m128 *)&box.max = _mm_add_ps(*(__m128 *)&t->collision.max, *(__m128 *)&tol.x);
-    if (!Geometry::ClipSegmentToAABB(start, end, &box.min, &box.max, 0, 0))
+    if (!Geometry::ClipSegmentToAABB(reinterpret_cast<const Math::Vector4f *>(start),
+                                     reinterpret_cast<const Math::Vector4f *>(end),
+                                     reinterpret_cast<const Math::Vector4f *>(&box.min),
+                                     reinterpret_cast<const Math::Vector4f *>(&box.max), 0, 0))
         return false;
     unsigned char result = FindTriggerVertexNearSegment(start, end, tol.savedIndex, tol.savedHit);
     if (result == 1)
@@ -4339,9 +4347,19 @@ Physics::ISimulatable *GraphicsStructures::Object::AsSimulatable()
     return this;
 }
 
+const Physics::ISimulatable *GraphicsStructures::Object::AsSimulatable() const
+{
+    return this;
+}
+
 // From src/Rendering/0x0054F780_GraphicsStructures_Object_AsRenderable.cpp
 // FUNCTION: 0x0054F780
 Graphics::IRenderable *GraphicsStructures::Object::AsRenderable()
+{
+    return this;
+}
+
+const Graphics::IRenderable *GraphicsStructures::Object::AsRenderable() const
 {
     return this;
 }
@@ -4351,6 +4369,16 @@ Graphics::IRenderable *GraphicsStructures::Object::AsRenderable()
 Graphics::IAnimatable *GraphicsStructures::Object::AsAnimatable()
 {
     return this;
+}
+
+const Graphics::IAnimatable *GraphicsStructures::Object::AsAnimatable() const
+{
+    return this;
+}
+
+bool GraphicsStructures::Object::slot32()
+{
+    return isCrustEffect;
 }
 
 // From src/Rendering/0x0054F7A0_GraphicsStructures_Object_AsFaceAnimatable.cpp

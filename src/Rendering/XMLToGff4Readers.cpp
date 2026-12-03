@@ -14,29 +14,17 @@
 extern ECBase::ECString g_emptyString;
 float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
-namespace GraphicsStructures
-{
-void __stdcall ReadXMLAgeMap(void *xmlNode, void *flatRef);
-}
-
 // FUNCTION: 0x00597F60
-void __stdcall GraphicsStructures::ReadXMLAgeMap(void *xmlNode, void *flatRef)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     Gff4::TemplateView tmp;
-    Gff4::FlatRef *flat = (Gff4::FlatRef *)flatRef;
+    Gff4::FlatRef *flat = flatRef;
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
     flat->SetDwordField(((Gff4::TemplateView *)flat->GetTemplateView(&tmp))->FindFieldById(0x1797),
-                        (unsigned int *)&(xmlNode = (void *)((ECBase::ECString *)&((XML_Document_Node *)xmlNode)
-                                                                 ->GetAttribute(L"Count", g_emptyString))
+                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((ECBase::ECString *)&xmlNode->GetAttribute(
+                                                                              L"Count", g_emptyString))
                                                         ->WideToLong()));
-}
-
-extern ECBase::ECString g_emptyString;
-
-namespace GraphicsStructures
-{
-void __stdcall ReadXMLReflectionMap(void *node, void *out);
 }
 
 // FUNCTION: 0x00598ED0
@@ -55,23 +43,16 @@ void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(Vertex
 }
 
 // FUNCTION: 0x0059FA80
-void __stdcall GraphicsStructures::ReadXMLReflectionMap(void *node, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLReflectionMap(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    ((Gff4::FlatRef *)out)->SetStringField(0xc20, &((XML_Document_Node *)node)->GetAttribute("ResName", g_emptyString));
+    out->SetStringField(0xc20, &node->GetAttribute("ResName", g_emptyString));
 }
 
-// Candidate for 0x005A20C0 GraphicsStructures::ReadXMLNodeEmitterGroup.
-
-extern ECBase::ECString g_emptyString;
-
-namespace GraphicsStructures
-{
-
 // FUNCTION: 0x005A20C0
-void __stdcall ReadXMLNodeEmitterGroup(void *node, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitterGroup(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    XML_Document_Node *n = (XML_Document_Node *)node;
-    Gff4::FlatRef *ref = (Gff4::FlatRef *)out;
+    XML_Document_Node *n = node;
+    Gff4::FlatRef *ref = out;
     {
         ref->SetStringField(0x1770, (&n->GetAttribute(L"Name", g_emptyString)));
     }
@@ -80,20 +61,11 @@ void __stdcall ReadXMLNodeEmitterGroup(void *node, void *out)
     }
 }
 
-} // namespace GraphicsStructures
-
-extern ECBase::ECString g_emptyString;
-
-namespace GraphicsStructures
-{
-void __stdcall ReadXMLNodeTerrain(void *node, void *out);
-}
-
 // FUNCTION: 0x005A2360
-void __stdcall GraphicsStructures::ReadXMLNodeTerrain(void *node, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeTerrain(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    XML_Document_Node *n = (XML_Document_Node *)node;
-    Gff4::FlatRef *f = (Gff4::FlatRef *)out;
+    XML_Document_Node *n = node;
+    Gff4::FlatRef *f = out;
     {
         f->SetStringField(6000, &n->GetAttribute(L"Name", g_emptyString));
     }
@@ -108,23 +80,14 @@ void __stdcall GraphicsStructures::ReadXMLNodeTerrain(void *node, void *out)
     }
 }
 
-extern ECBase::ECString g_emptyString;
-
-namespace GraphicsStructures
-{
-void __stdcall ReadXMLAttribute(void *node, void *out);
-}
-
 // FUNCTION: 0x005A24B0
-void __stdcall GraphicsStructures::ReadXMLAttribute(void *node, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLAttribute(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     {
-        ((Gff4::FlatRef *)out)
-            ->SetStringField(0x17a1, (&((XML_Document_Node *)node)->GetAttribute(L"AttributeName", g_emptyString)));
+        out->SetStringField(0x17a1, (&node->GetAttribute(L"AttributeName", g_emptyString)));
     }
     {
-        ((Gff4::FlatRef *)out)
-            ->SetStringField(0x17a2, (&((XML_Document_Node *)node)->GetAttribute(L"SourceName", g_emptyString)));
+        out->SetStringField(0x17a2, (&node->GetAttribute(L"SourceName", g_emptyString)));
     }
 }
 

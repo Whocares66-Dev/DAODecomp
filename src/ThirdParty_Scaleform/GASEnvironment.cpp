@@ -9,7 +9,7 @@
 #include "gfx/GFxArray.h"
 #include "dao_vc8_intrin.h"
 
-int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
 extern GASString (GASEnvironment::*const MakeConstActionString)(const char *) const =
@@ -27,7 +27,8 @@ extern int (GASEnvironment::*const EmitEnvironmentGetTopIndex)() const = &GASEnv
 extern GASString (GASEnvironment::*const MakeActionStringFromBytes)(const char *) const = &GASEnvironment::CreateString;
 
 // FUNCTION: 0x0092FD10 GASEnvironment::CreateString
-extern GASString (GASEnvironment::*const MakeActionStringFromWide)(const wchar_t *) const = &GASEnvironment::CreateString;
+extern GASString (GASEnvironment::*const MakeActionStringFromWide)(const wchar_t *) const =
+    &GASEnvironment::CreateString;
 
 // FUNCTION: 0x00930C90
 void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *target)
@@ -62,7 +63,7 @@ __forceinline void GFxActionLogger::LogScriptMessageVarg(LogMessageType type, co
         strcpy_s(buffer, 256, format);
         if (buffer[strlen(buffer) - 1] == '\n')
             buffer[strlen(buffer) - 1] = 0;
-        FUN_0090B0D0(buffer, 256, "%s : %s\n", buffer, LogSuffix);
+        gfc_sprintf(buffer, 256, "%s : %s\n", buffer, LogSuffix);
         pLog->LogMessageVarg(type, buffer, args);
     }
     else

@@ -272,7 +272,6 @@ typedef struct
 
 // Reads coordinate values and advances the underlying stream.
 
-
 // Gets the two style-related values when output pointers are provided.
 
 struct Source
@@ -3479,6 +3478,45 @@ void GFxPathPacker::ClosePath()
 GFxPathPacker::GFxPathPacker()
 {
     Reset();
+}
+
+// Initializes the resource and builds its rectangular outline.
+// From src/ThirdParty_Scaleform/0x0094CF30_FUN_0094CF30.cpp
+// FUNCTION: 0x0094CF30
+void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
+{
+    int width = (int)pimageRes->GetWidth();
+    int height = (int)pimageRes->GetHeight();
+
+    FillStyles.resize(1);
+    GMatrix2D matrix;
+    FillStyles[0].SetImageFill(smoothed ? GFxFill_ClippedSmoothImage : GFxFill_ClippedImage, pimageRes, matrix);
+
+    GRectF *r = &Bound;
+    Flags2C |= Flags_TexturedFill;
+    r->Left = 0.0f;
+    r->Top = 0.0f;
+    r->Right = Float(width * 20.0);
+    r->Bottom = Float(height * 20.0);
+    SetRectBoundsLocal(*r);
+    SetValidBoundsFlag(true);
+    MaxStrokeExtent = 0.0f;
+
+    StyleAllocator.SetDefaultPageSize(32);
+    Flags2C |= Flags_LocallyAllocated;
+
+    GFxPathPacker path;
+    path.SetFill0(0);
+    path.SetFill1(1);
+    path.SetLine(0);
+    path.SetMoveTo(0, 0);
+    int w = PixelsToTwips<int>(int(width));
+    path.AddLineTo(w, 0);
+    int h = PixelsToTwips<int>(int(height));
+    path.AddLineTo(0, h);
+    path.AddLineTo(-w, 0);
+    path.AddLineTo(0, -h);
+    path.Pack(&StyleAllocator, &Paths);
 }
 
 #if 0
