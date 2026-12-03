@@ -12,7 +12,11 @@ Status counts are {'identical', 'equivalent', 'differs', ...}: 'equivalent' is a
 source and registered in dev/nonmatching.tsv, tools/nonmatching.py) whose bytes differ, so 'differs' counts only
 unexpected differences.
 
-Outputs build/link/plain/{measure.exe, measure.map, link.log, summary.json, compare.json}.
+Before the link, tools/link/name_splits.py checks that each exe address has one name across all objects (the
+renaming above would hide two declarations of one thing): build/link/plain/name_splits.json, `name_splits N` in the
+summary line, gated against dev/name-splits-baseline.json (`python tools/link/name_splits.py --check`, lint.py).
+
+Outputs build/link/plain/{measure.exe, measure.map, link.log, summary.json, compare.json, name_splits.json}.
 usage: python tools/link/measure_link.py plain [--only REGEX] [--jobs 8]
 """
 import argparse
@@ -26,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import linklib as L  # noqa: E402
+import name_splits  # noqa: E402
 import nonmatching  # noqa: E402  (tools/, on the path through linklib)
 
 BASE_FLAGS = ['/SUBSYSTEM:WINDOWS', '/MACHINE:X86', '/FORCE:MULTIPLE', '/FORCE:UNRESOLVED', '/NODEFAULTLIB:libc',
@@ -314,7 +319,7 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None):
                 all_def=all_def, aliases=aliases, own_addr=own_addr, annotated_by_src=annotated_by_src,
                 data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path, bound_names=bound_names,
                 objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir,
-                learned=learned)
+                learned=learned, binds_by_src={s: job[2] for s, job in zip(srcs, jobs)}, objdir=objdir)
 
 
 def own_gap_definitions(ctx):
@@ -357,6 +362,8 @@ def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):
 def plain_mode(a):
     outdir = L.LINK / 'plain'
     ctx = prepare(a, outdir)
+    splits = name_splits.run(ctx, exe_sections(), outdir, partial=bool(a.only))
+    print('[plain] name_splits %d: %s' % (splits['count'], json.dumps(splits['by_kind'])), flush=True)
     flags = BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'] + ctx['alt']
     rc, log, dropped, absolute, alternates = link_with_gaps(ctx, flags, ctx['libs'], ctx['syslibs'])
     summary, unres, dups = L.link_summary(log)
@@ -376,13 +383,14 @@ def plain_mode(a):
                    bindings=dict(ctx['bind_how']), vftables=dict(ctx['vkinds']), gaps=len(ctx['gaps']),
                    data_definitions=len(ctx['data_addrs']), absolute_library_aliases=absolute,
                    linked_library_aliases=alternates, unresolved_by_cause=dict(causes.most_common()),
+                   name_splits=dict(count=splits['count'], by_kind=splits['by_kind']),
                    seconds_link=round(time.time() - ctx['t0']))
     print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
     res = compare_all(outdir, ctx['funcs'], lambda sym, addr: ('__dao_%08X' % addr, sym))
     summary['compare'] = tally(res.values())
     summary['seconds'] = round(time.time() - ctx['t0'])
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    print('[plain] compared: %s (%d s)' % (summary['compare'], summary['seconds']))
+    print('[plain] compared: %s, name_splits %d (%d s)' % (summary['compare'], splits['count'], summary['seconds']))
 
 
 def main():
