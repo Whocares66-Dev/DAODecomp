@@ -47,7 +47,7 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned in
                 s->sem10.Release(1);
                 return FMOD_ERR_FILE_EOF;
             }
-            memcpy(buf, (char *)s->unk4.Data() + s->pos, n);
+            memcpy(buf, (char *)s->resource.Data() + s->pos, n);
         }
         s->pos += *read;
         if (*read < count)
@@ -194,7 +194,7 @@ FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
     }
     else
     {
-        h->unk4.Release();
+        h->resource.Release();
     }
     h->~FMODFileHandle();
     ::operator delete(h);

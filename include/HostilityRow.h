@@ -22,6 +22,6 @@ class HostilityRow
     int AddHostileGroup(unsigned int group);
     void Load(void *saveStruct);
     static void DefineSaveStruct(void *schema);
-    int unk0;
+    int groupId;
     ECBase::ECDynArray<unsigned long> *groups;
 };

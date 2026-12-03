@@ -107,25 +107,21 @@ void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString
 
 // From src/Scripting/0x00702760_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702760
-ECBase::ECString *ScriptVariableKey::GetName(ECBase::ECString *outWString)
+ECBase::ECString ScriptVariableKey::GetName()
 {
-    volatile int tmp = 0;
     ScriptVariableNames *names = table ? table : &ScriptVariableNames::s_instance;
-    outWString->ECBase::ECString::ECString(names->entries[mode]->GetName());
-    return outWString;
+    return ECBase::ECString(names->entries[mode]->GetName());
 }
 
 // From src/Scripting/0x00702930_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702930
-void *ScriptVariableKey::GetName(ECBase::ECString *outWString) const
+ECBase::ECString ScriptVariableKey::GetName() const
 {
     int m = this->mode;
     void *t = this->table;
-    volatile int tmp = 0;
     void *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
     void *src = ((Stub *)p)->GetAddress_0xC();
-    outWString->ECBase::ECString::ECString(*(ECBase::ECString *)src);
-    return outWString;
+    return ECBase::ECString(*(ECBase::ECString *)src);
 }
 
 // From src/Scripting/0x00702970_ScriptVariableKey_operator.cpp

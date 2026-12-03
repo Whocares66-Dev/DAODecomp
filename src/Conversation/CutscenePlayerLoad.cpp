@@ -198,7 +198,11 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, 0x1396), &origin.x);
         lodOriginPos.v = position.v;
-        lodOriginOri = reader->ReadFloatVector4ById(0x1397, *Math::VectorUA4f::UnitW());
+        typedef Quaternion (Gff4::StructReader::*ReadQuatUAFn)(unsigned int, const Math::VectorUA4f &);
+        lodOriginOri =
+            (reader->*reinterpret_cast<ReadQuatUAFn>(
+                          static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
+                              &Gff4::StructReader::ReadFloatVector4ById)))(0x1397, *Math::VectorUA4f::UnitW());
     }
     henchmanActions = ReadActionList(reader, 0x13bb);
     henchmanTag = reader->ReadWStringById(0x13ba, ECString());

@@ -4,7 +4,7 @@
 // The pool uses 0x2c-byte entries: the 0x1c-byte string starts at +0x0c.
 struct ScriptVariableNames::Entry
 {
-    int unk0;
+    int ownerTable;
     int id;
     unsigned nameCRC;
     ECBase::ECString name;

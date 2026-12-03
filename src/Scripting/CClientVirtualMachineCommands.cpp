@@ -121,6 +121,8 @@ void CClientVirtualMachineCommands::ReportMessage(void *text)
     }
 }
 
+bool IsLogSuppressed();
+
 // From
 // src/Scripting/0x006D9900_CClientVirtualMachineCommands_LogScriptOutput.cpp
 // FUNCTION: 0x006D9900
@@ -129,7 +131,7 @@ void CClientVirtualMachineCommands::LogScriptOutput(void *message, int logChanne
     ECBase::ECString text;
     text = "Client Script Output \t";
     text.append(*(const ECBase::ECString *)message);
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     if (EngineServices::Get() != 0)
     {
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",

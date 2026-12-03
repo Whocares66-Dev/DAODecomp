@@ -8,10 +8,10 @@ class PathFollower
     void Reset();
     ~PathFollower();
     PathFollower();
-    int unk0;
-    int unk4;
+    int currentNode;
+    int targetNode;
     float moverRadius;
-    float unkC;
+    float elapsedTime;
     int fineExpansions;
     ECBase::ECDynArray<float> list14;
     ECBase::ECDynArray<void *> list24;

@@ -106,14 +106,14 @@ int _ftol2_sse();
 struct ECObject
 {
     char pad0[0x20];
-    int field20;
+    int areaId;
 };
 
 class EngineStructure
 {
   public:
     int pad[8];
-    int unk20;
+    int areaId;
     ~EngineStructure();
 };
 
@@ -1127,7 +1127,7 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
     void *obj = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &obj) == 0)
         return VMError::StackUnderflow;
-    int v = ((ECObject *)obj)->field20;
+    int v = ((ECObject *)obj)->areaId;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
         return VMError::StackOverflow;
     if (obj == 0)
@@ -1149,7 +1149,7 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return VMError::StackUnderflow;
-    obj->unk20 = value;
+    obj->areaId = value;
     if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
                                                     (void *)(int)obj) == 0)
         return VMError::StackOverflow;

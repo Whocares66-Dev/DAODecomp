@@ -51,8 +51,8 @@ class Grid
     bool TraceGround(float *position, CCArea *area, int flags); // 0x00A49890
 
     static const float s_defaultCellSize; // 0x00B59310
-    static float s_infinityClear;   // 0x00C4C0C0, +infinity copied by the startup
-                                    // initialiser 0x00AD48A0
+    static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup
+                                          // initialiser 0x00AD48A0
 
     float originX; // +0x0
     float originY; // +0x4
@@ -74,7 +74,7 @@ class Grid
     int lightSubsetShift;           // +0x50
     MapAbstraction *abstraction;    // +0x54
     bool ownsArrays;                // +0x58
-    bool unk59;                     // +0x59
+    bool ownsAbstraction;           // +0x59
     char pad_005A[0x6];
 };
 typedef char chk_Grid_size[sizeof(Grid) == 0x60 ? 1 : -1];

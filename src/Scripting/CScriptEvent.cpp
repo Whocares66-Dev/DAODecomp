@@ -208,8 +208,7 @@ int CScriptEvent::ReadFromSave(void *readerPtr)
                 (*resourceNames)[index] = list.GetListElementString(index);
         }
     }
-    Gff4::BlockRef data;
-    reader->GetStructField(&data, 0x4121);
+    Gff4::BlockRef data = reader->GetStructField(0x4121);
     CDataArrays::ReadFromSave(0, 0, &data);
     return 1;
 }

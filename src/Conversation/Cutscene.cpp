@@ -1213,16 +1213,19 @@ void EC::Cutscene::Actor::SetMappedObject(unsigned int objectId)
     modelNotOwned = true;
 }
 
+void ProfileLoadTag(int);
+bool IsLogSuppressed();
+
 // From src/Conversation/0x007CD160_EC_Cutscene_Actor_ForceModelLevel.cpp
 // FUNCTION: 0x007CD160
 void EC::Cutscene::Actor::ForceModelLevel(AnimBase *modelHolder)
 {
     if (modelHolder != 0)
     {
-        Stub::NoOp(9);
+        ProfileLoadTag(9);
         modelHolder->SetUnavailableLevels(~(1u << lod) & 0xf);
         modelHolder->LodLevelFromBand(lod, 0);
-        Stub::NoOp(9);
+        ProfileLoadTag(9);
     }
 }
 
@@ -2405,7 +2408,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                     GameModeDialog *mode = static_cast<GameModeDialog *>(controller->modes[4]);
                     mode->SetNPCLine(line, isSpeaking);
                 }
-                if (Stub::ReturnFalse())
+                if (IsLogSuppressed())
                 {
                     const wchar_t *tag;
                     if (!obj)
@@ -2758,11 +2761,11 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     }
     bool bVar1 = false;
     bool local4c = false;
-    if (realignForced || (time >= unk164 && player->periodicRealignment))
+    if (realignForced || (time >= nextRealignTime && player->periodicRealignment))
     {
         bVar1 = true;
         local4c = true;
-        unk164 = (float)(unk164 + 1.0);
+        nextRealignTime = (float)(nextRealignTime + 1.0);
     }
     if (movedThisStep && !bVar1)
     {
@@ -2942,10 +2945,10 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     }
     if (other != 0)
     {
-        if (tLocal >= other->unk164 && other->player->periodicRealignment != 0)
+        if (tLocal >= other->nextRealignTime && other->player->periodicRealignment != 0)
         {
             slot.b = true;
-            other->unk164 = other->unk164 + 1.0;
+            other->nextRealignTime = other->nextRealignTime + 1.0;
         }
         buf.v.x = 0.0f;
         buf.v.y = 0.0f;
@@ -4677,26 +4680,25 @@ CutscenePlayer::BindRecord::BindRecord(const BindRecord *src)
 
 // From src/Conversation/0x007D7100_CutscenePlayer_BindRecord_operator.cpp
 // FUNCTION: 0x007D7100
-void *CutscenePlayer::BindRecord::operator=(void *src)
+CutscenePlayer::BindRecord &CutscenePlayer::BindRecord::operator=(const BindRecord &src)
 {
-    unsigned char *s = (unsigned char *)src;
-    objectId = *(unsigned *)s;
-    position.x = *(float *)(s + 4);
-    position.y = *(float *)(s + 8);
-    position.z = *(float *)(s + 0xc);
-    facing.x = *(float *)(s + 0x10);
-    facing.y = *(float *)(s + 0x14);
-    facing.z = *(float *)(s + 0x18);
-    finalPos.x = *(float *)(s + 0x1c);
-    finalPos.y = *(float *)(s + 0x20);
-    finalPos.z = *(float *)(s + 0x24);
-    finalOri.x = *(float *)(s + 0x28);
-    finalOri.y = *(float *)(s + 0x2c);
-    finalOri.z = *(float *)(s + 0x30);
-    finalOri.w = *(float *)(s + 0x34);
-    putBack = *(bool *)(s + 0x38);
-    animationTreeNames = *(ECBase::ECDynArray<ECBase::ECString> *)(s + 0x3c);
-    return this;
+    objectId = src.objectId;
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    facing.x = src.facing.x;
+    facing.y = src.facing.y;
+    facing.z = src.facing.z;
+    finalPos.x = src.finalPos.x;
+    finalPos.y = src.finalPos.y;
+    finalPos.z = src.finalPos.z;
+    finalOri.x = src.finalOri.x;
+    finalOri.y = src.finalOri.y;
+    finalOri.z = src.finalOri.z;
+    finalOri.w = src.finalOri.w;
+    putBack = src.putBack;
+    animationTreeNames = src.animationTreeNames;
+    return *this;
 }
 
 // From src/Conversation/0x007D7180_EC_Cutscene_Actor_CollectDependencies.cpp
@@ -5042,7 +5044,7 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
 // FUNCTION: 0x007D8920
 void EC::Cutscene::Actor::Reset()
 {
-    unk164 = 0.0f;
+    nextRealignTime = 0.0f;
     for (unsigned i = 0; i < clipRecords.size(); ++i)
     {
         RemoveAnimation(&clipRecords[i].name, &clipRecords[i].desc);
@@ -7268,7 +7270,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         realigned = false;
         realignForced = false;
         movedThisStep = false;
-        unk164 = 0.0f;
+        nextRealignTime = 0.0f;
         i = 0;
         unsigned char *__restrict entry = (unsigned char *)(locals.list[0] + 4);
         for (; i < (locals.list[0] ? *(unsigned *)locals.list[0] : 0); ++i, entry += 8)

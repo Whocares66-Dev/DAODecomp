@@ -260,7 +260,8 @@ const wchar_t *ConversationFile::EndScript()
     unsigned int local34;
 
     ((Gff4::ImageView *)this)->GetRootStructReader(&local20);
-    Gff4::Field *field = (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2ee3);
+    Gff4::Field *field =
+        (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2ee3);
     Gff4::StructReader local30 = local20.GetStructField(field);
     if (local30.dataPtr != 0)
     {
@@ -328,7 +329,8 @@ bool ConversationFile::EndPlotTest()
     Gff4::StructReader local20;
 
     ((Gff4::ImageView *)this)->GetRootStructReader(&local20);
-    Gff4::Field *field = (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2ee3);
+    Gff4::Field *field =
+        (Gff4::Field *)((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2ee3);
     Gff4::StructReader local30 = local20.GetStructField(field);
     if (local30.dataPtr != 0)
     {
@@ -467,8 +469,8 @@ bool Conversation::IsLineAmbient(unsigned int line)
     int local20[4];
     Gff4::TemplateView local10;
     Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(local20, line));
-    void *field =
-        ((Gff4::TemplateView *)reader->GetTemplateView(&local10))->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
+                      ->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
 }
@@ -938,9 +940,11 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
     void *field = reinterpret_cast<Gff4::TemplateView *>(reader->GetTemplateView(&local38))
                       ->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
     const wchar_t *s = (const wchar_t *)reader->ReadStringPtr(field, &defaultValue);
+    typedef int(__cdecl * ResolveObjectTagRefFn)(const ECBase::ECString &, int, int, int, unsigned char *);
     unsigned int result;
     {
-        result = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString &>(s), ownerId, 0, 0, 0);
+        result = (unsigned int)reinterpret_cast<ResolveObjectTagRefFn>(&Conversation::ResolveObjectTag)(
+            static_cast<const ECBase::ECString &>(s), ownerId, 0, 0, 0);
     }
     if (result == 0xffffffff)
         return ownerId;
@@ -959,9 +963,11 @@ unsigned int Conversation::LineListener(unsigned int index)
     void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local38))
                       ->FindFieldById(Gff4::FieldId::ConversationLineListener);
     const wchar_t *s = (const wchar_t *)reader->ReadStringPtr(field, &defaultValue);
+    typedef int(__cdecl * ResolveObjectTagRefFn)(const ECBase::ECString &, int, int, int, unsigned char *);
     unsigned int r;
     {
-        r = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString &>(s), ownerId, 0, 0, 0);
+        r = (unsigned int)reinterpret_cast<ResolveObjectTagRefFn>(&Conversation::ResolveObjectTag)(
+            static_cast<const ECBase::ECString &>(s), ownerId, 0, 0, 0);
     }
     if (r == 0xffffffff)
     {
@@ -1060,8 +1066,9 @@ void Conversation::ApplyLineActiveSwitches(int line, int phase)
         {
             unsigned int id;
             const ECBase::ECString &key = ECBase::ECString((const wchar_t *)dlg->GetLineActiveKeyTag(line, index));
-            id = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString &>(key.c_str()), this->ownerId, 1, 0,
-                                                0);
+            typedef int(__cdecl * ResolveObjectTagRefFn)(const ECBase::ECString &, int, int, int, unsigned char *);
+            id = (unsigned int)reinterpret_cast<ResolveObjectTagRefFn>(&Conversation::ResolveObjectTag)(
+                static_cast<const ECBase::ECString &>(key.c_str()), this->ownerId, 1, 0, 0);
             if (id != 0xffffffff)
             {
                 CCCreature *creature = g_clientExoApp->GetCreatureById(id);
@@ -1223,8 +1230,8 @@ bool Conversation::WasLineSeenInGame(int line)
     Conversation *dlg = reinterpret_cast<Conversation *>(&dlgImage.data);
     int line_00 = line;
     Gff4::StructReader *reader = (Gff4::StructReader *)(dlg->GetLine(buf1, line_00));
-    void *field =
-        ((Gff4::TemplateView *)reader->GetTemplateView(&buf2))->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf2))
+                      ->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     unsigned int r = reader->ReadDword(static_cast<unsigned int *>(field), &seen);
     if (r == 2)
     {
@@ -1498,8 +1505,8 @@ void Conversation::MarkLineSeenInGame(int line)
     Gff4::TemplateView buf2;
     Conversation *dlg = reinterpret_cast<Conversation *>(&dlgImage.data);
     Gff4::StructReader *reader = (Gff4::StructReader *)(dlg->GetLine(buf1, line));
-    void *field =
-        ((Gff4::TemplateView *)reader->GetTemplateView(&buf2))->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf2))
+                      ->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     if (reader->ReadDword(static_cast<unsigned int *>(field), &dw) == 2)
     {
         CCParty *party = g_clientExoApp->GetParty();
@@ -2005,6 +2012,8 @@ bool Conversation::Start()
     return false;
 }
 
+bool IsLogSuppressed();
+
 // From src/Conversation/0x007F2370_Conversation_PlayStartLine.cpp
 // FUNCTION: 0x007F2370
 bool Conversation::PlayStartLine()
@@ -2015,7 +2024,7 @@ bool Conversation::PlayStartLine()
     AddParticipant(playerId);
     if (startLine != -1)
     {
-        if (Stub::ReturnFalse())
+        if (IsLogSuppressed())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
                        L"RESREF: %ls STARTING_DIALOG: Starting on line %i", GetResRef().c_str(), startLine);

@@ -81,8 +81,7 @@ class __declspec(align(16)) Actor
         ClipRecord(const ClipRecord &src);
         bool operator==(const ClipRecord &other) const
         {
-            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c &&
-                   i40 == other.i40;
+            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c && i40 == other.i40;
         }
         ECBase::ECString name; // +0x00
         ECBase::ECString desc; // +0x1C
@@ -250,7 +249,7 @@ class __declspec(align(16)) Actor
     bool realignForced;                // +0x161
     bool movedThisStep;                // +0x162
     char pad_0163[0x1];
-    float unk164;                    // +0x164
+    float nextRealignTime;           // +0x164
     ActorMember168 member168;        // +0x168 (StringMap<SynchSafePointer>, 0x4C)
     unsigned int playAnimationCount; // +0x1B4
     bool bound;                      // +0x1B8

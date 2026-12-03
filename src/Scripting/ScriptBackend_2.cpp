@@ -10,9 +10,9 @@ class EffectFilter : public EffectMatcherVector
 // FUNCTION: 0x006741E0
 EffectFilter::EffectFilter(int param1, int param2, unsigned char param3) : EffectMatcherVector(0)
 {
-    EffectMatcherDesc rec;
+    EffectMatcher rec;
     rec.fn = (void *)param1;
-    rec.durationType = param2;
-    rec.flag = param3;
+    rec.arg = param2;
+    *(unsigned char *)&rec.flag = param3;
     PushBack(&rec);
 }

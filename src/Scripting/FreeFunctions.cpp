@@ -21,7 +21,7 @@ void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2)
     CCCreature *pvVar3 = param_1->GetCreature();
     if (pvVar3 != 0)
     {
-        pvVar3->movementController.SetDesiredFacing(*param_2);
+        pvVar3->movementController.SetDesiredFacing(&param_2->x);
         return;
     }
     param_1->SetFacingAngle(Vector3::ToAngle(*param_2));

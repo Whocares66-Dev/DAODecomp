@@ -10,7 +10,7 @@ void operator delete(void *p) throw();
 // FUNCTION: 0x0064B570
 HostilityRow::HostilityRow()
 {
-    unk0 = -1;
+    groupId = -1;
     groups = 0;
 }
 
@@ -51,7 +51,7 @@ void HostilityRow::Save(void *saveStruct)
     if (block->block)
     {
         Gff4::BlockRef local;
-        saveStruct = (void *)unk0;
+        saveStruct = (void *)groupId;
         block->SetUInt32(0x4043, &saveStruct);
         block->GetStructFieldRef(&local, 0x4044);
         if (local.block)
@@ -142,8 +142,8 @@ void HostilityRow::Load(void *saveStruct)
     Gff4::BlockRef *r = (Gff4::BlockRef *)saveStruct;
     if (*(int *)saveStruct != 0)
     {
-        unsigned int tmp = (unsigned int)unk0;
-        unk0 = (int)r->GetRawDword(0x4043, &tmp);
+        unsigned int tmp = (unsigned int)groupId;
+        groupId = (int)r->GetRawDword(0x4043, &tmp);
         int sub[3];
         r->GetStructFieldRef(sub, 0x4044);
         if (sub[0] != 0)

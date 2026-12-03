@@ -35,9 +35,9 @@ class EngineStructure
   public:
     virtual void Release(int flags);
     int unk4[8];
-    int unk24;
+    int effectType;
     int unk28[8];
-    int unk48;
+    int isExpired;
 };
 
 // From src/Scripting/0x00655A50_ScriptCommand_GETDISTANCEBETWEENOBJECTS.cpp
@@ -75,7 +75,7 @@ int ScriptCommand::GETEFFECTVALID(int, int)
     if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int *)&p) == 0)
         return -639;
     int r = 1;
-    if (p == 0 || p->unk24 == 0 || p->unk48 == 1)
+    if (p == 0 || p->effectType == 0 || p->isExpired == 1)
         r = 0;
     if (g_pVirtualMachine->StackPushInteger(r) == 0)
         return -638;

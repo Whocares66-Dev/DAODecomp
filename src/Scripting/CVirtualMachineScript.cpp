@@ -16,7 +16,7 @@ CVirtualMachineScript::CVirtualMachineScript()
     savedLevelBaseDepth = 0;
     for (int i = 0; i < 128; ++i)
         savedReturnAddresses[i] = -1;
-    unk214 = 0;
+    scriptFlags = 0;
     code = 0;
     codeSize = 0;
 }
@@ -45,7 +45,7 @@ bool CVirtualMachineScript::ParseHeader(void *resource)
         savedStack = (CVirtualMachineStack *)zero;
         savedSp = zero;
         startAddress = 0xd;
-        unk214 = zero;
+        scriptFlags = zero;
         ((Resources *)&resourceHandle)->operator=(*res);
         code = (unsigned char *)(data + 0xd);
         codeSize = size + 0xd;
@@ -71,7 +71,7 @@ void CVirtualMachineScript::Clear()
     }
     code = 0;
     savedSp = 0;
-    unk214 = 0;
+    scriptFlags = 0;
     codeSize = 0;
     startAddress = 0xd;
 }

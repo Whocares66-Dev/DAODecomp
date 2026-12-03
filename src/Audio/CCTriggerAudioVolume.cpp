@@ -41,7 +41,7 @@ int CCTriggerAudioVolume::Load(void *gff, void *gffStruct, int mode)
         Vector3f *p = points;
         if (p != 0)
         {
-            unk530 = 0.0f;
+            boundingRadius = 0.0f;
             int i = 0;
             if (pointCount > 0)
             {
@@ -52,18 +52,18 @@ int CCTriggerAudioVolume::Load(void *gff, void *gffStruct, int mode)
                     diff.v = _mm_sub_ps(a, *(__m128 *)p);
                     Math::Vector4f copy;
                     _mm_store_ps(&copy.x, diff.v);
-                    double cur = unk530;
+                    double cur = boundingRadius;
                     float len = LengthXYZ(diff);
-                    float res = (cur > (double)len) ? unk530 : LengthXYZ(copy.v);
+                    float res = (cur > (double)len) ? boundingRadius : LengthXYZ(copy.v);
                     i = i + 1;
                     p = p + 1;
-                    unk530 = res;
+                    boundingRadius = res;
                     _WriteBarrier();
                 } while (i < pointCount);
             }
         }
     }
-    unk530 = unk534 + unk530;
+    boundingRadius = unk534 + boundingRadius;
     return r;
 }
 
@@ -142,7 +142,7 @@ int CCTriggerAudioVolume::LoadFromStruct(void *saveStruct)
 }
 
 // FUNCTION: 0x0079B550
-CCTriggerAudioVolume::CCTriggerAudioVolume() : unk530(0.0f), sounds(0)
+CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
 {
     unk534 = 4.0f;
 }

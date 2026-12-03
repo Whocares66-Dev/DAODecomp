@@ -5,8 +5,8 @@
 class ClusterEntry
 {
   public:
-    unsigned int unk0;
-    unsigned int unk4;
+    unsigned int memberCount;
+    unsigned int friendlyCount;
     FixedArray<unsigned int> arr8;
     GraphicsStructures::ByteBuffer buf10;
     FixedArray<float> arr18; // +0x18, resized at 0x00671D37

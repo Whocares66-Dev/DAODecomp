@@ -20,8 +20,8 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
                              int flag); // slot 62, 0x0079B7D0
     virtual void RemoveFromArea();      // slot 63, 0x0079AD70
     virtual int Load(void *gff, void *gffStruct,
-                     int mode);                               // slot 112, 0x0079A490
-    virtual int GetDataClass();                               // slot 114, 0x0079B5F0
+                     int mode);   // slot 112, 0x0079A490
+    virtual int GetDataClass();   // slot 114, 0x0079B5F0
     virtual int GetTriggerKind(); // slot 115: returns 4 (the fold of the constant-four getters, 0x00A11120)
     virtual CCTriggerAudioVolume *AsTriggerAudioVolume() // slot 118: Stub::ReturnThis 0x0079AF30
     {
@@ -35,7 +35,7 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BD10
     static int s_dataClass;                                 // 0x00C389AC
 
-    float unk530;                    // +0x530
+    float boundingRadius;            // +0x530
     float unk534;                    // +0x534
     FixedArray<unsigned int> sounds; // +0x538: the sound object ids (ReadSoundList)
 };

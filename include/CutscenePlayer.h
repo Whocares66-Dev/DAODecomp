@@ -74,7 +74,7 @@ class CutscenePlayer
         {
         }
         BindRecord(const BindRecord *src);                       // 0x007D7080
-        void *operator=(void *src);                              // 0x007D7100: assigns from the raw record at
+        BindRecord &operator=(const BindRecord &src);            // 0x007D7100: assigns from the raw record at
                                                                  // src (the names last)
         unsigned int objectId;                                   // +0x00
         Float3 position;                                         // +0x04

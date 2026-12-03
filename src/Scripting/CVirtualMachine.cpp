@@ -319,7 +319,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
         i = i + 4;
     } while (i < 0x80);
 
-    scripts[nestingLevel].unk214 = scriptState->unk214;
+    scripts[nestingLevel].scriptFlags = scriptState->scriptFlags;
     if (scriptState->code != 0)
     {
         scripts[nestingLevel].code = scriptState->code;
@@ -538,7 +538,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
 {
     CVirtualMachineScript *s = new CVirtualMachineScript();
     *out = s;
-    s->unk214 = 0;
+    s->scriptFlags = 0;
     CVirtualMachineScript *t = *(CVirtualMachineScript *volatile *)out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
@@ -1870,6 +1870,8 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
+void ProfileLoadTag(int);
+
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70
 int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int eventType)
@@ -1882,7 +1884,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
     {
         if (nestingLevel == initialLevel)
         {
-            Stub::NoOp(8);
+            ProfileLoadTag(8);
             if (nestingLevel == initialLevel)
             {
                 stack.Clear();
@@ -2029,7 +2031,7 @@ int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
 // FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack
 
 // folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-ScriptVariableNames * CVirtualMachine::GetDword_0x0()
+ScriptVariableNames *CVirtualMachine::GetDword_0x0()
 {
     return variableNames;
 }

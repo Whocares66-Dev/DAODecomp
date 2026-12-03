@@ -434,7 +434,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
     CCTriggerAudioVolume *owner = ownerVolume;
     _mm_store_ps((float *)&d, _mm_sub_ps(_mm_load_ps((float *)&owner->position), _mm_load_ps((float *)&listener)));
     float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-    if (!(dist - eventInstance->maxDistance > owner->unk530))
+    if (!(dist - eventInstance->maxDistance > owner->boundingRadius))
     {
         CCArea *area = GetArea();
         if (area != 0)
@@ -522,15 +522,17 @@ unsigned int CCSoundObject::SaveTemplate(void *schema)
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-CCSoundObjectPannable * CCSoundObjectPannable::AsSoundObjectPannable()
+CCSoundObjectPannable *CCSoundObjectPannable::AsSoundObjectPannable()
 {
     return this;
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CCSoundObject::RestoreState()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CCSoundObject::Update()
-{}
+{
+}

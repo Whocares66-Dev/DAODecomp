@@ -42,9 +42,9 @@ class AIEvent
 {
   public:
     virtual void Release(int freeMemory);
-    int unk4;
-    int unk8;
-    int unkC;
+    int dueDay;
+    int dueMilliseconds;
+    int callerId;
     int objectId;
     int type;
     void **data;
@@ -266,9 +266,9 @@ void AIMaster::ProcessEvent(AIEvent **ev)
     {
         return;
     }
-    int a4 = e->unk4;
-    int a2 = e->unk8;
-    int y = e->unkC;
+    int a4 = e->dueDay;
+    int a2 = e->dueMilliseconds;
+    int y = e->callerId;
     int type = e->type;
     int objectId = e->objectId;
     void **p = e->data;

@@ -102,8 +102,6 @@ class Conversation
     void RemoveParticipant(unsigned int creatureId);               // 0x007F1370
     static int __cdecl ResolveObjectTag(ECBase::ECString *tag, int ownerId, int includeInactive, int index,
                                         unsigned char *foundFlag); // 0x007F2D80
-    static int __cdecl ResolveObjectTag(const ECBase::ECString &tag, int ownerId, int includeInactive, int index,
-                                        unsigned char *foundFlag); // 0x007F2D80
     bool RunAction(const wchar_t *script, int scriptParameter, const wchar_t *plotGuid, int plotFlag,
                    unsigned char plotValue);                       // 0x007EEDC0
     bool RunLineAction(int line);                                  // 0x007F0560

@@ -261,7 +261,7 @@ bool SoundManager::LoadSoundSettings()
                 ok = t->GetFloatByRowId(9, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    settings.unk30 = 1;
+                    settings.enableAltAudioMode = 1;
                 }
                 t->GetFloatByRowId(0xe, 0x3fc13de1, &settings.conversationDistanceScale);
                 ok = t->GetFloatByRowId(0xf, 0x3fc13de1, &fv);

@@ -3,9 +3,9 @@ namespace Pathfinding
 {
 void PathFollower::Reset()
 {
-    unk0 = -1;
+    currentNode = -1;
     moverRadius = 0.0f;
-    unk4 = -1;
+    targetNode = -1;
 }
 } // namespace Pathfinding
 static __forceinline int PointCount(ECBase::ECDynArray<Vector3> &a)

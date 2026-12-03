@@ -131,7 +131,8 @@ class SoundManager
     Math::Vector4f listenerPosition; // +0x00
     struct DuckingSettings
     {
-        int unk10, unk14, unk18, unk1C, unk20, unk24;
+        int musicDuckCount, sfxDuckCount, musicDuckScale;
+        int voiceDuckCount, ambientDuckCount, voiceDuckScale;
     } ducking; // +0x10
     struct ListenerBalanceSettings
     {
@@ -153,25 +154,25 @@ class SoundManager
     {
         float stealthVolumeDb;                // +0x28
         float conversationDistanceScale;      // +0x2C
-        unsigned char unk30;                  // +0x30
+        unsigned char enableAltAudioMode;     // +0x30
         unsigned char usePcm16SoftwareOutput; // +0x31
         char pad32[2];
-        ListenerBalanceSettings listener;     // +0x34
-        OutputSettings output;                // +0x3C
+        ListenerBalanceSettings listener; // +0x34
+        OutputSettings output;            // +0x3C
 
         __forceinline SoundSettings(DuckingSettings &ducking, const float &decibels)
         {
             double volume = decibels;
-            static_cast<volatile int &>(ducking.unk10) = 0;
-            static_cast<volatile int &>(ducking.unk14) = 0;
-            static_cast<volatile int &>(ducking.unk18) = 1;
-            static_cast<volatile int &>(ducking.unk1C) = 0;
-            static_cast<volatile int &>(ducking.unk20) = 0;
-            static_cast<volatile int &>(ducking.unk24) = 1;
+            static_cast<volatile int &>(ducking.musicDuckCount) = 0;
+            static_cast<volatile int &>(ducking.sfxDuckCount) = 0;
+            static_cast<volatile int &>(ducking.musicDuckScale) = 1;
+            static_cast<volatile int &>(ducking.voiceDuckCount) = 0;
+            static_cast<volatile int &>(ducking.ambientDuckCount) = 0;
+            static_cast<volatile int &>(ducking.voiceDuckScale) = 1;
             static_cast<volatile float &>(stealthVolumeDb) = static_cast<float>(volume);
 
             double scale = 1.8f;
-            static_cast<volatile unsigned char &>(unk30) = 0;
+            static_cast<volatile unsigned char &>(enableAltAudioMode) = 0;
             static_cast<volatile float &>(conversationDistanceScale) = static_cast<float>(scale);
             static_cast<volatile unsigned char &>(usePcm16SoftwareOutput) = 0;
 
@@ -186,7 +187,7 @@ class SoundManager
             output.maxAdpcmCodecs = 0x3c;
             output.maxMpegCodecs = 0xc;
         }
-    } settings; // +0x28
+    } settings;                          // +0x28
     bool initialised;                    // +0x54
     unsigned char occlusionEnabled;      // +0x55
     unsigned char allowMusicProjectLoad; // +0x56

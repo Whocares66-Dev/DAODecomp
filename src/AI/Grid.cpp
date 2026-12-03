@@ -212,8 +212,8 @@ bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, AreaGrid
     if (Find(areaId) == 0)
     {
         AreaGridEntry *node = new AreaGridEntry(bounds, true, extra);
-        node->unk4 = areaId;
-        node->unk8 = s0;
+        node->areaId = areaId;
+        node->gridFlags = s0;
         bounds.v1 = (unsigned int)node;
         bounds.v0 = areaId;
         entries.insert(*reinterpret_cast<std::pair<const int, AreaGridEntry *> *>(&bounds.v0));
@@ -246,7 +246,7 @@ Pathfinding::Grid::Grid()
     this->lightSubsets16 = 0;
     this->abstraction = 0;
     this->ownsArrays = false;
-    this->unk59 = true;
+    this->ownsAbstraction = true;
 }
 
 // FUNCTION: 0x00A48F70

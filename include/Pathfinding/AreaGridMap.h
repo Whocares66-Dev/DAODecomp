@@ -32,8 +32,8 @@ class AreaGridEntry
     void Load(Gff4::StructReader key, bool loadAbstraction, void *extra); // 0x00A48900
     ~AreaGridEntry();
     Grid *grid;
-    int unk4;
-    int unk8;
+    int areaId;
+    int gridFlags;
 };
 } // namespace Pathfinding
 

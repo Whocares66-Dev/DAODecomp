@@ -194,14 +194,18 @@ CutscenePlayer::~CutscenePlayer()
                                 vectors.finalPos.CopyXYZ(&record.finalPos);
                                 vectors.position.v = _mm_add_ps(
                                     stagePosition.v,
-                                    Quaternion::RotateVector(&results.rotated, &stageOrientation, &vectors.finalPos)
+                                    reinterpret_cast<Math::Vector4f *>(
+                                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&results.rotated),
+                                                                 &stageOrientation, &vectors.finalPos))
                                         ->v);
                                 Quaternion::Multiply(&vectors.orientation, stageOrientation, record.finalOri);
                                 vectors.forward.x = 0.0f;
                                 vectors.forward.y = 1.0f;
                                 vectors.forward.z = 0.0f;
                                 vectors.facing.v =
-                                    Quaternion::RotateVector(&results.facing, &vectors.orientation, &vectors.forward)
+                                    reinterpret_cast<Math::Vector4f *>(
+                                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&results.facing),
+                                                                 &vectors.orientation, &vectors.forward))
                                         ->v;
                                 vectors.facing.z = 0.0f;
                                 vectors.facing.v = Vector3::Normalized(&results.normalized, &vectors.facing)->v;

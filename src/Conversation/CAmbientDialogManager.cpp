@@ -50,6 +50,8 @@ static __forceinline void UnloadBank(const ECBase::ECString &bank)
     SoundManager::Get()->UnloadProject((void *)&bank, 0);
 }
 
+bool IsLogSuppressed();
+
 // FUNCTION: 0x006FE4A0
 bool CAmbientDialogManager::PlayLine(void *entryArg)
 {
@@ -77,7 +79,7 @@ bool CAmbientDialogManager::PlayLine(void *entryArg)
     }
     LocString line = entry->conversation->GetLineLocString(entry->line);
     ECBase::ECString bank((const wchar_t *)entry->conversation->GetVOBank());
-    if (Stub::ReturnFalse())
+    if (IsLogSuppressed())
     {
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
                    L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls", entry->conversation->GetResRef().c_str(),
@@ -338,9 +340,9 @@ void CAmbientDialogManager::Update(float dt)
             if (bark)
             {
                 c = new Conversation;
-                if (c && c->Open(reinterpret_cast<unsigned int>(bark->owner), bark->unk4, &bark->text))
+                if (c && c->Open(reinterpret_cast<unsigned int>(bark->owner), bark->otherId, &bark->text))
                 {
-                    c->startStrref = bark->unk24;
+                    c->startStrref = bark->startStrref;
                     c->Start();
                     c->PlayStartLine();
                 }
@@ -406,11 +408,11 @@ static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &e
     defaultValue = 0;
     bark->owner = (List *)element.GetRawDword(0x4093, &defaultValue);
     defaultValue = 0;
-    bark->unk4 = element.GetRawDword(0x4094, &defaultValue);
+    bark->otherId = element.GetRawDword(0x4094, &defaultValue);
     defaultValue = 0;
-    bark->text = element.GetStringById(0x4095, (void **)&defaultValue);
+    bark->text = element.GetStringById(0x4095, *reinterpret_cast<const ECBase::ECString *>(&defaultValue));
     defaultValue = 0;
-    bark->unk24 = element.GetRawDword(0x4096, &defaultValue);
+    bark->startStrref = element.GetRawDword(0x4096, &defaultValue);
 }
 
 // FUNCTION: 0x006FED90

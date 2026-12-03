@@ -26,7 +26,8 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
 // FUNCTION: 0x0064B580 ECBase::ECDynArray<HostilityRow *>::operator[]
-template __declspec(noinline) HostilityRow *const &ECBase::ECDynArray<HostilityRow *>::operator[](unsigned int index) const;
+template __declspec(noinline) HostilityRow *const &ECBase::ECDynArray<HostilityRow *>::operator[](
+    unsigned int index) const;
 
 static __forceinline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
 {
@@ -171,7 +172,7 @@ static __forceinline HostilityRow *CreateDefaultHostilityRow()
 {
     HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
     HostilityRow *row = storage ? ::new (storage, inPlace) HostilityRow : 0;
-    row->unk0 = 0;
+    row->groupId = 0;
     return row;
 }
 
@@ -217,7 +218,7 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
     {
         return 0;
     }
-    row->unk0 = group;
+    row->groupId = group;
     if (hostility->empty())
     {
         hostility->push_back(elem);
@@ -230,11 +231,11 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
     {
         int mid = (idx + lo) / 2;
         HostilityRow *e = (*hostility)[mid];
-        if (group < e->unk0)
+        if (group < e->groupId)
         {
             idx = mid;
         }
-        else if (group > e->unk0)
+        else if (group > e->groupId)
         {
             lo = mid;
         }
@@ -247,7 +248,7 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
     }
     const ECBase::ECDynArray<HostilityRow *> &rows = *hostility;
     HostilityRow *e = rows[idx];
-    if (e->unk0 < group)
+    if (e->groupId < group)
     {
         hostility->push_back(elem);
     }
@@ -345,7 +346,7 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
                 HostilityRow *made = storage ? ::new (storage, inPlace) HostilityRow : 0;
                 row = made;
                 source->GetListElement(&elem, masterList, i);
-                made->unk0 = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
+                made->groupId = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
                 rows->push_back(row);
                 char hostileGroups[20];
                 if (source->GetList(hostileGroups, &elem, "GroupList") != 0)
@@ -451,7 +452,7 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
     while (hi - lo > 1)
     {
         int mid = (hi + lo) / 2;
-        if (group <= GetRow(hostility, mid)->unk0)
+        if (group <= GetRow(hostility, mid)->groupId)
         {
             hi = mid;
         }
@@ -461,7 +462,7 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
         }
     }
     HostilityRow *row = GetRow(hostility, hi);
-    if (row != 0 && row->unk0 == group)
+    if (row != 0 && row->groupId == group)
     {
         return row;
     }

@@ -136,7 +136,8 @@ extern const unsigned char DAT_00B593FC;
 extern const unsigned char DAT_00B59400;
 extern const float g_lineOfSightEyeHeight;
 
-CCCreature *GetControlledCreature();
+void *GetControlledCreature();
+bool IsLogSuppressed();
 
 static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
 {
@@ -2199,7 +2200,7 @@ int ClientScriptCommand::ENGINE_SETIMMORTAL(int commandId, int argumentCount)
     CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
         o->ForScript_Engine_SetImmortal(val);
     }
     return 0;
@@ -2537,7 +2538,7 @@ int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0 && gmc->currentModeObject != 0)
     {
-        CCCreature *creature = GetControlledCreature();
+        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
         if (creature != 0)
         {
             int v = (int)creature->CGameObject_data.Get();

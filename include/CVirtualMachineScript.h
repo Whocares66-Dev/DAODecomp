@@ -26,7 +26,7 @@ class CVirtualMachineScript
     int savedReturnDepth;             // +0xC
     int savedReturnAddresses[128];    // +0x10
     int savedLevelBaseDepth;          // +0x210
-    int unk214;                       // +0x214
+    int scriptFlags;                  // +0x214
     unsigned char *code;              // +0x218
     int codeSize;                     // +0x21C
     ECBase::ECString name;            // +0x220

@@ -8,9 +8,9 @@ class Settings
 {
   public:
     char pad0[9];
-    bool unk9;
+    bool usePcm16SoftwareOutput;
     char padA[10];
-    bool unk14, unk15;
+    bool limitSurroundTo51, forceStereo;
     char pad16[2];
-    int unk18, unk1C, unk20, unk24, unk28;
+    int softwareChannels, maxEventChannels, streamBufferBytes, maxAdpcmCodecs, maxMpegCodecs;
 };

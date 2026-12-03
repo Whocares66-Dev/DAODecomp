@@ -181,6 +181,8 @@ void WorldMap::ForScript_OpenFadeMap()
     Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(mode));
 }
 
+bool IsLogSuppressed();
+
 // FUNCTION: 0x00702EC0
 float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
 {
@@ -191,7 +193,7 @@ float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
         result = *reinterpret_cast<float *>(&var->value);
         return result;
     }
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     return result;
 }
 
@@ -202,7 +204,7 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalString(const ScriptVaria
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 3);
     if (var != 0)
         return *static_cast<ECBase::ECString *>(var->value);
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     return g_emptyString;
 }
 
@@ -213,7 +215,7 @@ int ScriptVariableTable::ForScript_GetLocalObject(const ScriptVariableKey *key)
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 4);
     if (var != 0)
         return reinterpret_cast<int>(var->value);
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     return result;
 }
 
@@ -264,7 +266,7 @@ void ScriptVariableTable::ForScript_SetLocalInt(const ScriptVariableKey *key, in
     }
     else
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
     }
 }
 
@@ -280,7 +282,7 @@ void ScriptVariableTable::ForScript_SetLocalFloat(const ScriptVariableKey *key, 
     }
     else
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
     }
 }
 
@@ -297,7 +299,7 @@ void ScriptVariableTable::ForScript_SetLocalString(const ScriptVariableKey *key,
     }
     else
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
     }
 }
 
@@ -313,7 +315,7 @@ void ScriptVariableTable::ForScript_SetLocalObject(const ScriptVariableKey *key,
     }
     else
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
     }
 }
 

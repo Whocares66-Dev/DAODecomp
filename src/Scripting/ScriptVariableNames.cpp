@@ -54,7 +54,7 @@ ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames
     ECBase::ECString *text = &entry->name;
     text->Assign(name);
     entry->nameCRC = Crc32Wide(const_cast<wchar_t *>(text->c_str()), text->size());
-    entry->unk0 = (int)table;
+    entry->ownerTable = (int)table;
     return entry;
 }
 

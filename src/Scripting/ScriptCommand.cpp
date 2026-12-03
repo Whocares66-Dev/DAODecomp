@@ -2304,6 +2304,8 @@ int ScriptCommand::ISIMMORTAL(int, int)
     return (g_pVirtualMachine->StackPushInteger(result) != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
+bool IsLogSuppressed();
+
 // From src/Scripting/0x00659C50_ScriptCommand_SETIMMORTAL.cpp
 // FUNCTION: 0x00659C50
 int ScriptCommand::SETIMMORTAL(int, int)
@@ -2317,7 +2319,7 @@ int ScriptCommand::SETIMMORTAL(int, int)
     int *p = (int *)g_clientExoApp->GetObjectById(obj);
     if (p == 0)
         return 0;
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     typedef void(__thiscall * VFn)(void *, int);
     VFn fn = (VFn)((*(void ***)p)[0x16c / 4]);
     fn(p, flag);
@@ -8044,7 +8046,7 @@ int ScriptCommand::PRINTTOLOG(int, int)
     void *s;
     if (g_pVirtualMachine->StackPeekString(&s, 0) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -8082,7 +8084,7 @@ int ScriptCommand::LOGTRACE(int, int)
     CGameObject *go = g_clientExoApp->GetGameObjectById(args[0]);
     if (go)
         go->AsObject();
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get())
         {
@@ -11380,7 +11382,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
                 CCObject *obj = app->GetObjectById(*(unsigned int *)ids.At(i));
                 if (obj != 0)
                 {
-                    Stub::ReturnFalse();
+                    IsLogSuppressed();
                     if ((unsigned int)creatorId != *(unsigned int *)ids.At(i) || excludeCreator == 0)
                     {
                         CGameEffect *copy = new CGameEffect(*effect);
@@ -12617,7 +12619,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 if (distance > 0.0f)
                 {
                     bool fits = true;
-                    for (unsigned int k = 0; k < cluster.unk0; ++k)
+                    for (unsigned int k = 0; k < cluster.memberCount; ++k)
                     {
                         unsigned int member = *CheckedElement(members, k);
                         float separation;
@@ -12634,16 +12636,16 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                     if (!fits)
                         continue;
                 }
-                *CheckedElement(members, cluster.unk0++) = j;
+                *CheckedElement(members, cluster.memberCount++) = j;
                 CCCreature *target = creatures[j];
                 if (!hostility->IsCreatureHostile(source->GetCreature(), target))
                 {
-                    ++cluster.unk4;
+                    ++cluster.friendlyCount;
                     *flags.At(j) = 1;
                 }
             }
-            int friendly = cluster.unk4;
-            int enemies = cluster.unk0 - friendly;
+            int friendly = cluster.friendlyCount;
+            int enemies = cluster.memberCount - friendly;
             if (enemies < minimum)
                 continue;
             if (enemies - friendly >= bestScore)
@@ -12661,8 +12663,8 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
         {
             ClusterEntry &cluster = clusters[bestIndex];
             Vector3f center;
-            unsigned int enemyCount = cluster.unk0 - cluster.unk4;
-            for (unsigned int i = 0; i < cluster.unk0; ++i)
+            unsigned int enemyCount = cluster.memberCount - cluster.friendlyCount;
+            for (unsigned int i = 0; i < cluster.memberCount; ++i)
             {
                 if (!*cluster.buf10.At(i))
                 {
