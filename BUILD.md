@@ -141,6 +141,9 @@ Every unit is compiled one file at a time (docs/toolchain.md section 1: the EA e
 | **FESL** (`ThirdParty:Fesl`) | SP1 | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-` | No `/EHsc`, `/GS-`, `/GR-`; SP1, not RTM: the exe has SP1-only peepholes at 0x0041DD20, 0x0043E780, 0x0043E900 |
 | **DirtySDK** (`ThirdParty:DirtySDK`) | **RTM** (§2.1a) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` | Pure C, `/GS-`, no `/EHsc`; `// TOOLCHAIN: rtm` |
 | **AMDMultiGPU** (`ThirdParty:AMDMultiGPU`, `AtiMultiGPU.lib`) | **RTM** (§2.1a) | engine default | All 5 functions match under RTM; `// TOOLCHAIN: rtm` |
+| **expat 1.95.7** (`third_party/built/expat-...lib`) | SP1 (C++ front-end) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC` | Compiled via `extern "C" { #include "*.c" }` `.cpp` wrappers (`tools/third_party/build.py --only expat`); C++ 1-byte `bool` codegen matches 259/259 functions (0 diffs) |
+| **libjpeg 6b** (`third_party/built/libjpeg-...lib`) | SP1 (C++ front-end) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Compiled via `extern "C" { #include "*.c" }` `.cpp` wrappers (`tools/third_party/build.py --only libjpeg`); matches 304/304 functions (0 diffs) |
+| **TinyXML 2.5.3 / PhysX NxuStream2 / zlib 1.2.3** | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (`+ /DNDEBUG` for TinyXML & NxuStream2) | Built by `tools/third_party/build.py` and `build_nxustream.py` (§4) |
 
 Per-file overrides live on comment lines inside a `.cpp` file: `// FLAGS: ...` for switches, `// TOOLCHAIN: rtm` for
 the RTM compiler. Their SP1 matches still match under RTM; a function that only matches under RTM needs the line
@@ -201,7 +204,7 @@ All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /
 > - EZ LCD: the exe's wrapper (`lgLcdConnectContextExW`, `CEzLcdPage : CLCDManager`, virtual `CEzLcd`) is the Logitech G-series LCD SDK 3.x one (EX API); the g15ping fork is the older 1.x wrapper (no Ex API). No archive of the 3.x wrapper could be obtained (Logitech removed the LGS downloads), so the 4 differing functions stay.
 > - CRT: `libcmt` of KB971090 (identical to KB2538218's code; the SP1/RTM `libcmt` differs in 62 objects, and the exe agrees with KB971090 in 68 of 84 functions there against 26). The remaining differing names are mostly pairing noise (`_invoke_watson` exists twice in `invarg.obj`, the exe address is paired to both) plus `output.obj`/`open.obj` internals.
 
-> `third_party/src` and `third_party/built` are kept read-only (`attrib +R /S /D`) so a stray recursive delete fails; clear it with `attrib -R /S /D third_party\src third_partyuilt` before a rebuild.
+> `third_party/src` and `third_party/built` are kept read-only (`attrib +R /S /D`) so a stray recursive delete fails; clear it with `attrib -R /S /D third_party\src third_party\built` before a rebuild.
 
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
