@@ -12,7 +12,9 @@ class AchievementManagerListener;
 class AchievementManager : public FeslUnknown_0041CC30
 {
   public:
-    virtual ~AchievementManager(); // 0x00437600 (scalar deleting)
+    virtual ~AchievementManager() // scalar deleting 0x00437600
+    {
+    }
     virtual void AddListener(AchievementManagerListener *) = 0;
     virtual void RemoveListener(AchievementManagerListener *) = 0;
     virtual int GetStatus() const = 0;

@@ -72,3 +72,6 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void *placePosition)
     }
     return 0.0f;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

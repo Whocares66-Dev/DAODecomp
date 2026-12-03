@@ -44,11 +44,8 @@
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "DirtySDK/Socket.h"
-typedef unsigned(__cdecl *NetConnStartupCall)(const char *);
 
 
-// The header declares the DirtySDK entry point without the (unused) parameters its callers push.
-typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
 
 namespace Fesl
 {
@@ -498,7 +495,7 @@ int DefaultConnectionManager::vf36()
     {
         if (DirtySDK::NetConnStatus(0x6f70656e, 0, 0, 0) == 0)
         {
-            return reinterpret_cast<NetConnStartupCall>(DirtySDK::NetConnStartup)(0);
+            return DirtySDK::NetConnStartup(0);
         }
     }
     return 0;
@@ -509,7 +506,7 @@ int DefaultConnectionManager::vf36()
 void Fesl::ConnectionState4::OnActivate(int arg)
 {
     if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
-        reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);
+        DirtySDK::NetConnConnect(0, 0, 0);
     dispatcher->FUN_0042C430(5, 0);
 }
 

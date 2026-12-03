@@ -1913,3 +1913,6 @@ bool DADM::ProcessPacket()
 }
 
 // FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

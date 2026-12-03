@@ -28,6 +28,7 @@ int __cdecl TelemApiRingPush(TelemApiRef *ref,
                              const TelemRecord *record); // 0x00445660
 void __cdecl TelemApiEvent(TelemApiRef *ref, int type, int value,
                            const char *text);   // 0x00445A70
+void __cdecl TelemApiUpdate(TelemApiRef *ref);  // 0x00445900
 void __cdecl TelemApiStop(TelemApiRef *ref);    // 0x00445C70
 void __cdecl TelemApiDestroy(TelemApiRef *ref); // 0x00445CC0
 
@@ -37,6 +38,5 @@ void __cdecl TelemApiDestroy(TelemApiRef *ref); // 0x00445CC0
 //   0x00444FF0 TelemApiFilterAllows (eax,edi)
 //   0x00445050 TelemApiSend (esi)
 //   0x00445760 TelemApiFlushEvents (eax)
-//   0x00445900 TelemApiUpdate (ebx)
 
 } // namespace DirtySDK

@@ -6,6 +6,7 @@
 #include "Fesl/TxnPacket.h"
 #include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0043C330.h"
 
 struct FeslRecord
 {
@@ -98,54 +99,6 @@ typedef int(__thiscall *MapStatus)(ManagerResult *, int);
 
 #include "dao_vc8_intrin.h"
 
-struct FeslBaseObj
-{
-    virtual ~FeslBaseObj();
-    int unk04, unk08, unk0C;
-    char pad10[8];
-    char unk18;
-    char pad19[0x1F];
-    int unk38;
-    FeslBaseObj()
-    {
-        _ReadWriteBarrier();
-        unk04 = 0;
-        unk08 = 0;
-        unk0C = 0;
-        eastl::allocator *s = (eastl::allocator *)pad10;
-        s->eastl::allocator::allocator("EASTL vector");
-        s->set_name("EASTL vector_map");
-        unk18 = 0;
-        unk38 = 0;
-    }
-};
-// Destroys the element range and releases its storage; inlined into the
-// deleting destructor 0x0043A4C0.
-struct FeslBaseObjRange
-{
-    void FUN_00438ED0(int first, int last); // 0x00438ED0
-};
-FeslBaseObj::~FeslBaseObj()
-{
-    ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);
-    if (unk04)
-        ((eastl::allocator *)pad10)->deallocate((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
-}
-// A vector_map with two ids, a counter and a timestamp (vftable 0x00AE5708).
-class FeslTimedMap : public FeslBaseObj
-{
-  public:
-    char unk3C;
-    char pad3D[0x1F];
-    int unk5C, unk60, unk64;
-    Fesl::FeslDateTime dateTime;
-    char unk74;
-    virtual ~FeslTimedMap()
-    {
-    } // inlined into its deleting destructor 0x0043A5D0 (vftable slot 0)
-    FeslTimedMap();
-};
-
 // From src/ThirdParty_Fesl/0x00439050_FUN_00439050.cpp
 // Appends the response's history entries and notifies listeners of the mapped
 // status.
@@ -197,12 +150,19 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 }
 
 // From src/ThirdParty_Fesl/0x0043A570_FUN_0043A570.cpp
-// FUNCTION: 0x0043A570
-FeslTimedMap::FeslTimedMap()
+// The out-of-line default constructor; the base part (string map, name, display name) is inline.
+__forceinline Fesl::FeslUnknown_00439950::FeslUnknown_00439950()
 {
+    *name = 0;
+    displayName = 0;
+}
+
+// FUNCTION: 0x0043A570
+Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0()
+{
+    *key = 0;
     unk5C = -1;
     unk60 = -1;
-    unk3C = 0;
     unk64 = 0;
-    unk74 = 0;
+    unk74 = false;
 }

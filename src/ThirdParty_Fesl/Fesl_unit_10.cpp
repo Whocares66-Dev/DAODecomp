@@ -32,10 +32,6 @@ __forceinline Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30()
         Transactions()->FUN_0042E390(this);
 }
 
-__forceinline Fesl::FeslUnknown_00437050::~FeslUnknown_00437050()
-{
-}
-
 // From src/ThirdParty_Fesl/0x0043F110_FUN_0043F110.cpp
 // FUNCTION: 0x0043F110 eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();

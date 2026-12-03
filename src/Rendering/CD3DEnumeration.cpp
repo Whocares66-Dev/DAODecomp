@@ -433,3 +433,6 @@ CD3DEnumeration *CD3DEnumeration::Get()
     static CD3DEnumeration s_instance;
     return &s_instance;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

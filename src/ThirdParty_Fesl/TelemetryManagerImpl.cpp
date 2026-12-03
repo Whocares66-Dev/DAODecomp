@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include <windows.h>
+#include "DirtySDK/TelemApi.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -15,11 +16,6 @@
 #include "Fesl/TxnPacketInline.h"
 #include <string.h>
 #include <stdio.h>
-
-namespace DirtySDK
-{
-void __cdecl TelemApiUpdate(TelemApiRef *telemetry); // 0x00445900
-}
 
 const char *FUN_0041E700();
 

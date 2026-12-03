@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
+#include "DirtySDK/TelemApi.h"
 struct FeslU01Callback
 {
     virtual void f0();
@@ -57,13 +58,6 @@ struct TagFieldOwner
 };
 struct TelemApiRef;
 struct TelemApi;
-namespace DirtySDK
-{
-int TelemApiControl(TelemApi *, int, int, void *);
-int TelemApiAuthorize(TelemApiRef *, char *);
-int TelemApiStart(TelemApi *);
-int TelemApiStatus(TelemApi *, int, void *, int);
-} // namespace DirtySDK
 struct Interface
 {
     virtual void vf0();

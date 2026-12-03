@@ -64,3 +64,6 @@ void Messages::Observable::AddObserver(Observer *observer)
         }
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

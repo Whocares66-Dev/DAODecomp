@@ -2680,3 +2680,6 @@ int CCItem::RegisterClass()
 // TU-boundary COMDAT mismatch (in its original TU at 0x007A8xxx,
 // std::vector<unsigned int>::push_back folded to 0x006F1340, whereas in
 // CCItem.cpp's TU std::vector<unsigned int>::push_back is 0x0049D170).
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -1,16 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
+#include "DirtySDK/TagField.h"
 class TagFieldOwner
 {
   public:
     int Find(const char *);
     __int64 GetNumber64(const char *, __int64);
 };
-namespace DirtySDK
-{
-int TagFieldGetString(int, char *, int, const char *);
-int TagFieldGetNumber(int, int);
-} // namespace DirtySDK
 struct Date
 {
     virtual void unk();
@@ -36,7 +32,7 @@ __forceinline bool ReadString(TagFieldOwner *owner, const char *key, char *dest)
     int field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, dest, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)dest, 32, (unsigned char *)"");
         return true;
     }
     *dest = 0;
@@ -83,14 +79,14 @@ bool FeslHistoryReader::FUN_00426520(History *h)
     sprintf(key, "histories.%d.date", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, value, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)value, 32, (unsigned char *)"");
     else
         value[0] = 0;
     h->date.Set(value);
     sprintf(key, "histories.%d.expireDate", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, value, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)value, 32, (unsigned char *)"");
     else
         value[0] = 0;
     h->expireDate.Set(value);
@@ -100,12 +96,12 @@ bool FeslHistoryReader::FUN_00426520(History *h)
     h->sourceId = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    h->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    h->ownerType = field ? DirtySDK::TagFieldGetNumber((const char *)field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
     h->ownerId = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
     field = owner->Find(key);
-    h->typeId = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    h->typeId = field ? DirtySDK::TagFieldGetNumber((const char *)field, 0) : 0;
     ++index;
     return true;
 }

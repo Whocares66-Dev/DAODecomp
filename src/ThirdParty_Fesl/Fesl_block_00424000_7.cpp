@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/AllocatorImpl.h"
+#include "DirtySDK/TagField.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/SystemService.h"
@@ -10,11 +11,6 @@ class TagFieldOwner
   public:
     int Find(const char *);
 };
-namespace DirtySDK
-{
-int TagFieldGetNumber(int, int);
-int TagFieldGetString(int, char *, int, const char *);
-} // namespace DirtySDK
 class FeslDate
 {
   public:
@@ -63,11 +59,6 @@ __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
-}
-
-namespace DirtySDK
-{
-int TagFieldGetNumber(int, int);
 }
 
 #include <stddef.h>
@@ -127,7 +118,7 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
     int p = owner->Find(key);
     if (p)
     {
-        DirtySDK::TagFieldGetString(p, value, 64, "");
+        DirtySDK::TagFieldGetString((unsigned char *)p, (unsigned char *)value, 64, (unsigned char *)"");
         sscanf(value, "%I64d", &u.id);
     }
     if ((u.high & u.low) == 0xffffffff)
@@ -137,25 +128,25 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
     out->valid = 1;
     sprintf(key, "achievements.%d.count", index);
     p = owner->Find(key);
-    out->count = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
+    out->count = p ? DirtySDK::TagFieldGetNumber((const char *)p, 0) : 0;
     sprintf(key, "achievements.%d.name", index);
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, out->name, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)p, (unsigned char *)out->name, 32, (unsigned char *)"");
     else
         out->name[0] = 0;
     sprintf(key, "achievements.%d.groupName", index);
     char *group = out->group;
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, group, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)p, (unsigned char *)group, 32, (unsigned char *)"");
     else
         group[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, date, 32, "");
+        DirtySDK::TagFieldGetString((unsigned char *)p, (unsigned char *)date, 32, (unsigned char *)"");
     else
         date[0] = 0;
     out->date.Set(date);
@@ -181,7 +172,7 @@ void __stdcall FUN_00427130(TagFieldOwner *owner)
 {
     int buffer[64];
     int field = owner->Find("reason");
-    int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    int reason = field ? DirtySDK::TagFieldGetNumber((const char *)field, 0) : 0;
     int error = 0;
     if (reason == 4)
         error = -207;

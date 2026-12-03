@@ -4869,3 +4869,6 @@ bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
 }
 
 int GameModeExplore::s_dragSelectStart[2];
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
