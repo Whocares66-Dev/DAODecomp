@@ -224,3 +224,27 @@ int GraphicsStructures::SceneCamera::vf68()
 {
     return 2;
 }
+
+// the exe folds this forwarder with Stub::JumpMember4VirtualSlot1 (0x004694F0)
+void GraphicsStructures::SceneCamera::SetPositionOrientation(float *position, float *rotation)
+{
+    this->innerCamera->SetPositionOrientation(position, rotation);
+}
+
+// the exe folds this trivial body with Stub::GetAddress_0x30 (0x0050FC90)
+float *GraphicsStructures::SceneCamera::GetVec120()
+{
+    return &this->vec120.x;
+}
+
+// the exe folds this trivial body with Stub::GetAddress_0x8 (0x004F9390)
+const ECBase::ECString *GraphicsStructures::SceneCamera::GetName()
+{
+    return &this->name;
+}
+
+// the exe folds this trivial body with Stub::GetDword_0x28 (0x0055CBD0)
+Graphics::ISceneInstance *GraphicsStructures::SceneCamera::GetScene()
+{
+    return this->scene;
+}
