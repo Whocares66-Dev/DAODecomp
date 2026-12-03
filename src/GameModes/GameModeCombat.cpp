@@ -105,7 +105,7 @@ GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, (void *)b)
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-int GameModeCombat::ShouldShowSelectionRings()
+bool GameModeCombat::ShouldShowSelectionRings()
 {
     return 1;
 }

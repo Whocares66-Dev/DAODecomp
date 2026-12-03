@@ -125,7 +125,7 @@ class GameModeExplore : public GameMode
     virtual void Update(float dt);                          // override slot 8, 0x00712F90
     virtual bool IsBaseMode();                              // override slot 10, 0x004137C0
     virtual void OnPausedChanged(bool paused);              // override slot 15, 0x0070B950
-    virtual int ShouldShowSelectionRings();                 // override slot 16, 0x0070B540
+    virtual bool ShouldShowSelectionRings();                 // override slot 16, 0x0070B540
     virtual bool RunsPerception();                          // override slot 19, 0x004137C0
     virtual bool RunsAmbientDialog();                       // override slot 21, 0x004137C0
     virtual void UpdateCamera(float dt);                    // override slot 22, 0x0070B6C0

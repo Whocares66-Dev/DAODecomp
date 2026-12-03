@@ -483,19 +483,17 @@ void *GameModeExplore::IsInTargetingMode()
     return (void *)g_abilityTargeting.attr.Get();
 }
 
-// FUNCTION: 0x0070B540
-int GameModeExplore::ShouldShowSelectionRings()
+// The key that shows the selection rings while held (virtual key 0x3a); the key code is passed by address.
+static __forceinline bool SelectionRingKeyDown()
 {
-    if (modeNumber != 1)
-    {
-        if (!g_clientExoApp->gameModeController->cameraController->vf3C())
-        {
-            int key = 0x3a;
-            if (!Input::Get()->IsDown(&key))
-                return 0;
-        }
-    }
-    return 1;
+    int key = 0x3a;
+    return Input::Get()->IsDown(&key);
+}
+
+// FUNCTION: 0x0070B540
+bool GameModeExplore::ShouldShowSelectionRings()
+{
+    return modeNumber == 1 || g_clientExoApp->gameModeController->cameraController->vf3C() || SelectionRingKeyDown();
 }
 
 // FUNCTION: 0x0070B590
