@@ -49,6 +49,7 @@ from coff import Coff, Pe  # noqa: E402  (tools/, on the path through linklib)
 
 OUT = L.LINK / 'data'
 DIR32, DIR32NB, REL32 = 0x06, 0x07, 0x14
+PADBYTE, CALLOP, JMPOP = bytes([0xcc]), bytes([0xe8]), bytes([0xe9])
 SKIP_FLAGS = 0x200 | 0x800  # LNK_INFO (.drectve, .sxdata), LNK_REMOVE (.debug$*)
 
 
@@ -174,6 +175,8 @@ class Space:
         self.contested = set()   # keys learned two ways
         self.seckind = {}        # seckey -> 'code' | 'data'
         self.layout_conflicts = Counter()
+        self._same = {}
+        self._starts = None
 
     def in_image(self, a):
         return self.pe.section_of(a) is not None
@@ -222,6 +225,35 @@ class Space:
         if sec is None:
             return False
         return want is None or (sec == '.text') == (want == 'code')
+
+    def same_code(self, a, b):
+        """Whether two exe addresses hold the same function body (an identical-code fold the original linker made: a vftable
+        slot points at the one it kept, ours at another with the same bytes)."""
+        if a == b or self.pe.section_of(a) != '.text' or self.pe.section_of(b) != '.text':
+            return False
+        key = (min(a, b), max(a, b))
+        if key not in self._same:
+            self._same[key] = self._same_code(a, b)
+        return self._same[key]
+
+    def _same_code(self, a, b):
+        if self._starts is None:
+            tab = L.daodb.table()
+            self._starts = sorted(ad for ad, r in tab.items() if r['kind'] == 'function')
+        ends = []
+        for x in (a, b):
+            i = bisect.bisect_right(self._starts, x)
+            if i == 0 or self._starts[i - 1] != x or i >= len(self._starts):
+                return False
+            ends.append(self._starts[i] - x)
+        n = ends[0]
+        if n != ends[1] or n > 64:
+            return False
+        try:
+            ba, bb = self.pe.read(a, n).rstrip(PADBYTE), self.pe.read(b, n).rstrip(PADBYTE)
+        except ValueError:
+            return False
+        return ba == bb and len(ba) > 0 and CALLOP not in ba and JMPOP not in ba
 
     def derive_bases(self):
         """Section bases from the symbols they define. Returns the number of new bases."""
@@ -284,7 +316,7 @@ def compare_unit(sp, u, base):
                                'in the wrong kind of section', ev, None, t))
             continue
         a, how = r
-        status = 'match' if a == implied else 'mismatch'
+        status = 'match' if a == implied or sp.same_code(a, implied) else 'mismatch'
         relocs.append((off, status, how, ev, a, t))
     diffs = [i for i in range(len(d)) if not mask[i] and d[i] != exe[i]]
     return dict(diffs=diffs, relocs=relocs, inferred=inferred, inferred_at=inferred_at, exe=exe, outside=False)
@@ -551,6 +583,17 @@ def measure_objects(a):
                 items.append(it)
                 continue
             dif = [o for o in r['diffs'] if lo <= o < hi]
+            if dif and not u['bss']:
+                # the extent runs to the next symbol or the section's end, so it can include the compiler's alignment
+                # padding (zeros) where the exe has its next object: when every difference lies in that trailing zero run
+                # (shorter than the section's alignment), the symbol ends before it
+                tz = len(u['data'][lo:hi]) - len(u['data'][lo:hi].rstrip(b'\x00'))
+                pad = min(tz, max(0, (1 << max(0, (u['flags'] >> 20 & 0xF) - 1)) - 1))
+                if pad and all(o >= hi - pad for o in dif):
+                    hi -= pad
+                    dif = []
+                    it['size'] = hi - lo
+                    it['trimmed_padding'] = pad
             rel = [x for x in r['relocs'] if lo <= x[0] < hi]
             bad = [x for x in rel if x[1] in ('mismatch', 'other type')]
             unres = [x for x in rel if x[1] in ('unresolved', 'contested')]
