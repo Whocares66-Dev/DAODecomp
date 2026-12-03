@@ -145,6 +145,7 @@ class GFxShapeBase : public GNewOverrideBase
         vf14_00455850(v);
     }
 
+    void Display(GFxDisplayContext &context, GFxCharacter *inst); // 0x0094C8F0
     void Display(GFxDisplayParams &params, bool edgeAADisabled,
                  GFxCharacter *inst); // 0x0094B9A0
 

@@ -14,7 +14,7 @@ extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {
-    virtual void a0() = 0;
+    virtual void b0() = 0;
 };
 struct FeslBaseB
 {
@@ -30,8 +30,7 @@ struct FeslObj : FeslBaseA, FeslBaseB
     {
         FUN_004231C0();
     }
-    virtual void a0();
-    virtual void b0();
+    virtual void b0(); // both bases' slot 0: the +4 table holds its adjustor thunk 0x00425ED0
     void FUN_004231C0() throw();
 };
 
