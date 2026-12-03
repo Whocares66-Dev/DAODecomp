@@ -16,12 +16,12 @@
  "unproven_by_how": {
   "address-library name only": 4,
   "placeholder name (FUN_/DAT_<address>)": 8,
-  "proven": 6531,
+  "proven": 6530,
   "proven by the exe data (a vftable or table slot)": 11,
   "unbound (no address; not counted)": 31
  },
- "type_mismatches": 36,
+ "type_mismatches": 35,
  "type_mismatches_by_kind": {
-  "argument bytes differ (ret N)": 36
+  "argument bytes differ (ret N)": 35
  }
 }
