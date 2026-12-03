@@ -6061,7 +6061,7 @@ bool SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStor
 }
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6069,7 +6069,7 @@ unsigned char SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,Smart
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6077,7 +6077,7 @@ unsigned char SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::In
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6085,7 +6085,7 @@ unsigned char SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,Smar
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6093,7 +6093,7 @@ unsigned char SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::Inte
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6101,7 +6101,7 @@ unsigned char SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,Sma
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6109,7 +6109,7 @@ unsigned char SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartD
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6117,7 +6117,7 @@ unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::Cu
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6125,7 +6125,7 @@ unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::In
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6133,7 +6133,7 @@ unsigned char SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLoo
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6141,7 +6141,7 @@ unsigned char SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartD
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6149,7 +6149,7 @@ unsigned char SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLo
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6157,7 +6157,7 @@ unsigned char SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedP
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6165,7 +6165,7 @@ unsigned char SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLo
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6173,7 +6173,7 @@ unsigned char SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMem
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6181,7 +6181,7 @@ unsigned char SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLo
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6189,7 +6189,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLo
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6197,7 +6197,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArra
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6205,7 +6205,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<floa
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6213,7 +6213,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartDat
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6221,7 +6221,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartDa
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6229,7 +6229,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::Indexe
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6237,7 +6237,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6245,7 +6245,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6253,7 +6253,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::I
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6261,7 +6261,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6269,7 +6269,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::I
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6277,7 +6277,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,Smar
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6285,7 +6285,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboar
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6293,7 +6293,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData:
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6301,7 +6301,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharDat
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6309,7 +6309,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::In
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6317,7 +6317,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::I
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6325,7 +6325,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::I
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6333,7 +6333,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartD
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6341,7 +6341,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,Smar
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6349,7 +6349,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6357,7 +6357,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6365,7 +6365,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6373,7 +6373,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntr
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6381,7 +6381,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6389,7 +6389,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,Smar
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6397,7 +6397,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartDa
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6405,7 +6405,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData:
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6413,7 +6413,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6421,7 +6421,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartDat
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6429,7 +6429,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::I
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6437,7 +6437,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,S
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6445,7 +6445,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,Sma
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6453,7 +6453,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6461,7 +6461,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,Sma
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6469,7 +6469,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartD
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6477,7 +6477,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartD
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6485,7 +6485,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::In
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6493,7 +6493,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::Inde
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6501,7 +6501,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6509,7 +6509,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6517,7 +6517,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData:
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6525,7 +6525,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardE
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6533,7 +6533,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::Ind
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6541,7 +6541,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures:
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6549,7 +6549,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6557,7 +6557,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,S
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6565,7 +6565,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsig
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6573,7 +6573,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6581,7 +6581,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<Abili
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6589,7 +6589,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBas
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6597,7 +6597,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkSt
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6605,7 +6605,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6613,7 +6613,7 @@ unsigned char SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartDat
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6621,7 +6621,7 @@ unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,Sm
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6629,7 +6629,7 @@ unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,Sm
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
@@ -6637,7 +6637,7 @@ unsigned char SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with 0x00738C90
 template <>
 unsigned char SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)

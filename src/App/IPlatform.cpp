@@ -112,14 +112,14 @@ void Eclipse::IPlatform::ReleaseCursor()
 {}
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 int Eclipse::IPlatform::SetForegroundWindow()
 {}
 #pragma warning(pop)
 
 #pragma warning(push)
-#pragma warning(disable : 4716)
+#pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 int Eclipse::IPlatform::ShowMainWindow()
 {}
