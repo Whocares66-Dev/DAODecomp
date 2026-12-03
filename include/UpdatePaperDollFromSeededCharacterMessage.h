@@ -6,12 +6,12 @@ class UpdatePaperDollFromSeededCharacterMessage : public Messages::Message
   public:
     UpdatePaperDollFromSeededCharacterMessage() : Messages::Message()
     {
-        unk4 = 0;
+        characterIndex = 0;
     }
     UpdatePaperDollFromSeededCharacterMessage(const UpdatePaperDollFromSeededCharacterMessage &other)
         : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        characterIndex = other.characterIndex;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -24,5 +24,5 @@ class UpdatePaperDollFromSeededCharacterMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int characterIndex;
 };

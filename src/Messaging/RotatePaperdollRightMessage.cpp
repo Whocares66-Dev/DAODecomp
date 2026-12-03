@@ -51,5 +51,5 @@ void *RotatePaperdollRightMessage::GetName()
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
 void RotatePaperdollRightMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&angle);
 }

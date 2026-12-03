@@ -242,12 +242,12 @@ bool GUI::GUIStore::HandleMessage_SetItemListFilterMessage(const ::SetItemListFi
 {
     if (backpackView.Get() != 0)
     {
-        (*backpackView.GetValueAddress())->SetFilterByKey(message.unk4);
+        (*backpackView.GetValueAddress())->SetFilterByKey(message.filterKey);
         backpackView.NotifyObservers();
     }
     if (storeView.Get() != 0)
     {
-        (*storeView.GetValueAddress())->SetFilterByKey(message.unk4);
+        (*storeView.GetValueAddress())->SetFilterByKey(message.filterKey);
         storeView.NotifyObservers();
     }
     return true;
@@ -261,7 +261,7 @@ bool GUI::GUIStore::HandleMessage_SetBackpackSortMessage(const ::SetBackpackSort
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
-            party->SetBackpackSort(message.unk4);
+            party->SetBackpackSort(message.sortMode);
             (*backpackView.GetValueAddress())->Refresh(0);
             backpackView.NotifyObservers();
         }

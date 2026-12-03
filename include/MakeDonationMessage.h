@@ -6,7 +6,7 @@ class MakeDonationMessage : public Messages::GameMessage
   public:
     MakeDonationMessage()
     {
-        unk4 = 0;
+        donationAmount = 0;
     }
     static void *Create();
     virtual void *GetType();
@@ -24,5 +24,5 @@ class MakeDonationMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned int unk4; // Read uses the unsigned-int stream slot at 0x007749C0.
+    unsigned int donationAmount; // Read uses the unsigned-int stream slot at 0x007749C0.
 };

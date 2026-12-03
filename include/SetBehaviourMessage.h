@@ -5,11 +5,11 @@ class SetBehaviourMessage : public Messages::GameMessage
   public:
     SetBehaviourMessage() : Messages::GameMessage()
     {
-        field4 = 0;
+        behaviour = 0;
     }
     SetBehaviourMessage(const SetBehaviourMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
+        behaviour = other.behaviour;
     }
     static void *Create();
     virtual void *GetType();
@@ -27,5 +27,5 @@ class SetBehaviourMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
+    int behaviour;
 };

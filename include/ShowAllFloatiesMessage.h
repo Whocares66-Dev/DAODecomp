@@ -6,7 +6,7 @@ class ShowAllFloatiesMessage : public Messages::GameMessage
   public:
     ShowAllFloatiesMessage()
     {
-        unk4 = 0;
+        showFloaties = 0;
     }
     virtual void *GetName();
     virtual void vf1C(int, int);
@@ -24,5 +24,5 @@ class ShowAllFloatiesMessage : public Messages::GameMessage
     {
         static int s_guard;
     };
-    int unk4;
+    int showFloaties;
 };

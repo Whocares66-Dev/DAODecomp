@@ -11,7 +11,7 @@ unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
 inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 {
     creatureId = 0;
-    unk8 = 0;
+    previousBackgroundId = 0;
     backgroundId = 0;
     rebuildPaperdoll = 0;
 }
@@ -75,27 +75,32 @@ void CharGenSelectBackgroundMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&previousBackgroundId);
     input->ReadUInt32(&backgroundId);
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectBackgroundMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CharGenSelectBackgroundMessage::vf0C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectBackgroundMessage::vf1C(int,int)
-{}
+void CharGenSelectBackgroundMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectBackgroundMessage::vf24(int,int)
-{}
+void CharGenSelectBackgroundMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenSelectBackgroundMessage::vf20(int,int,int,int)
-{}
+void CharGenSelectBackgroundMessage::vf20(int, int, int, int)
+{
+}

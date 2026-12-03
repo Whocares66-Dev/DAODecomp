@@ -53,6 +53,6 @@ void *RotatePaperdollCameraMessage::GetName()
 void RotatePaperdollCameraMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadFloat(&unk4);
-    input->ReadFloat(&unk8);
+    input->ReadFloat(&yawDelta);
+    input->ReadFloat(&pitchDelta);
 }

@@ -10,7 +10,7 @@
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
-ErrorResultMessage::ErrorResultMessage() : field_0x4(0)
+ErrorResultMessage::ErrorResultMessage() : errorCode(0)
 {
 }
 
@@ -18,7 +18,7 @@ ErrorResultMessage::ErrorResultMessage() : field_0x4(0)
 // src/Messaging/0x00619200_ErrorResultMessage_ErrorResultMessage_constErrorResultMessage.cpp
 // FUNCTION: 0x00619200
 ErrorResultMessage::ErrorResultMessage(const ErrorResultMessage &other)
-    : Messages::Message(other), field_0x4(other.field_0x4), text(other.text)
+    : Messages::Message(other), errorCode(other.errorCode), text(other.text)
 {
 }
 

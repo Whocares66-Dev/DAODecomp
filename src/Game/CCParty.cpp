@@ -585,7 +585,7 @@ inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo()
 // FUNCTION: 0x0062F220
 bool CCParty::HandleMessage_HideAlertMessage(HideAlertMessage *message)
 {
-    this->notifications.RemoveByType(message->unk4);
+    this->notifications.RemoveByType(message->alertType);
     return true;
 }
 

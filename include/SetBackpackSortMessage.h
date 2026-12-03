@@ -5,11 +5,11 @@ class SetBackpackSortMessage : public Messages::Message
   public:
     SetBackpackSortMessage() : Messages::Message()
     {
-        unk4 = 0;
+        sortMode = 0;
     }
     SetBackpackSortMessage(const SetBackpackSortMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        sortMode = other.sortMode;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -22,5 +22,5 @@ class SetBackpackSortMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    unsigned int unk4;
+    unsigned int sortMode;
 };

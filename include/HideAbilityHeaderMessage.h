@@ -5,13 +5,13 @@ class HideAbilityHeaderMessage : public Messages::GameMessage
   public:
     HideAbilityHeaderMessage() : Messages::GameMessage()
     {
-        field4 = 0;
-        field6 = 0;
+        abilityHeaderId = 0;
+        abilityType = 0;
     }
     HideAbilityHeaderMessage(const HideAbilityHeaderMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
-        field6 = other.field6;
+        abilityHeaderId = other.abilityHeaderId;
+        abilityType = other.abilityType;
     }
     virtual void *GetName();
     virtual void vf1C(int, int);
@@ -23,8 +23,8 @@ class HideAbilityHeaderMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    unsigned short field4;
-    unsigned char field6;
+    unsigned short abilityHeaderId;
+    unsigned char abilityType;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

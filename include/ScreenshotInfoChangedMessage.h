@@ -3,7 +3,7 @@
 class ScreenshotInfoChangedMessage : public Messages::Message
 {
   public:
-    ScreenshotInfoChangedMessage() : unk4(0)
+    ScreenshotInfoChangedMessage() : screenshotIndex(0)
     {
     }
     static void *Create();
@@ -17,5 +17,5 @@ class ScreenshotInfoChangedMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int screenshotIndex;
 };

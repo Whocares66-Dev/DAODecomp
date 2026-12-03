@@ -3,10 +3,11 @@
 class FilterScreenshotListMessage : public Messages::Message
 {
   public:
-    FilterScreenshotListMessage() : unk4(0)
+    FilterScreenshotListMessage() : filterType(0)
     {
     }
-    FilterScreenshotListMessage(const FilterScreenshotListMessage &other) : Messages::Message(other), unk4(other.unk4)
+    FilterScreenshotListMessage(const FilterScreenshotListMessage &other)
+        : Messages::Message(other), filterType(other.filterType)
     {
     }
     virtual void *GetName();
@@ -15,7 +16,7 @@ class FilterScreenshotListMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    int unk4;
+    int filterType;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -3,11 +3,11 @@
 class GiftItemMessage : public Messages::GameMessage
 {
   public:
-    GiftItemMessage() : Messages::GameMessage(), field4(0), field8(0)
+    GiftItemMessage() : Messages::GameMessage(), recipientId(0), itemId(0)
     {
     }
     GiftItemMessage(const GiftItemMessage &other)
-        : Messages::GameMessage(other), field4(other.field4), field8(other.field8)
+        : Messages::GameMessage(other), recipientId(other.recipientId), itemId(other.itemId)
     {
     }
     virtual void *GetType();
@@ -25,6 +25,6 @@ class GiftItemMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
-    int field8;
+    int recipientId;
+    int itemId;
 };

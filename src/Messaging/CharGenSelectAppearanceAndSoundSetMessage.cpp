@@ -25,7 +25,7 @@ class Archive
 // src/Messaging/0x00734F20_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
 // FUNCTION: 0x00734F20
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage()
-    : Messages::GameMessage(), creatureId(0), field_0x8(0)
+    : Messages::GameMessage(), creatureId(0), appearanceId(0)
 {
 }
 
@@ -36,7 +36,8 @@ void *CharGenSelectAppearanceAndSoundSetMessage::GetType()
 {
     if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0)
     {
-        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard = CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard | 1;
+        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard =
+            CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -75,7 +76,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
 {
     ((Archive *)stream)->Slot8(&this->creatureId);
-    ((Archive *)stream)->Slot8(&this->field_0x8);
+    ((Archive *)stream)->Slot8(&this->appearanceId);
     ((Archive *)stream)->Slot5(&this->name);
 }
 
@@ -93,7 +94,7 @@ void *CharGenSelectAppearanceAndSoundSetMessage::GetName()
 // FUNCTION: 0x007350D0
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage(
     const CharGenSelectAppearanceAndSoundSetMessage &other)
-    : Messages::GameMessage(other), creatureId(other.creatureId), field_0x8(other.field_0x8), name(other.name)
+    : Messages::GameMessage(other), creatureId(other.creatureId), appearanceId(other.appearanceId), name(other.name)
 {
 }
 
@@ -107,16 +108,20 @@ void *CharGenSelectAppearanceAndSoundSetMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectAppearanceAndSoundSetMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectAppearanceAndSoundSetMessage::vf1C(int,int)
-{}
+void CharGenSelectAppearanceAndSoundSetMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectAppearanceAndSoundSetMessage::vf24(int,int)
-{}
+void CharGenSelectAppearanceAndSoundSetMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenSelectAppearanceAndSoundSetMessage::vf20(int,int,int,int)
-{}
+void CharGenSelectAppearanceAndSoundSetMessage::vf20(int, int, int, int)
+{
+}

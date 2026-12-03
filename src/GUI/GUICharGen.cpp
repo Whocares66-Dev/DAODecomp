@@ -428,13 +428,13 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage(int *msg)
         CCModule *module = g_clientExoApp->GetModule();
         creator = module->CGameObject_data.Get();
     }
-    if (message.unk8 != 0)
+    if (message.previousRaceId != 0)
     {
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
         ev->type = 0x2e;
-        ev->SetInteger(0, message.unk8);
+        ev->SetInteger(0, message.previousRaceId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
@@ -472,13 +472,13 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage(int *msg)
         creator = m->CGameObject_data.Get();
     }
     CScriptEvent *ev = 0;
-    if (message.unk8 != 0)
+    if (message.previousClassId != 0)
     {
         ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
         ev->type = 0x2f;
-        ev->SetInteger(0, message.unk8);
+        ev->SetInteger(0, message.previousClassId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
@@ -550,13 +550,13 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage(int *msg)
         creator = m->CGameObject_data.Get();
     }
     CScriptEvent *ev = 0;
-    if (message.unk8 != 0)
+    if (message.previousBackgroundId != 0)
     {
         ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
         ev->type = 0x37;
-        ev->SetInteger(0, message.unk8);
+        ev->SetInteger(0, message.previousBackgroundId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }

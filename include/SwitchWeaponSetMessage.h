@@ -6,11 +6,11 @@ class SwitchWeaponSetMessage : public Messages::GameMessage
   public:
     SwitchWeaponSetMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        weaponSet = 0;
     }
     SwitchWeaponSetMessage(const SwitchWeaponSetMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        weaponSet = other.weaponSet;
     }
     static void *Create();
     virtual void *GetType();
@@ -27,5 +27,5 @@ class SwitchWeaponSetMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    unsigned int unk4;
+    unsigned int weaponSet;
 };

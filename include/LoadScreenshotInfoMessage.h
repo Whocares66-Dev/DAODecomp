@@ -5,11 +5,11 @@ class LoadScreenshotInfoMessage : public Messages::Message
   public:
     LoadScreenshotInfoMessage() : Messages::Message()
     {
-        unk4 = 0;
+        screenshotIndex = 0;
     }
     LoadScreenshotInfoMessage(const LoadScreenshotInfoMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        screenshotIndex = other.screenshotIndex;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -22,5 +22,5 @@ class LoadScreenshotInfoMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int screenshotIndex;
 };

@@ -10,7 +10,7 @@ unsigned int CharGenSelectRaceMessage::GetType::s_guard;
 inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 {
     creatureId = 0;
-    unk8 = 0;
+    previousRaceId = 0;
     raceId = 0;
     rebuildPaperdoll = 0;
 }
@@ -95,7 +95,7 @@ void CharGenSelectRaceMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&previousRaceId);
     input->ReadUInt32(&raceId);
     input->ReadUInt32(&rebuildPaperdoll);
 }

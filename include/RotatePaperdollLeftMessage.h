@@ -8,10 +8,10 @@ class RotatePaperdollLeftMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    RotatePaperdollLeftMessage() : unk4(0)
+    RotatePaperdollLeftMessage() : angle(0)
     {
     }
-    RotatePaperdollLeftMessage(const RotatePaperdollLeftMessage &other) : Messages::Message(other), unk4(other.unk4)
+    RotatePaperdollLeftMessage(const RotatePaperdollLeftMessage &other) : Messages::Message(other), angle(other.angle)
     {
     }
     virtual void *GetName();
@@ -20,5 +20,5 @@ class RotatePaperdollLeftMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    float unk4;
+    float angle;
 };

@@ -17,6 +17,6 @@ class GUIDialogResultMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    int unk4;
+    int result;
     std::wstring text;
 };

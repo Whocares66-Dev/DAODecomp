@@ -8865,16 +8865,16 @@ bool CCCreature::HandleMessage_PlaySoundSetEntryMessage(PlaySoundSetEntryMessage
 bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
 {
     const HideAbilityHeaderMessage *m = reinterpret_cast<const HideAbilityHeaderMessage *>(msg);
-    if (m->field6 == 3)
+    if (m->abilityType == 3)
     {
-        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
+        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->abilityHeaderId));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
         if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) == -1)
             list->push_back(attr);
     }
     else
     {
-        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->field4));
+        SmartData::Attribute<short> attr(*reinterpret_cast<const short *>(&m->abilityHeaderId));
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
         if (reinterpret_cast<MinimizedAbilityHeaderList *>(list)->IndexOf(&attr) == -1)
             list->push_back(attr);

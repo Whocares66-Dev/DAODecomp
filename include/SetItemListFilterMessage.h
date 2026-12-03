@@ -15,13 +15,13 @@ class SetItemListFilterMessage : public Messages::Message
     virtual void *GetName();
     SetItemListFilterMessage() : Messages::Message()
     {
-        unk4 = 0;
+        filterKey = 0;
     }
     SetItemListFilterMessage(const SetItemListFilterMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        filterKey = other.filterKey;
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int unk4;
+    int filterKey;
 };

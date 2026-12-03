@@ -47,8 +47,8 @@ void HideAbilityHeaderMessage::InitType()
 void HideAbilityHeaderMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadInt16(&field4);
-    input->ReadUInt8(&field6);
+    input->ReadInt16(&abilityHeaderId);
+    input->ReadUInt8(&abilityType);
 }
 
 // From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
@@ -68,16 +68,20 @@ void *HideAbilityHeaderMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void HideAbilityHeaderMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void HideAbilityHeaderMessage::vf1C(int,int)
-{}
+void HideAbilityHeaderMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void HideAbilityHeaderMessage::vf24(int,int)
-{}
+void HideAbilityHeaderMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void HideAbilityHeaderMessage::vf20(int,int,int,int)
-{}
+void HideAbilityHeaderMessage::vf20(int, int, int, int)
+{
+}

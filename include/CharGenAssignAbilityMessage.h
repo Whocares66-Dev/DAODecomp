@@ -7,7 +7,7 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
     {
         creatureId = 0;
         abilityId = 0;
-        unkC = 0;
+        abilityType = 0;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -26,5 +26,5 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
     static void *Create();
     unsigned int creatureId;
     int abilityId; // A negative ID removes the ability.
-    int unkC;
+    int abilityType;
 };

@@ -54,5 +54,5 @@ void *OnMinimapScaleChangedMessage::GetName()
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
 void OnMinimapScaleChangedMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
 }

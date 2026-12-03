@@ -47,8 +47,8 @@ void GiftItemMessage::InitType()
 void GiftItemMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadUInt32(&field4);
-    input->ReadUInt32(&field8);
+    input->ReadUInt32(&recipientId);
+    input->ReadUInt32(&itemId);
 }
 
 // From src/Messaging/0x0077B300_GiftItemMessage_Clone.cpp
@@ -68,16 +68,20 @@ void *GiftItemMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GiftItemMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GiftItemMessage::vf1C(int,int)
-{}
+void GiftItemMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GiftItemMessage::vf24(int,int)
-{}
+void GiftItemMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void GiftItemMessage::vf20(int,int,int,int)
-{}
+void GiftItemMessage::vf20(int, int, int, int)
+{
+}

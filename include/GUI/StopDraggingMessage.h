@@ -7,9 +7,9 @@ class StopDraggingMessage : public Messages::Message
   public:
     StopDraggingMessage() : Messages::Message()
     {
-        field_0x4 = 0;
+        cancelled = 0;
     }
-    StopDraggingMessage(const StopDraggingMessage &other) : Messages::Message(other), field_0x4(other.field_0x4)
+    StopDraggingMessage(const StopDraggingMessage &other) : Messages::Message(other), cancelled(other.cancelled)
     {
     }
     virtual void *GetName();
@@ -17,7 +17,7 @@ class StopDraggingMessage : public Messages::Message
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    unsigned char field_0x4;
+    unsigned char cancelled;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

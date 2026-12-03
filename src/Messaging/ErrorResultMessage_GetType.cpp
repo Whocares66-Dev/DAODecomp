@@ -46,7 +46,7 @@ void ErrorResultMessage::InitType()
 void ErrorResultMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadInt32(&field_0x4);
+    input->ReadInt32(&errorCode);
     input->ReadString(&text);
 }
 

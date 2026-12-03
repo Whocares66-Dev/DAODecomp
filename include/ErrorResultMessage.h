@@ -17,6 +17,6 @@ class ErrorResultMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int field_0x4;
+    int errorCode;
     std::wstring text;
 };

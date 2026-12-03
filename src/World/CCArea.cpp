@@ -804,7 +804,7 @@ void CCArea::ResetCreatureTreePools()
 // FUNCTION: 0x0067A370
 bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 {
-    minimapScale = msg.unk4;
+    minimapScale = msg.scale;
     return true;
 }
 

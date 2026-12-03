@@ -46,5 +46,5 @@ void *FilterScreenshotListMessage::GetName()
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void FilterScreenshotListMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&unk4);
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&filterType);
 }

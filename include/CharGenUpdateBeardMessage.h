@@ -14,7 +14,7 @@ class CharGenUpdateBeardMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    float unk4;
+    float beardValue;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

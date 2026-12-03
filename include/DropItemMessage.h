@@ -5,7 +5,7 @@ class DropItemMessage : public Messages::GameMessage
   public:
     DropItemMessage()
     {
-        field4 = 0;
+        itemId = 0;
     }
     virtual void *GetName();
     virtual void vf1C(int, int);
@@ -22,5 +22,5 @@ class DropItemMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned int field4;
+    unsigned int itemId;
 };

@@ -5,11 +5,11 @@ class UpdateCountrySelectionMessage : public Messages::Message
   public:
     UpdateCountrySelectionMessage() : Messages::Message()
     {
-        unk4 = 0;
+        countryIndex = 0;
     }
     UpdateCountrySelectionMessage(const UpdateCountrySelectionMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        countryIndex = other.countryIndex;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -18,7 +18,7 @@ class UpdateCountrySelectionMessage : public Messages::Message
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int unk4;
+    int countryIndex;
     struct GetType
     {
         static unsigned int s_guard;

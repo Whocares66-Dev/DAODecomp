@@ -5,7 +5,7 @@ class SetCameraPresetMessage : public Messages::Message
   public:
     SetCameraPresetMessage() : Messages::Message()
     {
-        unk4 = 0;
+        cameraPreset = 0;
     }
     static void *Create();
     virtual void *GetName();
@@ -18,5 +18,5 @@ class SetCameraPresetMessage : public Messages::Message
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    int unk4;
+    int cameraPreset;
 };

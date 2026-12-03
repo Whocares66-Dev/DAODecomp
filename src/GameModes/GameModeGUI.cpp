@@ -172,9 +172,9 @@ bool GameModeGUI::HandleMessage_GiftItemMessage(const ::GiftItemMessage &message
     unsigned int hero = g_clientExoApp->GetParty()->GetHero();
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = hero;
-    ev->SetObject(0, messageRef.field8);
+    ev->SetObject(0, messageRef.itemId);
     ev->type = 0x52;
-    g_clientExoApp->aiMaster->DeliverNow(hero, messageRef.field4, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(hero, messageRef.recipientId, 10, ev);
     g_clientExoApp->aiMaster->Update(0);
     return true;
 }

@@ -960,7 +960,7 @@ void *ImportHeroMessage::Create()
 // FUNCTION: 0x007344A0
 inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
-    unk4 = 0;
+    beardValue = 0;
 }
 
 // From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp

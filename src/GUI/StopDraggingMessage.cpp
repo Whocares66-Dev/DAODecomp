@@ -47,5 +47,5 @@ void *GUI::StopDraggingMessage::GetName()
 
 void GUI::StopDraggingMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(reinterpret_cast<bool *>(&field_0x4));
+    static_cast<Messages::DataStream *>(stream)->ReadBool(reinterpret_cast<bool *>(&cancelled));
 }

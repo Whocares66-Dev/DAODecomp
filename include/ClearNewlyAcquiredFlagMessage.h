@@ -11,7 +11,7 @@ class ClearNewlyAcquiredFlagMessage : public Messages::Message
     virtual void *GetName();         // new slot 6, matched, 0x00731080
     ClearNewlyAcquiredFlagMessage() : Messages::Message()
     {
-        field4 = 0;
+        itemId = 0;
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
@@ -19,5 +19,5 @@ class ClearNewlyAcquiredFlagMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int field4; // +0x4 own, 3 files
+    int itemId; // +0x4 own, 3 files
 };

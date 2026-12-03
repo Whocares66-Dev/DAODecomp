@@ -7,7 +7,8 @@ unsigned int CharGenSelectClassMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
-inline CharGenSelectClassMessage::CharGenSelectClassMessage() : creatureId(0), unk8(0), classId(0), rebuildPaperdoll(0)
+inline CharGenSelectClassMessage::CharGenSelectClassMessage()
+    : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
 {
 }
 
@@ -91,7 +92,7 @@ void CharGenSelectClassMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&previousClassId);
     input->ReadUInt32(&classId);
     input->ReadUInt32(&rebuildPaperdoll);
 }

@@ -6,7 +6,7 @@ class RotatePaperdollRightMessage : public Messages::Message
   public:
     RotatePaperdollRightMessage() : Messages::Message()
     {
-        unk4 = 0.0f;
+        angle = 0.0f;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -19,5 +19,5 @@ class RotatePaperdollRightMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    float unk4;
+    float angle;
 };

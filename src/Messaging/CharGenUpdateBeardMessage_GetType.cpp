@@ -54,5 +54,5 @@ void CharGenUpdateBeardMessage::InitType()
 // FUNCTION: 0x00734520
 void CharGenUpdateBeardMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&beardValue);
 }

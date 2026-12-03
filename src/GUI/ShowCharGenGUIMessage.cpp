@@ -54,5 +54,5 @@ void *GUI::ShowCharGenGUIMessage::GetName()
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void GUI::ShowCharGenGUIMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&field4);
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&mode);
 }

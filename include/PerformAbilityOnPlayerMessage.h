@@ -5,11 +5,11 @@ class PerformAbilityOnPlayerMessage : public Messages::GameMessage
   public:
     PerformAbilityOnPlayerMessage()
     {
-        field4 = 0;
+        playerId = 0;
     }
     PerformAbilityOnPlayerMessage(const PerformAbilityOnPlayerMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
+        playerId = other.playerId;
     }
     static void *Create();
     virtual void *GetType();
@@ -26,5 +26,5 @@ class PerformAbilityOnPlayerMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
+    int playerId;
 };

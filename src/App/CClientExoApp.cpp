@@ -1749,7 +1749,7 @@ bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMe
         GUI::DialogBoxClosedMessage closed;
         Messages::Send(&closed, gui);
     }
-    switch (message.unk4)
+    switch (message.result)
     {
     case 1:
         for (unsigned int i = 0; i < v268.size(); ++i)

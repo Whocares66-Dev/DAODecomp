@@ -10,7 +10,7 @@ unsigned int CharGenSelectGenderMessage::GetType::s_guard;
 inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 {
     creatureId = 0;
-    unk8 = 0;
+    previousGenderId = 0;
     genderId = 0;
     rebuildPaperdoll = 0;
 }
@@ -95,7 +95,7 @@ void CharGenSelectGenderMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&previousGenderId);
     input->ReadUInt32(&genderId);
     input->ReadUInt32(&rebuildPaperdoll);
 }

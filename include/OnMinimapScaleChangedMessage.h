@@ -5,7 +5,7 @@ class OnMinimapScaleChangedMessage : public Messages::Message
   public:
     OnMinimapScaleChangedMessage()
     {
-        unk4 = 0.0f;
+        scale = 0.0f;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -18,5 +18,5 @@ class OnMinimapScaleChangedMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    float unk4;
+    float scale;
 };

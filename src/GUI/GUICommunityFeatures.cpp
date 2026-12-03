@@ -806,7 +806,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
     GUICommunityFeatures *self = this;
     if (EclipseGame::Get() != 0)
     {
-        register int index = message.unk4;
+        register int index = message.achievementIndex;
         if (index >= 0)
         {
             ECBase::ECDynArray<unsigned int> *arr = &achievementIds;
@@ -833,7 +833,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
 // FUNCTION: 0x00624850
 bool GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage(const ::FilterScreenshotListMessage &message)
 {
-    ApplyFilter(message.unk4);
+    ApplyFilter(message.filterType);
     return true;
 }
 
@@ -1213,7 +1213,7 @@ void GUI::GUICommunityFeatures::SaveChangedScreenshotInfo()
 bool GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage(
     const ::ScreenshotInfoChangedMessage &message)
 {
-    ReadScreenshotInfoAt(message.unk4);
+    ReadScreenshotInfoAt(message.screenshotIndex);
     return true;
 }
 
@@ -1222,7 +1222,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage(
 // FUNCTION: 0x006268B0
 bool GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage(const ::LoadScreenshotInfoMessage &message)
 {
-    int idx = message.unk4;
+    int idx = message.screenshotIndex;
     ECBase::ECDynArray<GUIScreenshotInfo *> *arr = attr128.GetValueAddress();
     if (idx >= 0)
     {

@@ -927,7 +927,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
 // FUNCTION: 0x007B49B0
 bool GUI::GUIPaperdoll::HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg)
 {
-    UpdateCamera(msg->unk4);
+    UpdateCamera(msg->cameraPreset);
     return true;
 }
 
@@ -1408,7 +1408,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             GUIPaperdoll *p = cg->paperdoll110;
             CCCreature *q = p->sourceCreature;
             gender.creatureId = q->CGameObject_data.Get();
-            gender.unk8 = 0;
+            gender.previousGenderId = 0;
             gender.rebuildPaperdoll = 0;
             cg->HandleMessage_CharGenSelectGenderMessage((int *)&gender);
 
@@ -1417,7 +1417,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             q = p->sourceCreature;
             race.creatureId = q->CGameObject_data.Get();
             race.raceId = charData.a68.Get();
-            race.unk8 = 0;
+            race.previousRaceId = 0;
             race.rebuildPaperdoll = 0;
             cg->HandleMessage_CharGenSelectRaceMessage((int *)&race);
 
@@ -1426,7 +1426,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             q = p->sourceCreature;
             cls.creatureId = q->CGameObject_data.Get();
             cls.classId = charData.a78.Get();
-            cls.unk8 = 0;
+            cls.previousClassId = 0;
             cls.rebuildPaperdoll = 0;
             cg->HandleMessage_CharGenSelectClassMessage((int *)&cls);
 
@@ -1435,7 +1435,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             q = p->sourceCreature;
             bg.creatureId = q->CGameObject_data.Get();
             bg.backgroundId = charData.a88.Get();
-            bg.unk8 = 0;
+            bg.previousBackgroundId = 0;
             bg.rebuildPaperdoll = 1;
             cg->HandleMessage_CharGenSelectBackgroundMessage((int *)&bg);
 

@@ -426,18 +426,18 @@ bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemList
 {
     if (attr1FC.Get() != 0)
     {
-        (*attr1FC.GetValueAddress())->SetFilterByKey(message.unk4);
+        (*attr1FC.GetValueAddress())->SetFilterByKey(message.filterKey);
         attr1FC.NotifyObservers();
     }
-    if (EclipseGame::Get() != 0 && activeFilterKey != message.unk4)
-        activeFilterKey = message.unk4;
+    if (EclipseGame::Get() != 0 && activeFilterKey != message.filterKey)
+        activeFilterKey = message.filterKey;
     return true;
 }
 
 // FUNCTION: 0x00731B70
 bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearNewlyAcquiredFlagMessage &message)
 {
-    CCItem *item = g_clientExoApp->GetItemById(message.field4);
+    CCItem *item = g_clientExoApp->GetItemById(message.itemId);
     if (item != 0)
     {
         item->newlyAcquired.Set(false);
@@ -478,7 +478,7 @@ bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSo
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
-            party->SetBackpackSort(message.unk4);
+            party->SetBackpackSort(message.sortMode);
             (*attr1FC.GetValueAddress())->Refresh(0);
             attr1FC.NotifyObservers();
         }

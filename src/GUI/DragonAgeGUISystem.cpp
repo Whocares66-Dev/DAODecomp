@@ -2361,7 +2361,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     if (m)
     {
         GFxValue arg;
-        arg.SetBoolean(*reinterpret_cast<const bool *>(&message.field_0x4));
+        arg.SetBoolean(*reinterpret_cast<const bool *>(&message.cancelled));
         m->Invoke("Behaviour.DragAndDropable.StopExternalDrag", 0, &arg, 1);
     }
     {

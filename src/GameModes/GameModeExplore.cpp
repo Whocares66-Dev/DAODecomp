@@ -4704,7 +4704,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
 // FUNCTION: 0x00711940
 bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
 {
-    CCObject *obj = g_clientExoApp->GetObjectById(((PerformAbilityOnPlayerMessage *)message)->field4);
+    CCObject *obj = g_clientExoApp->GetObjectById(((PerformAbilityOnPlayerMessage *)message)->playerId);
     int aim = g_abilityTargeting.GetAimTargetType();
     if (ValidTarget(obj, aim))
     {

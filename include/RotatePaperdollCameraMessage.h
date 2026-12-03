@@ -4,7 +4,7 @@
 class RotatePaperdollCameraMessage : public Messages::Message
 {
   public:
-    RotatePaperdollCameraMessage() : unk4(0.0f), unk8(0.0f)
+    RotatePaperdollCameraMessage() : yawDelta(0.0f), pitchDelta(0.0f)
     {
     }
     virtual void *GetName();
@@ -18,6 +18,6 @@ class RotatePaperdollCameraMessage : public Messages::Message
     virtual void Read(void *stream);
     static Messages::ClassInfo s_classInfo;
     static void *Create();
-    float unk4;
-    float unk8;
+    float yawDelta;
+    float pitchDelta;
 };

@@ -47,5 +47,5 @@ void *ClearNewlyAcquiredFlagMessage::GetName()
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void ClearNewlyAcquiredFlagMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field4);
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
 }

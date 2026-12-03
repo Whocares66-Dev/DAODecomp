@@ -10,7 +10,7 @@ class ShowCharGenGUIMessage : public Messages::Message
     virtual void *Clone();   // override slot 1, matched, 0x00608AC0
     virtual void InitType(); // override slot 2, matched, 0x00608B30
     virtual void *GetName(); // new slot 6, matched, 0x00608B50
-    ShowCharGenGUIMessage() : field4(0)
+    ShowCharGenGUIMessage() : mode(0)
     {
     }
     virtual void Read(void *stream);
@@ -20,6 +20,6 @@ class ShowCharGenGUIMessage : public Messages::Message
     };
     static Messages::ClassInfo s_classInfo;
     static Messages::Message *Create();
-    int field4; // +0x4 own, 2 files
+    int mode; // +0x4 own, 2 files
 };
 } // namespace GUI

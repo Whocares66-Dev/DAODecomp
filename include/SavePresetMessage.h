@@ -6,11 +6,11 @@ class SavePresetMessage : public Messages::GameMessage
   public:
     SavePresetMessage() : Messages::GameMessage()
     {
-        field4 = 0;
+        presetIndex = 0;
     }
     SavePresetMessage(const SavePresetMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
+        presetIndex = other.presetIndex;
     }
     virtual void *GetName();
     virtual void vf1C(int, int);
@@ -22,7 +22,7 @@ class SavePresetMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    int field4;
+    int presetIndex;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

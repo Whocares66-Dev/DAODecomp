@@ -5,11 +5,11 @@ class UpdateLanguageSelectionMessage : public Messages::Message
   public:
     UpdateLanguageSelectionMessage() : Messages::Message()
     {
-        unk4 = 0;
+        languageIndex = 0;
     }
     UpdateLanguageSelectionMessage(const UpdateLanguageSelectionMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        languageIndex = other.languageIndex;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -23,5 +23,5 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int languageIndex;
 };

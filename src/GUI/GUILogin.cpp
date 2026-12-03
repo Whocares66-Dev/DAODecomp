@@ -296,7 +296,7 @@ void GUI::GUILogin::OnShow()
 // FUNCTION: 0x0061B4E0
 bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
 {
-    int index = static_cast< ::UpdateCountrySelectionMessage *>(message)->unk4;
+    int index = static_cast< ::UpdateCountrySelectionMessage *>(message)->countryIndex;
     if (i1e0.Get() != index)
     {
         i1e0.Set(index);

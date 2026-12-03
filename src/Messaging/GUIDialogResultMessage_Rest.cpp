@@ -8,7 +8,7 @@ unsigned int GUIDialogResultMessage::GetType::s_guard;
 // From
 // src/Messaging/0x005D4880_GUIDialogResultMessage_GUIDialogResultMessage.cpp
 // FUNCTION: 0x005D4880
-GUIDialogResultMessage::GUIDialogResultMessage() : unk4(0)
+GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 {
 }
 
@@ -39,7 +39,7 @@ void GUIDialogResultMessage::InitType()
 // src/Messaging/0x005D4930_GUIDialogResultMessage_GUIDialogResultMessage_constGUIDialogResultMessage.cpp
 // FUNCTION: 0x005D4930
 GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &other)
-    : Messages::Message(other), unk4(other.unk4), text(other.text)
+    : Messages::Message(other), result(other.result), text(other.text)
 {
 }
 
@@ -64,6 +64,6 @@ void *GUIDialogResultMessage::GetName()
 void GUIDialogResultMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadInt32(&unk4);
+    input->ReadInt32(&result);
     input->ReadString(&text);
 }

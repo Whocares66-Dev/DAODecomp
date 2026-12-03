@@ -3,12 +3,12 @@
 class HideAlertMessage : public Messages::Message
 {
   public:
-    HideAlertMessage() : unk4(0)
+    HideAlertMessage() : alertType(0)
     {
     }
     HideAlertMessage(const HideAlertMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        alertType = other.alertType;
     }
     static void *Create();
     virtual void *GetName();
@@ -21,5 +21,5 @@ class HideAlertMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int alertType;
 };

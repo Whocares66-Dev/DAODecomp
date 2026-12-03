@@ -90,7 +90,7 @@ bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
 // FUNCTION: 0x006193D0
 bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
 {
-    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->unk4);
+    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->languageIndex);
     b288.Set(true);
     return true;
 }

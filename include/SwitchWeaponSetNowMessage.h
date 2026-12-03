@@ -6,11 +6,11 @@ class SwitchWeaponSetNowMessage : public Messages::GameMessage
     static void *__cdecl Create();
     SwitchWeaponSetNowMessage() : Messages::GameMessage()
     {
-        field4 = 0;
+        weaponSet = 0;
     }
     SwitchWeaponSetNowMessage(const SwitchWeaponSetNowMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
+        weaponSet = other.weaponSet;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -27,5 +27,5 @@ class SwitchWeaponSetNowMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned int field4;
+    unsigned int weaponSet;
 };
