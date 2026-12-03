@@ -47,7 +47,7 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
 {
     if (synch.target != 0)
     {
-        ECBase::PoolString *a = &lists.back();
+        ECBase::PoolString *a = &lists.Back();
         int i = 0;
         if (attrs[0] != 0)
             do
@@ -123,7 +123,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
     }
     else
     {
-        ECBase::PoolString *top = &lists.back();
+        ECBase::PoolString *top = &lists.Back();
         bool bDev = String::EqualsNoCase(top, &ECBase::PoolString(L"DeviceState")) == 0;
         if (bDev)
         {
