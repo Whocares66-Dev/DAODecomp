@@ -24,6 +24,11 @@ template <class ContainerType> class GFxPathDataEncoder
         Data->cutAt(pos);
     }
 
+    void WriteChar(char v)
+    {
+        Data->add(UByte(v));
+    }
+    void WriteUInt16fixlen(UInt v);   // 0x009D8860 (paged)
     void WriteSInt16fixlen(SInt v);   // 0x009D89B0 (paged)
     void WriteUInt32fixlen(UInt32 v); // 0x009D88D0 (paged)
     UInt WriteUInt15(UInt v);
