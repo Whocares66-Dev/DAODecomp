@@ -27,11 +27,6 @@
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 
-template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
-{
-    return ECBase::ECHashParams<ECBase::ECString>()(key);
-}
-
 extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
