@@ -36,6 +36,7 @@ sys.path.insert(0, str(HERE.parent))
 import exe_triage as T  # noqa: E402
 import exefill as X  # noqa: E402
 import linklib as L  # noqa: E402
+from coff import Pe  # noqa: E402
 
 k32 = T.k32
 
@@ -134,6 +135,15 @@ def main():
     if not gog_mem or not our_mem:
         raise SystemExit('a process did not reach the stop point')
     g = gog_mem[data['lo']]
+    our_pe = Pe(str(Path(a.ours).resolve()))
+
+    def same_target(v, w):
+        # a pointer to constant data the address map does not hold (a merged string literal, a constant table):
+        # the same bytes there in both files
+        try:
+            return exe.read(v, 16) == our_pe.read(w, 16)
+        except Exception:
+            return False
     in_exe = lambda v: exe.base <= v < exe.sections['.reloc']['lo']  # noqa: E731
     our_lo, our_hi = min(r[2] for r in amap.rows), max(r[2] + r[1] - r[0] for r in amap.rows)
     rows, kinds = [], Counter()
@@ -152,7 +162,11 @@ def main():
             a_ = lo2 + k
             if k + 4 <= len(ex) and (a_ in exe.relocs or (a_ % 4 == 0 and in_exe(struct.unpack_from('<I', ex, k)[0]))):
                 v, w = struct.unpack_from('<I', ex, k)[0], struct.unpack_from('<I', ou, k)[0]
-                if in_exe(v):
+                if a_ not in exe.relocs and v == w:
+                    kind = None  # not a pointer in the exe (text, a scalar that looks like an address): equal bytes
+                elif in_exe(v) and amap.ours(v) != w and our_lo <= w < our_hi and same_target(v, w):
+                    kind = None
+                elif in_exe(v):
                     want = amap.ours(v)
                     kind = None if want == w else 'pointer into nothing of ours' if want is None else \
                         'set vs null' if w == 0 else 'wrong pointer target'
@@ -166,6 +180,18 @@ def main():
                         first.append('+0x%X exe %08X ours %08X (%s)' % (k, v, w, kind))
                 k += 4
                 continue
+            if a_ % 4 == 0 and k + 4 <= len(ex):
+                v, w = struct.unpack_from('<I', ex, k)[0], struct.unpack_from('<I', ou, k)[0]
+                heap = lambda x: x > 0xFFFF and not in_exe(x) and not our_lo <= x < our_hi  # noqa: E731
+                if (heap(v) or v == 0) and (heap(w) or w == 0) and (v or w):
+                    # pointers outside both images (heap, stack, DLLs): set or null is what can differ
+                    if (v == 0) != (w == 0):
+                        kind = 'null vs set' if v == 0 else 'set vs null'
+                        found[kind] += 1
+                        if len(first) < 4:
+                            first.append('+0x%X exe %08X ours %08X (%s)' % (k, v, w, kind))
+                    k += 4
+                    continue
             if ex[k] != ou[k]:
                 kind = 'exe set, ours zero' if ou[k] == 0 else 'exe zero, ours set' if ex[k] == 0 else 'wrong scalar'
                 found[kind] += 1
