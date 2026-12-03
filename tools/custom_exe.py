@@ -9,11 +9,13 @@ game's flags) into a drop-in replacement for the game's executable. BUILD.md sec
            data_compare's placed data (tools/link/data_compare.py). Run it again whenever source, headers or the
            recipe change.
   build    the final link's objects (measure_link.prepare, as tools/link/final_link.py: our vftables stay ours, the
-           exe's export table) linked with import libraries only: the C runtime and the third-party libraries are the
-           exe's, one copy, bound by the addresses our matched code proves. exefill decides per exe range who supplies
-           it, patches the renamed objects (aliases, redirects) and writes the exe-filled objects; link.exe owns every
-           address, import and relocation (no /FORCE); then the resources and the load configuration as the final link
-           does (final_link.post_link), then the audits. Only when every audit passes is
+           exe's export table) linked with import libraries only: the C runtime and third-party library members with
+           a function code_coverage pairs as identical are linked as objects (their data and other functions bound to
+           the exe's copies), the rest of those libraries is the exe's, one copy, bound by the addresses our matched
+           code proves. exefill decides per exe range who supplies it, patches the renamed objects (aliases,
+           redirects) and writes the exe-filled objects; link.exe owns every address, import and relocation (no
+           /FORCE); then the resources and the load configuration as the final link does (final_link.post_link), then
+           the audits. Only when every audit passes is
            build/custom-exe/DAOrigins.exe written, with DAOrigins.map and DAOrigins.pdb next to it (a crash address is
            looked up in the map).
 
@@ -160,12 +162,14 @@ def build(a):
     exe = X.Exe(image)
     plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=a.jobs,
                   log=lambda s: print(s, flush=True))
+    plan.library_sources()
     plan.build_source()
+    plan.library_fixups()
     plan.build_pieces()
     libs = L.final_library_order(implibs, syslibs)
     plan.import_names([p for p in implibs] + [next(d / n for d in L.lib_dirs() if (d / n).exists()) for n in syslibs])
     # names our objects refer to that no object and no import library defines: the exe's C runtime and libraries
-    names = {n for r in plan.index.values() for n in r['undef']} - set(plan.ext_def) - ctx['libsyms']
+    names = {n for r in plan.index.values() for n in r['undef']} - set(plan.ext_def) - ctx['libsyms'] - plan.lib_defined
     absolute = crt_absolutes(L, names)
     plan.absolutes.update(absolute)
     plan.library_names(skip=absolute)
@@ -190,7 +194,9 @@ def build(a):
     report = dict(stats=dict(plan.stats), errors={k: v[:50] for k, v in plan.errors.items()},
                   unbound={k: v[:50] for k, v in plan.unbound.items()},
                   unbound_counts={k: len(v) for k, v in plan.unbound.items()},
-                  error_counts={k: len(v) for k, v in plan.errors.items()})
+                  error_counts={k: len(v) for k, v in plan.errors.items()},
+                  library_members=dict(linked=plan.lib_srcs, left_out=plan.lib_left, data_kept=plan.lib_data_kept,
+                                       alone=[(m['library'], m['member'], m['provides'][:4]) for m in plan.members]))
     cov = plan.coverage()
     (OUT / 'coverage.json').write_text(json.dumps(cov, indent=1), encoding='utf-8')
     (OUT / 'source.json').write_text(json.dumps([['0x%08X' % lo, hi - lo, p['what'], str(p['anchor'])]
@@ -210,7 +216,7 @@ def build(a):
     gen = plan.write_objects(GEN, extra)
     absolutes_obj = LINKDIR / 'absolutes.obj'
     L.gap_object(plan.absolutes, {}, absolutes_obj)
-    objects = [ctx['objs2'] / (s + '.obj') for s in ctx['srcs']] + gen + [m['path'] for m in plan.members] + [absolutes_obj]
+    objects = [ctx['objs2'] / (s + '.obj') for s in ctx['srcs'] + plan.lib_srcs] + gen + [m['path'] for m in plan.members] + [absolutes_obj]
     keep = ['/INCLUDE:' + L.dao('0x%08X' % addr) for addr in sorted({f[1] for f in ctx['funcs']})
             if L.dao('0x%08X' % addr) in ctx['defined_dao']]
     flags = []

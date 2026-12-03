@@ -283,11 +283,21 @@ python tools/custom_exe.py build [--jobs 4]                                    #
   - **source**: an annotated function the measuring link finds identical or a registered NONMATCHING; a
     compiler-produced function `code_coverage` pairs as identical (an EH funclet only with its function); a data
     symbol `data_compare` places with the exe's bytes. References into such a range bind to our symbol;
+  - **library**: a function of the C runtime or a third-party library that `code_coverage` pairs as identical (its row
+    names the library member) comes from that member, linked as an object. A pair stands only when every constant
+    its code names has the exe's bytes at the address the exe's code holds there, every variable the place most pairs
+    prove, every function of the member the address its own piece takes (the comparison masks addresses, so
+    functions of one shape, such as NXU's enum-to-string switches, can pair with the wrong one). The member's data and
+    its other functions stay the exe's, one copy (its initialisation order, heap, locale and TLS): their references
+    go to the exe's copies at the places the identical code proves; its communal variables and debug sections are
+    left out, its initializer slots emptied, and a section nothing live reaches keeps no relocations. A member stays
+    in the library when a name it defines is defined elsewhere with other bytes (`include/` declares TinyXML and the
+    EZ LCD classes otherwise than the libraries do), or it holds thread data or TLS callbacks;
   - **exe**: every other range of `.text`, `.rdata`, `.data` and `.tls`, as relocatable pieces: pointers made symbolic
     from the exe's base relocations, rel32 branches leaving a piece found by recursive disassembly, a label at every
-    referenced address; only pieces something live refers to are linked. The C runtime and the third-party libraries
-    are the exe's (one copy, its initialisation order, heap and TLS): only import libraries are linked, and a library
-    name our objects call is bound to the exe address our matched code proves;
+    referenced address; only pieces something live refers to are linked. Only import libraries are linked as
+    libraries: a library name our objects call is bound to the library member linked as above, else to the exe
+    address our matched code proves;
   - **linker**: imports, IAT, exports, debug directory, relocations (link.exe, no `/FORCE`).
   Our definitions whose bytes differ from the exe's (an annotated `differs`, a data symbol placed with other bytes, a
   second definition of one variable) are redirected to the exe's; the TLS template and the C++ initializer table stay
