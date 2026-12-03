@@ -31,6 +31,7 @@ Not every agent launched in this repository is decompiling a single function. Re
    - Format modified C++ files with Microsoft `clang-format` (`--style=file`).
    - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**.
    - Run `python tools/link/codegate.py --check` before merging: compiler-produced code (templates, deleting destructors, EH funclets, initializers) and the custom exe's redirected/exe-filled counts must not get worse than `dev/codegate-baseline.json` (`--update` raises the baseline; `docs/linking.md`).
+   - Run `python tools/link/layoutgate.py --check` before merging: class layouts (sizes, member offsets), every vftable slot of ours and the custom exe's initializer order must not have more errors than `dev/layoutgate-baseline.json` (lists in `build/exe/gate_*.tsv`; `docs/linking.md` section 5).
 4. **Parallel Safety & Git Hygiene:**
    - Worker agents operating in the shared workspace only edit `scratch/<ADDR>/` (test header changes via `scratch/<ADDR>/include/` + `tools/job_daocheck.py` and emit `scratch/<ADDR>/header_needed.patch`).
    - Multi-file consolidation/link-fix agents run in isolated git worktrees and export patches; the coordinator merges, verifies, commits, and pushes. Never `git add .` blindly — always stage explicit paths (`include/`, `src/`, `docs/`, etc.).
