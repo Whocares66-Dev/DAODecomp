@@ -957,7 +957,7 @@ void *ImportHeroMessage::Create()
     return new ImportHeroMessage();
 }
 
-// The constructor 0x007344A0 as the original's header had it: Create inlines it.
+// FUNCTION: 0x007344A0
 inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
     unk4 = 0;

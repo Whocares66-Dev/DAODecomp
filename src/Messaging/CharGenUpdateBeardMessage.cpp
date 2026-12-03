@@ -19,9 +19,3 @@ void *CharGenUpdateBeardMessage::GetName()
     static ECBase::ECString s_name(L"CharGenUpdateBeardMessage");
     return &s_name;
 }
-
-// FUNCTION: 0x00734520
-void CharGenUpdateBeardMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
-}
