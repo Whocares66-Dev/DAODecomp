@@ -43,6 +43,7 @@
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "LocString.h"
+#include "MapWithDescriptor.h"
 #include "ECResMan.h"
 bool g_splashScreenActive = true;
 
@@ -53,6 +54,12 @@ bool g_splashScreenActive = true;
 #undef CreateDirectory
 
 EclipseGame *g_eclipseGame;
+extern double DAT_00C15040; // +infinity
+double DAT_00c1d0a8 = DAT_00C15040;
+MapWithDescriptor DAT_00c1d0b0((LocString()));
+MapWithDescriptor DAT_00c1d0e8((LocString()));
+MapWithDescriptor DAT_00c1d120((LocString()));
+MapWithDescriptor DAT_00c1d158((LocString()));
 extern Eclipse::IGraphicsInternal *g_graphics;
 AddInsManager g_addInsManager;
 OnlineFeatures g_onlineFeatures;
