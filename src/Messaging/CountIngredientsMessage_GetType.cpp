@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00725C10..0x00725D40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CountIngredientsMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
+
 unsigned int CountIngredientsMessage::GetType::s_guard;
 
 // From src/Messaging/0x00725C10_CountIngredientsMessage_GetType.cpp
