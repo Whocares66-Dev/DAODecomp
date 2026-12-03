@@ -13,6 +13,18 @@ class GuiMovieSet
     typedef std::set<GuiMovieEntry> Set;
     typedef std::pair<Set::const_iterator, bool> Iterator;
 
+    // Find's predicate for std::find_if (0x00528890, by value with its reference):
+    // the entry showing the movie it holds (operator() inline in the loop 0x005283E0)
+    struct SameMovie
+    {
+        explicit SameMovie(const GPtr<GFxMovieView> &movie); // inline, src/GUI/GuiMovieSet.cpp
+        bool operator()(const GuiMovieEntry &entry) const
+        {
+            return entry.first == movie;
+        }
+        GPtr<GFxMovieView> movie;
+    };
+
     const GuiMovieEntry &Advance(Iterator &it); // 0x00528380
     Iterator Find(GPtr<GFxMovieView> movie);    // 0x00528A30
 
