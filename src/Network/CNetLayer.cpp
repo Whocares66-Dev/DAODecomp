@@ -1812,3 +1812,12 @@ CClientExoApp *CNetLayer::GetOwner()
 {
     return owner;
 }
+
+// Built at startup (0x00AD47B0) right before CNetLayer::GetHostAddressPortString::s_text (0x00C4BE68).
+#pragma bss_seg(push, ".bss$nes")
+static ECBase::ECString s_netLayerEmptyString(L"");
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD47B0 `dynamic initializer for 's_netLayerEmptyString''
+// FUNCTION: 0x00AD9330 `dynamic atexit destructor for 's_netLayerEmptyString''
+// FUNCTION: 0x00AD9340 `CNetLayer::GetHostAddressPortString'::`8'::`dynamic atexit destructor for 's_text''

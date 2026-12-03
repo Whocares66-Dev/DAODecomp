@@ -158,6 +158,14 @@ bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
 ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
 
+// Built at startup (0x00AD00E0) right after SmartData::TokenStringObserver::s_all (0x00C32628).
+#pragma bss_seg(push, ".bss$etv")
+static ECBase::ECString s_emptyTokenValue;
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD00E0 `dynamic initializer for 's_emptyTokenValue''
+// FUNCTION: 0x00AD6300 `dynamic atexit destructor for 's_emptyTokenValue''
+
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void SmartData::TokenStringObserver::UpdateValue()
 {

@@ -697,24 +697,38 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
 
 // FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''
 
-// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
-// is not proven. reads them yet.
-ECBase::ECString DAT_00c4be0c(L"paperdoll");        // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4be28(L"player");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4be4c(L"");                 // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c2b8(L"FaceM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c2d4(L"EyesM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c2f0(L"HairM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c30c(L"BeardM1");          // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c328(L"NeckM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c344(L"LashesM1");         // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c368(L"<chest>");          // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c384(L"GlovesM1");         // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c3a0(L"BootsM1");          // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c3bc(L"<main_weapon>");    // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c3d8(L"<offhand_weapon>"); // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c3f4(L"HelmetM1");         // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c410(L"CloakM1");          // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c488(L"FaceM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c4a4(L"EyesM1");           // unit not proven: placed by tu_map object range
-ECBase::ECString DAT_00c4c4c0(L"HairM1");           // unit not proven: placed by tu_map object range
+// Built at startup (0x00AD4770, 0x00AD4790; unit not proven: placed by tu_map object range).
+#pragma bss_seg(push, ".bss$pdl")
+static ECBase::ECString s_paperdollTag(L"paperdoll");
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$plr")
+static ECBase::ECString s_playerTag(L"player");
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4770 `dynamic initializer for 's_paperdollTag''
+// FUNCTION: 0x00AD9310 `dynamic atexit destructor for 's_paperdollTag''
+// FUNCTION: 0x00AD4790 `dynamic initializer for 's_playerTag''
+// FUNCTION: 0x00AD9320 `dynamic atexit destructor for 's_playerTag''
+
+// Built at startup (0x00AD4B50, 0x00AD4C20, 0x00AD4CA0).
+#pragma bss_seg(push, ".bss$weq")
+static ECBase::ECString s_animBaseWieldEquipmentNodeNames[7] = {
+    L"<chest>", L"GlovesM1", L"BootsM1", L"<main_weapon>", L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$wch")
+static ECBase::ECString s_animBaseWieldChestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$whd")
+static ECBase::ECString s_animBaseWieldHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"HairM1",
+                                                           L"BeardM1", L"NeckM1", L"LashesM1"};
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4B50 `dynamic initializer for 's_animBaseWieldEquipmentNodeNames''
+// FUNCTION: 0x00AD9450 `dynamic atexit destructor for 's_animBaseWieldEquipmentNodeNames''
+// FUNCTION: 0x00AD4C20 `dynamic initializer for 's_animBaseWieldChestNodeNames''
+// FUNCTION: 0x00AD9470 `dynamic atexit destructor for 's_animBaseWieldChestNodeNames''
+// FUNCTION: 0x00AD4CA0 `dynamic initializer for 's_animBaseWieldHeadNodeNames''
+// FUNCTION: 0x00AD9490 `dynamic atexit destructor for 's_animBaseWieldHeadNodeNames''

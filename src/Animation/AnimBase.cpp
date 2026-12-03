@@ -540,6 +540,28 @@ bool AnimBase::LoadModels(void *a, unsigned int b, int name, int c, void *d, voi
     return ok;
 }
 
+// Built at startup (0x00AD48F0, 0x00AD49C0, 0x00AD4A40) before s_treesByName / s_m1Suffix.
+#pragma bss_seg(push, ".bss$eqp")
+static ECBase::ECString s_animBaseEquipmentNodeNames[7] = {
+    L"<chest>", L"GlovesM1", L"BootsM1", L"<main_weapon>", L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$chs")
+static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$hdn")
+static ECBase::ECString s_animBaseHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"HairM1",
+                                                      L"BeardM1", L"NeckM1", L"LashesM1"};
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD48F0 `dynamic initializer for 's_animBaseEquipmentNodeNames''
+// FUNCTION: 0x00AD93D0 `dynamic atexit destructor for 's_animBaseEquipmentNodeNames''
+// FUNCTION: 0x00AD49C0 `dynamic initializer for 's_chestNodeNames''
+// FUNCTION: 0x00AD93F0 `dynamic atexit destructor for 's_chestNodeNames''
+// FUNCTION: 0x00AD4A40 `dynamic initializer for 's_animBaseHeadNodeNames''
+// FUNCTION: 0x00AD9410 `dynamic atexit destructor for 's_animBaseHeadNodeNames''
+
 // From src/Animation/0x00A5D070_AnimBase_AddModelByName.cpp
 // Built at startup (0x00AD4B20, 0x00AD4B40).
 static ECBase::ECString s_m1Suffix(L"M1");
@@ -1164,11 +1186,6 @@ static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, u
     }
     return &ECBase::ECDynArray<TintBlock>::s_default;
 }
-
-// Built at startup (0x00AD49C0).
-#pragma bss_seg(push, ".bss$chs")
-static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00A5DEC0
 bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)

@@ -14,8 +14,6 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-extern int DAT_00c313c4;
-
 namespace Multithreading
 {
 }
