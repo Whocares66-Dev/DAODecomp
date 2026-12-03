@@ -8,10 +8,9 @@ unsigned int SelectPreviousHostileTargetMessage::GetType::s_guard;
 // FUNCTION: 0x007728A0
 void *SelectPreviousHostileTargetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SelectPreviousHostileTargetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SelectPreviousHostileTargetMessage::GetType::s_guard = SelectPreviousHostileTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

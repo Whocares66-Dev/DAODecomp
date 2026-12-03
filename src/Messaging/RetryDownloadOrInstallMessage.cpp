@@ -8,10 +8,9 @@ unsigned int RetryDownloadOrInstallMessage::GetType::s_guard;
 // FUNCTION: 0x004B2750
 void *RetryDownloadOrInstallMessage::GetType()
 {
-    static int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((RetryDownloadOrInstallMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        RetryDownloadOrInstallMessage::GetType::s_guard = RetryDownloadOrInstallMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

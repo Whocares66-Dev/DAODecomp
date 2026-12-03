@@ -9,10 +9,9 @@
 // FUNCTION: 0x004B24F0
 void *RefreshBalanceAndEntitlementsMessage::GetType()
 {
-    static int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        RefreshBalanceAndEntitlementsMessage::GetType::s_guard = RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
         RefreshBalanceAndEntitlementsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &RefreshBalanceAndEntitlementsMessage::s_classInfo;
