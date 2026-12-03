@@ -45,6 +45,7 @@ class GFxFont : public GRefCountBase<GFxFont>
         FF_DeviceFont = 0x0010,
 
         FF_NativeHinting = 0x0020,
+        FF_NotResolved = 0x0040,
 
         FF_CodePage_Mask = 0x0300,
         FF_CodePage_Unicode = 0x0000,
@@ -191,6 +192,11 @@ class GFxFont : public GRefCountBase<GFxFont>
     virtual GFxString GetCharRanges() const
     {
         return GFxString("");
+    }
+
+    void SetNotResolvedFlag()
+    {
+        Flags |= FF_NotResolved;
     }
 
   protected:

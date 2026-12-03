@@ -1,4 +1,5 @@
-#include <windows.h>
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxShape.h"
 
 static __forceinline unsigned SignedMagnitude(int v)
 {
@@ -11,61 +12,27 @@ static __forceinline unsigned char MaxByte(unsigned char a, unsigned char b)
     return a >= b ? a : b;
 }
 
-void FUN_00947A50();
-
-struct GFxPathEdgeRecord
+// Appends a record and updates coordinate totals and bit width.
+// From src/ThirdParty_Scaleform/0x0094C030_FUN_0094C030.cpp
+// FUNCTION: 0x0094C030
+void GFxPathPacker::AddCurve(SInt cx, SInt cy, SInt ax, SInt ay, UInt n)
 {
-    int a, b, c, d;
-    unsigned char flag;
-};
-
-struct GFxPathEdgeArray
-{
-    GFxPathEdgeRecord *data;
-    unsigned capacity, unk24, size;
-};
-
-struct GFxPathEdgeBuilder
-{
-    char pad[0x14];
-    int x, y;
-    GFxPathEdgeArray array;
-    int count;
-    char pad30[4];
-    unsigned char bits;
-
-    // Appends a record and updates coordinate totals and bit width.
-    // From src/ThirdParty_Scaleform/0x0094C030_FUN_0094C030.cpp
-    // FUNCTION: 0x0094C030
-    void AppendCurve(int a, int b, int c, int d, unsigned n);
-};
-
-void GFxPathEdgeBuilder::AppendCurve(int a, int b, int c, int d, unsigned n)
-{
-    GFxPathEdgeRecord r;
-    r.a = a;
-    r.c = c;
-    r.d = d;
-    r.b = b;
-    r.flag = 0;
-    if (array.size < array.capacity)
+    Edge e(cx, cy, ax, ay);
+    if (EdgesIndex < Edges.size())
     {
-        array.data[array.size] = r;
+        Edges[EdgesIndex] = e;
     }
     else
     {
-        GFxPathEdgeArray *arr = &array;
-        unsigned s = (const volatile unsigned &)arr->capacity + 1;
-        ((void(__thiscall *)(GFxPathEdgeArray *, unsigned))FUN_00947A50)(arr, s);
-        arr->data[s - 1] = r;
+        Edges.push_back(e);
     }
-    ++array.size;
-    ++count;
-    if (n > bits)
-        bits = (unsigned char)n;
+    ++EdgesIndex;
+    ++CurvesNum;
+    if (n > EdgesNumBits)
+        EdgesNumBits = (UByte)n;
     else if (n == 0)
     {
-        unsigned aa = SignedMagnitude(a), bb = SignedMagnitude(b), cc = SignedMagnitude(c), dd = SignedMagnitude(d);
+        unsigned aa = SignedMagnitude(cx), bb = SignedMagnitude(cy), cc = SignedMagnitude(ax), dd = SignedMagnitude(ay);
         unsigned v = dd | cc | bb | aa;
         if (v < 0x8000)
         {
@@ -122,9 +89,9 @@ void GFxPathEdgeBuilder::AppendCurve(int a, int b, int c, int d, unsigned n)
             n = 30;
         else
             n = (v < 0x80000000u ? 31 : 32);
-        n = MaxByte(bits, (unsigned char)n);
-        bits = (unsigned char)n;
+        n = MaxByte(EdgesNumBits, (unsigned char)n);
+        EdgesNumBits = (UByte)n;
     }
-    x += a + c;
-    y += b + d;
+    Ex += cx + ax;
+    Ey += cy + ay;
 }

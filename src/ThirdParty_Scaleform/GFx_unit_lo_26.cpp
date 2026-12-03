@@ -8,8 +8,6 @@
 #include "gfx/GFxStyles.h"
 #include <math.h>
 
-void FUN_009461D0();
-
 // Processes mesh entries and appends a transformed result when needed.
 // From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
 // FUNCTION: 0x009489C0
@@ -30,7 +28,7 @@ void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDispl
             goto ordinary;
         if (s9g->CanUseTiling)
         {
-            int fillIdx = ((int(__thiscall *)(GFxShapeBase *, GCompoundShape *))FUN_009461D0)(this, cs);
+            int fillIdx = SelectSingleTexturedFill(cs);
             if (fillIdx >= 0)
             {
                 pfillStyles[fillIdx].GetFillTexture(&ft, context, 1.0f, 0);

@@ -807,7 +807,7 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
         FreeList();
 }
 
-// FUNCTION: 0x0041B560 GAllocList::Add
+// FUNCTION: 0x0041B560 GAllocList::AddBlockLocked
 
 // FUNCTION: 0x0041B5C0
 void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg,
@@ -823,7 +823,7 @@ void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int
 
     if (!infoArg)
     {
-        return Add(newVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+        return AddBlockLocked(newVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
     }
 
     GASSERT(newVar != 0);
@@ -885,7 +885,7 @@ void *GDebugAllocator::Alloc(size_t sizeArg, int blocktypeArg, const char *filen
     void *newMemVar = GFC_pBaseAllocator->Alloc(sizeArg + GAllocList::Alloc_Overhead);
     if (!newMemVar)
         return 0;
-    return GAllocList::Add(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+    return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
 }
 
 void *GDebugAllocator::Realloc(void *memArg, size_t sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
@@ -897,7 +897,7 @@ void *GDebugAllocator::Realloc(void *memArg, size_t sizeArg, int blocktypeArg, c
     if (!memArg)
     {
         void *newMemVar = GFC_pBaseAllocator->Alloc(sizeArg + GAllocList::Alloc_Overhead);
-        return GAllocList::Add(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+        return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
     }
     if (sizeArg == 0)
     {
@@ -938,7 +938,7 @@ void *GDebugAllocator::AllocAligned(size_t sizeArg, size_t alignArg, size_t extr
                                                        extraArg + GAllocList::Alloc_HeadSize);
     if (!newMemVar)
         return 0;
-    return GAllocList::Add(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+    return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
 }
 
 void GDebugAllocator::FreeAligned(void *memArg, int blocktypeArg, const char *filenameArg, int lineArg,

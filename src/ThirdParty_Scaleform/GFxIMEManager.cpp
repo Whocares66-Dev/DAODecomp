@@ -343,3 +343,8 @@ bool GFxIMEManager::ShowStatusWindow()
 {
     return AcquireStatusWindow();
 }
+
+// Shared ICF stub (0x0048D0A0).
+void GFxIMEManager::OnMouseUp(GFxMovieView *, int, GFxASCharacter *)
+{
+}

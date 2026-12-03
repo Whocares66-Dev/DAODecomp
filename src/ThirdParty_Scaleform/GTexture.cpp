@@ -60,14 +60,14 @@ void GTextureImplNode::AddChangeHandler(ChangeHandler *phandler)
     {
         if (!HandlerArrayFlag)
         {
-            GArrayDataBase<ChangeHandler *> *handlers = new GArrayDataBase<ChangeHandler *>;
-            pHandlerArray = handlers;
+            GTL::garray<ChangeHandler *> *handlers = new GTL::garray<ChangeHandler *>;
+            pHandlerArray = reinterpret_cast<GArrayDataBase<ChangeHandler *> *>(handlers);
             if (!handlers)
                 return;
-            handlers->PushBack(phandler);
+            handlers->push_back(phandler);
             HandlerArrayFlag = true;
         }
-        pHandlerArray->PushBack(phandler);
+        reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->push_back(phandler);
     }
     else
         pHandler = phandler;
@@ -78,14 +78,14 @@ void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
 {
     if (HandlerArrayFlag)
     {
-        for (UInt i = 0; i < pHandlerArray->Size; i++)
-            if ((*pHandlerArray)[i] == phandler)
+        for (UInt i = 0; i < reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->size(); i++)
+            if ((*reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray))[i] == phandler)
             {
-                pHandlerArray->RemoveAt(i);
-                if (pHandlerArray->Size == 1)
+                reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->remove(i);
+                if (reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->size() == 1)
                 {
-                    ChangeHandler *poldHandler = (*pHandlerArray)[0];
-                    delete pHandlerArray;
+                    ChangeHandler *poldHandler = (*reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray))[0];
+                    delete reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
                     pHandler = poldHandler;
                     HandlerArrayFlag = 0;
                 }
@@ -100,11 +100,10 @@ void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
 // FUNCTION: 0x00A278A0
 GTextureImplNode::~GTextureImplNode()
 {
-    GArrayDataBase<ChangeHandler *> *p = pHandlerArray;
+    GTL::garray<ChangeHandler *> *p = reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
     if (p && HandlerArrayFlag)
     {
-        p->Clear();
-        GMemory::Free(p);
+        delete p;
     }
     if (pNext)
     {
@@ -114,4 +113,15 @@ GTextureImplNode::~GTextureImplNode()
         pPrev = 0;
         pNext = 0;
     }
+}
+
+// Shared ICF stubs (0x0041F050, 0x00423EE0).
+GTexture::Handle GTextureImplNode::GetUserData() const
+{
+    return UserHandle;
+}
+
+void GTextureImplNode::SetUserData(Handle data)
+{
+    UserHandle = data;
 }

@@ -712,14 +712,9 @@ bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
 }
 
 // FUNCTION: 0x009A90C0
-void *__fastcall FUN_009A90C0(GFxTextStyleKey *self, void *, GFxTextStyleKey::KeyType type, GFxString name)
+GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
 {
-    self->Type = type;
-    SInt32 *data = *reinterpret_cast<SInt32 **>(&name);
-    *reinterpret_cast<SInt32 *volatile *>(&self->Value) = data;
-    GAtomicOps<SInt32>::ExchangeAdd_NoSync(data + 2, 1);
-    self->HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + self->Type;
-    return self;
+    HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + Type;
 }
 
 // FUNCTION: 0x009A9330
@@ -743,13 +738,8 @@ template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, cons
             styles[j]->TextFormat.SetFontSize(value);
 }
 
-bool operator==(GFxTextStyleKey a, GFxTextStyleKey b);
-
-// FUNCTION: 0x009A9C50
-bool __fastcall FUN_009A9C50(const GFxTextStyleKey *self, void *, const GFxTextStyleKey &other)
-{
-    return *self == other;
-}
+// FUNCTION: 0x009A9C50 std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::operator==
+template bool GFxTextStyleNode::operator== <GFxTextStyleKey>(const GFxTextStyleKey &) const;
 
 // FUNCTION: 0x009A9CB0 std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf>::clear
 template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::clear();
@@ -792,15 +782,15 @@ template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, cons
 
 template <> void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
 
+// FUNCTION: 0x009AAE40 std::ghash_set::remove_alt
+template void GFxTextStyleManager::StyleHash::container::remove_alt<GFxTextStyleKey>(const GFxTextStyleKey &);
+
 // FUNCTION: 0x009AB8E0 std::ghash_set::add
 template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
 
 // FUNCTION: 0x009ABAC0 std::ghash_set::add
 template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
     const GFxTextStyleNode::node_ref &, size_t);
-
-__declspec(nothrow) const GFxTextStyle *__fastcall FUN_009ABC60(const GFxTextStyleManager *, void *,
-                                                                GFxTextStyleKey::KeyType, const GFxString &);
 
 // FUNCTION: 0x009ABD60
 const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const wchar_t *name, UPInt len) const
@@ -809,9 +799,19 @@ const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type,
         len = gfc_wcslen(name);
     GFxString key;
     key.AppendString(name, len);
-    typedef const GFxTextStyle *(__thiscall * Lookup)(const GFxTextStyleManager *, GFxTextStyleKey::KeyType,
-                                                      const GFxString &);
-    return reinterpret_cast<Lookup>(FUN_009ABC60)(this, type, key);
+    return GetStyle(type, key);
+}
+
+// FUNCTION: 0x009ABDD0
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const GFxString &name)
+{
+    GFxTextStyleKey key(type, name);
+    GFxTextStyle **ppstyle = Styles.get(key);
+    if (ppstyle)
+    {
+        delete *ppstyle;
+        Styles.remove(key);
+    }
 }
 
 struct StyleParseState

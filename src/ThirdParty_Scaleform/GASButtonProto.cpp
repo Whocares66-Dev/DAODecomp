@@ -27,3 +27,8 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
 }
 
 const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
+
+// Shared ICF stub (0x005BDCF0).
+void GASButtonProto::GlobalCtor(const GASFnCall &)
+{
+}

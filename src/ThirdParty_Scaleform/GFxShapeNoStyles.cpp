@@ -216,3 +216,9 @@ void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) co
 {
     MakeCompoundShapeImpl(cs, tolerance);
 }
+
+// Shared ICF stub (0x0079B310).
+UInt GFxShapeNoStyles::vf17() const
+{
+    return 1;
+}

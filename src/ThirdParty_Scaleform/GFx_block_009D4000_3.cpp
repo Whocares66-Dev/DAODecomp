@@ -2,6 +2,7 @@
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxFontCacheManager.h"
+#include "gfx/GFxFontCompactor.h"
 #include "gfx/GMatrix2D.h"
 #include "gfx/GMemory.h"
 #include <math.h>
@@ -12,33 +13,10 @@ extern "C" void _ReadWriteBarrier(void);
 
 extern const GFxState::StateType g_gfxDisplayStateTypes[5];
 
-struct GFxPathBoundsRun
-{
-    GCompoundShape *pShape;
-    unsigned NumVertices;
-    unsigned StartVertex;
-};
-
 struct GFxDisplayContextInit : public GFxDisplayContext
 {
     void Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding, Float pixelScale,
               const Matrix &viewportMatrix);
-};
-
-struct GFxGlyphPackerEntry
-{
-    unsigned short pad;
-    unsigned short value;
-    int tail;
-};
-
-struct GFxGlyphPackerState
-{
-    int pad0[24];
-    unsigned size;
-    int pad64[2];
-    GFxGlyphPackerEntry **chunks;
-    void Set(unsigned index, unsigned short value);
 };
 
 // From src/ThirdParty_Scaleform/0x009D59B0_FUN_009D59B0.cpp
@@ -74,19 +52,19 @@ void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
 
 // From src/ThirdParty_Scaleform/0x009D5D20_FUN_009D5D20.cpp
 // FUNCTION: 0x009D5D20
-void FUN_009D5D20(GFxPathBoundsRun *run, float *minX, float *minY, float *maxX, float *maxY)
+void GCompoundShape::ExpandPathBounds(const SPath &path, GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2)
 {
-    for (unsigned i = 0; i < run->NumVertices; ++i)
+    for (unsigned i = 0; i < path.GetNumVertices(); ++i)
     {
-        const GPointType &pt = run->pShape->GetVertex(run->StartVertex + i);
-        if (pt.x < *minX)
-            *minX = pt.x;
-        if (pt.y < *minY)
-            *minY = pt.y;
-        if (pt.x > *maxX)
-            *maxX = pt.x;
-        if (pt.y > *maxY)
-            *maxY = pt.y;
+        const GPointType &pt = path.GetVertex(i);
+        if (pt.x < *x1)
+            *x1 = pt.x;
+        if (pt.y < *y1)
+            *y1 = pt.y;
+        if (pt.x > *x2)
+            *x2 = pt.x;
+        if (pt.y > *y2)
+            *y2 = pt.y;
     }
 }
 
@@ -126,8 +104,8 @@ GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWe
 
 // From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp
 // FUNCTION: 0x009D78C0
-void GFxGlyphPackerState::Set(unsigned index, unsigned short value)
+void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
 {
-    if (index < size)
-        chunks[index >> 6][index & 0x3f].value = value;
+    if (glyphIndex < GlyphInfoTable.size())
+        GlyphInfoTable[glyphIndex].AdvanceX = (UInt16)advance;
 }

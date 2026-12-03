@@ -54,17 +54,17 @@ class GFxFontGlyphPacker
                        GFxLog *plog, GFxResourceId *ptextureIdGen, bool threadedLoading);
     ~GFxFontGlyphPacker();
 
-    void GenerateFontBitmaps(const GTL::garray<GFxFontResource *> &fonts);
+    void Generate(const GTL::garray<GFxFontResource *> &fonts);
 
   private:
     GFxFontGlyphPacker(const GFxFontGlyphPacker &);
     const GFxFontGlyphPacker &operator=(const GFxFontGlyphPacker &);
 
-    void generateGlyphInfo(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f);
+    __declspec(noalias) void CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f);
     UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt start, UInt end, UInt texIdx);
-    UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs);
+    __declspec(noalias) UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs);
     void rasterizeGlyph(GImage *texImage, GlyphInfo *gi);
-    void generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures);
+    __declspec(noalias) void generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures);
 
     typedef GTL::ghash<GlyphGeometryKey, UInt, GlyphGeometryKey> GlyphGeometryHashType;
 

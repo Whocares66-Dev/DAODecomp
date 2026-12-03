@@ -1,29 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxImageResource.h"
 #include "GFxImageFileInfoKeyData.h"
 #include "GFxImageFileKeyInterface.h"
-#include "GFxResourceData/DataInterface.h"
-#include "GRefCountBaseImpl.h"
-#include "gfx/GRefCount.h"
 
 static GFxImageFileKeyInterface s_imageFileKeyInterface;
 
-// Creates resource data for image file information.
+// Creates resource key for image file information.
 // From src/ThirdParty_Scaleform/0x0097AEE0_FUN_0097AEE0.cpp
 // FUNCTION: 0x0097AEE0
-GFxResourceData *FUN_0097AEE0(GFxResourceData *out, int a, int b, int c)
+GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *pfileInfo, GFxFileOpener *pfileOpener,
+                                                    GFxImageCreator *pimageCreator)
 {
-    GFxImageFileInfoKeyData *mem = (GFxImageFileInfoKeyData *)GMemory::Alloc(0x1c);
-    GFxImageFileInfoKeyData *p;
-    if (mem)
-    {
-        GRefCountBaseImpl::InitNewRefCountMem(mem);
-        p = ::new (mem) GFxImageFileInfoKeyData((Ref *)a, (Ref *)b, (Ref *)c);
-    }
-    else
-        p = 0;
-    GFxResourceData::DataInterface *iface = (GFxResourceData::DataInterface *)&s_imageFileKeyInterface;
-    out->GFxResourceData::GFxResourceData(iface, p);
-    if (p)
-        p->Release();
-    return out;
+    GPtr<GFxImageFileInfoKeyData> pdata =
+        *new GFxImageFileInfoKeyData((Ref *)pfileInfo, (Ref *)pfileOpener, (Ref *)pimageCreator);
+    return GFxResourceKey(&s_imageFileKeyInterface, pdata);
 }

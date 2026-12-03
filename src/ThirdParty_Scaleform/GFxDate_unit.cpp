@@ -11,13 +11,13 @@
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 
 // FUNCTION: 0x009C0C00
-inline bool __fastcall IsLeapYear(SInt yArg)
+inline bool __fastcall GASDate::IsLeapYear(SInt yArg)
 {
     return yArg % 4 == 0 && (yArg % 100 != 0 || yArg % 400 == 0);
 }
 
 // FUNCTION: 0x009C0C50
-inline SInt __fastcall StartOfYear(SInt yArg)
+inline SInt __fastcall GASDate::DaysFromYear(SInt yArg)
 {
     yArg = yArg - 1970;
     SInt leapDays = (yArg + 1) / 4 - (yArg + 69) / 100 + (yArg + 369) / 400;
@@ -103,11 +103,11 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
     {
         SInt argNum = (SInt)fnArg.Arg(0).ToNumber(fnArg.Env);
         SInt yearNum = (argNum <= 99 && argNum >= 0) ? argNum + 1900 : argNum;
-        GASNumber dayCount = GASNumber(StartOfYear(yearNum));
+        GASNumber dayCount = GASNumber(GASDate::DaysFromYear(yearNum));
         GASNumber msCount = 0;
         argNum = (SInt)fnArg.Arg(1).ToNumber(fnArg.Env);
         if (argNum != 0)
-            dayCount = months[IsLeapYear(yearNum)][argNum - 1] + dayCount;
+            dayCount = months[GASDate::IsLeapYear(yearNum)][argNum - 1] + dayCount;
         if (fnArg.NArgs >= 3)
             dayCount = dayCount + ((SInt)fnArg.Arg(2).ToNumber(fnArg.Env) - 1);
         if (fnArg.NArgs >= 4)
@@ -139,11 +139,11 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     {
         SInt argNum = (SInt)fnArg.Arg(0).ToNumber(fnArg.Env);
         SInt yearNum = (argNum <= 99 && argNum >= 0) ? argNum + 1900 : argNum;
-        SInt32 dayCount = StartOfYear(yearNum);
+        SInt32 dayCount = GASDate::DaysFromYear(yearNum);
         SInt32 msCount = 0;
         argNum = (SInt)fnArg.Arg(1).ToNumber(fnArg.Env);
         if (argNum != 0)
-            dayCount += months[IsLeapYear(yearNum)][argNum - 1];
+            dayCount += months[GASDate::IsLeapYear(yearNum)][argNum - 1];
         if (fnArg.NArgs >= 3)
             dayCount += (SInt)fnArg.Arg(2).ToNumber(fnArg.Env) - 1;
         if (fnArg.NArgs >= 4)
@@ -155,7 +155,7 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
         if (fnArg.NArgs >= 7)
             msCount += (SInt)fnArg.Arg(6).ToNumber(fnArg.Env);
 
-        dateObj->LJDate = dayCount - StartOfYear(yearNum);
+        dateObj->LJDate = dayCount - GASDate::DaysFromYear(yearNum);
         dateObj->LYear = yearNum;
         dateObj->LTime = msCount;
         dateObj->LDate = SInt64(dayCount) * 86400000 + msCount;

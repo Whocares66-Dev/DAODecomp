@@ -2,6 +2,12 @@
 #include <new>
 #include "GFxResource.h"
 
+// Shares 0x00419120 with GRefCountImpl_AddRefThreadSafe via /OPT:ICF.
+void GFxResource::AddRef()
+{
+    RefCount.ExchangeAdd_NoSync(1);
+}
+
 // FUNCTION: 0x0090BB60
 void GFxResource::Release()
 {

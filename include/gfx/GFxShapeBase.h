@@ -151,6 +151,7 @@ class GFxShapeBase : public GNewOverrideBase
 
     // Tessellates the collected paths into the mesh set (0x009489C0).
     void TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g);
+    int SelectSingleTexturedFill(const GCompoundShape *cs) const; // 0x009461D0
 
   public:
     GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them

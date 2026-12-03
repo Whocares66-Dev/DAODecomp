@@ -1,69 +1,35 @@
-#include "GFxFontResourceCreator.h"
-
-extern "C" void _ReadWriteBarrier();
-
-int __stdcall FUN_0090F000(char *, char *);
-
-struct Iterator
-{
-    Node **list;
-    Node *node;
-    __forceinline Iterator(Node **p) : list(p), node(*p)
-    {
-    }
-    __forceinline void Next()
-    {
-        if (node)
-            node = node->next;
-        else
-            node = *list;
-    }
-    __forceinline ~Iterator()
-    {
-    }
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxFontResource.h"
+#include "gfx/GFxFontLib.h"
+#include "gfx/GFxMovieDef.h"
 
 // From src/ThirdParty_Scaleform/0x0091E620_FUN_0091E620.cpp
 // FUNCTION: 0x0091E620
-bool GFxFontResourceCreator::CreateResource(DataHandle fontData, GFxResourceBindData *resourceData,
-                                            GFxLoadStates *loadContext) const
+bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const
 {
-    Font *font = static_cast<Font *>(fontData);
-    ResEntry *out = reinterpret_cast<ResEntry *>(resourceData);
-    Context *context = reinterpret_cast<Context *>(loadContext);
-    for (unsigned i = 0; i < context->count; ++i)
+    GFxFont *pfd = (GFxFont *)hdata;
+    GASSERT(pfd);
+    for (UPInt i = 0; i < plp->SubstituteFontMovieDefs.size(); i++)
     {
-        Item *item = context->items[i];
-        for (Iterator it(&item->container->link->data->head); it.node; it.Next())
+        GFxMovieDefImpl *pdefImpl = plp->SubstituteFontMovieDefs[i];
+        GFxMovieDataDef::LoadTaskData *pdata = pdefImpl->GetDataDef()->pData;
+        GFxFontDataUseNode *pnode = pdata->GetFirstFont();
+        for (; pnode != 0; pnode = pnode->pNext)
         {
-            Node *node = it.node;
-            Font *other = node->font;
-            if (other->f34() > 0)
+            GFxFont *pother = pnode->pFontData;
+            if (pother->GetGlyphShapeCount() > 0 && pfd->MatchFont(pother->GetName(), pother->GetCreateFontFlags()))
             {
-                unsigned flags = other->flags & 0x303;
-                char *name = other->f38();
-                if (((((flags & 0x300) ? 0x300 : 0) | (flags & 0x10) | 3) & font->flags) == (flags & 0x313))
-                {
-                    if (!FUN_0090F000(font->f38(), name))
-                    {
-                        item->container->table.GetResourceData(resourceData, node->index);
-                        return true;
-                    }
-                }
+                pdefImpl->GetResourceBinding().GetResourceData(pbindData, pnode->BindIndex);
+                return true;
             }
         }
     }
-    if (!font->f3c() && font->f38())
-        font->flags |= 0x40;
-    if (!out->resource)
-    {
-        GFxFontResource *resource = new GFxFontResource(font, out->value);
-        if (out->resource)
-            out->resource->Release();
-        out->resource = resource;
-    }
-    _ReadWriteBarrier();
-    return out->resource != 0;
+    if (!pfd->HasVectorOrRasterGlyphs() && pfd->GetName())
+        pfd->SetNotResolvedFlag();
+    if (!pbindData->pResource)
+        pbindData->pResource = *new GFxFontResource(pfd, pbindData->pBinding);
+    return pbindData->pResource ? 1 : 0;
 }
 
 GFxFontResourceCreator g_fontResourceCreator;

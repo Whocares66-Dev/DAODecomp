@@ -2846,3 +2846,8 @@ GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
 // FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
 
 // FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue
+
+// Shared ICF stub (0x005BDCF0).
+void GASTextFieldProto::GlobalCtor(const GASFnCall &)
+{
+}

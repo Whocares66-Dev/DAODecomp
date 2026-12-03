@@ -869,7 +869,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
     virtual void CloneInternalData(const GFxASCharacter *src);
 
     bool HasEventHandler(const GFxEventId &id) const;
-    bool InvokeEventHandlers(GASEnvironment *penv, const GFxEventId &id);
+    bool InvokeEventHandler(GASEnvironment *penv, const GFxEventId &id);
     void SetSingleEventHandler(const GFxEventId &id, const GASValue &method);
     void SetEventHandlers(const GFxEventId &id, const GASValue &method);
 

@@ -1,8 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include "gfx/GRefCount.h"
 #include "gfx/Text/GFxStyleSheet.h"
 #include "CSSHandler.h" // verified class header (tools/adopt.py)
+
+template <> void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt new_size);
 
 __forceinline unsigned int ReadCharacter(const wchar_t *p)
 {
@@ -34,39 +37,6 @@ struct Lexer
         return begin;
     }
     Token FUN_009A8DB0();
-};
-// Reads the next token from a wide-character stylesheet.
-
-// Parses a text/CSS style string with a TextStyleParserHandler and returns the
-// parser's result.
-
-struct GArrayBuf
-{
-    void *ptr;
-    int a;
-    int b;
-    GArrayBuf() : ptr(0), a(0), b(0)
-    {
-    }
-    ~GArrayBuf() throw()
-    {
-        FUN_009A9BA0(0);
-        if (ptr)
-            GMemory::Free(ptr);
-    }
-    void FUN_009A9BA0(int x) throw();
-};
-
-struct StyleParser
-{
-    int unk0, unk4, unk8, unkC, unk10, unk14;
-    GArrayBuf buf;
-    bool f0, f1;
-    int spare0, spare1;
-    StyleParser() : unk0(11), unk4(0), unk8(0), unkC(11), unk10(0), unk14(0), f0(false), f1(false)
-    {
-    }
-    bool Parse(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
 
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
@@ -200,12 +170,8 @@ Token Lexer::FUN_009A8DB0()
 // FUNCTION: 0x009ABEF0
 template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len)
 {
-    StyleParser p;
-    GArrayDataBase<GFxTextFormat *> arr;
-    arr.Data = 0;
-    arr.Size = 0;
-    arr.Capacity = 0;
+    GFxCSSParser<char> p;
+    GTL::garray<GFxTextStyle *> arr;
     TextStyleParserHandler<char> handler(this);
-    bool r = p.Parse((int)buffer, (int)len, &handler, &arr);
-    return r;
+    return p.Parse(buffer, len, &handler, &arr);
 }

@@ -14,7 +14,6 @@
 #include <new>
 
 extern bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, float x, float y);
-extern void __fastcall FUN_00946CF0(GFxPathData::PathsIterator *);
 
 static __forceinline UInt SignedCoordinateBits(SInt value)
 {
@@ -167,7 +166,7 @@ bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::Path
             UInt b = fill1, a = fill0;
             if (!(line > 0) && ((!a) == (!b)))
             {
-                FUN_00946CF0(&it);
+                it.SkipComplex();
             }
             else
             {

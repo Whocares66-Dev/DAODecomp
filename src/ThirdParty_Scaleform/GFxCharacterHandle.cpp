@@ -45,3 +45,9 @@ GFxASCharacter *GFxCharacterHandle::ResolveCharacter(GFxMovieRoot *proot) const
         return pCharacter;
     return proot->FindTarget(NamePath);
 }
+
+// Shared ICF stub (0x0097B350).
+void GFxCharacterHandle::ReleaseCharacter()
+{
+    pCharacter = 0;
+}

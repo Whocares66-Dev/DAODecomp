@@ -14,16 +14,7 @@ const char *g_gasDateMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 extern const GASNameFunction g_gasDateFunctionTable[];
 
-bool __fastcall FUN_009C0C00(int year);
-int __fastcall FUN_009C0C50(int year);
 unsigned int gfc_sprintf(char *buffer, unsigned int size, const char *format, ...);
-
-// Keep the leap-year body visible where VC8 reuses the date fields across the
-// call.
-static __declspec(noinline) bool __fastcall IsLeapYear(int year)
-{
-    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-}
 
 // FUNCTION: 0x009C0F50
 void GASDateProto::getTimezoneOffset(const GASFnCall &fn)
@@ -64,7 +55,7 @@ void GASDateProto::getDate(const GASFnCall &fn)
     CHECK_THIS_PTR(fn, Date, "Date");
     GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
     int year = self->LYear;
-    unsigned char leap = FUN_009C0C00(year);
+    unsigned char leap = GASDate::IsLeapYear(year);
     int day = self->LJDate;
     if (day < g_gasDateDaysPerMonth[leap][0])
     {
@@ -183,15 +174,12 @@ void GASDateProto::DateSetYear(const GASFnCall &fn)
         int year = (int)fn.Arg(0).ToNumber(fn.Env);
         if ((unsigned)year <= 99)
             year += 1900;
-        int day = self->LJDate;
-        if (day >= 60)
+        if (self->LJDate >= 60)
         {
-            day -= FUN_009C0C00(self->LYear);
-            day += FUN_009C0C00(year);
-            _ReadWriteBarrier();
-            self->LJDate = day;
+            self->LJDate -= GASDate::IsLeapYear(self->LYear);
+            self->LJDate += GASDate::IsLeapYear(year);
         }
-        SInt64 date = (SInt64)(FUN_009C0C50(year) + self->LJDate) * 86400000 + self->LTime;
+        SInt64 date = (SInt64)(GASDate::DaysFromYear(year) + self->LJDate) * 86400000 + self->LTime;
         self->LYear = year;
         self->LDate = date;
         self->UpdateGMT();
@@ -206,15 +194,12 @@ void GASDateProto::setFullYear(const GASFnCall &fn)
     if (fn.NArgs >= 1)
     {
         int year = (int)fn.Arg(0).ToNumber(fn.Env);
-        int day = self->LJDate;
-        if (day >= 60)
+        if (self->LJDate >= 60)
         {
-            day -= FUN_009C0C00(self->LYear);
-            day += FUN_009C0C00(year);
-            _ReadWriteBarrier();
-            self->LJDate = day;
+            self->LJDate -= GASDate::IsLeapYear(self->LYear);
+            self->LJDate += GASDate::IsLeapYear(year);
         }
-        self->LDate = (__int64)(FUN_009C0C50(year) + self->LJDate) * 86400000 + self->LTime;
+        self->LDate = (__int64)(GASDate::DaysFromYear(year) + self->LJDate) * 86400000 + self->LTime;
         self->LYear = year;
         self->UpdateGMT();
     }
@@ -234,42 +219,14 @@ void GASDateProto::setMonth(const GASFnCall &fn)
         int old = self->LJDate;
         start = 0;
         if (month > 0)
-            start = g_gasDateDaysPerMonth[FUN_009C0C00(self->LYear)][month - 1];
-        int length = g_gasDateDaysPerMonth[FUN_009C0C00(self->LYear)][month] - start;
+            start = g_gasDateDaysPerMonth[GASDate::IsLeapYear(self->LYear)][month - 1];
+        int length = g_gasDateDaysPerMonth[GASDate::IsLeapYear(self->LYear)][month] - start;
         if (day > length)
             day = length;
         self->LJDate = day + start - 1;
         self->LDate += (__int64)(self->LJDate - old) * 86400000;
         GASValue *result = fn.Result;
         result->SetUndefined();
-    }
-}
-
-// FUNCTION: 0x009C1870
-void GASDateProto::setDate(const GASFnCall &fn)
-{
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
-    if (fn.NArgs >= 1)
-    {
-        int value = (int)fn.Arg(0).ToNumber(fn.Env);
-        int year = self->LYear;
-        int month = 0;
-        int rem = year % 4;
-        int day = self->LJDate;
-        for (; month < 12; ++month)
-        {
-            int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
-            if (day < g_gasDateDaysPerMonth[(unsigned char)leap][month])
-            {
-                int start = month != 0 ? g_gasDateDaysPerMonth[(unsigned char)IsLeapYear(year)][month - 1] : 0;
-                int delta = start - day + value - 1;
-                self->LJDate += delta;
-                self->LDate += (__int64)delta * 86400000;
-                self->UpdateGMT();
-                return;
-            }
-        }
     }
 }
 
@@ -371,7 +328,7 @@ void GASDateProto::getUTCDate(const GASFnCall &fn)
     CHECK_THIS_PTR(fn, Date, "Date");
     GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
     int year = self->Year;
-    unsigned char leap = FUN_009C0C00(year);
+    unsigned char leap = GASDate::IsLeapYear(year);
     int day = self->JDate;
     if (day < g_gasDateDaysPerMonth[leap][0])
     {
@@ -484,15 +441,12 @@ void GASDateProto::setUTCYear(const GASFnCall &fn)
         int year = (int)fn.Arg(0).ToNumber(fn.Env);
         if ((unsigned)year <= 99)
             year += 1900;
-        int day = self->JDate;
-        if (day >= 60)
+        if (self->JDate >= 60)
         {
-            day -= FUN_009C0C00(self->Year);
-            day += FUN_009C0C00(year);
-            _ReadWriteBarrier();
-            self->JDate = day;
+            self->JDate -= GASDate::IsLeapYear(self->Year);
+            self->JDate += GASDate::IsLeapYear(year);
         }
-        __int64 base = (__int64)(FUN_009C0C50(year) + self->JDate) * 86400000 + self->Time;
+        __int64 base = (__int64)(GASDate::DaysFromYear(year) + self->JDate) * 86400000 + self->Time;
         self->Year = year;
         self->Date = base;
         self->UpdateLocal();
@@ -507,17 +461,47 @@ void GASDateProto::setUTCFullYear(const GASFnCall &fn)
     if (fn.NArgs >= 1)
     {
         int year = (int)fn.Arg(0).ToNumber(fn.Env);
-        int day = self->JDate;
-        if (day >= 60)
+        if (self->JDate >= 60)
         {
-            day -= FUN_009C0C00(self->Year);
-            day += FUN_009C0C00(year);
-            _ReadWriteBarrier();
-            self->JDate = day;
+            self->JDate -= GASDate::IsLeapYear(self->Year);
+            self->JDate += GASDate::IsLeapYear(year);
         }
-        self->Date = (__int64)(FUN_009C0C50(year) + self->JDate) * 86400000 + self->Time;
+        self->Date = (__int64)(GASDate::DaysFromYear(year) + self->JDate) * 86400000 + self->Time;
         self->Year = year;
         self->UpdateLocal();
+    }
+}
+
+inline __declspec(noinline) bool __fastcall GASDate::IsLeapYear(SInt yArg)
+{
+    return yArg % 4 == 0 && (yArg % 100 != 0 || yArg % 400 == 0);
+}
+
+// FUNCTION: 0x009C1870
+void GASDateProto::setDate(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Date, "Date");
+    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    if (fn.NArgs >= 1)
+    {
+        int value = (int)fn.Arg(0).ToNumber(fn.Env);
+        int year = self->LYear;
+        int month = 0;
+        int rem = year % 4;
+        int day = self->LJDate;
+        for (; month < 12; ++month)
+        {
+            int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
+            if (day < g_gasDateDaysPerMonth[(unsigned char)leap][month])
+            {
+                int start = month != 0 ? g_gasDateDaysPerMonth[(unsigned char)GASDate::IsLeapYear(year)][month - 1] : 0;
+                int delta = start - day + value - 1;
+                self->LJDate += delta;
+                self->LDate += (__int64)delta * 86400000;
+                self->UpdateGMT();
+                return;
+            }
+        }
     }
 }
 
@@ -538,7 +522,7 @@ void GASDateProto::setUTCMonth(const GASFnCall &fn)
             int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
             if (day < g_gasDateDaysPerMonth[(unsigned char)leap][i])
             {
-                int leap2 = IsLeapYear(year);
+                int leap2 = GASDate::IsLeapYear(year);
                 int delta = g_gasDateDaysPerMonth[leap2][month] - g_gasDateDaysPerMonth[leap2][i];
                 self->JDate += delta;
                 self->Date += (__int64)delta * 86400000;
@@ -566,7 +550,7 @@ void GASDateProto::setUTCDate(const GASFnCall &fn)
             int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
             if (day < g_gasDateDaysPerMonth[(unsigned char)leap][i])
             {
-                int start = i ? g_gasDateDaysPerMonth[(unsigned char)IsLeapYear(year)][i - 1] : 0;
+                int start = i ? g_gasDateDaysPerMonth[(unsigned char)GASDate::IsLeapYear(year)][i - 1] : 0;
                 int delta = start - day + value - 1;
                 self->JDate += delta;
                 self->Date += (__int64)delta * 86400000;
@@ -655,7 +639,7 @@ void GASDateProto::toString(const GASFnCall &fn)
         if (day < g_gasDateDaysPerMonth[(unsigned char)leap][month])
         {
             foundMonth = month;
-            int previous = month ? g_gasDateDaysPerMonth[FUN_009C0C00(year)][month - 1] : 0;
+            int previous = month ? g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1] : 0;
             date = day - previous + 1;
             break;
         }

@@ -216,3 +216,45 @@ GFILEFile *FUN_0041CA90(const char *path, int flags, int permissions)
 {
     return new GFILEFile(path, flags, permissions);
 }
+
+// Shared ICF stubs (0x0041F050, 0x00522FE0, 0x009601A0, 0x00916BC0, 0x0041BD20).
+const char *GFILEFile::GetFilePath()
+{
+    return Name;
+}
+
+SInt64 GFILEFile::LGetLength()
+{
+    return GetLength();
+}
+
+SInt GFILEFile::GetErrorCode()
+{
+    return ErrorCode;
+}
+
+SInt64 GFILEFile::LSeek(SInt64 offset, SInt origin)
+{
+    return Seek(SInt(offset), origin);
+}
+
+SInt GFILEFile::CopyFromStream(GFile *stream, SInt count)
+{
+    UByte buffer[0x4000];
+    SInt total = 0;
+    while (count)
+    {
+        SInt size = 1;
+        if (count <= 0x4000)
+            size = count;
+        SInt read = stream->Read(buffer, size);
+        SInt written = 0;
+        if (read > 0)
+            written = Write(buffer, read);
+        total += written;
+        count -= written;
+        if (written < size)
+            break;
+    }
+    return total;
+}

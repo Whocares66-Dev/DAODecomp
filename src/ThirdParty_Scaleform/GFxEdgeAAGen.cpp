@@ -11,11 +11,11 @@
 #include <math.h>
 
 // Corner colour propagation for one triangle (0x009EB390, 0x009EB820).
-void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3,
-                          int id1, int id2, int id3);
+__declspec(noinline) void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2,
+                                               GRenderer::VertexXY16iC32 &v3, int id1, int id2, int id3);
 
-void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
-                          GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3);
+__declspec(noinline) void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
+                                               GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3);
 
 float FUN_009EB050(short *, short *, short *);
 
@@ -129,75 +129,79 @@ GFxEdgeAAGenerator::~GFxEdgeAAGenerator()
 
 // From src/ThirdParty_Scaleform/0x009EB390_FUN_009EB390.cpp
 // FUNCTION: 0x009EB390
-void FUN_009EB390(short *a, short *b, short *c, unsigned x, unsigned y, unsigned z)
+void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3,
+                          int id1, int id2, int id3)
 {
-    if (x & 0xc0000000)
+    if (id1 & 0xc0000000)
     {
-        if (y & 0xc0000000)
+        if (id2 & 0xc0000000)
         {
-            if (!(z & 0xc0000000))
+            if (!(id3 & 0xc0000000))
             {
-                *(unsigned *)(a + 2) |= *(unsigned *)(c + 2) & 0xffffff;
-                *(unsigned *)(b + 2) |= *(unsigned *)(c + 2) & 0xffffff;
+                v1.Color |= v3.Color & 0xffffff;
+                v2.Color |= v3.Color & 0xffffff;
             }
         }
-        else if (z & 0xc0000000)
+        else if (id3 & 0xc0000000)
         {
-            *(unsigned *)(a + 2) |= *(unsigned *)(b + 2) & 0xffffff;
-            *(unsigned *)(c + 2) |= *(unsigned *)(b + 2) & 0xffffff;
+            v1.Color |= v2.Color & 0xffffff;
+            v3.Color |= v2.Color & 0xffffff;
         }
         else
-            blend(a, b, c);
+            blend(&v1.x, &v2.x, &v3.x);
     }
-    else if (y & 0xc0000000)
+    else if (id2 & 0xc0000000)
     {
-        if (z & 0xc0000000)
+        if (id3 & 0xc0000000)
         {
-            *(unsigned *)(b + 2) |= *(unsigned *)(a + 2) & 0xffffff;
-            *(unsigned *)(c + 2) |= *(unsigned *)(a + 2) & 0xffffff;
+            v2.Color |= v1.Color & 0xffffff;
+            v3.Color |= v1.Color & 0xffffff;
         }
         else
-            blend(b, a, c);
+            blend(&v2.x, &v1.x, &v3.x);
     }
-    else if (z & 0xc0000000)
-        blend(c, a, b);
+    else if (id3 & 0xc0000000)
+        blend(&v3.x, &v1.x, &v2.x);
 }
 
 // From src/ThirdParty_Scaleform/0x009EB820_FUN_009EB820.cpp
 // FUNCTION: 0x009EB820
-void FUN_009EB820(Vertex *a, Vertex *b, Vertex *c, unsigned x, unsigned y, unsigned z)
+void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
+                          GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3)
 {
     unsigned cachedColor;
-    if (x & 0xc0000000)
+    if (id1 & 0xc0000000)
     {
-        if (y & 0xc0000000)
+        if (id2 & 0xc0000000)
         {
-            if (!(z & 0xc0000000))
+            if (!(id3 & 0xc0000000))
             {
-                a->color = c->color;
-                b->color = c->color;
+                v1.Color = v3.Color;
+                v2.Color = v3.Color;
             }
         }
-        else if (z & 0xc0000000)
+        else if (id3 & 0xc0000000)
         {
-            a->color = b->color;
-            c->color = b->color;
+            v1.Color = v2.Color;
+            v3.Color = v2.Color;
         }
         else
-            interpolateShared(a, b, c, cachedColor);
+            interpolateShared(reinterpret_cast<Vertex *>(&v1), reinterpret_cast<Vertex *>(&v2),
+                              reinterpret_cast<Vertex *>(&v3), cachedColor);
     }
-    else if (y & 0xc0000000)
+    else if (id2 & 0xc0000000)
     {
-        if (z & 0xc0000000)
+        if (id3 & 0xc0000000)
         {
-            b->color = a->color;
-            c->color = a->color;
+            v2.Color = v1.Color;
+            v3.Color = v1.Color;
         }
         else
-            interpolateShared(b, a, c, cachedColor);
+            interpolateShared(reinterpret_cast<Vertex *>(&v2), reinterpret_cast<Vertex *>(&v1),
+                              reinterpret_cast<Vertex *>(&v3), cachedColor);
     }
-    else if (z & 0xc0000000)
-        interpolate(c, a, b);
+    else if (id3 & 0xc0000000)
+        interpolate(reinterpret_cast<Vertex *>(&v3), reinterpret_cast<Vertex *>(&v1), reinterpret_cast<Vertex *>(&v2));
 }
 
 // FUNCTION: 0x009EBDC0
@@ -504,4 +508,10 @@ UInt GFxEdgeAAGenerator::GenerateTexturedMeshes(GFxVertexArray *vertices, GTL::g
         }
     }
     return meshCount;
+}
+
+// Shared ICF stub (0x004621C0).
+UInt GFxEdgeAAGenerator::GetVertexCount() const
+{
+    return EdgeAA.GetNumVertices();
 }

@@ -2,87 +2,20 @@
 #include "gfx/GArray.h"
 #include "gfx/GFxString.h"
 #include "gfx/Text/GFxStyleSheet.h"
+#include "CSSHandler.h"
 #include <stdlib.h>
 
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
-struct GFxCssFontToken
-{
-    int Type;
-    const char *Text;
-    UPInt Length;
-};
-
-struct GFxCssFontTokenList
-{
-    GFxCssFontToken *Data;
-    UPInt Count;
-
-    __forceinline const GFxCssFontToken &operator[](UPInt index) const
-    {
-        return Data[index];
-    }
-};
-
-struct GFxCssFormatList
-{
-    GFxTextFormat **Data;
-    UPInt Count;
-};
-
-struct GFxCssWideToken
-{
-    UInt Type;
-    const wchar_t *Text;
-    int Length;
-};
-
-struct GFxCssWideTokenList
-{
-    GFxCssWideToken *Data;
-    UPInt Size;
-};
-
-struct GFxCssToken
-{
-    int Type, Start, Length;
-};
-
-struct GFxCssLexer
-{
-    int Start, End, Type, a, b, Line, Col, c, d;
-};
-
-void FUN_009A8AC0();
-static __forceinline GFxCssToken ReadCssToken(GFxCssLexer &lex)
-{
-    return ((GFxCssToken(__thiscall *)(GFxCssLexer *))FUN_009A8AC0)(&lex);
-}
-
-struct GFxCssHandler
-{
-    virtual void f0();
-    virtual void f1(void *, int);
-    virtual void f2(int);
-    virtual void f3(GFxCssToken *, GArrayDataBase<GFxCssToken> *, int);
-};
-
-struct GFxCssParser
-{
-    GFxCssToken First, Second;
-    GArrayDataBase<GFxCssToken> Tokens;
-    char Flag24, Flag25;
-    int Line, Col;
-    char Parse(int, int, GFxCssHandler *, int);
-};
+template <> void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt new_size);
 
 // Builds a comma-separated font family list and applies it to each text format.
 // From src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp
 // FUNCTION: 0x009A9220
-void __stdcall FUN_009A9220(GFxCssFormatList *objects, GFxCssFontTokenList *entries)
+template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens)
 {
-    UPInt count = entries->Count;
+    UPInt count = tokens.size();
     UPInt i = 0;
     GFxString families;
 
@@ -91,19 +24,19 @@ void __stdcall FUN_009A9220(GFxCssFormatList *objects, GFxCssFontTokenList *entr
         if (families.GetSize() > 0)
             families.AppendChar(',');
 
-        if ((*entries)[i].Type == 2)
+        if (tokens[i].Type == 2)
         {
             ++i;
             if (count < i + 1)
                 return;
         }
 
-        int type = (*entries)[i].Type;
-        if (type != 0 && (type != 1 || (*entries)[i].Length <= 2))
+        int type = tokens[i].Type;
+        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
             return;
 
-        const char *text = (*entries)[i].Text;
-        UPInt length = (*entries)[i].Length;
+        const char *text = tokens[i].pData;
+        UPInt length = tokens[i].Length;
         if (type == 1)
         {
             ++text;
@@ -111,42 +44,41 @@ void __stdcall FUN_009A9220(GFxCssFormatList *objects, GFxCssFontTokenList *entr
         }
         families.AppendString(text, (SPInt)length);
 
-        while (i < count && (*entries)[i++].Type != 5)
+        while (i < count && tokens[i++].Type != 5)
         {
         }
     }
 
-    for (UPInt j = 0; j < objects->Count; ++j)
+    for (UPInt j = 0; j < styles.size(); ++j)
     {
-        GFxTextFormat **data = objects->Data;
         const char *text = families.ToCStr();
         _WriteBarrier();
-        data[j]->SetFontList(text, GFC_MAX_UPINT);
+        styles[j]->TextFormat.SetFontList(text, GFC_MAX_UPINT);
     }
 }
 
 // Parses a numeric string and applies its nonzero value to each text format.
 // From src/ThirdParty_Scaleform/0x009A97F0_FUN_009A97F0.cpp
 // FUNCTION: 0x009A97F0
-void __stdcall FUN_009A97F0(GFxCssFormatList *fields, GFxCssWideTokenList *values)
+template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens)
 {
     UPInt i = 0;
     UPInt index = 0;
-    if (values->Data[0].Type == 2)
+    if (tokens[0].Type == 2)
     {
         index = 1;
-        if (values->Size < 2)
+        if (tokens.size() < 2)
             return;
     }
-    if (values->Data[index].Type == 3)
+    if (tokens[index].Type == 3)
     {
         wchar_t *end = 0;
-        const wchar_t *text = values->Data[index].Text;
+        const wchar_t *text = tokens[index].pData;
         Float value = (Float)wcstod(text, &end);
         if (value != 0.0f)
         {
-            for (i = 0; i < fields->Count; ++i)
-                fields->Data[i]->SetFontSize(value);
+            for (i = 0; i < styles.size(); ++i)
+                styles[i]->TextFormat.SetFontSize(value);
         }
     }
 }
@@ -162,26 +94,28 @@ GFxTextStyle *EmitGFxTextStyleCtor(void *mem)
 // Parses CSS tokens and reports them to a handler.
 // From src/ThirdParty_Scaleform/0x009AAFA0_FUN_009AAFA0.cpp
 // FUNCTION: 0x009AAFA0
-char GFxCssParser::Parse(int start, int size, GFxCssHandler *handler, int arg)
+template <>
+bool GFxCSSParser<char>::Parse(const char *text, UPInt length, CSSHandler<char> *handler,
+                               GTL::garray<GFxTextStyle *> *formats)
 {
-    GFxCssLexer lex;
-    lex.Start = start;
-    lex.End = start + size;
-    lex.Type = 11;
-    lex.a = 0;
-    lex.b = 0;
-    lex.Line = 1;
-    lex.Col = 1;
-    lex.c = 0;
-    lex.d = 0;
+    GFxCSSLexer<char> lex;
+    lex.begin = text;
+    lex.end = text + length;
+    lex.current.Type = 11;
+    lex.current.pData = 0;
+    lex.current.Length = 0;
+    lex.line = 1;
+    lex.column = 1;
+    lex.prevLine = 0;
+    lex.prevColumn = 0;
     bool pending = false;
     int state;
-    GFxCssToken t;
+    GFxCSSValue<char> t;
 reset:
     state = 0;
     while (state != 4)
     {
-        t = ReadCssToken(lex);
+        t = lex.FUN_009A8AC0();
         if (t.Type == 10)
             state = 3;
         switch (state)
@@ -190,35 +124,35 @@ reset:
             switch (t.Type)
             {
             case 0:
-                if (!Flag24)
+                if (!partialSelector)
                 {
-                    First = t;
-                    t = ReadCssToken(lex);
+                    selector = t;
+                    t = lex.FUN_009A8AC0();
                     if (t.Type == 9)
                     {
-                        First.Length += t.Length;
-                        Flag24 = 1;
+                        selector.Length += t.Length;
+                        partialSelector = true;
                         break;
                     }
                     pending = true;
                 }
                 else
-                    First.Length += t.Length;
-                handler->f1(this, arg);
+                    selector.Length += t.Length;
+                handler->OnSelector(&selector, formats);
                 if (!pending)
-                    t = ReadCssToken(lex);
+                    t = lex.FUN_009A8AC0();
                 else
                     pending = false;
                 if (t.Type == 2)
-                    t = ReadCssToken(lex);
+                    t = lex.FUN_009A8AC0();
                 switch (t.Type)
                 {
                 case 5:
-                    Flag24 = 0;
+                    partialSelector = false;
                     goto reset;
                 case 6:
                     state = 1;
-                    Flag24 = 0;
+                    partialSelector = false;
                     break;
                 default:
                     state = 4;
@@ -226,7 +160,7 @@ reset:
                 }
                 break;
             case 2:
-                if (Flag24)
+                if (partialSelector)
                     state = 4;
                 break;
             default:
@@ -238,16 +172,16 @@ reset:
             switch (t.Type)
             {
             case 0:
-                Second = t;
-                t = ReadCssToken(lex);
+                property = t;
+                t = lex.FUN_009A8AC0();
                 if (t.Type == 2)
-                    t = ReadCssToken(lex);
+                    t = lex.FUN_009A8AC0();
                 state = t.Type == 9 ? 2 : 4;
                 break;
             case 2:
                 break;
             case 7:
-                handler->f2(arg);
+                handler->OnEndRule(formats);
                 state = 0;
                 break;
             default:
@@ -259,27 +193,27 @@ reset:
             switch (t.Type)
             {
             case 7:
-                handler->f3(&Second, &Tokens, arg);
-                handler->f2(arg);
-                Flag25 = 0;
+                handler->OnDeclaration(&property, &values, formats);
+                handler->OnEndRule(formats);
+                readingValue = false;
                 state = 0;
                 break;
             case 8:
-                handler->f3(&Second, &Tokens, arg);
-                Flag25 = 0;
+                handler->OnDeclaration(&property, &values, formats);
+                readingValue = false;
                 state = 1;
                 break;
             default:
-                if (!Flag25)
+                if (!readingValue)
                 {
-                    Tokens.Resize(0);
-                    Flag25 = 1;
+                    values.resize(0);
+                    readingValue = true;
                     if (t.Type == 2)
-                        t = ReadCssToken(lex);
-                    Line = lex.Line;
-                    Col = lex.Col;
+                        t = lex.FUN_009A8AC0();
+                    line = lex.line;
+                    column = lex.column;
                 }
-                Tokens.PushBack(t);
+                values.push_back(t);
                 break;
             }
             break;
@@ -288,5 +222,7 @@ reset:
         }
     }
 done:
-    return state == 3;
+    if (state == 3)
+        return true;
+    return false;
 }

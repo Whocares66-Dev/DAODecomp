@@ -472,3 +472,14 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout) throw()
     jpeg_CreateCompress(&CInfo, 62, sizeof(CInfo));
     setup_rw_dest(&CInfo, pout);
 }
+
+// Shared ICF stubs (0x004F9390).
+void *GJPEGInputImpl_jpeglib::GetCInfo()
+{
+    return &CInfo;
+}
+
+void *GJPEGOutputImpl_jpeglib::GetCInfo()
+{
+    return &CInfo;
+}

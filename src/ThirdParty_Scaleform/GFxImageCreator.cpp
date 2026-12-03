@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
 #include "GFxImageCreator.h"
 #include "gfx/GFile.h"
@@ -6,24 +7,6 @@
 #include "GFxJpegSupport.h"
 #include "GFxPNGSupport.h"
 #include "GImageInfo.h"
-
-void *FUN_00416D80(unsigned int);
-
-__forceinline void *operator new(size_t n, bool) throw()
-{
-    void *p = GMemory::Alloc(n);
-    if (p)
-    {
-        ((int *)p)[1] = 0x56471e89;
-        ((int *)p)[2] = 0x9fe1234a;
-    }
-    return p;
-}
-
-__forceinline void *operator new(size_t n, int) throw()
-{
-    return FUN_00416D80(n);
-}
 
 static __forceinline void ReleaseImage(GImage *image)
 {
@@ -43,7 +26,7 @@ static __forceinline void ReleaseTexture(GTexture *p)
 // Decodes the image file with the decoder its format names and reports a missing one.
 // FUNCTION: 0x0090C680
 GImage *GFxImageCreator::LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg,
-                                       GFxPNGSupport *png)
+                                          GFxPNGSupport *png)
 {
     GImage *result = 0;
     switch (type)
@@ -88,7 +71,7 @@ void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
     switch (ci.type)
     {
     default:
-        return ::new (true) GImageInfo((GImage *)0, false);
+        return new GImageInfo((GImage *)0, false);
     case 2: {
         char *path = ci.data->path;
         GFile *file = ci.opener->Open(path + 12);
@@ -116,7 +99,7 @@ void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
     GImageInfo *result;
     if (KeepImageBindData)
     {
-        result = ::new (true) GImageInfo(image, width, height, false);
+        result = new GImageInfo(image, width, height, false);
         ReleaseImage(image);
         return result;
     }
@@ -129,12 +112,12 @@ void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
         goto failed;
     if (render->flags & 0x10000)
     {
-        result = ::new (0) GImageInfo(image, width, height, false);
+        result = new GImageInfo(image, width, height, false);
         goto done;
     }
     if (ci.flag && !(render->flags & 0x100000))
     {
-        result = ::new (0) GImageInfo(image, width, height, true);
+        result = new GImageInfo(image, width, height, true);
         goto done;
     }
     {
@@ -143,7 +126,7 @@ void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
         {
             if (texture->InitTexture(image, width, height))
             {
-                GImageInfo *result = ::new (0) GImageInfo(texture, width, height);
+                GImageInfo *result = new GImageInfo(texture, width, height);
                 ReleaseTexture(texture);
                 ReleaseImage(image);
                 return result;

@@ -219,3 +219,9 @@ void GASIntervalTimer::SetInterval(const GASFnCall &fn)
     fn.Result->SetNumber(static_cast<GASNumber>(id));
     timer->Start(root);
 }
+
+// Shared ICF stub (0x00422C80).
+void GASIntervalTimer::Clear()
+{
+    Active = false;
+}

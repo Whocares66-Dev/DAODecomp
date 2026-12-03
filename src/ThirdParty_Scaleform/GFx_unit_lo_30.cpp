@@ -1,9 +1,8 @@
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include <intrin.h>
 
-float FUN_00915B20(float);
-float FUN_00920110(float);
-int FUN_00990C10(int);
+template <typename T> T TwipsToPixels(T x);
+template <typename T> T PixelsToTwips(T x);
 struct GRectF
 {
     float l, t, r, b;
@@ -79,8 +78,9 @@ struct GFxMovieDefImpl
     char pad0[0x1c];
     BindTaskData *bind;
 };
-struct GFxMovieRoot
+class GFxMovieRoot
 {
+  public:
     char pad0[0x28];
     GFxMovieDefImpl *movieDef;
     char pad2c[0x14];
@@ -95,12 +95,12 @@ struct GFxMovieRoot
     GMatrix2D matrix;
     char padc0[0x90a];
     bool dirty;
-    void FUN_0094FB80();
+    void UpdateViewport();
 };
 // Updates viewport bounds, scale and transform.
 // From src/ThirdParty_Scaleform/0x0094FB80_FUN_0094FB80.cpp
 // FUNCTION: 0x0094FB80
-void GFxMovieRoot::FUN_0094FB80()
+void GFxMovieRoot::UpdateViewport()
 {
     GRectF old;
     old.l = l;
@@ -113,11 +113,11 @@ void GFxMovieRoot::FUN_0094FB80()
     {
         GRectF viewport;
         int ix = x;
-        viewport.l = FUN_00920110((float)ix);
+        viewport.l = PixelsToTwips<float>((float)ix);
         int iy = y;
-        viewport.t = FUN_00920110((float)iy);
-        viewport.r = FUN_00920110((float)(w + ix));
-        viewport.b = FUN_00920110((float)(h + iy));
+        viewport.t = PixelsToTwips<float>((float)iy);
+        viewport.r = PixelsToTwips<float>((float)(w + ix));
+        viewport.b = PixelsToTwips<float>((float)(h + iy));
         float width = viewport.Width(), height = viewport.Height();
         GFxMovieDataDef::LoadTaskData *rect = current->bind->data->load;
         GRectF movie;
@@ -136,15 +136,15 @@ void GFxMovieRoot::FUN_0094FB80()
             switch (align)
             {
             case 0:
-                l = (float)FUN_00990C10((int)FUN_00915B20(rw * 0.5 - scaledw * 0.5));
-                t = (float)FUN_00990C10((int)FUN_00915B20(rh * 0.5 - scaledh * 0.5));
+                l = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                t = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
                 break;
             case 5:
                 l = 0.0f;
                 t = 0.0f;
                 break;
             case 1:
-                l = (float)FUN_00990C10((int)FUN_00915B20(rw * 0.5 - scaledw * 0.5));
+                l = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
                 t = 0.0f;
                 break;
             case 6:
@@ -156,7 +156,7 @@ void GFxMovieRoot::FUN_0094FB80()
                 t = rh - scaledh;
                 break;
             case 2:
-                l = (float)FUN_00990C10((int)FUN_00915B20(rw * 0.5 - scaledw * 0.5));
+                l = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
                 t = rh - scaledh;
                 break;
             case 8:
@@ -165,17 +165,17 @@ void GFxMovieRoot::FUN_0094FB80()
                 break;
             case 3:
                 l = 0.0f;
-                t = (float)FUN_00990C10((int)FUN_00915B20(rh * 0.5 - scaledh * 0.5));
+                t = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
                 break;
             case 4:
                 l = rw - scaledw;
-                t = (float)FUN_00990C10((int)FUN_00915B20(rh * 0.5 - scaledh * 0.5));
+                t = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
                 break;
             }
             r = scaledw + l;
             b = t + scaledh;
-            tx = FUN_00915B20(l);
-            ty = FUN_00915B20(t);
+            tx = TwipsToPixels<float>(l);
+            ty = TwipsToPixels<float>(t);
             sx = aspect * scale;
             sy = scale;
             break;
@@ -191,7 +191,7 @@ void GFxMovieRoot::FUN_0094FB80()
                 r = (volatile float &)l + rw;
                 b = nh + (volatile float &)t;
                 tx = 0.0f;
-                ty = FUN_00915B20((volatile float &)t);
+                ty = TwipsToPixels<float>((volatile float &)t);
                 sx = width != 0.0f ? rw / width : 0.0f;
                 sy = sx / aspect;
             }
@@ -202,7 +202,7 @@ void GFxMovieRoot::FUN_0094FB80()
                 t = 0.0f;
                 r = (volatile float &)l + nw;
                 b = rh + (volatile float &)t;
-                tx = FUN_00915B20((volatile float &)l);
+                tx = TwipsToPixels<float>((volatile float &)l);
                 ty = 0.0f;
                 sy = height != 0.0f ? rh / height : 0.0f;
                 sx = sy * aspect;
@@ -227,7 +227,7 @@ void GFxMovieRoot::FUN_0094FB80()
     {
         tx = ty = 0.0f;
         sx = sy = 1.0f;
-        inv = FUN_00915B20(20.0f);
+        inv = TwipsToPixels<float>(20.0f);
     }
     matrix = GMatrix2D(1.0f, 0.0f, -l, 0.0f, 1.0f, -t);
     float xs = (float)w / (float)(r - l), ys = (float)h / (float)(this->b - t);

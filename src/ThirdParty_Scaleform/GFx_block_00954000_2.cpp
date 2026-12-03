@@ -5,36 +5,12 @@
 
 void __fastcall FUN_00913500(GFxURLBuilder::LocationInfo *);
 
-struct GFxHash28Header
-{
-    int Count;
-    UInt Mask;
-};
-
-struct GFxHash28Table
-{
-    GFxHash28Header *Data;
-    int FindIndexCore(void *key, UInt mask); // 0x009520E0
-    void *Get(void *key);
-};
-
 // From src/ThirdParty_Scaleform/0x00955B90_FUN_00955B90.cpp
-// FUNCTION: 0x00955B90
-void *GFxHash28Table::Get(void *key)
-{
-    GFxHash28Header *data = Data;
-    if (data != 0)
-    {
-        int index = FindIndexCore(key, *(UInt *)((*(int **)key) + 4) & data->Mask);
-        if (index >= 0)
-        {
-            void *entry = (char *)data + 0xc + index * 0x1c;
-            if (entry != 0)
-                return (char *)entry + 4;
-        }
-    }
-    return 0;
-}
+// FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::get
+typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
+template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
+    GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
+    GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
 
 // Processes a LoadVars queue entry, reads the file, and applies the variables.
 // From src/ThirdParty_Scaleform/0x00956640_FUN_00956640.cpp

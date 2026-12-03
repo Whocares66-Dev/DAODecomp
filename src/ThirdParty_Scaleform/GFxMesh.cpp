@@ -61,3 +61,9 @@ GFxMesh::GFxMesh()
     Styles[2] = (UInt)GFxPathConsts::Style_None;
     FillType = GRenderer::GFill_Color;
 }
+
+// Shared ICF stub (0x00423EE0).
+void GFxMesh::SetGouraudFillType(GRenderer::GouraudFillType gft)
+{
+    FillType = gft;
+}

@@ -9,28 +9,17 @@ const char *g_gfxBlendModeNames[15] = {"normal",  "normal", "layer",      "multi
                                        "lighten", "darken", "difference", "add",      "subtract",
                                        "invert",  "alpha",  "erase",      "overlay",  "hardlight"};
 
-bool FUN_0097BA20(const GASString &name, GASStringNodeHolder *lowered);
-
 // FUNCTION: 0x0097ED00
 GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const GASString &name) const
 {
-    UByte member = 0xff;
-    const GASStringNodeHolder &empty = GetGC()->GetBuiltinNodeHolder(GASBuiltin_empty_);
-    GASStringNode *node = empty.pNode;
-    node->AddRef();
-    GASStringNodeHolder lowered = {node};
-    const bool found = FUN_0097BA20(name, &lowered);
-    node = lowered.pNode;
-    if (found)
+    SByte member = -1;
+    GASString lowered(GetGC()->GetBuiltin(GASBuiltin_empty_));
+    if (IsStandardMember(name, &lowered))
     {
         GASGlobalContext *context = GetGC();
-        context->StandardMemberMap.get_CaseCheck(name, reinterpret_cast<SByte *>(&member), node->Size == 0);
+        context->StandardMemberMap.get_CaseCheck(name, &member, lowered.GetSize() == 0);
     }
-    const bool last = --node->RefCount == 0;
-    const StandardMember result = static_cast<StandardMember>(static_cast<SByte>(member));
-    if (last)
-        node->ReleaseNode();
-    return result;
+    return static_cast<StandardMember>(member);
 }
 
 #pragma inline_depth(0)

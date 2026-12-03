@@ -154,7 +154,7 @@ template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
 // FUNCTION: 0x0097A8A0 std::ghash<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghashset_cached_entry<GFxFontGlyphPacker::GlyphGeometryKey,GFxFontGlyphPacker::GlyphGeometryKey> >::add
 
 // FUNCTION: 0x0097A8E0
-void GFxFontGlyphPacker::generateGlyphInfo(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f)
+void GFxFontGlyphPacker::CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f)
 {
     if (f->GetGlyphShapeCount())
     {

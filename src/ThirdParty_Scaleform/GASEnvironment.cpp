@@ -899,8 +899,6 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace
-{
 class StringTokenizer
 {
     const char *Str;
@@ -924,8 +922,6 @@ class StringTokenizer
         return Token;
     }
 };
-
-} // namespace
 
 static bool __declspec(noinline) GAS_IsRelativePathToken(GASStringContext *psc, const GASString &pathComponent)
 {

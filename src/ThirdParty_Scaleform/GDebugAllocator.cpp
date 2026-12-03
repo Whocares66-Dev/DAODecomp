@@ -3,21 +3,9 @@
 #include "gfx/GAtomic.h"
 #include "gfx/GCheckedStaticLock.h"
 #include "gfx/GAllocList.h"
-struct GSysAlloc
-{
-    virtual void v0();
-    virtual int *v1(int);
-    virtual void Free(void *);
-    virtual int *v3(void *, int);
-    virtual int v4();
-    virtual int *v5(int, int, int);
-    virtual void FreeAligned(void *);
-};
-GSysAlloc *FUN_004191C0();
+#include "gfx/GMemory.h"
 extern GAllocList *GFC_pAllocList;
-extern GSysAlloc *g_pGDebugSysAlloc;
-int *FUN_0041B560(int *, int, int, int, int, int);
-int *FUN_0041B5C0(int, int *, int, int, int, int, int);
+extern GAllocator *g_pGDebugSysAlloc;
 extern GDebugAllocator GDefaultDebugAllocatorInstance; // GMemory.cpp
 namespace GUI
 {
@@ -29,8 +17,8 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 const GAllocatorStats *GDebugAllocator::GetStats() const
 {
     if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = FUN_004191C0();
-    return (const GAllocatorStats *)g_pGDebugSysAlloc->v4();
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    return g_pGDebugSysAlloc->GetStats();
 }
 
 // FUNCTION: 0x0041B480
@@ -44,7 +32,7 @@ void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
             GFC_pAllocList->RemoveBlock((UByte *)blk, b);
         AllocListLock.GetLock()->Unlock();
         if (!g_pGDebugSysAlloc)
-            g_pGDebugSysAlloc = FUN_004191C0();
+            g_pGDebugSysAlloc = GMemory::GetAllocator();
         g_pGDebugSysAlloc->Free(blk);
     }
 }
@@ -60,7 +48,7 @@ void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const ch
             GFC_pAllocList->RemoveBlock((UByte *)blk, b);
         AllocListLock.GetLock()->Unlock();
         if (!g_pGDebugSysAlloc)
-            g_pGDebugSysAlloc = FUN_004191C0();
+            g_pGDebugSysAlloc = GMemory::GetAllocator();
         g_pGDebugSysAlloc->FreeAligned(blk);
     }
 }
@@ -76,11 +64,11 @@ void GDebugAllocator::Dump()
 void *GDebugAllocator::Alloc(UPInt size, int a, const char *b, int c, const char *d)
 {
     if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = FUN_004191C0();
-    int *record = g_pGDebugSysAlloc->v1(size + 12);
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    void *record = g_pGDebugSysAlloc->Alloc(size + 12);
     if (!record)
         return 0;
-    return FUN_0041B560(record, size, a, (int)b, c, (int)d);
+    return GAllocList::AddBlockLocked(record, size, a, b, c, d);
 }
 
 // FUNCTION: 0x0041B670
@@ -88,11 +76,11 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int 
 {
     int *p = (int *)ptr;
     if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = FUN_004191C0();
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
     if (!p)
     {
-        int *result = g_pGDebugSysAlloc->v1(size + 12);
-        return FUN_0041B560(result, size, a, (int)b, c, (int)d);
+        void *result = g_pGDebugSysAlloc->Alloc(size + 12);
+        return GAllocList::AddBlockLocked(result, size, a, b, c, d);
     }
     if (!size)
     {
@@ -104,22 +92,22 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int 
         g_pGDebugSysAlloc->Free(base);
         return 0;
     }
-    int old = p[-2];
-    int *result = g_pGDebugSysAlloc->v3(p - 2, size + 12);
+    GAllocList::AllocInfo *old = (GAllocList::AllocInfo *)p[-2];
+    void *result = g_pGDebugSysAlloc->Realloc(p - 2, size + 12);
     if (!result)
         return 0;
-    return FUN_0041B5C0(old, result, size, a, (int)b, c, (int)d);
+    return GAllocList::Update(old, result, size, a, b, c, d);
 }
 
 // FUNCTION: 0x0041B750
 void *GDebugAllocator::AllocAligned(UPInt a0, UPInt a1, UPInt a2, int a3, const char *a4, int a5, const char *a6)
 {
     if (g_pGDebugSysAlloc == 0)
-        g_pGDebugSysAlloc = FUN_004191C0();
-    int *r = g_pGDebugSysAlloc->v5(a0 + 4, a1, a2 + 8);
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    void *r = g_pGDebugSysAlloc->AllocAligned(a0 + 4, a1, a2 + 8);
     if (r == 0)
         return r;
-    return FUN_0041B560(r, a0, a3, (int)a4, a5, (int)a6);
+    return GAllocList::AddBlockLocked(r, a0, a3, a4, a5, a6);
 }
 
 // FUNCTION: 0x00AD52D0
@@ -136,4 +124,4 @@ void FUN_00AD5B90()
 
 // FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
 
-GSysAlloc *g_pGDebugSysAlloc;
+GAllocator *g_pGDebugSysAlloc;

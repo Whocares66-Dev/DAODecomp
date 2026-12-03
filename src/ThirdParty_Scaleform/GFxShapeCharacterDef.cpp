@@ -124,3 +124,9 @@ void GFxShapeCharacterDef::SetToImage(GFxImageResource *image, bool bilinear)
 {
     shape.SetToImage(image, bilinear);
 }
+
+// Shared ICF stub (0x0095B9C0).
+GFxCharacter *GFxCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id, GFxMovieDefImpl *)
+{
+    return new GFxGenericCharacter(this, parent, id);
+}

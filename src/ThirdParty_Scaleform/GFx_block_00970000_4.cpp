@@ -1,9 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GAtomic.h"
 #include "gfx/GMemory.h"
+#include "gfx/GFxGlyphCache.h"
 #include "Math/VectorUA4f.h"
-
-void __fastcall FUN_009DCFB0(void *param_1);
 
 struct GFxFontCacheListNode
 {
@@ -69,7 +68,7 @@ void __fastcall FUN_00972910(GFxFontCacheSweepState *self)
             self->counter = self->resetCount;
             for (GFxFontCacheListNode *n = self->listHead.next; n != &self->listHead; n = n->next)
                 n->flags &= 0x7f;
-            FUN_009DCFB0(self->sub764);
+            reinterpret_cast<GFxGlyphSlotQueue *>(self->sub764)->UnlockAllGlyphs();
         }
     }
     self->flag15 = true;

@@ -1,123 +1,24 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontCompactor.h"
 
-extern "C" void _WriteBarrier(void);
-#pragma intrinsic(_WriteBarrier)
-
-void FUN_009D75A0();
-void FUN_009D8570();
-
-struct GFxU16HashEntry
-{
-    int Next;
-    unsigned Hash;
-    unsigned short Value;
-};
-
-struct GFxU16HashTableData
-{
-    unsigned Count, Mask;
-    GFxU16HashEntry Entries[1];
-};
-
-class GFxU16HashTable
-{
-  public:
-    GFxU16HashTableData *Table;
-    void Insert(const unsigned short *value, unsigned hash);
-    int FindIndex(short *key, int idx);
-    void AddValue(const unsigned short *text);
-};
+template <> void GTL::ghash_set<UInt16>::set_raw_capacity(size_t new_size);
 
 // Inserts a two-byte value into a chained hash table.
 // From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
-// FUNCTION: 0x009D8080
-void GFxU16HashTable::Insert(const unsigned short *value, unsigned hash)
-{
-    if (!Table)
-        ((void(__thiscall *)(GFxU16HashTable *, unsigned))FUN_009D8570)(this, 8);
-    else if (Table->Count * 5 > Table->Mask * 4 + 4)
-        ((void(__thiscall *)(GFxU16HashTable *, unsigned))FUN_009D8570)(this, Table->Mask * 2 + 2);
-    GFxU16HashTableData *header = Table;
-    unsigned index = (volatile unsigned &)hash;
-    index &= header->Mask;
-    _WriteBarrier();
-    ++header->Count;
-    GFxU16HashTableData *t = Table;
-    GFxU16HashEntry *entry = &t->Entries[index];
-    int next = entry->Next;
-    if (next == -2)
-    {
-        entry->Next = -1;
-        entry->Value = *value;
-        entry->Hash = index;
-        return;
-    }
-    unsigned freeIndex = index;
-    do
-    {
-        freeIndex = (freeIndex + 1) & t->Mask;
-    } while (t->Entries[freeIndex].Next != -2);
-    GFxU16HashEntry *freeEntry = &t->Entries[freeIndex];
-    if (entry->Hash == index)
-    {
-        if (freeEntry)
-        {
-            freeEntry->Next = next;
-            freeEntry->Hash = entry->Hash;
-            freeEntry->Value = entry->Value;
-        }
-        entry->Value = *value;
-        entry->Next = freeIndex;
-        entry->Hash = index;
-    }
-    else
-    {
-        GFxU16HashEntry *prev = &t->Entries[entry->Hash];
-        while (prev->Next != (int)index)
-            prev = &t->Entries[prev->Next];
-        if (freeEntry)
-        {
-            freeEntry->Next = next;
-            freeEntry->Hash = entry->Hash;
-            freeEntry->Value = entry->Value;
-        }
-        prev->Next = freeIndex;
-        entry->Value = *value;
-        entry->Next = -1;
-        entry->Hash = index;
-    }
-}
+// FUNCTION: 0x009D8080 std::ghash_set<unsigned short>::add
+template void GTL::ghash_set<UInt16>::add<UInt16>(const UInt16 &, size_t);
 
 // Hash-table lookup: walks the chain of entries starting at slot idx.
 // From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
-// FUNCTION: 0x009D8190
-int GFxU16HashTable::FindIndex(short *key, int idx)
-{
-    int cur = idx;
-    GFxU16HashEntry *e = &Table->Entries[idx];
-    if (e->Next == -2 || (int)e->Hash != idx)
-    {
-        return -1;
-    }
-    while ((int)e->Hash != idx || (short)e->Value != *key)
-    {
-        cur = e->Next;
-        if (cur == -1)
-        {
-            return -1;
-        }
-        e = &Table->Entries[cur];
-    }
-    return cur;
-}
+// FUNCTION: 0x009D8190 std::ghash_set<unsigned short>::find_index_core
+template SPInt GTL::ghash_set<UInt16>::find_index_core<UInt16>(const UInt16 &, size_t) const;
 
 // From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
 // FUNCTION: 0x009D81E0
 UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
 {
     UPInt result = 0;
-    UInt end = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(this, pos);
+    UInt end = navigateToEndGlyph(pos);
     if (pos < end)
     {
         do
@@ -135,8 +36,8 @@ UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
 bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt pos2) const
 {
     UInt start = pos1;
-    UInt end = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(this, start);
-    UInt otherEnd = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(p2, pos2);
+    UInt end = navigateToEndGlyph(start);
+    UInt otherEnd = p2->navigateToEndGlyph(pos2);
     if (end - start != otherEnd - pos2)
         return false;
     if (start < end)
@@ -173,14 +74,5 @@ void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 
 // Hashes two bytes in reverse order and inserts into the U16 hash table.
 // From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
-// FUNCTION: 0x009D83A0
-void GFxU16HashTable::AddValue(const unsigned short *text)
-{
-    unsigned i = 2;
-    unsigned hash = 0x1505;
-    do
-    {
-        hash = hash * 0x1003f + ((const unsigned char *)text)[--i];
-    } while ((unsigned)i > 0);
-    Insert(text, hash);
-}
+// FUNCTION: 0x009D83A0 std::ghash_set<unsigned short>::add
+template void GTL::ghash_set<UInt16>::add(const UInt16 &);

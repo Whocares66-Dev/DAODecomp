@@ -31,3 +31,8 @@ GASFunctionRef GASSoundCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Sound), GASValue(ctor));
     return ctor;
 }
+
+// Shared ICF stub (0x005BDCF0).
+void GASSoundProto::GlobalCtor(const GASFnCall &)
+{
+}

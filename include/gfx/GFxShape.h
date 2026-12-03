@@ -255,6 +255,9 @@ class GFxPathData
         void SkipComplex();
         void CheckPage();
 
+        friend bool __fastcall FUN_0094B2E0(const class GFxShapeBase *self, void *, PathsIterator &it,
+                                            const class GFxScale9GridInfo *s9g, Float x, Float y);
+
         PathsIterator(const GFxShapeBase *pdef);
 
       public:

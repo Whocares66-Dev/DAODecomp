@@ -19,9 +19,7 @@
 
 extern bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::PathsIterator &it,
                                     const GFxScale9GridInfo *s9g, Float x, Float y);
-extern bool __fastcall FUN_0097B2A0(const GFxCharacter *ch, void *, Float x, Float y);
 
-typedef bool(__thiscall *CheckPointTestCacheFn)(const GFxCharacter *, Float, Float);
 typedef bool(__thiscall *PointInShapePathDataFn)(const GFxShapeBase *, GFxPathData::PathsIterator &,
                                                  const GFxScale9GridInfo *, Float, Float);
 
@@ -376,6 +374,10 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
         {
             SetPointTestCache(x, y, hit);
         }
+        __forceinline bool CheckCache(const GPointF &pt) const
+        {
+            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
+        }
     };
     GFxScale9GridInfo *s9g = NULL;
     if (pinst && pinst->DoesScale9GridExist())
@@ -401,7 +403,7 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && reinterpret_cast<CheckPointTestCacheFn>(FUN_0097B2A0)(pinst, pt.x, pt.y))
+    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
         return static_cast<const CharAccess *>(pinst)->GetCachedHit();
     GFxSwfPathData::PathsIterator it(this);
     bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
@@ -430,6 +432,10 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
         {
             SetPointTestCache(x, y, hit);
         }
+        __forceinline bool CheckCache(const GPointF &pt) const
+        {
+            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
+        }
     };
     GFxScale9GridInfo *s9g = NULL;
     if (pinst && pinst->DoesScale9GridExist())
@@ -455,7 +461,7 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && reinterpret_cast<CheckPointTestCacheFn>(FUN_0097B2A0)(pinst, pt.x, pt.y))
+    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
         return static_cast<const CharAccess *>(pinst)->GetCachedHit();
     GFxPathData::PathsIterator it(this);
     bool result = reinterpret_cast<PointInShapePathDataFn>(FUN_0094B2E0)(this, it, s9g, pt.x, pt.y);

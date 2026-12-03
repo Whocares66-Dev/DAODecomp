@@ -31,7 +31,7 @@ const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
     return lineVar;
 }
 
-template <class Matrix> static Float GFx_CalcHeightRatio_Helper(const Matrix &matrix)
+template <class Matrix> static Float GFx_CalcHeightRatio(const Matrix &matrix)
 {
     Matrix mat2(matrix);
     mat2.M_[0][2] = 0;
@@ -665,8 +665,9 @@ void GFxTextLineBuffer::GlyphIterator::UpdateDesc()
 }
 
 // From src/ThirdParty_Scaleform/0x009B06C0_FUN_009B06C0.cpp
-// FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
-template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
+// FUNCTION: 0x009B06C0 std::garray_base<GFxTextLineBuffer::Line *,std::garray<GFxTextLineBuffer::Line *> >::insert
+template void GTL::garray_base<GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(
+    UPInt, GFxTextLineBuffer::Line *const &);
 
 extern GFxRandom::Generator g_gfxRandomGenerator;
 
@@ -718,7 +719,7 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
 
     Float yOffsetVar = -Float(GetVScrollOffsetInTwips());
 
-    Float heightRatioVar = GFx_CalcHeightRatio_Helper(matrixArg) * PixelsToTwips(contextArg.ViewportMatrix.M_[1][1]);
+    Float heightRatioVar = GFx_CalcHeightRatio(matrixArg) * PixelsToTwips(contextArg.ViewportMatrix.M_[1][1]);
 
     if (heightRatioVar < 0.001f)
         heightRatioVar = 0.001f;

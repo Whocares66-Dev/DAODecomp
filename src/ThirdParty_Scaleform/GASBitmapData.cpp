@@ -7,8 +7,6 @@
 
 #pragma intrinsic(strcmp)
 
-GASBitmapData *FUN_009A5610(GASEnvironment *penv, const GFxString &linkageId);
-
 // Emits GASBitmapData::GetObjectType (returns Object_BitmapData = 0x1A,
 // GASObjectInterface slot 2).
 #pragma inline_depth(0)
@@ -86,7 +84,7 @@ void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009A5C40
-GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &linkageId)
+GASBitmapData *FUN_009A5C40(GASEnvironment *penv, const GFxString &linkageId)
 {
-    return FUN_009A5610(penv, linkageId);
+    return GASBitmapData::LoadBitmap(penv, linkageId);
 }

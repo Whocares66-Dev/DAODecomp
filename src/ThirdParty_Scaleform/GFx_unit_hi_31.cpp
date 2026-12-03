@@ -1,68 +1,53 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "gfx/GMatrix2D.h"
-#include "gfx/GMemory.h"
+#include "gfx/GFxScale9Grid.h"
 
-void FUN_009D42A0();
-
-struct GFxScale9Transform
+namespace
 {
-    char pad[0x38];
-    GMatrix2D matrix;
-    char pad50[4];
-    float x0, y0, x3, y3;
-    char pad64[4];
-    float x1, y1, x2, y2;
-};
-
-static __forceinline void TransformScale9Point(GFxScale9Transform *p, float *x, float *y)
+struct Scale9ClipRect
 {
-    ((void(__thiscall *)(GFxScale9Transform *, float *, float *))FUN_009D42A0)(p, x, y);
-}
-
-struct GFxScale9Rect
-{
-    float x, y, z, w;
-    GFxScale9Rect()
+    Float x, y, z, w;
+    Scale9ClipRect()
     {
     }
-    void SetRect(float a, float b, float width, float height)
+    void SetRect(Float a, Float b, Float width, Float height)
     {
         x = a;
         y = b;
         z = a + width;
         w = b + height;
     }
-    GFxScale9Rect(float a, float b, float c, float d) : x(a), y(b), z(c), w(d)
+    Scale9ClipRect(Float a, Float b, Float c, Float d) : x(a), y(b), z(c), w(d)
     {
     }
-    GFxScale9Rect(const GFxScale9Rect &r) : x(r.x), y(r.y), z(r.z), w(r.w)
+    Scale9ClipRect(const Scale9ClipRect &r) : x(r.x), y(r.y), z(r.z), w(r.w)
     {
     }
 };
+} // namespace
 
-static __forceinline void apply(GMatrix2D *m, float *x, float *y)
+static __forceinline void apply(GMatrix2D *m, Float *x, Float *y)
 {
-    float a = *x, b = *y;
+    Float a = *x, b = *y;
     *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
     *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
 }
-static __forceinline float minimum(const float &a, const float &b)
+static __forceinline Float minimum(const Float &a, const Float &b)
 {
     return a < b ? a : b;
 }
-static __forceinline float maximum(const float &a, const float &b)
+static __forceinline Float maximum(const Float &a, const Float &b)
 {
     return a > b ? a : b;
 }
-static __forceinline bool Intersects(const GFxScale9Rect &q, const GFxScale9Rect &c)
+static __forceinline bool Intersects(const Scale9ClipRect &q, const Scale9ClipRect &c)
 {
     return q.w >= c.y && c.w >= q.y && c.z >= q.x && q.z >= c.x;
 }
-static __forceinline float minimum2(const float &a, const float &b)
+static __forceinline Float minimum2(const Float &a, const Float &b)
 {
     return a > b ? b : a;
 }
-static __forceinline bool Clip(GFxScale9Rect &q, GFxScale9Rect c)
+static __forceinline bool Clip(Scale9ClipRect &q, Scale9ClipRect c)
 {
     if (!Intersects(q, c))
     {
@@ -75,68 +60,61 @@ static __forceinline bool Clip(GFxScale9Rect &q, GFxScale9Rect c)
     q.w = minimum2(q.w, c.w);
     return true;
 }
-static __forceinline float Scale(float *x, float *y, float f)
+static __forceinline Float Scale(Float *x, Float *y, Float f)
 {
     *x *= f;
     *y *= f;
     return f;
 }
 
-struct GFxScale9Quad
+// Builds transformed and clipped rectangles.
+// From src/ThirdParty_Scaleform/0x009D5230_FUN_009D5230.cpp
+// FUNCTION: 0x009D5230
+void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRect, Float scaleMultiplier,
+                              UInt fillStyleIdx)
 {
-    float x, y, z, w, u, v, s, t;
-    volatile int color;
-};
-
-struct GFxScale9GridBuilder
-{
-    float scale;
-    GFxScale9Quad entries[9];
-    int count;
-    int value;
-
-    // Builds transformed and clipped rectangles.
-    // From src/ThirdParty_Scaleform/0x009D5230_FUN_009D5230.cpp
-    // FUNCTION: 0x009D5230
-    void Compute(GFxScale9Transform *p, GFxScale9Rect *clip, float factor, int v);
-};
-
-void GFxScale9GridBuilder::Compute(GFxScale9Transform *p, GFxScale9Rect *clip, float factor, int v)
-{
-    value = v;
-    scale = 1.0f / factor;
-    GFxScale9Rect r[9] = {GFxScale9Rect(p->x0, p->y0, p->x1, p->y1), GFxScale9Rect(p->x1, p->y0, p->x2, p->y1),
-                          GFxScale9Rect(p->x2, p->y0, p->x3, p->y1), GFxScale9Rect(p->x0, p->y1, p->x1, p->y2),
-                          GFxScale9Rect(p->x1, p->y1, p->x2, p->y2), GFxScale9Rect(p->x2, p->y1, p->x3, p->y2),
-                          GFxScale9Rect(p->x0, p->y2, p->x1, p->y3), GFxScale9Rect(p->x1, p->y2, p->x2, p->y3),
-                          GFxScale9Rect(p->x2, p->y2, p->x3, p->y3)};
-    count = 0;
-    float x = clip->x, y = clip->y, sx = 1.0f / float(clip->z - clip->x), sy = 1.0f / float(clip->w - clip->y);
+    FillStyleIdx = fillStyleIdx;
+    ScaleMultiplierInv = 1.0f / scaleMultiplier;
+    Scale9ClipRect r[9] = {
+        Scale9ClipRect(sg.Bounds.Left, sg.Bounds.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Top),
+        Scale9ClipRect(sg.ResultingGrid.Left, sg.Bounds.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Top),
+        Scale9ClipRect(sg.ResultingGrid.Right, sg.Bounds.Top, sg.Bounds.Right, sg.ResultingGrid.Top),
+        Scale9ClipRect(sg.Bounds.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Bottom),
+        Scale9ClipRect(sg.ResultingGrid.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Bottom),
+        Scale9ClipRect(sg.ResultingGrid.Right, sg.ResultingGrid.Top, sg.Bounds.Right, sg.ResultingGrid.Bottom),
+        Scale9ClipRect(sg.Bounds.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Left, sg.Bounds.Bottom),
+        Scale9ClipRect(sg.ResultingGrid.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Right, sg.Bounds.Bottom),
+        Scale9ClipRect(sg.ResultingGrid.Right, sg.ResultingGrid.Bottom, sg.Bounds.Right, sg.Bounds.Bottom)};
+    NumBitmaps = 0;
+    Float x = clipRect.Left;
+    Float y = clipRect.Top;
+    Float sx = 1.0f / Float(clipRect.Right - clipRect.Left);
+    Float sy = 1.0f / Float(clipRect.Bottom - clipRect.Top);
     GMatrix2D m;
-    m.SetInverse(p->matrix);
+    m.SetInverse(sg.ShapeMatrix);
     for (int i = 0; i < 9; i++)
     {
-        GFxScale9Rect &q = r[i];
+        Scale9ClipRect &q = r[i];
         apply(&m, &q.x, &q.y);
         apply(&m, &q.z, &q.w);
-        Clip(q, GFxScale9Rect(*clip));
+        Clip(q, Scale9ClipRect(*reinterpret_cast<const Scale9ClipRect *>(&clipRect)));
         if (!(q.x >= q.z) && !(q.y >= q.w))
         {
-            GFxScale9Quad &e = entries[count];
-            e.x = q.x;
-            e.y = q.y;
-            e.z = q.z;
-            e.w = q.w;
-            TransformScale9Point(p, &e.x, &e.y);
-            TransformScale9Point(p, &e.z, &e.w);
-            float f = Scale(&e.x, &e.y, factor);
-            Scale(&e.z, &e.w, f);
-            e.u = sx * (q.x - x);
-            e.v = sy * (q.y - y);
-            e.s = (q.z - x) * sx;
-            e.t = (q.w - y) * sy;
-            e.color = -1;
-            count++;
+            GRenderer::BitmapDesc &e = Bitmaps[NumBitmaps];
+            e.Coords.Left = q.x;
+            e.Coords.Top = q.y;
+            e.Coords.Right = q.z;
+            e.Coords.Bottom = q.w;
+            sg.Transform(&e.Coords.Left, &e.Coords.Top);
+            sg.Transform(&e.Coords.Right, &e.Coords.Bottom);
+            Float f = Scale(&e.Coords.Left, &e.Coords.Top, scaleMultiplier);
+            Scale(&e.Coords.Right, &e.Coords.Bottom, f);
+            e.TextureCoords.Left = sx * (q.x - x);
+            e.TextureCoords.Top = sy * (q.y - y);
+            e.TextureCoords.Right = (q.z - x) * sx;
+            e.TextureCoords.Bottom = (q.w - y) * sy;
+            (volatile UInt32 &)e.Color.Raw = 0xFFFFFFFFu;
+            NumBitmaps++;
         }
     }
 }

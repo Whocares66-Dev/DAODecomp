@@ -1,6 +1,5 @@
 #include "gfx/GFxSystemFontResourceKey.h"
-
-unsigned __stdcall FUN_0090F100(unsigned a, unsigned b, unsigned c);
+#include "gfx/GFxString.h"
 
 // From src/ThirdParty_Scaleform/0x0095EB70_FUN_0095EB70.cpp
 // FUNCTION: 0x0095EB70
@@ -10,7 +9,7 @@ size_t GFxSystemFontResourceKeyInterface::GetHashCode(GFxResourceKey::KeyHandle 
     unsigned mask = **(unsigned **)(param_1 + 0x14) & 0x7fffffff;
     unsigned *p = *(unsigned **)(param_1 + 0x14);
     unsigned *q = p + 3;
-    unsigned value = FUN_0090F100((unsigned)q, mask, 0x1505);
+    unsigned value = GFxString::BernsteinHashFunctionCIS(q, mask, 0x1505);
     unsigned x = *(unsigned *)(param_1 + 0x10);
     return (x >> 7) ^ *(unsigned *)(param_1 + 0x18) ^ x ^ value;
 }

@@ -6,7 +6,7 @@
 // Looks up the event's handlers and invokes each one with the character as its receiver.
 // From src/ThirdParty_Scaleform/0x0097E030_FUN_0097E030.cpp
 // FUNCTION: 0x0097E030
-bool GFxASCharacter::InvokeEventHandlers(GASEnvironment *penv, const GFxEventId &id)
+bool GFxASCharacter::InvokeEventHandler(GASEnvironment *penv, const GFxEventId &id)
 {
     UInt32 keyBuf[sizeof(GFxEventId) / sizeof(UInt32)];
     GFxEventId &key = *reinterpret_cast<GFxEventId *>(keyBuf);

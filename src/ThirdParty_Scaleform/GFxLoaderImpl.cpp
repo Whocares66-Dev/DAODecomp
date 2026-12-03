@@ -23,8 +23,6 @@
 
 extern "C" int GFx_Compile_with_GFC_BUILD_DEBUG = 0;
 
-void __fastcall FUN_009135F0(GFxLoaderImpl *loader);
-
 // FUNCTION: 0x00913280
 GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
 {
@@ -311,7 +309,7 @@ GImageInfoBase *GFxLoaderImpl::CreateStaticUserImage()
 // FUNCTION: 0x00914340
 GFxLoaderImpl::~GFxLoaderImpl()
 {
-    FUN_009135F0(this);
+    CancelLoading();
 }
 
 // FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'

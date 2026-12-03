@@ -115,7 +115,7 @@ class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
     UInt FontMetricsPos;                          // +0x94
 
     GFxFontCompactor(ContainerType *container);                                                           // 0x009D8730
-    ~GFxFontCompactor() throw();                                                                                // 0x009D87C0
+    ~GFxFontCompactor() throw();                                                                          // 0x009D87C0
     void StartFont(const char *name, UInt flags, UInt nominalSize, int ascent, int descent, int leading); // 0x009DA6E0
     void StartGlyph();                                                                                    // 0x009D7590
     void MoveTo(SInt16 x, SInt16 y);                                                                      // 0x009D9E80
@@ -127,6 +127,7 @@ class GFxFontCompactor : public GRefCountBase<GFxFontCompactor>
     void computeBounds(int *x1, int *y1, int *x2, int *y2) const;                                         // 0x009D7140
     bool contoursEqual(UInt pos1, const GFxFontCompactor *p2,
                        UInt pos2) const;      // 0x009D76C0
+    UInt navigateToEndGlyph(UInt pos) const;  // 0x009D75A0
     UPInt computeContourHash(UInt pos) const; // 0x009D7830
     UPInt computeGlyphHash(UInt pos) const;   // 0x009D81E0
     bool glyphsEqual(UInt pos1, const GFxFontCompactor *p2,
@@ -246,8 +247,8 @@ template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFx
 
     void AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
     void GetGlyphBounds(UInt glyphIndex, GRectF *prect) const; // 0x00960960 (paged)
-    Float GetGlyphWidth(UInt glyphIndex) const;                 // 0x009606C0 (paged), 0x009607E0 (contiguous)
-    Float GetGlyphHeight(UInt glyphIndex) const;                // 0x00960770 (paged), 0x00960880 (contiguous)
+    Float GetGlyphWidth(UInt glyphIndex) const;                // 0x009606C0 (paged), 0x009607E0 (contiguous)
+    Float GetGlyphHeight(UInt glyphIndex) const;               // 0x00960770 (paged), 0x00960880 (contiguous)
 
     // The horizontal extent of a glyph: its bounds, or [0, advance] for an empty glyph.
     struct WidthBounds

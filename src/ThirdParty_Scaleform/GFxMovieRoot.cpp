@@ -15,13 +15,10 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxSelection.h"
 #include "gfx/Text/GFxTextCore.h"
 #include "gfx/GASStyleSheetProto.h"
+#include "gfx/GFxStage.h"
 #include "gfx/GFile.h"
 #include <math.h>
 #include <stdlib.h>
-
-void FUN_009BDBA0(const GASFnCall &);
-
-float FUN_00915B20(float);
 
 #pragma inline_depth(0)
 void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
@@ -31,7 +28,6 @@ void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
 #pragma inline_depth()
 
 bool FUN_0090C600(GFxString *path);
-float FUN_00920110(float pixels);
 
 // FUNCTION: 0x0092A9B0 GFxMovieRoot::GetMouseState
 extern const GFxMouseState *(GFxMovieRoot::*const EmitMovieRootGetMouseState)(UInt) const =
@@ -468,8 +464,8 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
 
     const GFxMouseEvent &mouse = static_cast<const GFxMouseEvent &>(event);
     GPointF pos;
-    pos.x = FUN_00920110(ViewScaleX * mouse.x + ViewOffsetX);
-    pos.y = FUN_00920110(ViewScaleY * mouse.y + ViewOffsetY);
+    pos.x = PixelsToTwips(ViewScaleX * mouse.x + ViewOffsetX);
+    pos.y = PixelsToTwips(ViewScaleY * mouse.y + ViewOffsetY);
 
     switch (type)
     {
@@ -550,8 +546,8 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
 void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
 {
     GPointF pos;
-    pos.x = FUN_00920110(ViewScaleX * x + ViewOffsetX);
-    pos.y = FUN_00920110(ViewScaleY * y + ViewOffsetY);
+    pos.x = PixelsToTwips(ViewScaleX * x + ViewOffsetX);
+    pos.y = PixelsToTwips(ViewScaleY * y + ViewOffsetY);
     if (index < MouseCursorCount)
     {
         unkF8.PushMouseMove(index, pos);
@@ -580,8 +576,8 @@ void GFxMovieRoot::GetMouseState(UInt index, Float *x, Float *y, UInt *buttons)
     if (index < MouseCursorCount)
     {
         GPointF point = MouseState[index].GetLastPosition();
-        point.x = (FUN_00915B20(point.x) - ViewOffsetX) / ViewScaleX;
-        point.y = (FUN_00915B20(point.y) - ViewOffsetY) / ViewScaleY;
+        point.x = (TwipsToPixels(point.x) - ViewOffsetX) / ViewScaleX;
+        point.y = (TwipsToPixels(point.y) - ViewOffsetY) / ViewScaleY;
         if (x)
             *x = point.x;
         if (y)
@@ -600,8 +596,8 @@ bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type)
     UPInt level = MovieLevels.size();
     if (level > 0)
     {
-        point.x = FUN_00920110(point.x);
-        point.y = FUN_00920110(point.y);
+        point.x = PixelsToTwips(point.x);
+        point.y = PixelsToTwips(point.y);
         do
         {
             GFxCharacter *character = MovieLevels[level - 1].pSprite;
@@ -1561,7 +1557,7 @@ void GFxMovieRoot::SetViewport(const GViewport &view)
         {
             ActionEntry *action = InsertEmptyAction(AP_Frame);
             if (action)
-                action->SetAction(GetLevelMovie(0), FUN_009BDBA0);
+                action->SetAction(GetLevelMovie(0), GASStageCtorFunction::NotifyOnResize);
         }
     }
 }
@@ -1912,8 +1908,6 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
     }
 }
 
-void __fastcall FUN_0099ED50(GFxFontManager *fontManager);
-
 // FUNCTION: 0x00959590
 Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 {
@@ -1984,7 +1978,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             pdefNode->LoadingFrame = pdefNode->pDefImpl->GetLoadingFrame();
         }
         if (fontChanges)
-            FUN_0099ED50(pdefNode->pFontManager);
+            pdefNode->pFontManager->CleanCache();
         pdefNode = pdefNode->pNext;
     }
 
@@ -3252,15 +3246,6 @@ GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) cons
     return 0;
 }
 
-struct GFxMovieRootUnk9EC : public GNewOverrideBase
-{
-    void FUN_00955BD0();
-    ~GFxMovieRootUnk9EC()
-    {
-        FUN_00955BD0();
-    }
-};
-
 // FUNCTION: 0x00951670
 GFxMouseState::GFxMouseState()
 {
@@ -3372,7 +3357,7 @@ GFxMovieRoot::~GFxMovieRoot()
 
     *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
 
-    delete (GFxMovieRootUnk9EC *)pInvokeAliases;
+    delete pInvokeAliases;
 }
 
 // Restarts the movie: releases every level, reloads the level-0 definition into a new root sprite and replays
@@ -3430,7 +3415,7 @@ void GFxMovieRoot::Restart()
 
     pKeyboardState->ResetState();
 
-    delete (GFxMovieRootUnk9EC *)pInvokeAliases;
+    delete pInvokeAliases;
     pInvokeAliases = 0;
 
     pmovie->SetLevel(0);

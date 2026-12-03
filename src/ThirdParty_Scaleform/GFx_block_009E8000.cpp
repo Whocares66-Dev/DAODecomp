@@ -1,15 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxEdgeAAGen.h"
 #include <math.h>
-
-void FUN_009F3A00();
-void FUN_009F3430();
-
-struct GFxEdgeAAProcessor
-{
-    char pad0[0x8c];
-    char hasEdges;
-    void Process(float a, int b);
-};
 
 static __forceinline float upper(float x, float hi)
 {
@@ -26,11 +17,11 @@ static __forceinline float clamp(float x, float lo, float hi)
 
 // From src/ThirdParty_Scaleform/0x009EB020_FUN_009EB020.cpp
 // FUNCTION: 0x009EB020
-void GFxEdgeAAProcessor::Process(float a, int b)
+void GFxEdgeAAGenerator::ProcessAndSortEdges(GCoordType width, GEdgeAA::AA_Method aaMethod)
 {
-    ((void(__thiscall *)(GFxEdgeAAProcessor *, float, int))FUN_009F3A00)(this, a, b);
-    if (hasEdges)
-        ((void(__thiscall *)(GFxEdgeAAProcessor *))FUN_009F3430)(this);
+    EdgeAA.ProcessEdges(width, aaMethod);
+    if (UsingTextures)
+        EdgeAA.SortTrianglesByStyle();
 }
 
 // Computes the clamped projection of a point onto a segment.

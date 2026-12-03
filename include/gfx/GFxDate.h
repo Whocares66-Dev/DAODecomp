@@ -55,6 +55,9 @@ class GASDate : public GASObject
     }
 
     void SetDate(SInt64 utc);
+
+    static bool __fastcall IsLeapYear(SInt y);   // 0x009C0C00
+    static SInt __fastcall DaysFromYear(SInt y); // 0x009C0C50
 };
 
 class GASDateProto : public GASPrototype<GASDate>

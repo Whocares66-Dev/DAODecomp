@@ -1302,7 +1302,6 @@ void FUN_009CC4C0(const GASFnCall &fn);
 #include "gfx/GFxSprite.h"
 
 void FUN_00965C20(const GASFnCall &);
-void FUN_009352B0(const GASFnCall &);
 // showLanguageBar(path): the IME manager loads and shows its language bar movie.
 // FUNCTION: 0x009330D0
 static void GAS_ShowLanguageBar(const GASFnCall &fnArg)
@@ -1360,7 +1359,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     Prototypes.add(GASBuiltin_MovieClip, movieProto);
     Prototypes.add(GASBuiltin_Function, functionProto);
 
-    pGlobal->SetConstMemberRaw(&sc, "trace", GASValue(FUN_009352B0));
+    pGlobal->SetConstMemberRaw(&sc, "trace", GASValue(GAS_GlobalTrace));
     pGlobal->SetConstMemberRaw(&sc, "parseInt", GASValue(GAS_GlobalParseInt));
     pGlobal->SetConstMemberRaw(&sc, "parseFloat", GASValue(GAS_GlobalParseFloat));
     pGlobal->SetConstMemberRaw(&sc, "ifFrameLoaded", GASValue(GAS_GlobalIfFrameLoaded));

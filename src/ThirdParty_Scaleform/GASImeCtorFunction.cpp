@@ -112,3 +112,9 @@ const GASNameNumber GASImeCtorFunction::ConversionModes[] = {{"ALPHANUMERIC_FULL
                                                              {"KOREAN", 50},
                                                              {"UNKNOWN", 100},
                                                              {0, 0}};
+
+// Shared ICF stub (0x009BD510).
+void *GASImeCtorFunction::vf14_009BD510(void *)
+{
+    return 0;
+}

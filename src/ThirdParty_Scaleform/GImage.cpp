@@ -551,8 +551,8 @@ static bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &d
 }
 
 // Copies the elements of another array of 4-byte values into this one (resizing first).
-// FUNCTION: 0x00419CC0 GArrayDataBase<unsigned int>::operator=
-template void GArrayDataBase<unsigned int>::operator=(const GArrayDataBase<unsigned int> &);
+// FUNCTION: 0x00419CC0 std::garray<GColor>::operator=
+template void GTL::garray<GColor>::operator=(const GTL::garray<GColor> &);
 
 // FUNCTION: 0x00419CF0 GImageBase::ClearImageBase
 

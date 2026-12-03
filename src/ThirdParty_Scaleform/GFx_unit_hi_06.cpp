@@ -5,8 +5,6 @@
 #include "gfx/Text/GFxTextDocView.h"
 #include "gfx/GFxPlayerImpl.h"
 
-float FUN_00920110(float pixels);
-
 // Computes text field dimensions and font ascent and descent for the supplied
 // text format.
 // From src/ThirdParty_Scaleform/0x009A20C0_FUN_009A20C0.cpp
@@ -30,10 +28,6 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
 
     GASObject *result = new GASObject(fn.Env);
     {
-        union {
-            double value;
-            float widthTwips;
-        } widthOrAscent;
         GASString text = fn.Arg(0).ToString(fn.Env);
         GFxTextDocView *doc =
             new GFxTextDocView(fn.Env->GetMovieRoot()->GetTextAllocator(), target->GetFontManager(), 0);
@@ -44,13 +38,10 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
         {
             if (fn.Env->GetVersion() >= 7 && fn.NArgs >= 2)
             {
-                widthOrAscent.value = fn.Arg(1).ToNumber(fn.Env);
+                GASNumber width = fn.Arg(1).ToNumber(fn.Env);
                 doc->ClearAutoSizeX();
                 doc->SetWordWrap();
-                Float widthPixels = static_cast<Float>(widthOrAscent.value);
-                widthOrAscent.widthTwips = FUN_00920110(widthPixels);
-                float zero = 0.0f;
-                GRectF rect(zero, zero, widthOrAscent.widthTwips + zero, zero + zero);
+                GRectF rect(0.0f, 0.0f, GSizeF(PixelsToTwips(static_cast<Float>(width)), 0.0f));
                 doc->SetViewRect(rect);
             }
             doc->SetMultiline();
@@ -78,21 +69,21 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
             const char *fontName = textFormat.GetFontName().ToCStr();
             unsigned flags = (bold ? GFxFont::FF_Bold : 0) | (italic ? GFxFont::FF_Italic : 0) | GFxFont::FF_DeviceFont;
             GFxFontHandle *font = doc->GetFontManager()->CreateFontHandle(fontName, flags, true, 0);
-            widthOrAscent.value = 0.0;
+            GASNumber ascent = 0.0;
             GASNumber descent = 0.0;
             if (font)
             {
-                widthOrAscent.value = font->GetFont()->GetAscent();
+                ascent = font->GetFont()->GetAscent();
                 descent = font->GetFont()->GetDescent();
             }
-            if (widthOrAscent.value == 0.0)
-                widthOrAscent.value = 960.0;
+            if (ascent == 0.0)
+                ascent = 960.0;
             if (descent == 0.0)
-                descent = 1024.0 - widthOrAscent.value;
+                descent = 1024.0 - ascent;
 
             const double size = PixelsToTwips(static_cast<double>(textFormat.GetFontSize())) * 0.0009765625;
             unsigned descentPixels = static_cast<unsigned>(TwipsToPixels(size * descent));
-            unsigned ascentPixels = static_cast<unsigned>(TwipsToPixels(size * widthOrAscent.value));
+            unsigned ascentPixels = static_cast<unsigned>(TwipsToPixels(size * ascent));
             result->SetConstMemberRaw(fn.Env->GetSC(), "ascent", static_cast<GASNumber>(ascentPixels));
             result->SetConstMemberRaw(fn.Env->GetSC(), "descent", static_cast<GASNumber>(descentPixels));
 

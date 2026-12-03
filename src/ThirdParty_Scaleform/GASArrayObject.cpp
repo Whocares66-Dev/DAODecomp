@@ -51,3 +51,9 @@ bool GASArrayObject::GetMemberRaw(GASStringContext *psc, const GASString &name, 
     }
     return GASObject::GetMemberRaw(psc, name, val);
 }
+
+// Shared ICF stub (0x008CC510).
+GASObjectInterface::ObjectType GASArrayObject::GetObjectType() const
+{
+    return Object_Array;
+}

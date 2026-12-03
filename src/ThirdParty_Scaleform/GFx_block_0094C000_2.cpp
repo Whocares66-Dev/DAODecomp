@@ -9,34 +9,24 @@
 // FUNCTION: 0x0094D0E0
 void FUN_0094D0E0(void *arrayArg)
 {
-    GArrayDataBase<void *> **array = static_cast<GArrayDataBase<void *> **>(arrayArg);
+    GTL::garray<void *> **array = static_cast<GTL::garray<void *> **>(arrayArg);
     if (*array)
     {
-        unsigned count = (*array)->Size;
+        unsigned count = (*array)->size();
         for (unsigned i = 0; i < count; ++i)
         {
-            void *entry = (*array)->Data[i];
+            void *entry = (**array)[i];
             if (entry)
             {
                 typedef void(__thiscall * Destroy)(void *, unsigned);
                 (*(Destroy **)entry)[0](entry, 1);
             }
         }
-        GArrayDataBase<void *> *p = *array;
-        unsigned cap = p->Capacity;
-        unsigned flags = cap >> 30;
-        p->Size = 0;
-        if (!(flags ? (((unsigned char)(flags >> 1) & 1) && ((cap & 0x3fffffff) > 0) || (flags & 1)) : false))
-        {
-            p->Capacity = cap & 0xc0000000;
-            if (p->Data)
-                GMemory::Free(p->Data);
-            p->Data = 0;
-        }
-        p = *array;
+        (*array)->clear();
+        GTL::garray<void *> *p = *array;
         if (p)
         {
-            p->Clear();
+            p->~garray();
             GMemory::Free(p);
         }
         *array = 0;

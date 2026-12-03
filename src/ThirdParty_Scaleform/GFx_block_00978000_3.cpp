@@ -1,7 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#define GenerateFontBitmaps Generate
 #include "gfx/GFxFontGlyphPacker.h"
-#undef GenerateFontBitmaps
 #include <math.h>
 
 // From src/ThirdParty_Scaleform/0x0097A200_FUN_0097A200.cpp

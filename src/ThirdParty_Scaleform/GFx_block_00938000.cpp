@@ -1,57 +1,23 @@
-#include "gfx/GFxObject.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxAction.h"
 
-struct GASEnumStack
-{
-    char *current;
-    char *start;
-    char *end;
-    char *previous;
-    void *blocksData;
-};
-
-struct GASEnumStackCursor
-{
-    char *end;
-    int unused;
-    void *limit;
-};
-
-void __fastcall FUN_00925520(GASEnumStack *s);
-void FUN_00933C10(void *arg, int value, ...);
 extern const char g_gfxKeyCodeTable[];
 
-struct GASActionBuffer_EnumerateOpVisitor
+struct GASActionBuffer_EnumerateOpVisitor : public GASObjectInterface::MemberVisitor
 {
-    void *vtable;
-    GASEnumStack *state;
-    int log;
-    void vfunction2(int *param_1, int, int);
+    GASEnvironment *pEnv;
+    GFxActionLogger *pLogger;
+    virtual void Visit(const GASString &name, const GASValue &val, UByte flags);
 };
 
 // Pushes an enumerated value and optionally logs it.
 // From src/ThirdParty_Scaleform/0x00938260_FUN_00938260.cpp
 // FUNCTION: 0x00938260
-void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
+void GASActionBuffer_EnumerateOpVisitor::Visit(const GASString &name, const GASValue &, UByte)
 {
-    GASEnumStack *s = state;
-    GASEnumStackCursor *cursor = (GASEnumStackCursor *)((char *)s + 8);
-    cursor->end += 0x10;
-    if ((unsigned)cursor->end >= (unsigned)cursor->limit)
-        FUN_00925520((GASEnumStack *)cursor);
-    char *entry = cursor->end;
-    if (entry)
-    {
-        *entry = 5;
-        int value = *param_1;
-        *(int *)(entry + 4) = value;
-        ++*(int *)(value + 0xc);
-    }
-    int logger = log;
-    if (logger)
-    {
-        int value = *param_1;
-        FUN_00933C10((void *)logger, (int)g_gfxKeyCodeTable, *(int *)value);
-    }
+    pEnv->Push(name);
+    if (pLogger)
+        pLogger->LogAction(g_gfxKeyCodeTable, name.ToCStr());
 }
 
 // From src/ThirdParty_Scaleform/0x00938700_FUN_00938700.cpp

@@ -257,9 +257,9 @@ template <>
 __declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos, UInt *v) const;
 
 // FUNCTION: 0x009D75A0
-UInt __fastcall FUN_009D75A0(GFxFontCompactor *self, void *, UInt pos)
+UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
 {
-    GFxPathDataDecoder<GFxFontCompactor::ContainerType> &decoder = self->Decoder;
+    const GFxPathDataDecoder<GFxFontCompactor::ContainerType> &decoder = Decoder;
     UInt count, value;
     UByte rawEdge[12];
     pos += decoder.ReadSInt15(pos, (SInt *)&count);

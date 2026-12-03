@@ -389,3 +389,24 @@ SInt GZLibFile::CopyFromStream(GFile *, SInt)
 {
     return 0;
 }
+
+// Shared ICF stubs (0x004137C0, 0x005C5E80, 0x0091FC50, 0x00522FE0).
+bool GZLibFile::Flush()
+{
+    return true;
+}
+
+bool GZLibFile::IsWritable()
+{
+    return false;
+}
+
+bool GZLibFile::ChangeSize(SInt)
+{
+    return false;
+}
+
+SInt64 GZLibFile::LGetLength()
+{
+    return GetLength();
+}

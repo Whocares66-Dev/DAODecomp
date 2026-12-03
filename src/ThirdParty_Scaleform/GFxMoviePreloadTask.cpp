@@ -58,3 +58,9 @@ void GFxMoviePreloadTask::Execute()
     }
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
 }
+
+// Shared ICF stub (0x004ECF70).
+GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
+{
+    return pDefImpl;
+}
