@@ -14,7 +14,7 @@ namespace Renderer
 
 namespace Renderer
 {
-class EclipseToolsetUmbraServices : public Renderer::EclipseUmbraServices
+class EclipseToolsetUmbraServices : public EclipseUmbraServices
 {
   public:
     explicit EclipseToolsetUmbraServices(IUmbraRenderer *driverRenderer = 0) : EclipseUmbraServices(driverRenderer)

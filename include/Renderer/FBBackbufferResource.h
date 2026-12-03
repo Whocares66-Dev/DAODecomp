@@ -3,7 +3,7 @@
 
 namespace Renderer
 {
-class FBBackbufferResource : public Renderer::FrameBufferResource
+class FBBackbufferResource : public FrameBufferResource
 {
   public:
     virtual void SetAttribute(const wchar_t *name,
