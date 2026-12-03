@@ -256,7 +256,7 @@ def compare_unit(sp, u, base):
     except ValueError:
         return dict(diffs=list(range(len(d))), relocs=[], inferred=[], exe=b'', outside=True)
     mask = bytearray(len(d))
-    relocs, inferred = [], []
+    relocs, inferred, inferred_at = [], [], []
     for off, typ, t, addend in u['relocs']:
         w = 4 if typ in (DIR32, DIR32NB, REL32) else 2 if typ == 0x0A else 4
         mask[off:off + w] = b'\1' * min(w, len(d) - off)
@@ -278,6 +278,7 @@ def compare_unit(sp, u, base):
             elif k is not None and sp.kind_ok(t, implied):
                 relocs.append((off, 'unresolved', None, ev, None, t))
                 inferred.append((k, v))
+                inferred_at.append((off, k, v))
             else:
                 relocs.append((off, 'mismatch', 'not in the image' if not sp.in_image(implied) else
                                'in the wrong kind of section', ev, None, t))
@@ -286,7 +287,31 @@ def compare_unit(sp, u, base):
         status = 'match' if a == implied else 'mismatch'
         relocs.append((off, status, how, ev, a, t))
     diffs = [i for i in range(len(d)) if not mask[i] and d[i] != exe[i]]
-    return dict(diffs=diffs, relocs=relocs, inferred=inferred, exe=exe, outside=False)
+    return dict(diffs=diffs, relocs=relocs, inferred=inferred, inferred_at=inferred_at, exe=exe, outside=False)
+
+
+def _symbol_inferences(sp, u):
+    """(key, value) learned from the symbols of a non-COMDAT section that have an exe address of their own and compare
+    clean over their own bytes (bytes equal, every relocation either matching or unresolved and unambiguous)."""
+    out = []
+    syms = sorted(u['syms'], key=lambda s: s[1])
+    for i, (n, v, st) in enumerate(syms):
+        own = sp.local.get((u['src'], n)) if st != 2 else sp.name.get(n)
+        if not own:
+            continue
+        lo = 0 if i == 0 else v
+        nxt = next((s[1] for s in syms[i + 1:] if s[1] > v), len(u['data']))
+        if i + 1 < len(syms) and syms[i + 1][1] == v:
+            nxt = v
+        hi = max(lo, nxt)
+        r = compare_unit(sp, u, own[0] - v)
+        if r['outside'] or any(lo <= o < hi for o in r['diffs']):
+            continue
+        rel = [x for x in r['relocs'] if lo <= x[0] < hi]
+        if any(x[1] in ('mismatch', 'contested', 'other type') for x in rel):
+            continue
+        out += [(k, val) for off, k, val in r['inferred_at'] if lo <= off < hi]
+    return out
 
 
 def tname(t):
@@ -428,6 +453,11 @@ def measure_objects(a):
                 continue
             r = compare_unit(sp, u, b[0])
             if r['outside'] or r['diffs'] or any(x[1] in ('mismatch', 'contested') for x in r['relocs']):
+                # a section that is not clean as a whole (its layout differs from the exe's, a neighbour differs): the
+                # symbols with an exe address of their own that are clean in themselves still prove their pointers
+                if u['key'][0] == 'S':
+                    for k, v in _symbol_inferences(sp, u):
+                        cands[k].add(v)
                 continue
             for k, v in r['inferred']:
                 cands[k].add(v)
@@ -1017,6 +1047,7 @@ def inventory(placed, undefined):
         for x in re.finditer(rb'\x00+', raw[n][:min(rawn, m.size)]):
             if not any(m.kind[x.start():x.end()]):
                 m.set(m.kind, m.lo + x.start(), x.end() - x.start(), K['zero bytes'])
+    inventory.state = dict(maps=maps, raw=raw, KINDS=KINDS, OWNERS=OWNERS, tds=tds, cols=cols)  # for tools that look at ranges
     out = {}
     for n, m in maps.items():
         tabk = defaultdict(Counter)
