@@ -266,8 +266,8 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
             return pdefImpl;
         pdataDef->InitImageFileMovieDef(0, pimageResource, bilinear);
         pls->SetRelativePathForDataDef(pdataDef);
-        pdefImpl = new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
-                                       pSharedState->GetDelegate(), true);
+        pdefImpl =
+            new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0, pSharedState->GetDelegate(), true);
     }
     return pdefImpl;
 }
@@ -3159,6 +3159,70 @@ struct GFxMovieRootUnk9EC : public GNewOverrideBase
         FUN_00955BD0();
     }
 };
+
+// FUNCTION: 0x00951670
+GFxMouseState::GFxMouseState()
+{
+    LastPosition.y = 0.0f;
+    LastPosition.x = 0.0f;
+    TopmostEntityIsNull = 0;
+    PrevTopmostEntityIsNull = 0;
+    MouseInsideEntityLast = 0;
+    unk2C_3 = 0;
+    unk2C_4 = 0;
+    unk28 = 0;
+    PrevButtonsState = 0;
+    CurButtonsState = 0;
+}
+
+// FUNCTION: 0x0095AB60
+GFxMovieRoot::GFxMovieRoot()
+    : ViewportSet(false), PixelScale(1.0f), unkE0(0), BackgroundColor(0, 0, 0, 255), MouseCursorCount(1), UserData(0),
+      MouseSupportEnabled(true), OnEventXmlsocketOndataCalled(false), OnEventXmlsocketOnxmlCalled(false),
+      OnEventLoadProgressCalled(false), BackgroundSetByTag(false), MovieIsFocused(true)
+{
+    TimeElapsed = 0;
+    TimeRemainder = 0;
+    pLoadQueueHead = 0;
+    pLoadQueueMTHead = 0;
+    FrameTime = 1.0f / 12.0f;
+
+    pSharedState = *new GFxSharedStateImpl(0);
+    pASMouseListener = 0;
+    pKeyboardState = *new GFxKeyboardState;
+    pGlobalContext = *new GASGlobalContext(this);
+    pRetValHolder = new ReturnValueHolder(pGlobalContext);
+    pFontManagerStates = *new GFxFontManagerStates(pSharedState);
+
+    ViewScaleX = 1.0f;
+    ViewScaleY = 1.0f;
+    InstanceNameCount = 0;
+    VerboseAction = false;
+    LogRootFilenames = false;
+    LogLongFilenames = false;
+    LogChildFilenames = false;
+    ViewOffsetY = 0;
+    ViewOffsetX = 0;
+    LevelClipsChanged = true;
+    pLevel0Movie = 0;
+    SuppressActionErrors = false;
+    AdvanceCalled = false;
+    CachedLogFlag = false;
+    ViewportSet = false;
+    ViewScaleMode = SM_ShowAll;
+    ViewAlignment = Align_Center;
+    IsShowingRect = false;
+    unkAB5 = false;
+    unkAD0 = 0;
+    LastIntervalTimerId = 0;
+    pIMECandidateListStyle = 0;
+    DirtyFlag = false;
+    NoInvisibleAdvanceFlag = false;
+    unk9CC = false;
+    unkA98 = GTimer::GetTicks() / 1000;
+    SafeRect.Clear();
+    pInvokeAliases = 0;
+}
 
 // From src/ThirdParty_Scaleform/0x0095B470_FUN_0095B470.cpp
 // FUNCTION: 0x0095B470

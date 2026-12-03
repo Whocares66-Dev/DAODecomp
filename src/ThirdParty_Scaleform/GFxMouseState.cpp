@@ -12,22 +12,6 @@ template <> __forceinline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter
     return GPtr<GFxASCharacter>(pObject);
 }
 
-// From src/ThirdParty_Scaleform/0x00951670_GFxMouseState_GFxMouseState.cpp
-// FUNCTION: 0x00951670
-GFxMouseState::GFxMouseState()
-{
-    LastPosition.y = 0.0f;
-    LastPosition.x = 0.0f;
-    TopmostEntityIsNull = 0;
-    PrevTopmostEntityIsNull = 0;
-    MouseInsideEntityLast = 0;
-    unk2C_3 = 0;
-    unk2C_4 = 0;
-    unk28 = 0;
-    PrevButtonsState = 0;
-    CurButtonsState = 0;
-}
-
 // FUNCTION: 0x0096EF20
 GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
@@ -49,5 +33,6 @@ bool GFxMouseState::IsTopmostEntityChanged()
 {
     GPtr<GFxASCharacter> curTopmost = TopmostEntity;
     GPtr<GFxASCharacter> prevTopmost = PrevTopmostEntity;
-    return !(curTopmost == prevTopmost && (curTopmost || TopmostEntityIsNull) && (prevTopmost || PrevTopmostEntityIsNull));
+    return !(curTopmost == prevTopmost && (curTopmost || TopmostEntityIsNull) &&
+             (prevTopmost || PrevTopmostEntityIsNull));
 }
