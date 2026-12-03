@@ -4,6 +4,8 @@
          results (each annotated function's decorated symbol, MATCH or not, and the references its matched code proves:
          the bindings the plain link renames by). Output: build/link/plain/objs/<src>.obj
 
+Also built as a unit: build/generated/keys.cpp, the data that src/ names by `// KEYDATA` and the exe holds
+(tools/extract_keys.py writes it from the user's exe first; it stays in the ignored build/).
 Flags are the game's (tools/daocheck.py DEFAULT_FLAGS), or the unit's own `// FLAGS:` line (daocheck.source_flags).
 A unit is rebuilt only when its content hash changes: the flags, the source, and every project header it includes,
 transitively (read from its #include lines, resolved as cl does against the including file's folder and include/;
@@ -32,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import daocheck  # noqa: E402
+import extract_keys  # noqa: E402
 
 LINK = ROOT / 'build' / 'link'
 NO_WINDOW_LOW = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS (children inherit both)
@@ -168,7 +171,8 @@ def build(kind, jobs, only, force, use_cache=True):
     checker = ''
     if kind == 'plain':
         checker = hashlib.sha1(b''.join((ROOT / 'tools' / f).read_bytes() for f in CHECKER_FILES)).hexdigest()
-    files = sorted((ROOT / 'src').rglob('*.cpp'))
+    # the src units, and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
+    files = sorted((ROOT / 'src').rglob('*.cpp')) + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
     live = set(rels.values())
     for rel in [r for r in manifest if r not in live]:  # a source that is gone: its object goes too

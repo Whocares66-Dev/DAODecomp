@@ -106,3 +106,8 @@ bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node) const
     }
     return false;
 }
+
+int Renderer::ADMultiPassAffinity::GetKind()
+{
+    return 9;
+}

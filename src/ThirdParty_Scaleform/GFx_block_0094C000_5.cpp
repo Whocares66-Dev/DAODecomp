@@ -2,20 +2,6 @@
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 
 // Embedded shape data, distinct from the resource base.
-struct GFxShapeNoStyles
-{
-    int pad0[4];
-    void FUN_0094A830(float value, int arg, float scale);
-};
-
-class GFxShapeCharacterDef
-{
-  public:
-    char pad0[0x10];
-    GFxShapeNoStyles shape;
-    void vfunction11(float value, int arg);
-};
-
 struct Entry94DB90
 {
     int a;
@@ -160,13 +146,6 @@ struct Bucket
     int unk08;
 };
 // Searches a bucket for a node matching the supplied fields.
-
-// From src/ThirdParty_Scaleform/0x0094C4C0_FUN_0094C4C0.cpp
-// FUNCTION: 0x0094C4C0
-void GFxShapeCharacterDef::vfunction11(float value, int arg)
-{
-    shape.FUN_0094A830(value, arg, 100.0f);
-}
 
 // From src/ThirdParty_Scaleform/0x0094DE00_FUN_0094DE00.cpp
 // FUNCTION: 0x0094DE00

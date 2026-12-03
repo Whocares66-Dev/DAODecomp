@@ -38,7 +38,7 @@ template <> __forceinline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 #include "GraphicsStructures/CrustHookMap.h"
 #include <string.h>
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }

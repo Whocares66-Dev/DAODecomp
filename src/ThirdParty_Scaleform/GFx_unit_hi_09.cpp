@@ -1,7 +1,6 @@
 #include "gfx/GArray.h"
 #include "gfx/GRefCount.h"
 #include <windows.h>
-#undef LoadBitmap
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include <string.h>
@@ -85,11 +84,14 @@ struct Library : GFxResource
 {
     bool FUN_0091AB00(ResourcePair *, Object *);
 };
-struct GASBitmapData
+class GASEnvironment;
+class GASString;
+class GASBitmapData
 {
+  public:
     char pad[0x34];
     GASBitmapData(int) throw();
-    static GASBitmapData *LoadBitmap(GFxHolder *, Wrapper *);
+    static GASBitmapData *LoadBitmap(GASEnvironment *, const GASString &);
     void FUN_009A5020(GFxHolder *, GFxResource *);
 };
 static __forceinline void releaseText(RefObj *p)
@@ -213,9 +215,9 @@ finish:
 // Loads a bitmap resource by name, including img:// and imgps:// callbacks.
 // From src/ThirdParty_Scaleform/0x009A5920_FUN_009A5920.cpp
 // FUNCTION: 0x009A5920
-GASBitmapData *GASBitmapData::LoadBitmap(GFxHolder *holder, Wrapper *name)
+GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GASString &linkageId)
 {
-    return loadBitmap(holder, name);
+    return loadBitmap((GFxHolder *)penv, (Wrapper *)&linkageId);
 }
 
 #include "gfx/GMemory.h"

@@ -1900,3 +1900,25 @@ applyDeathblow:
     }
     return result;
 }
+
+// FUNCTION: 0x007421D0
+int CSCommandHandler::EquipItemStart(Command *, CCObject *)
+{
+    return 1;
+}
+
+int CSCommandHandler::UnequipItemStart(Command *, CCObject *)
+{
+    return 1;
+}
+
+// FUNCTION: 0x00A21F90
+int CSCommandHandler::AppearStart(Command *, CCObject *)
+{
+    return 0;
+}
+
+int CSCommandHandler::DisappearStart(Command *, CCObject *)
+{
+    return 0;
+}

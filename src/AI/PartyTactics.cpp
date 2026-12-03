@@ -210,7 +210,7 @@ static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<
 namespace SmartData
 {
 template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() throw()
+__declspec(noinline) T Attribute<T, L, S, N>::Get() const throw()
 {
     return this->value;
 }

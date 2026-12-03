@@ -29,7 +29,8 @@ Not every agent launched in this repository is decompiling a single function. Re
    - **Declaration-count ties** (`docs/linking.md`, `dev/decl-count-flaky.txt`, `tools/declcount_probe.py`): some functions' bytes depend on how many declarations their file sees (VC8 symbol order). When a real declaration change flips one, first look for a duplicate or non-original declaration in its include closure; otherwise register it NONMATCHING. **Never pad**: no dummy or unused declarations added to move the count, not even as a HACK.
    - Never drop or duplicate an existing `// FUNCTION: 0x...` annotation (use `inline __declspec(noinline)` for COMDAT bodies/specializations shared across TUs so `LNK4006` duplicates stay at zero).
    - Format modified C++ files with Microsoft `clang-format` (`--style=file`).
-   - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**.
+   - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**, and a measuring link `name_splits` count no higher than `dev/name-splits-baseline.json` (one exe address = one name across all objects; `docs/linking.md` §1).
+   - **One name per exe address:** never declare one function or global under a second name or type (a placeholder, a stand-in struct, a mistyped template argument): daocheck and the measuring link bind both to the same address and pass, but a real link makes two symbols. `tools/link/measure_link.py` reports them (`name_splits N`, `build/link/plain/name_splits.json`); the count may only go down (`python tools/link/name_splits.py --check`, `--update` after a decrease).
 4. **Parallel Safety & Git Hygiene:**
    - Worker agents operating in the shared workspace only edit `scratch/<ADDR>/` (test header changes via `scratch/<ADDR>/include/` + `tools/job_daocheck.py` and emit `scratch/<ADDR>/header_needed.patch`).
    - Multi-file consolidation/link-fix agents run in isolated git worktrees and export patches; the coordinator merges, verifies, commits, and pushes. Never `git add .` blindly — always stage explicit paths (`include/`, `src/`, `docs/`, etc.).
@@ -56,7 +57,8 @@ Not every agent launched in this repository is decompiling a single function. Re
 | `tools/header_gate.py` / `tools/method_check.py --all <hdr>` | Verify header layouts, sizes, vftables, and `// 0xADDR` method signatures against `DAOrigins.exe` |
 | `tools/reach_compare.py --split-standins` | Measure header-change impact across transitive includers (`LOST_CLEAN` = hard fail) |
 | `tools/link/build_objs.py --set plain --jobs 18` | Build all plain translation units into COFF objects |
-| `tools/link/measure_link.py plain --jobs 8` | Whole-program plain link + byte comparison of all annotated functions against `DAOrigins.exe` |
+| `tools/link/measure_link.py plain --jobs 8` | Whole-program plain link + byte comparison of all annotated functions against `DAOrigins.exe`; name-consistency check (`name_splits`) |
+| `tools/link/name_splits.py --check` / `--update` / `--tsv FILE` | Gate the measuring link's name splits against `dev/name-splits-baseline.json`; lower the baseline; list the splits |
 | `C:\project\DAOAddressLibrary\data\addresses.csv` | Single source of truth for names, IDs, and addresses (read-only; `tools/addrlib.py kept` checks ID stability) |
 | `docs/linking.md`, `docs/layout.md`, `docs/data.md`, `docs/image.md`, `docs/translation-units.md` | Linking, declaration-count ties, exe layout, data sections, PE image, restoring original translation units |
 | `dev/` | Registers the tools read (NONMATCHING, HACK, flaky, proposed names, proofs) and `DAOAddressLibrary` proposals (never put scratch records in `docs/`) |

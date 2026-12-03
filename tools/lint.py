@@ -9,6 +9,8 @@ Checks:
   3b. Marker registries (tools/nonmatching.py), hard violations: every `// NONMATCHING:` marker has its row in
      dev/nonmatching.tsv (same diff_bytes, its file in the row's file column) and every row a marker; every
      `// HACK(0x<ADDR>)` address in src/ or include/ has its row in dev/hack-matches.tsv and every row a marker.
+  3c. Name splits (--strict): the measuring link's count of exe addresses with several names
+      (build/link/plain/name_splits.json, tools/link/name_splits.py) must not exceed dev/name-splits-baseline.json.
   4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.
   5. Project status (--status): unit counts, worklist progress, and latest plain link metrics.
 
@@ -32,16 +34,35 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import workgraph  # noqa: E402
 import nonmatching  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools" / "link"))
+import name_splits  # noqa: E402
 
 _HOME_USER = os.path.basename(os.path.expanduser("~"))
 
-# Obfuscated DLC password samples previously scrubbed from OnlineFeatures::UnlockErfSource.
 FORBIDDEN_PATTERNS = [
     ("Local user home path (PII)", re.compile(r"(?i)(?:(?:[a-z]:|/[a-z])[/\\]+users[/\\]+|/home/|/Users/)[A-Za-z0-9._-]+")),
     ("Raw __declspec(naked)", re.compile(r"__declspec\s*\(\s*naked\s*\)")),
     ("Cross-src #include hack", re.compile(r'#\s*include\s*[<"](?:\.\./)+src/')),
     ("Hardcoded exe address deref", re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b")),
 ]
+
+
+def _dlc_password_pattern():
+    """The DLC archives' built-in passwords, read from the exe through the `// KEYDATA` declarations
+    (tools/extract_keys.py): a source that spells one out is rejected. None when the exe cannot be read."""
+    try:
+        import extract_keys
+        words = [w for w in extract_keys.texts() if w]
+    except (Exception, SystemExit):
+        return None
+    return re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b") if words else None
+
+
+_DLC_RX = _dlc_password_pattern()
+if _DLC_RX is not None:
+    FORBIDDEN_PATTERNS.append(("DLC password literal", _DLC_RX))
+WITHHELD = {"DLC password literal"}  # reported without the matched text
+
 if _HOME_USER and len(_HOME_USER) >= 3:
     FORBIDDEN_PATTERNS.append(("Local username (PII)", re.compile(r"(?i)\b" + re.escape(_HOME_USER) + r"\b")))
 
@@ -79,7 +100,8 @@ def run_lint(strict=False):
             m = rx.search(text)
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
-                hard_errors.append(f"{rel}:{line_no}: {label}: {m.group(0)}")
+                shown = "(withheld)" if label in WITHHELD else m.group(0)
+                hard_errors.append(f"{rel}:{line_no}: {label}: {shown}")
 
         marks, probs = nonmatching.markers(text)
         hard_errors += [f"{rel}:{x[len('line '):]}" for x in probs]
@@ -131,10 +153,12 @@ def run_lint(strict=False):
     print(f"  Legacy 0x*.cpp with stand-ins:    {legacy_ox_standins}")
     print(f"  NONMATCHING: {len(nm_marks)} marked, {len(nonmatching.registry()[0])} registered | "
           f"HACK: {len(hack_marks)} addresses marked, {len(nonmatching.hack_registry()[0])} registered")
+    splits_ok, splits_msg = name_splits.gate()
+    print(f"  Name splits (measuring link):     {splits_msg}")
 
     if hard_errors:
         return 1
-    if strict and (consolidated_standins or header_standins):
+    if strict and (consolidated_standins or header_standins or splits_ok is False):
         return 1
     return 0
 

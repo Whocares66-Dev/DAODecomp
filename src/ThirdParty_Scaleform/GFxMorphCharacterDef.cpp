@@ -191,6 +191,83 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     pMesh->Display(params, s9g.GetPtr() != NULL);
 }
 
+// Tests the point against the interpolated shape: bounds first, then the even-odd test of the tessellated paths.
+// FUNCTION: 0x0095C3E0
+bool GFxMorphCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    GPtr<GFxScale9GridInfo> s9g;
+    if (pinst && pinst->DoesScale9GridExist())
+    {
+        s9g = *pinst->GetScale9GridInfo(1.0f);
+        if (s9g)
+            s9g->Compute();
+    }
+
+    GRectF bounds = shape.Bound;
+    if (!(shape.Flags2C & 0x10))
+        shape.ComputeBound(&bounds);
+    if (s9g)
+        bounds = s9g->AdjustBounds(bounds);
+    if (!bounds.Contains(pt))
+        return false;
+    if (!testShape)
+        return true;
+
+    GCompoundShape cs;
+    cs.SetCurveTolerance(10.0f);
+    for (UPInt i = 0; i < Paths.size(); ++i)
+    {
+        if (Paths[i].NewShape)
+        {
+            if (s9g)
+                ApplyScale9Grid(&cs, *s9g);
+            if (cs.PointInShape(pt.x, pt.y, false))
+                return true;
+            cs.RemoveAll();
+        }
+        else
+            Paths[i].AddForTessellation(&cs);
+    }
+    if (s9g)
+        ApplyScale9Grid(&cs, *s9g);
+    return cs.PointInShape(pt.x, pt.y, false);
+}
+
+// Builds the mesh set's geometry from the morph's current paths.
+// NONMATCHING: 2 bytes differ; the path flag test and the lea use [eax+ebx] where the exe has [ebx+eax] (same address)
+// FUNCTION: 0x0095CF80
+void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
+                                         GFxScale9GridInfo *s9g)
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((shape.Flags2C >> 3) & 1);
+    if (shape.Flags2C & 0x10)
+        mesh->SetShapeBounds(shape.Bound, shape.vf15_00948960());
+    if (s9g)
+    {
+        s9g->Compute();
+        if (shape.Flags2C & 0x10)
+            mesh->SetShapeBounds(s9g->AdjustBounds(shape.Bound), shape.vf15_00948960());
+    }
+    for (UPInt i = 0, n = Paths.size(); i < n; ++i)
+    {
+        if (Paths[i].NewShape)
+        {
+            shape.FUN_009489C0(mesh, &cs, context, s9g);
+            cs.RemoveAll();
+        }
+        else
+            Paths[i].AddForTessellation(&cs);
+    }
+    shape.FUN_009489C0(mesh, &cs, context, s9g);
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
+    }
+}
+
 // FUNCTION: 0x0095C640
 void GFxMorphCharacterDef::vf11_00948CD0(GRectF *bounds) const
 {

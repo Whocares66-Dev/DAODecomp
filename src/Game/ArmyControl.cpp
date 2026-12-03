@@ -40,7 +40,7 @@ template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::o
 
 // Out of line in the exe (0x00478290, one folded body), its body visible to
 // this unit.
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
 }

@@ -256,3 +256,21 @@ void *ServiceHubImpl::GetService13()
 {
     return services[13];
 }
+
+// FUNCTION: 0x0042F930
+void *ServiceHubImpl::GetService0()
+{
+    return services[0];
+}
+
+// FUNCTION: 0x00866CA0
+void *ServiceHubImpl::GetService8()
+{
+    return services[8];
+}
+
+// FUNCTION: 0x0086E100
+void *ServiceHubImpl::GetService10()
+{
+    return services[10];
+}

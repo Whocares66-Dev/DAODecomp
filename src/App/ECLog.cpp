@@ -13,8 +13,6 @@
 #include "IniFile.h"
 #include "Stub.h"
 
-extern "C" int __cdecl _vsnwprintf(wchar_t *buffer, size_t count, const wchar_t *format, va_list argptr);
-
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF0440;
 extern const unsigned int DAT_00AF045C;

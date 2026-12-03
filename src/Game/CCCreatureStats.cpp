@@ -75,8 +75,8 @@ stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_t
     std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
 
 template <>
-inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *,
-                                                            SmartData::IndexedPointerMemberLookup>::Get() throw()
+inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
+    const throw()
 {
     return this->value;
 }
