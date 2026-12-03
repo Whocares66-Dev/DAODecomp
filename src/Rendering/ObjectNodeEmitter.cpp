@@ -372,7 +372,7 @@ Math::Float4 Math::Vector4f::Scaled(float s) const
 // Candidate for 0x004C0350 WideEqualNoCase.
 
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
-extern unsigned int g_crc32Table[256];
+extern const unsigned int g_crc32Table[256];
 
 // FUNCTION: 0x0053DEF0
 float RandomUnitFloat(void)

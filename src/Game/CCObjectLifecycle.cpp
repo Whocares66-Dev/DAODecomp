@@ -62,7 +62,7 @@ static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float
 }
 
 extern const int DAT_00B5940C;
-int g_invalidTeamId = -1;
+extern const int g_invalidTeamId;
 
 // FUNCTION: 0x00699670
 CCObject::CCObject(unsigned char objectType, int objectId)

@@ -40,7 +40,7 @@ template <>
 __declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::InsertAt(CameraRigBehaviour *const &value,
                                                                             unsigned int index);
 
-float g_defaultFieldOfView = 1.5707964f;
+extern const float g_defaultFieldOfView = 1.5707964f;
 
 extern const float DAT_00AE2E00;
 
@@ -1148,7 +1148,7 @@ void CameraRig::ClearBehaviours()
 // FUNCTION: 0x006C4430
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
-    static unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
+    static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
     ChunkPool<160> *pool = &behaviourPool;
     CameraRigBehaviour *acquired = (CameraRigBehaviour *)pool->AcquireAndInit();
     acquired->kind = kind;

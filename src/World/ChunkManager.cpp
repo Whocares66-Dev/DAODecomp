@@ -22,6 +22,7 @@
 #include "LodManager.h"
 #include "Graphics/ICamera.h"
 #include <math.h>
+extern const double DAT_00AFFF78;
 
 extern ECBase::ECString g_emptyString;
 int DAT_00C33C80;
@@ -605,14 +606,13 @@ void *EC::ChunkManager::GetTreeController(int index)
 void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
 {
     static float s_minChunkExtent = 32.0f;
-    static const double s_chunkDiagonalFactor = 1.41f;
     fa8 = width;
     fac = height;
     float r = (height < width) ? width : height;
     width = r;
     float m = (width > s_minChunkExtent) ? width : s_minChunkExtent;
     width = m;
-    fb0 = width * s_chunkDiagonalFactor;
+    fb0 = width * DAT_00AFFF78;
 }
 
 // FUNCTION: 0x005CFB70

@@ -259,7 +259,7 @@ class SoundPlayParams;
 
 extern CRules *g_rules;
 
-float g_defaultCreatureHeight = 1.75f;
+extern const float g_defaultCreatureHeight;
 
 // The node name is the caller's temporary, built before the lookup's receiver.
 static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAnimatable *animatable,
@@ -268,7 +268,7 @@ static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAn
     return animatable->FindNodeByName(&name);
 }
 
-extern float g_defaultCreatureHeight;
+extern const float g_defaultCreatureHeight;
 
 // Each bone name is the caller's temporary (no /GS buffer cookie).
 static __forceinline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAnimatable *skeleton,
@@ -6062,7 +6062,7 @@ bool CCCreature::IsPerceivingHostiles()
 void CCCreature::CreateMeleeRings()
 {
     static float s_meleeRingOffsetLimit = 0.5f;
-    static unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
+    static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     CCCreature *volatile self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
@@ -10570,6 +10570,10 @@ void CCCreature::ForScript_RemoveItemProperty(CCItem *self, unsigned int propert
 #include "CCCreature.h"
 #include "CastRecord.h"
 #include "MovementAnimController.h"
+extern const float DAT_00B0F284;
+extern const double DAT_00B0FED8;
+extern const float DAT_00B0F280;
+extern const double DAT_00B0FEE0;
 
 // FUNCTION: 0x006C0BF0
 bool CCCreature::OnAnimationEvent(void *animationEvent, bool skip)
@@ -11469,14 +11473,10 @@ void CCCreature::CreatePhysicsController(float a, float b)
     float radius = appearance->radius;
     if (IsActivePartyMember())
     {
-        static double s_minHeightLimit = 1.426f;
-        static float s_minHeight = 1.426f;
-        static double s_minRadiusLimit = 0.35f;
-        static float s_minRadius = 0.35f;
-        if (height < s_minHeightLimit)
-            height = s_minHeight;
-        if (radius < s_minRadiusLimit)
-            radius = s_minRadius;
+        if (height < DAT_00B0FEE0)
+            height = DAT_00B0F280;
+        if (radius < DAT_00B0FED8)
+            radius = DAT_00B0F284;
     }
     float body = (float)(radius * 0.6000000238418579);
     float slope = (float)cos(1.0471967458724976) + 1e-06f;

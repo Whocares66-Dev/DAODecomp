@@ -1213,4 +1213,4 @@ Pathfinding::Pathfinder::Pathfinder()
     areaGrid = 0;
 }
 
-float Pathfinding::Pathfinder::s_pathSmoothingSize = 2.0f;
+const float Pathfinding::Pathfinder::s_pathSmoothingSize = 2.0f;
