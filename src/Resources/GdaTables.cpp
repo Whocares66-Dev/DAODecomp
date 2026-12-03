@@ -24,9 +24,9 @@ template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
 
 namespace GdaTables
 {
-extern IdMap<ECBase::ECString> s_animNameById;
+IdMap<ECBase::ECString> s_animNameById;
 
-extern StringMap<unsigned int, ECBase::ECString> s_animIdByName;
+StringMap<unsigned int, ECBase::ECString> s_animIdByName;
 
 } // namespace GdaTables
 
