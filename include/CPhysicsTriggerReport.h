@@ -14,8 +14,5 @@ struct TriggerObj
 class CPhysicsTriggerReport : public Physics::IPhysicsTriggerReport
 {
   public:
-    virtual void OnTrigger()
-    {
-    }
-    void OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c, unsigned char d);
+    virtual void OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c, unsigned char d);
 };

@@ -673,9 +673,7 @@ int FloatyLayer::AddMessageFloaty(void *object, void *text, int style, unsigned 
     Floaty *f = floaties.FindValue(key);
     if (f != 0)
     {
-        // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
-        typedef void(__thiscall * SetMessageFn)(Floaty *, ECBase::ECString *, int, unsigned int, float);
-        ((SetMessageFn)(*(void ***)f)[0x14 / 4])(f, (ECBase::ECString *)text, style, colour, duration);
+        f->SetMessage((ECBase::ECString *)text, style, colour, duration);
     }
     else
     {

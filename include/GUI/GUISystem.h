@@ -61,7 +61,7 @@ class GUISystem : public IGUISystem
                                                                     // to SceneIdByName (slot 12, const ECString&))
     virtual void vf148();                                           // slot 82
     virtual void vf14C();                                           // slot 83
-    virtual void vf150();                                           // slot 84
+    virtual void vf150(int, int);                                           // slot 84
     void AddScene(int id, GUIScene *scene);                         // 0x005240D0
     GUISystem();                                                    // 0x00524240
     GUISystem(const GUISystem &other);                              // 0x00524710
