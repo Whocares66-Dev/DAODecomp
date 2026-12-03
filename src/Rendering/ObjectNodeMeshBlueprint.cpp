@@ -910,7 +910,7 @@ void GraphicsStructures::ObjectNodeBlueprint::vf20()
 
 GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBlueprint::vf68()
 {
-    return static_cast<ObjectNodeMeshBlueprint *>(this);
+    return 0;
 }
 
 unsigned char ECBase::ECStaticArray<unsigned char>::s_default;
