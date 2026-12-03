@@ -17,34 +17,6 @@ struct Fesl43C3MemoryReadStream
     void vfunction8(const char *);
 };
 } // namespace Physics
-struct FeslBase
-{
-    virtual void f();
-    int unk04, unk08, unk0C;
-    Physics::Fesl43C3MemoryReadStream unk10;
-    unsigned char unk18;
-    char pad19[0x1f];
-    int unk38;
-    FeslBase()
-    {
-        _ReadWriteBarrier();
-        unk04 = 0;
-        unk08 = 0;
-        unk0C = 0;
-        unk10.vfunction8("EASTL vector");
-        ((Stub *)&unk10)->NoOp_4("EASTL vector_map");
-        unk18 = 0;
-        unk38 = 0;
-    }
-};
-struct FeslDerived : FeslBase
-{
-    int unk3C, unk40, unk44, unk48;
-    Physics::Fesl43C3MemoryReadStream unk4C;
-    FeslDerived();
-    virtual void f();
-};
-// Initializes the base and embedded vector map.
 
 struct ExceptionIterator
 {
@@ -306,19 +278,6 @@ FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest)
         dest->rest.CopyFrom(last->rest);
     }
     return dest;
-}
-
-// From src/ThirdParty_Fesl/0x0043C330_FUN_0043C330.cpp
-// FUNCTION: 0x0043C330
-FeslDerived::FeslDerived()
-{
-    _ReadWriteBarrier();
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    unk4C.vfunction8("EASTL vector");
-    ((Stub *)&unk4C)->NoOp_4("EASTL vector_map");
-    unk3C = 0;
 }
 
 // From src/ThirdParty_Fesl/0x0043C940_FUN_0043C940.cpp
