@@ -64,3 +64,34 @@ OC3Ent::Face::FxArchiveStoreMemoryNoCopy *OC3Ent::Face::FxArchiveStoreMemoryNoCo
     }
     return 0;
 }
+
+// The store's trivial virtuals: the exe folds each with other functions of these bytes (the Stub:: addresses).
+bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf08()
+{
+    return false;
+}
+
+bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf0C()
+{
+    return true;
+}
+
+unsigned OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf18()
+{
+    return cursor;
+}
+
+void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf1C(unsigned value)
+{
+    cursor = value;
+}
+
+int OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf20()
+{
+    return unk4;
+}
+
+unsigned OC3Ent::Face::FxArchiveStoreMemoryNoCopy::GetKind()
+{
+    return 0x14;
+}
