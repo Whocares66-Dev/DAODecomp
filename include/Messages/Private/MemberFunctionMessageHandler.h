@@ -520,7 +520,6 @@ class WorldMap;
 
 namespace Messages
 {
-class MessageReceiver;
 namespace Private
 {
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
@@ -533,14 +532,7 @@ class MemberFunctionMessageHandler : public MessageHandler
     virtual ~MemberFunctionMessageHandler()
     {
     }
-    // The receiver arrives as its MessageReceiver base: every instance whose receiver has that base at one offset
-    // compiles to the same code (the exe folds them: 0x0060C480 at offset 0, 0x004785A0 at 8, 0x006A4CF0 at 0x18,
-    // 0x0067BC60 at 0xD4).
-    virtual bool Handle(void *receiver, void *message)
-    {
-        Receiver *r = static_cast<Receiver *>(static_cast<MessageReceiver *>(receiver));
-        return (((Target *)((char *)r + adjust))->*handlerFn)(message);
-    }
+    virtual bool Handle(void *receiver, void *message);
 };
 
 // The registry passes the receiver as its MessageReceiver: the handler converts it to the receiver class and calls
